@@ -11,6 +11,9 @@ public sealed partial class Tavern
     /// <summary>True for somebody who trades.</summary>
     public static bool Trades(Folk who) => TavernWares.Of(who).Length > 0;
 
+    /// <summary>True if they would just now: Agnete has nothing to sell until her book is full, and then what she has learnt from it (decision 0158).</summary>
+    public bool Deals(Folk who) => Trades(who) && (who != Folk.Agnete || s.Errands[ErrandLines.GreenBook].Over);
+
     /// <summary>The shelf of whoever the player trades with; nothing while they do not.</summary>
     public TavernShelf? Shelf => State is { You: { With: not Folk.None, Page: TavernPage.Trade } you } st ? ShelfOf(st, you.With) : null;
 

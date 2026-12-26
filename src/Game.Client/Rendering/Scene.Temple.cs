@@ -37,9 +37,12 @@ public sealed partial class Scene
         session.Waking.Told += (moment, x, y) => Happened(session, moment, x, y);
         session.Flight.CameDown += splash => CameDown(session, splash);
         AttachPool(session);
+        AttachAngling(session);
         AttachHouse(session);
         AttachGrove(session);
         AttachGiving(session);
+        AttachWaiting(session);
+        AttachFlowers(session);
         AttachTavern(session);
         AttachDare(session);
         AttachFriend(session);

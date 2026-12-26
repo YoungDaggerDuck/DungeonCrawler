@@ -4,6 +4,20 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 22: quest lines (in progress)
+
+- The map, on M, always there (decision 0155): a drawn sheet that fills in as one walks, with every place found by its name, marks of
+  one's own, and the way of what one has promised. The world stands still behind it.
+- Lines of errands (decision 0156): whoever at the tavern has something to ask has a sign over their head; one asks, they tell it, and when it is done they give what is due and have the next thing to ask. What is under way stands in a corner of the
+  screen, on the map, and in a page of the book (J).
+- Fishing (decision 0157): a rod, a line thrown into any water, a float that dips, a strike in time, and a fight that is won by letting go in time. Fish are roasted over a campfire of one's own.
+- Forty kinds of fish (decision 0159), each by its water, its hour and its place, in five grades of rarity, some so rare that few will ever see one; a page of the book for all of them with their greatest length. A fish bowl keeps one alive at home.
+- Birger's twenty errands, from a first perch to old Grandfather: hooks, floats, lines and rods, a hat and waders to wear, soups, bowls, and nights at the water where he waits himself.
+- Agnete's green book (decision 0158): twelve errands about eight rare flowers, each in another kind of place and each won in another way: by standing still, by putting out every light, with fire, with a rod, in a fight with a queen of slimes, by
+  letting a crab come, by singing a tune back, and by listening to the rock. For each a plant of it in a pot for home, some of which give light; a page of the book; a salve, a tonic, drops for the eyes and a wreath, and how they are made.
+- Things may lie out in the world for an errand, wait to be dug for, or be given to somebody who is not the one who asked. Some recipes are only known once somebody has taught them.
+- The fish tank is gone from the tavern (the owner's word); fish are kept in bowls.
+
 ### Milestone 21: the tavern of the Sleepy Mole (in progress)
 
 - Amberhollow (decision 0140), one to a world: a hollow of autumn trees round a court, a road up to it, stalls and long tables, and a tavern one looks into from above: a hall, a games room, a bathhouse, a brewhouse, a kitchen, a snug, five guest

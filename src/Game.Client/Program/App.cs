@@ -184,7 +184,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
             pointerScale = layout.Scale;
             pointer.Set(art.Interface(InterfacePicture.Pointer), pointerScale, 0, 0);
         }
-        IsMouseVisible = !(ui?.PadLast ?? false);
+        IsMouseVisible = !(ui?.PointerHidden ?? false);
         running.TellSoundStopped(sound.Stopped); // once, if the sound stopped while playing
         if (running.QuitAsked) Exit();
 

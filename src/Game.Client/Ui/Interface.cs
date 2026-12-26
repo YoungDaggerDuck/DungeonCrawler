@@ -61,6 +61,9 @@ public sealed partial class Interface
     /// <summary>True when the gamepad was used last: the focus is shown and the pointer hidden.</summary>
     public bool PadLast { get; private set; }
 
+    /// <summary>True while no pointer is shown: the gamepad was used last, or a line is in the water and the pointer would only lie over the float (decision 0157).</summary>
+    public bool PointerHidden => PadLast || Open == Open.None && session?.Angling.State != null;
+
     /// <summary>Real seconds the interface has run: what fades go by.</summary>
     public double Clock { get; private set; }
 
@@ -111,11 +114,13 @@ public sealed partial class Interface
         {
             session.Noted -= Noted;
             session.Giving.Gave -= Gifts.Given;
+            session.Angling.Landed -= Gifts.Landed;
             session.Giving.Took -= Gifts.Taken;
         }
         session = attached;
         session.Noted += Noted;
         session.Giving.Gave += Gifts.Given;
+        session.Angling.Landed += Gifts.Landed;
         session.Giving.Took += Gifts.Taken;
         Place.Reset();
         Gifts.Reset();
@@ -131,7 +136,7 @@ public sealed partial class Interface
     public Layout LayoutFor(int width, int height)
     {
         if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide)) Layout = Made(width, height);
-        Layout.PromisesShown = session?.Tavern.State is { } st ? Math.Min(Tavern.Following(st), Layout.PromisesMost) : 0;
+        Layout.PromisesShown = GatherPledges();
         Layout.FriendShown = session?.Company.With != null;
         Layout.DiceShown = Talks && session!.Tavern.Dice != null;
         return Layout;

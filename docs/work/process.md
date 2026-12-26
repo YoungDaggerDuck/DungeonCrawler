@@ -1,5 +1,11 @@
 # How work is done: a lead, builders and reviewers
 
+**For now, the lead does the work itself** (the owner, 18 December 2026: "Let's for now to not using agents and having
+you do the work in general! Just so we update our processes!"). No planner, builder or reviewer is started. The lead
+keeps everything else below that still applies: a brief, steps, a progress log in the milestone's folder, each green
+step committed and pushed, the board, its own check of the work against the brief, CI green before a pull request is
+marked ready. The rest of this file is how it was done with agents, and will be again when the owner says so.
+
 This is the standard way every milestone is made, since milestone 11. It was set up at the owner's asking after
 milestones 8 to 10. Those were built by agents and checked by independent reviewers, round after round, and the
 reviews found real bugs every time. Two things went wrong then: the work cost more tokens than it needed, and
@@ -75,8 +81,9 @@ so the review history is kept with the code.
 **The owner's review pack.** What only the owner can judge (pictures, sounds, names, numbers by feel, keys)
 is gathered, not sent piecemeal. When a batch of milestones is done, the lead sends one summary that lists every
 item waiting for the owner's eye, milestone by milestone. Each item has its file (a picture, a render) and the
-question in a line, so that nothing is missed. Early pictures may be sent as work goes on, but the summary is
-what counts. Each milestone keeps its list in `docs/work/<id>/owner.md`.
+question in a line, so that nothing is missed. Nothing is sent early: the owner's word (17 December 2026) is one
+summary when the batch is done, with everything for their review and the progress at once. Until then the lead's
+replies are a line or two. Each milestone keeps its list in `docs/work/<id>/owner.md`.
 
 The builder and the reviewer stay the same for the whole milestone where they can, and are spoken to again
 rather than started anew, because they already know it. When one cannot be reached (a session that restarted

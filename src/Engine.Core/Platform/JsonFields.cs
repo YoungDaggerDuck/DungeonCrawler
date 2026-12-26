@@ -157,6 +157,22 @@ public sealed class JsonFields
         return list;
     }
 
+    /// <summary>A list of strings. What in it is not one is noted and left out; a missing list is empty.</summary>
+    public IReadOnlyList<string> Texts(string name)
+    {
+        if (!TryGet(name, out JsonElement v)) return [];
+        if (v.ValueKind != JsonValueKind.Array) return Wrong<IReadOnlyList<string>>(name, "a list", []);
+        var list = new List<string>();
+        int i = 0;
+        foreach (JsonElement item in v.EnumerateArray())
+        {
+            string where = $"{Where}.{name}[{i++}]";
+            if (item.ValueKind == JsonValueKind.String && item.GetString() is { } text) list.Add(text);
+            else Notes.Wrong.Add($"{where} was not text");
+        }
+        return list;
+    }
+
     /// <summary>Notes every field that is not one of these: a newer file's, or a mistake. They are left alone.</summary>
     public void OnlyKnown(params string[] known)
     {

@@ -21,7 +21,7 @@ public sealed class Notes
     /// <summary>Takes in a note the session raised. Notes for the chat are not taken here.</summary>
     public void Take(in Note note)
     {
-        if (note.Kind is not (NoteKind.Took or NoteKind.NoRoom or NoteKind.TooHard or NoteKind.Made or NoteKind.CannotMake or NoteKind.LevelUp or NoteKind.Spared)) return;
+        if (note.Kind is not (NoteKind.Took or NoteKind.NoRoom or NoteKind.TooHard or NoteKind.Made or NoteKind.CannotMake or NoteKind.LevelUp or NoteKind.Spared or NoteKind.Told)) return;
         bool adds = note.Kind is NoteKind.Took or NoteKind.Made;
         NoteLine? same = null;
         foreach (NoteLine l in lines)

@@ -6,6 +6,7 @@
 //   Tavern.Walks.cs    how they get there
 //   Tavern.Breath.cs   what is heard there of itself
 //   Tavern.Board.cs    what they ask for on the notice board, and what they give for it
+//   Tavern.Errands.cs  what somebody asks for face to face, one thing after another (Sim/Errands)
 //   Tavern.Hire.cs     who comes along for some days, and talking with them on the way
 //   Tavern.Along.cs    how they sit down with the player
 //   Tavern.Panic.cs    how they run and hide when the Stranger gets up (Sim/Dare)
@@ -177,7 +178,8 @@ public sealed partial class Tavern(GameSession session)
             h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)shelf.Who << 32) | shelf.Wants), shelf.Since);
             foreach ((ushort item, int price, int left) in shelf.Wares) h = Hashing.Mix(h, ((ulong)item << 48) | ((ulong)(uint)price << 24) | (uint)left);
         }
-        h = Hashing.Mix(h, ((ulong)(uint)st.Pinned << 32) | ((ulong)you.Gift << 8) | (uint)you.Gifts);
+        h = Hashing.Mix(h, ((ulong)(uint)st.Pinned << 32) | ((ulong)(uint)you.Line << 8) | (uint)you.Leaf);
+        foreach ((ushort item, int count) in you.Gives) h = Hashing.Mix(h, ((ulong)item << 32) | (uint)count);
         h = Hashing.Mix(h, (ulong)(uint)st.PinsIn);
         foreach (TavernNote note in st.Notes)
         {

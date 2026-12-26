@@ -66,6 +66,7 @@ public sealed partial class Layout
         PlaceTalk();
         PlaceTrade();
         PlaceBoard();
+        PlaceMap();
         PlaceChat();
         PlacePause();
         PlaceTitle();

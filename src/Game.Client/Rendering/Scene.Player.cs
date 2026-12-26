@@ -31,6 +31,9 @@ public sealed partial class Scene
     public static FigurePose? UseOf(Player player, double since)
     {
         ItemKind held = player.Held.IsEmpty ? Items.Of(Items.None) : Items.Of(player.Held.Item);
+        // Held over a fire, for as long as it takes.
+        if (player.Grilled != Items.None) return since < Player.GrillTime ? FigurePose.Out : null;
+        if (held.Grills.Length > 0) return null;
         if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
         double lasts = Math.Min(SwingLasts, held.Swing);
@@ -68,7 +71,7 @@ public sealed partial class Scene
         // over it (Player.Stride). Pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
         int step = player.Striding ? (other ? 4 : 0) + Math.Min(3, (int)(player.Stride * 4)) : -1;
         double since = player.SinceUse + between * GameSession.Tick;
-        FigurePose? use = UseOf(player, since);
+        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since);
         FigureLook look = LookOf(player);
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
         bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
@@ -116,6 +119,12 @@ public sealed partial class Scene
             Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 ? 0 : FigureArt.Shadow,
         });
         if (use == null || player.Held.IsEmpty) return;
+        if (session.Angling.State is { } out_)
+        {
+            (RodFeet, RodUp) = (y, up);
+            AddRod(session, out_, look, pose, legs, between);
+            return;
+        }
 
         // What is in the hand. A bow and a wand point where the player aims; a tool where its swing has got to.
         ushort item = player.Held.Item;

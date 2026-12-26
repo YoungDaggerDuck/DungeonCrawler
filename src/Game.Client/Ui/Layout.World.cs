@@ -18,7 +18,8 @@ public sealed partial class Layout
     /// </summary>
     public bool Covers(Rect r, Open open)
     {
-        if ((open & Open.Paused) != 0) return false;
+        // The world stands still behind the pause menu and the map.
+        if ((open & (Open.Paused | Open.Map)) != 0) return false;
         if (Hearts.Intersects(r) || Droplets.Intersects(r) || PlaceName.Intersects(r) || (!NotesWait(open) && Notes.Intersects(r))) return true;
         if ((open & Open.Chat) != 0 && (ChatLog.Intersects(r) || ChatField.Intersects(r))) return true;
         if ((open & Open.Crafting) != 0 && (CraftingPanel.Intersects(r) || CraftingGap.Intersects(r))) return true;

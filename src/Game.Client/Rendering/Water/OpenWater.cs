@@ -4,6 +4,7 @@
 //   OpenWater.Paint.cs   a frame of it: its bottom and what lies in it, bent by its waves, and the glints on them
 //   OpenWater.Fish.cs    the fish in it
 //   OpenWater.Koi.cs     the koi of a pond that has them
+//   OpenWater.Shade.cs   what somebody fishes for
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
 // Its surface is a real one (WaterSurface). Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. A clear one is painted from its bottom up (LivingLook.Tints); any other keeps the picture the

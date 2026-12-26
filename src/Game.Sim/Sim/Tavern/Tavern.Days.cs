@@ -16,6 +16,9 @@ public sealed partial class Tavern
     /// <summary>How many days nobody comes back for who has just left.</summary>
     public const int AwayAtLeast = 2;
 
+    /// <summary>From which hour of the day a neighbour is there who is wanted for an errand (decision 0156).</summary>
+    public const double WantedFrom = 10.5;
+
     // The beds: those of the house, by who sleeps in each, and those that are let, the first of two where two share one.
     static readonly (Folk Who, int Spot)[] houseBeds = [(Folk.Holger, Beds("bed-10")), (Folk.Berit, Beds("bed-11")), (Folk.Liv, Beds("bed-12")), (Folk.Ebbe, Beds("bed-5"))];
     static readonly int[] let = [.. Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(static k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bed && k != Beds("bed-4") && !houseBeds.Any(b => b.Spot == k) && !(k > 0 && Together(k - 1, k)))];
@@ -46,7 +49,7 @@ public sealed partial class Tavern
     }
 
     /// <summary>True while somebody ought to be there, unless they walk with the player: the house always, a neighbour on the evenings that are theirs, a traveller while they have a bed and are not out for the day.</summary>
-    public bool Due(TavernState st, Folk who, double hours) => !Walks(who) && Home(st, who, hours);
+    public bool Due(TavernState st, Folk who, double hours) => !Walks(who) && !s.Errands.IsOut(who) && Home(st, who, hours);
 
     // The same, whether or not they walk with the player.
     bool Home(TavernState st, Folk who, double hours)
@@ -58,6 +61,8 @@ public sealed partial class Tavern
             case FolkSort.House: return true;
             case FolkSort.Stranger: return hours >= st.StrangerBack || hours < st.StrangerStays;
             case FolkSort.Regular:
+                // Somebody who has something to ask, or waits for something, is there from the late morning on, every day.
+                if (hours >= day * 24 + WantedFrom && hours < day * 24 + kind.Leaves && s.Errands.Wanted(who)) return true;
                 for (int d = day - 1; d <= day; d++)
                     if (Lot(st, who, d, 3) * 10 < kind.Evenings && hours >= d * 24 + kind.Comes + 1.2 * (Lot(st, who, d, 4) - 0.5) && hours < d * 24 + kind.Leaves + 1.4 * (Lot(st, who, d, 5) - 0.5)) return true;
                 return false;
@@ -65,7 +70,7 @@ public sealed partial class Tavern
                 if (Bed(st, who) is not { } stay || hours < stay.From || hours >= stay.Until) return false;
                 // Those who travel together are out together.
                 Folk asks = kind.With != Folk.None && kind.With < who ? kind.With : who;
-                bool free = day * 24 + 9 > stay.From && (day + 1) * 24 < stay.Until;
+                bool free = day * 24 + 9 > stay.From && (day + 1) * 24 < stay.Until && !s.Errands.Wanted(who);
                 return !(free && Lot(st, asks, day, 6) * 10 < kind.Out && hours >= day * 24 + 9.4 + 1.2 * Lot(st, asks, day, 7) && hours < day * 24 + 15.8 + 2.2 * Lot(st, asks, day, 8));
         }
     }
@@ -105,7 +110,41 @@ public sealed partial class Tavern
             for (int k = 0; k < let.Length; k++)
                 if (Free(st, let[k], noon) && st.Chance.Chance(0.96)) Take(st, let[k], noon, false);
         }
-        if (s.TickNo % 30 == 0 || st.People.Count == 0) Arrive(st, hours);
+        if (s.TickNo % 30 == 0 || st.People.Count == 0)
+        {
+            Lodge(st, hours);
+            Arrive(st, hours);
+        }
+    }
+
+    // A traveller whose errand has begun, or could, is not to be waited for: they have a bed, and keep it for as long as they are wanted. If all are taken, whoever leaves first leaves today.
+    void Lodge(TavernState st, double hours)
+    {
+        foreach (ErrandState line in s.Errands.Each)
+        {
+            Folk who = line.Line.Who;
+            if (Folks.Of(who).Sort != FolkSort.Traveller || Walks(who) || !s.Errands.Wanted(who)) continue;
+            int at = st.Stays.FindIndex(stay => stay.Who == who);
+            if (at >= 0 && st.Stays[at].From <= hours && st.Stays[at].Until > hours + 6) continue;
+            if (at >= 0 && st.Stays[at].Until > hours)
+            {
+                st.Stays[at] = st.Stays[at] with { From = Math.Min(st.Stays[at].From, hours), Until = Math.Max(st.Stays[at].Until, hours + 30) };
+                continue;
+            }
+            int bed = -1, soonest = -1;
+            for (int k = 0; k < let.Length && bed < 0; k++)
+                if (!Double(let[k]) && Free(st, let[k], hours)) bed = let[k];
+            for (int k = 0; k < st.Stays.Count && bed < 0; k++)
+                if (!Double(st.Stays[k].Bed) && Folks.Of(st.Stays[k].Who).With == Folk.None && !s.Errands.Wanted(st.Stays[k].Who) && !Walks(st.Stays[k].Who) && (soonest < 0 || st.Stays[k].Until < st.Stays[soonest].Until)) soonest = k;
+            if (bed < 0 && soonest < 0) continue;
+            if (bed < 0)
+            {
+                bed = st.Stays[soonest].Bed;
+                st.Stays[soonest] = st.Stays[soonest] with { Until = Math.Min(st.Stays[soonest].Until, hours) };
+            }
+            st.Stays.RemoveAll(stay => stay.Who == who);
+            st.Stays.Add(new Stay(who, hours, hours + 30, bed));
+        }
     }
 
     static bool Free(TavernState st, int bed, double hours)

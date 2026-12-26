@@ -22,7 +22,7 @@ public static partial class SlimeArt
     sealed partial class Easel(Sort sort, int wide, int high, Facing facing, SlimeMood mood, int t, Foot foot, SlimePose? leap)
     {
         // The picture as it is painted, and where the ground under the slime's middle is on it.
-        const int Wide = 52, High = 46, OX = 26, OY = 44;
+        const int Wide = 72, High = 70, OX = 36, OY = 68;
 
         readonly PixelCanvas colour = new(Wide, High);
         readonly PixelCanvas glow = new(Wide, High);

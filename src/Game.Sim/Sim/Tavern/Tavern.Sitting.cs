@@ -101,12 +101,15 @@ public sealed partial class Tavern
 
     static bool Nothing(TavernServed before) => before is TavernServed.None or TavernServed.EmptyMug or TavernServed.EmptyPlate;
 
+    /// <summary>True from the evening on which Berit has put perch in her soup.</summary>
+    public bool Soup => s.Errands["birger"].Past("soup");
+
     // They take of what stands before them.
     bool Takes(TavernState st)
     {
         TavernVisit you = st.You;
         if (you.Seat < 0 || you.TakesFor >= 0 || Nothing(you.Before)) return false;
-        TavernDish? dish = TavernDish.Of(you.Before == TavernServed.HalfMug ? TavernServed.Mug : you.Before);
+        TavernDish? dish = TavernDish.Of(you.Before == TavernServed.HalfMug ? TavernServed.Mug : you.Before, Soup);
         you.TakesFor = 0;
         you.Left--;
         s.Player.Mend((dish?.Health ?? 10) / TavernDish.Times);

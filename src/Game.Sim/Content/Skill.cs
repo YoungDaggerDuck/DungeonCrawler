@@ -11,4 +11,7 @@ public enum Skill
 
     /// <summary>Making things (decision 0036): a level lets a station stand farther off. It locks nothing.</summary>
     Crafting,
+
+    /// <summary>Fishing (decision 0157): a level makes the line hold more, and something come sooner.</summary>
+    Fishing,
 }

@@ -19,7 +19,8 @@ public sealed partial class Tavern
     public const int PinsAfter = 480;
 
     /// <summary>The notes there are, those the player has taken on among them.</summary>
-    public IReadOnlyList<TavernNote> Notes => State?.Notes ?? [];
+    public IReadOnlyList<TavernNote> Notes => State is { } st ? st.Notes : none;
+    static readonly TavernNote[] none = [];   // asked for each frame, wherever one is
 
     /// <summary>True while the player reads the board.</summary>
     public bool Reading => State is { You.Page: TavernPage.Board };
@@ -88,8 +89,14 @@ public sealed partial class Tavern
         return false;
     }
 
+    /// <summary>The nearest place of a kind to the tavern, by its structure's name, and one that has a tile of a kind if that is said; nothing if there is none near enough, or the tavern is not found yet.</summary>
+    public Laid? Lies(string name, ushort with = Tiles.None) => State is { } st ? Lies(st, name, out _, with) : null;
+
+    /// <summary>What a note the player has taken on asks for, as the corner of the screen shows it.</summary>
+    public Pledge PledgeOf(TavernNote note) => new(note.Wish.Title, note.Wish.Kind switch { TavernWishKind.Bring => ErrandKind.Bring, TavernWishKind.Slay => ErrandKind.Slay, _ => ErrandKind.Visit }, note.Wish.What, Has(note), note.Count, TakenBy(note), note.At, Ready(note), note.Wish.Who);
+
     // The nearest place of a kind to the tavern, of all that generation has laid: nothing if none is near enough to send anybody to. Looked for outwards plot by plot, so that no more of the world is planned for it than must be.
-    Laid? Lies(TavernState st, string name, out int far)
+    Laid? Lies(TavernState st, string name, out int far, ushort with = Tiles.None)
     {
         far = 0;
         if (s.Generation?.Plan is not { } plan) return null;
@@ -118,6 +125,7 @@ public sealed partial class Tavern
             if (laid.Kind != kind) return;
             long dx = laid.Go.X - cx, dy = laid.Go.Y - cy, d = dx * dx + dy * dy;
             if (d >= least && !(best == null && d == least)) return;
+            if (with != Tiles.None && !laid.Has(with)) return;
             (least, best) = (d, laid);
         }
     }
@@ -174,7 +182,7 @@ public sealed partial class Tavern
         (tie.Helped, tie.HelpedOn) = (tie.Helped + 1, DayNo);
         you.Says = you.With == note.Wish.Who ? note.Wish.Thanks : One(st, TavernWishes.Kept);
         // What they give with it comes to the hand when the talk is over, so that it can be looked at.
-        if (note.Wish.Gift.Length > 0) (you.Gift, you.Gifts) = (Items.Named(note.Wish.Gift)!.Id, note.Wish.Gifts);
+        if (note.Wish.Gift.Length > 0) you.Gives.Add((Items.Named(note.Wish.Gift)!.Id, note.Wish.Gifts));
         st.Notes.Remove(note);
     }
 

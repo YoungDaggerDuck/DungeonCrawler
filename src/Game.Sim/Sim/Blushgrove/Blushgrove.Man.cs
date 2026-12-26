@@ -12,7 +12,7 @@ namespace Game.Sim;
 public sealed partial class Blushgrove
 {
     /// <summary>How fast he walks, in pixels a second; how long he thinks before he goes; how many leaves a cup takes; how long he pours; how long after the cup he thinks of the hat.</summary>
-    public const double ManSpeed = 34, ThinksFor = 2.4, PoursFor = 2.3, HatAfter = 1.2;
+    public const double ManSpeed = 34, ThinksFor = 2.4, PoursFor = 2.3, HatAfter = 1.2, ReadsFor = 3.4;
     public const int LeavesForACup = 4;
 
     /// <summary>How much health a cup gives back.</summary>
@@ -78,8 +78,9 @@ public sealed partial class Blushgrove
         }
         if (st.Tea == 0 || st.Man != GroveSeat.Counter || ManWalks(st)) return;
         double before = st.TeaFor;
-        if (st.Tea == 1 && before == 0) Tell(GroveMoment.Pours, ManAt(st).X, ManAt(st).Y);
         st.TeaFor += dt;
+        // (Below 0 he still reads: MeetMan.)
+        if (st.Tea == 1 && before <= 0 && st.TeaFor > 0) Tell(GroveMoment.Pours, ManAt(st).X, ManAt(st).Y);
         if (st.Tea == 1 && st.TeaFor >= PoursFor)
         {
             (double x, double y) = Pixel(st, BlushgrovePlan.Cup);
@@ -112,6 +113,16 @@ public sealed partial class Blushgrove
             st.Gave |= Hat;
             (double hx, double hy) = Pixel(st, BlushgrovePlan.Cup);
             s.Giving.Give(Items.BlossomHat, hx + 8, hy + 2);
+            return;
+        }
+        if (st.Man != GroveSeat.Gate && !ManWalks(st) && st.Tea == 0 && !Party(st) && s.Player.Bag.CountInSlots(Items.OldLetter) > 0)
+        {
+            // A letter that is sixty years late (decision 0158): he reads it, twice; and then he puts the kettle on, and asks for no leaves.
+            s.Player.Bag.TakeOut(Items.OldLetter, 1, s.Player.Slot);
+            (st.Tea, st.TeaFor) = (1, -ReadsFor);
+            Think(st, GroveThought.Heart);
+            s.Note(new Note(NoteKind.Told, "He reads it. Then he reads it again."));
+            s.Errands.Did("letter");
             return;
         }
         if (st.Man != GroveSeat.Gate && st.Tea == 0 && !Party(st) && s.Player.Bag.CountInSlots(Items.TeaLeaves) >= LeavesForACup)

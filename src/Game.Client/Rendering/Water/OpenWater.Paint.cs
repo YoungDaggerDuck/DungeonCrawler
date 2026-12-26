@@ -31,6 +31,7 @@ public sealed partial class OpenWater
         }
         float t = (float)clock;
         Swim(t);
+        DrawShades();
         if (look.Surf) Swell(clock);
         foreach (ref readonly Mover m in movers) Pass(m);
         surface.Shape(ax, ay, bx, by, t, 0, 0, 0);

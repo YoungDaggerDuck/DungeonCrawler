@@ -38,10 +38,24 @@ public sealed partial class Interface
         // Asleep at the tavern: the light goes, and comes back of a morning.
         if (session.Tavern.State is { You.SleepsFor: >= 0 } inn) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(inn.You.SleepsFor))));
 
+        // Behind the map nothing else of the interface is shown (Interface.Map.cs), but the pause menu over it.
+        if (MapOpen)
+        {
+            map ??= new MapView(art);
+            (book ??= new BookView(art)).Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: true, flowers: Pages((int)BookPage.Flowers));
+            if (Page == BookPage.Map) map.Draw(painter, lettering, layout, session, Pledges, MapAt, PadLast ? null : mouse, Rendering.Scene.LookOf(player), Clock);
+            else book.Draw(painter, lettering, layout, session, Page, bookChosen, PadLast ? null : mouse, Clock);
+            book.Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: false, flowers: Pages((int)BookPage.Flowers));
+            if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
+            DrawPointer();
+            return;
+        }
+
         VitalsView.Draw(painter, art, layout, player);
+        MealsView.Draw(painter, lettering, art, layout, player, Clock);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
         if (layout.FriendShown) FriendView.Draw(painter, lettering, art, layout, session, Clock);
-        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Clock);
+        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Pledges[..layout.PromisesShown]);
         double noticeBottom = layout.NoticeBottom(Open);
         PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
         NoticeView.Draw(painter, lettering, layout, notices, noticeBottom, PlaceNameView.Drawn(layout, Place, noticeBottom) ? layout.PlaceName.Bottom : layout.Notices.Y);
@@ -95,8 +109,11 @@ public sealed partial class Interface
             painter.DrawImage(art.Interface(InterfacePicture.Focus), slot.X - 2 * s, slot.Y - 2 * s, InterfaceArt.FocusSide * s, InterfaceArt.FocusSide * s);
         }
         if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
-        if (drawPointer && !PadLast)
+        DrawPointer();
+
+        void DrawPointer()
         {
+            if (!drawPointer || PointerHidden) return;
             PixelCanvas arrow = art.Interface(InterfacePicture.Pointer);
             painter.DrawImage(arrow, mouse.X, mouse.Y, arrow.Width * s, arrow.Height * s);
         }

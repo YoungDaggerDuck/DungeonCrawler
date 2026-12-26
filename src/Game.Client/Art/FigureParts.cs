@@ -15,7 +15,7 @@ public sealed class FigureParts
     const int Wide = 56, High = 60, FeetX = 28, FeetY = 50;
 
     // What there is of each part, of poses and of sides, as the script writes them.
-    const int Legs = 3, Bodies = 4, Heads = 5, Backs = 1, Under = Legs + Bodies + Heads + Backs, Kinds = Under + Bodies, Ways = 4, Tones = 7, None = 0xFFFF;
+    const int Legs = 4, Bodies = 4, Heads = 7, Backs = 1, Under = Legs + Bodies + Heads + Backs, Kinds = Under + Bodies, Ways = 4, Tones = 7, None = 0xFFFF;
 
     readonly record struct Piece(int Left, int Top, int Wide, int High, int At);
 

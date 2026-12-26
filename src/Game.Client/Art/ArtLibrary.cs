@@ -217,7 +217,7 @@ public sealed class ArtLibrary
     {
         if (!large.TryGetValue(item, out PixelCanvas? picture))
         {
-            large[item] = picture = ItemArt.Large(item);
+            large[item] = picture = FishArt.Item(item, true) ?? FlowerArt.Item(item, true) ?? ItemArt.Large(item);
             Painted++;
         }
         times = picture == null ? 2 : 1;
@@ -268,6 +268,26 @@ public sealed class ArtLibrary
     /// <summary>The tavern's notice board and what hangs on it (BoardPictures.cs).</summary>
     public BoardPictures Board => board ??= new BoardPictures();
     BoardPictures? board;
+
+    /// <summary>The signs of what a good meal does (MealArt.cs, decision 0157).</summary>
+    public MealArt Meals => meals ??= new MealArt();
+    MealArt? meals;
+
+    /// <summary>The fish and the small things of fishing (FishArt.cs, decision 0157).</summary>
+    public FishArt Fish => fish ??= new FishArt();
+
+    /// <summary>The flowers of the green book (FlowerArt.cs).</summary>
+    public FlowerArt Herbal => herbal ??= new FlowerArt();
+    FlowerArt? herbal;
+    FishArt? fish;
+
+    /// <summary>One of the small pictures on the player's map, by its name (MapArt.cs, decision 0155).</summary>
+    public PixelCanvas MapPicture(string name)
+    {
+        if (!mapPictures.TryGetValue(name, out PixelCanvas? picture)) mapPictures[name] = picture = MapArt.Paint(name);
+        return picture;
+    }
+    readonly Dictionary<string, PixelCanvas> mapPictures = [];
 
     /// <summary>A needle that points one of sixteen ways, 0 up and on clockwise (CompassArt.cs).</summary>
     public PixelCanvas Compass(int way) => compasses[way & 15] ??= CompassArt.Pointing(way & 15);

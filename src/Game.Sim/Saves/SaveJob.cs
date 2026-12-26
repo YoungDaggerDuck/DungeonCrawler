@@ -35,6 +35,9 @@ public sealed class SaveJob(int save, byte[] world)
     /// <summary>The regions to write, in order of place.</summary>
     public List<Region> Regions { get; } = [];
 
+    /// <summary>The player's map, whole, if something new is on it since the last save (ChartFile.cs, decision 0155): sheets that no longer change.</summary>
+    public IReadOnlyList<(int Cx, int Cy, ushort[] Kinds)>? Chart { get; set; }
+
     /// <summary>How many chunks this save writes.</summary>
     public int ChunkCount => Regions.Sum(r => r.Chunks.Count);
 }

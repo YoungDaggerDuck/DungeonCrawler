@@ -26,4 +26,7 @@ public enum Open
 
     /// <summary>The tavern's notice board (decision 0147).</summary>
     Board = 128,
+
+    /// <summary>The player's map (decision 0155), over the whole window: the world stands still behind it.</summary>
+    Map = 256,
 }

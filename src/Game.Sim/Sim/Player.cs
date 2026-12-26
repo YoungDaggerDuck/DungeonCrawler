@@ -54,6 +54,9 @@ public sealed partial class Player : Being
     // boards it stood on.
     bool heldFloor;
 
+    // True once the last of what was in the hand when that hold began is used up: the rest of the hold does nothing, or a bare hand would pick up again what was just set down.
+    bool heldSpent;
+
     /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
     public Bag Bag { get; } = new();
 
@@ -84,6 +87,10 @@ public sealed partial class Player : Being
     /// <summary>How many hearts have been given for good beside those of a new player.</summary>
     public int HeartsGiven { get; private set; }
 
+    /// <summary>For how long after a blow nothing mends by itself, and every how many seconds it does then (ItemKind.Mends); and how long it is yet.</summary>
+    public const double SoreFor = 6, MendsAfter = 1.5;
+    public double Sore { get; private set; }
+
     // How long the set worn has been mending since it last gave health back.
     double mending;
 
@@ -92,6 +99,13 @@ public sealed partial class Player : Being
 
     /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
     public double Quick { get; private set; }
+
+    /// <summary>What the last good meal does for them, and for how much longer (decision 0157).</summary>
+    public MealKind Meal { get; private set; }
+    public double MealFor { get; private set; }
+
+    /// <summary>True while the last meal does something.</summary>
+    public bool Ate(MealKind what) => MealFor > 0 && Meals.Does(Meal, what);
 
     /// <summary>They have eaten well: for so many seconds at least.</summary>
     public void Feed(double seconds) => Fed = Math.Max(Fed, seconds);
@@ -121,8 +135,8 @@ public sealed partial class Player : Being
     /// <summary>The level of a skill, from its experience.</summary>
     public int LevelIn(Skill skill) => Skills.LevelOf(experience[(int)skill]);
 
-    /// <summary>What a skill's level gives now, as a multiplier.</summary>
-    public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill));
+    /// <summary>What a skill's level gives now, as a multiplier, and the last meal with it.</summary>
+    public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill)) * (skill switch { Skill.Digging => Ate(MealKind.Digs), Skill.Melee or Skill.Ranged => Ate(MealKind.Blows), _ => false } ? 1 + Meals.Harder : 1);
 
     /// <summary>Gives experience in a skill; a level gained is told as a note, and heard.</summary>
     public void Train(Skill skill, int amount)
@@ -162,8 +176,8 @@ public sealed partial class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
-            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick,
+            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, HeldSpent = heldSpent,
+            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
         };
     }
@@ -182,7 +196,7 @@ public sealed partial class Player : Being
         HeartsGiven = Math.Clamp(state.Hearts, 0, MostGiven);
         MaxHealth = Math.Max(MaxHealth, MostHealth + HeartsGiven * PerHeart);
         mending = state.Mending;
-        (Fed, Quick) = (state.Fed, state.Quick);
+        (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
@@ -194,7 +208,7 @@ public sealed partial class Player : Being
         for (int i = 0; i < experience.Length; i++)
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
-        (heldSince, heldFloor, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.SwallowedBy);
+        (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
         Airborne = IsRavens;
     }
@@ -254,17 +268,23 @@ public sealed partial class Player : Being
 
     public override void WasHit(in Hit hit)
     {
+        Sore = SoreFor;
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, SwallowedBy) = (0, false, false, null, null, null, false, 0);
+        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, heldSpent, SwallowedBy) = (0, false, false, null, null, null, false, false, 0);
         Deaths++;
+        Sore = 0;
+        s.Angling.LetGo();
+        MealFor = 0;
     }
 
     public void Step(in PlayerInput input, double dt)
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
-        Armour = Bag.Armour; // what is worn now, the orders of this tick carried out
+        Armour = Bag.Armour + (Ate(MealKind.Stout) ? Meals.Armour : 0); // what is worn now, the orders of this tick carried out
         (double sooner, double faster, _) = Bag.Gives;
+        if (Ate(MealKind.Glow)) sooner += Meals.GlowSooner;
+        if (Ate(MealKind.Strides)) faster += Meals.Faster;
         Glow = Math.Min(GlowStore.Most, Glow + GlowStore.RefillPerSecond * (1 + sooner) * dt);
         StepHits(dt);
         // A set worn whole gives health back, a little at a time; what is not needed is not saved up.
@@ -277,8 +297,25 @@ public sealed partial class Player : Being
                 Mend(set.Mends);
             }
         }
+        // And so does what mends by itself, once nothing has struck its wearer for a while.
+        else if (Sore <= 0 && Alive && Health < MaxHealth && Bag.Mends is > 0 and var mends)
+        {
+            mending += dt;
+            if (mending >= MendsAfter - dt / 2)
+            {
+                mending = 0;
+                Mend(mends);
+            }
+        }
         else mending = 0;
+        Sore = Math.Max(0, Sore - dt);
         if (Quick > 0) Quick = Math.Max(0, Quick - dt);
+        if (MealFor > 0 && Alive)
+        {
+            double was = MealFor;
+            MealFor = Math.Max(0, MealFor - dt);
+            if (Meals.Does(Meal, MealKind.Mends) && Math.Floor(was / Meals.MendsEvery) != Math.Floor(MealFor / Meals.MendsEvery)) Mend(PerHeart);
+        }
         if (Fed > 0 && Alive)
         {
             double was = Fed;
@@ -289,7 +326,7 @@ public sealed partial class Player : Being
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
             // with it: a button held through waking begins a new one.
-            (heldSince, heldFloor) = (null, false);
+            (heldSince, heldFloor, heldSpent) = (null, false, false);
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
@@ -309,13 +346,14 @@ public sealed partial class Player : Being
         // A hold of use begins on the first tick it is seen, and ends when it is let go: what it kept off, the next may strike.
         bool holdBegins = input.UseHeld && heldSince == null;
         heldSince = input.UseHeld ? heldSince ?? s.TickNo : null;
+        heldSpent &= input.UseHeld;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
-        // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, or talks with somebody.
-        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds;
+        // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, talks with somebody, or has a line in the water.
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
         // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
         if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
@@ -331,7 +369,12 @@ public sealed partial class Player : Being
         // never 22 by the last bit of a sum.
         Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
         SinceUse += dt;
-        if (input.UseHeld && Wait == 0 && s.Giving.Now == null && !IsRavens) Use(input, tx, ty);
+        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens)
+        {
+            bool had = !Held.IsEmpty;
+            Use(input, tx, ty);
+            heldSpent = had && Held.IsEmpty;
+        }
 
         // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
         if (swing is { } begun)
@@ -385,6 +428,12 @@ public sealed partial class Player : Being
             if (heldSince == s.TickNo && s.Blushgrove.Use(what)) Used(0.35, what.X - Body.X, what.Y - Body.Y);
             return;
         }
+        // Whatever an errand has put out in the world, the same (decision 0158).
+        if (s.Wild.Pointed(input.AimX, input.AimY) is { } wild)
+        {
+            if (heldSince == s.TickNo && s.Wild.Use(wild)) Used(0.35, wild.X - Body.X, wild.Y - Body.Y);
+            return;
+        }
         // And somebody or something at the tavern, the same (decision 0145). Whoever sits there or talks does nothing else.
         if (s.Tavern.Pointed(input.AimX, input.AimY) is { } there)
         {
@@ -394,16 +443,32 @@ public sealed partial class Player : Being
         if (s.Tavern.Holds) return;
         // Whoever carries a flame has no hand free.
         if (s.Blushgrove.Flame) return;
+        // With a line in the water the hand is the line's (Angling.Step).
+        if (s.Angling.State != null) return;
         ItemKind held = Held.IsEmpty ? Items.Of(Items.None) : Items.Of(Held.Item);
         double dirX = input.AimX - Body.X, dirY = input.AimY - Body.Y;
-        // Drunk: once a press, and only when something is missing. What gives a heart for good is taken in at once.
-        if (held.Drinks > 0 || held.Hearts > 0 || held.Hurries > 0)
+        // A rod throws its line, once a press, if there is water where one points (decision 0157).
+        if (held.Rod > 0)
         {
-            if (heldSince != s.TickNo || SwallowedBy != 0 || (held.Drinks > 0 && Health >= MaxHealth) || (held.Hearts > 0 && HeartsGiven >= MostGiven)) return;
+            if (heldSince == s.TickNo && SwallowedBy == 0 && s.Angling.Throw(held, input.AimX, input.AimY)) Used(held.Swing, dirX, dirY);
+            return;
+        }
+        // What is to be grilled, over any fire that is pointed at.
+        if (held.Grills.Length > 0)
+        {
+            Grill(held, tx, ty, dirX, dirY);
+            return;
+        }
+        // Drunk: once a press, and only when something is missing. What gives a heart for good is taken in at once.
+        if (held.Drinks > 0 || held.Hearts > 0 || held.Hurries > 0 || held.Meal != MealKind.None)
+        {
+            bool mends = held.Drinks > 0 && Health < MaxHealth, hurries = held.Hurries > 0 && Quick < 30, does = held.Meal != MealKind.None && !(held.Meal == Meal && MealFor > 30), gives = held.Hearts > 0 && HeartsGiven < MostGiven;
+            if (heldSince != s.TickNo || SwallowedBy != 0 || !(mends || hurries || does || gives)) return;
             Bag.Take(Slot, 1);
             Mend(held.Drinks);
             Feed(held.Feeds);
             Quick = Math.Max(Quick, held.Hurries);
+            if (held.Meal != MealKind.None) (Meal, MealFor) = (held.Meal, held.MealFor);
             if (held.Hearts > 0) GiveHearts(held.Hearts);
             s.Sounds.At(held.Hearts > 0 ? Cues.HeartGiven : Cues.Drinks, Body.X, Body.Y);
             Used(held.Swing, dirX, dirY);
@@ -461,6 +526,30 @@ public sealed partial class Player : Being
         Used(held.Swing, dirX, dirY);
     }
 
+    /// <summary>How long something is held over a fire until it is done, in seconds.</summary>
+    public const double GrillTime = 1.1;
+
+    // Held over a fire within reach it is done in a moment: one at a time, and the next as long as use is held.
+    void Grill(ItemKind held, int tx, int ty, double dirX, double dirY)
+    {
+        if (Target == null || SwallowedBy != 0 || !Tiles.Of(s.World.GetTile(TileLayer.Object, tx, ty)).Fire || Items.Named(held.Grills) is not { } done) return;
+        if (Fishes.Named(held.Name) is { Spared: true } spared)
+        {
+            if (heldSince == s.TickNo) s.Note(new Note(NoteKind.Told, spared.Smiles ? "It smiles at you. You cannot do it" : "Not this one. There may never be another"));
+            return;
+        }
+        Bag.Take(Slot, 1);
+        if (Bag.Add(done.Id, 1) > 0) s.Drops.Spawn(done.Id, 1, Body.X, Body.Y);
+        s.Note(new Note(NoteKind.Made, Item: done.Id, Count: 1));
+        s.Sounds.At(Cues.Sizzles, (tx + 0.5) * World.TS, (ty + 0.5) * World.TS);
+        s.Errands.Did("grills");
+        Used(GrillTime, dirX, dirY);
+        Grilled = done.Id;
+    }
+
+    /// <summary>What they hold over a fire, or did last, if they have done nothing else since: the client shows it there for as long as it takes. It decides nothing.</summary>
+    public ushort Grilled { get; private set; }
+
     void Land(Swing begun)
     {
         swing = null;
@@ -505,6 +594,7 @@ public sealed partial class Player : Being
     {
         Wait = wait;
         SinceUse = 0;
+        Grilled = Items.None;
         if (towardsX != 0 || towardsY != 0) Heading = Towards(towardsX, towardsY, Heading);
     }
 

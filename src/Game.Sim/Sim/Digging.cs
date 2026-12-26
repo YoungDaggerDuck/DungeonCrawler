@@ -110,6 +110,7 @@ public sealed class Digging
         // What it leaves takes its place (a stump, chips: decision 0066; stems, a bare tree: 0076); the table's entry goes
         // with the tile.
         TileKind? left = Tiles.Named(kind.Leaves);
+        FishKind? swam = kind.Id == Tiles.FishBowl ? Bowls.In(s.World.GetState(layer, x, y)) : null;
         s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
         s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
@@ -117,6 +118,7 @@ public sealed class Digging
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
         foreach ((string held, int count) in kind.Holds)
             if (Items.Named(held) is { } inside) s.Drops.Burst(inside.Id, count, dx, dy);
+        if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
     }

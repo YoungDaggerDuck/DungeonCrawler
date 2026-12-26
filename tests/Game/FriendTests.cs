@@ -195,7 +195,8 @@ public static class FriendTests
                 int seat = Array.FindIndex(spots, q => q.Group == group && q.Sits && tavern.At(Array.IndexOf(spots, q)) == null);
                 if (seat < 0) continue;
                 play.Stand(spots[seat].FromX + 0.5, spots[seat].FromY + 0.5);
-                st.People.RemoveAll(g => g.Who == kind.Who);
+                // There is a seat for them too: where every one is taken they stand.
+                st.People.RemoveAll(g => g.Who == kind.Who || g.Spot >= 0 && spots[g.Spot].Group == group);
                 Friend f = play.Session.Company.Join(kind, play.Player.Body.X - 14, play.Player.Body.Y + 6, tavern.Hours + 48, 7);
                 play.Step(0.1);
                 string what = $"{kind.Who} at {group}";

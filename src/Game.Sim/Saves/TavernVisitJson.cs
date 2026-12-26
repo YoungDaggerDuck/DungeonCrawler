@@ -49,10 +49,23 @@ static class TavernVisitJson
             ThingsJson.Number(w, "thinks", dice.Thinks);
             w.WriteEndObject();
         }
-        if (you.Gift != Items.None)
+        if (you.Gives.Count > 0)
         {
-            w.WriteString("gift", Items.Of(you.Gift).Name);
-            w.WriteNumber("gifts", you.Gifts);
+            w.WriteStartArray("gives");
+            foreach ((ushort item, int count) in you.Gives)
+            {
+                w.WriteStartObject();
+                w.WriteString("item", Items.Of(item).Name);
+                w.WriteNumber("count", count);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
+        // What is told of an errand just now (decision 0156).
+        if (you.Page is TavernPage.Errand or TavernPage.Thanks)
+        {
+            w.WriteString("line", ErrandLines.All[you.Line].Name);
+            w.WriteNumber("leaf", you.Leaf);
         }
         w.WriteEndObject();
         w.WriteStartArray("ties");
@@ -84,19 +97,30 @@ static class TavernVisitJson
     {
         if (!f.Has("you")) return new TavernVisit();
         JsonFields g = f.Object("you");
-        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted", "gift", "gifts", "dice");
+        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted", "gives", "dice", "line", "leaf");
         int seat = g.Whole("seat", -1);
         Folk with = Folks.Named(g.Text("with", "None"));
         bool sits = seat >= 0 && seat < AmberhollowPlan.Spots.Length && (AmberhollowPlan.Spots[seat].Sits || seat == Tavern.Bedside), talks = with != Folk.None && TavernTalk.With(with) != null;
-        return new TavernVisit
+        var page = (TavernPage)Math.Clamp(g.Whole("page", 0), 0, (int)TavernPage.Thanks);
+        int line = Errands.IndexOf(g.Text("line", ""));
+        if (page is TavernPage.Errand or TavernPage.Thanks && line < 0) page = TavernPage.Talk;
+        var you = new TavernVisit
         {
             Seat = sits ? seat : -1, SeatFor = Math.Max(0, g.Number("seatFor", 0)), OutFor = sits ? g.Number("outFor", -1) : -1, FromX = g.Number("fromX", 0), FromY = g.Number("fromY", 0),
             Before = sits ? Served(g, "before") : TavernServed.None, Left = Math.Clamp(g.Whole("left", 0), 0, TavernDish.Times), TakesFor = g.Number("takesFor", -1),
             Ordered = Served(g, "ordered"), Waits = Math.Max(0, g.Number("waits", 0)), AskedFor = g.Number("askedFor", 0), Treated = g.Whole("treated", 0),
-            With = talks ? with : Folk.None, Page = (TavernPage)Math.Clamp(g.Whole("page", 0), 0, (int)TavernPage.Dice), Says = g.Text("says", ""), TalksFor = Math.Max(0, g.Number("talksFor", 0)), Stood = g.Has("stood") && g.Flag("stood", false),
+            With = talks ? with : Folk.None, Page = page, Line = Math.Max(0, line), Leaf = Math.Clamp(g.Whole("leaf", 0), 0, 9), Says = g.Text("says", ""), TalksFor = Math.Max(0, g.Number("talksFor", 0)), Stood = g.Has("stood") && g.Flag("stood", false),
             RoomUntil = Math.Max(0, g.Number("roomUntil", 0)), SleepsFor = sits ? g.Number("sleepsFor", -1) : -1, CheersFor = g.Number("cheersFor", 0), Patted = g.Whole("patted", 0),
-            Gift = Items.Named(g.Text("gift", ""))?.Id ?? Items.None, Gifts = Math.Clamp(g.Whole("gifts", 0), 0, 99), Dice = Dice(g, talks),
+            Dice = Dice(g, talks),
         };
+        if (g.Has("gives"))
+            foreach (JsonFields given in g.List("gives"))
+            {
+                given.OnlyKnown("item", "count");
+                if (Items.Named(given.Text("item", "")) is { } item) you.Gives.Add((item.Id, Math.Clamp(given.Whole("count", 1), 1, 99)));
+                else given.Notes.Lost($"{given.Where} was no item, and was left out");
+            }
+        return you;
     }
 
     // A game of dice under way, while its page is open; a number that cannot be is as near to it as one can be.

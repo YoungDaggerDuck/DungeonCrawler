@@ -25,6 +25,9 @@ public enum TavernAnswer
     /// <summary>A game of dice; for so many coins (TavernChoice.Index); and in it, to throw, and to keep what was thrown.</summary>
     Play, Stake, Throw, Keep,
 
+    /// <summary>To be told what they have on their mind; the next leaf of it; yes, and not now; what it was again; and that it is done (TavernChoice.Index: which line of errands; decision 0156).</summary>
+    Errand, On, Yes, Later, About, Hand,
+
     /// <summary>Back to all one can say; and goodbye.</summary>
     Back, Bye,
 }

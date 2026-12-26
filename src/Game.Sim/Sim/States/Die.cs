@@ -23,7 +23,7 @@ public static class Die
 
     // It comes apart (decision 0114): each part is thrown to a side of the blow that killed it, safe for a moment, so that one
     // stroke does not take them all, and goes for the player at once. A part roams if the whole did. Nothing is drawn.
-    static void Split(Mob mob, CreatureKind half, int into, GameSession s)
+    internal static void Split(Mob mob, CreatureKind half, int into, GameSession s)
     {
         double dx = mob.Body.X - s.Player.Body.X, dy = mob.Body.Y - s.Player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         (dx, dy) = far < 1e-6 ? (0, 1) : (dx / far, dy / far);

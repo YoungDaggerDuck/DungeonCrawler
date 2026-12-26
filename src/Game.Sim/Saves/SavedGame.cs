@@ -268,6 +268,16 @@ public static class SavedGame
         session.Dare.Resume(saved.Dare);
         session.Company.Resume(saved.Friend);
         session.Giving.Resume(saved.Given);
+        session.Angling.Resume(saved.Angling.Line);
+        session.Angling.Gain(saved.Angling.Tackle);
+        foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
+        foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
+        session.Herbal.Resume(saved.Flowers);
+        session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
+        // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
+        Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);
+        if (chart.Value is { } seen) session.Chart.Restore(seen);
+        if (chart.Problem != null) Tell(chart.Value != null ? "The map could not be read, so the one before it was opened." : "The map could not be read, and is begun again.", chart.Problem);
         // What the player held and no slot could take as it was read (decision 0034) is laid at their feet, once
         // the drops kept are back and the number the next one gets is known, so that no two drops share one.
         foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);
@@ -283,6 +293,7 @@ public static class SavedGame
             for (int i = px - Generation.AtOnce; i <= px + Generation.AtOnce; i++)
                 whole &= world.GetChunk(i, j) != null;
         if (!whole) session.Generation.EnsureAround(saved.Player.X, saved.Player.Y);
+        else session.Generation.PlanAround(saved.Player.X, saved.Player.Y);
 
         foreach (string problem in regions.Problems) Tell(problem, null);
         details.AddRange(regions.Details);

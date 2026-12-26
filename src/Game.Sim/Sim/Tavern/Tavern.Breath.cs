@@ -1,4 +1,4 @@
-// What is heard at the tavern with nobody doing anything (Tavern.cs is the hub): the great hearth and the fire in the yard, and crickets of an evening for whoever is out there. All by the clock, so that nothing of it is kept and nothing draws on anybody's chance. What
+// What is heard at the tavern with nobody doing anything (Tavern.cs is the hub): the great hearth and the fire in the yard, the Captain's bell as the sun goes down, once it hangs there, and crickets of an evening for whoever is out there. All by the clock, so that nothing of it is kept and nothing draws on anybody's chance. What
 // people say is the client's (decision 0143).
 
 using Engine;
@@ -13,8 +13,15 @@ public sealed partial class Tavern
     const double FiresEvery = 2.6, CricketsEvery = 0.9, Hears = 13;
     const int CricketsWithin = 8;
 
+    /// <summary>At what hour the bell of the Captain's ship is rung, once it hangs over the bar (decision 0156): as the sun goes down.</summary>
+    public const double BellRings = 19;
+
+    /// <summary>For how long it has been swinging since it was last struck, in seconds; −1 while it hangs still.</summary>
+    public double BellFor => s.Errands["birger"].Past("bell") && (Calendar.PlayedAt(Hours) - Calendar.PlayedAt(Math.Floor(Hours / 24) * 24 + BellRings)) is >= 0 and < 6 and var since ? since : -1;
+
     void Breathe(TavernState st, double dt)
     {
+        if (BellFor is >= 0 and var struck && struck < dt) s.Sounds.At(Cues.BellRung, st.X * TS + 484, st.Y * TS + 96);
         double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
         Comes(FiresEvery, 0.4, dt, Cues.FireCrackles, st, (AmberhollowPlan.Hearth.X + 0.5) * TS, AmberhollowPlan.Hearth.Y * TS);
         Comes(FiresEvery, 1.7, dt, Cues.FireCrackles, st, (AmberhollowPlan.Fire.X + 0.5) * TS, AmberhollowPlan.Fire.Y * TS);

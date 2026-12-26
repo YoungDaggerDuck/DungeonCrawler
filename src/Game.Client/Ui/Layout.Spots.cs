@@ -20,6 +20,8 @@ public sealed partial class Layout
             // The veil covers the whole window: nothing under it can be reached.
             return new Spot(SpotKind.Panel);
         }
+        // The map takes the pointer whole (Interface.Map.cs).
+        if ((open & Open.Map) != 0) return new Spot(SpotKind.Panel);
         if ((open & Open.Chat) != 0 && ChatField.Contains(x, y)) return new Spot(SpotKind.ChatField);
         if ((open & Open.Crafting) != 0)
         {

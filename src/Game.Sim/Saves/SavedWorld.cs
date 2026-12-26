@@ -61,6 +61,15 @@ public sealed record SavedWorld
     /// <summary>The Blushgrove, if somebody has been there (decision 0137), and what was being given to the player (decision 0138).</summary>
     public GroveState? Grove { get; init; }
 
+    /// <summary>The line in the water, if one is out, and what has been caught (decision 0157).</summary>
+    public SavedAngling Angling { get; init; } = SavedAngling.None;
+
+    /// <summary>The flowers of the green book that are out in the world (decision 0158).</summary>
+    public IReadOnlyList<FlowerState> Flowers { get; init; } = [];
+
+    /// <summary>The lines of errands that have been begun (decision 0156).</summary>
+    public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
+
     /// <summary>The tavern, if somebody has been there (decision 0141).</summary>
     public TavernState? Tavern { get; init; }
 
@@ -72,6 +81,9 @@ public sealed record SavedWorld
 
     /// <summary>What was being given to the player.</summary>
     public IReadOnlyList<Given> Given { get; init; } = [];
+
+    /// <summary>The places on the player's map, and the marks they have set on it (decision 0155).</summary>
+    public (List<ChartPlace> Places, List<(int X, int Y)> Marks) Chart { get; init; } = ([], []);
 
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
     public IReadOnlyList<Stir> Stirs { get; init; } = [];

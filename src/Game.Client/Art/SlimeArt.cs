@@ -32,7 +32,7 @@ public static partial class SlimeArt
     static Sort SortOf(ushort kind) => kind switch
     {
         Creatures.MossSlime => Sort.Moss,
-        Creatures.PetalSlime or Creatures.SmallPetalSlime => Sort.Petal,
+        Creatures.PetalSlime or Creatures.SmallPetalSlime or Creatures.PetalQueen => Sort.Petal,
         Creatures.PuddleSlime => Sort.Puddle,
         Creatures.EmberSlime => Sort.Ember,
         Creatures.BoneSlime => Sort.Bone,
@@ -52,13 +52,16 @@ public static partial class SlimeArt
 
     static bool IsSmall(ushort kind) => kind == Creatures.SmallPetalSlime;
 
+    // The queen of the petal slimes (decision 0158): one of her own kind, nearly twice as broad, with the petal that is her crown and a face to go with it (SlimeArt.Queen.cs).
+    static bool IsQueen(ushort kind) => kind == Creatures.PetalQueen;
+
     /// <summary>
     /// How wide and high a slime's body is in a pose, in pixels. A small one's body gives by less.
     /// </summary>
     public static (int Wide, int High) SizeOf(ushort kind, SlimePose pose, bool sideways)
     {
-        (int w, int h) = IsSmall(kind) ? (12, 9) : (16, 13);
-        double give = IsSmall(kind) ? 0.7 : 1;
+        (int w, int h) = IsSmall(kind) ? (12, 9) : IsQueen(kind) ? (34, 23) : (16, 13);
+        double give = IsSmall(kind) ? 0.7 : IsQueen(kind) ? 1.6 : 1;
         int By(double d) => (int)Math.Round(d * give);
         return pose switch
         {
@@ -101,10 +104,14 @@ public static partial class SlimeArt
         {
             SlimePose.Launch or SlimePose.Rise => Foot.Drop,
             _ => Foot.Dome,
-        }, facing == Facing.Side && (pose is SlimePose.Launch or SlimePose.Rise or SlimePose.Fall) ? pose : null);
+        }, facing == Facing.Side && !IsQueen(kind) && (pose is SlimePose.Launch or SlimePose.Rise or SlimePose.Fall) ? pose : null);
         easel.PaintBody();
-        easel.PaintCarried();
-        easel.PaintFace();
+        if (IsQueen(kind)) easel.PaintQueen();
+        else
+        {
+            easel.PaintCarried();
+            easel.PaintFace();
+        }
         return easel.Done(Math.Max(6, wide + 1));
     }
 }

@@ -2,4 +2,4 @@
 
 namespace Game.Art;
 
-public enum TalkIcon { Say, Mug, Bed, Cheers, Coin, Sword, Note, Door, Back, Heart, Moon, Map, SmallCoin, Cup, Bowl, Slice, Tick, SmallHeart, SmallHalf, SmallEmpty, Die, Pegs }
+public enum TalkIcon { Say, Mug, Bed, Cheers, Coin, Sword, Note, Door, Back, Heart, Moon, Map, SmallCoin, Cup, Bowl, Slice, Tick, SmallHeart, SmallHalf, SmallEmpty, Die, Pegs, Errand }

@@ -75,6 +75,20 @@ public sealed class Generation
         for (int j = cy - Around; j <= cy + Around; j++)
             for (int i = cx - Around; i <= cx + Around; i++)
                 if (s.World.GetChunk(i, j) == null) Make(i, j);
+        PlanAround(x, y);
+    }
+
+    /// <summary>
+    /// Plans every plot that touches a chunk near a place, for the start of a game too: a saved world's chunks come back without their plots having been asked for, and whoever asks the plan what lies here (the map
+    /// does, as one walks) is to find it planned, as in a world made just now, and not to plan it in the middle of a tick.
+    /// </summary>
+    public void PlanAround(double x, double y)
+    {
+        if (Plan == null) return;
+        (int cx, int cy) = Keeping.ChunkOf(x, y);
+        ((int px0, int py0, _, _), (_, _, int px1, int py1)) = (Plots.For(cx - Around, cy - Around), Plots.For(cx + Around, cy + Around));
+        for (int py = py0; py <= py1; py++)
+            for (int px = px0; px <= px1; px++) Plan.Plots.At(px, py);
     }
 
     /// <summary>One tick: the world is there round the player before anything else happens in it.</summary>
@@ -123,14 +137,16 @@ public sealed class Generation
     // plans it then. So what is planned ahead changes how long a tick takes, never what a tick does.
     void PlanPlotsAhead()
     {
-        for (int planned = 0; planned < PlotsPerTick && plotsAhead.Count > 0;)
+        int planned = 0;
+        while (planned < PlotsPerTick && plotsAhead.Count > 0)
         {
             (int px, int py) = plotsAhead.Dequeue();
             if (Plan!.Plots.Has(px, py)) continue;
             Plan.Plots.At(px, py);
             planned++;
         }
-        if (plotsAhead.Count == 0 && s.TickNo % 2 == 0) Foresee();
+        // Never beside others in the same tick: those it asked for wait for a tick with nothing else to plan.
+        if (planned == 0 && plotsAhead.Count == 0 && s.TickNo % 2 == 0) Foresee();
     }
 
     /// <summary>Asks for the plots round one to be planned, one every other tick and only when no chunk waits for one: for whoever will look for something there soon. It changes how long a tick takes, never what a tick does.</summary>

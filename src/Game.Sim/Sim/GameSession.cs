@@ -79,8 +79,26 @@ public sealed class GameSession
     /// <summary>Whoever walks with the player for some days (decision 0148).</summary>
     public Company Company { get; }
 
+    /// <summary>The line in the water, and the fish that have been caught (decision 0157).</summary>
+    public Angling Angling { get; }
+
+    /// <summary>What people have asked the player to do, one thing after another (decision 0156).</summary>
+    public Errands Errands { get; }
+
+    /// <summary>The flowers of the green book, out in the world while they are asked for (decision 0158).</summary>
+    public Herbal Herbal { get; }
+
+    /// <summary>What stands out in the world for the player to use because of an errand (decision 0158).</summary>
+    public Wild Wild { get; }
+
+    /// <summary>Fish bowls that stand about, and what swims in them (decision 0159).</summary>
+    public Bowls Bowls { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
+
+    /// <summary>What the player has seen of the world: their map (decision 0155).</summary>
+    public Chart Chart { get; }
 
     public Generation Generation { get; }
     public Keeping Keeping { get; }
@@ -152,6 +170,12 @@ public sealed class GameSession
         Dare = new Dare(this);
         Company = new Company(this);
         Giving = new Giving(this);
+        Angling = new Angling(this);
+        Errands = new Errands(this);
+        Herbal = new Herbal(this);
+        Wild = new Wild(this);
+        Bowls = new Bowls(this);
+        Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
@@ -176,6 +200,7 @@ public sealed class GameSession
         Orders.Step();       // what the interface asked for, before the player acts on what they hold
         Fighting.Gather();   // what can be hit this tick, and where
         PlayerInput input = StillWhilePassing(dt);
+        Chart.Step();        // what the player sees from where they stand goes on to their map
         Doors.Step(input);   // what the player walks up to opens before they reach it
         Player.Step(input, dt);
         Mobs.Step(dt);
@@ -186,6 +211,10 @@ public sealed class GameSession
         Blushgrove.Step(input, dt); // and all that is done in the Blushgrove
         Tavern.Step(input, dt); // and everybody at the Sleepy Mole
         Dare.Step(dt);       // the Stranger, if somebody has sat down across from him
+        Angling.Step(input, dt); // the line in the water
+        Errands.Step();      // what the player has said they will do for somebody
+        Herbal.Step(dt);     // the flowers they look for, if they do
+        Wild.Step(input);    // and E on whatever stands there for them
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -240,6 +269,9 @@ public sealed class GameSession
         h = Dare.Mixed(h);
         h = Company.Mixed(h);
         h = Giving.Mixed(h);
+        h = Angling.Mixed(h);
+        h = Errands.Mixed(h);
+        h = Herbal.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

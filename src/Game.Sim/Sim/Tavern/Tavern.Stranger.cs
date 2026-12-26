@@ -105,7 +105,8 @@ public sealed partial class Tavern
         TavernVisit you = st.You;
         if (!st.Cloaked)
         {
-            (st.Cloaked, you.Gift, you.Gifts) = (true, Items.RavenCloak, 1);
+            st.Cloaked = true;
+            you.Gives.Add((Items.RavenCloak, 1));
             return TavernTalk.With(Folk.Stranger)!.Meets;
         }
         return One(st, TavernTalk.With(Folk.Stranger)!.Greets);

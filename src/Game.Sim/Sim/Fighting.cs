@@ -124,7 +124,7 @@ public sealed class Fighting(GameSession s)
         if (!target.Alive || target.Airborne || target.SafeFor > 0) return false;
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
 
-        double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1);
+        double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
         target.Health = Math.Max(0, target.Health - harm);
         // Chance is asked only where something is worn that asks for it, so that nobody else's luck turns on it.
@@ -143,7 +143,18 @@ public sealed class Fighting(GameSession s)
 
         s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));
-        if (!target.Alive && target is Mob fallen && hit.By?.Side == Side.Player) s.Tavern.Fell(fallen.Kind);
+        if (!target.Alive && target is Mob gone) s.Herbal.Fell(gone);
+        // The queen of the slimes sheds two small ones with each quarter of her that goes (decision 0158).
+        if (target is Mob { Alive: true } whole && Creatures.Named(whole.Kind.Sheds) is { } small)
+            for (int k = Quarters(had, whole) - Quarters(whole.Health, whole); k > 0; k--) Die.Split(whole, small, 2, s);
+        if (!target.Alive && target is Mob fallen && hit.By?.Side == Side.Player)
+        {
+            s.Tavern.Fell(fallen.Kind);
+            s.Errands.Fell(fallen.Kind);
+        }
         return true;
     }
+
+    // How many quarters of a creature's health there are still something of.
+    static int Quarters(double health, Mob mob) => (int)Math.Ceiling(4 * health / mob.Kind.Health);
 }

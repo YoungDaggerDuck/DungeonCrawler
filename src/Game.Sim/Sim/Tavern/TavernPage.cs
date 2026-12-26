@@ -21,4 +21,7 @@ public enum TavernPage
 
     /// <summary>A game of dice, or what to play it for (decision 0150).</summary>
     Dice,
+
+    /// <summary>What they have on their mind, a leaf at a time, and at the last of them yes or not now; and what they say when it is done (decision 0156).</summary>
+    Errand, Thanks,
 }

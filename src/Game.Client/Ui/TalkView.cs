@@ -36,16 +36,41 @@ public sealed class TalkView
         IReadOnlyList<TavernChoice> choices = tavern.Choices;
         for (int i = 0; i < choices.Count && i < layout.TalkChoices.Length; i++) Choice(painter, lettering, art, layout.TalkChoices[i], choices[i], s, lit && i == focus);
         // Of what is on the slate, what it is good for.
-        if (lit && focus < choices.Count && choices[focus].Answer == TavernAnswer.Dish && TavernDish.Of((TavernServed)choices[focus].Index) is { } dish)
+        if (lit && focus < choices.Count && choices[focus].Answer == TavernAnswer.Dish && TavernDish.Of((TavernServed)choices[focus].Index, tavern.Soup) is { } dish)
         {
             Rect at = layout.TalkWords;
             IReadOnlyList<(string Text, double Width)> good = lettering.Wrap(dish.Says, at.W, s);
             for (int k = 0; k < good.Count; k++) lettering.Write(painter, good[k].Text, at.X, at.Bottom - ((good.Count - 1 - k) * Layout.Line + 2) * s, s, InterfaceArt.Answer);
         }
+        // For what somebody asks for, what they give, once all of it is told.
+        if (tavern.Offered is { } offer && letters >= Plain(says).Length) Gives(painter, lettering, art, layout, offer, s);
         // What they have to pay with, where something costs.
         bool costs = false;
         for (int i = 0; i < choices.Count; i++) costs |= choices[i].Price > 0;
         if (costs) Purse(painter, lettering, art, panel.Right - 5 * s, panel.Y - 4 * s, coins, s);
+    }
+
+    // What is given for an errand, in a row at the foot of the words: the coins, and each thing by its picture.
+    static void Gives(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Errand offer, int s)
+    {
+        if (offer.Coins == 0 && offer.Gives.Length == 0) return;
+        Rect at = layout.TalkWords;
+        double x = at.X, foot = at.Bottom - 2 * s;
+        lettering.Write(painter, "For it", x, foot, s, InterfaceArt.Answer);
+        x += lettering.Measure("For it", s) + 5 * s;
+        if (offer.Coins > 0)
+        {
+            Icon(painter, art, TalkIcon.Coin, x, foot - 8 * s, s);
+            string many = Figures.Of(offer.Coins);
+            lettering.Write(painter, many, x + 10 * s, foot, s, InterfaceArt.Gain);
+            x += lettering.Measure(many, s) + 16 * s;
+        }
+        foreach ((string item, int count) in offer.Gives)
+        {
+            SlotView.Icon(painter, art, layout, Items.Named(item)!.Id, new Rect(x - 2 * s, foot - 14 * s, 20 * s, 20 * s));
+            if (count > 1) lettering.Write(painter, Figures.Of(count), x + 14 * s, foot + 2 * s, s, InterfaceArt.Letters);
+            x += 21 * s;
+        }
     }
 
     /// <summary>Who it is: their name, what they do, and for how many nights they stay.</summary>
@@ -126,7 +151,9 @@ public sealed class TalkView
         TavernAnswer.Trade => TalkIcon.Coin,
         TavernAnswer.Hire or TavernAnswer.Days => TalkIcon.Sword,
         TavernAnswer.Part => TalkIcon.Heart,
-        TavernAnswer.Deliver => TalkIcon.Note,
+        TavernAnswer.Deliver or TavernAnswer.Hand or TavernAnswer.Yes => TalkIcon.Note,
+        TavernAnswer.Errand or TavernAnswer.About => TalkIcon.Errand,
+        TavernAnswer.Later => TalkIcon.Back,
         TavernAnswer.Play or TavernAnswer.Throw => TalkIcon.Die,
         TavernAnswer.Keep => TalkIcon.Pegs,
         TavernAnswer.Stake => choice.Price > 0 ? TalkIcon.Coin : TalkIcon.Die,
