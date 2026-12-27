@@ -35,6 +35,15 @@ public sealed partial class OpenSea
     uint[] body = [], seen = [];
     byte[] open = [], aux = [], near = [];
 
+    // Of the wave map (SeaChunk.Waves.cs): how much of a wave comes to each pixel, how much later, how near before rock it lies, and how much farther out than its shore says; and by rock, which of its chunk's edges is the nearest (SeaChunk.EdgeAt). And how much of a line of foam is left at each corner of the
+    // window's tiles.
+    byte[] comers = [], late = [], ahead = [], farther = [];
+    ushort[] edgeAt = [];
+    float[] stoodAt = [];
+
+    // True while those say of every pixel that nothing stands in the way: where no rock is near they are not written again.
+    bool openAll;
+
     // How each pixel leans to the light, how much of that is the long waves', and how far aside and along its bed is seen.
     float[] leans = [], broads = [];
     sbyte[] aside = [], along = [];
@@ -123,7 +132,7 @@ public sealed partial class OpenSea
         // Its chunks under the view: made now, those that are not.
         for (int cy = Num.FloorDiv(y0 - Pad, SeaChunk.Px); cy <= Num.FloorDiv(y1 + Pad, SeaChunk.Px); cy++)
             for (int cx = Num.FloorDiv(x0 - Pad, SeaChunk.Px); cx <= Num.FloorDiv(x1 + Pad, SeaChunk.Px); cx++)
-                if (!chunks.TryGetValue(Key(cx, cy), out SeaChunk? chunk) || !chunk.Ready || chunk.Stale != SeaChunk.Fresh || chunk.Making) MakeNow(cx, cy);
+                if (!chunks.TryGetValue(Key(cx, cy), out SeaChunk? chunk) || !chunk.Ready || !chunk.Serves) MakeNow(cx, cy);
         // What the window holds is as its chunks are, or one of them has been made, or made again, since.
         bool same = wide == Wide && high == High && AsGathered();
         if (half)
@@ -163,6 +172,7 @@ public sealed partial class OpenSea
             Sink(mover);
         }
         Swell(t);
+        Strike();
         Lean(t);
         // What is shown serves one frame more, if it covers the view still and is only a step old: the colours are the next frame's work. (Where frames come no oftener than the sea moves, or a picture is asked for now and then, it is
         // all painted at once.)
@@ -190,10 +200,12 @@ public sealed partial class OpenSea
         Under = new PixelCanvas(wide, high);
         int n = wide * high;
         (shore, body, seen, open, aux, near) = (new float[n], new uint[n], new uint[n], new byte[n], new byte[n], new byte[n]);
+        (comers, late, ahead, farther, edgeAt, openAll) = (new byte[n], new byte[n], new byte[n], new byte[n], new ushort[n], false);
         (leans, broads, aside, along, tone, axes) = (new float[n], new float[n], new sbyte[n], new sbyte[n], new byte[n], new byte[n]);
         (cornersWide, cornersHigh) = (wide / TS + 3, high / TS + 3);
         int corners = cornersWide * cornersHigh;
         (wayX, wayY, phase, first, second, wet, comes) = (new float[corners], new float[corners], new float[corners], new float[corners], new float[corners], new float[corners], new bool[corners]);
+        stoodAt = new float[corners];
         (rowWayX, rowWayY, rowPhase, rowFirst, rowSecond, rowWet) = (new float[cornersWide], new float[cornersWide], new float[cornersWide], new float[cornersWide], new float[cornersWide], new float[cornersWide]);
         (swayAcross, swayDown) = (new float[wide], new float[high]);
     }
@@ -205,6 +217,18 @@ public sealed partial class OpenSea
         int w = Wide, h = High;
         Any = false;
         gatheredCount = 0;
+        bool meets = false;
+        for (int cy = Num.FloorDiv(atY, px); cy <= Num.FloorDiv(atY + h - 1, px); cy++)
+            for (int cx = Num.FloorDiv(atX, px); cx <= Num.FloorDiv(atX + w - 1, px); cx++) meets |= At(cx, cy) is { Meets: true };
+        if (!meets && !openAll)
+        {
+            Array.Fill(comers, (byte)255);
+            Array.Clear(late);
+            Array.Clear(ahead);
+            Array.Clear(farther);
+            Array.Clear(edgeAt);
+        }
+        openAll = !meets;
         for (int cy = Num.FloorDiv(atY, px); cy <= Num.FloorDiv(atY + h - 1, px); cy++)
             for (int cx = Num.FloorDiv(atX, px); cx <= Num.FloorDiv(atX + w - 1, px); cx++)
             {
@@ -218,6 +242,7 @@ public sealed partial class OpenSea
                     {
                         Array.Fill(shore, -1000f, to, n);
                         Array.Clear(aux, to, n);
+                        if (meets) Array.Clear(edgeAt, to, n);
                         continue;
                     }
                     Array.Copy(chunk.Shore, from, shore, to, n);
@@ -226,6 +251,22 @@ public sealed partial class OpenSea
                     Array.Copy(chunk.Aux, from, aux, to, n);
                     Array.Copy(chunk.Near, from, near, to, n);
                     Array.Copy(chunk.Tone, from, tone, to, n);
+                    if (chunk.Meets)
+                    {
+                        Array.Copy(chunk.Comers, from, comers, to, n);
+                        Array.Copy(chunk.Late, from, late, to, n);
+                        Array.Copy(chunk.Ahead, from, ahead, to, n);
+                        Array.Copy(chunk.Farther, from, farther, to, n);
+                        Array.Copy(chunk.EdgeAt, from, edgeAt, to, n);
+                    }
+                    else if (meets)
+                    {
+                        Array.Fill(comers, (byte)255, to, n);
+                        Array.Clear(late, to, n);
+                        Array.Clear(ahead, to, n);
+                        Array.Clear(farther, to, n);
+                        Array.Clear(edgeAt, to, n);
+                    }
                 }
                 Any |= chunk != null;
             }
@@ -236,12 +277,15 @@ public sealed partial class OpenSea
             {
                 int tx = cornerX + i, ty = cornerY + j, k = j * cornersWide + i;
                 (wayX[k], wayY[k]) = Way(tx, ty);
+                stoodAt[k] = Come(tx * TS, ty * TS);
                 comes[k] = Comes(tx, ty) || Comes(tx - 1, ty) || Comes(tx, ty - 1) || Comes(tx - 1, ty - 1);
                 // Where a wave is in its coming and going differs softly along any shore, whichever way it runs.
-                double x = tx * TS, y = ty * TS;
-                phase[k] = (float)(0.10 * Math.Sin((0.8 * x + 0.6 * y) / 120) + 0.05 * Math.Sin((0.8 * y - 0.6 * x) / 47 + 2));
+                phase[k] = PhaseAt(tx * TS, ty * TS);
             }
     }
+
+    /// <summary>By how much the waves at a place are before those elsewhere: a part of one that never changes.</summary>
+    public static float PhaseAt(double x, double y) => (float)(0.10 * Math.Sin((0.8 * x + 0.6 * y) / 120) + 0.05 * Math.Sin((0.8 * y - 0.6 * x) / 47 + 2));
 
     // Which way the open sea lies at a corner of a tile: as any chunk that has that corner says; away from the middle of the world where none has.
     (float X, float Y) Way(int tx, int ty)
@@ -257,6 +301,9 @@ public sealed partial class OpenSea
         double far = Math.Sqrt((double)tx * tx + (double)ty * ty);
         return far < 1 ? (0, 1) : ((float)(tx / far), (float)(ty / far));
     }
+
+    // How much of a line of foam is left at a pixel of the world past what stands in its way, from 0 to 1.
+    float Come(int px, int py) => At(Num.FloorDiv(px, SeaChunk.Px), Num.FloorDiv(py, SeaChunk.Px)) is { Meets: true } chunk ? Stood[chunk.Comers[(py & (SeaChunk.Px - 1)) * SeaChunk.Px + (px & (SeaChunk.Px - 1))]] : 1;
 
     bool Comes(int tx, int ty) => At(Num.FloorDiv(tx, SeaChunk.Size), Num.FloorDiv(ty, SeaChunk.Size)) is { } chunk && chunk.Comes[(ty & (SeaChunk.Size - 1)) * SeaChunk.Size + (tx & (SeaChunk.Size - 1))] != 0;
 
@@ -312,15 +359,31 @@ public sealed partial class OpenSea
                     if (even) share = share0 + (share1 - share0) * u;
                     else (straight, slant, share) = Ways(rowWayX[c] + (rowWayX[c + 1] - rowWayX[c]) * u, rowWayY[c] + (rowWayY[c + 1] - rowWayY[c]) * u);
                     bool one_ = share < 0.03f, other_ = share > 0.97f;
-                    float roller = one_ ? Roll(straight, wx, wy) : other_ ? Roll(slant, wx, wy) : Roll(straight, wx, wy) * (1 - share) + Roll(slant, wx, wy) * share;
+                    // (In the lee of rock the waves come later, as if from so much farther out.)
+                    int rx = wx, ry = wy, come = comers[i];
+                    if (late[i] != 0)
+                    {
+                        float back = late[i] * 0.25f;
+                        rx -= Whole(back * (rowWayX[c] + (rowWayX[c + 1] - rowWayX[c]) * u) + 0.5f);
+                        ry -= Whole(back * (rowWayY[c] + (rowWayY[c + 1] - rowWayY[c]) * u) + 0.5f);
+                    }
+                    float roller = one_ ? Roll(straight, rx, ry) : other_ ? Roll(slant, rx, ry) : Roll(straight, rx, ry) * (1 - share) + Roll(slant, rx, ry) * share;
                     Vector2 one = chop[((wy + oy1) & mask) * DeepWater.Sheet + ((wx + ox1) & mask)], other = chop[((wy + oy2) & mask) * DeepWater.Sheet + ((ox2 - wx) & mask)];
                     float sx = one.X - other.X, sy = one.Y + other.Y;
                     // How open the sea is here: on the shelf, and in the deep.
                     int o = open[i];
                     float shelf = Math.Min(o, 100) * 0.01f, deep = Math.Max(o - 100, 0) * 0.01f, strong = swell * (0.5f * shelf + 0.9f * deep), longs = 0;
-                    if (strong > 0) longs = one_ ? Long(straight, wx, wy) : other_ ? Long(slant, wx, wy) : Long(straight, wx, wy) * (1 - share) + Long(slant, wx, wy) * share;
+                    if (strong > 0) longs = one_ ? Long(straight, rx, ry) : other_ ? Long(slant, rx, ry) : Long(straight, rx, ry) * (1 - share) + Long(slant, rx, ry) * share;
                     // By rock the water is stiller; near its shore every wave has lain down.
                     float lee = near[i] == 255 ? 1 : Math.Clamp(near[i] * (1 / (26 * 8f)), 0.45f, 1), still = (s >= 50 ? 1 : MathF.Max(0.25f, (s + 10) * (1 / 60f))) * lee;
+                    if (come != 255)
+                    {
+                        // Behind rock less of every wave comes: of the long ones least.
+                        float left = come * (1 / 255f);
+                        still *= 0.45f + 0.55f * left;
+                        longs *= left;
+                        roller *= 0.35f + 0.65f * left;
+                    }
                     broads[i] = longs;
                     float runs = 0.70f * roller * RollsBy * (1 - 0.35f * deep) + strong * longs;
                     float lean = (0.45f * (sx * -0.10f + sy * -0.99f) * (1 / 1.41f) * (1 - 0.35f * deep) + runs) * still;
@@ -442,7 +505,6 @@ public sealed partial class OpenSea
         Span<uint> low = Under.Edit();
         Vector4 glint = Wide4(look.Glint), bright = Wide4(look.Bright), foam = Wide4(look.Foam);
         (foamFilm, foamPale, foamWhite, foamBack) = (Wide4(look.FoamFilm), Wide4(look.FoamPale), foam, Wide4(look.Back));
-        diesOver = 1 / (look.Dies.Whole - look.Dies.Gone);
         byte[] noises = OpenWater.Noises, laces = OpenWater.Laces, broader = OpenWater.Broader;
         for (int x = 0; x < w; x++) swayAcross[x] = 2.4f * MathF.Sin(t * 0.9f + (atX + x) / 19f);
         for (int y = 0; y < h; y++) swayDown[y] = 3.0f * MathF.Sin(t * 0.7f + (atY + y) / 23f);
@@ -452,7 +514,7 @@ public sealed partial class OpenSea
         for (int y = Bend; y < h - Bend; y++)
         {
             Row(y);
-            int wy = atY + y;
+            int wy = atY + y, blowRow = BlowRow(wy);
             for (int x = Bend; x < w - Bend; x++)
             {
                 int i = y * w + x, a = aux[i];
@@ -465,7 +527,7 @@ public sealed partial class OpenSea
                 int wx = atX + x;
                 if (s <= 0)
                 {
-                    low[i] = Land(under[i], wx, wy, s, t, SurfAt(wx));
+                    low[i] = Land(under[i], wx, wy, s, t, SurfAt(wx), late[i] * 0.25f, Stood[comers[i]]);
                     continue;
                 }
                 float lean = leans[i], broad = broads[i];
@@ -483,8 +545,9 @@ public sealed partial class OpenSea
                 bool lit = net > 0 && laces[(((int)(wy * 1.15f + swayAcross[x]) + 2 * along[i]) & 255) << 8 | (((int)(wx * 0.9f + swayDown[y]) + 2 * aside[i]) & 255)] < 7;
                 bool crest = lean > Glints && s > 2 && Tops(i, w, lean) && (dark == 0 || (dark < 3 && noises[((wy & 255) << 8) | (wx & 255)] > (dark == 1 ? 17 : 186)));
                 bool shore_ = s < ShoreFoam, breaks = near[i] < 96;
-                int rolls = !shore_ && s < surfTo ? Rolling(wx, wy, s, t, Coming(wx), 0) : 0;
+                int rolls = !shore_ && (s < surfTo || ahead[i] != 0) && comers[i] != 0 ? Rolling(wx, wy, s + farther[i] * 0.5f, t, Coming(wx), 0, late[i] * 0.25f, Stood[comers[i]], Met[ahead[i]]) : 0;
                 if ((rolls & 15) == 0) rolls = 0;
+                bool struck = edgeAt[i] != 0;
                 // Out on the open sea a white cap now and then, where the long swell stands steepest: a short white line along the edge of the steep water that faces the open sea, and a lace of foam behind it for a few pixels.
                 int cap = 0;
                 if (o > 60 && dark == 0 && broad > capFrom && broader[(((wy * 2) & 255) << 8) | ((wx + capAcross) & 255)] > 127)
@@ -496,7 +559,7 @@ public sealed partial class OpenSea
                     if (!(broads[i + dy * w + dx] > capFrom)) cap = 1;
                     else if (x + 5 * dx >= 0 && x + 5 * dx < w && y + 5 * dy >= 0 && y + 5 * dy < h && !(broads[i + 5 * (dy * w + dx)] > capFrom) && Lace(wx, wy, 0, 0) < 1.9f) cap = 2;
                 }
-                if (!lit && !crest && !shore_ && !breaks && rolls == 0 && cap == 0 && lean is >= -1.1f and <= 0.75f && (o == 0 || broad is >= -0.75f and <= 0.80f))
+                if (!lit && !crest && !shore_ && !breaks && !struck && rolls == 0 && cap == 0 && lean is >= -1.1f and <= 0.75f && (o == 0 || broad is >= -0.75f and <= 0.80f))
                 {
                     low[i] = p;
                     continue;
@@ -514,11 +577,12 @@ public sealed partial class OpenSea
                 else if (cap == 2) c = Vector4.Lerp(c, foamPale, 0.65f);
                 if (shore_)
                 {
-                    float whole = 1;
-                    Foamed(ref c, ref whole, wx, wy, s, t, SurfAt(wx));
+                    float full = 1;
+                    Foamed(ref c, ref full, wx, wy, s, t, SurfAt(wx), late[i] * 0.25f, Stood[comers[i]], Met[ahead[i]]);
                 }
                 else Rolled(ref c, rolls);
-                if (breaks) Breaks(ref c, wx, wy, s, near[i] * (1 / 8f), t);
+                if (struck) Struck(ref c, wx, wy, near[i] * (1 / 8f), BlowAt(blowRow, wx, edgeAt[i]), t);
+                else if (breaks) Breaks(ref c, wx, wy, s, near[i] * (1 / 8f), t);
                 c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
                 low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;
             }

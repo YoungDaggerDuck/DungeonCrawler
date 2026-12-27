@@ -1,4 +1,4 @@
-// The island's coast as the window shows it (decisions 0160 to 0162), for the owner to judge and for the lead to look at after any change to it: frames of the game itself at the strand nearest home, waded out to where the shelf begins,
+// The island's coast as the window shows it (decisions 0160 to 0167), for the owner to judge and for the lead to look at after any change to it: frames of the game itself at the strand nearest home, waded out to where the shelf begins,
 // a wave as it comes and goes, the shores that face each way, and the sea from its shore out to the night in one picture. They are saved to build/shots/coast/.
 
 using System.Runtime.InteropServices;
@@ -130,6 +130,64 @@ public static class CoastShotsTests
         h.For(1.2);
         using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
         shots.Save("08-boards-and-rock-in-the-shallows", pointer: false);
+    }
+
+    [GpuTest]
+    public static void AWaveBreaksOnWhatStandsInTheSea(Renderer2D renderer)
+    {
+        // Decision 0167. A crag in the open shallows, with a rock and a bit of wall by it, and one wave as it strikes the crag: eight frames of the window, an eighth of a second apart, side by side.
+        var art = new ArtLibrary();
+        Hands h = OnAShore(art, 2);
+        World world = h.World;
+        (int X, int Y) from = TileOf(h);
+        // The nearest tile well out in the shallows with nothing standing round it.
+        bool Open(int x, int y)
+        {
+            for (int oy = -4; oy <= 4; oy++)
+                for (int ox = -7; ox <= 7; ox++)
+                    if (Math.Abs(oy) < 4 && world.GetTile(TileLayer.Ground, x + ox, y + oy) is not (Tiles.SeaShallows or Tiles.SeaShelf) || world.IsWall(x + ox, y + oy) || Tiles.Of(world.GetTile(TileLayer.Object, x + ox, y + oy)).Blocks) return false;
+            return world.GetTile(TileLayer.Ground, x, y) == Tiles.SeaShallows;
+        }
+        (int cx, int cy) = (0, 0);
+        for (int ring = 0; ring < 40 && cy == 0; ring++)
+            for (int y = from.Y - ring; y <= from.Y + ring && cy == 0; y++)
+                for (int x = from.X - ring; x <= from.X + ring && cy == 0; x++)
+                    if (Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) == ring && Open(x, y)) (cx, cy) = (x, y);
+        Check.That(cy != 0, "There are open shallows near the shore.");
+        h.Say($"/go {cx - 3} {cy}").For(1);
+        world.SetTile(TileLayer.Object, cx, cy, Tiles.SeaCragWest);
+        world.SetTile(TileLayer.Object, cx + 1, cy, Tiles.SeaCragEast);
+        world.SetTile(TileLayer.Object, cx + 4, cy + 1, Tiles.SeaRock);
+        h.For(0.5);
+        OpenSea sea = h.Playing.Scene.Sea!;
+        SeaChunk chunk = sea.At(Num.FloorDiv(cx, Chunk.Size), Num.FloorDiv(cy, Chunk.Size))!;
+        SeaRock crag = chunk.Rocks.Single(r => (chunk.Cx * Chunk.Size + r.TileX, chunk.Cy * Chunk.Size + r.TileY) == (cx, cy));
+        int waited = 0;
+        while (sea.StruckWithin(chunk, crag, h.Session.Clock + 0.2, 1 / 60.0) < 0.35f && waited++ < 60 * 14) h.For(1 / 60.0);
+        Check.That(waited < 60 * 14, $"A wave strikes the crag at ({cx}, {cy}) within two comings of them.");
+        using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
+        var frames = new List<PixelCanvas>();
+        var whites = new List<int>();
+        for (int k = 0; k < 8; k++)
+        {
+            PixelCanvas shot = shots.Draw(pointer: false);
+            int s = h.View.S, wide = 11 * TS * s, high = 8 * TS * s, left = (int)((cx - 5) * TS * s - h.View.CamX), top = (int)((cy - 4) * TS * s - h.View.CamY);
+            var crop = new PixelCanvas(wide, high);
+            int white = 0;
+            for (int y = 0; y < high; y++)
+                for (int x = 0; x < wide; x++)
+                {
+                    Rgba c = shot.GetPixel(left + x, top + y);
+                    crop.SetPixel(x, y, c);
+                    if (c.R > 215 && c.G > 220 && c.B > 210) white++;
+                }
+            frames.Add(crop);
+            whites.Add(white / (s * s));
+            h.For(0.125);
+        }
+        Repo.SaveShot("coast/11-a-wave-on-a-crag.png", Pixels.Column(6, Pixels.Row(6, [.. frames.Take(4)]), Pixels.Row(6, [.. frames.Skip(4)])));
+        Console.WriteLine($"    white round a crag, an eighth of a second apart: {string.Join(' ', whites)}");
+        Check.That(whites.Max() > 1.6 * whites[0] && whites.IndexOf(whites.Max()) is > 0 and < 7, $"The wave breaks white on it, and is spent again ({string.Join(' ', whites)}).");
     }
 
     [GpuTest]

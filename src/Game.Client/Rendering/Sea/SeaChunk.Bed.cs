@@ -13,12 +13,17 @@ namespace Game.Rendering;
 
 public sealed partial class SeaChunk
 {
-    // Some rows of its tiles.
-    void Lay(SeaLook look, Work w, int fromRow, int toRow)
+    // A row of its tiles; says how many of them have the sea over them, which is what takes time.
+    int Lay(SeaLook look, Work w, int ly)
     {
         TileLook sand = TerrainLooks.Ground(look.Bed).Tile ?? throw new InvalidOperationException("A sea's bed is a ground that is a tile repeated.");
-        for (int ly = fromRow; ly < toRow; ly++)
-            for (int lx = 0; lx < Size; lx++) LayTile(look, sand, w, lx, ly);
+        int wet = 0;
+        for (int lx = 0; lx < Size; lx++)
+        {
+            if (w.Kind[T(lx, ly)] >= 0) wet++;
+            LayTile(look, sand, w, lx, ly);
+        }
+        return wet;
     }
 
     void LayTile(SeaLook look, TileLook sand, Work w, int lx, int ly)
@@ -69,7 +74,7 @@ public sealed partial class SeaChunk
                 comes |= runs && s is > -Highest - 4 and < 14;
                 if (s <= 0 && (!runs || s < -Highest - 2))
                 {
-                    (Body[i], Open[i], Aux[i], Near[i], Tone[i]) = (0, 0, (byte)aux, 255, 0);
+                    (Body[i], Open[i], Aux[i], Tone[i]) = (0, 0, (byte)aux, 0);
                     continue;
                 }
 
@@ -112,7 +117,6 @@ public sealed partial class SeaChunk
                     lies = true;
                 }
                 if (edge[1] > 0) bed *= new Vector3(0.60f, 0.72f, 0.80f);
-                float near = stands ? Nearest(w, lx, ly, px, py, false) : 99;
                 if (rocks && s > 0 && Stone(w, lx, ly, px, py, wx, wy))
                 {
                     // A stone at the foot of rock: light along its upper left, dark along its lower right.
@@ -144,7 +148,6 @@ public sealed partial class SeaChunk
                 Open[i] = (byte)MathF.Round(100 * Smooth(-10, 40, shelf) + 100 * Smooth(-10, 50, deep));
                 int net = edge[1] < -3 && s > 5 && !blade ? (int)MathF.Round(15 * MathF.Min(s / 30, 1) * MathF.Min(see / 0.66f, 1)) : 0;
                 Aux[i] = (byte)(aux | dark | (net << NetShift));
-                Near[i] = (byte)Math.Min(255, (int)MathF.Round(near * 8));
                 Tone[i] = (byte)Math.Clamp((int)MathF.Round(Math.Clamp(depth, 0, 1) * (tones.Length - 1) * ToneStep), 0, 255);
             }
         }
@@ -171,23 +174,14 @@ public sealed partial class SeaChunk
     // True for a pixel of a wall's picture: its tile, and half a tile north of it, where its top is drawn. In its own pixels, which may lie past it.
     static bool Stands(Work w, int x, int y) => w.Rock[T(Num.FloorDiv(x, TS), Num.FloorDiv(y, TS))] || w.Rock[T(Num.FloorDiv(x, TS), Num.FloorDiv(y + TS / 2, TS))];
 
-    // How far a pixel of a tile lies from the nearest tile within two that something covers, or that a wall stands on, in pixels: 99 for none.
-    static float Nearest(Work w, int lx, int ly, int px, int py, bool rock)
+    // How far a pixel of a tile lies from the nearest tile within two that a wall stands on, in pixels: 99 for none. (What stands in the sea, to the pixel: SeaChunk.Rocks.cs.)
+    static float Nearest(Work w, int lx, int ly, int px, int py)
     {
         float best = 99, x = px + 0.5f, y = py + 0.5f;
         for (int oy = -2; oy <= 2; oy++)
             for (int ox = -2; ox <= 2; ox++)
             {
-                int n = T(lx + ox, ly + oy);
-                if (!rock && w.Stone[n])
-                {
-                    // A rock that stands in the sea: its foot is a round, where its picture has it (ObjectArt.SeaFootAt). How far a pixel lies from it is measured along the line from its middle.
-                    float dx = x - (ox * TS + TS / 2 + w.StoneX[n]), dy = y - (oy * TS + TS + w.StoneY[n]), sx = dx / w.StoneAcross[n], sy = dy / w.StoneDown[n], from = MathF.Sqrt(sx * sx + sy * sy);
-                    // (Half a pixel nearer than it is: so that the sea breaks all round a small thing even at its stillest, where at a wall it lies still for a moment.)
-                    best = MathF.Min(best, from <= 1 ? 0 : MathF.Max(MathF.Sqrt(dx * dx + dy * dy) * (1 - 1 / from) - 0.5f, 0.05f));
-                    continue;
-                }
-                if (!(rock ? w.Rock[n] : w.Covered[n])) continue;
+                if (!w.Rock[T(lx + ox, ly + oy)]) continue;
                 float ax = MathF.Max(MathF.Max(ox * TS - x, x - (ox + 1) * TS), 0), ay = MathF.Max(MathF.Max(oy * TS - y, y - (oy + 1) * TS), 0);
                 best = MathF.Min(best, MathF.Sqrt(ax * ax + ay * ay));
             }
@@ -197,7 +191,7 @@ public sealed partial class SeaChunk
     // True where a stone lies on the bed at the foot of rock: in handfuls, fewer the farther from it. The pixel may lie a little past its tile.
     static bool Stone(Work w, int lx, int ly, int px, int py, int wx, int wy)
     {
-        float near = Nearest(w, lx, ly, px, py, true);
+        float near = Nearest(w, lx, ly, px, py);
         return near is > 0 and < 20 && 0.6f * Field(wx / 26f, wy * 1.2f / 26, 0x5ED1) + 0.4f * Field(wx / 8f, wy * 1.2f / 8, 0x5ED2) > 0.47f + 0.02f * near;
     }
 

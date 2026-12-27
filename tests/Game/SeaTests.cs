@@ -1,4 +1,4 @@
-// The open sea as it is drawn (decision 0162, Rendering/Sea/OpenSea.cs): that its water is where the tiles say sea, that the same sea is seen through any window, that what stands in it or is laid over it is not painted over,
+// The open sea as it is drawn (decision 0162, Rendering/Sea/OpenSea.cs): that its water is where the tiles say sea, that the same sea is seen through any window, that what stands in it or is laid over it is not painted over (what the waves do round it is WaveTests.cs's),
 // that whoever stands in it wades, that it is made before it can be seen, and what a frame of it costs. It is painted on the CPU, so none of this needs a window.
 
 using System.Diagnostics;
@@ -136,39 +136,24 @@ public static class SeaTests
         Check.That(sea.Out((tx + 0.5) * TS, (ty + 0.5) * TS) == 0 && sea.Out((tx + 1.5) * TS, (ty + 0.5) * TS) > 0, "Nobody wades on the boards; beside them they do.");
         world.SetTile(TileLayer.Floor, tx, ty, Tiles.None);
         Check.Equal(TS * TS, Painted(sea, tx, ty, 3), "With the boards taken up it is all water again.");
-        // Rock that stands in it has the sea under it still (the rock's own picture is over that, and where its corners are rounded off there is water); and over some seconds there is white at its foot.
+        // Rock that stands in it has the sea under it still: the rock's own picture is over that, and where its corners are rounded off there is water. So has a rock of the sea's own, which is a thing on a tile and no wall (decision
+        // 0163). What the waves do round them is WaveTests'. Taken away, the sea lies as it did before anything stood there.
+        uint[] was = Whole();
         world.SetTile(TileLayer.Wall, tx, ty, Tiles.MossrockWall);
         Check.Equal(TS * TS, Painted(sea, tx, ty, 3), "With rock standing on it, the sea goes on under the rock.");
-        int White()
-        {
-            int white = 0;
-            for (int k = 0; k < 40; k++)
-            {
-                Painted(sea, tx, ty, 10 + k * 0.25);
-                ReadOnlySpan<uint> pixels = sea.Under.Pixels;
-                for (int y = -3; y < TS + 3; y++)
-                    for (int x = -3; x < TS + 3; x++)
-                    {
-                        uint p = pixels[(ty * TS + y - sea.Top) * sea.Wide + tx * TS + x - sea.Left];
-                        if ((p & 0xFF) > 240 && ((p >> 8) & 0xFF) > 240 && ((p >> 16) & 0xFF) > 235 && p >> 24 == 255) white++;
-                    }
-            }
-            return white;
-        }
-        int atRock = White();
-        Console.WriteLine($"    {atRock} pixels of white foam at the foot of a rock in the shallows, in forty paintings");
-        Check.That(atRock > 200, $"The sea breaks white at the foot of a rock that stands in it ({atRock} pixels in forty paintings).");
-        // A rock of the sea's own, which is a thing on a tile and no wall (decision 0163): the sea is all there round it, and breaks white at its foot, which is smaller than its tile; taken away, the sea lies as
-        // it did before anything stood there.
+        Check.That(!Whole().AsSpan().SequenceEqual(was), "But is another round it.");
         world.SetTile(TileLayer.Wall, tx, ty, Tiles.None);
-        int bare = White();
         world.SetTile(TileLayer.Object, tx, ty, Tiles.SeaRock);
         Check.Equal(TS * TS, Painted(sea, tx, ty, 3), "With a rock of its own standing in it, the sea goes on under the rock.");
-        int atStone = White();
         world.SetTile(TileLayer.Object, tx, ty, Tiles.None);
-        Console.WriteLine($"    {atStone} at the foot of a rock of the sea's own, {bare} with nothing there");
-        Check.That(atStone > bare + 100 && atStone < atRock, $"The sea breaks white round the foot of a rock of its own, less than round a tile of rock ({atStone} pixels, {bare} with nothing there, {atRock} at a wall).");
-        Check.Equal(bare, White(), "Taken away, the sea lies as it did.");
+        Check.That(Whole().AsSpan().SequenceEqual(was), "Taken away, the sea lies as it did.");
+
+        // The window round the tile at one moment, all of it.
+        uint[] Whole()
+        {
+            Painted(sea, tx, ty, 11.4);
+            return sea.Under.Pixels.ToArray();
+        }
     }
 
     [Test]
@@ -203,6 +188,54 @@ public static class SeaTests
             for (int ox = -1; ox <= 1; ox++) world.SetTile(TileLayer.Floor, tx + ox, ty + oy, Tiles.OakFloor);
         h.For(0.2);
         Check.That(Figure().Sunk == 0 && Figure().ShadowWidth > 0, "On boards laid over the shallows they stand whole again, with their shadow.");
+    }
+
+    [Test]
+    public static void AWaveThatStrikesARockIsSeenAndHeardAtOneMoment()
+    {
+        // Decision 0167. A rock in the shallows by the player, for the time six waves take; with every strike there is water in the air before it and behind it, drawn by lines of their own, and some of them are heard.
+        Hands h = AtTheStrand(out OpenSea sea);
+        World world = h.World;
+        (int tx, int ty) = Nearest(h, (x, y) =>
+        {
+            for (int oy = -3; oy <= 3; oy++)
+                for (int ox = -3; ox <= 3; ox++)
+                    if (world.GetTile(TileLayer.Ground, x + ox, y + oy) != Tiles.SeaShallows || world.IsWall(x + ox, y + oy) || world.GetTile(TileLayer.Object, x + ox, y + oy) != Tiles.None) return false;
+            return true;
+        });
+        h.Say($"/go {tx} {ty + 3}").For(1);
+        world.SetTile(TileLayer.Object, tx, ty, Tiles.SeaCragWest);
+        world.SetTile(TileLayer.Object, tx + 1, ty, Tiles.SeaCragEast);
+        double foot = (ty + 1) * TS;
+        int sprayed = 0, before = 0, behind = 0;
+        var heard = new List<(double At, int Rocks)>();
+        h.AfterFrame = hands =>
+        {
+            Scene scene = hands.Playing.Scene;
+            if (scene.Sprayed.Rocks > 0) sprayed++;
+            foreach (Mover m in scene.Movers)
+            {
+                if (m.Picture.Width != WaterSheet.Wide || m.Picture.Height != WaterSheet.High || Math.Abs(m.X - (tx + 1) * TS) > 12) continue;
+                if (m.Depth > foot) before++;
+                else behind++;
+            }
+            foreach (var said in scene.Said)
+                if (said.Name == Cues.WaveStrikes) heard.Add((hands.Session.Clock, scene.Sprayed.Rocks));
+        };
+        h.For(3 * TerrainLooks.HomeWater.Every);
+        h.AfterFrame = null;
+        Console.WriteLine($"    a crag in the shallows for {3 * TerrainLooks.HomeWater.Every:0.0} s: water in the air for {sprayed} frames, before it in {before} and behind it in {behind}; heard {heard.Count} times");
+        Check.That(sea.At(Num.FloorDiv(tx, Chunk.Size), Num.FloorDiv(ty, Chunk.Size)) is { Meets: true }, "The sea there knows of it.");
+        Check.That(sprayed > 60 && before > 40 && behind > 10, $"The water that flies up is drawn before the rock and behind it ({before} and {behind} frames of {sprayed}).");
+        Check.That(heard.Count >= 3, $"Waves that strike near the player are heard ({heard.Count}).");
+        Check.That(heard.Zip(heard.Skip(1)).All(two => two.Second.At - two.First.At > 1.1), "Never so many that they are a noise.");
+        // Far from the sea none is.
+        h.Say("/go start").For(2);
+        int far = 0;
+        h.AfterFrame = hands => far += hands.Playing.Scene.Said.Count(said => said.Name == Cues.WaveStrikes) + hands.Playing.Scene.Sprayed.Rocks;
+        h.For(8);
+        h.AfterFrame = null;
+        Check.Equal(0, far, "At home no wave strikes anything.");
     }
 
     [Test]

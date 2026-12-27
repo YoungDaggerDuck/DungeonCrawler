@@ -57,4 +57,14 @@
   - found by looking at the game's frames: a valley three tiles broad was a dim cleft (the day is four tiles deep), so the narrowest is 4.2 from middle to edge now; the worn way two or three tiles broad read as a road, so it is a
     trail of one or two for stretches; where two valleys ran into one another, things stood on the narrower one's middle (a tile was measured from the deepest valley's line, not the nearest); a log lay across a plot's passage.
   - not there: rivers (a later step); a name of their own (they are Brightlea and Skywell, as the ground is); gulls
+- [x] **sub-step 3d, waves and rocks** (decision 0167; the owner, 27 December: "it also breaks on rocks etc. and not right through"): researched first (wave maps, height grids, particles, what other games do; the full wave equation run beside it
+      for how late and how weak a wave is behind a rock); then the waterline of a thing from its own picture (`Art/Waterline.cs`), the wave map a chunk (`SeaChunk.Waves.cs`), strikes by the clock and the place (`OpenSea.Strikes.cs`), the water in the
+      air worked out (`WaterSheet.cs`, `Scene.Spray.cs`), waders struck too, some strikes heard (`wave.strikes`). `WaveTests` (eleven, no window), `SeaTests`, `CoastShotsTests` frame 11.
+  - found by looking: predrawn splashes sat before the rock and not on it (the owner said so too); ovals written beside the pictures were up to ten pixels off; splashes made of columns looked like icicles; one flat patch of white where a wave
+    struck, so the white water now grows out, opens into lace and has green between its threads; the same lace at every strike, so each wave has its own now
+  - found by drawing the map itself: right behind a rock the way round was told three times too long
+  - the owner, of the first film: "The water is fucking amazing!", and that some waves broke on rocks with none to be seen before: a wave is now seen to rise before the rock it strikes (`SeaChunk.Ahead`, `Farther`), and nobody is splashed by a wave
+    that is not seen
+  - the making of the sea's chunks shares out its work by what is in a step, not by the step: rocky chunks have more to be done
+  - not there: a boat's lee and wake (with the boat); the hidden beach's own older sea, with two rocks in it
 - [ ] sub-step 3 (the rest): finds (a chest, a cask, a bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request

@@ -235,12 +235,6 @@ static class CoastDrawings
     /// <summary>Rocks that stand in the shallows, a tile each: wet along the foot.</summary>
     public static Drawing[] Rocks => [Rock0, Rock1, Rock2, Rock3, Rock4, Rock5, Rock6, Rock7, Rock8, Rock9, Rock10, Rock11];
 
-    /// <summary>Where each meets the ground: the middle of a round, off its foot, and half its breadth and half its depth, in pixels.</summary>
-    public static readonly (float X, float Y, float Across, float Down)[] RockFeet =
-    [
-        (0.0f, -7.7f, 7.5f, 3.5f), (-1.0f, -8.4f, 6.5f, 3.1f), (1.0f, -7.7f, 7.5f, 3.5f), (0.0f, -6.1f, 7.5f, 4.5f), (1.0f, -8.4f, 6.5f, 3.1f), (0.0f, -7.4f, 6.5f, 3.1f), (0.0f, -7.3f, 7.5f, 3.9f), (-1.0f, -8.0f, 5.5f, 2.6f), (0.0f, -7.7f, 7.5f, 3.5f), (0.0f, -7.7f, 7.5f, 4.2f), (0.0f, -7.7f, 7.5f, 3.5f), (1.0f, -7.4f, 6.5f, 3.1f),
-    ];
-
     public static readonly Drawing Crag0 = new(15, 39,
     [
         "........aabbbbbc.............",
@@ -530,12 +524,6 @@ static class CoastDrawings
     /// <summary>Crags that stand in the shallows over two tiles: a great stone and what leans against it. Its foot is the middle of the south edge of the two.</summary>
     public static Drawing[] Crags => [Crag0, Crag1, Crag2, Crag3, Crag4, Crag5, Crag6, Crag7];
 
-    /// <summary>Where each meets the ground: the middle of a round, off its foot, and half its breadth and half its depth, in pixels.</summary>
-    public static readonly (float X, float Y, float Across, float Down)[] CragFeet =
-    [
-        (-0.5f, -8.7f, 15.0f, 7.5f), (0.5f, -8.7f, 15.0f, 7.3f), (0.0f, -7.5f, 15.5f, 6.9f), (0.0f, -8.6f, 14.5f, 8.3f), (0.5f, -7.5f, 13.0f, 6.0f), (-1.5f, -7.9f, 13.0f, 6.4f), (-1.0f, -7.3f, 14.5f, 6.8f), (1.0f, -8.2f, 14.5f, 6.9f),
-    ];
-
     public static readonly Drawing Boulder0 = new(9, 21,
     [
         "......aaaaa.......",
@@ -712,12 +700,6 @@ static class CoastDrawings
     /// <summary>Boulders on the strand's sand, a tile each.</summary>
     public static Drawing[] Boulders => [Boulder0, Boulder1, Boulder2, Boulder3, Boulder4, Boulder5, Boulder6, Boulder7, Boulder8, Boulder9];
 
-    /// <summary>Where each meets the ground: the middle of a round, off its foot, and half its breadth and half its depth, in pixels.</summary>
-    public static readonly (float X, float Y, float Across, float Down)[] BoulderFeet =
-    [
-        (0.0f, -7.1f, 8.5f, 4.0f), (0.0f, -7.7f, 4.5f, 2.2f), (-1.0f, -6.7f, 7.5f, 3.5f), (-0.5f, -6.8f, 7.0f, 4.2f), (0.0f, -7.0f, 5.5f, 2.6f), (1.0f, -7.4f, 6.5f, 3.1f), (0.0f, -7.7f, 4.5f, 2.2f), (-0.2f, -6.1f, 8.2f, 4.4f), (1.0f, -7.7f, 7.5f, 3.5f), (0.0f, -7.0f, 5.5f, 2.6f),
-    ];
-
     public static readonly Drawing Pebble0 = new(7, 14,
     [
         ".abbac.....bb.",
@@ -794,10 +776,4 @@ static class CoastDrawings
 
     /// <summary>Pebbles on the sand, a handful to a tile: the same stones, small.</summary>
     public static Drawing[] Pebbles => [Pebble0, Pebble1, Pebble2, Pebble3, Pebble4, Pebble5];
-
-    /// <summary>Where each meets the ground: the middle of a round, off its foot, and half its breadth and half its depth, in pixels.</summary>
-    public static readonly (float X, float Y, float Across, float Down)[] PebbleFeet =
-    [
-        (0.0f, -8.2f, 6.5f, 3.4f), (0.3f, -7.6f, 5.4f, 2.9f), (0.1f, -6.7f, 6.6f, 2.9f), (-0.1f, -7.3f, 6.6f, 4.5f), (2.0f, -7.0f, 2.5f, 1.3f), (-0.2f, -8.7f, 5.9f, 2.0f),
-    ];
 }

@@ -8,34 +8,41 @@ namespace Game.Rendering;
 
 public sealed partial class SeaChunk
 {
-    // Some rows of tiles of the shore's own picture: each tile all sea or all land if all the tiles round it are as it is, else as the painter rounds it (a rock that stands in the sea is taken for the sea it stands in).
-    void Mask(World world, Work w, int fromRow, int toRow)
+    // A row of tiles of the shore's own picture: each tile all sea or all land if all the tiles round it are as it is, else as the painter rounds it (a rock that stands in the sea is taken for the sea it stands in). Says how many it
+    // rounded, which is what takes time.
+    int Mask(World world, Work w, int ly)
     {
-        for (int ly = fromRow; ly < toRow; ly++)
-            for (int lx = -Band; lx < Size + Band; lx++)
+        int rounded = 0;
+        for (int lx = -Band; lx < Size + Band; lx++)
+        {
+            bool sea = w.Kind[T(lx, ly)] >= 0, same = true;
+            for (int oy = -1; oy <= 1 && same; oy++)
+                for (int ox = -1; ox <= 1; ox++)
+                    same &= w.Kind[T(lx + ox, ly + oy)] >= 0 == sea;
+            int at = (ly + Band) * TS * Wide + (lx + Band) * TS;
+            if (same)
             {
-                bool sea = w.Kind[T(lx, ly)] >= 0, same = true;
-                for (int oy = -1; oy <= 1 && same; oy++)
-                    for (int ox = -1; ox <= 1; ox++)
-                        same &= w.Kind[T(lx + ox, ly + oy)] >= 0 == sea;
-                int at = (ly + Band) * TS * Wide + (lx + Band) * TS;
-                if (same)
-                {
-                    for (int y = 0; y < TS; y++) Array.Fill(w.Mask, sea, at + y * Wide, TS);
-                    continue;
-                }
-                TerrainPainter.RoundSea(world, Cx * Size + lx, Cy * Size + ly, 0.9, w.Tile);
-                for (int y = 0; y < TS; y++) Array.Copy(w.Tile, y * TS, w.Mask, at + y * Wide, TS);
+                for (int y = 0; y < TS; y++) Array.Fill(w.Mask, sea, at + y * Wide, TS);
+                continue;
             }
+            rounded++;
+            TerrainPainter.RoundSea(world, Cx * Size + lx, Cy * Size + ly, 0.9, w.Tile);
+            for (int y = 0; y < TS; y++) Array.Copy(w.Tile, y * TS, w.Mask, at + y * Wide, TS);
+        }
+        return rounded;
     }
 
-    // How far every pixel lies from the shore: across is 1 and corner to corner 1.4, as every water's is (OpenWater.Fathom); then, for its own pixels, that near the shore and the tiles' own count far from it, the one easing into the
-    // other.
-    void Fathom(Work w)
+    // How far every pixel lies from the shore: across is 1 and corner to corner 1.4, as every water's is (OpenWater.Fathom). First out in the sea;
+    static void Sound(Work w)
     {
         const float far = 400;
         for (int k = 0; k < w.Mask.Length; k++) (w.In[k], w.Out[k]) = w.Mask[k] ? (far, 0f) : (0f, far);
         Chamfer(w.In);
+    }
+
+    // then up the land, and, for its own pixels, that near the shore and the tiles' own count far from it, the one easing into the other.
+    void Fathom(Work w)
+    {
         Chamfer(w.Out);
         for (int y = 0; y < Px; y++)
         {

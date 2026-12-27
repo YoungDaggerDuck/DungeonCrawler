@@ -14,6 +14,9 @@ What each change added, newest first. Kept up to date with each change.
   shallows, with the sea breaking at their foot; bare pebbles and rocks by handfuls on the sand. Generation 201.
 - The coast's rocks are the ones the owner chose (decision 0164): sculpted boulders in the shallows, wet at the foot, the sea breaking round each; crags, a great stone with smaller ones against it over two tiles, taken whole with a stone
   pick; boulders and pebbles of the same stone on the strand. Saltstone is a warm sandstone. Generation 202.
+- Waves break on what stands in the sea (decision 0167, the owner's asking): on rocks, crags and walls, along their own outline and where they are seen to stand in the water. A wave is seen to rise before the rock it is on its way to. The water is thrown up from that edge and falls back as drops, white water
+  runs back out from it and opens into lace, a ring goes out to sea, foam trails in behind, and behind it is calm: a line of foam bends round both sides and closes. Whoever stands in the shallows is splashed too, but not in the lee of a rock.
+  A wave that strikes near the player is heard. Away from rocks the shore is as it was.
 - Waves fade toward the sand (decision 0166, the owner's asking): a white line of foam breaks up into lace and is gone before the edge of the water, and a wave runs up the sand with a faint front. On every beach.
 - Valleys (decision 0165): ways nobody built, open to the sky. One leads away from each gate of home; others cross the island, 13 to 23 of them, a few hundred tiles long each, eight tiles broad at their narrowest and a dell of twenty-six at
   their broadest; some come down to a beach through the coast's rock. Green in Mossdeep, with the meadow's trees, flowers, ferns and animals and a trail worn down the middle; dry sand with palms in the Cinderways. Nothing hostile comes

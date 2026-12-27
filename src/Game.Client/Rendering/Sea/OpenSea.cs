@@ -4,7 +4,8 @@
 //
 //   OpenSea.cs          the chunks of it near the player, made a step at a time and let go once they are far; and what has changed
 //   OpenSea.Paint.cs    a frame of it: the window, and its waves over the still water
-//   OpenSea.Surf.cs     the waves that run up the land and back, the lines of foam that roll in, and the foam where it meets rock
+//   OpenSea.Surf.cs     the waves that run up the land and back, and the lines of foam that roll in
+//   OpenSea.Strikes.cs  what a wave does where it strikes rock (decision 0167)
 //   SeaChunk.cs         a chunk of it as it lies still: its shore, its bed, the water over it
 //
 // Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. Everything that moves in it is by the clock and the place alone: the same sea is seen through any window.
@@ -26,8 +27,8 @@ public sealed partial class OpenSea
     /// <summary>How far from the player's chunk a chunk of it is made, and past which it is let go, in chunks: all of it is there before any of it can be seen (Rings.Ready).</summary>
     const int Near = (Rings.Ready + SeaChunk.Size - 1) / SeaChunk.Size, Away = Near + 1;
 
-    /// <summary>How many steps of a chunk's making a frame takes, for what is not in sight.</summary>
-    public const int StepsAFrame = 2;
+    /// <summary>How much of the making of its chunks a frame takes on, for what is not in sight (SeaChunk.Cost: about a millisecond each, on a slow machine). It stops after the step that brings it there.</summary>
+    public const float WorkAFrame = 2.4f;
 
     readonly World world;
     readonly SeaLook look;
@@ -46,7 +47,7 @@ public sealed partial class OpenSea
 
     public OpenSea(World world, SeaLook look)
     {
-        (this.world, this.look) = (world, look);
+        (this.world, this.look, diesOver) = (world, look, 1 / (look.Dies.Whole - look.Dies.Gone));
         MakeTones();
         world.TileChanged += OnTileChanged;
         world.ChunkAdded += OnChunkCame;
@@ -91,19 +92,21 @@ public sealed partial class OpenSea
         return (chunk.Aux[i] & SeaChunk.Covered) != 0 ? 0 : Math.Max(0, chunk.Shore[i]);
     }
 
-    // A tile has changed: what stands in the sea changes only the chunks it stands in or right beside; its ground changes its shore, for every chunk that reads so far.
+    // A tile has changed: what stands in the sea changes the chunks it stands in or right beside, and the waves of those in its lee; its ground changes its shore, for every chunk that reads so far.
     void OnTileChanged(TileChange change)
     {
         if (change.Before == change.After) return;
         // (A thing on a tile matters only as it stops feet or no longer does: a rock that stands in the sea, broken or put there.)
         if (change.Layer == TileLayer.Object && Tiles.Of(change.Before).Blocks == Tiles.Of(change.After).Blocks) return;
         if (change.Layer is not (TileLayer.Ground or TileLayer.Wall or TileLayer.Floor or TileLayer.Object)) return;
-        (int reach, int how) = change.Layer == TileLayer.Ground ? (SeaChunk.Reads, SeaChunk.StaleGround) : (2, SeaChunk.StaleThings);
+        // (Rock keeps the waves from what lies in its lee as far as a chunk reads; a floor laid on the water does not.)
+        int reach = change.Layer == TileLayer.Floor ? 2 : SeaChunk.Reads;
         for (int cy = Num.FloorDiv(change.Y - reach, SeaChunk.Size); cy <= Num.FloorDiv(change.Y + reach, SeaChunk.Size); cy++)
             for (int cx = Num.FloorDiv(change.X - reach, SeaChunk.Size); cx <= Num.FloorDiv(change.X + reach, SeaChunk.Size); cx++)
                 if (chunks.TryGetValue(Key(cx, cy), out SeaChunk? chunk))
                 {
-                    chunk.Stale = Math.Max(chunk.Stale, how);
+                    int off = Math.Max(Math.Max(cx * SeaChunk.Size - change.X, change.X - cx * SeaChunk.Size - SeaChunk.Size + 1), Math.Max(cy * SeaChunk.Size - change.Y, change.Y - cy * SeaChunk.Size - SeaChunk.Size + 1));
+                    chunk.Stale = Math.Max(chunk.Stale, change.Layer == TileLayer.Ground ? SeaChunk.StaleGround : off <= 2 ? SeaChunk.StaleThings : SeaChunk.StaleWaves);
                     settled = false;
                 }
     }
@@ -128,7 +131,7 @@ public sealed partial class OpenSea
             (settledAt, settled) = ((px, py), false);
             LetGo(px, py);
         }
-        for (int steps = StepsAFrame; steps > 0 && !settled; steps--)
+        for (float work = 0; work < WorkAFrame && !settled;)
         {
             making ??= Next(px, py);
             if (making == null)
@@ -136,7 +139,9 @@ public sealed partial class OpenSea
                 settled = true;
                 break;
             }
+            SeaChunk chunk = making;
             Step();
+            work += chunk.Cost;
         }
     }
 

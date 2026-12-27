@@ -3,7 +3,7 @@
 #   src/Game.Client/Art/CoastDrawings.g.cs     the rocks that stand in the shallows, the crags two tiles long, and the boulders and pebbles on the strand
 #
 # Each is garden.stone, the owner's own kind of rock (look_rock.py), as coast.py sets them in its sea: a great one, smaller ones against it; wet along the foot where it stands in water. A picture's foot is the
-# middle of its tile's south edge (for a crag, of its two tiles'); beside each is written where it meets the water: the middle of a round, off that foot, and half its breadth and half its depth, in pixels.
+# middle of its tile's south edge (for a crag, of its two tiles'). Where each meets the water the game reads from the picture itself (src/Game.Client/Art/Waterline.cs).
 #
 # Run from the repository's root:
 #   python3 -I tools/mockups/export_coast.py
@@ -71,25 +71,18 @@ PEBBLES = [
 
 
 def set_(stones, wet):
-    """The stones of one thing on one sheet, the farther laid first; and where it meets the ground: the round about all their feet."""
-    s = Sheet(96, 128, 48, 108); x0 = y0 = 1e9; x1 = y1 = -1e9
+    """The stones of one thing on one sheet, the farther laid first."""
+    s = Sheet(96, 128, 48, 108)
     for (dx, dy, seed, r, high) in sorted(stones, key=lambda q: q[1]):
         st = G.stone(seed, r, high, wet=wet); a, b = s.ox + dx - st.ox, s.oy + dy - st.oy; h, w = st.on.shape
         s.rgb[b:b + h, a:a + w][st.on] = st.rgb[st.on]; s.on[b:b + h, a:a + w] |= st.on
-        # (coast.py: a stone's foot is a round half a pixel less than it across and 0.44 of that down, a third of it up from its foot.)
-        x0, x1, y0, y1 = min(x0, dx - r + 0.5), max(x1, dx + r - 0.5), min(y0, dy - 0.78 * r), max(y1, dy + 0.10 * r)
-    return s, ((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2)
+    return s
 
 
 def written(name, things, wet, what):
-    out, feet = [], []
-    for k, stones in enumerate(things):
-        s, foot = set_(stones, wet); out += drawing(f"{name}{k}", s); feet.append(foot)
-    out += [f"    /// <summary>{what}</summary>", f"    public static Drawing[] {name}s => [{', '.join(f'{name}{k}' for k in range(len(things)))}];", ""]
-    out += [f"    /// <summary>Where each meets the ground: the middle of a round, off its foot, and half its breadth and half its depth, in pixels.</summary>",
-            f"    public static readonly (float X, float Y, float Across, float Down)[] {name}Feet =", "    ["]
-    out += ["        " + " ".join(f"({x:.1f}f, {y:.1f}f, {a:.1f}f, {d:.1f}f)," for (x, y, a, d) in feet)]
-    return out + ["    ];", ""]
+    out = []
+    for k, stones in enumerate(things): out += drawing(f"{name}{k}", set_(stones, wet))
+    return out + [f"    /// <summary>{what}</summary>", f"    public static Drawing[] {name}s => [{', '.join(f'{name}{k}' for k in range(len(things)))}];", ""]
 
 
 out = [HEAD, "", "namespace Game.Art;", "", "static class CoastDrawings", "{"]

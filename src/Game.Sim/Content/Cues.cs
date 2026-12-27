@@ -134,7 +134,10 @@ public static class Cues
     public static readonly string[] Lilies = ["lily.0", "lily.1", "lily.2", "lily.3"];
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
-    public static IEnumerable<string> Names => [RodRings, RareCaught,
+    /// <summary>A wave that strikes a rock in the sea (decision 0167): the client has it heard of itself, at the moment it is seen.</summary>
+    public const string WaveStrikes = "wave.strikes";
+
+    public static IEnumerable<string> Names => [RodRings, RareCaught, WaveStrikes,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

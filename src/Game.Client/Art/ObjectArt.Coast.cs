@@ -1,6 +1,6 @@
 // The island's rocks (decisions 0163 and 0164; ObjectArt.cs is the hub): those that stand in its shallows, a tile each; its crags, a great stone with smaller ones against it over two tiles; and the boulders on
 // its strand, with the pebbles beside them. Each is the owner's own kind of rock as the coast's mock-up sets it (CoastDrawings.g.cs, written by tools/mockups/export_coast.py): sculpted, a broad top in the light, wet along the foot where it
-// stands in water. Its shade on the water is the sea's own dark, on the sand the sand's. Where each meets the water the sea asks (SeaFootAt), and breaks round it.
+// stands in water. Its shade on the water is the sea's own dark, on the sand the sand's. Where each meets the water its own picture says (Waterlines.cs), and the sea breaks round it.
 
 using Engine.Graphics;
 using Game.Content;
@@ -51,20 +51,5 @@ public static partial class ObjectArt
         bool west = kind == Tiles.SeaCragWest;
         int from = west ? 0 : cut, wide = west ? cut : colour.Width - cut;
         return new Picture(Crop(colour, from, wide), west ? cut - Look.TS / 2 : Look.TS / 2, originY) { Cast = Crop(cast, from, west ? cut : cast.Width - cut) };
-    }
-
-    /// <summary>
-    /// Where what stands in the sea at a tile meets the water: the middle of a round, off the middle of its tile's south edge, and half its breadth and half its depth, in pixels. A rock's and a crag's are their
-    /// pictures' own (both pieces of a crag say the same round); anything else that stops feet there has a small one at the foot of its tile.
-    /// </summary>
-    public static (float X, float Y, float Across, float Down) SeaFootAt(ushort kind, int x, int y)
-    {
-        if (kind == Tiles.SeaRock) return CoastDrawings.RockFeet[PictureAt(kind, x, y, 0) % seaRocks];
-        if (kind is Tiles.SeaCragWest or Tiles.SeaCragEast)
-        {
-            (float cx, float cy, float across, float down) = CoastDrawings.CragFeet[PictureAt(kind, x, y, 0) % crags];
-            return (cx + (kind == Tiles.SeaCragWest ? Look.TS / 2 : -Look.TS / 2), cy, across, down);
-        }
-        return (0, -3.5f, 5.5f, 2.6f);
     }
 }

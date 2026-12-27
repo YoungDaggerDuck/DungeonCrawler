@@ -730,6 +730,11 @@ still water over it), and a frame is painted from that for the window alone, by 
 pixel. A chunk is made some steps a frame while it is far (`Rings.Ready`), and at once only if it is in sight unmade; a painting is spread over two frames where frames come faster than the water moves. Whoever stands in it tells the renderer how
 much of them is under (`Mover.Sunk`), and the water shows that part. Shown by: `src/Game.Client/Rendering/Sea/` (`OpenSea.cs` is the hub), `Art/Terrain/SeaLook.cs`, `tests/Game/SeaTests.cs`, `CoastShotsTests.cs`, `CoastFilmTests.cs`.
 
+**What strikes what is worked out from the pictures themselves, by the clock** (decision 0167). Where a thing meets the water is read from the picture it is drawn with (`Waterline`), never written down beside it, so it is true for whatever is
+drawn next. What stands in the way of the waves is told once a chunk, as a map of how much comes to each place and how late; when a wave is at an edge is then a question of the clock and the place, asked afresh each time, and what it throws up is
+laid into one field of water each frame, whose skin is what is drawn. Nothing is kept from one frame to the next, so any window shows the same, and a thing that moves is asked about in the same way as one that stands. Shown by:
+`src/Game.Client/Art/Waterline.cs`, `Rendering/Sea/SeaChunk.Waves.cs`, `OpenSea.Strikes.cs`, `WaterSheet.cs`, `Rendering/Scene.Spray.cs`, `tests/Game/WaveTests.cs`.
+
 ### What there is a set number of is placed first, for the whole world
 
 One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,

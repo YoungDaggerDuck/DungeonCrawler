@@ -1,5 +1,6 @@
 // The sea's sounds (SoundLibrary.cs is the hub; decision 0162): a step wading in the shallows, and what the sea gives of itself (Game.Content's Ambience): a wave that runs up the sand and draws back. That one is a long swell, so that two
-// of them overlapping are the surf of a shore, heard the fainter the fewer tiles of the sea are near; its tape is no longer than its most voices times its shortest wait (SoundTests).
+// of them overlapping are the surf of a shore, heard the fainter the fewer tiles of the sea are near; its tape is no longer than its most voices times its shortest wait (SoundTests). And a wave that strikes a rock, heard as it is seen
+// to (decision 0167; Rendering/Scene.Spray.cs says when).
 
 using Engine;
 using Engine.Audio;
@@ -13,6 +14,7 @@ public static partial class SoundLibrary
     [
         new("step.wade", 4, StepWade, Stray: 1.2, Most: 3, What: "a step wading to the shins: the foot going in, and the water it throws up falling back"),
         new("wash.surf", 4, WashSurf, Stray: 0.8, Most: 2, What: "a wave running up the sand and drawing back: a hiss that swells and breaks, and a lower one as it runs out (heard of itself)"),
+        new("wave.strikes", 4, WaveStrikes, Stray: 1.2, Most: 4, What: "a wave striking a rock in the sea: a soft blow low down, the water going up from it, and coming down again (heard of itself, as it is seen)"),
     ];
 
     // The foot goes in with a low plop, pushes a little wash before it, and the drops it threw up fall back.
@@ -36,5 +38,17 @@ public static partial class SoundLibrary
         Swish(t, length * 0.18, length * 0.5, 3800, 6200, 0.10, h);
         Grains(t, length * 0.35, length * 0.5, 26, 3000, 8000, 0.05, h);
         return t.Peak(-21);
+    }
+
+    // A soft blow low down, as water has no edge; a hiss that rises as the water goes up from the rock, and a lower one as it comes down; and its drops.
+    static Tape WaveStrikes(Mulberry32 h)
+    {
+        var t = new Tape(1.25);
+        Knock(t, 0, 92 * h.Between(0.9, 1.15), 0.07, 0.40, (1, 1, 1), (1.9, 0.4, 0.6));
+        Burst(t, 0, 0.12, 220, 1700, 0.40, h);
+        Swish(t, 0.02, 0.36, 650, 3300 * h.Between(0.9, 1.1), 0.34, h);
+        Swish(t, 0.26, 0.85, 2500, 800, 0.22, h);
+        Grains(t, 0.30, 0.75, 16, 1800, 6400, 0.09, h);
+        return t.Peak(-22);
     }
 }
