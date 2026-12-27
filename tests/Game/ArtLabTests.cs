@@ -579,8 +579,9 @@ public static class ArtLabTests
             Console.WriteLine($"    {edges[e].Name.Split(':')[0]}: the floor at the foot of the rock beside the place, {rockLight[e]:F2} of full ({count} faces)");
         }
         Check.That(rockLight[0] < 0.12, $"By the fringe, the rock beside the place stands unlit ({rockLight[0]:F2}).");
-        // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds.)
-        Check.That(rockLight[1] > 0.15 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
+        // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds. It goes by the place's own outline: 0.18 at the meadow nearest the middle of seed 1 until generation 203,
+        // 0.14 at the one that is nearest since.)
+        Check.That(rockLight[1] > 0.10 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
         WallLook turf = TerrainLooks.Wall(Tiles.TurfrockWall);
         GroundLook grass = TerrainLooks.Ground(Tiles.SkyGrass);
         foreach (Rgba tone in new[] { turf.Mid, turf.Light, turf.Glint })

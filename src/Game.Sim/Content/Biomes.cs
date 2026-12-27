@@ -45,7 +45,7 @@ public static class Biomes
         // stone and patches of earth.
         new()
         {
-            Name = "mossdeep", Title = "Mossdeep", Zone = "ring",
+            Name = "mossdeep", Title = "Mossdeep", Zone = "ring", Vale = "vale",
             Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.64),
             Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.66),
             Open = new NoiseRule(16, 2, 0.47),
@@ -71,7 +71,7 @@ public static class Biomes
         // more pits.
         new()
         {
-            Name = "cinderways", Title = "Cinderways", Zone = "ring",
+            Name = "cinderways", Title = "Cinderways", Zone = "ring", Vale = "wadi",
             Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.66),
             Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.66),
             Open = new NoiseRule(20, 2, 0.12) { Ridged = true },

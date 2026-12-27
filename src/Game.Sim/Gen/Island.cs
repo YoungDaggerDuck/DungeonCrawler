@@ -35,6 +35,9 @@ public sealed class Island
     float[]? inland, bay;
     int reach, broad;
 
+    /// <summary>True once its shore has been asked after and its coarse field worked out: a figure for tests that what lies round home never asks.</summary>
+    public bool Asked => inland != null;
+
     /// <summary>No land lies further from the centre than this, across or down, in tiles.</summary>
     public int Reach
     {

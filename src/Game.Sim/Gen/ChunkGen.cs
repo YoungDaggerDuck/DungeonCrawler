@@ -121,6 +121,7 @@ public static class ChunkGen
         var cell = new Cell { Biome = plan.Map.At(x, y) };
         Cave.Apply(plan, x, y, ref cell);
         Ways.Apply(plan, x, y, ref cell);
+        Vales.Apply(plan, x, y, ref cell);
         Pits.Apply(plan, x, y, ref cell);
         Lay.Apply(plan, x, y, ref cell);
         return cell;

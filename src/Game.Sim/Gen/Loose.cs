@@ -52,8 +52,8 @@ public static class Loose
         }
     }
 
-    // True for a tile something may lie loose on: open ground with nothing on it, not laid as it is written.
-    static bool Bare(in Cell cell) => !cell.Laid && cell.Ground != Tiles.None && cell.Wall == Tiles.None && cell.Object == Tiles.None;
+    // True for a tile something may lie loose on: open ground with nothing on it, not laid as it is written, and no valley's (what is strewn there is the valley's own).
+    static bool Bare(in Cell cell) => !cell.Laid && !cell.Vale && cell.Ground != Tiles.None && cell.Wall == Tiles.None && cell.Object == Tiles.None;
 
     // A rule's roll at a tile; and, by handfuls, only in the squares its chance picks.
     static bool Rolls(Plan plan, Litter rule, int x, int y) =>

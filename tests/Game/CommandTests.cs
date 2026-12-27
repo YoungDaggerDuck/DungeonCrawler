@@ -282,6 +282,30 @@ public static class CommandTests
     static (int X, int Y) TileOf(GameSession s) => ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor(s.Player.Body.Y / TS));
 
     [Test]
+    public static void GoTakesThePlayerToTheNearestValley()
+    {
+        // Decision 0165. From the start, /go valley stands the player in a valley, under the sky, and it is the same place for two games of a seed whatever was asked of the valleys before; it draws no chance.
+        foreach (int seed in new[] { 1, 2, 3 })
+        {
+            GameSession s = NewGame.Start(seed), other = NewGame.Start(seed);
+            Plan plan = s.Generation.Plan!;
+            uint chance = s.Random.State;
+            // (The other game has been asked of the valleys far away first.)
+            other.Generation.Plan!.Vales!.At(700, -650);
+            Note went = Run(s, "/go valley");
+            (int X, int Y) there = TileOf(s);
+            Check.That(went.Kind == NoteKind.Reply && went.Text.StartsWith("You are in a valley", StringComparison.Ordinal), $"Seed {seed}: /go valley goes: {went.Text}");
+            Check.That(GenTests.InAVale(plan, there.X, there.Y) && Tiles.IsSky[s.World.GetTile(TileLayer.Ground, there.X, there.Y)], $"Seed {seed}: it stands the player in a valley, under its sky, at ({there.X}, {there.Y}).");
+            Check.That(plan.Vales!.At(there.X, there.Y).Mid < 3, $"Seed {seed}: by its middle line ({plan.Vales.At(there.X, there.Y).Mid:0.0} tiles from it).");
+            Run(other, "/go valley");
+            Check.Equal(there, TileOf(other), $"Seed {seed}: and a game asked of far valleys first goes to the same place.");
+            Check.Equal(chance, s.Random.State, $"Seed {seed}: it draws no chance.");
+        }
+        Check.That(Commands.Complete("/go va", new Plan(1)).Contains("/go valley"), "The console completes it.");
+        Check.Equal("", string.Join(", ", Commands.Complete("/go va", new Plan(1, TestTables.FourSectors))), "Not in a world of tables with no valleys.");
+    }
+
+    [Test]
     public static void GoTakesThePlayerToABiomeAndBack()
     {
         GameSession s = NewGame.Start(1);

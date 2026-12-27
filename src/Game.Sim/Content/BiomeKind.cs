@@ -68,4 +68,7 @@ public sealed record BiomeKind
     /// of the book.
     /// </summary>
     public string Song { get; init; } = "";
+
+    /// <summary>The kind of valley that runs through it, by name (ValeKinds, decision 0165); "" for a biome valleys do not open.</summary>
+    public string Vale { get; init; } = "";
 }

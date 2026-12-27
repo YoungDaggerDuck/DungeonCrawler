@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xAD0067F2834384DBUL), (-1, 0x5BDF754BC5C1081BUL), (1, 0x472810541BB32BEFUL), (2, 0xD50948BEE25AEA36UL),
-        (3, 0x35AE3185AC90020FUL), (7, 0xDEFA62D2689175C6UL), (42, 0xE9B302D16172CC2FUL), (123, 0x1BC17E623266C5F5UL),
-        (2026, 0x4A431DECDB2EA149UL), (31337, 0xBA9F5B85B469DEF5UL), (65536, 0xFD8267BFAF176D54UL), (int.MaxValue, 0x5FC6C1D442E4F1EBUL),
+        (0, 0x5E8CA80D07152AE6UL), (-1, 0x28280A145F06B1EFUL), (1, 0x4DA9621E44C9B56AUL), (2, 0x504025D77B6BFC0AUL),
+        (3, 0x78A7354BC9A3E77BUL), (7, 0xCC7C2383B464C40CUL), (42, 0x09BFDA1A1566FC76UL), (123, 0xDB1D62DD9B0990D5UL),
+        (2026, 0xA413966A46667CE0UL), (31337, 0x631E37EFB7F02D3CUL), (65536, 0xA9C4F4638E88A2CAUL), (int.MaxValue, 0x912F575A003835E8UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 202;
+    const int PinnedAt = 203;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -439,6 +439,10 @@ public static class GenTests
     /// <summary>True where a key place's way out opens a tile.</summary>
     public static bool OnAKeyWay(Plan plan, int x, int y) => plan.Keys.Any(k => Ways.Covers(k.Way, x, y, Ways.Wander(plan, x, y)));
 
+    /// <summary>True for a tile of a valley (decision 0165): of its land's kind, in its sky or its rim.</summary>
+    public static bool InAVale(Plan plan, int x, int y) =>
+        plan.Vales is { } vales && plan.Map.At(x, y) is { Zone: not 0, Closing: false } at && plan.Rules.Biomes[at.Biome].Vale is { } kind && vales.In(kind, x, y) != null;
+
     /// <summary>True where a structure the plan placed lays a tile (not its '?').</summary>
     public static bool LaidAt(Plan plan, int x, int y) =>
         plan.Placed.Any(laid => laid.At(x, y) != null) || plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed.Any(laid => laid.At(x, y) != null);
@@ -457,6 +461,13 @@ public static class GenTests
                 if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
+                // A valley (decision 0165): ground of its land's kind of valley with no rock on it, and on it a thing of that kind's legend or nothing.
+                if (plan.Vales is { } vales && biome.Vale is { } vale && plan.Map.At(x, y) is { Zone: not 0, Closing: false } && vales.In(vale, x, y) != null)
+                {
+                    if (wall != Tiles.None || !vale.Lays.Values.Any(l => l.Ground == ground) || (obj != Tiles.None && !vale.Lays.Values.Any(l => l.Object == obj)))
+                        Check.That(false, $"Seed {seed}: the valley's tile ({x}, {y}) is ground of its kind with a thing of its kind on it or none ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
                 // The coast's own rock (decision 0163): near the water the land's rock is the coast's, on the beach's sand under the open sky and on that sand under a roof further in; and in the shallows it stands on
                 // the sea's own ground.
                 BiomeAt at = plan.Map.At(x, y);

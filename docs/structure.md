@@ -581,6 +581,18 @@ Shown by: `src/Game.Sim/Content/IslandShape.cs`, `Tiles.Island.cs`, `src/Game.Si
 `Landed`), `Cave.cs`, `Loose.cs`, `src/Game.Client/Art/ObjectArt.Coast.cs`, `tests/Game/IslandTests.cs`,
 `tests/Support/RoundHome.cs`, decisions 0160, 0161, 0163 and 0164.
 
+### A valley is a line walked out of the seed, and a pass
+
+A way nobody built (decision 0165). `Content/ValeShape.cs` holds the numbers and `Content/ValeKinds.cs` what one is made of in each land (a biome
+names its kind, `BiomeKind.Vale`); `Gen/Vales.cs` walks the lines, keeps them by squares of 32 tiles for asking, and is the pass that opens their
+tiles (`Vales.Apply`, between `Ways` and `Pits`). Two things keep it the seed's alone: **it is laid by region, not by whoever asks** (home's sure land
+at once; past it a tile's valleys are those begun in the squares round its own, as far as one reaches), and **a tile far from any is told nothing**,
+so no answer depends on what was asked before. What is strewn over a valley is a plot's (`Plot.Vale`, a `ValeStamp` made by
+`Gen/Forms/ValeStrewing.cs` when the plot is planned): the meadow's own `Strewing` over each piece of valley in the plot's square, by chances where a
+place has counts. A pattern to copy for anything long that crosses plots: reserve the plot's outermost tiles and the thing's own middle, let each plot
+keep its own pieces walkable, and let a planned way win over what was strewn. A structure asks `Plot.InAVale` before it asks the map.
+Shown by: the files named, `src/Game.Sim/Gen/ValeRule.cs`, `ValeAt.cs`, `ValeStamp.cs`, `tests/Game/ValeTests.cs`, `ValeShotsTests.cs`.
+
 ### A place is felt from its counted tiles
 
 The census (`Census`) counts every kind of tile in every chunk in the world, in all its layers, and lists where its

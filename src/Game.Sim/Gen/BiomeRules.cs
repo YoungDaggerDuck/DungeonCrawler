@@ -30,6 +30,7 @@ public sealed class BiomeRules
         var zones = new List<ZoneRule>();
         var biomes = new List<BiomeRule>();
         var names = new HashSet<string>();
+        var vales = new Dictionary<string, ValeRule>();
         foreach (BiomeKind kind in tables.Biomes)
             if (!names.Add(kind.Name)) throw Refused($"Two biomes are named '{kind.Name}'.");
 
@@ -181,6 +182,7 @@ public sealed class BiomeRules
                 // The one place a structure's 'C' is resolved to a creature (decision 0062).
                 Native = native,
                 Felt = felt,
+                Vale = Vale(tables, kind, vales),
             });
         }
         // The rules counted near a place read one square for all of them (Game.Sim's Felt): one reach.
@@ -189,6 +191,37 @@ public sealed class BiomeRules
         Zones = zones;
         Biomes = biomes;
         Salts = salts;
+    }
+
+    // The kind of valley a biome names, resolved once for all the biomes that name it (decision 0165): its bands' grounds, what its way is worn to, what each letter of its legend lays, and its rule as a ringed place's
+    // for the strewing. Refused with a sentence: a name that is no kind, a band or a way that is no letter of its legend or lays more than ground, a last band that is not 0 deep.
+    static ValeRule? Vale(WorldTables tables, BiomeKind biome, Dictionary<string, ValeRule> made)
+    {
+        if (biome.Vale.Length == 0) return null;
+        if (made.TryGetValue(biome.Vale, out ValeRule? rule)) return rule;
+        ValeKind? kind = tables.Vales.FirstOrDefault(v => v.Name == biome.Vale) ?? throw Refused($"The biome '{biome.Name}' names the kind of valley '{biome.Vale}', which there is none of.");
+        if (biome.Flat) throw Refused($"The biome '{biome.Name}' has no rock: no valley opens in it.");
+        var lays = new Dictionary<char, (ushort Ground, ushort Object)>();
+        foreach (StructureLetter letter in kind.Legend)
+        {
+            (ushort ground, ushort wall, ushort thing) = Letters.Lay(letter.Letter, null, kind.Legend)!.Value;
+            if (wall != Tiles.None || ground == Tiles.None) throw Refused($"The letter '{letter.Letter}' of the valley '{kind.Name}' lays ground, and a thing on it or none: a valley has no rock.");
+            lays[letter.Letter] = (ground, thing);
+        }
+        if (kind.Bands.Length == 0 || kind.Bands[^1].Deep != 0 || kind.Bands[..^1].Any(b => b.Deep < 1)) throw Refused($"The valley '{kind.Name}' has bands from its edge in, each a tile deep at the least, and the last, 0 deep, its ground under the sky.");
+        foreach (RingBand band in kind.Bands)
+            if (!lays.TryGetValue(band.Letter, out var laid) || laid.Object != Tiles.None) throw Refused($"The band '{band.Letter}' of the valley '{kind.Name}' is a letter of its legend that lays ground alone.");
+        ushort way = Tiles.None;
+        if (kind.Way != '\0')
+        {
+            if (!lays.TryGetValue(kind.Way, out var worn) || worn.Object != Tiles.None || Tiles.NoFooting(worn.Ground)) throw Refused($"The way of the valley '{kind.Name}' is worn to a letter of its legend that lays ground feet stand on, alone.");
+            way = worn.Ground;
+        }
+        foreach (RingStrewn strewn in kind.Strewn)
+            foreach (char letter in strewn.Rows.Length > 0 ? string.Concat(strewn.Rows) : strewn.Letter.ToString())
+                if (letter != Letters.Keep && !lays.ContainsKey(letter)) throw Refused($"The valley '{kind.Name}' strews the letter '{letter}', which is none of its legend.");
+        var ringed = new RingedRule { Bands = kind.Bands, Strewn = kind.Strewn, Pool = kind.Pool, Patches = kind.Patches };
+        return made[biome.Vale] = new ValeRule(kind, ringed, [.. kind.Bands.Select(b => lays[b.Letter].Ground)], [.. kind.Bands.Select(b => b.Deep)], way, lays);
     }
 
     // A biome's felt line resolved: its tiles and weights, its score and rank, and, if it is gated, its grounds underfoot

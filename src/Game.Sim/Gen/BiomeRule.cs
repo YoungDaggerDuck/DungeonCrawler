@@ -57,4 +57,7 @@ public sealed record BiomeRule
 
     /// <summary>How it is felt from the tiles round a place (Feeling.cs, decision 0060); none if it is never felt.</summary>
     public Feeling? Felt { get; init; }
+
+    /// <summary>The kind of valley that runs through it (decision 0165), resolved; none for a biome valleys do not open.</summary>
+    public ValeRule? Vale { get; init; }
 }

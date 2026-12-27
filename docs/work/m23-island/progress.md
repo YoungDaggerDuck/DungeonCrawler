@@ -52,5 +52,9 @@
       the sea breaks at each one's own foot, ragged; saltstone warmed to the brown of the chosen coast. `IslandTests.ACragStandsWholeOverItsTwoTiles`, `TakingTests.TheCoastsRocksAreBrokenWithAStonePickAndACragGoesWhole`,
       `CoastShotsTests` frames 09 and 10.
   - not there: gulls on the rocks (the mock-up has them)
-- [ ] sub-step 3 (the rest): ways open to the sky and open places from home to the coast; finds (a chest, a cask, a
-      bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request
+- [x] **sub-step 3c, valleys** (decision 0165, generation 203): lines walked out of the seed (`Gen/Vales.cs`), one from each gate, others by chance, some down to the sea; a pass between the ways and the pits; strewn by each
+      plot with the meadow's own engine (`ValeStrewing`); no structure within six tiles of one; `/go valley`. `ValeTests`, `ValeShotsTests`; `GenTests`, `FeltTests`, `IslandTests`, `ReachTests` taught them.
+  - found by looking at the game's frames: a valley three tiles broad was a dim cleft (the day is four tiles deep), so the narrowest is 4.2 from middle to edge now; the worn way two or three tiles broad read as a road, so it is a
+    trail of one or two for stretches; where two valleys ran into one another, things stood on the narrower one's middle (a tile was measured from the deepest valley's line, not the nearest); a log lay across a plot's passage.
+  - not there: rivers (a later step); a name of their own (they are Brightlea and Skywell, as the ground is); gulls
+- [ ] sub-step 3 (the rest): finds (a chest, a cask, a bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request

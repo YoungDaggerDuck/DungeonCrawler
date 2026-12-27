@@ -295,6 +295,8 @@ public static class FeltTests
                     }
                     else
                     {
+                        // (A valley is the ground of a place without being one that was laid: open grass under the sky is felt as a meadow wherever it lies, and sand as a skywell. Decision 0165; ValeTests holds how.)
+                        if (GenTests.InAVale(plan, x, y)) continue;
                         off++;
                         if (at >= 0 && plan.Rules.Biomes[at].OfPlaces) wrong.Add(Why("off every place, beside the"));
                     }

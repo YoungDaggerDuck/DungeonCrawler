@@ -74,8 +74,9 @@ public sealed partial class Plan
     /// sand lies along its shore but for where rock stands in the sea, and round it the sea goes from shallows to the dark; the great wall is gone.
     /// 201: the coast's own rock near the water and behind a beach, the caves closed at a shore with no beach and no more opened behind one, rock and rocks standing in the shallows, bare pebbles and rocks by
     /// handfuls on the sand (decision 0163). 202: crags over two tiles among the rocks in the shallows, and the strand's boulders and pebbles the same stone (decision 0164).
+    /// 203: valleys, open to the sky: one from each gate of home, others by chance, some down to the sea; structures keep off them (decision 0165).
     /// </summary>
-    public const int GenVersion = 202;
+    public const int GenVersion = 203;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -121,6 +122,9 @@ public sealed partial class Plan
     /// plan's own, never saved, never deciding anything by what it holds.
     /// </summary>
     public Plots Plots { get; }
+
+    /// <summary>The valleys of its island (Vales.cs, decision 0165): walked out of the seed as tiles ask after them, and kept; none in a world with no island or no valleys.</summary>
+    public Vales? Vales { get; }
 
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
@@ -177,6 +181,8 @@ public sealed partial class Plan
         Tables = tables ?? WorldTables.Game;
         Rules = new BiomeRules(Tables);
         Map = new BiomeMap(Rules, seed);
+        for (int z = 0; z < Rules.Zones.Count && Vales == null; z++)
+            if (Rules.Zones[z].Kind.Island?.Vales != null && Map.Island != null) Vales = new Vales(this, z);
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);

@@ -81,8 +81,8 @@ public static class IslandTests
                         BiomeAt at = plan.Map.At(x, y);
                         BiomeRule biome = plan.Rules.Biomes[at.Biome];
                         Cell cell = ChunkGen.Cell(plan, x, y);
-                        // (What a structure lays is its own, written in the land's rock.)
-                        if (cell.Laid) continue;
+                        // (What a structure lays is its own, written in the land's rock; and a valley that comes down to the coast is its own ground, through the coast's rock: decision 0165.)
+                        if (cell.Laid || cell.Vale) continue;
                         if (biome.Flat)
                         {
                             if (cell.Wall == Tiles.None) continue;
@@ -202,7 +202,8 @@ public static class IslandTests
                             if (thing == Tiles.StrandBoulder)
                             {
                                 boulders++;
-                                if (grounds[at] != Tiles.ShoreSand) Check.Fail($"Seed {seed}: a boulder of the strand lies on {Tiles.Of(grounds[at]).Name}.");
+                                // (On the strand's sand, or on a dry valley's where one comes down to the coast: decision 0165.)
+                                if (grounds[at] is not (Tiles.ShoreSand or Tiles.SkySilt)) Check.Fail($"Seed {seed}: a boulder of the strand lies on {Tiles.Of(grounds[at]).Name}.");
                             }
                             if (thing is not (Tiles.SeaCragWest or Tiles.SeaCragEast)) continue;
                             int x = chunk.TileX + at % Chunk.Size, y = chunk.TileY + at / Chunk.Size;

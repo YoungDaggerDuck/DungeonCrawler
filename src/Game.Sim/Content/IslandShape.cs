@@ -105,4 +105,7 @@ public sealed record IslandShape
     public double LandsTurns { get; init; } = 400;
     public double LandsRagged { get; init; } = 9;
     public double LandsBlend { get; init; } = 22;
+
+    /// <summary>Its valleys: ways nobody built, open to the sky (decision 0165). None: an island of caves alone.</summary>
+    public ValeShape? Vales { get; init; }
 }
