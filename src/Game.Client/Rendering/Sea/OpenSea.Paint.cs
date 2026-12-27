@@ -1,6 +1,6 @@
 // A frame of an open sea (OpenSea.cs is the hub): a picture as large as the window and a little more, laid on the ground before the light falls, so the world's light is its light. Its still water is copied from its chunks, and over it
-// the waves are worked out for each pixel from the clock and the place alone: a chop that crosses itself, long waves that come in toward the shore wherever the shore lies, the bed bent by them by whole pixels, their light and shade in
-// steps, thin lines of light where a side turns to the light, and a net of light on the bed of the shallows.
+// the waves are worked out for each pixel from the clock and the place alone: a chop that crosses itself, long waves that come in toward the shore wherever the shore lies, the bed bent by them by whole pixels, the water's own tone a
+// step lighter where a side turns to the light and a step darker where it turns away, their light and shade in steps, thin lines of light along a crest, and a net of light on the bed of the shallows.
 //
 // It is painted again when the clock has moved a step on, or the view has left what was painted, or a chunk under it was made again.
 
@@ -38,6 +38,50 @@ public sealed partial class OpenSea
     // How each pixel leans to the light, how much of that is the long waves', and how far aside and along its bed is seen.
     float[] leans = [], broads = [];
     sbyte[] aside = [], along = [];
+
+    // The depth each pixel's tone is picked by, as its chunk has it; and along which of four lines each pixel's water slopes (0 across, 1 down to the right, 2 down, 3 down to the left): a crest is what is highest along that.
+    byte[] tone = [], axes = [];
+
+    // What a tone gives a pixel's colour, by how much of the bed is seen there (in twelfths) and by how dark the sea is (0 to 3): red, green and blue, in eighths of a level. And how much of the bed is seen at a depth, in twelfths.
+    int[] hues = [];
+    readonly byte[] seenAt = new byte[256];
+
+    void MakeTones()
+    {
+        Rgba[] tones = look.Tones;
+        hues = new int[tones.Length * 12 * 4 * 3];
+        for (int k = 0; k < tones.Length; k++)
+            for (int see = 0; see < 12; see++)
+                for (int dark = 0; dark < 4; dark++)
+                {
+                    // (SeaChunk.LayTile: a tone's own share of a pixel is what the bed's is not, and somewhat more, since the bed is seen through the tone.)
+                    double share = (1 - 0.42 * see / 12.0) * (1 - (1 - look.Night) * Math.Pow(dark / 3.0, 0.8));
+                    int at = ((k * 12 + see) * 4 + dark) * 3;
+                    (hues[at], hues[at + 1], hues[at + 2]) = ((int)Math.Round(tones[k].R * share * look.Lift.R * 8), (int)Math.Round(tones[k].G * share * look.Lift.G * 8), (int)Math.Round(tones[k].B * share * look.Lift.B * 8));
+                }
+        for (int t = 0; t < 256; t++)
+        {
+            double depth = Math.Min(1, t / (double)((tones.Length - 1) * SeaChunk.ToneStep));
+            seenAt[t] = (byte)Math.Min(11, (int)Math.Floor(Math.Clamp(look.Clear - 0.80 * depth, 0.06, 0.66) * 12));
+        }
+    }
+
+    // A pixel's colour with another tone in place of the one it was laid with.
+    uint Toned(uint p, int was, int now, int see, int dark)
+    {
+        int a = ((was * 12 + see) * 4 + dark) * 3, b = ((now * 12 + see) * 4 + dark) * 3;
+        int red = (int)(p & 255) + ((hues[b] - hues[a] + 4) >> 3), green = (int)((p >> 8) & 255) + ((hues[b + 1] - hues[a + 1] + 4) >> 3), blue = (int)((p >> 16) & 255) + ((hues[b + 2] - hues[a + 2] + 4) >> 3);
+        return (uint)Math.Clamp(red, 0, 255) | ((uint)Math.Clamp(green, 0, 255) << 8) | ((uint)Math.Clamp(blue, 0, 255) << 16) | 0xFF000000u;
+    }
+
+    // True if a pixel that leans so far to the light is a crest: the highest along the line its water slopes by.
+    bool Tops(int i, int w, float lean) => axes[i] switch
+    {
+        0 => lean > leans[i - 1] && lean >= leans[i + 1],
+        1 => lean > leans[i - w - 1] && lean >= leans[i + w + 1],
+        2 => lean > leans[i - w] && lean >= leans[i + w],
+        _ => lean > leans[i - w + 1] && lean >= leans[i + w - 1],
+    };
 
     // By the corner of a tile, from the one at the window's own corner: which way the open sea lies; whether the sea comes and goes in a tile that touches it; where in its coming and going a wave is there (a part of one that never
     // changes); and, for a frame, how high the two waves run there and how far up the land it is wet. Then the same for one row of pixels, between two rows of corners.
@@ -146,7 +190,7 @@ public sealed partial class OpenSea
         Under = new PixelCanvas(wide, high);
         int n = wide * high;
         (shore, body, seen, open, aux, near) = (new float[n], new uint[n], new uint[n], new byte[n], new byte[n], new byte[n]);
-        (leans, broads, aside, along) = (new float[n], new float[n], new sbyte[n], new sbyte[n]);
+        (leans, broads, aside, along, tone, axes) = (new float[n], new float[n], new sbyte[n], new sbyte[n], new byte[n], new byte[n]);
         (cornersWide, cornersHigh) = (wide / TS + 3, high / TS + 3);
         int corners = cornersWide * cornersHigh;
         (wayX, wayY, phase, first, second, wet, comes) = (new float[corners], new float[corners], new float[corners], new float[corners], new float[corners], new float[corners], new bool[corners]);
@@ -181,6 +225,7 @@ public sealed partial class OpenSea
                     Array.Copy(chunk.Open, from, open, to, n);
                     Array.Copy(chunk.Aux, from, aux, to, n);
                     Array.Copy(chunk.Near, from, near, to, n);
+                    Array.Copy(chunk.Tone, from, tone, to, n);
                 }
                 Any |= chunk != null;
             }
@@ -259,7 +304,7 @@ public sealed partial class OpenSea
                     float s = shore[i];
                     if (s <= 0)
                     {
-                        leans[i] = -9;
+                        (leans[i], broads[i]) = (-9, 0);
                         continue;
                     }
                     int wx = atX + x;
@@ -277,7 +322,16 @@ public sealed partial class OpenSea
                     // By rock the water is stiller; near its shore every wave has lain down.
                     float lee = near[i] == 255 ? 1 : Math.Clamp(near[i] * (1 / (26 * 8f)), 0.45f, 1), still = (s >= 50 ? 1 : MathF.Max(0.25f, (s + 10) * (1 / 60f))) * lee;
                     broads[i] = longs;
-                    leans[i] = ((0.45f * (sx * -0.10f + sy * -0.99f) * (1 / 1.41f) + 0.55f * roller * RollsBy) * (1 - 0.35f * deep) + strong * longs) * still;
+                    float runs = 0.70f * roller * RollsBy * (1 - 0.35f * deep) + strong * longs;
+                    float lean = (0.45f * (sx * -0.10f + sy * -0.99f) * (1 / 1.41f) * (1 - 0.35f * deep) + runs) * still;
+                    leans[i] = lean;
+                    if (lean > Glints)
+                    {
+                        // Where it may glint: along which line its water slopes, by the chop's own leaning and by the way the waves come in.
+                        float gx = 0.45f * (1 / 1.41f) * sx + runs * (rowWayX[c] + (rowWayX[c + 1] - rowWayX[c]) * u), gy = 0.45f * (1 / 1.41f) * sy + runs * (rowWayY[c] + (rowWayY[c + 1] - rowWayY[c]) * u);
+                        float bx = MathF.Abs(gx), by = MathF.Abs(gy);
+                        axes[i] = (byte)(bx > 2.414f * by ? 0 : by > 2.414f * bx ? 2 : (gx > 0) == (gy > 0) ? 1 : 3);
+                    }
                     aside[i] = (sbyte)((int)(Math.Clamp(sx * 0.55f, -Bend, Bend) + 16.5f) - 16);
                     along[i] = (sbyte)((int)(Math.Clamp(sy * 0.45f, -Bend, Bend) + 16.5f) - 16);
                 }
@@ -379,7 +433,7 @@ public sealed partial class OpenSea
     // The whole number at or below a number that is not far from 0.
     static int Whole(float x) => (int)(x + 65536f) - 65536;
 
-    static readonly Vector4 NetLight = new(22, 26, 16, 0);
+    static readonly Vector4 NetLight = new(15, 21, 12.5f, 0);
 
     // The colour of every pixel: its bed where the waves bend it to, the net of light on it, the waves' light and shade, the glints, and the foam.
     void Colour(float t, uint[] under)
@@ -391,8 +445,9 @@ public sealed partial class OpenSea
         byte[] noises = OpenWater.Noises, laces = OpenWater.Laces, broader = OpenWater.Broader;
         for (int x = 0; x < w; x++) swayAcross[x] = 2.4f * MathF.Sin(t * 0.9f + (atX + x) / 19f);
         for (int y = 0; y < h; y++) swayDown[y] = 3.0f * MathF.Sin(t * 0.7f + (atY + y) / 23f);
-        float surfTo = look.Roll + look.Wake + 14, capFrom = look.Caps > 0 ? 2.25f - 0.25f * look.Caps : 99;
-        int capAcross = (int)(t * 11);
+        float surfTo = look.Roll + look.Wake + 14, capFrom = look.Caps > 0 ? 1.75f - 0.25f * look.Caps : 99;
+        int capAcross = (int)(t * 11), lastTone = look.Tones.Length - 1;
+        float toneSmall = -look.ToneBy.Small * lastTone * SeaChunk.ToneStep, toneLong = -look.ToneBy.Long * lastTone * SeaChunk.ToneStep;
         for (int y = Bend; y < h - Bend; y++)
         {
             Row(y);
@@ -414,20 +469,31 @@ public sealed partial class OpenSea
                 }
                 float lean = leans[i], broad = broads[i];
                 // At its very shore what is under it is hardly moved.
-                int by = Math.Min(3, (int)(s / 3)), from = i + along[i] * by / 3 * w + aside[i] * by / 3, net = a >> SeaChunk.NetShift, dark = a & SeaChunk.Dark;
-                uint p = under[shore[from] > 0 ? from : i];
+                int by = Math.Min(3, (int)(s / 3)), from = i + along[i] * by / 3 * w + aside[i] * by / 3, net = a >> SeaChunk.NetShift, dark = a & SeaChunk.Dark, o = open[i];
+                if (shore[from] <= 0) from = i;
+                uint p = under[from];
+                // The tone of the water there: its own, or the next where a wave's side turns to the light or away from it, which is what gives the sea its shape (the small waves' in the shallows and on the shelf, the long
+                // swell's in the deep).
+                float deep = o > 100 ? (o - 100) * 0.01f : 0, picked = tone[from] + toneSmall * lean * (1 - deep) + toneLong * broad * deep + SeaChunk.ToneStep / 2;
+                int was = (tone[from] + SeaChunk.ToneStep / 2) / SeaChunk.ToneStep, now = picked <= 0 ? 0 : Math.Min((int)picked / SeaChunk.ToneStep, lastTone);
+                if (now != was) p = Toned(p, was, now, seenAt[tone[from]], dark);
                 // What changes the still water's colour here, if anything does: the net of light on the bed of the shallows, that sways; a wave's light or shade; a glint, a line a pixel across along the crest of what leans to the
                 // light (in the dark where the world ends there are fewer, and at last none); foam.
                 bool lit = net > 0 && laces[(((int)(wy * 1.15f + swayAcross[x]) + 2 * along[i]) & 255) << 8 | (((int)(wx * 0.9f + swayDown[y]) + 2 * aside[i]) & 255)] < 7;
-                bool crest = lean > Glints && s > 2 && ((lean > leans[i - w] && lean >= leans[i + w]) || (lean > leans[i - 1] && lean >= leans[i + 1] && Math.Abs(aside[i]) > Math.Abs(along[i])))
-                    && (dark == 0 || (dark < 3 && noises[((wy & 255) << 8) | (wx & 255)] > (dark == 1 ? 17 : 186)));
+                bool crest = lean > Glints && s > 2 && Tops(i, w, lean) && (dark == 0 || (dark < 3 && noises[((wy & 255) << 8) | (wx & 255)] > (dark == 1 ? 17 : 186)));
                 bool shore_ = s < ShoreFoam, breaks = near[i] < 96;
-                int rolls = !shore_ && s < surfTo ? Rolling(wx, wy, s, t, Coming(wx), 0) : 0, o = open[i];
-                // Out on the open sea a white cap now and then, where the long swell stands steepest: a short white line along its crest, and a lace of foam about it.
+                int rolls = !shore_ && s < surfTo ? Rolling(wx, wy, s, t, Coming(wx), 0) : 0;
+                // Out on the open sea a white cap now and then, where the long swell stands steepest: a short white line along the edge of the steep water that faces the open sea, and a lace of foam behind it for a few pixels.
                 int cap = 0;
-                // (Its crest is found two pixels either way, so that the line is two pixels thick.)
-                if (o > 60 && dark == 0 && broad > capFrom && broader[(((wy * 2) & 255) << 8) | ((wx + capAcross) & 255)] > 140)
-                    cap = (broad > broads[i - 2 * w] && broad >= broads[i + 2 * w]) || (broad > broads[i - 2] && broad >= broads[i + 2]) ? 1 : Lace(wx, wy, 0, 0) < 1.1f ? 2 : 0;
+                if (o > 60 && dark == 0 && broad > capFrom && broader[(((wy * 2) & 255) << 8) | ((wx + capAcross) & 255)] > 127)
+                {
+                    int corner = Num.FloorDiv(wx, TS) - cornerX;
+                    float u = (wx - (cornerX + corner) * TS + 0.5f) * (1f / TS), outX = rowWayX[corner] + (rowWayX[corner + 1] - rowWayX[corner]) * u, outY = rowWayY[corner] + (rowWayY[corner + 1] - rowWayY[corner]) * u;
+                    int dx = outX > 0.38f ? 1 : outX < -0.38f ? -1 : 0, dy = outY > 0.38f ? 1 : outY < -0.38f ? -1 : 0;
+                    if (dx == 0 && dy == 0) dy = 1;
+                    if (!(broads[i + dy * w + dx] > capFrom)) cap = 1;
+                    else if (x + 5 * dx >= 0 && x + 5 * dx < w && y + 5 * dy >= 0 && y + 5 * dy < h && !(broads[i + 5 * (dy * w + dx)] > capFrom) && Lace(wx, wy, 0, 0) < 1.9f) cap = 2;
+                }
                 if (!lit && !crest && !shore_ && !breaks && rolls == 0 && cap == 0 && lean is >= -1.1f and <= 0.75f && (o == 0 || broad is >= -0.75f and <= 0.80f))
                 {
                     low[i] = p;
@@ -436,7 +502,7 @@ public sealed partial class OpenSea
                 var c = new Vector4(p & 255, (p >> 8) & 255, (p >> 16) & 255, 0);
                 if (lit) c = c * (1 + 0.004f * net) + NetLight * (net * (1 / 15f));
                 // The waves' own light and shade, in steps: the small waves' less out in the deep, where the long swell is seen in its own long shade.
-                float shelf = Math.Min(o, 100) * 0.01f, deep = Math.Max(o - 100, 0) * 0.01f, swells = 0.35f * shelf + 0.65f * deep;
+                float shelf = Math.Min(o, 100) * 0.01f, swells = 0.35f * shelf + 0.65f * deep;
                 if (lean < -1.1f) c *= 1 - 0.10f * (1 - 0.7f * deep);
                 else if (lean > 0.75f) c *= 1 + 0.06f * (1 - 0.7f * deep);
                 if (broad < -0.75f) c *= 1 - 0.13f * swells;

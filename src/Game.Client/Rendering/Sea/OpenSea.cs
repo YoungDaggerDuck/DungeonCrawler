@@ -47,6 +47,7 @@ public sealed partial class OpenSea
     public OpenSea(World world, SeaLook look)
     {
         (this.world, this.look) = (world, look);
+        MakeTones();
         world.TileChanged += OnTileChanged;
         world.ChunkAdded += OnChunkCame;
     }

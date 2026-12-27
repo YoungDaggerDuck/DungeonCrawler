@@ -67,6 +67,10 @@ public sealed partial class SeaChunk
     public byte[] Aux { get; private set; } = [];
     public byte[] Near { get; private set; } = [];
 
+    /// <summary>For every pixel of sea: the depth its tone is picked by, in sixteenths of a tone (ToneStep to a tone), so that a wave's leaning may pick the next.</summary>
+    public byte[] Tone { get; private set; } = [];
+    public const int ToneStep = 16;
+
     /// <summary>For every corner of its tiles (one more than its tiles each way): which way the open sea lies from there, a length of 127.</summary>
     public sbyte[] WayX { get; } = new sbyte[(Size + 1) * (Size + 1)];
     public sbyte[] WayY { get; } = new sbyte[(Size + 1) * (Size + 1)];
@@ -124,7 +128,7 @@ public sealed partial class SeaChunk
                 Done();
                 return true;
             }
-            if (Shore.Length == 0) (Shore, Body, Open, Aux, Near) = (new float[Px * Px], new uint[Px * Px], new byte[Px * Px], new byte[Px * Px], new byte[Px * Px]);
+            if (Shore.Length == 0) (Shore, Body, Open, Aux, Near, Tone) = (new float[Px * Px], new uint[Px * Px], new byte[Px * Px], new byte[Px * Px], new byte[Px * Px], new byte[Px * Px]);
             Fields(work);
             step = onlyThings ? 1 + MaskSteps + 1 : 1;
             return true;

@@ -23,6 +23,15 @@ public sealed record SeaLook
     public float Wide { get; init; } = 136;
     public float Clear { get; init; } = 0.64f;
 
+    /// <summary>
+    /// How much lighter than its tones it is painted from some way out, red, green and blue: the tones are the mock-up's own, which the owner chose as they looked under a brighter day than the game's light gives
+    /// (the light only ever takes away), so this brings the water on the screen to what was chosen.
+    /// </summary>
+    public (float R, float G, float B) Lift { get; init; } = (1.09f, 1.10f, 1.13f);
+
+    /// <summary>How far a wave's leaning moves the depth its tone is picked by: the small waves' in the shallows and on the shelf, the long swell's in the deep. A side turned to the light is a tone lighter, one turned away a tone darker.</summary>
+    public (float Small, float Long) ToneBy { get; init; } = (0.0178f, 0.0244f);
+
     /// <summary>How deep each water is taken to be, from 0 to 1: the sand's edge going down to the shelf in two steps, the shelf, the edge of the deep in two steps, and the deep.</summary>
     public float[] ShelfSteps { get; init; } = [0.36f, 0.46f, 0.60f];
     public float[] DeepSteps { get; init; } = [0.68f, 0.76f, 0.84f];
@@ -34,9 +43,10 @@ public sealed record SeaLook
     public Rgba[] Weed { get; init; } = [];
     public float WeedFrom { get; init; } = 0.67f;
 
-    /// <summary>What lies on the bed, one in so many tiles.</summary>
+    /// <summary>What lies on the bed: by handfuls, every other tile of so many squares in a hundred (a square is three tiles by three), and elsewhere one tile in so many.</summary>
     public TileDetail[] Things { get; init; } = [];
-    public int ThingsOneIn { get; init; } = 5;
+    public int Handfuls { get; init; } = 40;
+    public int ThingsOneIn { get; init; } = 15;
 
     /// <summary>Stones on the bed at the foot of rock: their light edge, their body and their shade.</summary>
     public Rgba[] Stones { get; init; } = [Rgba.Hex("#607470"), Rgba.Hex("#3a4a52"), Rgba.Hex("#26323e")];

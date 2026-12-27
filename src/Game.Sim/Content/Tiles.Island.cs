@@ -10,6 +10,9 @@ public static partial class Tiles
 {
     public const ushort ShoreSand = 268, SeaShallows = 269, SeaShelf = 270, SeaDeep = 271, SeaDusk = 272, SeaDark = 273, SeaNight = 274;
 
+    /// <summary>True for a ground of the island's coast, its strand or any kind of its sea: under the whole sky, with no rock far overhead (the client's daylight goes by it).</summary>
+    public static bool IsCoast(ushort ground) => ground is >= ShoreSand and <= SeaNight;
+
     static TileKind[] IslandKinds() =>
     [
         new() { Id = ShoreSand, Name = "shore-sand", Title = "Sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 6 },

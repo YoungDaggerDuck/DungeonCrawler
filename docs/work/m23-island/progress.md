@@ -38,6 +38,10 @@
   - `SeaTests` (seven, no window), `CoastShotsTests` (pictures of the game: `build/shots/coast/`)
   - `CoastFilmTests`: a walk down the strand, a wave watched, out into the shallows, along, to where the shelf begins and back, with the game's own sound when made to be watched
   - the full suite: 954 passed
+  - **the look, set beside the mock-up pixel by pixel before it went to the owner**: the game's sea was duller and greener than what he chose (the shelf (28, 89, 117) on the screen against the mock-up's (30, 99, 141)), its shelf flat, its
+    glints a lattice. Found: the mock-up's light was brighter and whiter than the game's day; the mock-up picks the water's tone by the wave's slope, and the build had left that out; glints were found along the screen's rows and columns.
+    Mended: the coast's own day (`Daylight.OnCoast`), the sea painted lighter (`SeaLook.Lift`), the tone by the slope (`SeaChunk.Tone`), glints along a crest (`OpenSea.Tops`), white caps on the swell's seaward edge, the bed's things by
+    handfuls. A painting is 6.1 and 9.4 ms now (it was 5.3 and 8).
   - not there, and said so in the record: the dark is 26 tiles from the shore and seen only on the map and in the broadest windows; a rocky shore is a dark cave meeting the water; nothing is mirrored but rock; the wash heard is not in time
     with the wave seen
 - [ ] sub-step 3: ways open to the sky and open places from home to the coast; rocks in the sea; finds (a chest, a cask, a

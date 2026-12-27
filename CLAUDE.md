@@ -255,6 +255,9 @@ files that show them. A new pattern is written into it in the same pull request.
   wall (one for the blend elsewhere) and three for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4, and a built wall needs the fifth). The simulation takes sky ground for lit at once (`Census.Lit`).
+- **The island's coast has a day of its own** (decision 0162, `Daylight.OnCoast`): on the strand and every kind of sea (`Tiles.IsCoast`) the day is whole and nearly white, with no standing shade; a cloud's shadow passes in
+  pools twelve tiles across, and takes 18 % at the most (`Daylight.CoastLeast`); under the rock at a beach's back the shade is cool. A light only ever takes away, so the sea is painted lighter than its tones (`SeaLook.Lift`)
+  to look on the screen as the owner chose it: measure a change to the sea's colours on the game's own frame, in the sun, against the mock-up.
 - **The day lies in pools** (decision 0085): `Daylight.At` is the sun less a passing cloud (`Drift`) and less a standing
   shade that does not move (`Dapple`), each over only part of the ground (`CloudFrom`, `DappleFrom`), so an open tile
   has `Daylight.Least` of the day at the least; a test of the
@@ -540,6 +543,8 @@ files that show them. A new pattern is written into it in the same pull request.
   (`SeaChunk`: how far each pixel is from the shore, the still water's colour over its bed, how open the sea is, how near something stands in it) and painted a window at a time. `CoastShotsTests` saves the game's own frames of it to `build/shots/coast/`
   (a wave in eight frames, the shores that face each way, boards and rock in it, and a strip from the shore out to the night), `CoastFilmTests` a walk down the strand and out to the shelf (`build/shots/coast/film/`; `SANDBOX_FILM=1` and `tools/film.sh` for one to send); `SeaTests` holds its rules with no window, since it is painted on the CPU.
   - **Its shore is the painter's** (`TerrainPainter.RoundSea`: `RoundShore` with rock that stands in the sea taken for water). Where two kinds of sea meet the line is `SeaChunk.Soft`, by the tiles too.
+  - **The water's tone goes by the wave's slope** (`SeaChunk.Tone`, `SeaLook.ToneBy`, `OpenSea.Toned`): a side turned to the light is a tone lighter, one turned away a tone darker; that, more than any shading, is the sea's shape. A glint is
+    the highest pixel along the line its water slopes by (`OpenSea.Tops`), never along the screen's own rows and columns, which makes a lattice of a sea that faces east.
   - **Everything that moves in it is by the clock and the place alone**: nothing is kept for a wave, not even how wet the sand is, so the same sea is seen through any window (`SeaTests.TheSameSeaIsSeenThroughAnyWindow`, and the strand in `InSightTests`). The
     waves come from where the open sea lies, by the corner of a tile (`SeaChunk.WayX`): the two of eight ways nearest, each by its share. What is said of a line along a shore is said of a place's foot on the shore (`Rolling`), never of a column.
   - **A painting is spread over two frames** where frames come faster than `OpenSea.Rate` (20 a second): the leaning in one, the colours in the next. One asked for now and then (a test's shot, a film at four frames a second, a leap) is painted at once.

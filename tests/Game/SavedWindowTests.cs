@@ -64,8 +64,22 @@ public static class SavedWindowTests
         Check.Equal(1, saving!.Done, "A new world is saved as it is begun.");
         hands.For(Saving.Every - 1);
         Check.Equal(1, saving.Done, "Before 45 seconds of play, it is not saved again.");
-        hands.For(1.1);
-        Check.That(saving.Busy || saving.Done == 2, "Once 45 seconds have been played, a save is begun, on a worker.");
+        // The worker is held while this is asked, never counted on to be slow: let go between the last frame and the question, a quick one
+        // had written its save and nobody had yet found it written (it failed so once in a full run, on a busy machine).
+        using (var hold = new ManualResetEventSlim(false))
+        {
+            saving.HoldWrites = hold;
+            try
+            {
+                hands.For(1.1);
+                Check.That(saving.Busy && saving.Done == 1, "Once 45 seconds have been played, a save is begun, on a worker.");
+            }
+            finally
+            {
+                saving.HoldWrites = null;
+                hold.Set();
+            }
+        }
         // The test plays far faster than real time: the worker is given the moment real frames would give it.
         while (saving.Busy) Thread.Sleep(1);
         hands.Frame();

@@ -1,4 +1,4 @@
-// The island's coast, filmed in the real window (decision 0162): somebody comes down the strand to the water's edge, watches a wave come and go, wades out, goes along in the shallows and out to where the shelf begins, and back. In the suite
+// The island's coast, filmed in the real window (decision 0162): somebody comes down the strand to the water's edge, watches a wave come and go, wades out, goes along in the shallows and out to where the shelf begins, and back to where they came down. In the suite
 // it is thin and silent; made to be watched (SANDBOX_FILM=1, then tools/film.sh build/shots/coast/film coast.mp4) it has the game's own sound: the wash of the surf and the steps in the water.
 
 using Engine;
@@ -43,7 +43,7 @@ public static class CoastFilmTests
         }
         void Go(Func<int, int, bool> to, string what)
         {
-            List<(int X, int Y)>? way = Hands.WayTo(world, TileOf(h), to, furthest: 90);
+            List<(int X, int Y)>? way = Hands.WayTo(world, TileOf(h), to, furthest: 140);
             Check.That(way != null && h.Follow(way), $"The player walks {what}.");
         }
 
@@ -61,6 +61,7 @@ public static class CoastFilmTests
         film.Scene("01-the-shore");
         h.For(1.2);
         Go((x, y) => Sand(x, y) && (Sea(x, y + 1) || Sea(x, y - 1) || Sea(x + 1, y) || Sea(x - 1, y)), "down the sand to the water's edge");
+        (int X, int Y) edge = TileOf(h);
         h.For(7);
         Go((x, y) => Out(x, y, 2), "into the water");
         h.For(3);
@@ -71,7 +72,7 @@ public static class CoastFilmTests
         h.For(5);
         Mover figure = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0);
         Check.That(figure.Sunk == Scene.WadesTo, "Out there they stand in the water to the shins.");
-        Go(Sand, "back to the sand");
+        Go((x, y) => (x, y) == edge, "back to where they came down to the water");
         h.For(1.5);
         film.Cut();
         Console.WriteLine($"    {film.Pictures} pictures of the coast");

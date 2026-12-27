@@ -41,10 +41,11 @@ public sealed partial class SeaChunk
                 stands |= w.Covered[T(lx + ox, ly + oy)];
                 rocks |= w.Rock[T(lx + ox, ly + oy)];
             }
-        // What lies on the bed in this tile: only well out in the shallows, off the weed.
+        // What lies on the bed in this tile: only well out in the shallows, off the weed. By handfuls: in some squares of three tiles by three every other tile has something, and elsewhere one tile in many.
         TileDetail? thing = null;
         int thingX = 0, thingY = 0;
-        if (look.Things.Length > 0 && most == 0 && w.Kind[k] == 0 && !stands && Hash.Below(tx, ty, 0x5EA1, look.ThingsOneIn) == 0)
+        bool handful = Hash.Below(Num.FloorDiv(tx, 3), Num.FloorDiv(ty, 3), 0x5EA5, 100) < look.Handfuls;
+        if (look.Things.Length > 0 && most == 0 && w.Kind[k] == 0 && !stands && Hash.Below(tx, ty, 0x5EA1, handful ? 2 : look.ThingsOneIn) == 0)
         {
             thing = look.Things[Hash.Below(tx, ty, 0x5EA2, look.Things.Length)];
             (thingX, thingY) = (1 + Hash.Below(tx, ty, 0x5EA3, TS - 1 - thing.Width), 1 + Hash.Below(tx, ty, 0x5EA4, TS - 1 - thing.Height));
@@ -52,7 +53,7 @@ public sealed partial class SeaChunk
             if (Shore[at] < 10 || Shore[at + (thing.Height - 1) * Px + thing.Width - 1] < 10 || Weedy(look, tx * TS + thingX + thing.Width / 2, ty * TS + thingY + thing.Height / 2) > look.WeedFrom - 0.03f) thing = null;
         }
         bool comes = false;
-        var cast = new Vector3(look.BedCast.R, look.BedCast.G, look.BedCast.B);
+        Vector3 cast = new(look.BedCast.R, look.BedCast.G, look.BedCast.B), lift = new(look.Lift.R, look.Lift.G, look.Lift.B);
         Rgba[] tones = look.Tones;
         Span<float> edge = stackalloc float[6];
         for (int py = 0; py < TS; py++)
@@ -68,7 +69,7 @@ public sealed partial class SeaChunk
                 comes |= runs && s is > -Highest - 4 and < 14;
                 if (s <= 0 && (!runs || s < -Highest - 2))
                 {
-                    (Body[i], Open[i], Aux[i], Near[i]) = (0, 0, (byte)aux, 255);
+                    (Body[i], Open[i], Aux[i], Near[i], Tone[i]) = (0, 0, (byte)aux, 255, 0);
                     continue;
                 }
 
@@ -126,6 +127,8 @@ public sealed partial class SeaChunk
                 if (lies) see = MathF.Max(see, 0.62f);
                 Vector3 wash = Vector3.One - Math.Clamp(depth * 2.2f, 0, 1) * new Vector3(0.34f, 0.06f, 0);
                 Vector3 body = bed * see * wash * (new Vector3(0.42f) + hue * (0.58f * 1.3f / 255)) + hue * (1 - see);
+                // (Lighter than its tones from some way out: SeaLook.Lift.)
+                body *= Vector3.One + (lift - Vector3.One) * Math.Clamp((out_ - 4) / 20, 0, 1);
                 if (dark > 0) body *= 1 - (1 - look.Night) * MathF.Pow(dark / 3f, 0.8f);
                 // What stands in it shades it, down and to the right; and lies in it upside down, dark, for most of a tile below its foot.
                 if (rocks && (Stands(w, lx * TS + px - 5, ly * TS + py - 6) || Stands(w, lx * TS + px - 9, ly * TS + py - 3))) body *= new Vector3(0.74f, 0.78f, 0.84f);
@@ -142,6 +145,7 @@ public sealed partial class SeaChunk
                 int net = edge[1] < -3 && s > 5 && !blade ? (int)MathF.Round(15 * MathF.Min(s / 30, 1) * MathF.Min(see / 0.66f, 1)) : 0;
                 Aux[i] = (byte)(aux | dark | (net << NetShift));
                 Near[i] = (byte)Math.Min(255, (int)MathF.Round(near * 8));
+                Tone[i] = (byte)Math.Clamp((int)MathF.Round(Math.Clamp(depth, 0, 1) * (tones.Length - 1) * ToneStep), 0, 255);
             }
         }
         Noted(lx, ly, comes);

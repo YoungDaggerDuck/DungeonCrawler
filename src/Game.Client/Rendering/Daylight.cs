@@ -94,6 +94,28 @@ public static class Daylight
         return (now.R * rim, now.G * rim, now.B * rim);
     }
 
+    /// <summary>
+    /// The light of the island's coast (decision 0162; tools/mockups/coast.py, "the light of an open coast"): there is no rock far overhead, so the day is whole and nearly white, with no standing shade in it; a cloud's
+    /// shadow passes over sand and sea in broad pools, deeper than over a meadow and a little cool; and under the rock at a beach's back it is the rock's own cool shade, not the green of leaves.
+    /// </summary>
+    static readonly (float R, float G, float B) CoastSun = (1.00f, 0.995f, 0.955f), CoastCloud = (0.82f, 0.832f, 0.85f), CoastRim = (0.40f, 0.43f, 0.48f);
+
+    /// <summary>How many tiles across a cloud's shadow on the coast is; and where on its field the shadow is whole and where it is gone (most of the coast is in the sun).</summary>
+    public const double CoastCloudTiles = 12, CoastCloudWhole = 0.24, CoastCloudGone = 0.48;
+
+    /// <summary>The least share of the day an open tile of the coast has, by its faintest colour: under the middle of a cloud.</summary>
+    public const double CoastLeast = 0.82;
+
+    /// <summary>The day at a tile of the island's coast, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnCoast(double depth, int x, int y, double clock)
+    {
+        double across = x + 0.5 + clock * DriftSpeed, down = (y + 0.5) * 1.25;
+        double field = 0.72 * Engine.Noise.VNoise(across / CoastCloudTiles, down / CoastCloudTiles, 0xC0A5) + 0.28 * Engine.Noise.VNoise(across / (0.4 * CoastCloudTiles), down / (0.4 * CoastCloudTiles), 0xC0A6);
+        double sun = Math.Clamp((field - CoastCloudWhole) / (CoastCloudGone - CoastCloudWhole), 0, 1);
+        (float R, float G, float B) day = Towards(CoastCloud, CoastSun, sun * sun * (3 - 2 * sun));
+        return Towards(CoastRim, day, Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
     static (float R, float G, float B) Towards((float R, float G, float B) a, (float R, float G, float B) b, double t) => ((float)(a.R + (b.R - a.R) * t), (float)(a.G + (b.G - a.G) * t), (float)(a.B + (b.B - a.B) * t));
 
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>

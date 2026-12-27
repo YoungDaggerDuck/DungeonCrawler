@@ -10,6 +10,8 @@ What each change added, newest first. Kept up to date with each change.
   home and wanders, with pockets of one in the other. The great wall is gone. Everything there was is on it; what a world has a set number of stands near home as before.
 - Its coast (decisions 0160 and 0161): a strand of sand along most of the shore, broad in a bay; rock standing in the sea on capes and rocky stretches, with a pocket of sand here and there; then the sea in six kinds, by the tile: shallows one wades,
   the shelf, the deep, and three kinds of dark where the world ends. Boards can be laid over the shallows and built on.
+- The island's coast has a day of its own (decision 0162): whole and nearly white on the sand and the sea, with a cloud's shadow passing in broad pools, where a meadow's is warm and dappled. The sea's water is a tone lighter where a wave
+  turns to the light and a tone darker where it turns away, which gives it its shape; its glints run along the crests.
 - The sea moves (decision 0162), as the owner chose it: clear shallows over pale sand with weed, shells and sea stars on the bed; a wave runs up the sand and back, leaving it wet; lines of foam roll in to the shore, whichever way the shore faces; past
   the shallows the water goes down in two steps to a bluer shelf with glints and a long swell, and then, kind by kind, to the dark where the world ends. Whoever walks into the shallows wades to the shins, with rings going out, and their steps
   splash; the surf is heard from well inland. The sea breaks white at the foot of rock and of boards laid in it.
