@@ -442,6 +442,7 @@ public sealed partial class OpenSea
         Span<uint> low = Under.Edit();
         Vector4 glint = Wide4(look.Glint), bright = Wide4(look.Bright), foam = Wide4(look.Foam);
         (foamFilm, foamPale, foamWhite, foamBack) = (Wide4(look.FoamFilm), Wide4(look.FoamPale), foam, Wide4(look.Back));
+        diesOver = 1 / (look.Dies.Whole - look.Dies.Gone);
         byte[] noises = OpenWater.Noises, laces = OpenWater.Laces, broader = OpenWater.Broader;
         for (int x = 0; x < w; x++) swayAcross[x] = 2.4f * MathF.Sin(t * 0.9f + (atX + x) / 19f);
         for (int y = 0; y < h; y++) swayDown[y] = 3.0f * MathF.Sin(t * 0.7f + (atY + y) / 23f);
@@ -483,6 +484,7 @@ public sealed partial class OpenSea
                 bool crest = lean > Glints && s > 2 && Tops(i, w, lean) && (dark == 0 || (dark < 3 && noises[((wy & 255) << 8) | (wx & 255)] > (dark == 1 ? 17 : 186)));
                 bool shore_ = s < ShoreFoam, breaks = near[i] < 96;
                 int rolls = !shore_ && s < surfTo ? Rolling(wx, wy, s, t, Coming(wx), 0) : 0;
+                if ((rolls & 15) == 0) rolls = 0;
                 // Out on the open sea a white cap now and then, where the long swell stands steepest: a short white line along the edge of the steep water that faces the open sea, and a lace of foam behind it for a few pixels.
                 int cap = 0;
                 if (o > 60 && dark == 0 && broad > capFrom && broader[(((wy * 2) & 255) << 8) | ((wx + capAcross) & 255)] > 127)

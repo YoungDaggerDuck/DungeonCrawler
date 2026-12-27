@@ -1,6 +1,6 @@
 // A sea and its shore (decision 0130, tools/mockups/cove.py; OpenWater.cs is the hub). The shore follows the tiles, never more than about three pixels off them, its corners round (tools/mockups/lively.py, `tiled`), so that the game can say of
 // every tile what it is. Over it the sea breathes: a wave comes up the sand in two seconds, about a tile at the most, and runs back in four; a second, lower one comes between. Where one has been the sand is wet and dries from the top.
-// Farther out lines of foam roll in, and die on the shallows. A wave has a bright lip, and a lace of foam behind it that opens and is gone.
+// Farther out lines of foam roll in, and fall in on the shallows: all the foam of it is spent toward the sand (decision 0166), as an open sea's is (Rendering/Sea/OpenSea.Surf.cs). A wave carries a lace of foam up the sand that opens and is gone.
 //
 // How far the sea is up the sand is by the place along the shore, which runs across; feet go by the tiles still. All of it is by the clock, but for how wet the sand is.
 
@@ -125,10 +125,10 @@ public sealed partial class OpenWater
         if (up > Highest) return 0;
         if (up >= stand)
         {
-            if (up >= wetTo[x] + 2 + 1.5f * MathF.Sin((Left + x) / 5f)) return 0;
-            bool edge = up < stand + 1.5f && ages[x] < 0.36f;
+            float top = wetTo[x] + 2 + 1.5f * MathF.Sin((Left + x) / 5f) - up;
+            if (top <= 0) return 0;
             float shine = up < stand + 12 ? Math.Clamp((ages[x] - 0.30f) * 5, 0, 1) * Math.Clamp((1 - ages[x]) * 6, 0, 1) : 0;
-            return Mixed(new Vector4(30 * shine, 40 * shine, 26 + 30 * shine, 0), edge ? 0.44f : 0.30f);
+            return Mixed(new Vector4(30 * shine, 40 * shine, 26 + 30 * shine, 0), top < 2 ? 0.12f : top < 5 ? 0.21f : 0.30f);
         }
         Vector4 c = under[i];
         float covers = 0.50f + 0.35f * Math.Min(1, (stand - up) / 12);
@@ -142,35 +142,54 @@ public sealed partial class OpenWater
         return (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | ((uint)(255 * covers) << 24);
     }
 
-    // The foam over a pixel of a sea or of the thin of a wave.
+    // Where a line of foam falls in as it nears the sand, in pixels from it: whole farther out than the one, and nothing of it nearer than the other.
+    const float DiesFrom = 42, DiesTo = 4;
+
+    // The foam over a pixel of a sea or of the thin of a wave: spent toward the sand, faint at the water's edge (decision 0166).
     void Foamed(ref Vector4 c, ref float covers, int x, int y, int i, float t)
     {
-        float s = coast[i], back = stands[x] + s, age = ages[x];
+        float s = coast[i], back = stands[x] + s, age = ages[x], spent = Math.Min(age * (1 / 0.32f), 1);
         if (s > 90) return;
         int wx = Left + x, wy = Top + y, roll = (int)(wy + stands[x] * 0.7f);
         float lace = 99;
-        if (back < 22 || talls[0][x] > 0 || talls[1][x] > 0)
+        if (back < 32 || talls[0][x] > 0 || talls[1][x] > 0)
         {
             float a = Noises[(roll & 255) * 256 + (wx & 255)] / 255f - 0.5f, b = Noises[((roll + 91) & 255) * 256 + ((wx + 57) & 255)] / 255f - 0.5f, wide = Broader[((int)(roll * 1.8f) & 255) * 256 + (wx & 255)] / 255f;
             lace = Laces[((int)(roll + 13 * a) & 255) * 256 + ((int)(wx + 15 * b) & 255)] / 8f + 9 * Math.Clamp((0.50f - wide) / 0.14f, 0, 1);
         }
-        if (back is >= 0 and < 9) c = Vector4.Lerp(c, FoamFilm, 0.28f);
-        if (back > 1 && lace < 2 * Math.Clamp(1 - back / 20, 0, 1) * Math.Clamp(1.25f - age * 1.15f, 0, 1)) (c, covers) = (Vector4.Lerp(c, FoamPale, 0.85f), 1);
-        for (int k = 0; k < 2 && s > 0; k++)
+        if (back is >= 0 and < 9) c = Vector4.Lerp(c, FoamFilm, 0.30f * (1 - back / 14));
+        if (back > 0 && back < 32 && age < 0.80f)
+        {
+            float fore = Math.Min(back / 11, 1), aft = Math.Min((32 - back) / 15, 1);
+            if (lace < 2.1f * (0.38f + 0.62f * fore) * aft * Math.Min(1.12f - age * 1.4f, 1)) Foams(ref c, ref covers, FoamPale, (0.34f + 0.48f * fore) * (1 - 0.25f * spent));
+        }
+        for (int k = 0; k < 2 && s > DiesTo; k++)
         {
             float tall = talls[k][x];
             if (tall <= 0.05f) continue;
             float z = s - rolls[k][x];
             if (z is < -4 or > 12) continue;
-            float n = Noises[((40 * k + 17) & 255) * 256 + ((int)(wx + 9 * t) & 255)] / 255f;
-            if (z < -0.6f) c *= 0.86f;
-            else if (Math.Abs(z) < 0.35f + 1.25f * tall * (0.55f + 0.9f * n) && tall > 0.18f + 0.25f * n) c = Foam;
-            else if (z >= 0 && z < 7 * tall + 1.5f) c = Vector4.Lerp(c, Crest, 0.20f);
-            if (z > 1 && lace < 1.5f * tall * (1 - z / 12)) c = FoamPale;
+            float n = Noises[((40 * k + 17) & 255) * 256 + ((int)(wx + 9 * t) & 255)] / 255f, near = Math.Clamp((s - DiesTo) / (DiesFrom - DiesTo), 0, 1), left = near * near * (3 - 2 * near), stand = tall * left, web = Math.Min(near * 2.4f, 1);
+            if (z < -0.6f) c *= 1 - 0.14f * web * web;
+            else if (Math.Abs(z) < 0.35f + 1.25f * stand * (0.55f + 0.9f * n) && stand > 0.08f + 0.30f * n)
+                c = Vector4.Lerp(c, Vector4.Lerp(FoamPale, Foam, Math.Clamp((stand - 0.22f) / 0.33f, 0, 1)), Math.Min(0.42f + 1.05f * stand, 1));
+            else if (z >= 0 && z < 7 * stand + 1.5f) c = Vector4.Lerp(c, Crest, 0.20f * web);
+            if (z > 1 && lace < 1.5f * tall * web * (1.7f - 0.7f * left) * (1 - z / 12)) c = Vector4.Lerp(c, FoamPale, 0.40f + 0.60f * web);
         }
+        if (back is < 0 or >= 2.4f) return;
         float lip = Noises[((int)(wy * 0.4f + t * 2) & 255) * 256 + (wx & 255)] / 255f;
-        bool rising = age < 0.36f;
-        if (back >= 0 && back < (rising ? 1 + 2 * lip : 0.9f) && (rising || lip > 0.34f)) (c, covers) = (Foam, 1);
+        if (age < 0.36f)
+        {
+            if (back < 1 + lip * (1 - spent) && lip > 0.24f + 0.20f * spent) Foams(ref c, ref covers, Foam, 0.72f - 0.40f * spent);
+        }
+        else if (back < 0.9f && lip > 0.42f) Foams(ref c, ref covers, FoamPale, 0.45f * (1 - age));
+    }
+
+    // Foam of a tone over a pixel, so much of it: the thin of a wave on the sand is laid over the ground by at least as much.
+    static void Foams(ref Vector4 c, ref float covers, Vector4 tone, float much)
+    {
+        c = Vector4.Lerp(c, tone, much);
+        covers = Math.Max(covers, much);
     }
 
     // Sheets that fit themselves on every side, 256 pixels across: soft chance of two breadths; and the lace of foam, how far a pixel lies from the seam between two cells, in eighths. And the long waves that come in, how they lean.

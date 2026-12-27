@@ -61,6 +61,12 @@ public sealed record SeaLook
     public float Crest { get; init; } = 1.5f;
     public float Wake { get; init; } = 18;
 
+    /// <summary>
+    /// Where a line of foam falls in as it nears the shore, in pixels from it: it is whole farther out than `Whole`, and nothing of it comes nearer than `Gone` (the owner, 27 December 2026: the white waves "fade more toward the edge
+    /// of the water").
+    /// </summary>
+    public (float Gone, float Whole) Dies { get; init; } = (5, 60);
+
     /// <summary>How strong the long swell is past the shallows, and how often it shows a white cap out there (0 for never).</summary>
     public float Swell { get; init; } = 0.8f;
     public float Caps { get; init; } = 0.5f;

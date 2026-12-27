@@ -1,5 +1,6 @@
 // An open sea's surf (OpenSea.cs is the hub; the hidden beach's own, OpenWater.Surf.cs and decision 0130, for a shore that runs any way): a wave comes up the land in two seconds and runs back in four, and a second, lower one comes
-// between; where one has been the land is wet, and dries from the top. Farther out lines of foam roll in toward the shore and die on the shallows. A wave has a bright lip, and a lace of foam behind it that opens and is gone. Where the
+// between; where one has been the land is wet, and dries from the top. Farther out lines of foam roll in toward the shore and fall in on the shallows: what was a white line breaks up into lace, thins, and is gone before the sand, and
+// the wave runs on up it with a lace that opens and is gone, faint at its front (decision 0166: the foam is spent toward the edge of the water). Where the
 // sea meets rock it lifts and falls along it, white where it breaks. Whoever stands in the shallows is seen in the water to the shins, with rings going out.
 //
 // All of it is by the clock and the place: where a wave is in its coming and going differs softly along the shore, and what is said of a line along the shore is said of the foot of each place on it, so that a line of foam keeps its
@@ -115,10 +116,11 @@ public sealed partial class OpenSea
         float up = -s, stand = surf.Stand, age = surf.Age;
         if (up >= stand)
         {
-            if (up >= surf.Wet + 2 + 1.5f * (OpenWater.Noises[((wy & 255) << 8) | (wx & 255)] * (2 / 255f) - 1)) return 0;
-            bool edge = up < stand + 1.5f && age < 0.36f;
+            float top = surf.Wet + 2 + 1.5f * (OpenWater.Noises[((wy & 255) << 8) | (wx & 255)] * (2 / 255f) - 1) - up;
+            if (top <= 0) return 0;
             float shine = up < stand + 12 ? Math.Clamp((age - 0.30f) * 5, 0, 1) * Math.Clamp((1 - age) * 6, 0, 1) : 0;
-            return Mixed(new Vector4(30 * shine, 40 * shine, 26 + 30 * shine, 0), edge ? 0.44f : 0.30f);
+            // (Lighter toward its top, where it dries: no hard line runs along the sand.)
+            return Mixed(new Vector4(30 * shine, 40 * shine, 26 + 30 * shine, 0), top < 2 ? 0.12f : top < 5 ? 0.21f : 0.30f);
         }
         var c = new Vector4(thin & 255, (thin >> 8) & 255, (thin >> 16) & 255, 0);
         float covers = 0.50f + 0.35f * Math.Min(1, (stand - up) / 12);
@@ -132,16 +134,34 @@ public sealed partial class OpenSea
         return (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | ((uint)(255 * covers) << 24);
     }
 
-    // The foam over a pixel near the shore, of the sea or of the thin of a wave: the wave's lip, bright as it comes, and the lace it leaves, which opens and is gone; and the lines that roll in, which come as far as this.
+    // The foam over a pixel near the shore, of the sea or of the thin of a wave: the lace a wave carries up the land with it, which opens and is gone; a thread of foam along its front; and the lines that roll in, as far as they come.
+    // All of it is spent toward the sand (the owner, 27 December 2026: "make the shallow (white foamy) waves fade more toward the edge of the water! Right now they continue up until the very edge which looks a bit odd"): the
+    // front of a wave is bright only as it sets out, and thins, breaks and pales the farther up it runs; what is left at the top of its way is a film.
     void Foamed(ref Vector4 c, ref float covers, int wx, int wy, float s, float t, in Surf surf)
     {
-        float back = surf.Stand + s, age = surf.Age;
-        if (back is >= 0 and < 9) c = Vector4.Lerp(c, foamFilm, 0.28f);
-        if (back > 1 && back < 20 && Lace(wx, wy, surf.WayX * surf.Stand, surf.WayY * surf.Stand) < 2 * (1 - back / 20) * Math.Clamp(1.25f - age * 1.15f, 0, 1)) (c, covers) = (Vector4.Lerp(c, foamPale, 0.85f), 1);
+        float back = surf.Stand + s, age = surf.Age, spent = Math.Min(age * (1 / 0.32f), 1);
+        if (back is >= 0 and < 9) c = Vector4.Lerp(c, foamFilm, 0.30f * (1 - back * (1 / 14f)));
+        // (Faint and thin at its front, thicker some way behind it, and gone farther back; opening all the while.)
+        if (back > 0 && back < 32 && age < 0.80f)
+        {
+            float fore = Math.Min(back * (1 / 11f), 1), aft = Math.Min((32 - back) * (1 / 15f), 1);
+            if (Lace(wx, wy, surf.WayX * surf.Stand, surf.WayY * surf.Stand) < 2.1f * (0.38f + 0.62f * fore) * aft * Math.Min(1.12f - age * 1.4f, 1)) Foam(ref c, ref covers, foamPale, (0.34f + 0.48f * fore) * (1 - 0.25f * spent));
+        }
         if (s > 0) Rolled(ref c, Rolling(wx, wy, s, t, surf.Coming, surf.Stand));
+        if (back < 0 || back >= 2.4f) return;
         float lip = OpenWater.Noises[(((int)(wy * 0.4f + t * 2) & 255) << 8) | (wx & 255)] * (1 / 255f);
-        bool rising = age < 0.36f;
-        if (back >= 0 && back < (rising ? 1 + 2 * lip : 0.9f) && (rising || lip > 0.34f)) (c, covers) = (foamWhite, 1);
+        if (age < 0.36f)
+        {
+            if (back < 1 + lip * (1 - spent) && lip > 0.24f + 0.20f * spent) Foam(ref c, ref covers, foamWhite, 0.72f - 0.40f * spent);
+        }
+        else if (back < 0.9f && lip > 0.42f) Foam(ref c, ref covers, foamPale, 0.45f * (1 - age));
+    }
+
+    // Foam of a tone over a pixel, so much of it: the thin of a wave on the land is laid over the ground by at least as much.
+    static void Foam(ref Vector4 c, ref float covers, Vector4 tone, float much)
+    {
+        c = Vector4.Lerp(c, tone, much);
+        covers = MathF.Max(covers, much);
     }
 
     // The lace of foam at a place: how far it is from a seam of it, in pixels. It goes up the land with the wave, which stands so far up it, told along the way to the open sea.
@@ -153,12 +173,14 @@ public sealed partial class OpenSea
         return OpenWater.Laces[(((int)(ly + 13 * a) & 255) << 8) | ((int)(lx + 15 * b) & 255)] * (1 / 8f) + (wide < 0.50f ? 9 * MathF.Min((0.50f - wide) * (1 / 0.14f), 1) : 0);
     }
 
-    // What a line of foam does to a pixel: the water before it is shaded, its crest is white where it breaks, its back green, and a lace of foam trails behind it.
-    const int Shaded = 1, White = 2, Green = 4, Pale = 8;
+    // What a line of foam does to a pixel: the water before it is shaded, its crest is white where it breaks, its back green, and a lace of foam trails behind it. Over those four, how much of each there is: how strong the crest's
+    // foam is (from bit 8, of 255), how white (from 16, of 255: at 0 it is pale foam), and how much of the lace is left so near the shore (from 24, of 127).
+    const int Shaded = 1, White = 2, Green = 4, Pale = 8, StrongAt = 8, WhiteAt = 16, LeftAt = 24;
 
     /// <summary>
     /// What the two lines of foam that roll in do to a pixel of the sea, of the row that Row was last asked for: none of the four above for most. `coming` is where the first wave is in its coming and going there (Coming), `stand` how
-    /// far up the land the sea stands there (0 far from the shore, where it does not matter).
+    /// far up the land the sea stands there (0 far from the shore, where it does not matter). A line is whole until it is SeaLook.Dies.Whole from the shore; from there in it falls in: its crest thins, breaks and pales, what was a
+    /// line spreads behind it as lace, and that thins too, and none of it comes nearer than Dies.Gone. The wave runs on up the land from there (Foamed).
     /// </summary>
     int Rolling(int wx, int wy, float s, float t, float coming, float stand)
     {
@@ -166,8 +188,9 @@ public sealed partial class OpenSea
         for (int k = 0; k < 2; k++, coming += 0.5f)
         {
             int wave = (int)coming;
-            float go = (coming - wave) * (1 / 0.96f);
-            if (go is <= 0.02f or >= 0.995f) continue;
+            // (It is where a line is gone just as the wave begins to run up the land, so that the one goes over into the other.)
+            float go = (coming - wave) * (1 / 1.10f);
+            if (go <= 0.02f || s <= look.Dies.Gone) continue;
             int g = (int)(go * 1024);
             float past = s - look.Roll * Fades[g] - 2;
             if (past <= -4 - Winds || past >= look.Wake + Winds) continue;
@@ -178,30 +201,42 @@ public sealed partial class OpenSea
             byte[] noises = OpenWater.Noises;
             float z = past - Winding[(((iy + turn) & 255) << 8) | ((ix + 3 * turn) & 255)] - 2.2f * (noises[((iy & 255) << 8) | ((ix + (int)(6 * t)) & 255)] * (1 / 255f) - 0.5f);
             if (z < -4 || z > look.Wake) continue;
-            float high = Math.Clamp((Readily[(((iy + 131 + 3 * turn) & 255) << 8) | ((ix + 5 * turn) & 255)] - look.Breaks + Breaking[g]) * (1 / 0.16f), 0, 1) * Standing[g];
+            float high = Math.Clamp((Readily[(((iy + 131 + 3 * turn) & 255) << 8) | ((ix + 5 * turn) & 255)] - look.Breaks + Breaking[g]) * (1 / 0.24f), 0, 1) * Standing[g];
             if (high <= 0.05f) continue;
+            // How much of its crest is left so near the shore, and how much of its lace, which lasts longer.
+            float near = Math.Clamp((s - look.Dies.Gone) * diesOver, 0, 1), left = near * near * (3 - 2 * near), stands = high * left, web = Math.Clamp((s - look.Dies.Gone) * diesOver * 2.4f, 0, 1);
+            does = (does & ~(127 << LeftAt)) | (Math.Max(does >> LeftAt & 127, (int)(127 * web)) << LeftAt);
             if (z < -0.6f) does |= Shaded;
             else
             {
                 float n = noises[(((iy + 17 + 40 * k) & 255) << 8) | ((ix + (int)(9 * t)) & 255)] * (1 / 255f), m = noises[(((iy + 71) & 255) << 8) | ((ix + 99 + (int)(7 * t)) & 255)] * (1 / 255f);
-                if (MathF.Abs(z) < 0.35f + 1.25f * look.Crest * high * (0.55f + 0.9f * n) && high > 0.18f + 0.25f * m) does |= White;
-                else if (z >= 0 && z < 7 * high + 1.5f) does |= Green;
+                if (MathF.Abs(z) < 0.35f + 1.25f * look.Crest * stands * (0.55f + 0.9f * n) && stands > 0.08f + 0.30f * m)
+                {
+                    int strong = (int)(255 * Math.Min(0.42f + 1.05f * stands, 1)), white = (int)(255 * Math.Clamp((stands - 0.22f) * (1 / 0.33f), 0, 1));
+                    does = (does & ~((255 << StrongAt) | (255 << WhiteAt))) | White | (Math.Max(does >> StrongAt & 255, strong) << StrongAt) | (Math.Max(does >> WhiteAt & 255, white) << WhiteAt);
+                }
+                else if (z >= 0 && z < 7 * stands + 1.5f) does |= Green;
             }
-            if (z > 1 && Lace(wx, wy, wayX * stand, wayY * stand) < 1.5f * high * (1 - z / look.Wake)) does |= Pale;
+            // (As its crest falls in, the lace behind it spreads; then that is spent too.)
+            if (z > 1 && Lace(wx, wy, wayX * stand, wayY * stand) < 1.5f * high * web * (1.7f - 0.7f * left) * (1 - z / look.Wake)) does |= Pale;
         }
         return does;
     }
 
     void Rolled(ref Vector4 c, int does)
     {
-        if (does == 0) return;
-        if ((does & Shaded) != 0) c *= 0.86f;
-        if ((does & White) != 0) c = foamWhite;
-        else if ((does & Green) != 0) c = Vector4.Lerp(c, foamBack, 0.20f);
-        if ((does & Pale) != 0) c = foamPale;
+        if ((does & 15) == 0) return;
+        float left = (does >> LeftAt & 127) * (1 / 127f);
+        if ((does & Shaded) != 0) c *= 1 - 0.14f * left * left;
+        if ((does & White) != 0) c = Vector4.Lerp(c, Vector4.Lerp(foamPale, foamWhite, (does >> WhiteAt & 255) * (1 / 255f)), (does >> StrongAt & 255) * (1 / 255f));
+        else if ((does & Green) != 0) c = Vector4.Lerp(c, foamBack, 0.20f * left);
+        if ((does & Pale) != 0) c = Vector4.Lerp(c, foamPale, 0.40f + 0.60f * left);
     }
 
     Vector4 foamFilm, foamPale, foamWhite, foamBack;
+
+    // One over how far a line of foam takes to fall in (SeaLook.Dies).
+    float diesOver;
 
     // Where the sea meets rock, or a floor laid in it: it lifts and falls along it, white where it breaks, and a lace of foam drifts off. `far` is how far the pixel lies from it.
     void Breaks(ref Vector4 c, int wx, int wy, float s, float far, float t)
