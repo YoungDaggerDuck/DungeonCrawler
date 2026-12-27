@@ -161,8 +161,8 @@ public static class IslandTests
                         before = kind;
                         if (kind < 0 || (k & 7) != 0) continue;
                         (ushort ground, ushort wall, ushort thing) = ChunkGen.Tile(plan, x, y);
-                        // (In the shallows rock of the coast may stand, and a rock: decision 0163. Nothing stands past them.)
-                        bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing == Tiles.SeaRock : wall == zone.CoastWall && thing == Tiles.None);
+                        // (In the shallows rock of the coast may stand, and a rock or a crag: decisions 0163 and 0164. Nothing stands past them.)
+                        bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast : wall == zone.CoastWall && thing == Tiles.None);
                         if (ground != plan.Rules.Biomes[zone.Sea[kind].Biome].Ground || !(bare || rocks))
                             Check.Fail($"Seed {seed}: the tile ({x}, {y}) of the sea's kind {kind} is its water, with nothing in it but rock in the shallows.");
                     }
@@ -172,6 +172,55 @@ public static class IslandTests
         Check.That(Tiles.IsWade[Tiles.SeaShallows] && !Tiles.NoFooting(Tiles.SeaShallows), "The shallows are waded: feet stand in them.");
         foreach (ushort deep in new[] { Tiles.SeaShelf, Tiles.SeaDeep, Tiles.SeaDusk, Tiles.SeaDark, Tiles.SeaNight })
             Check.That(Tiles.NoFooting(deep) && !Tiles.IsWade[deep], $"Past them no feet stand ({Tiles.Of(deep).Name}).");
+    }
+
+    [Test]
+    public static void ACragStandsWholeOverItsTwoTiles()
+    {
+        // Decision 0164. Where eight lines from home meet the shore of four islands, the chunks round the place: every crag's west piece has its east piece on the next tile and the other way round, both
+        // in the bare shallows, whichever chunk each lies in; a crag stands only in a square that rocks stand by handfuls in; and the strand's boulders are its own.
+        int crags = 0, rocks = 0, boulders = 0, parted = 0;
+        foreach (int seed in Seeds.Take(4))
+        {
+            var plan = new Plan(seed, WorldTables.Game);
+            Island island = plan.Map.Island!;
+            for (int way = 0; way < 8; way++)
+            {
+                (int dx, int dy) = way switch { 0 => (1, 0), 1 => (1, 1), 2 => (0, 1), 3 => (-1, 1), 4 => (-1, 0), 5 => (-1, -1), 6 => (0, -1), _ => (1, -1) };
+                int out_ = 400;
+                while (island.Shore(dx * out_, dy * out_) > 0 && out_ < island.Reach + 40) out_ += 4;
+                int cx = Num.FloorDiv(dx * out_, Chunk.Size), cy = Num.FloorDiv(dy * out_, Chunk.Size);
+                for (int j = -2; j <= 2; j++)
+                    for (int i = -2; i <= 2; i++)
+                    {
+                        Chunk chunk = ChunkGen.Make(plan, cx + i, cy + j);
+                        ushort[] things = chunk.Tiles(TileLayer.Object), grounds = chunk.Tiles(TileLayer.Ground);
+                        for (int at = 0; at < things.Length; at++)
+                        {
+                            ushort thing = things[at];
+                            if (thing == Tiles.SeaRock) rocks++;
+                            if (thing == Tiles.StrandBoulder)
+                            {
+                                boulders++;
+                                if (grounds[at] != Tiles.ShoreSand) Check.Fail($"Seed {seed}: a boulder of the strand lies on {Tiles.Of(grounds[at]).Name}.");
+                            }
+                            if (thing is not (Tiles.SeaCragWest or Tiles.SeaCragEast)) continue;
+                            int x = chunk.TileX + at % Chunk.Size, y = chunk.TileY + at / Chunk.Size;
+                            bool west = thing == Tiles.SeaCragWest;
+                            (ushort ground, ushort wall, ushort other) = ChunkGen.Tile(plan, west ? x + 1 : x - 1, y);
+                            if (grounds[at] != Tiles.SeaShallows || ground != Tiles.SeaShallows || wall != Tiles.None || other != (west ? Tiles.SeaCragEast : Tiles.SeaCragWest))
+                                Check.Fail($"Seed {seed}: the crag's {(west ? "west" : "east")} piece at ({x}, {y}) has its other piece beside it, both in the bare shallows ({Tiles.Of(other).Name} on {Tiles.Of(ground).Name}).");
+                            if (!west) continue;
+                            crags++;
+                            if ((x + 1) % Chunk.Size == 0) parted++;
+                        }
+                    }
+            }
+        }
+        Check.That(crags >= 12 && rocks >= 3 * crags && boulders >= 10, $"Crags, rocks and boulders were met ({crags}, {rocks} and {boulders}), the rocks many to a crag.");
+        Check.That(parted >= 1, $"Among them a crag whose two tiles lie in two chunks ({parted}).");
+        Console.WriteLine($"    over the shores of four islands: {crags} crags ({parted} over two chunks), {rocks} rocks in the sea, {boulders} boulders on the strand");
+        Check.That(Tiles.Of(Tiles.SeaCragWest).Piece == 0 && Tiles.Of(Tiles.SeaCragEast).Piece == 1, "A crag's pieces count on from its west end, so that a stroke that breaks one takes both.");
     }
 
     [Test]

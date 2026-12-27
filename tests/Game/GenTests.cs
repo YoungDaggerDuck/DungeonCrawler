@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x6F778A5BE8307B18UL), (-1, 0xC4D926178B0D952CUL), (1, 0x5D6FB991DCC3B9B5UL), (2, 0xE176932E78F3212AUL),
-        (3, 0xC82A02C3DBF5671DUL), (7, 0x366403A97E751613UL), (42, 0xBD10E9662E1CEAF9UL), (123, 0xD8331252D295CEB3UL),
-        (2026, 0xA898F8A1B9F8A71BUL), (31337, 0x594F2F255CC6A5A8UL), (65536, 0x496DF03A597CA1EBUL), (int.MaxValue, 0x6F4617CC163DA388UL),
+        (0, 0xAD0067F2834384DBUL), (-1, 0x5BDF754BC5C1081BUL), (1, 0x472810541BB32BEFUL), (2, 0xD50948BEE25AEA36UL),
+        (3, 0x35AE3185AC90020FUL), (7, 0xDEFA62D2689175C6UL), (42, 0xE9B302D16172CC2FUL), (123, 0x1BC17E623266C5F5UL),
+        (2026, 0x4A431DECDB2EA149UL), (31337, 0xBA9F5B85B469DEF5UL), (65536, 0xFD8267BFAF176D54UL), (int.MaxValue, 0x5FC6C1D442E4F1EBUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 201;
+    const int PinnedAt = 202;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -482,6 +482,14 @@ public static class GenTests
                     LooseWhere.AwayFromWalls => beside.All(w => w == Tiles.None),
                     _ => true,
                 });
+                // A thing two tiles long (decision 0164): its west piece with its east piece on the next tile, on the rule's ground both.
+                foreach (Litter rule in biome.Loose)
+                {
+                    if (rule.East == Tiles.None || (obj != rule.Object && obj != rule.East)) continue;
+                    int other = obj == rule.Object ? x + 1 : x - 1;
+                    allowed = ground == rule.Ground && world.GetTile(TileLayer.Ground, other, y) == rule.Ground && world.GetTile(TileLayer.Wall, other, y) == Tiles.None
+                        && world.GetTile(TileLayer.Object, other, y) == (obj == rule.Object ? rule.East : rule.Object);
+                }
                 if (!allowed) Check.That(false, $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is laid there by a loose rule of {biome.Kind.Name}.");
             }
         }

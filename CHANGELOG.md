@@ -12,6 +12,8 @@ What each change added, newest first. Kept up to date with each change.
   the shelf, the deep, and three kinds of dark where the world ends. Boards can be laid over the shallows and built on.
 - The coast has a rock of its own, saltstone (decision 0163): pale rock at the water and behind the beaches, its rim in the day; where a cave comes out through it, a pocket of sand in the sun; rock and groups of rocks standing in the
   shallows, with the sea breaking at their foot; bare pebbles and rocks by handfuls on the sand. Generation 201.
+- The coast's rocks are the ones the owner chose (decision 0164): sculpted boulders in the shallows, wet at the foot, the sea breaking round each; crags, a great stone with smaller ones against it over two tiles, taken whole with a stone
+  pick; boulders and pebbles of the same stone on the strand. Saltstone is a warm sandstone. Generation 202.
 - The island's coast has a day of its own (decision 0162): whole and nearly white on the sand and the sea, with a cloud's shadow passing in broad pools, where a meadow's is warm and dappled. The sea's water is a tone lighter where a wave
   turns to the light and a tone darker where it turns away, which gives it its shape; its glints run along the crests.
 - The sea moves (decision 0162), as the owner chose it: clear shallows over pale sand with weed, shells and sea stars on the bed; a wave runs up the sand and back, leaving it wet; lines of foam roll in to the shore, whichever way the shore faces; past

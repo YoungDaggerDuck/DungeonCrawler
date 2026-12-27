@@ -52,24 +52,6 @@ public static partial class ObjectArt
     /// <summary>Pebbles (decision 0091), one of PebblesDesigns: a few small stones in the turf. Nothing stops at them.</summary>
     public static Picture Pebbles(int design) => Standing(PebblesTable[design % PebblesDesigns]);
 
-    /// <summary>
-    /// Pebbles that lie on sand (decision 0163): the same stones with no grass at their foot nor earth round them, as the hidden beach's rocks are the owner's without theirs (tools/mockups/cove.py's `bare`: what is
-    /// green of the picture is left out), their shadow the sand's.
-    /// </summary>
-    public static Picture ShorePebbles(int design)
-    {
-        Foliage f = PebblesTable[design % PebblesDesigns];
-        PixelCanvas colour = Painted(f).Colour;
-        var bare = new PixelCanvas(colour.Width, colour.Height);
-        for (int y = 0; y < colour.Height; y++)
-            for (int x = 0; x < colour.Width; x++)
-            {
-                Rgba c = colour.GetPixel(x, y);
-                if (c.A > 0 && !(c.G > c.R * 1.06 && c.G > c.B * 1.05)) bare.SetPixel(x, y, c);
-            }
-        return new Picture(bare, f.OriginX, f.OriginY) { Cast = Cast(bare, 0, SandShade) };
-    }
-
     /// <summary>A flower of a kind (decisions 0087 and 0091): one of the owner's single blooms, a species to a kind.</summary>
     public static Picture Flowers(ushort kind, int design) => Standing(FlowerTable(kind)[design % FlowerDesignsOf(kind)]);
 

@@ -16,6 +16,9 @@ public static partial class Tiles
     /// <summary>A rock that stands in the shallows (decision 0163).</summary>
     public const ushort SeaRock = 278;
 
+    /// <summary>A crag in the shallows, over two tiles, and a boulder on the strand's sand (decision 0164).</summary>
+    public const ushort SeaCragWest = 279, SeaCragEast = 280, StrandBoulder = 281;
+
     /// <summary>True for a ground of the island's coast, its strand or any kind of its sea: under the whole sky, with no rock far overhead (the client's daylight goes by it).</summary>
     public static bool IsCoast(ushort ground) => ground is >= ShoreSand and <= SeaNight;
 
@@ -36,5 +39,10 @@ public static partial class Tiles
         new() { Id = DriftSand, Name = "drift-sand", Title = "Sand", Layer = TileLayer.Ground, Family = "earth", Rank = 6 },
         // A rock that stands in the shallows, wet at its foot, the sea breaking round it: one wades round it, a shot flies over it, a stone pick breaks it as it does any boulder.
         new() { Id = SeaRock, Name = "sea-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
+        // A crag (decision 0164): a great rock with smaller ones against it, over two tiles, taken whole as a fallen log is. Too high for a shot to fly over.
+        new() { Id = SeaCragWest, Name = "sea-crag-west", Title = "Crag", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 700, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4, Piece = 0 },
+        new() { Id = SeaCragEast, Name = "sea-crag-east", Title = "Crag", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 700, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4, Piece = 1 },
+        // A boulder on the strand's sand: the sea's rocks, dry.
+        new() { Id = StrandBoulder, Name = "strand-boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
     ];
 }

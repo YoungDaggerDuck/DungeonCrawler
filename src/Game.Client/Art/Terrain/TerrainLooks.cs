@@ -610,11 +610,11 @@ public static class TerrainLooks
         },
         [Tiles.SaltstoneWall] = new WallLook
         {
-            // The coast's own rock (decision 0163): a stone weathered pale by salt and sun, the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea, and greyer than
-            // clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
-            Crack = Rgba.Hex("#4d4138"), Shade = Rgba.Hex("#665749"), Mid = Rgba.Hex("#74644f"), Light = Rgba.Hex("#85735b"), Glint = Rgba.Hex("#978568"),
-            RimDark = Rgba.Hex("#6f5f4c"), RimLight = Rgba.Hex("#907e63"),
-            Rubble = Rgba.Hex("#b8a384"),
+            // The coast's own rock (decisions 0163 and 0164): a warm sandstone, the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea; the brown of the rock in
+            // the coast the owner chose, a little paler and less red than clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
+            Crack = Rgba.Hex("#4c3324"), Shade = Rgba.Hex("#684a31"), Mid = Rgba.Hex("#7c5a3a"), Light = Rgba.Hex("#8e6a44"), Glint = Rgba.Hex("#a27b50"),
+            RimDark = Rgba.Hex("#775637"), RimLight = Rgba.Hex("#98744b"),
+            Rubble = Rgba.Hex("#bfa27a"),
         },
         [Tiles.TurfrockWall] = new WallLook
         {

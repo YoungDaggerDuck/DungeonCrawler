@@ -132,7 +132,26 @@ public sealed class BiomeRules
                 int salt = SaltOf(rule.Salt, kind.Name, $"loose.{rule.Object}", roles);
                 salts.Add(($"{kind.Name}.loose.{rule.Object}", salt, 1));
                 if (rule.ClumpOneIn < 0 || (rule.ClumpOneIn > 0 && rule.ClumpAcross < 1)) throw Refused($"A loose rule of the biome '{kind.Name}' that lies by handfuls names squares of at least a tile, one in at least 1.");
-                loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt) { ClumpAcross = rule.ClumpAcross, ClumpOneIn = rule.ClumpOneIn });
+                // A thing two tiles long (decision 0164): its pieces count on from its west end, it names its ground and lies anywhere, and it comes before the biome's rules for things of one tile.
+                ushort east = Tiles.None;
+                if (rule.East.Length > 0)
+                {
+                    east = Tile(rule.East, TileLayer.Object, kind.Name, "loose object's east piece");
+                    if (Tiles.Of(obj).Piece != 0 || Tiles.Of(east).Piece != 1) throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}' and '{rule.East}' names a thing's west piece and its east, in that order.");
+                    if (ground == Tiles.None || rule.Where != LooseWhere.Anywhere) throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}', a thing two tiles long, names its ground and lies anywhere.");
+                    if (loose.Exists(l => l.East == Tiles.None)) throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}', a thing two tiles long, comes before its rules for things of one tile.");
+                }
+                loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt) { ClumpAcross = rule.ClumpAcross, ClumpOneIn = rule.ClumpOneIn, East = east });
+            }
+            // What lies in handfuls with another rule's takes that rule's salt for its squares.
+            for (int i = 0; i < kind.Loose.Length; i++)
+            {
+                LooseRule rule = kind.Loose[i];
+                if (rule.ClumpsWith.Length == 0) continue;
+                int with = Array.FindIndex(kind.Loose, r => r.Object == rule.ClumpsWith && r.ClumpOneIn > 0 && r.ClumpsWith.Length == 0);
+                if (rule.ClumpOneIn <= 0 || with < 0 || kind.Loose[with].ClumpAcross != rule.ClumpAcross)
+                    throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}' lies in handfuls with '{rule.ClumpsWith}', which no rule of the biome lays by handfuls of its own in squares as broad.");
+                loose[i] = loose[i] with { ClumpSalt = loose[with].Salt };
             }
             ushort native = Creatures.None;
             if (kind.Native.Length > 0)

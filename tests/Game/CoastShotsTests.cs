@@ -161,6 +161,57 @@ public static class CoastShotsTests
     }
 
     [GpuTest]
+    public static void CragsInTheShallowsAndBouldersOnTheStrand(Renderer2D renderer)
+    {
+        // Decision 0164. Round the island by sixtieths of a turn, the chunks where each line meets the shallows: the first few crags, a third of the way round from each other, each seen from the shallows
+        // beside it; and the first handful of boulders on the strand.
+        var art = new ArtLibrary();
+        var h = new Hands(NewGame.Start(1), art);
+        h.Session.Spawning.Quiet = true;
+        Plan plan = h.Session.Generation.Plan!;
+        int shallows = h.Session.Rules.IndexOf("shallows"), crags = 0, boulders = 0;
+        for (int k = 0; k < 240 && (crags < 3 || boulders < 2); k++)
+        {
+            double turn = k * Math.PI / 120;
+            for (int far = 400; far < 1400; far++)
+            {
+                int x = (int)Math.Round(Math.Cos(turn) * far), y = (int)Math.Round(Math.Sin(turn) * far);
+                if (plan.Map.At(x, y).Biome != shallows) continue;
+                (int X, int Y)? crag = null, boulder = null;
+                for (int j = -1; j <= 1; j++)
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        Chunk chunk = ChunkGen.Make(plan, Num.FloorDiv(x, Chunk.Size) + i, Num.FloorDiv(y, Chunk.Size) + j);
+                        ushort[] things = chunk.Tiles(TileLayer.Object);
+                        for (int at = 0; at < things.Length; at++)
+                        {
+                            (int tx, int ty) = (chunk.TileX + at % Chunk.Size, chunk.TileY + at / Chunk.Size);
+                            if (things[at] == Tiles.SeaCragWest) crag ??= (tx, ty);
+                            if (things[at] == Tiles.StrandBoulder) boulder ??= (tx, ty);
+                        }
+                    }
+                foreach (((int X, int Y)? found, bool sea) in new[] { (crag, true), (boulder, false) })
+                {
+                    if (found is not var (fx, fy) || (sea ? crags >= 3 : boulders >= 2)) continue;
+                    // From a few tiles off it, where feet stand with nothing in the way: the thing stands near the middle of the window.
+                    (int sx, int sy) = (fx, fy + 1);
+                    foreach ((int ox, int oy) in ((int, int)[])[(0, 2), (-3, -2), (1, -3), (4, 0), (-3, 1), (3, 2), (-2, 3), (1, 3)])
+                    {
+                        (ushort ground, ushort wall, ushort thing) = ChunkGen.Tile(plan, fx + ox, fy + oy);
+                        if (wall == Tiles.None && thing == Tiles.None && !Tiles.NoFooting(ground)) (sx, sy) = (fx + ox, fy + oy);
+                    }
+                    h.Say($"/go {sx} {sy}").For(2.5);
+                    using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
+                    shots.Save(sea ? $"09-a-crag-in-the-shallows-{++crags}" : $"10-boulders-on-the-strand-{++boulders}", pointer: false);
+                }
+                k += 30;
+                break;
+            }
+        }
+        Check.That(crags == 3 && boulders == 2, $"Three crags and two handfuls of boulders were found round the island ({crags} and {boulders}).");
+    }
+
+    [GpuTest]
     public static void TheSeaFromItsShoreToTheNight(Renderer2D renderer)
     {
         var art = new ArtLibrary();

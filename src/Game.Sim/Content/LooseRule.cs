@@ -29,6 +29,18 @@ public sealed record LooseRule
     public int ClumpAcross { get; init; }
     public int ClumpOneIn { get; init; }
 
+    /// <summary>
+    /// With ClumpOneIn over 0: the object of another rule of the biome that lies by handfuls, in squares as broad, whose squares these are chosen among; "" for squares of its own. So a crag stands only where
+    /// rocks do, in a share of their handfuls (decision 0164).
+    /// </summary>
+    public string ClumpsWith { get; init; } = "";
+
+    /// <summary>
+    /// For a thing two tiles long (decision 0164): its east piece, by name, Object being its west; "" for a thing of one tile. It lies only where both its tiles are bare ground of the rule's Ground, which it must
+    /// name, in the one biome; anywhere, whatever walls are beside it; and a biome's rules for such things come before its others.
+    /// </summary>
+    public string East { get; init; } = "";
+
     /// <summary>The salt of its roll, xored with the seed. None: the hash of its role name ("hollows.loose.roots").</summary>
     public int? Salt { get; init; }
 }

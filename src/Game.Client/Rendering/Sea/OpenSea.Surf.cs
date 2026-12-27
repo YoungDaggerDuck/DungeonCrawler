@@ -209,7 +209,9 @@ public sealed partial class OpenSea
         if (s <= 4 || far <= 0) return;
         byte[] noises = OpenWater.Noises;
         float lift = 0.5f + 0.5f * MathF.Sin(t * 1.3f + wx / 23f + wy / 17f), fine = noises[(((wy + (int)(2 * t)) & 255) << 8) | ((wx - (int)(2 * t)) & 255)] * (1 / 255f);
-        if (far < 0.7f + 1.6f * lift && fine > 0.42f)
+        // (Ragged along it: here it breaks high and there not at all, by a field that stands still, or along a straight foot it is a ruled line.)
+        float ragged = Math.Clamp((OpenWater.Broader[((wy & 255) << 8) | (wx & 255)] * (1 / 255f) - 0.40f) * 4.5f, 0, 1.7f);
+        if (far < (0.7f + 1.6f * lift) * ragged && fine > 0.42f)
         {
             c = foamWhite;
             return;

@@ -43,7 +43,7 @@ public static class ChunkGen
             {
                 int i = Chunk.Index(lx, ly), at = (ly + Apron) * Side + lx + Apron;
                 Cell cell = cells[at];
-                Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1].Wall, cells[at + 1].Wall, cells[at - Side].Wall, cells[at + Side].Wall);
+                Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1], cells[at + 1], cells[at - Side].Wall, cells[at + Side].Wall);
                 (ground[i], wall[i], obj[i]) = cell.Layers;
                 // What few structures lay with a state of their own, and over their floor (decisions 0120 and 0121).
                 if (cell.GroundState != 0) chunk.States(TileLayer.Ground)[i] = cell.GroundState;
@@ -58,7 +58,7 @@ public static class ChunkGen
     public static (ushort Ground, ushort Wall, ushort Object) Tile(Plan plan, int x, int y)
     {
         Cell cell = Cell(plan, x, y);
-        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y).Wall, Cell(plan, x + 1, y).Wall, Cell(plan, x, y - 1).Wall, Cell(plan, x, y + 1).Wall);
+        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y), Cell(plan, x + 1, y), Cell(plan, x, y - 1).Wall, Cell(plan, x, y + 1).Wall);
         return cell.Layers;
     }
 

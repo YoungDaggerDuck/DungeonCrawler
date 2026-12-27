@@ -47,5 +47,10 @@
 - [x] **sub-step 3a, the coast's own rock** (decision 0163, generation 201): saltstone near the water and behind a beach, on the beach's sand under the sky and under the roof; the caves closed toward a shore with no
       beach, and no more opened behind one; rock and rocks (`sea-rock`, composed from the hidden beach's rocks and bare pebbles) in the shallows, the sea breaking at their foot; loose things by handfuls;
       `IslandTests.TheCoastsOwnRockStandsAtTheWater`
-- [ ] sub-step 3 (the rest): ways open to the sky and open places from home to the coast; rocks in the sea; finds (a chest, a cask, a
+- [x] **sub-step 3b, the rocks as chosen** (decision 0164, generation 202): set beside the mock-up, 3a's rocks were small dark lumps (the hidden beach's, which are the meadow's). Now the mock-up's own stones, written out by
+      `tools/mockups/export_coast.py`: twelve rocks, eight crags over two tiles (`LooseRule.East`: a loose rule for a thing two tiles long, its pieces agreeing across chunks), ten boulders and six handfuls of pebbles for the strand;
+      the sea breaks at each one's own foot, ragged; saltstone warmed to the brown of the chosen coast. `IslandTests.ACragStandsWholeOverItsTwoTiles`, `TakingTests.TheCoastsRocksAreBrokenWithAStonePickAndACragGoesWhole`,
+      `CoastShotsTests` frames 09 and 10.
+  - not there: gulls on the rocks (the mock-up has them)
+- [ ] sub-step 3 (the rest): ways open to the sky and open places from home to the coast; finds (a chest, a cask, a
       bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request

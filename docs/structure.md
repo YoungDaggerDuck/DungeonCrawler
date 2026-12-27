@@ -568,13 +568,18 @@ its own** (decision 0163): `BiomeAt.Coast` marks the land's tiles within a few o
 rock `Cave` makes the zone's `CoastWall` and whose floor the beach's sand, under the sky for the first tiles and under
 the roof (`CoastGround`) after; in the shallows the same mark says rock stands in the sea. A land's caves close toward a
 shore with no beach (`BiomeAt.Other` is then `BiomeMap.Solid`, no biome). What lies loose may lie by handfuls
-(`LooseRule.ClumpAcross`), and a rock in the sea is a thing (`sea-rock`), not a wall. What needs the whole shore (how far a tile is from it) is a coarse field worked out once, when the shore is
+(`LooseRule.ClumpAcross`), and a rock in the sea is a thing (`sea-rock`), not a wall. **A loose rule may lay a thing two
+tiles long** (decision 0164, `LooseRule.East`: a crag): its west piece on every other tile of a row where the roll passes
+and both tiles are bare, its east piece on the next by the same questions of the same two tiles, so the pieces agree
+across chunks; the client paints it whole and cuts it at the line between (`ObjectArt.CragPiece`, as a short log), and a
+stroke takes both (`TileKind.Piece`). A picture chosen from a mock-up comes in through an export script
+(`tools/mockups/export_coast.py` into `CoastDrawings.g.cs`). What needs the whole shore (how far a tile is from it) is a coarse field worked out once, when the shore is
 first asked after; near the centre there is land whatever the seed (`Island.Home`), and nothing asks. A field of noise is
 read turned out of line with the tiles (`Turned`, `Aslant`), or a shore follows its grid dead straight. A new salt goes
 into `Parts.Salts`. A test that looks at what lies round home measures by `RoundHome.Far`, not by the last zone.
 Shown by: `src/Game.Sim/Content/IslandShape.cs`, `Tiles.Island.cs`, `src/Game.Sim/Gen/Island.cs`, `BiomeMap.cs` (`Islanded`,
 `Landed`), `Cave.cs`, `Loose.cs`, `src/Game.Client/Art/ObjectArt.Coast.cs`, `tests/Game/IslandTests.cs`,
-`tests/Support/RoundHome.cs`, decisions 0160, 0161 and 0163.
+`tests/Support/RoundHome.cs`, decisions 0160, 0161, 0163 and 0164.
 
 ### A place is felt from its counted tiles
 

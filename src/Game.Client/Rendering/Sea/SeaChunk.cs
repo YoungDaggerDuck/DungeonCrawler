@@ -88,7 +88,7 @@ public sealed partial class SeaChunk
 
         // And whether a thing stands in the sea there that is no wall and stops feet: a rock. The sea breaks at its foot, which is smaller than its tile.
         public readonly bool[] Stone = new bool[Side * Side];
-        public readonly sbyte[] StoneX = new sbyte[Side * Side], StoneY = new sbyte[Side * Side];
+        public readonly float[] StoneX = new float[Side * Side], StoneY = new float[Side * Side], StoneAcross = new float[Side * Side], StoneDown = new float[Side * Side];
 
         // By tile, its own and one more each way: how far its middle lies from the shore, from the shelf's edge and from the deep's, in pixels.
         public readonly float[] Far = new float[(Size + 2) * (Size + 2)], Shelf = new float[(Size + 2) * (Size + 2)], Deep = new float[(Size + 2) * (Size + 2)];
@@ -193,9 +193,8 @@ public sealed partial class SeaChunk
                 (w.Kind[k], w.Rock[k], w.Covered[k]) = ((sbyte)kind, rock, rock || chunk.Tiles(TileLayer.Floor)[at] != Tiles.None);
                 ushort thing = chunk.Tiles(TileLayer.Object)[at];
                 w.Stone[k] = kind >= 0 && !w.Covered[k] && Tiles.Of(thing).Blocks;
-                // (A rock of the sea's own stands a little off its tile's middle, as its picture has it.)
-                (int footX, int footY) = w.Stone[k] && thing == Tiles.SeaRock ? ObjectArt.SeaRockFootAt(tx, ty) : (0, 0);
-                (w.StoneX[k], w.StoneY[k]) = ((sbyte)footX, (sbyte)footY);
+                // (Where it meets the water is its picture's own: a rock's round, a crag's over its two tiles.)
+                if (w.Stone[k]) (w.StoneX[k], w.StoneY[k], w.StoneAcross[k], w.StoneDown[k]) = ObjectArt.SeaFootAt(thing, tx, ty);
                 any |= kind >= 0 && lx >= -2 && ly >= -2 && lx < Size + 2 && ly < Size + 2;
             }
         }
