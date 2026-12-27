@@ -324,5 +324,46 @@ def coast():
     m.write("coast", "^")
 
 
+
+def border():
+    """Where Mossdeep runs into the Cinderways (the plan's step 2): moss and glowcaps at the head of it, ash and basalt at its foot, and some twenty tiles between where each lies strewn in the other (borderland.py)."""
+    W, H = 28, 50
+    m = Map(W, H, rock="k", floor="j")
+    f = lambda x, y, size, seed: float(field(np.array(x + 60.0), np.array(y + 60.0), size, seed)) - 0.5
+    for y in range(H):
+        for x in range(W):
+            # one cave, broad here and narrow there, with islands of rock in it
+            a = 1.15 * f(x, y * 0.8, 6.0, 301) * 2 + 0.55 * f(x, y, 3.0, 302) * 2 - 0.30 + 1.6 * max(0.0, abs(x - 13.5 - 2.5 * np.sin(y / 6.5)) - 9.5) / 4.0
+            m.g[y][x] = "k" if a > 0 else "j"
+    for (cx, cy, r) in ((13, 24, 5.4), (9, 31, 3.6), (17, 17, 3.8), (13, 6, 4.2), (15, 43, 4.6), (12, 37, 3.4), (12, 11, 3.0)):
+        for y in range(H):
+            for x in range(W):
+                if np.hypot(x - cx, (y - cy) * 1.15) < r + 1.6 * f(x, y, 3.0, 305): m.g[y][x] = "j"
+    m.smooth(3)
+    for y in range(H):
+        for x in range(W):
+            land = (y - 25.0) / 11.0
+            if m.g[y][x] == "k":
+                if land + 1.5 * f(x, y, 7.0, 311) * 2 > 0: m.g[y][x] = "b"
+            elif land + 1.5 * f(x, y, 4.4, 312) * 2 + 0.8 * f(x, y, 2.2, 313) * 2 > 0: m.g[y][x] = "h"
+    # and patches of either far inside the other
+    lone = [(17.5, 40.5, 2.7, "j"), (12.2, 44.6, 1.7, "j"), (11.0, 34.6, 1.9, "j"), (10.5, 9.0, 2.3, "h"), (19.5, 8.0, 1.5, "h"), (14.8, 15.4, 1.8, "h")]
+    for (cx, cy, r, c) in lone:
+        for y in range(H):
+            for x in range(W):
+                d = np.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.1) + 1.7 * f(x, y, 3.0, 315)
+                if m.g[y][x] in "jh" and d < r: m.g[y][x] = c
+                elif m.g[y][x] in "kb" and d < r + 1.6: m.g[y][x] = "k" if c == "j" else "b"
+    near = lambda x, y, letters: any(m.g[min(H - 1, max(0, y + j))][min(W - 1, max(0, x + i))] in letters for i in (-1, 0, 1) for j in (-1, 0, 1))
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            c, by, r1, r2 = m.g[y][x], near(x, y, "kb"), h(x, y, 321), f(x, y, 3.0, 322) + 0.5
+            fade = min(1.0, max(0.0, (34 - y) / 20.0)); fade = max(fade, 0.9 * any(q == "j" and np.hypot(x + 0.5 - cx, y + 0.5 - cy) < r + 1 for (cx, cy, r, q) in lone))
+            if c == "j":
+                if by and r1 < 0.16 * fade and r2 > 0.45: m.t[y][x] = "g"
+                elif r2 > 0.56 and r1 < 0.34 * fade: m.t[y][x] = "ff33f"[int(h(x, y, 323) * 5)]
+            elif c == "h" and r2 > 0.60 and r1 < 0.30: m.t[y][x] = "4"
+    m.write("border", "j")
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast", "border"]: globals()[name]()

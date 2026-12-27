@@ -200,6 +200,9 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Art** is made in rounds in the art lab (`docs/art/process.md`): run it, look at the sheets, read what is
   furthest from the references, change the art, run it again; pin and log a round that is better. It goes to
   the owner as the lab's sheets in the pull request, ours beside the references. Work carries on while they look.
+- **What is drawn plays to the tiles, and is never done at the first try** (the owner, 27 December 2026: "for artwork and world gen, generally play towards our tile setup - but with potential for larger structures (eg trees, sunken boats) but not random roots etc. stretching many blocks"; "we always iterate, aim for that 3D look,
+  fitting coloring, shading, etc. nice top down - detailed design, and perfect!"). What is there is a block, a patch of ground, a plant or a thing on tiles of its own; a few great things are larger (a tree, a wreck, a skeleton), and no root, seam or stream runs over many tiles. **A patch has random, curved edges, close to its tiles**, and stones at
+  its edge lie whole. **A ground is alive by patches of others that make sense there**, now and then, as in the meadow and on the beach. **A new land, or a border of two, brings a set of its own**: a block, a ground, plants, small things, one great thing (`docs/art/process.md`, "A land's own set"). Grass, meadows, sand and water are as they are to be.
 - **Do not wait between milestones.** If the last pull request is still open, branch from it.
 - Keep this file, `docs/roadmap.md`, `docs/structure.md` and `CHANGELOG.md` up to date with each change.
 - **Files**: one type to a file. A big type is split by subject into partial files, `Type.Subject.cs`, and the

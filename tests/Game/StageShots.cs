@@ -57,7 +57,8 @@ public static class StageShots
     public static void ThingsMockUpsStandAmong()
     {
         var art = new ArtLibrary();
-        foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1), ("amber", Tiles.AmberCaps, 4), ("mushrooms", Tiles.Mushrooms, 3), ("bush", Tiles.Bush, 3), ("tallgrass", Tiles.TallGrass, 3), ("fanleaf", Tiles.Fanleaf, 2), ("bloodthorn", Tiles.MagentaFlowers, 3), ("dewbud", Tiles.PeachFlowers, 3), ("lotus", Tiles.BlueSpikes, 3), ("veilorchid", Tiles.PinkFlowers, 3), ("nightshade", Tiles.VioletFlowers, 3), ("starbloom", Tiles.WhiteFlowers, 3), ("sunburst", Tiles.Flowers, 3) })
+        foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1), ("amber", Tiles.AmberCaps, 4), ("mushrooms", Tiles.Mushrooms, 3), ("bush", Tiles.Bush, 3), ("tallgrass", Tiles.TallGrass, 3), ("fanleaf", Tiles.Fanleaf, 2), ("bloodthorn", Tiles.MagentaFlowers, 3), ("dewbud", Tiles.PeachFlowers, 3), ("lotus", Tiles.BlueSpikes, 3), ("veilorchid", Tiles.PinkFlowers, 3), ("nightshade", Tiles.VioletFlowers, 3), ("starbloom", Tiles.WhiteFlowers, 3), ("sunburst", Tiles.Flowers, 3),
+            ("broadleaf", Tiles.LeafTree, 3), ("birch", Tiles.Birch, 2), ("bare-tree", Tiles.BareTree, 4), ("tree-stump", Tiles.TreeStump, 4), ("spruce", Tiles.Spruce, 2), ("log-west", Tiles.LogShortWest, 3), ("log-east", Tiles.LogShortEast, 3) })
             for (int i = 0; i < designs; i++)
             {
                 Picture picture = art.Object(kind, ObjectArt.PictureAt(kind, i * 3, i * 7, 0));
