@@ -25,6 +25,7 @@
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
 //   TerrainPainter.Ground.cs   the ground, pits, the shadows of walls, the rubble at a wall's foot, small details
+//   TerrainPainter.Plain.cs    the caves' plain grounds: what lies in patches in them, and where two of them meet (decision 0174)
 //   TerrainPainter.Water.cs    still water, by how far it lies from its bank
 //   TerrainPainter.Walls.cs    a wall's picture: the walls' own hub
 //   TerrainPainter.Shape.cs    the shape of rock: rounded corners, the sway of an outline, rows of stones
@@ -58,6 +59,11 @@ public static partial class TerrainPainter
     {
         readonly Span<ushort> ground, wall;
         readonly int x0, y0, width;
+
+        /// <summary>Which lines of patches each of the tiles is in (TerrainPainter.Plain.cs), if anything asks.</summary>
+        public Span<byte> Patched { get; init; }
+
+        public byte Patch(int tx, int ty) => Patched.IsEmpty ? (byte)0 : Patched[(ty - y0) * width + tx - x0];
 
         /// <summary>True if any of the tiles read is a floor of basalt columns (TerrainPainter.Columns.cs), which is told here as the ground that lies under it.</summary>
         public readonly bool HasColumns;

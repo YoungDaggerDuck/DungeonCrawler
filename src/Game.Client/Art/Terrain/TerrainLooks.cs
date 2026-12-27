@@ -14,7 +14,7 @@ using Game.Content;
 
 namespace Game.Art.Terrain;
 
-public static class TerrainLooks
+public static partial class TerrainLooks
 {
     /// <summary>Basalt that stands in six-sided columns, and lies broken off level (decision 0172; TerrainPainter.Columns.cs): the tones of the owner's choice, tools/mockups/basalt.py.</summary>
     public static readonly ColumnLook Columns = new()
@@ -35,45 +35,11 @@ public static class TerrainLooks
             Tones = [Rgba.Hex("#494756"), Rgba.Hex("#535161"), Rgba.Hex("#5e5c6d"), Rgba.Hex("#6b697c")],
             Edge = Rgba.Hex("#403e4c"), Shadow = Rgba.Hex("#34323e"), DeepShadow = Rgba.Hex("#2c2a35"), Grain = 0, Patches = 0,
         },
-        [Tiles.EarthGround] = new GroundLook
-        {
-            Tones = [Palette.Clay[3], Rgba.Hex("#b77260"), Palette.Clay[4], Rgba.Hex("#d08a70")],
-            Edge = Rgba.Hex("#96564e"), Shadow = Rgba.Hex("#74403f"), DeepShadow = Rgba.Hex("#552c34"),
-            Grain = 138, Patches = 104, PatchShift = 4, DecalTiles = 300,
-            Decals = ClayDecals(),
-        },
-        [Tiles.StoneGround] = new GroundLook
-        {
-            Tones = [Rgba.Hex("#5b5a75"), Rgba.Hex("#636280"), Palette.Stone[3], Rgba.Hex("#737294")],
-            Edge = Rgba.Hex("#504f69"), Shadow = Rgba.Hex("#3f3c58"), DeepShadow = Rgba.Hex("#2e2b44"),
-            Grain = 138, Patches = 112, PatchShift = 4, DecalTiles = 260,
-            Decals = SlateDecals(),
-        },
-        [Tiles.RimstoneGround] = new GroundLook
-        {
-            // A deep teal of its own, where slate is a violet grey: the two are told apart where they meet.
-            Tones = [Rgba.Hex("#3d5759"), Rgba.Hex("#435e60"), Rgba.Hex("#496568"), Rgba.Hex("#506d70")],
-            Edge = Rgba.Hex("#374f52"), Shadow = Rgba.Hex("#2c4144"), DeepShadow = Rgba.Hex("#213336"),
-            Grain = 138, Patches = 112, PatchShift = 4, DecalTiles = 260,
-            Decals = RimstoneDecals(),
-        },
-        [Tiles.Loam] = new GroundLook
-        {
-            // A dark mould of olive green: the moss of the walls above it, rotted down.
-            Tones = [Rgba.Hex("#50553a"), Rgba.Hex("#575d3f"), Rgba.Hex("#5e6544"), Rgba.Hex("#666e4a")],
-            Edge = Rgba.Hex("#474b33"), Shadow = Rgba.Hex("#3a3c32"), DeepShadow = Rgba.Hex("#2d2a2c"),
-            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 240,
-            Decals = LoamDecals(),
-        },
-        [Tiles.Ash] = new GroundLook
-        {
-            // A pale grey, fine and dry: what the basalt's fires left. Cool in plain light, so that under a torch's
-            // warm light it is still a grey, and not clay's brown in shadow (round G, docs/art/log.md).
-            Tones = [Rgba.Hex("#6c7586"), Rgba.Hex("#737c8d"), Rgba.Hex("#7a8395"), Rgba.Hex("#818a9c")],
-            Edge = Rgba.Hex("#646c7c"), Shadow = Rgba.Hex("#4b4f5e"), DeepShadow = Rgba.Hex("#36384a"),
-            Grain = 120, Patches = 96, PatchShift = 5, DecalTiles = 200,
-            Decals = AshDecals(),
-        },
+        [Tiles.EarthGround] = Earth(),
+        [Tiles.StoneGround] = Stone(),
+        [Tiles.RimstoneGround] = Rimstone(),
+        [Tiles.Loam] = Mould(),
+        [Tiles.Ash] = Dust(),
         // Natural places (decisions 0071 and 0072). Their first looks, held to the rules; the art lab's round makes them
         // good, and the owner judges them. A ground open to the sky has the look of the ground it is the open-air kind
         // of (SkyOf below): one material, so no line is drawn between them and their grain runs on across.
@@ -628,8 +594,8 @@ public static class TerrainLooks
         [Tiles.ColumnWall] = new WallLook
         {
             // Basalt in columns (decision 0172): drawn column by column (Columns); these are its tones on a map, and what is under it.
-            Crack = Rgba.Hex("#2c2a35"), Shade = Rgba.Hex("#383644"), Mid = Rgba.Hex("#474556"), Light = Rgba.Hex("#5a586b"), Glint = Rgba.Hex("#706e83"),
-            RimDark = Rgba.Hex("#474556"), RimLight = Rgba.Hex("#5a586b"),
+            Crack = Rgba.Hex("#2c2a35"), Shade = Rgba.Hex("#343240"), Mid = Rgba.Hex("#3a3846"), Light = Rgba.Hex("#464455"), Glint = Rgba.Hex("#5a586b"),
+            RimDark = Rgba.Hex("#3a3846"), RimLight = Rgba.Hex("#464455"),
             Rubble = Rgba.Hex("#706e83"), Columns = Columns,
         },
         [Tiles.SaltstoneWall] = new WallLook
@@ -739,63 +705,6 @@ public static class TerrainLooks
 
     public static bool HasWall(ushort kind) => kind < wallById.Length && wallById[kind] != null;
 
-    // Hairline cracks and small stones, in the clay's own tones: d is a tone darker than the ground, D is its
-    // edge tone, l is lighter.
-    static Decal[] ClayDecals()
-    {
-        var pal = new Pal { { 'd', Palette.Clay[3] }, { 'D', Rgba.Hex("#96564e") }, { 'l', Palette.Clay[5] }, { 'm', Rgba.Hex("#b77260") } };
-        return
-        [
-            new Decal("crack-fork", ["d.......", ".D......", "..DD....", "....D...", "...d.D..", "..d...Dd", ".d......"], pal),
-            new Decal("crack-down", ["..d..", "..D..", ".D...", ".D...", "d.D..", "...D.", "...d."], pal),
-            new Decal("crack-across", ["dD.......", "..DD..d..", "....DD...", "......Dd."], pal),
-            new Decal("crack-short", ["d...", ".DD.", "...d"], pal),
-            new Decal("crack-wye", ["D....d", ".D..D.", "..DD..", "..D...", ".d...."], pal),
-            new Decal("crack-hook", ["..dD.", ".D...", ".D...", "..DDd"], pal),
-            new Decal("stone-round", [".ll.", "lmmD", ".DD."], pal),
-            new Decal("stones-two", ["l....", "mD.l.", "...mD"], pal),
-        ];
-    }
-
-    // The slate's cracks and chips, in rimstone's tones.
-    static Decal[] RimstoneDecals()
-    {
-        var pal = new Pal { { 'd', Rgba.Hex("#47506c") }, { 'D', Rgba.Hex("#404862") }, { 'l', Rgba.Hex("#6a7394") }, { 'm', Rgba.Hex("#5a6383") } };
-        return
-        [
-            new Decal("crack-fork", ["D......", ".D.....", "..Dd...", "....D..", "...d.D.", "..d...d"], pal),
-            new Decal("crack-down", [".D.", ".D.", "D..", "D..", ".d."], pal),
-            new Decal("seam", ["dDDDDd", "......"], pal),
-            new Decal("chips", ["l...", "mD.l", "...m"], pal),
-        ];
-    }
-
-    // Tufts of moss and the odd pale stone on the loam.
-    static Decal[] LoamDecals()
-    {
-        var pal = new Pal { { 'd', Rgba.Hex("#50553a") }, { 'D', Rgba.Hex("#474b33") }, { 'g', Rgba.Hex("#6f7b46") }, { 'G', Rgba.Hex("#7d8a4e") } };
-        return
-        [
-            new Decal("tuft", [".g.", "gGg", ".D."], pal),
-            new Decal("tufts", ["g...", "Gg.g", ".D.G"], pal),
-            new Decal("crack", ["D....", ".DD..", "...Dd"], pal),
-            new Decal("rot", ["dD.", ".Dd"], pal),
-        ];
-    }
-
-    // Cinders and drifts on the ash.
-    static Decal[] AshDecals()
-    {
-        var pal = new Pal { { 'd', Rgba.Hex("#6c7586") }, { 'D', Rgba.Hex("#646c7c") }, { 'c', Rgba.Hex("#474b58") }, { 'l', Rgba.Hex("#959eb0") } };
-        return
-        [
-            new Decal("cinder", [".c.", "cDc"], pal),
-            new Decal("cinders", ["c...", "D.c.", "...c"], pal),
-            new Decal("drift", ["llll.", ".dddd"], pal),
-            new Decal("crack", ["D.....", ".DD...", "...Dd."], pal),
-        ];
-    }
-
     // Short level strokes of light on still water, its glints: nothing moves.
     static Decal[] WaterDecals(Rgba glint, Rgba bright)
     {
@@ -838,17 +747,4 @@ public static class TerrainLooks
         ];
     }
 
-    static Decal[] SlateDecals()
-    {
-        var pal = new Pal { { 'd', Rgba.Hex("#5b5a75") }, { 'D', Rgba.Hex("#504f69") }, { 'l', Palette.Stone[4] }, { 'm', Rgba.Hex("#737294") } };
-        return
-        [
-            new Decal("crack-fork", ["D......", ".D.....", "..Dd...", "....D..", "...d.D.", "..d...d"], pal),
-            new Decal("crack-step", ["DD....", "..D...", "..DDd.", ".....d"], pal),
-            new Decal("crack-down", [".D.", ".D.", "D..", "D..", ".d."], pal),
-            new Decal("seam", ["dDDDDd", "......"], pal),
-            new Decal("chip", ["lm", "mD"], pal),
-            new Decal("chips", ["l...", "mD.l", "...m"], pal),
-        ];
-    }
 }

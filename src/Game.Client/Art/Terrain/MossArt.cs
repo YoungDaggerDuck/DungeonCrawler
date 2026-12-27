@@ -60,6 +60,22 @@ public static class MossArt
         }
     }
 
+    // In a patch in the ground itself (decision 0174): the same with no joints to run along.
+    readonly ref struct OnGround(ReadOnlySpan<float> tiles, int tx, int ty) : IAmount
+    {
+        readonly ReadOnlySpan<float> tiles = tiles;
+        readonly int x0 = (tx - Reads) * TS, y0 = (ty - Reads) * TS;
+
+        public float At(float x, float y)
+        {
+            float u = Math.Clamp((x - x0 + 0.5f) / TS - 0.5f, 0, Window - 1.001f), v = Math.Clamp((y - y0 + 0.5f) / TS - 0.5f, 0, Window - 1.001f);
+            int i = (int)u, j = (int)v;
+            float a = u - i, b = v - j;
+            float much = 1.12f * ((tiles[j * Window + i] * (1 - a) + tiles[j * Window + i + 1] * a) * (1 - b) + (tiles[(j + 1) * Window + i] * (1 - a) + tiles[(j + 1) * Window + i + 1] * a) * b) - 0.26f;
+            return Math.Clamp(much + ((float)Noise.VNoise(x / 13, y / 13, 0x3056) - 0.5f) * 0.75f * Math.Clamp(much * 2.4f, 0, 1), 0, 0.94f);
+        }
+    }
+
     // On the top of a wall: in lumps some tiles across, so that long stretches of wall are bare.
     readonly struct OnTop : IAmount
     {
@@ -88,6 +104,32 @@ public static class MossArt
                 int at = (y + 1) * Wide + x + 1;
                 bool grown = on[at];
                 into[y * TS + x] = grown ? tones[(int)MathF.Round(tone[at])] : on[at - Wide] ? under : on[at - 1] ? beside : 0;
+                any |= grown || on[at - Wide] || on[at - 1];
+            }
+        return any;
+    }
+
+    static readonly uint[] softTones = [.. Palette.SoftMoss.Select(c => c.Packed)];
+    static readonly uint underSoft = new Rgba(0, 0, 0).WithAlpha(61).Packed, besideSoft = new Rgba(0, 0, 0).WithAlpha(31).Packed;
+
+    /// <summary>
+    /// The same in a patch in the ground itself: softer (the owner, 27 December 2026: "Maybe soften the moss on Loam New a tiny bit - as that is a little heavy"), in greens nearer the loam's own, its lights and shades drawn together. `amounts` as for Paint.
+    /// </summary>
+    public static bool PaintOnGround(Span<uint> into, int tx, int ty, ReadOnlySpan<float> amounts)
+    {
+        const float mean = 3.2f; // of a cushion's tones
+        Span<float> tone = stackalloc float[Wide * Wide];
+        Span<bool> on = stackalloc bool[Wide * Wide];
+        int x0 = tx * TS - 1, y0 = ty * TS - 1;
+        Cushions(new OnGround(amounts, tx, ty), x0, y0, Wide, Wide, tone, on, 0x30D0, 5f, snap: false, 0);
+        bool any = false;
+        for (int y = 0; y < TS; y++)
+            for (int x = 0; x < TS; x++)
+            {
+                int at = (y + 1) * Wide + x + 1;
+                bool grown = on[at];
+                float t = grown ? 3 + 0.92f * (tone[at] - mean) + 1.8f * ((float)Noise.VNoise((x0 + 1 + x) / 26.0, (y0 + 1 + y) / 26.0, 0x30D8) - 0.5f) : 0;
+                into[y * TS + x] = grown ? softTones[Math.Clamp((int)MathF.Round(t), 0, softTones.Length - 1)] : on[at - Wide] ? underSoft : on[at - 1] ? besideSoft : 0;
                 any |= grown || on[at - Wide] || on[at - 1];
             }
         return any;

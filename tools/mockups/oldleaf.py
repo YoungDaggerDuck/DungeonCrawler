@@ -155,11 +155,17 @@ def mixed(kind, pale=None):
     return [(f"{kind}, {w}, {'small' if k > 2 else 'large'}", lambda f=f, k=k: f(kind, k, PALE if kind == "teal" else STALK)) for k in (3, 4, 5, 0, 1, 2) for w, f in (("slender", slender), ("broad", parasol))]      # small ones first (the owner, 17:06: "for the most part a little smaller? The some still a bit larger"), slender and broad by turns
 
 
+def surfaced():
+    """Roots, and what is left of one that was cut, as the owner chose them on 27 December 2026 (newroots.py): they run through their tile. (The two arches above were taken for hoops.)"""
+    from newroots import cut, for_the_game, run
+    return {"Roots": [(f"run {k}", lambda k=k: for_the_game(run(k))) for k in range(5)], "RootStump": [(f"cut {k}", lambda k=k: for_the_game(cut(k))) for k in range(3)]}
+
+
 CHOSEN = {
     "Mushrooms": mixed("brown") + mixed("red"), "AmberCaps": mixed("amber"), "Glowcap": mixed("teal"), "LeafClump": [(f"rosette {k}", lambda k=k: clump(k, "B")) for k in range(4)],
     "Pampas": [(f"loose {k}", lambda k=k: headed(k, "B", "pampas")) for k in range(4)], "Foxtails": [(f"loose {k}", lambda k=k: headed(k, "B", "foxtails")) for k in range(4)],
     "SeedGrass": [(f"loose {k}", lambda k=k: headed(k, "B", "seed-grass")) for k in range(4)], "Sedge": [(f"loose {k}", lambda k=k: headed(k, "B", "sedge")) for k in range(4)],
-    "PaleLily": [(f"star {k}", lambda k=k: lily(k, "A")) for k in range(2)], "MossClump": [(f"fronds {k}", lambda k=k: moss(k, "B")) for k in range(2)], "MossSprout": [("sprout", sprout)], "Roots": [(f"arches {k}", lambda k=k: roots(k)) for k in range(2)], "RootStump": [("sawn", rootstump)],
+    "PaleLily": [(f"star {k}", lambda k=k: lily(k, "A")) for k in range(2)], "MossClump": [(f"fronds {k}", lambda k=k: moss(k, "B")) for k in range(2)], "MossSprout": [("sprout", sprout)], **surfaced(),
     "Stems": [(f"stems {k}", lambda k=k: stems(k)) for k in range(4)], "CutGrass": [("cut", lambda: stub("cut-grass"))], "CutFern": [("cut", lambda: stub("cut-fern"))], "CutReeds": [("cut", lambda: stub("cut-reeds"))], "CutFanleaf": [("cut", lambda: stub("cut-fanleaf"))],
     "CutBush": [("cut", lambda: stub("cut-bush"))], "Spawn": [("spawn", lambda: stub("mushroom-spawn"))],
 }

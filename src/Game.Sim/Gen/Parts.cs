@@ -85,7 +85,7 @@ public static class Parts
     /// same, how broad the beach and the shallows are, where the sea's kinds end; and of its lands, and their pockets.
     /// </summary>
     public static readonly int IslandRocky = Hash.Text("island.rocky"), IslandSand = Hash.Text("island.sand"), IslandBeach = Hash.Text("island.beach"), IslandShallows = Hash.Text("island.shallows"),
-        IslandSea = Hash.Text("island.sea"), IslandLands = Hash.Text("island.lands"), IslandLandsFine = Hash.Text("island.lands.fine"), IslandLandsRagged = Hash.Text("island.lands.ragged"), IslandPockets = Hash.Text("island.pockets");
+        IslandSea = Hash.Text("island.sea"), IslandLands = Hash.Text("island.lands"), IslandLandsFine = Hash.Text("island.lands.fine"), IslandLandsRagged = Hash.Text("island.lands.ragged"), IslandPockets = Hash.Text("island.pockets"), IslandFolds = Hash.Text("island.folds");
 
     /// <summary>The fields of its coast's own rock (decision 0163): how deep in it goes, and where it stands in the shallows, small and broad.</summary>
     public static readonly int IslandRock = Hash.Text("island.rock"), IslandStacks = Hash.Text("island.stacks"), IslandStacksBroad = Hash.Text("island.stacks.broad");
@@ -96,6 +96,9 @@ public static class Parts
     /// </summary>
     public static readonly int ValeGates = Hash.Text("vale.gates"), ValeSquares = Hash.Text("vale.squares"), ValeBeginsX = Hash.Text("vale.begins.x"), ValeBeginsY = Hash.Text("vale.begins.y"), ValeWay = Hash.Text("vale.way"),
         ValeLength = Hash.Text("vale.length"), ValeToSea = Hash.Text("vale.to-sea"), ValeTurns = Hash.Text("vale.turns"), ValeBroad = Hash.Text("vale.broad"), ValeWorn = Hash.Text("vale.worn"), ValeStrewn = Hash.Text("vale.strewn");
+
+    /// <summary>Where two lands run into each other (Meeting.cs, decision 0173): how broad the belt is, and the patches of rock and of floor they lie strewn in.</summary>
+    public static readonly int MeetingBroad = Hash.Text("meeting.broad"), MeetingLobes = Hash.Text("meeting.lobes"), MeetingRock = Hash.Text("meeting.rock"), MeetingFloor = Hash.Text("meeting.floor");
 
     /// <summary>What the sea has washed up (Washed.cs, decision 0168): which squares of the shore have a find on their sand, and which one in their shallows; of which kind; where in the square; and what comes in its stead once it was taken.</summary>
     public static readonly int WashedUp = Hash.Text("washed.up"), WashedOut = Hash.Text("washed.out"), WashedKind = Hash.Text("washed.kind"), WashedWhere = Hash.Text("washed.where"), WashedAgain = Hash.Text("washed.again");
@@ -111,10 +114,11 @@ public static class Parts
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
         [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1),
          ("island ragged", IslandRagged, 1), ("island broad", IslandBroad, 1), ("island bays", IslandBays, 1), ("island coves", IslandCoves, 1), ("island shore", IslandShore, 2), ("island shore fine", IslandShoreFine, 1),
-         ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2),
+         ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island folds", IslandFolds, 2), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2),
          ("island rock", IslandRock, 2), ("island stacks", IslandStacks, 1), ("island stacks broad", IslandStacksBroad, 1),
          ("vale gates", ValeGates, 1), ("vale squares", ValeSquares, 1), ("vale begins x", ValeBeginsX, 1), ("vale begins y", ValeBeginsY, 1), ("vale way", ValeWay, 1), ("vale length", ValeLength, 1),
          ("vale to sea", ValeToSea, 1), ("vale turns", ValeTurns, 1), ("vale broad", ValeBroad, 1), ("vale worn", ValeWorn, 1), ("vale strewn", ValeStrewn, 1),
          ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1),
-         ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1)];
+         ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1),
+         ("meeting broad", MeetingBroad, 1), ("meeting lobes", MeetingLobes, 2), ("meeting rock", MeetingRock, 2), ("meeting floor", MeetingFloor, 1)];
 }

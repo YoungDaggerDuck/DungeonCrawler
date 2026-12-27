@@ -3,6 +3,12 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 29: the caves' plain grounds (2026-12-27, pinned)
+
+Earth, stone, rimstone, loam and ash drawn anew as the owner chose them of three rounds of mock-ups (decision 0174, `tools/mockups/grounds.py`, `docs/shots/m24/grounds-now-and-new.png`): each with a character of its own and one thing it says, in half steps
+of tone, with patches in it and curved edges close to the tiles. They are calmer than the references' floors on purpose ("coherent and smooth/fluid enough like our beaches and meadows"), so how busy a floor is (`grain`, `specks`, `details`) is shown for them
+and no longer scored. The rule that no surface repeats from tile to tile found that the ash's curves, at a slant of 31 to 73, lay a tile along where they had lain: they run at 26 to 73 now.
+
 ## Round 27: the owner's broadleaf and birch (2026-12-19, pinned)
 
 The owner chose the meadow's trees from mock-ups worked from a picture licensed to them (decision 0090,

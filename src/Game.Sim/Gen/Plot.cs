@@ -34,8 +34,8 @@ public sealed class Plot
     /// <summary>How many tiles a door keeps off the corners of its edge.</summary>
     public const int DoorMargin = 8;
 
-    /// <summary>How many places inside the plot a structure is given, the first that fits taken.</summary>
-    public const int PlaceTries = 4;
+    /// <summary>How many places inside the plot a structure is given, the first that fits taken; and one half as broad as the plot or broader, which few places have room for (a meadow, between the valleys and the border of the lands).</summary>
+    public const int PlaceTries = 4, BroadTries = 12;
 
     /// <summary>How far from the line between two plots a door keeps of a structure that lies over both, in tiles.</summary>
     const int DoorsKeep = 12;
@@ -268,7 +268,7 @@ public sealed class Plot
         string[] letters = Laid.LettersOf(rule, random);
         int width = letters[0].Length, height = letters.Length;
         // (None is larger than a plot holds: StructureRules refuses one.)
-        for (int t = 0; t < PlaceTries * rule.Kind.PlotsAcross; t++)
+        for (int t = 0, tries = (Math.Max(width, height) >= Plots.Size / 2 ? BroadTries : PlaceTries) * rule.Kind.PlotsAcross; t < tries; t++)
         {
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
@@ -295,8 +295,7 @@ public sealed class Plot
         var candidates = new List<(int Cost, int Order, StructureRule Rule)>();
         foreach (StructureRule rule in plan.Structures.All)
         {
-            int oneIn = rule.OneInPlotsOf(Biome);
-            if (oneIn == 0 || Hash.Below(Px, Py, plan.Seed ^ rule.Roll, oneIn) != 0) continue;
+            if (!rule.Rolls(plan.Seed, Px, Py, Biome)) continue;
             candidates.Add((Hash.Below(Px, Py, plan.Seed ^ rule.Cost, 1 << 20), candidates.Count, rule));
         }
         candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));

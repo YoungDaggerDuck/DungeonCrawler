@@ -91,6 +91,12 @@ public sealed record GroundLook
     public Rgba[] BareTones { get; init; } = [];
     public Rgba BareEdge { get; init; }
 
+    /// <summary>
+    /// The caves' plain grounds (decision 0174): a sheet drawn in a hand of its own, patches of the same a shade darker and paler and of what else belongs in it, and a curved edge where it meets another of them. When there is one, the body is it alone;
+    /// the rim and the shadow of a wall are drawn as before.
+    /// </summary>
+    public PlainLook? Plain { get; init; }
+
     /// <summary>For water, its tones by how far out from its bank a pixel lies (TerrainPainter.Water.cs); else nothing.</summary>
     public WaterLook? Water { get; init; }
 

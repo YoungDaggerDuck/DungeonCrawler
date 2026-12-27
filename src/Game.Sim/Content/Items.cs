@@ -7,7 +7,7 @@
 
 namespace Game.Content;
 
-public static class Items
+public static partial class Items
 {
     public const ushort None = 0;
     public const ushort WoodPick = 1;
@@ -97,6 +97,9 @@ public static class Items
         SeaChart = (ushort)(SeaLetter + 15), ShellHorn = (ushort)(SeaLetter + 16), PearlString = (ushort)(SeaLetter + 17), MoonPendant = (ushort)(SeaLetter + 18), LampGreen = (ushort)(SeaLetter + 19), LampAmber = (ushort)(SeaLetter + 20), LampBlue = (ushort)(SeaLetter + 21), DriftFloor = (ushort)(SeaLetter + 22),
         CopperOre = (ushort)(SeaLetter + 23), TinOre = (ushort)(SeaLetter + 24), SilverOre = (ushort)(SeaLetter + 25), ShipBiscuit = (ushort)(SeaLetter + 26), PiratesGun = (ushort)(SeaLetter + 27), Bullets = (ushort)(SeaLetter + 28),
         SeaChest = (ushort)(SeaLetter + 29), CaptainsChest = (ushort)(SeaLetter + 30);
+
+    // What the border of Mossdeep and the Cinderways gives (decisions 0172 to 0176).
+    public static readonly ushort BasaltColumn = (ushort)(CaptainsChest + 1);
 
     public static readonly ItemKind[] All =
     [
@@ -205,7 +208,7 @@ public static class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>

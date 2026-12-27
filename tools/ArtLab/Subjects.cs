@@ -188,8 +188,9 @@ public static partial class Subjects
         var art = new ArtLibrary();
         var subjects = new List<Subject>
         {
-            Surface("floor-clay", "floor", Floor('.')),
-            Surface("floor-slate", "floor", Floor(','), "lit-colour"),
+            // (The caves' plain grounds are the owner's choice of three rounds, calmer than what the references show: decision 0174. So how busy they are is shown and not scored.)
+            Surface("floor-clay", "floor", Floor('.'), "grain", "specks", "details"),
+            Surface("floor-slate", "floor", Floor(','), "lit-colour", "grain", "specks", "details"),
             Surface("face-clay", "face", Faces('e')),
             Surface("face-slate", "face", Faces('#'), "lit-colour"),
             WallAndFloor("wall-and-floor-clay", 'e', art),

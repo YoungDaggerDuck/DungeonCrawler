@@ -17,6 +17,9 @@ public static partial class Tiles
     /// <summary>Ferns that have turned: gold, and the brown of rust.</summary>
     public const ushort GoldFern = 308, CutGoldFern = 309;
 
+    /// <summary>True for a thing of basalt columns that stands about: a stub, a stand, a great one, cold or hot. Its state says how green it is (OwnOf: 0 bare, 1 in part, more all over).</summary>
+    public static bool OfColumns(ushort obj) => obj is >= ColumnStub and <= GreatEmbers;
+
     static TileKind[] StillfireKinds() =>
     [
         // As hard as the seams of stone are.

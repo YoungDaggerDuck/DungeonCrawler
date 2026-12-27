@@ -78,7 +78,7 @@ public sealed partial class Plan
     /// 204: what the sea has washed up on the strand and in the shallows, and what lies hidden at it (decision 0168).
     /// 205: grottos in the rock behind the beaches, a chest in each; no chest under water nor in the open sand any more, clams far rarer (decision 0169).
     /// </summary>
-    public const int GenVersion = 205;
+    public const int GenVersion = 220;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

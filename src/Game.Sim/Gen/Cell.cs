@@ -2,6 +2,8 @@
 // few facts a later pass reads of an earlier one. Each pass is a pure function of the seed, the plan and the
 // place, and writes into a Cell; nothing here is kept once a chunk is made.
 
+using Game.Content;
+
 namespace Game.Gen;
 
 public struct Cell
@@ -18,6 +20,12 @@ public struct Cell
     /// </summary>
     public ushort Over;
     public byte GroundState, ObjectState, OverState;
+
+    /// <summary>
+    /// Where a border has something of its own (decision 0173): the state its rock and its ground take, how green, dusted and hot they are (BiomeAt.State). Whatever
+    /// a later pass lays in their place has none.
+    /// </summary>
+    public readonly byte StateOf(ushort tile, byte laid) => laid == 0 && (tile == Tiles.ColumnGround || tile == Tiles.ColumnWall) ? Biome.State : laid;
 
     /// <summary>The ground the tile has when it is open: its floor, or a patch of another ground (Cave), or a slate chamber's (Ways).</summary>
     public ushort Floor;

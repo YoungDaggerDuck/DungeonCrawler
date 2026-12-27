@@ -6,6 +6,7 @@ using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Gen;
 using Game.Rendering;
 using Game.Sim;
 using Game.Worlds;
@@ -87,5 +88,71 @@ public static class StillfireTests
         using var lit = new WorldRenderer(world, renderer, art);
         Repo.SaveShot("stillfire/02-lit.png", Pixels.Enlarged(Drawn(renderer, lit, wide, high, 1, 2, movers, lights), 3));
         Check.That(lit.StampsMade > 0, "What glows between the columns lights the ground round it.");
+    }
+
+    /// <summary>Where near home a world has the most of a border's own rock and floor with both lands' floors beside it, looked for some tiles apart.</summary>
+    public static (int X, int Y) MostOfIt(Plan plan, int within, int reach = 22)
+    {
+        (int X, int Y) best = default;
+        double most = -1;
+        for (int y = -within; y <= within; y += 8)
+            for (int x = -within; x <= within; x += 8)
+            {
+                if (plan.Map.At(x, y).Border == 0) continue;
+                int own = 0, first = 0, second = 0;
+                for (int dy = -reach; dy <= reach; dy += 4)
+                    for (int dx = -reach; dx <= reach; dx += 4)
+                    {
+                        BiomeAt at = plan.Map.At(x + dx, y + dy);
+                        if (at.Zone < 2) { own -= 2; continue; }
+                        if (at.Border != 0) own++;
+                        else if (at.On == plan.Rules.IndexOf("mossdeep")) first++;
+                        else second++;
+                    }
+                double good = own + 1.5 * Math.Min(first, second) - Math.Sqrt((double)x * x + (double)y * y) / 60;
+                if (good > most) (most, best) = (good, (x, y));
+            }
+        return best;
+    }
+
+    /// <summary>A world with what generation makes of a stretch of ground, some torches set in it as a player would.</summary>
+    public static World Stretch(Plan plan, int x0, int y0, int wide, int high, int apart = 11)
+    {
+        var world = new World(plan.Seed);
+        for (int cy = Num.FloorDiv(y0 - 20, Chunk.Size); cy <= Num.FloorDiv(y0 + high + 20, Chunk.Size); cy++)
+            for (int cx = Num.FloorDiv(x0 - 20, Chunk.Size); cx <= Num.FloorDiv(x0 + wide + 20, Chunk.Size); cx++) world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        if (apart == 0) return world;
+        for (int y = y0 + 4; y < y0 + high; y += apart)
+            for (int x = x0 + 4 + (y / apart % 2) * apart / 2; x < x0 + wide; x += apart)
+                for (int r = 0; r < 4; r++)
+                    if (!world.IsWall(x + r, y) && world.GetTile(TileLayer.Object, x + r, y) == Tiles.None && !Tiles.NoFooting(world.GetTile(TileLayer.Ground, x + r, y)))
+                    {
+                        world.SetTile(TileLayer.Object, x + r, y, Tiles.Torch);
+                        break;
+                    }
+        return world;
+    }
+
+    [GpuTest]
+    public static void AStretchOfTheBorderInThreeWorlds(Renderer2D renderer)
+    {
+        const int wide = 72, high = 46;
+        var art = new ArtLibrary();
+        foreach (int seed in new[] { 1, 2, 3 })
+        {
+            var plan = new Plan(seed);
+            (int x, int y) = MostOfIt(plan, 360);
+            (int x0, int y0) = (x - wide / 2, y - high / 2);
+            World world = Stretch(plan, x0, y0, wide, high);
+            Console.WriteLine($"    seed {seed}: at ({x}, {y})");
+            Repo.SaveShot($"stillfire/border-{seed}-unlit.png", Overview.Paint(world, art, x0, y0, wide, high));
+            using var lit = new WorldRenderer(world, renderer, art);
+            var view = new View(wide * TS, high * TS, 1, x0 * TS, y0 * TS);
+            using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+            renderer.Begin(canvas);
+            lit.Draw(view, 2, [], []);
+            renderer.End();
+            Repo.SaveShot($"stillfire/border-{seed}.png", canvas.Read());
+        }
     }
 }

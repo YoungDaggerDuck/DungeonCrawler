@@ -108,32 +108,35 @@ public sealed class BiomeMap
     }
 
     // The biome of a tile of an island's land, so far in from the shore, where the beach is so broad (none: 0).
-    static BiomeAt Landed(int zone, ZoneRule z, Island island, int x, int y, double far, double beach)
+    BiomeAt Landed(int zone, ZoneRule z, Island island, int x, int y, double far, double beach)
     {
         // Its lands lie side by side across the island, each as broad as its share; and here and there a pocket of
         // one lies inside the land beside it.
         double ragged = island.Ragged(x, y);
         int land = LandOf(z, island, x, y, ragged, out double before, out double after);
-        int biome = z.Lands[land], other = biome;
-        double weight = 0, blend = z.Kind.Island!.LandsBlend;
+        int biome = z.Lands[land], beside = biome;
+        double away = double.MaxValue, half = 0, lobes = 0;
         if (z.Lands.Length > 1)
         {
             // The land beside it is the one over the nearer of its two borders. (A pocket's edge is moved from rock to rock as the lands' own is.)
             double border = Math.Min(before, after), pocket = island.Pocket(x, y) + ragged;
-            int beside = z.Lands[before <= after ? land - 1 : land + 1];
+            beside = z.Lands[before <= after ? land - 1 : land + 1];
             // In a pocket the tile is of the land beside its own, and its border is the pocket's edge or the lands' own,
             // whichever is nearer; off one, the pocket's edge is a border as the lands' own is.
             if (pocket > 0) (biome, beside) = (beside, biome);
-            border = Math.Min(border, Math.Abs(pocket));
-            if (border < blend) (other, weight) = (beside, 0.5 * (1 - border / blend));
+            // How far it lies from where the two run into each other, and how broad the belt is there in which they do (decision 0173): the lands' border, or the pocket's edge, whichever is the nearer.
+            if (border < Meeting.Farthest * Island.SteepMost && border / island.Steep(x, y) is var off && off < Meeting.Farthest) (away, half, lobes) = (off, island.HalfBelt(x, y), Meeting.Lobes);
+            if (Math.Abs(pocket) is var edge && edge < Math.Min(away, Meeting.PocketFarthest)) (away, half, lobes) = (edge, Meeting.PocketBelt, Meeting.PocketLobes);
         }
+        var at = new BiomeAt(zone, biome, biome, 0, false);
+        if (half > 0) at = Meeting.Strewn(rules, seed, x, y, at, Math.Min(biome, beside), Math.Max(biome, beside), biome > beside ? away : -away, half, lobes);
         // Toward a shore with no beach the caves close, so that rock stands at the water (decision 0163; a way that was planned still comes out through it). Toward a beach a cave is as anywhere: a mouth here, rock there.
         // (Generation 200 broke the rock up toward a beach, which left every beach backed by a band of open cave, dark beside the sand.)
         IslandShape shape = z.Kind.Island!;
         if (beach < RockyUnder && far < shape.RockyCloses)
         {
             double toward = MostRocky * (1 - far / shape.RockyCloses) * (1 - beach / RockyUnder);
-            if (toward > weight) (other, weight) = (Solid, toward);
+            if (toward > at.Weight) at = at with { Other = Solid, Weight = toward };
         }
         // And near the water, or a beach's back, the rock is the coast's own: under the open sky for its first tiles, so that the rock at the water stands in the day and a cave's mouth is a pocket of sand; then
         // under the land's roof.
@@ -143,7 +146,7 @@ public sealed class BiomeMap
             double deep = island.RockDeep(x, y);
             if (far - beach < deep) coast = far - beach < shape.RockOpen * deep ? CoastOpen : CoastRoofed;
         }
-        return new BiomeAt(zone, biome, other, weight, false, coast);
+        return at with { Coast = coast };
     }
 
     /// <summary>What a tile names in place of the biome beside it where the caves blend toward solid rock (BiomeAt.Other).</summary>

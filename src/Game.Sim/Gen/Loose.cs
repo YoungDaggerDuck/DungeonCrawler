@@ -25,7 +25,13 @@ public static class Loose
     public static void Apply(Plan plan, int x, int y, ref Cell cell, in Cell west, in Cell east, ushort north, ushort south)
     {
         if (!Bare(cell)) return;
-        Litter[] rules = plan.Rules.Biomes[cell.Biome.Biome].Loose;
+        // What a border has of its own lies there before what the land does whose floor it is (decision 0173).
+        if (cell.Biome.Border != 0 && Lays(plan, plan.Rules.Borders[cell.Biome.Border - 1].Loose, x, y, ref cell, west, east, north, south)) return;
+        Lays(plan, plan.Rules.Biomes[cell.Biome.On].Loose, x, y, ref cell, west, east, north, south);
+    }
+
+    static bool Lays(Plan plan, Litter[] rules, int x, int y, ref Cell cell, in Cell west, in Cell east, ushort north, ushort south)
+    {
         // Things two tiles long, which come first: its west piece here and its east on the next tile, or its east here.
         foreach (Litter rule in rules)
         {
@@ -33,9 +39,13 @@ public static class Loose
             if (cell.Ground != rule.Ground) continue;
             bool begins = ((x + Hash.Below(0, y, plan.Seed ^ rule.Salt ^ PairSalt, 2)) & 1) == 0;
             ref readonly Cell other = ref begins ? ref east : ref west;
-            if (!Bare(other) || other.Ground != rule.Ground || other.Biome.Biome != cell.Biome.Biome || !Rolls(plan, rule, begins ? x : x - 1, y)) continue;
+            if (!Bare(other) || other.Ground != rule.Ground || other.Biome.Biome != cell.Biome.Biome || other.Biome.Border != cell.Biome.Border || !Rolls(plan, rule, begins ? x : x - 1, y)) continue;
+            if (rule.Blocks && (cell.Planned || other.Planned)) continue; // a way that was planned is not stood in
+            byte state = begins ? cell.Biome.State : other.Biome.State;
+            if (!Warm(rule, state)) continue;
             cell.Object = begins ? rule.Object : rule.East;
-            return;
+            if (Tiles.IsBroad[rule.Object]) cell.ObjectState = Tiles.PartState(rule.Object, begins ? 0 : 1, 0, Basalt.Green(state));
+            return true;
         }
         foreach (Litter rule in rules)
         {
@@ -46,11 +56,16 @@ public static class Loose
                 LooseWhere.AwayFromWalls => west.Wall == Tiles.None && east.Wall == Tiles.None && north == Tiles.None && south == Tiles.None,
                 _ => true,
             };
-            if (!where || !Rolls(plan, rule, x, y)) continue;
+            if (!where || !Rolls(plan, rule, x, y) || (rule.Blocks && cell.Planned && cell.Biome.Border != 0) || !Warm(rule, cell.Biome.State)) continue;
             cell.Object = rule.Object;
-            return;
+            if (Tiles.OfColumns(rule.Object)) cell.ObjectState = Tiles.PartState(rule.Object, 0, 0, Basalt.Green(cell.Biome.State));
+            return true;
         }
+        return false;
     }
+
+    // True where the ground is as hot as a rule asks.
+    static bool Warm(Litter rule, byte state) => Basalt.Heat(state) is var heat && heat >= rule.HeatFrom && heat <= rule.HeatTo;
 
     // True for a tile something may lie loose on: open ground with nothing on it, not laid as it is written, and no valley's (what is strewn there is the valley's own).
     static bool Bare(in Cell cell) => !cell.Laid && !cell.Vale && cell.Ground != Tiles.None && cell.Wall == Tiles.None && cell.Object == Tiles.None;

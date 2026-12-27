@@ -14,7 +14,7 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfBasalt(ushort kind) => kind is >= Tiles.ColumnStub and <= Tiles.GreatEmbers;
+    static bool OfBasalt(ushort kind) => Tiles.OfColumns(kind);
 
     static readonly Lazy<Drawing[][]> basalts = new(() => [BasaltDrawings.Stubs, BasaltDrawings.EmberStubs, BasaltDrawings.Stands, BasaltDrawings.EmberStands, BasaltDrawings.Greats, BasaltDrawings.EmberGreats]);
 

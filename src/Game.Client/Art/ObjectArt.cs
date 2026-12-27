@@ -284,7 +284,7 @@ public static partial class ObjectArt
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
     /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
-    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || kind == Tiles.LilyPads || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
+    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || kind == Tiles.LilyPads || kind == Tiles.Roots || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
         && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>

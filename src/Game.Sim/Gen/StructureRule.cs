@@ -32,8 +32,9 @@ public sealed record StructureRule
     /// </summary>
     public int Generator { get; }
 
-    /// <summary>The salt of its roll in a plot (one plot in so many) and of its cost there, to break ties.</summary>
+    /// <summary>The salt of its roll in a plot (one plot in so many), of where there are many of it and where none (Rolls), and of its cost there, to break ties.</summary>
     public int Roll { get; }
+    public int Plenty { get; }
     public int Cost { get; }
 
     public StructureRule(StructureKind kind)
@@ -41,6 +42,7 @@ public sealed record StructureRule
         Kind = kind;
         Generator = Hash.Text($"structures.{kind.Name}");
         Roll = Hash.Text($"structures.{kind.Name}.plots");
+        Plenty = Hash.Text($"structures.{kind.Name}.plenty");
         Cost = Hash.Text($"structures.{kind.Name}.cost");
     }
 
@@ -51,6 +53,21 @@ public sealed record StructureRule
             if (b == biome) return oneIn;
         return 0;
     }
+
+    /// <summary>
+    /// True if a plot is given it by its roll: one plot in OneInPlotsOf over the world, but nearly twice as many in some stretches, a few plots across, and none in others (decision 0173; the owner, 26 December 2026, of a map with places all over it alike: "too
+    /// rigid and not random enough"). Each kind has stretches of its own.
+    /// </summary>
+    public bool Rolls(int seed, int px, int py, int biome)
+    {
+        int oneIn = OneInPlotsOf(biome);
+        if (oneIn == 0) return false;
+        double many = MostPlenty * Num.Clamp((Noise.VNoise(px / PlentyPlots + 0.37, py / PlentyPlots + 0.61, seed ^ Plenty) - PlentyFrom) / (PlentyTo - PlentyFrom), 0, 1);
+        return many > 0 && Hash.Hash2(px, py, seed ^ Roll) * oneIn < many;
+    }
+
+    // How far across those stretches are, in plots; between which two values of their field a stretch goes from none to all it can have; and how many times its share that is, so that over the whole world it comes to the share.
+    const double PlentyPlots = 2.7, PlentyFrom = 0.36, PlentyTo = 0.60, MostPlenty = 1.9;
 
     /// <summary>True if it may stand in a biome, by the biome's place in the tables.</summary>
     public bool StandsIn(int biome)

@@ -30,9 +30,18 @@ public static class Cave
             return;
         }
 
-        bool seam = biome.Seam is { } seams && seams.Over(x, y, seed);
-        (cell.Ground, cell.Wall) = seam ? (biome.SeamGround, biome.SeamWall) : (biome.WallGround, biome.Wall);
-        cell.Floor = biome.Patch is { } patch && patch.Over(x, y, seed) ? biome.PatchGround : biome.Ground;
+        // Where two lands run into each other a tile's rock may be of the one and its floor of the other (decision 0173).
+        BiomeRule rock = plan.Rules.Biomes[cell.Biome.Of], under = plan.Rules.Biomes[cell.Biome.On];
+        bool seam = rock.Seam is { } seams && seams.Over(x, y, seed);
+        (cell.Ground, cell.Wall) = seam ? (rock.SeamGround, rock.SeamWall) : (rock.WallGround, rock.Wall);
+        cell.Floor = !cell.Biome.Strewn && under.Patch is { } patch && patch.Over(x, y, seed) ? under.PatchGround : under.Ground;
+        // And along stretches of such a border the rock is the border's own, and most of the floor.
+        if (cell.Biome.Border != 0)
+        {
+            BorderRule border = plan.Rules.Borders[cell.Biome.Border - 1];
+            (cell.Ground, cell.Wall, seam) = (border.WallGround, border.Wall, false);
+            if (cell.Biome.Paved) cell.Floor = border.Ground;
+        }
         // Near the water the land's rock is the coast's own, weathered pale, and its floor sand (decision 0163): the beach's own sand, open to the sky, for the first tiles from the water, so that the rock there stands
         // in the day and a cave that comes out by the sea has a pocket of sand in the sun at its mouth; then the same sand under the land's roof. A seam shows through the rock as anywhere.
         if (cell.Biome.Coast != 0)
@@ -59,7 +68,7 @@ public static class Cave
     /// </summary>
     public static double? Margin(Plan plan, int x, int y, BiomeAt at)
     {
-        if (plan.Rules.Biomes[at.Biome].Open is not { } open) return null;
+        if (plan.Rules.Biomes[at.Cave].Open is not { } open) return null;
         double margin = open.Margin(x, y, plan.Seed);
         if (at.Weight > 0)
         {
@@ -68,6 +77,6 @@ public static class Cave
             double weight = at.Weight, other = over == null ? -1 : over.Flat ? TowardFlat : over.Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
             margin = (1 - weight) * margin + weight * other;
         }
-        return margin;
+        return margin + at.Room; // (more open where a border has something of its own)
     }
 }

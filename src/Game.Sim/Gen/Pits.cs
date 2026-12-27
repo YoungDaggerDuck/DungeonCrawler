@@ -11,6 +11,7 @@ public static class Pits
     public static void Apply(Plan plan, int x, int y, ref Cell cell)
     {
         if (!cell.Open || cell.Planned || Plan.NearStart(x, y, 3)) return;
+        if (cell.Biome.Border != 0) return; // none in what a border has of its own
         if (plan.Rules.Biomes[cell.Biome.Biome].Pits is { } pits && pits.Over(x, y, plan.Seed)) cell.Ground = 0;
     }
 }
