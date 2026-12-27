@@ -136,45 +136,18 @@ def clay(X, Y): c, at = slabs(X, Y, CLAY, 21, 11.5, 0.8, 2.6, 1.5, 4.0, 1.0, 1.8
 
 
 def stone(X, Y, ramp_=None, seed=1):
-    """A: its layers, seen where the floor cuts them: they flow."""
-    t, on = curves(X, Y, 31, 9.0, 0.16, 1.15, 30.0, 1.6, (0.34, 0.58)); return tones(fine(ramp_ or RAMPS["stone"][0]), 4.0 + t + 0.9 * over(sheet("stone", lambda: grain(6, 7.0)), X, Y) * (1 - on))
-
-
-def stone_b(X, Y, ramp_=None, seed=1): return slabs(X, Y, ramp_ or RAMPS["stone"][0], 41, 21.0, 0.9, 1.7, 1.1, 4.0, 1.12, 1.6, 0.70)[0]
-
-
-def ash(X, Y, ramp_=None, seed=1):
-    """A: powder. It lies as snow does: smooth, in low drifts, each with a soft light along its back and a breath of shade behind it, none of them long."""
-    t = np.full(X.shape, 4.0, F)
-    for (size, q, high, long) in ((26.0, 131, 1.0, 9.5), (37.0, 141, 1.0, 13.0)):
-        i, j = np.floor(X / size), np.floor(Y / (size * 0.62))
-        for p in range(-1, 2):
-            for r in range(-1, 2):
-                I, J = i + p, j + r; there = hash_(I, J, q) < 0.72; cx, cy, L, way = (I + 0.5 + 0.7 * (hash_(I, J, q + 1) - 0.5)) * size, (J + 0.5 + 0.7 * (hash_(I, J, q + 2) - 0.5)) * size * 0.62, long * (0.6 + 0.7 * hash_(I, J, q + 3)), np.where(hash_(I, J, q + 4) < 0.5, -1.0, 1.0); u = (X - cx) / L; back = cy - 3.4 * np.sqrt(np.clip(1 - u ** 2, 0, 1)) + way * 1.6 * u; d = Y - back; on = there & (np.abs(u) < 0.97); taper = np.clip(1.3 - 1.3 * np.abs(u), 0, 1)
-                t = np.where(on & (d >= 1.0) & (d < 2.0 + 2.6 * taper) & (t == 4.0), 4.7, t); t = np.where(on & (d >= 0) & (d < 1.0), 4.0 + (1.1 + 0.8 * taper) * high, t); t = np.where(on & (d < 0) & (d >= -1.0 - 0.8 * taper), 4.0 - 1.0 * high, t)
-    return tones(fine(ramp_ or RAMPS["ash"][0]), t + 0.8 * over(sheet("ash", lambda: grain(7, 6.0)), X, Y) * (t == 4.0))
-
-
-def ash_b(X, Y, ramp_=None, seed=1): t, on = curves(X, Y, 41, 7.0, 0.42, 1.35, 26.0, 1.3, (0.28, 0.50)); return tones(fine(ramp_ or RAMPS["ash"][0]), 4.0 + t + 0.9 * over(sheet("ash", lambda: grain(7, 5.0)), X, Y) * (1 - 0.8 * on))
-
-
-def pans_at(tx, ty, seed=71):
-    """Which pan a tile belongs to: pans of two by two tiles, two by one, one by two and one, laid so that they fill the floor. Gives where it begins and how large it is, in tiles."""
-    X0, Y0, W_, H_ = tx.astype(F).copy(), ty.astype(F).copy(), np.ones(tx.shape, F), np.ones(tx.shape, F); a, b = np.floor(tx / 2), np.floor((ty + (np.floor(tx / 2) % 2)) / 2); oy = b * 2 - (a % 2); q = hash_(a, b, seed); big = q < 0.22; across = (q >= 0.22) & (q < 0.50); down = (q >= 0.50) & (q < 0.74)
-    X0 = np.where(big | across, a * 2, X0); W_ = np.where(big | across, 2, W_); Y0 = np.where(big | down, oy, Y0); H_ = np.where(big | down, 2, H_); return X0, Y0, W_, H_
-
-
-def rimstone(X, Y, ramp_=None, seed=1, wet=0.0):
     """
-    A: what still water left. Pans side by side, by the tile, one, two or four tiles to a pan, round at their corners; between them the rim, a pale smooth ridge two or three pixels broad that catches the light and throws a little shade into the pan. `wet`: how many still hold water.
+    Broad slabs worn smooth by feet, all of one tone or nearly, hardly parted (the owner: "Stone B works too - maybe add a TINY bit more detail!"): one in five has a hairline crack partway through it, a corner is chipped here and there, a little grit lies in the joints, and a few small pits; each by half a step of tone.
     """
-    x, y = X + 1.5 * (field(X, Y, 13, 61) - 0.5) * 2, Y + 1.5 * (field(X, Y, 13, 62) - 0.5) * 2; X0, Y0, W_, H_ = pans_at(np.floor(x / 16), np.floor(y / 16)); a, b = W_ * 8 - 1.3, H_ * 8 - 1.3; u, v = x - (X0 + W_ / 2) * 16, y - (Y0 + H_ / 2) * 16; r = np.minimum(np.minimum(a, b) * 0.86, 8.5); dx, dy = np.abs(u) - (a - r), np.abs(v) - (b - r); d = np.where((dx > 0) & (dy > 0), np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - r, np.maximum(np.abs(u) - a, np.abs(v) - b)); own = hash_(X0, Y0, 63)
-    _middle["at"] = (X - (X0 + W_ / 2) * 16, Y - (Y0 + H_ / 2) * 16, np.full(X.shape, 9.0, F)); side = u / a + v / b; t = np.full(X.shape, 5.4, F) + 0.8 * (d > 0.9); t = np.where(d < 0, 3.4 + 0.7 * (own - 0.5) + 0.5 * (d < -4.5), t); t = np.where((d < 0) & (d > -1.7) & (side < -0.1), 2.2, t); t = np.where((d < 0) & (d > -1.1) & (side > 0.5), 4.4, t); t = np.where((d >= 0) & (d < 1.0) & (side > 0.2), 6.6, t); c = tones(fine(ramp_ or RAMPS["rimstone"][0]), t)
-    if wet: w = (d < -1.0) & (hash_(X0, Y0, 66) < wet); deep = np.clip((-d - 1.0) / 1.6, 0, 3); c = np.where(w[..., None], tones(POOL, deep), c); g = w & (np.abs(v + b * 0.34) < 0.55) & (np.abs(u + a * 0.28) < 1.6 + 2.4 * own) & (d < -2.4); c = np.where(g[..., None], np.array([140, 190, 188], F), c)
-    return c
+    x, y = X + 1.6 * (field(X, Y, 9, 48) - 0.5) * 2, Y + 1.6 * (field(X, Y, 9, 49) - 0.5) * 2; a, b, own, u, v = cells(x, y, 21.0, 41, 0.74, 1.12); edge = (b - a) * 0.5; worn = smooth(0.30, 0.42, field(X, Y, 14, 50)); two = lambda k: (own * 97.0 * k) % 1.0
+    t = 4.0 + np.where(own > 0.84, 0.9, np.where(own < 0.16, -0.9, 0.0)); lit = u + v < 0
+    t = np.where((edge >= 0.7) & (edge < 1.7), t + np.where(lit, 1.0, -0.55) * (0.35 + 0.65 * worn), t); t = np.where(edge < 0.7, t - 1.7 * worn, t)
+    way = two(1) * np.pi; s_, c_ = np.sin(way), np.cos(way); along, across = u * c_ + v * s_, -u * s_ + v * c_ + 2.6 * (field(X, Y, 5, 43) - 0.5) * 2; crack = (two(2) < 0.34) & (edge > 0.7) & (along > -3.0 - 6 * two(3)); t = np.where(crack & (np.abs(across) < 0.6), t - 1.7, t); t = np.where(crack & (across >= 0.6) & (across < 1.6), t + 0.9, t)
+    chip = (edge < 2.6) & (field(X, Y, 4.2, 44) > 0.74) & (worn > 0.3); t = np.where(chip, np.minimum(t, 4.0) - 1.4, t); t = np.where(~chip & (shifted(chip, 1, 0) | shifted(chip, 0, 1)) & (edge > 0.7), t + 0.7, t)
+    g = over(sheet("stone_grit", lambda: grain(6, 6.8)), X, Y); t = np.where((edge > 2.0) & ~crack, t + 1.05 * g, t); t = np.where((edge < 0.7) & (hash_(X.astype(int), Y.astype(int), 45) < 0.09), 5.4, t); return tones(fine(ramp_ or RAMPS["stone"][0]), t)
 
 
-POOL = ramp("#416a70", "#457a82", "#46828c", "#417c8c")
+def ash(X, Y, ramp_=None, seed=1): t, on = curves(X, Y, 41, 7.0, 0.42, 1.35, 26.0, 1.3, (0.28, 0.50)); return tones(fine(ramp_ or RAMPS["ash"][0]), 4.0 + t + 0.9 * over(sheet("ash", lambda: grain(7, 5.0)), X, Y) * (1 - 0.8 * on))
 
 
 CUPS = (["ss", "dl"], [".s.", "sdl", ".l."], [".sss.", "sdddl", ".lll."], [".sss..", "sdddd.", "sddddl", ".dddl.", "..ll.."], ["..sss..", ".sdddd.", "sdddddl", ".ddddl.", "..lll.."])
@@ -191,7 +164,7 @@ def cups(seed):
     return e, who
 
 
-def rimstone_b(X, Y, ramp_=None, seed=1, wet=0.0):
+def rimstone(X, Y, ramp_=None, seed=1, wet=0.0):
     """B: smooth, and full of small cups where drops have fallen on it. `wet`: how many of the larger ones hold water."""
     e, who = sheet("cups", lambda: cups(8)); a, b = Y.astype(int) % SHEET, X.astype(int) % SHEET; k, own = e[a, b], who[a, b]; t = 4.0 + 0.9 * (field(X, Y, 60, 65) - 0.5) + np.select([k == 1, k == 2, k == 3], [-1.7, -1.0, 1.9], 0.0) + 0.9 * over(sheet("rime", lambda: grain(8, 7.5)), X, Y) * (k == 0); c = tones(fine(ramp_ or RAMPS["rimstone"][0]), t)
     if wet: w = (k == 2) & (own < wet); g = w & (e[(a - 1) % SHEET, b] == 1) & (e[a, (b - 1) % SHEET] != 1); c = np.where(w[..., None], np.array([70, 124, 136], F), c); c = np.where(g[..., None], np.array([156, 206, 204], F), c)
@@ -228,9 +201,12 @@ def loam(X, Y, ramp_=None, seed=1):
     return c
 
 
+MOSS_SOFT = ramp("#33502e", "#3b6233", "#467338", "#54843e", "#669645", "#7ba84f", "#94ba60")
+
+
 def moss(X, Y, amount=None):
-    """The game's own moss (decision 0121): cushions, a carpet of them where much grows. Gives which places it covers, too."""
-    on, tone = cushions(np.ones(X.shape, F) * 0.86 if amount is None else amount, X, Y, 9); return painted(tone), on
+    """The game's own moss (decision 0121), softer (the owner: "Maybe soften the moss on Loam New a tiny bit - as that is a little heavy"): the same cushions in greens nearer the loam's own, their lights and their shades drawn together. Gives which places it covers, too."""
+    on, tone = cushions(np.ones(X.shape, F) * 0.86 if amount is None else amount, X, Y, 9); m = tone[on].mean() if on.any() else 0.0; return tones(MOSS_SOFT, 3.0 + 0.92 * (tone - m) + 0.9 * (field(X, Y, 26, 12) - 0.5) * 2), on
 
 
 # ------------------------------------------------------------------------------------------------------------ patches
@@ -263,7 +239,7 @@ def laid(img, T, what, X, Y, seed, where=None, over=True):
     if what is moss:
         amount = cv2.resize(T.astype(F), (T.shape[1] * 16, T.shape[0] * 16), interpolation=cv2.INTER_LINEAR); amount = amount * 1.12 - 0.26 + (field(X, Y, 13, seed) - 0.5) * 0.75 * np.minimum(1, amount * 2.4); c, m = moss(X, Y, np.clip(amount, 0, 0.94))
         if where is not None: m = m & where
-        out = np.where(m[..., None], c, img); e = ~m & shifted(m, 0, 1); out[e] *= 0.66; e = ~m & shifted(m, 1, 0) & ~e; out[e] *= 0.82; return out
+        out = np.where(m[..., None], c, img); e = ~m & shifted(m, 0, 1); out[e] *= 0.76; e = ~m & shifted(m, 1, 0) & ~e; out[e] *= 0.88; return out
     _middle.pop("at", None); c = what(X, Y); at = _middle.pop("at", None)
     if at is not None:                                                                                                             # pieces lie whole: by where the middle of each is; the joint round the last ones belongs to them
         D = inside(T, X, Y, seed); u, v, edge = at; a, b = np.clip(np.round(X - X.min() - u).astype(int), 0, X.shape[1] - 1), np.clip(np.round(Y - Y.min() - v).astype(int), 0, X.shape[0] - 1); m = (D[b, a] > -1.5) & (edge > 0.45); m |= cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0
@@ -274,7 +250,7 @@ def laid(img, T, what, X, Y, seed, where=None, over=True):
     return np.where(m[..., None], c, img)
 
 
-GROUNDS = dict(earth=(earth, "earth"), loam=(loam, "loam"), stone=(stone, "stone"), stone_b=(stone_b, "stone"), ash=(ash, "ash"), ash_b=(ash_b, "ash"), rimstone=(rimstone, "rimstone"), rimstone_b=(rimstone_b, "rimstone"))
+GROUNDS = dict(earth=(earth, "earth"), loam=(loam, "loam"), stone=(stone, "stone"), ash=(ash, "ash"), rimstone=(rimstone, "rimstone"))
 
 
 def patched(name, X, Y, seed, tw, th, where=None, on=None, every=8, wet=True, own=True):
@@ -292,7 +268,7 @@ if __name__ == "__main__":
     old = lambda n: np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", n + ".png")).convert("RGB")).astype(F); tw, th, k = 14, 9, 3; W, H = tw * 16, th * 16; rows = []; yy, xx = np.mgrid[0:H, 0:W].astype(F)
     src = dict(earth=("field-earth", 104, 100), stone=("field-stone", 104, 100), ash=("border/ground", 640, 170), rimstone=("field-rimstone", 104, 100), loam=("border/ground", 16, 146)); font = lambda n: ImageFont.truetype(os.path.join(REPO, "assets", "fonts", "Tiny5.ttf"), n)
     def say(d, x, y, t, ft, c): [d.text((x + p, y + r), t, font=ft, fill=(24, 18, 26)) for p in (-4, 0, 4) for r in (-4, 0, 4)]; d.text((x, y), t, font=ft, fill=c)
-    for (left, a), (right, b) in ((("EARTH now", None), ("EARTH new", ("earth", 7))), (("LOAM now", None), ("LOAM new", ("loam", 7))), (("STONE A", ("stone", 9)), ("STONE B", ("stone_b", 9))), (("ASH A", ("ash", 5)), ("ASH B", ("ash_b", 5))), (("RIMSTONE A", ("rimstone", 7)), ("RIMSTONE B", ("rimstone_b", 7)))):
+    for (left, a), (right, b) in ((("EARTH now", None), ("EARTH new", ("earth", 7))), (("LOAM now", None), ("LOAM new", ("loam", 7))), (("STONE now", None), ("STONE new", ("stone", 9))), (("ASH now", None), ("ASH new", ("ash", 5))), (("RIMSTONE now", None), ("RIMSTONE new", ("rimstone", 7)))):
         half = []
         for (t, what) in ((left, a), (right, b)):
             if what is None: q, y0, x0 = src[t.split()[0].lower()]; half.append(old(q)[y0:y0 + H, x0:x0 + W])

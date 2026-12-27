@@ -393,8 +393,8 @@ def lagoon():
     def things(x, y, g, by, r1, r2, r3):
         if g == "j" and by and r1 < 0.13: return "g"
         if g == "j" and r2 > 0.56 and r1 < 0.36: return "ff33f"[int(r3 * 5)]
-        if g == "h" and y > 31 and r2 > 0.62 and r1 < 0.26: return "4"
-    hollowed("lagoon", 28, 40, ((12, 5, 9, 4.2), (7.0, 11, 2.6, 4.4), (14, 21, 12.2, 8.6), (18.5, 31, 3.4, 4.4), (14, 36, 10, 3.6)), lambda x, y: ("k" if y < 21 else "b", "j" if y < 12.5 else "h"), things, 3, solid=((9, 8, 15, 13),))
+        if g == "h" and y > 29 and r2 > 0.62 and r1 < 0.10: return "4"
+    hollowed("lagoon", 28, 37, ((11, 5, 8.4, 4.0), (6.4, 11, 2.7, 4.2), (20.2, 9.6, 2.6, 4.6), (14, 20.6, 12.4, 8.4), (18.0, 29.5, 3.6, 4.0), (15.5, 33.0, 7.6, 2.8)), lambda x, y: ("k" if y < 21 else "b", "j" if y < 12.5 else "h"), things, 3, solid=((10, 8, 15, 12), (9, 9, 9, 12), (11, 7, 13, 7), (9, 12, 16, 12), (10, 13, 15, 13)))
 
 
 def silver():
@@ -402,8 +402,10 @@ def silver():
     def things(x, y, g, by, r1, r2, r3):
         if g == "j" and by and r1 < 0.13: return "g"
         if g == "j" and r2 > 0.56 and r1 < 0.36: return "ff33f"[int(r3 * 5)]
-        if g == "h" and y > 31 and r2 > 0.60 and r1 < 0.28: return "4"
-    hollowed("silver", 28, 40, ((17, 5, 9, 4.0), (20.5, 10.5, 3.2, 4.0), (13.5, 20.5, 12.2, 8.8), (8.0, 31, 3.4, 4.0), (13, 36, 10, 3.4)), lambda x, y: ("k" if y < 24 else "b", "j" if y < 11.0 else '"' if y < 28.5 - 0.25 * abs(x - 14) else "h"), things, 9, patches=((5.5, 17.5, 2.3, 1.7), (7.4, 18.6, 1.6, 1.4), (17.6, 24.6, 2.4, 1.6), (19.6, 23.6, 1.7, 1.5), (20.0, 15.4, 1.8, 1.3), (9.6, 26.0, 1.5, 1.2)))
+        if g == "h" and y > 30 and r2 > 0.60 and r1 < 0.12: return "4"
+    def lies(x, y):                                                              # the meadow's edge toward the ash bends in and out, some tiles either way
+        return "j" if y < 11.0 else '"' if y < 27.2 + 1.9 * np.sin(x * 0.62 + 1.1) + 1.1 * np.sin(x * 1.31 + 0.4) - 0.16 * abs(x - 14) else "h"
+    hollowed("silver", 28, 38, ((17, 5, 9, 4.0), (20.5, 10.5, 3.2, 4.0), (13.5, 20.5, 12.2, 8.8), (8.4, 30, 3.8, 4.0), (13, 34.4, 9.6, 3.0)), lambda x, y: ("k" if y < 24 else "b", lies(x, y)), things, 9)
 
 
 if __name__ == "__main__":

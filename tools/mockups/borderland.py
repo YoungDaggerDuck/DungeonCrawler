@@ -57,7 +57,7 @@ class Border(Place):
 
     def meeting(self):
         """Loam and ash side by side: the edge round and wandering, the loam burnt brown for a hand's breadth before it, a little of the ash blown over that."""
-        moss, ash = self.g == "j", self.g == "h"; far = lambda m: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5); whose = np.where(self.floor_t, ash, far(ash) < far(moss)); D = self.rounded(whose, seed=420); L, A = N.loam(self.X, self.Y), N.ash_b(self.X, self.Y); fl = self.floor; self.ash_d = D
+        moss, ash = self.g == "j", self.g == "h"; far = lambda m: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5); whose = np.where(self.floor_t, ash, far(ash) < far(moss)); D = self.rounded(whose, seed=420); L, A = N.loam(self.X, self.Y), N.ash(self.X, self.Y); fl = self.floor; self.ash_d = D
         l = cv2.GaussianBlur(self.img.mean(2), (0, 0), 1.2); shade = np.ones_like(l)                                                 # the shade the walls throw is the game's own: how much darker it is there than its like
         for c in "jh":
             m = self.area(self.at_(c)) & fl
@@ -70,7 +70,7 @@ class Border(Place):
         for (line, _, s, X, Y, shines, _, _) in self.items:
             if shines: caps = np.minimum(caps, np.hypot(tx - X // 16, ty - (Y - 4) // 16))
         self.moss_t = V.whole(inner(moss) & (caps < 2.6 + 1.6 * (field(tx * 1.0, ty * 1.0, 3.0, 425) - 0.5) * 2), 1) | N.blobs(self.tw, self.th, 431, 8, 0.50, 1.1, 1.9, inner(moss)); self.img = N.laid(self.img, self.moss_t, N.moss, self.X, self.Y, 432, fl); taken = cv2.dilate(self.moss_t.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-        for (what, on_, seed, every, share, a, b) in ((lambda x, y: N.loam(x, y, N.RAMPS["loam"][1]), moss, 441, 8, 0.6, 1.2, 1.9), (lambda x, y: N.ash_b(x, y, N.RAMPS["ash"][1]), ash, 451, 8, 0.85, 1.3, 2.2), (lambda x, y: N.ash_b(x, y, N.RAMPS["ash"][2]), ash, 461, 8, 0.5, 1.2, 1.8)):
+        for (what, on_, seed, every, share, a, b) in ((lambda x, y: N.loam(x, y, N.RAMPS["loam"][1]), moss, 441, 8, 0.6, 1.2, 1.9), (lambda x, y: N.ash(x, y, N.RAMPS["ash"][1]), ash, 451, 8, 0.85, 1.3, 2.2), (lambda x, y: N.ash(x, y, N.RAMPS["ash"][2]), ash, 461, 8, 0.5, 1.2, 1.8)):
             T = N.blobs(self.tw, self.th, seed, every, share, a, b, inner(on_) & ~taken); taken |= cv2.dilate(T.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; self.img = N.laid(self.img, T, what, self.X, self.Y, seed, fl)
         self.img[fl] *= shade[..., None][fl]
 

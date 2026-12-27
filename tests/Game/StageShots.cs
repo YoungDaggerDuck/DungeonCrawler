@@ -72,6 +72,9 @@ public static class StageShots
             Picture picture = ObjectArt.Lanternflower(i);
             Repo.SaveShot($"sprites/lanternflower-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
         }
+        // The owner's licensed lotus (decision 0100): the last of the pads' designs.
+        Picture lotus = ObjectArt.LilyPads(ObjectArt.LilyPadsDesigns - 1);
+        Repo.SaveShot($"sprites/lotus-0.{lotus.OriginX}.{lotus.OriginY}.png", lotus.Colour);
         foreach (ushort kind in new[] { Creatures.WhiteRabbit, Creatures.Rabbit, Creatures.Fox, Creatures.Fawn, Creatures.Butterfly, Creatures.Bluebird })
             foreach (Facing facing in Enum.GetValues<Facing>())
                 for (int i = 0; i < CreatureArt.Frames(kind); i++)
@@ -111,6 +114,8 @@ public static class StageShots
         foreach (string file in Directory.GetFiles(Path.Combine(Repo.Root, "tools", "mockups", "stages"), "*.layers").Order(StringComparer.Ordinal))
         {
             string name = Path.GetFileNameWithoutExtension(file);
+            // (What a stage held before it was drawn anew is not to stand in it still.)
+            if (Repo.PathOf("build", "shots", "stages", name) is var before && Directory.Exists(before)) Directory.Delete(before, true);
             string[] lines = File.ReadAllLines(file);
             int gap = Array.IndexOf(lines, "");
             string[] ground = lines[..gap], things = lines[(gap + 1)..];
