@@ -19,13 +19,14 @@ public static partial class ObjectArt
     static readonly string[] silverLeaf = ["#4d7482", "#6b98a4", "#93bfc3", "#bcdcd9", "#e0f4ed", "#fbfffa"];
     static readonly Rgba[] silverLeaves = [.. silverLeaf.Select(Rgba.Hex)], silverGrass = [.. new[] { "#64858c", "#759599", "#84a7a7", "#97b9b4", "#b7d4ca" }.Select(Rgba.Hex)];
 
-    static bool OfBorderPlaces(ushort kind) => kind is Tiles.EmberTree or Tiles.Emberheart or Tiles.Moonheart or Tiles.CutEmberheart or Tiles.CutMoonheart or Tiles.SilverTree or Tiles.SilverBirch or Tiles.BlackBoulder or Tiles.IsleStone or Tiles.LagoonPads;
+    static bool OfBorderPlaces(ushort kind) => kind is Tiles.EmberTree or Tiles.EmberTreeSide or Tiles.Emberheart or Tiles.Moonheart or Tiles.CutEmberheart or Tiles.CutMoonheart or Tiles.SilverTree or Tiles.SilverBirch or Tiles.BlackBoulder or Tiles.IsleStone or Tiles.LagoonPads;
 
     static readonly int emberTrees = BorderDrawings.Trees.Length, hearts = BorderDrawings.Warm.Length, heartLeaves = BorderDrawings.Leaves.Length, blackBoulders = BorderDrawings.Bare.Length, isles = BorderDrawings.Isles.Length;
 
     static int BorderDesigns(ushort kind) => kind switch
     {
         Tiles.EmberTree => emberTrees,
+        Tiles.EmberTreeSide => 1,
         Tiles.Emberheart or Tiles.Moonheart => hearts,
         Tiles.CutEmberheart or Tiles.CutMoonheart => heartLeaves,
         Tiles.SilverTree => BroadleafDesigns,
@@ -37,6 +38,7 @@ public static partial class ObjectArt
 
     static Picture BorderPicture(ushort kind, int number)
     {
+        if (Tiles.Of(kind).Unseen) return new Picture(new PixelCanvas(1, 1), 0, 1);
         switch (kind)
         {
             case Tiles.EmberTree:

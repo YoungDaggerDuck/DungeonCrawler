@@ -44,6 +44,7 @@ public sealed partial class Scene
             // (Under its middle, not under its near feet: it is as deep as it is broad.)
             Cast = wades > 0 ? null : shade, CastX = -shade.Width / 2, CastY = -(int)mob.Body.HalfH - shade.Height / 2 + 1,
         });
+        SettleOn(mob.Id, session.World, art.Back(kind).Of(mob.Heading, BackPose.Stand), picture, session.Clock, shows: !flash);
 
         switch (BackArt.Of(kind))
         {

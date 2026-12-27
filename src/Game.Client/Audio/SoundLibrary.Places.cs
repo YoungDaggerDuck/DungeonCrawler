@@ -22,6 +22,7 @@ public static partial class SoundLibrary
         new("bird.far", 4, BirdFar, Stray: 1.5, Most: 1, What: "a bird far off over open grass: two or three thin calls (heard of itself)"),
         new("bird.song", 4, BirdSong, Stray: 1, Most: 1, What: "a bird in the boughs near by: a short bright phrase (heard of itself)"),
         new("rustle.bough", 3, RustleBough, Stray: 1.5, Most: 1, What: "leaves rustling in the boughs (heard of itself)"),
+        new("pour.spring", 5, PourSpring, Stray: 0.8, Most: 3, What: "warm water falling a man's height out of a rock into a pool: a soft steady rush with bubbles in it (heard of itself)"),
         new("lap.water", 4, LapWater, Stray: 1.5, Most: 2, What: "still water lapping at a bank: a low wash and a soft plop (heard of itself)"),
         new("call.mudhop", 4, CallMudhop, Stray: 1, Most: 3, What: "a mudhop on a bank calling: two low, throaty croaks, the second higher (heard of itself)"),
     ];
@@ -122,6 +123,22 @@ public static partial class SoundLibrary
         Grains(t, 0, length, 70, 2000, 9000, 0.22, h);
         Swish(t, 0, length + 0.15, 1800, 3600, 0.12, h);
         return t.Peak(-23);
+    }
+
+    // Water that falls and does not stop: two washes that swell into each other, a low one that is the pool, a light one that is the sheet of water, and bubbles that come up here and there.
+    static Tape PourSpring(Mulberry32 h)
+    {
+        var t = new Tape(2.6);
+        double low = 260 * h.Between(0.92, 1.08);
+        Swish(t, 0, 1.7, low, low * 2.4, 0.34, h);
+        Swish(t, 0.75, 1.8, low * 1.05, low * 2.6, 0.34, h);
+        Swish(t, 0.1, 1.6, 1500, 3400, 0.15, h);
+        Swish(t, 0.85, 1.65, 1400, 3200, 0.15, h);
+        Grains(t, 0.1, 2.3, 46, 1200, 4200, 0.07, h);
+        int bubbles = 7 + h.Below(4);
+        for (int k = 0; k < bubbles; k++) Ting(t, h.Between(0.15, 2.3), h.Between(480.0, 980.0), h.Between(0.014, 0.03), h.Between(0.03, 0.08));
+        for (int k = 0; k < 3; k++) Knock(t, h.Between(0.2, 2.2), 290 * h.Between(0.85, 1.2), 0.02, 0.12);
+        return t.Peak(-22);
     }
 
     // A low wash against the bank, and a soft plop and a bubble as it falls back; now and then a second, smaller.

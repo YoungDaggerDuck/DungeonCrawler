@@ -30,6 +30,7 @@ public sealed partial class OpenWater
 
     void StandIn()
     {
+        wells.Clear();
         if (look.Wells)
             for (int ty = TileY + 1; ty < TileY + TilesHigh - 1; ty += WellSquare)
                 for (int tx = TileX + 1; tx < TileX + TilesWide - 1; tx += WellSquare)

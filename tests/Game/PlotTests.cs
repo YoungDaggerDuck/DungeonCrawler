@@ -225,5 +225,5 @@ public static class PlotTests
     // Generation 61 (natural places, decision 0070): asked 233 on the mean and 2,046 at most (a plot that rolls a meadow,
     // a grove and a pond asks the edges of their broad rectangles on every try), tested 203 and 983; the most asked raised
     // on purpose to about twice that.
-    const int MeanAsked = 950, MostAsked = 7_000, MeanTested = 700, MostTested = 5_000, MostChosen = 60_000;
+    const int MeanAsked = 950, MostAsked = 10_000 /* one that lays a place on the border, which leans to either land tile by tile (decision 0175) */, MeanTested = 700, MostTested = 5_000, MostChosen = 90_000;
 }

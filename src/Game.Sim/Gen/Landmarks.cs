@@ -54,26 +54,28 @@ public sealed class Landmarks(Plan plan)
                     }
                 plots.Sort();
                 var taken = new List<(int Px, int Py)>();
-                foreach ((_, int px, int py) in plots)
-                {
-                    if (taken.Count == many) break;
-                    if (taken.Exists(t => Math.Max(Math.Abs(t.Px - px), Math.Abs(t.Py - py)) < apart)) continue;
-                    // Clear of every one chosen before it, in its own plots and in those round them.
-                    var beside = new List<Laid>();
-                    for (int j = -1; j <= 1; j++)
-                        for (int k = -1; k <= rule.Kind.PlotsAcross; k++)
-                            if (found.TryGetValue((px + k, py + j), out List<Laid>? there))
-                                foreach (Laid other in there)
-                                    if (!beside.Contains(other)) beside.Add(other);
-                    if (Plot.RoomFor(plan, px, py, rule, biome, beside, Apart) is not { } laid) continue;
-                    taken.Add((px, py));
-                    for (int k = 0; k < rule.Kind.PlotsAcross; k++)
+                // Where the land gives no room for them all so far apart, the rest are looked for again, harder and a plot nearer each other at a time: how many a world has is sure, how far apart is not.
+                for (int near = apart, pass = 0; taken.Count < many && near > 0; near--, pass++)
+                    foreach ((_, int px, int py) in plots)
                     {
-                        if (!found.TryGetValue((px + k, py), out List<Laid>? here)) found[(px + k, py)] = here = [];
-                        here.Add(laid);
+                        if (taken.Count == many) break;
+                        if (taken.Exists(t => Math.Max(Math.Abs(t.Px - px), Math.Abs(t.Py - py)) < near)) continue;
+                        // Clear of every one chosen before it, in its own plots and in those round them.
+                        var beside = new List<Laid>();
+                        for (int j = -1; j <= 1; j++)
+                            for (int k = -1; k <= rule.Kind.PlotsAcross; k++)
+                                if (found.TryGetValue((px + k, py + j), out List<Laid>? there))
+                                    foreach (Laid other in there)
+                                        if (!beside.Contains(other)) beside.Add(other);
+                        if (Plot.RoomFor(plan, px, py, rule, biome, beside, Apart, hard: pass > 0) is not { } laid) continue;
+                        taken.Add((px, py));
+                        for (int k = 0; k < rule.Kind.PlotsAcross; k++)
+                        {
+                            if (!found.TryGetValue((px + k, py), out List<Laid>? here)) found[(px + k, py)] = here = [];
+                            here.Add(laid);
+                        }
+                        all.Add(laid);
                     }
-                    all.Add(laid);
-                }
             }
         }
         All = all;

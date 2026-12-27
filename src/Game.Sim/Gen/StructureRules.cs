@@ -134,7 +134,8 @@ public sealed class StructureRules
         {
             if (Letters.Known(own.Letter) || !seen.Add(own.Letter))
                 throw Refused($"The structure '{kind.Name}' adds the letter '{own.Letter}', which is a letter already.");
-            if (own.Wall.Length > 0 && own.Ground.Length > 0 && Tiles.Named(own.Wall) is not { Built: true })
+            // (Rock under the open sky stands on what the sky is over, or there would be a hole in the day: decision 0176.)
+            if (own.Wall.Length > 0 && own.Ground.Length > 0 && Tiles.Named(own.Wall) is not { Built: true } && Tiles.Named(own.Ground) is not { Sky: true })
                 throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' a wall and a ground: a wall stands on its own.");
             Layer(kind, own.Letter, own.Ground, TileLayer.Ground, "GP");
             Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");

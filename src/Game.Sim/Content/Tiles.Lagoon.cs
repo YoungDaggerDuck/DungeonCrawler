@@ -17,7 +17,7 @@ public static partial class Tiles
 
     static TileKind[] LagoonKinds() =>
     [
-        new() { Id = SpringWall, Name = "spring-wall", Title = "Spring stone", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "spring-stone" },
+        new() { Id = SpringWall, Name = "spring-wall", Title = "Spring stone", Layer = TileLayer.Wall, Family = "spring", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "spring-stone" },
         // Under a sky of its own, dim and cool (the client's Daylight.AtLagoon). It lies lowest of the caves' grounds: loam and ash are blown over it.
         new() { Id = BlackSand, Name = "black-sand", Title = "Black sand", Layer = TileLayer.Ground, Family = "earth", Rank = 3, Sky = true },
         // The same sand where there is water all round it: nobody comes there.

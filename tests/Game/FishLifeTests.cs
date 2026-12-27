@@ -51,7 +51,7 @@ public static class FishLifeTests
         int Fish()
         {
             scene.Build(h.Session, 1);
-            return scene.Movers.Count(static m => m.Id >= 3_200_000 && m.Id < 3_300_000);
+            return scene.Movers.Count(static m => m.Id >= 3_200_000 && m.Id < 3_470_000);
         }
         h.World.SetTile(TileLayer.Object, x, y, Tiles.FishBowl);
         int empty = Fish();

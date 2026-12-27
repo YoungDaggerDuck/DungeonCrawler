@@ -42,7 +42,7 @@ class Sculpt:
     """Somebody under way: rounds in groups."""
     def __init__(self): self.rounds, self.what, self.g, self.f, self.k, self.part, self.parts = [], [], 0, Frame(), 1.5, "", {}
     def group(self, frame=None, k=1.5): self.g += 1; self.f = frame or self.f; self.k = k; self.parts[self.g] = self.part; return self
-    def apart(self, part): """The groups of everything but one part of them (what `part` was as each began)."""; return [g for g, p in self.parts.items() if p != part]
+    def apart(self, part, of=None): """The groups of everything but one part of them (what `part` was as each began; of: which part each of those belongs to, if it was told more finely)."""; return [g for g, p in self.parts.items() if (of or {}).get(p, p) != part]
     def at(self, frame): """What follows is told in another frame, still in the same group."""; self.f = frame; return self
     def _add(self, kind, a, of, tone, tex, k, op): r = np.zeros(40, np.float32); r[:4] = kind, self.g, op, (self.k if k is None else k) * self.f.big; r[4:4 + len(a)] = a; self.rounds.append(r); self.what.append((of, tone, tex, self.f)); return self
     def _of(self, c, yaw, pitch, roll): return [*self.f(c), *(self.f.A @ turn(yaw, pitch, roll)).T.ravel()]

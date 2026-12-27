@@ -13,7 +13,9 @@ public static partial class Structures
         [
             new() { Letter = 's', Ground = "black-sand" },
             new() { Letter = 'w', Ground = "lagoon-water" },
-            new() { Letter = 'Y', Wall = "spring-wall" },
+            // The rock the water comes out of stands on the lagoon's own sand, under the same sky.
+            new() { Letter = 'K', Ground = "black-sand", Wall = "mossrock-wall" },
+            new() { Letter = 'Y', Ground = "black-sand", Wall = "spring-wall" },
             // ---- the island ----
             new() { Letter = 'i', Ground = "black-isle" },
             new() { Letter = 'X', Ground = "black-isle", Object = "isle-stone" },
@@ -37,17 +39,17 @@ public static partial class Structures
             Strewn =
             [
                 // The rock the water comes out of: a broad one, or a smaller where there is not the room. What gives water has the lagoon at its foot.
-                new() { Letter = 'Y', Rows = ["?kkkkkk?", "kkkkkkkk", "kkkkkkkk", "kYYYkYYk"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop },
-                new() { Letter = 'Y', Rows = ["?kkkkk?", "kkkkkkk", "kYYYkYk"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
-                new() { Letter = 'Y', Rows = ["?kkkk?", "kkkkkk", "kYYYkk"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
-                new() { Letter = 'Y', Rows = ["kkkk", "kYYk"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
+                new() { Letter = 'Y', Rows = ["?KKKKKK?", "KKKKKKKK", "KKKKKKKK", "KYYYKYYK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop },
+                new() { Letter = 'Y', Rows = ["?KKKKK?", "KKKKKKK", "KYYYKYK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
+                new() { Letter = 'Y', Rows = ["?KKKK?", "KKKKKK", "KYYYKK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
+                new() { Letter = 'Y', Rows = ["KKKK", "KYYK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
                 // The island, off the fall.
                 new() { Letter = 'i', Rows = ["?iii?", "iXxni", "?iiv?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Off = "Y", Clear = 2 },
                 new() { Letter = 'i', Rows = ["?iii", "nXxi", "?ii?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Off = "Y", Clear = 1, Else = true },
                 new() { Letter = 'i', Rows = ["iXxi", "?iv?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Else = true },
                 // Stones, in the water at its edge and up on the sand, by ones and twos and threes.
-                new() { Letter = 'B', On = 'w', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, Near = "sk", Within = 1, Off = "i", Clear = 1 },
-                new() { Letter = 'z', On = 's', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 4, Near = "wk", Within = 3 },
+                new() { Letter = 'B', On = 'w', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, Near = "sK", Within = 1, Off = "i", Clear = 1 },
+                new() { Letter = 'z', On = 's', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 4, Near = "wK", Within = 3 },
                 new() { Letter = 'q', On = 's', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Where = RingWhere.AtWater, Off = "z", Clear = 1 },
                 new() { Letter = 'l', On = 'w', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Where = RingWhere.OffShore, Off = "Yi", Clear = 2 },
                 new() { Letter = 'F', On = 's', Least = 6, Most = 8, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 5, Off = "wz", Clear = 1 },

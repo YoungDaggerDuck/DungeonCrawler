@@ -44,8 +44,8 @@ public static class FeltTests
             for (int b = 0; b < plan.Rules.Biomes.Count; b++)
             {
                 if (!plan.Rules.Biomes[b].Stands) continue; // a band of rock, or the sea past its shallows: no one stands there
-                // Where a great place lies over the middle, the nearest of its other middles that has none.
-                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10))];
+                // Where a place lies over the middle, great or small, the nearest of its other middles that has none.
+                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10) && plan.PlacedIn(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9).Count == 0)];
                 if (free.Count == 0) continue;
                 asked++;
                 (int x, int y) = free[0];
@@ -55,7 +55,7 @@ public static class FeltTests
                 Check.Equal(b, felt.At(x, y), $"Seed {seed}: and is the biome felt there.");
             }
         }
-        Check.That(asked >= 5 * Seeds.Length - 1, $"Nearly every middle was asked of: the hollows', each land's, the strand's and the shallows' ({asked}).");
+        Check.That(asked >= 4 * Seeds.Length, $"Most middles were asked of (a place lies over some): the hollows', each land's, the strand's and the shallows' ({asked}).");
     }
 
     [Test]
@@ -243,6 +243,7 @@ public static class FeltTests
     {
         ["glade"] = "meadow", ["meadow"] = "meadow", ["grove"] = "grove", ["skywell"] = "skywell", ["pond"] = "pond", ["beach"] = "beach", ["forest"] = "forest", ["blushgrove"] = "blushgrove",
         ["amberhollow"] = "amberhollow",
+        ["silverlea"] = "silverlea", ["warmwater"] = "warmwater",
     };
 
     // What is felt on and round the natural places of a seed within a square of the start: how many tiles of a place
@@ -298,7 +299,8 @@ public static class FeltTests
                         // (A valley is the ground of a place without being one that was laid: open grass under the sky is felt as a meadow wherever it lies, and sand as a skywell. Decision 0165; ValeTests holds how.)
                         if (GenTests.InAVale(plan, x, y)) continue;
                         off++;
-                        if (at >= 0 && plan.Rules.Biomes[at].OfPlaces) wrong.Add(Why("off every place, beside the"));
+                        // (The borderland is felt from its basalt, and is no place that was laid: decision 0173.)
+                        if (at >= 0 && plan.Rules.Biomes[at].OfPlaces && plan.Rules.Biomes[at].Kind.Name != "stillfire") wrong.Add(Why("off every place, beside the"));
                     }
                 }
         }

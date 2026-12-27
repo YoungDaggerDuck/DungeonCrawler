@@ -293,7 +293,12 @@ public static partial class TerrainPainter
                 lowerCount = kept;
             }
         }
-        else if (roundWater != Tiles.None)
+        // Ground that touches such a water at a corner alone is wet from there too, if the water wets its shore: or its wet edge ends along the tile's.
+        ushort wets = Tiles.None;
+        if (roundWater == Tiles.None && water == null && ownLook?.Plain != null && !a.IsWall(tx, ty))
+            for (int k = 0; k < 4 && wets == Tiles.None; k++)
+                if (IsWater(a, tx + 2 * (k & 1) - 1, ty + (k & 2) - 1) && a.Ground(tx + 2 * (k & 1) - 1, ty + (k & 2) - 1) is var near && TerrainLooks.Ground(near).Water is { Round: true, Wets: true }) wets = near;
+        if (roundWater != Tiles.None && water != null)
         {
             // The bank's ground: the highest-ranking ground beside this water tile, which lies over its edge.
             int best = -1;
@@ -499,7 +504,8 @@ public static partial class TerrainPainter
                 {
                     int laid = mixed ? Laid(plains, lx, ly) : 0;
                     pixels[at] = PlainColour(a, hand, wx, wy, patches, laid);
-                    if (round is <= 0 and > WetMost && TerrainLooks.Ground(roundWater).Water!.Wets && Wet(ref pixels[at], round, wx, wy)) laid = 1;
+                    if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
+                    if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water!.Wets) Wet(ref pixels[at], round, wx, wy);
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
                     continue;
                 }
@@ -519,16 +525,15 @@ public static partial class TerrainPainter
     // How far from a shore that wets it ground may be wet, in eighths of a pixel (under 0: out from the water).
     const int WetMost = -76;
 
-    // Ground wet at a shore (WaterLook.Wets): dark for some six pixels, and on that, in places, a little chalk dried white. True where it is.
-    static bool Wet(ref uint pixel, int round, int wx, int wy)
+    // Ground wet at a shore (WaterLook.Wets): dark for some six pixels, and on that, in places, a little chalk dried white. Moss lies over it as over any other ground.
+    static void Wet(ref uint pixel, int round, int wx, int wy)
     {
         double uneven = Noise.VNoise(wx / 15.0, wy / 15.0, 0x3E70) - 0.5;
-        if (round <= -(48 + 48 * uneven)) return false;
+        if (round <= -(48 + 48 * uneven)) return;
         Rgba c = Rgba.Unpack(pixel);
         (double r, double g, double b) = (c.R * 0.70, c.G * 0.72, c.B * 0.78);
         if (round is <= -10 and > -44 && Noise.VNoise(wx / 4.5, wy / 4.5, 0x3E71) > 0.66 && Hash.Hash2(wx, wy, 0x3E72) < 0.75) (r, g, b) = (r * 0.62 + 64.6, g * 0.62 + 73, b * 0.62 + 71.4);
         pixel = Pack(new Rgba((byte)r, (byte)g, (byte)b));
-        return true;
     }
 
     // True if a tile within two of (tx, ty) is water.

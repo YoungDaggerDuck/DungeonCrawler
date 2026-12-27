@@ -228,7 +228,7 @@ public static class ShoreFilmTests
         }
         if (Wanted("09"))
         {
-            At(-105, 992);
+            At(-105, 996);
             (int x, int y) = TileOf(h);
             for (int k = 0; k < Bag.Slots; k++) h.Player.Bag.Put(k, ItemStack.Empty);
             (ushort Item, int Count)[] had = [(Items.Wood, 62), (Items.Stone, 88), (Items.Torch, 24), (Items.Pearl, 3), (Items.Driftwood, 17), (Items.CopperOre, 21), (Items.TinOre, 12), (Items.Moss, 9), (Items.Mushroom, 6)];

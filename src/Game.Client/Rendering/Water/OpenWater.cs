@@ -67,6 +67,7 @@ public sealed partial class OpenWater
     readonly uint[] mirror;
     readonly bool[] burns;
     int mirrored;
+    bool looked;
 
     /// <summary>Its surface, once it is made.</summary>
     public WaterSurface? Surface { get; private set; }
@@ -181,7 +182,12 @@ public sealed partial class OpenWater
         if (step == TilesHigh)
         {
             if (look.Surf) Coast();
-            else Fathom();
+            else
+            {
+                UnderRock(true);
+                Fathom();
+                UnderRock(false);
+            }
             if (look.Banks.Length > 0) Bank();
             return;
         }
@@ -240,6 +246,23 @@ public sealed partial class OpenWater
     {
         for (int i = 0; i < far.Length; i++) far[i] = water[i] && i % Wide is > 0 && i % Wide < Wide - 1 && i >= Wide && i < far.Length - Wide ? 400 : 0;
         Chamfer(far);
+    }
+
+    // The lagoon goes on under a rock whose foot is in it: how far out it is there is told by its sand alone (decision 0176).
+    void UnderRock(bool wet)
+    {
+        if (Kind != Tiles.LagoonWater) return;
+        for (int ty = TileY; ty < TileY + TilesHigh - 1; ty++)
+            for (int tx = TileX; tx < TileX + TilesWide; tx++)
+            {
+                if (!world.IsWall(tx, ty) || world.IsWall(tx, ty + 1) || world.GetTile(TileLayer.Ground, tx, ty + 1) != Kind) continue;
+                for (int y = (ty - TileY) * TS; y < (ty - TileY + 1) * TS; y++)
+                    for (int i = y * Wide + (tx - TileX) * TS; i < y * Wide + (tx - TileX + 1) * TS; i++)
+                    {
+                        water[i] = wet;
+                        if (!wet) far[i] = 0;
+                    }
+            }
     }
 
     void Chamfer(float[] far)
@@ -355,7 +378,9 @@ public sealed partial class OpenWater
         for (int ty = TileY - 5; ty < TileY + TilesHigh; ty++)
             for (int tx = TileX - 3; tx < TileX + TilesWide + 3; tx++) sum = unchecked(sum * 31 + world.GetTile(TileLayer.Object, tx, ty));
         if (sum == mirrored) return;
-        mirrored = sum;
+        // What stands in it has changed: a boulder broken, a stone set down.
+        if (looked) StandIn();
+        (mirrored, looked) = (sum, true);
         Array.Clear(mirror);
         Array.Clear(burns);
         // A landing itself: its near edge, and its posts, that go down.

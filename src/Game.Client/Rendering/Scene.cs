@@ -56,6 +56,7 @@ public sealed partial class Scene(ArtLibrary art)
         Said.Clear();
         InPool.Clear();
         Temple.OnGround.Clear();
+        Temple.Trodden.Clear();
         Temple.Burning.Clear();
         Temple.InAir.Clear();
 
@@ -125,6 +126,12 @@ public sealed partial class Scene(ArtLibrary art)
                 H = lift, Sunk = wades,
                 Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : shadow,
             });
+            // Nothing settles on what is always in the air.
+            if (!mob.Kind.Flies)
+            {
+                Facing facing = mob.Heading switch { Heading.South => Facing.Front, Heading.North => Facing.Back, _ => Facing.Side };
+                SettleOn(mob.Id, session.World, art.Creature(mob.Kind.Id, facing, mirrored: mob.Heading == Heading.West, frame: 0), picture, session.Clock, shows: !flash);
+            }
         }
 
         AddFires(session);

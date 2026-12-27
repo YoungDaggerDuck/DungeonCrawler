@@ -4,6 +4,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Content;
+using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
@@ -37,6 +38,15 @@ public static class AnglingFilmTests
             if (h.Session.Angling.Wet((best.X + 0.5 + far * wayX) * TS, (best.Y + 0.5 + far * wayY) * TS)) return ((best.X + 0.5 + far * wayX) * TS, (best.Y + 0.5 + far * wayY) * TS);
         throw new InvalidOperationException("No water to throw into.");
     }
+
+    /// <summary>The first world whose nearest meadow has a pool to fish in.</summary>
+    public static int WithAPool() => Enumerable.Range(1, 40).First(seed =>
+    {
+        var plan = new Plan(seed);
+        int meadow = plan.Structures.IndexOf("meadow");
+        Laid? near = plan.PlacedIn(-320, -320, 320, 320).Where(l => l.Kind == meadow).MinBy(l => (long)l.Go.X * l.Go.X + (long)l.Go.Y * l.Go.Y);
+        return near?.Rows.Sum(row => row.Count(letter => letter == 'w')) >= 30;
+    });
 
     /// <summary>One throw with the mouse, until the line is in again and what was caught is put away.</summary>
     public static void Fish(Hands h, (double X, double Y) at, double notices = 0.26, bool leans = false, Action<Hands>? each = null)
@@ -81,7 +91,7 @@ public static class AnglingFilmTests
     [GpuTest]
     public static void ALineInTheWater(Renderer2D renderer)
     {
-        using var film = new Film(renderer, NewGame.Start(1), ["fishing", "film"]) { Step = Film.Watched ? 2 : 30 };
+        using var film = new Film(renderer, NewGame.Start(WithAPool()), ["fishing", "film"]) { Step = Film.Watched ? 2 : 30 };
         film.Cut();
         Hands h = film.Hands;
         h.Say("/give old-rod").Say("/go meadow").For(4);

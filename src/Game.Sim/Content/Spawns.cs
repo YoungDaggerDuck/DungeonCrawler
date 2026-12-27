@@ -66,6 +66,12 @@ public static class Spawns
         new() { Creature = "rabbit", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 10, Cap = 16, Crowd = 3, PlaceMost = 4 },
         new() { Creature = "bluebird", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 10, Cap = 16, Crowd = 4, PlaceMost = 3 },
         new() { Creature = "butterfly", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 8, Cap = 16, Crowd = 5, PlaceMost = 4 },
+        // The silver meadow's and the warm lagoon's (decisions 0175 and 0176): white rabbits in the ash, a fox now and then, pale moths over the flowers; mudhops on the black sand. No enemy comes of itself in either; what lies in the lagoon does not fight.
+        new() { Creature = "fox", Biome = "silverlea", On = ["silver-grass"], Light = SpawnLight.Any, OneIn = 40, Cap = 16, Crowd = 2, PlaceMost = 1 },
+        new() { Creature = "white-rabbit", Biome = "silverlea", On = ["silver-grass"], Light = SpawnLight.Any, GroupLeast = 1, GroupMost = 2, OneIn = 8, Cap = 16, Crowd = 3, PlaceMost = 4 },
+        new() { Creature = "motewing", Biome = "silverlea", On = ["silver-grass"], Light = SpawnLight.Any, GroupLeast = 1, GroupMost = 2, OneIn = 10, Cap = 16, Crowd = 5, PlaceMost = 3 },
+        new() { Creature = "motewing", Biome = "warmwater", On = ["black-sand"], Light = SpawnLight.Any, OneIn = 14, Cap = 16, Crowd = 4, PlaceMost = 2 },
+        new() { Creature = "mudhop", Biome = "warmwater", On = ["black-sand"], Light = SpawnLight.Any, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },
         new() { Creature = "motewing", Biome = "grove", On = ["sky-petalfall", "sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 5 },
         new() { Creature = "mudhop", Biome = "pond", On = ["silt"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },
         new() { Creature = "mudhop", Biome = "skywell", On = ["sky-silt", "sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },

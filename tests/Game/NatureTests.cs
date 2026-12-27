@@ -53,6 +53,9 @@ public static class NatureTests
             ["grove"] = 0x55259b6a61987d2aUL,
             // The skywell grown broader for its shore of sand, its spring laid as a pond (decisions 0104, 0105), then sand to its rock (0108).
             ["skywell"] = 0xdd329e3452ffa109UL,
+            // Where moss and ash meet (decisions 0175 and 0176).
+            ["silverlea"] = 0x3c953bfed021d74aUL,
+            ["warmwater"] = 0x9866684e48aa9a3fUL,
         };
         var now = new Dictionary<string, ulong>();
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))

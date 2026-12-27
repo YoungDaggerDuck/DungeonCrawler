@@ -109,6 +109,13 @@ public static partial class TerrainPainter
 
         public bool IsWall(int tx, int ty) => wall[(ty - y0) * width + tx - x0] != Tiles.None;
 
+        /// <summary>True for a wall whose foot is in the warm lagoon (decision 0176): the water goes on under it, and has no shore there. (Of a wall two tiles south nobody asks: no shore is weighed so far.)</summary>
+        public bool InLagoon(int tx, int ty)
+        {
+            int below = (ty + 1 - y0) * width + tx - x0;
+            return below < ground.Length && wall[below] == Tiles.None && ground[below] == Tiles.LagoonWater;
+        }
+
         /// <summary>True for a wall, of a kind that is known, whose south side is open: it shows a front face.</summary>
         public bool IsFaced(int tx, int ty) => Wall(tx, ty) is not (Tiles.None or Unknown) && !IsWall(tx, ty + 1);
     }

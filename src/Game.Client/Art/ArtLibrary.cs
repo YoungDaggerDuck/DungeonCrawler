@@ -23,9 +23,6 @@ namespace Game.Art;
 public sealed class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
-    readonly Dictionary<(FigureLook Look, Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture> figures = [];
-    readonly Dictionary<(FigureLook Look, Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture?> fists = [];
-    readonly Dictionary<(FigureLook Look, Heading Heading, FigurePose Legs, int Up), Picture> bearers = [];
     readonly Dictionary<(int Frame, int Lean), PixelCanvas> carried = [];
     readonly Dictionary<(ushort Item, int Way, bool Mirrored), PixelCanvas?> tools = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
@@ -139,43 +136,87 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>The player's parts, unpacked when they are first wanted (FigureParts.cs).</summary>
-    public FigureParts Figures => figureParts ??= new FigureParts();
-    FigureParts? figureParts;
+    // The player in what they wear, made when they are first wanted (Wardrobe.cs).
+    Wardrobe Wardrobe => wardrobe ??= new Wardrobe();
+    Wardrobe? wardrobe;
+
+    // Counts what the wardrobe has made since `before`, and lets go of what was made from an outfit that it no longer keeps.
+    void Counted(int before)
+    {
+        if (Wardrobe.Made == before) return;
+        Painted += Wardrobe.Made - before;
+        if (!Wardrobe.LetGo) return;
+        Wardrobe.LetGo = false;
+        flashes.Clear();
+        tinted.Clear();
+        thinnedOf.Clear();
+        wading.Clear();
+    }
+
+    /// <summary>The player's parts (FigureParts.cs).</summary>
+    public FigureParts Figures => Wardrobe.Parts;
 
     /// <summary>The player as they are dressed, facing a way and doing something; their legs may do another thing (striking as they walk), and a step lifts what is over them so many pixels.</summary>
     public Picture Figure(FigureLook look, Heading heading, FigurePose pose = FigurePose.Stand, FigurePose? legs = null, int up = 0)
     {
-        var key = (look, heading, pose, legs ?? pose, up);
-        if (!figures.TryGetValue(key, out Picture? picture))
-        {
-            figures[key] = picture = Figures.Whole(look, heading, pose, legs ?? pose, up);
-            Painted++;
-        }
+        int before = Wardrobe.Made;
+        Picture picture = Wardrobe.Figure(look, heading, pose, legs ?? pose, up);
+        Counted(before);
         return picture;
     }
 
     /// <summary>Their hand that holds something, to be laid over what it holds; nothing if it is not seen.</summary>
     public Picture? Fist(FigureLook look, Heading heading, FigurePose pose, FigurePose? legs = null, int up = 0)
     {
-        var key = (look, heading, pose, legs ?? pose, up);
-        if (!fists.TryGetValue(key, out Picture? picture))
-        {
-            fists[key] = picture = Figures.Fist(look, heading, pose, legs ?? pose, up);
-            Painted++;
-        }
+        int before = Wardrobe.Made;
+        Picture? picture = Wardrobe.Fist(look, heading, pose, legs ?? pose, up);
+        Counted(before);
         return picture;
     }
 
     /// <summary>The player with a torch held up, standing or walking, and what the flame's light does to them (FigureArt.Bearing).</summary>
     public Picture Bearing(FigureLook look, Heading heading, FigurePose legs = FigurePose.Bear, int up = 0)
     {
-        if (!bearers.TryGetValue((look, heading, legs, up), out Picture? picture))
-        {
-            bearers[(look, heading, legs, up)] = picture = FigureArt.Bearing(Figures, look, heading, legs, up);
-            Painted++;
-        }
+        int before = Wardrobe.Made;
+        Picture picture = Wardrobe.Bearing(look, heading, legs, up);
+        Counted(before);
         return picture;
+    }
+
+    // What has settled on anybody: its pictures, and the map of each creature's back by the picture of it standing (decision 0178).
+    readonly SettleArt settled = new();
+    readonly Dictionary<PixelCanvas, SettleMap?> maps = [];
+    readonly Dictionary<PixelCanvas, (int X, int Y)> moved = [];
+    readonly SettleField moment = new();
+
+    /// <summary>Where things settle on the player in what they wear, seen from one side.</summary>
+    public SettleMap SettlesOn(FigureLook look, Heading heading) => Wardrobe.Map(look, heading);
+
+    /// <summary>So much of a kind (from 1 to SettleArt.Levels) lying on the player in a moment: a picture to be laid over theirs, its feet at SettleField.FeetX and FeetY.</summary>
+    public PixelCanvas Settled(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up, SettleKind kind, int level)
+    {
+        SettleMap map = Wardrobe.Map(look, heading);
+        var key = new SettleArt.Key(map, (int)pose | (int)legs << 8 | up << 16, kind.Number, level);
+        return settled.Find(key) ?? settled.Paint(key, map, kind, Wardrobe.Moment(look, heading, pose, legs, up));
+    }
+
+    /// <summary>Where things settle on somebody of whom there is nothing but a picture, by that of them standing; null for one too large for anything to settle on.</summary>
+    public SettleMap? SettlesOn(in Seen standing)
+    {
+        if (!maps.TryGetValue(standing.Colour, out SettleMap? map)) maps[standing.Colour] = map = moment.Read(standing) ? new SettleMap(moment) : null;
+        return map;
+    }
+
+    /// <summary>The same on somebody of whom there is nothing but a picture, by the picture of them standing; null for one too large for anything to settle on.</summary>
+    public PixelCanvas? Settled(in Seen standing, in Seen now, SettleKind kind, int level)
+    {
+        if (SettlesOn(standing) is not { } map) return null;
+        var key = new SettleArt.Key(now.Colour, 0, kind.Number, level);
+        if (settled.Find(key) is { } kept) return kept;
+        if (!moment.Read(now)) return null;
+        if (!moved.TryGetValue(now.Colour, out (int X, int Y) by)) moved[now.Colour] = by = SettleMap.Moved(standing, now);
+        (moment.AnchorX, moment.AnchorY) = by;
+        return settled.Paint(key, map, kind, moment);
     }
 
     /// <summary>The flame of a torch in a hand, at a frame, its tip blown so many pixels aside.</summary>

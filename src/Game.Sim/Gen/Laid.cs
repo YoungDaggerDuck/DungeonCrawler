@@ -20,8 +20,8 @@ public sealed class Laid
     readonly bool[] writes;
 
     // What it lays over its ground, and the states of its layers (Cell): made only for a structure that has any (decisions 0120, 0121).
-    readonly ushort[]? over;
-    readonly byte[]? groundState, objState, overState;
+    ushort[]? over;
+    byte[]? groundState, objState, overState;
 
     // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
     readonly bool[] outside;
@@ -54,7 +54,7 @@ public sealed class Laid
     public IReadOnlyList<Chamber> Bays { get; }
 
     /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome; its bays placed with a salt (the seed's); and for one on a border, the map, which says how near it lies to either land, tile by tile.</summary>
-    public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome, int salt = 0, BiomeMap? map = null)
+    public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome, int salt = 0)
     {
         Kind = rule.Index;
         Biome = biomeIndex;
@@ -146,7 +146,6 @@ public sealed class Laid
                                     overState[v * Width + u] = Moss.State(Math.Min(Moss.Now(moss), Moss.Kept((u - i) * (u - i) + (v - j) * (v - j))), Moss.Would(moss));
             byte StateOf(char letter) => states[letter];
         }
-        if (map != null) Lean(rule.Kind, letters, map, salt, ref groundState, ref over, ref objState, ref overState);
         // A door on the edge is a way in, out across that edge; one inside is only ground. A door lies on the floor
         // inside it, where that is a floor it lays (a gate's way out on its rimstone, its way in on its stone).
         Doors = [.. Door.In(letters).Select(d => d.Moved(x, y))];
@@ -181,8 +180,10 @@ public sealed class Laid
     }
 
     // A place on a border leans to either land (decision 0175): nearer the dry one a letter may lay another thing, and a ground that says how green it is, is green toward the damp one. Where the one gives way to the other is uneven, tile by tile.
-    void Lean(StructureKind kind, IReadOnlyList<string> letters, BiomeMap map, int salt, ref byte[]? groundState, ref ushort[]? over, ref byte[]? objState, ref byte[]? overState)
+    // It is asked of a place that has found its spot, and of no other: it asks the biome map of every tile it reads.
+    public void Lean(StructureKind kind, BiomeMap map, int salt)
     {
+        IReadOnlyList<string> letters = Rows;
         for (int j = 0; j < Height; j++)
             for (int i = 0; i < Width; i++)
             {
@@ -202,7 +203,7 @@ public sealed class Laid
     }
 
     // From how much of the damp land on such a ground begins to be green, and where it is wholly so.
-    const double GreenFrom = 0.56, GreenTo = 0.86;
+    const double GreenFrom = 0.74, GreenTo = 1.02;
 
     /// <summary>The letters a kind's form lays, drawn from its own generator.</summary>
     public static string[] LettersOf(StructureRule rule, Mulberry32 random) => rule.Kind.Form switch
