@@ -58,13 +58,20 @@ public static class StageShots
     {
         var art = new ArtLibrary();
         foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1), ("amber", Tiles.AmberCaps, 4), ("mushrooms", Tiles.Mushrooms, 3), ("bush", Tiles.Bush, 3), ("tallgrass", Tiles.TallGrass, 3), ("fanleaf", Tiles.Fanleaf, 2), ("bloodthorn", Tiles.MagentaFlowers, 3), ("dewbud", Tiles.PeachFlowers, 3), ("lotus", Tiles.BlueSpikes, 3), ("veilorchid", Tiles.PinkFlowers, 3), ("nightshade", Tiles.VioletFlowers, 3), ("starbloom", Tiles.WhiteFlowers, 3), ("sunburst", Tiles.Flowers, 3),
-            ("broadleaf", Tiles.LeafTree, 3), ("birch", Tiles.Birch, 2), ("bare-tree", Tiles.BareTree, 4), ("tree-stump", Tiles.TreeStump, 4), ("spruce", Tiles.Spruce, 2), ("log-west", Tiles.LogShortWest, 3), ("log-east", Tiles.LogShortEast, 3) })
+            ("broadleaf", Tiles.LeafTree, 3), ("birch", Tiles.Birch, 2), ("bare-tree", Tiles.BareTree, 4), ("tree-stump", Tiles.TreeStump, 4), ("spruce", Tiles.Spruce, 2), ("log-west", Tiles.LogShortWest, 3), ("log-east", Tiles.LogShortEast, 3),
+            ("sea-rock", Tiles.SeaRock, 8), ("strand-boulder", Tiles.StrandBoulder, 8), ("lily-pads", Tiles.LilyPads, 6), ("reeds", Tiles.Reeds, 3), ("pampas", Tiles.Pampas, 3), ("sedge", Tiles.Sedge, 3) })
             for (int i = 0; i < designs; i++)
             {
                 Picture picture = art.Object(kind, ObjectArt.PictureAt(kind, i * 3, i * 7, 0));
                 Repo.SaveShot($"sprites/{name}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
                 if (picture.Glow is { } glow) Repo.SaveShot($"sprites/{name}-{i}-glow.{picture.OriginX}.{picture.OriginY}.png", glow);
             }
+        // The owner's lanternflower, which has no place of its own yet (decision 0091).
+        for (int i = 0; i < ObjectArt.LanternflowerDesigns; i++)
+        {
+            Picture picture = ObjectArt.Lanternflower(i);
+            Repo.SaveShot($"sprites/lanternflower-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
+        }
         foreach (ushort kind in new[] { Creatures.WhiteRabbit, Creatures.Rabbit, Creatures.Fox, Creatures.Fawn, Creatures.Butterfly, Creatures.Bluebird })
             foreach (Facing facing in Enum.GetValues<Facing>())
                 for (int i = 0; i < CreatureArt.Frames(kind); i++)

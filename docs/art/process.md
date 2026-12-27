@@ -37,22 +37,31 @@ The owner, of the backs: "There seems to be a lot of twitching when they walk? V
 
 ## A land's own set (27 December 2026)
 
-The owner, watching the border of moss and ash being drawn (`tools/mockups/borderland.py`): "Fucking LOVE this direction!"; "New biomes will require lots of new blocks, foliage, etc. which you are also free to suggest!"; "for artwork and world gen, generally play towards our tile setup - but with potential for larger structures (eg trees, sunken boats,
+The owner, watching the border of moss and ash being drawn (`tools/mockups/borderland.py`, `borderland2.py`): "New biomes will require lots of new blocks, foliage, etc. which you are also free to suggest!"; "for artwork and world gen, generally play towards our tile setup - but with potential for larger structures (eg trees, sunken boats,
 etc.).. but not random roots etc. stretching many blocks looking too out of place!"; "And eg skeleton on beach, etc. can be larger than tiles! So just make sure you are not too rigid!"; "Think what makes areas more alive is also mixing patches of tiles occasionally and only in a capacity that makes sense! As we do in meadows and sand/beaches etc!"
 
-So a new land, and a border where two run into each other, is drawn as a set, and shown both as a stretch of cave and laid out on one sheet (`tools/mockups/borderkit.py`):
+So a new land, and a border where two run into each other, is drawn as a set, and shown as a stretch of cave among the game's own things:
 
-- **A block of its own, made of what the place is made of.** Not the old lumps in new colours: basalt is six-sided columns, what warm water left is basins under basins, a burnt wood is trunks that stood close. It is as high as any block (a front of a tile, half a tile of top), is dug out tile by tile, and says by itself where it stands: green toward the damp,
-  aglow low down toward the fire. One rule for how many are green and how many glow, by the place; never every one, never in a row.
-- **The same thing as ground**, where it makes sense: columns broken off level are the floor beside a wall of columns.
+- **Rock, in the game's own shape**, with what grows or hangs on it. **A shape of its own is rare.** "I like that basalt is unique. Not all new biomes/borderlands have to have a new "shape" could easily just be a texture btw. So let's not overuse this!" Basalt's six-sided columns (`basalt.py`) are the one the owner chose ("100% a go"): the wall, the ground and what stands about are one thing, green toward the damp, aglow low
+  down toward the fire. Two others drawn at the same time were not it: a wall of basins read as pots, a wall of trunks as pipes.
+- **A ground**, calm, and patches in it (below).
 - **Plants**: one or two of its own, and those of the lands beside it turned in colour (ferns gone gold).
-- **Small things on a tile of their own**, in three or four sizes, and **one great thing** to walk over to. All of them say the same as the block does: the great terrace is the wall's basins, the great trunk is the wall's trunks.
+- **Small things on a tile of their own**, in three or four sizes, and **one great thing** to walk over to.
+- **What the game has already is used, in the place's own colours**, before anything new is drawn: the beach's black sand, the Blushgrove's waterfall, the meadow's grass in silver, the owner's lanternflower.
 - **Something that lives there and does something**: two beasts that have met, two that bathe side by side.
-- **A patch of another ground has an edge that is random and curved and still close to its tiles** ("something I like with some randomness and curves but needs closer to tiles"): the tiles' corners rounded by some five pixels, the straight sides bowed by two or three, and where the ground is of stones, whole stones at the edge (`tools/mockups/grounds.py`, `laid`).
-- **Nothing runs over many tiles**: no seam of ember, no root, no rill. What was wanted by one is said by a tile of ground that smoulders, or a bowl on a tile.
+- **Nothing runs over many tiles**: no seam of ember, no root, no rill.
+- **One light that is the place's own**, and dark round it: a glow between columns, warm water, one tree like a coal.
 
-And what went wrong on the way, so that it is not done again: a trunk with patches of green on it and glowing squiggles all over read as mud, and became right when it was one idea from the ground to the top (a few strong strands, a root to each, each broken off at a height of its own, the fire in the middle and seen only where two of them part). A wall
-of basins cut like a mosaic read as jewels, and became right when each was a round thing with a lip and a side. Ground that glowed in a net was glaring at a third of a screen and is right at two or three tiles.
+### Grounds
+
+Three rounds, and what the owner said of each (`tools/mockups/grounds.py`):
+
+1. Told by shapes. "Loam is almost there. RIMSTONE fx is not "tile" enough. The others (stone, earth, ash) almost have too much variance and not coherent and "smooth"/fluid enough like our beaches and meadows etc."
+2. All of the grass's hand. "I may have limited your creativity too much! The old dirt suggestion and loam suggestions were actually pretty close! Though ash and rimstone and stone were pretty far off! ... Not everything has to look like sand and grass!"
+3. Each has one thing it says, the same all over, in steps of tone half as large as a wall's.
+
+What holds: **one character to a ground** (clods, layers, drifts, pans), **all of it one tone or nearly**, no blotches; patches of the same a shade darker or lighter, or of what makes sense there (clay in earth, moss in loam, water in rimstone's pans), a few tiles each; **their edge random and curved and still close to the tiles** ("something I like with some randomness and curves but needs closer to tiles"): corners rounded by
+some five pixels, sides bowed by two or three, whole stones or pans at the edge; and a rare small thing, one tile in fifteen or so. A blue ash with long ripples reads as water: ash is a plain grey. Grass, meadows with their patches, sand and water are as they are to be.
 
 ## A round
 

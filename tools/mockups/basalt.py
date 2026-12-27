@@ -20,6 +20,12 @@ MOSS = ramp("#23382c", "#2d4c30", "#3b6436", "#517d3e", "#709b49", "#98bd5c", "#
 S3 = np.sqrt(3.0) / 2
 
 
+def shining(s):
+    """Of a picture the part that glows by itself."""
+    from kit import Sheet
+    o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:] = s.on & (s.kind == 1); o.rgb[:] = s.rgb; return o
+
+
 def six(x, y, r):
     """How far a place lies from the side of a six-sided column about the middle, a flat side to the south."""
     x, y = np.abs(x), np.abs(y); return np.maximum(y, x * S3 + y * 0.5) - r
