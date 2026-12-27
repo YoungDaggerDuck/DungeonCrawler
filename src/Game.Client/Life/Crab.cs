@@ -4,13 +4,10 @@ namespace Game.Life;
 
 public enum CrabState
 {
-    /// <summary>Under the sand and on its way out of it; about; on the run from somebody; digging itself in; gone.</summary>
-    Comes,
+    /// <summary>About; on its way somewhere; on the run from somebody.</summary>
     Stands,
     Runs,
     Flees,
-    Digs,
-    Gone,
 }
 
 public sealed class Crab

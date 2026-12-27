@@ -8,17 +8,17 @@ namespace Game.Content;
 
 public static partial class Tiles
 {
-    public const ushort GroveGrass = 194, GroveDarkGrass = 195, GroveWater = 196, GroveSpring = 197, GroveBridge = 198, GroveStep = 199, GroveRoom = 200, GroveWall = 201;
+    public const ushort GroveGrass = 193, GroveDarkGrass = 194, GroveWater = 195, GroveSpring = 196, GroveBridge = 197, GroveStep = 198, GroveRoom = 199, GroveWall = 200;
 
     /// <summary>What lies on the ground, each tile a picture by its state: stones to step on (more than one kind can count), the banks of the waters, the floors of the house, the mats under the old cherry.</summary>
-    public const ushort GrovePath1 = 202, GrovePath2 = 203, GroveBank = 204, GroveBoards = 205, GroveMats = 206;
+    public const ushort GrovePath1 = 201, GrovePath2 = 202, GroveBank = 203, GroveBoards = 204, GroveMats = 205;
 
     /// <summary>What stands there, by its state: what stops feet, what does not, the other tiles of a broad thing, and the great stones.</summary>
-    public const ushort GroveThing = 207, GroveBit = 208, GroveSide = 209, GroveBoulder = 210, GroveBush = 211;
+    public const ushort GroveThing = 206, GroveBit = 207, GroveSide = 208, GroveBoulder = 209, GroveBush = 210;
 
     // What one can use.
-    public const ushort GroveLantern = 212, GroveLanternLit = 213, GrovePole = 214, GrovePoleLit = 215, GroveAltar = 216, GroveAltarLit = 217, GroveTea = 218, GroveTeaPicked = 219, GroveBell = 220, GroveHearth = 221, GroveStove = 222,
-        GroveBedLamp = 223, GroveCrock = 224, GroveSpout = 225, GroveChest = 226, GroveChestOpen = 227, OldCherry = 228, OldCherryAwake = 229;
+    public const ushort GroveLantern = 211, GroveLanternLit = 212, GrovePole = 213, GrovePoleLit = 214, GroveAltar = 215, GroveAltarLit = 216, GroveTea = 217, GroveTeaPicked = 218, GroveBell = 219, GroveHearth = 220, GroveStove = 221,
+        GroveBedLamp = 222, GroveCrock = 223, GroveSpout = 224, GroveChest = 225, GroveChestOpen = 226, OldCherry = 227, OldCherryAwake = 228;
 
     static TileKind GroveObject(ushort id, string name, string title, string family, bool blocks = true, LightKind? light = null, bool fire = false) => new()
     {

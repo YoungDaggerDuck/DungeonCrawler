@@ -88,6 +88,9 @@ public sealed class Orders(GameSession s)
             case OrderKind.LeaveShelf:
                 s.Tavern.LeaveShelf();
                 break;
+            case OrderKind.ShutChest:
+                s.Chests.Shut();
+                break;
             case OrderKind.Say when order.Slot < 0:
                 s.Tavern.Part();
                 break;
@@ -110,6 +113,9 @@ public sealed class Orders(GameSession s)
             case OrderKind.Swap: bag.SwapWithHotbar(order.Slot, order.Other); break;
             case OrderKind.PutBack: bag.PutBack(); break;
             case OrderKind.Throw: bag.TakeLifted(order.Right); break;
+            case OrderKind.TakeAll: bag.TakeAll(); break;
+            case OrderKind.PutAll or OrderKind.PutAlike: bag.PutAll(alike: order.Kind == OrderKind.PutAlike); break;
+            case OrderKind.SortChest: bag.SortChest(); break;
         }
     }
 }

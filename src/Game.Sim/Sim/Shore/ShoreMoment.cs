@@ -4,11 +4,6 @@ namespace Game.Sim;
 
 public enum ShoreMoment
 {
-    /// <summary>A chest's lid goes up; what is in it is seen; and it gives what it holds.</summary>
-    ChestCreaks,
-    ChestOpens,
-    ChestGives,
-
     /// <summary>A cask is broken open.</summary>
     CaskBursts,
 

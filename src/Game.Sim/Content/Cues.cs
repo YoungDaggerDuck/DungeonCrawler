@@ -138,6 +138,8 @@ public static class Cues
     public const string WaveStrikes = "wave.strikes";
 
     // The shore's finds (decision 0168): a chest's lid and what is in it, one dug up, a cask, a net, what is pulled to pieces, sand, paper, a shell, a pearl; and what is blown, called and unrolled.
+    public const string LidUp = "lid.up";
+    public const string LidDown = "lid.down";
     public const string ChestCreaks = "chest.creaks";
     public const string ChestOpens = "chest.opens";
     public const string ChestFound = "chest.found";
@@ -156,7 +158,7 @@ public static class Cues
     public const string HarpoonHome = "harpoon.home";
     public const string GunEmpty = "gun.empty";
 
-    public static IEnumerable<string> Names => [RodRings, RareCaught, WaveStrikes, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
+    public static IEnumerable<string> Names => [RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

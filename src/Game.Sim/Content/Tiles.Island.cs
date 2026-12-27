@@ -8,16 +8,16 @@ namespace Game.Content;
 
 public static partial class Tiles
 {
-    public const ushort ShoreSand = 268, SeaShallows = 269, SeaShelf = 270, SeaDeep = 271, SeaDusk = 272, SeaDark = 273, SeaNight = 274;
+    public const ushort ShoreSand = 267, SeaShallows = 268, SeaShelf = 269, SeaDeep = 270, SeaDusk = 271, SeaDark = 272, SeaNight = 273;
 
     /// <summary>The coast's own rock, pebbles that lie on sand, and the sand under that rock and in the caves that open through it (decision 0163).</summary>
-    public const ushort SaltstoneWall = 275, ShorePebbles = 276, DriftSand = 277;
+    public const ushort SaltstoneWall = 274, ShorePebbles = 275, DriftSand = 276;
 
     /// <summary>A rock that stands in the shallows (decision 0163).</summary>
-    public const ushort SeaRock = 278;
+    public const ushort SeaRock = 277;
 
     /// <summary>A crag in the shallows, over two tiles, and a boulder on the strand's sand (decision 0164).</summary>
-    public const ushort SeaCragWest = 279, SeaCragEast = 280, StrandBoulder = 281;
+    public const ushort SeaCragWest = 278, SeaCragEast = 279, StrandBoulder = 280;
 
     /// <summary>True for a ground of the island's coast, its strand or any kind of its sea: under the whole sky, with no rock far overhead (the client's daylight goes by it).</summary>
     public static bool IsCoast(ushort ground) => ground is >= ShoreSand and <= SeaNight;

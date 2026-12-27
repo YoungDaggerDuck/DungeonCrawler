@@ -138,6 +138,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddFlowers(session, between);
         AddBowls(session, session.Clock);
         AddFinds(session, between, showPlayer);
+        AddChests(session, between);
 
         for (int i = 0; i < session.Flight.All.Count; i++)
         {

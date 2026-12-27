@@ -54,7 +54,7 @@ public sealed partial class Interface
         VitalsView.Draw(painter, art, layout, player);
         MealsView.Draw(painter, lettering, art, layout, player, Clock);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
-        if (layout.FriendShown) FriendView.Draw(painter, lettering, art, layout, session, Clock);
+        if (layout.FriendShown && !layout.FriendWaits(Open)) FriendView.Draw(painter, lettering, art, layout, session, Clock);
         if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Pledges[..layout.PromisesShown]);
         double noticeBottom = layout.NoticeBottom(Open);
         PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
@@ -63,7 +63,8 @@ public sealed partial class Interface
         if (!Chat.IsOpen && !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
-        if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
+        if (AtChest) ChestView.Draw(painter, lettering, art, layout, bag, chestKind, player.Slot, PadLast ? Spot.World : Hover, PadLast ? Focus : Spot.World, ChestFor, ChestIsNew, Clock);
+        else if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
         else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
         else if (Talks)
@@ -88,20 +89,12 @@ public sealed partial class Interface
             SlotView.Icon(painter, art, layout, bag.Lifted.Item, at);
             SlotView.Count(painter, lettering, layout, bag.Lifted, at);
         }
-        // The name of what is in the slot pointed at, or focused, beside it: the inventory has no title to say it in.
+        // The name of what is in the slot pointed at, or focused, beside it, and what it is good for: the inventory has no title to say it in. A chest's buttons the same.
         Spot named = PadLast ? Focus : Hover;
-        if (bagOpen && bag.Lifted.IsEmpty && named.Kind == SpotKind.Slot && !bag[named.Index].IsEmpty)
+        if (bagOpen && !Paused && bag.Lifted.IsEmpty)
         {
-            string name = Game.Content.Items.Of(bag[named.Index].Item).Title;
-            Rect slot = layout.Slots[named.Index];
-            double x = PadLast ? slot.X : mouse.X + 10 * s, baseline = PadLast ? slot.Y - 3 * s : mouse.Y + 18 * s;
-            // Under the pointer, unless that would run off the bottom of the window: then above it.
-            if (!PadLast && baseline > layout.Height - 2 * s) baseline = mouse.Y - 4 * s;
-            x = Math.Min(x, layout.Width - lettering.Measure(name, s) - 2 * s);
-            lettering.Write(painter, name, x, baseline, s, InterfaceArt.Letters);
-            // What it is good for, under its name, where there is something to say (ItemKind.Says).
-            string says = Game.Content.Items.Of(bag[named.Index].Item).Says;
-            if (says.Length > 0) lettering.Write(painter, says, Math.Max(2 * s, Math.Min(x, layout.Width - lettering.Measure(says, s) - 2 * s)), baseline + (baseline + Layout.Line * s > layout.Height - 2 * s ? -Layout.Line * s : Layout.Line * s), s, InterfaceArt.Dim);
+            if (named.Kind == SpotKind.Slot && !bag[named.Index].IsEmpty) Tell(painter, lettering, layout, Game.Content.Items.Of(bag[named.Index].Item).Title, Game.Content.Items.Of(bag[named.Index].Item).Says, layout.Slots[named.Index], mouse);
+            else if (named.Kind == SpotKind.ChestButton) Tell(painter, lettering, layout, ChestView.Of((ChestButton)named.Index).Name, ChestView.Of((ChestButton)named.Index).Says, layout.RectOf(named), mouse);
         }
         if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot)
         {
@@ -117,6 +110,20 @@ public sealed partial class Interface
             PixelCanvas arrow = art.Interface(InterfacePicture.Pointer);
             painter.DrawImage(arrow, mouse.X, mouse.Y, arrow.Width * s, arrow.Height * s);
         }
+    }
+
+    // Two lines on a plate of their own: under the pointer and to its right, or over what the gamepad's focus is on; and the other side of it where the window ends.
+    void Tell(IPainter painter, Lettering lettering, Layout layout, string name, string says, Rect of, (int X, int Y) mouse)
+    {
+        int s = layout.Scale, lines = says.Length > 0 ? 2 : 1;
+        double wide = Math.Max(lettering.Measure(name, s), lines > 1 ? lettering.Measure(says, s) : 0) + 8 * s, high = (lines * Layout.Line + 4) * s;
+        double x = PadLast ? of.X - 2 * s : mouse.X + 8 * s, y = PadLast ? of.Y - high - 3 * s : mouse.Y + 11 * s;
+        if (PadLast && y < 2 * s) y = of.Bottom + 3 * s;
+        else if (!PadLast && y + high > layout.Height - 2 * s) y = mouse.Y - high - 3 * s;
+        (x, y) = (Math.Max(2 * s, Math.Min(x, layout.Width - wide - 2 * s)), Math.Max(2 * s, y));
+        BagView.Panel(painter, new Rect(x, y, wide, high), s);
+        lettering.Write(painter, name, x + 4 * s, y + (Layout.Line - 1) * s, s, InterfaceArt.Letters);
+        if (lines > 1) lettering.Write(painter, says, x + 4 * s, y + (2 * Layout.Line - 1) * s, s, InterfaceArt.Answer);
     }
 
     static double Dark(double asleep) => Math.Clamp(Math.Min((asleep - 0.5) / (Tavern.FallsAsleep - 0.7), (Tavern.GetsUp - 0.1 - asleep) / 1.0), 0, 1);

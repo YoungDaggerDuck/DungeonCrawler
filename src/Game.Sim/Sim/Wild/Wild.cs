@@ -8,7 +8,11 @@ namespace Game.Sim;
 public sealed class Wild(GameSession session)
 {
     /// <summary>How far off something clicked on itself may be, in art pixels.</summary>
-    public const double ClickReach = Player.Reach * Game.Worlds.World.TS;
+    public const double ClickReach = Player.Reach;
+
+    /// <summary>A tile in one number, for what is told by the tile it is on: fifteen bits each way.</summary>
+    internal static int Pack(int x, int y) => (x & 0x7FFF) | (y & 0x7FFF) << 15;
+    internal static (int X, int Y) Unpack(int packed) => ((packed & 0x7FFF) << 17 >> 17, (packed >> 15 & 0x7FFF) << 17 >> 17);
 
     readonly GameSession s = session;
 
@@ -22,13 +26,13 @@ public sealed class Wild(GameSession session)
         public double AimX, AimY, PX, PY, FaceX, FaceY, Least;
         public WildUse Best;
 
-        /// <summary>Something whose foot is at a place, so wide and high as it is seen, that can be used from so far off.</summary>
-        public void Offer(WildThing thing, int index, double x, double y, double wide, double high, double reach)
+        /// <summary>Something whose foot is at a place, so wide and high as it is seen, that can be used from so far off; with a click from `clicked`, if that is further.</summary>
+        public void Offer(WildThing thing, int index, double x, double y, double wide, double high, double reach, double clicked = ClickReach)
         {
             double dx = x - PX, dy = y - PY, far = Math.Sqrt(dx * dx + dy * dy), much;
             if (Pointed)
             {
-                if (far > Math.Max(ClickReach, reach) || Math.Abs(AimX - x) > wide / 2 || AimY > y + 5 || AimY < y - high) return;
+                if (far > Math.Max(clicked, reach) || Math.Abs(AimX - x) > wide / 2 || AimY > y + 5 || AimY < y - high) return;
                 much = Math.Abs(AimX - x) + Math.Abs(AimY - (y - high / 2)) * 0.5;
             }
             else
@@ -46,6 +50,7 @@ public sealed class Wild(GameSession session)
         s.Herbal.Offers(ref look);
         s.Bowls.Offers(ref look);
         s.Shore.Offers(ref look);
+        s.Chests.Offers(ref look);
         s.Errands.Offers(ref look);
         if (s.Errands.Waiting is { } w) look.Offer(WildThing.Folk, (int)w.Who, w.X, w.Y, 18, 34, 30);
     }
@@ -86,7 +91,8 @@ public sealed class Wild(GameSession session)
             WildThing.Folk => s.Errands.Speak(),
             WildThing.Bowl => s.Bowls.Use(use.X, use.Y),
             WildThing.Found => s.Errands.Finds(use.Index),
-            WildThing.Washed => s.Shore.Use(use.Index),
+            WildThing.Washed => s.Shore.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
+            WildThing.Chest => s.Chests.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             _ => false,
         };
     }

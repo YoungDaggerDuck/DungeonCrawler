@@ -566,4 +566,44 @@ public static partial class ItemArt
         "..ceeff.eeeeff..",
         "...ddf..dccdf...",
     ], new Pal { { 'a', "#f4f6fa" }, { 'b', "#9298ae" }, { 'c', "#474a62" }, { 'd', "#3a3d56" }, { 'e', "#686c86" }, { 'f', "#30324a" }, { 'g', "#c4c8d6" } });
+
+    internal static PixelCanvas SeaChest() => Sprites.Sprite(
+    [
+        "................",
+        "...aa......aa...",
+        ".bcddbeeeccddec.",
+        ".ecddecccccddcc.",
+        ".bcddebbbeeddbf.",
+        ".bcddebbecgddbg.",
+        ".bcaaeeeecgaacg.",
+        ".bchheeeecghhcg.",
+        ".ffaaccccffaacg.",
+        ".ffhhccccffhhcg.",
+        ".iiaaiiiijjaajj.",
+        ".iihhggkkgihhgj.",
+        "..ghhiilliihhi..",
+        "..fhhgfllffhhg..",
+        "..ghhiiiiiihhj..",
+        "...mn......mn...",
+    ], new Pal { { 'a', "#d6d5de" }, { 'b', "#cca987" }, { 'c', "#926852" }, { 'd', "#aaa8b9" }, { 'e', "#ad8567" }, { 'f', "#775043" }, { 'g', "#5e3e38" }, { 'h', "#67647b" }, { 'i', "#48302f" }, { 'j', "#372830" }, { 'k', "#fff7c8" }, { 'l', "#d79c38" }, { 'm', "#4f4c62" }, { 'n', "#3b384c" } });
+
+    internal static PixelCanvas CaptainsChest() => Sprites.Sprite(
+    [
+        "................",
+        "...aa......aa...",
+        ".bcddbeeeccddec.",
+        ".ecddecccccddcc.",
+        ".bcddebbbeeddbf.",
+        ".bcddebbecgddbg.",
+        ".bcaaeeeecgaacg.",
+        ".bchheeeecghhcg.",
+        ".ffaaccccffaacg.",
+        ".ffhhccccffhhcg.",
+        ".iiaaiiiijjaajj.",
+        ".iihhggddgihhgj.",
+        "..ghhiikljihhi..",
+        "..fhhgfhhffhhg..",
+        "..ghhiijjiihhj..",
+        "...mn......mn...",
+    ], new Pal { { 'a', "#fff7c8" }, { 'b', "#e8b48c" }, { 'c', "#b06050" }, { 'd', "#fbe187" }, { 'e', "#cf8768" }, { 'f', "#8d4440" }, { 'g', "#6a2f36" }, { 'h', "#d79c38" }, { 'i', "#47212d" }, { 'j', "#3c2632" }, { 'k', "#ff9ca0" }, { 'l', "#98204a" }, { 'm', "#ae722a" }, { 'n', "#7f4d22" } });
 }

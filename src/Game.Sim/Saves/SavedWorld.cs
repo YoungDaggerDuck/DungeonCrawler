@@ -70,6 +70,9 @@ public sealed record SavedWorld
     /// <summary>What the shore remembers (decision 0168).</summary>
     public ShoreKept Shore { get; init; } = ShoreKept.None;
 
+    /// <summary>What lies in the world's chests, and which is open (decision 0169).</summary>
+    public ChestsKept Chests { get; init; } = ChestsKept.None;
+
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
 

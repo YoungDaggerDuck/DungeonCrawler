@@ -57,6 +57,7 @@ public sealed partial class Interface
 
     void OpenCrafting()
     {
+        LeaveChest();
         Sound(UiSounds.Open);
         open |= Open.Bag | Open.Crafting;
         Relayout();

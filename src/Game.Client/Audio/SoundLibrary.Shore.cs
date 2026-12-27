@@ -11,6 +11,8 @@ public static partial class SoundLibrary
 {
     static IEnumerable<SoundDef> Shores() =>
     [
+        new(Cues.LidUp, 3, LidUp, Stray: 0.6, Most: 2, What: "the lid of a chest that is opened every day: its latch, and a short hinge"),
+        new(Cues.LidDown, 3, LidDown, Stray: 0.6, Most: 2, What: "and shut again: wood on wood, with the air of the chest behind it, and the latch"),
         new(Cues.ChestCreaks, 3, ChestCreaks, Stray: 0.5, Most: 2, What: "a chest's lid on its way up: a lock that gives, and a long old hinge"),
         new(Cues.ChestOpens, 2, ChestOpens, Stray: 0.2, Most: 2, What: "and up: the lid against its stop, and what is in it seen, bright bells going up over a warm one"),
         new(Cues.ChestFound, 2, ChestFound, Stray: 0.2, Most: 1, What: "a spade on wood, and a chest free of the sand"),
@@ -31,6 +33,25 @@ public static partial class SoundLibrary
         new("gun.fires", 4, GunFires, Stray: 0.6, Most: 3, What: "a pirate's gun: the flint, the crack, a round deep boom behind it, and the smoke going off over the water"),
         new(Cues.GunEmpty, 3, GunEmpty, Stray: 0.4, Most: 2, What: "a gun with nothing in it: the flint, and that is all"),
     ];
+
+    static Tape LidUp(Mulberry32 h)
+    {
+        var t = new Tape(0.34);
+        Knock(t, 0, 1180 * h.Between(0.95, 1.05), 0.010, 0.55, (1, 1, 1), (2.7, 0.5, 0.6));
+        Creak(t, 0.02, 0.13, 330 * h.Between(0.94, 1.06), 520, 0.34, h);
+        Knock(t, 0.15, 210 * h.Between(0.95, 1.05), 0.045, 0.5, Wooden);
+        return t.Peak(-17);
+    }
+
+    static Tape LidDown(Mulberry32 h)
+    {
+        var t = new Tape(0.42);
+        Creak(t, 0, 0.08, 470 * h.Between(0.94, 1.06), 340, 0.2, h);
+        Knock(t, 0.09, 142 * h.Between(0.96, 1.04), 0.075, 0.85, Wooden);
+        Burst(t, 0.09, 0.03, 180, 1500, 0.35, h);
+        Knock(t, 0.125, 1050 * h.Between(0.95, 1.05), 0.010, 0.4, (1, 1, 1), (2.7, 0.5, 0.6));
+        return t.Peak(-15);
+    }
 
     static Tape ChestCreaks(Mulberry32 h)
     {

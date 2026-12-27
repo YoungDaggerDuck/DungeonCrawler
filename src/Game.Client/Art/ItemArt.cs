@@ -38,7 +38,7 @@ public static partial class ItemArt
     // What the shore gives (decision 0168; ItemArt.Shore.g.cs), or null for what it does not.
     static PixelCanvas? Shore(ushort item)
     {
-        Func<PixelCanvas>[] all = [SeaLetter, FloatGreen, FloatAmber, FloatBlue, OldIron, Driftwood, Pearl, MoonPearl, CaptainsHat, Cutlass, Harpoon, CaptainsCompass, JellyJar, GullWhistle, CrabClaw, SeaChart, ShellHorn, PearlString, MoonPendant, LampGreen, LampAmber, LampBlue, static () => BuiltIcons.Floor(Tiles.DriftFloor), CopperOre, TinOre, SilverOre, ShipBiscuit, PiratesGun, Bullets];
+        Func<PixelCanvas>[] all = [SeaLetter, FloatGreen, FloatAmber, FloatBlue, OldIron, Driftwood, Pearl, MoonPearl, CaptainsHat, Cutlass, Harpoon, CaptainsCompass, JellyJar, GullWhistle, CrabClaw, SeaChart, ShellHorn, PearlString, MoonPendant, LampGreen, LampAmber, LampBlue, static () => BuiltIcons.Floor(Tiles.DriftFloor), CopperOre, TinOre, SilverOre, ShipBiscuit, PiratesGun, Bullets, SeaChest, CaptainsChest];
         return item >= Items.SeaLetter && item - Items.SeaLetter < all.Length ? all[item - Items.SeaLetter]() : null;
     }
 

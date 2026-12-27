@@ -1,4 +1,4 @@
-// The finds of the shore as rules (decision 0168): what lies there and how thickly, what a chest, a cross, a letter, a clam and the rest give, what is worn and called and fired, what the sea brings again, and that all of it is saved. How it looks is ShoreLooksTests.cs; the film of it ShoreFilmTests.cs.
+// The finds of the shore as rules (decisions 0168 and 0169): what lies there and how thickly, what a cross, a letter, a clam and the rest give (a chest is ChestTests.cs's, a grotto GrottoTests.cs's), what is worn and called and fired, what the sea brings again, and that all of it is saved. How it looks is ShoreLooksTests.cs; the film of it ShoreFilmTests.cs.
 
 using Engine;
 using Engine.Platform;
@@ -69,11 +69,13 @@ public static class ShoreTests
         foreach (FindKind find in Finds.All)
         {
             TileKind tile = Tiles.Named(find.Tile) ?? throw new InvalidOperationException($"The find '{find.Name}' is a tile '{find.Tile}', which there is not.");
-            Check.Equal(0, tile.Health, $"The find '{find.Name}' is taken with a hand put to it, never with a blow.");
-            Check.That(find.Hoard.Length == 0 || Hoards.Named(find.Hoard) != null, $"The find '{find.Name}' holds a hoard there is ('{find.Hoard}').");
             Check.Equal(find.Wide > 1, tile.Blocks && find.Wide > 1, $"The find '{find.Name}', {find.Wide} tiles long, stops feet on all of them.");
         }
-        foreach (FindLies lies in Enum.GetValues<FindLies>()) Check.Equal(100, Finds.All.Where(f => f.Lies == lies).Sum(f => f.Share), $"The shares of what lies in {lies} are a hundred together.");
+        foreach (FindLies lies in (ReadOnlySpan<FindLies>)[FindLies.Sand, FindLies.Shallows]) Check.Equal(100, Finds.All.Where(f => f.Lies == lies).Sum(f => f.Share), $"The shares of what lies in {lies} are a hundred together.");
+        foreach (TileKind tile in Tiles.All) Check.That(tile.Hoard.Length == 0 || Hoards.Named(tile.Hoard) != null, $"The tile '{tile.Name}' holds a hoard there is ('{tile.Hoard}').");
+        // Whatever lies there is taken in one of three ways: by hand, struck to pieces for what is in it, or, the cross, dug at.
+        foreach (FindKind find in Finds.All)
+            Check.That(find.Tile is "letter-bottle" or "coral-clam" or "violet-clam" or "buried-cross" ? Tiles.Named(find.Tile)!.Hoard.Length == 0 : Tiles.Named(find.Tile) is { Health: > 0, Hoard.Length: > 0, Stores: false }, $"'{find.Name}' is struck to pieces and gives what is in it, unless it is a bottle, a clam or a cross.");
         foreach (Hoard hoard in Hoards.All)
         {
             foreach (string item in hoard.Sure.Select(l => l.Item).Concat(hoard.Some.SelectMany(s => s.Of).Select(l => l.Item)).Concat(hoard.Treasures).Concat(hoard.First)) Check.That(Items.Named(item) != null, $"The hoard '{hoard.Name}' holds '{item}', which is an item.");
@@ -89,9 +91,9 @@ public static class ShoreTests
     // ---- where they lie ----
 
     [Test]
-    public static void TheyLieAlongTheShoreAFewScreensApartAndChestsAreRare()
+    public static void TheyLieAlongTheShoreAFewScreensApartAndClamsAreRarest()
     {
-        int all = 0, chests = 0, crosses = 0, tiles = 0;
+        int all = 0, clams = 0, violet = 0, crosses = 0, tiles = 0;
         for (int seed = 1; seed <= 4; seed++)
         {
             var plan = new Plan(seed);
@@ -100,7 +102,7 @@ public static class ShoreTests
             var lie = new Dictionary<(int, int), Find>();
             for (int sy = -R; sy <= R; sy++)
                 for (int sx = -R; sx <= R; sx++)
-                    foreach (FindLies lies in Enum.GetValues<FindLies>())
+                    foreach (FindLies lies in (ReadOnlySpan<FindLies>)[FindLies.Sand, FindLies.Shallows])
                     {
                         if (plan.Washed!.In(sx, sy, lies) is not { } f) continue;
                         Check.Equal((sx, sy), Washed.SquareOf(f.X, f.Y), $"The find at ({f.X}, {f.Y}) of seed {seed} lies in the square that has it.");
@@ -108,7 +110,8 @@ public static class ShoreTests
                         if (plan.Washed.In(sx, sy, lies == FindLies.Sand ? FindLies.Shallows : FindLies.Sand) is { } o) Check.That(Math.Max(Math.Abs(o.X - f.X), Math.Abs(o.Y - f.Y)) >= 3, $"Two finds of a square of seed {seed} do not lie side by side: '{f.Kind.Name}' and '{o.Kind.Name}' at ({f.X}, {f.Y}).");
                         lie[(f.X, f.Y)] = f;
                         all++;
-                        if (f.Kind.Name is "sea-chest" or "sunken-chest") chests++;
+                        if (f.Kind.Lies == FindLies.Shallows) clams++;
+                        if (f.Kind.Name == "violet-clam") violet++;
                         if (f.Kind.Name == "cross") crosses++;
                     }
             // What the plan says lies there is what a chunk made there holds: a dozen of them, tile by tile.
@@ -137,80 +140,57 @@ public static class ShoreTests
                 tiles++;
             }
         }
-        Console.WriteLine($"    an island has {all / 4.0:0} finds on the mean, {chests / 4.0:0.0} chests and {crosses / 4.0:0.0} crosses; {tiles} looked at tile by tile");
-        Check.That(all / 4.0 is > 120 and < 400, $"An island has some two hundred finds ({all / 4.0:0} on the mean).");
-        Check.That(chests / 4.0 is > 5 and < 26, $"And few chests ({chests / 4.0:0.0} on the mean).");
+        Console.WriteLine($"    an island has {all / 4.0:0} finds on the mean, {crosses / 4.0:0.0} crosses and {clams / 4.0:0.0} clams, {violet / 4.0:0.0} of them violet; {tiles} looked at tile by tile");
+        Check.That(all / 4.0 is > 100 and < 400, $"An island has some hundred and fifty finds ({all / 4.0:0} on the mean).");
+        Check.That(clams / 4.0 is >= 2 and < 9, $"And a handful of clams, no more ({clams / 4.0:0.0} on the mean): they are rarer than anything.");
     }
 
     // ---- what they give ----
 
-    [Test]
-    public static void AChestIsOpenedWithEAndGivesATreasureAndTheRestAndIsEmpty()
+    // One press of the button on a tile, and let go again once the blow has landed.
+    static void Strike(Play p, int x, int y)
     {
-        Play p = Beach();
-        p.World.SetTile(TileLayer.Object, 12, 7, Tiles.SeaChest);
-        p.Step(0.1);
-        Check.Equal(WildThing.Washed, p.Session.Wild.Chosen.Thing, "Beside a chest, E is on it.");
-        E(p);
-        Check.Equal((byte)1, p.World.GetState(TileLayer.Object, 12, 7), "Its lid begins to go up.");
-        Check.Equal(1, p.Session.Shore.Opening.Count, "It is being opened.");
-        E(p);
-        Check.Equal(1, p.Session.Shore.Opening.Count, "It cannot be opened twice.");
-        p.Step((Shore.LidUp + 1) / 60.0);
-        Check.Equal((byte)Shore.StandsOpen, p.World.GetState(TileLayer.Object, 12, 7), "And stands open.");
-        p.Step((Shore.GivesAt - Shore.LidUp + 2) / 60.0);
-        Check.Equal(1, p.Session.Shore.Dealt.Count, "One treasure was dealt out.");
-        ushort treasure = Items.Named(p.Session.Shore.Dealt[0])!.Id;
-        Check.Equal(1, Held(p, treasure), "And it is on its way to the player.");
-        Check.That(p.Session.Drops.All.Count >= 5, $"The rest lies about ({p.Session.Drops.All.Count} heaps).");
-        Check.That(Held(p, Items.Coin) >= 6, "Coins among it.");
-        Check.That(Held(p, Items.CopperOre) + Held(p, Items.TinOre) >= 3, "An ore among it.");
-        foreach (Drop drop in p.Session.Drops.All) Check.That(!Body.Blocked(p.World, Num.FloorToInt(drop.Body.X / TS), Num.FloorToInt(drop.Body.Y / TS)), "Nothing of it lies inside what stands.");
-        p.Step(3.5);
-        Check.Equal(Tiles.BareChest, p.World.GetTile(TileLayer.Object, 12, 7), "And it stands there empty.");
-        Check.Equal(1, Has(p.Player, treasure), "The treasure is the player's.");
-        E(p);
-        Check.Equal(0, p.Session.Shore.Opening.Count, "There is no more to it.");
+        p.Session.Input = p.Session.Input with { AimX = (x + 0.5) * TS, AimY = (y + 0.5) * TS, UseHeld = true };
+        p.Session.Step();
+        p.Session.Input = p.Session.Input with { UseHeld = false };
+        p.Step(0.6);
     }
 
     [Test]
-    public static void NoTreasureComesTwiceUntilTheyHaveAllCome()
+    public static void ACrossIsDugAtFourTimesWithWhateverIsInTheHand()
     {
-        Play p = Beach(3);
-        int many = Hoards.Named("sea-chest")!.Treasures.Length;
-        for (int k = 0; k < many + 3; k++)
+        foreach (ushort tool in (ushort[])[Items.None, Items.StonePick])
         {
-            p.World.SetTile(TileLayer.Object, 12, 7, Tiles.SeaChest);
+            Play p = Beach();
+            if (tool != Items.None) p.Player.Bag.Put(0, new ItemStack(tool, 1));
+            p.World.SetTile(TileLayer.Object, 12, 8, Tiles.BuriedCross);
             p.Step(0.1);
             E(p);
-            p.Step(4);
-            Check.Equal(Math.Min(k + 1, many), p.Session.Shore.Dealt.Distinct().Count(), $"After {k + 1} chests so many different treasures have been dealt out.");
-            Check.Equal(Math.Min(k + 1, many), p.Session.Shore.Dealt.Count, "And none twice.");
+            p.Step(0.1);
+            Check.Equal((byte)0, p.World.GetState(TileLayer.Object, 12, 8), "E does nothing at a cross.");
+            for (int k = 0; k < Tiles.CrossDigs; k++)
+            {
+                Check.Equal(Tiles.BuriedCross, p.World.GetTile(TileLayer.Object, 12, 8), $"After {k} strokes the hole is there still.");
+                Check.Equal((byte)k, p.World.GetState(TileLayer.Object, 12, 8), "As deep as it has been dug.");
+                Strike(p, 12, 8);
+            }
+            Check.Equal((Tiles.CaptainsChest, Tiles.Sealed), (p.World.GetTile(TileLayer.Object, 12, 8), p.World.GetState(TileLayer.Object, 12, 8)), "Under it was a chest, and nobody has opened it.");
+            Check.That(!p.Player.Body.Covers(12, 8), "Whoever stood on it stands beside it.");
         }
     }
 
     [Test]
-    public static void ACrossIsDugAtFourTimesAndTheCaptainsChestHoldsTheirOwnThings()
+    public static void AHoldThatDigsUpAChestStopsThere()
     {
         Play p = Beach();
-        p.World.SetTile(TileLayer.Object, 12, 8, Tiles.BuriedCross);
-        p.Step(0.1);
-        for (int k = 0; k < Shore.Digs; k++)
-        {
-            Check.Equal(Tiles.BuriedCross, p.World.GetTile(TileLayer.Object, 12, 8), $"After {k} times the hole is there still.");
-            Check.Equal((byte)k, p.World.GetState(TileLayer.Object, 12, 8), "As deep as it has been dug.");
-            E(p);
-            p.Step(0.1);
-        }
-        Check.Equal(Tiles.CaptainsChest, p.World.GetTile(TileLayer.Object, 12, 8), "Under it was a chest.");
-        Check.That(!p.Player.Body.Covers(12, 8), "Whoever stood on it stands beside it.");
-        E(p);
-        p.Step(1);
-        Check.That(p.Session.Shore.Dealt.Count == 1 && Hoards.Named("captains-chest")!.First.Contains(p.Session.Shore.Dealt[0]), $"It holds one of the captain's own things first ({string.Join(", ", p.Session.Shore.Dealt)}).");
-        Check.Equal(1, Held(p, Items.MoonPearl), "And a moon pearl.");
-        Check.That(Held(p, Items.SilverOre) >= 2, "And silver.");
-        p.Step(3);
-        Check.Equal((Tiles.BareChest, (byte)1), (p.World.GetTile(TileLayer.Object, 12, 8), p.World.GetState(TileLayer.Object, 12, 8)), "And stands there empty, the captain's still.");
+        p.Player.Bag.Put(0, new ItemStack(Items.StonePick, 1));
+        p.World.SetTile(TileLayer.Object, 13, 8, Tiles.BuriedCross);
+        var heard = new List<string>();
+        p.Session.Sounds.Heard += s => heard.Add(s.Name);
+        p.Session.Input = p.Session.Input with { AimX = 13.5 * TS, AimY = 8.5 * TS, UseHeld = true };
+        p.Step(4);
+        Check.Equal((Tiles.CaptainsChest, Tiles.Sealed), (p.World.GetTile(TileLayer.Object, 13, 8), p.World.GetState(TileLayer.Object, 13, 8)), "Held down, the pick digs it up.");
+        Check.That(!heard.Contains("dig.wood"), "And does not go on at the chest.");
     }
 
     [Test]
@@ -219,18 +199,43 @@ public static class ShoreTests
         (ushort Tile, ushort Gives, int Least)[] all = [(Tiles.Driftlog, Items.Driftwood, 3), (Tiles.NetFloats, Items.FloatAmber, 1), (Tiles.OldAnchor, Items.OldIron, 5), (Tiles.OldBoat, Items.Wood, 7), (Tiles.SeaCask, Items.Wood, 1), (Tiles.GreatShell, Items.ShellHorn, 1)];
         foreach ((ushort tile, ushort gives, int least) in all)
         {
-            Play p = Beach();
             FindKind kind = Finds.Of(tile)!;
             int west = 12 - Washed.Lead(kind.Wide);
-            for (int i = 0; i < kind.Wide; i++) p.World.SetTile(TileLayer.Object, west + i, 7, west + i == 12 ? tile : Tiles.FindSide, west + i == 12 ? (byte)0 : (byte)(Tiles.SideMiddle + west + i - 12));
+            // Struck at each of the tiles it lies over: they are one thing.
+            for (int at = 0; at < kind.Wide; at++)
+            {
+                Play p = Beach();
+                p.Player.Bag.Put(0, new ItemStack(Items.StonePick, 1));
+                for (int i = 0; i < kind.Wide; i++) p.World.SetTile(TileLayer.Object, west + i, 7, west + i == 12 ? tile : Tiles.FindSide, west + i == 12 ? (byte)0 : (byte)(Tiles.SideMiddle + west + i - 12));
+                p.Player.StandAt((west + at + 0.5) * TS, 8.5 * TS);
+                p.Step(0.1);
+                E(p);
+                p.Step(0.1);
+                Check.Equal(tile, p.World.GetTile(TileLayer.Object, 12, 7), $"E does nothing to '{kind.Name}': it is struck.");
+                int strokes = 0;
+                while (p.World.GetTile(TileLayer.Object, 12, 7) == tile && strokes < 9)
+                {
+                    Strike(p, west + at, 7);
+                    strokes++;
+                }
+                Check.That(strokes is >= 1 and <= 5, $"'{kind.Name}' gives way after {strokes} strokes of a stone pick.");
+                for (int i = 0; i < kind.Wide; i++) Check.Equal(Tiles.None, p.World.GetTile(TileLayer.Object, west + i, 7), $"All of '{kind.Name}' is gone at once.");
+                Check.That(Held(p, gives) >= least, $"'{kind.Name}' gives {Items.Of(gives).Title} ({Held(p, gives)}).");
+                Check.Equal(0, p.Session.Giving.All.Count, "It lies there to be picked up; nothing is handed over.");
+                p.Step(2);
+                Gather(p);
+                Check.That(p.Player.Bag.CountOf(gives) >= least, $"And what '{kind.Name}' gives can be gathered up.");
+            }
+        }
+        // A cask, a net and a shell go to pieces at a blow of a bare fist; an anchor rings off it, and off a wooden pick.
+        foreach ((ushort tile, ushort tool, bool gives) in (ReadOnlySpan<(ushort, ushort, bool)>)[(Tiles.SeaCask, Items.None, true), (Tiles.GreatShell, Items.None, true), (Tiles.OldAnchor, Items.None, false), (Tiles.OldAnchor, Items.WoodPick, false)])
+        {
+            Play p = Beach();
+            if (tool != Items.None) p.Player.Bag.Put(0, new ItemStack(tool, 1));
+            p.World.SetTile(TileLayer.Object, 12, 7, tile);
             p.Step(0.1);
-            E(p);
-            p.Step(0.1);
-            for (int i = 0; i < kind.Wide; i++) Check.Equal(Tiles.None, p.World.GetTile(TileLayer.Object, west + i, 7), $"All of '{kind.Name}' is gone.");
-            Check.That(Held(p, gives) >= least, $"'{kind.Name}' gives {Items.Of(gives).Title} ({Held(p, gives)}).");
-            p.Step(2);
-            Gather(p);
-            Check.That(p.Player.Bag.CountOf(gives) >= least, $"And what '{kind.Name}' gives can be gathered up.");
+            Strike(p, 12, 7);
+            Check.Equal(gives, p.World.GetTile(TileLayer.Object, 12, 7) == Tiles.None, $"'{Tiles.Of(tile).Name}' struck with '{Items.Of(tool).Name}' {(gives ? "gives" : "does not give")}.");
         }
     }
 
@@ -283,12 +288,12 @@ public static class ShoreTests
         for (int k = 0; k < 30; k++) s.Step();
         Check.Equal(Tiles.BuriedCross, s.World.GetTile(TileLayer.Object, cx, cy), "The cross is where the letter says.");
         s.Player.StandAt((cx + 0.5) * TS, (cy + 1.2) * TS);
-        for (int k = 0; k < Shore.Digs; k++)
+        for (int k = 0; k < Tiles.CrossDigs; k++)
         {
-            s.Input = s.Input with { InteractPressed = true };
+            s.Input = s.Input with { AimX = (cx + 0.5) * TS, AimY = (cy + 0.5) * TS, UseHeld = true };
             s.Step();
-            s.Input = s.Input with { InteractPressed = false };
-            for (int n = 0; n < 6; n++) s.Step();
+            s.Input = s.Input with { UseHeld = false };
+            for (int n = 0; n < 36; n++) s.Step();
         }
         Check.Equal(0, s.Shore.Crosses.Count, "Dug up, it is on the map no more.");
     }
@@ -473,10 +478,16 @@ public static class ShoreTests
             Say(s, $"/go {small.X} {small.Y + 1}");
             for (int k = 0; k < 20; k++) s.Step();
             s.Player.StandAt((small.X + 0.5) * TS, (small.Y + 1.9) * TS);
+            s.Player.Bag.Put(0, new ItemStack(Items.StonePick, 1));
             s.Step();
-            s.Input = s.Input with { InteractPressed = true };
-            s.Step();
-            s.Input = s.Input with { InteractPressed = false };
+            // By hand if it is a bottle, else with the pick.
+            for (int k = 0; k < 8 && s.World.GetTile(TileLayer.Object, small.X, small.Y) != Tiles.None; k++)
+            {
+                s.Input = s.Input with { InteractPressed = true, AimX = (small.X + 0.5) * TS, AimY = (small.Y + 0.5) * TS, UseHeld = true };
+                s.Step();
+                s.Input = s.Input with { InteractPressed = false, UseHeld = false };
+                for (int n = 0; n < 40; n++) s.Step();
+            }
             Check.Equal(Tiles.None, s.World.GetTile(TileLayer.Object, small.X, small.Y), $"'{small.Kind.Name}' is taken.");
             Check.Equal(1, s.Shore.TakenFrom, "And its stretch of sand remembered.");
             ShoreTaken was = s.Shore.Keep().Taken[0];
@@ -538,7 +549,7 @@ public static class ShoreTests
             S().World.SetTile(TileLayer.Object, px, py, Tiles.LetterBottle);
             S().Step();
             Press();
-            S().World.SetTile(TileLayer.Object, px, py - 1, Tiles.SeaChest);
+            S().World.SetTile(TileLayer.Object, px, py - 1, Tiles.SeaChest, Tiles.Sealed);
             S().Step();
             S().Input = S().Input with { Slot = 0, UsePressed = true, UseHeld = true };
             S().Step();

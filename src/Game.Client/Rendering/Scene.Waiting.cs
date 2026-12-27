@@ -62,6 +62,7 @@ public sealed partial class Scene
     void AddChosen(GameSession session, double clock)
     {
         if (session.Wild.Chosen is not { Thing: not WildThing.None } use || session.Giving.Now != null) return;
+        if (use.Thing == WildThing.Chest && session.Chests.Open != null) return; // one stands at it, and it is open
         // (Not over somebody who is saying something, or who has eyes for something else.)
         if (use.Thing == WildThing.Folk && (clock - waitSaid is >= 0 and var t && t < TavernTalk.Lasts(waitSays) || session.Angling.State is { Act: AngleAct.Lands })) return;
         Picture key = art.Grove.KeyCap[0];

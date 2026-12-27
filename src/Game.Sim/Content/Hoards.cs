@@ -1,5 +1,5 @@
 // The table of hoards (decision 0168; the owner, 27 December 2026: "Chests should be interesting and generally not just gold! E.g., like terraria!", "Not everything has to have a unique 'item' so to speak! But love that some do!", and of the chests: "they also should contain maybe a few ores, some good, etc.! And also some currency"). A chest holds one thing
-// nothing else gives, and round it some ore, something to eat, what is of use on the way, and coins; what the sea has brought gives plain wood and iron, or parts to make something of. The numbers are starting numbers, the owner's to judge by feel.
+// nothing else gives, and beside it some ore, something to eat, what is of use on the way, and coins, in that order in its slots (decision 0169); what the sea has brought gives plain wood and iron, or parts to make something of. The numbers are starting numbers, the owner's to judge by feel.
 
 namespace Game.Content;
 
@@ -22,7 +22,7 @@ public static class Hoards
     [
         new() { Name = "sea-chest", Sure = [new("coin", 6, 14)], Some = [ores, food, useful], Treasures = treasures },
         // What the captain buried: their own things first, silver, and a pearl of the violet clam.
-        new() { Name = "captains-chest", Sure = [new("coin", 20, 34), new("silver-ore", 2, 4), new("moon-pearl", 1), new("pearl", 2, 3)], Some = [ores, food, useful], Treasures = treasures, First = ["captains-hat", "cutlass", "pirates-gun"] },
+        new() { Name = "captains-chest", Sure = [new("moon-pearl", 1), new("pearl", 2, 3), new("silver-ore", 2, 4), new("coin", 20, 34)], Some = [ores, food, useful], Treasures = treasures, First = ["captains-hat", "cutlass", "pirates-gun"] },
         new()
         {
             Name = "cask", Sure = [new("wood", 1, 2)],
@@ -31,7 +31,10 @@ public static class Hoards
                 new(2, new("ship-biscuit", 2, 3, 4), new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 3), new("red-pepper", 1, 2, 2), new("torch", 3, 6, 3), new("bullets", 4, 8, 2), new("salve", 1, 1, 2), new("night-drops", 1), new("gel", 3, 5), new("old-iron", 1, 2)),
             ],
         },
+        // What somebody left behind at an oasis (decision 0129).
+        new() { Name = "camp-chest", Sure = [new("torch", 6), new("mushroom", 3), new("bloom", 4), new("coin", 3, 8)] },
         new() { Name = "driftwood", Sure = [new("driftwood", 3, 5)] },
+        new() { Name = "great-shell", Sure = [new("shell-horn", 1)] },
         new() { Name = "net", Sure = [new("float-green", 1, 2), new("float-amber", 1), new("float-blue", 1)] },
         new() { Name = "anchor", Sure = [new("old-iron", 5, 7), new("wood", 2, 3)] },
         new() { Name = "old-boat", Sure = [new("wood", 7, 11), new("old-iron", 2, 4)] },
@@ -40,4 +43,9 @@ public static class Hoards
     static readonly Dictionary<string, Hoard> byName = All.ToDictionary(h => h.Name);
 
     public static Hoard? Named(string name) => byName.GetValueOrDefault(name);
+
+    static readonly HashSet<ushort> dealt = [.. All.SelectMany(h => h.Treasures).Select(t => Items.Named(t)!.Id)];
+
+    /// <summary>True for one of the things that chests alone give.</summary>
+    public static bool IsTreasure(ushort item) => dealt.Contains(item);
 }

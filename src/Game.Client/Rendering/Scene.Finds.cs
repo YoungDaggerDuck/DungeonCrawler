@@ -17,7 +17,7 @@ public sealed partial class Scene
         RustTones = [Rgba.Hex("#7e3f2d"), Rgba.Hex("#c47844"), Rgba.Hex("#9298ae")], RopeTones = [Rgba.Hex("#937653"), Rgba.Hex("#cbb188"), Rgba.Hex("#7fdac6")], PaperMotes = [Rgba.Hex("#fff6dc"), Rgba.Hex("#f3dfae"), Rgba.Hex("#ffffff")],
         ShellMotes = [Rgba.Hex("#ffd9c4"), Rgba.Hex("#ffb3b8"), Rgba.Hex("#ffffff")], MoonMotes = [Rgba.Hex("#aecbf8"), Rgba.Hex("#dcecff"), Rgba.Hex("#ffffff")];
 
-    double findClock = double.NaN, chestMoted = -9, hornAt = -99, moonMoted = -9, needleLooked = -99;
+    double findClock = double.NaN, hornAt = -99, moonMoted = -9, needleLooked = -99;
     (double X, double Y) hornFrom;
     (int X, int Y)? needleTo;
     (double X, double Y, bool Out) floats;
@@ -28,21 +28,8 @@ public sealed partial class Scene
         {
             Dust dust = Temple.Dust;
             flowerClock = session.Clock;
-            bool wet = tile is Tiles.SunkenChest;
             switch (moment)
             {
-                case ShoreMoment.ChestCreaks:
-                    if (wet) Touch(session.Clock, x, y - 6, 0.8, 12);
-                    else dust.Burst(x, y - 8, 10, 26, 40, 0.6, SandMotes, 2, 6);
-                    break;
-                case ShoreMoment.ChestOpens:
-                    Rings_(x, y - 5, 30, 0.7, ChestGold);
-                    Motes(x, y - 12, 9, 10, 16, GoldMotes, 1.2);
-                    break;
-                case ShoreMoment.ChestGives:
-                    dust.Burst(x, y - 10, 24, 44, 104, 0.9, GoldMotes, 2, 6, shines: true);
-                    Rings_(x, y - 5, 44, 0.8, ChestGold);
-                    break;
                 case ShoreMoment.CaskBursts:
                     dust.Burst(x, y - 5, 26, 58, 96, 0.7, ChipTones, 3, 7);
                     dust.Puff(x, y - 2, 13, SandMotes);
@@ -93,7 +80,6 @@ public sealed partial class Scene
         double clock = session.Clock + (between - 1) * GameSession.Tick, dt = double.IsNaN(findClock) ? 0 : Math.Clamp(clock - findClock, 0, 0.1);
         findClock = clock;
         AddPearls(session, clock);
-        AddOpening(session, between, clock);
         AddDives(session, between);
         AddHorn(session, clock);
         if (player && session.Player.Alive) AddCharms(session, clock, dt);
@@ -107,6 +93,7 @@ public sealed partial class Scene
             for (int tx = x0; tx <= x1; tx++)
             {
                 ushort tile = session.World.GetTile(TileLayer.Object, tx, ty);
+                if (Tiles.IsChest[tile] && (session.World.GetState(TileLayer.Object, tx, ty) & Tiles.Sealed) != 0) Glint(tx, ty, clock);
                 if (tile is not (Tiles.CoralClam or Tiles.VioletClam)) continue;
                 double open = Finds.Openness(clock, tx, ty), much = Math.Clamp((open - 0.45) / 0.5, 0, 1);
                 if (much <= 0) continue;
@@ -117,7 +104,7 @@ public sealed partial class Scene
                 Temple.OnGround.Add(new TempleView.Laid(art.Finds.Pool(violet), px, py, (0.40 + 0.14 * beat) * much));
                 double u = t * 0.42 - Math.Floor(t * 0.42);
                 Temple.OnGround.Add(new TempleView.Laid(art.Herbal.Ring((int)(8 + 20 * u), White), px, py, 0.6 * Math.Pow(1 - u, 1.2) * much));
-                PixelCanvas lit = art.Finds.InShell(violet, frame);
+                PixelCanvas lit = art.Finds.InShell(violet, ObjectArt.ClamStep(tx, ty, clock));
                 Temple.InAir.Add(new TempleView.Laid(lit, x - shell.OriginX + lit.Width / 2, y - shell.OriginY + lit.Height / 2, (0.30 + 0.36 * beat) * much));
                 Shines_(px, py, 2.6, violet ? FindArt.VioletLight : FindArt.CoralLight, 0.5 * much);
                 Star(px - 1.4, py - 1.6, 2 + (beat > 0.72 ? 1 : 0) + (beat > 0.94 ? 1 : 0), White, (0.45 + 0.5 * beat) * much);
@@ -143,26 +130,6 @@ public sealed partial class Scene
             Temple.Lights.Add(new TempleView.Point(x, y - d, tone, k));
         }
         Temple.Lights.Add(new TempleView.Point(x, y, White, much));
-    }
-
-    // A chest that stands open: gold light over it, and on the sand about it; it goes as the chest empties.
-    void AddOpening(GameSession session, double between, double clock)
-    {
-        IReadOnlyList<ShoreChest> open = session.Shore.Opening;
-        for (int k = 0; k < open.Count; k++)
-        {
-            ShoreChest c = open[k];
-            double t = c.For + between, comes = Smooth(Math.Clamp((t - 4) / 20, 0, 1)) * (1 - Smooth(Math.Clamp((t - 84) / 40, 0, 1))), flick = 0.92 + 0.08 * Math.Sin(clock * 9), x = (c.X + 0.5) * World.TS, y = (c.Y + 1) * World.TS;
-            if (comes <= 0.01) continue;
-            PixelCanvas light = art.Finds.Chest();
-            Temple.InAir.Add(new TempleView.Laid(light, x, y - 10 - light.Height / 2, comes * flick * 0.85));
-            Shines_(x, y - 8, 3.4, ChestGold, 0.85 * comes * flick, 16);
-            if (clock - chestMoted is > 0.07 or < 0)
-            {
-                chestMoted = clock;
-                Sparkle(x, y - 12, 9, 14, GoldMotes, 1.1);
-            }
-        }
     }
 
     // The horn: three rings that go out over the ground as far as it is heard, and over whoever stands still for it small notes that go round.

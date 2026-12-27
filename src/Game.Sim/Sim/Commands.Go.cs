@@ -50,6 +50,21 @@ public sealed partial class Commands
             (target, title) = (near, "a valley");
             where = "You are in a valley";
         }
+        else if (name.Trim().ToLowerInvariant() is "grotto" or "cross")
+        {
+            // Something of the shore (decisions 0168 and 0169): the nearest there is, wherever on the island; at a grotto one stands before its door.
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            bool grotto = name.Trim().Equals("grotto", StringComparison.OrdinalIgnoreCase);
+            (int X, int Y)? near = grotto ? s.Generation.Plan?.Grottos?.Nearest(px, py, 30, static _ => true)?.Mouth
+                : s.Generation.Plan?.Washed?.Nearest(px, py, 90, static k => k.Name == "cross", static _ => true) is { } cross ? (cross.X, cross.Y + 1) : null;
+            if (near is not { } there)
+            {
+                Refuse($"There is no {(grotto ? "grotto" : "cross")} in this world.");
+                return;
+            }
+            (target, title) = (there, grotto ? "a grotto" : "a cross");
+            where = grotto ? "You are at the door of a grotto" : "You are at a cross";
+        }
         else if (s.Generation.Plan is { } planned && Exactly(name, StructureNames(planned)) is { } kind)
         {
             // A structure: where the nearest of its kind that generation placed stands the player.

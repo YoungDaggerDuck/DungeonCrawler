@@ -29,4 +29,7 @@ public enum Open
 
     /// <summary>The player's map (decision 0155), over the whole window: the world stands still behind it.</summary>
     Map = 256,
+
+    /// <summary>With the bag open, the window of a chest over it (decision 0169), in place of the page: open for as long as the chest is.</summary>
+    Chest = 512,
 }

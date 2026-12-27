@@ -18,11 +18,7 @@ public static class BagView
     public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Bag bag, Player player, int held, Spot hover, bool skills)
     {
         int s = layout.Scale;
-        Panel(painter, layout.BagPanel, s);
-        Rect divider = layout.BagDivider;
-        painter.FillRect(divider.X, divider.Y, divider.W, divider.H, InterfaceArt.PanelShade);
-        SlotView.Draw(painter, lettering, art, layout, bag, 0, Bag.Slots, held, hover);
-
+        Inventory(painter, lettering, art, layout, bag, held, hover);
         Panel(painter, layout.PagePanel, s);
         for (int t = 0; t < layout.Tabs.Length; t++)
         {
@@ -44,6 +40,15 @@ public static class BagView
             Rect at = layout.Slots[g];
             painter.DrawImage(shape, at.X + (Layout.SlotSize - shape.Width) / 2 * s, at.Y + (Layout.SlotSize - shape.Height) / 2 * s, shape.Width * s, shape.Height * s);
         }
+    }
+
+    /// <summary>The inventory alone, without the page over it: the hotbar's row and the three over it.</summary>
+    public static void Inventory(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Bag bag, int held, Spot hover)
+    {
+        Panel(painter, layout.BagPanel, layout.Scale);
+        Rect divider = layout.BagDivider;
+        painter.FillRect(divider.X, divider.Y, divider.W, divider.H, InterfaceArt.PanelShade);
+        SlotView.Draw(painter, lettering, art, layout, bag, 0, Bag.Slots, held, hover);
     }
 
     /// <summary>The faint shape an empty gear slot shows, of what it takes.</summary>

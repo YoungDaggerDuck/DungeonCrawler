@@ -284,6 +284,7 @@ public static class SavedGame
         foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);
         session.Resume(saved.Clock, saved.Tick);
         session.Passing = saved.Passing;
+        session.Chests.Resume(saved.Chests); // once the tick is known: which slots can be reached goes by it
 
         // A save always has the chunks next to the player's. One that does not (an older save, or one whose
         // chunks could not be read) has the world round the player made now, before the first tick; a chunk

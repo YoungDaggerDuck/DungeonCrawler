@@ -76,8 +76,9 @@ public sealed partial class Plan
     /// handfuls on the sand (decision 0163). 202: crags over two tiles among the rocks in the shallows, and the strand's boulders and pebbles the same stone (decision 0164).
     /// 203: valleys, open to the sky: one from each gate of home, others by chance, some down to the sea; structures keep off them (decision 0165).
     /// 204: what the sea has washed up on the strand and in the shallows, and what lies hidden at it (decision 0168).
+    /// 205: grottos in the rock behind the beaches, a chest in each; no chest under water nor in the open sand any more, clams far rarer (decision 0169).
     /// </summary>
-    public const int GenVersion = 204;
+    public const int GenVersion = 205;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -129,6 +130,9 @@ public sealed partial class Plan
 
     /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
     public Washed? Washed { get; }
+
+    /// <summary>The grottos in the rock behind its beaches (Grottos.cs, decision 0169), told square by square likewise.</summary>
+    public Grottos? Grottos { get; }
 
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
@@ -191,6 +195,7 @@ public sealed partial class Plan
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
         Washed = Washed.Of(this);
+        Grottos = Grottos.Of(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

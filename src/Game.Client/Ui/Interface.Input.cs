@@ -9,6 +9,7 @@
 //   J          takes out the page behind it, of what people have asked for (Interface.Book.cs)
 //   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
+//   E at a chest opens it, and its window with the bag;  E again shuts both;  R takes everything out of it (Interface.Chest.cs)
 //   a tab      shows the gear or the skills above the bag;  the gamepad's left shoulder swaps them (the right
 //              one goes to and from the crafting window)
 //
@@ -79,6 +80,7 @@ public sealed partial class Interface
         Player player = session!.Player;
         Taken taken = Taken.None;
 
+        FollowChest(seconds);
         if (!player.Alive && (Open & Open.Bag) != 0) ShutBag(); // dying shuts the bag, and what was lifted goes back
 
         // Escape, B and Start: what is on top first.
@@ -151,7 +153,8 @@ public sealed partial class Interface
         }
         (traded, readBefore) = (false, false);
 
-        // The crafting window, and the bag.
+        // The crafting window, a chest's, and the bag.
+        if (AtChest) taken |= ChestKeys(input);
         taken |= CraftingKeys(input, player);
         if (input.Pressed(Keys.Tab) || input.Pressed(Keys.I) || input.Pressed(Buttons.Back))
         {
@@ -227,6 +230,7 @@ public sealed partial class Interface
     void LeftPress(Bag bag, bool shift)
     {
         bool bagOpen = (Open & Open.Bag) != 0;
+        if (Hover.Kind == SpotKind.ChestButton) ChestPress(Hover.Index);
         if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.MakeButton || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
             Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
@@ -250,7 +254,8 @@ public sealed partial class Interface
     Taken PadInput(InputState input)
     {
         Spot was = Focus;
-        ShoulderFocus(input);
+        if (AtChest) ChestShoulders(input);
+        else ShoulderFocus(input);
         MoveFocus(input);
         // A recipe the focus moves to is scrolled into the rows shown; the wheel may scroll it out of them again.
         if (Focus != was && Focus.Kind == SpotKind.Recipe) Layout.ShowRecipe(Focus.Index);
@@ -259,6 +264,7 @@ public sealed partial class Interface
             CraftingPad(input);
             return Taken.Pad;
         }
+        if (Focus.Kind == SpotKind.ChestButton && input.Pressed(Buttons.A)) ChestPress(Focus.Index);
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
         if (input.Pressed(Buttons.A) || input.Pressed(Buttons.X) || input.Pressed(Buttons.Y)) Sound(UiSounds.Click);
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));
@@ -361,7 +367,8 @@ public sealed partial class Interface
 
     void ShutBag()
     {
-        if ((open & Open.Bag) != 0) Sound(UiSounds.Shut);
+        if ((open & Open.Bag) != 0 && !atChest) Sound(UiSounds.Shut); // (a chest's lid is heard)
+        LeaveChest();
         open &= ~(Open.Bag | Open.Crafting);
         Relayout();
     }

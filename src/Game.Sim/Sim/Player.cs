@@ -626,6 +626,9 @@ public sealed partial class Player : Being
         (!heldFloor && s.Digging.TargetAt(x, y) is { Layer: TileLayer.Floor }) ||
         heldSince is { } since && s.Digging.TargetAt(x, y) is { } target && s.Growth.Began(target.Layer, x, y) is { } began && began >= since;
 
+    /// <summary>The rest of what is held down now does nothing: what it was for is done.</summary>
+    internal void Enough() => heldSpent = true;
+
     void Used(double wait, double towardsX, double towardsY)
     {
         Wait = wait;

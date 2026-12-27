@@ -41,5 +41,18 @@ public sealed partial class Shore
     bool Lies(Find f) => !taken.TryGetValue((Num.FloorDiv(f.X, Washed.Across), Num.FloorDiv(f.Y, Washed.Across), f.Kind.Lies), out ShoreTaken? t) || (t.Back && s.Generation.Plan!.Washed!.Again(t.X, t.Y, t.Times) == f);
 
     /// <summary>The nearest thing on the shore that is worth looking for and that nobody has found (FindKind.Sought), from a tile, as far as a compass knows of any: where it is, in tiles. It decides nothing.</summary>
-    public (int X, int Y)? Seek(int x, int y) => s.Generation.Plan?.Washed?.Nearest(x, y, CompassSquares, static k => k.Sought, Lies) is { } f ? (f.X, f.Y) : null;
+    public (int X, int Y)? Seek(int x, int y)
+    {
+        (int X, int Y)? best = s.Generation.Plan?.Washed?.Nearest(x, y, CompassSquares, static k => k.Sought, Lies) is { } f ? (f.X, f.Y) : null;
+        if (s.Generation.Plan?.Grottos?.Nearest(x, y, CompassSquares * Washed.Across / Grottos.Across + 1, Unopened) is not { } grotto) return best;
+        return best is not { } b || Far(grotto.Chest) < Far(b) ? grotto.Chest : best;
+
+        long Far((int X, int Y) at) => (long)(at.X - x) * (at.X - x) + (long)(at.Y - y) * (at.Y - y);
+    }
+
+    bool Unopened(Grotto grotto)
+    {
+        (int gx, int gy) = Grottos.SquareOf(grotto.Chest.X, grotto.Chest.Y);
+        return !taken.ContainsKey((gx, gy, FindLies.Grotto));
+    }
 }

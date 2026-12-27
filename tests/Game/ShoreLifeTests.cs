@@ -14,6 +14,9 @@ public static class ShoreLifeTests
 {
     const int TS = World.TS;
 
+    // How far a window shows of the world from its middle, in art pixels: one of the usual kind.
+    static readonly (double X, double Y) Sees = (232, 144);
+
     [Test]
     public static void GullsAndCrabsLiveOnTheShoreAndAreOffWhenSomebodyComes()
     {
@@ -27,11 +30,12 @@ public static class ShoreLifeTests
         ulong was = s.Hash();
         double x = s.Player.Body.X, y = s.Player.Body.Y, clock = 0;
         int cries = 0, sat = 0, aloft = 0, walked = 0, most = 0, out_ = 0;
+        var seen = new HashSet<int>();
         void Frame()
         {
             clock += 1 / 60.0;
             gulls.Frame(s.World, clock, x, y);
-            crabs.Frame(s.World, clock, x, y);
+            crabs.Frame(s.World, clock, x, y, Sees.X, Sees.Y);
             cries += gulls.Cries.Count;
             foreach (Gull g in gulls.All)
             {
@@ -43,6 +47,8 @@ public static class ShoreLifeTests
             }
             foreach (Crab c in crabs.All)
             {
+                if (clock > 1 && !seen.Contains(c.Id)) Check.That(Math.Abs(c.X - x) > Sees.X || Math.Abs(c.Y - y) > Sees.Y, "A crab comes where nobody sees it come.");
+                seen.Add(c.Id);
                 most = Math.Max(most, crabs.All.Count);
                 if (s.World.GetTile(TileLayer.Ground, Num.FloorToInt(c.X / TS), Num.FloorToInt(c.Y / TS)) != Tiles.ShoreSand) out_++;
             }
@@ -77,16 +83,25 @@ public static class ShoreLifeTests
         double from = Math.Sqrt((one!.X - x) * (one.X - x) + (one.Y - y) * (one.Y - y));
         for (int k = 0; k < 90; k++) Frame();
         Check.That(one.H > 25 && Math.Sqrt((one.X - x) * (one.X - x) + (one.Y - y) * (one.Y - y)) > from, "Up and away from them.");
-        // And a crab digs itself in.
-        Check.That(Wait(() => crabs.All.Any(c => c.State == CrabState.Stands)), "A crab stands there.");
-        Crab crab = crabs.All.First(c => c.State == CrabState.Stands);
-        for (int k = 0; k < 900 && crabs.All.Contains(crab); k++)
+        // And a crab runs, and is seen running: it is never gone while one looks at it (the owner: "crabs shouldn't dig themselves in").
+        for (int round = 0; round < 5; round++)
         {
-            double dx = crab.X - x, dy = crab.Y - y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
-            (x, y) = (x + dx / far * 1.4, y + dy / far * 1.4);
-            Frame();
+            Check.That(Wait(() => crabs.All.Any(c => c.State == CrabState.Stands)), "A crab stands there.");
+            Crab crab = crabs.All.Where(c => c.State == CrabState.Stands).MinBy(c => Math.Abs(c.X - x) + Math.Abs(c.Y - y))!;
+            bool fled = false;
+            double nearest = double.MaxValue;
+            for (int k = 0; k < 900; k++)
+            {
+                double dx = crab.X - x, dy = crab.Y - y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+                nearest = Math.Min(nearest, far);
+                fled |= crab.State == CrabState.Flees;
+                (x, y) = (x + dx / far * 1.1, y + dy / far * 1.1);
+                Frame();
+                Check.That(crabs.All.Contains(crab), "Followed, it is there still.");
+                if (fled && far > Crabs.Safe * TS) break;
+            }
+            Check.That(fled, "It runs from whoever comes.");
         }
-        Check.That(!crabs.All.Contains(crab) && crab.State == CrabState.Gone, "Followed, it is gone into the sand.");
 
         bool Wait(Func<bool> until)
         {
@@ -118,7 +133,7 @@ public static class ShoreLifeTests
         {
             clock += 1 / 60.0;
             gulls.Frame(s.World, clock, s.Player.Body.X, s.Player.Body.Y);
-            crabs.Frame(s.World, clock, s.Player.Body.X, s.Player.Body.Y);
+            crabs.Frame(s.World, clock, s.Player.Body.X, s.Player.Body.Y, Sees.X, Sees.Y);
         }
     }
 }

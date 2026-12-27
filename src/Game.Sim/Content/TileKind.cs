@@ -95,8 +95,18 @@ public sealed record TileKind
     /// </summary>
     public int DropsUpTo { get; init; }
 
-    /// <summary>For a chest: all that lies in it, which the blow that opens it gives, whole (decision 0129).</summary>
-    public (string Item, int Count)[] Holds { get; init; } = [];
+    /// <summary>
+    /// For an object: what is in it, by the name of a hoard (Hoards.cs, decision 0168). What is struck to pieces throws it
+    /// out (a cask, a net, an old boat); a chest that nobody has opened yet has it in its slots.
+    /// </summary>
+    public string Hoard { get; init; } = "";
+
+    /// <summary>
+    /// For an object: true for a chest, which is opened and holds things (decision 0169, Game.Sim's Chests). Its state is how
+    /// far its lid is up (Tiles.LidOf), and whether nobody has opened it yet (Tiles.Sealed). It is taken up with a pick once
+    /// there is nothing in it.
+    /// </summary>
+    public bool Stores { get; init; }
 
     /// <summary>
     /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
@@ -120,7 +130,7 @@ public sealed record TileKind
     /// </summary>
     public bool Unseen { get; init; }
 
-    /// <summary>For an object in the sea's shallows: true if it lies under the water and is seen through it (decision 0168): the sea's own picture has it on its bed (the client's SeaChunk).</summary>
+    /// <summary>For an object in the sea's shallows: true if it lies deep in the water (decision 0168), so that waves go over it and none breaks on it (the client's SeaChunk).</summary>
     public bool Sunk { get; init; }
 
     /// <summary>

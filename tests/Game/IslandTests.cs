@@ -162,7 +162,7 @@ public static class IslandTests
                         if (kind < 0 || (k & 7) != 0) continue;
                         (ushort ground, ushort wall, ushort thing) = ChunkGen.Tile(plan, x, y);
                         // (In the shallows rock of the coast may stand, a rock or a crag, a clam or a chest that sank: decisions 0163, 0164 and 0168. Nothing stands past them.)
-                        bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.CoralClam or Tiles.VioletClam or Tiles.SunkenChest : wall == zone.CoastWall && thing == Tiles.None);
+                        bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.CoralClam or Tiles.VioletClam : wall == zone.CoastWall && thing == Tiles.None);
                         if (ground != plan.Rules.Biomes[zone.Sea[kind].Biome].Ground || !(bare || rocks))
                             Check.Fail($"Seed {seed}: the tile ({x}, {y}) of the sea's kind {kind} is its water, with nothing in it but rock and finds in the shallows.");
                     }

@@ -292,7 +292,7 @@ public static partial class ObjectArt
     public static int ShapeAt(World world, ushort kind, int x, int y) =>
         Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number
         : kind == Tiles.MossThicket ? ThicketAt(x, y, world.GetState(TileLayer.Object, x, y))
-        : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
+        : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by

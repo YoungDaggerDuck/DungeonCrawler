@@ -9,4 +9,7 @@ public enum FindLies
 
     /// <summary>In the shallows, where feet go in to the shins.</summary>
     Shallows,
+
+    /// <summary>In a grotto (Game.Gen's Grottos): its chest, which is no line of the table, and whose squares are the grottos' own.</summary>
+    Grotto,
 }

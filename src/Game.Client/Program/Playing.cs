@@ -229,7 +229,8 @@ public sealed class Playing
     {
         // How far the window reaches from the player: half of it, and as far as the camera is off them (it lags, looks on at something, or makes room for a window), and a tile and a half for how much that changes in a frame.
         int scale = Camera.ScaleFor(width, height, Camera.ZoomSteps);
-        Scene.Shows(width / (2.0 * scale) + Math.Abs(Camera.X - Scene.PlayerX) + Math.Abs(Camera.LeadX) / scale + 24, height / (2.0 * scale) + Math.Abs(Camera.Y - Scene.PlayerY) + Math.Abs(Camera.LeadY) / scale + 24);
+        double across = width / (2.0 * scale) + Math.Abs(Camera.X - Scene.PlayerX) + Math.Abs(Camera.LeadX) / scale + 24, down = height / (2.0 * scale) + Math.Abs(Camera.Y - Scene.PlayerY) + Math.Abs(Camera.LeadY) / scale + 24;
+        Scene.Shows(across, down);
         // While a window is open, nothing is aimed at in the world, so the target is not marked.
         Scene.Build(Session, Ticker.Between, showTarget: Interface.Open == Open.None);
         foreach ((string name, double x, double y, double loudness, double rate) in CollectionsMarshal.AsSpan(Scene.Said)) Sound?.At(name, x, y, loudness, rate);
@@ -241,7 +242,7 @@ public sealed class Playing
         Gulls.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
         Gulls.AddTo(Scene.Movers);
         foreach ((double x, double y, double loudness, double rate) in CollectionsMarshal.AsSpan(Gulls.Cries)) Sound?.At(Cues.GullCries, x, y, loudness, rate);
-        Crabs.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
+        Crabs.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH, across, down);
         Crabs.AddTo(Scene.Movers);
         foreach ((double x, double y) in CollectionsMarshal.AsSpan(Crabs.Thrown)) Scene.ThrowSand(x, y);
         Camera.Follow(Scene.PlayerX + Scene.Looks.X, Scene.PlayerY + Scene.Looks.Y, frameSeconds);

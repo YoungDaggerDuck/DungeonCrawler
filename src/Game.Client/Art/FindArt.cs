@@ -37,7 +37,7 @@ public sealed class FindArt
     {
         ref PixelCanvas? made = ref shells[(violet ? 6 : 0) + frame];
         if (made != null) return made;
-        Drawing clam = (violet ? FindDrawings.VioletClam : FindDrawings.CoralClam)[frame];
+        Drawing clam = (violet ? FindDrawings.VioletClam : FindDrawings.CoralClam)[frame].Behind!;
         made = new PixelCanvas(clam.Width, clam.Height);
         for (int y = 0; y < clam.Height; y++)
             for (int x = 0; x < clam.Width; x++)

@@ -1,4 +1,5 @@
-// The finds of the shore, filmed in the real window (decision 0168), a scene each: the beach with its gulls and crabs, a letter and its cross on the map, the cross dug up and the captain's chest, what the sea has left, a clam and its pearl, a chest that sank, a fight with the gun, the harpoon, the whistle and the horn, and a walk in the dark with the jelly, the needle and the lamps.
+// The finds of the shore, filmed in the real window (decisions 0168 and 0169), a scene each: the beach with its gulls and crabs, a letter and its cross on the map, the cross dug at and the captain's chest opened, what the sea has left, struck to pieces, a clam and
+// its pearl, a grotto behind the beach with its chest, what one fights with, lamps and a jelly in the dark, and a chest at home that one puts one's things in.
 // In the suite it is thin and silent; made to be watched: SANDBOX_FILM=1, then tools/film.sh build/shots/shore/film finds.mp4.
 
 using Engine;
@@ -8,6 +9,7 @@ using Game.Content;
 using Game.Gen;
 using Game.Rendering;
 using Game.Sim;
+using Game.Ui;
 using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
 
@@ -70,6 +72,23 @@ public static class ShoreFilmTests
             h.For(then);
         }
 
+        // Strikes at a thing until it is gone.
+        void Strike(int tx, int ty)
+        {
+            ushort was = w.GetTile(TileLayer.Object, tx, ty);
+            h.PointAt(tx + 0.5, ty + 0.4).For(0.25).Button();
+            Check.That(h.Until(() => w.GetTile(TileLayer.Object, tx, ty) != was, 12), $"What lies at ({tx}, {ty}) comes to pieces.");
+            h.Button(false).For(0.7);
+        }
+
+        // Opens a chest, looks at what is in it, takes all of it and shuts it again.
+        void Opens(double looks)
+        {
+            h.RestPointer().For(0.4).Tap(Keys.E);
+            Check.That(h.Until(() => session.Chests.Shown, 3), "The chest is open, and its window with it.");
+            h.For(looks).Tap(Keys.R).For(1.1).Tap(Keys.E).For(0.9);
+        }
+
         if (Wanted("01"))
         {
             At(-116, 998, swept: false);
@@ -102,12 +121,13 @@ public static class ShoreFilmTests
             At(cx - 7, cy, swept: false);
             film.Scene("03-the-cross");
             h.For(0.5);
-            Go(h, cx - 1, cy);
-            for (int k = 0; k < Shore.Digs; k++) Use(0.35);
-            h.For(0.5);
-            Use(5.4);
-            Gather();
-            h.For(1);
+            h.Player.Bag.Put(0, new ItemStack(Items.StonePick, 1));
+            h.Hold(Items.StonePick);
+            Go(h, cx - 1, cy + 1);
+            h.PointAt(cx + 0.5, cy + 0.6).For(0.4).Button();
+            Check.That(h.Until(() => w.GetTile(TileLayer.Object, cx, cy) == Tiles.CaptainsChest, 12), "The captain's own chest comes up.");
+            h.Button(false).For(1);
+            Opens(3.2);
         }
         if (Wanted("04"))
         {
@@ -118,15 +138,15 @@ public static class ShoreFilmTests
             ShoreLooksTests.Put(w, x + 12, y - 1, Tiles.Driftlog);
             film.Scene("04-what-the-sea-has-left");
             h.For(0.5);
-            Go(h, x + 3, y);
-            Use(1.4);
-            Gather();
-            Go(h, x + 7, y);
-            Use(1.4);
-            Gather();
-            Go(h, x + 12, y);
-            Use(1.4);
-            Gather();
+            h.Player.Bag.Put(0, new ItemStack(Items.StonePick, 1));
+            h.Hold(Items.StonePick);
+            foreach (int far in (int[])[3, 7, 12])
+            {
+                Go(h, x + far, y);
+                Strike(x + far, y - 1);
+                Gather();
+            }
+            h.RestPointer().For(0.6);
         }
         if (Wanted("05"))
         {
@@ -145,15 +165,19 @@ public static class ShoreFilmTests
         }
         if (Wanted("06"))
         {
-            At(-105, 1003);
-            (int x, int y) = TileOf(h);
-            (int cx, int cy) = Shallow(x + 6, y + 1, 2);
-            w.SetTile(TileLayer.Object, cx, cy, Tiles.SunkenChest);
-            film.Scene("06-a-chest-that-sank");
-            h.For(0.6);
-            Go(h, cx, cy + 1);
+            (int hx, int hy) = TileOf(h);
+            Grotto g = session.Generation.Plan!.Grottos!.Nearest(hx, hy, 16, static g => !g.Shut && g.Pool) ?? throw new InvalidOperationException("There is no such grotto near.");
+            // From out on the beach, in at its mouth and to its chest.
+            (int bx, int by) = (g.Mouth.X, g.Mouth.Y);
+            At(bx, by, swept: false);
+            session.Generation.EnsureAround(g.Chest.X * TS, g.Chest.Y * TS);
+            List<(int X, int Y)> way = Hands.WayTo(w, TileOf(h), (a, b) => (a, b) == (g.Chest.X, g.Chest.Y + 1), furthest: 90) ?? throw new InvalidOperationException("One cannot walk to its chest.");
+            film.Scene("06-a-grotto");
+            h.For(1.2);
+            Check.That(h.Follow(way), "The player walks in to the chest.");
+            h.For(0.8);
+            Opens(3.2);
             h.For(0.4);
-            Use(5.2);
         }
         if (Wanted("07"))
         {
@@ -201,6 +225,23 @@ public static class ShoreFilmTests
             h.For(0.8);
             Go(h, x + 15, y);
             h.For(1.8);
+        }
+        if (Wanted("09"))
+        {
+            At(-105, 992);
+            (int x, int y) = TileOf(h);
+            for (int k = 0; k < Bag.Slots; k++) h.Player.Bag.Put(k, ItemStack.Empty);
+            (ushort Item, int Count)[] had = [(Items.Wood, 62), (Items.Stone, 88), (Items.Torch, 24), (Items.Pearl, 3), (Items.Driftwood, 17), (Items.CopperOre, 21), (Items.TinOre, 12), (Items.Moss, 9), (Items.Mushroom, 6)];
+            h.Player.Bag.Put(0, new ItemStack(Items.SeaChest, 1));
+            for (int k = 0; k < had.Length; k++) h.Player.Bag.Put(Bag.Hotbar + k, new ItemStack(had[k].Item, had[k].Count));
+            film.Scene("09-a-chest-of-ones-own");
+            h.For(0.6).Hold(Items.SeaChest).PointAt(x + 1.5, y + 0.4).For(0.5).Click().For(0.7);
+            Check.Equal(Tiles.SeaChest, w.GetTile(TileLayer.Object, x + 1, y), "The chest stands where it was put.");
+            h.RestPointer().For(0.3).Tap(Keys.E);
+            Check.That(h.Until(() => session.Chests.Shown, 3), "One's own chest opens too.");
+            h.For(1);
+            h.ClickAt(h.Layout.ChestButtons[(int)ChestButton.PutAll]).For(1.3).ClickAt(h.Layout.ChestButtons[(int)ChestButton.Sort]).For(1.3);
+            h.ClickAt(h.Layout.Slots[Bag.FirstChest + 2], shift: true).For(1).RestPointer().Tap(Keys.E).For(1);
         }
         film.Cut();
         Console.WriteLine($"    {film.Pictures} pictures of the finds");

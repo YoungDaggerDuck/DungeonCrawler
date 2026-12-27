@@ -95,7 +95,8 @@ public static class Items
     public static readonly ushort SeaLetter = (ushort)(FirstPot + Flowers.All.Length), FloatGreen = (ushort)(SeaLetter + 1), FloatAmber = (ushort)(SeaLetter + 2), FloatBlue = (ushort)(SeaLetter + 3), OldIron = (ushort)(SeaLetter + 4), Driftwood = (ushort)(SeaLetter + 5), Pearl = (ushort)(SeaLetter + 6),
         MoonPearl = (ushort)(SeaLetter + 7), CaptainsHat = (ushort)(SeaLetter + 8), Cutlass = (ushort)(SeaLetter + 9), Harpoon = (ushort)(SeaLetter + 10), CaptainsCompass = (ushort)(SeaLetter + 11), JellyJar = (ushort)(SeaLetter + 12), GullWhistle = (ushort)(SeaLetter + 13), CrabClaw = (ushort)(SeaLetter + 14),
         SeaChart = (ushort)(SeaLetter + 15), ShellHorn = (ushort)(SeaLetter + 16), PearlString = (ushort)(SeaLetter + 17), MoonPendant = (ushort)(SeaLetter + 18), LampGreen = (ushort)(SeaLetter + 19), LampAmber = (ushort)(SeaLetter + 20), LampBlue = (ushort)(SeaLetter + 21), DriftFloor = (ushort)(SeaLetter + 22),
-        CopperOre = (ushort)(SeaLetter + 23), TinOre = (ushort)(SeaLetter + 24), SilverOre = (ushort)(SeaLetter + 25), ShipBiscuit = (ushort)(SeaLetter + 26), PiratesGun = (ushort)(SeaLetter + 27), Bullets = (ushort)(SeaLetter + 28);
+        CopperOre = (ushort)(SeaLetter + 23), TinOre = (ushort)(SeaLetter + 24), SilverOre = (ushort)(SeaLetter + 25), ShipBiscuit = (ushort)(SeaLetter + 26), PiratesGun = (ushort)(SeaLetter + 27), Bullets = (ushort)(SeaLetter + 28),
+        SeaChest = (ushort)(SeaLetter + 29), CaptainsChest = (ushort)(SeaLetter + 30);
 
     public static readonly ItemKind[] All =
     [
@@ -242,6 +243,9 @@ public static class Items
         new() { Id = ShipBiscuit, Name = "ship-biscuit", Title = "Ship's biscuit", Plural = "Ship's biscuits", Stack = 20, Swing = 0.6, Drinks = 20, Worth = 10, Says = "Hard as a board, and keeps as long: two hearts back" },
         new() { Id = PiratesGun, Name = "pirates-gun", Title = "Pirate's gun", Stack = 1, Swing = 1.25, Shoots = "small-ball", Loads = "bullets", Worth = 400, Says = "Five small balls in a fan, for a bullet. Slow, and it knocks them back" },
         new() { Id = Bullets, Name = "bullets", Title = "Bullet", Worth = 3 },
+        // The chests themselves, taken home to put things in (decision 0169).
+        new() { Id = SeaChest, Name = "sea-chest", Title = "Chest", Places = "sea-chest", Stack = 20, Worth = 30 },
+        new() { Id = CaptainsChest, Name = "captains-chest", Title = "Captain's chest", Places = "captains-chest", Stack = 20, Worth = 200 },
     ];
 
     /// <summary>What belongs to the green book. They go to the end of the table with its line (ErrandLines.Agnete.cs), once they have their pictures.</summary>

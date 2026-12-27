@@ -13,7 +13,8 @@
 // of the hotbar (a number key over it), putting a lifted stack back, and taking what is lifted out to throw it
 // are below the table. The gear slots (Bag.cs) keep the same table, but take only what is worn there: a click
 // that would put anything else into one does nothing. Shift and a click puts a thing to wear into an empty
-// gear slot of its own, and takes what is worn back into the bag.
+// gear slot of its own, and takes what is worn back into the bag. While a chest is open its slots are numbered on from
+// the gear's and take part in every move here (Bag.Chest.cs).
 
 using Game.Content;
 
@@ -24,21 +25,21 @@ public sealed partial class Bag
     /// <summary>A click on a slot, by the left button or the right, as the table above says.</summary>
     public void Click(int slot, bool right)
     {
-        if (!IsSlot(slot)) return;
-        ItemStack here = slots[slot];
+        if (!Has(slot)) return;
+        ItemStack here = At(slot);
         if (!Fits(slot, Lifted)) return; // a gear slot takes only what is worn there
         if (Lifted.IsEmpty)
         {
             if (here.IsEmpty) return;
             int lift = right ? (here.Count + 1) / 2 : here.Count;
-            slots[slot] = here.With(here.Count - lift);
+            At(slot) = here.With(here.Count - lift);
             Lift(here.With(lift), slot);
             return;
         }
         if (here.IsEmpty)
         {
             int put = right ? 1 : Lifted.Count;
-            slots[slot] = Lifted.With(put);
+            At(slot) = Lifted.With(put);
             Lift(Lifted.With(Lifted.Count - put), LiftedFrom);
             return;
         }
@@ -48,36 +49,42 @@ public sealed partial class Bag
             if (room > 0)
             {
                 int put = Math.Min(room, right ? 1 : Lifted.Count);
-                slots[slot] = here.With(here.Count + put);
+                At(slot) = here.With(here.Count + put);
                 Lift(Lifted.With(Lifted.Count - put), LiftedFrom);
                 return;
             }
             if (right) return;
         }
         // Another kind, or the same kind with no room and the left button: the two change places.
-        slots[slot] = Lifted;
+        At(slot) = Lifted;
         Lift(here, slot);
     }
 
     /// <summary>
     /// Moves a stack from the hotbar into the rest of the bag, or from the rest of the bag into the hotbar:
     /// onto stacks of its kind first, in the order of the slots, then into the first empty slot. What does not
-    /// fit stays. With a stack lifted, it is a plain click of the left button.
+    /// fit stays. With a stack lifted, it is a plain click of the left button. While a chest is open it goes between the
+    /// chest and the bag instead, either way.
     /// </summary>
     public void QuickMove(int slot)
     {
-        if (!IsSlot(slot)) return;
+        if (!Has(slot)) return;
         if (!Lifted.IsEmpty)
         {
             Click(slot, false);
             return;
         }
-        ItemStack moving = slots[slot];
+        ItemStack moving = At(slot);
         if (moving.IsEmpty) return;
-        if (IsGear(slot))
+        if (IsGear(slot) || IsChest(slot))
         {
-            // Taken off: into the bag, as anything taken up goes.
-            slots[slot] = moving.With(Add(moving.Item, moving.Count));
+            // Taken off, or out of the chest: into the bag, as anything taken up goes.
+            At(slot) = moving.With(Add(moving.Item, moving.Count));
+            return;
+        }
+        if (AtChest)
+        {
+            slots[slot] = moving.With(PutIn(moving));
             return;
         }
         Wear wear = Items.Of(moving.Item).Wear;
@@ -115,9 +122,9 @@ public sealed partial class Bag
     /// <summary>Swaps a slot with a slot of the hotbar: a number key pressed with the pointer over a slot. Nothing while a stack is lifted.</summary>
     public void SwapWithHotbar(int slot, int hotbarSlot)
     {
-        if (!IsSlot(slot) || !IsHotbar(hotbarSlot) || slot == hotbarSlot || !Lifted.IsEmpty) return;
+        if (!Has(slot) || !IsHotbar(hotbarSlot) || slot == hotbarSlot || !Lifted.IsEmpty) return;
         if (!Fits(slot, slots[hotbarSlot])) return; // nothing goes into a gear slot that is not worn there
-        (slots[slot], slots[hotbarSlot]) = (slots[hotbarSlot], slots[slot]);
+        (At(slot), slots[hotbarSlot]) = (slots[hotbarSlot], At(slot));
     }
 
     /// <summary>
@@ -132,12 +139,12 @@ public sealed partial class Bag
         Lift(ItemStack.Empty, -1);
         if (lifted.IsEmpty) return ItemStack.Empty;
         int left = lifted.Count;
-        if (IsSlot(from) && Fits(from, lifted) && (slots[from].IsEmpty || slots[from].Item == lifted.Item))
+        if (Has(from) && Fits(from, lifted) && (At(from).IsEmpty || At(from).Item == lifted.Item))
         {
-            int has = slots[from].IsEmpty ? 0 : slots[from].Count, fits = Math.Min(left, (IsGear(from) ? 1 : lifted.Most) - has);
+            int has = At(from).IsEmpty ? 0 : At(from).Count, fits = Math.Min(left, (IsGear(from) ? 1 : lifted.Most) - has);
             if (fits > 0)
             {
-                slots[from] = lifted.With(has + fits);
+                At(from) = lifted.With(has + fits);
                 left -= fits;
             }
         }

@@ -44,6 +44,7 @@ public sealed partial class Scene
         AttachWaiting(session);
         AttachFlowers(session);
         AttachShore(session);
+        AttachChests(session);
         AttachTavern(session);
         AttachDare(session);
         AttachFriend(session);

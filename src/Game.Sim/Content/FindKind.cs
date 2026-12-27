@@ -25,9 +25,6 @@ public sealed record FindKind
     /// <summary>True for what the captain's compass points to (ItemKind.Points).</summary>
     public bool Sought { get; init; }
 
-    /// <summary>What it gives, by the name of a hoard (Hoards.cs). "" for what gives something of its own.</summary>
-    public string Hoard { get; init; } = "";
-
     /// <summary>How broad and how high it is seen, in art pixels, for whoever points at it.</summary>
     public required int Broad { get; init; }
     public required int High { get; init; }

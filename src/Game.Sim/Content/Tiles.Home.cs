@@ -7,10 +7,10 @@ namespace Game.Content;
 
 public static partial class Tiles
 {
-    public const ushort FishBowl = 259;
+    public const ushort FishBowl = 258;
 
     /// <summary>The first of eight: the flowers of the green book, each in its pot, in the order of the table of them (Flowers.cs, decision 0158).</summary>
-    public const ushort FirstPot = 260;
+    public const ushort FirstPot = 259;
 
     static TileKind[] HomeKinds() =>
     [

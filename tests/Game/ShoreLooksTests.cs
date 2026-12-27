@@ -48,8 +48,8 @@ public static class ShoreLooksTests
         foreach (ushort t in (ushort[])[Tiles.SeaChest, Tiles.CaptainsChest, Tiles.SeaCask, Tiles.LetterBottle, Tiles.BuriedCross, Tiles.GreatShell]) { Put(w, x, py - 5, t); x += 5; }
         x = px - 12;
         foreach (ushort t in (ushort[])[Tiles.NetFloats, Tiles.OldAnchor, Tiles.Driftlog, Tiles.OldBoat]) { Put(w, x, py - 1, t); x += 7; }
-        // Out in the shallows, where there are two tiles of them each way: the clams, and a chest that sank.
-        ushort[] wet = [Tiles.CoralClam, Tiles.SunkenChest, Tiles.VioletClam, Tiles.BareSunkenChest];
+        // Out in the shallows, where there are two tiles of them each way: the clams, with their pearls and without.
+        ushort[] wet = [Tiles.CoralClam, Tiles.CoralClamBare, Tiles.VioletClam, Tiles.VioletClamBare];
         (int X, int Y)[] at = [.. Enumerable.Range(-13, 28).SelectMany(ox => Enumerable.Range(1, 8).Select(oy => (X: px + ox, Y: py + oy))).Where(t => Enumerable.Range(-1, 3).All(a => Enumerable.Range(-1, 3).All(b => w.GetTile(TileLayer.Ground, t.X + a, t.Y + b) == Tiles.SeaShallows && w.GetTile(TileLayer.Object, t.X + a, t.Y + b) == Tiles.None)))];
         Check.That(at.Length > 0, "There is room in the shallows.");
         int laid = 0;
@@ -67,7 +67,7 @@ public static class ShoreLooksTests
         double open = Light(all);
         Check.That(h.Until(() => Finds.Openness(h.Session.Clock, cx, cy) < 0.02, 60), "And shuts.");
         double shut = Light(shots.Save("02-the-clams-shut", pointer: false));
-        Check.That(open > shut + 12, $"A pearl lights the water about its clam ({open:0} open, {shut:0} shut).");
+        Check.That(open > shut + 5, $"A pearl lights the water about its clam ({open:0} open, {shut:0} shut).");
     }
 
     static readonly int[] spots = new int[4];

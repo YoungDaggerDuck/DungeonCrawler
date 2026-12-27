@@ -127,7 +127,7 @@ public sealed partial class Herbal(GameSession session)
                 case Flower.QueensPetal when f.Act == FlowerAct.Ripe && f.For > 0.9: look.Offer(WildThing.Flower, which, f.X, f.Y, 22, 22, PickReach); break;
                 case Flower.CrabThrift when f.Act == FlowerAct.Rests && Before(f): look.Offer(WildThing.Flower, which, f.X, f.Y, 24, 30, PickReach + 3); break;
                 case Flower.EchoLily when f.Act is FlowerAct.Rests or FlowerAct.Listens or FlowerAct.Ripe:
-                    for (int k = 0; k < Lilies; k++) look.Offer(WildThing.Flower, which + 16 * k, f.X + LilyAt(k).X, f.Y + LilyAt(k).Y, 20, 32, 46);
+                    for (int k = 0; k < Lilies; k++) look.Offer(WildThing.Flower, which + 16 * k, f.X + LilyAt(k).X, f.Y + LilyAt(k).Y, 20, 32, 46, clicked: 84);
                     break;
                 case Flower.Rockheart when f.Act == FlowerAct.Ripe: look.Offer(WildThing.Flower, which, f.X, f.Y, 22, 24, PickReach + 4); break;
             }

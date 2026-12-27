@@ -9,11 +9,12 @@
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
-//   6  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
-//   7  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first six read nothing past their tile: Cell runs them. (Washed looks for the place of a find by the first five, worked out again.) Loose reads its four neighbours, as the first six
+//   6  Grottos  in the rock behind an island's beaches, small rooms with a chest in them (Grottos.cs, decision 0169)
+//   7  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
+//   8  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
+// The first seven read nothing past their tile: Cell runs them. (Grottos and Washed look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first seven
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
-// first six over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
+// first seven over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
 
 using Engine;
@@ -120,11 +121,12 @@ public static class ChunkGen
     public static Cell Cell(Plan plan, int x, int y)
     {
         Cell cell = Before(plan, x, y);
+        Grottos.Apply(plan, x, y, ref cell);
         Washed.Apply(plan, x, y, ref cell);
         return cell;
     }
 
-    /// <summary>The same without what the sea has brought: what Washed looks for a place by.</summary>
+    /// <summary>The same without grottos and what the sea has brought: what those look for a place by.</summary>
     internal static Cell Before(Plan plan, int x, int y)
     {
         var cell = new Cell { Biome = plan.Map.At(x, y) };

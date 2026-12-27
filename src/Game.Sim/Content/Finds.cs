@@ -1,31 +1,29 @@
-// What the sea has brought and what lies hidden at it (decision 0168; the owner, 27 December 2026: "Maybe some chests and other cool finds too!", and of the drawings of them: "This is fucking amazing and I love it! … Let's proceed with all"): the table, a line a kind.
+// What the sea has brought and what lies hidden at it (decisions 0168 and 0169; the owner, 27 December 2026: "Maybe some chests and other cool finds too!", of the drawings of them: "This is fucking amazing and I love it! … Let's proceed with all", and of the clams: "ultra rare!"): the table, a line a kind.
 //
-// The shore is told in squares (Game.Gen's Washed), each with one find on its sand or none, and one in its shallows or none: about one small thing every screen or two of beach, never two side by side; a chest is rare, and a boat, an anchor and a cross rarer. The numbers are
-// starting numbers, the owner's to judge by feel.
+// The shore is told in squares (Game.Gen's Washed), each with one find on its sand or none, and one in its shallows or none: about one small thing every screen or two of beach, never two side by side; a boat, an anchor and a cross are rare, and a clam rarer than any: a handful round a whole island. Chests are no finds of the sand: they stand in grottos (Game.Gen's
+// Grottos) and lie under crosses. The numbers are starting numbers, the owner's to judge by feel.
 
 namespace Game.Content;
 
 public static class Finds
 {
     /// <summary>How many squares of a hundred that have room for one have a find on their sand, and how many one in their shallows.</summary>
-    public const int OnSand = 62, InShallows = 36;
+    public const int OnSand = 62, InShallows = 2;
 
     public static readonly FindKind[] All =
     [
         // On the sand: along the water what it has left lately, farther up what has lain there for longer, or was put there.
-        new() { Name = "driftwood", Tile = "driftlog", Wide = 3, Share = 23, From = 2, To = 9, ComesAgain = true, Hoard = "driftwood", Broad = 58, High = 24 },
-        new() { Name = "cask", Tile = "sea-cask", Share = 20, From = 1.5, To = 8, ComesAgain = true, Hoard = "cask", Broad = 20, High = 28 },
+        new() { Name = "driftwood", Tile = "driftlog", Wide = 3, Share = 25, From = 2, To = 9, ComesAgain = true, Broad = 58, High = 24 },
+        new() { Name = "cask", Tile = "sea-cask", Share = 22, From = 1.5, To = 8, ComesAgain = true, Broad = 20, High = 28 },
         new() { Name = "great-shell", Tile = "great-shell", Share = 9, From = 1.5, To = 5, ComesAgain = true, Broad = 24, High = 18 },
-        new() { Name = "net", Tile = "net-floats", Wide = 2, Share = 14, From = 1.5, To = 7, ComesAgain = true, Hoard = "net", Broad = 38, High = 26 },
+        new() { Name = "net", Tile = "net-floats", Wide = 2, Share = 15, From = 1.5, To = 7, ComesAgain = true, Broad = 38, High = 26 },
         new() { Name = "letter", Tile = "letter-bottle", Share = 12, From = 1.2, To = 4, ComesAgain = true, Sought = true, Broad = 26, High = 16 },
-        new() { Name = "sea-chest", Tile = "sea-chest", Share = 6, From = 3.5, To = 40, Sought = true, Hoard = "sea-chest", Broad = 26, High = 26 },
-        new() { Name = "anchor", Tile = "old-anchor", Share = 5, From = 2, To = 14, Hoard = "anchor", Broad = 34, High = 42 },
-        new() { Name = "old-boat", Tile = "old-boat", Wide = 4, Share = 5, From = 2.5, To = 14, Hoard = "old-boat", Broad = 64, High = 32 },
+        new() { Name = "anchor", Tile = "old-anchor", Share = 5, From = 2, To = 14, Broad = 34, High = 42 },
+        new() { Name = "old-boat", Tile = "old-boat", Wide = 4, Share = 6, From = 2.5, To = 14, Broad = 64, High = 32 },
         new() { Name = "cross", Tile = "buried-cross", Share = 6, From = 4.5, To = 40, Sought = true, Broad = 28, High = 30 },
         // In the shallows.
-        new() { Name = "coral-clam", Tile = "coral-clam", Lies = FindLies.Shallows, Share = 74, From = 2, To = 9, Broad = 28, High = 34 },
-        new() { Name = "violet-clam", Tile = "violet-clam", Lies = FindLies.Shallows, Share = 14, From = 4, To = 14, Broad = 28, High = 34 },
-        new() { Name = "sunken-chest", Tile = "sunken-chest", Lies = FindLies.Shallows, Share = 12, From = 3, To = 12, Sought = true, Hoard = "sea-chest", Broad = 26, High = 26 },
+        new() { Name = "coral-clam", Tile = "coral-clam", Lies = FindLies.Shallows, Share = 72, From = 2, To = 9, Broad = 28, High = 34 },
+        new() { Name = "violet-clam", Tile = "violet-clam", Lies = FindLies.Shallows, Share = 28, From = 4, To = 14, Broad = 28, High = 34 },
     ];
 
     static readonly Dictionary<string, FindKind> byName = All.ToDictionary(k => k.Name), byTile = All.ToDictionary(k => k.Tile);

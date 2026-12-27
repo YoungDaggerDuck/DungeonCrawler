@@ -81,22 +81,6 @@ public static class LivelyPlacesTests
     }
 
     [Test]
-    public static void TheCampsChestGivesWhatItHolds()
-    {
-        var play = new Play(new TextMap("..........", "..........", ".........."));
-        play.World.SetTile(TileLayer.Object, 6, 1, Tiles.CampChest);
-        play.Stand(4.9, 1.5).PointAt(6, 1).Use();
-        Check.That(play.StepUntil(() => play.World.GetTile(TileLayer.Object, 6, 1) == Tiles.CampChestOpen, 3), "A blow opens the chest.");
-        play.Use(false);
-        play.StepUntil(() => false, 2);
-        foreach ((string item, int count) in Tiles.Of(Tiles.CampChest).Holds)
-        {
-            ushort id = Items.Named(item)!.Id;
-            Check.Equal(count, play.Player.Bag.CountOf(id) + play.Session.Drops.All.Where(d => d.Item == id).Sum(d => d.Count), $"It gives {count} of {item}, once.");
-        }
-    }
-
-    [Test]
     public static void AFrameOfTheSeaIsCheapAndMakesNothing()
     {
         (GameSession s, Laid beach) = At("beach");

@@ -55,15 +55,15 @@ def barnacles(v, places):
 MAHOGANY = ramp("#2a1420", "#46202c", "#6a2f36", "#8d4440", "#b06050", "#cf8768", "#e8b48c")
 
 
-def chest(open_=False, bare=False, swing=None, captain=False):
-    """1. A sea chest that has lain long: half in the sand, weed over its lid, a brass lock. Open, one sees into it. `swing`: on its way there, its lid turned up by so many degrees. The captain's own, from under a cross, is of red wood, all its bands of brass, and dry."""
+def chest(open_=False, bare=False, swing=None, captain=False, clean=False):
+    """1. A sea chest that has lain long: half in the sand, weed over its lid, a brass lock. Open, one sees into it. `swing`: on its way there, its lid turned up by so many degrees. The captain's own, from under a cross, is of red wood, all its bands of brass, and dry. `clean`: as it stands on a floor at home, with no sand about it and no weed."""
     WALNUT, IRON = (MAHOGANY, BRASS) if captain else (globals()["WALNUT"], globals()["IRON"])
     v = Vox(34, 26, 24, front=6)
     v.add(v.box(-10, 10, -11, 0, 0, 5.2), WALNUT, tone=0.2, tex=wood("x", 3, 3))
     if swing is not None:
         v.cut(v.box(-8.6, 8.6, -9.6, -1.4, 1.4, 6.0)); v.add(v.box(-8.6, 8.6, -9.6, -1.4, 0, 1.4), WALNUT, tone=-2.4)
         heap = 2.4 + 2.6 * np.clip(1 - (v.X / 8.4) ** 2, 0, 1) * np.clip(1 - ((v.Y + 5.5) / 4.6) ** 2, 0, 1) + 1.4 * (field(v.X + 30, v.Y + 30 + 0 * v.Z, 2.2, 8) - 0.5)
-        v.add((np.abs(v.X) < 8.6) & (v.Y > -9.6) & (v.Y < -1.4) & (v.Z > 1.0) & (v.Z < heap), BRASS, tone=0.4, tex=lambda x, y, z, top: np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 4) > 0.62, 1.2, np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 9) < 0.28, -1.5, 0)))
+        if not bare: v.add((np.abs(v.X) < 8.6) & (v.Y > -9.6) & (v.Y < -1.4) & (v.Z > 1.0) & (v.Z < heap), BRASS, tone=0.4, tex=lambda x, y, z, top: np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 4) > 0.62, 1.2, np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 9) < 0.28, -1.5, 0)))
         a = math.radians(swing); Y, Z = v.Y + 11.2, v.Z - 5.4; y, z = Y * math.cos(a) + Z * math.sin(a) - 11.2, -Y * math.sin(a) + Z * math.cos(a) + 5.4                                        # where a cube of the lid is while it is shut
         lid = 6.0 + 4.4 * np.sqrt(np.clip(1 - ((y + 5.5) / 6.3) ** 2, 0, 1)); hollow = (np.abs(v.X) < 9.2) & (y > -10.2) & (y < -0.9) & (z < lid - 1.5); on = (y > -11.6) & (y < 0.6) & (z > 5.2) & (z < lid) & ~hollow
         v.add((np.abs(v.X) < 10.6) & on, WALNUT, soft=1.0, tone=0.5, tex=wood("x", 4, 5)); v.add((np.abs(v.X) < 9.6) & (y > -10.6) & (y < -0.5) & (z > 5.2) & (z < lid - 0.9) & ~hollow, WALNUT, soft=1.0, tone=-1.4)
@@ -78,8 +78,8 @@ def chest(open_=False, bare=False, swing=None, captain=False):
         for x in (-8, 6): v.add((v.X > x) & (v.X < x + 2) & (v.Y > -12.2) & (v.Y < 1.0) & (v.Z < lid + 0.7), IRON, tone=0.8)
         v.add(v.box(-1.7, 1.7, 0, 1.6, 3.4, 7.2), BRASS, tone=0.9)
         if captain: v.add(v.ball(0, 1.6, 6.2, 1.2, 1.0, 1.1), GEM, soft=0.9, tone=0.6)
-        else: strands(v, [[(-11, 1, 0.8), (-9.5, 0.5, 5.8), (-6, -4, 10.6), (-4, -9, 9.0)], [(-10.5, -2, 5.5), (-7.5, -5.5, 10.6), (-6.5, -9.5, 8.6)], [(-7.2, 1.2, 1.0), (-7.0, 0.8, 5.0), (-5.0, -1.5, 9.4)]])
-        if not captain: barnacles(v, [(9.4, 0.8, 4.2), (7.6, 1.2, 2.6), (10.6, -2.0, 6.6)])
+        elif not clean: strands(v, [[(-11, 1, 0.8), (-9.5, 0.5, 5.8), (-6, -4, 10.6), (-4, -9, 9.0)], [(-10.5, -2, 5.5), (-7.5, -5.5, 10.6), (-6.5, -9.5, 8.6)], [(-7.2, 1.2, 1.0), (-7.0, 0.8, 5.0), (-5.0, -1.5, 9.4)]])
+        if not captain and not clean: barnacles(v, [(9.4, 0.8, 4.2), (7.6, 1.2, 2.6), (10.6, -2.0, 6.6)])
     else:
         v.cut(v.box(-8.6, 8.6, -9.6, -1.4, 1.4, 6.0)); v.add(v.box(-8.6, 8.6, -9.6, -1.4, 0, 1.4), WALNUT, tone=-2.4)
         back = (np.abs(v.X) < 10.5) & (v.Y < -10.4) & (v.Y > -12.8 - 2.4 * np.sqrt(np.clip(1 - ((v.Z - 11.2) / 6.2) ** 2, 0, 1))) & (v.Z > 5.2) & (v.Z < 17.4)
@@ -92,8 +92,21 @@ def chest(open_=False, bare=False, swing=None, captain=False):
             heap = 2.4 + 2.6 * np.clip(1 - (v.X / 8.4) ** 2, 0, 1) * np.clip(1 - ((v.Y + 5.5) / 4.6) ** 2, 0, 1) + 1.4 * (field(v.X + 30, v.Y + 30 + 0 * v.Z, 2.2, 8) - 0.5)
             v.add((np.abs(v.X) < 8.6) & (v.Y > -9.6) & (v.Y < -1.4) & (v.Z > 1.0) & (v.Z < heap), BRASS, tone=0.9, tex=lambda x, y, z, top: np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 4) > 0.62, 1.2, np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 9) < 0.28, -1.5, 0)))
             v.add(v.ball(-4.2, -4.6, 5.2, 1.7, 1.5, 1.4), GEM, soft=0.9, tone=0.6); v.add(v.ball(3.6, -6.8, 5.2, 1.4, 1.3, 1.3), PEARL, soft=0.9, tone=0.5); v.add(v.ball(5.2, -3.2, 4.4, 1.3, 1.2, 1.2), PEARL, soft=0.9, tone=0.4)
-    drift(v, -9, 1.4, 6.2, 3.0, 3.2, 1); drift(v, 8.6, 1.6, 7.0, 2.8, 2.4, 2); drift(v, 11, -6, 2.8, 5.0, 2.2, 3)
+    if not clean: drift(v, -9, 1.4, 6.2, 3.0, 3.2, 1); drift(v, 8.6, 1.6, 7.0, 2.8, 2.4, 2); drift(v, 11, -6, 2.8, 5.0, 2.2, 3)
     return made(v)
+
+
+def little_chest(captain=False):
+    """The same as it lies in a slot of the bag, sixteen pixels each way: {(row, column): colour}."""
+    wood_, bands = (MAHOGANY, BRASS) if captain else (WALNUT, IRON); v = Vox(20, 18, 18, front=4)
+    v.add(v.box(-6.5, 6.5, -7.6, 0, 0, 3.9), wood_, tone=0.2, tex=wood("x", 3, 3)); lid = 4.6 + 3.0 * np.sqrt(np.clip(1 - ((v.Y + 3.8) / 4.4) ** 2, 0, 1))
+    v.add((np.abs(v.X) < 7.0) & (v.Y > -8.0) & (v.Y < 0.6) & (v.Z > 3.9) & (v.Z < lid), wood_, soft=1.0, tone=0.7, tex=wood("x", 4, 5))
+    for x in (-5.2, 3.3): v.add((v.X > x) & (v.X < x + 1.9) & (v.Y > -8.4) & (v.Y < 1.0) & (v.Z < lid + 0.6), bands, tone=0.9)
+    v.add(v.box(-1.4, 1.4, 0, 1.4, 2.4, 5.4), BRASS, tone=0.9)
+    if captain: v.add(v.ball(0, 1.4, 4.4, 0.9, 0.8, 0.9), GEM, soft=0.9, tone=0.8)
+    s = v.sheet(); ys, xs = np.nonzero(s.on); y0, x0 = ys.min(), xs.min(); high, wide = ys.max() + 1 - y0, xs.max() + 1 - x0
+    def lifted(c): dark = 46 - float(np.dot(c, (0.30, 0.59, 0.11))); return c + dark if dark > 0 else c                              # nothing has an outline of ink
+    return {(int(y - y0 + (16 - high + 1) // 2), int(x - x0 + (16 - wide) // 2)): lifted(s.rgb[y, x]) for y, x in zip(ys, xs)}
 
 
 def cask():
@@ -159,16 +172,19 @@ def pit(k):
     s.cast = None; s.heaps = [(-rx * 0.55, 0.4, 6.0 + k, 2.4 + 0.3 * k, 1.8 + 0.9 * k, 50 + k), (rx * 0.62, 0.6, 6.6 + k, 2.8 + 0.4 * k, 2.2 + 1.0 * k, 60 + k), (0.4, 1.4, 5 + k, 1.8 + 0.2 * k, 1.0 + 0.5 * k, 70 + k)]; return s
 
 
-def cross(dug=False):
-    """4. Where something is buried: two sticks laid crosswise in the sand, and one that stands with a rag on it. Dug up: the hole, and the chest in it."""
+def cross():
+    """4. Where something is buried: two sticks laid crosswise in the sand. They lie flat, and one walks over them (the owner, 27 December 2026: "player should always walk 'on top' of the x"); its flag stands beside them (flag)."""
     v = Vox(44, 26, 26, front=8)
-    if not dug:
-        for a, b in (((-9, -8.5, 1.0), (9.5, 2.2, 1.2)), ((-9.0, 2.8, 1.0), (9.0, -9.2, 2.6))): v.add(v.tube([(*a, 1.8), (*b, 1.4)]), BLEACH, soft=0.7, tone=0.5, tex=lambda x, y, z, top: np.where(field(x * 0.4 + 40, y * 1.6 + 40, 1.8, 5) < 0.36, -1.0, 0))
-        v.add(v.tube([(-1.2, -4.4, 3.4), (1.6, -2.6, 3.6)], 1.3), ROPE, soft=0.6, tone=0.2); v.add(v.tube([(1.4, -4.6, 3.4), (-0.9, -2.4, 3.4)], 1.2), ROPE, soft=0.6, tone=-0.6)
-        v.add(v.tube([(-13, -9, 0), (-12.2, -9.6, 10), (-12.8, -9.8, 20)], 1.15), BLEACH, soft=0.6, tone=0.0); w = 0.9 * np.sin(v.X * 0.9)
-        v.add((v.X > -12.6) & (v.X < -4.4) & (np.abs(v.Y + 9.4 + 0.5 * w) < 0.8) & (v.Z > 12.2 + 0.36 * (v.X + 12) + 0.5 * w) & (v.Z < 18.4 - 0.12 * (v.X + 12) + 0.5 * w), ramp("#6e1f2c", "#97303a", "#c0484a", "#dc6c60", "#f0957e", "#fbc0a4", "#ffe4d0"), tone=0.3, tex=lambda x, y, z, top: 0.5 * np.sin(x * 0.9 + 0.6))
-        drift(v, -12.8, -8.4, 3.4, 2.0, 1.6, 8)
+    for a, b in (((-9, -8.5, 1.0), (9.5, 2.2, 1.2)), ((-9.0, 2.8, 1.0), (9.0, -9.2, 2.6))): v.add(v.tube([(*a, 1.8), (*b, 1.4)]), BLEACH, soft=0.7, tone=0.5, tex=lambda x, y, z, top: np.where(field(x * 0.4 + 40, y * 1.6 + 40, 1.8, 5) < 0.36, -1.0, 0))
+    v.add(v.tube([(-1.2, -4.4, 3.4), (1.6, -2.6, 3.6)], 1.3), ROPE, soft=0.6, tone=0.2); v.add(v.tube([(1.4, -4.6, 3.4), (-0.9, -2.4, 3.4)], 1.2), ROPE, soft=0.6, tone=-0.6)
     return made(v)
+
+
+def flag():
+    """And the one that stands: a pole with a red rag on it, at the front of its tile, so that whoever stands on the cross stands behind it."""
+    v = Vox(44, 26, 26, front=8); v.add(v.tube([(-13, -1.8, 0), (-12.2, -2.4, 10), (-12.8, -2.6, 20)], 1.15), BLEACH, soft=0.6, tone=0.0); w = 0.9 * np.sin(v.X * 0.9)
+    v.add((v.X > -12.6) & (v.X < -4.4) & (np.abs(v.Y + 2.2 + 0.5 * w) < 0.8) & (v.Z > 12.2 + 0.36 * (v.X + 12) + 0.5 * w) & (v.Z < 18.4 - 0.12 * (v.X + 12) + 0.5 * w), ramp("#6e1f2c", "#97303a", "#c0484a", "#dc6c60", "#f0957e", "#fbc0a4", "#ffe4d0"), tone=0.3, tex=lambda x, y, z, top: 0.5 * np.sin(x * 0.9 + 0.6))
+    drift(v, -12.8, -1.2, 3.4, 2.0, 1.6, 8); return made(v)
 
 
 P0 = ramp("#8580c4", "#a89fe0", "#ccbcf2", "#eed4f2", "#ffeaf0", "#fffaf4", "#ffffff"); P1 = ramp("#6aa6c8", "#8accd6", "#b0eadf", "#d2fbe8", "#ecfff2", "#fbfff8", "#ffffff"); P2 = ramp("#bf78b2", "#e098c4", "#f8b6d2", "#ffd0dc", "#ffe6e8", "#fff8f4", "#ffffff")
@@ -215,6 +231,20 @@ def clam(look='coral', open_=1.0, pearl=True, A=12.4, B=6.6, ribs=7, hz=6.2, dee
 
 
 SPARKS=(((255,255,255),(255,150,214)),((255,255,255),(255,214,96)),((255,255,255),(150,240,255)),((255,255,255),(206,160,255)))
+WATER = np.array([112, 196, 186], F)                                                # what the shallows make of a thing that lies deep in them
+
+
+def waded(s, d=8.6):
+    """A thing in the shallows in two: what of it is above the water, d high, and what is under it, as one sees that from above: the deeper the more it is the water's own colour. (Which is which goes by how high each pixel lies.)"""
+    import copy
+    z = s.near - (np.arange(s.on.shape[0])[:, None] - s.oy + 0.5); under = s.on & (z < d); a, b = copy.copy(s), copy.copy(s); a.on, b.on = s.on & ~under, under; a.rgb = s.rgb.copy(); deep = np.clip((d - z) / d, 0, 1)[..., None]; k = 0.10 + 0.40 * deep
+    b.rgb = (s.rgb * np.array([0.74, 0.78, 0.92], F) + np.array([16, 26, 38], F)) * (1 - k) + WATER * k; b.rgb = np.clip(b.rgb, 0, 255)
+    for i in range(s.on.shape[1]):                                                                                # where it comes out of the water: a pale line on the water before it
+        js = np.nonzero(a.on[:, i])[0]
+        if len(js) and js[-1] + 1 < s.on.shape[0] and (under[js[-1] + 1, i] or not s.on[js[-1] + 1, i]): b.on[js[-1] + 1, i] = True; b.rgb[js[-1] + 1, i] = (222, 246, 238)
+    a.cast = b.cast = None; return a, b
+
+
 def star(img,x,y,n,core,arm,much):
     x,y=int(round(x)),int(round(y))
     for d in range(-n,n+1):

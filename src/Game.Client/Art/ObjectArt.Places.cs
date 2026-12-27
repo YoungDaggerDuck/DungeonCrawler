@@ -8,7 +8,7 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfCamp(ushort kind) => kind is >= Tiles.Tent and <= Tiles.CampChestOpen;
+    static bool OfCamp(ushort kind) => kind is >= Tiles.Tent and <= Tiles.Campfire;
 
     static Picture CampPicture(ushort kind, int frame)
     {
@@ -16,9 +16,7 @@ public static partial class ObjectArt
         Drawing drawing = kind switch
         {
             Tiles.Tent => PlaceDrawings.Tent,
-            Tiles.Campfire => PlaceDrawings.Campfire[frame % PlaceDrawings.Campfire.Length],
-            Tiles.CampChest => PlaceDrawings.Chest,
-            _ => PlaceDrawings.ChestOpen,
+            _ => PlaceDrawings.Campfire[frame % PlaceDrawings.Campfire.Length],
         };
         PixelCanvas colour = drawing.Colour();
         return new Picture(colour, drawing.OriginX, drawing.OriginY, drawing.Shining()) { Cast = kind == Tiles.Campfire ? null : Cast(colour, 0, SandShade) };

@@ -901,7 +901,7 @@ public sealed partial class WorldRenderer : IDisposable
             int step = (int)((Math.Floor(clock / SwayStep) + Hash.Below(x, y, 0xC404, 4)) % 4);
             frame = sway ? (step == 3 ? 1 : step) : 1;
         }
-        else if (Tiles.IsClam(kind) || kind == Tiles.BareSunkenChest) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
+        else if (Tiles.IsClam(kind)) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
         else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
         return ObjectArt.PictureAt(kind, x, y, frame);
     }

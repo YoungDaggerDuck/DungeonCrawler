@@ -26,6 +26,8 @@ public sealed partial class Shore
     {
         (int sx, int sy) = Washed.SquareOf(x, y);
         int times = taken.TryGetValue((sx, sy, kind.Lies), out ShoreTaken? before) ? before.Times : 0;
+        // (What stands somewhere else, a cask in a grotto, is not what its square has.)
+        if (s.Generation.Plan?.Washed is { } washed && ((before == null ? washed.In(sx, sy, kind.Lies) : washed.Again(sx, sy, times)) is not { } its || (its.X, its.Y) != (x, y))) return;
         taken[(sx, sy, kind.Lies)] = new ShoreTaken(sx, sy, kind.Lies, kind.ComesAgain ? s.TickNo : -1, times);
     }
 

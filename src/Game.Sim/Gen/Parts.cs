@@ -100,6 +100,9 @@ public static class Parts
     /// <summary>What the sea has washed up (Washed.cs, decision 0168): which squares of the shore have a find on their sand, and which one in their shallows; of which kind; where in the square; and what comes in its stead once it was taken.</summary>
     public static readonly int WashedUp = Hash.Text("washed.up"), WashedOut = Hash.Text("washed.out"), WashedKind = Hash.Text("washed.kind"), WashedWhere = Hash.Text("washed.where"), WashedAgain = Hash.Text("washed.again");
 
+    /// <summary>The grottos' (Grottos.cs, decision 0169): which squares of the shore have one, where in the square and how it is dug, and the unevenness of its walls.</summary>
+    public static readonly int GrottoSquares = Hash.Text("grotto.squares"), GrottoWhere = Hash.Text("grotto.where"), GrottoShape = Hash.Text("grotto.shape");
+
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
         [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys), ("island", Island)];
@@ -112,5 +115,6 @@ public static class Parts
          ("island rock", IslandRock, 2), ("island stacks", IslandStacks, 1), ("island stacks broad", IslandStacksBroad, 1),
          ("vale gates", ValeGates, 1), ("vale squares", ValeSquares, 1), ("vale begins x", ValeBeginsX, 1), ("vale begins y", ValeBeginsY, 1), ("vale way", ValeWay, 1), ("vale length", ValeLength, 1),
          ("vale to sea", ValeToSea, 1), ("vale turns", ValeTurns, 1), ("vale broad", ValeBroad, 1), ("vale worn", ValeWorn, 1), ("vale strewn", ValeStrewn, 1),
-         ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1)];
+         ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1),
+         ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1)];
 }

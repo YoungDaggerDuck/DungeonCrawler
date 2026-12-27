@@ -61,6 +61,8 @@ public static class Recipes
         new() { Id = 35, Name = "moon-pendant", Makes = "moon-pendant", Needs = [("moon-pearl", 1), ("old-iron", 2)], Station = "workbench" },
         // Of iron while there is no lead; of ore, once something melts it (the owner: "these can be crafted from som ores in the future too").
         new() { Id = 36, Name = "bullets", Makes = "bullets", Count = 8, Needs = [("old-iron", 1)], Station = "workbench" },
+        // Something to put it all in (decision 0169).
+        new() { Id = 37, Name = "chest", Makes = "sea-chest", Needs = [("wood", 12)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

@@ -81,7 +81,8 @@ public static class SpawnCostTests
         (beats, slowest, mean) = Measure(o, 600);
         Console.WriteLine($"  spawning: {beats} beats just after an opening ({plannedAtOpening} plots planned at opening, {o.Generation.Plan.Plots.Planned} after); " +
             $"the slowest beat's tick {slowest:0.00} ms, other ticks {mean:0.000} ms on the mean");
-        Check.That(plannedAtOpening > 0 && o.Generation.Plan.Plots.Planned == plannedAtOpening, "The plots a structure's line asks of are planned as the world opens, and none in a beat.");
+        Check.That(plannedAtOpening > 0, "Plots are planned as the world opens.");
+        Check.Equal(plannedAtOpening, o.Generation.Plan.Plots.Planned - o.Generation.PlannedAhead, "The plots a structure's line asks of are planned as the world opens, and none in a beat: what more there are, the world's making planned ahead.");
 
         // Which structure a tile is in, asked again of a plot planned, makes nothing.
         Plan p = o.Generation.Plan;

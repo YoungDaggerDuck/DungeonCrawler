@@ -8,21 +8,21 @@ namespace Game.Content;
 
 public static partial class Tiles
 {
-    public const ushort TavernGrass = 230, TavernEarth = 231, TavernRoom = 232, TavernWall1 = 233, TavernWall2 = 234;
+    public const ushort TavernGrass = 229, TavernEarth = 230, TavernRoom = 231, TavernWall1 = 232, TavernWall2 = 233;
 
     /// <summary>What is laid on the ground: the stones of the court and the way (more than one kind can count), and the floors of the house.</summary>
-    public const ushort TavernPath1 = 235, TavernPath2 = 236, TavernBoards = 237;
+    public const ushort TavernPath1 = 234, TavernPath2 = 235, TavernBoards = 236;
 
     /// <summary>What stands there, by its state: what stops feet, what does not, what has a candle on it, a stand of candles, and the other tiles of a broad thing.</summary>
-    public const ushort TavernThing = 238, TavernBit = 239, TavernCandle = 240, TavernBright = 241, TavernSide = 242;
+    public const ushort TavernThing = 237, TavernBit = 238, TavernCandle = 239, TavernBright = 240, TavernSide = 241;
 
-    public const ushort AmberTree = 243, TavernBush = 244;
+    public const ushort AmberTree = 242, TavernBush = 243;
 
     // What moves, shines or can be used.
-    public const ushort TavernHearth = 245, TavernMole = 246, TavernStove = 247, TavernTub = 248, TavernLute = 249, TavernBed = 250, TavernFire = 251, TavernDonkey = 252, TavernSign = 253, TavernMaple = 254, TavernStall = 255, TavernLamp = 256, TavernLampLit = 257;
+    public const ushort TavernHearth = 244, TavernMole = 245, TavernStove = 246, TavernTub = 247, TavernLute = 248, TavernBed = 249, TavernFire = 250, TavernDonkey = 251, TavernSign = 252, TavernMaple = 253, TavernStall = 254, TavernLamp = 255, TavernLampLit = 256;
 
     /// <summary>The one table in the dark end of the hall, whose candle burns blue.</summary>
-    public const ushort TavernCold = 258;
+    public const ushort TavernCold = 257;
 
     static TileKind[] TavernKinds() =>
     [

@@ -1,4 +1,5 @@
-// What a hoard gives as it is opened (Shore.cs is the hub; decision 0168; the table is Hoards.cs): one treasure that nobody has been dealt yet, while there is any, and round it the lines it always has and some of the rest, by the session's chance. Where a treasure is owed and all have been had, it is pearls instead.
+// What a hoard holds, drawn as it is opened or broken open (Shore.cs is the hub; decisions 0168 and 0169; the table is Hoards.cs): one treasure that nobody has been dealt yet, while there is any, what goes with it, then some of each group and the lines it always has, by the session's chance. Where a treasure is owed and all have been had, it is a chart or a
+// pearl instead. A chest has it all in its slots (Chests.cs); out of anything else it flies.
 
 using Engine;
 using Game.Content;
@@ -36,11 +37,15 @@ public sealed partial class Shore
     const double FliesLeast = 15, FliesMost = 29, FliesUp = 118, LiesFor = 1.1;
     const int CoinHeaps = 5;
 
-    // Everything a hoard holds but its treasure jumps out from a place, and `more` with it.
-    void Spills(Hoard hoard, double x, double y, (ushort Item, int Count)? more = null)
+    /// <summary>All that is in a hoard, in the order it lies in a chest: the treasure first and what it is loaded with, coins last. The treasure is dealt out by this.</summary>
+    internal List<(ushort Item, int Count)> Draws(Hoard hoard)
     {
-        var out_ = new List<(ushort Item, int Count)>();
-        foreach (HoardLine line in hoard.Sure) out_.Add((Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up)));
+        var all = new List<(ushort Item, int Count)>();
+        if (Deals(hoard) is { } treasure)
+        {
+            all.Add((treasure, 1));
+            if (Items.Named(Items.Of(treasure).Loads) is { } load) all.Add((load.Id, FoundLoads));
+        }
         foreach (HoardShare share in hoard.Some)
         {
             var left = new List<HoardLine>(share.Of);
@@ -48,26 +53,25 @@ public sealed partial class Shore
             {
                 int at = s.Random.Below(left.Sum(l => l.Weight)), k = 0;
                 while ((at -= left[k].Weight) >= 0) k++;
-                out_.Add((Items.Named(left[k].Item)!.Id, Luck.Count(s.Random, left[k].Least, left[k].Up)));
+                all.Add((Items.Named(left[k].Item)!.Id, Luck.Count(s.Random, left[k].Least, left[k].Up)));
                 left.RemoveAt(k);
             }
         }
-        if (more is { } m) out_.Add(m);
-        // Coins fly out in handfuls.
-        for (int k = out_.Count - 1; k >= 0; k--)
-        {
-            (ushort item, int count) = out_[k];
-            int heaps = item == Items.Coin ? Math.Min(CoinHeaps, count) : 1;
-            if (heaps < 2) continue;
-            out_.RemoveAt(k);
-            for (int n = 0; n < heaps; n++) out_.Insert(Math.Min(k + 2 * n, out_.Count), (item, count / heaps + (n < count % heaps ? 1 : 0)));
-        }
-        Flings(out_, x, y);
+        foreach (HoardLine line in hoard.Sure) all.Add((Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up)));
+        return all;
     }
 
-    // Each a way of its own: all round from a place that is free; out of what stands there, to the side whoever opened it is on, so that they need not go round it for what fell behind.
+    // Thrown out of what it was in, each thing a way of its own: all round from a place that is free; out of what stands there, to the side whoever struck it is on, so that they need not go round it for what fell behind. Coins fly in handfuls.
     void Flings(List<(ushort Item, int Count)> things, double x, double y)
     {
+        for (int k = things.Count - 1; k >= 0; k--)
+        {
+            (ushort item, int count) = things[k];
+            int heaps = item == Items.Coin ? Math.Min(CoinHeaps, count) : 1;
+            if (heaps < 2) continue;
+            things.RemoveAt(k);
+            for (int n = 0; n < heaps; n++) things.Insert(Math.Min(k + 2 * n, things.Count), (item, count / heaps + (n < count % heaps ? 1 : 0)));
+        }
         int tx = Num.FloorToInt(x / TS), ty = Num.FloorToInt(y / TS);
         bool round = !Body.Blocked(s.World, tx, ty);
         (double fromX, double fromY, double toward) = round ? (x, y, 0) : (s.Player.Body.X, s.Player.Body.Y, 0.25);

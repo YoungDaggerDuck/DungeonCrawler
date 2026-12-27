@@ -362,6 +362,9 @@ public static partial class Tiles
     /// <summary>By id: true for what burns with fire, which moss draws back from (TileKind.Fire, decision 0121).</summary>
     public static readonly bool[] IsFire = [.. All.Select(k => k.Fire)];
 
+    /// <summary>By id: true for a chest, which holds things (TileKind.Stores).</summary>
+    public static readonly bool[] IsChest = [.. All.Select(k => k.Stores)];
+
     /// <summary>By id: true for a door that is shut.</summary>
     public static readonly bool[] IsShut = [.. All.Select(k => k.Opens.Length > 0)];
 

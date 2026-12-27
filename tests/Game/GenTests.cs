@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x4F42FB3068C0D9C5UL), (-1, 0xA3C6F3D9354C0679UL), (1, 0x5F7777E162033AFDUL), (2, 0x5F5A8269EE4E4B7CUL),
-        (3, 0x4BF1AFFD81ACBD30UL), (7, 0x9218A601ED65882BUL), (42, 0xAA9A254548F4433CUL), (123, 0x250F578ADF863580UL),
-        (2026, 0xFD53243AAF27C7F9UL), (31337, 0xE554402D969E91F4UL), (65536, 0x17E59EA7F3E66DCCUL), (int.MaxValue, 0x8B168D9E8C6D41C6UL),
+        (0, 0x755E929BD81EB591UL), (-1, 0xC2360CA994EE296AUL), (1, 0x605E102303ACB909UL), (2, 0x376EC768C642B858UL),
+        (3, 0x79315BAC54D4E893UL), (7, 0x86FB686C5FA8B8E4UL), (42, 0xA17551505F7C3BF4UL), (123, 0xFCCE10BC69E57758UL),
+        (2026, 0xABD7507670F7A5D1UL), (31337, 0xEDFD2D41A04FD4A3UL), (65536, 0xD926F4CA2780482DUL), (int.MaxValue, 0x4DE34014430A6C3AUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 204;
+    const int PinnedAt = 205;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -445,7 +445,7 @@ public static class GenTests
 
     /// <summary>True where a structure the plan placed lays a tile (not its '?').</summary>
     public static bool LaidAt(Plan plan, int x, int y) =>
-        plan.Placed.Any(laid => laid.At(x, y) != null) || plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed.Any(laid => laid.At(x, y) != null);
+        plan.Grottos?.At(x, y) is not (null or ' ') || plan.Placed.Any(laid => laid.At(x, y) != null) || plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed.Any(laid => laid.At(x, y) != null);
 
     // Checks that every tile of a world, outside the start room, has its biome's rock or floor, and that what lies
     // loose on it is what a loose rule of its biome lays there. Gives back how many tiles of each biome are open.
@@ -457,7 +457,7 @@ public static class GenTests
             for (int i = 0; i < Chunk.Area; i++)
             {
                 int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
-                // What is laid as it is written keeps its own letters (StructureTests): the start room and the structures.
+                // What is laid as it is written keeps its own letters (StructureTests, GrottoTests): the start room, the structures and the grottos.
                 if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
