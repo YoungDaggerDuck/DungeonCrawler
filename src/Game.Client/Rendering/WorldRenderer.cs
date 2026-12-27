@@ -885,7 +885,7 @@ public sealed partial class WorldRenderer : IDisposable
 
     /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, or one its state chose, found as its chunk was baked; any other's as below.</summary>
     public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
-        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + ObjectArt.FindFrame(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
@@ -901,6 +901,7 @@ public sealed partial class WorldRenderer : IDisposable
             int step = (int)((Math.Floor(clock / SwayStep) + Hash.Below(x, y, 0xC404, 4)) % 4);
             frame = sway ? (step == 3 ? 1 : step) : 1;
         }
+        else if (Tiles.IsClam(kind) || kind == Tiles.BareSunkenChest) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
         else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
         return ObjectArt.PictureAt(kind, x, y, frame);
     }

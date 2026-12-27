@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x5E8CA80D07152AE6UL), (-1, 0x28280A145F06B1EFUL), (1, 0x4DA9621E44C9B56AUL), (2, 0x504025D77B6BFC0AUL),
-        (3, 0x78A7354BC9A3E77BUL), (7, 0xCC7C2383B464C40CUL), (42, 0x09BFDA1A1566FC76UL), (123, 0xDB1D62DD9B0990D5UL),
-        (2026, 0xA413966A46667CE0UL), (31337, 0x631E37EFB7F02D3CUL), (65536, 0xA9C4F4638E88A2CAUL), (int.MaxValue, 0x912F575A003835E8UL),
+        (0, 0x4F42FB3068C0D9C5UL), (-1, 0xA3C6F3D9354C0679UL), (1, 0x5F7777E162033AFDUL), (2, 0x5F5A8269EE4E4B7CUL),
+        (3, 0x4BF1AFFD81ACBD30UL), (7, 0x9218A601ED65882BUL), (42, 0xAA9A254548F4433CUL), (123, 0x250F578ADF863580UL),
+        (2026, 0xFD53243AAF27C7F9UL), (31337, 0xE554402D969E91F4UL), (65536, 0x17E59EA7F3E66DCCUL), (int.MaxValue, 0x8B168D9E8C6D41C6UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 203;
+    const int PinnedAt = 204;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -486,6 +486,14 @@ public static class GenTests
                 if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
                 // What lies loose reads the four tiles beside it: at the edge of what was made, they are not all here.
                 if (obj is Tiles.None or Tiles.Torch || new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) }.Any(t => world.ChunkAt(t.Item1, t.Item2) == null)) continue;
+                // What the sea has brought, or somebody has hidden at it, lies where the finds' own plan says (decision 0168).
+                if (obj is >= Tiles.SeaChest and <= Tiles.LastFind)
+                {
+                    int root = Tiles.RootOf(obj, world.GetState(TileLayer.Object, x, y), x);
+                    (int sx, int sy) = Washed.SquareOf(root, y);
+                    Check.That(plan.Washed!.In(sx, sy, FindLies.Sand) is { } a && (a.X, a.Y) == (root, y) || plan.Washed.In(sx, sy, FindLies.Shallows) is { } b && (b.X, b.Y) == (root, y), $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is a find where the plan has one.");
+                    continue;
+                }
                 ushort[] beside = [world.GetTile(TileLayer.Wall, x - 1, y), world.GetTile(TileLayer.Wall, x + 1, y), world.GetTile(TileLayer.Wall, x, y - 1), world.GetTile(TileLayer.Wall, x, y + 1)];
                 bool allowed = biome.Loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
                 {

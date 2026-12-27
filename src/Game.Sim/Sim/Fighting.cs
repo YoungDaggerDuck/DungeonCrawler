@@ -149,6 +149,8 @@ public sealed class Fighting(GameSession s)
             for (int k = Quarters(had, whole) - Quarters(whole.Health, whole); k > 0; k--) Die.Split(whole, small, 2, s);
         if (!target.Alive && target is Mob fallen && hit.By?.Side == Side.Player)
         {
+            // Whoever wears a captain's hat is paid for it, one time in two (decision 0168). Chance is asked only then.
+            if (hit.By is Player { Bag: var worn } && worn.Shore.Coins is > 0 and var oneIn && s.Random.Below(oneIn) == 0) s.Drops.Burst(Items.Coin, s.Random.Between(1, 3), fallen.Body.X, fallen.Body.Y);
             s.Tavern.Fell(fallen.Kind);
             s.Errands.Fell(fallen.Kind);
         }

@@ -45,6 +45,7 @@ public sealed class Wild(GameSession session)
     {
         s.Herbal.Offers(ref look);
         s.Bowls.Offers(ref look);
+        s.Shore.Offers(ref look);
         s.Errands.Offers(ref look);
         if (s.Errands.Waiting is { } w) look.Offer(WildThing.Folk, (int)w.Who, w.X, w.Y, 18, 34, 30);
     }
@@ -85,6 +86,7 @@ public sealed class Wild(GameSession session)
             WildThing.Folk => s.Errands.Speak(),
             WildThing.Bowl => s.Bowls.Use(use.X, use.Y),
             WildThing.Found => s.Errands.Finds(use.Index),
+            WildThing.Washed => s.Shore.Use(use.Index),
             _ => false,
         };
     }

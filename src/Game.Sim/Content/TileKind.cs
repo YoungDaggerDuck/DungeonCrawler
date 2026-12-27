@@ -120,6 +120,9 @@ public sealed record TileKind
     /// </summary>
     public bool Unseen { get; init; }
 
+    /// <summary>For an object in the sea's shallows: true if it lies under the water and is seen through it (decision 0168): the sea's own picture has it on its bed (the client's SeaChunk).</summary>
+    public bool Sunk { get; init; }
+
     /// <summary>
     /// For a piece of a thing that lies over several tiles in a row (a fallen log, decision 0084): how many tiles west
     /// of this piece the thing's west end is. −1, the default, for a thing of one tile. The pieces of one thing are the

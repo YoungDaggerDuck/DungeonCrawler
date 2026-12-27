@@ -9,10 +9,11 @@
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
-//   6  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first five read nothing past their tile: Cell runs them. Loose reads its four neighbours, as the first five
+//   6  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
+//   7  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
+// The first six read nothing past their tile: Cell runs them. (Washed looks for the place of a find by the first five, worked out again.) Loose reads its four neighbours, as the first six
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
-// first five over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
+// first six over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
 
 using Engine;
@@ -117,6 +118,14 @@ public static class ChunkGen
 
     /// <summary>A tile as the passes that read nothing past it leave it: everything but what lies loose.</summary>
     public static Cell Cell(Plan plan, int x, int y)
+    {
+        Cell cell = Before(plan, x, y);
+        Washed.Apply(plan, x, y, ref cell);
+        return cell;
+    }
+
+    /// <summary>The same without what the sea has brought: what Washed looks for a place by.</summary>
+    internal static Cell Before(Plan plan, int x, int y)
     {
         var cell = new Cell { Biome = plan.Map.At(x, y) };
         Cave.Apply(plan, x, y, ref cell);

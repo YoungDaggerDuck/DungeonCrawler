@@ -67,6 +67,11 @@
     that is not seen
   - the making of the sea's chunks shares out its work by what is in a step, not by the step: rocky chunks have more to be done
   - not there: a boat's lee and wake (with the boat); the hidden beach's own older sea, with two rocks in it
-- [ ] sub-step 3e, finds on the shore: mocked up on the game's own beach (`tools/mockups/finds.py`, `finds-on-the-beach.png` and `finds-close-by.png`, sent to the owner on 27 December): a chest on the sand or sunk, a cask, a letter in a bottle, the cross where
-      something is buried, an oyster with a pearl, a great shell, a net with glass floats, an old boat, an anchor, driftwood, a crab, gulls; for each a line of what it could be for, his to choose. None of it is in the game
-- [ ] sub-step 3 (the rest): finds (a chest, a cask, a bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request
+- [x] **sub-step 3e, finds on the shore** (decision 0168, generation 204; the owner, 27 December: "Let's proceed with all"): mocked up first (`tools/mockups/finds.py`), the bottle, the anchor and the clams drawn again until they were right for the owner; then the table (`Finds`), the hoards
+      (`Hoards`), a pass that lays them (`Gen/Washed.cs`), the system (`Sim/Shore/`), nine treasures and what is made of the rest (`tools/mockups/treasure.py`), their pictures (`export_finds.py`), what is seen of it (`Scene.Finds*.cs`), nineteen sounds (`SoundLibrary.Shore.cs`), the
+      captain's hat on the explorer, letters' crosses on the map; gulls and crabs (`Game.Client/Life`). `ShoreTests`, `ShoreLooksTests`, `ShoreLifeTests`, `ShoreFilmTests` (`build/shots/shore/`).
+  - the owner on the way: more in the chests than coins (ores, food, coins; done), no bubble pipe and no cannonball, a pirate's gun with bullets (the first drawing of it, after five others), claw B
+  - found by looking: what jumped out of a chest fell at the player's own feet and was gone at once, so it flies out in a fan toward them and lies there for a second; three lamps side by side made plain white light, so the film sets them eight tiles apart
+  - found by the export: the explorer's file could not hold more than 255 colours; two bytes to a colour now
+  - not there: a use for ore; a trunk to store things in; the boat
+- [ ] sub-step 3 (the rest): ten worlds from the game; the walk filmed; the pull request

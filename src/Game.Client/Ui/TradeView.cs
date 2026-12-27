@@ -119,7 +119,7 @@ public static class TradeView
         if (least == 0) return false;
         count = button == 0 ? Math.Min(least, many) : many;
         if (button == 1 && many <= least) return false;
-        price = Tavern.Gives(shelf, item, count);
+        price = Tavern.Gives(shelf, item, count, bag.Shore.Sells);
         can = price > 0;
         return true;
     }

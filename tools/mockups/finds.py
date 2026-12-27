@@ -52,17 +52,34 @@ def barnacles(v, places):
     for (x, y, z) in places: v.add(v.ball(x, y, z, 1.05, 1.0, 1.0) & ~v.full | v.ball(x, y, z, 1.05, 1.0, 1.0), PEARL, tone=-0.9, soft=0.8)
 
 
-def chest(open_=False, bare=False):
-    """1. A sea chest that has lain long: half in the sand, weed over its lid, a brass lock. Open, one sees into it."""
+MAHOGANY = ramp("#2a1420", "#46202c", "#6a2f36", "#8d4440", "#b06050", "#cf8768", "#e8b48c")
+
+
+def chest(open_=False, bare=False, swing=None, captain=False):
+    """1. A sea chest that has lain long: half in the sand, weed over its lid, a brass lock. Open, one sees into it. `swing`: on its way there, its lid turned up by so many degrees. The captain's own, from under a cross, is of red wood, all its bands of brass, and dry."""
+    WALNUT, IRON = (MAHOGANY, BRASS) if captain else (globals()["WALNUT"], globals()["IRON"])
     v = Vox(34, 26, 24, front=6)
     v.add(v.box(-10, 10, -11, 0, 0, 5.2), WALNUT, tone=0.2, tex=wood("x", 3, 3))
-    if not open_:
+    if swing is not None:
+        v.cut(v.box(-8.6, 8.6, -9.6, -1.4, 1.4, 6.0)); v.add(v.box(-8.6, 8.6, -9.6, -1.4, 0, 1.4), WALNUT, tone=-2.4)
+        heap = 2.4 + 2.6 * np.clip(1 - (v.X / 8.4) ** 2, 0, 1) * np.clip(1 - ((v.Y + 5.5) / 4.6) ** 2, 0, 1) + 1.4 * (field(v.X + 30, v.Y + 30 + 0 * v.Z, 2.2, 8) - 0.5)
+        v.add((np.abs(v.X) < 8.6) & (v.Y > -9.6) & (v.Y < -1.4) & (v.Z > 1.0) & (v.Z < heap), BRASS, tone=0.4, tex=lambda x, y, z, top: np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 4) > 0.62, 1.2, np.where(specks((x + 50).astype(int), (y * 1.3 + 50).astype(int), 9) < 0.28, -1.5, 0)))
+        a = math.radians(swing); Y, Z = v.Y + 11.2, v.Z - 5.4; y, z = Y * math.cos(a) + Z * math.sin(a) - 11.2, -Y * math.sin(a) + Z * math.cos(a) + 5.4                                        # where a cube of the lid is while it is shut
+        lid = 6.0 + 4.4 * np.sqrt(np.clip(1 - ((y + 5.5) / 6.3) ** 2, 0, 1)); hollow = (np.abs(v.X) < 9.2) & (y > -10.2) & (y < -0.9) & (z < lid - 1.5); on = (y > -11.6) & (y < 0.6) & (z > 5.2) & (z < lid) & ~hollow
+        v.add((np.abs(v.X) < 10.6) & on, WALNUT, soft=1.0, tone=0.5, tex=wood("x", 4, 5)); v.add((np.abs(v.X) < 9.6) & (y > -10.6) & (y < -0.5) & (z > 5.2) & (z < lid - 0.9) & ~hollow, WALNUT, soft=1.0, tone=-1.4)
+        for x in (-8, 6):
+            v.add((v.X > x) & (v.X < x + 2) & (y > -12.2) & (y < 1.0) & (z < lid + 0.7) & (z > 5.2) & ~hollow & (z > lid - 1.4), IRON, tone=0.8)
+            v.add((v.X > x) & (v.X < x + 2) & (v.Y > -11.8) & (v.Y < 1.0) & (v.Z < 5.6) & ~((v.Y > -9.6) & (v.Y < -1.4) & (v.Z > 1.4)), IRON, tone=0.8)
+        v.add((np.abs(v.X) < 1.7) & (y > 0) & (y < 1.6) & (z > 5.2) & (z < 7.4), BRASS, tone=0.9); v.add(v.box(-1.7, 1.7, 0, 1.6, 2.2, 5.2), BRASS, tone=0.7)
+        if swing > 50: v.add(v.box(-10.4, 10.4, -13.0, -10.4, 4.2, 7.4), WALNUT, tone=-0.6)                              # its hinge, along the back of the box
+    elif not open_:
         lid = 6.0 + 4.4 * np.sqrt(np.clip(1 - ((v.Y + 5.5) / 6.3) ** 2, 0, 1))
         v.add((np.abs(v.X) < 10.6) & (v.Y > -11.6) & (v.Y < 0.6) & (v.Z > 5.2) & (v.Z < lid), WALNUT, soft=1.0, tone=0.6, tex=wood("x", 4, 5))
         for x in (-8, 6): v.add((v.X > x) & (v.X < x + 2) & (v.Y > -12.2) & (v.Y < 1.0) & (v.Z < lid + 0.7), IRON, tone=0.8)
         v.add(v.box(-1.7, 1.7, 0, 1.6, 3.4, 7.2), BRASS, tone=0.9)
-        strands(v, [[(-11, 1, 0.8), (-9.5, 0.5, 5.8), (-6, -4, 10.6), (-4, -9, 9.0)], [(-10.5, -2, 5.5), (-7.5, -5.5, 10.6), (-6.5, -9.5, 8.6)], [(-7.2, 1.2, 1.0), (-7.0, 0.8, 5.0), (-5.0, -1.5, 9.4)]])
-        barnacles(v, [(9.4, 0.8, 4.2), (7.6, 1.2, 2.6), (10.6, -2.0, 6.6)])
+        if captain: v.add(v.ball(0, 1.6, 6.2, 1.2, 1.0, 1.1), GEM, soft=0.9, tone=0.6)
+        else: strands(v, [[(-11, 1, 0.8), (-9.5, 0.5, 5.8), (-6, -4, 10.6), (-4, -9, 9.0)], [(-10.5, -2, 5.5), (-7.5, -5.5, 10.6), (-6.5, -9.5, 8.6)], [(-7.2, 1.2, 1.0), (-7.0, 0.8, 5.0), (-5.0, -1.5, 9.4)]])
+        if not captain: barnacles(v, [(9.4, 0.8, 4.2), (7.6, 1.2, 2.6), (10.6, -2.0, 6.6)])
     else:
         v.cut(v.box(-8.6, 8.6, -9.6, -1.4, 1.4, 6.0)); v.add(v.box(-8.6, 8.6, -9.6, -1.4, 0, 1.4), WALNUT, tone=-2.4)
         back = (np.abs(v.X) < 10.5) & (v.Y < -10.4) & (v.Y > -12.8 - 2.4 * np.sqrt(np.clip(1 - ((v.Z - 11.2) / 6.2) ** 2, 0, 1))) & (v.Z > 5.2) & (v.Z < 17.4)
@@ -117,6 +134,29 @@ def bottle():
     s.cast = np.zeros((26, 42), bool)
     for y, x0, x1 in BOTTLE_SHADE: s.cast[y, x0:x1] = True
     s.heaps = [(-7.5, -0.4, 7.5, 3.6, 3.6, 6), (1.0, 0.6, 8.0, 2.6, 2.0, 7)]; return s
+
+
+def pit(k):
+    """The hole at the cross, one to three times dug: its far side dark and cut by the spade, its floor, the sand thrown out before it and to its right; the last time the lid of a chest is seen in it."""
+    s = Sheet(64, 40, 32, 27); s.on[:] = False; rx, ry, dy = (7.6, 3.6, -5.6) if k == 1 else (11.6, 5.8, -6.2) if k == 2 else (13.4, 7.2, -6.6); deep = 1.6 + 1.5 * k
+    dark = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in ("#5f4238", "#7a5644", "#926a4e")], F)
+    if k == 3:
+        lid = chest(); h, w = lid.on.shape; top = lid.on.copy(); top[lid.oy - 9:] = False
+    for j in range(40):
+        for i in range(64):
+            x, y = i - s.ox + 0.5, j - s.oy + 0.5; r = math.hypot(x / rx, (y - dy) / ry) + 0.16 * (float(field(np.float32(x * 0.9 + 40), np.float32(y * 1.2 + 40), 2.4, 20 + k)) - 0.5)
+            if r > 1: continue
+            wall = math.hypot(x / rx, (y - dy - deep) / ry) + 0.0 > 0.98 and y < dy + 1                              # what is seen of its side is the far one, as deep as it is dug
+            t = 0 if wall and (y - dy) < -ry * 0.62 + deep * 0.4 else 1 if wall else 2
+            if not wall and x > rx * 0.30 and float(field(np.float32(x + 60), np.float32(y * 1.6 + 60), 1.8, 31)) > 0.52: t = 3
+            s.on[j, i] = True; s.rgb[j, i] = dark[t] if t < 3 else SANDS[0]
+            if wall and int(x * 1.0 + 60) % 4 == 0: s.rgb[j, i] = dark[min(t + 1, 2)]                                # the spade's cuts
+    if k == 3:
+        a, b = -lid.ox + s.ox, -lid.oy + s.oy + 1
+        for j, i in zip(*np.nonzero(top)):
+            y, x = j + b, i + a
+            if 0 <= y < 40 and 0 <= x < 64 and s.on[y, x]: s.rgb[y, x] = lid.rgb[j, i] * (0.92 if y > s.oy - 14 else 1.0)
+    s.cast = None; s.heaps = [(-rx * 0.55, 0.4, 6.0 + k, 2.4 + 0.3 * k, 1.8 + 0.9 * k, 50 + k), (rx * 0.62, 0.6, 6.6 + k, 2.8 + 0.4 * k, 2.2 + 1.0 * k, 60 + k), (0.4, 1.4, 5 + k, 1.8 + 0.2 * k, 1.0 + 0.5 * k, 70 + k)]; return s
 
 
 def cross(dug=False):
@@ -306,12 +346,28 @@ def anchor():
     s.cast = upright(s, s.oy - 2); s.lies = s.on & (np.arange(len(ANCHOR))[:, None] >= 34) & (np.arange(len(ANCHOR[0]))[None] >= 22); s.heaps = [(-1.4, -0.2, 10.5, 4.2, 4.2, 5), (7.0, 0.0, 6.0, 3.0, 2.6, 6)]; return s
 
 
-def driftwood(seed=0):
-    """10. A tree the sea has brought and bleached: its trunk bent, lying on its side, and what is left of its roots standing up at one end like a hand."""
+# The other shapes a trunk comes in: its own line, what is left of its roots, its boughs, and the sand against it.
+TRUNKS = [
+    dict(trunk=[(16, -5.2, 5.0, 4.2), (6, -6.8, 5.6, 3.6), (-6, -7.2, 4.8, 3.0), (-17, -5.4, 3.2, 2.3), (-26, -3.0, 2.4, 1.4)],
+         roots=[[(16, -5.2, 5.4, 3.2), (20, -6.6, 10.4, 1.8), (20.6, -7.0, 15.2, 0.9), (19.0, -7.2, 18.0, 0.45)], [(16.5, -5.0, 4.8, 3.0), (23.6, -5.4, 7.4, 1.6), (28.0, -5.8, 10.8, 0.7), (28.8, -6.0, 12.8, 0.4)], [(16.5, -4.6, 3.8, 2.7), (23.0, -2.4, 2.4, 1.4), (28.6, -0.6, 1.2, 0.6)], [(15, -4.6, 4.0, 2.6), (15.6, -0.4, 2.8, 1.3), (17.6, 2.6, 0.9, 0.6)]],
+         boughs=[[(-4, -7.0, 5.2, 1.9), (-7.4, -8.8, 9.6, 1.1), (-11.0, -9.6, 11.8, 0.5)]], heaps=[(4, 1.0, 12, 2.8, 1.6, 3), (-16, 0.8, 9, 2.4, 1.0, 4)]),
+    dict(trunk=[(-21, -3.6, 3.0, 2.6), (-11, -5.6, 3.8, 3.2), (0, -6.4, 4.4, 3.3), (9, -7.4, 4.0, 2.5), (18, -9.4, 3.4, 1.7), (24, -10.6, 3.2, 0.8)],
+         roots=[[(2, -6.2, 4.2, 2.6), (10, -3.2, 3.2, 1.9), (18, -0.8, 2.0, 1.1), (23, 0.6, 1.2, 0.5)]],
+         boughs=[[(-9, -5.8, 4.8, 2.0), (-12.0, -7.8, 9.2, 1.2), (-15.6, -8.6, 11.8, 0.5)], [(9, -7.4, 4.8, 1.6), (12.6, -8.6, 9.0, 0.9), (13.0, -9.2, 12.2, 0.4)]], heaps=[(-12, 1.0, 11, 2.8, 1.8, 5), (10, 1.4, 8, 2.2, 1.0, 6)]),
+]
+
+
+def driftwood(seed=0, shape=0):
+    """10. A tree the sea has brought and bleached: its trunk bent, lying on its side, and what is left of its roots standing up at one end like a hand. `shape`: the one the owner saw, or one of two more."""
+    if shape > 0: return bleached(seed, **TRUNKS[shape - 1])
     trunk = [(-15, -5.4, 4.6, 3.9), (-4, -7.0, 4.2, 3.5), (9, -6.4, 3.4, 2.9), (19, -4.4, 2.8, 2.2), (27, -3.2, 2.4, 1.3)]
     roots = [[(-15, -5.4, 5.0, 3.0), (-18, -6.4, 9.6, 1.7), (-17.4, -6.8, 14.6, 0.9), (-15.4, -7.0, 17.4, 0.45)], [(-15.5, -5.2, 5.0, 3.0), (-21.5, -6.4, 8.4, 1.6), (-25.2, -7.0, 12.4, 0.8), (-26.0, -7.2, 14.6, 0.4)], [(-15.5, -5.0, 4.4, 2.8), (-23, -4.4, 4.4, 1.5), (-28.6, -3.4, 5.6, 0.7), (-30.8, -3.0, 7.4, 0.4)],
              [(-15.5, -4.6, 3.6, 2.6), (-21.4, -1.8, 1.8, 1.5), (-26.6, 0.4, 0.9, 0.7)], [(-14.5, -5.0, 4.0, 2.6), (-16.2, -0.6, 3.0, 1.4), (-18.6, 2.6, 1.0, 0.7)], [(-14, -6.4, 5.4, 2.6), (-12.6, -8.6, 10.4, 1.3), (-10.2, -9.4, 13.4, 0.5)]]
     boughs = [[(6, -6.6, 4.6, 2.2), (9.4, -9.0, 9.0, 1.4), (12.6, -10.2, 11.6, 0.6)], [(17, -4.6, 3.6, 1.6), (20.4, -2.0, 5.6, 0.9), (22.6, -1.0, 7.0, 0.45)]]
+    return bleached(seed, trunk, roots, boughs, [(-6, 1.0, 12, 2.6, 1.4, 1), (14, 0.8, 9, 2.4, 1.0, 2)])
+
+
+def bleached(seed, trunk, roots, boughs, heaps):
     def skin(x, y, z):
         q = (x, y, z); d = So.limbs(q, trunk, 1.8)
         for r in roots: d = So.join(d, So.limbs(q, r, 1.0), 1.7)
@@ -319,12 +375,14 @@ def driftwood(seed=0):
         return d
     def grain(x, y, z, n):
         a = (y - z) * 1.5 + 1.2 * np.sin(x * 0.16); g = field(x * 0.16 + 40 + seed, a + 60, 1.5, 7 + seed); knot = np.hypot((x + 2) * 0.8, (y - z) + 11.0); return 0.2 + np.where(g > 0.66, 0.8, 0) - np.where(g < 0.32, 1.1, 0) - np.where((knot < 2.0) & (knot > 1.0), 1.4, 0)
-    s = So.seen(skin, 76, 16, 7, 22, BLEACH, grain, base=1.0, sun=3.0, fill=1.5, close=1.2); s.heaps = [(-6, 1.0, 12, 2.6, 1.4, 1), (14, 0.8, 9, 2.4, 1.0, 2)]; return s
+    s = So.seen(skin, 76, 16, 7, 22, BLEACH, grain, base=1.0, sun=3.0, fill=1.5, close=1.2); s.heaps = heaps; return s
 
 
 CRAB_TONES = dict(a="#ffd0a4", b="#fb9f70", c="#ea7350", d="#c04a40", e="#7f2734", w="#fffaf0", k="#241a28")
 CRABS = [
     ["..bb...........bb..", ".bccb..w...w..bccb.", ".c.dc..k...k..cd.c.", ".c..d..c...c..d..c.", "..ccd.cbbbbbc.dcc..", "...ddcbaaabbbcdd...", "..e.dcbaabbbbcd.e..", ".e.edcbbbbbbccde.e.", ".e.e.ddcccccdd.e.e.", "e..e..eedddee..e..e", "e...e.........e...e"],
+    # its claws up as high as they go: it means it
+    ["..b.b.........b.b..", ".bc.cb.......bc.cb.", ".bcccb.w...w.bcccb.", "..cdc..k...k..cdc..", "...cd..c...c..dc...", "...dd.cbbbbbc.dd...", "....dcbaaabbbcd....", "..e.dcbaabbbbcd.e..", ".e.edcbbbbbbccde.e.", ".e.e.ddcccccdd.e.e.", "e..e..eedddee..e..e", "e...e.........e...e"],
     ["...................", "..bb...w...w...bb..", ".bccb..k...k..bccb.", ".c.dc..c...c..cd.c.", ".cccd.cbbbbbc.dccc.", "...ddcbaaabbbcdd...", "..e.dcbaabbbbcd.e..", "..e.dcbbbbbbccd.e..", ".e.e.ddcccccdd.e.e.", ".e.e..eedddee..e.e.", "..e.e.........e.e.."],
 ]
 
@@ -332,7 +390,7 @@ CRABS = [
 def crab(step=0):
     """11. A shore crab, larger than the hidden beach's: a broad shell, six legs, its claws held before it, its eyes on stalks. Two steps of its run."""
     from glade import cast
-    import lively; s = lively.drawn(CRABS[step], CRAB_TONES); s.heaps = []; s.cast = cast(s) > 0.2; return s
+    import lively; s = lively.drawn(CRABS[(0, 2, 1)[step]], CRAB_TONES); s.heaps = []; s.cast = cast(s) > 0.2; return s
 
 
 # ------------------------------------------------------------------------------------------------------------ the gulls
@@ -342,18 +400,26 @@ MANTLE = ramp("#4d5a72", "#66748c", "#8390a4", "#9facbc", "#bac5d0", "#d4dce2", 
 
 
 def gull(look="stands", west=False):
-    """A gull on its feet: white, a grey back, black at the ends of its wings, a yellow bill. `look`: it stands, or bows its head to what it has found."""
-    dip = look == "pecks"; m = -1 if west else 1; hx, hz = (8.6, 4.0) if dip else (4.9, 12.4)
+    """A gull on its feet: white, a grey back, black at the ends of its wings, a yellow bill. `look`: it stands, looks behind it, throws up its head and calls, bows it to what it has found, or walks (two steps)."""
+    dip = look == "pecks"; m = -1 if west else 1; hx, hz = {"pecks": (8.6, 4.0), "looks": (4.0, 12.6), "calls": (5.4, 13.0), "step a": (5.4, 12.2), "step b": (5.2, 12.5)}.get(look, (4.9, 12.4)); legs = {"step a": (-2.2, 3.2), "step b": (0.6, 1.6)}.get(look, (-0.2, 1.8))
     def skin(x, y, z):
         q = (x * m, y, z); body = So.join(So.egg(q, (-0.6, -4, 6.9), (5.0, 3.0, 2.9)), So.limb(q, (-4.0, -4, 7.0, 2.0), (-9.6, -4.2, 6.6, 0.7)), 1.6); neck = So.limb(q, (2.6, -4, 8.2, 2.3), (hx, -4, hz, 2.0)); return So.join(body, neck, 1.6)
     def dress(x, y, z, n):
         a = x * m; wing = (z > 6.4 + 0.22 * a + 0.0 * y) & (a < 2.4) & (a > -7.2); tip = (a < -5.6) & (z > 5.8) & (y > -9); return np.where(tip, -3.2, np.where(wing, 0.2, 0.5)), np.where(wing | tip, 1, 0)
     s = So.seen(skin, 34, 12, 6, 20, [WHITE, MANTLE], dress, base=1.6, sun=2.5, fill=1.5, close=0.9)
     def dot(x, z, c, y=-2.0): i, j = int(math.floor(y - z)) + s.oy, int(math.floor(x * m)) + s.ox; s.on[i, j] = True; s.rgb[i, j] = np.array([int(c[k:k + 2], 16) for k in (1, 3, 5)], F)
-    for k in range(3): dot(hx + (1.2 + 0.5 * k if dip else 1.9 + k), hz - (2.0 + k if dip else 0.2), "#f2b52e" if k < 2 else "#e0762a", -4)
-    dot(hx + 0.7, hz + 0.6, "#2c2f3a", -3.0)
-    for k in range(4): dot(-0.2, k + 0.2, "#e58a5a", -2.6); dot(1.8, k + 0.2, "#c96f48", -4.6)
-    dot(0.8, 0.2, "#e58a5a", -2.6); dot(2.8, 0.2, "#c96f48", -4.6); s.heaps = []; return s
+    if look == "looks":
+        for k in range(3): dot(hx - 2.9 - k, hz - 0.2, "#f2b52e" if k < 2 else "#e0762a", -4)
+        dot(hx - 1.4, hz + 0.6, "#2c2f3a", -3.0)
+    elif look == "calls":
+        for k in range(3): dot(hx + 1.6 + k, hz + 0.9 + 0.6 * k, "#f2b52e", -4)
+        for k in range(2): dot(hx + 2.0 + k, hz - 0.6 + 0.2 * k, "#e0762a", -4)
+        dot(hx + 0.5, hz + 1.0, "#2c2f3a", -3.0)
+    else:
+        for k in range(3): dot(hx + (1.2 + 0.5 * k if dip else 1.9 + k), hz - (2.0 + k if dip else 0.2), "#f2b52e" if k < 2 else "#e0762a", -4)
+        dot(hx + 0.7, hz + 0.6, "#2c2f3a", -3.0)
+    for k in range(4): dot(legs[0] + (0.25 * (3 - k) if look == "step a" else 0), k + 0.2, "#e58a5a", -2.6); dot(legs[1] - (0.3 * (3 - k) if look == "step a" else 0), k + 0.2, "#c96f48", -4.6)
+    dot(legs[0] + 1.0, 0.2, "#e58a5a", -2.6); dot(legs[1] + 1.0, 0.2, "#c96f48", -4.6); s.heaps = []; return s
 
 
 def gull_flying(heading=0, beat=0.15, glide=False):

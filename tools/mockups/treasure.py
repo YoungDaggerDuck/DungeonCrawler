@@ -28,11 +28,48 @@ def glass(p, n, a):                                                             
 def sheen(p, n, a): u, v = n[:, 0], (n[:, 1] - n[:, 2]) * 0.7071; return 0.2 + np.where(np.hypot(u + 0.36, v + 0.44) < 0.30, 2.2, 0) - 0.9 * (np.hypot(u, v) > 0.88) + 0.5 * (np.hypot(u - 0.5, v - 0.5) < 0.30)
 
 
+ROCK = ramp("2a2638 3c384e 565069 74708a 9490a8 b6b2c4 d6d4de"); COPPER = ramp("5a2416 8a3a1c c05c28 e88a40 ffb468 ffd8a0 fff2d8"); TIN = ramp("3c4c5c 566c7c 7a94a2 a2bcc6 c8dce0 e6f2f2 ffffff"); SILVER = ramp("5a5e86 7e84ae a8b0d2 cfd6ea ecf0fa ffffff ffffff")
+BREAD = ramp("5a3420 86542e b57c44 d8a464 eec488 fae0b0 fff4da"); LEAD = ramp("30324a 3a3d56 474a62 686c86 9298ae c4c8d6 f4f6fa"); CLAW = ramp("5a1826 8a2a36 b83c3e dc6048 f28a62 ffb88c ffe4c4")
+TONES.update(rock=ROCK, copper=COPPER, tin=TIN, silver=SILVER, bread=BREAD, lead=LEAD, claw=CLAW)
+
+
+def pincer(s, big, tilt=-34, at=(-3.6, 0, 1.6), wide=6.4, high=8.2, gap=4.0, off=-1.0, low=4.4, lean=-1.6):
+    """A crab's claw, a cap of brass on it: one swollen shell, a wedge cut out of it so that it is two fingers, the thinner with its hinge, and their teeth."""
+    a = math.radians(tilt); R = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); f = S.Frame(at=tuple(v * big for v in at), axes=R.T, big=big); s.group(f, 0.8); g = lambda k=0.3: s.group(f, k)
+    s.limb((0.4, 0, -0.8, 1.9), (0.4, 0, 0.6, 2.3), "gold", tone=0.4); g(0.2)
+    def tex(p, n, al):
+        x, z = p[:, 0], p[:, 2]; t = np.where(z > 2 * high - 3.0, -1.3, 0.0); t = np.where((np.abs(z - (low + 0.8) - 0.55 * (x + 2.2)) < 0.45) & (x < off + 0.2), -1.5, t)
+        for fx, fz in ((2.6, 6.2), (3.6, 9.0), (1.0, 4.2)): t = np.where(np.hypot(x - fx, z - fz) < 0.75, 1.4, t)
+        return t
+    s.egg((0, 0, high), (wide, 4.0, high), "claw", tone=0.25, tex=tex); s.egg((wide * 0.42, 0.1, high * 0.86), (wide * 0.62, 3.6, high * 0.72), "claw", tone=0.25, k=1.0, tex=tex)
+    for t in np.arange(-6, 6.1, 1.5): s.limb((off, t, low + t, 0.42), (off + lean, t, 2 * high + 2.0 + t, gap), "claw", op=CUT, k=0.1)
+    g(0.05)
+    for q, side in ((0.34, 1), (0.62, 1), (0.48, -1)): z = low + (2 * high + 2.0 - low) * q * 0.62; s.egg((off + lean * q * 0.62 + side * (0.42 + (gap - 0.42) * q * 0.62) * 0.95, 1.6, z + 1.6), (0.75, 0.7, 0.75), "white", tone=0.6, k=0.05)
+
+
+def ore(s, g, metal):
+    """A lump of dark rock with metal in it, in broken pieces with flat faces."""
+    s.egg((-0.6, 0, 4.4), (6.2, 4.4, 4.4), "rock", tone=-1.2).egg((2.8, 0.6, 3.2), (4.2, 3.4, 3.2), "rock", tone=-1.5, k=0.8).egg((-1.4, -0.6, 8.2), (3.9, 2.8, 2.8), "rock", tone=-0.8, k=0.9); g(0.12)
+    for x, y, z, r, roll, yaw in ((-3.0, 3.4, 5.0, 2.0, 24, 20), (1.6, 2.2, 8.0, 1.9, -30, -20), (3.6, 3.6, 3.0, 1.7, 40, 30), (-1.0, 4.6, 1.4, 1.2, -12, 0)): s.box((x, y, z), (r, r * 0.7, r * 0.8), metal, soft=0.35, tone=0.6, roll=roll, yaw=yaw, pitch=18)
+    s.box((-2.6, 0.8, 10.0), (1.0, 0.8, 0.8), metal, soft=0.3, tone=0.6, roll=30, pitch=18)
+
+
 def goods(name, big=1.0):
     """One of them: {(row, column): colour}."""
     s = S.Sculpt(); f = S.Frame(big=big); s.group(f, 0.6); g = lambda k=0.3: s.group(f, k); sin, cos, pi = math.sin, math.cos, math.pi
     if name.startswith("float"):                                                                          # a glass float, its cord about it
         c = name.split()[1]; s.egg((0, 0, 5.8), (6.3, 4.4, 4.7), c, tone=0.5, tex=glass); g(0.05); s.bent((-1.0, 0.6, 10.9, 0.5), (-3.4, 5.2, 6.6, 0.5), (-1.6, 3.6, 1.6, 0.5), "rope", tone=0.6); s.bent((1.0, 0.6, 10.9, 0.5), (4.2, 4.8, 6.6, 0.5), (2.4, 3.6, 1.6, 0.5), "rope", tone=0.1); s.bent((-6.0, 1.0, 5.8, 0.5), (0, 6.2, 3.2, 0.5), (6.0, 1.0, 5.8, 0.5), "rope", tone=0.3); g(0.2); s.egg((0, 0, 11.4), (1.6, 1.3, 1.0), "rope", tone=0.8); s.limb((0.4, 0, 11.8, 0.5), (2.2, 0, 13.8, 0.5), "rope", tone=0.6)
+    elif name.startswith("lamp"):                                                                         # a float lamp, as it lies in the bag: the top of its crook, the float in it alight
+        c = name.split()[1]; s.bent((-4.6, 0, 0.2, 1.2), (-5.4, 0, 5.6, 1.1), (-4.6, 0, 9.6, 1.0), "bleach", tone=0.3); s.bent((-4.6, 0, 9.4, 1.0), (-3.0, 0.2, 12.9, 0.95), (2.6, 0.4, 11.4, 0.7), "bleach", tone=0.7); g(0.2); s.limb((2.2, 0.5, 11.2, 0.5), (2.2, 0.6, 8.8, 0.5), "rope", tone=0.6); g(0.1)
+        s.egg((2.2, 0.6, 4.9), (4.7, 3.3, 3.7), c, tone=0.7, tex=lambda p, n, a: 2.2 * np.clip(1 - np.hypot(p[:, 0] - 2.2, (p[:, 2] - 4.6) - 0.6 * (p[:, 1] - 0.6)) / 3.2, 0, 1) - 0.9 * (np.hypot(n[:, 0], (n[:, 1] - n[:, 2]) * 0.7071) > 0.86)); g(0.05)
+        s.bent((1.8, 1.0, 8.9, 0.45), (0.4, 4.2, 5.6, 0.45), (1.2, 3.0, 1.4, 0.45), "rope", tone=0.2); s.bent((2.7, 1.0, 8.9, 0.45), (4.4, 4.0, 5.6, 0.45), (3.4, 3.0, 1.4, 0.45), "rope", tone=-0.3)
+    elif name.startswith("claw "): s = S.Sculpt(); pincer(s, 0.86 * big, **PINCERS[name.split()[1]])
+    elif name.endswith(" ore"): ore(s, g, name.split()[0])
+    elif name == "biscuit":                                                                               # hard as a board
+        s.disc((0, 0, 5.8), 6.4, 1.5, "bread", tone=0.1, pitch=58, tex=lambda p, n, a: np.where(np.hypot(p[:, 0], p[:, 1] * 0.6 + (p[:, 2] - 5.8)) > 5.0, -0.8, 0)); g(0.05)
+        for x, y in ((-2.4, 1.7), (2.4, 1.7), (-2.4, -1.9), (2.4, -1.9), (0, 0)): s.egg((x, 1.7 - 0.5 * y, 7.0 + 0.86 * y), (0.95, 0.7, 0.8), "bread", tone=-2.4)
+    elif name == "bullets":                                                                               # round, of lead
+        for x, y, z in ((-3.4, 1.4, 2.7), (2.8, 2.2, 2.6), (-0.2, -1.2, 6.6)): s.egg((x, y, z), (3.0, 2.3, 2.5), "lead", tone=-0.9, tex=lambda p, n, a: np.where(np.hypot(n[:, 0] + 0.45, (n[:, 1] - n[:, 2]) * 0.7071 + 0.42) < 0.36, 3.4, 0)); g(0.2)
     elif name == "moon pearl":                                                                            # and one with the moon in it
         s.egg((0, 0, 6.2), (5.8, 5.2, 5.5), "moon", tone=0.1, tex=lambda p, n, a: sheen(p, n, a) - 0.5 + 2.6 * ((np.hypot(p[:, 0] + 0.2, p[:, 2] - 6.6 - 0.62 * p[:, 1]) < 3.7) & (np.hypot(p[:, 0] - 1.5, p[:, 2] - 7.6 - 0.62 * p[:, 1]) > 3.1)))
     elif name == "horn":                                                                                  # the great shell, a mouthpiece of brass set on its point, a cord to carry it by
@@ -53,7 +90,9 @@ def goods(name, big=1.0):
         s.bent((-5.0, -0.4, 14.0, 0.5), (-4.6, 0, 9.6, 0.5), (-0.8, 0.4, 8.6, 0.5), "iron", tone=1.6); s.bent((5.0, -0.4, 14.0, 0.5), (4.6, 0, 9.6, 0.5), (0.8, 0.4, 8.6, 0.5), "iron", tone=1.2); g(0.2); s.ring((0, 0.6, 4.6), 3.7, 0.95, "iron", pitch=80, tone=1.4); g(0.1); s.egg((0, 0.9, 4.6), (2.9, 2.4, 2.8), "moon", tone=0.7, tex=sheen); g(0.1); s.egg((0, 0.6, 8.8), (0.9, 0.8, 0.9), "gold", tone=0.8)
     elif name == "driftwood":                                                                             # a pale billet, as the other woods are drawn, a bit of weed on it
         s.limb((-3.4, 0.6, 3.6, 3.3), (4.4, -0.6, 4.4, 2.9), "bleach", tone=0.1, tex=lambda p, n, a: np.where(np.mod((p[:, 1] * 0.7 - p[:, 2]) * 0.8 + 0.4 * np.sin(p[:, 0] * 0.5) + 40, 2.2) < 0.7, -1.0, 0.2)); g(0.1); s.disc((-6.4, 1.0, 3.4), 2.7, 0.5, "bleach", tone=1.2, pitch=90, yaw=-78, tex=lambda p, n, a: -1.2 * (np.abs(np.hypot(p[:, 1] - 1.0, p[:, 2] - 3.4) - 1.4) < 0.45)); g(0.3); s.bent((1.0, 1.6, 7.2, 0.8), (2.4, 1.4, 10.6, 0.9), (0.6, 1.0, 12.6, 0.4), "leaf", tone=0.4); s.bent((1.6, 1.6, 7.0, 0.8), (4.6, 1.4, 8.8, 0.9), (5.6, 1.0, 11.2, 0.4), "leaf", tone=0.9)
-    n = int(round(16 * big)); foot = int(round(14.6 * big)); im, _ = seen(s, TONES, canvas=(n, n, foot, n // 2)); return {(r + foot, c + n // 2): t for (r, c), t in im.items()}
+    n = int(round(16 * big)); foot = int(round(14.6 * big)); im, _ = seen(s, TONES, canvas=(n, n, foot, n // 2)); im = {(r + foot, c + n // 2): t for (r, c), t in im.items()}
+    if name == "biscuit": im = {(r, c): t for (r, c), t in im.items() if sum((r + a, c + b) in im for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))) > 1 and sum((r + a, c + b) in im for a in (-1, 0, 1) for b in (-1, 0, 1)) > 4}      # (no pixel that stands alone past a round thing's edge)
+    return im
 
 
 def lamp(c, lit=True):
@@ -198,13 +237,32 @@ CLAW = [
     "...gGGGGg.......",
     "...gGgggd.......",
     "................"]
-TOOLS = dict(w="#eef3f8", l="#b4bfd0", m="#77839c", d="#4b526c", g="#a8671f", G="#e9b23e", r="#6b3a2c", k="#9c5a34", L="#d0a060", o="#7e4a2e", s="#e4cfa4")
+# The pirate's gun, pixel by pixel, as it was first sculpted: after several others the owner went back to it (27 December 2026: "go back to this one!").
+GUN = [
+    "................",
+    ".aab............",
+    "aaab............",
+    "aaacb...........",
+    "baccbcd.........",
+    ".eeebfffd.......",
+    "....gdfffd......",
+    "......dffffhhf..",
+    "......ijfffhhk..",
+    ".......ljjhhlll.",
+    "........ijjiijji",
+    "........cbiiijji",
+    "........e..iiiji",
+    "........eb.g.iji",
+    ".........ee.bjjl",
+    "............bcim"]
+GUN_TONES = dict(a="#ffec9c", b="#e3ab38", c="#f7d25c", d="#868ca2", e="#c17f27", f="#aeb5c6", g="#96561f", h="#d2d8e2", i="#a87040", j="#ca9252", k="#3a2028", l="#825034", m="#5c332c")
+TOOLS = dict(Y="#ffe79a", w="#eef3f8", l="#b4bfd0", m="#77839c", d="#4b526c", g="#a8671f", G="#e9b23e", r="#6b3a2c", k="#9c5a34", L="#d0a060", o="#7e4a2e", s="#e4cfa4")
 
 
 DRAWN = dict(N="#3d4878", n="#20263f", w="#fff2ee", W="#ffffff", p="#fbdaea", a="#dcc6f4", m="#bfe8ee", t="#9ad8d6", b="#9a90d4", G="#ffd96a", r="#8f2f38", h="#f0805a", L="#ffc49a", o="#cf5444", D="#6f2030", g="#a8671f", d="#7a4416")
 
 
-def tool(name): rows = {"cutlass": CUTLASS, "harpoon": HARPOON}[name]; return {(r, c): tuple(int(TOOLS[ch][k:k + 2], 16) for k in (1, 3, 5)) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch != "."}
+def tool(name): rows = {"cutlass": CUTLASS, "harpoon": HARPOON, "gun": GUN}[name]; TOOLS = GUN_TONES if name == "gun" else globals()["TOOLS"]; return {(r, c): tuple(int(TOOLS[ch][k:k + 2], 16) for k in (1, 3, 5)) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch != "."}
 
 
 def drawn(name):
@@ -214,7 +272,11 @@ def drawn(name):
 GOODS = ["float green", "float amber", "float blue", "iron", "driftwood", "pearl", "moon pearl", "letter", "horn", "whistle", "chart", "compass", "jelly", "claws", "hat", "string", "pendant"]
 
 
-def icon(name): return tool(name) if name in ("cutlass", "harpoon") else drawn(name) if name in ("pearl", "claws", "iron", "hat", "chart") else goods(name)
+# How the claw may be held: the owner's to choose.
+PINCERS = dict(a=dict(), b=dict(tilt=24, at=(2.8, 0, 1.2), gap=3.8, off=-1.4, lean=-1.0, high=8.0, wide=6.2), c=dict(tilt=-18, at=(-2.0, 0, 0.8), gap=4.4, low=4.0, off=-1.2, lean=-0.8, high=8.0, wide=6.6))
+
+
+def icon(name): return tool(name) if name in ("cutlass", "harpoon", "gun") else drawn(name) if name in ("pearl", "claws", "iron", "hat", "chart") else goods(name)
 
 
 # What each is called and what it does, for the owner to judge. "one": one of these lies in every chest, never the same twice until all have been had.
@@ -252,4 +314,29 @@ def board(path):
     im.save(path)
 
 
-if __name__ == "__main__": board(sys.argv[1])
+# And the second lot (27 December 2026: "Maybe 1-2 more items! And they also should contain maybe a few ores, some good, etc.! And also some currency", "Crab claw looks a bit like shrimp", "pirates gun is perfect! And small bullets perhaps - these can be crafted from som ores in the future too").
+MORE = [
+    ("The crab claw again: which one?", 3, [("claw a", "A", []), ("claw b", "B", []), ("claw c", "C", [])]),
+    ("New in the chests", 2, [
+        ("gun", "Pirate's gun", ["A fan of small balls.", "Slow, and it knocks", "everything back."]), ("bullets", "Bullets", ["One for each shot.", "Made from old iron,", "later from ore."]),
+        ("copper ore", "Copper ore", ["A few in a chest."]), ("tin ore", "Tin ore", ["A few in a chest."]), ("silver ore", "Silver ore", ["Only in the captain's", "own chest."]), ("biscuit", "Ship's biscuit", ["Hard as a board.", "Two hearts back."])]),
+]
+
+
+def more(path):
+    from PIL import Image, ImageDraw, ImageFont
+    B, R = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"; f1, f2, f3 = ImageFont.truetype(B, 30), ImageFont.truetype(R, 24), ImageFont.truetype(B, 34)
+    W, ch, pad = 1040, 176, 16; H = pad + sum(66 + ((len(c) + n - 1) // n) * (ch + pad) for _, n, c in MORE); im = Image.new("RGB", (W, H), (22, 19, 28)); d = ImageDraw.Draw(im); y = pad
+    for title, n, cards in MORE:
+        cw = (W - (n + 1) * pad) // n; d.text((pad + 4, y + 10), title, font=f3, fill=(255, 236, 190)); y += 66
+        for k, (what, name, lines) in enumerate(cards):
+            x, v = pad + (k % n) * (cw + pad), y + (k // n) * (ch + pad); d.rectangle([x, v, x + cw - 1, v + ch - 1], fill=(38, 33, 46)); d.rectangle([x, v, x + ch - 1, v + ch - 1], fill=(48, 42, 62)); a = np.zeros((16, 16, 4), np.uint8)
+            for (r, c), t in icon(what).items():
+                if 0 <= r < 16 and 0 <= c < 16: a[r, c] = (*[int(np.clip(q, 0, 255)) for q in t], 255)
+            q = Image.fromarray(a).resize((160, 160), 0); im.paste(q, (x + 8, v + 8), q); d.text((x + ch + 16, v + (30 if lines else 66)), name, font=f1, fill=(255, 236, 190))
+            for m, l in enumerate(lines): d.text((x + ch + 16, v + 74 + 30 * m), l, font=f2, fill=(222, 214, 226))
+        y += ((len(cards) + n - 1) // n) * (ch + pad)
+    im.save(path)
+
+
+if __name__ == "__main__": (more if len(sys.argv) > 2 else board)(sys.argv[1])

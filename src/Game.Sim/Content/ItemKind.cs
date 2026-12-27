@@ -104,6 +104,30 @@ public sealed record ItemKind
     /// <summary>For what goes with the player's map as it is given, and never into the bag: the green book, and each flower that is pressed in it (decision 0158).</summary>
     public bool Booked { get; init; }
 
+    /// <summary>Worn, how much sooner its wearer can swing again, as a share: a tool or a blade, not what is thrown, drunk or set down (decision 0168).</summary>
+    public double SwingsFaster { get; init; }
+
+    /// <summary>Worn, one in so many of those its wearer beats drops coins (Fighting.Land); 0 for none.</summary>
+    public int Coins { get; init; }
+
+    /// <summary>Worn, it points to the nearest thing on the shore that nobody has found (Shore.Seek, FindKind.Sought): the client shows its needle by the player's feet.</summary>
+    public bool Points { get; init; }
+
+    /// <summary>Worn, a jelly floats along beside its wearer, and the light it gives (Light) is its own.</summary>
+    public bool Jelly { get; init; }
+
+    /// <summary>Worn, how much health a second comes back to whoever stands in water to the shins.</summary>
+    public double MendsInWater { get; init; }
+
+    /// <summary>Worn, how much more whoever trades gives for what is sold to them, as a share.</summary>
+    public double SellsFor { get; init; }
+
+    /// <summary>For what calls something as it is used, once a press: "horn", what hunts the player stands still for a while; "gulls", three of them dive at what is pointed at; "chart", the coast round about is drawn on the map, and it is used up (Shore.Calls.cs). "" for all else.</summary>
+    public string Calls { get; init; } = "";
+
+    /// <summary>The name of the item that goes into it for each shot (Shoots), one a time; with none left it only clicks (decision 0168). Empty for what needs none.</summary>
+    public string Loads { get; init; } = "";
+
     /// <summary>Worn, how much health it gives back now and then once nothing has struck its wearer for a while (Player.SoreFor); 0 for none.</summary>
     public double Mends { get; init; }
 

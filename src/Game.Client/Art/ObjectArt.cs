@@ -150,6 +150,7 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HousePicture(kind, design),
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
+        _ when OfFinds(kind) => FindPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -202,7 +203,8 @@ public static partial class ObjectArt
     public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
-        : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
+        : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
+        : kind == Tiles.FloatLampGreen ? (13, new Rgba(60, 190, 150)) : kind == Tiles.FloatLampBlue ? (13, new Rgba(70, 140, 220)) : kind == Tiles.FloatLampAmber ? (13, new Rgba(230, 150, 60)) : (FlameHaloRadius, FlameHaloColour);
 
     /// <summary>
     /// How high over its tile's south edge the top of a low thing is, in art pixels, where a bird may sit on it (decision
@@ -223,7 +225,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => Sways(kind) ? SwayFrames : 1,
+        _ => Sways(kind) ? SwayFrames : OfFinds(kind) ? FindFrames(kind) : 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
@@ -261,6 +263,7 @@ public static partial class ObjectArt
         _ when OfTemple(kind) => TempleDesigns(kind),
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
+        _ when OfFinds(kind) => FindDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,

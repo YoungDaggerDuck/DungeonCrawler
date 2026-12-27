@@ -109,6 +109,9 @@ public static class Palette
     public static readonly Rgba[] Honey = Ramp("#3a1f1c", "#6b3f26", "#8f5a2e", "#ad7438", "#c68c46", "#dba65a", "#efc67c");
     public static readonly Rgba[] Cherry = Ramp("#2e1418", "#5c2a24", "#7f3e2c", "#9f5536", "#b96c42", "#d08a56", "#e6ae78");
     public static readonly Rgba[] Walnut = Ramp("#22131a", "#3f2524", "#57352c", "#6f4736", "#875b42", "#a07352", "#bd936a");
+
+    /// <summary>Driftwood, bleached by sun and salt (decision 0168).</summary>
+    public static readonly Rgba[] Bleached = Ramp("#4c423e", "#6c6058", "#8a7c70", "#a69786", "#beb09c", "#d6cab4", "#ece2ce");
     public static readonly Rgba[] Beam = Ramp("#2a1620", "#4b2a28", "#734429", "#9a6330", "#c0853f", "#dcaa5c", "#f4d592");
     public static readonly Rgba[] Castle = Ramp("#1f1d30", "#37384f", "#525a74", "#737e97", "#98a4b6", "#bfc9d1", "#e6ebe6");
     // The temple's (decision 0120): the pale stone it is built of, the slabs of its floor, the light in it, and the moss that grows over

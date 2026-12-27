@@ -91,6 +91,12 @@ public static class Items
     public static readonly ushort FirstFlower = (ushort)(BirgersRod + 1);
     public static readonly ushort GreenBook = (ushort)(FirstFlower + Flowers.All.Length), Salve = (ushort)(GreenBook + 1), Tonic = (ushort)(GreenBook + 2), NightDrops = (ushort)(GreenBook + 3), FlowerWreath = (ushort)(GreenBook + 4), OldLetter = (ushort)(GreenBook + 5), EarHorn = (ushort)(GreenBook + 6), FirstPot = (ushort)(GreenBook + 7);
 
+    // What the shore gives, and what is made of that (decision 0168).
+    public static readonly ushort SeaLetter = (ushort)(FirstPot + Flowers.All.Length), FloatGreen = (ushort)(SeaLetter + 1), FloatAmber = (ushort)(SeaLetter + 2), FloatBlue = (ushort)(SeaLetter + 3), OldIron = (ushort)(SeaLetter + 4), Driftwood = (ushort)(SeaLetter + 5), Pearl = (ushort)(SeaLetter + 6),
+        MoonPearl = (ushort)(SeaLetter + 7), CaptainsHat = (ushort)(SeaLetter + 8), Cutlass = (ushort)(SeaLetter + 9), Harpoon = (ushort)(SeaLetter + 10), CaptainsCompass = (ushort)(SeaLetter + 11), JellyJar = (ushort)(SeaLetter + 12), GullWhistle = (ushort)(SeaLetter + 13), CrabClaw = (ushort)(SeaLetter + 14),
+        SeaChart = (ushort)(SeaLetter + 15), ShellHorn = (ushort)(SeaLetter + 16), PearlString = (ushort)(SeaLetter + 17), MoonPendant = (ushort)(SeaLetter + 18), LampGreen = (ushort)(SeaLetter + 19), LampAmber = (ushort)(SeaLetter + 20), LampBlue = (ushort)(SeaLetter + 21), DriftFloor = (ushort)(SeaLetter + 22),
+        CopperOre = (ushort)(SeaLetter + 23), TinOre = (ushort)(SeaLetter + 24), SilverOre = (ushort)(SeaLetter + 25), ShipBiscuit = (ushort)(SeaLetter + 26), PiratesGun = (ushort)(SeaLetter + 27), Bullets = (ushort)(SeaLetter + 28);
+
     public static readonly ItemKind[] All =
     [
         // An empty hand: enough to take up a torch, nothing to a wall worth the name, and a weak blow.
@@ -198,7 +204,44 @@ public static class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(),
+        .. OfTheGreenBook(), .. OfTheShore(),
+    ];
+
+    /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>
+    static ItemKind[] OfTheShore() =>
+    [
+        new() { Id = SeaLetter, Name = "sea-letter", Title = "Letter from a bottle", Plural = "Letters from a bottle", Stack = 1, Booked = true, Says = "No name. Only a shore, and a cross. It lies on your map now" },
+        new() { Id = FloatGreen, Name = "float-green", Title = "Green glass float", Worth = 40, Says = "It carried a net once. With a torch in it, it would be a lamp" },
+        new() { Id = FloatAmber, Name = "float-amber", Title = "Amber glass float", Worth = 40, Says = "It carried a net once. With a torch in it, it would be a lamp" },
+        new() { Id = FloatBlue, Name = "float-blue", Title = "Blue glass float", Worth = 40, Says = "It carried a net once. With a torch in it, it would be a lamp" },
+        new() { Id = OldIron, Name = "old-iron", Title = "Old iron", Plural = "Old iron", Worth = 20 },
+        new() { Id = Driftwood, Name = "driftwood", Title = "Driftwood", Plural = "Driftwood", Worth = 3 },
+        new() { Id = Pearl, Name = "pearl", Title = "Pearl", Worth = 150, Says = "Out of a clam that looked the other way" },
+        new() { Id = MoonPearl, Name = "moon-pearl", Title = "Moon pearl", Worth = 600, Says = "There is a moon in it, and it is not the same one every night" },
+        // The eight of the chests.
+        new() { Id = CaptainsHat, Name = "captains-hat", Title = "Captain's hat", Stack = 1, Wear = Wear.Head, Armour = 3, Coins = 2, Worth = 400, Says = "Every other one you beat drops coins. 3 armour" },
+        new() { Id = Cutlass, Name = "cutlass", Title = "Cutlass", Plural = "Cutlasses", Stack = 1, Swing = 0.4, Blow = "cutlass", Worth = 300, Says = "Three cuts where a sword gives two" },
+        new() { Id = Harpoon, Name = "harpoon", Title = "Harpoon", Stack = 1, Swing = 0.45, Shoots = "harpoon", Worth = 300, Says = "Throw it. What it hits comes back to you with it" },
+        new() { Id = CaptainsCompass, Name = "captains-compass", Title = "Captain's compass", Plural = "Captain's compasses", Stack = 1, Wear = Wear.Trinket, Points = true, Worth = 300, Says = "By the sea it points to the nearest thing nobody has found" },
+        new() { Id = JellyJar, Name = "jelly-jar", Title = "Jelly in a jar", Plural = "Jellies in jars", Stack = 1, Wear = Wear.Trinket, Light = 2.6, Jelly = true, Worth = 300, Says = "It floats along with you and lights the way" },
+        new() { Id = GullWhistle, Name = "gull-whistle", Title = "Gull whistle", Stack = 1, Swing = 0.9, Calls = "gulls", Glow = 6, Worth = 300, Says = "Three gulls dive at whatever you point at" },
+        new() { Id = CrabClaw, Name = "crab-claw", Title = "Crab claw", Stack = 1, Wear = Wear.Trinket, SwingsFaster = 0.2, Armour = 1, Worth = 300, Says = "You swing everything a fifth faster. 1 armour" },
+        new() { Id = SeaChart, Name = "sea-chart", Title = "Sea chart", Stack = 9, Swing = 0.8, Calls = "chart", Worth = 100, Says = "Unroll it by the sea: the coast round about goes on your map" },
+        // Made of shells and pearls, and a horn as it is found.
+        new() { Id = ShellHorn, Name = "shell-horn", Title = "Shell horn", Stack = 1, Swing = 1.4, Calls = "horn", Glow = 10, Worth = 120, Says = "Blow it: whatever hunts you stands still for a while" },
+        new() { Id = PearlString, Name = "pearl-string", Title = "String of pearls", Plural = "Strings of pearls", Stack = 1, Wear = Wear.Trinket, SellsFor = 0.25, Worth = 700, Says = "Whoever trades gives you a quarter more" },
+        new() { Id = MoonPendant, Name = "moon-pendant", Title = "Moon pendant", Stack = 1, Wear = Wear.Trinket, MendsInWater = 4, Worth = 800, Says = "Standing in water, you heal" },
+        new() { Id = LampGreen, Name = "float-lamp-green", Title = "Green float lamp", Places = "float-lamp-green", Worth = 60 },
+        new() { Id = LampAmber, Name = "float-lamp-amber", Title = "Amber float lamp", Places = "float-lamp-amber", Worth = 60 },
+        new() { Id = LampBlue, Name = "float-lamp-blue", Title = "Blue float lamp", Places = "float-lamp-blue", Worth = 60 },
+        new() { Id = DriftFloor, Name = "drift-floor", Title = "Beach boards", Plural = "Beach boards", Places = "drift-floor", Worth = 4 },
+        // And what else the chests hold (the owner: "maybe a few ores, some good, etc."). Nothing melts ore yet; whoever trades buys it.
+        new() { Id = CopperOre, Name = "copper-ore", Title = "Copper ore", Plural = "Copper ore", Worth = 15 },
+        new() { Id = TinOre, Name = "tin-ore", Title = "Tin ore", Plural = "Tin ore", Worth = 20 },
+        new() { Id = SilverOre, Name = "silver-ore", Title = "Silver ore", Plural = "Silver ore", Worth = 80 },
+        new() { Id = ShipBiscuit, Name = "ship-biscuit", Title = "Ship's biscuit", Plural = "Ship's biscuits", Stack = 20, Swing = 0.6, Drinks = 20, Worth = 10, Says = "Hard as a board, and keeps as long: two hearts back" },
+        new() { Id = PiratesGun, Name = "pirates-gun", Title = "Pirate's gun", Stack = 1, Swing = 1.25, Shoots = "small-ball", Loads = "bullets", Worth = 400, Says = "Five small balls in a fan, for a bullet. Slow, and it knocks them back" },
+        new() { Id = Bullets, Name = "bullets", Title = "Bullet", Worth = 3 },
     ];
 
     /// <summary>What belongs to the green book. They go to the end of the table with its line (ErrandLines.Agnete.cs), once they have their pictures.</summary>

@@ -35,6 +35,13 @@ public static partial class ItemArt
         return picture;
     }
 
+    // What the shore gives (decision 0168; ItemArt.Shore.g.cs), or null for what it does not.
+    static PixelCanvas? Shore(ushort item)
+    {
+        Func<PixelCanvas>[] all = [SeaLetter, FloatGreen, FloatAmber, FloatBlue, OldIron, Driftwood, Pearl, MoonPearl, CaptainsHat, Cutlass, Harpoon, CaptainsCompass, JellyJar, GullWhistle, CrabClaw, SeaChart, ShellHorn, PearlString, MoonPendant, LampGreen, LampAmber, LampBlue, static () => BuiltIcons.Floor(Tiles.DriftFloor), CopperOre, TinOre, SilverOre, ShipBiscuit, PiratesGun, Bullets];
+        return item >= Items.SeaLetter && item - Items.SeaLetter < all.Length ? all[item - Items.SeaLetter]() : null;
+    }
+
     /// <summary>The picture of an item by its kind.</summary>
     public static PixelCanvas Paint(ushort item) => ToolArt.Paint(item) ?? FishArt.Item(item, false) ?? FlowerArt.Item(item, false) ?? item switch
     {
@@ -92,6 +99,8 @@ public static partial class ItemArt
         Items.BlossomSandals => BlossomSandals(),
         Items.KoiPearl => KoiPearl(),
         Items.CherryHeart => CherryHeart(),
+        // (Its numbers are counted on from the pots', so they are no constants.)
+        _ when Shore(item) is { } shore => shore,
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

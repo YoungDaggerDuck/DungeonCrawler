@@ -75,8 +75,9 @@ public sealed partial class Plan
     /// 201: the coast's own rock near the water and behind a beach, the caves closed at a shore with no beach and no more opened behind one, rock and rocks standing in the shallows, bare pebbles and rocks by
     /// handfuls on the sand (decision 0163). 202: crags over two tiles among the rocks in the shallows, and the strand's boulders and pebbles the same stone (decision 0164).
     /// 203: valleys, open to the sky: one from each gate of home, others by chance, some down to the sea; structures keep off them (decision 0165).
+    /// 204: what the sea has washed up on the strand and in the shallows, and what lies hidden at it (decision 0168).
     /// </summary>
-    public const int GenVersion = 203;
+    public const int GenVersion = 204;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -125,6 +126,9 @@ public sealed partial class Plan
 
     /// <summary>The valleys of its island (Vales.cs, decision 0165): walked out of the seed as tiles ask after them, and kept; none in a world with no island or no valleys.</summary>
     public Vales? Vales { get; }
+
+    /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
+    public Washed? Washed { get; }
 
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
@@ -186,6 +190,7 @@ public sealed partial class Plan
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
+        Washed = Washed.Of(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

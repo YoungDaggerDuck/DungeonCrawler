@@ -17,4 +17,7 @@ public enum WildThing
 
     /// <summary>What an errand has put somewhere: the line's place among all of them times sixteen, and the lead's in the errand (Errands.Lies.cs).</summary>
     Found,
+
+    /// <summary>What the sea has brought, or what lies hidden at it (Shore.cs, decision 0168): the tile it is on, in one number.</summary>
+    Washed,
 }

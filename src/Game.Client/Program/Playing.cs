@@ -22,6 +22,7 @@ using Engine;
 using Engine.Input;
 using Game.Art;
 using Game.Audio;
+using Game.Content;
 using Game.Input;
 using Game.Life;
 using Game.Rendering;
@@ -70,6 +71,10 @@ public sealed class Playing
     /// <summary>The leaves falling from the birds' trees (decision 0102).</summary>
     public Leaves Leaves { get; }
 
+    /// <summary>What lives at the shore of itself: its gulls and its crabs (decision 0168).</summary>
+    public Gulls Gulls { get; }
+    public Crabs Crabs { get; }
+
     public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null, Soundscape? sound = null)
     {
         Session = session;
@@ -78,6 +83,8 @@ public sealed class Playing
         Scene = new Scene(art);
         Birds = new Flock(art, unchecked((uint)session.World.Seed));
         Leaves = new Leaves(unchecked((uint)session.World.Seed));
+        Gulls = new Gulls(art, unchecked((uint)session.World.Seed));
+        Crabs = new Crabs(art, unchecked((uint)session.World.Seed));
         Camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
         View = Camera.Frame(width, height);
         Scene.Attach(session);
@@ -231,6 +238,12 @@ public sealed class Playing
         Birds.AddTo(Scene.Movers);
         Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);
         Leaves.AddTo(Scene.Movers);
+        Gulls.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
+        Gulls.AddTo(Scene.Movers);
+        foreach ((double x, double y, double loudness, double rate) in CollectionsMarshal.AsSpan(Gulls.Cries)) Sound?.At(Cues.GullCries, x, y, loudness, rate);
+        Crabs.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
+        Crabs.AddTo(Scene.Movers);
+        foreach ((double x, double y) in CollectionsMarshal.AsSpan(Crabs.Thrown)) Scene.ThrowSand(x, y);
         Camera.Follow(Scene.PlayerX + Scene.Looks.X, Scene.PlayerY + Scene.Looks.Y, frameSeconds);
         (Camera.ShakeX, Camera.ShakeY) = Scene.Shake;
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there

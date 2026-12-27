@@ -67,12 +67,12 @@ def pack(seen, names):
     flats, pictures, which = {}, [], {}; same = {}
     for way, name, out, _, _ in seen:
         for (part, kind), (im, near) in out.items():
-            r, c = zip(*im); top, left = min(r), min(c); h, w = max(r) - top + 1, max(c) - left + 1; a, d = np.zeros((h, w), np.uint8), np.zeros((h, w), np.uint8)
+            r, c = zip(*im); top, left = min(r), min(c); h, w = max(r) - top + 1, max(c) - left + 1; a, d = np.zeros((h, w), np.uint16), np.zeros((h, w), np.uint8)
             for (y, x), v in im.items(): a[y - top, x - left] = 1 + v[0] * 7 + v[1] if v[2] == 0 else 1 + len(STUFF) * 7 + flats.setdefault(v, len(flats)); d[y - top, x - left] = near[y, x]
             key = (left, top, w, h, a.tobytes(), d.tobytes())
             if key not in same: same[key] = len(pictures); pictures.append((left, top, w, h, a, d))
             which[way, name, part, kind] = same[key]
-    assert 1 + len(STUFF) * 7 + len(flats) < 256 and len(pictures) < 65535; two = lambda n: bytes([n & 255, n >> 8]); b = bytearray([len(STUFF)])
+    assert len(STUFF) < 256 and len(flats) < 256 and len(pictures) < 65535; two = lambda n: bytes([n & 255, n >> 8]); b = bytearray([len(STUFF)])
     for n in STUFF: b += bytes(int(q) for t in RAMPS[n] for q in t)
     b.append(len(flats)); b += b"".join(bytes(v) for v in flats); b.append(len(HANDS)); b += bytes(STUFF.index(n) for n in HANDS); b += two(len(pictures)); b += b"".join(bytes([l & 255, t & 255, w, h]) for l, t, w, h, _, _ in pictures)
     hands = {(way, name): at for way, name, _, at, _ in seen}; b.append(len(names))
@@ -82,7 +82,7 @@ def pack(seen, names):
             for part, pose in (("legs", legs), ("body", body), ("head", n), ("back", body), ("under", body)):
                 for kind in PARTS[part]: b += two(which.get((way, pose, part, kind), which.get(("front", pose, part, kind), 65535)))
             x, y, beyond = hands[way, n]; b += bytes([x & 255, y & 255, beyond])
-    return bytes(b) + b"".join(a.tobytes() + d.tobytes() for *_, a, d in pictures), len(pictures), len(flats)
+    return bytes(b) + b"".join((a & 255).astype(np.uint8).tobytes() + d.tobytes() + (a >> 8).astype(np.uint8).tobytes() for *_, a, d in pictures), len(pictures), len(flats)
 
 
 def write(raw):

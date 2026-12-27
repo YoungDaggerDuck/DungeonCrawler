@@ -52,6 +52,15 @@ public static class Recipes
         new() { Id = 27, Name = "salve", Makes = "salve", Needs = [("mushroom", 2), ("moss", 2)], Learnt = ("agnete", "sneezing") },
         new() { Id = 28, Name = "night-drops", Makes = "night-drops", Needs = [("gel", 2), ("bloom", 1)], Learnt = ("agnete", "ink") },
         new() { Id = 29, Name = "tonic", Makes = "tonic", Needs = [("tea-leaves", 2), ("ember", 1)], Learnt = ("agnete", "late-letter") },
+        // Of what the shore gives (decision 0168; the owner: "not the suggested lamps straight away, but crafted with a torch"; the numbers are proposed, the owner's to judge).
+        new() { Id = 30, Name = "float-lamp-green", Makes = "float-lamp-green", Needs = [("float-green", 1), ("torch", 1), ("driftwood", 1)], Station = "workbench" },
+        new() { Id = 31, Name = "float-lamp-amber", Makes = "float-lamp-amber", Needs = [("float-amber", 1), ("torch", 1), ("driftwood", 1)], Station = "workbench" },
+        new() { Id = 32, Name = "float-lamp-blue", Makes = "float-lamp-blue", Needs = [("float-blue", 1), ("torch", 1), ("driftwood", 1)], Station = "workbench" },
+        new() { Id = 33, Name = "drift-floors", Makes = "drift-floor", Count = 4, Needs = [("driftwood", 2)], Station = "workbench" },
+        new() { Id = 34, Name = "pearl-string", Makes = "pearl-string", Needs = [("pearl", 4)], Station = "workbench" },
+        new() { Id = 35, Name = "moon-pendant", Makes = "moon-pendant", Needs = [("moon-pearl", 1), ("old-iron", 2)], Station = "workbench" },
+        // Of iron while there is no lead; of ore, once something melts it (the owner: "these can be crafted from som ores in the future too").
+        new() { Id = 36, Name = "bullets", Makes = "bullets", Count = 8, Needs = [("old-iron", 1)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

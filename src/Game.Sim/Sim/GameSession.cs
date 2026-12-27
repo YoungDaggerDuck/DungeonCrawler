@@ -94,6 +94,9 @@ public sealed class GameSession
     /// <summary>Fish bowls that stand about, and what swims in them (decision 0159).</summary>
     public Bowls Bowls { get; }
 
+    /// <summary>What lies along the shore to be found, and what comes of it (decision 0168).</summary>
+    public Shore Shore { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
@@ -175,6 +178,7 @@ public sealed class GameSession
         Herbal = new Herbal(this);
         Wild = new Wild(this);
         Bowls = new Bowls(this);
+        Shore = new Shore(this);
         Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -215,6 +219,7 @@ public sealed class GameSession
         Errands.Step();      // what the player has said they will do for somebody
         Herbal.Step(dt);     // the flowers they look for, if they do
         Wild.Step(input);    // and E on whatever stands there for them
+        Shore.Step(dt);      // a chest that is being opened, gulls in the air, and what the sea brings
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -272,6 +277,7 @@ public sealed class GameSession
         h = Angling.Mixed(h);
         h = Errands.Mixed(h);
         h = Herbal.Mixed(h);
+        h = Shore.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

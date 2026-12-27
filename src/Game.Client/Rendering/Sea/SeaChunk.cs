@@ -251,7 +251,7 @@ public sealed partial class SeaChunk
                 bool rock = chunk.Tiles(TileLayer.Wall)[at] != Tiles.None;
                 (w.Kind[k], w.Rock[k], w.Covered[k]) = ((sbyte)kind, rock, rock || chunk.Tiles(TileLayer.Floor)[at] != Tiles.None);
                 ushort thing = chunk.Tiles(TileLayer.Object)[at];
-                (w.Stone[k], w.Things[k]) = (kind >= 0 && !w.Covered[k] && Tiles.Of(thing).Blocks, thing);
+                (w.Stone[k], w.Things[k]) = (kind >= 0 && !w.Covered[k] && Tiles.Of(thing) is { Blocks: true, Sunk: false }, thing);
                 any |= kind >= 0 && lx >= -2 && ly >= -2 && lx < Size + 2 && ly < Size + 2;
             }
         }

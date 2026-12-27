@@ -141,6 +141,34 @@ public sealed partial class Bag
         }
     }
 
+    /// <summary>What is worn from the shore (decision 0168), all in one: how much sooner its wearer swings again, one in how many of those they beat drops coins, how much health a second water gives them, and how much more they are given for what they sell; the most any one piece does.</summary>
+    public (double Swings, int Coins, double Water, double Sells) Shore
+    {
+        get
+        {
+            (double swings, int coins, double water, double sells) = (0, 0, 0, 0);
+            for (int i = FirstGear; i < AllSlots; i++)
+            {
+                if (slots[i].IsEmpty) continue;
+                ItemKind kind = Items.Of(slots[i].Item);
+                (swings, water, sells) = (Math.Max(swings, kind.SwingsFaster), Math.Max(water, kind.MendsInWater), Math.Max(sells, kind.SellsFor));
+                if (kind.Coins > 0 && (coins == 0 || kind.Coins < coins)) coins = kind.Coins;
+            }
+            return (swings, coins, water, sells);
+        }
+    }
+
+    /// <summary>True while something is worn that points to what nobody has found; and while a jelly floats along beside its wearer (decision 0168).</summary>
+    public bool Points => Worn(static k => k.Points);
+    public bool Jelly => Worn(static k => k.Jelly);
+
+    bool Worn(Func<ItemKind, bool> is_)
+    {
+        for (int i = FirstGear; i < AllSlots; i++)
+            if (!slots[i].IsEmpty && is_(Items.Of(slots[i].Item))) return true;
+        return false;
+    }
+
     /// <summary>True while something is worn in which one goes as ravens (ItemKind.Ravens).</summary>
     public bool Ravens
     {

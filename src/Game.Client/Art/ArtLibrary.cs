@@ -278,6 +278,18 @@ public sealed class ArtLibrary
 
     /// <summary>The flowers of the green book (FlowerArt.cs).</summary>
     public FlowerArt Herbal => herbal ??= new FlowerArt();
+
+    /// <summary>An item's picture the other way about: a horn held to the right.</summary>
+    public PixelCanvas Turned(ushort item) => turned.TryGetValue(item, out PixelCanvas? made) ? made : turned[item] = Sprites.Mirrored(Item(item));
+    readonly Dictionary<ushort, PixelCanvas> turned = [];
+
+    /// <summary>What is seen round the finds of the shore (decision 0168).</summary>
+    public FindArt Finds => finds ??= new FindArt();
+    FindArt? finds;
+
+    /// <summary>The shore's gulls and its crabs (decision 0168).</summary>
+    public GullArt Gulls { get; } = new();
+    public CrabArt Crabs { get; } = new();
     FlowerArt? herbal;
     FishArt? fish;
 

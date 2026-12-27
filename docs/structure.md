@@ -730,6 +730,9 @@ still water over it), and a frame is painted from that for the window alone, by 
 pixel. A chunk is made some steps a frame while it is far (`Rings.Ready`), and at once only if it is in sight unmade; a painting is spread over two frames where frames come faster than the water moves. Whoever stands in it tells the renderer how
 much of them is under (`Mover.Sunk`), and the water shows that part. Shown by: `src/Game.Client/Rendering/Sea/` (`OpenSea.cs` is the hub), `Art/Terrain/SeaLook.cs`, `tests/Game/SeaTests.cs`, `CoastShotsTests.cs`, `CoastFilmTests.cs`.
 
+**What is hidden to be found is two tables and a pass** (decision 0168). What lies somewhere is a line (`Finds`: its tile, how long, where, its share, what it holds, whether it comes again); what is in it another (`Hoards`: what it always holds, groups it holds so many lines of, treasures of which it holds one); where, a pass of generation says from the seed alone, square by square (`Washed`), so that
+anybody may ask it for the nearest without a world being made. The system that opens it (`Shore`) keeps only what the tiles do not say. A new hiding place on land goes the same way. Shown by: `src/Game.Sim/Content/Finds.cs`, `Hoards.cs`, `Gen/Washed.cs`, `Sim/Shore/`, `tests/Game/ShoreTests.cs`.
+
 **What strikes what is worked out from the pictures themselves, by the clock** (decision 0167). Where a thing meets the water is read from the picture it is drawn with (`Waterline`), never written down beside it, so it is true for whatever is
 drawn next. What stands in the way of the waves is told once a chunk, as a map of how much comes to each place and how late; when a wave is at an edge is then a question of the clock and the place, asked afresh each time, and what it throws up is
 laid into one field of water each frame, whose skin is what is drawn. Nothing is kept from one frame to the next, so any window shows the same, and a thing that moves is asked about in the same way as one that stands. Shown by:
@@ -970,10 +973,10 @@ Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `S
 `src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
 0042, 0074 and 0075.
 
-What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) and the leaves they shake (`Leaves`) read the tiles round the player, move
+What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`), the leaves they shake (`Leaves`), the shore's gulls (`Gulls`) and its crabs (`Crabs`) read the tiles round the player, move
 by the game's clock with a random source of their own, and are drawn as movers; nothing of them is saved or hashed, and
-the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`,
-decisions 0101 and 0102.
+the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`, `ShoreLifeTests.cs`,
+decisions 0101, 0102 and 0168.
 
 ### A song is text, checked as it loads, played as it goes
 

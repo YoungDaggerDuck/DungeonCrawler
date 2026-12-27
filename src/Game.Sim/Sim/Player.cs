@@ -308,6 +308,8 @@ public sealed partial class Player : Being
             }
         }
         else mending = 0;
+        // And water, to whoever wears the moon (decision 0168), twice a second.
+        if (Alive && Health < MaxHealth && s.TickNo % 30 == 0 && Bag.Shore.Water is > 0 and var water && InWater) Mend(water / 2);
         Sore = Math.Max(0, Sore - dt);
         if (Quick > 0) Quick = Math.Max(0, Quick - dt);
         if (MealFor > 0 && Alive)
@@ -382,6 +384,17 @@ public sealed partial class Player : Being
             double left = begun.In - dt;
             if (left < dt / 2) Land(begun);
             else swing = begun with { In = left };
+        }
+    }
+
+    /// <summary>True while they stand in water to the shins, with no boards under them: the sea's shallows, or a Starwell's.</summary>
+    public bool InWater
+    {
+        get
+        {
+            int x = Num.FloorToInt(Body.X / World.TS), y = Num.FloorToInt(Body.Y / World.TS);
+            TileKind ground = Tiles.Of(s.World.GetTile(TileLayer.Ground, x, y));
+            return (ground.Wade || ground.Family == "shallows") && s.World.GetTile(TileLayer.Floor, x, y) == Tiles.None;
         }
     }
 
@@ -483,6 +496,21 @@ public sealed partial class Player : Being
             return;
         }
 
+        // It calls something, once a press, for a little Glow (decision 0168).
+        if (held.Calls.Length > 0)
+        {
+            if (heldSince != s.TickNo) return;
+            if (held.Glow > Glow)
+            {
+                s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
+                return;
+            }
+            if (!s.Shore.Calls(held, input.AimX, input.AimY)) return;
+            Glow -= held.Glow;
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
+
         if (held.Places.Length > 0)
         {
             if (SwallowedBy != 0) return; // nothing is put down from inside a slime
@@ -503,16 +531,24 @@ public sealed partial class Player : Being
         }
         if (Shots.Named(held.Shoots) is { } shot)
         {
-            // A wand takes its Glow (decision 0124); with too little there is a small dry sound, once a press, and nothing else.
-            if (held.Glow > Glow)
+            // What comes back to the hand is thrown again once it is there (decision 0168).
+            if (shot.Returns && s.Flight.IsOut(this)) return;
+            // A wand takes its Glow (decision 0124), a gun a bullet (decision 0168); with too little there is a small dry sound, once a press, and nothing else.
+            ushort load = Items.Named(held.Loads)?.Id ?? Items.None;
+            if (held.Glow > Glow || (load != Items.None && Bag.CountInSlots(load) == 0))
             {
-                if (heldSince == s.TickNo) s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
+                if (heldSince == s.TickNo) s.Sounds.At(load != Items.None ? Cues.GunEmpty : Cues.WandDry, Body.X, Body.Y, 0.7);
                 return;
             }
             Glow -= held.Glow;
+            if (load != Items.None) Bag.TakeOut(load, 1, Slot);
             // What flies over the floor is hit there where it can be, and not where it is seen (decision 0149).
             if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
-            s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
+            for (int k = 0; k < shot.Many; k++)
+            {
+                double aside = (k - (shot.Many - 1) / 2.0) * shot.Fan;
+                s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * aside, dirY + dirX * aside, heard: k == 0);
+            }
             Used(held.Swing, dirX, dirY);
             return;
         }
@@ -523,7 +559,7 @@ public sealed partial class Player : Being
         if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
         swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
-        Used(held.Swing, dirX, dirY);
+        Used(held.Swing / (1 + Bag.Shore.Swings), dirX, dirY);
     }
 
     /// <summary>How long something is held over a fire until it is done, in seconds.</summary>

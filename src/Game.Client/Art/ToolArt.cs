@@ -25,6 +25,10 @@ public static partial class ToolArt
     // The way each picture points as it is drawn: a tool up and to the left, a bow in use to the right.
     const int ToolPoints = 10, BowPoints = 0;
 
+    // A pirate's gun lies flatter than that, three pixels up for five across; and what of it is in the hand: its grip.
+    const double GunPoints = 9.33;
+    const int GunX = 13, GunY = 12;
+
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
@@ -33,6 +37,9 @@ public static partial class ToolArt
         Items.WoodPick => Sprites.Sprite(WoodPickRows, WoodTones()),
         Items.StonePick => Sprites.Sprite(StonePickRows, StoneTones()),
         Items.WoodBow => Sprites.Sprite(WoodBowRows, WoodTones()),
+        _ when item == Items.Cutlass => ItemArt.Cutlass(),
+        _ when item == Items.Harpoon => ItemArt.Harpoon(),
+        _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
         _ => WandArt.Paint(item),
     };
 
@@ -61,9 +68,15 @@ public static partial class ToolArt
     {
         bool bow = item == Items.WoodBow;
         if ((bow ? BowInUse() : Paint(item)) is not { } plain) return null;
-        (double handX, double handY) = bow ? (5.5, 7.5) : (HandX + 0.5, HandY + 0.5);
+        (double handX, double handY, double points) = bow ? (5.5, 7.5, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
+        if (item == Items.PiratesGun)
+        {
+            // Its grip is always below it (decision 0168): pointed to the right it is the other way about, not upside down.
+            (handX, handY, points) = (GunX + 0.5, GunY + 0.5, GunPoints);
+            if (way is <= Ways / 4 or >= 3 * Ways / 4) (plain, handX, points) = (Sprites.Mirrored(plain), plain.Width - handX, Ways / 2 - points);
+        }
         PixelCanvas fine = Doubled(Doubled(plain));
-        double turn = (way - (bow ? BowPoints : ToolPoints)) * 2 * Math.PI / Ways, cos = Math.Cos(turn), sin = Math.Sin(turn);
+        double turn = (way - points) * 2 * Math.PI / Ways, cos = Math.Cos(turn), sin = Math.Sin(turn);
         var picture = new PixelCanvas(Side, Side);
         for (int y = 0; y < Side; y++)
             for (int x = 0; x < Side; x++)

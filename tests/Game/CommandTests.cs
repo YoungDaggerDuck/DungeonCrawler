@@ -199,10 +199,10 @@ public static class CommandTests
     {
         var plan = new Plan(1);
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
-        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray", Completed("/give mo"),
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray, /give moon-pearl, /give moon-pendant", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
         Check.Equal("/go strand, /go starwell, /go start", Completed("/go st"), "And the start, after the biomes and the places that begin as it does.");

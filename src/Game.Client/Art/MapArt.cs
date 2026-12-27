@@ -255,6 +255,21 @@ public static class MapArt
             "...iri...",
             "....i....",
         ],
+        // Two strokes of a broad pen, in red.
+        ["cross"] =
+        [
+            ".Rr......rR",
+            "RRRr....rRR",
+            "rRRRr..rRRr",
+            ".rRRRrrRRr.",
+            "...rRRRRr..",
+            "...rRRRr...",
+            "..rRRRRRr..",
+            ".rRRr.rRRr.",
+            "rRRr...rRRr",
+            "RRr.....RRR",
+            ".r.......r.",
+        ],
         ["wish"] =
         [
             "...iii...",

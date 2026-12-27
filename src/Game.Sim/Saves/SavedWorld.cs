@@ -67,6 +67,9 @@ public sealed record SavedWorld
     /// <summary>The flowers of the green book that are out in the world (decision 0158).</summary>
     public IReadOnlyList<FlowerState> Flowers { get; init; } = [];
 
+    /// <summary>What the shore remembers (decision 0168).</summary>
+    public ShoreKept Shore { get; init; } = ShoreKept.None;
+
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
 

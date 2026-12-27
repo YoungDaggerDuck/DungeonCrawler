@@ -137,6 +137,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddWaiting(session, between);
         AddFlowers(session, between);
         AddBowls(session, session.Clock);
+        AddFinds(session, between, showPlayer);
 
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
@@ -147,7 +148,7 @@ public sealed partial class Scene(ArtLibrary art)
                 continue;
             }
             // A skull that comes home turns over and over as it goes (decision 0114).
-            if (shot.Kind.Returns)
+            if (shot.Kind.Returns && !shot.Kind.Reels)
             {
                 PixelCanvas skull = art.Skull((int)Math.Floor(session.Clock * 14) & 3);
                 Movers.Add(new Mover
@@ -160,7 +161,7 @@ public sealed partial class Scene(ArtLibrary art)
                 Lights.Add(new MovingLight { X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between), Reach = 2.2, Colour = SkullLight, Strength = 0.6 });
                 continue;
             }
-            if (AddStar(session, shot, between)) continue;
+            if (AddStar(session, shot, between) || AddShoreShot(session, shot, between)) continue;
             int octant = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (Math.PI / 4));
             PixelCanvas arrow = art.Arrow(octant);
             Movers.Add(new Mover
@@ -170,6 +171,8 @@ public sealed partial class Scene(ArtLibrary art)
                 H = 7, Order = 5, Id = shot.Id, ShadowWidth = 4,
             });
         }
+
+        AddFlash(session.Clock + (between - 1) * GameSession.Tick);
 
         for (int i = 0; i < session.Drops.All.Count; i++)
         {

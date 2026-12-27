@@ -644,6 +644,8 @@ public static class TerrainLooks
         [Tiles.PalmFloor] = new FloorLook { Wood = Palette.Honey, Boards = BuiltTextures.Parquet },
         [Tiles.CherryFloor] = new FloorLook { Wood = Palette.Cherry, Boards = BuiltTextures.Herringbone },
         [Tiles.PineFloor] = new FloorLook { Wood = Palette.Walnut, Boards = BuiltTextures.Cabin },
+        // Driftwood, bleached by the sea, laid across as a walk over sand is (decision 0168).
+        [Tiles.DriftFloor] = new FloorLook { Wood = Palette.Bleached, Boards = FindDrawings.Boardwalk },
     };
 
     static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];

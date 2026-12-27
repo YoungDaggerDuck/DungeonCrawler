@@ -14,6 +14,11 @@ What each change added, newest first. Kept up to date with each change.
   shallows, with the sea breaking at their foot; bare pebbles and rocks by handfuls on the sand. Generation 201.
 - The coast's rocks are the ones the owner chose (decision 0164): sculpted boulders in the shallows, wet at the foot, the sea breaking round each; crags, a great stone with smaller ones against it over two tiles, taken whole with a stone
   pick; boulders and pebbles of the same stone on the strand. Saltstone is a warm sandstone. Generation 202.
+- Finds on the shore (decision 0168, the owner's asking): chests on the sand and chests that sank, letters in bottles, crosses to dig at, clams that open and shut with a pearl in them, great shells, nets with glass floats, casks, driftwood, an anchor, an old boat; one every few screens, chests rare. Each is
+  opened or taken with E or a click. A chest holds one of nine treasures, never the same twice until all have been had (a captain's hat, a cutlass, a pirate's gun and its bullets, a harpoon on a line, a compass, a jelly in a jar, a gull whistle, a crab's claw, a sea chart), and round it an ore, something to eat, what is of use and
+  coins, which jump out and lie there a moment. A letter tells of a cross and puts it on the map; under a cross is the captain's own chest. Nets give floats that become lamps with a torch and driftwood; an anchor and a boat give plain iron and wood; driftwood makes pale boards. Pearls make a string that traders pay for and a
+  pendant that heals in water; a great shell is a horn that holds what hunts you. The sea brings the small things again after a while. Worlds begun before this version are refused (generation 204).
+- Gulls and crabs live on the shore (decision 0168): gulls sit on the rocks, walk the wet sand, cry, and hang over the water in slow circles with their shadows under them; they are off when somebody walks up. Crabs come up out of the sand, run sideways and dig themselves in.
 - Waves break on what stands in the sea (decision 0167, the owner's asking): on rocks, crags and walls, along their own outline and where they are seen to stand in the water. A wave is seen to rise before the rock it is on its way to. The water is thrown up from that edge and falls back as drops, white water
   runs back out from it and opens into lace, a ring goes out to sea, foam trails in behind, and behind it is calm: a line of foam bends round both sides and closes. Whoever stands in the shallows is splashed too, but not in the lee of a rock.
   A wave that strikes near the player is heard. Away from rocks the shore is as it was.
@@ -26,7 +31,7 @@ What each change added, newest first. Kept up to date with each change.
 - The sea moves (decision 0162), as the owner chose it: clear shallows over pale sand with weed, shells and sea stars on the bed; a wave runs up the sand and back, leaving it wet; lines of foam roll in to the shore, whichever way the shore faces; past
   the shallows the water goes down in two steps to a bluer shelf with glints and a long swell, and then, kind by kind, to the dark where the world ends. Whoever walks into the shallows wades to the shins, with rings going out, and their steps
   splash; the surf is heard from well inland. The sea breaks white at the foot of rock and of boards laid in it.
-- `/go strand`, `/go shallows`; `--overview` paints a seed's whole island with its sea. Worlds begun before this version are refused (generation 200).
+- `/go strand`, `/go shallows`; `--overview` paints a seed's whole island with its sea. Worlds begun before this version are refused (generation 200; 204 now).
 - Mended: the Blushgrove's petals in the air no longer drift over a grove or a meadow that happens to lie beside it; every ray of light has its motes, whatever else the window shows.
 
 ### Milestone 22: quest lines (in progress)

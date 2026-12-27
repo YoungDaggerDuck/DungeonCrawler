@@ -63,6 +63,8 @@ public sealed class MapView
 
         // Their own marks; what they promised; and themselves over all of it.
         for (int k = 0; k < chart.Marks.Count; k++) Pin(art.MapPicture("mark"), chart.Marks[k].X + 0.5, chart.Marks[k].Y + 0.5, false);
+        // The crosses that letters out of the sea have told of (decision 0168); one that lies past the paper waits at its edge, on the side where it is.
+        for (int k = 0; k < session.Shore.Crosses.Count; k++) Cross(session.Shore.Crosses[k].X + 0.5, session.Shore.Crosses[k].Y + 0.5);
         if (session.Tavern.State is { } st)
         {
             bool home = false;
@@ -110,6 +112,16 @@ public sealed class MapView
             else if (!Inside(x, y, 6)) return;
             double hop = held ? Math.Max(0, Math.Sin(clock * 4)) * 2 * s : 0;
             painter.DrawImage(pin, Snap(x) - pin.Width / 2 * s, Snap(y - hop) - (pin.Height - 1) * s, pin.Width * s, pin.Height * s);
+        }
+
+        void Cross(double tx, double ty)
+        {
+            PixelCanvas cross = art.MapPicture("cross");
+            (double x, double y) = Where(tx, ty);
+            bool off = !Inside(x, y, 9);
+            (x, y) = (Math.Clamp(x, paper.X + 11 * s, paper.Right - 11 * s), Math.Clamp(y, paper.Y + 12 * s, paper.Bottom - 11 * s));
+            double hop = off ? Math.Max(0, Math.Sin(clock * 4)) * 2 * s : 0;
+            painter.DrawImage(cross, Snap(x) - cross.Width / 2 * s, Snap(y - hop) - cross.Height / 2 * s, cross.Width * s, cross.Height * s);
         }
 
         void Name(ChartPlace place)
