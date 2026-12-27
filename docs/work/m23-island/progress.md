@@ -67,4 +67,6 @@
     that is not seen
   - the making of the sea's chunks shares out its work by what is in a step, not by the step: rocky chunks have more to be done
   - not there: a boat's lee and wake (with the boat); the hidden beach's own older sea, with two rocks in it
+- [ ] sub-step 3e, finds on the shore: mocked up on the game's own beach (`tools/mockups/finds.py`, `finds-on-the-beach.png` and `finds-close-by.png`, sent to the owner on 27 December): a chest on the sand or sunk, a cask, a letter in a bottle, the cross where
+      something is buried, an oyster with a pearl, a great shell, a net with glass floats, an old boat, an anchor, driftwood, a crab, gulls; for each a line of what it could be for, his to choose. None of it is in the game
 - [ ] sub-step 3 (the rest): finds (a chest, a cask, a bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request
