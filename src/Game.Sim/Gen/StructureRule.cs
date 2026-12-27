@@ -26,6 +26,9 @@ public sealed record StructureRule
     /// <summary>True for one that lies as near as it can to where a gate's way out ends (StructureSite.ByTheGate).</summary>
     public bool ByTheGate { get; init; }
 
+    /// <summary>True for one that stands only where two lands run into each other (StructureSite.OnBorder).</summary>
+    public bool OnBorder { get; init; }
+
     /// <summary>
     /// The number its generator in a plot is drawn with, mixed with the seed and the plot (Plot.cs): the hash of
     /// "structures." and its name, so that a structure added later moves none of the others. Worked out once.

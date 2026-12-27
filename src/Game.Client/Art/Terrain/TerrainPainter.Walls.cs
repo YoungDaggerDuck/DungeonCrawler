@@ -73,7 +73,11 @@ public static partial class TerrainPainter
                         continue;
                     }
                     Top(around, tx, ty, wall, faced, cell, into.Width);
-                    if (faced) Face(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
+                    if (faced)
+                    {
+                        Face(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
+                        Damp(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
+                    }
                     Tidy(cell, into.Width, faced ? BlockHeight : TS, Opens(around, tx, ty), Pack(TerrainLooks.Wall(wall).Crack));
                 }
             }
@@ -81,6 +85,21 @@ public static partial class TerrainPainter
         finally
         {
             System.Buffers.ArrayPool<ushort>.Shared.Return(tiles);
+        }
+    }
+
+    // The front of a rock that water runs down (Tiles.SpringWall, decision 0176), and of the rock beside it for some pixels: dark and wet. The water itself is the client's, and moves (Rendering/Scene.Springs.cs).
+    static void Damp(in Around a, int tx, int ty, ushort wall, Span<uint> face, int stride)
+    {
+        const double reach = 7, most = 0.42;
+        bool own = wall == Tiles.SpringWall, west = a.Wall(tx - 1, ty) == Tiles.SpringWall && a.IsFaced(tx - 1, ty), east = a.Wall(tx + 1, ty) == Tiles.SpringWall && a.IsFaced(tx + 1, ty);
+        if (!own && !west && !east) return;
+        for (int lx = 0; lx < TS; lx++)
+        {
+            double far = own ? 0 : Math.Min(west ? lx + 0.5 : reach, east ? TS - lx - 0.5 : reach), k = most * Math.Max(0, 1 - far / reach);
+            if (k <= 0) continue;
+            for (int v = 0; v < TS; v++)
+                if (face[v * stride + lx] is not 0 and var p) face[v * stride + lx] = Pack(Palette.Between(Rgba.Unpack(p), new Rgba(20, 36, 42), k));
         }
     }
 

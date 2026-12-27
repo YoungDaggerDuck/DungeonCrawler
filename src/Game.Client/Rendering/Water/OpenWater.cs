@@ -5,6 +5,7 @@
 //   OpenWater.Fish.cs    the fish in it
 //   OpenWater.Koi.cs     the koi of a pond that has them
 //   OpenWater.Shade.cs   what somebody fishes for
+//   OpenWater.Things.cs  what stands in it and lies in it, and what comes up from below: the warm lagoon's
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
 // Its surface is a real one (WaterSurface). Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. A clear one is painted from its bottom up (LivingLook.Tints); any other keeps the picture the
@@ -192,6 +193,7 @@ public sealed partial class OpenWater
         }
         Under.Edit().Clear();
         Stand();
+        StandIn();
         Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows };
         Stock();
         StockKoi();
@@ -269,7 +271,7 @@ public sealed partial class OpenWater
                 int i = y * Wide + x;
                 if (!water[i] && !Thin(i)) continue;
                 int wx = Left + x, wy = Top + y;
-                uint p = sand.Tile!.At(wx, wy);
+                uint p = sand.Tile is { } tile ? tile.At(wx, wy) : sand.Plain!.At(wx, wy);
                 var bed = new Vector3((p & 255) * 0.95f, ((p >> 8) & 255) * 0.99f, (p >> 16) & 255);
                 if (look.Weed.Length > 0 && far[i] > 9 && Field(wx, wy * 1.4, 15, 14) > 0.71)
                 {
@@ -296,7 +298,7 @@ public sealed partial class OpenWater
                 int i = y * Wide + x;
                 if (!water[i] && !Thin(i)) continue;
                 double wander = 5 * (Field(Left + x, Top + y, 22, 31) - 0.5);
-                float depth = MathF.Pow(Math.Clamp((float)(far[i] - 1 + wander) / look.Deepest, 0, 1), 0.8f);
+                float depth = MathF.Pow(Math.Clamp((float)(far[i] - 1 + wander) / look.Deepest, 0, 1), look.Deepens);
                 Vector3 tone = Of(tints[Math.Clamp((int)MathF.Round(depth * (tints.Length - 1)), 0, tints.Length - 1)]);
                 float see = MathF.Floor(Math.Clamp(1.02f - depth * (1 - look.Show) * 1.35f, look.Show * 0.5f, 0.9f) * 12) / 12 * (look.Seen / 0.9f);
                 if (floor[i].W > 0) see = MathF.Max(see, 0.62f);

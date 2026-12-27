@@ -199,6 +199,22 @@ public static class Biomes
             Name = "amberhollow", Title = "The Sleepy Mole", Zone = "", Song = "tavern",
             Felt = new() { Counts = [("tavern-grass", 1), ("tavern-earth", 1), ("tavern-room", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["tavern-grass", "tavern-earth", "tavern-room"] },
         },
+        // Where the two lands of the island meet (decisions 0172, 0175 and 0176): on the basalt that stands there; in the silver meadow; and at the warm lagoon.
+        new()
+        {
+            Name = "stillfire", Title = "Stillfire", Zone = "",
+            Felt = new() { Counts = [("column-wall", 1), ("column-ground", 1)], AtLeast = 60, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["column-ground", "loam", "ash"] },
+        },
+        new()
+        {
+            Name = "silverlea", Title = "Silverlea", Zone = "", Song = "blushgrove",
+            Felt = new() { Counts = [("silver-grass", 1)], AtLeast = 12, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["silver-grass"] },
+        },
+        new()
+        {
+            Name = "warmwater", Title = "Warmwater", Zone = "",
+            Felt = new() { Counts = [("black-sand", 1), ("lagoon-water", 1)], AtLeast = 12, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["black-sand"] },
+        },
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()
         {

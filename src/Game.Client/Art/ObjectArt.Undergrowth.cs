@@ -81,7 +81,7 @@ public static partial class ObjectArt
     /// low plant (decision 0134: mushrooms, moss, roots, stubs), too big to lie inside its tile. It is walked over as before. Its tile is in the list of what stands (ChunkBaker), and nothing of it is
     /// painted with the ground (FlatPicture).
     /// </summary>
-    public static bool Stands(ushort kind, int picture) => IsPlant(kind) || (kind == Tiles.LilyPads && picture % LilyPadsDesigns == LotusDesign);
+    public static bool Stands(ushort kind, int picture) => IsPlant(kind) || kind is Tiles.CutEmberheart or Tiles.CutMoonheart || (kind == Tiles.LilyPads && picture % LilyPadsDesigns == LotusDesign);
 
     /// <summary>What of a kind that lies flat is painted with the ground: its picture, or nothing where it stands (Stands).</summary>
     public static Picture FlatPicture(ushort kind, int picture) => Stands(kind, picture) ? Flat(new PixelCanvas(Look.TS, Look.TS)) : Paint(kind, picture);

@@ -238,6 +238,11 @@ public sealed partial class WorldRenderer : IDisposable
             return;
         }
         moss.Touch(change.X, change.Y);
+        // Water that comes out of a row of springs is one fall, told at the first of them, which may be some tiles west of this one (ChunkBaker.SpringRun).
+        if (change.Layer == TileLayer.Wall)
+            foreach (int beside in (ReadOnlySpan<int>)[change.X - 1, change.X + 1])
+                for (int k = 0; world.GetTile(TileLayer.Wall, beside, change.Y) == Tiles.SpringWall && k < 64; k += 4)
+                    if (baked.TryGetValue(Key(Num.FloorDiv(change.X - k, Chunk.Size), Num.FloorDiv(change.Y, Chunk.Size)), out BakedChunk? first)) first.ListsStale = true;
         int tx0 = change.X - ChunkBaker.Reach, tx1 = change.X + ChunkBaker.Reach;
         int ty0 = change.Y - ChunkBaker.Reach, ty1 = change.Y + ChunkBaker.Reach;
         for (int cy = Num.FloorDiv(ty0, Chunk.Size); cy <= Num.FloorDiv(ty1, Chunk.Size); cy++)
@@ -245,6 +250,7 @@ public sealed partial class WorldRenderer : IDisposable
                 if (baked.TryGetValue(Key(cx, cy), out BakedChunk? chunk)) chunk.MarkDirty(tx0, ty0, tx1, ty1);
 
         // A still source's stamp is dropped when a tile changes inside its square.
+        DropWaterStamps(stamp => stamp.Covers(change.X, change.Y));
         if (stamps.Count > 0)
         {
             List<(int, int, bool)>? stale = null;
@@ -263,6 +269,7 @@ public sealed partial class WorldRenderer : IDisposable
             for (int dx = -1; dx <= 1; dx++)
                 if (baked.TryGetValue(Key(chunk.Cx + dx, chunk.Cy + dy), out BakedChunk? beside))
                     beside.MarkDirty(chunk.TileX - reach, chunk.TileY - reach, chunk.TileX + Chunk.Size - 1 + reach, chunk.TileY + Chunk.Size - 1 + reach);
+        DropWaterStamps(stamp => stamp.Touches(chunk.TileX, chunk.TileY, Chunk.Size));
         // Walls came or went there: the stamps that reach into the chunk are worked out again when next
         // wanted. The rest stand, so that a world growing far from the view costs the view nothing.
         List<(int, int, bool)>? stale = null;
@@ -701,6 +708,7 @@ public sealed partial class WorldRenderer : IDisposable
             {
                 if (Listed(cx, cy) is not { } chunk) continue;
                 LightEmbers(chunk, clock, tx0, ty0, tx1, ty1);
+                LightWaters(chunk, tx0, ty0, tx1, ty1);
                 foreach (StandingTile source in chunk.Lights)
                 {
                     // With amber caps turned off they are plain mushrooms: no light of theirs is laid (review 4, N2).

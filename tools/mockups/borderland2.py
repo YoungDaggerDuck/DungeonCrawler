@@ -225,24 +225,24 @@ def leaves(s, to, all_=False):
     o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; m = s.on & (green(s.rgb) | all_); l = s.rgb.astype(F) @ np.array([0.30, 0.59, 0.11], F); a, b = np.percentile(l[m], 3), np.percentile(l[m], 98); o.rgb[m] = tones(to, np.clip((l - a) / (b - a), 0, 1) * (len(to) - 1))[m]; o.leaf = m; return o
 
 
-def ember_tree():
+def ember_tree(seed=0):
     """
-    One old tree that kept its fire: six tiles across. Its trunk is a few strands that turn round one another once, a bough to each; its crown the leaves of the game's own trees, clump over clump, dark red in their shade and like coals where the light would lie. Gives what stands, and what of it shines.
+    One old tree that kept its fire: six tiles across; another for each seed, its boughs the other way about and its clumps moved a little. Its trunk is a few strands that turn round one another once, a bough to each; its crown the leaves of the game's own trees, clump over clump, dark red in their shade and like coals where the light would lie. Gives what stands, and what of it shines.
     """
     from cozy import crown_of
     from solid import join, limbs, seen
-    R, HH, MID, n_ = 7.6, 44, -11.0, 4; lean = lambda z: 2.6 * np.sin(np.clip(z, 0, HH) / 15.0)
-    def about(x, y, z): u, v = x - lean(z), (y - MID) / 0.86; return np.hypot(u, v) + 1e-6, np.arctan2(v, u) - 2.3 * (np.clip(z, 0, HH) / HH) ** 0.95
-    ways = [np.pi / 2 + 2 * np.pi * k / n_ + 0.5 for k in range(n_)]; boughs = [[(0, MID, 26, 5.2), (-12, MID + 2, 37, 4.2), (-27, MID + 2, 47, 3.0)], [(1, MID, 27, 5.2), (13, MID + 2, 37, 4.2), (29, MID + 1, 46, 3.0)], [(-1, MID - 1, 32, 5.0), (-5, MID - 2, 50, 3.6), (-9, MID - 2, 62, 2.6)], [(2, MID, 32, 5.0), (8, MID - 1, 50, 3.6), (13, MID - 2, 60, 2.6)]]
+    R, HH, MID, n_ = 7.6, 44, -11.0, 4; way_ = -1.0 if seed % 2 else 1.0; lean = lambda z: way_ * 2.6 * np.sin(np.clip(z, 0, HH) / 15.0); moved = lambda k, j: 0.0 if seed == 0 else 5.0 * (h(k, j, 881 + seed) - 0.5)
+    def about(x, y, z): u, v = x - lean(z), (y - MID) / 0.86; return np.hypot(u, v) + 1e-6, np.arctan2(v, u) - way_ * 2.3 * (np.clip(z, 0, HH) / HH) ** 0.95
+    ways = [np.pi / 2 + 2 * np.pi * k / n_ + 0.5 for k in range(n_)]; boughs = [[(0, MID, 26, 5.2), (-12, MID + 2, 37, 4.2), (-27, MID + 2, 47, 3.0)], [(1, MID, 27, 5.2), (13, MID + 2, 37, 4.2), (29, MID + 1, 46, 3.0)], [(-1, MID - 1, 32, 5.0), (-5, MID - 2, 50, 3.6), (-9, MID - 2, 62, 2.6)], [(2, MID, 32, 5.0), (8, MID - 1, 50, 3.6), (13, MID - 2, 60, 2.6)]]; boughs = [[(way_ * a, b, c, r) for (a, b, c, r) in q] for q in boughs]
     def f(x, y, z):
         r, th = about(x, y, z); ridge = np.abs(np.cos(n_ / 2 * th)); wide = R * (1 + 0.75 * np.exp(-np.maximum(z, 0) / 6.0) - 0.16 * np.clip(z / HH, 0, 1)); d = np.maximum((r - wide * (0.78 + 0.26 * ridge ** 0.8)) * 0.80, z - HH)
         for (k, a) in enumerate(ways): q = lambda w, zz, t: (w * np.cos(a - 0.02 * w), MID + 0.84 * w * np.sin(a - 0.02 * w), zz, t); d = join(d, limbs((x, y, z), [q(5, 8, 3.8), q(11, 2.8, 3.2), q(18 + 3 * (k % 2), -1.4, 1.5)], 1.6), 2.8)
         for b in boughs: d = join(d, limbs((x, y, z), b, 2.4), 3.6)
         return d
     def bark(x, y, z, n): r, th = about(x, y, z); ridge = np.abs(np.cos(n_ / 2 * th)); g = field(th * 6 + 60, z * 0.14 + 40, 2.0, 5); return 0.2 - 1.5 * np.clip(1 - ridge / 0.30, 0, 1) + 0.7 * (g > 0.66) - 0.7 * (g < 0.34)
-    t = seen(f, 96, 34, 14, 66, ramp("#2c252c", "#3b3138", "#4e4145", "#665455", "#846c68", "#a58b80"), bark, base=1.0, close=1.3); W, H, ox, oy = 128, 128, 64, 112; s = Sheet(W, H, ox, oy); a, c = np.nonzero(t.on); v, w = a - t.oy + oy, c - t.ox + ox; ok = (v >= 0) & (v < H) & (w >= 0) & (w < W); s.on[v[ok], w[ok]] = True; s.rgb[v[ok], w[ok]] = t.rgb[a[ok], c[ok]]; leaf = np.zeros((H, W), bool); tone = np.zeros((H, W), F)
-    for (cx, cy, kind, seed) in ((-4, 86, "A", 1), (24, 80, "C", 3), (-30, 78, "C", 13), (8, 70, "A", 5), (-16, 66, "A", 17), (36, 60, "C", 7), (-40, 58, "C", 21), (20, 54, "A", 11), (-24, 50, "A", 19), (0, 56, "C", 23)):
-        m, rgb = crown_of(seed, kind); l = rgb @ np.array([0.30, 0.59, 0.11], F); lo, hi = np.percentile(l[m], 3), np.percentile(l[m], 98); hh, ww = m.shape; y0, x0 = int(oy - cy - hh / 2), int(ox + cx - ww / 2); a, c = np.nonzero(m); v, w = a + y0, c + x0; ok = (v >= 0) & (v < H) & (w >= 0) & (w < W); near = np.zeros((H, W), bool); near[v[ok], w[ok]] = True
+    t = seen(f, 96, 34, 14, 66, ramp("#2c252c", "#3b3138", "#4e4145", "#665455", "#846c68", "#a58b80"), bark, base=1.0, close=1.3); W, H, ox, oy = 152, 128, 76, 112; s = Sheet(W, H, ox, oy); a, c = np.nonzero(t.on); v, w = a - t.oy + oy, c - t.ox + ox; ok = (v >= 0) & (v < H) & (w >= 0) & (w < W); s.on[v[ok], w[ok]] = True; s.rgb[v[ok], w[ok]] = t.rgb[a[ok], c[ok]]; leaf = np.zeros((H, W), bool); tone = np.zeros((H, W), F)
+    for (cx, cy, kind, own) in ((-4, 86, "A", 1), (24, 80, "C", 3), (-30, 78, "C", 13), (8, 70, "A", 5), (-16, 66, "A", 17), (36, 60, "C", 7), (-40, 58, "C", 21), (20, 54, "A", 11), (-24, 50, "A", 19), (0, 56, "C", 23)):
+        cx, cy = way_ * cx + moved(cx + 50, 1), cy + 0.7 * moved(cx + 50, 2); m, rgb = crown_of(own + 24 * seed, kind); l = rgb @ np.array([0.30, 0.59, 0.11], F); lo, hi = np.percentile(l[m], 3), np.percentile(l[m], 98); hh, ww = m.shape; y0, x0 = int(oy - cy - hh / 2), int(ox + cx - ww / 2); a, c = np.nonzero(m); v, w = a + y0, c + x0; ok = (v >= 0) & (v < H) & (w >= 0) & (w < W); near = np.zeros((H, W), bool); near[v[ok], w[ok]] = True
         dark = np.zeros_like(near)
         for d in range(1, 4): dark |= shifted(near, 0, d) | shifted(near, 1, d) | shifted(near, -1, d)
         e = (dark | shifted(near, 3, 2)) & leaf & ~near; tone[e] -= 1.6; round_ = 0.9 * ((x0 + ww / 2 - w[ok]) / ww + (y0 + hh / 2 - v[ok]) / hh); tone[v[ok], w[ok]] = (np.clip((l - lo) / (hi - lo), 0, 1) * 3.9)[a[ok], c[ok]] + 0.45 + 1.5 * round_ + 0.022 * (cy - 66) - 0.010 * cx; leaf |= near

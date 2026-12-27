@@ -22,7 +22,7 @@ import sculpt as S  # noqa: E402
 L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam": S.WHITE}; CODED = {n: np.array([[i, t, 0] for t in range(7)], float) for i, n in enumerate(STUFF)}; HANDS = ("mitts", "skin", "gloves")
+STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam": S.WHITE}; CODED = {n: np.array([[i, t, 0] for t in range(7)], float) for i, n in enumerate(STUFF)}; HANDS = ("mitts", "skin", "gloves"); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "_mug", "_foam")      # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines
 PARTS = dict(legs=E.LEGS, body=E.BODIES, head=E.HEADS, back=E.BACKS, under=E.BODIES); LEVEL = 20                                                  # what is told of how near a pixel is: twice it, from so far behind
 LEGS_OF = lambda n: "Stance" if n.startswith("Blow") or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
 
@@ -74,7 +74,7 @@ def pack(seen, names):
             which[way, name, part, kind] = same[key]
     assert len(STUFF) < 256 and len(flats) < 256 and len(pictures) < 65535; two = lambda n: bytes([n & 255, n >> 8]); b = bytearray([len(STUFF)])
     for n in STUFF: b += bytes(int(q) for t in RAMPS[n] for q in t)
-    b.append(len(flats)); b += b"".join(bytes(v) for v in flats); b.append(len(HANDS)); b += bytes(STUFF.index(n) for n in HANDS); b += two(len(pictures)); b += b"".join(bytes([l & 255, t & 255, w, h]) for l, t, w, h, _, _ in pictures)
+    b.append(len(flats)); b += b"".join(bytes(v) for v in flats); b.append(len(HANDS)); b += bytes(STUFF.index(n) for n in HANDS); b.append(len(BARE)); b += bytes(STUFF.index(n) for n in BARE); b += two(len(pictures)); b += b"".join(bytes([l & 255, t & 255, w, h]) for l, t, w, h, _, _ in pictures)
     hands = {(way, name): at for way, name, _, at, _ in seen}; b.append(len(names))
     for way in E.WAYS:
         for n in names:

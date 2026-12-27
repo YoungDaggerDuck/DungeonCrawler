@@ -75,6 +75,12 @@ public sealed class BakedChunk
     /// <summary>Every tile in the chunk that gives light, in reading order.</summary>
     public List<StandingTile> Lights { get; } = [];
 
+    /// <summary>Where warm water gives light in the chunk (WorldRenderer.Waterlight.cs, decision 0176): a tile of it, and 0; or the westmost tile at the foot of a fall, and how many springs run together into that. In reading order.</summary>
+    public List<(int X, int Y, int Fall)> WaterLights { get; } = [];
+
+    /// <summary>The falls of the chunk: the westmost of the springs that run together into one, and how many they are (Scene.Springs.cs). In reading order.</summary>
+    public List<(int X, int Y, int Many)> Falls { get; } = [];
+
     /// <summary>
     /// The tiles of the chunk where a ray of daylight falls (decision 0072): ground open to the sky on an opening's north
     /// rim (the tile north of it is not), one in three by a hash of its place (ChunkBaker.HasRay). In reading order.

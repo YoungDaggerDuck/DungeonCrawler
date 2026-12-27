@@ -21,7 +21,7 @@ public sealed class FigureParts
 
     readonly byte[] raw;
     readonly Rgba[] tones;
-    readonly bool[] ofHand;
+    readonly bool[] ofHand, bare;
     readonly int stuffs, poses;
     readonly Piece[] pieces;
     readonly ushort[] which;
@@ -40,6 +40,8 @@ public sealed class FigureParts
         tones = [.. all];
         ofHand = new bool[stuffs];
         for (int left = raw[at++]; left > 0; left--) ofHand[raw[at++]] = true;
+        bare = new bool[stuffs];
+        for (int left = raw[at++]; left > 0; left--) bare[raw[at++]] = true;
         pieces = new Piece[Two()];
         int from = 0;
         for (int k = 0; k < pieces.Length; k++, at += 4)

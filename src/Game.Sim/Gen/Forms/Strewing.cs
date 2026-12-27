@@ -59,10 +59,13 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
             if (inside[at] && of(letters[at]).Stands) standable++;
         RingStrewn[] lines = rule.Strewn;
         int share = new Mulberry32(Hash.Mix(nature, Parts.Shared)).Below(1 << 20);
+        bool laid = false;
         for (int line = 0; line < lines.Length; line++)
         {
+            if (lines[line].Else && laid) continue; // the larger one had room
             if (lines[line].Of > 0 && share % lines[line].Of >= lines[line].In) continue;
             Lay(lines[line], new Mulberry32(Hash.Mix(nature, Parts.Strewn(line, lines[line].Letter))));
+            laid = put.Count > 0;
         }
     }
 
@@ -126,7 +129,7 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
                 && (strewn.From <= 0 || deepInBand[at] >= strewn.From) && (strewn.To <= 0 || deepInBand[at] <= strewn.To)
                 && (strewn.Near.Length == 0 || near[at] <= strewn.Within) && (strewn.Off.Length == 0 || off[at] > strewn.Clear)
                 && (strewn.Side == 0 || side[at] * strewn.Side >= -strewn.Mix)
-                && strewn.Where switch { RingWhere.AtWater => Water(at + 1) || Water(at - 1) || Water(at + width) || Water(at - width), RingWhere.OffShore => OffShore(at), _ => true };
+                && strewn.Where switch { RingWhere.AtWater => Water(at + 1) || Water(at - 1) || Water(at + width) || Water(at - width), RingWhere.OffShore or RingWhere.Island => OffShore(at), _ => true };
             if (eligible[at]) tiles.Add(at);
         }
         Visited += inside.Length;
@@ -140,6 +143,9 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
             return true;
         }
 
+        // A tile of an outcrop of rock: where water runs from it, there is water to its south, which is none of the outcrop's own.
+        bool Runs(int tile, int i, int j) => rows[j][i] != strewn.Letter || (j == stampHigh - 1 && Water(tile + width));
+
         // 5. What changes as the line is laid: every tile of the thing bare and eligible, and apart from the line's others.
         bool Free(int at, bool first)
         {
@@ -151,6 +157,7 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
                     int tile = at + j * width + i;
                     if (rows[j][i] == Letters.Keep) continue;
                     if (strewn.Where == RingWhere.FromBank && !Out(tile, at, j)) return false;
+                    if (strewn.Where == RingWhere.Outcrop && !Runs(tile, i, j)) return false;
                     if (!eligible[tile] || letters[tile] != ground) return false;
                     if (strewn.Apart > 1)
                         foreach (int other in put)

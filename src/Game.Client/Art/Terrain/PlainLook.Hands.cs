@@ -27,6 +27,8 @@ public sealed partial class PlainLook
             PlainHand.Slabs => PaintSlabs(),
             PlainHand.Drifts => PaintDrifts(),
             PlainHand.Cups => PaintCups(),
+            PlainHand.Blades => PaintBlades(),
+            PlainHand.Sands => PaintSands(),
             _ => PaintClay(out pieces),
         };
     }
@@ -129,6 +131,38 @@ public sealed partial class PlainLook
                 double way = y * down + x * along + (26 * Field(x, y, 58, 46) + 7 * Field(x, y, 19, 47)) / 7, wave = Math.Sin(way * 2 * Math.PI);
                 double there = Smooth(0.28, 0.50, Field(x, y, 40, 31, 48));
                 sheet[y * Across + x] = Tone(Body + 1.3 * broad + 1.35 * there * (wave > 0.66 ? 1 : wave < -0.72 ? -1 : 0) + 0.9 * grain[y * Across + x] * (1 - 0.8 * there));
+            }
+        return sheet;
+    }
+
+    // Grass, tile by tile as the meadows' is, its marks drawn a little closer to its body: under ash there is less between a blade in the light and one in the shade.
+    byte[] PaintBlades()
+    {
+        const int tiles = Across / TS;
+        var sheet = new byte[Across * Across];
+        for (int ty = 0; ty < tiles; ty++)
+            for (int tx = 0; tx < tiles; tx++)
+            {
+                byte[] design = Grass!.Indices[Grass.DesignAt(tx, ty)];
+                for (int i = 0; i < TS * TS; i++) sheet[(ty * TS + i / TS) * Across + tx * TS + i % TS] = (byte)(2 * design[i]);
+            }
+        return sheet;
+    }
+
+    // Sand as the beach has it, in the mock-up's own numbers (tools/mockups/borderland2.py, Lagoon.sand): broad light and dark; long curves, a crest a step lighter and a trough as much darker, strong in one place and gone in the next; one pixel in some hundred and sixty a grain of light, and
+    // fewer of dark. Seventy-three curves down the sheet and thirty-one across it, so that it fits itself.
+    byte[] PaintSands()
+    {
+        double down = 73.0 / Across, along = 31.0 / Across;
+        var sheet = new byte[Across * Across];
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                double broad = 0.62 * Field(x, y, 66, 53, 3) + 0.38 * Field(x, y, 25, 21, 4) - 0.5;
+                double way = y * down + x * along + (26 * Field(x, y, 58, 5) + 7 * Field(x, y, 19, 6)) / 7, wave = Math.Sin(way * 2 * Math.PI);
+                double there = Smooth(0.36, 0.56, Field(x, y, 40, 31, 7)), grain = Hash.Hash2(x, y, Salt + 21);
+                double t = Body + 2 * (1.5 * broad + there * (wave > 0.72 ? 0.95 : wave < -0.80 ? -0.85 : 0));
+                sheet[y * Across + x] = grain > 0.994 ? (byte)Steps : grain < 0.004 ? (byte)0 : Tone(t);
             }
         return sheet;
     }

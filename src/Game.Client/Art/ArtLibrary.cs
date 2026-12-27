@@ -435,6 +435,14 @@ public sealed class ArtLibrary
     public GroveArt Grove => grove ??= new GroveArt();
     GroveArt? grove;
 
+    /// <summary>The water that falls out of springs in a rock, the steam over warm water, and the ash that is blown up out of silver grass: made when they are first asked for.</summary>
+    public SpringArt Springs => springs ??= new SpringArt();
+    SpringArt? springs;
+    public AirArt Steams => steams ??= new AirArt(AirArt.Steam);
+    AirArt? steams;
+    public AirArt Ashes => ashes ??= new AirArt(AirArt.Ash);
+    AirArt? ashes;
+
     /// <summary>What moves in Amberhollow and its tavern (TavernArt.cs): made when it is first asked for.</summary>
     public TavernArt Tavern => tavern ??= new TavernArt();
     TavernArt? tavern;

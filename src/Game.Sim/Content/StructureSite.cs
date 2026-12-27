@@ -23,6 +23,9 @@ public sealed record StructureSite
     public int InWorld { get; init; }
     public int Apart { get; init; } = 2;
 
+    /// <summary>Only where two lands run into each other (decision 0173): its middle well inside the belt in which they lie strewn in each other, so that it has something of both round it.</summary>
+    public bool OnBorder { get; init; }
+
     /// <summary>Of those there are a set number of in the world: as near as there is room to where a gate's way out ends, and chosen before the others, instead of anywhere (decision 0140): the first house one comes to.</summary>
     public bool ByTheGate { get; init; }
 }

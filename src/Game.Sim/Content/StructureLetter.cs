@@ -19,6 +19,11 @@ public sealed record StructureLetter
     /// <summary>The object: a tile's name or "L"; "" for none.</summary>
     public string Object { get; init; } = "";
 
+    /// <summary>
+    /// For a place on a border (StructureSite.OnBorder): the object the letter lays instead where the tile lies nearer the dry land than the damp one, by a tile's name: ferns toward the moss and gold ones toward the ash. "" for the same all over.
+    /// </summary>
+    public string DryObject { get; init; } = "";
+
     /// <summary>The state the object is laid with, or the ground if the letter names no object: which of a kind's pictures it is (decision 0120).</summary>
     public byte State { get; init; }
 }

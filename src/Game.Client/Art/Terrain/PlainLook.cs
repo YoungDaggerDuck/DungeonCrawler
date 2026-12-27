@@ -7,6 +7,7 @@
 //   PlainLook.Hands.cs    the sheets themselves
 
 using Engine.Graphics;
+using Game.Content;
 
 namespace Game.Art.Terrain;
 
@@ -30,6 +31,12 @@ public enum PlainHand
 
     /// <summary>Baked clay in pieces that lie whole, broader joints between them: only ever a patch in another ground.</summary>
     Clay,
+
+    /// <summary>The meadows' own grass, blade by blade (TileLook.Drawn.cs), as a sheet: silver grass (decision 0175).</summary>
+    Blades,
+
+    /// <summary>Sand the wind and the water have laid, as on the island's beach: broad light and dark, long curves that come and go, a grain of light or dark now and then (decision 0176).</summary>
+    Sands,
 }
 
 /// <summary>What else lies in patches in a plain ground, beside the same a shade darker or paler.</summary>
@@ -50,6 +57,15 @@ public sealed partial class PlainLook
     public required Rgba[] Ramp { get; init; }
     public required Rgba[] Darker { get; init; }
     public required Rgba[] Paler { get; init; }
+
+    /// <summary>For a ground that is green nearer the damp land (TileKind.Greens): its three ramps where it is wholly green. Between, a step at a time.</summary>
+    public Rgba[][]? Green { get; init; }
+
+    /// <summary>For grass: its designs, tile by tile.</summary>
+    public TileLook? Grass { get; init; }
+
+    /// <summary>How many half steps darker a ground is that its edge hangs over: one for a ground that merely lies on another, more for grass, whose blades shade it.</summary>
+    public int Casts { get; init; } = 1;
 
     /// <summary>What else lies in it in patches, and the clay if that is what it is.</summary>
     public PlainPatch Has { get; init; }
@@ -75,20 +91,12 @@ public sealed partial class PlainLook
     /// <summary>Every colour it paints a ground in, packed, its clay's among them: for tests, which tell a pixel for one ground or another by them.</summary>
     public IEnumerable<uint> Colours => new[] { Ramp, Darker, Paler }.SelectMany(InSteps).Concat(Clay?.Colours ?? []).Distinct();
 
-    /// <summary>The colour of a place of the world, packed; `wet` for a place in a patch where the cups hold water.</summary>
-    public uint At(int wx, int wy, PlainShade shade = PlainShade.Own, bool wet = false)
+    /// <summary>The colour of a place of the world, packed; `wet` for a place in a patch where the cups hold water; `lighter` for so many half steps lighter or darker than it is, at the edge of a ground that lies over another; `green` for how green it is, from 0 to Tiles.MostGreens.</summary>
+    public uint At(int wx, int wy, PlainShade shade = PlainShade.Own, int lighter = 0, int green = 0, bool wet = false)
     {
         Made m = made.Value;
-        int mask = Across - 1;
-        return m.Tones[(int)shade][(wet ? m.Pools! : m.Sheet)[(wy & mask) * Across + (wx & mask)]];
-    }
-
-    /// <summary>The same place so many half steps lighter or darker than it is: for the edge of a ground that lies over another.</summary>
-    public uint At(int wx, int wy, PlainShade shade, int lighter)
-    {
-        Made m = made.Value;
-        int mask = Across - 1, tone = m.Sheet[(wy & mask) * Across + (wx & mask)];
-        return m.Tones[(int)shade][tone >= Steps ? tone : Math.Clamp(tone + lighter, 0, Steps - 1)];
+        int mask = Across - 1, tone = (wet ? m.Pools! : m.Sheet)[(wy & mask) * Across + (wx & mask)];
+        return m.Tones[(int)shade + 3 * green][tone >= Steps || lighter == 0 ? tone : Math.Clamp(tone + lighter, 0, Steps - 1)];
     }
 
     /// <summary>Makes the sheets, which takes some hundredths of a second for each: asked as the window opens (TerrainLooks.MakeReady), so that no frame of play waits for one. Asked twice it does nothing.</summary>
@@ -101,7 +109,12 @@ public sealed partial class PlainLook
     Made Make()
     {
         byte[] sheet = Paint(out Pieces pieces);
-        return new Made([InSteps(Ramp), InSteps(Darker), InSteps(Paler)], sheet, Has == PlainPatch.Pools ? PaintPools(sheet) : null, pieces);
+        var tones = new List<uint[]> { InSteps(Ramp), InSteps(Darker), InSteps(Paler) };
+        if (Green is { } green)
+            for (int k = 1; k <= Tiles.MostGreens; k++)
+                foreach ((Rgba[] from, Rgba[] to) in new[] { (Ramp, green[0]), (Darker, green[1]), (Paler, green[2]) })
+                    tones.Add(InSteps([.. from.Select((c, i) => Palette.Between(c, to[i], k / (double)Tiles.MostGreens))]));
+        return new Made([.. tones], sheet, Has == PlainPatch.Pools ? PaintPools(sheet) : null, pieces);
     }
 
     uint[] InSteps(Rgba[] ramp)

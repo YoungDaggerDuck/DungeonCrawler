@@ -121,6 +121,9 @@ public sealed record TileKind
     public int Across { get; init; } = 1;
     public int Down { get; init; } = 1;
 
+    /// <summary>For ground whose state says how green it is, from 0 to Tiles.MostGreens, which generation tells by how near the moss it lies (decision 0175): silver grass.</summary>
+    public bool Greens { get; init; }
+
     /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
     public bool Fire { get; init; }
 

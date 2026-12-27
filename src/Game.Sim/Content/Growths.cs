@@ -34,6 +34,11 @@ public static class Growths
         new() { Tile = "cut-sedge", Becomes = "sedge", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-fern", Becomes = "fern", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-gold-fern", Becomes = "gold-fern", After = 3 * 60, Within = 6 * 60 },
+        // The silver meadow's (decision 0175).
+        new() { Tile = "cut-silver-fern", Becomes = "silver-fern", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-silver-bush", Becomes = "silver-bush", After = 8 * 60, Within = 14 * 60 },
+        new() { Tile = "cut-emberheart", Becomes = "emberheart", After = 8 * 60, Within = 14 * 60 },
+        new() { Tile = "cut-moonheart", Becomes = "moonheart", After = 8 * 60, Within = 14 * 60 },
         new() { Tile = "cut-reeds", Becomes = "reeds", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-fanleaf", Becomes = "fanleaf", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-bush", Becomes = "bush", After = 8 * 60, Within = 14 * 60 },

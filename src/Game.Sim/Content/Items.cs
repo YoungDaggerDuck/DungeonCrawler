@@ -100,6 +100,7 @@ public static partial class Items
 
     // What the border of Mossdeep and the Cinderways gives (decisions 0172 to 0176).
     public static readonly ushort BasaltColumn = (ushort)(CaptainsChest + 1);
+    public static readonly ushort SpringStone = (ushort)(CaptainsChest + 2), Emberheart = (ushort)(CaptainsChest + 3), Moonheart = (ushort)(CaptainsChest + 4);
 
     public static readonly ItemKind[] All =
     [

@@ -165,7 +165,8 @@ public static partial class TerrainPainter
     // A pixel of plain ground with what lies in it, given PatchesRound of its tile; so many half steps lighter or darker than it is.
     static uint PlainColour(in Around a, PlainLook look, int wx, int wy, (byte All, byte Any) patches, int lighter = 0)
     {
-        if (patches.Any == 0) return lighter == 0 ? look.At(wx, wy) : look.At(wx, wy, PlainShade.Own, lighter);
+        int green = look.Green != null && !a.Greened.IsEmpty ? GreenAt(a, wx, wy) : 0;
+        if (patches.Any == 0) return look.At(wx, wy, PlainShade.Own, lighter, green);
         bool In(in Around a, byte line) => (patches.All & line) != 0 || (patches.Any & line) != 0 && InToothed(a, line, wx, wy);
         if (look.Clay is { } clay && (patches.Any & PatchOther) != 0)
         {
@@ -173,7 +174,25 @@ public static partial class TerrainPainter
             if (InClay(a, clay, wx, wy - 1)) lighter--; // the shade of a piece that lies over it
         }
         if (look.Has == PlainPatch.Pools && In(a, PatchOther)) return look.At(wx, wy, PlainShade.Darker, wet: true);
-        return look.At(wx, wy, In(a, PatchDarker) ? PlainShade.Darker : In(a, PatchPaler) ? PlainShade.Paler : PlainShade.Own, lighter);
+        return look.At(wx, wy, In(a, PatchDarker) ? PlainShade.Darker : In(a, PatchPaler) ? PlainShade.Paler : PlainShade.Own, lighter, green);
+    }
+
+    // How green a pixel is of a ground whose tiles say so (TileKind.Greens, decision 0175): between the middles of the four tiles nearest it, as many of them as are of such a ground; uneven, and in whole steps whose edges are toothed.
+    static int GreenAt(in Around a, int wx, int wy)
+    {
+        int tx = (wx - TS / 2) >> 4, ty = (wy - TS / 2) >> 4;
+        double u = (wx - TS / 2 + 0.5 - tx * TS) / TS, v = (wy - TS / 2 + 0.5 - ty * TS) / TS, sum = 0, all = 0;
+        for (int k = 0; k < 4; k++)
+        {
+            byte green = a.Green(tx + (k & 1), ty + (k >> 1));
+            if (green == 0) continue;
+            double weighs = ((k & 1) == 0 ? 1 - u : u) * ((k >> 1) == 0 ? 1 - v : v);
+            (sum, all) = (sum + weighs * (green - 1), all + weighs);
+        }
+        if (all <= 0 || sum <= 0) return 0;
+        double level = sum / all;
+        level += 1.6 * (Noise.VNoise(wx / 21.0, wy / 21.0, 0xA7C0) - 0.5) + 0.9 * (Hash.Hash2(wx, wy >> 1, 0xA7C1) - 0.5);
+        return Math.Clamp((int)Math.Floor(level + 0.5), 0, Tiles.MostGreens);
     }
 
     // The same for a pixel asked by itself.
@@ -249,11 +268,13 @@ public static partial class TerrainPainter
         return true;
     }
 
-    // How a pixel's own ground lies to the one over it and the one before it: 1 if it lies over either, its rim toward the light; −1 if it lies under either, in its shade; else 0.
+    // How a pixel's own ground lies to the one over it and the one before it: 1 if it lies over either, its rim toward the light; under 0 if it lies under either, as many half steps in its shade as that one casts (PlainLook.Casts); else 0.
     static int Laid(ReadOnlySpan<ushort> kinds, int lx, int ly)
     {
         int at = (ly + 1) * Meets + lx + 1, rank = Tiles.Of(kinds[at]).Rank, over = Tiles.Of(kinds[at - Meets]).Rank, before = Tiles.Of(kinds[at - 1]).Rank;
-        return over > rank || before > rank ? -1 : over < rank || before < rank ? 1 : 0;
+        if (over > rank) return -TerrainLooks.Ground(kinds[at - Meets]).Plain!.Casts;
+        if (before > rank) return -Math.Max(1, TerrainLooks.Ground(kinds[at - 1]).Plain!.Casts - 1);
+        return over < rank || before < rank ? 1 : 0;
     }
 
     // ---- Moss that lies in patches in a ground ----

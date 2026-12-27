@@ -136,6 +136,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddSpray(session.Clock + (between - 1) * GameSession.Tick);
         AddAngling(session, between);
         AddGrove(session, between);
+        AddBorders(session, between);
         AddFriend(session, between);
         AddTavern(session, between);
         AddWaystones(session);

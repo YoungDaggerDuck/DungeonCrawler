@@ -54,11 +54,13 @@ public static partial class TerrainPainter
         int wide = (tx1 - tx0 + 1) * TS, high = (ty1 - ty0 + 1) * TS;
         ushort[] tiles = ArrayPool<ushort>.Shared.Rent(cells * 2);
         ushort[] what = ArrayPool<ushort>.Shared.Rent(wide * high);
-        byte[] patched = ArrayPool<byte>.Shared.Rent(cells);
+        byte[] patched = ArrayPool<byte>.Shared.Rent(cells * 2);
         try
         {
             PatchesOver(patched.AsSpan(0, cells), tx0 - Reads, ty0 - Reads, tx1 - tx0 + 1 + 2 * Reads, ty1 - ty0 + 1 + 2 * Reads);
-            var around = new Around(world, tx0, ty0, tx1, ty1, tiles.AsSpan(0, cells), tiles.AsSpan(cells, cells)) { Patched = patched.AsSpan(0, cells) };
+            Span<byte> green = patched.AsSpan(cells, cells);
+            if (!Greens(world, green, tx0 - Reads, ty0 - Reads, tx1 - tx0 + 1 + 2 * Reads)) green = default;
+            var around = new Around(world, tx0, ty0, tx1, ty1, tiles.AsSpan(0, cells), tiles.AsSpan(cells, cells)) { Patched = patched.AsSpan(0, cells), Greened = green };
             Span<uint> pixels = into.Edit();
             for (int ty = ty0; ty <= ty1; ty++)
                 for (int tx = tx0; tx <= tx1; tx++)
@@ -87,6 +89,20 @@ public static partial class TerrainPainter
             ArrayPool<ushort>.Shared.Return(what);
             ArrayPool<byte>.Shared.Return(patched);
         }
+    }
+
+    // How green each tile of a rectangle is and one more, 0 for one of no ground that says (TileKind.Greens); false if none does.
+    static bool Greens(World world, Span<byte> into, int x0, int y0, int wide)
+    {
+        bool any = false;
+        for (int k = 0; k < into.Length; k++)
+        {
+            int x = x0 + k % wide, y = y0 + k / wide;
+            ushort ground = world.GetTile(TileLayer.Ground, x, y);
+            into[k] = ground != Tiles.None && Tiles.Of(ground).Greens ? (byte)(1 + world.GetState(TileLayer.Ground, x, y)) : (byte)0;
+            any |= into[k] != 0;
+        }
+        return any;
     }
 
     // The pictures of the objects that lie flat, by kind and number (ObjectArt.PictureAt), painted once: a table like the looks.
@@ -483,6 +499,7 @@ public static partial class TerrainPainter
                 {
                     int laid = mixed ? Laid(plains, lx, ly) : 0;
                     pixels[at] = PlainColour(a, hand, wx, wy, patches, laid);
+                    if (round is <= 0 and > WetMost && TerrainLooks.Ground(roundWater).Water!.Wets && Wet(ref pixels[at], round, wx, wy)) laid = 1;
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
                     continue;
                 }
@@ -497,6 +514,21 @@ public static partial class TerrainPainter
         // wholly on this ground.
         if (water == null && roundWater != Tiles.None && ownLook?.Tile is { DetailsNearWaterOneIn: > 0 } tile)
             tile.PaintDetail(tx, ty, pixels, stride, true, what, whatStride, TerrainLooks.Material(own));
+    }
+
+    // How far from a shore that wets it ground may be wet, in eighths of a pixel (under 0: out from the water).
+    const int WetMost = -76;
+
+    // Ground wet at a shore (WaterLook.Wets): dark for some six pixels, and on that, in places, a little chalk dried white. True where it is.
+    static bool Wet(ref uint pixel, int round, int wx, int wy)
+    {
+        double uneven = Noise.VNoise(wx / 15.0, wy / 15.0, 0x3E70) - 0.5;
+        if (round <= -(48 + 48 * uneven)) return false;
+        Rgba c = Rgba.Unpack(pixel);
+        (double r, double g, double b) = (c.R * 0.70, c.G * 0.72, c.B * 0.78);
+        if (round is <= -10 and > -44 && Noise.VNoise(wx / 4.5, wy / 4.5, 0x3E71) > 0.66 && Hash.Hash2(wx, wy, 0x3E72) < 0.75) (r, g, b) = (r * 0.62 + 64.6, g * 0.62 + 73, b * 0.62 + 71.4);
+        pixel = Pack(new Rgba((byte)r, (byte)g, (byte)b));
+        return true;
     }
 
     // True if a tile within two of (tx, ty) is water.

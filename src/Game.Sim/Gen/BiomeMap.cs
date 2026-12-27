@@ -149,6 +149,15 @@ public sealed class BiomeMap
         return at with { Coast = coast };
     }
 
+    /// <summary>How much of the damp one of two lands that run into each other there is at a tile, from 0 to 1 (decision 0173; a half on the line between them): 1 in the damp land away from the border, 0 in the dry one.</summary>
+    public double Damp(int x, int y)
+    {
+        BiomeAt at = At(x, y);
+        foreach (BorderRule border in rules.Borders)
+            if (at.Cave == border.Damp || at.Cave == border.Dry) return at.Cave == border.Damp ? 1 - (at.Strewn ? at.Weight : 0) : at.Strewn ? at.Weight : 0;
+        return 1;
+    }
+
     /// <summary>What a tile names in place of the biome beside it where the caves blend toward solid rock (BiomeAt.Other).</summary>
     public const int Solid = -1;
 

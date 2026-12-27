@@ -63,6 +63,11 @@ public static partial class TerrainPainter
         /// <summary>Which lines of patches each of the tiles is in (TerrainPainter.Plain.cs), if anything asks.</summary>
         public Span<byte> Patched { get; init; }
 
+        /// <summary>How green each tile is and one more, for a ground that says (TileKind.Greens), else 0; empty where no tile is of one.</summary>
+        public Span<byte> Greened { get; init; }
+
+        public byte Green(int tx, int ty) => Greened[(ty - y0) * width + tx - x0];
+
         public byte Patch(int tx, int ty) => Patched.IsEmpty ? (byte)0 : Patched[(ty - y0) * width + tx - x0];
 
         /// <summary>True if any of the tiles read is a floor of basalt columns (TerrainPainter.Columns.cs), which is told here as the ground that lies under it.</summary>

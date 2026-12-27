@@ -40,6 +40,10 @@ public static partial class TerrainLooks
         [Tiles.RimstoneGround] = Rimstone(),
         [Tiles.Loam] = Mould(),
         [Tiles.Ash] = Dust(),
+        // Where the two lands meet (TerrainLooks.Borders.cs).
+        [Tiles.SilverGrass] = SilverGrass(),
+        [Tiles.BlackSand] = BlackSand(),
+        [Tiles.LagoonWater] = LagoonWater(),
         // Natural places (decisions 0071 and 0072). Their first looks, held to the rules; the art lab's round makes them
         // good, and the owner judges them. A ground open to the sky has the look of the ground it is the open-air kind
         // of (SkyOf below): one material, so no line is drawn between them and their grain runs on across.
@@ -655,9 +659,12 @@ public static partial class TerrainLooks
         }
         // The sand under the coast's rock is the shore's sand under a roof (decision 0163): one material, a look of its own.
         materialById[Tiles.DriftSand] = Tiles.ShoreSand;
+        // An island's black sand is the shore's (decision 0176); and a spring is the rock it is found in, all but what runs out of it.
+        (groundById[Tiles.BlackIsle], materialById[Tiles.BlackIsle]) = (groundById[Tiles.BlackSand], Tiles.BlackSand);
         // What lies on a Starwell's bottom is all under one water.
         for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;
+        wallById[Tiles.SpringWall] = wallById[Tiles.MossrockWall];
         // The temple's floor: every kind of it is of its slabs' own tones, and is painted by TerrainPainter.Slabs.cs.
         for (ushort slab = Tiles.TempleFloor; slab <= Tiles.OldPavingBroken; slab++)
             groundById[slab] = new GroundLook { Tones = Palette.Slab[2..6], Edge = Palette.Slab[2], Shadow = Palette.Slab[1], DeepShadow = Palette.Slab[0], Grain = 0, Patches = 0 };

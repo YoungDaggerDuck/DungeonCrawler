@@ -44,8 +44,9 @@ public sealed class StructureRules
                 if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
                 bool first = biomes.Biomes[biome].Zone == 0;
                 bool counted = !first && site.InWorld > 0;
-                if (counted && (site.OneIn != 0 || site.Count != 0 || site.Apart < 1))
-                    throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}' so many times in the world (InWorld), at least a plot apart, and then not one plot in so many, nor so many times in the first area.");
+                if (counted && ((site.OneIn != 0 && !site.OnBorder) || site.Count != 0 || site.Apart < 1))
+                    throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}' so many times in the world (InWorld), at least a plot apart, and then not one plot in so many (but on a border), nor so many times in the first area.");
+                if (site.OnBorder != kind.Sites[0].OnBorder || (site.OnBorder && first)) throw Refused($"The structure '{kind.Name}' stands where two lands of the island meet, or does not, in all its sites alike.");
                 if (counted) inWorld.Add((biome, site.InWorld, site.Apart));
                 else if (first ? site.Count < 1 || site.OneIn != 0 || site.InWorld != 0 : site.OneIn < 1 || site.Count != 0)
                     throw Refused(first
@@ -76,7 +77,7 @@ public sealed class StructureRules
             }
             else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], ByTheGate = kind.Sites.Any(s => s.ByTheGate), Floor = floor });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
         }
         All = all;
 
@@ -138,6 +139,9 @@ public sealed class StructureRules
             Layer(kind, own.Letter, own.Ground, TileLayer.Ground, "GP");
             Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
             Layer(kind, own.Letter, own.Object, TileLayer.Object, "L");
+            Layer(kind, own.Letter, own.DryObject, TileLayer.Object, "");
+            if (own.DryObject.Length > 0 && (own.Object.Length == 0 || !kind.Sites.All(s => s.OnBorder) || Tiles.Named(own.Object) is not { } damp || damp.Blocks != Tiles.Named(own.DryObject)!.Blocks))
+                throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' another object toward the dry land: it stands on borders alone, and the two stop feet alike.");
         }
     }
 
@@ -316,6 +320,7 @@ public sealed class StructureRules
             water = true;
         }
 
+        if (rule.Strewn.Length > 0 && rule.Strewn[0].Else) throw Refused($"{name} strews '{rule.Strewn[0].Letter}' only where the line before it laid nothing, and there is none before it.");
         foreach (RingStrewn strewn in rule.Strewn)
         {
             bool onPool = rule.Pool is { } lies && lies.Letter == strewn.On;
@@ -331,6 +336,17 @@ public sealed class StructureRules
                 {
                     if (letter == Letters.Keep || (letter == strewn.On && rows.Length > 1)) continue;
                     (ushort ground, ushort wall, ushort obj) = Meant(letter, "a thing strewn");
+                    // An outcrop is rock and nothing else; an island, ground nobody stands on, with what stands on it or bare.
+                    if (strewn.Where == RingWhere.Outcrop)
+                    {
+                        if (wall == Tiles.None || Tiles.NoFooting(onGround)) throw Refused($"{name} strews '{letter}' in an outcrop, which is rock that stands where feet did.");
+                        continue;
+                    }
+                    if (strewn.Where == RingWhere.Island)
+                    {
+                        if (wall != Tiles.None || !Tiles.NoFooting(ground) || ground == Tiles.None || !Tiles.NoFooting(onGround) || Tiles.IsSky[ground] != Tiles.IsSky[onGround]) throw Refused($"{name} strews '{letter}' in an island, which is ground nobody stands on, out in the water and under the same sky.");
+                        continue;
+                    }
                     if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !Tiles.NoFooting(onGround) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
                         throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
                 }
@@ -373,9 +389,9 @@ public sealed class StructureRules
                 foreach (char letter in letters) Meant(letter, $"a thing '{strewn.Letter}' is strewn {what},");
             }
             if (strewn.In < 0 || strewn.Of < strewn.In || (strewn.In == 0) != (strewn.Of == 0)) throw Refused($"{name} strews '{strewn.Letter}' in so many places of so many.");
-            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water, off shore or from the bank.");
+            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water, off shore, from the bank, as an outcrop at it or as an island.");
             if (strewn.Where != RingWhere.Anywhere && !water) throw Refused($"{name} strews '{strewn.Letter}' by the water, and has none.");
-            if (strewn.Where == RingWhere.OffShore && !Tiles.NoFooting(onGround))
+            if (strewn.Where is RingWhere.OffShore or RingWhere.Island && !Tiles.NoFooting(onGround))
                 throw Refused($"{name} strews '{strewn.Letter}' off shore on '{strewn.On}', which is not water.");
         }
         return floor;

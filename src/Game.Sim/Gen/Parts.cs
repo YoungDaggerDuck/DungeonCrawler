@@ -97,6 +97,9 @@ public static class Parts
     public static readonly int ValeGates = Hash.Text("vale.gates"), ValeSquares = Hash.Text("vale.squares"), ValeBeginsX = Hash.Text("vale.begins.x"), ValeBeginsY = Hash.Text("vale.begins.y"), ValeWay = Hash.Text("vale.way"),
         ValeLength = Hash.Text("vale.length"), ValeToSea = Hash.Text("vale.to-sea"), ValeTurns = Hash.Text("vale.turns"), ValeBroad = Hash.Text("vale.broad"), ValeWorn = Hash.Text("vale.worn"), ValeStrewn = Hash.Text("vale.strewn");
 
+    /// <summary>Where a place on the border of two lands gives way from what is the one's to what is the other's (Laid.cs, decision 0175).</summary>
+    public static readonly int Leans = Hash.Text("leans");
+
     /// <summary>Where two lands run into each other (Meeting.cs, decision 0173): how broad the belt is, and the patches of rock and of floor they lie strewn in.</summary>
     public static readonly int MeetingBroad = Hash.Text("meeting.broad"), MeetingLobes = Hash.Text("meeting.lobes"), MeetingRock = Hash.Text("meeting.rock"), MeetingFloor = Hash.Text("meeting.floor");
 
@@ -120,5 +123,6 @@ public static class Parts
          ("vale to sea", ValeToSea, 1), ("vale turns", ValeTurns, 1), ("vale broad", ValeBroad, 1), ("vale worn", ValeWorn, 1), ("vale strewn", ValeStrewn, 1),
          ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1),
          ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1),
-         ("meeting broad", MeetingBroad, 1), ("meeting lobes", MeetingLobes, 2), ("meeting rock", MeetingRock, 2), ("meeting floor", MeetingFloor, 1)];
+         ("meeting broad", MeetingBroad, 1), ("meeting lobes", MeetingLobes, 2), ("meeting rock", MeetingRock, 2), ("meeting floor", MeetingFloor, 1),
+         ("leans", Leans, 1)];
 }

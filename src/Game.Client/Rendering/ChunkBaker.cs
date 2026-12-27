@@ -71,6 +71,8 @@ public static class ChunkBaker
         baked.Rays.Clear();
         baked.ClearWater.Clear();
         baked.Embers.Clear();
+        baked.WaterLights.Clear();
+        baked.Falls.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
         if (chunk != null)
         {
@@ -83,9 +85,17 @@ public static class ChunkBaker
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
                     // Basalt that is still hot (decision 0172): whether a wall of it has a face is read of the tile south of it, a change to which marks this chunk out of date (Reach).
                     if ((walls[at] == Tiles.ColumnWall || ground[at] == Tiles.ColumnGround) && TerrainPainter.Embers(world, x, y) is var hot and > 0) baked.Embers.Add((x, y, walls[at] != Tiles.None, hot));
+                    // Water that comes out of a rock (decision 0176), and warm water that shines: every few tiles of it, where it lies a tile off its shore.
+                    if (walls[at] == Tiles.SpringWall && SpringRun(world, x, y) is var run and > 0)
+                    {
+                        baked.Falls.Add((x, y, run));
+                        baked.WaterLights.Add((x, y + 1, run));
+                    }
+                    if (ground[at] == Tiles.LagoonWater && walls[at] == Tiles.None && Num.FloorMod(x, 5) == 2 && Num.FloorMod(y + 2 * (Num.FloorDiv(x, 5) & 1), 4) == 1 && Warm(world, x - 1, y) && Warm(world, x + 1, y) && Warm(world, x, y - 1) && Warm(world, x, y + 1))
+                        baked.WaterLights.Add((x, y, 0));
                     // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
                     // in this one (Reach), so the list is never stale.
-                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
+                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y) && ground[at] != Tiles.SilverGrass && !Tiles.IsLagoon(ground[at]))
                         baked.Rays.Add((x, y));
                     // Clear water, for the light moving on it (Ripples). Its edges read the tiles round it, a change to which
                     // marks this chunk out of date (Reach).
@@ -105,6 +115,26 @@ public static class ChunkBaker
             }
         }
         ListMoss(world, baked);
+    }
+
+    static bool Warm(World world, int x, int y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.LagoonWater;
+
+    /// <summary>The most springs side by side whose water is one fall: a longer row of them is several.</summary>
+    public const int LongestFall = 6;
+
+    /// <summary>
+    /// How many springs run together into one fall that begins at this one (decision 0176): those in a row from it east whose fronts are open; 0 if its own front is not, or it is not the first of them. A row longer than LongestFall is parted into falls of that many, counted from its west end.
+    /// </summary>
+    public static int SpringRun(World world, int x, int y)
+    {
+        bool Runs(int tx) => world.GetTile(TileLayer.Wall, tx, y) == Tiles.SpringWall && TerrainPainter.IsFaced(world, tx, y);
+        if (!Runs(x)) return 0;
+        int west = 0;
+        while (Runs(x - west - 1) && west < 64) west++;
+        if (west % LongestFall != 0) return 0;
+        int many = 1;
+        while (many < LongestFall && Runs(x + many)) many++;
+        return many;
     }
 
     // Where moss may show, and what in the floor can shine. Moss comes to tiles and leaves them without anything of the ground being painted again.

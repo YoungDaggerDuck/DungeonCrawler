@@ -37,6 +37,9 @@ public sealed class Plot
     /// <summary>How many places inside the plot a structure is given, the first that fits taken; and one half as broad as the plot or broader, which few places have room for (a meadow, between the valleys and the border of the lands).</summary>
     public const int PlaceTries = 4, BroadTries = 12;
 
+    /// <summary>And one that stands only on the border of two lands, which goes through few plots and through no more than a part of those: most of these tries look at one tile of the map and no more.</summary>
+    public const int BorderTries = 60;
+
     /// <summary>How far from the line between two plots a door keeps of a structure that lies over both, in tiles.</summary>
     const int DoorsKeep = 12;
 
@@ -268,18 +271,22 @@ public sealed class Plot
         string[] letters = Laid.LettersOf(rule, random);
         int width = letters[0].Length, height = letters.Length;
         // (None is larger than a plot holds: StructureRules refuses one.)
-        for (int t = 0, tries = (Math.Max(width, height) >= Plots.Size / 2 ? BroadTries : PlaceTries) * rule.Kind.PlotsAcross; t < tries; t++)
+        for (int t = 0, tries = (rule.OnBorder ? BorderTries : Math.Max(width, height) >= Plots.Size / 2 ? BroadTries : PlaceTries) * rule.Kind.PlotsAcross; t < tries; t++)
         {
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
+            if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
             if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
-            var laid = new Laid(rule, letters, x, y, biome, plan.Rules.Biomes[biome], plan.Seed);
+            var laid = new Laid(rule, letters, x, y, biome, plan.Rules.Biomes[biome], plan.Seed, rule.OnBorder ? plan.Map : null);
             if (Fits(plan, rule, laid, placed, apart, great)) return laid;
         }
         return null;
     }
+
+    // How far toward the other land the caves blend at the middle of a place on a border, at the least (BiomeAt.Weight: a half on the line itself, nothing at the belt's rim).
+    const double BorderLeast = 0.2;
 
     // Places what the world has a set number of and gives this plot, and then the structures of the plot's biome that its rolls give it, cheapest first, each where it first fits.
     void PlaceStructures(Plan plan, List<Laid> placed)

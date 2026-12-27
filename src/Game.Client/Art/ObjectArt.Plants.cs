@@ -28,6 +28,10 @@ public static partial class ObjectArt
         Tiles.Fern => FernTable,
         Tiles.GoldFern => goldFerns.Value,
         Tiles.CutGoldFern => cutGoldFerns.Value,
+        Tiles.SilverFern => silverFerns.Value,
+        Tiles.CutSilverFern => cutSilverFerns.Value,
+        Tiles.SilverBush => silverBushes.Value,
+        Tiles.CutSilverBush => cutSilverBushes.Value,
         Tiles.TallGrass => TallGrassTable,
         Tiles.DryGrass => DryGrassTable,
         Tiles.Fanleaf => BroadleafTable,
@@ -71,7 +75,7 @@ public static partial class ObjectArt
         var colours = p.Colours.ToDictionary(c => c.Letter, c => Rgba.Hex(c.Hex));
         int width = p.Picture[0].Length, height = p.Picture.Length;
         (PixelCanvas colour, PixelCanvas shade) = (new PixelCanvas(width, height), new PixelCanvas(width, height));
-        Rgba tone = (OnSand(kind) ? SandShade : InCaves(kind) ? ShadePlum : ArtLibrary.ShadeGreen).WithAlpha(CastLight);
+        Rgba tone = (OnSand(kind) ? SandShade : OnSilver(kind) ? SilverShade : InCaves(kind) ? ShadePlum : ArtLibrary.ShadeGreen).WithAlpha(CastLight);
         PixelCanvas? glow = p.Shines.Length > 0 ? new PixelCanvas(width, height) : null;
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)

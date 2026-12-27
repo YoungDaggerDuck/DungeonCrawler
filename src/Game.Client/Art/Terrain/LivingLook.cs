@@ -15,6 +15,9 @@ public sealed record LivingLook
     public float Deepest { get; init; } = 50;
     public float Show { get; init; } = 0.34f;
 
+    /// <summary>How it goes over from shallow to deep: under 1 faster near the shore, 1 evenly.</summary>
+    public float Deepens { get; init; } = 0.8f;
+
     /// <summary>How much of its bottom is seen at its very shore, at the most: less for a water that is green, or milky.</summary>
     public float Seen { get; init; } = 0.9f;
 
@@ -24,6 +27,19 @@ public sealed record LivingLook
     /// <summary>The line along its shore, soft and bright. Nothing for a water with banks.</summary>
     public Rgba? Rim { get; init; }
     public Rgba? RimLight { get; init; }
+
+    /// <summary>For a water with one clear edge (decision 0176): the line of light a pixel and a half broad where it meets the land, which laps a little, and the fainter one within that. Nothing for any other.</summary>
+    public Rgba? Edge { get; init; }
+    public Rgba? EdgeWithin { get; init; }
+
+    /// <summary>How much of it shines by itself, at its shore and where it is deep: 0 for none. And what breaks round whatever stands in it, if that is seen; and whether it wells up from below here and there, in small bubbles.</summary>
+    public float Shines { get; init; }
+    public float ShinesDeep { get; init; }
+    public Rgba? Breaks { get; init; }
+    public bool Wells { get; init; }
+
+    /// <summary>False for a water with rock over all of it: no opening overhead lies in it.</summary>
+    public bool Overhead { get; init; } = true;
 
     /// <summary>What glints on it, from faint to bright; the light of the opening overhead, lying in it; and how clearly what stands by it is seen in it.</summary>
     public required Rgba Glint { get; init; }
