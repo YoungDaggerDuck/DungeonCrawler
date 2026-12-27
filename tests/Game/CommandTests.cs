@@ -86,7 +86,7 @@ public static class CommandTests
             Check.That(d2 >= Commands.SpawnNearest * Commands.SpawnNearest && d2 <= Commands.SpawnFarthest * Commands.SpawnFarthest, $"Each is two to eight tiles from the player: ({mx}, {my}).");
             Check.That(play.World.IsOpen(mx, my), "On open ground.");
         }
-        Check.That(mobs[0].Body.X == 12.5 * TS && mobs[0].Body.Y == 3.5 * TS, "The first is on the tile aimed at.");
+        Check.That(Math.Abs(mobs[0].Body.X - 12.5 * TS) < 2 && Math.Abs(mobs[0].Body.Y - 3.5 * TS) < 2, "The first is on the tile aimed at, or making room for the next beside it.");
         Check.That(mobs.Select(m => (m.Body.X, m.Body.Y)).Distinct().Count() == 3, "Each on a tile of its own.");
 
         Play again = Room();
@@ -213,7 +213,7 @@ public static class CommandTests
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find strand-boulder, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find strand, /find starwell, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find strand-boulder, /find stoneback, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find strand, /find starwell, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
@@ -466,7 +466,7 @@ public static class CommandTests
             rows[y] = new string([.. Enumerable.Range(0, 48).Select(x => (x, y) == (24, 24) ? '@' : (x, y) == (0, 0) ? 'g' : 'j')]);
         var play = new Play(new TextMap(rows));
         uint random = play.Session.Random.State;
-        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback, Moss slime, Puddle slime, Bone slime.", play.Command("/felt").Text,
+        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Hornback, Stoneback, Plateback, Mossback, Moss slime, Puddle slime, Bone slime.", play.Command("/felt").Text,
             "/felt says the biome felt where the player stands, its score against what it needs, the tiles counted, and what could come.");
         Check.Equal(random, play.Session.Random.State, "It draws no chance.");
         Check.Equal(NoteKind.Refused, play.Command("/felt here").Kind, "/felt takes nothing after it.");

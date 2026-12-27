@@ -10,6 +10,21 @@ namespace Game.Sim;
 
 public static class Hopping
 {
+    // Not down on top of another of them (decision 0171): that way, or as near to it as there is room, or half as far.
+    static void Aside(Mob mob, HopKind hops, GameSession s)
+    {
+        const double d = 0.7071;
+        (double x, double y) = (mob.Hop.X, mob.Hop.Y);
+        if (!Crowd.Taken(mob, mob.Body.X + x * hops.Whole, mob.Body.Y + y * hops.Whole, s)) return;
+        int way = mob.Mind.Way;
+        foreach ((double wx, double wy) in (ReadOnlySpan<(double, double)>)[(x * d - y * d * way, y * d + x * d * way), (x * d + y * d * way, y * d - x * d * way), (-y * way, x * way), (y * way, -x * way), (x * 0.4, y * 0.4)])
+        {
+            if (Crowd.Taken(mob, mob.Body.X + wx * hops.Whole, mob.Body.Y + wy * hops.Whole, s)) continue;
+            (mob.Hop.X, mob.Hop.Y) = (wx, wy);
+            return;
+        }
+    }
+
     public static void Step(Mob mob, HopKind hops, GameSession s, double dt)
     {
         (double wantX, double wantY) = (mob.PushX, mob.PushY);
@@ -29,6 +44,8 @@ public static class Hopping
         if (t < up)
         {
             if (wants) (mob.Hop.X, mob.Hop.Y) = (wantX / Body.Drag, wantY / Body.Drag);
+            // As it leaves the ground it looks where it will come down.
+            if (t + dt >= up && mob.State == MobState.Chase) Aside(mob, hops, s);
         }
         else if (t < down)
         {

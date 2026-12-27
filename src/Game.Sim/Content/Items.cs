@@ -172,7 +172,7 @@ public static class Items
         new() { Id = Coin, Name = "coin", Title = "Coin", Stack = 999, Says = "They take these at the Sleepy Mole" },
         // What those who trade there have (decision 0146). The numbers are proposed, the owner's to judge.
         new() { Id = Lantern, Name = "lantern", Title = "Travelling lantern", Stack = 1, Wear = Wear.Trinket, Light = 1.6, Says = "Your light reaches a tile and a half further", Worth = 240 },
-        new() { Id = FryingPan, Name = "frying-pan", Title = "Frying pan", Stack = 1, Swing = 0.7, Blow = "pan", Says = "Not sharp. It does not have to be", Worth = 180 },
+        new() { Id = FryingPan, Name = "frying-pan", Title = "Frying pan", Stack = 1, Swing = 0.7, Blow = "pan", Says = "Not sharp. One knock, and they forget their attack", Worth = 180 },
         new() { Id = Cheese, Name = "cheese", Title = "Red cheese", Stack = 9, Swing = 0.6, Drinks = 30, Says = "Eat it anywhere: three hearts back", Worth = 20 },
         new() { Id = RedPepper, Name = "red-pepper", Title = "Red pepper", Stack = 9, Swing = 0.6, Hurries = 60, Says = "You walk a third faster for a minute", Worth = 15 },
         new() { Id = PlumJug, Name = "plum-jug", Title = "Jug of plum beer", Plural = "Jugs of plum beer", Stack = 9, Swing = 0.6, Drinks = 20, Feeds = 180, Says = "Two hearts, and more by themselves for 3 minutes", Worth = 25 },

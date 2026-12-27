@@ -36,7 +36,7 @@ public sealed class Mob : Being
     /// <summary>Seconds in the state it is in.</summary>
     public double StateTime { get; internal set; }
 
-    /// <summary>Seconds until it may strike again.</summary>
+    /// <summary>Seconds until it may strike again; under 0, for how long it has been ready to (decision 0171: whoever has waited longest is next).</summary>
     public double Rest { get; internal set; }
 
     /// <summary>The push its state asks for this tick. Mobs moves the body with it.</summary>
@@ -61,6 +61,43 @@ public sealed class Mob : Being
     internal (double X, double Y, bool Lunged, bool Landed) Strike;
 
     /// <summary>
+    /// Chase's own (decision 0171, Ploys.cs): what it is at between its blows, for how much longer in seconds, which way about it goes (1 or -1), and how far off it means to be, in tiles.
+    /// </summary>
+    internal (Ploy Is, double For, int Way, double Off) Mind = (Ploy.Comes, 0, 1, 0);
+
+    /// <summary>How many blows it has struck on the heels of the first; how many it has taken since it last shut itself up; whether its last blow met anybody; and whether it means to strike again on the heels of it.</summary>
+    internal int Struck, Taken;
+    internal bool Met, Heels;
+
+    /// <summary>True for one that is roused: it answers a blow, and nothing puts it off that. It is seen to steam.</summary>
+    public bool Roused { get; internal set; }
+
+    /// <summary>What it is at, while it is after somebody.</summary>
+    public Ploy Does => State == MobState.Chase ? Mind.Is : Ploy.Comes;
+
+    /// <summary>True while it has forgotten what it was about to do (decision 0171): stars go round over its head.</summary>
+    public bool Dazed => State is MobState.Stagger or MobState.Chase && Mind.Is == Ploy.Dazed;
+
+    /// <summary>What it will be at as soon as it has come to itself, or its blow is over.</summary>
+    public Ploy Meant => Mind.Is;
+
+    /// <summary>For how much longer it is at that, in seconds.</summary>
+    public double MindFor => Mind.For;
+
+    /// <summary>True while it has shut itself up, and for how long yet.</summary>
+    public bool ShutUp => State == MobState.Chase && Mind.Is == Ploy.Shut;
+    public double ShutFor => ShutUp ? Mind.For : 0;
+
+    /// <summary>True for one that is beside itself: so little of its health is left that it does not care any more.</summary>
+    public bool Wild => Alive && Health < MaxHealth * Kind.Manner.Wild;
+
+    /// <summary>How it differs from others of its kind in one thing or another, from -1 to 1: by its number, and always the same.</summary>
+    internal double Own(int thing) => 2 * Engine.Hash.Hash2(Id, thing, 0x171) - 1;
+
+    /// <summary>Which way its blow goes, or went last: what a run is drawn by (decision 0170).</summary>
+    public (double X, double Y) Strikes => (Strike.X, Strike.Y);
+
+    /// <summary>
     /// For one that goes by hops (Hopping): seconds into its hop, or under 0 while it stands; and the way it goes, the speed it
     /// makes over the whole of it.
     /// </summary>
@@ -81,8 +118,8 @@ public sealed class Mob : Being
     /// </summary>
     public bool Blind { get; internal set; }
 
-    /// <summary>Twice as much while its skull is out (decision 0114).</summary>
-    public override double Suffers(in Hit hit) => Blind ? 2 : 1;
+    /// <summary>Twice as much while its skull is out (decision 0114); a fifth while it is shut up in its shell (decision 0171).</summary>
+    public override double Suffers(in Hit hit) => Blind ? 2 : ShutUp ? 0.2 : 1;
 
     /// <summary>True for one that is dying of its own blow, and is not merely killed: an ember slime gone off.</summary>
     public bool Bursting => State == MobState.Dying && Strike.Landed && Blows.Named(Kind.Blow) is { Ends: true };
@@ -95,6 +132,12 @@ public sealed class Mob : Being
 
     /// <summary>Ticks running a roaming creature has been far from the player; at Spawning.LetGoAfter it is let go.</summary>
     public int FarFor { get; internal set; }
+
+    /// <summary>True from the moment it makes ready to strike until that has landed, or missed, or is on its way.</summary>
+    public bool AtIt => State == MobState.Attack && !Strike.Landed && !(Strike.Lunged && Kind.Shoots.Length > 0);
+
+    /// <summary>How impatient it is, from 0 to 1: it has been ready to strike for a while, and nothing has come of it. The more so, the farther off it lets fly.</summary>
+    public double Itches => Rest >= 0 ? 0 : Math.Clamp((-Rest - 0.35) / 0.9, 0, 1);
 
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
     public bool WindingUp => State == MobState.Attack && StateTime < (Kind.Shoots.Length > 0 ? Attack.Aims : Blows.Named(Kind.Blow)?.Windup ?? 0);
@@ -115,12 +158,29 @@ public sealed class Mob : Being
         Heading = Math.Abs(x) >= Math.Abs(y) ? (x > 0 ? Heading.East : Heading.West) : (y > 0 ? Heading.South : Heading.North);
     }
 
+    /// <summary>
+    /// The same, but not from one side to another over nothing: going nearly aslant it stays as it is, or it would flicker between two pictures (decision 0171).
+    /// </summary>
+    internal void Turn(double x, double y)
+    {
+        (double hx, double hy) = Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
+        double along = x * hx + y * hy, across = Math.Abs(x * hy) + Math.Abs(y * hx);
+        if (along > 0 && along >= 0.68 * across || SinceTurn < 0.25) return;
+        Heading was = Heading;
+        Face(x, y);
+        if (Heading != was) SinceTurn = 0;
+    }
+
+    /// <summary>How long ago it turned so, in seconds: it does not do it twice in a quarter of a second.</summary>
+    internal double SinceTurn = 1;
+
     internal void BeginTick(double dt)
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
         (PushX, PushY) = (0, 0);
-        Rest = Math.Max(0, Rest - dt);
+        Rest = Math.Max(-60, Rest - dt);
         Held = Math.Max(0, Held - dt);
+        SinceTurn = Math.Min(1, SinceTurn + dt);
         StepHits(dt);
     }
 
@@ -131,6 +191,10 @@ public sealed class Mob : Being
     public override void WasHit(in Hit hit)
     {
         if (Alive && State == MobState.Hold && --Grip > 0) return;
+        // One shut up in its shell hardly feels it. And one that has begun to make ready to strike goes through with it (decision 0171, the owner's word), unless what struck it is heavy, and it is not off yet, and is not too heavy itself (decision 0170).
+        bool breaks = AtIt && hit.Breaks && WindingUp && !Kind.Steady;
+        if (Alive && !breaks && (ShutUp || AtIt || State == MobState.Attack && Kind.Steady)) return;
         Enter(Alive ? MobState.Stagger : MobState.Dying);
+        if (Alive && breaks) (Mind, Rest) = ((Ploy.Dazed, Ploys.DazedFor, Mind.Way, Mind.Off), Math.Max(Rest, Ploys.DazedFor + 0.5));
     }
 }

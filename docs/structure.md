@@ -443,7 +443,7 @@ static property has a setter. And from the source, every file of it, with static
 first values taken out as start-up: no readonly static table is written into by an index or a member, changed
 by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; and a table that can grow (a
 collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
-cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
+cannot grow (`CreatureArt.MotewingPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
 Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
 
@@ -732,6 +732,17 @@ much of them is under (`Mover.Sunk`), and the water shows that part. Shown by: `
 
 **What is hidden to be found is two tables and a pass** (decision 0168). What lies somewhere is a line (`Finds`: its tile, how long, where, its share, what it holds, whether it comes again); what is in it another (`Hoards`: what it always holds, groups it holds so many lines of, treasures of which it holds one); where, a pass of generation says from the seed alone, square by square (`Washed`), so that
 anybody may ask it for the nearest without a world being made. The system that opens it (`Shore`) keeps only what the tiles do not say. A new hiding place on land goes the same way. Shown by: `src/Game.Sim/Content/Finds.cs`, `Hoards.cs`, `Gen/Washed.cs`, `Sim/Shore/`, `tests/Game/ShoreTests.cs`.
+
+**What holds things is the bag numbered on** (decision 0169). A chest's slots follow the bag's own, and can be reached for as long as it is open; so a click on one, a half stack, a drag, shift, the gamepad and the preview are what they are for the bag, with no second set of orders. What is in it is kept beside the world, by its tile (`Chests`), since a chunk has no room for it; what takes the tile away lets it fall out. Another
+thing that stores (a barrel, a shelf) is a tile that says so. Shown by: `src/Game.Sim/Sim/Chests/Chests.cs`, `Sim/Bag.Chest.cs`, `src/Game.Client/Ui/Interface.Chest.cs`, `tests/Game/ChestTests.cs`, `ChestWindowTests.cs`.
+
+**What costs too much to find at once is looked for ahead** (decision 0169). Where a grotto fits takes hundreds of tiles asked. The looking is an object that remembers how far it has come (`GrottoLook`) and does one small piece when asked (`Grottos.Further`); generation asks it a piece a tick for the squares the player is coming to, and whoever needs the answer first asks for all the pieces that are left. Both ways end in the same answer, which a test plays.
+Shown by: `src/Game.Sim/Gen/Grottos.cs`, `GrottoLook.cs`, `Generation.cs`, `tests/Game/GrottoTests.cs`.
+
+**A creature that is a sculpture is drawn by poses** (decision 0170). A script looks at it from four sides in everything it does and packs that (`export_backs.py`, `BackDrawings.g.cs`); the client unpacks it when one is first seen (`BackPictures`); which pose shows is worked out each frame from the creature alone (`Scene.Backs.cs`: its state, how long it has been in it, what its blow says, and, for a step, where it is on the ground), and nothing is kept but what it was seen
+doing in the last frame, for the dust that throws up. Another family goes the same way. Shown by: `src/Game.Client/Art/BackPictures.cs`, `Rendering/Scene.Backs.cs`, `tests/Game/BackTests.cs`, `WalkTests.cs`.
+
+**How a creature bears itself in a fight is a line of data and a small set of ploys** (decision 0171). `Content/Manners.cs` has one `MannerKind` to a creature; `Sim/States/Chase.cs` asks whether it strikes now (rested, near enough, its turn), and otherwise `Ploys.cs` steps whatever it is up to, one file for all of them; `Sim/Crowd.cs` is all that goes on among several (turns, room, spreading). A trick only one or two have is a state of its own beside them (`Shell.cs`, `Charge.cs`). A chance is drawn as it makes up its mind, never each tick. How hard it comes out is measured by somebody who plays by what can be seen (`tests/Support/BeastFighter.cs`), and filmed on a stage (`FightStage.cs`).
 
 **What strikes what is worked out from the pictures themselves, by the clock** (decision 0167). Where a thing meets the water is read from the picture it is drawn with (`Waterline`), never written down beside it, so it is true for whatever is
 drawn next. What stands in the way of the waves is told once a chunk, as a map of how much comes to each place and how late; when a wave is at an edge is then a question of the clock and the place, asked afresh each time, and what it throws up is

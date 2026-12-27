@@ -257,6 +257,10 @@ public sealed class ArtLibrary
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];
 
+    /// <summary>One of the backs, in all it does (BackPictures.cs, decision 0170).</summary>
+    public BackPictures Back(ushort kind) => backs[kind] ??= new BackPictures(Creatures.Of(kind).Name);
+    readonly BackPictures?[] backs = new BackPictures?[Creatures.All.Length];
+
     /// <summary>A star out of Villads' staff, in one of four turns.</summary>
     public PixelCanvas Star(bool large, int turn) => stars[(large ? 4 : 0) + (turn & 3)] ??= StarArt.Of(large, turn & 3);
     readonly PixelCanvas?[] stars = new PixelCanvas?[8];
@@ -401,7 +405,10 @@ public sealed class ArtLibrary
     public Picture SlimeBurst(int frame) => strewn.TryGetValue(("burst", 0, frame), out Picture? p) ? p : Keep(("burst", 0, frame), SlimeArt.Burst(frame));
 
     /// <summary>A patch of burning ground.</summary>
-    public Picture Fire(int moment, bool low) => strewn.TryGetValue(("fire", 0, moment * 2 + (low ? 1 : 0)), out Picture? p) ? p : Keep(("fire", 0, moment * 2 + (low ? 1 : 0)), SlimeArt.Fire(moment, low));
+    public Picture Fire(int moment, bool low, int way) => strewn.TryGetValue(("fire", (ushort)way, moment * 2 + (low ? 1 : 0)), out Picture? p) ? p : Keep(("fire", (ushort)way, moment * 2 + (low ? 1 : 0)), SlimeArt.Fire(moment, low, way));
+
+    /// <summary>A star over the head of one that is dazed: one of those in front, or behind.</summary>
+    public PixelCanvas DazeStar(bool near) => (strewn.TryGetValue(("daze", 0, near ? 1 : 0), out Picture? p) ? p : Keep(("daze", 0, near ? 1 : 0), Plain(near ? DazeArt.Near() : DazeArt.Far()))).Colour;
 
     /// <summary>The bone slime's skull in the air.</summary>
     public PixelCanvas Skull(int turn) => (strewn.TryGetValue(("skull", 0, turn), out Picture? p) ? p : Keep(("skull", 0, turn), Plain(SlimeArt.SkullTurned(turn)))).Colour;

@@ -18,14 +18,15 @@ public static partial class SlimeArt
     /// <summary>The pictures a pose has for what stirs on a slime (a sprout, bubbles, flames), one after another.</summary>
     public const int Ticks = 4;
 
-    // Edge, shade, body, light, gloss, rim.
-    static readonly Rgba[] MossTones = Tones("#1f5a4c", "#2f8a5e", "#4fb873", "#90e08e", "#e8ffc6", "#74e6cc");
-    static readonly Rgba[] PetalTones = Tones("#8c3062", "#c25086", "#ec82a8", "#ffb6c8", "#fff2f4", "#ffcfa6");
-    static readonly Rgba[] PuddleTones = Tones("#20407c", "#3069b2", "#509ce2", "#92d2fa", "#f0fdff", "#7eeef0");
-    static readonly Rgba[] EmberTones = Tones("#3e252b", "#4d3032", "#66423d", "#8a5e50", "#b88a6c", "#c8481e");
-    static readonly Rgba[] BoneTones = Tones("#3b2c68", "#5b47a2", "#826ace", "#b29cf0", "#f0e8ff", "#d48ef2");
+    // Dark (of what is drawn on it), shade, body, light, gloss, the light that shines through it; and, worked out from the first two, what lies deepest in its shade.
+    static readonly Rgba[] MossTones = Jelly("#1f5a4c", "#2f8a5e", "#4fb873", "#90e08e", "#e8ffc6", "#74e6cc");
+    static readonly Rgba[] PetalTones = Jelly("#8c3062", "#c25086", "#ec82a8", "#ffb6c8", "#fff2f4", "#ffcfa6");
+    static readonly Rgba[] PuddleTones = Jelly("#20407c", "#3069b2", "#509ce2", "#92d2fa", "#f0fdff", "#7eeef0");
+    static readonly Rgba[] EmberTones = Jelly("#3e252b", "#4d3032", "#66423d", "#8a5e50", "#b88a6c", "#c8481e");
+    static readonly Rgba[] BoneTones = Jelly("#3b2c68", "#5b47a2", "#826ace", "#b29cf0", "#f0e8ff", "#d48ef2");
 
     static Rgba[] Tones(params string[] hex) => [.. hex.Select(Rgba.Hex)];
+    static Rgba[] Jelly(params string[] hex) => [.. Tones(hex), Rgba.Lerp(Rgba.Hex(hex[0]), Rgba.Hex(hex[1]), 128)];
 
     enum Sort { Moss, Petal, Puddle, Ember, Bone }
 

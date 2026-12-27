@@ -107,7 +107,7 @@ public sealed class Fighting(GameSession s)
                 double away = Math.Sqrt(tx * tx + ty * ty);
                 if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
             }
-            if (Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker))) hits++;
+            if (Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks))) hits++;
         }
         return hits;
     }
@@ -140,6 +140,7 @@ public sealed class Fighting(GameSession s)
         if (!hit.Slight) target.SafeFor = target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor;
         target.LastHitBy = hit.By;
         target.WasHit(hit);
+        if (target is Mob struck) Ploys.WasStruck(struck, s, hit);
 
         s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));

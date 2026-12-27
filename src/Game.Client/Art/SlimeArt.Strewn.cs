@@ -64,14 +64,15 @@ public static partial class SlimeArt
     {
         Picture body = Paint(kind, Facing.Front, pose, SlimeMood.None, tick);
         var front = new PixelCanvas(body.Width, body.Height);
-        Rgba edge = Tone(kind, 0), gloss = Tone(kind, 4);
+        Rgba gloss = Tone(kind, 4);
+        bool Rim(int x, int y) => body.Colour.GetPixel(x - 1, y).A == 0 || body.Colour.GetPixel(x + 1, y).A == 0 || body.Colour.GetPixel(x, y - 1).A == 0 || body.Colour.GetPixel(x, y + 1).A == 0;
         for (int y = 0; y < body.Height; y++)
             for (int x = 0; x < body.Width; x++)
             {
                 Rgba c = body.Colour.GetPixel(x, y);
                 if (c.A == 0) continue;
                 bool lip = y >= body.OriginY - 4 - (Math.Abs(x - body.OriginX) > 7 ? 1 : 0);
-                if (lip || c == edge || c == gloss) front.SetPixel(x, y, c);
+                if (lip || c == gloss || Rim(x, y)) front.SetPixel(x, y, c);
             }
         for (int i = 0; i < 4; i++)
         {
@@ -82,12 +83,12 @@ public static partial class SlimeArt
         return new Picture(front, body.OriginX, body.OriginY);
     }
 
-    /// <summary>A drop thrown off a slime, large or small: its light, its body, its shade and its edge.</summary>
+    /// <summary>A drop thrown off a slime, large or small: its light, its body, its shade and what lies deepest in it.</summary>
     public static PixelCanvas Drop(ushort kind, bool large)
     {
         Rgba[] t = TonesOf(SortOf(kind));
-        var pal = new Pal { { 'e', t[0] }, { 's', t[1] }, { 'b', t[2] }, { 'l', t[3] }, { 'g', t[4] } };
-        return Sprites.Sprite(large ? [".ee.", "egbe", "ebse", ".ee."] : ["lb", "bs"], pal);
+        var pal = new Pal { { 'u', t[6] }, { 's', t[1] }, { 'b', t[2] }, { 'l', t[3] }, { 'g', t[4] } };
+        return Sprites.Sprite(large ? [".bb.", "bgls", "blbs", ".su."] : ["lb", "bs"], pal);
     }
 
     /// <summary>A ring running out over the floor from where a slime lands, at one of its moments: broken as it goes.</summary>
@@ -110,18 +111,31 @@ public static partial class SlimeArt
         return ring;
     }
 
-    /// <summary>A patch of burning ground, at one of three moments; low for one that is nearly out. All of it is lit.</summary>
-    public static Picture Fire(int moment, bool low)
+    /// <summary>In how many ways a patch of ground burns, so that a trail of them is no row of rungs (decision 0171).</summary>
+    public const int FireWays = 4;
+
+    // The flames of each: where each stands in its picture, from the back to the front, and whether it is a low one.
+    static readonly (int X, int Y, bool Low)[][] fires =
+    [
+        [(0, 6, true), (11, 6, true), (5, 5, false)],
+        [(9, 3, true), (2, 5, false)],
+        [(3, 3, true), (8, 5, false), (0, 8, true)],
+        [(6, 2, false), (0, 6, true), (10, 7, true)],
+    ];
+
+    /// <summary>A patch of burning ground, at one of three moments, in one of its ways; low for one that is nearly out. All of it is lit.</summary>
+    public static Picture Fire(int moment, bool low, int way = 0)
     {
-        var colour = new PixelCanvas(20, 10);
-        if (low) Sprites.Stamp(colour, Flames[moment % 3][2..], FirePal, 6, 6);
-        else
+        var colour = new PixelCanvas(20, 12);
+        (int X, int Y, bool Low)[] these = fires[way % FireWays];
+        for (int i = 0; i < these.Length; i++)
         {
-            Sprites.Stamp(colour, Flames[(moment + 1) % 3][2..], FirePal, 0, 5);
-            Sprites.Stamp(colour, Flames[(moment + 2) % 3][2..], FirePal, 11, 5);
-            Sprites.Stamp(colour, Flames[moment % 3], FirePal, 5, 4);
+            // (Nearly out, the last of them is left, and low.)
+            if (low && i < these.Length - 1) continue;
+            string[] flame = Flames[(moment + these.Length - 1 - i) % 3];
+            Sprites.Stamp(colour, low || these[i].Low ? flame[2..] : flame, FirePal, these[i].X, these[i].Y + (low && !these[i].Low ? 2 : 0));
         }
-        return new Picture(colour, 10, 10, colour);
+        return new Picture(colour, 10, 11, colour);
     }
 
     /// <summary>The bone slime's skull in the air, turned a quarter further each time.</summary>

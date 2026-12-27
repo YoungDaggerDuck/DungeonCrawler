@@ -86,11 +86,12 @@ public static class TavernFriendTests
             h.For(0.15);
             window.Save($"06-fight-{k:D2}");
         }
-        h.For(8);
+        h.Until(() => h.Session.Mobs.All.All(static m => m.Kind.Id != Creatures.MossSlime || !m.Alive), 20);
         Check.That(h.Session.Mobs.All.All(static m => m.Kind.Id != Creatures.MossSlime || !m.Alive), "Three slimes are no trouble.");
 
         // A word on the way, with E while the pointer is on her.
         for (int k = 0; k < 200 && f.After != 0; k++) h.Frame();
+        h.For(2.5);
         h.PointAt(f.Body.X / TS, (f.Body.Y - 12) / TS).For(0.3);
         Check.That(tavern.Chosen.Thing == TavernThing.Person, "The pointer is on her: E would talk with her.");
         window.Save("07-e-to-talk");

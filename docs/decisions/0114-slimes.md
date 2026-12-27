@@ -40,6 +40,8 @@ hop it is, is the creature's own, saved and hashed (`Mob.Hop`).
 - **Where they come** (`Spawns`): lines like any other. Generation is as it was: a barrow's guardians are still mossbacks, and bone slimes
   come there of themselves.
 
+**No dark ring round them** (the owner, 27 December 2026: "Please reduce harsh outline of slimes - this is more in line with other mobs in our revised style!!"). The rim of a slime is its own jelly, shaded by where it faces: lighter up and to the left, a tone deeper down and to the right (`SlimeArt.RimAt`), as the backs and the people are.
+
 ## Consequences
 
 The glowcap slime, the geode slime and the mother wait in the mock-ups ("So dont just forget these!"). A creature that leaps,

@@ -11,8 +11,11 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    // How far two steps of theirs go, in pixels; how long a mug is at their mouth.
-    const double FolkStride = 19, Sip = 1.5;
+    // How long a mug is at their mouth.
+    const double Sip = 1.5;
+
+    /// <summary>How far one of the little folk goes in a walk of six steps, in pixels.</summary>
+    public const double FolkStride = 19;
 
     void AddFolk(GameSession session)
     {

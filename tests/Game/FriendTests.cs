@@ -44,7 +44,7 @@ public static class FriendTests
     {
         foreach (FriendKind kind in Friends.All)
         {
-            double took = 0, health = 0, player = 0;
+            double took = 0, health = 0, taken = 0;
             int fell = 0, sat = 0;
             const int runs = 6;
             for (int seed = 1; seed <= runs; seed++)
@@ -59,15 +59,16 @@ public static class FriendTests
                     play.Step(GameSession.Tick);
                     if (f.Act == FriendAct.Down && !down) sat++;
                     down = f.Act == FriendAct.Down;
-                    if (!play.Player.Alive) break;
+                    // (The player, who does nothing, is kept on their feet; what they have taken is told.)
+                    if (play.Player.Health < 50) (play.Player.Health, taken) = (play.Player.MaxHealth, taken + play.Player.MaxHealth - play.Player.Health);
                 }
+                taken += play.Player.MaxHealth - play.Player.Health;
                 took += t;
                 fell += mobs.Count(static m => !m.Alive);
                 health += f.Health / f.MaxHealth;
-                player += play.Player.Health;
                 Check.That(!double.IsNaN(f.Body.X) && f.Act is not FriendAct.Leaves, $"{kind.Who} is still there.");
             }
-            Console.WriteLine($"    {kind.Who,-8} {fell / (double)runs:F1} of 3 fell in {took / runs,5:F1} s; own health {health / runs:P0}, sat down {sat / (double)runs:F1} times; the player, who did nothing, had {player / runs:F0} left");
+            Console.WriteLine($"    {kind.Who,-8} {fell / (double)runs:F1} of 3 fell in {took / runs,5:F1} s; own health {health / runs:P0}, sat down {sat / (double)runs:F1} times; the player, who did nothing, lost {taken / runs:F0} ");
             if (kind.Heals <= 0) Check.That(fell >= 2 * runs, $"{kind.Who} brings down most of what comes ({fell} of {3 * runs}).");
         }
     }

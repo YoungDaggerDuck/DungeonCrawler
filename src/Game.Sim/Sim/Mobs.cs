@@ -86,6 +86,7 @@ public sealed class Mobs(GameSession s)
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
 
+            Crowd.MakeRoom(mob, s);
             if (mob.Held > 0)
             {
                 // Held fast: whatever its state asks for, it goes nowhere, and a hop it was in is over.

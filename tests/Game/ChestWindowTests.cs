@@ -44,6 +44,33 @@ public static class ChestWindowTests
         return h;
     }
 
+    [Test]
+    public static void OpeningAChestMovesNothingAndCoversNobody()
+    {
+        foreach ((int w, int hi) in Windows)
+        {
+            Hands h = Beside(Tiles.SeaChest, 0, wide: w, high: hi);
+            h.For(0.6);
+            Rect before = h.Playing.PlayerOnScreen(h.View);
+            h.Tap(Keys.E);
+            for (int frame = 0; frame < 50; frame++)
+            {
+                if (frame > 0) h.Frame();
+                Rect figure = h.Playing.PlayerOnScreen(h.View);
+                Check.Equal((before.X, before.Y), (figure.X, figure.Y), $"At {w} by {hi}, the player is where they were on the screen, {frame} frames after the chest was opened.");
+                foreach ((string name, Rect at, _) in h.Layout.Parts(h.Interface.Open)) Check.That(!at.Intersects(figure), $"At {w} by {hi}, the {name} does not lie over them ({at} over {figure}).");
+            }
+            Check.That(h.Interface.AtChest, "It is open.");
+            h.Tap(Keys.E).For(0.6);
+            figureBack(h, before);
+        }
+        static void figureBack(Hands h, Rect before)
+        {
+            Rect figure = h.Playing.PlayerOnScreen(h.View);
+            Check.That(!h.Interface.AtChest && figure.X == before.X && figure.Y == before.Y, "And shut, they are there still.");
+        }
+    }
+
     static (int X, int Y) Near(Hands h) => (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
 
     [Test]
@@ -51,9 +78,9 @@ public static class ChestWindowTests
     {
         foreach ((int w, int h) in Windows)
             for (int setting = -Layout.MostSize; setting <= Layout.MostSize; setting++)
-                foreach (bool friend in (ReadOnlySpan<bool>)[false, true])
+                foreach ((bool friend, int hearts) in (ReadOnlySpan<(bool, int)>)[(false, 0), (true, 0), (false, 2), (true, 1)])
                 {
-                    Layout layout = Layout.For(w, h, setting, forWide: Open.Chest);
+                    Layout layout = Layout.For(w, h, setting, forWide: Open.Chest, moreHearts: hearts);
                     layout.FriendShown = friend;
                     var parts = layout.Parts(AtChest).ToList();
                     foreach ((string name, Rect at, string? inside) in parts)
@@ -67,7 +94,13 @@ public static class ChestWindowTests
                         for (int j = i + 1; j < parts.Count; j++)
                             if (parts[i].Inside != parts[j].Name && parts[j].Inside != parts[i].Name)
                                 Check.That(!parts[i].Rect.Intersects(parts[j].Rect), $"At {w} by {h}, size {setting}, the {parts[i].Name} and the {parts[j].Name} do not overlap.");
-                    for (int i = 0; i < Bag.ChestSlots; i++) Check.Equal(layout.Slots[i % Bag.Columns].X, layout.Slots[First + i].X, $"At {w} by {h}, each column of the chest stands over one of the bag's.");
+                    // Over the bag's columns, or as far to the right as the hearts ask for and no farther.
+                    double aside = layout.ChestPanel.X - layout.BagPanel.X;
+                    Check.That(aside == 0 || aside > 0 && Math.Abs(layout.ChestPanel.X - layout.Hearts.X - (Layout.VitalsWide + hearts * (Layout.CellWide + Layout.CellGap) + Layout.Gap) * layout.Scale) < 0.01, $"At {w} by {h}, it stands over the bag or just beside the hearts ({aside}).");
+                    for (int i = 0; i < Bag.ChestSlots; i++) Check.Near(layout.Slots[i % Bag.Columns].X + aside, layout.Slots[First + i].X, 0.01, $"At {w} by {h}, its columns are as far apart as the bag's.");
+                    Check.That(layout.ChestPanel.Bottom < layout.BagPanel.Y - Layout.Gap * layout.Scale, $"At {w} by {h}, the world shows between it and the bag.");
+                    Check.Equal(SpotKind.World, layout.At(w / 2.0, (layout.ChestPanel.Bottom + layout.BagPanel.Y) / 2, AtChest).Kind, "What is clicked there is the world.");
+                    Check.That(layout.Free(AtChest) is { X: 0, Y: 0 } free && free.W == w && free.H == h, "And all of the window is the world's: nothing is moved aside.");
                     foreach (Spot spot in layout.Focusable(AtChest))
                     {
                         Rect r = layout.RectOf(spot);

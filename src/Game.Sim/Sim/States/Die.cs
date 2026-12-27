@@ -35,6 +35,8 @@ public static class Die
             part.SafeFor = 0.35;
             part.Rest = 0.6;
             part.Enter(MobState.Chase);
+            // One goes round one way and one the other (decision 0171).
+            part.Mind = (Ploy.Comes, 0, side > 0 ? 1 : -1, 0);
         }
     }
 }

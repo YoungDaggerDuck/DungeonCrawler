@@ -45,6 +45,9 @@ public sealed partial class Interface
     // Which of the windows that need a layout of their own is open: the one for trading, the notice board, or a chest's.
     Open Wide => Trading ? Open.Trade : Reads ? Open.Board : AtChest ? Open.Chest : Open.None;
 
+    // The hearts beyond ten, which a chest's window keeps clear of; no other window comes near them.
+    int MoreHearts => AtChest && session != null ? session.Player.HeartsGiven : 0;
+
     /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
     public bool SkillsPage { get; private set; }
     public bool Paused => (Open & Open.Paused) != 0;
@@ -136,7 +139,7 @@ public sealed partial class Interface
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide)) Layout = Made(width, height);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide, MoreHearts)) Layout = Made(width, height);
         Layout.PromisesShown = GatherPledges();
         Layout.FriendShown = session?.Company.With != null;
         Layout.DiceShown = Talks && session!.Tavern.Dice != null;

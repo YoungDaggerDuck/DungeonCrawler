@@ -1,5 +1,4 @@
-// Chase: a creature going for the player. It keeps a little way off, and when it is near enough and rested,
-// it attacks. If it loses sight of them for five seconds, it gives up.
+// Chase: a creature that is after somebody. When it is rested, near enough and has its turn, it attacks; until then it is up to something (Ploys.cs, decision 0171): it goes round them, stands and looks, backs off, comes in. If it loses sight of them for five seconds, it gives up.
 
 using Game.Content;
 using Game.Worlds;
@@ -8,11 +7,8 @@ namespace Game.Sim;
 
 public static class Chase
 {
-    /// <summary>Seconds out of sight after which it gives up.</summary>
-    public const double GivesUpAfter = 5;
-
-    /// <summary>How near it comes before it stops pushing in: in tiles.</summary>
-    public const double KeepsOff = 0.6;
+    /// <summary>Seconds out of sight after which it gives up; and one that lies in wait, which would rather lie down again.</summary>
+    public const double GivesUpAfter = 5, LiesDownAfter = 2.5;
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
@@ -21,29 +17,46 @@ public static class Chase
         // The player, or whoever walks with them: whichever is nearer (decision 0148).
         Body quarry = s.Company.QuarryOf(mob, out bool sees).Body;
         mob.Unseen = sees ? 0 : mob.Unseen + dt;
-        if (mob.Unseen >= GivesUpAfter)
+        if (mob.Mind.Is == Ploy.Shut) return Shell.Step(mob, kind, s, dt);
+        if (mob.Unseen >= (kind.Hides ? LiesDownAfter : GivesUpAfter))
         {
             mob.Unseen = 0;
             return MobState.Idle;
         }
 
-        // Blind until what it shot comes home: it stands where it is (decision 0114).
-        if (mob.Blind) return MobState.Chase;
+        // Blind until what it shot comes home: it stands where it is (decision 0114), or makes off.
+        if (mob.Blind && !kind.Manner.FleesBlind) return MobState.Chase;
 
         double dx = quarry.X - mob.Body.X, dy = quarry.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 1e-9) return MobState.Chase;
         // In the middle of a hop it goes where the hop goes.
         bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
-        mob.Face(dx, dy);
         bool shoots = kind.Shoots.Length > 0;
-        if (sees && standing && mob.Rest <= 0 && far <= (shoots ? kind.ShootsWithin : kind.StrikesWithin) * World.TS && (shoots || Blows.Named(kind.Blow) != null))
+        if (kind.Manner.Dodges > 0 && player.SinceUse == 0 && standing && Swings(s, player, mob)) Ploys.Swung(mob, kind.Manner, s);
+        // Somebody who comes too near makes it ready the sooner.
+        if (sees && mob.Rest > 0 && kind.Manner.Thinks && far < Math.Min(kind.Manner.From, kind.KeepsOff + 0.9) * World.TS) mob.Rest -= kind.Manner.Bristles * dt;
+        // Rested, and its turn: it means to strike, and does so once it is near enough, unless it is just getting away from its last blow and is not off yet, or only pretends.
+        bool means = sees && mob.Rest <= 0 && !mob.Blind && (shoots || Blows.Named(kind.Blow) != null) && Crowd.HasTurn(mob, quarry, s);
+        bool free = mob.Mind.Is switch { Ploy.Springs or Ploy.Dazed => false, Ploy.Backs or Ploy.Flees => !shoots && far > kind.Manner.From * World.TS, Ploy.Comes => mob.Mind.Off <= 0, _ => true };
+        if (means && standing && free && far <= Within(mob, kind, shoots) * World.TS)
         {
+            mob.Turn(dx, dy);
             mob.Strike = (dx / far, dy / far, false, false);
+            // Whatever it was at is over: it makes up its mind anew afterwards, or if it is put off.
+            mob.Mind = (Ploy.Rounds, 0, mob.Mind.Way, 0);
+            if (kind.Manner.ShutsAfter == 0) mob.Taken = 0;
             return MobState.Attack;
         }
-        // One that shoots comes no nearer than half its reach.
-        if (far > (shoots ? kind.ShootsWithin / 2 : KeepsOff) * World.TS)
-            (mob.PushX, mob.PushY) = (dx / far * kind.Speed * Body.Drag, dy / far * kind.Speed * Body.Drag);
-        return MobState.Chase;
+        return Ploys.Step(mob, kind, s, dx / far, dy / far, far / World.TS, sees, means, dt);
+    }
+
+    // How near is near enough, in tiles: farther off, the longer it has been ready and nothing has come of it. It may fall short then, but it tries.
+    static double Within(Mob mob, CreatureKind kind, bool shoots) => shoots ? kind.ShootsWithin : kind.StrikesWithin * (1 + (kind.Manner.Thinks ? 0.28 : 0) * mob.Itches);
+
+    // The player has begun to use something this tick, near it and its way.
+    static bool Swings(GameSession s, Player player, Mob mob)
+    {
+        double dx = mob.Body.X - player.Body.X, dy = mob.Body.Y - player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy), ax = s.Input.AimX - player.Body.X, ay = s.Input.AimY - player.Body.Y, aims = Math.Sqrt(ax * ax + ay * ay);
+        return far < 2.7 * World.TS && far > 1e-6 && aims > 1e-6 && (dx * ax + dy * ay) / (far * aims) > 0.75;
     }
 }

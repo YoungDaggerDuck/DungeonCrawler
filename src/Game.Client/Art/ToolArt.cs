@@ -29,6 +29,9 @@ public static partial class ToolArt
     const double GunPoints = 9.33;
     const int GunX = 13, GunY = 12;
 
+    // And of a pan, the end of its handle.
+    const int PanGrip = 13;
+
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
@@ -42,6 +45,15 @@ public static partial class ToolArt
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
         _ => WandArt.Paint(item),
     };
+
+    // As an item a pan hangs from its handle; in a hand it is held by it.
+    static PixelCanvas Upended(PixelCanvas of)
+    {
+        var picture = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++) picture.SetPixel(x, of.Height - 1 - y, of.GetPixel(x, y));
+        return picture;
+    }
 
     /// <summary>A bow in use, seen from its side: its string to the archer, its belly away to the right.</summary>
     static PixelCanvas BowInUse() => Sprites.Sprite(
@@ -67,8 +79,9 @@ public static partial class ToolArt
     public static PixelCanvas? Turned(ushort item, int way)
     {
         bool bow = item == Items.WoodBow;
-        if ((bow ? BowInUse() : Paint(item)) is not { } plain) return null;
+        if ((bow ? BowInUse() : item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : Paint(item)) is not { } plain) return null;
         (double handX, double handY, double points) = bow ? (5.5, 7.5, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
+        if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.PiratesGun)
         {
             // Its grip is always below it (decision 0168): pointed to the right it is the other way about, not upside down.

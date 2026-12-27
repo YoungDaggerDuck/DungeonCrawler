@@ -47,18 +47,18 @@ public sealed partial class Layout
     readonly int gridW, gridH;
 
     /// <summary>The layout of a window of this size, for an interface-size setting; one for the crafting window if asked, or for one of those that need more room (Wide).</summary>
-    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false, Open forWide = Open.None) => new(width, height, sizeSetting, forCrafting, forWide);
+    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false, Open forWide = Open.None, int moreHearts = 0) => new(width, height, sizeSetting, forCrafting, forWide, moreHearts);
 
     /// <summary>True if this layout is the one a window of this size and this setting would have.</summary>
-    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false, Open forWide = Open.None) =>
-        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting && forWide == ForWide;
+    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false, Open forWide = Open.None, int moreHearts = 0) =>
+        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting && forWide == ForWide && moreHearts == MoreHearts;
 
-    Layout(int width, int height, int sizeSetting, bool forCrafting, Open forWide)
+    Layout(int width, int height, int sizeSetting, bool forCrafting, Open forWide, int moreHearts)
     {
         (Width, Height) = (Math.Max(1, width), Math.Max(1, height));
         SizeSetting = Math.Clamp(sizeSetting, -MostSize, MostSize);
-        (ForCrafting, ForWide) = (forCrafting, forWide);
-        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting, forWide);
+        (ForCrafting, ForWide, MoreHearts) = (forCrafting, forWide, moreHearts);
+        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting, forWide, moreHearts);
         (gridW, gridH) = (Width / Scale, Height / Scale);
         PlaceHud();
         PlaceBag();

@@ -2,17 +2,15 @@
 // the camera, sideways (drawn facing east, mirrored for west) and away. Eyes that shine are its glow picture,
 // so they show in the dark (engine guide §5.10).
 //
-// The mossback is the first: a beetle of the cave with moss on its shell. The critters of natural places (decision
-// 0074), a motewing and a mudhop, are specks beside it: a few pixels each, as small things are. Its green is far from the clay of
-// the floor, and its eyes are the first thing seen of it.
+// The critters of natural places (decision 0074), a motewing and a mudhop, are specks: a few pixels each, as small things are. The backs, the mossback and
+// its kin, are sculptures and have an art of their own (BackArt.cs, decision 0170), as the slimes have (SlimeArt.cs).
 //
 // A creature may have frames by the clock (Frames, FrameAt): the motewing's wings beat, open and raised. How high over
 // its shadow a creature is drawn is here too (Lift): a motewing hovers and bobs, each out of step by its id, and a mudhop
 // that moves goes in small hops. Both are the clock's alone, so nothing is kept.
 //
 // A creature may wear another's figure (CreatureKind.Figure) in tints of its own: its shape is its figure's
-// rows, and its palette is the one kept under its own name. The cinderback wears the mossback's, with a shell of
-// cinders and embers where the moss was (decision 0049).
+// rows, and its palette is the one kept under its own name: a white rabbit is a rabbit in white.
 
 using Engine.Graphics;
 using Game.Content;
@@ -22,20 +20,6 @@ namespace Game.Art;
 public static partial class CreatureArt
 {
     // Kept as a table that cannot grow, since it is handed to the painter to be read (guide §2).
-    static readonly IReadOnlyDictionary<char, Rgba> MossbackPal = new Pal
-    {
-        // Shell: its edge, its shade, its body, its light, and the moss on top. Then the body under it, and the eyes.
-        { 'g', Palette.Leaf[1] }, { 'm', "#27684a" }, { 'M', Palette.Leaf[2] }, { 'L', Palette.Leaf[3] }, { 'G', Palette.Leaf[4] },
-        { 'k', "#4a2a34" }, { 'K', "#6a3a40" }, { 'E', Palette.Flame[4] },
-    };
-
-    // The cinderback's: a shell of charcoal with embers on top, a dark red body, eyes of flame.
-    static readonly IReadOnlyDictionary<char, Rgba> CinderbackPal = new Pal
-    {
-        { 'g', "#362d32" }, { 'm', "#3c3236" }, { 'M', "#4c4044" }, { 'L', "#62545a" }, { 'G', Palette.Copper[2] },
-        { 'k', "#3e1e24" }, { 'K', "#64282a" }, { 'E', Palette.Flame[3] },
-    };
-
     // The motewing's (decision 0074): sky-blue wings deepening to their edge and a dark body, a colour no flower of a
     // meadow has, so that over the grass it reads as something alive and not as a white bloom (review 1).
     static readonly IReadOnlyDictionary<char, Rgba> MotewingPal = new Pal
@@ -53,8 +37,6 @@ public static partial class CreatureArt
     // tables kept in two files would be made before the other file's were.)
     static IReadOnlyDictionary<char, Rgba>? PaletteOf(string name) => name switch
     {
-        "mossback" => MossbackPal,
-        "cinderback" => CinderbackPal,
         "motewing" => MotewingPal,
         "mudhop" => MudhopPal,
         "fawn" => FawnPal,
@@ -89,7 +71,7 @@ public static partial class CreatureArt
     static readonly string[] MudhopBack = ["........", ".gGLLGg.", "gGLLLLGg", "gGLGGLGg", ".gGGGGg.", "g.g..g.g"];
 
     // A small creature's figure in one of its facings, with a small shadow. Its eyes ('E'), if it has any, are its glow,
-    // so that a mudhop on a dark bank is seen by them, as the mossback is (engine guide §5.10).
+    // so that a mudhop on a dark bank is seen by them (engine guide §5.10).
     static Picture Small(string[] front, string[] side, string[] back, Facing facing, IReadOnlyDictionary<char, Rgba> pal, int shadow)
     {
         string[] rows = facing switch { Facing.Front => front, Facing.Side => side, _ => back };
@@ -99,60 +81,6 @@ public static partial class CreatureArt
             for (int x = 0; x < rows[y].Length; x++)
                 if (rows[y][x] == 'E') (glow ??= new PixelCanvas(colour.Width, colour.Height)).SetPixel(x, y, pal['E']);
         return new Picture(colour, colour.Width / 2, colour.Height, glow) { ShadowWidth = shadow };
-    }
-
-    static readonly string[] MossbackFront =
-    [
-        "....GGgGG....",
-        "..gGMMMMMGg..",
-        ".gMLLMMMMMMg.",
-        ".gMLLMMMMMmg.",
-        "gMMMMMMMMMmmg",
-        "gMMMMMMMMmmmg",
-        "gmmmmmmmmmmmg",
-        ".kKEKKKKKEKk.",
-        ".kkKKKKKKKkk.",
-        "..k.k...k.k..",
-    ];
-
-    static readonly string[] MossbackSide =
-    [
-        "...GGgGG.....",
-        ".gGMMMMMGg...",
-        "gMLLMMMMMMg..",
-        "gMLLMMMMMmg..",
-        "gMMMMMMMMmmgK",
-        "gMMMMMMMmmmKK",
-        "gmmmmmmmmmkEK",
-        ".kkKKKKKKKKKk",
-        "..k..k..k....",
-        ".k..k..k.....",
-    ];
-
-    static readonly string[] MossbackBack =
-    [
-        "....GGgGG....",
-        "..gGMMMMMGg..",
-        ".gMLLMMMMMMg.",
-        ".gMLLMMMMMmg.",
-        "gMMLMMMMMMmmg",
-        "gMMMMMMMMmmmg",
-        "gMMMMMMMmmmmg",
-        ".gmmmmmmmmmg.",
-        "..kk.....kk..",
-        "..k.......k..",
-    ];
-
-    /// <summary>A mossback's figure, in one of its three facings, in a palette. Its eyes are its glow.</summary>
-    static Picture Mossback(Facing facing, IReadOnlyDictionary<char, Rgba> pal)
-    {
-        string[] rows = facing switch { Facing.Front => MossbackFront, Facing.Side => MossbackSide, _ => MossbackBack };
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        PixelCanvas? glow = null;
-        for (int y = 0; y < rows.Length; y++)
-            for (int x = 0; x < rows[y].Length; x++)
-                if (rows[y][x] == 'E') (glow ??= new PixelCanvas(colour.Width, colour.Height)).SetPixel(x, y, pal['E']);
-        return new Picture(colour, colour.Width / 2, colour.Height, glow) { ShadowWidth = 12 };
     }
 
     // The figure a creature wears: its own, or another's by name.
@@ -220,13 +148,14 @@ public static partial class CreatureArt
         if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
         // A slime has poses, not frames, and is painted by SlimeArt (decision 0114); this is one standing.
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
+        // So has a back (decision 0170).
+        if (BackArt.Draws(kind)) return BackArt.Standing(kind, facing);
         if (PaletteOf(creature.Name) is not { } pal)
             throw new ArgumentException($"There is no palette for the creature '{creature.Name}'.");
         if (figure == "turkey") return Turkey(facing, frame);
         if (MeadowRows(figure, facing, frame) is { } meadow) return Small(meadow.Rows, meadow.Rows, meadow.Rows, facing, pal, meadow.Shadow);
         return figure switch
         {
-            "mossback" => Mossback(facing, pal),
             "motewing" when frame == 0 => Small(MotewingFront, MotewingSide, MotewingBack, facing, pal, 5),
             "motewing" => Small(MotewingFrontUp, MotewingSideUp, MotewingBackUp, facing, pal, 5),
             "mudhop" => Small(MudhopFront, MudhopSide, MudhopBack, facing, pal, 7),

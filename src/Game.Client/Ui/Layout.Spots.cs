@@ -65,8 +65,8 @@ public sealed partial class Layout
                 if (Slots[i].Contains(x, y)) return Spot.Slot(i);
             for (int i = 0; i < ChestButtons.Length; i++)
                 if (ChestButtons[i].Contains(x, y)) return Spot.ChestButton(i);
-            // The two windows and the gap between them.
-            return x >= BagPanel.X && x < BagPanel.Right && y >= ChestPanel.Y && y < BagPanel.Bottom ? new Spot(SpotKind.Panel) : Spot.World;
+            // Between the two windows is the world, with the player and the chest in it.
+            return ChestPanel.Contains(x, y) || BagPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
         }
         if (bag)
             for (int t = 0; t < Tabs.Length; t++)
@@ -147,6 +147,7 @@ public sealed partial class Layout
         }
         yield return ("hearts", Hearts, null);
         yield return ("droplets", Droplets, null);
+        if (MoreHearts > 0) yield return ("more hearts", MoreHeartsAt, null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
         if (FriendShown && !FriendWaits(open))

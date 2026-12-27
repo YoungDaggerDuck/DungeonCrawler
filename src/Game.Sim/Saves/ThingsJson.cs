@@ -56,6 +56,22 @@ public static class ThingsJson
         w.WriteBoolean("roaming", mob.Roaming);
         w.WriteNumber("farFor", mob.FarFor);
         if (mob.Held > 0) Number(w, "held", mob.Held);
+        if (mob.Kind.Manner.Thinks)
+        {
+            // What it is at in a fight (decision 0171).
+            w.WriteStartObject("mind");
+            w.WriteString("is", NameOf(mob.Mind.Is));
+            Number(w, "for", mob.Mind.For);
+            w.WriteNumber("way", mob.Mind.Way);
+            Number(w, "off", mob.Mind.Off);
+            w.WriteNumber("struck", mob.Struck);
+            w.WriteNumber("taken", mob.Taken);
+            w.WriteBoolean("met", mob.Met);
+            w.WriteBoolean("heels", mob.Heels);
+            w.WriteBoolean("roused", mob.Roused);
+            Number(w, "turned", mob.SinceTurn);
+            w.WriteEndObject();
+        }
         if (mob.Kind.Hops != null)
         {
             w.WriteStartObject("hop");
@@ -74,7 +90,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "hop", "grip");
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "mind", "hop", "grip");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -92,7 +108,7 @@ public static class ThingsJson
         mob.Body.VY = f.Number("vy", 0);
         mob.Health = Math.Clamp(f.Number("health", kind.Health), 0, kind.Health);
         mob.Resume(EnumOf(f, "heading", Heading.South), Math.Max(0, f.Number("safeFor", 0)), Math.Max(0, f.Number("flashFor", 0)));
-        mob.Resume(EnumOf(f, "state", MobState.Idle), Math.Max(0, f.Number("stateTime", 0)), Math.Max(0, f.Number("rest", 0)));
+        mob.Resume(EnumOf(f, "state", MobState.Idle), Math.Max(0, f.Number("stateTime", 0)), Math.Max(-60, f.Number("rest", 0)));
         JsonFields wander = f.Object("wander");
         mob.Wander = (wander.Number("x", 0), wander.Number("y", 0), wander.Number("for", 0));
         mob.Unseen = f.Number("unseen", 0);
@@ -101,6 +117,15 @@ public static class ThingsJson
         mob.Roaming = f.Flag("roaming", false);
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
+        if (f.Has("mind"))
+        {
+            JsonFields mind = f.Object("mind");
+            mind.OnlyKnown("is", "for", "way", "off", "struck", "taken", "met", "heels", "roused", "turned");
+            mob.Mind = (EnumOf(mind, "is", Ploy.Comes), mind.Number("for", 0), mind.Whole("way", 1) < 0 ? -1 : 1, Math.Clamp(mind.Number("off", 0), 0, 20));
+            (mob.Struck, mob.Taken) = (Math.Clamp(mind.Whole("struck", 0), 0, 9), Math.Clamp(mind.Whole("taken", 0), 0, 99));
+            mob.SinceTurn = Math.Clamp(mind.Number("turned", 1), 0, 1);
+            (mob.Met, mob.Heels, mob.Roused) = (mind.Flag("met", false), mind.Flag("heels", false), mind.Flag("roused", false));
+        }
         if (f.Has("hop"))
         {
             JsonFields hop = f.Object("hop");

@@ -44,6 +44,8 @@ public static class TavernSavingTests
             {
                 times++;
                 Check.That(midway, $"They are in the middle of it: {what}.");
+                // They stand still for the seconds that follow, and are to be alive after them.
+                S().Player.Mend(S().Player.MaxHealth);
                 Check.That(world.Saving.SaveNow().Done, "It is saved.");
                 ulong at = S().Hash();
                 Steps(3);
@@ -218,6 +220,8 @@ public static class TavernSavingTests
             Check.That(S().Tavern.Use(new TavernUse(TavernThing.Dare, Tavern.DareSeat, laid.X * TS + spots[Tavern.DareSeat].X, laid.Y * TS + spots[Tavern.DareSeat].Y, 18, 18)), "One sits down across from him.");
             Steps(2);
             SaveAndPlayOn("he looks up", S().Dare.State is { Act: DareAct.Stares });
+            // Which part of the fight he is kept in for now: the first of his second form, until he has done all of it that is asked after.
+            int stays = Dare.Crowned;
             void Fights(Func<bool> until)
             {
                 // Two fighters would remember different things: one that is made anew at each step remembers nothing.
@@ -225,6 +229,8 @@ public static class TavernSavingTests
                 {
                     // This is about what is kept, and not about how hard he is: they are given what health it takes.
                     if (S().Player.Health < 50) S().Player.Mend(40);
+                    // Nor is he to go on from a part of the fight before he has been seen at what he does in it: which of it comes when is chance.
+                    if (S().Dare.State is { } him && him.Part == stays && him.Him.Health < him.Him.Line + 60) him.Him.Health = him.Him.Line + 60;
                     DareFighter.Wish wish = new DareFighter(S(), 0.1).Next();
                     (S().Input.MoveX, S().Input.MoveY, S().Input.AimX, S().Input.AimY, S().Input.UseHeld) = (wish.X, wish.Y, wish.AimX, wish.AimY, wish.Use);
                     S().Player.SafeFor = 1;
@@ -258,6 +264,7 @@ public static class TavernSavingTests
             SaveAndPlayOn("he is a whirlwind", S().Dare.State is { Act: DareAct.Whirls } && S().Dare.State!.Quills.Exists(static q => q.Flung));
             Fights(() => S().Dare.State!.Strokes.Exists(static k => k.For > Dare.WritesFor + Dare.InkDries + 0.2));
             SaveAndPlayOn("what he has written burns", S().Dare.State!.Strokes.Count > 0);
+            stays = Dare.Parts - 1;
             Fights(() => S().Dare.State is { Storm: true, Shower: >= 0, ShowerFor: > 0.4 });
             SaveAndPlayOn("it rains feathers", S().Dare.State is { Storm: true, Shower: >= 0 });
             Fights(() => S().Dare.State is { Act: DareAct.Splits, For: > Dare.ThriceWaits + 0.1 });

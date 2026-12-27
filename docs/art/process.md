@@ -23,6 +23,18 @@ down!" This is how a new look is made, before any round in the lab:
 
 The pond went this way (decision 0089); trees and foliage go next.
 
+## How anything walks (27 December 2026)
+
+The owner, of the backs: "There seems to be a lot of twitching when they walk? Vs other characters"; and once it was mended: "Think it was the pixels changing too much before! Remember this! And also that we just have 4 directions!" (decision 0170). So, of everything that walks:
+
+- **Its colours lie still on it.** The tone of a place on its body is settled once, on the body as it stands, and goes with it. No step is shaded afresh, dithered afresh or lit afresh.
+- **The whole of it moves in each step**: its weight, its back, its head a beat behind, its legs from their hips. Not a still body with legs that slide about under it ("like they are plastered on").
+- **Few steps, each held**, and a walk as long as its legs: about twelve pictures a second, not thirty.
+- **Its step goes by where it is on the ground**, not by the clock, so its feet do not slide.
+- **Four sides**: front, back and the two of them. No diagonals. Each side is a picture of its own, never the other mirrored: the light comes from the upper left.
+
+`tests/Game/WalkTests.cs` counts how often a pixel changes its colour in a second and holds everybody to it. A new creature that walks is added there; and a film of it is looked at as the owner will see it, at the window's own size and speed.
+
 ## A round
 
 ```

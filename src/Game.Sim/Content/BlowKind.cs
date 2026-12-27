@@ -41,10 +41,10 @@ public sealed record BlowKind
     public double Leaps { get; init; }
 
     /// <summary>
-    /// How far a leap leads one who walks on, as a share of the way they go while it is in the air: 0 comes down where they were,
-    /// 1 where they will be.
+    /// How far a leap or a run leads one who walks on, as a share of the way they go until it is there: 0 is where they were, 1 where they will be. It is reckoned anew each time, somewhere between these two (decision 0171).
     /// </summary>
     public double Leads { get; init; }
+    public double LeadsTo { get; init; }
 
     /// <summary>True for a blow that hits all round, what is behind the striker too.</summary>
     public bool Round { get; init; }
@@ -52,8 +52,28 @@ public sealed record BlowKind
     /// <summary>True for a blow that takes the player in and holds them (Game.Sim's Hold), its harm done at each squeeze.</summary>
     public bool Swallows { get; init; }
 
+    /// <summary>True for a heavy one, struck with something in hand: whoever it meets while they make ready to strike loses that blow (the owner, decision 0171), unless they are too heavy themselves (CreatureKind.Steady). Nothing that is shot does it.</summary>
+    public bool Breaks { get; init; }
+
     /// <summary>True for a blow the one who strikes does not outlive.</summary>
     public bool Ends { get; init; }
+
+    /// <summary>
+    /// For a blow that is a run (decision 0170; Game.Sim's Charge): how long it runs at the most, in seconds, and how fast, in art pixels a second. It goes straight on, and hits the first it meets; a wall ends it too. 0 for a blow struck where it stands. Lands is then the sound of the wall, and Lasts how long the one
+    /// who ran must stand and get its breath back.
+    /// </summary>
+    public double Runs { get; init; }
+    public double RunsAt { get; init; }
+
+    /// <summary>How far past where it went for it runs if it has met nobody, in tiles; 0 for one that runs for as long as its breath lasts.</summary>
+    public double Past { get; init; }
+
+    /// <summary>How long before it goes it has made up its mind where to, in seconds: from then on whoever steps aside is missed.</summary>
+    public double SetFor { get; init; } = 0.16;
+
+    /// <summary>True for a run that leaves the ground burning behind it, or a blow that leaves it burning all round (decision 0171); and for how long, in seconds.</summary>
+    public bool Burns { get; init; }
+    public double BurnsFor { get; init; } = 2.6;
 
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }

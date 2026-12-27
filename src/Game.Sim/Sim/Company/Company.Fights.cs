@@ -160,7 +160,11 @@ public sealed partial class Company
             f.Landed = true;
             if (kind.Heals > 0) Heals(f);
             else if (kind.Stray) Casts(f);
-            else if (Shots.Named(kind.Shoots) is { } shot) s.Flight.Loose(shot, f, f.Body.X + f.WayX * 6, f.Body.Y + f.WayY * 4, f.WayX * 100, f.WayY * 100);
+            else if (Shots.Named(kind.Shoots) is { } shot)
+            {
+                (double wx, double wy) = Leads(f, shot);
+                s.Flight.Loose(shot, f, f.Body.X + wx * 6, f.Body.Y + wy * 4, wx * 100, wy * 100);
+            }
             else if (Blows.Named(kind.Blow) is { } blow)
             {
                 s.Sounds.At(blow.Sound, f.Body.X, f.Body.Y);
@@ -172,6 +176,19 @@ public sealed partial class Company
         }
         if (f.For < kind.Lasts) return;
         (f.Act, f.For, f.Rest) = (FriendAct.Follows, 0, f.Chance.Between(kind.RestsFrom, kind.RestsTo));
+    }
+
+    // Which way to shoot so that it meets whatever they are after: beasts go round one now (decision 0171), and a hunter aims at where one will be.
+    (double X, double Y) Leads(Friend f, ShotKind shot)
+    {
+        Being? at = s.Dare.Foe(f.Body.X, f.Body.Y);
+        foreach (Mob m in s.Mobs.All)
+            if (m.Id == f.After && m.Alive) at = m;
+        if (at == null) return (f.WayX, f.WayY);
+        double dx = at.Body.X - f.Body.X, dy = at.Body.Y - f.Body.Y, takes = Math.Min(0.7, Math.Sqrt(dx * dx + dy * dy) / (shot.Speed * TS));
+        (dx, dy) = (dx + at.Body.VX * takes, dy + at.Body.VY * takes);
+        double far = Math.Sqrt(dx * dx + dy * dy);
+        return far < 1e-6 ? (f.WayX, f.WayY) : (dx / far, dy / far);
     }
 
     void Heals(Friend f)
@@ -193,7 +210,10 @@ public sealed partial class Company
         (double dx, double dy) = mob == null ? (f.WayX * 100, f.WayY * 100) : (mob.Body.X - x, mob.Body.Y - y);
         switch (f.Spell)
         {
-            case 0: s.Flight.Loose(Shots.Named("stray-star")!, f, x, y, dx, dy); break;
+            case 0:
+                (double sx, double sy) = Leads(f, Shots.Named("stray-star")!);
+                s.Flight.Loose(Shots.Named("stray-star")!, f, x, y, sx * 100, sy * 100);
+                break;
             case 1:
                 for (int k = -1; k <= 1; k++) s.Flight.Loose(Shots.Named("small-star")!, f, x, y, dx - dy * 0.26 * k, dy + dx * 0.26 * k);
                 break;

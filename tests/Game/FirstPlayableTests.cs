@@ -223,8 +223,8 @@ public static class FirstPlayableTests
         Check.That(TileOf(mossback.Body).X > Gate.X && mossback.Health == mossback.MaxHealth, "The creature of the pen is still in it, unhurt: the fence has kept it there.");
         Check.That(h.WalkTo(Gate.X - 0.5, Gate.Y + 1), "The player walks up to the bars of the pen.");
         Check.That(h.Until(() => mossback.State == MobState.Chase, 10), "The creature notices them through the bars.");
-        h.For(2.5);
-        Check.That(mossback.Body.X < (Gate.X + 1.6) * TS, $"It comes for them, as far as the fence ({mossback.Body.X / TS:0.0}).");
+        // (It goes round and stands and looks first, as each does in its own way.)
+        Check.That(h.Until(() => mossback.Body.X < (Gate.X + 1.6) * TS, 20), $"It comes for them, as far as the fence ({mossback.Body.X / TS:0.0}).");
         Check.That(TileOf(mossback.Body).X > Gate.X, "But it cannot pass.");
         Check.Equal(player.MaxHealth, player.Health, "Nor reach them across it.");
         h.Hold(Items.WoodBow).PointAt(mossback.Body.X / TS, mossback.Body.Y / TS).Click();

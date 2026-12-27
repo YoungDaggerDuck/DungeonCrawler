@@ -631,8 +631,8 @@ public static class SpawningTests
     [Test]
     public static void TheGamesLinesBringTheirCreaturesWhereTheySay()
     {
-        // The game's own lines, each with a roll of 1 and no wait: what they say is tested, not how often.
-        WorldTables eager = WorldTables.Game with { Spawns = [.. Spawns.All.Select(r => r with { OneIn = 1, After = 0 })] };
+        // The game's own lines, each with a roll of 1 and no wait: what they say is tested, not how often. (The first line that passes wins, so the rarer backs, which stand before the commonest of their land, roll one in three: else none of the later ones would ever have its turn.)
+        WorldTables eager = WorldTables.Game with { Spawns = [.. Spawns.All.Select(r => r with { OneIn = r.Creature.EndsWith("back", StringComparison.Ordinal) && r.Creature is not ("mossback" or "cinderback") ? 3 : 1, After = 0 })] };
         GameSession s = NewGame.Start(1, tables: eager);
         Plan plan = s.Generation.Plan!;
         int hollows = plan.Rules.IndexOf("hollows"), mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
@@ -665,13 +665,13 @@ public static class SpawningTests
             }
             else if (felt == mossdeep)
             {
-                Check.Equal(Creatures.Mossback, mob.Kind.Id, $"{where}: in mossdeep a mossback comes ({x}, {y}).");
+                Check.That(mob.Kind.Id is Creatures.Mossback or Creatures.Stoneback or Creatures.Plateback or Creatures.Hornback, $"{where}: in mossdeep one of its backs comes (decision 0170), not a {name} ({x}, {y}).");
                 Check.That(ground is Tiles.Loam or Tiles.EarthGround, $"{where}: on loam or earth ({x}, {y}).");
             }
             else
             {
                 Check.Equal(cinderways, felt, $"{where}: a {name} comes only where a line's biome is felt ({x}, {y}).");
-                Check.Equal(Creatures.Cinderback, mob.Kind.Id, $"{where}: in cinderways a cinderback comes ({x}, {y}).");
+                Check.That(mob.Kind.Id is Creatures.Cinderback or Creatures.Slagback or Creatures.Emberback or Creatures.Scorchback, $"{where}: in cinderways one of its backs comes, not a {name} ({x}, {y}).");
                 Check.That(ground is Tiles.Ash or Tiles.StoneGround, $"{where}: on ash or stone ({x}, {y}).");
             }
             Check.That(mob.Kind.Critter || !s.Census.Lit(x, y), $"{where}: a creature that is no critter comes on a dark tile ({x}, {y}).");
@@ -703,8 +703,8 @@ public static class SpawningTests
         Go(s, "/go cinderways");
         Watch(s, 20 * 60, mob => Came(mob, "Cinderways"));
         Console.WriteLine($"  spawning: the game's lines, rolls of 1: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");
-        Check.That(seen.GetValueOrDefault("mossback in hollows") > 0 && seen.GetValueOrDefault("mossback in mossdeep") > 0 && seen.GetValueOrDefault("cinderback in cinderways") > 0,
-            "Each line brought its creature where it says.");
+        foreach (string line in new[] { "mossback in hollows", "mossback in mossdeep", "stoneback in mossdeep", "plateback in mossdeep", "hornback in mossdeep", "cinderback in cinderways", "slagback in cinderways", "emberback in cinderways", "scorchback in cinderways" })
+            Check.That(seen.GetValueOrDefault(line) > 0, $"Each line brought its creature where it says: a {line}.");
         Check.That(seen.Keys.Any(k => k.StartsWith("motewing", StringComparison.Ordinal)) && seen.Keys.Any(k => k.StartsWith("mudhop", StringComparison.Ordinal)),
             "Critters came at the places walked past.");
     }

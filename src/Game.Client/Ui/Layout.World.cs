@@ -40,7 +40,8 @@ public sealed partial class Layout
     {
         // Talking, all that is over the window at the foot, and under the hearts; at dice, what is left of the box.
         if ((open & Open.Talk) != 0) return new Rect(0, Droplets.Bottom, DiceShown ? DiceBox.X : Width, Math.Max(0, TalkPanel.Y - Droplets.Bottom));
-        if ((open & (Open.Bag | Open.Crafting | Open.Trade | Open.Board)) == 0) return new Rect(0, 0, Width, Height);
+        // A chest's window and the bag's stand over and under the player: nothing moves for them.
+        if ((open & (Open.Bag | Open.Crafting | Open.Trade | Open.Board)) == 0 || (open & Open.Chest) != 0) return new Rect(0, 0, Width, Height);
         double top = (FriendShown ? Friend.Bottom : Droplets.Bottom) + Gap * Scale, right = ((open & Open.Board) != 0 ? BoardPanel.X : BagPanel.X) - Gap * Scale;
         return new Rect(Edge * Scale, top, Math.Max(0, right - Edge * Scale), Math.Max(0, Height - Edge * Scale - top));
     }
