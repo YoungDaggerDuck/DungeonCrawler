@@ -342,6 +342,7 @@ public static partial class Tiles
         .. HomeKinds(),
         .. IslandKinds(),
         .. ShoreKinds(),
+        .. StillfireKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
@@ -372,6 +373,28 @@ public static partial class Tiles
 
     /// <summary>True for a door, shut or open.</summary>
     public static bool IsDoor(ushort id) => IsShut[id] || ShutOf[id] != None;
+
+    /// <summary>By id: true for an object that stands over several tiles (TileKind.Wide, Deep).</summary>
+    public static readonly bool[] IsBroad = [.. All.Select(k => k.Wide > 1 || k.Deep > 1)];
+
+    /// <summary>
+    /// Which part of a thing over several tiles a tile is (decision 0172): how many tiles east of its west end, and how many north of its front
+    /// row. The state holds it in its low bits, counted along the front row and then the row behind it; what is over them is the thing's own.
+    /// </summary>
+    public static (int East, int North) PartOf(ushort tile, byte state)
+    {
+        int wide = All[tile].Wide, part = state & PartMost;
+        return (part % wide, part / wide);
+    }
+
+    /// <summary>The state of a part of a thing over several tiles, with what is the thing's own over it (0 to 31).</summary>
+    public static byte PartState(ushort tile, int east, int north, int own = 0) => (byte)(north * All[tile].Wide + east | own << 3);
+
+    /// <summary>What is a thing's own in the state of any of its tiles.</summary>
+    public static int OwnOf(byte state) => state >> 3;
+
+    /// <summary>The most parts a thing may have, less one.</summary>
+    public const int PartMost = 7;
 
     /// <summary>True for ground feet cannot stand on: none (a pit), or an edge such as still water.</summary>
     public static bool NoFooting(ushort ground) => ground == None || IsEdge[ground];

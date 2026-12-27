@@ -16,8 +16,25 @@ namespace Game.Art.Terrain;
 
 public static class TerrainLooks
 {
+    /// <summary>Basalt that stands in six-sided columns, and lies broken off level (decision 0172; TerrainPainter.Columns.cs): the tones of the owner's choice, tools/mockups/basalt.py.</summary>
+    public static readonly ColumnLook Columns = new()
+    {
+        Stone = [.. new[] { "#2c2a35", "#383644", "#474556", "#5a586b", "#706e83", "#8b89a0", "#aba9be", "#cbc9da" }.Select(Rgba.Hex)],
+        Moss = [.. new[] { "#23382c", "#2d4c30", "#3b6436", "#517d3e", "#709b49", "#98bd5c", "#c4dc80" }.Select(Rgba.Hex)],
+        Glow = [.. new[] { "#6e2019", "#a8321c", "#dc541c", "#fa8226", "#ffb440", "#ffe48c" }.Select(Rgba.Hex)],
+        Paving = [.. new[] { "#403e4c", "#494756", "#535161", "#5e5c6d", "#6b697c", "#7c7a8e" }.Select(Rgba.Hex)],
+        Joint = [.. new[] { "#34323e", "#3d3b49", "#444252" }.Select(Rgba.Hex)],
+        Ash = [.. new[] { "#4c4e5e", "#565a6a", "#626678", "#6e7286", "#7c8094" }.Select(Rgba.Hex)],
+    };
+
     static readonly Dictionary<ushort, GroundLook> grounds = new()
     {
+        [Tiles.ColumnGround] = new GroundLook
+        {
+            // Drawn head by head over the ground that lies under it (Columns); these are its tones on a map.
+            Tones = [Rgba.Hex("#494756"), Rgba.Hex("#535161"), Rgba.Hex("#5e5c6d"), Rgba.Hex("#6b697c")],
+            Edge = Rgba.Hex("#403e4c"), Shadow = Rgba.Hex("#34323e"), DeepShadow = Rgba.Hex("#2c2a35"), Grain = 0, Patches = 0,
+        },
         [Tiles.EarthGround] = new GroundLook
         {
             Tones = [Palette.Clay[3], Rgba.Hex("#b77260"), Palette.Clay[4], Rgba.Hex("#d08a70")],
@@ -607,6 +624,13 @@ public static class TerrainLooks
             Crack = Rgba.Hex("#29141d"), Shade = Rgba.Hex("#361b27"), Mid = Rgba.Hex("#3f202e"), Light = Rgba.Hex("#492637"), Glint = Rgba.Hex("#562d41"),
             RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
             Rubble = Rgba.Hex("#7a5462"),
+        },
+        [Tiles.ColumnWall] = new WallLook
+        {
+            // Basalt in columns (decision 0172): drawn column by column (Columns); these are its tones on a map, and what is under it.
+            Crack = Rgba.Hex("#2c2a35"), Shade = Rgba.Hex("#383644"), Mid = Rgba.Hex("#474556"), Light = Rgba.Hex("#5a586b"), Glint = Rgba.Hex("#706e83"),
+            RimDark = Rgba.Hex("#474556"), RimLight = Rgba.Hex("#5a586b"),
+            Rubble = Rgba.Hex("#706e83"), Columns = Columns,
         },
         [Tiles.SaltstoneWall] = new WallLook
         {

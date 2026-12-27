@@ -31,6 +31,7 @@
 //   TerrainPainter.Tops.cs     a wall's top
 //   TerrainPainter.Faces.cs    a wall's front face
 //   TerrainPainter.Built.cs    a wall that is built, not rock (decision 0111)
+//   TerrainPainter.Columns.cs  basalt in six-sided columns, as wall and as floor (decision 0172)
 //   TerrainPainter.Slabs.cs    the temple's floor (decision 0120)
 //   TerrainPainter.Floors.cs   floors laid over the ground (decision 0109)
 //   TerrainPainter.Fences.cs   the shadows of fences (decision 0110)
@@ -58,6 +59,9 @@ public static partial class TerrainPainter
         readonly Span<ushort> ground, wall;
         readonly int x0, y0, width;
 
+        /// <summary>True if any of the tiles read is a floor of basalt columns (TerrainPainter.Columns.cs), which is told here as the ground that lies under it.</summary>
+        public readonly bool HasColumns;
+
         public Around(World world, int tx0, int ty0, int tx1, int ty1, Span<ushort> ground, Span<ushort> wall)
         {
             x0 = tx0 - Reads;
@@ -74,7 +78,13 @@ public static partial class TerrainPainter
                     int x = x0 + i, y = y0 + j;
                     if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
                     int at = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
-                    ground[j * width + i] = chunk == null ? Tiles.None : WaterUnder(chunk.Tiles(TileLayer.Ground)[at]); // a landing is the water it stands in
+                    ushort own = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[at];
+                    if (own == Tiles.ColumnGround)
+                    {
+                        HasColumns = true;
+                        own = Basalt.Under(chunk!.States(TileLayer.Ground)[at]);
+                    }
+                    ground[j * width + i] = WaterUnder(own); // a landing is the water it stands in
                     wall[j * width + i] = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
                 }
             }

@@ -52,8 +52,8 @@ public sealed class LightField
     float[] floor = [], scratch = [], fine = [], shown = [], dayOut = [];
     bool[] wall = [], shut = [];
 
-    // The walls among them that are built and not rock (decision 0111), and whether there are any.
-    bool[] built = [];
+    // The walls among them that are built and not rock (decision 0111), and those of basalt in columns, which are seen as deep (decision 0172); and whether there are any.
+    bool[] built = [], columns = [];
     bool anyBuilt;
 
     // Ground open to the sky, and walls, over the field and Daylight.Deep tiles further each way; each tile's depth under
@@ -93,6 +93,7 @@ public sealed class LightField
             wall = new bool[n];
             shut = new bool[n];
             built = new bool[n];
+            columns = new bool[n];
         }
         Array.Clear(floor, 0, n * 3);
         Array.Clear(dayOut, 0, n * 3);
@@ -109,7 +110,8 @@ public sealed class LightField
                 shut[j * width + i] = chunk != null && Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 wall[j * width + i] = stands != Tiles.None;
                 built[j * width + i] = isBuilt[stands];
-                anyBuilt |= isBuilt[stands];
+                columns[j * width + i] = stands == Tiles.ColumnWall;
+                anyBuilt |= isBuilt[stands] || stands == Tiles.ColumnWall;
             }
         }
 
@@ -318,12 +320,16 @@ public sealed class LightField
     // beyond; what is built is seen whole: all of its top takes BuiltShare of the brightest open tile beside it, so that a
     // house lit from within keeps its corners in the dark, and one with no open tile beside it BuiltDeep of the brightest two
     // tiles off, so that a thick wall is paved and not a hole. Each side keeps its own light where that is the brighter.
+    //
+    // Basalt in columns (decision 0172) is rock, and lit as rock is beside open ground; but it is seen into its second tile, whose near side takes the light of the
+    // tile before it, less ColumnsDeep.
     void LightBuilt()
     {
         for (int j = 0; j < Height; j++)
         {
             for (int i = 0; i < Width; i++)
             {
+                if (columns[j * Width + i]) LightColumns(i, j);
                 if (!built[j * Width + i]) continue;
                 (float r, float g, float b) = Brightest(i, j, 1);
                 float share = BuiltShare;
@@ -342,6 +348,23 @@ public sealed class LightField
             }
         }
     }
+
+    void LightColumns(int i, int j)
+    {
+        for (int dj = -1; dj <= 1; dj++)
+            for (int di = -1; di <= 1; di++)
+                if (Open(i + di, j + dj)) return; // beside open ground: as any rock
+        (float r, float g, float b) = Brightest(i, j, 2);
+        if (r + g + b <= 0) return;
+        for (int q = 0; q < 4; q++)
+        {
+            int to = ((j * 2 + (q >> 1)) * FineWidth + i * 2 + (q & 1)) * 3;
+            (fine[to], fine[to + 1], fine[to + 2]) = (r * ColumnsDeep, g * ColumnsDeep, b * ColumnsDeep);
+        }
+    }
+
+    /// <summary>How much of the light two tiles off the tops of basalt columns take that have no open ground beside them.</summary>
+    public const float ColumnsDeep = 0.7f;
 
     // The light of the brightest open tile within so many tiles of a place.
     (float R, float G, float B) Brightest(int i, int j, int within)

@@ -151,6 +151,7 @@ public static partial class ObjectArt
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
         _ when OfFinds(kind) => FindPicture(kind, design, frame),
+        _ when OfBasalt(kind) => BasaltPicture(kind, design),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -264,6 +265,7 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
         _ when OfFinds(kind) => FindDesigns(kind),
+        _ when OfBasalt(kind) => BasaltDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
@@ -292,6 +294,7 @@ public static partial class ObjectArt
     public static int ShapeAt(World world, ushort kind, int x, int y) =>
         Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number
         : kind == Tiles.MossThicket ? ThicketAt(x, y, world.GetState(TileLayer.Object, x, y))
+        : OfBasalt(kind) ? BasaltShapeAt(world, kind, x, y)
         : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>

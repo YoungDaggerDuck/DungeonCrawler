@@ -105,7 +105,7 @@ class Border(Place):
         stands = [(4, 17, 3.2, 42, 0.9, 0.40, 13.5, 25.0), (1, 7, 2.0, 26, 0.9, 0.30, 19.0, 21.0), (2, 4, 1.7, 18, 0.0, 0.75, 7.5, 22.5), (3, 3, 1.4, 14, 0.0, 0.0, 11.5, 32.0), (6, 5, 1.7, 22, 0.9, 0.0, 10.6, 37.4), (7, 3, 1.4, 12, 0.0, 1.0, 10.5, 19.0), (8, 5, 1.8, 20, 0.0, 0.8, 9.0, 11.6)]
         near = cv2.distanceTransform((~col).astype(np.uint8), cv2.DIST_L2, 5)
         for (_, _, wide, _, _, _, x, y) in stands: near = np.minimum(near, np.hypot(tx + 0.5 - x, ty + 1.0 - y) - wide * 0.5)
-        pave = V.whole(self.floor_t & (near < 2.3 + 5.0 * m) & (far < 1.5), 2); self.pave = pave
+        pave = V.whole(self.floor_t & (near < 2.3 + 5.0 * m) & (far < 1.5), 2); self.pave = pave; self.told = (col, pave, damp, heat, dust, stands)
         rgb, on, lit = C.floor(pave, damp=lambda x, y: 0.9 * damp(x, y), heat=heat, dust=dust, seed=1); q = on & self.floor; self.img[q] = rgb[q]; self.hot = np.where(q, lit, 0.0); e = ~q & shifted(q, 0, 1) & self.floor; self.img[e] *= 0.84
         rgb, on, lit = C.wall(col, self.floor_t, damp=damp, heat=heat, seed=1); self.img[on] = rgb[on]; self.hot[on] = lit[on]; self.wall |= on; self.floor &= ~on; self.stone[:] = True
         foot = shifted(on, 0, 1) & ~on & self.floor; self.img[foot] *= 0.70; foot = shifted(on, 0, 3) & ~on & self.floor & ~foot; self.img[foot] *= 0.86                       # the ground at its foot is in its shade
@@ -137,5 +137,20 @@ class Border(Place):
         return self.picture(x0, y0, w, high, t, things, [(x, y - 6, 6.0, (0.62, 0.60, 0.60), 0.55) for (x, y, _, _) in who], ambient, day=0.0, paint=self.paint, bloom=0.35)
 
 
+def tiles(p):
+    """
+    The same place as the game's own tiles are told (stages/basalt.tiles, which tests/Game/StillfireTests.cs lays and draws beside this): what each is (`C` a wall of columns, `P` a floor of them on loam, `Q` on ash, else the stage's own letters), how green or
+    dusted it is and how hot (Game.Sim's Basalt), and what stands there.
+    """
+    col, pave, damp, heat, dust, stands = p.told; H, W = p.g.shape; what, green, hot = [], [], []
+    for y in range(H):
+        a, b, c = "", "", ""
+        for x in range(W):
+            k = "C" if col[y, x] else ("P" if p.g[y, x] == "j" else "Q") if pave[y, x] else p.g[y, x]; g, d, t = damp(x + 0.5, y + 0.5), dust(x + 0.5, y + 0.5), heat(x + 0.5, y + 0.5); g = int(round(3 * g / 0.82)); d = 0 if g else int(round(4 * d / 0.8)); a += k; b += str(g if g else 3 + d if d else 0) if k in "CPQ" else "."; c += str(int(round(7 * t))) if k in "CPQ" else "."
+        what.append(a); green.append(b); hot.append(c)
+    kinds = [("great" if n > 12 else "stand" if n > 3 else "stub", bool(h_), moss, x, y) for (_, n, _, _, h_, moss, x, y) in stands]
+    return "\n".join(what + [""] + green + [""] + hot + [""] + ["%s %d %.2f %.2f %.2f" % (k, h_, m, x, y) for (k, h_, m, x, y) in kinds]) + "\n"
+
+
 if __name__ == "__main__":
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True); p = Border().still(); save(p.frame(who=[(246, 476, "West", 0)]), os.path.join(out, "basalt.png"), 3)
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True); p = Border().still(); save(p.frame(who=[(246, 476, "West", 0)]), os.path.join(out, "basalt.png"), 3); open(os.path.join(REPO, "tools", "mockups", "stages", "basalt.tiles"), "w").write(tiles(p))

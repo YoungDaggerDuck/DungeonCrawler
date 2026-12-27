@@ -139,4 +139,11 @@ public sealed record TileKind
     /// run of tiles from its west end whose pieces count 0, 1, 2…; the stroke that breaks one takes them all.
     /// </summary>
     public int Piece { get; init; } = -1;
+
+    /// <summary>
+    /// For an object that stands over several tiles, all of the one kind (decision 0172): how many across and how many deep. Which of them a tile
+    /// is, its state says (Tiles.PartOf). It is struck as one thing and taken whole. 1 and 1 for a thing of one tile.
+    /// </summary>
+    public int Wide { get; init; } = 1;
+    public int Deep { get; init; } = 1;
 }

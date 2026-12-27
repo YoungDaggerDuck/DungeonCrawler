@@ -26,6 +26,8 @@ public static partial class ObjectArt
     static Plant[]? TableOf(ushort kind) => kind switch
     {
         Tiles.Fern => FernTable,
+        Tiles.GoldFern => goldFerns.Value,
+        Tiles.CutGoldFern => cutGoldFerns.Value,
         Tiles.TallGrass => TallGrassTable,
         Tiles.DryGrass => DryGrassTable,
         Tiles.Fanleaf => BroadleafTable,
@@ -60,7 +62,7 @@ public static partial class ObjectArt
     static bool OnSand(ushort kind) => kind is Tiles.Agave or Tiles.DwarfPalm or Tiles.DryGrass;
 
     // What grows on the caves' own ground throws the plain shade; what lies on water none.
-    static bool InCaves(ushort kind) => kind is Tiles.Glowcap or Tiles.MossClump or Tiles.MossSprout or Tiles.Roots or Tiles.RootStump;
+    static bool InCaves(ushort kind) => kind is Tiles.Glowcap or Tiles.MossClump or Tiles.MossSprout or Tiles.Roots or Tiles.RootStump or Tiles.GoldFern or Tiles.CutGoldFern;
 
     static Picture PlantPicture(ushort kind, int design)
     {

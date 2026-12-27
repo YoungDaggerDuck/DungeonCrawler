@@ -43,9 +43,10 @@ public static partial class TerrainPainter
 
     /// <summary>
     /// Paints the ground of the tiles from (tx0, ty0) to (tx1, ty1) into a picture in which the tile
-    /// (originTx, originTy) has its corner at (0, 0). Every pixel of those tiles is written.
+    /// (originTx, originTy) has its corner at (0, 0). Every pixel of those tiles is written. `glow`, if there is one, is as large, and takes what of the ground
+    /// shines by itself.
     /// </summary>
-    public static void PaintGround(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
+    public static void PaintGround(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1, PixelCanvas? glow = null)
     {
         int cells = Around.Cells(tx0, ty0, tx1, ty1);
         int wide = (tx1 - tx0 + 1) * TS, high = (ty1 - ty0 + 1) * TS;
@@ -60,7 +61,15 @@ public static partial class TerrainPainter
                     GroundTile(around, tx, ty, pixels[(((ty - originTy) * TS) * into.Width + (tx - originTx) * TS)..], into.Width,
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
-            Slabs(world, around, what, wide, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, tx0, ty0, tx1, ty1);
+            int first = ((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS;
+            Slabs(world, around, what, wide, pixels[first..], into.Width, tx0, ty0, tx1, ty1);
+            if (glow != null)
+            {
+                Span<uint> shining = glow.Edit();
+                for (int y = 0; y < high; y++) shining.Slice(first + y * into.Width, wide).Clear();
+                ColumnFloors(world, around, pixels[first..], shining[first..], into.Width, tx0, ty0, tx1, ty1);
+            }
+            else ColumnFloors(world, around, pixels[first..], default, into.Width, tx0, ty0, tx1, ty1);
             Landings(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Patches(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
@@ -151,14 +160,15 @@ public static partial class TerrainPainter
     static void UnderWall(in Around a, int tx, int ty, ushort wall, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
     {
         uint under = Pack(TerrainLooks.Wall(wall).Crack);
-        int opens = Opens(a, tx, ty);
+        // The feet of columns stand up to half a step in from the edge of their tile.
+        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : FootReach;
         for (int ly = 0; ly < TS; ly++)
         {
             what.Slice(ly * whatStride, TS).Fill(NotGround);
             for (int lx = 0; lx < TS; lx++)
             {
                 int depth = Depth(lx, ly, opens, CornerRadius), at = ly * stride + lx;
-                if (depth > FootReach)
+                if (depth > reach)
                 {
                     pixels[at] = under;
                     continue;
@@ -588,7 +598,7 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = wall.Built != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built
+                    int stones = wall.Built != null || wall.Columns != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built, nor of columns
                     for (int s = 0; s < stones; s++)
                     {
                         int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);
