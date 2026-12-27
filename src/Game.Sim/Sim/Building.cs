@@ -1,7 +1,8 @@
 // Placing (engine guide §8.3): putting a tile where the player points. A floor goes on ground feet stand on that has none,
 // under nothing but what the player puts there (decision 0109). A wall or an object goes on ground that
 // has neither and that feet stand on (not over a pit, nor on still water: decision 0071), where nothing stands in the way; what is planted, only on the grounds its line of the growth table
-// names (decision 0067). Every change goes through the world's one door.
+// names (decision 0067). On water that is waded, the sea's shallows, only a floor is laid, and what is built there
+// stands on that floor (decision 0161): boards out over the water. Every change goes through the world's one door.
 
 using Game.Content;
 using Game.Worlds;
@@ -21,6 +22,8 @@ public sealed class Building(GameSession s)
         if (kind.Layer == TileLayer.Floor)
             return wall == Tiles.None && world.GetTile(TileLayer.Floor, x, y) == Tiles.None && (stands == Tiles.None || PutThere(stands));
         if (wall != Tiles.None || stands != Tiles.None) return false;
+        // In water that is waded nothing stands but on a floor laid there (decision 0161).
+        if (Tiles.IsWade[world.GetTile(TileLayer.Ground, x, y)] && world.GetTile(TileLayer.Floor, x, y) == Tiles.None) return false;
         // Nothing that blocks may be put where a body stands.
         if (kind.Layer == TileLayer.Wall || kind.Blocks)
         {

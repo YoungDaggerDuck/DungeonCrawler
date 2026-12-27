@@ -114,13 +114,15 @@ public static class BiomeTests
     public static void TheZonesAreWhole()
     {
         // The first area is exact; every other edge moves by the warp, at most WorldShape.Warp tiles. The bounds
-        // come from the tables: the game's own, and the test's.
+        // come from the tables: the game's own, whose last zone is its island and has no end (decision 0160), and the
+        // test's, a ring and a wall past it.
         double warp = WorldShape.Warp;
         foreach (WorldTables tables in new[] { WorldTables.Game, TestTables.FourSectors })
             foreach (int seed in new[] { 1, 42 })
             {
                 var plan = new Plan(seed, tables);
-                int rimInner = tables.Zones[0].Outer, rimOuter = tables.Zones[1].Outer, ringOuter = tables.Zones[2].Outer;
+                bool island = tables.Zones[2].Island != null;
+                int rimInner = tables.Zones[0].Outer, rimOuter = tables.Zones[1].Outer, ringOuter = island ? 1_000_000 : tables.Zones[2].Outer;
                 int seen = 0;
                 for (int y = -340; y <= 340; y += 2)
                     for (int x = -340; x <= 340; x += 2)
@@ -303,10 +305,10 @@ public static class BiomeTests
     public static void BordersWanderButNeverJump()
     {
         double reach = WorldShape.Warp + WorldShape.Wobble + 1;
-        Check.Equal((double)(WorldShape.Zones[1].Outer + WorldShape.Zones[2].Outer) / 2, (TestTables.RingInner + TestTables.RingOuter) / 2.0, "The test's ring is the game's.");
-        // A hundred seeds of the game's tables at three radii across the ring, and four of the test's at its middle.
-        var circles = Enumerable.Range(1, 100).SelectMany(seed => new[] { 140.0, 218.0, 296.0 }.Select(r => (seed, WorldTables.Game, r)))
-            .Concat(new[] { 1, 42, 7, 2026 }.Select(seed => (seed, TestTables.FourSectors, 218.0)));
+        Check.Equal(218.0, (TestTables.RingInner + TestTables.RingOuter) / 2.0, "The test's ring is from 116 tiles to 320.");
+        // A hundred seeds of the test's tables at three radii across its ring: the game's own world has no sectors (an
+        // island's lands share it by a field, decision 0160; IslandTests).
+        var circles = Enumerable.Range(1, 100).SelectMany(seed => new[] { 140.0, 218.0, 296.0 }.Select(r => (seed, TestTables.FourSectors, r)));
         foreach ((int seed, WorldTables tables, double radius) in circles)
         {
             var plan = new Plan(seed, tables);

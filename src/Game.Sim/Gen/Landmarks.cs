@@ -10,6 +10,13 @@ namespace Game.Gen;
 
 public sealed class Landmarks(Plan plan)
 {
+    /// <summary>
+    /// How many tiles one of them keeps from every other: more than twice as far as a place is felt from (Feeling's
+    /// reach), so that no ground lies within the feel of two of them, and far enough that one is out of sight before
+    /// the next is come to.
+    /// </summary>
+    public const int Apart = 24;
+
     Dictionary<(int, int), List<Laid>>? chosen;
 
     /// <summary>Every one of the world's, in the order they were chosen: by the table, then by cost.</summary>
@@ -29,24 +36,36 @@ public sealed class Landmarks(Plan plan)
     {
         var found = new Dictionary<(int, int), List<Laid>>();
         var all = new List<Laid>();
-        foreach (StructureRule rule in plan.Structures.All.OrderBy(static r => r.ByTheGate ? 0 : 1))
+        // By the gate first; then the broadest first, which have the fewest plots to choose from; then as the table has them.
+        foreach (StructureRule rule in plan.Structures.All.OrderBy(static r => r.ByTheGate ? 0 : 1).ThenByDescending(static r => r.Kind.PlotsAcross))
         {
             foreach ((int biome, int many, int apart) in rule.InWorld)
             {
-                int outer = plan.Rules.Zones[plan.Rules.Biomes[biome].Zone].Outer, last = Plots.Of(outer) + 1;
+                // As far out as its zone goes; on an island, within its sure land round the centre (decision 0160): what a
+                // world has a set number of stands near home, as it did when the world was a ring, every tile of its plots within that.
+                ZoneRule zone = plan.Rules.Zones[plan.Rules.Biomes[biome].Zone];
+                int home = zone.Kind.Island?.HomeLand ?? 0, outer = home > 0 ? home : zone.Outer, last = Plots.Of(outer) + 1;
                 var plots = new List<(int Cost, int Px, int Py)>();
                 for (int py = -last; py <= last; py++)
-                    for (int px = -last; px <= last; px++) plots.Add((rule.ByTheGate ? FromAGate(px, py, rule.Kind.PlotsAcross) : Hash.Below(px, py, plan.Seed ^ rule.Cost, 1 << 20), px, py));
+                    for (int px = -last; px <= last; px++)
+                    {
+                        if (home > 0 && !Within(px, py, rule.Kind.PlotsAcross, home)) continue;
+                        plots.Add((rule.ByTheGate ? FromAGate(px, py, rule.Kind.PlotsAcross) : Hash.Below(px, py, plan.Seed ^ rule.Cost, 1 << 20), px, py));
+                    }
                 plots.Sort();
                 var taken = new List<(int Px, int Py)>();
                 foreach ((_, int px, int py) in plots)
                 {
                     if (taken.Count == many) break;
                     if (taken.Exists(t => Math.Max(Math.Abs(t.Px - px), Math.Abs(t.Py - py)) < apart)) continue;
+                    // Clear of every one chosen before it, in its own plots and in those round them.
                     var beside = new List<Laid>();
-                    for (int k = 0; k < rule.Kind.PlotsAcross; k++)
-                        if (found.TryGetValue((px + k, py), out List<Laid>? there)) beside.AddRange(there);
-                    if (Plot.RoomFor(plan, px, py, rule, biome, beside) is not { } laid) continue;
+                    for (int j = -1; j <= 1; j++)
+                        for (int k = -1; k <= rule.Kind.PlotsAcross; k++)
+                            if (found.TryGetValue((px + k, py + j), out List<Laid>? there))
+                                foreach (Laid other in there)
+                                    if (!beside.Contains(other)) beside.Add(other);
+                    if (Plot.RoomFor(plan, px, py, rule, biome, beside, Apart) is not { } laid) continue;
                     taken.Add((px, py));
                     for (int k = 0; k < rule.Kind.PlotsAcross; k++)
                     {
@@ -59,6 +78,14 @@ public sealed class Landmarks(Plan plan)
         }
         All = all;
         return found;
+    }
+
+    // True if every tile of so many plots beside each other, from a plot, lies within so many tiles of the centre.
+    static bool Within(int px, int py, int across, int tiles)
+    {
+        long x0 = px * Plots.Size, y0 = py * Plots.Size, x1 = x0 + across * Plots.Size - 1, y1 = y0 + Plots.Size - 1;
+        long farX = Math.Max(Math.Abs(x0), Math.Abs(x1)), farY = Math.Max(Math.Abs(y0), Math.Abs(y1));
+        return farX * farX + farY * farY <= (long)tiles * tiles;
     }
 
     // How far the middle of so many plots beside each other is from where the nearest gate's way out ends, squared.

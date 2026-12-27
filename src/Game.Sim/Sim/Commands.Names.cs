@@ -77,7 +77,7 @@ public sealed partial class Commands
                 "spawn" => CreatureNames.Select(k => k.Name),
                 "find" => TileNames.Concat(CreatureNames).Concat(ItemNames).Select(k => k.Name).Concat(BiomesOf(plan).Select(b => b.Name))
                     .Concat(StructuresOf(plan).Select(k => k.Name)).Append("chamber").Append("start"),
-                "go" => BiomesOf(plan).Where(b => b.Open != null).Select(b => b.Name).Concat(StructuresOf(plan).Select(k => k.Name)).Append("start"),
+                "go" => (plan?.Rules.Biomes.Where(b => !b.OfPlaces && b.Stands).Select(b => b.Kind.Name) ?? []).Concat(StructuresOf(plan).Select(k => k.Name)).Append("start"),
                 "time" => ["pass"],
                 "help" => All.Select(c => c.Name),
                 _ => [],

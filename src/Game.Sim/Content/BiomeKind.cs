@@ -24,6 +24,9 @@ public sealed record BiomeKind
     /// <summary>Its rock: a wall, by name, standing on that wall's own ground (TileKind.Under). "" only for a biome of places.</summary>
     public string Wall { get; init; } = "";
 
+    /// <summary>True for a biome with no rock at all, as a beach or a sea (decision 0160): every tile of it is its ground.</summary>
+    public bool Flat { get; init; }
+
     /// <summary>A second rock that runs through the first in seams where its rule holds, by name; "" for none.</summary>
     public string SeamWall { get; init; } = "";
     public NoiseRule? Seam { get; init; }

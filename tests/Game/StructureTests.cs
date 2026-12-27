@@ -225,7 +225,8 @@ public static class StructureTests
                         if (rule.Kind.Name == "shrine") shrines++;
                         bool counted = rule.InWorld.Any(site => site.Biome == plot.Biome);
                         Check.That((counted || rule.OneInPlotsOf(plot.Biome) > 0) && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
-                        if (counted) Check.That(plot.Placed[0] == laid && plan.Landmarks.Everywhere().Contains(laid), $"{name}, which there is a set number of in the world, is laid before any other.");
+                        if (counted) Check.That(plan.Landmarks.Everywhere().Contains(laid) && plot.Placed.TakeWhile(l => plan.Landmarks.Everywhere().Contains(l)).Contains(laid),
+                            $"{name}, which there is a set number of in the world, is laid before any that is not.");
                         // One broader than a plot lies over so many beside each other (decision 0137), inside them all together by as much.
                         int first = laid.X - Plots.Reach, last = laid.X + laid.Width - 1 + Plots.Reach;
                         Check.That(plot.Inside(plot.X, laid.Y - Plots.Reach) && plot.Inside(plot.X, laid.Y + laid.Height - 1 + Plots.Reach) && Plots.Of(first) <= px && px <= Plots.Of(last) && Plots.Of(last) - Plots.Of(first) < rule.Kind.PlotsAcross,
@@ -300,7 +301,7 @@ public static class StructureTests
         foreach (int seed in new[] { 1, 42 })
         {
             var plan = new Plan(seed);
-            int warren = plan.Structures.IndexOf("warren"), far = plan.Rules.Zones[^1].Inner + 16;
+            int warren = plan.Structures.IndexOf("warren"), far = RoundHome.Far + 16;
             foreach (Laid laid in plan.PlacedIn(-far, -far, far, far).Where(l => l.Kind == warren).Take(3))
             {
                 placed++;
@@ -372,7 +373,7 @@ public static class StructureTests
         foreach (int seed in new[] { 1, 42 })
         {
             var world = new Plan(seed);
-            int kind = world.Structures.IndexOf("barrow"), far = world.Rules.Zones[^1].Inner + 16;
+            int kind = world.Structures.IndexOf("barrow"), far = RoundHome.Far + 16;
             foreach (Laid laid in world.PlacedIn(-far, -far, far, far).Where(l => l.Kind == kind).Take(3))
             {
                 placed++;
@@ -427,7 +428,7 @@ public static class StructureTests
         for (int seed = 1; seed <= 12; seed++)
         {
             var world = new Plan(seed);
-            int far = world.Rules.Zones[^1].Inner;
+            int far = RoundHome.Far;
             foreach (Laid each in world.PlacedIn(-far, -far, far, far).Where(l => world.Keys.All(k => k.Laid != l)))
             {
                 structures++;

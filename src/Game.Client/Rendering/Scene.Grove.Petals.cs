@@ -1,6 +1,6 @@
 // The petals of the Blushgrove that are not still (Scene.Grove.cs is the hub; those that lie are PetalCover's): the few that lift under somebody's feet; those that come down off the old cherry, one after the other; those the wind carries over the whole of it (the owner, 24 December 2026: "I would maybe
 // like a few more blossom petals in the air!"); and those that go with the brook and lie on the pond. All but the first come from the clock and their place alone. One in the air has a height over the ground it will come down on, so it goes behind what stands nearer and before what stands farther off; the
-// wind's never go through a gate, nor into the house, nor over the rock.
+// wind's never go through a gate, nor into the house, nor over the rock, nor past the place's own bounds.
 
 using Engine;
 using Engine.Graphics;
@@ -102,6 +102,8 @@ public sealed partial class Scene
         for (int k = 0; k <= 5; k++)
         {
             double u = k / 5.0, gone = Wind(from + takes * u) - began, x = fromX + fast * gone, y = fromY + aside * gone, seen = y - high * (1 - u);
+            // (Nor anywhere but over the place itself: a meadow or a grove beside it lies under the sky too, and has no petals of the Blushgrove's in its air, which would all be gone at a stroke as the player left the place behind.)
+            if (x < 0 || y < 0 || x >= BlushgrovePlan.Wide * World.TS || y >= BlushgrovePlan.High * World.TS) return true;
             ushort ground = world.GetTile(TileLayer.Ground, Num.FloorToInt((placeLeft + x) / World.TS), Num.FloorToInt((placeTop + y) / World.TS));
             if (ground == Tiles.GroveRoom || !Tiles.IsSky[ground]) return true;
             foreach ((int gx, int gy) in GrovePlaces.Gates)

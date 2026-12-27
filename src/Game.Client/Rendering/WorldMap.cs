@@ -1,4 +1,4 @@
-// A map of a seed's world (decision 0047): a pixel to a tile, out to Radius tiles from the centre each way,
+// A map of a seed's world (decisions 0047 and 0160): a pixel to a tile, out past the island's shore and its sea from the centre each way,
 // each tile in its kind's colour: a wall in the middle tone of its face, open ground in its ground's body tone,
 // a pit in the ink of the dark, and what gives light in its light's colour; and the rectangle of every structure
 // generation placed outlined (decision 0052). It is made from the plan, chunk by chunk as generation makes them, with
@@ -16,12 +16,19 @@ namespace Game.Rendering;
 
 public static class WorldMap
 {
-    /// <summary>How far the map reaches from the centre each way, in tiles: past the ring and its warp, into the great wall.</summary>
+    /// <summary>How far the map of a world with no island reaches from the centre each way, in tiles: the tests' own worlds, past their ring and its warp.</summary>
     public const int Radius = 344;
 
-    /// <summary>The map of a plan's world, 2·radius pixels square; the centre is the pixel (radius, radius).</summary>
-    public static PixelCanvas Paint(Plan plan, int radius = Radius)
+    /// <summary>How far past the last of an island's land its map goes: over its sea, into the dark.</summary>
+    public const int PastTheShore = 72;
+
+    /// <summary>How far the map of a plan's world reaches from the centre each way, in tiles: past its island's shore and sea, if it is one.</summary>
+    public static int RadiusOf(Plan plan) => plan.Map.Island is { } island ? island.Reach + PastTheShore : Radius;
+
+    /// <summary>The map of a plan's world, 2·radius pixels square; the centre is the pixel (radius, radius). With no radius given, as far as RadiusOf says.</summary>
+    public static PixelCanvas Paint(Plan plan, int radius = 0)
     {
+        if (radius <= 0) radius = RadiusOf(plan);
         var picture = new PixelCanvas(2 * radius, 2 * radius);
         int c0 = Num.FloorDiv(-radius, Chunk.Size), c1 = Num.FloorDiv(radius - 1, Chunk.Size);
         for (int cy = c0; cy <= c1; cy++)

@@ -683,6 +683,23 @@ public static class SpawningTests
         Watch(s, 20 * 60, mob => Came(mob, "Mossdeep"));
         Go(s, "/go grove");
         Watch(s, 20 * 60, mob => Came(mob, "The grove"));
+        // A place's critters come in the director's band, 30 to 44 tiles from the player: so the player stands some 36
+        // tiles off a grove and off a pond, each way in turn until theirs have come. (Stood at a place's own door, whether
+        // any of it lies in the band is as the world happens to lie.)
+        void Off(string kind, string critter)
+        {
+            int k = plan.Structures.IndexOf(kind);
+            (int px, int py) = (Num.FloorToInt(s.Player.Body.X / TS), Num.FloorToInt(s.Player.Body.Y / TS));
+            Laid place = plan.PlacedIn(px - 480, py - 480, px + 480, py + 480).Where(l => l.Kind == k).MinBy(l => Math.Abs(l.X + l.Width / 2 - px) + Math.Abs(l.Y + l.Height / 2 - py))!;
+            foreach ((int dx, int dy) in new[] { (36, 0), (-36, 0), (0, 36), (0, -36) })
+            {
+                if (seen.Keys.Any(key => key.StartsWith(critter, StringComparison.Ordinal))) return;
+                Go(s, $"/go {place.X + place.Width / 2 + dx} {place.Y + place.Height / 2 + dy}");
+                Watch(s, 15 * 60, mob => Came(mob, $"Off a {kind}"));
+            }
+        }
+        Off("grove", "motewing");
+        Off("pond", "mudhop");
         Go(s, "/go cinderways");
         Watch(s, 20 * 60, mob => Came(mob, "Cinderways"));
         Console.WriteLine($"  spawning: the game's lines, rolls of 1: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");

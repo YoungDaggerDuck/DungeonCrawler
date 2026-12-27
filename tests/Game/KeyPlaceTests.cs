@@ -48,14 +48,14 @@ public static class KeyPlaceTests
                 Check.That(Reaches(key.Laid.Rows, Local(key.Laid, key.Laid.Go), Local(key.Laid, (key.Outer.X, key.Outer.Y)), opened: Local(key.Laid, Seal(key))),
                     $"{name}: with the seal opened, the way out is clear.");
 
-                // Its way out never comes near the start room, nor into the great wall, and ends in the ring.
+                // Its way out never comes near the start room, nor onto the strand or into the sea, and ends in the island's rock.
                 Passage way = key.Way;
                 for (int y = Math.Min(way.Y0, Math.Min(way.BendY, way.Y1)) - 3; y <= Math.Max(way.Y0, Math.Max(way.BendY, way.Y1)) + 3; y++)
                     for (int x = Math.Min(way.X0, Math.Min(way.BendX, way.X1)) - 3; x <= Math.Max(way.X0, Math.Max(way.BendX, way.X1)) + 3; x++)
                     {
                         if (!Ways.Covers(way, x, y, Ways.MostWander)) continue;
-                        if (Plan.NearStart(x, y, 12) || plan.Map.At(x, y).Zone == plan.Rules.Zones.Count - 1)
-                            Check.That(false, $"{name}: its way out at ({x}, {y}) keeps from the start room and out of the great wall.");
+                        if (Plan.NearStart(x, y, 12) || plan.Rules.Biomes[plan.Map.At(x, y).Biome].Flat)
+                            Check.That(false, $"{name}: its way out at ({x}, {y}) keeps from the start room and on the island's land.");
                     }
                 Check.That(Plot.Ground(plan, key.End.X, key.End.Y), $"{name}: its way out ends on ground of the ring ({key.End.X}, {key.End.Y}).");
 

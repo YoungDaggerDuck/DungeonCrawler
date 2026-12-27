@@ -43,7 +43,7 @@ public static class FeltTests
             var plan = new Plan(seed);
             for (int b = 0; b < plan.Rules.Biomes.Count; b++)
             {
-                if (plan.Rules.Biomes[b].Open == null) continue;
+                if (!plan.Rules.Biomes[b].Stands) continue; // a band of rock, or the sea past its shallows: no one stands there
                 // Where a great place lies over the middle, the nearest of its other middles that has none.
                 List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10))];
                 if (free.Count == 0) continue;
@@ -55,7 +55,7 @@ public static class FeltTests
                 Check.Equal(b, felt.At(x, y), $"Seed {seed}: and is the biome felt there.");
             }
         }
-        Check.That(asked >= 3 * Seeds.Length - 1, $"Nearly every middle was asked of ({asked}).");
+        Check.That(asked >= 5 * Seeds.Length - 1, $"Nearly every middle was asked of: the hollows', each land's, the strand's and the shallows' ({asked}).");
     }
 
     [Test]
@@ -64,8 +64,8 @@ public static class FeltTests
         foreach (int seed in Seeds)
         {
             var plan = new Plan(seed);
-            int rimstone = plan.Rules.IndexOf("rimstone"), greatWall = plan.Rules.IndexOf("great-wall");
-            // The chunks of the rimstone band, and of the great wall's face along a few bearings, with what lies round them.
+            int rimstone = plan.Rules.IndexOf("rimstone");
+            // The chunks of the rimstone band, with what lies round them.
             var wanted = new List<(int, int)>();
             for (int cy = -9; cy <= 9; cy++)
                 for (int cx = -9; cx <= 9; cx++)
@@ -73,12 +73,9 @@ public static class FeltTests
                     long far2 = (long)(cx * 16 + 8) * (cx * 16 + 8) + (long)(cy * 16 + 8) * (cy * 16 + 8);
                     if (far2 >= 80 * 80 && far2 <= 136 * 136) wanted.Add((cx, cy));
                 }
-            for (int bearing = 0; bearing < 8; bearing++)
-                for (int r = 304; r <= 368; r += 16)
-                    wanted.Add(ChunkOf(((int)Math.Round(r * Math.Cos(bearing * Math.PI / 4)), (int)Math.Round(r * Math.Sin(bearing * Math.PI / 4)))));
             (World world, _, Felt felt) = Made(plan, wanted);
 
-            int bands = 0, walls = 0;
+            int bands = 0;
             foreach (Chunk chunk in world.Chunks)
             {
                 (int x, int y) = (chunk.TileX + 8, chunk.TileY + 8);
@@ -87,13 +84,8 @@ public static class FeltTests
                     bands++;
                     Check.Equal(rimstone, felt.At(x, y), $"Seed {seed}: chunk ({chunk.Cx}, {chunk.Cy}), at least half rimstone wall, is felt as the band.");
                 }
-                if (Walls(chunk, Tiles.DeeprockWall) * 2 >= Chunk.Area)
-                {
-                    walls++;
-                    Check.Equal(greatWall, felt.At(x, y), $"Seed {seed}: chunk ({chunk.Cx}, {chunk.Cy}), at least half deeprock, is felt as the great wall.");
-                }
             }
-            Check.That(bands > 40 && walls > 8, $"Seed {seed}: chunks of the band ({bands}) and of the great wall ({walls}) were looked at.");
+            Check.That(bands > 40, $"Seed {seed}: chunks of the band were looked at ({bands}).");
 
             // Round the band's middle: every place whose chunk is mostly band rock is felt as the band.
             int mostly = 0;

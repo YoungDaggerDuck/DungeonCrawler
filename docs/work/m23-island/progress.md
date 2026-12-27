@@ -6,5 +6,29 @@
 - [x] the coast staged on the game's own ground (`stages/coast.layers`) and drawn in rounds (coast.py): three waters, two ends
       of the world, a walk along it; set beside the hidden beach each round
 - [x] the island seen whole (island.py): ten seeds, one read, one shore cut three ways
-- [ ] sent to the owner, 27 December 2026; waiting for the choice. Nothing is in the game yet.
-- [ ] decision records, tiles, generation, the client, tests, ten worlds, the walk filmed, the pull request
+- [x] sent to the owner, 27 December 2026. His picks, the same night: the home water a "mix between clear lagoon and rolling
+      surf"; where the world ends, "Dark deep (but of course more tile-focused than mock-up)"; the shore "Some B some C maybe?";
+      rock in the sea and pockets of sand stay ("love the rocks and pickets of sand etc. Maybe some chests and other cool
+      finds too!"); the size "Fine for now!"; "No higher cliffs needed. Would mess up mining etc."
+- [x] round two of the mock-ups after his picks (coast.py `chosen`): the home water, the dark deep by the tile, a chest, a
+      cask, a bottle
+- [x] **sub-step 1, the island in generation and its rules** (decisions 0160 and 0161, generation 200):
+  - the zone that is an island and its sea; `Gen/Island.cs`; flat biomes; the strand and six kinds of sea as tiles and biomes
+  - the lands to either side of a border that goes by home, wandering, with pockets; told in tiles
+  - home's sure land (380 tiles); the coast's field worked out only when the shore is asked after
+  - rocky stretches with pockets of sand; the island made as broad as was asked; every field turned out of line with the tiles
+  - landmarks near home and 24 tiles from everything; `/go strand`, `/go shallows`; the map of a seed with its sea
+  - the shallows waded; only boards laid on them, and what is built stands on the boards; no fire there
+  - tests moved from the ring and the great wall to the island: `IslandTests` (new), `RoundHome`, the golden worlds pinned
+    again with a window at the shore, the walk through every biome down into the sea, four whole islands in `ReachTests`
+  - measured: 24 seeds 1,970 to 2,240 tiles across; beach along 71% to 84% of a shore; each land at least 22% of what lies
+    within 320 tiles of home; an island's field made in about 50 ms, once; the sea walked to from home on four islands of four
+    with nothing dug
+  - found on the way, and mended: the Blushgrove's petals in the air were over any ground under the sky near it, so a grove
+    beside it had them, and lost them at a stroke 48 tiles off (`InSightTests` showed it once seed 1 had such a grove):
+    they keep to the place's own bounds now. Motes of a ray were counted to a cap a screen, so which rays had theirs went
+    by the window: every ray has its two now. The full suite: 943 passed.
+- [ ] sub-step 2, the sea as the owner chose it: its waves and surf drawn in the game, the dark deep, the figure wading,
+      splashes; shown from the game
+- [ ] sub-step 3: ways open to the sky and open places from home to the coast; rocks in the sea; finds (a chest, a cask, a
+      bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request

@@ -47,6 +47,12 @@ public sealed record TileKind
     public bool Edge { get; init; }
 
     /// <summary>
+    /// For ground: true for water feet go into, as the sea's shallows (decision 0161): it is walked as any ground is, to the
+    /// shins, and only a floor is laid on it.
+    /// </summary>
+    public bool Wade { get; init; }
+
+    /// <summary>
     /// For ground: true if it lies open to the sky, where the cave's roof has fallen away (decision 0072). It looks,
     /// ranks and sounds as the ground it is the open-air kind of; the light, the simulation's light and the sound read
     /// it.

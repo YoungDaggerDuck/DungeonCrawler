@@ -96,11 +96,12 @@ public static class PlotTests
                     Check.That(edge && plot.Inside(x, y) && Plot.Ground(plan, x, y), $"{name}: its door ({x}, {y}) is on its edge, on ground a plot plans.");
                 }
             }
-            // Plots of the first area and of the great wall plan nothing.
-            foreach ((int px, int py) in new[] { (0, 0), (-1, -1), (7, 0), (-8, 6), (9, 9) })
+            // Plots of the first area and of the open sea plan nothing: those past the last of the island's land (decision 0160).
+            int past = Plots.Of(plan.Map.Island!.Reach) + 2;
+            foreach ((int px, int py) in new[] { (0, 0), (-1, -1), (past, 0), (-past - 1, past - 2), (past + 2, past + 2) })
             {
                 Plot plot = plan.Plots.At(px, py);
-                Check.That(plot.Doors.Count == 0 && plot.Hollows.Count == 0 && plot.Passages.Count == 0, $"Seed {seed}: the plot ({px}, {py}), off the ring, plans nothing.");
+                Check.That(plot.Doors.Count == 0 && plot.Hollows.Count == 0 && plot.Passages.Count == 0, $"Seed {seed}: the plot ({px}, {py}), off the island's land, plans nothing.");
             }
         }
 
@@ -186,12 +187,18 @@ public static class PlotTests
         // joining tests for a passage, over 2,000 plots of the ring of many seeds. (How long they take is printed for
         // the eye; a slow or busy machine changes that, never the counts.)
         var asked = new List<long>();
+        var chosen = new List<long>();
         var tested = new List<int>();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         int seed = 1;
         while (asked.Count < 2000)
         {
             var plan = new Plan(seed++);
+            // What a world has a set number of is chosen once for the whole of it, when its first plot is planned (Landmarks):
+            // that is the world's work, counted on its own, and no plot's.
+            long first = plan.Map.Asked;
+            plan.Landmarks.Everywhere();
+            chosen.Add(plan.Map.Asked - first);
             foreach ((int px, int py) in RingPlots())
             {
                 if (asked.Count == 2000) break;
@@ -203,16 +210,20 @@ public static class PlotTests
         }
         Console.WriteLine($"  planning a plot: {asked.Average():0} tiles of the map asked on the mean, {asked.Max()} at most; " +
             $"{tested.Average():0} tiles tested for passages on the mean, {tested.Max()} at most; {watch.Elapsed.TotalMilliseconds / 2000:0.000} ms a plot (not held)");
+        Console.WriteLine($"  choosing what a world has a set number of: {chosen.Average():0} tiles of the map asked on the mean, {chosen.Max()} at most, once a world");
         Check.That(asked.Average() <= MeanAsked && asked.Max() <= MostAsked, $"A plot asks the biome map for at most {MeanAsked} tiles on the mean and {MostAsked} at most ({asked.Average():0}, {asked.Max()}).");
+        Check.That(chosen.Max() <= MostChosen, $"Choosing what a world has a set number of asks the biome map for at most {MostChosen} tiles, once ({chosen.Max()}).");
         Check.That(tested.Average() <= MeanTested && tested.Max() <= MostTested, $"A plot's joining tests at most {MeanTested} tiles on the mean and {MostTested} at most ({tested.Average():0}, {tested.Max()}).");
     }
 
-    // About twice what these 2,000 plots do (asked 175 on the mean and 919 at most, tested 195 and 1,081; generation 29),
-    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be (the great places of milestone 20 ask up to 7,171): each
+    // About twice what these 2,000 plots do (asked 476 on the mean and 2,945 at most, tested 394 and 2,439, generation 200: every plot
+    // of them is land now, where a third lay in the great wall; before, asked 175 on the mean and 919 at most, tested 195 and 1,081; generation 29),
+    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be (the great places of milestone 20 asked up to 7,171
+    // in the plot that came first, when what a world has a set number of was counted with it; chosen on their own, the broadest first, they ask 9,237 on the mean and 12,206 at most, once a world): each
     // tile at most once for ground (the joining's memo), its doors' edges, each structure's tries and clearings; and a
     // few places, each joined by the first bend from the nearest place that goes clear, mostly the first tried.
     // Generation 61 (natural places, decision 0070): asked 233 on the mean and 2,046 at most (a plot that rolls a meadow,
     // a grove and a pond asks the edges of their broad rectangles on every try), tested 203 and 983; the most asked raised
     // on purpose to about twice that.
-    const int MeanAsked = 350, MostAsked = 14_000, MeanTested = 400, MostTested = 2_500;
+    const int MeanAsked = 800, MostAsked = 6_000, MeanTested = 700, MostTested = 5_000, MostChosen = 30_000;
 }

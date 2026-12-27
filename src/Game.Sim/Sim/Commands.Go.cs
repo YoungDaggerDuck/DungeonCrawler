@@ -3,7 +3,7 @@
 // to the biome there, and by what generation would make there to open ground of that biome near it; it
 // makes the world round that place as a jump does (Generation.EnsureAround); and it stands the player on the
 // nearest tile the world itself has open there, for the player may have built or dug since. It is refused for a
-// band of solid rock, which has nowhere to stand; before anything is made, if a part of the world there cannot
+// band of solid rock and for the sea past its shallows, which have nowhere to stand; before anything is made, if a part of the world there cannot
 // be read just now (IChunkKeeper.WaitsFor); and, after, if there is nowhere to stand. It draws no chance.
 
 using System.Globalization;
@@ -71,9 +71,9 @@ public sealed partial class Commands
             BiomeRule biome = plan.Rules.Biomes[id];
             title = biome.Kind.Title;
             where = $"You are in {title}";
-            if (biome.Open == null)
+            if (!biome.Stands)
             {
-                Refuse($"{title} is solid rock: there is nowhere to stand.");
+                Refuse(biome.Flat ? $"{title} is open water: there is nowhere to stand." : $"{title} is solid rock: there is nowhere to stand.");
                 return;
             }
             (int mx, int my) = place ?? plan.Map.MiddleOf(id);

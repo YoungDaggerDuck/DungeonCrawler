@@ -1,0 +1,246 @@
+// The island a world is (decisions 0160 and 0161): one piece of land round home with the sea all round it; home well
+// inland; a beach along most of its shore and rock standing in the sea along the rest; the sea in kinds from its
+// shallows, which are waded, out to the dark, each lying past the last; its lands meeting by home, so that each is near.
+// Its sizes and shares are printed for the owner, who judges them from the ten islands.
+
+using System.Diagnostics;
+using Engine;
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class IslandTests
+{
+    static readonly int[] Seeds = [.. Enumerable.Range(1, 24)];
+
+    [Test]
+    public static void HomeLiesWellInlandOnAnIslandOfTheSizeAsked()
+    {
+        IslandShape shape = WorldTables.Game.Zones[^1].Island!;
+        int band = WorldTables.Game.Zones[^2].Outer + (int)WorldShape.Warp;
+        double least = double.MaxValue, slowest = 0;
+        int smallest = int.MaxValue, largest = 0, narrowest = int.MaxValue, broadest = 0;
+        foreach (int seed in Seeds)
+        {
+            // (Its shore is worked out when it is first asked after: here, by asking how far it reaches.)
+            var clock = Stopwatch.StartNew();
+            var island = new Island(shape, seed);
+            int reach = island.Reach;
+            slowest = Math.Max(slowest, clock.Elapsed.TotalMilliseconds);
+            (smallest, largest) = (Math.Min(smallest, reach), Math.Max(largest, reach));
+            (narrowest, broadest) = (Math.Min(narrowest, island.Broad), Math.Max(broadest, island.Broad));
+            Check.That(island.Broad >= shape.Across * 0.8 && island.Broad <= shape.Across * 1.25, $"Seed {seed}: the island is {island.Broad} tiles across: about the {shape.Across} asked.");
+            Check.That(island.Reach >= shape.Across * 0.3 && island.Reach <= shape.Across * 0.8,
+                $"Seed {seed}: the island reaches {island.Reach} tiles from the centre at the most, across or down: it is about {shape.Across} tiles across.");
+            // Round the band's outer edge, and a screen further out: land, far from any shore.
+            for (int b = 0; b < Bearing.Turn; b += Bearing.Turn / 256)
+            {
+                (int x, int y) = Bearing.Point(b, band + 30);
+                double far = island.Shore(x, y);
+                least = Math.Min(least, far);
+                if (far < 60) Check.Fail($"Seed {seed}: ({x}, {y}), a screen past the band round home, lies {far:0} tiles from the shore: home is well inland.");
+                // And as far as the island's sure land goes, where the map asks nothing of the shore (Island.Home), no shore is near:
+                // further off than a beach is broad and a blend toward it reaches, so the map is the same as if it had asked.
+                (x, y) = Bearing.Point(b, shape.HomeLand);
+                double sure = island.Shore(x, y);
+                if (sure < 40 || !island.Home(x * 99 / 100, y * 99 / 100)) Check.Fail($"Seed {seed}: ({x}, {y}), at the edge of the sure land round home, lies {sure:0} tiles from the shore.");
+            }
+            Check.That(island.Shore(island.Reach + 40, 0) < 0 && island.Shore(0, -island.Reach - 40) < 0 && island.Shore(-island.Reach - 300, island.Reach + 300) < 0, $"Seed {seed}: past its reach there is only sea.");
+        }
+        Console.WriteLine($"    {Seeds.Length} islands of {shape.Across} tiles: they are {narrowest} to {broadest} tiles across and reach {smallest} to {largest} tiles from the centre; home's band lies {least:0} tiles from the shore at the least; the slowest was made in {slowest:0} ms.");
+        Check.That(slowest < 1500, $"An island is made in well under a second and a half, once, as a world opens ({slowest:0} ms at the most).");
+    }
+
+    // The kinds of a plan's sea, by biome, in their order from the shore out; -1 for the strand, -2 for land.
+    static int SeaKind(Plan plan, int x, int y)
+    {
+        ZoneRule zone = plan.Rules.Zones[^1];
+        int biome = plan.Map.At(x, y).Biome;
+        if (biome == zone.Strand) return -1;
+        return Array.FindIndex(zone.Sea, k => k.Biome == biome) is >= 0 and int kind ? kind : -2;
+    }
+
+    [Test]
+    public static void TheSeaGoesFromItsShallowsOutToTheDarkAKindAtATime()
+    {
+        // Along lines across each island, tile by tile: no two tiles side by side are two kinds of sea apart, land and
+        // strand are never beside any sea but the shallows, and every kind is met. And what generation lays is that kind's
+        // ground, with nothing on it.
+        foreach (int seed in Seeds.Take(8))
+        {
+            var plan = new Plan(seed);
+            ZoneRule zone = plan.Rules.Zones[^1];
+            int reach = plan.Map.Island!.Reach + 120;
+            var met = new HashSet<int>();
+            int looked = 0;
+            for (int line = -reach; line <= reach; line += 97)
+                foreach (bool down in new[] { false, true })
+                {
+                    int before = SeaKind(plan, down ? line : -reach, down ? -reach : line);
+                    for (int k = -reach + 1; k <= reach; k++)
+                    {
+                        (int x, int y) = down ? (line, k) : (k, line);
+                        int kind = SeaKind(plan, x, y);
+                        met.Add(kind);
+                        looked++;
+                        if (Math.Max(kind, before) >= 1 && Math.Abs(kind - before) > 1)
+                            Check.Fail($"Seed {seed}: at ({x}, {y}) the sea goes from its kind {before} to its kind {kind} in one tile (the strand is -1, land -2, the shallows 0).");
+                        before = kind;
+                        if (kind < 0 || (k & 7) != 0) continue;
+                        (ushort ground, ushort wall, ushort thing) = ChunkGen.Tile(plan, x, y);
+                        if (ground != plan.Rules.Biomes[zone.Sea[kind].Biome].Ground || wall != Tiles.None || thing != Tiles.None)
+                            Check.Fail($"Seed {seed}: the tile ({x}, {y}) of the sea's kind {kind} is its water, with nothing in it.");
+                    }
+                }
+            Check.That(Enumerable.Range(-2, zone.Sea.Length + 2).All(met.Contains), $"Seed {seed}: land, strand and every kind of sea were met ({looked} tiles looked at).");
+        }
+        Check.That(Tiles.IsWade[Tiles.SeaShallows] && !Tiles.NoFooting(Tiles.SeaShallows), "The shallows are waded: feet stand in them.");
+        foreach (ushort deep in new[] { Tiles.SeaShelf, Tiles.SeaDeep, Tiles.SeaDusk, Tiles.SeaDark, Tiles.SeaNight })
+            Check.That(Tiles.NoFooting(deep) && !Tiles.IsWade[deep], $"Past them no feet stand ({Tiles.Of(deep).Name}).");
+    }
+
+    [Test]
+    public static void MostOfTheShoreIsBeachAndTheRestIsRockInTheSea()
+    {
+        // Round each island's shore, a place every few tiles: where the land beside the water is strand, and how broad.
+        double leastShare = 1, mostShare = 0;
+        foreach (int seed in Seeds.Take(12))
+        {
+            var plan = new Plan(seed);
+            Island island = plan.Map.Island!;
+            int strand = plan.Rules.Zones[^1].Strand, reach = island.Reach + 16, shore = 0, sandy = 0;
+            double breadth = 0;
+            for (int y = -reach; y <= reach; y += 5)
+                for (int x = -reach; x <= reach; x += 5)
+                {
+                    double far = island.Shore(x, y);
+                    if (far <= 0 || far > 2.5) continue; // a tile of land at the water
+                    shore++;
+                    if (plan.Map.At(x, y).Biome != strand) continue;
+                    sandy++;
+                    breadth += island.Beach(x, y);
+                }
+            double share = sandy / (double)shore;
+            (leastShare, mostShare) = (Math.Min(leastShare, share), Math.Max(mostShare, share));
+            Console.WriteLine($"    seed {seed}: {shore} places along the shore, {share:P0} of them beach, {breadth / Math.Max(1, sandy):0.0} tiles broad on the mean");
+            Check.That(shore > 300, $"Seed {seed}: the shore is long ({shore} places looked at).");
+            Check.That(share > 0.4 && share < 0.9, $"Seed {seed}: there is beach along most of the shore, and rock in the sea along a good part of it ({share:P0} beach).");
+            Check.That(plan.Map.MiddlesOf(strand).Count == 1, $"Seed {seed}: the strand has a place nearest home, where /go strand goes.");
+        }
+        Console.WriteLine($"    beach along {leastShare:P0} to {mostShare:P0} of a shore");
+    }
+
+    [Test]
+    public static void TheLandsMeetByHome()
+    {
+        // The border between the island's lands goes by home (Island.Land): each land has open ground within a few
+        // screens of the band, whichever way the seed turns the island, and a good part of what lies round home is its.
+        int band = WorldTables.Game.Zones[^2].Outer + (int)WorldShape.Warp, furthest = 0;
+        double leastShare = 1;
+        foreach (int seed in Seeds)
+        {
+            var plan = new Plan(seed);
+            var held = new Dictionary<int, int>();
+            int round = 0;
+            for (int y = -RoundHome.Far; y <= RoundHome.Far; y += 8)
+                for (int x = -RoundHome.Far; x <= RoundHome.Far; x += 8)
+                {
+                    if ((long)x * x + (long)y * y < (long)(band + 8) * (band + 8)) continue;
+                    round++;
+                    int biome = plan.Map.At(x, y).Biome;
+                    held[biome] = held.GetValueOrDefault(biome) + 1;
+                }
+            foreach (int land in plan.Rules.Zones[^1].Lands)
+            {
+                double share = held.GetValueOrDefault(land) / (double)round;
+                leastShare = Math.Min(leastShare, share);
+                Check.That(share >= 0.12, $"Seed {seed}: {plan.Rules.Biomes[land].Kind.Title} holds a good part of what lies within {RoundHome.Far} tiles of home ({share:P0}).");
+            }
+            foreach (int land in plan.Rules.Zones[^1].Lands)
+            {
+                int nearest = int.MaxValue;
+                for (int b = 0; b < Bearing.Turn && nearest > band + 16; b += Bearing.Turn / 128)
+                    for (int r = band + 16; r < Math.Min(nearest, band + 260); r += 8)
+                    {
+                        (int x, int y) = Bearing.Point(b, r);
+                        if (plan.Map.At(x, y) is { Weight: 0 } at && at.Biome == land) nearest = r;
+                    }
+                furthest = Math.Max(furthest, nearest - band);
+                Check.That(nearest <= band + 200, $"Seed {seed}: {plan.Rules.Biomes[land].Kind.Title} lies within 200 tiles of the band round home ({(nearest == int.MaxValue ? "not found" : $"{nearest - band} tiles")}).");
+            }
+        }
+        Console.WriteLine($"    each land lies within {furthest} tiles of the band round home, and holds {leastShare:P0} at the least of what lies within {RoundHome.Far} tiles of it, in {Seeds.Length} worlds");
+    }
+
+    [Test]
+    public static void ABorderOfTheLandsIsComeToFromBothSides()
+    {
+        // Two tiles side by side in two lands: each names the other and leans toward it, nearly a half, so the cave
+        // changes over a border and is not cut at it; at a pocket of one land in the other too.
+        int borders = 0;
+        foreach (int seed in Seeds.Take(6))
+        {
+            var plan = new Plan(seed);
+            int[] lands = plan.Rules.Zones[^1].Lands;
+            int reach = plan.Map.Island!.Reach;
+            for (int line = -reach; line <= reach; line += 61)
+            {
+                BiomeAt before = plan.Map.At(-reach, line);
+                for (int x = -reach + 1; x <= reach; x++)
+                {
+                    BiomeAt at = plan.Map.At(x, line);
+                    // (By a beach a land leans toward its sand instead, Blend tiles in from it.)
+                    if (at.Biome != before.Biome && lands.Contains(at.Biome) && lands.Contains(before.Biome) && lands.Contains(at.Other) && lands.Contains(before.Other))
+                    {
+                        borders++;
+                        if (at.Other != before.Biome || before.Other != at.Biome || at.Weight < 0.35 || before.Weight < 0.35)
+                            Check.Fail($"Seed {seed}: at ({x}, {line}) two lands meet, and each leans toward the other by nearly a half ({before.Weight:0.00} toward {before.Other}, {at.Weight:0.00} toward {at.Other}).");
+                    }
+                    before = at;
+                }
+            }
+        }
+        Check.That(borders > 40, $"Borders between the lands were crossed ({borders}).");
+    }
+
+    [Test]
+    public static void TheShallowsAreWadedAndBuiltOnlyOverBoards()
+    {
+        // A strip of sand, shallows and the shelf past them, laid by hand: feet go into the shallows and stop at the
+        // shelf; nothing stands in the water but on a floor laid there; no fire burns on it.
+        var play = new Play(new TextMap(
+            "........",
+            ".@......",
+            "........"));
+        World world = play.World;
+        for (int y = 0; y < 3; y++)
+        {
+            world.SetTile(TileLayer.Ground, 3, y, Tiles.ShoreSand);
+            world.SetTile(TileLayer.Ground, 4, y, Tiles.SeaShallows);
+            world.SetTile(TileLayer.Ground, 5, y, Tiles.SeaShallows);
+            world.SetTile(TileLayer.Ground, 6, y, Tiles.SeaShelf);
+            world.SetTile(TileLayer.Ground, 7, y, Tiles.SeaDeep);
+        }
+        Building building = play.Session.Building;
+        TileKind torch = Tiles.Of(Tiles.Torch), wall = Tiles.Of(Tiles.EarthWall), boards = Tiles.Named("oak-floor")!;
+        Check.That(building.CanPlace(torch, 3, 1) && building.CanPlace(wall, 3, 1), "On the sand one builds as on any ground.");
+        Check.That(!building.CanPlace(torch, 4, 1) && !building.CanPlace(wall, 4, 1), "Nothing stands in the shallows.");
+        Check.That(building.CanPlace(boards, 4, 1) && building.Place(boards, 4, 1), "But boards are laid over them.");
+        Check.That(building.CanPlace(torch, 4, 1) && building.CanPlace(wall, 4, 1), "And on the boards one builds.");
+        Check.That(!building.CanPlace(boards, 6, 1) && !building.CanPlace(torch, 6, 1), "Past the shallows nothing is laid: no feet stand there.");
+
+        play.Session.Fires.Light(5.5 * World.TS, 1.5 * World.TS);
+        Check.Equal(0, play.Session.Fires.All.Count, "No fire burns on the water.");
+        play.Session.Fires.Light(3.5 * World.TS, 1.5 * World.TS);
+        Check.Equal(1, play.Session.Fires.All.Count, "One burns on the sand.");
+
+        play.Stand(1.5, 2.5).Walk(1, 0).Step(4);
+        double x = play.Player.Body.X / World.TS;
+        Check.That(x > 5.2 && x < 6.01, $"Walking east the player wades out through the shallows and stops where the shelf begins ({x:0.00}).");
+        Check.That(Tiles.IsWade[world.GetTile(TileLayer.Ground, (int)x, 2)], "They stand in the shallows.");
+    }
+}

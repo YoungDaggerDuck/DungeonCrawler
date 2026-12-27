@@ -214,6 +214,25 @@ public static class TerrainLooks
             Grain = 0, Patches = 0,
             Water = new WaterLook { Line = Rgba.Hex("#66bfb8"), Shallow = Rgba.Hex("#8fd0bf"), Deep = Rgba.Hex("#1f5f7f"), DeepFrom = 14, Rim = Rgba.Hex("#d6f0e8"), Round = true, RoundReach = 0.9, Clear = SpringClear(), Living = SeaLiving() },
         },
+        // The island's shore and its sea (decisions 0160 and 0161; tools/mockups/coast.py, the owner's home water): the hidden
+        // beach's sand; the shallows clear and pale, a pale line where they meet the sand; then each kind of sea a tone of
+        // its own, darker the further out, to the dark where the world ends. Each lies over the next, its edge following
+        // the tiles as every meeting of grounds does.
+        [Tiles.ShoreSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
+        [Tiles.SeaShallows] = Sea("#58c8c6", "#66cfc9", "#78d7cd", "#8cdfd3", "#45b6bc", "#3aa6b2", "#2f96a8", line: "#a9e6da", shallow: "#c0eedf", deep: "#4dbfc2", rim: "#eaf8f0"),
+        [Tiles.SeaShelf] = Sea("#237c99", "#27839e", "#2b8aa3", "#3091a8", "#1f7392", "#1b6889", "#185d7f", line: "#2b8aa3", shallow: "#3597ab", deep: "#1f7392"),
+        [Tiles.SeaDeep] = Sea("#164a6c", "#184f72", "#1a5477", "#1d5a7d", "#144464", "#123d5b", "#103652", line: "#1a5477", shallow: "#1f5f82", deep: "#144464"),
+        [Tiles.SeaDusk] = Sea("#10354f", "#113954", "#133d59", "#15425f", "#0f3049", "#0d2b42", "#0b263b", line: "#133d59", shallow: "#164463", deep: "#0f3049"),
+        [Tiles.SeaDark] = Sea("#0a2134", "#0b2438", "#0c273c", "#0e2b41", "#091e2f", "#081a2a", "#071725", line: "#0c273c", shallow: "#0f2d44", deep: "#091e2f"),
+        [Tiles.SeaNight] = Sea("#050f1a", "#06111d", "#071320", "#081523", "#050e18", "#040c15", "#040a12", line: "#071320", shallow: "#091828", deep: "#050e18"),
+    };
+
+    // A kind of the island's sea: four tones of its body, its edge and its two shades, and how it meets what lies beside it.
+    static GroundLook Sea(string a, string b, string c, string d, string edge, string shadow, string deepShadow, string line, string shallow, string deep, string? rim = null) => new()
+    {
+        Tones = [Rgba.Hex(a), Rgba.Hex(b), Rgba.Hex(c), Rgba.Hex(d)],
+        Edge = Rgba.Hex(edge), Shadow = Rgba.Hex(shadow), DeepShadow = Rgba.Hex(deepShadow), Grain = 0, Patches = 60, PatchShift = 5,
+        Water = new WaterLook { Line = Rgba.Hex(line), Shallow = Rgba.Hex(shallow), Deep = Rgba.Hex(deep), DeepFrom = 14, Rim = rim == null ? null : Rgba.Hex(rim), Round = true, RoundReach = 0.9 },
     };
 
     /// <summary>

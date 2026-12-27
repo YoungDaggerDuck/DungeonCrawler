@@ -557,6 +557,20 @@ Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `Wo
 `BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
 `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
 
+### The last zone of the game's world is an island and its sea
+
+A zone may be an island (`Zone.Island`, an `IslandShape` of numbers): it has no sectors and no end. `Gen/Island.cs` makes
+its shore from the seed and answers for any tile how far it lies from the water (`Shore`), how much of a bay it lies in,
+how broad the beach and the shallows are there, and where it lies between the lands (`Land`, `Pocket`); `BiomeMap.Islanded`
+turns that into a biome: a kind of sea by how far out, the strand within the beach's breadth, else a land. A biome with no
+rock is `Flat` (the strand, each kind of sea): `Cave` opens every tile of it onto its ground, and a land's caves blend
+toward it. What needs the whole shore (how far a tile is from it) is a coarse field worked out once, when the shore is
+first asked after; near the centre there is land whatever the seed (`Island.Home`), and nothing asks. A field of noise is
+read turned out of line with the tiles (`Turned`, `Aslant`), or a shore follows its grid dead straight. A new salt goes
+into `Parts.Salts`. A test that looks at what lies round home measures by `RoundHome.Far`, not by the last zone.
+Shown by: `src/Game.Sim/Content/IslandShape.cs`, `Tiles.Island.cs`, `src/Game.Sim/Gen/Island.cs`, `BiomeMap.cs` (`Islanded`,
+`Landed`), `Cave.cs`, `tests/Game/IslandTests.cs`, `tests/Support/RoundHome.cs`, decisions 0160 and 0161.
+
 ### A place is felt from its counted tiles
 
 The census (`Census`) counts every kind of tile in every chunk in the world, in all its layers, and lists where its
@@ -692,7 +706,8 @@ stone) is a ground of its own that `TerrainPainter.WaterUnder` names the water o
 ### What there is a set number of is placed first, for the whole world
 
 One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,
-the first with room taking it. It is a cache like the plots', never saved.
+the first with room taking it. It is a cache like the plots', never saved. On the island they are chosen near home, every tile of their plots within its sure land (decision 0160), and they keep
+`Landmarks.Apart` from each other, as every other structure does from them: no ground lies within the feel of two great places.
 Shown by: `src/Game.Sim/Gen/Landmarks.cs`, `Plot.cs` (`PlaceStructures`), `TempleTests.EveryWorldHasItsTemples`, decision 0120.
 
 ### A key place is a line in a table, fixed when the world is made

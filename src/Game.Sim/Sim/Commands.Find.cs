@@ -103,7 +103,10 @@ public sealed partial class Commands
         }
     }
 
-    /// <summary>How far, in tiles across or down, /find looks for the ground of a biome: past the great wall's edge.</summary>
+    /// <summary>
+    /// How far, in tiles across or down, /find looks for the ground of a biome round the player: not the whole island
+    /// (decision 0160), which would be some millions of tiles of the map asked for one line typed; /go goes to a biome however far.
+    /// </summary>
     public const int FindsBiomesWithin = 480;
 
     // The kind a name means by its name or its title in full, in any case, or with spaces for its dashes: never

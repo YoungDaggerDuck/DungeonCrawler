@@ -3,7 +3,8 @@
 // seam's field is over its threshold; its floor is the biome's ground, or a patch of another: the kinds switch at
 // the border. Where the biome's open rule holds, the tile is its floor instead, and near a border the openness of
 // the two biomes blends; a biome with no open rule is solid, and counts as rock by a margin of 1 in a blend. In
-// a zone's closing edge nothing opens.
+// a zone's closing edge nothing opens. A biome with no rock at all, a beach or a sea (decision 0160), is all its
+// ground; a land's caves blend toward it as toward open ground, so that the rock breaks up as it nears a beach.
 //
 // The first biome's numbers are version 3's, and its fields are worked out as version 3 worked them out: a scale
 // is divided by, never multiplied by its inverse, so that every machine gets the same bits.
@@ -19,6 +20,13 @@ public static class Cave
     {
         int seed = plan.Seed;
         BiomeRule biome = plan.Rules.Biomes[cell.Biome.Biome];
+        if (biome.Flat)
+        {
+            // A beach, a sea (decision 0160): no rock, every tile its ground.
+            cell.Floor = biome.Ground;
+            cell.OpenOnto(biome.Ground);
+            return;
+        }
 
         bool seam = biome.Seam is { } seams && seams.Over(x, y, seed);
         (cell.Ground, cell.Wall) = seam ? (biome.SeamGround, biome.SeamWall) : (biome.WallGround, biome.Wall);
@@ -29,6 +37,9 @@ public static class Cave
         if (cell.Closing || Margin(plan, x, y, cell.Biome) is not { } margin) return;
         if (margin > 0) cell.OpenOnto(cell.Floor);
     }
+
+    /// <summary>What a biome with no rock counts as where a land's caves blend toward it: open, so that rock breaks up toward a beach.</summary>
+    public const double TowardFlat = 0.3;
 
     /// <summary>
     /// How far a tile is open by its biome's noise: open where it is over 0. Near a border between biomes the margins
@@ -41,7 +52,8 @@ public static class Cave
         double margin = open.Margin(x, y, plan.Seed);
         if (at.Weight > 0)
         {
-            double weight = at.Weight, other = plan.Rules.Biomes[at.Other].Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
+            BiomeRule over = plan.Rules.Biomes[at.Other];
+            double weight = at.Weight, other = over.Flat ? TowardFlat : over.Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
             margin = (1 - weight) * margin + weight * other;
         }
         return margin;

@@ -15,7 +15,10 @@ public sealed record BiomeRule
     /// <summary>True for a biome of places: never on the map, only felt where a natural place's ground is (decision 0073).</summary>
     public bool OfPlaces => Zone < 0;
 
-    /// <summary>Its rock and the ground under it; its seam's, where the seam's field is over its threshold.</summary>
+    /// <summary>True for a biome with no rock, a beach or a sea (decision 0160): every tile of it is its ground, open.</summary>
+    public bool Flat { get; init; }
+
+    /// <summary>Its rock and the ground under it; its seam's, where the seam's field is over its threshold. None for a flat biome.</summary>
     public required ushort Wall { get; init; }
     public required ushort WallGround { get; init; }
     public ushort SeamWall { get; init; }
@@ -27,8 +30,14 @@ public sealed record BiomeRule
     public ushort PatchGround { get; init; }
     public Field? Patch { get; init; }
 
-    /// <summary>Open where its margin is over 0; none for solid rock.</summary>
+    /// <summary>Open where its margin is over 0; none for solid rock, and for a flat biome, which has no rock to open.</summary>
     public Field? Open { get; init; }
+
+    /// <summary>
+    /// True if feet stand somewhere in it: a cave opens in its rock, or it is flat and its ground is one feet stand on
+    /// (a beach, the shallows: not a sea past them, decision 0161). What the console asks before it goes anywhere.
+    /// </summary>
+    public bool Stands => Flat ? !Tiles.NoFooting(Ground) : Open != null;
 
     public Field? Pits { get; init; }
 

@@ -18,7 +18,7 @@ public static partial class Subjects
         var plan = new Plan(1);
         var screens = new List<(string, PixelCanvas)>();
         var shown = new HashSet<(int Kind, int Biome)>();
-        int far = plan.Rules.Zones[^1].Inner + 16;
+        int far = RoundHome + 16;
         foreach (Laid laid in plan.PlacedIn(-far, -far, far, far))
         {
             if (!shown.Add((laid.Kind, laid.Biome))) continue;

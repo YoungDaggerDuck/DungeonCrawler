@@ -340,12 +340,16 @@ public static partial class Tiles
         .. GroveKinds(),
         .. TavernKinds(),
         .. HomeKinds(),
+        .. IslandKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
 
     /// <summary>By id: true for ground no feet stand on (TileKind.Edge), such as still water. A pit is no tile, and not here.</summary>
     public static readonly bool[] IsEdge = [.. All.Select(k => k.Edge)];
+
+    /// <summary>True for ground that is water feet go into (decision 0161).</summary>
+    public static readonly bool[] IsWade = [.. All.Select(k => k.Wade)];
 
     /// <summary>By id: true for ground open to the sky (TileKind.Sky).</summary>
     public static readonly bool[] IsSky = [.. All.Select(k => k.Sky)];

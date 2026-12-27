@@ -4,6 +4,15 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 23: the island and its coast (in progress)
+
+- A world is an island in a sea (decision 0160): past the rimstone the land goes on for about a thousand tiles each way, to a shore the seed makes: bays, capes, a few deep cuts. Mossdeep and the Cinderways share it to either side of a border that goes by
+  home and wanders, with pockets of one in the other. The great wall is gone. Everything there was is on it; what a world has a set number of stands near home as before.
+- Its coast (decisions 0160 and 0161): a strand of sand along most of the shore, broad in a bay; rock standing in the sea on capes and rocky stretches, with a pocket of sand here and there; then the sea in six kinds, by the tile: shallows one wades,
+  the shelf, the deep, and three kinds of dark where the world ends. Boards can be laid over the shallows and built on. (The sea is still flat water in its tones: its waves and surf, as the owner chose them, are the next step.)
+- `/go strand`, `/go shallows`; `--overview` paints a seed's whole island with its sea. Worlds begun before this version are refused (generation 200).
+- Mended: the Blushgrove's petals in the air no longer drift over a grove or a meadow that happens to lie beside it; every ray of light has its motes, whatever else the window shows.
+
 ### Milestone 22: quest lines (in progress)
 
 - The map, on M, always there (decision 0155): a drawn sheet that fills in as one walks, with every place found by its name, marks of

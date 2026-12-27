@@ -13,4 +13,14 @@ public sealed record ZoneRule(Zone Kind, int Inner, int Outer, int Closing, int 
 
     /// <summary>The shares of its biomes, added up.</summary>
     public int TotalShare { get; } = Shares.Sum();
+
+    /// <summary>
+    /// For an island (Zone.Island, decision 0160): its lands, the biomes of it that have rock, in the order of the table
+    /// with their shares; the biome of its beach; and its sea from the shore out, each kind's biome and how many tiles
+    /// from the shore it ends. All empty for a zone that is none.
+    /// </summary>
+    public int[] Lands { get; init; } = [];
+    public int[] LandShares { get; init; } = [];
+    public int Strand { get; init; } = -1;
+    public (int Biome, double To)[] Sea { get; init; } = [];
 }

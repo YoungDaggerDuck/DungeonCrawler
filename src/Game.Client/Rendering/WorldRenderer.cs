@@ -168,7 +168,7 @@ public sealed partial class WorldRenderer : IDisposable
     /// <summary>Rays of daylight drawn in the last frame (decision 0072): a quad each.</summary>
     public int RaysDrawn { get; private set; }
 
-    /// <summary>Motes of light drawn in the last frame (decision 0085): MostMotes at the most.</summary>
+    /// <summary>Motes of light drawn in the last frame (decision 0085): two a ray at the most.</summary>
     public int MotesDrawn => motes.Count;
 
     /// <summary>Trees' dappled shades drawn in the last frame, each in place of the oval shadow it would have had.</summary>
@@ -780,7 +780,9 @@ public sealed partial class WorldRenderer : IDisposable
                 int poolWide = (PoolNarrowest + 4 * Hash.Below(x, y, 0x5A7F, 5)) & ~1;
                 halos.Add(new Halo { Picture = art.Pool(poolWide, poolWide * 5 / 8 & ~1, PoolColour), X = footX + 6 * s, Y = footY + (TS + 2) * s, Strength = breath * Daylight.Strength });
                 if (!Motes) continue;
-                for (int i = 0; i < MotesARay && motes.Count < MostMotes; i++)
+                // (Every ray has its own, whatever else the view shows: a cap on the screen gave a ray at a window's rim
+                // motes or none by how many rays stood before it, InSightTests.)
+                for (int i = 0; i < MotesARay; i++)
                 {
                     // A mote lives a loop of some seconds: it rises and drifts east through it, fades in and out, and is
                     // hidden for the loop's last third. Where its loop begins is its own, in the ray's lower half.
@@ -808,8 +810,11 @@ public sealed partial class WorldRenderer : IDisposable
     /// </summary>
     public static readonly Rgba RayColour = new(255, 180, 70);
 
-    /// <summary>How many motes drift in a ray at the most, and on a screen (decision 0085).</summary>
-    public const int MotesARay = 2, MostMotes = 20;
+    /// <summary>
+    /// How many motes drift in a ray at the most (decision 0085), and so on a screen that shows as many rays as a window
+    /// does (26 at the most, PlaceCostTests).
+    /// </summary>
+    public const int MotesARay = 2, MostMotes = 52;
 
     /// <summary>How many stirrings a tree's dappled shade has.</summary>
     public const int ShadeStirs = 3;

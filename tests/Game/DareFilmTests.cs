@@ -173,8 +173,9 @@ public static class DareFilmTests
             DareAct[] wanted = now.Part > Dare.Crowned ? last : all;
             bool more = now.Part >= Dare.Crowned ? !Array.TrueForAll(wanted, seen.Contains) : now.Part == Dare.Crowned - 1 && (!floor || cuts < 1e9);
             Play(h, fighter, more && now.Him.Health < now.Him.Line + 60);
-            // They hold back so that all of it is seen, and are given some health for it.
-            if (h.Player.Health < 30) h.Player.Mend(20);
+            // They hold back so that all of it is seen, and are given some health for it: before they are so low that the
+            // hardest of his blows (34) would end the film, which is no test of how the fight goes.
+            if (h.Player.Health < 50) h.Player.Mend(30);
             if (h.Session.Clock > cuts) (cuts, _) = (double.MaxValue, Cut());
             if (!abreast && now.Ravens.Exists(static r => r.Act == RavenAct.Abreast)) (abreast, cuts, _) = (true, h.Session.Clock + 5.5, Roll("01-abreast"));
             else if (!floor && now is { Act: DareAct.Sinks, Part: < Dare.Crowned } && cuts > 1e9) (floor, cuts, _) = (true, h.Session.Clock + 5, Roll("02-in-the-floor"));

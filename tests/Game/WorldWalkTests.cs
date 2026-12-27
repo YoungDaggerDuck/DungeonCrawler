@@ -1,8 +1,8 @@
 // A walk through every biome of the world and every kind of structure, and back (decisions 0048, 0051 and 0052 to
 // 0054): out from the start by a shrine to a gate, through its seal, broken as the next pick will break it, along its
-// way through the band of rimstone into the ring, on open ground of the ring only by its nearest shrine, barrow and
-// warren, to a tile of cinderways beside the great wall's face; saved as it goes, closed and opened again at the far
-// end, and home the same way. Every chunk is what a fresh plan makes; no tick does more work
+// way through the band of rimstone onto the island (decision 0160), on open ground only by its nearest shrine, barrow
+// and warren, and down over the strand into the shallows of the sea; saved as it goes, closed and opened again at the
+// far end, and home the same way. Every chunk is what a fresh plan makes; no tick does more work
 // than its bound; generation never makes a chunk past what its arithmetic says it can reach. The spawn director runs
 // with the game's own lines (decision 0062): every creature it brings comes in the band round the player, and how
 // many come a minute in each felt biome is printed for the owner, asserting nothing of it.
@@ -23,20 +23,26 @@ public static class WorldWalkTests
     const int TS = World.TS;
 
     /// <summary>How far from the centre, in tiles, generation can reach from the farthest open ground (decision 0048).</summary>
-    public static double Reach(WorldTables tables) =>
-        tables.Zones[^2].Outer + WorldShape.Warp + Math.Sqrt(2) * ((Generation.Around + 1) * Chunk.Size - 1);
+    /// <summary>How far out from the shore the shallows go at the most, in tiles: no feet stand further out (IslandShape: 10, and 22 times 0.4 more in a bay, and its wander).</summary>
+    public const int MostShallows = 26;
+
+    public static double Reach(Plan plan) =>
+        Math.Sqrt(2) * (plan.Map.Island!.Reach + MostShallows + (Generation.Around + 1) * Chunk.Size - 1);
 
     // The walk's way on foot: from the start to the nearest shrine of the first area; to the nearest gate's hall; through
     // its seal, broken as the next pick will break it, and out along its way through the band into the ring; to the
-    // nearest shrine, barrow and warren of the ring in turn, each the nearest of those left; and on to a tile of
-    // cinderways beside the great wall's deeprock. Found by searches over the whole world a fresh plan makes inside
-    // the great wall, its seal broken; nothing else is dug. Gives the way, the seal, and the structures it goes into.
+    // nearest shrine, barrow and warren round home in turn, each the nearest of those left; and on down to the sea, into
+    // the nearest of its shallows (decision 0160). Found by searches over the world round home and from there to the
+    // strand's nearest place, as a fresh plan makes it, its seal broken; nothing else is dug. Gives the way, the seal, and
+    // the structures it goes into.
     static (List<(int X, int Y)> Way, (int X, int Y) Seal, List<Laid> Visits) Route(Plan plan)
     {
-        int far = plan.Rules.Zones[^1].Inner + (int)WorldShape.Warp + Chunk.Size, chunks = far / Chunk.Size + 1;
+        int far = RoundHome.Far + (int)WorldShape.Warp + Chunk.Size, chunks = far / Chunk.Size + 1, past = (MostShallows + 3 * Chunk.Size) / Chunk.Size;
+        (int X, int Y) shore = plan.Map.MiddleOf(plan.Rules.IndexOf("strand"));
+        (int sx, int sy) = (Num.FloorDiv(shore.X, Chunk.Size), Num.FloorDiv(shore.Y, Chunk.Size));
         var world = new World(plan.Seed);
-        for (int cy = -chunks; cy < chunks; cy++)
-            for (int cx = -chunks; cx < chunks; cx++)
+        for (int cy = Math.Min(-chunks, sy - past); cy < Math.Max(chunks, sy + past + 1); cy++)
+            for (int cx = Math.Min(-chunks, sx - past); cx < Math.Max(chunks, sx + past + 1); cx++)
                 world.AddChunk(ChunkGen.Make(plan, cx, cy));
         var way = new List<(int X, int Y)>();
         var visits = new List<Laid>();
@@ -68,23 +74,27 @@ public static class WorldWalkTests
             visits.Add(next);
             To(next.Go);
         }
-        int cinderways = plan.Rules.IndexOf("cinderways");
-        way.AddRange(Hands.WayTo(world, at, (x, y) => plan.Map.At(x, y).Biome == cinderways &&
-            new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2) == Tiles.DeeprockWall), furthest: 4000)
-            ?? throw new InvalidOperationException("No way on foot to the great wall's face in cinderways."));
+        way.AddRange(Hands.WayTo(world, at, (x, y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.SeaShallows && world.GetTile(TileLayer.Ground, x, y + 1) == Tiles.SeaShallows, furthest: 20000)
+            ?? throw new InvalidOperationException("No way on foot down to the sea."));
         return (way, seal, visits);
     }
 
     [Test]
-    public static void GenerationFromTheRingNeverReachesPast440()
+    public static void GenerationNeverReachesFarPastTheShallows()
     {
-        // The farthest open ground is the ring's outer edge moved out by the warp; from there chunks are made out to
-        // Generation.Around chunks each way, whose farthest tiles are (Around + 1)·16 − 1 along each axis.
-        Check.Equal(328.0, WorldTables.Game.Zones[^2].Outer + WorldShape.Warp, "The farthest open ground is 328 tiles out.");
+        // The farthest ground feet stand on is the outer edge of the shallows (decision 0161): past it every kind of sea is an
+        // edge. From there chunks are made out to Generation.Around chunks each way, whose farthest tiles are (Around + 1)·16 − 1
+        // along each axis.
         Check.Equal(79, (Generation.Around + 1) * Chunk.Size - 1, "Generation reaches 79 tiles each way from the player's tile (a chunk more since decision 0151).");
-        double reach = Reach(WorldTables.Game);
-        Check.That(reach > 430 && reach <= 440, $"So it never makes a chunk past 440 tiles from the centre ({reach:0.0}): outer biomes past 440 would never have been made.");
-        Check.That(WorldTables.Game.Biomes.Where(b => b.Zone == WorldTables.Game.Zones[^1].Name).All(b => b.Open == null), "The great wall never opens, so nothing past the ring is open ground.");
+        foreach (int seed in new[] { 1, 42, 2026 })
+        {
+            var plan = new Plan(seed);
+            int out_ = plan.Map.Island!.Reach + MostShallows + 1;
+            for (int k = -out_; k <= out_; k += 3)
+                foreach ((int x, int y) in new[] { (k, -out_), (k, out_), (-out_, k), (out_, k) })
+                    if (!Tiles.NoFooting(ChunkGen.Tile(plan, x, y).Ground)) Check.Fail($"Seed {seed}: no feet stand at ({x}, {y}), {MostShallows + 1} tiles past the last of the land.");
+            Check.That(Reach(plan) < 2400, $"Seed {seed}: so generation never makes a chunk past {Reach(plan):0} tiles from the centre.");
+        }
     }
 
     [Test]
@@ -99,7 +109,7 @@ public static class WorldWalkTests
         Plan plan = s.Generation.Plan!;
         // The way is found with a plan of its own, so that the session's plots are planned as the walk comes to them.
         (List<(int X, int Y)> way, (int X, int Y) seal, List<Laid> visits) = Route(new Plan(plan.Seed));
-        Check.That(way.Count > 300, $"There is a way on foot from the start through a gate to a shrine, a barrow and a warren of the ring and on to the great wall ({way.Count} tiles).");
+        Check.That(way.Count > 300, $"There is a way on foot from the start through a gate to a shrine, a barrow and a warren round home and on down into the sea ({way.Count} tiles).");
         Check.Equal(4, visits.Select(l => l.Kind).Distinct().Count(), $"It goes into a structure of every kind ({string.Join(", ", visits.Select(l => plan.Structures.All[l.Kind].Kind.Name))}).");
 
         var ticks = new List<double>();
@@ -172,13 +182,12 @@ public static class WorldWalkTests
             }
         }
 
-        // Out: by a shrine and through a gate, then over the ring by its structures to the great wall.
+        // Out: by a shrine and through a gate, then over the island by the structures round home and down to the sea.
         foreach ((int x, int y) in way) To(x, y);
-        Check.That(new[] { "hollows", "rimstone", "mossdeep", "cinderways" }.All(b => biomes.Contains(plan.Rules.IndexOf(b))),
+        Check.That(new[] { "hollows", "rimstone", "mossdeep", "cinderways", "strand", "shallows" }.All(b => biomes.Contains(plan.Rules.IndexOf(b))),
             $"The walk went through every biome that has ground or a band to cross ({biomes.Count}).");
         (int fx, int fy) = way[^1];
-        Check.That(new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => s.World.GetTile(TileLayer.Wall, fx + d.Item1, fy + d.Item2) == Tiles.DeeprockWall),
-            $"It ends beside the great wall's face ({fx}, {fy}).");
+        Check.That(s.World.GetTile(TileLayer.Ground, fx, fy) == Tiles.SeaShallows, $"It ends in the sea's shallows ({fx}, {fy}).");
         Unchanged(s, "At the far end");
         double farthest = s.Generation.Farthest;
         SaveResult far = saving.SaveNow();
@@ -217,7 +226,7 @@ public static class WorldWalkTests
         Check.That(plotsPlanned >= 50, $"The walk planned the plots it came to as it went ({plotsPlanned}).");
         Check.That(mostPlots <= Generation.PlotsPerTick, $"No tick planned more than {Generation.PlotsPerTick} plots ({mostPlots}).");
         Check.That(mostLoaded <= (2 * Keeping.Loaded + 1) * (2 * Keeping.Loaded + 1), $"The world held the ring round the player and no more ({mostLoaded} chunks).");
-        Check.That(farthest <= Reach(WorldTables.Game), $"Generation never made a chunk past {Reach(WorldTables.Game):0} tiles from the centre ({farthest:0.0}).");
+        Check.That(farthest <= Reach(plan), $"Generation never made a chunk past {Reach(plan):0} tiles from the centre ({farthest:0.0}).");
         // And the counter counts: standing at the far end, chunks were made at least Generation.Around chunks further
         // out, along the axis the end is furthest along (the review of milestone 12, M3).
         double end = Math.Sqrt((double)fx * fx + (double)fy * fy);
