@@ -370,6 +370,7 @@ public static class MannerTests
                     }, 3);
                     if (play.Player.Health < had) { if (late) aside++; else walked++; }
                 }
+            Console.WriteLine($"    {it.ToLowerInvariant()} meets {walked} of {tries} who only walk on, and {aside} who step aside");
             Check.That(walked is > tries / 20 and < tries * 7 / 10, $"{it} meets some of those who only walk on, and misses others ({walked} of {tries}).");
             Check.That(aside <= tries / 20, $"{it} misses whoever steps aside once it has made up its mind ({aside} of {tries} met).");
         }

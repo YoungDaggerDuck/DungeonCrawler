@@ -86,4 +86,4 @@
   - the owner, of the first film: "a little bit of a long window where none of them try to attack ... should be easier for them to trigger"; measured (`HowLongItIsQuiet`): five platebacks round somebody who walks about, up to 7.7 s; the one whose turn it was ran after them while nearer ones waited, a hit put any of them off, and they gave
     ground to whoever walked at them. Now 0.9 s nine times in ten. And "some weapons can cancel attack buffers": the frying pan does, with stars; it had never been seen in the hand, and is now
   - found by the older tests: a dozen counted on a creature walking straight up to the player; the friends' arrows went where their mark had been
-- [ ] sub-step 3 (the rest): ten worlds from the game; the walk filmed; the pull request
+- [x] sub-step 3 (the rest): ten worlds from the game (`docs/shots/m23/ten-islands.png`: ten seeds, each as `--overview` paints it), the walk from home to the sea filmed (`IslandFilmTests`), the pull request

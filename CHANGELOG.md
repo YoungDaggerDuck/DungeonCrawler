@@ -4,7 +4,7 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
-### Milestone 23: the island and its coast (in progress)
+### Milestone 23: the island and its coast
 
 - A world is an island in a sea (decision 0160): past the rimstone the land goes on for about a thousand tiles each way, to a shore the seed makes: bays, capes, a few deep cuts. Mossdeep and the Cinderways share it to either side of a border that goes by
   home and wanders, with pockets of one in the other. The great wall is gone. Everything there was is on it; what a world has a set number of stands near home as before.
@@ -23,10 +23,10 @@ What each change added, newest first. Kept up to date with each change.
 - Grottos (decision 0169): small rooms of sand in the rock behind a beach, with the day falling in through the roof, a pool or old casks, and a chest at the back. One in six has its mouth blocked by fallen rock. `/go grotto`. Generation 205.
 - Gulls and crabs live on the shore (decision 0168): gulls sit on the rocks, walk the wet sand, cry, and hang over the water in slow circles with their shadows under them; they are off when somebody walks up. Crabs run about on the sand, sideways, and out of one's way.
 - The backs (decision 0170, the owner's choice): the mossback drawn anew as a sculpture, and three more beasts of Mossdeep with it, each under a shell of its land and each with a habit: the stoneback lies there as a mossy stone until somebody is beside it; platebacks are small and quick and come by twos and threes; the hornback lowers its
+  horn and charges, and is missed by whoever steps aside. The Cinderways have the same four in black stone and fire: cinderback, slagback, emberback, and the scorchback, which leaves the ground burning where it has run. They walk with their whole body, their colours still on it. Four new sounds.
 - How they fight (decision 0171): every beast and every slime has a way of its own. They go round the player, stand and look, only pretend, give ground, spring aside and strike back; they take turns, come from every side and no longer lie in a heap; a bite is a short run, whichever way the player stands. A stoneback shuts itself up and bursts open, a pack of platebacks scatters as one of them falls, a hornback that has missed wheels round, a puddle slime slinks off to lie in wait again. Once one has begun to make ready it strikes, hit or miss; a frying pan knocks that out of it, and stars go round over its head.
 - The slimes have no dark ring round them any more, and the backs roll less as they walk.
 - A chest opens with the camera where it is: its window at the head of the screen, the bag at the foot.
-  horn and charges, and is missed by whoever steps aside. The Cinderways have the same four in black stone and fire: cinderback, slagback, emberback, and the scorchback, which leaves the ground burning where it has run. They walk with their whole body, their colours still on it. Four new sounds.
 - Waves break on what stands in the sea (decision 0167, the owner's asking): on rocks, crags and walls, along their own outline and where they are seen to stand in the water. A wave is seen to rise before the rock it is on its way to. The water is thrown up from that edge and falls back as drops, white water
   runs back out from it and opens into lace, a ring goes out to sea, foam trails in behind, and behind it is calm: a line of foam bends round both sides and closes. Whoever stands in the shallows is splashed too, but not in the lee of a rock.
   A wave that strikes near the player is heard. Away from rocks the shore is as it was.
