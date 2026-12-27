@@ -1,5 +1,5 @@
 # What the sea brings and what lies hidden at it (milestone 23, step 1; the owner, 27 December 2026, of the coast: "love the rocks and pickets of sand etc. Maybe some chests and other cool finds too!"): a chest half in the
-# sand, shut and open, a cask, a letter in a bottle, the cross where something is buried, an oyster and its pearl, a great shell, a net with its glass floats, an old boat, an anchor, a trunk the sea has bleached, a crab and
+# sand, shut and open, a cask, a letter in a bottle, the cross where something is buried, a clam and its pearl, a great shell, a net with its glass floats, an old boat, an anchor, a trunk the sea has bleached, a crab and
 # the gulls. Mock-ups, for the owner to choose from: what stands is built of cubes (block.py), what grew or lives is one skin (solid.py), all of it seen as the game sees (docs/art/view.md), in the light of the coast.
 #
 #   python3 tools/mockups/finds.py <out folder>       writes finds-on-the-beach.png (on the game's own beach, stages/beach.png: a frame of the game with no interface, seed 1 at -105, 1000) and finds-close-by.png
@@ -11,7 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
-from block import F, Vox, mix, wood  # noqa: E402
+from block import EAST, F, SOUTH, Vox, mix, wood  # noqa: E402
 from brush import field, specks  # noqa: E402
 from folk import BRASS, IRON, LEATHER, OAKEN, WALNUT  # noqa: E402
 from kit import Sheet, ramp  # noqa: E402
@@ -89,17 +89,34 @@ def cask():
     drift(v, -6.5, -1.0, 5.0, 4.0, 3.0, 4); drift(v, 5.5, 0.2, 5.6, 2.6, 2.0, 5); return made(v)
 
 
+# The bottle, pixel by pixel: the first one, which the owner liked ("Bottle perfect!"), its end made round.
+BOTTLE_TONES = {'a': '#0f4a4a', 'b': '#58372f', 'c': '#1a6c68', 'd': '#9a6545', 'e': '#2a938a', 'f': '#6f9a80', 'g': '#ba8356', 'h': '#48b8a8', 'i': '#9db894', 'j': '#d6a673', 'k': '#7fdac6', 'l': '#c6d0a8', 'm': '#eecb9d', 'n': '#e2dfbc', 'o': '#bdf3e2', 'p': '#f4edd0', 'q': '#fff9e4', 'r': '#f4fff8'}
+BOTTLE = ["..........kkkek.....okjg",
+   "......kokkrooekhc.heohmg",
+   "....kkrrkrrokekhckkeohmd",
+   "..korrrokkklkekhcccaohbb",
+   ".kokkkkkkphhhcccaccaeeb.",
+   ".okhnllffiiihcccaa..e...",
+   "kkhcqqffffeheccca.......",
+   "khecefffffffeaca........",
+   "hhecpfeefficcaa.........",
+   ".heccfficccaaa..........",
+   "..eccccaaaa.............",
+   "....aaaa................",]
+
+
+BOTTLE_SHADE = [(2, 15, 18), (3, 6, 19), (3, 23, 27), (4, 3, 28), (5, 2, 28), (6, 2, 28), (7, 2, 26), (8, 2, 20), (9, 3, 19), (10, 4, 17), (11, 5, 9)]            # rows of its shadow: which, from where, to where
+
+
 def bottle():
-    """3. A letter in a bottle, lying in the sand: green glass, one sees through it to the roll of paper in it, a shoulder, a neck, a cork."""
-    v = Vox(34, 20, 14, front=6); up = lambda x: 3.6 + 0.10 * (x + 9); yy = lambda x: -3.2 - 0.16 * (x + 9)
-    def rod(x0, x1, r0, r1=None): k = np.clip((v.X - x0) / max(1e-6, x1 - x0), 0, 1); r = r0 + ((r0 if r1 is None else r1) - r0) * k; return (v.X > x0) & (v.X < x1) & (((v.Y - yy(v.X)) / (r * 0.80)) ** 2 + ((v.Z - up(v.X)) / (r * 0.80)) ** 2 < 1)
-    round_ = lambda x, y, z, top: -1.0 + 1.0 * np.clip((-(y - yy(x)) + (z - up(x))) / 5.0, -1, 1)                    # glass: darkest low down on its near side, and one long light along its back
-    v.add(rod(-9.5, 3.0, 4.6), GLASS, soft=1.0, tone=round_, edge=0.0); v.add(rod(3.0, 6.0, 4.6, 2.0), GLASS, soft=1.0, tone=round_, edge=0.0); v.add(rod(6.0, 10.4, 1.9), GLASS, soft=1.0, tone=round_, edge=0.0); v.add(rod(9.4, 10.8, 2.6), GLASS, soft=0.8, tone=0.6, edge=0.0)
-    v.add(rod(10.8, 13.2, 1.9), LEATHER, soft=0.6, tone=1.0)
-    paper = (v.X > -7.4) & (v.X < 1.4) & (np.abs((v.Y - yy(v.X)) - (v.Z - up(v.X)) - 0.6) < 2.5); skin = rod(-9.5, 3.0, 4.6) & ~rod(-9.5, 3.0, 3.4)
-    v.add(skin & paper, ramp("#6f9a80", "#9db894", "#c6d0a8", "#e2dfbc", "#f4edd0", "#fff9e4", "#ffffff"), soft=1.0, tone=0.1, tex=lambda x, y, z, top: np.where(np.abs(x + 3.0) < 0.9, -9.0, np.where(np.abs((y - yy(x)) - (z - up(x)) - 2.2) < 0.7, -1.2, 0)), edge=0.0)
-    v.add(skin & (v.X > -8.4) & (v.X < 2.2) & (np.abs((v.Y - yy(v.X)) - (v.Z - up(v.X)) + 3.4) < 0.75), GLASS, soft=0.5, tone=3.4, edge=0.0)
-    drift(v, -9.0, 1.2, 5.0, 2.8, 1.8, 6); drift(v, 1.5, 1.6, 6.5, 2.2, 1.0, 7); return made(v)
+    """3. A letter in a bottle, lying in the sand, its round end sunk in it: green glass, one sees through it to the roll of paper in it, a shoulder, a neck, a cork."""
+    s = Sheet(28, 16, 11, 11); s.on[:] = False
+    for j, r in enumerate(BOTTLE):
+        for i, c in enumerate(r):
+            if c != ".": v = BOTTLE_TONES[c]; s.on[j, i] = True; s.rgb[j, i] = [int(v[1 + 2 * k:3 + 2 * k], 16) for k in range(3)]
+    s.cast = np.zeros((26, 42), bool)
+    for y, x0, x1 in BOTTLE_SHADE: s.cast[y, x0:x1] = True
+    s.heaps = [(-7.5, -0.4, 7.5, 3.6, 3.6, 6), (1.0, 0.6, 8.0, 2.6, 2.0, 7)]; return s
 
 
 def cross(dug=False):
@@ -114,16 +131,69 @@ def cross(dug=False):
     return made(v)
 
 
-def oyster(open_=True):
-    """5. An oyster on the bed of the shallows: shut it is a grey thing one goes by; open it shows a pearl."""
-    v = Vox(28, 20, 20, front=6); dark = ramp("#343a48", "#4a5262", "#646d7a", "#828b94", "#a2abae", "#c4cac8", "#e4e8e0"); rib = lambda x, y, z, top: np.where(np.mod(np.hypot(x, (y + 9) * 1.2) * 0.9, 2.0) < 0.8, -0.9, 0.2)
-    v.add(v.ball(0, -4.4, 0.6, 9.0, 5.6, 2.8) & (v.Z > 0), dark, soft=0.9, tone=0.2, tex=rib)
-    if open_:
-        v.add(v.ball(0, -4.2, 2.4, 7.4, 4.4, 1.5), PEARL, soft=0.9, tone=-1.4); v.add(v.ball(0.2, -4.6, 2.7, 6.0, 3.5, 1.3), ramp("#3c3450", "#4e4666", "#665c80", "#80759a", "#9c92b2", "#bab0c8", "#dcd4e2"), soft=0.9, tone=-1.0)
-        up = ((v.X / 8.8) ** 2 + ((v.Z - 6.4) / 6.0) ** 2 < 1) & (v.Z > 1.0); y = -9.0 - 0.30 * (v.Z - 2); v.add(up & (v.Y < y) & (v.Y > y - 1.7), dark, soft=0.6, tone=0.2, tex=rib); v.add(((v.X / 7.5) ** 2 + ((v.Z - 6.2) / 4.9) ** 2 < 1) & (v.Z > 1.6) & (np.abs(v.Y - y - 0.4) < 0.8), PEARL, soft=0.4, tone=-1.0, tex=lambda x, y, z, top: 0.7 * np.sin(z * 1.3 + 0.12 * x * x))
-        v.add(ball(v, 0.2, -3.6, 5.0, 2.7), ramp("#a87f94", "#cfa6b2", "#ecccd0", "#fae8e6", "#fffaf6", "#ffffff", "#ffffff"), soft=1.0, tone=0.5, edge=0.0)
-    else: v.add(v.ball(0, -4.8, 2.6, 9.0, 5.4, 2.6), dark, soft=0.9, tone=0.5, tex=rib)
-    return made(v)
+P0 = ramp("#8580c4", "#a89fe0", "#ccbcf2", "#eed4f2", "#ffeaf0", "#fffaf4", "#ffffff"); P1 = ramp("#6aa6c8", "#8accd6", "#b0eadf", "#d2fbe8", "#ecfff2", "#fbfff8", "#ffffff"); P2 = ramp("#bf78b2", "#e098c4", "#f8b6d2", "#ffd0dc", "#ffe6e8", "#fff8f4", "#ffffff")
+# The colours of the two the owner chose (27 December 2026: "Clam a and c good"): coral, and violet with a sea-blue lip.
+LOOKS = dict(
+  coral = dict(outer=ramp("#5e2342","#8c3550","#bb4f58","#e07560","#f49c78","#ffc6a0","#fff0dc"), band=ramp("#7a3a4e","#a85a5e","#d68672","#f2b092","#fdd3b4","#ffeed8","#ffffff"), a=ramp("#8a4a78","#b8688c","#e092a4","#f8bcbc","#ffdcd2","#fff4e8","#ffffff"), b=ramp("#9a6a94","#c890ae","#ecb8c4","#fddad6","#fff0e6","#fffbf4","#ffffff"), c=ramp("#7a78a8","#a49cc8","#cec4e0","#ece2ee","#fcf4f4","#ffffff","#ffffff"), lip=ramp("#4a1a48","#742a62","#a4407c","#d05e92","#f08cac","#ffc4cc","#fff0ea"), bed=ramp("#3e1840","#5e2658","#86386e","#b05484","#d87c9c","#f6b0b8","#ffe0d8"), glow=(255,214,226)),
+  royal = dict(outer=ramp("#2a2356","#40357c","#5f4ea4","#8570c6","#b098e0","#d8c6f2","#f8f0ff"), band=ramp("#46307e","#6644a0","#8e62c0","#b88ad8","#dcb4ea","#f4dcf6","#ffffff"), a=ramp("#6a3f8e","#9a5cac","#c886c4","#eab2d6","#fbd6e4","#fff0f0","#ffffff"), b=ramp("#7a62ac","#a288cc","#cab2e4","#e8d6f2","#f8eef8","#ffffff","#ffffff"), c=ramp("#5a7cb4","#80a8d2","#a8d0e6","#d0eef2","#eefcf8","#ffffff","#ffffff"), lip=ramp("#13407a","#1c66a6","#2a94c4","#4cc2d8","#86e6e2","#c6fcee","#ffffff"), bed=ramp("#2c1c5a","#442c7c","#66429c","#9062b8","#bc8cd2","#e4bee8","#fcecfa"), glow=(214,198,255)),
+)
+def clam(look='coral', open_=1.0, pearl=True, A=12.4, B=6.6, ribs=7, hz=6.2, deep=5.0, lip=True, at=0.94, thick=0.70, both=True, lift=0.15, from_=0.9, upfrom=5.2):
+    """5. A clam in the shallows. Its two shells are ribbed fans, their rims scalloped and banded; within, mother-of-pearl; a soft lip along each rim, a dark soft bed, and the pearl on it. `open_` from 0, shut, to 1."""
+    K = LOOKS[look]; hy = -2.0 * B - 0.4; al = math.radians(2 + 96 * open_); ca, sa = math.cos(al), math.sin(al); step = math.pi * 0.96 / ribs
+    def fan(x, y, k=1.0):
+        th = np.arctan2(x / A, (y + 0.9) / (2 * B)); wave = np.cos(2 * math.pi * th / step); r = np.hypot(x / A, (y - B) / B) / (1 + 0.062 * wave * np.clip((y + 1) / B, 0, 1)); return r, wave, k * deep * np.sqrt(np.clip(1 - r * r, 0, 1)) + 0.42 * wave * np.clip(r * 1.6 - 0.3, 0, 1), th
+    def shell(x, y, z, k=1.0, t=0.62): r, w, d, th = fan(x, y, k); return np.maximum((np.abs(z + d) - t) * 0.5, (r - 1) * B * 0.9)
+    def turned(x, y, z): b, c = y - hy, z - hz; return x, b * ca + c * sa, -(-b * sa + c * ca)
+    r0 = 3.9; cy, cz = hy + B * 1.06, hz + 0.9
+    lower = lambda x, y, z: shell(x, y - hy, z - hz); upper = lambda x, y, z: shell(*turned(x, y, z), 0.72)
+    def lipped(x, y, z): r, w, d, th = fan(x, y); q = lift + 0.28 * w; return np.maximum(np.hypot((r - at) * B * 1.15, z - q) - thick * np.clip(0.55 + 0.12 * y, 0.55, 1.0), -(y - from_))         # along a shell's rim, just inside its edge, rising and falling with the ribs
+    def lip_(x, y, z): return lipped(x, y - hy, z - hz)
+    def lip2(x, y, z): X, Y, Z = turned(x, y, z); return np.maximum(lipped(X, Y, Z - 0.1) + 0.12, -(Y - upfrom))
+    def bed(x, y, z): r, w, d, th = fan(x, y - hy); return np.maximum((z - (hz - 1.5 + 0.5 * np.sin(x * 0.9 + 1) * np.sin(y * 1.1))) * 0.8, (r - 0.90) * B)
+    ball_ = lambda x, y, z: So.egg((x, y, z), (0, cy, cz), (r0, r0 * 0.72, r0 * 0.74))
+    parts = [lower, upper] + ([bed] if open_ > 0.12 else []) + ([lip_] if lip and open_ > 0.12 else []) + ([lip2] if lip and both and open_ > 0.30 else []) + ([ball_] if pearl and open_ > 0.12 else []); nb = 2 if open_ > 0.12 else 9; nl = 3 if lip and open_ > 0.12 else 9; np_ = len(parts) - 1 if pearl and open_ > 0.12 else 99; nu = 4 if lip and both and open_ > 0.30 else 98
+    def skin(x, y, z):
+        d = parts[0](x, y, z)
+        for f in parts[1:]: d = np.minimum(d, f(x, y, z))
+        return d
+    def dress(x, y, z, n):
+        k = np.argmin(np.stack([f(x, y, z) for f in parts]), 0); tone = np.zeros(x.shape); which = np.zeros(x.shape, int); near = np.exp(-(((x) / 7.5) ** 2 + ((y - cy) / 6.0) ** 2 + ((z - cz) / 7.5) ** 2)) if np_ < 99 else 0 * x
+        for q, (X, Y, Z) in enumerate(((x, y - hy, z - hz), turned(x, y, z))):
+            r, w, d, th = fan(X, Y, 0.72 if q else 1.0); inn = Z + d > 0.0; m = k == q; edge = r > 0.92
+            v = Y / (2 * B) + 0.16 * (X / A) ** 2 + 0.04 * w                                              # from the hinge out: rose, then paler, then a cool sheen before the rim
+            which = np.where(m & inn, np.where(v < 0.36, 2, np.where(v < 0.74, 3, 4)), which); tone = np.where(m & inn, (0.30 if q else -0.6) + np.where(w > -0.1, 0.55, -0.75) * np.clip(Y / 5.0, 0, 1) - 0.7 * (Y < 2.2) + 1.0 * near, tone)
+            ring = np.mod(r * 5.2 + 0.35, 1.0) < 0.36; which = np.where(m & ~inn, np.where(ring, 1, 0), which); tone = np.where(m & ~inn, 0.95 * w + (-0.25 if q else 0.75), tone); which = np.where(m & edge, 1, which); tone = np.where(m & edge, 0.95 + 0.6 * w, tone)
+        m = k == nb; which = np.where(m, 6, which); tone = np.where(m, -0.55 + 1.6 * near, tone)
+        m = (k == nl) | (k == nu); a = np.arctan2(x / A, (y - hy - B) / B); which = np.where(m, 5, which); tone = np.where(m, np.where((k == nl) & (np.mod(a * 3.4 + 40.4, 1.0) < 0.24), 2.0, 0.25), tone)
+        if np_ < 99:
+            m = k == np_; u, q = x / r0, ((y - cy) - (z - cz)) / (r0 * 1.03); d = np.hypot(u, q)
+            which = np.where(m, np.where((u > 0.10) & (q > 0.02) & (d > 0.52), 8, np.where((u < 0.05) & (q > 0.22) & (d > 0.46), 9, 7)), which)
+            tone = np.where(m, 0.70 + 0.8 * (np.hypot(u + 0.22, q + 0.26) < 0.52) + 2.6 * (np.hypot(u + 0.32, q + 0.36) < 0.25) - 1.25 * np.clip((d - 0.66) / 0.34, 0, 1), tone)
+        return tone, which
+    s = So.seen(skin, 34, 22, 8, 28, [K['outer'], K['band'], K['a'], K['b'], K['c'], K['lip'], K['bed'], P0, P1, P2], dress, fine=6, base=1.3, sun=2.6, fill=1.5, close=0.75)
+    s.heaps = []; s.pearl = (0.0, cy - cz) if np_ < 99 else None; s.r0 = r0; s.glow_tone = K['glow']; return s
+
+
+SPARKS=(((255,255,255),(255,150,214)),((255,255,255),(255,214,96)),((255,255,255),(150,240,255)),((255,255,255),(206,160,255)))
+def star(img,x,y,n,core,arm,much):
+    x,y=int(round(x)),int(round(y))
+    for d in range(-n,n+1):
+        if d==0: continue
+        k=much*(1-(abs(d)-1)/max(n,1)*0.75)
+        for i,j in ((x+d,y),(x,y+d)): img[j,i]=img[j,i]*(1-k)+np.array(arm,F)*k
+    img[y,x]=img[y,x]*(1-much)+np.array(core,F)*much
+def lit(img, s, x, y, t, much):
+    if s.pearl is None or much<=0: return
+    px,py=x+s.pearl[0]-0.5,y+s.pearl[1]; h,w=img.shape[:2]; gy,gx=np.mgrid[0:h,0:w].astype(F); d=np.hypot(gx-px,(gy-py)*1.1); tone=np.array(s.glow_tone,F); beat=0.5+0.5*math.sin(t*2.4)
+    body=np.zeros((h,w),bool); jj,ii=np.nonzero(s.on); body[jj+y-s.oy,ii+x-s.ox]=True
+    # its light in the shell: what is near it is lighter as it breathes; and on the water, a soft pool of its own colour with a brighter ring that goes out from it
+    k=np.clip(1-d/13,0,1)**1.3*(0.16+0.20*beat)*much*body*(d>4.4); img+=(255-img)*np.round(k*10)[...,None]/10*0.8
+    k=np.clip(1-d/25,0,1)**1.2*(0.40+0.14*beat)*much*(~body); img+=(np.minimum(tone*1.0,255)-img)*(np.round(k*9)/9)[...,None]
+    u=(t*0.42)%1.0; r=8+20*u; ring=(np.abs(d-r)<0.75)*(1-u)**1.2*0.55*much*(~body); img+=(255-img)*ring[...,None]
+    star(img,px-1.4,py-1.6,2+(beat>0.72)+(beat>0.94),(255,255,255),(255,255,255),(0.45+0.5*beat)*much)
+    for n in range(8):
+        u=(t*0.26+n*0.125)%1.0; a=n*2.4+0.7; i,j=px+math.sin(a+u*2.4)*(7+11*u),py-3-24*u; m=min(1,2.2*math.sin(math.pi*u))*much; core,arm=SPARKS[n%4]
+        if m>0.15: star(img,i,j,(2 if n%3==0 else 1) if 0.18<u<0.75 else 0,core,arm,m)
 
 
 def conch():
@@ -178,14 +248,62 @@ def boat():
     return made(v)
 
 
+# The anchor, pixel by pixel: ring, stock, shank and rope as first drawn, both its arms and their barbed palms new (the owner, 27 December 2026: "New anchor B firm!").
+ANCHOR_TONES = {'a': '#3a1f22', 'b': '#5a2d28', 'c': '#22523f', 'd': '#54402f', 'e': '#7e3f2d', 'f': '#32704b', 'g': '#5e524c', 'h': '#735a40', 'i': '#a35735', 'j': '#4b8f55', 'k': '#7d6f64', 'l': '#937653', 'm': '#c47844', 'n': '#9c8d7d', 'o': '#b1946b', 'p': '#de9d62', 'q': '#a6cf80', 'r': '#b9aa96', 's': '#cbb188', 't': '#d3c6ae', 'u': '#f2c690', 'v': '#e9dfc9', 'w': '#f3e6c8'}
+ANCHOR = [
+    "..................p................",
+    "...............uiipii..............",
+    "...............eeeeeie.............",
+    "..............uea..eee.............",
+    "..............ee....ee.............",
+    "..............ee.....i.............",
+    "..............eiim..ue.............",
+    "...............iiiiiaa.............",
+    "...............ieooea.....vn.......",
+    "...............uiso...tttttnt......",
+    "...............mieoorttttttnn......",
+    "...............meellrttvvtnnn......",
+    "............ttveeenhhttrrrggg......",
+    "........vrvttttrirkookkkkkg........",
+    ".....ttvvrvtvvvrerkkoog............",
+    ".....vvtvrrrrrrrnkggll.............",
+    ".....vvtrrrnnnnni....oo............",
+    ".....rrrgkkkgemmb....ol............",
+    ".....nkkg....mmib....sl............",
+    ".............miia....sl............",
+    "m...........pmie.....sh............",
+    "mii.........pmib.....od............",
+    "mmii........pmeb.....o.............",
+    "mmiii......pmiea....so.............",
+    "mmmiiii....pmiea....sl.............",
+    "mmebbbbee..pmeb.....ol.............",
+    "mmaaaa.....meeb.....sl.............",
+    "miaa......mmeea.....slmmmpi........",
+    ".iaee.....mieea...imllmmmea........",
+    ".eiie.....mifb.....eelhmba.........",
+    ".iiieee...miqb......elhaaa.........",
+    "..eeiiei.mmijb.......llaa..........",
+    "...eeiiiieiijc.....mmmlha..........",
+    "....eeiiimmmccbmmmmmmihh...........",
+    ".....eeemmmmiebmmmmibihhh..........",
+    "......eeimiiebaieebaaa.sh....wwsl..",
+    "........iieebaabbaaa...sl....ddssoh",
+    ".........ebbaaaaa......loo.....hhsh",
+    "...........aa...........hhh......sh",
+    ".........................oho.....dd",
+    "..........................dhh.ooodd",
+    "...........................ohsssdd.",
+    "............................ddddd..",
+]
+
+
 def anchor():
-    """9. An anchor left standing in the sand, rusted, a bit of rope still on its ring."""
-    v = Vox(52, 28, 42, front=8); rust = lambda x, y, z, top: 1.3 * (field(x + 50, y - z + 80, 3.4, 4) - 0.5); v.add(v.tube([(-3.0, -5, 0, 2.3), (4.4, -7.6, 26, 1.8)]), RUST, soft=0.8, tone=0.2, tex=rust)
-    v.add(v.tube([(-2.6, -5, 1.6, 2.4), (-7.0, -4.2, 2.2, 2.2), (-11.6, -3.4, 5.2, 1.9), (-14.2, -3.0, 10.4, 1.4)]), RUST, soft=0.8, tone=0.3, tex=rust)
-    q = (v.X + 13.4) * 0.92 + (v.Z - 9.4) * 0.30; t = (v.Z - 5.2) / 8.6; v.add((np.abs(v.Y + 2.2) < 1.0) & (np.abs(q) < 3.9 * np.clip(1 - np.abs(t - 0.36) * 1.55, 0, 1)) & (t > 0) & (t < 1), RUST, tone=0.7, tex=rust)
-    v.add(v.tube([(-6.6, -3.4, 22.4), (14.4, -11.8, 20.0)], 1.9), BLEACH, soft=0.6, tone=0.2, tex=lambda x, y, z, top: np.where(np.mod(x + 40, 9) < 1.0, -1.2, 0)); ring = [(5.2 + 3.3 * math.cos(a), -7.8, 29.6 + 3.3 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 17)]; v.add(v.tube(ring, 1.0), RUST, soft=0.6, tone=0.7)
-    v.add(v.tube([(5.2, -7.0, 26.4), (9.0, -5.4, 20), (8.0, -3.8, 11), (11.6, -1.6, 3), (16, 0.6, 0.9), (20.5, -0.5, 0.9), (21, -4.5, 0.9), (17, -5.6, 0.9)], 1.0), ROPE, soft=0.6, tone=0.5)
-    strands(v, [[(-1.0, -4.2, 9), (0.4, -3.4, 5), (1.0, -2.4, 0.8)]]); drift(v, -1, -1.6, 8.5, 4.6, 3.0, 5); drift(v, 7, -1.0, 6, 3, 1.4, 6); return made(v)
+    """9. An anchor that stands in the sand on its crown, both its arms up: rusted iron, a stock of wood the sea has bleached, a bit of rope still on its ring."""
+    s = Sheet(len(ANCHOR[0]), len(ANCHOR), 13, 37); s.on[:] = False
+    for j, r in enumerate(ANCHOR):
+        for i, c in enumerate(r):
+            if c != ".": v = ANCHOR_TONES[c]; s.on[j, i] = True; s.rgb[j, i] = [int(v[1 + 2 * k:3 + 2 * k], 16) for k in range(3)]
+    s.cast = upright(s, s.oy - 2); s.lies = s.on & (np.arange(len(ANCHOR))[:, None] >= 34) & (np.arange(len(ANCHOR[0]))[None] >= 22); s.heaps = [(-1.4, -0.2, 10.5, 4.2, 4.2, 5), (7.0, 0.0, 6.0, 3.0, 2.6, 6)]; return s
 
 
 def driftwood(seed=0):
@@ -248,28 +366,68 @@ def gull_flying(heading=0, beat=0.15, glide=False):
 
 # ------------------------------------------------------------------------------------------------------------ setting them down
 
-def heaped(img, x, y, heaps, front):
-    """The sand blown up against a thing whose foot is at (x, y): the ground's own colours, raised, light toward the sun and dark away from it. Behind the thing first, before it once it is drawn."""
-    if not heaps: return
-    x0, x1 = int(min(a - r for a, _, r, _, _, _ in heaps)) - 2, int(max(a + r for a, _, r, _, _, _ in heaps)) + 3; y0, y1 = int(min(b - r for _, b, _, r, _, _ in heaps)) - 2, int(max(b + r for _, b, _, r, _, _ in heaps)) + 3
-    gy, gx = np.mgrid[y0:y1, x0:x1].astype(F); high = np.zeros(gx.shape, F)
-    for (a, b, rx, ry, h, seed) in heaps: d = np.clip(1 - ((gx - a) / rx) ** 2 - ((gy - b) / ry) ** 2 - 0.5 * (field(gx + 60, gy + 60, 4.0, 40 + seed) - 0.5), 0, 1); high = np.maximum(high, h * d ** 0.8)
-    sx, sy = np.gradient(high, axis=1), np.gradient(high, axis=0); lit = np.clip(-(sx * 0.62 + sy * 0.42), -1, 1); k = 1 + np.select([lit > 0.42, lit > 0.12, lit < -0.42, lit < -0.12], [0.055, 0.03, -0.17, -0.09], 0.0); base = img.copy()
-    for j in range(high.shape[0]):
-        if (y0 + j > 0) != front: continue
-        for i in np.nonzero(high[j] > 0.30)[0]:
-            c = base[min(max(y + y0 + j, 0), img.shape[0] - 1), min(max(x + x0 + i, 0), img.shape[1] - 1)] * k[j, i]; r = y + y0 + j - int(round(high[j, i]))
-            for q in range(r, y + y0 + j + 1):
-                if 0 <= q < img.shape[0] and 0 <= x + x0 + i < img.shape[1]: img[q, x + x0 + i] = c
+# ------------------------------------------------------------------------------------------------------------ the sand against a thing, and a thing set down
+
+SANDS = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in ("#a98058", "#bc9163", "#cda270", "#dab17d", "#e6c28e", "#f1d5a4")], F)               # the strand's own sand (Palette.Sand), from its troughs to its crests
+IN_SHADE = np.array([0.66, 0.63, 0.72], F)
+
+
+def upright(s, foot):
+    """The shadow of a flat thing that stands up: its own outline laid over on the ground, holes and all. `foot` the row it stands on."""
+    h, w = s.on.shape; H, W = h + int(SOUTH * foot) + 4, w + int(EAST * foot) + 4; c = np.zeros((H, W), bool)
+    for j, i in zip(*np.nonzero(s.on)):
+        z = foot - j
+        if z < 0: c[min(j, H - 1), i] = True; continue
+        for q in (0, 0.34, 0.67): c[min(max(int(round(foot + SOUTH * (z + q) - 0.5)), 0), H - 1), min(max(int(round(i + EAST * (z + q))), 0), W - 1)] = True
+    P = np.pad(c, 1); n = P[:-2, 1:-1].astype(int) + P[2:, 1:-1] + P[1:-1, :-2] + P[1:-1, 2:]; return c | (n >= 3)
+
+
+def heights(heaps, gx, gy):
+    high = np.zeros(gx.shape, F)
+    for (a, b, rx, ry, h, seed) in heaps: high = np.maximum(high, h * np.clip(1 - ((gx - a) / rx) ** 2 - ((gy - b) / ry) ** 2 - 0.55 * (field(gx + 60, gy * 1.4 + 60, 3.6, 40 + seed) - 0.5), 0, 1) ** 0.75)
+    return high
+
+
+def mound(heaps, w, h, ox, oy, front):
+    """The sand of some heaps in the sand's own tones, before a thing (`front`) or behind it, light where it rises toward the sun: a sheet with its origin at (ox, oy)."""
+    s = Sheet(w, h, ox, oy); s.on[:] = False; ys, xs = np.arange(-14, 12).astype(F), (np.arange(w) - ox).astype(F); gx, gy = np.meshgrid(xs, ys); H = heights(heaps, gx, gy)
+    lit = (heights(heaps, gx + 1, gy) - H) * 0.75 + (heights(heaps, gx, gy + 1) - H) * 0.42; T = 3.0 + np.select([lit > 0.70, lit > 0.16, lit < -0.95, lit < -0.42], [1.6, 1.0, -1.6, -1.0], 0.0); T = np.where((np.sin(gy * 2.1 + 0.35 * np.sin(gx * 0.45)) > 0.86) & (np.abs(lit) < 0.3), T - 1, T)
+    for i in range(w):
+        last = None
+        for q, y in enumerate(ys):
+            if (y > 0) != front: continue
+            z = H[q, i]
+            if z < 0.42 or (z < 0.9 and field(xs[i] + 90, y * 2.0 + 90, 1.6, 77) > 0.62): last = None; continue             # (its hem runs out into the sand round it)
+            r, k = int(round(y - z)) + oy, int(np.clip(round(T[q, i]), 0, 5))
+            for rr in range(r if last is None else min(last + 1, r), r + 1):
+                if 0 <= rr < h: s.on[rr, i] = True; s.rgb[rr, i] = SANDS[k]
+            last = r
+        r = np.nonzero(s.on[:, i])[0]                                                                                        # its crest, where it meets the thing, catches the light
+        if front and len(r) and field(np.float32(i * 0.7 + 30), np.float32(9.0), 1.4, 5) > 0.30 and int(np.argmin(np.abs(SANDS - s.rgb[r[0], i]).sum(1))) >= 2: s.rgb[r[0], i] = SANDS[4]
+    return s
+
+
+def dressed(s):
+    """A thing with the sand that lies against it (`heaps`): what of that is behind it (`back`), then itself and what is before it as one picture, and its shadow, which lies on the sand before it too."""
+    pad = 6; w, h = s.on.shape[1] + 2 * pad, s.on.shape[0] + pad; o = Sheet(w, h, s.ox + pad, s.oy); o.on[:] = False; o.on[:s.on.shape[0], pad:pad + s.on.shape[1]] = s.on; o.rgb[:s.on.shape[0], pad:pad + s.on.shape[1]] = s.rgb; o.heaps = []; o.cast = None; o.back = None; c = s.cast
+    if c is not None: o.cast = np.zeros((c.shape[0], c.shape[1] + 2 * pad), bool); o.cast[:, pad:pad + c.shape[1]] = c
+    if not s.heaps: return o
+    f = mound(s.heaps, w, h, o.ox, o.oy, True); o.back = mound(s.heaps, w, h, o.ox, o.oy, False); own = o.on.copy(); lies = np.zeros_like(own)
+    if getattr(s, "lies", None) is not None: lies[:s.on.shape[0], pad:pad + s.on.shape[1]] = s.lies                                                  # (what of it lies on top of that sand: a rope's end)
+    for i in range(w):                                                                                                                              # under the sand nothing is seen
+        r = np.nonzero(f.on[:, i])[0]
+        if len(r): o.on[r[0]:, i] &= lies[r[0]:, i]
+    if o.cast is not None: ch, cw = min(o.cast.shape[0], h), min(o.cast.shape[1], w); sh = np.zeros((h, w), bool); sh[:ch, :cw] = o.cast[:ch, :cw]; q = f.on & sh; f.rgb[q] = np.round(f.rgb[q] * IN_SHADE)
+    q = f.on & ~(lies & own); o.on |= f.on; o.rgb[q] = f.rgb[q]; return o
 
 
 def set_down(img, s, x, y, light=(1.0, 1.0, 1.0), up=0, water=False):
-    """A thing set on the game's own ground with its foot at (x, y): its shadow, the sand against it, itself."""
-    a, b = x - s.ox, y - s.oy - up; h, w = s.on.shape; H, W = img.shape[:2]
-    if s.cast is not None and not water: c = s.cast; j, i = np.nonzero(c); q = (j + b >= 0) & (j + b < H) & (i + a >= 0) & (i + a < W); img[j[q] + b, i[q] + a] *= np.array([0.66, 0.63, 0.72], F)
-    heaped(img, x, y, s.heaps, False); j, i = np.nonzero(s.on); q = (j + b >= 0) & (j + b < H) & (i + a >= 0) & (i + a < W); j, i = j[q], i[q]; c = s.rgb[j, i] * np.array(light, F)
-    img[j + b, i + a] = img[j + b, i + a] * 0.42 + (c * np.array([0.62, 0.86, 0.88], F) + np.array([10, 30, 30], F)) * 0.58 if water else c
-    heaped(img, x, y, s.heaps, True)
+    """A thing set on the game's own ground with its foot at (x, y), as the game does it: the sand behind it, its shadow, itself and the sand before it; or sunk, seen through the water."""
+    o = dressed(s) if not water else s; a, b = x - o.ox, y - o.oy - up; H, W = img.shape[:2]
+    def inside(j, i): q = (j + b >= 0) & (j + b < H) & (i + a >= 0) & (i + a < W); return j[q], i[q]
+    if not water and o.back is not None: j, i = inside(*np.nonzero(o.back.on)); img[j + b, i + a] = o.back.rgb[j, i]
+    if not water and o.cast is not None: j, i = inside(*np.nonzero(o.cast)); img[j + b, i + a] *= IN_SHADE
+    j, i = inside(*np.nonzero(o.on)); c = o.rgb[j, i] * np.array(light, F); img[j + b, i + a] = img[j + b, i + a] * 0.42 + (c * np.array([0.62, 0.86, 0.88], F) + np.array([10, 30, 30], F)) * 0.58 if water else c
 
 
 # ------------------------------------------------------------------------------------------------------------ the two pictures
@@ -287,7 +445,7 @@ def sheets(out):
         set_down(img, g, x, y - up)
     on_sand = [(4, cross(), 232, 54), (10, driftwood(), 198, 98), (7, floats(), 306, 62), (8, boat(), 440, 112), (1, chest(), 262, 104), (9, anchor(), 322, 122), (6, conch(), 210, 146), (2, cask(), 148, 176), (3, bottle(), 88, 196), (11, crab(), 292, 140)]
     for n, s, x, y in sorted(on_sand, key=lambda q: q[3]): set_down(img, s, x, y)
-    set_down(img, oyster(), 190, 272, water=True); set_down(img, chest(), 402, 282, water=True)
+    c = clam("royal"); set_down(img, c, 190, 274); lit(img, c, 190, 274, 0.8, 1.0); set_down(img, clam("coral", 0.0), 98, 246); set_down(img, chest(), 402, 282, water=True)
     set_down(img, gull(), 291, 211); set_down(img, gull(west=True), 392, 160 - 6); set_down(img, gull("pecks"), 176, 198 - 4)
     flying(img, 200, 0.24, 372, 262, 34); flying(img, 160, 0.27, 452, 236, 40)
     K = 3
@@ -312,7 +470,7 @@ def sheets(out):
         (2, "Cask", "Food, ale, torches, arrows.", lambda g: set_down(g, cask(), 48, 44), 0),
         (3, "Letter in a bottle", "Puts a cross on your map.", lambda g: set_down(g, bottle(), 46, 40), 0),
         (4, "The cross", "Dig here: the best chest of all.", lambda g: set_down(g, cross(), 52, 46), 0),
-        (5, "Oyster", "Opens now and then. A pearl.", lambda g: (set_down(g, oyster(False), 28, 42), set_down(g, oyster(), 68, 44)), 1),
+        (5, "Clam", "Opens now and then. A pearl.", lambda g: (set_down(g, clam("coral"), 26, 46), lit(g, clam("coral"), 26, 46, 0.8, 1.0), set_down(g, clam("royal"), 70, 46), lit(g, clam("royal"), 70, 46, 1.6, 1.0)), 1),
         (6, "Great shell", "A horn you can blow.", lambda g: set_down(g, conch(), 46, 42), 0),
         (7, "Net and glass floats", "Lamps for your house, 3 colours.", lambda g: set_down(g, floats(), 46, 44), 0),
         (8, "Old boat", "Parts for a boat of your own.", lambda g: set_down(g, boat(), 49, 47), 0),
