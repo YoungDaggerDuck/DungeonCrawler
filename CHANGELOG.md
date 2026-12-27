@@ -9,7 +9,10 @@ What each change added, newest first. Kept up to date with each change.
 - A world is an island in a sea (decision 0160): past the rimstone the land goes on for about a thousand tiles each way, to a shore the seed makes: bays, capes, a few deep cuts. Mossdeep and the Cinderways share it to either side of a border that goes by
   home and wanders, with pockets of one in the other. The great wall is gone. Everything there was is on it; what a world has a set number of stands near home as before.
 - Its coast (decisions 0160 and 0161): a strand of sand along most of the shore, broad in a bay; rock standing in the sea on capes and rocky stretches, with a pocket of sand here and there; then the sea in six kinds, by the tile: shallows one wades,
-  the shelf, the deep, and three kinds of dark where the world ends. Boards can be laid over the shallows and built on. (The sea is still flat water in its tones: its waves and surf, as the owner chose them, are the next step.)
+  the shelf, the deep, and three kinds of dark where the world ends. Boards can be laid over the shallows and built on.
+- The sea moves (decision 0162), as the owner chose it: clear shallows over pale sand with weed, shells and sea stars on the bed; a wave runs up the sand and back, leaving it wet; lines of foam roll in to the shore, whichever way the shore faces; past
+  the shallows the water goes down in two steps to a bluer shelf with glints and a long swell, and then, kind by kind, to the dark where the world ends. Whoever walks into the shallows wades to the shins, with rings going out, and their steps
+  splash; the surf is heard from well inland. The sea breaks white at the foot of rock and of boards laid in it.
 - `/go strand`, `/go shallows`; `--overview` paints a seed's whole island with its sea. Worlds begun before this version are refused (generation 200).
 - Mended: the Blushgrove's petals in the air no longer drift over a grove or a meadow that happens to lie beside it; every ray of light has its motes, whatever else the window shows.
 

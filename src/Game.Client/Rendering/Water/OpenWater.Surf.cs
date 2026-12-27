@@ -174,10 +174,11 @@ public sealed partial class OpenWater
     }
 
     // Sheets that fit themselves on every side, 256 pixels across: soft chance of two breadths; and the lace of foam, how far a pixel lies from the seam between two cells, in eighths. And the long waves that come in, how they lean.
-    static readonly byte[] Noises = MakeNoise(28, 0x5D1), Broader = MakeNoise(12, 0x5D2), Laces = MakeLace();
-    static readonly float[] Rollers = MakeRollers();
+    // An open sea's waves and foam are of the same sheets (Rendering/Sea/OpenSea.cs).
+    internal static readonly byte[] Noises = MakeNoise(28, 0x5D1), Broader = MakeNoise(12, 0x5D2), Laces = MakeLace();
+    internal static readonly float[] Rollers = MakeRollers();
 
-    static byte[] MakeNoise(int cells, int salt)
+    internal static byte[] MakeNoise(int cells, int salt)
     {
         var sheet = new byte[256 * 256];
         for (int k = 0; k < sheet.Length; k++) sheet[k] = (byte)(255 * Fitted(k % 256, k / 256, cells, 256.0 / cells, salt));

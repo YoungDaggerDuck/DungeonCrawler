@@ -2,6 +2,7 @@
 // their very edge, and a drop now and then. Nothing here decides anything.
 
 using Engine;
+using Game.Art.Terrain;
 using Game.Sim;
 using Game.Worlds;
 
@@ -12,9 +13,31 @@ public sealed partial class Scene
     /// <summary>The waters near the player that move: read by the renderer.</summary>
     public List<OpenWater> Waters { get; } = [];
 
+    /// <summary>The open sea of the world that is shown (decision 0162): kept round the player here, painted by the renderer.</summary>
+    public OpenSea? Sea { get; private set; }
+
     // How far off a water is looked for, and past which it is let go, in tiles across and down; and how many there are at once, the nearest.
     const int WatersFrom = Rings.Ready, WatersTo = Rings.Leaves;
     public const int WatersMost = 12;
+
+    /// <summary>How many rows of whoever stands at a place are under the open sea there, up from their feet: none on dry land nor on boards laid over the water, more the farther in, to the shins (decision 0162).</summary>
+    public int Wades(double x, double y) => Sea is { } sea ? Math.Clamp((int)(sea.Out(x, y - 1) / 3), 0, WadesTo) : 0;
+
+    /// <summary>How deep anybody wades, in rows of their picture; and how much lower they stand for each two of those.</summary>
+    public const int WadesTo = 4;
+
+    World? seaOf;
+
+    // The open sea of the world that is shown, kept round the player: before anybody is put into the frame, since whoever stands in it is seen in it.
+    void KeepSea(GameSession session)
+    {
+        if (seaOf != session.World)
+        {
+            Sea?.Leave();
+            (Sea, seaOf) = (new OpenSea(session.World, TerrainLooks.HomeWater), session.World);
+        }
+        Sea!.Prepare(Num.FloorToInt(PlayerX / World.TS), Num.FloorToInt(PlayerY / World.TS));
+    }
 
     double watersLook;
     readonly Mulberry32 waterChance = new(0x3A7E);

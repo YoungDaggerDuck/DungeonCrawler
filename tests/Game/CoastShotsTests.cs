@@ -1,13 +1,15 @@
-// The island's coast as the window shows it (decisions 0160 and 0161), for the owner to judge and for the lead to look at
-// after any change to it: frames of the game itself at the strand nearest home, waded out to where the shelf begins, and
-// along the shore to where rock stands in the sea. They are saved to build/shots/coast/.
+// The island's coast as the window shows it (decisions 0160 to 0162), for the owner to judge and for the lead to look at after any change to it: frames of the game itself at the strand nearest home, waded out to where the shelf begins,
+// a wave as it comes and goes, the shores that face each way, and the sea from its shore out to the night in one picture. They are saved to build/shots/coast/.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Content;
 using Game.Gen;
+using Game.Rendering;
 using Game.Sim;
 using Game.Worlds;
 
@@ -19,36 +21,183 @@ public static class CoastShotsTests
 
     static (int X, int Y) TileOf(Hands h) => (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
 
+    // A game on a sandy shore of seed 1: the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
+    static Hands OnAShore(ArtLibrary art, int? bearing = null)
+    {
+        var h = new Hands(NewGame.Start(1), art);
+        h.Session.Spawning.Quiet = true;
+        if (bearing is not { } eighths) return h.Say("/go strand").For(2.5);
+        Plan plan = h.Session.Generation.Plan!;
+        int strand = h.Session.Rules.IndexOf("strand");
+        // (A little to either side of the bearing, if rock stands in the sea where it comes to the shore.)
+        for (int aside = 0; aside < 17; aside++)
+        {
+            double turn = eighths * Math.PI / 4 + (aside + 1) / 2 * ((aside & 1) == 0 ? 0.05 : -0.05);
+            (double dx, double dy) = (Math.Cos(turn), Math.Sin(turn));
+            for (int far = 400; far < 1400; far++)
+            {
+                int x = (int)Math.Round(dx * far), y = (int)Math.Round(dy * far);
+                if (plan.Map.At(x, y).Biome != strand || plan.Map.Island!.Beach(x, y) < 5) continue;
+                return h.Say($"/go {x} {y}").For(2.5);
+            }
+        }
+        throw new InvalidOperationException($"No strand lies out from the middle of the island by {eighths} eighths of a turn.");
+    }
+
+    // Wades out from where the player stands to the nearest tile of the shallows that is `far` tiles or more from any land, or has the shelf beside it.
+    static void WadeOut(Hands h, int far)
+    {
+        World world = h.World;
+        bool Deep(int x, int y)
+        {
+            if (world.GetTile(TileLayer.Ground, x, y) != Tiles.SeaShallows) return false;
+            for (int oy = -far; oy <= far; oy++)
+                for (int ox = -far; ox <= far; ox++)
+                    if (world.GetTile(TileLayer.Ground, x + ox, y + oy) is not (Tiles.SeaShallows or Tiles.SeaShelf)) return false;
+            return true;
+        }
+        List<(int X, int Y)>? way = Hands.WayTo(world, TileOf(h), Deep, furthest: 80);
+        Check.That(way != null && h.Follow(way), $"From the shore there is a way on foot {far} tiles out into the shallows.");
+        h.For(0.6);
+    }
+
     [GpuTest]
     public static void TheCoastAsTheWindowShowsIt(Renderer2D renderer)
     {
         var art = new ArtLibrary();
-        var h = new Hands(NewGame.Start(1), art);
-        h.Session.Spawning.Quiet = true;
+        Hands h = OnAShore(art);
         using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
-        h.Say("/go strand").For(2.5);
         World world = h.World;
         (int X, int Y) at = TileOf(h);
         Check.Equal(Tiles.ShoreSand, world.GetTile(TileLayer.Ground, at.X, at.Y), $"/go strand stands the player on the sand, at ({at.X}, {at.Y}).");
         Check.Equal(h.Session.Rules.IndexOf("strand"), h.Session.Felt.At(at.X, at.Y), "Where the strand is felt.");
         PixelCanvas strand = shots.Save("01-on-the-strand", pointer: false);
 
-        // Out into the water, to the nearest tile of the shallows that has the shelf beside it.
+        // Down to the water's edge, and a wave as it comes up the sand and runs back: eight frames, one wave.
+        List<(int X, int Y)>? down = Hands.WayTo(world, at, (x, y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.ShoreSand && Tiles.IsWade[world.GetTile(TileLayer.Ground, x, y + 2)] || world.GetTile(TileLayer.Ground, x, y) == Tiles.ShoreSand && Tiles.IsWade[world.GetTile(TileLayer.Ground, x + 2, y)]
+            || world.GetTile(TileLayer.Ground, x, y) == Tiles.ShoreSand && Tiles.IsWade[world.GetTile(TileLayer.Ground, x - 2, y)] || world.GetTile(TileLayer.Ground, x, y) == Tiles.ShoreSand && Tiles.IsWade[world.GetTile(TileLayer.Ground, x, y - 2)], furthest: 60);
+        Check.That(down != null && h.Follow(down), "From where /go strand stands them the player walks down to the water's edge.");
+        for (int k = 0; k < 8; k++)
+        {
+            h.For(TerrainLooks.HomeWater.Every / 8);
+            shots.Save($"02-a-wave-{k + 1}", pointer: false);
+        }
+
+        // Out into the water: a few tiles in, and then to where the shelf begins.
+        WadeOut(h, 3);
+        shots.Save("03-wading", pointer: false);
         bool Edge(int x, int y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.SeaShallows &&
             (world.GetTile(TileLayer.Ground, x + 1, y) == Tiles.SeaShelf || world.GetTile(TileLayer.Ground, x - 1, y) == Tiles.SeaShelf ||
              world.GetTile(TileLayer.Ground, x, y + 1) == Tiles.SeaShelf || world.GetTile(TileLayer.Ground, x, y - 1) == Tiles.SeaShelf);
-        List<(int X, int Y)>? way = Hands.WayTo(world, at, Edge, furthest: 80);
-        Check.That(way != null, "From the strand there is a way on foot out through the shallows to where the shelf begins.");
-        int half = way!.Count / 2;
-        Check.That(h.Follow(way.Take(half).ToList()), "The player wades half of it.");
-        h.For(0.8);
-        shots.Save("02-wading", pointer: false);
-        Check.That(h.Follow(way.Skip(half).ToList()), "And the rest.");
+        List<(int X, int Y)>? way = Hands.WayTo(world, TileOf(h), Edge, furthest: 80);
+        Check.That(way != null && h.Follow(way), "From the strand there is a way on foot out through the shallows to where the shelf begins.");
         h.For(0.8);
         at = TileOf(h);
         Check.That(Tiles.IsWade[world.GetTile(TileLayer.Ground, at.X, at.Y)], $"They stand in the shallows at their outer edge ({at.X}, {at.Y}).");
-        PixelCanvas edge = shots.Save("03-where-the-shelf-begins", pointer: false);
+        PixelCanvas edge = shots.Save("04-where-the-shelf-begins", pointer: false);
         Check.That(Differ(strand, edge) > 0.5, "The window shows another place there than on the strand.");
+        Mover figure = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0);
+        Check.That(figure.Sunk > 0 && figure.ShadowWidth == 0, $"Out there the player's figure stands in the water, with no shadow on the ground ({figure.Sunk} rows of it under, a shadow of {figure.ShadowWidth}).");
+    }
+
+    [GpuTest]
+    public static void TheShoresThatFaceEachWay(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        foreach ((int bearing, string name) in ((int, string)[])[(0, "east"), (2, "south"), (4, "west"), (6, "north"), (1, "south-east"), (5, "north-west")])
+        {
+            Hands h = OnAShore(art, bearing);
+            using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
+            WadeOut(h, 4);
+            shots.Save($"05-the-{name}-shore", pointer: false);
+        }
+    }
+
+    [GpuTest]
+    public static void BoardsAndRockInTheShallows(Renderer2D renderer)
+    {
+        // What a player may do there, and what the next step lays there: boards out over the water, and rock standing in it.
+        var art = new ArtLibrary();
+        Hands h = OnAShore(art, 2);
+        WadeOut(h, 4);
+        World world = h.World;
+        (int px, int py) = TileOf(h);
+        for (int k = 0; k < 7; k++)
+            for (int across = 0; across < 2; across++)
+                if (Tiles.IsWade[world.GetTile(TileLayer.Ground, px - 4 + across, py - 3 + k)]) world.SetTile(TileLayer.Floor, px - 4 + across, py - 3 + k, Tiles.OakFloor);
+        foreach ((int ox, int oy) in ((int, int)[])[(4, -1), (5, -1), (4, 0), (7, 2), (3, 3)])
+            if (Tiles.IsWade[world.GetTile(TileLayer.Ground, px + ox, py + oy)]) world.SetTile(TileLayer.Wall, px + ox, py + oy, Tiles.MossrockWall);
+        h.For(1.2);
+        using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
+        shots.Save("08-boards-and-rock-in-the-shallows", pointer: false);
+    }
+
+    [GpuTest]
+    public static void WhereRockStandsAtTheSea(Renderer2D renderer)
+    {
+        // Round the island by sixtieths of a turn, to the first shore that has no sand: out into its shallows.
+        var art = new ArtLibrary();
+        var h = new Hands(NewGame.Start(1), art);
+        h.Session.Spawning.Quiet = true;
+        Plan plan = h.Session.Generation.Plan!;
+        int shallows = h.Session.Rules.IndexOf("shallows"), found = 0;
+        for (int k = 0; k < 240 && found < 2; k++)
+        {
+            double turn = k * Math.PI / 120;
+            for (int far = 400; far < 1400; far++)
+            {
+                int x = (int)Math.Round(Math.Cos(turn) * far), y = (int)Math.Round(Math.Sin(turn) * far);
+                if (plan.Map.At(x, y).Biome != shallows) continue;
+                if (plan.Map.Island!.Beach(x, y) > 0) break;
+                int ox = (int)Math.Round(Math.Cos(turn) * (far + 4)), oy = (int)Math.Round(Math.Sin(turn) * (far + 4));
+                h.Say($"/go {ox} {oy}").For(2.5);
+                using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "coast"));
+                shots.Save($"07-rock-at-the-sea-{++found}", pointer: false);
+                k += 40;
+                break;
+            }
+        }
+        Check.That(found == 2, $"Two shores of the island with no sand were found, a third of the way round from each other ({found}).");
+    }
+
+    [GpuTest]
+    public static void TheSeaFromItsShoreToTheNight(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        Hands h = OnAShore(art, 2);
+        WadeOut(h, 4);
+        h.For(2);
+        // A strip of the world, from the sand north of the player out to the south as far as the world is made: drawn by the renderer itself, with no window's dark round it.
+        GameSession session = h.Session;
+        (int px, int py) = TileOf(h);
+        const int wide = 30 * TS, high = 56 * TS;
+        using var drawn = new WorldRenderer(session.World, renderer, art);
+        using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+        Scene scene = h.Playing.Scene;
+        var view = new View(wide, high, 1, px * TS - wide / 2, (py - 10) * TS);
+        (drawn.Waters, drawn.Sea) = (scene.Waters, scene.Sea);
+        for (int k = 0; k < 2; k++)
+        {
+            renderer.Begin(canvas);
+            drawn.Draw(view, session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights));
+            renderer.End();
+        }
+        PixelCanvas strip = canvas.Read();
+        Repo.SaveShot("coast/06-from-the-shore-to-the-night.png", Pixels.Enlarged(strip, 2));
+        // Down the middle of it the water goes dark: the last rows are nearly night, the first are the shallows' pale green.
+        static double Light(PixelCanvas p, int y)
+        {
+            double sum = 0;
+            for (int x = p.Width / 4; x < 3 * p.Width / 4; x++)
+            {
+                Rgba c = p.GetPixel(x, y);
+                sum += c.R + c.G + c.B;
+            }
+            return sum / (p.Width / 2) / 3;
+        }
+        double near = Light(strip, 12 * TS), far = Light(strip, high - 8);
+        Console.WriteLine($"    the sea is {near:0} light where the player wades and {far:0} at the strip's far end");
+        Check.That(near > 110 && far < 40, $"The sea goes from the shallows' pale water ({near:0}) to the dark where the world ends ({far:0}).");
     }
 
     // The share of two frames' pixels that differ.
@@ -59,4 +208,5 @@ public static class CoastShotsTests
         for (int i = 0; i < p.Length; i++) if (p[i] != q[i]) differ++;
         return differ / (double)p.Length;
     }
+
 }

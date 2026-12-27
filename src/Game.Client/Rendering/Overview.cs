@@ -43,6 +43,12 @@ public static class Overview
             }
         }
 
+        // The open sea (decision 0162), as it is at that moment of the clock: on the ground, under all else.
+        var sea = new OpenSea(world, TerrainLooks.HomeWater);
+        sea.Paint(clock, originX, originY, originX + picture.Width, originY + picture.Height, movers);
+        if (sea.Any) picture.DrawImage(sea.Under, sea.Left - originX, sea.Top - originY);
+        sea.Leave();
+
         // Moss over the floor (decision 0121), as it is just now.
         var moss = new MossCover(world);
         foreach (BakedChunk chunk in chunks)

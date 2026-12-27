@@ -53,7 +53,7 @@ public static class InSightTests
         var art = new ArtLibrary();
         using var broad = new GpuCanvas(renderer, Broad, Tall, depth: true);
         using var window = new GpuCanvas(renderer, Wide, High, depth: true);
-        foreach (string place in new[] { "blushgrove", "amberhollow", "temple", "keepers", "starwell", "beach", "forest", "oasis", "grove" })
+        foreach (string place in new[] { "blushgrove", "amberhollow", "temple", "keepers", "starwell", "beach", "forest", "oasis", "grove", "strand" })
         {
             var h = new Hands(NewGame.Start(1), art);
             GameSession session = h.Session;
@@ -73,7 +73,7 @@ public static class InSightTests
                 scene.Build(session, 1, showTarget: false, showPlayer: false);
                 var view = new View(canvas.Width, canvas.Height, 1, (int)Math.Round(x) - canvas.Width / 2, (int)Math.Round(y) - canvas.Height / 2);
                 drawn.Temple = scene.Temple;
-                (drawn.Pool, drawn.InPool, drawn.Waters) = (scene.Pool, scene.InPool, scene.Waters);
+                (drawn.Pool, drawn.InPool, drawn.Waters, drawn.Sea) = (scene.Pool, scene.InPool, scene.Waters, scene.Sea);
                 // Twice: a window that has just been opened anywhere paints its moss over two frames (MossCover.MostAFrame).
                 for (int k = 0; k < 2; k++)
                 {

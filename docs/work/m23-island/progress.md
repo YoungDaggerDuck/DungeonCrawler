@@ -28,7 +28,17 @@
     beside it had them, and lost them at a stroke 48 tiles off (`InSightTests` showed it once seed 1 had such a grove):
     they keep to the place's own bounds now. Motes of a ray were counted to a cap a screen, so which rays had theirs went
     by the window: every ray has its two now. The full suite: 943 passed.
-- [ ] sub-step 2, the sea as the owner chose it: its waves and surf drawn in the game, the dark deep, the figure wading,
-      splashes; shown from the game
+- [x] **sub-step 2, the sea as the owner chose it, in the game** (decision 0162):
+  - `Rendering/Sea/`: `OpenSea` (chunks near the player, a frame of it, its surf) and `SeaChunk` (its shore by the painter's own rounding, its bed, the still water); `SeaLook`, `TerrainLooks.HomeWater`
+  - waves by the clock and the place alone, toward the shore wherever the open sea lies; the mock-up's measures; a long swell, its shade, glints and white caps past the shallows; the three kinds of dark
+  - the surf for a shore that runs any way: run-up, wet sand that dries, lip, lace, two lines of foam; foam, shade and a dark picture at rock; nothing painted under boards
+  - wading (`Mover.Sunk`): to the shins, rings, no shadow; creatures too; `step.wade`, `wash.surf` (the ambience at nine voices)
+  - made before it can be seen (22 chunks on a walk of 53 tiles, none in sight); a painting 5 to 8 ms on the tests' machine, 20 a second, over two frames; nothing new made
+  - `Overview.Paint` draws it, so the lab's sheets have it; the strand is in `InSightTests`
+  - `SeaTests` (seven, no window), `CoastShotsTests` (pictures of the game: `build/shots/coast/`)
+  - `CoastFilmTests`: a walk down the strand, a wave watched, out into the shallows, along, to where the shelf begins and back, with the game's own sound when made to be watched
+  - the full suite: 954 passed
+  - not there, and said so in the record: the dark is 26 tiles from the shore and seen only on the map and in the broadest windows; a rocky shore is a dark cave meeting the water; nothing is mirrored but rock; the wash heard is not in time
+    with the wave seen
 - [ ] sub-step 3: ways open to the sky and open places from home to the coast; rocks in the sea; finds (a chest, a cask, a
       bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request

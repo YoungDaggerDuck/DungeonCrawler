@@ -111,12 +111,15 @@ public sealed partial class Scene
             (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, whole.OriginX, whole.OriginY, PlayerX, y);
             (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
         }
+        // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
+        int wades = holder == null && sunk == 0 ? Wades(PlayerX, y) : 0;
+        y += wades / 2;
         Movers.Add(new Mover
         {
             Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
             OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
-            X = PlayerX, Y = y, H = h,
-            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 ? 0 : FigureArt.Shadow,
+            X = PlayerX, Y = y, H = h, Sunk = wades,
+            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
         });
         if (use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)

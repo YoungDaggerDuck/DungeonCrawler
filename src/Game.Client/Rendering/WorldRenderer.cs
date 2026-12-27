@@ -536,7 +536,8 @@ public sealed partial class WorldRenderer : IDisposable
         {
             var part = new Standing
             {
-                Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
+                // (What of it is under water is not drawn with it: the sea shows that, OpenSea.Sink.)
+                Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Sunk > 0 ? Math.Clamp(mover.OriginY + 1 - mover.Sunk, 1, mover.Picture.Height) : mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen,
@@ -564,7 +565,7 @@ public sealed partial class WorldRenderer : IDisposable
             renderer.Z = (south - item.BaseY) / span;
             renderer.Tint = item.Light;
             renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
-            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+            DrawStanding(item.Picture, item, s);
         }
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
@@ -575,7 +576,7 @@ public sealed partial class WorldRenderer : IDisposable
         {
             if (item.Seen <= 0) continue;
             (renderer.Tint, renderer.Alpha) = (item.Light, item.Seen);
-            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+            DrawStanding(item.Picture, item, s);
         }
         (renderer.Tint, renderer.Alpha) = (Rgba.White, 1);
 
@@ -589,7 +590,8 @@ public sealed partial class WorldRenderer : IDisposable
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
                 renderer.Alpha = 1 - item.Dims;
-                renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
+                if (item.Sh < item.Picture.Height) DrawStanding(item.Glow, item, s);
+                else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
 
@@ -631,6 +633,13 @@ public sealed partial class WorldRenderer : IDisposable
 
         (int rx0, int ry0, int rx1, int ry1) = ChunksReadyFor(view);
         LetGo((rx1 - rx0 + 1) * (ry1 - ry0 + 1));
+    }
+
+    // A picture of something that stands: all of it, or as many of its rows from its top as are to be seen (what stands in water).
+    void DrawStanding(PixelCanvas picture, in Standing item, int s)
+    {
+        if (item.Sh >= item.Picture.Height) renderer.DrawImage(picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+        else renderer.DrawImage(picture, 0, 0, Math.Min(item.Sw, picture.Width), Math.Min(item.Sh, picture.Height), item.Dx, item.Dy, Math.Min(item.Sw, picture.Width) * s, Math.Min(item.Sh, picture.Height) * s);
     }
 
     // The light on what stands at a place, in tiles. One whose foot lies past all the light worked out, and which reaches into the view all the same, has that of the nearest place there is.

@@ -79,6 +79,7 @@ public static class SoundRenderTests
             ("grove", "a grove of blossom trees: daylight's song, wind, birds in the boughs and leaves rustling"),
             ("skywell", "a skywell: daylight's song, wind over its rim, its spring lapping, and a mudhop calling"),
             ("pond", "a pond in the dark: the cave's song, still water lapping, and two mudhops calling"),
+            ("strand", "the island's strand: daylight's song, and the sea washing up its sand"),
         })
         {
             (float[] stood, MixCounters placeCounted) = Stood(bank, songs, place);

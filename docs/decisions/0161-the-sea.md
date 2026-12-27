@@ -27,4 +27,4 @@ Each edge wanders by a tile or two. The last three are the dark deep: the world 
 
 ## Consequences
 
-Until the sea is drawn as the owner chose it (its surf, its waves, the figure wading: the next step, on the mock-up's way), each kind is still water in its own tones. A creature that walks goes into the shallows as the player does.
+Each kind is still water in its own tones to the terrain painter; how the sea is seen, moving, is decision 0162. A creature that walks goes into the shallows as the player does.

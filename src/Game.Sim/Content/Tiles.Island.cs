@@ -13,11 +13,11 @@ public static partial class Tiles
     static TileKind[] IslandKinds() =>
     [
         new() { Id = ShoreSand, Name = "shore-sand", Title = "Sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 6 },
-        new() { Id = SeaShallows, Name = "sea-shallows", Title = "Shallows", Layer = TileLayer.Ground, Family = "water", Wade = true, Sky = true, Rank = -1 },
-        new() { Id = SeaShelf, Name = "sea-shelf", Title = "Sea", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = -2 },
-        new() { Id = SeaDeep, Name = "sea-deep", Title = "Deep sea", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = -3 },
-        new() { Id = SeaDusk, Name = "sea-dusk", Title = "Deep sea", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = -4 },
-        new() { Id = SeaDark, Name = "sea-dark", Title = "Deep sea", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = -5 },
-        new() { Id = SeaNight, Name = "sea-night", Title = "Deep sea", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = -6 },
+        new() { Id = SeaShallows, Name = "sea-shallows", Title = "Shallows", Layer = TileLayer.Ground, Family = "sea", Wade = true, Sky = true, Rank = -1 },
+        new() { Id = SeaShelf, Name = "sea-shelf", Title = "Sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -2 },
+        new() { Id = SeaDeep, Name = "sea-deep", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -3 },
+        new() { Id = SeaDusk, Name = "sea-dusk", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -4 },
+        new() { Id = SeaDark, Name = "sea-dark", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -5 },
+        new() { Id = SeaNight, Name = "sea-night", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -6 },
     ];
 }

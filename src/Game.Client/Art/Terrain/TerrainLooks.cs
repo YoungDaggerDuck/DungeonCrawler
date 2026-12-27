@@ -217,7 +217,8 @@ public static class TerrainLooks
         // The island's shore and its sea (decisions 0160 and 0161; tools/mockups/coast.py, the owner's home water): the hidden
         // beach's sand; the shallows clear and pale, a pale line where they meet the sand; then each kind of sea a tone of
         // its own, darker the further out, to the dark where the world ends. Each lies over the next, its edge following
-        // the tiles as every meeting of grounds does.
+        // the tiles as every meeting of grounds does. These are what the painter lays under the sea: what is seen of it is
+        // the sea's own picture over them, moving (HomeWater below, Rendering/Sea/OpenSea.cs, decision 0162).
         [Tiles.ShoreSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
         [Tiles.SeaShallows] = Sea("#58c8c6", "#66cfc9", "#78d7cd", "#8cdfd3", "#45b6bc", "#3aa6b2", "#2f96a8", line: "#a9e6da", shallow: "#c0eedf", deep: "#4dbfc2", rim: "#eaf8f0"),
         [Tiles.SeaShelf] = Sea("#237c99", "#27839e", "#2b8aa3", "#3091a8", "#1f7392", "#1b6889", "#185d7f", line: "#2b8aa3", shallow: "#3597ab", deep: "#1f7392"),
@@ -451,6 +452,28 @@ public static class TerrainLooks
         Bottom = Tiles.BeachSand, Deepest = 118, Show = 0.16f, Surf = true,
         Glint = Rgba.Hex("#b0e2d6"), Bright = Rgba.Hex("#f6fff6"), Sky = Rgba.Hex("#c8e8e2"), Mirrors = 0.6f,
         Things = SpringClear().Things, ThingsOneIn = 3, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 60,
+    };
+
+    /// <summary>
+    /// The island's sea (decision 0162, the owner's choice of 27 December 2026; tools/mockups/coast.py, its fourth look): as clear as a lagoon over pale sand far out, a shade bluer in the deep, lines of surf coming in over it. Its tones
+    /// are the mock-up's two waters' between them.
+    /// </summary>
+    public static SeaLook HomeWater { get; } = new()
+    {
+        Kinds = [Tiles.SeaShallows, Tiles.SeaShelf, Tiles.SeaDeep, Tiles.SeaDusk, Tiles.SeaDark, Tiles.SeaNight],
+        Tones =
+        [
+            Rgba.Hex("#c1ebdf"), Rgba.Hex("#97ded7"), Rgba.Hex("#6dcecf"), Rgba.Hex("#4cbac6"), Rgba.Hex("#34a0b9"), Rgba.Hex("#2888ab"),
+            Rgba.Hex("#20719a"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
+        ],
+        Bed = Tiles.ShoreSand,
+        Weed = [Rgba.Hex("#06262e"), Rgba.Hex("#0f3d3a"), Rgba.Hex("#1c5f4a"), Rgba.Hex("#3f9264"), Rgba.Hex("#7cc47a")],
+        Things =
+        [
+            .. SpringClear().Things,
+            new() { Name = "sea star", Rows = ["..a..", "..b..", "aabba", ".bcb.", ".b.b.", "a...a"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#ffc27a"), ['b'] = Rgba.Hex("#f2904e"), ['c'] = Rgba.Hex("#c9633a") } },
+            new() { Name = "red sea star", Rows = ["...a...", "...b...", "aabbbba", ".bcbcb.", "..bbb..", ".bb.bb.", ".a...a."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#ff9a86"), ['b'] = Rgba.Hex("#e2625c"), ['c'] = Rgba.Hex("#a83c48") } },
+        ],
     };
 
     static Dictionary<char, Rgba> ShellColours => new()

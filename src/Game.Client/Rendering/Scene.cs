@@ -62,6 +62,7 @@ public sealed partial class Scene(ArtLibrary art)
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
+        KeepSea(session);
         // The player always carries a small light, so the dark is never total where they stand. A scene without
         // the player (the title's, Front.cs) has neither the light nor the figure.
         // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
@@ -108,14 +109,16 @@ public sealed partial class Scene(ArtLibrary art)
                 int perch = ObjectArt.PerchHeight(session.World.GetTile(TileLayer.Object, tx, ty));
                 if (perch > 0) (feetY, lift, shadow) = ((ty + 1) * World.TS + 1, perch + 1, 0);
             }
+            // Whatever stands in the open sea is seen in it, a quarter of it at the most (decision 0162).
+            int wades = lift == 0 ? Math.Min(Wades(Num.Lerp(mob.PreviousX, mob.Body.X, between), feetY), picture.Colour.Height / 4) : 0;
             Movers.Add(new Mover
             {
                 Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
-                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY,
+                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY + wades / 2,
                 // It rears up as it winds up for a blow: the warning.
-                H = lift,
-                Order = 3, Id = mob.Id, ShadowWidth = shadow,
+                H = lift, Sunk = wades,
+                Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : shadow,
             });
         }
 

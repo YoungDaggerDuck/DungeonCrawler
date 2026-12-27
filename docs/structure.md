@@ -703,6 +703,11 @@ says what the letters mean, and `Scene.<Place>.cs` adds what lives there. A thin
 **Water that moves** is a `LivingLook` on a ground's `WaterLook` and nothing more: `Rendering/Water/OpenWater.cs` finds it, and `Surf`, `Flows` and `Banks` make a sea or a brook of it. What stands in water and is walked on (a landing, a stepping
 stone) is a ground of its own that `TerrainPainter.WaterUnder` names the water of. Shown by: `TerrainLooks.cs`, decisions 0128 to 0131, `tests/Game/LivelyPlacesTests.cs`.
 
+**A water with no far shore is kept by the chunk and painted a window at a time** (decision 0162). A pool is one body, held whole; a sea is not, so what never changes of it is worked out once a chunk from the tiles (`SeaChunk`: its shore, its bed, the
+still water over it), and a frame is painted from that for the window alone, by the clock and the place and nothing kept, so that any two windows show the same water. What is costly and unchanging goes into the chunk; what moves is a few look-ups a
+pixel. A chunk is made some steps a frame while it is far (`Rings.Ready`), and at once only if it is in sight unmade; a painting is spread over two frames where frames come faster than the water moves. Whoever stands in it tells the renderer how
+much of them is under (`Mover.Sunk`), and the water shows that part. Shown by: `src/Game.Client/Rendering/Sea/` (`OpenSea.cs` is the hub), `Art/Terrain/SeaLook.cs`, `tests/Game/SeaTests.cs`, `CoastShotsTests.cs`, `CoastFilmTests.cs`.
+
 ### What there is a set number of is placed first, for the whole world
 
 One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,
