@@ -120,12 +120,12 @@ public static class SeaTests
     {
         Hands h = AtTheStrand(out OpenSea sea);
         World world = h.World;
-        // A tile of the shallows with nothing but shallows for three tiles round it.
+        // A tile of the shallows with nothing but shallows for three tiles round it, and nothing standing in them.
         (int tx, int ty) = Nearest(h, (x, y) =>
         {
             for (int oy = -3; oy <= 3; oy++)
                 for (int ox = -3; ox <= 3; ox++)
-                    if (world.GetTile(TileLayer.Ground, x + ox, y + oy) != Tiles.SeaShallows) return false;
+                    if (world.GetTile(TileLayer.Ground, x + ox, y + oy) != Tiles.SeaShallows || world.IsWall(x + ox, y + oy) || world.GetTile(TileLayer.Object, x + ox, y + oy) != Tiles.None) return false;
             return true;
         });
         Check.Equal(TS * TS, Painted(sea, tx, ty, 3), $"The tile ({tx}, {ty}) of the open shallows is all water.");
@@ -139,20 +139,36 @@ public static class SeaTests
         // Rock that stands in it has the sea under it still (the rock's own picture is over that, and where its corners are rounded off there is water); and over some seconds there is white at its foot.
         world.SetTile(TileLayer.Wall, tx, ty, Tiles.MossrockWall);
         Check.Equal(TS * TS, Painted(sea, tx, ty, 3), "With rock standing on it, the sea goes on under the rock.");
-        int white = 0;
-        for (int k = 0; k < 40; k++)
+        int White()
         {
-            Painted(sea, tx, ty, 10 + k * 0.25);
-            ReadOnlySpan<uint> pixels = sea.Under.Pixels;
-            for (int y = -3; y < TS + 3; y++)
-                for (int x = -3; x < TS + 3; x++)
-                {
-                    uint p = pixels[(ty * TS + y - sea.Top) * sea.Wide + tx * TS + x - sea.Left];
-                    if ((p & 0xFF) > 240 && ((p >> 8) & 0xFF) > 240 && ((p >> 16) & 0xFF) > 235 && p >> 24 == 255) white++;
-                }
+            int white = 0;
+            for (int k = 0; k < 40; k++)
+            {
+                Painted(sea, tx, ty, 10 + k * 0.25);
+                ReadOnlySpan<uint> pixels = sea.Under.Pixels;
+                for (int y = -3; y < TS + 3; y++)
+                    for (int x = -3; x < TS + 3; x++)
+                    {
+                        uint p = pixels[(ty * TS + y - sea.Top) * sea.Wide + tx * TS + x - sea.Left];
+                        if ((p & 0xFF) > 240 && ((p >> 8) & 0xFF) > 240 && ((p >> 16) & 0xFF) > 235 && p >> 24 == 255) white++;
+                    }
+            }
+            return white;
         }
-        Console.WriteLine($"    {white} pixels of white foam at the foot of a rock in the shallows, in forty paintings");
-        Check.That(white > 200, $"The sea breaks white at the foot of a rock that stands in it ({white} pixels in forty paintings).");
+        int atRock = White();
+        Console.WriteLine($"    {atRock} pixels of white foam at the foot of a rock in the shallows, in forty paintings");
+        Check.That(atRock > 200, $"The sea breaks white at the foot of a rock that stands in it ({atRock} pixels in forty paintings).");
+        // A rock of the sea's own, which is a thing on a tile and no wall (decision 0163): the sea is all there round it, and breaks white at its foot, which is smaller than its tile; taken away, the sea lies as
+        // it did before anything stood there.
+        world.SetTile(TileLayer.Wall, tx, ty, Tiles.None);
+        int bare = White();
+        world.SetTile(TileLayer.Object, tx, ty, Tiles.SeaRock);
+        Check.Equal(TS * TS, Painted(sea, tx, ty, 3), "With a rock of its own standing in it, the sea goes on under the rock.");
+        int atStone = White();
+        world.SetTile(TileLayer.Object, tx, ty, Tiles.None);
+        Console.WriteLine($"    {atStone} at the foot of a rock of the sea's own, {bare} with nothing there");
+        Check.That(atStone > bare + 100 && atStone < atRock, $"The sea breaks white round the foot of a rock of its own, less than round a tile of rock ({atStone} pixels, {bare} with nothing there, {atRock} at a wall).");
+        Check.Equal(bare, White(), "Taken away, the sea lies as it did.");
     }
 
     [Test]

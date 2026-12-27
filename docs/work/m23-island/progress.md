@@ -44,5 +44,8 @@
     handfuls. A painting is 6.1 and 9.4 ms now (it was 5.3 and 8).
   - not there, and said so in the record: the dark is 26 tiles from the shore and seen only on the map and in the broadest windows; a rocky shore is a dark cave meeting the water; nothing is mirrored but rock; the wash heard is not in time
     with the wave seen
-- [ ] sub-step 3: ways open to the sky and open places from home to the coast; rocks in the sea; finds (a chest, a cask, a
+- [x] **sub-step 3a, the coast's own rock** (decision 0163, generation 201): saltstone near the water and behind a beach, on the beach's sand under the sky and under the roof; the caves closed toward a shore with no
+      beach, and no more opened behind one; rock and rocks (`sea-rock`, composed from the hidden beach's rocks and bare pebbles) in the shallows, the sea breaking at their foot; loose things by handfuls;
+      `IslandTests.TheCoastsOwnRockStandsAtTheWater`
+- [ ] sub-step 3 (the rest): ways open to the sky and open places from home to the coast; rocks in the sea; finds (a chest, a cask, a
       bottle: what they give is the owner's); the beach's own life; ten worlds from the game; the walk filmed; the pull request

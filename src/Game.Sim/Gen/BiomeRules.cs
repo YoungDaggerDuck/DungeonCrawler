@@ -54,6 +54,7 @@ public sealed class BiomeRules
             // An island (decision 0160): its lands are its biomes with rock; its beach and its sea are named by its shape.
             int[] lands = [], landShares = [];
             int strand = -1;
+            ushort coast = Tiles.None;
             (int, double)[] sea = [];
             int[] flat = [.. own.Where(b => tables.Biomes[b].Flat)];
             if (zone.Island is { } island)
@@ -76,9 +77,15 @@ public sealed class BiomeRules
                     throw Refused($"Every biome with no rock of the zone '{zone.Name}' is its beach or one kind of its sea, each once.");
                 if (island.Across < 600 || island.FewestLobes < 0 || island.MostLobes < island.FewestLobes || island.Lands.Scale <= 0 || island.Lands.Octaves < 1 || island.LandsBlend <= 0)
                     throw Refused($"The island of the zone '{zone.Name}' is at least 600 tiles across, with lobes from none up, and a field for its lands.");
+                if (island.Rock.Length > 0)
+                {
+                    if (Tiles.Named(island.Rock) is not { Layer: TileLayer.Wall, Built: false } rock) throw Refused($"The island of the zone '{zone.Name}' names '{island.Rock}' as the rock of its coast, which is no rock.");
+                    if (island.RockLeast < 0 || island.RockMost < island.RockLeast || island.RockOut < 0 || island.RockyCloses <= 0) throw Refused($"The rock of the coast of the zone '{zone.Name}' goes in from no tiles up, at the most no less than at the least, and its caves close over more than none.");
+                    coast = rock.Id;
+                }
             }
             else if (flat.Length > 0) throw Refused($"The biome '{tables.Biomes[flat[0]].Name}' has no rock, which only a biome of an island may be: the zone '{zone.Name}' is none.");
-            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways) { Lands = lands, LandShares = landShares, Strand = strand, Sea = sea });
+            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways) { Lands = lands, LandShares = landShares, Strand = strand, Sea = sea, CoastWall = coast, CoastGround = coast == Tiles.None ? Tiles.None : Tiles.Named(Tiles.Of(coast).Under)!.Id });
             inner = zone.Outer;
         }
         if (zones.Count == 0 || !zones[^1].Endless) throw Refused("The last zone goes on without end.");
@@ -124,7 +131,8 @@ public sealed class BiomeRules
                 if (rule.OneIn < 1) throw Refused($"A loose rule of the biome '{kind.Name}' lies one in at least 1.");
                 int salt = SaltOf(rule.Salt, kind.Name, $"loose.{rule.Object}", roles);
                 salts.Add(($"{kind.Name}.loose.{rule.Object}", salt, 1));
-                loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt));
+                if (rule.ClumpOneIn < 0 || (rule.ClumpOneIn > 0 && rule.ClumpAcross < 1)) throw Refused($"A loose rule of the biome '{kind.Name}' that lies by handfuls names squares of at least a tile, one in at least 1.");
+                loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt) { ClumpAcross = rule.ClumpAcross, ClumpOneIn = rule.ClumpOneIn });
             }
             ushort native = Creatures.None;
             if (kind.Native.Length > 0)

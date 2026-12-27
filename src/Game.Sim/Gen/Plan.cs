@@ -72,8 +72,10 @@ public sealed partial class Plan
     /// (decision 0140; milestone 21 takes 160 to 179). 161: its hearth, its mole, its fire, its stalls, its tubs and its court made anew (decision 0154). 162: its donkey's stall.
     /// 200: the world is an island (decision 0160; milestone 23 takes 200 to 219): past the rimstone its lands share it by a field and run into one another,
     /// sand lies along its shore but for where rock stands in the sea, and round it the sea goes from shallows to the dark; the great wall is gone.
+    /// 201: the coast's own rock near the water and behind a beach, the caves closed at a shore with no beach and no more opened behind one, rock and rocks standing in the shallows, bare pebbles and rocks by
+    /// handfuls on the sand (decision 0163).
     /// </summary>
-    public const int GenVersion = 200;
+    public const int GenVersion = 201;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

@@ -23,4 +23,8 @@ public sealed record ZoneRule(Zone Kind, int Inner, int Outer, int Closing, int 
     public int[] LandShares { get; init; } = [];
     public int Strand { get; init; } = -1;
     public (int Biome, double To)[] Sea { get; init; } = [];
+
+    /// <summary>For an island: the rock of its coast (IslandShape.Rock, decision 0163) and the ground under it (that rock's own), or none.</summary>
+    public ushort CoastWall { get; init; }
+    public ushort CoastGround { get; init; }
 }

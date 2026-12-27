@@ -176,6 +176,8 @@ public static partial class ObjectArt
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
         Tiles.Pebbles => Pebbles(design),
+        Tiles.ShorePebbles => ShorePebbles(design),
+        Tiles.SeaRock => SeaRock(design),
         Tiles.LilyPads => LilyPads(design),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
@@ -246,7 +248,8 @@ public static partial class ObjectArt
         Tiles.YoungTree => YoungTreeDesigns,
         Tiles.YoungSpruce => YoungSpruceDesigns,
         Tiles.Boulder => BoulderDesigns,
-        Tiles.Pebbles => PebblesDesigns,
+        Tiles.Pebbles or Tiles.ShorePebbles => PebblesDesigns,
+        Tiles.SeaRock => SeaRockDesigns,
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
         _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,

@@ -87,6 +87,9 @@ public static class Parts
     public static readonly int IslandRocky = Hash.Text("island.rocky"), IslandSand = Hash.Text("island.sand"), IslandBeach = Hash.Text("island.beach"), IslandShallows = Hash.Text("island.shallows"),
         IslandSea = Hash.Text("island.sea"), IslandLands = Hash.Text("island.lands"), IslandLandsFine = Hash.Text("island.lands.fine"), IslandLandsRagged = Hash.Text("island.lands.ragged"), IslandPockets = Hash.Text("island.pockets");
 
+    /// <summary>The fields of its coast's own rock (decision 0163): how deep in it goes, and where it stands in the shallows, small and broad.</summary>
+    public static readonly int IslandRock = Hash.Text("island.rock"), IslandStacks = Hash.Text("island.stacks"), IslandStacksBroad = Hash.Text("island.stacks.broad");
+
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
         [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys), ("island", Island)];
@@ -95,5 +98,6 @@ public static class Parts
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
         [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1),
          ("island ragged", IslandRagged, 1), ("island broad", IslandBroad, 1), ("island bays", IslandBays, 1), ("island coves", IslandCoves, 1), ("island shore", IslandShore, 2), ("island shore fine", IslandShoreFine, 1),
-         ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2)];
+         ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2),
+         ("island rock", IslandRock, 2), ("island stacks", IslandStacks, 1), ("island stacks broad", IslandStacksBroad, 1)];
 }

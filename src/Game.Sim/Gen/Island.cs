@@ -349,6 +349,16 @@ public sealed class Island
         return Math.Max(broad, shape.PocketBeach * Num.Clamp((pocket - shape.SandPockets) / 0.10, 0, 1));
     }
 
+    /// <summary>How many tiles in from the water, or from a beach's back, the coast's own rock goes at a tile (decision 0163): between the shape's least and most, by a field.</summary>
+    public double RockDeep(int x, int y) => shape.RockLeast + (shape.RockMost - shape.RockLeast) * Noise.Fbm(x / 21.0, y / 21.0, seed ^ Parts.IslandRock, 2);
+
+    /// <summary>
+    /// True if rock of the coast stands in the sea at a tile so many tiles out from a shore with no beach: in small groups, more of them the nearer the shore, none at the water's very edge, so that
+    /// there is a way to wade between rock and land.
+    /// </summary>
+    public bool Stack(int x, int y, double far) =>
+        far > 1.2 && far <= shape.RockOut && 0.7 * Noise.VNoise(x / 4.5, y / 4.5, seed ^ Parts.IslandStacks) + 0.3 * Noise.VNoise(x / 11.0, y / 11.0, seed ^ Parts.IslandStacksBroad) > 0.60 + 0.02 * far;
+
     /// <summary>Under this much of a bay a shore is a cape, with no beach of its own; over the other it is a bay deep enough that sand lies all along it.</summary>
     const double Cape = 0.36, DeepBay = 0.56;
 

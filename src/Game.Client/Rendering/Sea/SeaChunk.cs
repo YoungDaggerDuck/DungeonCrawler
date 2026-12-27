@@ -10,6 +10,7 @@
 // It is the client's alone: nothing here is saved, hashed or decides anything.
 
 using Engine;
+using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
@@ -84,6 +85,10 @@ public sealed partial class SeaChunk
         // By tile, its own and Margin more each way: which kind of the sea it is (-1 for land), whether a wall stands on it, whether a wall or a floor covers it, and whether the sea may run up it.
         public readonly sbyte[] Kind = new sbyte[Side * Side];
         public readonly bool[] Rock = new bool[Side * Side], Covered = new bool[Side * Side], Runs = new bool[Side * Side];
+
+        // And whether a thing stands in the sea there that is no wall and stops feet: a rock. The sea breaks at its foot, which is smaller than its tile.
+        public readonly bool[] Stone = new bool[Side * Side];
+        public readonly sbyte[] StoneX = new sbyte[Side * Side], StoneY = new sbyte[Side * Side];
 
         // By tile, its own and one more each way: how far its middle lies from the shore, from the shelf's edge and from the deep's, in pixels.
         public readonly float[] Far = new float[(Size + 2) * (Size + 2)], Shelf = new float[(Size + 2) * (Size + 2)], Deep = new float[(Size + 2) * (Size + 2)];
@@ -180,12 +185,17 @@ public sealed partial class SeaChunk
                 {
                     (Unsure, at) = (true, Chunk.Index(Math.Clamp(lx, 0, Size - 1), Math.Clamp(ly, 0, Size - 1)));
                     int edge = look.KindOf(own.Tiles(TileLayer.Ground)[at]);
-                    (w.Kind[k], w.Rock[k], w.Covered[k]) = ((sbyte)edge, false, false);
+                    (w.Kind[k], w.Rock[k], w.Covered[k], w.Stone[k]) = ((sbyte)edge, false, false, false);
                     continue;
                 }
                 int kind = look.KindOf(chunk.Tiles(TileLayer.Ground)[at]);
                 bool rock = chunk.Tiles(TileLayer.Wall)[at] != Tiles.None;
                 (w.Kind[k], w.Rock[k], w.Covered[k]) = ((sbyte)kind, rock, rock || chunk.Tiles(TileLayer.Floor)[at] != Tiles.None);
+                ushort thing = chunk.Tiles(TileLayer.Object)[at];
+                w.Stone[k] = kind >= 0 && !w.Covered[k] && Tiles.Of(thing).Blocks;
+                // (A rock of the sea's own stands a little off its tile's middle, as its picture has it.)
+                (int footX, int footY) = w.Stone[k] && thing == Tiles.SeaRock ? ObjectArt.SeaRockFootAt(tx, ty) : (0, 0);
+                (w.StoneX[k], w.StoneY[k]) = ((sbyte)footX, (sbyte)footY);
                 any |= kind >= 0 && lx >= -2 && ly >= -2 && lx < Size + 2 && ly < Size + 2;
             }
         }

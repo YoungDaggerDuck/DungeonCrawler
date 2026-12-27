@@ -220,6 +220,13 @@ public static class TerrainLooks
         // the tiles as every meeting of grounds does. These are what the painter lays under the sea: what is seen of it is
         // the sea's own picture over them, moving (HomeWater below, Rendering/Sea/OpenSea.cs, decision 0162).
         [Tiles.ShoreSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
+        // The same sand under the coast's rock and on the floor of a cave that opens through it (decision 0163): not open to the sky. One material with the shore's (materialById below), so no line shows where a
+        // cave's mouth meets the beach; but with an edge and shadows of its own, each darker than the last, for the rock that stands on it to shade.
+        [Tiles.DriftSand] = OasisSand() with
+        {
+            Edge = Rgba.Hex("#9d7550"), Shadow = Rgba.Hex("#8f6e48"), DeepShadow = Rgba.Hex("#7a5c3c"),
+            Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 },
+        },
         [Tiles.SeaShallows] = Sea("#58c8c6", "#66cfc9", "#78d7cd", "#8cdfd3", "#45b6bc", "#3aa6b2", "#2f96a8", line: "#a9e6da", shallow: "#c0eedf", deep: "#4dbfc2", rim: "#eaf8f0"),
         [Tiles.SeaShelf] = Sea("#237c99", "#27839e", "#2b8aa3", "#3091a8", "#1f7392", "#1b6889", "#185d7f", line: "#2b8aa3", shallow: "#3597ab", deep: "#1f7392"),
         [Tiles.SeaDeep] = Sea("#164a6c", "#184f72", "#1a5477", "#1d5a7d", "#144464", "#123d5b", "#103652", line: "#1a5477", shallow: "#1f5f82", deep: "#144464"),
@@ -601,6 +608,14 @@ public static class TerrainLooks
             RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
             Rubble = Rgba.Hex("#7a5462"),
         },
+        [Tiles.SaltstoneWall] = new WallLook
+        {
+            // The coast's own rock (decision 0163): a stone weathered pale by salt and sun, the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea, and greyer than
+            // clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
+            Crack = Rgba.Hex("#4d4138"), Shade = Rgba.Hex("#665749"), Mid = Rgba.Hex("#74644f"), Light = Rgba.Hex("#85735b"), Glint = Rgba.Hex("#978568"),
+            RimDark = Rgba.Hex("#6f5f4c"), RimLight = Rgba.Hex("#907e63"),
+            Rubble = Rgba.Hex("#b8a384"),
+        },
         [Tiles.TurfrockWall] = new WallLook
         {
             // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
@@ -646,6 +661,8 @@ public static class TerrainLooks
             groundById[sky] = bare is { } own ? groundById[of]! with { Bare = own } : groundById[of];
             materialById[sky] = of;
         }
+        // The sand under the coast's rock is the shore's sand under a roof (decision 0163): one material, a look of its own.
+        materialById[Tiles.DriftSand] = Tiles.ShoreSand;
         // What lies on a Starwell's bottom is all under one water.
         for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;

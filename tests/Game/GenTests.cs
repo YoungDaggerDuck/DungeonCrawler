@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x461DAB328B53BA84UL), (-1, 0x31EE5C15D39ED84FUL), (1, 0xA8F158BF0B523051UL), (2, 0x2B1609BF27F2B7C5UL),
-        (3, 0x2ACCBCC5DD9BBF90UL), (7, 0x352A04B64442D4DDUL), (42, 0xDDF9D7E1B1C80A6DUL), (123, 0x0C4B773BEEF37488UL),
-        (2026, 0x58CE3DA3EF0AD268UL), (31337, 0x0C8B2C91BA4FC7B8UL), (65536, 0x3F0D27E6BF3C9452UL), (int.MaxValue, 0x9291F19DBA9E5C89UL),
+        (0, 0x6F778A5BE8307B18UL), (-1, 0xC4D926178B0D952CUL), (1, 0x5D6FB991DCC3B9B5UL), (2, 0xE176932E78F3212AUL),
+        (3, 0xC82A02C3DBF5671DUL), (7, 0x366403A97E751613UL), (42, 0xBD10E9662E1CEAF9UL), (123, 0xD8331252D295CEB3UL),
+        (2026, 0xA898F8A1B9F8A71BUL), (31337, 0x594F2F255CC6A5A8UL), (65536, 0x496DF03A597CA1EBUL), (int.MaxValue, 0x6F4617CC163DA388UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 200;
+    const int PinnedAt = 201;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -457,13 +457,20 @@ public static class GenTests
                 if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
+                // The coast's own rock (decision 0163): near the water the land's rock is the coast's, on the beach's sand under the open sky and on that sand under a roof further in; and in the shallows it stands on
+                // the sea's own ground.
+                BiomeAt at = plan.Map.At(x, y);
+                ZoneRule zone = plan.Rules.Zones[at.Zone];
+                ushort coastSand = biome.Flat || at.Coast == 0 ? Tiles.None : at.Coast == BiomeMap.CoastOpen ? plan.Rules.Biomes[zone.Strand].Ground : zone.CoastGround;
                 if (wall != Tiles.None)
                 {
-                    if ((wall != biome.Wall && wall != biome.SeamWall) || ground != Tiles.Named(Tiles.Of(wall).Under)!.Id)
-                        Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
+                    bool rock = at.Coast == 0 ? (wall == biome.Wall || wall == biome.SeamWall) && ground == Tiles.Named(Tiles.Of(wall).Under)!.Id
+                        : biome.Flat ? wall == zone.CoastWall && ground == biome.Ground
+                        : (wall == zone.CoastWall || wall == biome.SeamWall) && ground == coastSand;
+                    if (!rock) Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground, or the coast's on its sand or in its sea ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
-                if (ground != Tiles.None && ground != biome.Ground && ground != biome.PatchGround)
+                if (ground != Tiles.None && ground != biome.Ground && ground != biome.PatchGround && ground != coastSand)
                     Check.That(false, $"Seed {seed}: the floor at ({x}, {y}) is {biome.Kind.Name}'s ground or its patch ({Tiles.Of(ground).Name}).");
                 if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
                 // What lies loose reads the four tiles beside it: at the edge of what was made, they are not all here.

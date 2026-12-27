@@ -22,6 +22,13 @@ public sealed record LooseRule
     /// <summary>One tile in this many where the condition holds has it.</summary>
     public required int OneIn { get; init; }
 
+    /// <summary>
+    /// With ClumpOneIn over 0: it lies only in one square in so many, of ClumpAcross tiles a side, and there one tile in OneIn has it: so things lie by handfuls with bare ground between, as the sea leaves them
+    /// (decision 0163).
+    /// </summary>
+    public int ClumpAcross { get; init; }
+    public int ClumpOneIn { get; init; }
+
     /// <summary>The salt of its roll, xored with the seed. None: the hash of its role name ("hollows.loose.roots").</summary>
     public int? Salt { get; init; }
 }

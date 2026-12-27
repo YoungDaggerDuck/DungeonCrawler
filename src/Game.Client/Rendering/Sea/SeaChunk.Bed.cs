@@ -38,7 +38,7 @@ public sealed partial class SeaChunk
         for (int oy = -2; oy <= 2; oy++)
             for (int ox = -2; ox <= 2; ox++)
             {
-                stands |= w.Covered[T(lx + ox, ly + oy)];
+                stands |= w.Covered[T(lx + ox, ly + oy)] || w.Stone[T(lx + ox, ly + oy)];
                 rocks |= w.Rock[T(lx + ox, ly + oy)];
             }
         // What lies on the bed in this tile: only well out in the shallows, off the weed. By handfuls: in some squares of three tiles by three every other tile has something, and elsewhere one tile in many.
@@ -179,12 +179,23 @@ public sealed partial class SeaChunk
             for (int ox = -2; ox <= 2; ox++)
             {
                 int n = T(lx + ox, ly + oy);
+                if (!rock && w.Stone[n])
+                {
+                    // A rock that stands in the sea: its foot is a round some six pixels across and four down, at the foot of its tile.
+                    float sx = (x - (ox * TS + TS / 2 + w.StoneX[n])) * (1 / StoneAcross), sy = (y - (oy * TS + TS - StoneUp + w.StoneY[n])) * (1 / StoneDown), from = MathF.Sqrt(sx * sx + sy * sy);
+                    // (Half a pixel nearer than it is: so that the sea breaks all round a small thing even at its stillest, where at a wall it lies still for a moment.)
+                    best = MathF.Min(best, from <= 1 ? 0 : MathF.Max((from - 1) * StoneDown * 1.25f - 0.5f, 0.05f));
+                    continue;
+                }
                 if (!(rock ? w.Rock[n] : w.Covered[n])) continue;
                 float ax = MathF.Max(MathF.Max(ox * TS - x, x - (ox + 1) * TS), 0), ay = MathF.Max(MathF.Max(oy * TS - y, y - (oy + 1) * TS), 0);
                 best = MathF.Min(best, MathF.Sqrt(ax * ax + ay * ay));
             }
         return best;
     }
+
+    // The foot of a rock that stands in the sea: half its breadth and half its depth, and how far up from its tile's south edge its middle is, in pixels.
+    const float StoneAcross = 5.5f, StoneDown = 2.6f, StoneUp = 3.5f;
 
     // True where a stone lies on the bed at the foot of rock: in handfuls, fewer the farther from it. The pixel may lie a little past its tile.
     static bool Stone(Work w, int lx, int ly, int px, int py, int wx, int wy)

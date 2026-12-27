@@ -10,6 +10,12 @@ public static partial class Tiles
 {
     public const ushort ShoreSand = 268, SeaShallows = 269, SeaShelf = 270, SeaDeep = 271, SeaDusk = 272, SeaDark = 273, SeaNight = 274;
 
+    /// <summary>The coast's own rock, pebbles that lie on sand, and the sand under that rock and in the caves that open through it (decision 0163).</summary>
+    public const ushort SaltstoneWall = 275, ShorePebbles = 276, DriftSand = 277;
+
+    /// <summary>A rock that stands in the shallows (decision 0163).</summary>
+    public const ushort SeaRock = 278;
+
     /// <summary>True for a ground of the island's coast, its strand or any kind of its sea: under the whole sky, with no rock far overhead (the client's daylight goes by it).</summary>
     public static bool IsCoast(ushort ground) => ground is >= ShoreSand and <= SeaNight;
 
@@ -22,5 +28,13 @@ public static partial class Tiles
         new() { Id = SeaDusk, Name = "sea-dusk", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -4 },
         new() { Id = SeaDark, Name = "sea-dark", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -5 },
         new() { Id = SeaNight, Name = "sea-night", Title = "Deep sea", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = -6 },
+        // The coast's own rock (decision 0163): the land's rock near the water, weathered pale by the sea, and what stands in the shallows off a shore with no beach. A stone pick breaks it as it
+        // does mossrock. Sand lies under it, and on the floor of a cave that opens through it: the shore's own sand, under a roof (so not open to the sky; the look is the shore's).
+        new() { Id = SaltstoneWall, Name = "saltstone-wall", Title = "Saltstone", Layer = TileLayer.Wall, Family = "stone", Under = "drift-sand", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
+        // Pebbles on sand: the meadow's own, with no grass at their foot, picked up as those are.
+        new() { Id = ShorePebbles, Name = "shore-pebbles", Title = "Pebbles", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone" },
+        new() { Id = DriftSand, Name = "drift-sand", Title = "Sand", Layer = TileLayer.Ground, Family = "earth", Rank = 6 },
+        // A rock that stands in the shallows, wet at its foot, the sea breaking round it: one wades round it, a shot flies over it, a stone pick breaks it as it does any boulder.
+        new() { Id = SeaRock, Name = "sea-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
     ];
 }

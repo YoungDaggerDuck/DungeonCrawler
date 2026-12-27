@@ -85,7 +85,7 @@ public sealed class BiomeMap
         ZoneRule z = rules.Zones[zone];
         Island island = Island!;
         // Near the centre it is land, with no shore near: nothing is asked of where the shore lies.
-        if (island.Home(x, y)) return Landed(zone, z, island, x, y, far: 0, beach: 0);
+        if (island.Home(x, y)) return Landed(zone, z, island, x, y, far: IslandShape.Endless, beach: 0);
         double far = island.Shore(x, y);
         if (far <= 0)
         {
@@ -97,7 +97,10 @@ public sealed class BiomeMap
                 double past = -far - shallows + z.Sea[0].To - island.SeaWander(x, y);
                 for (kind = 1; kind < z.Sea.Length - 1 && past > z.Sea[kind].To; kind++) { }
             }
-            return new BiomeAt(zone, z.Sea[kind].Biome, z.Sea[kind].Biome, 0, false);
+            // Off a shore with no beach, rock of the coast stands in the shallows here and there (decision 0163).
+            IslandShape shape = z.Kind.Island!;
+            bool stack = kind == 0 && z.CoastWall != Tiles.None && -far <= shape.RockOut && island.Beach(x, y) < 0.5 && island.Stack(x, y, -far);
+            return new BiomeAt(zone, z.Sea[kind].Biome, z.Sea[kind].Biome, 0, false, stack ? CoastOpen : (byte)0);
         }
         double beach = island.Beach(x, y);
         if (far <= beach) return new BiomeAt(zone, z.Strand, z.Strand, 0, false);
@@ -124,14 +127,33 @@ public sealed class BiomeMap
             border = Math.Min(border, Math.Abs(pocket));
             if (border < blend) (other, weight) = (beside, 0.5 * (1 - border / blend));
         }
-        // Toward a beach the rock breaks up; not toward a shore with none, where it stands in the sea.
-        if (beach > 0 && far - beach < WorldShape.Blend)
+        // Toward a shore with no beach the caves close, so that rock stands at the water (decision 0163; a way that was planned still comes out through it). Toward a beach a cave is as anywhere: a mouth here, rock there.
+        // (Generation 200 broke the rock up toward a beach, which left every beach backed by a band of open cave, dark beside the sand.)
+        IslandShape shape = z.Kind.Island!;
+        if (beach < RockyUnder && far < shape.RockyCloses)
         {
-            double toward = 0.5 * (1 - (far - beach) / WorldShape.Blend) * Math.Min(1, beach / 4);
-            if (toward > weight) (other, weight) = (z.Strand, toward);
+            double toward = MostRocky * (1 - far / shape.RockyCloses) * (1 - beach / RockyUnder);
+            if (toward > weight) (other, weight) = (Solid, toward);
         }
-        return new BiomeAt(zone, biome, other, weight, false);
+        // And near the water, or a beach's back, the rock is the coast's own: under the open sky for its first tiles, so that the rock at the water stands in the day and a cave's mouth is a pocket of sand; then
+        // under the land's roof.
+        byte coast = 0;
+        if (z.CoastWall != Tiles.None && far - beach < shape.RockMost)
+        {
+            double deep = island.RockDeep(x, y);
+            if (far - beach < deep) coast = far - beach < shape.RockOpen * deep ? CoastOpen : CoastRoofed;
+        }
+        return new BiomeAt(zone, biome, other, weight, false, coast);
     }
+
+    /// <summary>What a tile names in place of the biome beside it where the caves blend toward solid rock (BiomeAt.Other).</summary>
+    public const int Solid = -1;
+
+    /// <summary>What BiomeAt.Coast says of a tile whose rock is the coast's own: that it lies under the land's roof, or under the open sky.</summary>
+    public const byte CoastRoofed = 1, CoastOpen = 2;
+
+    /// <summary>Under this many tiles of beach a shore counts as rock for its caves' closing, the less the broader; and how far toward solid rock they blend at the water itself.</summary>
+    const double RockyUnder = 3, MostRocky = 0.62;
 
     // Which of an island's lands a tile lies in before any pocket, by its place in the zone's list, and how many tiles
     // off its borders with the land before it and the land after it lie (as far as can be where there is none).

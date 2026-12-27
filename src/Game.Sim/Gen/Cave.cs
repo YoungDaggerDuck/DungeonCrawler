@@ -25,12 +25,23 @@ public static class Cave
             // A beach, a sea (decision 0160): no rock, every tile its ground.
             cell.Floor = biome.Ground;
             cell.OpenOnto(biome.Ground);
+            // Rock of the coast that stands in the sea (decision 0163), on the sea's own ground.
+            if (cell.Biome.Coast != 0) (cell.Wall, cell.Open) = (plan.Rules.Zones[cell.Biome.Zone].CoastWall, false);
             return;
         }
 
         bool seam = biome.Seam is { } seams && seams.Over(x, y, seed);
         (cell.Ground, cell.Wall) = seam ? (biome.SeamGround, biome.SeamWall) : (biome.WallGround, biome.Wall);
         cell.Floor = biome.Patch is { } patch && patch.Over(x, y, seed) ? biome.PatchGround : biome.Ground;
+        // Near the water the land's rock is the coast's own, weathered pale, and its floor sand (decision 0163): the beach's own sand, open to the sky, for the first tiles from the water, so that the rock there stands
+        // in the day and a cave that comes out by the sea has a pocket of sand in the sun at its mouth; then the same sand under the land's roof. A seam shows through the rock as anywhere.
+        if (cell.Biome.Coast != 0)
+        {
+            ZoneRule zone = plan.Rules.Zones[cell.Biome.Zone];
+            ushort sand = cell.Biome.Coast == BiomeMap.CoastOpen ? plan.Rules.Biomes[zone.Strand].Ground : zone.CoastGround;
+            (cell.Floor, cell.Ground) = (sand, sand);
+            if (!seam) cell.Wall = zone.CoastWall;
+        }
 
         // Near the outer edge of a zone that closes, the rock closes in, so that nothing open touches what is beyond.
         cell.Closing = cell.Biome.Closing;
@@ -52,8 +63,9 @@ public static class Cave
         double margin = open.Margin(x, y, plan.Seed);
         if (at.Weight > 0)
         {
-            BiomeRule over = plan.Rules.Biomes[at.Other];
-            double weight = at.Weight, other = over.Flat ? TowardFlat : over.Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
+            // (Toward solid rock, BiomeMap.Solid, as toward a biome with no open rule.)
+            BiomeRule? over = at.Other == BiomeMap.Solid ? null : plan.Rules.Biomes[at.Other];
+            double weight = at.Weight, other = over == null ? -1 : over.Flat ? TowardFlat : over.Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
             margin = (1 - weight) * margin + weight * other;
         }
         return margin;

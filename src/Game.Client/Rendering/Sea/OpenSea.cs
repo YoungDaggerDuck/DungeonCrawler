@@ -94,7 +94,10 @@ public sealed partial class OpenSea
     // A tile has changed: what stands in the sea changes only the chunks it stands in or right beside; its ground changes its shore, for every chunk that reads so far.
     void OnTileChanged(TileChange change)
     {
-        if (change.Layer is not (TileLayer.Ground or TileLayer.Wall or TileLayer.Floor) || change.Before == change.After) return;
+        if (change.Before == change.After) return;
+        // (A thing on a tile matters only as it stops feet or no longer does: a rock that stands in the sea, broken or put there.)
+        if (change.Layer == TileLayer.Object && Tiles.Of(change.Before).Blocks == Tiles.Of(change.After).Blocks) return;
+        if (change.Layer is not (TileLayer.Ground or TileLayer.Wall or TileLayer.Floor or TileLayer.Object)) return;
         (int reach, int how) = change.Layer == TileLayer.Ground ? (SeaChunk.Reads, SeaChunk.StaleGround) : (2, SeaChunk.StaleThings);
         for (int cy = Num.FloorDiv(change.Y - reach, SeaChunk.Size); cy <= Num.FloorDiv(change.Y + reach, SeaChunk.Size); cy++)
             for (int cx = Num.FloorDiv(change.X - reach, SeaChunk.Size); cx <= Num.FloorDiv(change.X + reach, SeaChunk.Size); cx++)

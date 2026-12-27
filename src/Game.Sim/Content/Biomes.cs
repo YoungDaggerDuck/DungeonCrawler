@@ -98,13 +98,18 @@ public static class Biomes
                 new() { Object = "dwarf-palm", Where = LooseWhere.AwayFromWalls, OneIn = 150 },
                 new() { Object = "agave", Where = LooseWhere.AwayFromWalls, OneIn = 130 },
                 new() { Object = "dry-grass", Where = LooseWhere.Anywhere, OneIn = 45 },
-                new() { Object = "pebbles", Where = LooseWhere.Anywhere, OneIn = 60 },
+                // What the sea left (decision 0163): rocks by twos and threes with pebbles round them, here and there, and a lone pebble now and then. Bare, as those of the hidden beach are.
+                new() { Object = "shore-rock", Where = LooseWhere.AwayFromWalls, OneIn = 6, ClumpAcross = 4, ClumpOneIn = 26 },
+                new() { Object = "shore-pebbles", Where = LooseWhere.Anywhere, OneIn = 4, ClumpAcross = 4, ClumpOneIn = 9 },
+                new() { Object = "shore-pebbles", Where = LooseWhere.Anywhere, OneIn = 110 },
             ],
             Felt = new() { Counts = [("shore-sand", 1), ("sea-shallows", 1)], AtLeast = 24, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["shore-sand"] },
         },
         new()
         {
             Name = "shallows", Title = "The Shallows", Zone = "ring", Flat = true, Ground = "sea-shallows", Song = "daylight",
+            // Rocks stand in it by handfuls (decision 0163; the owner, 27 December 2026: "love the rocks"): one wades round them.
+            Loose = [new() { Object = "sea-rock", Where = LooseWhere.AwayFromWalls, OneIn = 5, ClumpAcross = 4, ClumpOneIn = 12 }],
             Felt = new() { Counts = [("sea-shallows", 1), ("sea-shelf", 1)], AtLeast = 24, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["sea-shallows"] },
         },
         new() { Name = "shelf", Title = "The Sea", Zone = "ring", Flat = true, Ground = "sea-shelf" },

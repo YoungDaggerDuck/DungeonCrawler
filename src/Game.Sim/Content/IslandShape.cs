@@ -55,6 +55,29 @@ public sealed record IslandShape
     public double SandPockets { get; init; } = 0.58;
     public double PocketBeach { get; init; } = 6;
 
+    /// <summary>
+    /// The rock of its coast, by name ("" for none; decision 0163): within some tiles of the water, or of a beach's back, the land's rock is this
+    /// one, weathered pale by the sea, in place of the land's own. How many tiles in it goes, at the least and at the most (a field
+    /// says where between); and off a shore with no beach it stands in the shallows too, here and there, as far out as so many
+    /// tiles (the owner, 27 December 2026: "love the rocks and pickets of sand").
+    /// </summary>
+    public string Rock { get; init; } = "";
+    public double RockLeast { get; init; } = 3;
+    public double RockMost { get; init; } = 9;
+    public double RockOut { get; init; } = 7;
+
+    /// <summary>
+    /// The share of that depth, from the water in, over which the coast's rock stands under the open sky, on the beach's own sand: the rock at the water is in the day, and where a cave comes out through it there is
+    /// a pocket of sand in the sun. Past it the rock and the sand under it lie under the land's roof.
+    /// </summary>
+    public double RockOpen { get; init; } = 0.5;
+
+    /// <summary>
+    /// Toward a shore with no beach the land's caves close, within so many tiles of it: rock stands at the water there, and only
+    /// a way that was planned comes out through it. (Toward a beach a cave is as anywhere: a mouth here, rock there.)
+    /// </summary>
+    public double RockyCloses { get; init; } = 7;
+
     /// <summary>How far from the shore a kind of sea ends that goes on without end.</summary>
     public const double Endless = 1e12;
 
