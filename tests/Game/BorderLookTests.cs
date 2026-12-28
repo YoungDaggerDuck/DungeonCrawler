@@ -1,5 +1,6 @@
 // What the silver meadow and the warm lagoon look like in the real window (decisions 0175 and 0176): build/shots/borders/<place>-<seed>.png, from the middle of each, in three worlds. They are looked at beside the mock-up the owner approved (docs/shots/m24/); here it is held that what moves in them is there.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Engine.Testing;
@@ -34,6 +35,37 @@ public static class BorderLookTests
                 h.Say($"/go {x} {y}").For(2.5);
                 window.Save($"{place}-{seed}", pointer: false);
                 if (place == "warmwater") Check.That(h.Playing.Scene.Waters.Any(w => w.Ready && w.Kind == Tiles.LagoonWater), $"Seed {seed}: the lagoon's water moves.");
+            }
+    }
+
+    [GpuTest]
+    public static void BothPlacesWhole(Renderer2D renderer)
+    {
+        // Each of them in one picture, as the broadest window would see it, with nothing of the interface: build/shots/borders/whole-<place>-<seed>.png.
+        const int wide = 34 * World.TS, high = 30 * World.TS;
+        var art = new ArtLibrary();
+        using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+        foreach (string place in new[] { "silverlea", "warmwater" })
+            foreach (int seed in new[] { 1, 2, 3 })
+            {
+                var h = new Hands(NewGame.Start(seed), art);
+                h.Session.Spawning.Quiet = true;
+                Plan plan = h.Session.Generation.Plan!;
+                Laid laid = plan.Landmarks.Everywhere().First(l => l.Kind == plan.Structures.IndexOf(place));
+                h.Say($"/go {laid.Middle.X} {laid.Middle.Y}").For(3);
+                using var drawn = new WorldRenderer(h.World, renderer, art);
+                double x = laid.Middle.X * World.TS, y = laid.Middle.Y * World.TS;
+                for (int k = 0; k < 3; k++)
+                {
+                    Scene scene = h.Playing.Scene;
+                    scene.Shows(wide / 2.0 + 8, high / 2.0 + 8);
+                    scene.Build(h.Session, 1, showTarget: false, showPlayer: false);
+                    (drawn.Temple, drawn.Pool, drawn.InPool, drawn.Waters, drawn.Sea) = (scene.Temple, scene.Pool, scene.InPool, scene.Waters, scene.Sea);
+                    renderer.Begin(canvas);
+                    drawn.Draw(new View(wide, high, 1, (int)x - wide / 2, (int)y - high / 2), h.Session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights));
+                    renderer.End();
+                }
+                Repo.SaveShot($"borders/whole-{place}-{seed}.png", Pixels.Enlarged(canvas.Read(), 2));
             }
     }
 

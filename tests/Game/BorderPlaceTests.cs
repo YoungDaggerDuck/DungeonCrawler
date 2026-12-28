@@ -4,6 +4,7 @@ using Engine;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Gen.Forms;
 using Game.Sim;
 using Game.Worlds;
 
@@ -35,6 +36,45 @@ public static class BorderPlaceTests
             }
             Console.WriteLine($"    {name}: {string.Join(", ", counts)} within 380 tiles of home, in 16 worlds");
         }
+    }
+
+    [Test]
+    public static void EachIsWholeWhateverItIsGrownFrom()
+    {
+        const int lays = 600;
+        int Of(string[] rows, char letter) => rows.Sum(r => r.Count(c => c == letter));
+        var shapes = new HashSet<string>();
+        (int warm, int cold, int treeless) = (99, 99, 0);
+        for (int seed = 0; seed < lays; seed++)
+        {
+            string[] rows = Ringed.Lay(Structures.Named("silverlea")!, new Mulberry32(seed * 7919 + 5), out _, out _);
+            shapes.Add(string.Join('/', rows));
+            if (Of(rows, 'T') != 1) treeless++;
+            (warm, cold) = (Math.Min(warm, Of(rows, 'E')), Math.Min(cold, Of(rows, 'M')));
+        }
+        Console.WriteLine($"    {lays} silver meadows: {treeless} with no tree; warm flowers {warm} at the least, cold ones {cold}");
+        Check.That(treeless == 0, $"Every silver meadow has its tree ({treeless} have not).");
+        Check.That(warm >= 4 && cold >= 12, $"And flowers of both kinds ({warm} and {cold} at the least).");
+
+        (int water, int falls, int alone, int isles) = (999, 99, 0, 0);
+        for (int seed = 0; seed < lays; seed++)
+        {
+            string[] rows = Ringed.Lay(Structures.Named("warmwater")!, new Mulberry32(seed * 7919 + 5), out _, out _);
+            shapes.Add(string.Join('/', rows));
+            int into = 0, dry = 0;
+            for (int y = 0; y + 1 < rows.Length; y++)
+                for (int x = 0; x < rows[y].Length; x++)
+                    if (rows[y][x] == 'Y' && rows[y + 1][x] is 'w' or 'B' or 'l') into++;
+                    else if (rows[y][x] == 'Y') dry++;
+            (water, falls) = (Math.Min(water, Of(rows, 'w') + Of(rows, 'l') + Of(rows, 'B')), Math.Min(falls, into));
+            if (dry == 1) alone++;
+            if (Of(rows, 'X') == 1) isles++;
+        }
+        Console.WriteLine($"    {lays} lagoons: {water} tiles of water at the least, {falls} springs over it at the least; a small rock with a spring of its own at {alone}, an island in {isles}");
+        Check.That(water >= 80 && falls >= 2, $"Every lagoon is broad and has a fall ({water} tiles, {falls} springs, at the least).");
+        Check.That(isles == lays, $"And an island ({isles} of {lays}).");
+        Check.That(alone > lays * 9 / 10, $"And nearly every one a spring by itself, whose water makes a puddle ({alone} of {lays}).");
+        Check.Equal(2 * lays, shapes.Count, "No two are alike.");
     }
 
     [Test]

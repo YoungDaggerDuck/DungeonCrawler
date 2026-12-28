@@ -340,7 +340,7 @@ public static partial class Structures
                 Lobes = 3, Smallest = 11, Largest = 15, Step = 6, Strays = 3,
                 Bands = [new('n', 0)],
                 // The spring in the middle of the sand (Middle), a little broader than it was.
-                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 2, Least = 32, Middle = true },
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 2, Least = 32, Middle = true, Always = true },
                 Strewn =
                 [
                     // In two oases of three somebody has camped (decision 0129, the owner: "AS LIVELY, INTERESTING, and less bare!"): a landing of

@@ -35,7 +35,7 @@ public static partial class Structures
         {
             Lobes = 2, Smallest = 10, Largest = 11, Step = 7, Strays = 1, Lies = RingLies.Across, Doors = 2,
             Bands = [new('s', 0)],
-            Pool = new() { Letter = 'w', On = 's', BlobsLeast = 4, BlobsMost = 5, AcrossLeast = 3, AcrossMost = 5, DownLeast = 3, DownMost = 4, StepLeast = 2, StepMost = 3, Strays = 2, Inset = 2, Least = 90, Middle = true },
+            Pool = new() { Letter = 'w', On = 's', BlobsLeast = 4, BlobsMost = 5, AcrossLeast = 3, AcrossMost = 5, DownLeast = 3, DownMost = 4, StepLeast = 2, StepMost = 3, Strays = 2, Inset = 2, Least = 90, Middle = true, Always = true },
             Strewn =
             [
                 // The rock the water comes out of: a broad one, or a smaller where there is not the room. What gives water has the lagoon at its foot.
@@ -43,6 +43,8 @@ public static partial class Structures
                 new() { Letter = 'Y', Rows = ["?KKKKK?", "KKKKKKK", "KYYYKYK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
                 new() { Letter = 'Y', Rows = ["?KKKK?", "KKKKKK", "KYYYKK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
                 new() { Letter = 'Y', Rows = ["KKKK", "KYYK"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
+                // And a small one by itself at the place's edge, with one spring in it, whose water makes a puddle on the sand: so one sees that a single block of it gives water.
+                new() { Letter = 'Y', Rows = ["KKK", "KYK", "sss"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.DryOutcrop, To = 3, Off = "wK", Clear = 2 },
                 // The island, off the fall.
                 new() { Letter = 'i', Rows = ["?iii?", "iXxni", "?iiv?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Off = "Y", Clear = 2 },
                 new() { Letter = 'i', Rows = ["?iii", "nXxi", "?ii?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Off = "Y", Clear = 1, Else = true },

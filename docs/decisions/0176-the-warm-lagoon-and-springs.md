@@ -14,7 +14,7 @@ The third thing of that border. The owner, of its first mock-up, where a fall ra
 - One sets it into a wall wherever one likes, and warm water comes out of it there: into a pool if there is one at its foot, else into a puddle of its own.
 - Nothing of the fall is a picture of a fall across several blocks. It is worked out from which tiles are springs (`Art/SpringArt.cs`, `Scene.Springs.cs`).
 
-**The lagoon** is grown in rings: warm water, milky and blue-green, on black sand ground off basalt; an outcrop of mossy rock at its north bank with springs in it; a small island with a great stone; boulders with moss over some of them, in the water and out of it; reeds, ferns, and gold ferns on the side of the ash. Steam comes off it in soft puffs. It is open to a dim sky (`Daylight.AtLagoon`), and its water shines a little by itself.
+**The lagoon** is grown in rings: warm water, milky and blue-green, on black sand ground off basalt; an outcrop of mossy rock at its north bank with springs in it, and at the place's edge a small rock with one spring of its own, whose water makes a puddle, so that one sees what a single block does; a small island with a great stone; boulders with moss over some of them, in the water and out of it; reeds, ferns, and gold ferns on the side of the ash. Steam comes off it in soft puffs. It is open to a dim sky (`Daylight.AtLagoon`), and its water shines a little by itself.
 
 **The beasts of both lands bathe in it**, side by side, up to their bellies, and do nothing to anybody: they breathe, look up now and then, and turn. They are the client's alone, as gulls and crabs are: which of them lie where is told by the lagoon's own place. What the water does round them follows their pictures.
 

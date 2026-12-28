@@ -51,6 +51,9 @@ public sealed record RingPool
     /// <summary>True for a pool whose middle is among the deepest tiles of its band, within two of the deepest: the skywell's spring in the middle of its sand (decision 0108).</summary>
     public bool Middle { get; init; }
 
+    /// <summary>True for a pool its place is nothing without (a lagoon, an oasis): where one does not fit, others are drawn until one does.</summary>
+    public bool Always { get; init; }
+
     /// <summary>For a patch (RingedRule.Patches): how many are laid, from ManyLeast to ManyMost, each a shape of its own.</summary>
     public int ManyLeast { get; init; } = 1;
     public int ManyMost { get; init; } = 1;

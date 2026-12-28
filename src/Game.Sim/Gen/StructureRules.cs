@@ -338,7 +338,7 @@ public sealed class StructureRules
                     if (letter == Letters.Keep || (letter == strewn.On && rows.Length > 1)) continue;
                     (ushort ground, ushort wall, ushort obj) = Meant(letter, "a thing strewn");
                     // An outcrop is rock and nothing else; an island, ground nobody stands on, with what stands on it or bare.
-                    if (strewn.Where == RingWhere.Outcrop)
+                    if (strewn.Where is RingWhere.Outcrop or RingWhere.DryOutcrop)
                     {
                         if (wall == Tiles.None || Tiles.NoFooting(onGround)) throw Refused($"{name} strews '{letter}' in an outcrop, which is rock that stands where feet did.");
                         continue;
