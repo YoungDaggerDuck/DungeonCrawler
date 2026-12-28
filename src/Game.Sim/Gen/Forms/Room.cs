@@ -14,8 +14,11 @@ static class Room
     // How far a field moves the outline, as a share of a chamber's size, and how far across its lumps are.
     const double Worn = 0.34, WornAcross = 2.6;
 
-    /// <summary>The tiles of a room in a box with a margin of a tile all round, its breadth and its depth; and the blocks of rock left in it.</summary>
-    public static bool[] Lay(RoomShape shape, Mulberry32 random, out int width, out int height, out List<int> blocks)
+    /// <summary>
+    /// The tiles of a room in a box with a margin of a tile all round, its breadth and its depth; and the blocks of rock left in it. Where the rock round it is `shut`, asked by how far a tile lies from the middle of the box, there is none of it: so what is laid
+    /// in it afterwards, its water first of all, lies in the room there really is.
+    /// </summary>
+    public static bool[] Lay(RoomShape shape, Mulberry32 random, Func<int, int, bool>? shut, out int width, out int height, out List<int> blocks)
     {
         // Every number is drawn before anything is decided.
         var chambers = new List<(double X, double Y, double A, double B)>();
@@ -46,19 +49,23 @@ static class Room
                     if (u * u * u + v * v * v < worn) inside[j * width + i] = true;
                 }
             }
+        if (shut != null)
+            for (int j = 1; j < height - 1; j++)
+                for (int i = 1; i < width - 1; i++)
+                    if (inside[j * width + i] && shut(i - width / 2, j - height / 2)) inside[j * width + i] = false;
         Ringed.Smoothed(inside, width, height);
         blocks = Blocks(shape, wanted, inside, width, height, random);
         return inside;
     }
 
-    // A block of rock, two tiles across and one or two down, or one and two, or one alone; with two tiles of floor on every side of it, and four to the next.
+    // A block of rock, two tiles across, or two down, or one alone, and never two by two: the top of one so broad goes dark in its middle, and it looks like a well. With two tiles of floor on every side of it, and four to the next.
     static List<int> Blocks(RoomShape shape, int wanted, bool[] inside, int width, int height, Mulberry32 random)
     {
         var blocks = new List<int>();
         for (int k = 0; k < wanted; k++)
             for (int t = 0; t < 12; t++)
             {
-                (int wide, int high) = random.Below(5) switch { 0 => (1, 1), 1 => (1, 2), 2 => (2, 2), _ => (2, 1) };
+                (int wide, int high) = random.Below(5) switch { 0 => (1, 1), 1 or 2 => (1, 2), _ => (2, 1) };
                 if (!shape.DeepBlocks) high = 1;
                 int x = random.Between(3, Math.Max(3, width - 4 - wide)), y = random.Between(3, Math.Max(3, height - 4 - high));
                 bool fits = true;

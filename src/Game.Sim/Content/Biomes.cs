@@ -216,14 +216,14 @@ public static class Biomes
             Felt = new() { Counts = [("black-sand", 1), ("lagoon-water", 1)], AtLeast = 12, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["black-sand"] },
         },
         // In the masses of harder rock (decisions 0181 to 0183): where one walks on that rock's own ground, dug out or in one of its hollows; and in the rare ones among those. Their names are the owner's to give anew.
-        InRock("rimstone-hollows", "Rimstone", 4, 60, ["rimstone-ground"], ("rimstone-wall", 1), ("rimstone-ground", 1), ("rimstone-pool", 1)),
-        InRock("slate-hollows", "Slate", 4, 60, ["slate-ground"], ("slate-wall", 1), ("slate-shell-wall", 1), ("slate-opal-wall", 1), ("slate-ground", 1)),
-        InRock("deeprock-hollows", "Deeprock", 4, 60, ["deeprock-ground"], ("deeprock-wall", 1), ("deeprock-ground", 1)),
-        InRock("stone-forest", "Stone forest", 5, 5, ["slate-ground"], ("opal-tree", 3), ("stone-trunk", 2), ("stone-length", 1)),
-        InRock("stone-garden", "Stone garden", 5, 7, ["deeprock-ground"], [.. Hues.Names.Select(hue => ("stone-flower-" + hue, 1))]),
-        InRock("white-marble", "White marble", 6, 14, ["sky-white-marble", "white-marble-ground"], ("sky-white-marble", 1), ("white-marble-ground", 1)),
-        InRock("rose-marble", "Rose marble", 6, 14, ["sky-rose-marble", "rose-marble-ground"], ("sky-rose-marble", 1), ("rose-marble-ground", 1)),
-        InRock("navy-marble", "Night marble", 6, 14, ["sky-navy-marble", "navy-marble-ground"], ("sky-navy-marble", 1), ("navy-marble-ground", 1)),
+        InRock("rimstone-hollows", "Rimstone Hollows", 4, 60, ["rimstone-ground"], ("rimstone-wall", 1), ("rimstone-ground", 1), ("rimstone-pool", 1)),
+        InRock("slate-hollows", "Slate Hollows", 4, 60, ["slate-ground"], ("slate-wall", 1), ("slate-shell-wall", 1), ("slate-opal-wall", 1), ("slate-ground", 1)),
+        InRock("deeprock-hollows", "Deeprock Hollows", 4, 60, ["deeprock-ground"], ("deeprock-wall", 1), ("deeprock-ground", 1)),
+        InRock("stone-forest", "Stone Forest", 5, 5, ["slate-ground"], ("opal-tree", 3), ("stone-trunk", 2), ("stone-length", 1)),
+        InRock("stone-garden", "Stone Garden", 5, 7, ["deeprock-ground"], [.. Hues.Names.Select(hue => ("stone-flower-" + hue, 1))]),
+        InRock("white-marble", "White Marble", 6, 14, ["sky-white-marble", "white-marble-ground"], ("sky-white-marble", 1), ("white-marble-ground", 1)),
+        InRock("rose-marble", "Rose Marble", 6, 14, ["sky-rose-marble", "rose-marble-ground"], ("sky-rose-marble", 1), ("rose-marble-ground", 1)),
+        InRock("navy-marble", "Night Marble", 6, 14, ["sky-navy-marble", "navy-marble-ground"], ("sky-navy-marble", 1), ("navy-marble-ground", 1)),
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()
         {

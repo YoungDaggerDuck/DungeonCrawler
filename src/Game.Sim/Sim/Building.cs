@@ -2,7 +2,9 @@
 // under nothing but what the player puts there (decision 0109). A wall or an object goes on ground that
 // has neither and that feet stand on (not over a pit, nor on still water: decision 0071), where nothing stands in the way; what is planted, only on the grounds its line of the growth table
 // names (decision 0067). On water that is waded, the sea's shallows, only a floor is laid, and what is built there
-// stands on that floor (decision 0161): boards out over the water. Every change goes through the world's one door.
+// stands on that floor (decision 0161): boards out over the water. A thing that lies over several tiles (TileKind.Wide, Deep;
+// a great fossil, decision 0182) is put down whole, the tile pointed at its front row's west end, or not at all. Every
+// change goes through the world's one door.
 
 using Game.Content;
 using Game.Worlds;
@@ -11,8 +13,16 @@ namespace Game.Sim;
 
 public sealed class Building(GameSession s)
 {
-    /// <summary>True if a tile of this kind may be put at a place now.</summary>
+    /// <summary>True if a tile of this kind may be put at a place now: every tile of it, if it lies over several.</summary>
     public bool CanPlace(TileKind kind, int x, int y)
+    {
+        for (int north = 0; north < kind.Deep; north++)
+            for (int east = 0; east < kind.Wide; east++)
+                if (!MayStand(kind, x + east, y - north)) return false;
+        return true;
+    }
+
+    bool MayStand(TileKind kind, int x, int y)
     {
         World world = s.World;
         if (world.ChunkAt(x, y) == null) return false;
@@ -46,7 +56,8 @@ public sealed class Building(GameSession s)
     public bool Place(TileKind kind, int x, int y)
     {
         if (!CanPlace(kind, x, y)) return false;
-        s.World.SetTile(kind.Layer, x, y, kind.Id);
+        for (int north = 0; north < kind.Deep; north++)
+            for (int east = 0; east < kind.Wide; east++) s.World.SetTile(kind.Layer, x + east, y - north, kind.Id, Tiles.IsBroad[kind.Id] ? Tiles.PartState(kind.Id, east, north) : (byte)0);
         s.Sounds.At(TileSounds.Of(kind).Place, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
         return true;
     }

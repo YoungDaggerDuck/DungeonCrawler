@@ -71,6 +71,17 @@ public static class HollowLookTests
             h.Player.StandAt((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
             h.For(4);
             Repo.SaveShot($"hollows/oasis-{++n}.png", Pixels.Enlarged(Whole(renderer, canvas, art, h, laid.X + laid.Width / 2, laid.Y + laid.Height / 2, wide, high), 2));
+            // And a room somebody dug into the rock at its north, with two torches: stone where nothing ever blew.
+            int gx = laid.Go.X, top = laid.Go.Y;
+            while (h.World.GetTile(TileLayer.Wall, gx, top) == Tiles.None && top > laid.Y - 8) top--;
+            for (int y = top - 5; y <= top; y++)
+                for (int x = gx - 3; x <= gx + 3; x++)
+                    if (y < top - 1 || Math.Abs(x - gx) < 2) h.World.SetTile(TileLayer.Wall, x, y, Tiles.None);
+            h.World.SetTile(TileLayer.Object, gx - 2, top - 3, Tiles.Torch);
+            h.World.SetTile(TileLayer.Object, gx + 2, top + 1, Tiles.Torch);
+            h.For(1);
+            using var near = new GpuCanvas(renderer, Wide, High, depth: true);
+            Repo.SaveShot($"hollows/oasis-{n}-dug.png", Pixels.Enlarged(Whole(renderer, near, art, h, gx, top + 3), 3));
         }
         Check.That(n > 0, "There is an oasis within 420 tiles of home.");
     }

@@ -390,11 +390,11 @@ public static partial class TerrainPainter
                     ushort over = LappedBy(a, tx, ty, lx, ly);
                     if (over != Tiles.None)
                     {
-                        // The higher ground, its own tile running on; its outermost pixel its darkest tone, an edge.
+                        // The higher ground, its own tile running on; its outermost pixel its darkest tone, an edge. (Not an oasis' sand's: that thins out, and has no edge.)
                         GroundLook overLook = TerrainLooks.Ground(over);
                         bool rim = (lx > 0 && LappedBy(a, tx, ty, lx - 1, ly) != over) || (lx < TS - 1 && LappedBy(a, tx, ty, lx + 1, ly) != over)
                             || (ly > 0 && LappedBy(a, tx, ty, lx, ly - 1) != over) || (ly < TS - 1 && LappedBy(a, tx, ty, lx, ly + 1) != over);
-                        pixels[at] = rim ? Pack(overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
+                        pixels[at] = rim ? Pack(overLook.Over != Tiles.None ? overLook.Edge : overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
                         what[ly * whatStride + lx] = rim ? (ushort)(TerrainLooks.Material(over) | Shaded) : TerrainLooks.Material(over);
                         continue;
                     }

@@ -2,7 +2,7 @@
 // nothing until somebody comes near one of its hollows.
 //
 // A hollow ends where its layer does (Masses.Shut): nothing leads past the harder rock, and rock is left between it and the open. So its letters are clipped as they are laid. What would be cut in two by that is left out whole, a pool or a thing over several tiles;
-// and of the room only its largest piece is kept, so that nothing of it lies shut off.
+// and of the room only its largest piece is kept, so that nothing of it lies shut off. (There is next to nothing left to clip: the room's outline is made of what the layer leaves it, before anything is laid in it.)
 
 using Engine;
 
@@ -28,7 +28,7 @@ public sealed class MassHollow(Mass mass, StructureRule rule, int x, int y, int 
     {
         if (laid != null) return laid;
         var random = new Mulberry32(Hash.Bits(x, y, Hash.Mix(plan.Seed, rule.Generator)));
-        string[] letters = Gen.Laid.LettersOf(rule, random);
+        string[] letters = Forms.Ringed.Lay(rule, random, (dx, dy) => plan.Masses!.Shut(mass, layer, x + dx, y + dy));
         int left = x - letters[0].Length / 2, top = y - letters.Length / 2, biome = rule.InMass;
         Clip(plan, letters, left, top);
         return laid = new Laid(rule, letters, left, top, biome, plan.Rules.Biomes[biome], plan.Seed);

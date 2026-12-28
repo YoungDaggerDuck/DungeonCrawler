@@ -68,9 +68,9 @@ public static partial class Structures
             Hollow("slate-hollow", "Fossil hollow", "slate-hollows", "slate-wall", 6, leaves, new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 3, BlocksMost = 2 },
                 [
                     new() { Letter = '1', Rows = ["12", "34"], On = 'a', OneIn = 1, Most = 1, From = 3, In = 1, Of = 4 },
-                    new() { Letter = 's', On = 'a', Least = 3, Most = 5, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6 },
-                    Some('q', 1, 3, 5), Some('p', 4, 7, 4), new() { Letter = 'l', On = 'a', Least = 2, Most = 4, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 5 },
-                    new() { Letter = 'c', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 1, GroupsApart = 5 },
+                    new() { Letter = 's', On = 'a', Least = 3, Most = 5, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "1234", Clear = 1 },
+                    Some('q', 1, 3, 5, off: "1234"), Some('p', 4, 7, 4, off: "1234"), new() { Letter = 'l', On = 'a', Least = 2, Most = 4, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 5, Off = "1234", Clear = 1 },
+                    new() { Letter = 'c', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 1, GroupsApart = 5, Off = "1234", Clear = 1 },
                     Some('n', 1, 2, 7, from: 2),
                 ]),
             // Trees that turned to stone before there was anybody to see it.

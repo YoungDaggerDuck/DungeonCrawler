@@ -40,13 +40,13 @@ public static class Ringed
     public const int Tries = 8;
 
     /// <summary>A ringed place's letters, from its own generator.</summary>
-    public static string[] Lay(StructureRule rule, Mulberry32 random) => Lay(rule.Kind, random, out _, out _);
+    public static string[] Lay(StructureRule rule, Mulberry32 random, Func<int, int, bool>? shut = null) => Lay(rule.Kind, random, out _, out _, shut);
 
     /// <summary>
     /// A ringed place's letters from its kind, how many tiles its searches looked at (the depth's and the guard's) and
-    /// how many times the guard flooded: figures for the test that laying one is bounded.
+    /// how many times the guard flooded: figures for the test that laying one is bounded. (`shut`: where the rock round a hollow lets none of it be, Room.cs.)
     /// </summary>
-    public static string[] Lay(StructureKind kind, Mulberry32 random, out int visited, out int floods)
+    public static string[] Lay(StructureKind kind, Mulberry32 random, out int visited, out int floods, Func<int, int, bool>? shut = null)
     {
         RingedRule rule = kind.Ringed!;
         visited = 0;
@@ -58,7 +58,7 @@ public static class Ringed
         bool[] inside;
         if (rule.Room is { } room)
         {
-            inside = Room.Lay(room, random, out width, out height, out rocks);
+            inside = Room.Lay(room, random, shut, out width, out height, out rocks);
             foreach (int at in rocks) inside[at] = false; // (as near one as at the edge, the place is as shallow)
         }
         else inside = Lobes(rule, random, out width, out height);
