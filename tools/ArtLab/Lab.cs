@@ -270,6 +270,12 @@ public static class Lab
         return held == 0 ? 0 : 100.0 * same / held;
     }
 
+    /// <summary>How much more like itself one tile along a wall's front may be, in per cent.</summary>
+    public const double MostFrontRepeat = 9;
+
+    /// <summary>How much of the top of a block that stands alone may be dark, in per cent: the seam down its middle.</summary>
+    public const double MostSeam = 12;
+
     static List<RuleResult> Rules(IReadOnlyList<Subject> ours, List<Reading> readings)
     {
         var rules = new List<RuleResult>();
@@ -296,13 +302,14 @@ public static class Lab
             black.Count == 0 ? $"{things.Length} things" : "pure black in: " + string.Join(", ", black)));
 
         var tops = readings.Where(r => r.Subject.Ours && r.Measure.Name == "top-dark").ToList();
-        rules.Add(new RuleResult("whole-small-top", "A block alone's top is seen whole: none of it is dark, as the owner wants it.",
-            tops.All(r => r.Value == 0), string.Join(", ", tops.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
+        rules.Add(new RuleResult("whole-small-top", $"A block alone has a top one can see: no more than a dark seam in it, at most {MostSeam:0} per cent, as the owner wants it (decision 0188).",
+            tops.All(r => r.Value <= MostSeam), string.Join(", ", tops.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
 
         // A ground drawn as a tile repeated is meant to repeat (decision 0088): the rule asks every other surface.
         var repeats = readings.Where(r => r.Subject.Ours && !r.Subject.Tiled && r.Measure.Name == "repeat").ToList();
-        rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile, but a ground drawn as a tile: at most {MostRepeat:0} per cent more like itself one tile along.",
-            repeats.All(r => r.Value <= MostRepeat), string.Join(", ", repeats.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
+        // (The blocks of a front are about a tile broad, by the owner's choice of 28 December 2026, so one lies near where the last did: a front may be a little more like itself there.)
+        rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile, but a ground drawn as a tile: at most {MostRepeat:0} per cent more like itself one tile along, a front {MostFrontRepeat:0}.",
+            repeats.All(r => r.Value <= (r.Subject.Name.StartsWith("face-", StringComparison.Ordinal) ? MostFrontRepeat : MostRepeat)), string.Join(", ", repeats.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
 
         // Under a torch, how far a figure's colours are from the floor it stands on: the mean distance of its
         // pixels from the floor's mean colour, of the 441 between black and white.

@@ -1054,7 +1054,7 @@ static class SmithyDrawings
         "......fdddddde..",
         "........fddddf..",
         "..........fff...",
-    ], "affcf9c bea9963 cc96c42 d9c4b30 e693027 f391b1b", "");
+    ], "affcf9c bea9963 cc96c42 d9c4b30 e6f3027 f4b211e", "");
 
     public static readonly Drawing Bars1 = new(8, 13,
     [
@@ -1072,7 +1072,7 @@ static class SmithyDrawings
         "......fdddddde..",
         "........fddddf..",
         "..........fff...",
-    ], "af6d584 bdbab51 cb17b36 d7b5127 e4b2d21 f24181e", "");
+    ], "af6d584 bdbab51 cb17b36 d7b5127 e5a3921 f453021", "");
 
     public static Drawing[] Bars => [Bars0, Bars1];
 }

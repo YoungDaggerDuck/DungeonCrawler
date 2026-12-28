@@ -66,7 +66,8 @@ def smaller(make, big):
     finally: K.Frame.__init__ = old
 
 
-STUFF = dict(copper=R("3a1a1c", "6a2f26", "9c4a31", "c86d42", "e99a62", "ffcf9c", "fff3da"), bronze=FS.BRONZE, tin=R("333a52", "586683", "8a9ab6", "bac9dc", "dfe9f3", "f7fbff", "ffffff"))
+# (No tone as near black as an outline would be: a bar is all edge at this size.)
+STUFF = dict(copper=R("4c221f", "6e3127", "9c4a31", "c86d42", "e99a62", "ffcf9c", "fff3da"), bronze=R("463022", "5a3a22", *("%02x%02x%02x" % tuple(int(v) for v in c) for c in np.asarray(FS.BRONZE)[2:])), tin=R("333a52", "586683", "8a9ab6", "bac9dc", "dfe9f3", "f7fbff", "ffffff"))
 
 
 def bar(metal):

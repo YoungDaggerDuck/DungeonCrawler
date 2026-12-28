@@ -13,8 +13,8 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainPainter
 {
-    /// <summary>How many rows of a front of natural rock are seen, and of the band of top above it.</summary>
-    const int FrontHigh = TS + Look.FrontRise, BandHigh = Look.TopRise - Look.FrontRise;
+    /// <summary>How many rows of a front of natural rock are seen, and of the band of top above it: the same for every rock (decision 0188).</summary>
+    public const int FrontHigh = TS + Look.FrontRise, BandHigh = Look.TopRise - Look.FrontRise;
 
     // What is carved of a front: as many pixels to each side of its tile, over its top line and under its foot.
     const int CarveSide = 4, CarveOver = 7, CarveWide = TS + 2 * CarveSide, CarveHigh = CarveOver + FrontHigh + Look.FootOver, CarveCells = CarveWide * CarveHigh;

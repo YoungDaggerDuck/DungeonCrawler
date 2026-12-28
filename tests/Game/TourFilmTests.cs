@@ -90,7 +90,8 @@ public static class TourFilmTests
         {
             film.Cut();
             h.LeftStick(0, 0).Say($"/go {x} {y}").For(1);
-            foreach ((int tx, int ty) in torches) w.SetTile(TileLayer.Object, tx, ty, Tiles.Torch);
+            foreach ((int tx, int ty) in torches)
+                if (session.Building.CanPlace(Tiles.Of(Tiles.Torch), tx, ty)) w.SetTile(TileLayer.Object, tx, ty, Tiles.Torch);
             h.Player.StandAt((x + 0.5) * TS, (y + 0.5) * TS);
             h.Hold(Items.CopperPick).RestPointer();
             h.For(11);
@@ -152,7 +153,7 @@ public static class TourFilmTests
         Go((-44, 14), (-42, 11));
         h.For(1);
 
-        At("03-mossdeep", -443, 179, (-447, 177), (-439, 181), (-431, 183), (-424, 187), (-436, 186), (-428, 189));
+        At("03-mossdeep", -443, 179, (-447, 177), (-439, 181), (-431, 183), (-427, 187), (-436, 186), (-428, 189));
         Go((-440, 179), (-440, 182), (-432, 184), (-426, 188), (-432, 188));
         h.For(0.8);
 

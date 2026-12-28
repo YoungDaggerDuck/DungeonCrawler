@@ -144,4 +144,7 @@ What was found by walking through 28 places before and now (`TourFilmTests.Round
 - The tavern, the Blushgrove by day and evening, the temple, the keepers' house, the Starwell: as they should be, nothing to mend.
 
 **A torch in hand that lights the way** is built and off (`Look.TorchInHand`): asked him, with the film that shows it.
-
+- Sent: 54 (a torch past every rock, 66 s, close up), 55 (the caves), 56 (the harder rock), 57 (under the sky), 58 (where people live), all from the real game with sound.
+- 23:36: "Yeah so this is fucking good, what is next?" Told him the order: the films, the last checks and the full tests, copper on the ground with stone walls on dirt floors, gear of copper and bronze to choose from, a film and a build.
+- 23:40, of the torch in hand: "The thing is - light in hand makes sense - and I like the art and all.. but it puts the arm far out of the tile and often messes up in front of and behind walls etc.? I am not sure exactly how we solve for this. The character honestly feels a little large, but I love the style! I think we backlog this as next up after walls and lighting works".
+  - So it stays off. Next up after walls and light: the torch held close, arm and flame inside the figure's own tile; and the figure carved a little smaller from the same sculpture, both shown beside today's first.
