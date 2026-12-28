@@ -323,6 +323,8 @@ public static partial class ObjectArt
         {
             int half = (x + y) & 1, choices = (designs + 1 - half) / 2;
             design = choices <= 1 ? half : Hash.Below(x, y, 0xD351, choices) * 2 + half;
+            // (The warm lagoon has more of its lotus than a pond: of every other tile, one in two; decision 0176.)
+            if (kind == Tiles.LagoonPads && half == (LotusDesign & 1) && (Hash.Bits(x, y, 0xD353) & 1) == 0) design = LotusDesign;
         }
         if (Mirrors(kind) == 2) mirror = (int)(Hash.Bits(x, y, 0xD352) & 1);
         return (design * Mirrors(kind) + mirror) * Frames(kind) + frame;
