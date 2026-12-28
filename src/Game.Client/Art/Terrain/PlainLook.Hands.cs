@@ -17,6 +17,14 @@ public sealed partial class PlainLook
         return (wx - p.MiddleX[at], wy - p.MiddleY[at], p.In[at]);
     }
 
+    /// <summary>For ground in plates: the middle of the plate across a joint that has worn away, at a place of that joint; nothing anywhere else.</summary>
+    public (int X, int Y)? NextAt(int wx, int wy)
+    {
+        Pieces p = made.Value.Pieces;
+        int mask = Across - 1, at = (wy & mask) * Across + (wx & mask);
+        return p.NextX == null || p.NextX[at] == 0 && p.NextY![at] == 0 ? null : (wx - p.NextX[at], wy - p.NextY![at]);
+    }
+
     byte[] Paint(out Pieces pieces)
     {
         pieces = default;
@@ -29,6 +37,10 @@ public sealed partial class PlainLook
             PlainHand.Cups => PaintCups(),
             PlainHand.Blades => PaintBlades(),
             PlainHand.Sands => PaintSands(),
+            PlainHand.Leaves => PaintLeaves(),
+            PlainHand.Agate => PaintAgate(),
+            PlainHand.Plates => PaintPlates(out pieces),
+            PlainHand.Marble => PaintMarble(),
             _ => PaintClay(out pieces),
         };
     }
@@ -42,7 +54,7 @@ public sealed partial class PlainLook
         for (int y = 0; y < Across; y++)
             for (int x = 0; x < Across; x++)
             {
-                Near at = Shapes(x + sway * 2 * (Field(x, y, 6, 3) - 0.5), y + sway * 2 * (Field(x, y, 6, 4) - 0.5), size, 0.86, 1, 10);
+                Weave.Near at = Shapes(x + sway * 2 * (Field(x, y, 6, 3) - 0.5), y + sway * 2 * (Field(x, y, 6, 4) - 0.5), size, 0.86, 1, 10);
                 double much = Smooth(there - 0.07, there + 0.07, Field(x, y, 13, 6)), t = Body + vary * (at.Own - 0.5) * much;
                 if (at.Edge < 0.55) t -= dark * much;
                 else
@@ -82,7 +94,7 @@ public sealed partial class PlainLook
     byte[] PaintSlabs()
     {
         int all = Across * Across;
-        var slabs = new Near[all];
+        var slabs = new Weave.Near[all];
         var worn = new double[all];
         var chip = new bool[all];
         for (int y = 0; y < Across; y++)
@@ -99,7 +111,7 @@ public sealed partial class PlainLook
             for (int x = 0; x < Across; x++)
             {
                 int at = y * Across + x;
-                Near s = slabs[at];
+                Weave.Near s = slabs[at];
                 double Of(int k) => s.Own * 97 * k % 1;
                 double t = Body + (s.Own > 0.84 ? 0.9 : s.Own < 0.16 ? -0.9 : 0);
                 if (s.Edge is >= 0.7 and < 1.7) t += (s.U + s.V < 0 ? 1.0 : -0.55) * (0.35 + 0.65 * worn[at]);
@@ -231,7 +243,7 @@ public sealed partial class PlainLook
             for (int x = 0; x < Across; x++)
             {
                 int at = y * Across + x;
-                Near s = Shapes(x + 3.6 * (Field(x, y, 9, 28) - 0.5), y + 3.6 * (Field(x, y, 9, 29) - 0.5), 11.5, 0.74, 1, 21);
+                Weave.Near s = Shapes(x + 3.6 * (Field(x, y, 9, 28) - 0.5), y + 3.6 * (Field(x, y, 9, 29) - 0.5), 11.5, 0.74, 1, 21);
                 double worn = Smooth(0.30, 0.42, Field(x, y, 14, 30)), t = Body + 0.8 * (s.Own > 0.86 ? 0.9 : s.Own < 0.14 ? -0.9 : 0);
                 if (s.Edge < 0.60) t -= 2.6 * worn;
                 else if (s.Edge < 1.60 && s.U + s.V < -1.5) t += 1.5 * worn;

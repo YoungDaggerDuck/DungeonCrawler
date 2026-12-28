@@ -1,95 +1,24 @@
-// What the sheets of the plain grounds are made with (the hub is PlainLook.cs): every one of these comes round again at the sheet's edge, so that a sheet laid beside itself shows no seam.
-
-using Engine;
+// What the sheets of the plain grounds are made with (the hub is PlainLook.cs): a weave of the sheet's breadth and the ground's own salt (Weave.cs), and the names the hands know its parts by.
 
 namespace Game.Art.Terrain;
 
 public sealed partial class PlainLook
 {
-    static double Smooth(double from, double to, double x)
-    {
-        x = Math.Clamp((x - from) / (to - from), 0, 1);
-        return x * x * (3 - 2 * x);
-    }
+    Weave Woven => new(Across, Salt);
 
-    static int Wrap(int i, int n) => ((i % n) + n) % n;
+    static double Smooth(double from, double to, double x) => Weave.Smooth(from, to, x);
 
-    // A smooth field from 0 to 1, its lumps about so many pixels across and down: as near to that as goes a whole number of times into the sheet.
-    double Field(double x, double y, double across, double down, int salt)
-    {
-        int nx = Math.Max(1, (int)Math.Round(Across / across)), ny = Math.Max(1, (int)Math.Round(Across / down));
-        double u = x * nx / Across, v = y * ny / Across;
-        int i = (int)Math.Floor(u), j = (int)Math.Floor(v);
-        (u, v) = (u - i, v - j);
-        (u, v) = (u * u * (3 - 2 * u), v * v * (3 - 2 * v));
-        double At(int a, int b) => Hash.Hash2(Wrap(a, nx), Wrap(b, ny), Salt + salt);
-        double top = At(i, j) + (At(i + 1, j) - At(i, j)) * u, low = At(i, j + 1) + (At(i + 1, j + 1) - At(i, j + 1)) * u;
-        return top + (low - top) * v;
-    }
+    static int Wrap(int i, int n) => Weave.Wrap(i, n);
 
-    double Field(double x, double y, double size, int salt) => Field(x, y, size, size, salt);
+    double Field(double x, double y, double across, double down, int salt) => Woven.Field(x, y, across, down, salt);
 
-    // Which of many points, strewn one to a square of about `size`, a place is nearest to: how far that one lies and how far the next, a number of its own for the nearest, and which way the place lies from it. `flat` over 1 for shapes broader than they are deep.
-    readonly record struct Near(double Nearest, double Next, double Own, double U, double V)
-    {
-        /// <summary>How far in from the line between two of them, in pixels.</summary>
-        public double Edge => (Next - Nearest) / 2;
-    }
+    double Field(double x, double y, double size, int salt) => Woven.Field(x, y, size, size, salt);
 
-    Near Shapes(double x, double y, double size, double jitter, double flat, int salt)
-    {
-        int nx = Math.Max(1, (int)Math.Round(Across / size)), ny = Math.Max(1, (int)Math.Round(Across * flat / size));
-        double sx = (double)Across / nx, sy = (double)Across / ny;
-        int i = (int)Math.Floor(x / sx), j = (int)Math.Floor(y / sy);
-        double a = double.MaxValue, b = double.MaxValue, own = 0, u = 0, v = 0;
-        for (int q = -1; q <= 1; q++)
-            for (int p = -1; p <= 1; p++)
-            {
-                int wi = Wrap(i + p, nx), wj = Wrap(j + q, ny);
-                double dx = x - (i + p + 0.5 + jitter * (Hash.Hash2(wi, wj, Salt + salt) - 0.5)) * sx, dy = (y - (j + q + 0.5 + jitter * (Hash.Hash2(wi, wj, Salt + salt + 1) - 0.5)) * sy) * flat, d = Math.Sqrt(dx * dx + dy * dy);
-                if (d < a) (b, a, own, u, v) = (a, d, Hash.Hash2(wi, wj, Salt + salt + 2), dx, dy);
-                else if (d < b) b = d;
-            }
-        return new Near(a, b, own, u, v / flat);
-    }
+    double Bit(double x, double y, double size, int salt) => Woven.Bit(x, y, size, salt);
 
-    // Places strewn evenly over the sheet, none nearer to another than `apart`, and in no rows.
-    List<(int X, int Y)> Spread(double apart, int salt)
-    {
-        var luck = new Mulberry32(Salt + salt);
-        int n = Math.Max(1, (int)(Across / apart));
-        var cells = new List<(double X, double Y)>?[n * n];
-        var all = new List<(int X, int Y)>();
-        double least = apart * apart;
-        for (int tries = (int)(8.8 * Across * Across / least); tries > 0; tries--)
-        {
-            double x = luck.Next() * Across, y = luck.Next() * Across;
-            int a = (int)(x * n / Across), b = (int)(y * n / Across);
-            bool free = true;
-            for (int q = -2; q <= 2 && free; q++)
-                for (int p = -2; p <= 2 && free; p++)
-                {
-                    if (cells[Wrap(b + q, n) * n + Wrap(a + p, n)] is not { } there) continue;
-                    foreach ((double u, double v) in there)
-                    {
-                        double dx = Math.Abs(u - x), dy = Math.Abs(v - y);
-                        (dx, dy) = (Math.Min(dx, Across - dx), Math.Min(dy, Across - dy));
-                        if (dx * dx + 1.2 * dy * dy < least) free = false;
-                    }
-                }
-            if (!free) continue;
-            (cells[b * n + a] ??= []).Add((x, y));
-            all.Add(((int)x, (int)y));
-        }
-        return all;
-    }
+    Weave.Near Shapes(double x, double y, double size, double jitter, double flat, int salt) => Woven.Shapes(x, y, size, jitter, flat, salt);
 
-    // A body, and few grains: a step lighter or a step darker, one to each of so many places.
-    sbyte[] Grain(double apart, int salt)
-    {
-        var grain = new sbyte[Across * Across];
-        int k = 0;
-        foreach ((int x, int y) in Spread(apart, salt)) grain[y * Across + x] = (sbyte)(Hash.Hash2(k++, 1, Salt + salt) < 0.5 ? 1 : -1);
-        return grain;
-    }
+    List<(int X, int Y)> Spread(double apart, int salt) => Woven.Spread(apart, salt);
+
+    sbyte[] Grain(double apart, int salt) => Woven.Grain(apart, salt);
 }

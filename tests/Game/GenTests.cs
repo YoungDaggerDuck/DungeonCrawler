@@ -140,7 +140,7 @@ public static class GenTests
         (Tiles.Loam, Tiles.None, Tiles.None) => 'j',
         (Tiles.Ash, Tiles.BasaltWall, Tiles.None) => 'b',
         (Tiles.Ash, Tiles.None, Tiles.None) => 'h',
-        (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None) => 'd',
+        (Tiles.DeeprockGround, Tiles.DeeprockWall, Tiles.None) => 'd',
         (Tiles.Loam, Tiles.None, Tiles.Glowcap) => 'g',
         (Tiles.Loam, Tiles.None, Tiles.Roots) => 'J',
         (Tiles.Loam, Tiles.None, Tiles.LooseStones) => 'Q',

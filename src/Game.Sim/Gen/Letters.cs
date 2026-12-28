@@ -8,7 +8,7 @@
 //     %  rimstone wall (on its ground)     ;  rimstone ground
 //     k  mossrock wall (on loam)           j  loam
 //     b  basalt wall (on ash)              h  ash
-//     d  deeprock wall (on rimstone ground) g  a glowcap on loam
+//     d  deeprock wall (on its ground)      g  a glowcap on loam
 //     ~  still water                       =  spring water            (decision 0071)
 //     _  silt                              -  sky silt
 //     "  grass                             ^  sky grass
@@ -58,7 +58,7 @@ public static class Letters
         'j' => (Tiles.Loam, Tiles.None, Tiles.None),
         'b' => (Tiles.Ash, Tiles.BasaltWall, Tiles.None),
         'h' => (Tiles.Ash, Tiles.None, Tiles.None),
-        'd' => (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None),
+        'd' => (Tiles.DeeprockGround, Tiles.DeeprockWall, Tiles.None),
         'g' => (Tiles.Loam, Tiles.None, Tiles.Glowcap),
         '~' => (Tiles.StillWater, Tiles.None, Tiles.None),
         '=' => (Tiles.SpringWater, Tiles.None, Tiles.None),

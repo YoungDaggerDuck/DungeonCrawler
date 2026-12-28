@@ -5,6 +5,7 @@
 // A ground is a sheet that fits itself on every side, thirty-two tiles across, made once and laid over the world, so a pixel depends on its own place alone. This file is the hub: what there is to say of a look, and the colour of a place.
 //   PlainLook.Sheets.cs   what the sheets are made with: fields of noise that come round again, places strewn evenly, shapes that lie side by side
 //   PlainLook.Hands.cs    the sheets themselves
+//   PlainLook.Rock.cs     and those that go with the rock of the layers: slate, deeprock, sandstone, marble
 
 using Engine.Graphics;
 using Game.Content;
@@ -37,13 +38,25 @@ public enum PlainHand
 
     /// <summary>Sand the wind and the water have laid, as on the island's beach: broad light and dark, long curves that come and go, a grain of light or dark now and then (decision 0176).</summary>
     Sands,
+
+    /// <summary>Leaves of slate, thin and broad, one lying over another: the upper one's edge is lit where it looks to the light and shades the one under it (decision 0180).</summary>
+    Leaves,
+
+    /// <summary>Deeprock that its own weight has polished: smooth, a bloom of light on it, bands in it as in agate, close together in one place and gone in another; now and then a fleck of gold.</summary>
+    Agate,
+
+    /// <summary>Plates of sandstone of every shape and size, nearly everywhere; here and there a joint worn away whole.</summary>
+    Plates,
+
+    /// <summary>Marble: one flat light stone, small broken veins in it (MarbleVeins.cs), a speck now and then, and nothing else.</summary>
+    Marble,
 }
 
 /// <summary>What else lies in patches in a plain ground, beside the same a shade darker or paler.</summary>
-public enum PlainPatch { None, Clay, Moss, Pools }
+public enum PlainPatch { None, Clay, Moss, Pools, Tinted }
 
 /// <summary>Which of its three ramps a place of a plain ground is painted from.</summary>
-public enum PlainShade { Own, Darker, Paler }
+public enum PlainShade { Own, Darker, Paler, Tinted }
 
 public sealed partial class PlainLook
 {
@@ -67,9 +80,13 @@ public sealed partial class PlainLook
     /// <summary>How many half steps darker a ground is that its edge hangs over: one for a ground that merely lies on another, more for grass, whose blades shade it.</summary>
     public int Casts { get; init; } = 1;
 
-    /// <summary>What else lies in it in patches, and the clay if that is what it is.</summary>
+    /// <summary>What else lies in it in patches, and the clay if that is what it is, or the ramp if it is the same ground in another colour.</summary>
     public PlainPatch Has { get; init; }
     public PlainLook? Clay { get; init; }
+    public Rgba[]? Tinted { get; init; }
+
+    /// <summary>For ground that lies in plates: true if a plate is of a patch whole or not at all.</summary>
+    public bool Whole { get; init; }
 
     /// <summary>The tones of what lies in a sheet that is none of its ground: a bit of leaf, water in a cup and the light on it.</summary>
     public Rgba[] Bits { get; init; } = [];
@@ -79,7 +96,13 @@ public sealed partial class PlainLook
 
     // What is made of all that: each ramp in its nine steps, the bits after them; the sheet, a number of those to a pixel; the sheet of cups with water in the larger of them; and of clay, where the middle of the piece lies that a pixel is of, and whether it is
     // of a piece at all. Made once, by whoever asks first, on whatever thread.
-    readonly record struct Pieces(sbyte[] MiddleX, sbyte[] MiddleY, bool[] In);
+    readonly record struct Pieces(sbyte[] MiddleX, sbyte[] MiddleY, bool[] In)
+    {
+        /// <summary>For plates: where the middle of the next one lies, at a place of the joint between the two that has worn away; both 0 anywhere else.</summary>
+        public sbyte[]? NextX { get; init; }
+        public sbyte[]? NextY { get; init; }
+    }
+
     sealed record Made(uint[][] Tones, byte[] Sheet, byte[]? Pools, Pieces Pieces);
     readonly Lazy<Made> made;
 
@@ -89,7 +112,7 @@ public sealed partial class PlainLook
     public const int Across = 512;
 
     /// <summary>Every colour it paints a ground in, packed, its clay's among them: for tests, which tell a pixel for one ground or another by them.</summary>
-    public IEnumerable<uint> Colours => new[] { Ramp, Darker, Paler }.SelectMany(InSteps).Concat(Clay?.Colours ?? []).Distinct();
+    public IEnumerable<uint> Colours => new[] { Ramp, Darker, Paler, Tinted ?? Ramp }.SelectMany(InSteps).Concat(Clay?.Colours ?? []).Distinct();
 
     /// <summary>The colour of a place of the world, packed; `wet` for a place in a patch where the cups hold water; `lighter` for so many half steps lighter or darker than it is, at the edge of a ground that lies over another; `green` for how green it is, from 0 to Tiles.MostGreens.</summary>
     public uint At(int wx, int wy, PlainShade shade = PlainShade.Own, int lighter = 0, int green = 0, bool wet = false)
@@ -110,6 +133,7 @@ public sealed partial class PlainLook
     {
         byte[] sheet = Paint(out Pieces pieces);
         var tones = new List<uint[]> { InSteps(Ramp), InSteps(Darker), InSteps(Paler) };
+        if (Tinted is { } tinted) tones.Add(InSteps(tinted)); // (no ground is both of two colours and green by degrees)
         if (Green is { } green)
             for (int k = 1; k <= Tiles.MostGreens; k++)
                 foreach ((Rgba[] from, Rgba[] to) in new[] { (Ramp, green[0]), (Darker, green[1]), (Paler, green[2]) })

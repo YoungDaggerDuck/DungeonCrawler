@@ -183,7 +183,9 @@ public static partial class TerrainPainter
     {
         uint under = Pack(TerrainLooks.Wall(wall).Crack);
         // The feet of columns stand up to half a step in from the edge of their tile.
-        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : FootReach;
+        // Rock that is painted as one stands back by up to four pixels and more, a piece at a time.
+        bool one = TerrainLooks.Wall(wall) is { Rock: not null } or { Slate: not null };
+        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : one ? (int)(8 * AlwaysRock) + 12 : FootReach;
         for (int ly = 0; ly < TS; ly++)
         {
             what.Slice(ly * whatStride, TS).Fill(NotGround);
@@ -198,13 +200,14 @@ public static partial class TerrainPainter
 
                 ushort ground = Tiles.None;
                 int nearest = int.MaxValue;
+                bool lee = false;
                 for (int oy = -1; oy <= 1; oy++)
                 {
                     for (int ox = -1; ox <= 1; ox++)
                     {
                         if ((ox == 0 && oy == 0) || a.IsWall(tx + ox, ty + oy)) continue;
                         int d = Distance(lx, ly, ox, oy);
-                        if (d < nearest) (nearest, ground) = (d, a.Ground(tx + ox, ty + oy));
+                        if (d < nearest) (nearest, ground, lee) = (d, a.Ground(tx + ox, ty + oy), ox > 0 || oy > 0);
                     }
                 }
                 if (ground == Tiles.None)
@@ -217,6 +220,13 @@ public static partial class TerrainPainter
                 // out from it, where a rounded corner lets it show, it is in the wall's shadow.
                 GroundLook look = TerrainLooks.Ground(ground);
                 int wx = tx * TS + lx, wy = ty * TS + ly, outside = Wobble.Sway(wx, wy) - depth;
+                if (one)
+                {
+                    // As much of the floor shows here as the rock leaves free: it is the floor itself, in the rock's shade, and deep in it at its foot and on its side away from the light.
+                    Rgba floor = Rgba.Unpack(look.Plain?.At(wx, wy) ?? GroundColour(look, TerrainLooks.Texture(ground), wx, wy));
+                    pixels[at] = Pack(!lee ? Palette.Between(floor, look.Shadow, 0.40) : depth < 12 ? Palette.Between(floor, look.Shadow, 0.85) : look.DeepShadow);
+                    continue;
+                }
                 pixels[at] = Pack(outside < 4 ? look.DeepShadow : outside < 14 ? look.Shadow : look.Edge);
             }
         }
@@ -669,7 +679,8 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = wall.Built != null || wall.Columns != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built, nor of columns
+                    int stones = wall.OfStones ? Hash.Below(tx, ty, 0x7B1, 3) : 0; // no rubble at the foot of what is built, nor of columns, nor of rock that is one
+                    if (wall.Slate is { } slate) SlatePlates(slate, tx, ty - 1, x, y, pixels, stride, what, whatStride, wide, high);
                     for (int s = 0; s < stones; s++)
                     {
                         int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);

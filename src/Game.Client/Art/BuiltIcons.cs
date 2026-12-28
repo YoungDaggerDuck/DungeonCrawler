@@ -27,14 +27,24 @@ static class BuiltIcons
         return icon;
     }
 
-    public static PixelCanvas Wall(ushort kind)
+    public static PixelCanvas Wall(ushort kind) => Block(kind, 4, 4, [0, 1, 3, 6, 7, 8, 9, 10, 12, 13, 15, 16, 18, 20, 22, 23]); // five rows of its eight of top, and eleven of its sixteen of face
+
+    /// <summary>A block of rock that lies in layers (decision 0180), as it stands at a place where it shows what it is.</summary>
+    public static PixelCanvas Rock(ushort kind)
+    {
+        (int x, int y) = kind switch
+        {
+            Tiles.SlateWall => (10, 2), Tiles.DeeprockWall => (5, 3), Tiles.SandstoneWall => (6, 7), Tiles.WhiteMarbleWall => (12, 2), Tiles.RoseMarbleWall => (10, 5), Tiles.NavyMarbleWall => (3, 5), _ => (6, 5),
+        };
+        return Block(kind, x, y, [0, 1, 2, 4, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 23]);
+    }
+
+    static PixelCanvas Block(ushort kind, int x0, int y0, ReadOnlySpan<int> rows)
     {
         var world = new World(0);
         world.AddChunk(new Chunk(0, 0));
-        world.SetTile(TileLayer.Wall, 4, 4, kind);
-        PixelCanvas block = TerrainPainter.BlockAlone(world, 4, 4);
-        // Five rows of its eight of top, and eleven of its sixteen of face.
-        ReadOnlySpan<int> rows = [0, 1, 3, 6, 7, 8, 9, 10, 12, 13, 15, 16, 18, 20, 22, 23];
+        world.SetTile(TileLayer.Wall, x0, y0, kind);
+        PixelCanvas block = TerrainPainter.BlockAlone(world, x0, y0);
         var icon = new PixelCanvas(TerrainPainter.BlockWidth, rows.Length);
         for (int y = 0; y < rows.Length; y++)
             for (int x = 0; x < icon.Width; x++) icon.SetPixel(x, y, block.GetPixel(x, rows[y]));

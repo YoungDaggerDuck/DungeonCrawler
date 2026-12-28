@@ -11,10 +11,10 @@ public static partial class TerrainLooks
     static Rgba[] Tones(params string[] hex) => [.. hex.Select(Rgba.Hex)];
 
     // One of them: its three ramps, what it is at its rim and in a wall's shade, and the small things that lie in it, one to eighteen tiles or so.
-    static GroundLook Plain(PlainHand hand, int salt, Rgba[] own, Rgba[] darker, Rgba[] paler, string edge, string shadow, string deep, Decal[] things, PlainPatch has = PlainPatch.None, PlainLook? clay = null, Rgba[]? bits = null) => new()
+    static GroundLook Plain(PlainHand hand, int salt, Rgba[] own, Rgba[] darker, Rgba[] paler, string edge, string shadow, string deep, Decal[] things, PlainPatch has = PlainPatch.None, PlainLook? clay = null, Rgba[]? bits = null, Rgba[]? tinted = null, bool whole = false) => new()
     {
         Tones = [Palette.Between(own[0], own[1], 0.6), own[1], own[2], own[3]], Edge = Rgba.Hex(edge), Shadow = Rgba.Hex(shadow), DeepShadow = Rgba.Hex(deep), Grain = 0, Patches = 0, Decals = things, DecalTiles = 110,
-        Plain = new PlainLook { Hand = hand, Salt = salt, Ramp = own, Darker = darker, Paler = paler, Has = has, Clay = clay, Bits = bits ?? [] },
+        Plain = new PlainLook { Hand = hand, Salt = salt, Ramp = own, Darker = darker, Paler = paler, Has = has, Clay = clay, Bits = bits ?? [], Tinted = tinted, Whole = whole },
     };
 
     static readonly PlainLook bakedClay = new()
@@ -61,6 +61,7 @@ public static partial class TerrainLooks
     /// <summary>Makes every sheet a ground is painted from (PlainLook, and the sands' dunes make their own as they are first seen): asked on a thread of its own as the window opens, so that no frame of play waits for one.</summary>
     public static void MakeReady()
     {
-        Parallel.ForEach(grounds.Values, look => look.Plain?.MakeReady());
+        Parallel.ForEach(groundById.Where(look => look?.Plain != null), look => look!.Plain!.MakeReady());
+        Parallel.ForEach(wallById.Where(look => look?.Rock != null), look => look!.Rock!.MakeReady());
     }
 }
