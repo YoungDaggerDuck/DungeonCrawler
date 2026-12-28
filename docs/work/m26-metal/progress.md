@@ -1,5 +1,19 @@
 # Milestone 26: what was said and what was done, in order
 
+## THE APPROVED WALL (read this before touching any wall; the owner, 28 December, 22:15: "Why is the height etc. suddenly messing up? We had landed on this ... Look at our approved walls please. Understand how we structure it!!!!")
+
+One structure for every natural rock, and nothing of it changes without his word:
+
+- **Every front is as high as every other**, `Look.FrontRise` over its tile, whatever is behind it. Never a lower front for thin rock: where it met a deeper one the edge sloped, and he marked that in two pictures ("in the middle" blocks).
+- **Six rows of top over every front** (`BandHigh`), a single block's too: that is its real top. (He, 22:00: "some of these solo nubbins now dont have a real top etc.? ... We cant have those issues".) The front is 18 rows, two fewer than in pictures 48 and 49, so that this holds for every block.
+- **The top is always the lighter surface** (22:09: "for most blocks/walls, they are lighter on top - these seem to be darker on top? ... make sure they also play into the same principles as other walls ... We want a coherent game!"): lit by the brightest floor within two tiles, whichever side that is on, and at the least as its own front is (`LightField.LightTops`, `ReliefLight.Brighter`). `EveryLoneRockByTorchlight` measures it for every rock.
+- **The black ridge** behind the six rows on rock of two blocks by three and more (`DarkBy`); smaller rock is seen whole.
+- **No black line round a top** (22:16: "And what with the black on top etc?"): its far side is only a shade darker.
+- **Rock never runs together with the floor** (22:11: "blending with floor"): marble's top is a tone darker than its floor and its outermost pixel darker still.
+- Corners: rock that is one (marble, deeprock, sandstone) is broken off aslant at a free end (`TerrainPainter.Corners.cs`; 21:50: "Not as natural and rugged as it can and does on other corners ... Particularly the marble"). The top of a wall beside a front hangs over it a little (`TopBeside`).
+- Grass on rock has a green of its own, deeper and bluer than the floor's, and hangs over the sides in blades (21:50: "gras especially on that corner can be more natural and look different than the floor grass to show depth better").
+- **Show him finished states only**: he sees every picture that is opened, and half-done ones upset him ("this is also a very slow process").
+
 Times are the owner's (Copenhagen), 28 December 2026.
 
 - 15:59 "For the ores, I want them 1) where they are in wall blocks to show visually! Should be able to see from all sides, ie also top and 2) nubbins in caverns (see core keeper)"
@@ -17,7 +31,6 @@ Times are the owner's (Copenhagen), 28 December 2026.
 - 17:39 "Love it! Maybe give the ores more of a "white star" little sheen like we did marble. Abd tge ub wakks we beed ti vetter be able to differentiate top vs side of wall with ores. visually. Think lighting, angle, etc. Looks a little muddy now! And actually, both furnace and anvil need to fit within one tile, so redo furnace"
   - So: the lumps and the corner as shown are liked; stars on ore as on marble; ore on a wall's top told apart from ore on its front by light and by angle; **furnace and anvil one tile each**. No number was named for the walls: the lead goes on with 2, which is in the film he loved, and told him so.
 - Sent at 17:45: `13-top-and-side.png`, `14-one-tile-each.png`, `11-furnace-and-anvil-at-work.mp4` (new): stars on ore as on marble; on an ore block's top the rock is lighter (1.20) and the ore flat and bright, on its front the rock darker (0.88) and the ore taller, green tears on the front alone, nothing over the brim; furnace 3 on one tile (the bowl as broad as the tile, a thread of metal into one mould, fire between the stones), the anvil on one tile. The lead starts building on these.
-
 ## 28 December 2026, 17:55 to 18:25: the owner on the film, and into the game
 
 - 17:55 (with a picture of the rock that stands alone, its top circled): "This is amazing! Although the animation for the furnace is not "circular" but has a hard reset. Also love the rest, but still a little difficult to tell top of wall apart from side? Is there a way to make that clearer?

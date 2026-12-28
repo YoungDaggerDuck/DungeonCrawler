@@ -210,13 +210,16 @@ public static class ReliefTests
                         for (int x = 4; x < 12; x++) sum += Bright(shown.GetPixel((tx + dx) * TS + x, (ty + dy) * TS + y));
                     (floor, g) = (Math.Max(floor, sum / 64), 1);
                 }
-                if (t < 20 || f < 40 || g == 0 || floor < 30) continue;
+                if (t < 20 || f < 40 || g == 0 || floor < 60) continue; // (in the dark there is nothing to tell)
                 (top, front) = (top / t, front / f);
                 (tops, fronts, floors, many) = (tops + top, fronts + front, floors + floor, many + 1);
                 (worst, worstFloor) = (Math.Min(worst, top / front), Math.Min(worstFloor, floor / top));
                 if (top / front < 1.15) low.Add($"({tx},{ty}) {top / front:0.00}");
             }
         Console.WriteLine($"    {name}: of the floor's light a top has {tops / floors:0.00}, a front {fronts / floors:0.00}; the least by which a top is lighter than its front {worst:0.00}, the floor than a top {worstFloor:0.00} ({many} walls); hardly lighter: {string.Join(' ', low)}");
+        Check.That(tops > fronts * 1.12, $"By torchlight the top of {name} is lighter than its front ({tops / fronts:0.00} times).");
+        Check.That(fronts < floors * 0.8, $"And its front is clearly darker than the floor ({fronts / floors:0.00}).");
+        Check.That(worst > 0.9, $"Wherever the torch stands a top is about as light as its front at the least ({worst:0.00}, {name}).");
     }
 
     // What stands in a cave about one torch, by its light: each lit on the side the torch is on, its shade thrown the other way (WorldRenderer.Sides.cs).

@@ -120,7 +120,7 @@ public static partial class TerrainPainter
                 Damp(a, tx, ty, wall, cell[(Look.TopRise * stride)..], stride);
             }
             WornTop(a, tx, ty, wall, faced, cell, form, stride);
-            if (Tiles.IsOre(wall)) OreInTop(tx, ty, wall, faced, cell, form, stride);
+            if (Tiles.IsOre(wall)) OreInTop(a, tx, ty, wall, faced, cell, form, stride);
         }
         Tidy(cell, form, stride, faced ? Look.BlockHigh : TS, Opens(a, tx, ty), Pack(look.Crack));
     }

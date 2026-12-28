@@ -82,7 +82,6 @@ public static partial class TerrainPainter
         }
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
-        int thick = Thick(open);
         Span<byte> parts = stackalloc byte[TS * Look.BlockHigh];
         int standing = Standing(a, tx, ty);
         // Beside the front, the tops of the walls at a room's sides.
@@ -90,7 +89,7 @@ public static partial class TerrainPainter
         RockParts(a, tx, ty, look, faced, west, east, standing, parts);
 
         double top = look.Top, front = look.Front;
-        bool marble = look.Hand is RockHand.Shards;
+        bool marble = look.Hand is RockHand.Shards, thin = OneBroad(a, tx, ty);
         var corner = RockCorner.Of(a, tx, ty);
         for (int v = 0; v < rows; v++)
         {
@@ -100,15 +99,16 @@ public static partial class TerrainPainter
                 byte part = parts[v * TS + lx];
                 if (part == Clear) continue; // clear: what is behind shows
                 ref readonly RockSheet.Told told = ref look.At(x0 + lx, y0 + v);
-                bool isTop = part != IsFront, over = false;
+                bool isTop = part != IsFront;
+                float seen = 1;
                 if (isTop && part != IsLap)
                 {
                     if (frontAlone) continue;
-                    int lit = SeenOf(edges, thick, lx, v, x0 + lx, y0 + v, out over);
-                    if (lit <= 0)
+                    seen = SeenOf(edges, lx, v, x0 + lx, y0 + v, thin);
+                    if (seen <= 0)
                     {
-                        row[lx] = Darkening(-lit, wall, dark);
-                                                continue;
+                        row[lx] = dark;
+                        continue;
                     }
                 }
                 // The flat at the corner of a wall that stands free (TerrainPainter.Corners.cs).
@@ -159,6 +159,7 @@ public static partial class TerrainPainter
                     }
                 }
                 row[lx] = look.Tone(marble && flat != 0 ? look.At(flat > 0 ? x0 + TS - 3 : x0 + 2, y0 + BandHigh + 10).Stone : told.Stone, t);
+                if (seen < 1) row[lx] = Pack(Dimmed(Rgba.Unpack(row[lx]), seen));
                 double turns = CornerTurns * flat;
                 // It keeps the light it is painted with, and takes a little of the side the light is on (decision 0190); a top less, which lies flat.
                 if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn((flat != 0 ? 0 : told.East * (isTop ? 0.004 : 0.01)) + turns + rimEast, told.South * (isTop ? 0.004 : 0.006) + rimSouth, 1, 1, !isTop);
@@ -166,19 +167,8 @@ public static partial class TerrainPainter
         }
     }
 
-    // How much of a top is seen yet at a place of it, in eighths of a pixel, from the edge it shows to where the dark begins: that breaks off by the length of a stone, as it does with rock of stones (TerrainPainter.Tops.cs). Under 0 past it.
-    // `over`: whether that edge is the top line of a front, so that the place takes the light at that front's foot.
-    static int SeenOf(ReadOnlySpan<int> edges, int thick, int lx, int v, int wx, int wy, out bool over)
-    {
-        int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
-        over = towardY > 0 && towardY >= Math.Abs(towardX);
-        int dark = DarkBy(thick, lx, v);
-        if (dark <= 0) return 1;
-        if (far >= Seen + 8 + Halo + Palette.Gloom.Length * FadeStep) return -Math.Min(far - Seen, dark);
-        bool sideways = Math.Abs(towardX) > Math.Abs(towardY);
-        int side = sideways ? towardX > 0 ? 1 : 2 : towardY > 0 ? 3 : 4, stretch = StretchAt(sideways ? wy : wx, side, out _, out _);
-        return Math.Max((int)(8 * SeenAt(stretch, side, 9, wx, wy)) - far, -dark); // (no joint between one stretch and the next: this rock has none there)
-    }
+    // How much of its own light a place of a top has (TerrainPainter.Tops.cs, Shown).
+    static float SeenOf(ReadOnlySpan<int> edges, int lx, int v, int wx, int wy, bool thin) => Shown(Far(2 * lx + 1, 2 * v + 1, edges, out _, out _) / 8f + 0.7f * Waver(wx / 6.0f, wy / 6.0f, 0x71D1), thin);
 
     // Which pixels of a wall's cell are its top, which its front, and which neither, for the outline stands back.
     static void RockParts(in Around a, int tx, int ty, RockSheet look, bool faced, bool west, bool east, int standing, Span<byte> parts)
@@ -195,13 +185,12 @@ public static partial class TerrainPainter
         {
             for (int lx = 0; lx < TS; lx++)
             {
-                ref readonly RockSheet.Told at = ref look.At(x0 + lx, ty * TS - Look.FrontRise);
-                double k = at.Between(91.7, -2.4, 3.2) + at.Between(47.3, -0.275, 0.275) * Math.Clamp(at.Along, -9, 9);
-                if (at.Crack || look.At(x0 + lx, ty * TS - Look.FrontRise - 1).Crack) k += 1.3;
+                // On the mean of five places, so that where one piece ends and the next begins the edge goes over a few pixels, and never jumps.
+                double k = 0;
+                for (int d = -2; d <= 2; d++) k += LineOf(look, x0 + lx + d, ty) / 5;
                 // (At an end that stands free the top does not hang down over the front: its line rises along the flat there.)
                 float from = corner.From(x0 + lx + 0.5f, out int side);
-                k = (k + 0.9 * Uneven(look, x0 + lx, ty * TS - Look.FrontRise)) * Math.Clamp((from - 2) / 6, 0, 1) - corner.Up(from, side);
-                begins[lx] = Math.Clamp((int)Math.Round(k), 1 - BandHigh, 6);
+                begins[lx] = Math.Clamp((int)Math.Round(k * Math.Clamp((from - 2) / 6, 0, 1) - corner.Up(from, side)), 1 - BandHigh, 4);
             }
         }
         Span<int> ends = stackalloc int[TS];
@@ -217,15 +206,11 @@ public static partial class TerrainPainter
                     float from = corner.From(x0 + lx + 0.5f, out int end);
                     if (from < corner.Chipped(v - BandHigh + 0.5f, end, look.Hand is RockHand.Shards)) continue;
                 }
-                else if (thin)
-                {
-                    // (So little of its top is seen that it stands back by a pixel or two, and its corners are off.)
-                    if (v + 0.5f < TopBack(corner, ty, x0 + lx + 0.5f) || corner.From(x0 + lx + 0.5f, out int end) < corner.Chipped(v - BandHigh + 0.5f, end, true)) continue;
-                }
                 else if (inside < AlwaysRock)
                 {
                     double back = told.Between(23.9, StandsLeast, StandsMost) - Lean(told, x0 + lx, y0 + v) - Uneven(look, x0 + lx, y0 + v);
                     if (back > 0) back *= broad;
+                    if (thin) back = Math.Min(back, 0.8); // (so little of its top is seen that it stands back by hardly a pixel)
                     if (faced && v >= rows - 4 && StandsAt([], 0, standing, lx - 4, v) && StandsAt([], 0, standing, lx + 4, v)) back *= AtTheFoot;
                     if (inside <= back) continue;
                 }
@@ -240,6 +225,15 @@ public static partial class TerrainPainter
                 bool lap = side <= Broken(v, 7 * ty + 2 * tx + (west && lx < TS / 2 ? 0 : 1), 0x71A9, 4.5f, 3.6f) || side < round && below < round && (round - side) * (round - side) + (round - below) * (round - below) > round * round;
                 parts[v * TS + lx] = lap ? IsLap : IsFront;
             }
+    }
+
+    // How far under the wall's line the top of a front lies at a place along it, by the piece that lies there; lower where a crack comes down over it. Marble was cut, and its edge is a line that is hardly uneven.
+    static double LineOf(RockSheet look, int wx, int ty)
+    {
+        if (look.Hand is RockHand.Shards) return 1.5 * Waver(wx / 9.0f, ty * 3.7f, 0x71AE);
+        int wy = ty * TS - Look.FrontRise;
+        ref readonly RockSheet.Told at = ref look.At(wx, wy);
+        return at.Between(91.7, -1.6, 2.4) + at.Between(47.3, -0.2, 0.2) * Math.Clamp(at.Along, -9, 9) + (at.Crack || look.At(wx, wy - 1).Crack ? 1.3 : 0) + 0.9 * Uneven(look, wx, wy);
     }
 
     // An edge leans a little, each piece's its own way.

@@ -426,7 +426,17 @@ public sealed partial class LightField
         if (i < 0 || j < 0 || i >= Width || j >= Height) return Rgba.Black;
         if (Faced(i, j)) return OnFront(tileX, j);
         if (below >= Height || !wall[below * Width + i]) return FloorAt(tileX, tileY);
-        return Faced(i, below) && !built[below * Width + i] ? OnFront(tileX, below) : FloorAt(tileX, tileY + Up);
+        return OnTop(tileX, tileY + Up, below);
+    }
+
+    // The light on the top of the wall in a row of the field, at a place of its tile: that of tops, and over a front no less than that front's.
+    Rgba OnTop(double tileX, double tileY, int row)
+    {
+        if (!Round(tileX, tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11)) return Rgba.Black;
+        Span<float> all = stackalloc float[5 * World.TS];
+        int tx = Num.FloorToInt(tileX), lx = Math.Clamp((int)((tileX - tx) * World.TS), 0, World.TS - 1);
+        float r = tops[0][a] * w00 + tops[0][b] * w10 + tops[0][c] * w01 + tops[0][d] * w11, g = tops[1][a] * w00 + tops[1][b] * w10 + tops[1][c] * w01 + tops[1][d] * w11, l = tops[2][a] * w00 + tops[2][b] * w10 + tops[2][c] * w01 + tops[2][d] * w11;
+        return Foot(tx, row + Y0, all) && all[lx] + all[World.TS + lx] + all[2 * World.TS + lx] > r + g + l ? Colour(all[lx], all[World.TS + lx], all[2 * World.TS + lx]) : Colour(r, g, l);
     }
 
     // The light on the front of the wall in a row of the field, at a place along it.

@@ -556,7 +556,7 @@ public static partial class TerrainLooks
         {
             Crack = Rgba.Hex("#40261d"), Shade = Rgba.Hex("#533421"), Mid = Rgba.Hex("#613d23"), Light = Rgba.Hex("#714928"), Glint = Rgba.Hex("#875c31"),
             RimDark = Rgba.Hex("#744c35"), RimLight = Rgba.Hex("#9c6a40"),
-            Rubble = Palette.Ochre[4], Mass = MassLook.Dirt, Stuff = new StuffLook { Own = Row("#6d4132 #774938 #825140"), Other = Row("#5d4a40 #67534a #735f54"), Groove = (0.504f, 0.450f, 0.414f) },
+            Rubble = Palette.Ochre[4], Mass = MassLook.Dirt, Stuff = new StuffLook { Own = Row("#6d4132 #774938 #825140"), Top = Row("#7c4a39 #885340 #945c49"), Other = Row("#5d4a40 #67534a #735f54"), Groove = (0.504f, 0.450f, 0.414f) },
         },
         [Tiles.StoneWall] = new WallLook
         {
@@ -564,12 +564,12 @@ public static partial class TerrainLooks
             // on a floor of slate must not be the floor's colour anywhere.
             Crack = Rgba.Hex("#221f31"), Shade = Rgba.Hex("#322e45"), Mid = Rgba.Hex("#3b3750"), Light = Rgba.Hex("#45405d"), Glint = Rgba.Hex("#544f71"),
             RimDark = Rgba.Hex("#565072"), RimLight = Rgba.Hex("#6b658f"),
-            Rubble = Palette.Stone[3], Mass = MassLook.Stone, Stuff = new StuffLook { Own = Row("#4c4868 #56526f #615c79"), Groove = (0.450f, 0.441f, 0.504f) },
+            Rubble = Palette.Stone[3], Mass = MassLook.Stone, Stuff = new StuffLook { Own = Row("#4c4868 #56526f #615c79"), Top = Row("#555174 #605c7c #6d6788"), Groove = (0.450f, 0.441f, 0.504f) },
         },
         // What dripping water has left, teal, and pale where it is youngest (DripLook.cs).
         [Tiles.RimstoneWall] = CarvedOf(new StuffLook
         {
-            Own = Row("#33605f #487d7a #66a398"), Top = Row("#3a6466 #447072 #4e7b7b"), Pale = Row("#8cc7b3 #b9e2c9 #e2f5e0"), Groove = (0.396f, 0.441f, 0.486f),
+            Own = Row("#2e5656 #41706e #5c9389"), Top = Row("#345a5c #3d6567 #466f6f"), Pale = Row("#8cc7b3 #b9e2c9 #e2f5e0"), Groove = (0.396f, 0.441f, 0.486f),
         }, "#5a7a7c") with { Drips = DripLook.Rimstone },
         // Mossdeep's: broad blocks of a grey that leans to olive, under cushions of moss.
         [Tiles.MossrockWall] = CarvedOf(new StuffLook { Own = Row("#3d463a #475241 #525e4a"), Top = Row("#445040 #4d5a47 #576550"), Groove = (0.396f, 0.423f, 0.378f) }, "#6a7350") with

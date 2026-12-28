@@ -212,7 +212,7 @@ public static class BuildKitTests
                 for (int x = 3; x < 8; x++) world.SetTile(TileLayer.Wall, x, y, kind);
             world.SetTile(TileLayer.Wall, 11, 4, kind);
             PixelCanvas alone = TerrainPainter.BlockAlone(world, 11, 4), inside = TerrainPainter.BlockAlone(world, 5, 5), foot = TerrainPainter.BlockAlone(world, 5, 7);
-            for (int y = 0; y < TerrainPainter.BlockHeight; y++)
+            for (int y = 0; y < Look.BlockHigh; y++)
                 for (int x = 0; x < TS; x++)
                 {
                     Check.That(alone.GetPixel(x, y).A == 255 && foot.GetPixel(x, y).A == 255, $"A {name} alone is a whole block: eight rows of top over sixteen of face.");

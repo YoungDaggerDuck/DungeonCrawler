@@ -32,7 +32,7 @@ public static partial class TerrainPainter
         }
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
-        int standing = Standing(a, tx, ty), thick = Thick(open);
+        int standing = Standing(a, tx, ty);
         Span<int> heads = stackalloc int[TS];
         for (int lx = 0; lx < TS; lx++) heads[lx] = faced ? BandHigh + SlateLook.HeadAt(x0 + lx, ty) : TS;
         for (int lx = 0; lx < TS; lx++)
@@ -41,9 +41,15 @@ public static partial class TerrainPainter
                 Piece plate = slatePlates.At((x0 + lx) & 511, (y0 + v) & 511);
                 double inside = InRock(standing, lx, v);
                 if (inside <= 0 || inside <= 1.5 * Piece.Number(plate.Own, 13)) continue; // clear: what is behind shows; and each plate ends where it broke
-                int lit = SeenOf(edges, thick, lx, v, x0 + lx, y0 + v, out bool over), at = v * stride + lx;
-                if (lit <= 0) cell[at] = Darkening(-lit, wall, dark);
-                else SlateTop(look, plate, lx, v, edges, faced, standing, faced && v == heads[lx] - 1, over, out cell[at], out form[at]);
+                float seen = SeenOf(edges, lx, v, x0 + lx, y0 + v, OneBroad(a, tx, ty));
+                int at = v * stride + lx;
+                if (seen <= 0)
+                {
+                    cell[at] = dark;
+                    continue;
+                }
+                SlateTop(look, plate, lx, v, edges, faced, standing, faced && v == heads[lx] - 1, false, out cell[at], out form[at]);
+                if (seen < 1) cell[at] = Pack(Dimmed(Rgba.Unpack(cell[at]), seen));
             }
         if (!faced) return;
         bool west = a.IsWall(tx - 1, ty) && !a.IsFaced(tx - 1, ty), east = a.IsWall(tx + 1, ty) && !a.IsFaced(tx + 1, ty);

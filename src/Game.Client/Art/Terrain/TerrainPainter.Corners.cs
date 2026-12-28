@@ -27,13 +27,6 @@ public static partial class TerrainPainter
         return most * (a + (b - a) * f);
     }
 
-    // How far the far side of a top stands back that is one block deep, at a place along it, in pixels: its corners are off by a pixel or two, and between them it is a line that is hardly uneven.
-    static float TopBack(in RockCorner ends, int row, float px)
-    {
-        float from = ends.From(px, out int side), back = Broken(px, row, 0x71C1, 6, 1.2f) - 0.4f;
-        return from < 1 ? Math.Max(back, 2 + (side > 0 ? 0 : 0.6f)) : from < 2.5f ? Math.Max(back, 1) : back;
-    }
-
     // How far such a flat is turned from the front, as light sees it: how much lighter it is with all light from its side.
     const float CornerTurns = 0.80f;
 

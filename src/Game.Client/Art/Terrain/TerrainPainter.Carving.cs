@@ -25,11 +25,8 @@ public static partial class TerrainPainter
     // And what more there is to say of one: that it lies in the shade of something, or is where the stone is palest.
     const byte Shady = 1, Pale = 2;
 
-    readonly ref struct Carving(Span<float> numbers, Span<byte> bytes, bool thin)
+    readonly ref struct Carving(Span<float> numbers, Span<byte> bytes)
     {
-        /// <summary>True for rock one block deep: what is seen of its top is all there is of it.</summary>
-        public readonly bool Thin = thin;
-
         /// <summary>For every pixel: how far it stands out, how steeply it falls east and south, how light its stuff is; what it is of; and what more there is to say of it.</summary>
         public readonly Span<float> Out = numbers[..CarveCells], East = numbers.Slice(CarveCells, CarveCells), South = numbers.Slice(2 * CarveCells, CarveCells), Tone = numbers.Slice(3 * CarveCells, CarveCells);
         public readonly Span<byte> Part = bytes[..CarveCells], Mark = bytes.Slice(CarveCells, CarveCells);
@@ -76,7 +73,7 @@ public static partial class TerrainPainter
     {
         Span<float> numbers = stackalloc float[4 * CarveCells];
         Span<byte> parts = stackalloc byte[2 * CarveCells];
-        var carved = new Carving(numbers, parts, !a.IsWall(tx, ty - 1));
+        var carved = new Carving(numbers, parts);
         parts.Clear();
         if (look.Mass is { } mass) CarveMass(a, tx, ty, mass, carved);
         else if (look.Drips is { } drips) CarveDrips(a, tx, ty, drips, carved);
@@ -148,6 +145,8 @@ public static partial class TerrainPainter
                 else if (c.Mark[at] == Pale) Ramped(stuff.Pale, hewn, 0.36f, -0.6f, true, out cell[to], out form[to]);
                 else if (stuff.Rim.Length > 0 && (part == CapPart || c.South[at] < LooksUp)) Ramped(stuff.Rim, hewn, 0.34f, -0.8f, true, out cell[to], out form[to]);
                 else (cell[to], form[to]) = (Pack(Raw(tone)), hewn);
+                // What looks up over the brim is top, and takes the light of tops.
+                if (part == CapPart || part == CoverPart && row < 2 && c.South[at] < LooksUp) form[to] &= ~Relief.FrontBit;
             }
     }
 

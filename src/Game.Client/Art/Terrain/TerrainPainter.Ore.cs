@@ -286,36 +286,31 @@ public static partial class TerrainPainter
         (pixel, form) = (Pack(own), Relief.Drawn(lean, c == '1' ? 0.05 : c == '4' ? 0.30 : 0.15, front: !onTop, steps: true));
     }
 
-    // In the worn edge of a block's top: flat pieces, level with the stone, a dark line behind each where the hollow's far rim is.
-    static void OreInTop(int tx, int ty, ushort wall, bool faced, Span<uint> cell, Span<uint> form, int stride)
+    // In the worn edge of a block's top: flat pieces, level with the stone, a dark line behind each where the hollow's far rim is. Only where the top is seen: they go down into the black as the stone does.
+    static void OreInTop(in Around a, int tx, int ty, ushort wall, bool faced, Span<uint> cell, Span<uint> form, int stride)
     {
         OreLook ore = TerrainLooks.Ore(wall);
+        NearOpen(a, tx, ty, out int open, out int faces);
+        Span<int> edgeSpace = stackalloc int[4 * 25];
+        ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
+        bool thin = OneBroad(a, tx, ty);
         int rows = faced ? BandHigh : TS;
         for (int k = 0; k < (faced ? 3 : 7); k++)
         {
             double Of(int j) => OreChance(tx, ty, 100 + 8 * k + j);
             double wide = 1.2 + 1.1 * Of(0), high = wide * (0.55 + 0.25 * Of(1)), x = 2 + 12 * Of(2), y = 1 + (rows - 2) * Of(3);
-            if (Of(4) > 0.75) continue;
+            // (All of a piece is there, or none of it: by its middle.)
+            if (Of(4) > 0.75 || SeenOf(edges, (int)x, (int)y, tx * TS + (int)x, ty * TS - Look.TopRise + (int)y, thin) < 0.5f) continue;
             for (int v = Math.Max(0, (int)(y - high - 1)); v <= Math.Min(rows - 1, (int)(y + high + 1)); v++)
                 for (int lx = Math.Max(0, (int)(x - wide - 1)); lx <= Math.Min(TS - 1, (int)(x + wide + 1)); lx++)
                 {
                     double dx = (lx + 0.5 - x) / wide, dy = (v + 0.5 - y) / high;
                     int at = v * stride + lx;
-                    // (Only in the stone that is seen: not where the outline is, nor in the dark.)
-                    if (dx * dx + dy * dy > 1 || (form[at] & Relief.HewnBit) == 0 && !InWorn(cell, stride, rows, lx, v) || cell[at] == 0) continue;
-                    (cell[at], form[at]) = (Pack(ore.Tones[dy < -0.35 ? 1 : 2 + (int)(1.99 * Of(5))]), Relief.Drawn(0, 0, front: (form[at] & Relief.FrontBit) != 0, steps: true));
+                    float seen = SeenOf(edges, lx, v, tx * TS + lx, ty * TS - Look.TopRise + v, thin);
+                    if (dx * dx + dy * dy > 1 || cell[at] == 0 || seen < 0.3f) continue;
+                    (cell[at], form[at]) = (Pack(Dimmed(ore.Tones[dy < -0.35 ? 1 : 2 + (int)(1.99 * Of(5))], seen)), Relief.Drawn(0, 0, front: (form[at] & Relief.FrontBit) != 0, steps: true));
                 }
         }
-    }
-
-    // Whether a pixel of a top is stone yet, and none of the steps down into the dark.
-    static bool InWorn(ReadOnlySpan<uint> cell, int stride, int rows, int lx, int v)
-    {
-        uint pixel = cell[v * stride + lx];
-        if (pixel == 0 || pixel == Pack(Palette.Void)) return false;
-        foreach (Rgba step in Palette.Gloom)
-            if (pixel == Pack(step)) return false;
-        return true;
     }
 
     /// <summary>

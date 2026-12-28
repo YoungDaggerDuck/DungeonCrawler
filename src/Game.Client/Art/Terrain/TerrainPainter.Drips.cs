@@ -102,7 +102,7 @@ public static partial class TerrainPainter
             float px = first + u + 0.5f;
             if (px < run.West || px >= run.East) continue;
             float end = Math.Min(run.FreeWest ? px - run.West : 99, run.FreeEast ? run.East - px : 99), top = Math.Min(0, 0.9f - d.Tall * Value(px / 6.0f, ty * 4.3f, 3160)) + (end < 2.5f ? (2.5f - end) * 0.9f : 0);
-            if (c.Thin) top = Math.Max(top, 0);
+            if (top < 0) top *= 0.45f;
             float lip = d.Lip * (0.35f + 1.3f * Value(px / 5.0f, ty * 3.3f, 3213)), foot = DripFoot(d, ty, px), low = FrontHigh * 0.52f + 4.5f * Waver(px / 5.0f, ty * 1.3f, 3164);
             for (int v = (int)MathF.Ceiling(top - 0.5f); v < CarveHigh - CarveOver; v++)
             {
