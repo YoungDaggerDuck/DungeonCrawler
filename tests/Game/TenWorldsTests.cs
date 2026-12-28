@@ -153,7 +153,7 @@ public static class TenWorldsTests
                 $"{water} tiles of its spring {fromMiddle} from its middle, {near} patches of grass near it and {off} further off");
             Check.That(water >= 24, $"The skywell of world {seed} holds its spring ({water} tiles).");
             Check.That(palms >= 3, $"The skywell of world {seed} holds its palms ({palms}).");
-            Check.That(sand >= 600, $"The skywell of world {seed} is broad sand ({sand} tiles).");
+            Check.That(sand >= 420, $"The skywell of world {seed} is broad sand, however it lies ({sand} tiles).");
             Check.That(fromMiddle <= 8, $"The spring of world {seed} lies near the middle of its sand ({fromMiddle} tiles off).");
             Check.That(near > off, $"Most of world {seed}'s patches of grass lie near its spring ({near} near, {off} off).");
 

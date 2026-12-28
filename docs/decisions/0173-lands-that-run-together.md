@@ -21,7 +21,7 @@ Until now a tile was of the land its side of a line said, and at the line the on
 
 **A border has places of its own too**: `StructureSite.OnBorder` stands a structure where the belt goes through its plot. The first two are the silver meadow (0175) and the warm lagoon (0176). Every world has one or two of each within home's sure land, and more farther out.
 
-**Places come by handfuls.** One plot in so many still has a meadow or a shrine over the whole world, but nearly twice as many in some stretches, a few plots across, and none in others (`StructureRule.Rolls`). Each kind has stretches of its own.
+**Places come by handfuls.** One plot in so many still has a meadow or a shrine over the whole world, but nearly twice as many in some stretches, a few plots across, and none in others (`StructureRule.Rolls`). Each kind has stretches of its own. And the oases, which on the map were one disc forty tiles across wherever one lay, are fewer (one plot of the Cinderways in six, where it was in four) and no two alike: broad or narrow, lying this way or that, 26 to 51 tiles across. What is in one is as it was. The meadows stay as the owner drew them.
 
 **Where moss and ash meet only three grounds lie: loam, ash and basalt.** The owner, of a first picture with five of them: "Why a mix of so many ground tiles?" Earth and stone lie at home and nowhere in the belt.
 

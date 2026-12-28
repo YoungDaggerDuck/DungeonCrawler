@@ -306,7 +306,7 @@ public static partial class Structures
         new()
         {
             Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
-            Sites = [new() { Biome = "cinderways", OneIn = 4 }],
+            Sites = [new() { Biome = "cinderways", OneIn = 6 }],
             Legend =
             [
                 new() { Letter = 'm', Ground = "grass" },
@@ -336,10 +336,11 @@ public static partial class Structures
             // into the sand (TerrainLooks.OasisSand). Its letters 'm' and 'a' stay in the legend.
             Ringed = new()
             {
-                Lobes = 2, Smallest = 16, Largest = 18, Step = 4, Strays = 1,
+                // Broad or narrow, and lying this way or that, so that no two are alike on the map (decision 0173; it was a disc some forty tiles across, whichever one came to).
+                Lobes = 3, Smallest = 11, Largest = 15, Step = 6, Strays = 3,
                 Bands = [new('n', 0)],
                 // The spring in the middle of the sand (Middle), a little broader than it was.
-                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 3, Least = 40, Middle = true },
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 2, Least = 32, Middle = true },
                 Strewn =
                 [
                     // In two oases of three somebody has camped (decision 0129, the owner: "AS LIVELY, INTERESTING, and less bare!"): a landing of

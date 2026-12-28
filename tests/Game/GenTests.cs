@@ -62,9 +62,9 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x604CEF4383C784BAUL), (-1, 0x30EF5A5582ACFCFAUL), (1, 0x36BAD05AE6AC802EUL), (2, 0xF76D984C259D2F8AUL),
-        (3, 0x8216300F45CC48E5UL), (7, 0x717546A49C091C11UL), (42, 0xA30B36B060DB1172UL), (123, 0x200114EB0C237A86UL),
-        (2026, 0xC8361E8401B340C0UL), (31337, 0x3062232F48926B94UL), (65536, 0xB5728DA967B3AED1UL), (int.MaxValue, 0x72587C27CD6F98BEUL),
+        (0, 0x4AFAA1496B59619CUL), (-1, 0xF9AD3EF6BDCA7861UL), (1, 0x86464C64E9B30B6EUL), (2, 0xF76D984C259D2F8AUL),
+        (3, 0x8216300F45CC48E5UL), (7, 0xEB3A43DD2324D96DUL), (42, 0xA30B36B060DB1172UL), (123, 0x88634546ED518F4DUL),
+        (2026, 0xC8361E8401B340C0UL), (31337, 0x3062232F48926B94UL), (65536, 0x835C3CF0814EC971UL), (int.MaxValue, 0xEDD5821F1E89FBFBUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
