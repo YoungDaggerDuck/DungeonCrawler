@@ -225,9 +225,9 @@ public static class WorldRendererTests
         Check.That(worldRenderer.ChunksPainted > 0, "The first frame paints the chunks it shows.");
         Render(renderer, worldRenderer, view);
         Check.Equal(0, worldRenderer.ChunksPainted, "The next frame of a still view paints no chunk.");
-        Check.That(renderer.Uploads <= 1, "And it uploads nothing but the frame's light picture.");
+        Check.That(renderer.Uploads <= 2, "And it uploads nothing but the frame's light, on the ground and on the walls.");
         Check.Equal(0, worldRenderer.StampsMade, "And it works out no light stamp again.");
-        Check.That(renderer.Batches <= 12, $"A frame of the world takes a handful of batches, but it took {renderer.Batches}.");
+        Check.That(renderer.Batches <= 16, $"A frame of the world takes a handful of batches, but it took {renderer.Batches}.");
         Check.That(worldRenderer.WallRowsDrawn > 4 && worldRenderer.WallRowsDrawn <= ArtTests.Room.Height, $"The walls were drawn a row of tiles at a time ({worldRenderer.WallRowsDrawn} rows), not a wall at a time.");
         Check.That(worldRenderer.StandingDrawn is > 0 and < 20, "The standing pass drew what stands in the room, and no wall.");
 

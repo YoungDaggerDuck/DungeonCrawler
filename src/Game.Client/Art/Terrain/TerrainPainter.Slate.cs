@@ -33,15 +33,16 @@ public static partial class TerrainPainter
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
         int standing = Standing(a, tx, ty);
+        bool thin = OneBroad(a, tx, ty);
         Span<int> heads = stackalloc int[TS];
-        for (int lx = 0; lx < TS; lx++) heads[lx] = faced ? BandHigh + SlateLook.HeadAt(x0 + lx, ty) : TS;
+        for (int lx = 0; lx < TS; lx++) heads[lx] = faced ? BandHigh + Math.Max(-1, SlateLook.HeadAt(x0 + lx, ty)) : TS;
         for (int lx = 0; lx < TS; lx++)
             for (int v = 0; v < heads[lx]; v++)
             {
                 Piece plate = slatePlates.At((x0 + lx) & 511, (y0 + v) & 511);
                 double inside = InRock(standing, lx, v);
-                if (inside <= 0 || inside <= 1.5 * Piece.Number(plate.Own, 13)) continue; // clear: what is behind shows; and each plate ends where it broke
-                float seen = SeenOf(edges, lx, v, x0 + lx, y0 + v, OneBroad(a, tx, ty));
+                if (inside <= 0 || inside <= (thin ? 0.7 : 1.5) * Piece.Number(plate.Own, 13)) continue; // clear: what is behind shows; and each plate ends where it broke
+                float seen = SeenOf(edges, lx, v, x0 + lx, y0 + v, thin);
                 int at = v * stride + lx;
                 if (seen <= 0)
                 {

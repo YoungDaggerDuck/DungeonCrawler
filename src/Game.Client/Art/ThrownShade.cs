@@ -17,6 +17,10 @@ public static class ThrownShade
     public const int MostHalf = 8, MostHigh = 40, HighStep = 4;
 
     static readonly float[] far = [0, 0.42f, 0.72f];
+
+    /// <summary>The farthest one reaches from its thing's place on the ground, whichever way it lies, in art pixels.</summary>
+    public const int Farthest = MostHigh * 3 / 4 + MostHalf + 2;
+
     static readonly Rgba tone = Rgba.Hex("#1c1226");
     const byte Within = 118, Edge = 62, Under = 92;
 

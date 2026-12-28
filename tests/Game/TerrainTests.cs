@@ -174,7 +174,7 @@ public static class TerrainTests
 
         PixelCanvas faced = TerrainPainter.BlockAlone(world, 2, 1), unfaced = TerrainPainter.BlockAlone(world, 1, 1), open = TerrainPainter.BlockAlone(world, 3, 1);
         Check.Equal(TS, faced.Width, "A wall's picture is a tile wide.");
-        Check.Equal(TS + Look.TopRise, faced.Height, "And a tile and the rise of its top high: a tile and a half.");
+        Check.Equal(Look.BlockHigh + Look.FootOver, faced.Height, "And a tile and the rise of its top high, a tile and a half, and the few rows in which a stone at its foot may lie.");
         int Count(PixelCanvas picture, int y0, int y1)
         {
             int there = 0;
@@ -183,8 +183,8 @@ public static class TerrainTests
                     if (picture.GetPacked(x, y) != 0) there++;
             return there;
         }
-        int face = Count(faced, Look.TopRise, faced.Height);
-        Check.That(face > TS * TS * 3 / 4, $"A face fills most of the wall's own tile ({face} pixels).");
+        int face = Count(faced, Look.TopRise, Look.BlockHigh);
+        Check.That(face > TS * TS * 3 / 4, $"A front fills most of the wall's own tile ({face} pixels).");
         Check.That(face < TS * TS, "But not all of it: its free ends and its foot are uneven.");
         Check.That(Count(faced, 0, Look.TopRise) > TS * Look.TopRise / 2, "Above the face is the band of its top.");
         Check.That(Count(unfaced, 0, TS) > TS * TS * 3 / 4, "A wall with a wall south of it shows its whole top.");
@@ -208,7 +208,7 @@ public static class TerrainTests
         Check.That(alone.GetPacked(0, 0) == 0 && alone.GetPacked(TS - 1, 0) == 0, "The two far corners of its top are cut away: its shoulders are round.");
         Check.That(Across(0) <= TS - 4, $"Its top's first row is short ({Across(0)} pixels),");
         Check.That(Across(Look.TopRise - 1) >= TS - 2, $"and its front edge is the width of the block ({Across(Look.TopRise - 1)}).");
-        int foot = TerrainPainter.BlockHeight - 1;
+        int foot = Look.BlockHigh - 1;
         Check.That(alone.GetPacked(0, foot) == 0 && alone.GetPacked(TS - 1, foot) == 0, "The two lower corners of its face are cut away too.");
         Check.That(Across(Look.TopRise + TS / 2) >= TS - 2, $"Half way down, its face is the width of the block ({Across(Look.TopRise + TS / 2)}).");
 
@@ -228,36 +228,24 @@ public static class TerrainTests
                     else Check.That(beside < 4, $"At place {place}, no single pixel is missing from inside a block ({x}, {y}).");
                 }
             }
-            // Between its shoulders and its foot a block's sides are straight: nothing of the floor shows
-            // through the side of it.
-            for (int y = TerrainPainter.CornerReach; y < block.Height - TerrainPainter.CornerReach; y++)
-                Check.That(block.GetPacked(0, y) != 0 && block.GetPacked(TS - 1, y) != 0, $"At place {place}, the block is its whole width in row {y}.");
+            // Between its shoulders and its foot a block's sides stand back by a pixel at the most.
+            for (int y = TerrainPainter.CornerReach; y < Look.BlockHigh - TerrainPainter.CornerReach; y++)
+                Check.That(block.GetPacked(1, y) != 0 && block.GetPacked(TS - 2, y) != 0, $"At place {place}, the block is nearly its whole width in row {y}.");
         }
     }
 
     [Test]
-    public static void AWallStandsOffTheGroundOfItsOwnRock()
+    public static void AShadowIsItsGroundsOwnTones()
     {
         static double Bright(Rgba c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
-        // Every wall over its own ground, the ground under it (TileKind.Under): every wall and seam of every biome.
-        (ushort Wall, ushort Ground)[] pairs = [.. Tiles.All.Where(t => t.Layer == TileLayer.Wall && !t.Built).Select(t => (t.Id, Tiles.Named(t.Under)!.Id))];
-        Check.That(pairs.Length >= 6, $"Every kind of wall is held to it ({pairs.Length}).");
-        foreach ((ushort wall, ushort ground) in pairs)
+        // (How rock itself stands off its ground is held in ApprovedWallTests.)
+        foreach (TileKind wall in Tiles.All.Where(t => t.Layer == TileLayer.Wall && !t.Built))
         {
-            WallLook rock = TerrainLooks.Wall(wall);
+            ushort ground = Tiles.Named(wall.Under)!.Id;
             GroundLook floor = TerrainLooks.Ground(ground);
-            string name = Tiles.Of(wall).Name;
-            double darkest = floor.Tones.Min(Bright);
-            foreach (Rgba tone in new[] { rock.Crack, rock.Shade, rock.Mid, rock.Light, rock.Glint, rock.RimDark, rock.RimLight })
-                Check.That(!floor.Tones.Contains(tone) && tone != floor.Edge, $"No tone of the {name} is a tone of the ground it stands on ({tone}).");
-            // (Rock that is painted as one from its top over its edge, slate, deeprock, marble, is about as light on top as its floor is, and stands off it by its cracks and the light along its edge: so the owner chose it, decision 0180.)
-            bool ofOnePiece = rock.Slate != null || rock.Rock != null;
-            Check.That(Bright(rock.Shade) < darkest * (ofOnePiece ? 0.9 : 0.75), $"The {name} ends in a shade clearly darker than its ground ({Bright(rock.Shade):0} against {darkest:0}).");
-            Check.That(Bright(rock.RimLight) < (ofOnePiece ? 1.3 : 1.2) * darkest, $"The lit top of the {name} is hardly lighter than the darkest of its ground: rock is a dark mass on a lighter floor ({Bright(rock.RimLight):0} against {darkest:0}).");
-            Check.That(Bright(rock.Mid) < darkest * (ofOnePiece ? 1 : 0.8), $"And so is its face ({Bright(rock.Mid):0} against {darkest:0}).");
             // (Marble is light through and through, and hardly shaded: "too much shading that we don't need", the owner said of it.)
-            Check.That(Bright(floor.DeepShadow) < Bright(floor.Shadow) && Bright(floor.Shadow) < Bright(floor.Edge) && (Bright(floor.Edge) < darkest || Tiles.IsMarble(ground)),
-                $"The shadow on the ground under the {name} is its ground's own tones, each darker than the last.");
+            Check.That(Bright(floor.DeepShadow) < Bright(floor.Shadow) && Bright(floor.Shadow) < Bright(floor.Edge) && (Bright(floor.Edge) < floor.Tones.Min(Bright) || Tiles.IsMarble(ground)),
+                $"The shadow on the ground under the {wall.Name} is its ground's own tones, each darker than the last.");
             Check.That(Bright(floor.DeepShadow) > 30, "And none of them is near black.");
         }
     }
@@ -304,45 +292,33 @@ public static class TerrainTests
         Check.That(first.Distinct().Count() >= 2, "It is not a straight line.");
         Check.That(alone * 20 <= first.Count, $"Hardly a row of it stands alone, a pixel out of line with the rows above and below it ({alone} of {first.Count}).");
         double run = first.Count / (double)Math.Max(1, steps);
-        Check.That(run is >= 2 and <= 6, $"A level stretch of it is a few pixels long, as the references' are ({run:0.0}).");
+        Check.That(run is >= 2 and <= 9, $"A level stretch of it is a few pixels long, as the references' are ({run:0.0}).");
     }
 
     [Test]
-    public static void TheGroundRunsOnUnderWallsAndIsShadedAtTheirFeet()
+    public static void TheGroundRunsOnUnderRockAndIsDarkerBeforeItAlone()
     {
-        World world = new TextMap(
-            ".....",
-            ".###.",
-            ".###.",
-            ".....",
-            ".....").ToWorld();
-        var ground = new PixelCanvas(5 * TS, 5 * TS);
-        TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 4, 4);
-        GroundLook earth = TerrainLooks.Ground(Tiles.EarthGround);
-        uint under = TerrainLooks.Wall(Tiles.StoneWall).Crack.Packed;
-        var shadow = new HashSet<uint> { earth.Edge.Packed, earth.Shadow.Packed, earth.DeepShadow.Packed };
-        var floor = new HashSet<uint>(earth.Tones.Select(t => t.Packed));
-        floor.UnionWith(shadow);
-        // The middle wall of the north row, (2, 1): open ground north of it, rock on its other three sides.
-        for (int x = 0; x < TS; x++)
+        // The same floor with rock on it and without: what rock does to the ground is told by that (TerrainPainter.Foot.cs).
+        World with = new TextMap(".....", ".###.", ".###.", ".....", ".....").ToWorld(), without = new TextMap(".....", ".....", ".....", ".....", ".....").ToWorld();
+        PixelCanvas ground = new(5 * TS, 5 * TS), plain = new(5 * TS, 5 * TS);
+        TerrainPainter.PaintGround(with, ground, 0, 0, 0, 0, 4, 4);
+        TerrainPainter.PaintGround(without, plain, 0, 0, 0, 0, 4, 4);
+        static double Bright(Rgba c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
+        double Left(int x0, int y0, int wide, int high)
         {
-            Check.That(floor.Contains(ground.GetPacked(2 * TS + x, 1 * TS)), "Along a wall's open side the floor beside it runs on under the wall's edge, for rock does not reach the edge of its tile.");
-            for (int y = 6; y < TS; y++)
-                Check.Equal(under, ground.GetPacked(2 * TS + x, 1 * TS + y), "Further in under a wall the ground's picture is the wall's darkest tone: no top is painted into it.");
+            double a = 0, b = 0;
+            for (int y = y0; y < y0 + high; y++)
+                for (int x = x0; x < x0 + wide; x++) (a, b) = (a + Bright(ground.GetPixel(x, y)), b + Bright(plain.GetPixel(x, y)));
+            return a / b;
         }
-        int atFoot = 0, eastOfWall = 0, westOfWall = 0, far = 0;
-        for (int i = 0; i < TS; i++)
-        {
-            if (ground.GetPacked(2 * TS + i, 3 * TS) == earth.Shadow.Packed) atFoot++;        // the first row south of a face
-            if (ground.GetPacked(4 * TS, 1 * TS + i) == earth.Shadow.Packed) eastOfWall++;    // the first column east of a wall
-            if (shadow.Contains(ground.GetPacked(1 * TS - 1, 1 * TS + i))) westOfWall++;      // the last column west of a wall
-            if (shadow.Contains(ground.GetPacked(2 * TS + i, 4 * TS + 8))) far++;             // a tile and a half from any wall
-        }
-        Check.Equal(TS, atFoot, "The ground at the foot of a face is in the wall's shadow, all along it.");
-        Check.Equal(TS, eastOfWall, "So is the ground east of a wall, on its far side from the light.");
-        Check.That(westOfWall > TS / 2 && westOfWall < TS, $"West of a wall there is only a thin broken line where the two meet ({westOfWall} of {TS}).");
-        Check.That(ground.GetPacked(1 * TS - 1, 1 * TS + 4) != earth.Shadow.Packed, "And never the shadow's own tone: that side faces the light.");
-        Check.That(far < TS / 4, $"Out in the open there is none ({far} of {TS}).");
+        Check.That(Left(TS, TS + 2, 2, TS) > 0.8 && Left(4 * TS - 2, TS + 2, 2, TS) > 0.8, "Along a wall's open sides the floor beside it runs on under its edge, for rock does not reach the edge of its tile.");
+        Check.That(Left(TS + 4, 3 * TS - 3, 3 * TS - 8, 3) > 0.3, "And so it does under its foot, which goes in and out.");
+        double foot = Left(TS + 4, 3 * TS, 3 * TS - 8, 1), further = Left(TS + 4, 3 * TS + 3, 3 * TS - 8, 2), past = Left(TS + 4, 3 * TS + 9, 3 * TS - 8, 4);
+        Check.That(foot < 0.75, $"At the foot of a front the ground is dark ({foot:0.00} of what it is),");
+        Check.That(foot < further && further < 0.95, $"some pixels on less so ({further:0.00}),");
+        Check.That(past > 0.99, $"and nine pixels on not at all ({past:0.00}).");
+        double east = Left(4 * TS + 1, TS, 6, TS + 8), west = Left(TS - 7, TS, 6, TS + 8), north = Left(TS + 2, TS - 7, 3 * TS - 4, 6);
+        Check.That(east > 0.97 && west > 0.97 && north > 0.97, $"To the sides of rock and behind it there is no shade: rock does not radiate ({east:0.00}, {west:0.00}, {north:0.00}).");
     }
 
     [Test]

@@ -106,10 +106,10 @@ public sealed partial class WorldRenderer : IDisposable
     /// bounce, which carries the light on any floor three steps (a torch's round a corner, from tiles that may lie past
     /// the view), so that the light of every tile that shows is the same whichever view shows it. The day round an
     /// opening needs none of it: the sky is read Daylight.Deep tiles past the field, and that day is laid after the bounce
-    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4. The fifth is
-    /// for a wall built two deep or more, whose top takes light from two tiles off (LightField.LightBuilt, decision 0111).
+    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4. The other two
+    /// are for a wall's top, which takes the light of the floor up to two tiles off (LightField.LightTops, LightBuilt; decisions 0111 and 0190).
     /// </summary>
-    public const int LightMargin = 5;
+    public const int LightMargin = 6;
 
     readonly World world;
     readonly Renderer2D renderer;
@@ -330,6 +330,8 @@ public sealed partial class WorldRenderer : IDisposable
                 (int left, int up, int right, int down) = picture.Reaches();
                 // A tree's petals fall a little past its crown and its foot.
                 if (ObjectArt.Sheds(obj.Kind) > 0) (left, right, down) = (left + 8, right + 8, down + 16);
+                // And in a cave its shade may lie any way from it.
+                if ((picture.Cast != null || picture.ShadowWidth > 0) && HasSides(obj.Kind)) (left, up, right, down) = (Math.Max(left, ThrownShade.Farthest), Math.Max(up, ThrownShade.Farthest), Math.Max(right, ThrownShade.Farthest), Math.Max(down, ThrownShade.Farthest));
                 int x = view.TileX(obj.X) + TS / 2 * s, y = view.TileY(obj.Y + 1);
                 if (x + right * s <= 0 || y + down * s <= 0 || x - left * s >= view.Width || y - up * s >= view.Height) continue;
                 standers.Add(new Stander { Tile = obj, Number = number, Picture = picture, Dx = x - picture.OriginX * s, Dy = y - picture.OriginY * s });
@@ -343,7 +345,8 @@ public sealed partial class WorldRenderer : IDisposable
         int s = view.S, x = view.MoverX(mover.X), y = view.MoverY(mover.Y - mover.H);
         int left = x - mover.OriginX * s, top = y - mover.OriginY * s;
         int wide = Math.Max(mover.Picture.Width, mover.Glow?.Width ?? 0), high = Math.Max(mover.Picture.Height, mover.Glow?.Height ?? 0);
-        return left < view.Width && top < view.Height && left + wide * s > 0 && top + high * s > 0;
+        int shade = mover.ShadowWidth > 0 ? ThrownShade.Farthest * s : 0; // (in a cave its shade may lie any way from it: ThrownShade.cs)
+        return Math.Min(left, x - shade) < view.Width && Math.Min(top, y - shade) < view.Height && Math.Max(left + wide * s, x + shade) > 0 && Math.Max(top + high * s, y + shade) > 0;
     }
 
     /// <summary>

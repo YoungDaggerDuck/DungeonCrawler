@@ -196,6 +196,12 @@ public sealed partial class LightField
     // The light on the tops of rock, for each point of its tiles: red, green, blue, and the way it comes from.
     readonly float[][] tops = [[], [], [], [], []];
 
+    void FromFloor(int k, float[] floor)
+    {
+        if (tops[k].Length < floor.Length) tops[k] = new float[floor.Length];
+        Array.Copy(floor, tops[k], FineWidth * FineHeight);
+    }
+
     // How much of a floor's light is lost on a top for each point it is away.
     const float TopLoses = 0.012f;
 
@@ -203,13 +209,12 @@ public sealed partial class LightField
     // brightest floor beside it, up to two tiles off, whichever side that is on. (What lies before its front is that front's own light: ReliefLight.cs takes the brighter.) So the top of a thin wall is lit though the floor behind it is dark.
     void LightTops()
     {
-        int wide = FineWidth, n = wide * FineHeight;
-        float[][] floors = [red, green, blue, east, south];
-        for (int k = 0; k < 5; k++)
-        {
-            if (tops[k].Length < n) tops[k] = new float[red.Length];
-            Array.Copy(floors[k], tops[k], n);
-        }
+        int wide = FineWidth;
+        FromFloor(0, red);
+        FromFloor(1, green);
+        FromFloor(2, blue);
+        FromFloor(3, east);
+        FromFloor(4, south);
         for (int j = 0; j < Height; j++)
             for (int i = 0; i < Width; i++)
             {

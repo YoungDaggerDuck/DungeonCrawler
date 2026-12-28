@@ -135,7 +135,7 @@ public static partial class TerrainPainter
                     else if (openWest || openEast || openNorth)
                     {
                         // Its outermost pixel falls off toward the floor, a tone and a half darker than the top is; within it a line of light, on the sides that look to it. So a pale top never runs together with a pale floor.
-                        t = top - 1.5;
+                        t = top - 1.2;
                         (rimEast, rimSouth) = (openEast ? 0.45 : openWest ? -0.45 : 0, openNorth ? -0.3 : 0);
                     }
                     else if (!Stands(parts, -2, 0) || !Stands(parts, 0, -2)) t = Math.Max(t, top) + 0.7;

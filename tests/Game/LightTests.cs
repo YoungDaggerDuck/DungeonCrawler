@@ -161,8 +161,7 @@ public static class LightTests
     [Test]
     public static void AThingIsLitAsTheGroundUnderItIs()
     {
-        // The light picture and the colour a thing is tinted with come from the same fine grid: where floor
-        // shows, they are the same.
+        // The light picture says half of the light, so that there can be more than 1 (LightField.Said), and holds what is very light down by the ground's own tone (Kneed). A thing is tinted with the same light, up to 1: where that is not much, they are the same.
         World world = Halves.ToWorld();
         var field = new LightField();
         field.Begin(world, 0, 0, Halves.Width, Halves.Height);
@@ -172,26 +171,30 @@ public static class LightTests
         field.Finish();
         var picture = new PixelCanvas(field.FineWidth, field.FineHeight);
         field.PaintPicture(picture);
-        int floors = 0;
+        const double fine = LightField.Fine;
+        int floors = 0, dim = 0;
         for (int j = 0; j < field.FineHeight; j++)
             for (int i = 0; i < field.FineWidth; i++)
             {
-                Check.Equal(picture.GetPixel(i, j), field.ShownAt((i + 0.5) / 2, (j + 0.5) / 2), $"At the fine value ({i}, {j}) the picture is the light that shows there.");
                 // Floor shows where the tile is open and no wall's top is drawn over it from half a tile south.
-                if (world.IsWall(i / 2, j / 2) || world.IsWall(i / 2, (j + 1) / 2)) continue;
+                int tx = (int)(i / fine), ty = (int)(j / fine);
+                if (world.IsWall(tx, ty) || world.IsWall(tx, (int)((j + fine / 2) / fine))) continue;
                 floors++;
-                Check.Equal(picture.GetPixel(i, j), field.FloorAt((i + 0.5) / 2, (j + 0.5) / 2), $"At the fine value ({i}, {j}), where floor shows, the picture and the tint agree.");
+                Rgba said = picture.GetPixel(i, j), tint = field.FloorAt((i + 0.5) / fine, (j + 0.5) / fine), shown = field.ShownAt((i + 0.5) / fine, (j + 0.5) / fine);
+                Check.Equal(tint, shown, $"At the point ({i}, {j}), where floor shows, what shows and the tint agree.");
+                if (said.R > 60) continue;
+                dim++;
+                Check.That(Math.Abs(2 * said.R - tint.R) <= 3 && Math.Abs(2 * said.G - tint.G) <= 3 && Math.Abs(2 * said.B - tint.B) <= 3, $"At the point ({i}, {j}) the picture says half of the light a thing there is tinted with ({said} and {tint}).");
             }
-        Check.That(floors > 100, "Most of the room is floor that shows.");
-        Rgba between = field.FloorAt(4.5, 3.25), west = field.FloorAt(4.25, 3.25), east = field.FloorAt(4.75, 3.25);
-        Check.That(Math.Abs(between.R - (west.R + east.R) / 2) <= 1, "Between two fine values the tint is their blend.");
+        Check.That(floors > 400 && dim > 60, $"Most of the room is floor that shows, and some of it is dim ({floors} points, {dim} of them dim).");
+        Rgba between = field.FloorAt(4.5, 3.25), west = field.FloorAt(4.5 - 0.5 / fine, 3.25), east = field.FloorAt(4.5 + 0.5 / fine, 3.25);
+        Check.That(Math.Abs(between.R - (west.R + east.R) / 2) <= 1, "Between two points the tint is their blend.");
     }
 
     [Test]
-    public static void TheLightThatShowsOnAWallIsItsOwn()
+    public static void ATopTakesTheLightOfItsBrightestSideAndAFrontThatAtItsFoot()
     {
-        // The west room of Halves, lit. The wall north of it, (3, 0), has a face; the wall between the
-        // halves, (7, 2), shows only its top, and the floor east of it is dark.
+        // The west room of Halves, lit. The wall north of it, (3, 0), has a front; the wall between the halves, (7, 2), shows only its top, and the floor east of it is dark.
         World world = Halves.ToWorld();
         var field = new LightField();
         field.Begin(world, 0, 0, Halves.Width, Halves.Height);
@@ -200,26 +203,25 @@ public static class LightTests
         field.Add(stamp, Rgba.White, 1);
         field.Finish();
 
-        Rgba foot = field.FloorAt(3.5, 1.25);
+        Rgba foot = field.FloorAt(3.5, 1.25), over = field.ShownAt(3.25, 0.4), under = field.ShownAt(3.25, 0.75);
         Check.That(foot.R > 150, "The floor at the foot of the north wall is lit.");
-        Check.Equal(foot, field.ShownAt(3.25, 0.25), "A face shows the light on the floor at its foot, at its top");
-        Check.Equal(foot, field.ShownAt(3.25, 0.75), "and at its bottom alike.");
-        // The top of (7, 2) is drawn half a tile up the screen: over the near half of (7, 1)'s square and the
-        // far half of its own. Its west side takes the lit room's light and its east side the dark room's.
-        Check.That(field.ShownAt(7.25, 1.75).R > 100, "The west side of a top between two rooms shows the light of the lit room.");
-        Check.That(field.ShownAt(7.75, 1.75).R < 12, "Its east side shows the dark of the other.");
+        Check.Equal(over, under, "A front shows one light from its top to its foot,");
+        Check.That(Math.Abs(over.R - foot.R) < 40, $"and that is the light on the floor at its foot ({over} and {foot}).");
+        // The owner, 28 December 2026: "for most blocks/walls, they are lighter on top ... We want a coherent game!" So the top of a wall between a lit room and a dark one is lit all over by the lit one.
+        Rgba lit = field.ShownAt(7.25, 1.75), dark = field.ShownAt(7.75, 1.75), beyond = field.FloorAt(8.5, 2.5);
+        Check.That(lit.R > 100, $"The side of a top toward a lit room shows its light ({lit}).");
+        Check.That(dark.R > lit.R * 0.85, $"So does its other side, though the floor there is dark ({dark}).");
+        Check.That(beyond.R < 12, $"And that floor stays dark: the light of tops is for tops alone ({beyond}).");
         // The south wall of the room, (3, 6): its top is drawn over the near half of the floor north of it.
         Check.That(field.ShownAt(3.25, 5.75).R > 60, "The far edge of a top south of a lit room, drawn over the floor's near half, shows that floor's light.");
-        // The band of top above the north wall's face lies over the tile north of the wall: outside the
-        // field here, so a wall with rock north of it is tried in a taller field.
+        // Over a front a top is no darker than the front is, on every row that is seen of it.
         World deep = new TextMap("#####", "#####", "#...#", "#...#", "#####").ToWorld();
         field.Begin(deep, 0, 0, 5, 5);
         stamp.Make(deep, 2.5, 2.5, 6);
         field.Add(stamp, Rgba.White, 1);
         field.Finish();
-        Rgba atFoot = field.FloorAt(2.25, 2.25), lip = field.ShownAt(2.25, 0.75), beyond = field.ShownAt(2.25, 0.25);
-        Check.That(lip.R > atFoot.R * 0.5f - 3, $"The band of top above a face is lit by the room in front of the face ({lip.R} of {atFoot.R}).");
-        Check.Equal(Rgba.Black, beyond, "Beyond the band, deeper into the rock, no light shows.");
+        Rgba front = field.ShownAt(2.25, 1.6), band = field.ShownAt(2.25, 0.75);
+        Check.That(band.R >= front.R - 2, $"The band of top over a front is lit as the front is, or more ({band} and {front}).");
     }
 
     [GpuTest]
@@ -411,7 +413,8 @@ public static class LightTests
         renderer.End();
         PixelCanvas shown = canvas.Read();
         Check.Equal(new Rgba(50, 50, 50), shown.GetPixel(1, 1), "Outside the disc nothing is added.");
-        Check.That(shown.GetPixel(20, 20).R > 100, "In the middle the halo's warm light is added to what was there.");
+        int middle = 5 + WorldRenderer.HaloRadius;
+        Check.That(shown.GetPixel(middle, middle).R > 70, $"In the middle the halo's warm light is added to what was there ({shown.GetPixel(middle, middle).R} over 50).");
     }
 
     [GpuTest]

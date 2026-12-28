@@ -122,7 +122,7 @@ public static partial class TerrainPainter
             WornTop(a, tx, ty, wall, faced, cell, form, stride);
             if (Tiles.IsOre(wall)) OreInTop(a, tx, ty, wall, faced, cell, form, stride);
         }
-        Tidy(cell, form, stride, faced ? Look.BlockHigh : TS, Opens(a, tx, ty), Pack(look.Crack));
+        Tidy(cell, form, stride, faced ? BlockHeight : TS, Opens(a, tx, ty), Pack(look.Crack));
     }
 
     // A shell in the front of a wall (decision 0182), laid over it: its own pixels, and round them the edge of the stone, darker or lighter. None of it where the wall itself is not.
