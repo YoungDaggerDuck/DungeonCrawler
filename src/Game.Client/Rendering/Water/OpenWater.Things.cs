@@ -85,6 +85,8 @@ public sealed partial class OpenWater
         for (int n = 0; n < Bathers.Count; n++)
         {
             (double bx, double by, double r) = Bathers[n];
+            // (When its rings go out is told by where it lies, and not by which in the list it is: that changes as others come into sight.)
+            double own = Hash.Hash2((int)bx, (int)by, 0x3E32);
             (bx, by) = (bx - Left, by - Top);
             for (int y = Math.Max(ay + 1, (int)(by - 8)); y < Math.Min(this.by - 1, (int)(by + 10)); y++)
                 for (int x = Math.Max(ax + 1, (int)(bx - r - 9)); x < Math.Min(this.bx - 1, (int)(bx + r + 10)); x++)
@@ -96,7 +98,7 @@ public sealed partial class OpenWater
                     if (under < 1) Tint(low, over, i, 0.74, 0);
                     for (int k = 0; k < 2; k++)
                     {
-                        double u = (t * 0.30 + 0.5 * k + 0.3 * n) % 1, wide = r + 7 * u, d = Math.Sqrt(dx * dx / (wide * wide) + dy * dy / (0.1764 * wide * wide));
+                        double u = (t * 0.30 + 0.5 * k + own) % 1, wide = r + 7 * u, d = Math.Sqrt(dx * dx / (wide * wide) + dy * dy / (0.1764 * wide * wide));
                         if (Math.Abs(d - 1) < 0.9 / wide && Hash.Hash2((Left + x) / 3, Top + y, 0x3E30 + k) > 0.25 + 0.5 * u) Tint(low, over, i, 0.4 + 0.4 * u, 0.6 - 0.4 * u);
                     }
                 }
