@@ -98,11 +98,29 @@ def garnets(X, Y):
     edge = best * gr - gr; T = np.where((edge >= 0) & (edge < 0.95) & (gr > 0), np.where(gu * 0.6 + gv * 0.8 > 0, -2.0, -0.9), T); side = np.mod(np.round((np.arctan2(gv, gu) - ga) / (np.pi / 3)), 6); c = np.cos(side * np.pi / 3 + ga - np.arctan2(-0.8, -0.6)); T = np.where(on, np.where(best < 0.52, 0.55, 0.30 + 1.25 * c) + 0.4 * (go - 0.5), T); K = np.where(on, 2, K); return T, K, own, (e < 0.68) & open_, u
 
 
-def glass(X, Y):
+def glass(X, Y, size=11.0):
     """Rock that cooled too fast to grow anything: black as glass, and it breaks as glass does, in long shards that lie across each other. In a shard one sees a little way: a sheen goes over it aslant, and far in some of them there is red."""
-    c, s = np.cos(0.62), np.sin(0.62); x, y = (X * c + Y * s) * 0.62, (-X * s + Y * c) * 1.05; own, other, e, dx, dy, u, v = pieces(x, y, 11.0, 1501, 0.92, 0.0); gx, gy = dx * 0.62 * c - dy * 1.05 * s, dx * 0.62 * s + dy * 1.05 * c; n = np.hypot(gx, gy) + 1e-6; lit = -(0.6 * gx + 0.8 * gy) / n; e = e / n
-    a = 6.28 * number(own, 3); w = (u * np.cos(a) + v * np.sin(a)) / 6.0; T = -0.50 + 1.05 * np.clip(w, -1, 1) + 0.8 * (own - 0.5); b = w - 0.9 * (number(own, 5) - 0.5); T = np.where((np.abs(b) < 0.20) & (number(own, 4) < 0.50), T + 0.9, np.where((np.abs(b - 0.42) < 0.07) & (number(own, 4) < 0.50), T + 0.6, T)); q = pair(own, other); there = field(X, Y, 9, 1524) > 0.46; T = np.where((e < 0.95) & (lit > 0.12), np.where((q < 0.42) & there, 2.3, np.where(q < 0.75, 0.9, 0.2)), T); T = np.where((e < 0.95) & (lit < -0.12), T - 1.0, T)
+    c, s = np.cos(0.62), np.sin(0.62); x, y = (X * c + Y * s) * 0.62, (-X * s + Y * c) * 1.05; own, other, e, dx, dy, u, v = pieces(x, y, size, 1501, 0.92, 0.0); gx, gy = dx * 0.62 * c - dy * 1.05 * s, dx * 0.62 * s + dy * 1.05 * c; n = np.hypot(gx, gy) + 1e-6; lit = -(0.6 * gx + 0.8 * gy) / n; e = e / n
+    a = 6.28 * number(own, 3); w = (u * np.cos(a) + v * np.sin(a)) / (0.545 * size); T = -0.50 + 1.05 * np.clip(w, -1, 1) + 0.8 * (own - 0.5); b = w - 0.9 * (number(own, 5) - 0.5); T = np.where((np.abs(b) < 0.20) & (number(own, 4) < 0.50), T + 0.9, np.where((np.abs(b - 0.42) < 0.07) & (number(own, 4) < 0.50), T + 0.6, T)); q = pair(own, other); there = field(X, Y, 9, 1524) > 0.46; T = np.where((e < 0.95) & (lit > 0.12), np.where((q < 0.42) & there, 2.3, np.where(q < 0.75, 0.9, 0.2)), T); T = np.where((e < 0.95) & (lit < -0.12), T - 1.0, T)
     red = field(X, Y * 1.2, 19, 1522) * 0.75 + 0.25 * number(own, 6); return T, np.where(red > 0.575, 2, np.where(red > 0.50, 1, 0)), own, np.zeros(X.shape, bool), u
+
+
+def marble(X, Y):
+    """`glass` in fewer and larger shards: the owner, of the marble walls: "fewer larger slabs"."""
+    return glass(X, Y, 17.5)
+
+
+def sugared(X, Y, size=22.0, calm=0.92, bend=0.0, seed=1601):
+    """The marble of the floor, standing: great slabs, few of them, calm in themselves; a broad sheen aslant over some, a thin light on an edge here and there, and a glint where a grain lies right."""
+    c, s = np.cos(0.62), np.sin(0.62); X1, Y1 = X + bend * bit(X, Y, 15, seed + 21), Y + bend * bit(X, Y, 15, seed + 22); x, y = (X1 * c + Y1 * s) * 0.66, (-X1 * s + Y1 * c) * 1.0; own, other, e, dx, dy, u, v = pieces(x, y, size, seed, 0.9, 0.0); gx, gy = dx * 0.66 * c - dy * s, dx * 0.66 * s + dy * c; n = np.hypot(gx, gy) + 1e-6; lit = -(0.6 * gx + 0.8 * gy) / n; e = e / n
+    a = 6.28 * number(own, 3); w = (u * np.cos(a) + v * np.sin(a)) / (0.5 * size); T = calm * (-0.30 + 0.95 * np.clip(w, -1, 1) + 1.0 * (own - 0.5)); d = (u * 0.80 + v * 0.60) / size - 0.5 * (number(own, 5) - 0.5); on = number(own, 4) < 0.55; T = np.where(on & (np.abs(d) < 0.10), T + 0.75, np.where(on & (np.abs(d - 0.18) < 0.034), T + 0.65, T))
+    q = pair(own, other); there = field(X, Y, 11, seed + 24) > 0.42; T = np.where((e < 0.95) & (lit > 0.12), np.where((q < 0.58) & there, 2.2, T + 0.6), np.where((e < 0.95) & (lit < -0.12), T - 0.75, T)); i, j = np.floor(X / 7).astype(int), np.floor(Y / 7).astype(int); g = (H(i, j, seed + 33) < 0.20) & (X - 7 * i == np.floor(H(i, j, seed + 34) * 7)) & (Y - 7 * j == np.floor(H(i, j, seed + 35) * 7)); T = np.where(g, 3.4, T)
+    warm = field(X, Y * 1.2, 24, seed + 22) * 0.8 + 0.2 * number(own, 6); return T, np.where(warm > 0.60, 2, np.where(warm > 0.53, 1, 0)), own, np.zeros(X.shape, bool), u
+
+
+def massive(X, Y):
+    """And so great that one sees only a slab or two to a wall: nearly one mass."""
+    return sugared(X, Y, 40.0, 0.50, 2.4, 1701)
 
 
 def sandstone(X, Y):
@@ -125,11 +143,14 @@ GOLD_ = ROW("#33231c #513722 #745030 #986e3c #b98c4a #d3aa60 #e6c680 #f4dfa8 #fd
 
 
 MIX = lambda a, b, k: a * (1 - k) + b * k
-ROCKS = dict(cracked=(cracked, (WINE, MIX(WINE, PLUM, 0.45), MIX(WINE, RUST, 0.45)), 0.1), banded=(banded, (WINE, MIX(WINE, PLUM, 0.65), MIX(WINE, RUST, 0.55)), 0.0), fitted=(fitted, (WINE, MIX(WINE, PLUM, 0.5), MIX(WINE, RUST, 0.5), MIX(WINE, GREY, 0.5)), 0.05), garnets=(garnets, (MIX(PLUM, WINE, 0.35), MIX(PLUM, WINE, 0.65), GARNET), -0.15), glass=(glass, (GLASS, MIX(GLASS, EMBER, 0.55), EMBER), 0.25), sandstone=(sandstone, (OCHRE, CREAM_, ROSE_), -0.15), marble=(glass, (WHITE, MIX(WHITE, HONEY, 0.55), HONEY), 0.30), marble_rose=(glass, (BLUSH_, MIX(BLUSH_, PEACH_, 0.55), PEACH_), 0.30), marble_green=(glass, (GREEN_, MIX(GREEN_, JADE_, 0.55), JADE_), 0.30), marble_black=(glass, (BLACK_, MIX(BLACK_, BRONZE_, 0.55), BRONZE_), 0.25))
+ROCKS = dict(cracked=(cracked, (WINE, MIX(WINE, PLUM, 0.45), MIX(WINE, RUST, 0.45)), 0.1), banded=(banded, (WINE, MIX(WINE, PLUM, 0.65), MIX(WINE, RUST, 0.55)), 0.0), fitted=(fitted, (WINE, MIX(WINE, PLUM, 0.5), MIX(WINE, RUST, 0.5), MIX(WINE, GREY, 0.5)), 0.05), garnets=(garnets, (MIX(PLUM, WINE, 0.35), MIX(PLUM, WINE, 0.65), GARNET), -0.15), glass=(glass, (GLASS, MIX(GLASS, EMBER, 0.55), EMBER), 0.25), sandstone=(sandstone, (OCHRE, CREAM_, ROSE_), -0.15), marble=(marble, (WHITE, MIX(WHITE, HONEY, 0.55), HONEY), 0.30), marble_b=(sugared, (WHITE, MIX(WHITE, HONEY, 0.45), MIX(WHITE, HONEY, 0.85)), 0.62), marble_c=(massive, (WHITE, MIX(WHITE, HONEY, 0.45), MIX(WHITE, HONEY, 0.85)), 0.62), marble_rose_b=(sugared, (BLUSH_, MIX(BLUSH_, PEACH_, 0.45), MIX(BLUSH_, PEACH_, 0.85)), 0.55), marble_rose_c=(massive, (BLUSH_, MIX(BLUSH_, PEACH_, 0.45), MIX(BLUSH_, PEACH_, 0.85)), 0.55), marble_rose=(marble, (BLUSH_, MIX(BLUSH_, PEACH_, 0.55), PEACH_), 0.30), marble_green=(marble, (GREEN_, MIX(GREEN_, JADE_, 0.55), JADE_), 0.30), marble_black=(marble, (BLACK_, MIX(BLACK_, BRONZE_, 0.55), BRONZE_), 0.25))
 
 
 def runs(s, row, seed, c, levels):
     at = lambda i: (i + 0.10 + 0.80 * H(i, row, seed)) * c; i = np.floor(s / c).astype(int); i = np.where(s < at(i), i - 1, i); q = H(i, row, seed + 1); return np.asarray(levels)[np.clip((q * len(levels)).astype(int), 0, len(levels) - 1)]
+
+
+LAST = {}                                                                                           # where the rock that was painted last really is
 
 
 def dressed(img, X, Y, wall, face, floor, m, dark, ground, name):
@@ -144,7 +165,7 @@ def dressed(img, X, Y, wall, face, floor, m, dark, ground, name):
     for (y, x) in zip(ys, xs):
         o = float(own[y, x]); k = -2.4 + 5.6 * ((o * 91.7) % 1.0) + 0.55 * (((o * 47.3) % 1.0) - 0.5) * float(np.clip(along[y, x], -9, 9)) + (1.3 if crack[y, x] or crack[max(0, y - 1), x] else 0); ends = [d for d in range(4) if (x - d - 1 < 0 or not wall[y + 8, x - d - 1]) or (x + d + 1 >= w_ or not wall[y + 8, x + d + 1])]; k += (2.6 - ends[0]) * 0.9 if ends and ends[0] < 3 else 0; edge[max(0, y - 4):y + 20, x] = np.clip(np.round(k), -3, 6)
     for s in (1, 2, 3): edge = np.where((edge > 90) & floor, np.minimum(roll(edge - 99, 0, s) + 99, roll(edge - 99, 0, -s) + 99), edge)
-    base = np.where(face | roll(face, 1, 0) | roll(face, 2, 0) | roll(face, 3, 0), 0, 0); r_ = np.where(v >= 12, v - 16, v); below = (roll(face, 1, 0) | roll(face, 2, 0) | roll(face, 3, 0)) & floor; r_ = np.where(face, v, np.where(below, 16 + v, r_)); front = solid & (edge < 90) & (r_ >= edge) & (r_ < 20); top = solid & ~front & ~below; front |= solid & below; side = top & (edge > 90); ds = cv2.distanceTransform((~side).astype(np.uint8), cv2.DIST_L2, 5); R = n1(17.3, 3.5, 6.0); dr = r_ - edge + 0.5; lap = front & ~below & ((ds <= n1(61.7, 0.0, 2.6)) | ((ds < R) & (dr < R) & ((R - ds) ** 2 + (R - dr) ** 2 > R * R))); front &= ~lap; top |= lap; edge = np.where(lap, 99.0, edge); all_ = top | front; gone = m & ~all_; img[gone] = ground[gone] * 0.58
+    base = np.where(face | roll(face, 1, 0) | roll(face, 2, 0) | roll(face, 3, 0), 0, 0); r_ = np.where(v >= 12, v - 16, v); below = (roll(face, 1, 0) | roll(face, 2, 0) | roll(face, 3, 0)) & floor; r_ = np.where(face, v, np.where(below, 16 + v, r_)); front = solid & (edge < 90) & (r_ >= edge) & (r_ < 20); top = solid & ~front & ~below; front |= solid & below; side = top & (edge > 90); ds = cv2.distanceTransform((~side).astype(np.uint8), cv2.DIST_L2, 5); R = n1(17.3, 3.5, 6.0); dr = r_ - edge + 0.5; lap = front & ~below & ((ds <= n1(61.7, 0.0, 2.6)) | ((ds < R) & (dr < R) & ((R - ds) ** 2 + (R - dr) ** 2 > R * R))); front &= ~lap; top |= lap; edge = np.where(lap, 99.0, edge); all_ = top | front; gone = m & ~all_; LAST["all"] = all_; lee_ = roll(all_, 1, 0) | roll(all_, 0, 1) | roll(all_, 1, 1); lee2 = lee_ | roll(lee_, 1, 0) | roll(lee_, 0, 1); img[gone] = (ground * np.where(lee_, 0.62, np.where(lee2, 0.76, 1.0))[..., None])[gone]
     # the light
     t = tone + T + np.where(top, 4.60, 3.30 - 0.03 * np.clip(r_, 0, 18)); lip = top & roll(front, -1, 0); t = np.where(lip, np.maximum(t, 4.2) + 0.95, t); t = np.where(front & roll(top, 1, 0), t + 0.60, t); t = np.where(front & roll(top, 2, 0), t + 0.20, t); open_ = lambda dy, dx: all_ & ~roll(all_, dy, dx) & roll(floor | gone, dy, dx); t = np.where(top & (open_(1, 0) | open_(0, 1)), np.maximum(t, 4.3) + 1.15, t); t = np.where(front & open_(0, 1), t + 0.55, t); t = np.where(open_(0, -1), t - 0.8, np.where(all_ & roll(floor | gone, 0, -2), t - 0.35, t)); t = np.where(front & open_(-1, 0), t - 1.2, t)
     for (d, k) in ((1, 0.8), (2, 0.6), (3, 0.3)): t = np.where(front & roll(top & (edge > 90), 0, d), t - k, np.where(front & roll(top & (edge > 90), 0, -d), t - 0.6 * k, t))

@@ -48,3 +48,10 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
     out, are stained on one side as with smoke, finer ones leave them; gold runs beside some. Softer after his word.
   - Marble by the tile is a dial (`by_tile`, `loose`): each piece is begun in a tile, and strays the more the higher it is. The veins ask
     nothing of the tiles. Three settings sent, white and rose: A a hint 0.80, B in between 0.52, C clear 0.26. Sent: 13, 14, 15, 16.
+- 10:25 "Maybe also fewer larger slabs on both marble walls and floor? And something about the veins and their coloring is bothering me! Iterate"
+  What was wrong with them: a dark line with a shade on one side of it reads as a ledge or a crack; and wine on rose reads as blood vessels.
+- 10:29 "This is much better - and maybe some sort of sheen? Or cleaner way to imitate real marble better? Think our "plates" are maybe not quite it as I imagine marble as larger coherent chunks? Not sure, helt me evaluate and draw many options!"
+- 10:32 "One somewhat tile based! I am a little afraid we are going too much off the rails and losing the "tile feel" of the game! Just keeping mind"
+- 10:33 (with a picture of SUGAR: one calm mass, fine grains that glint, hardly a vein, streaks of light) "Although k think this one got really fucking close! / So start from this point"
+- 10:36 "What concerns me the most is how out of place the torch looks. Now doubt touch needs a new look too! But that flowing has lost a bit of its pixel tile game charm. / You are starting to get some of it back in your iterations! Perfect even more"
+  Learnt: a ground keeps its pixel charm by few flat tones, clean edges and calm between; noise on every pixel, blur and soft gradients make it a photograph, and everything drawn in pixels looks out of place on it.

@@ -305,6 +305,50 @@ def floes(X, Y, r, kind="white", seed=3401, style=0, loose=0.5):
     rich = number(vq, 6) < 0.42; off = 0.75 + 3.2 * np.clip(field(X, Y, 17, seed + 93) - 0.42, 0, 1) * 2; run = field(*turned(X, Y), 30, seed + 91); gold = rich & (w > 0.05) & ~lee & (np.abs(ve - off) < 0.55); img = over(img, gold, V[2], np.where(run > 0.50, 0.85, np.where(run > 0.44, 0.45, 0.0))); img = over(img, rich & (w > 0.05) & ~lee & (ve > 0.6) & (ve < off + 2.2) & (run > 0.47) & ~gold, V[2], 0.13); return over(img, (shine > 0.5) & (ve < 1.6) & (w > 0), r[4], 0.28)
 
 
+def by_block(X, Y, loose, seed, join=0.40, split=0.26, small=0.10):
+    """
+    Slabs, few and large: as `by_tile`, but each begun in a block of two tiles by two. Some blocks are one with the next,
+    so that a slab is four tiles long; some are two slabs of one tile by two; and seldom a small stone lies where four meet.
+    """
+    G = 32.0; i, j = np.floor(X / G).astype(int), np.floor(Y / G).astype(int); C = []; near = lambda n: G * loose * 0.55 * (n - 0.5)
+    parted = lambda I, J: H(I, J, seed + 12) < split
+    def root(I, J): h = H(I, J, seed + 5); a = np.where(h < join / 2, I + 1, I); b = np.where((h >= join / 2) & (h < join), J + 1, J); alone = parted(I, J) | parted(a, b); return np.where(alone, I, a), np.where(alone, J, b)
+    for q in range(-2, 3):
+        for p in range(-2, 3):
+            I, J = i + p, j + q; rI, rJ = root(I, J); two_ = parted(I, J); flat_ = H(I, J, seed + 13) < 0.5; x0, y0 = (I + 0.5) * G + near(H(I, J, seed)), (J + 0.5) * G + near(H(I, J, seed + 1)); rx, ry = (rI + 0.5) * G + near(H(rI, rJ, seed)), (rJ + 0.5) * G + near(H(rI, rJ, seed + 1)); w = 220 * loose * H(I, J, seed + 2)
+            for (s_, k) in ((-1, 20), (1, 21)): u, v = x0 + np.where(flat_, s_ * 8.0, 0.8 * s_) + 0.5 * near(H(I, J, seed + k)), y0 + np.where(flat_, 0.8 * s_, s_ * 8.0) + 0.5 * near(H(I, J, seed + k + 4)); C.append((u.astype(F), v.astype(F), w, np.where(two_, H(I, J, seed + 30 + k), H(rI, rJ, seed + 4)), np.where(two_, u, (x0 + rx) / 2).astype(F), np.where(two_, v, (y0 + ry) / 2).astype(F)))
+            there = H(I, J, seed + 6) < small; u, v = ((I + 1) * G + 0.8 * near(H(I, J, seed + 7))).astype(F), ((J + 1) * G + 0.8 * near(H(I, J, seed + 8))).astype(F); C.append((u, v, np.where(there, 110 * loose - 210 + 60 * H(I, J, seed + 9), -1e6), H(I, J, seed + 10), u, v))
+    a = np.full(X.shape, 1e9, F); px, py, own, mx, my = (np.zeros(X.shape, F) for _ in range(5))
+    for (u, v, w, o, cu, cv) in C: d = (X - u) ** 2 + (Y - v) ** 2 - w; m = d < a; a = np.where(m, d, a); px, py, own, mx, my = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own), np.where(m, cu, mx), np.where(m, cv, my)
+    e, other, dx, dy, qx, qy = np.full(X.shape, 1e9, F), *(np.zeros(X.shape, F) for _ in range(5))
+    for (u, v, w, o, cu, cv) in C: g = np.hypot(u - px, v - py); s = np.where((g > 0.01) & (o != own), ((X - u) ** 2 + (Y - v) ** 2 - w - a) / (2 * np.maximum(g, 0.01)), 1e9); m = s < e; e = np.where(m, s, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy); qx, qy = np.where(m, cu, qx), np.where(m, cv, qy)
+    return own, other, e, dx, dy, mx, my, qx, qy
+
+
+def smoke(X, Y, turn, seed, long=165.0, wide=54.0, main=0.85, broad=6.5):
+    """
+    Veins as they are in marble: not lines on it but colour in it. A band that goes a long way in slow curves, soft on both
+    its sides and ragged as smoke is, now broad and now next to nothing; in it one or two fine threads that wander from side
+    to side, and are gone for a while. Gives how deep in a band one is (0 out of it, 1 its middle), the two threads (0 to 1),
+    a number for the band, and where honey has got into it.
+    """
+    X, Y = X + 19 * bit(X, Y, 97, seed + 31), Y + 19 * bit(X, Y, 97, seed + 32); is_ = lambda q, way: q < main * N.smooth(0.80, 0.96, way); e, q, side, e2, q2, q3, w1, w2, w3 = web(X, Y, turn, long, wide, seed); d = np.where(side, e, -e); g = np.clip(np.hypot(np.gradient(d, axis=1), np.gradient(d, axis=0)), 0.6, 3.5); d, e = d / g, e / g
+    swell = field(*turned(X, Y), 30, seed + 20); rag = 1.7 * bit(X, Y, 7, seed + 21) + 0.9 * bit(X, Y, 3.4, seed + 22); wide_ = lambda q, way: broad * (0.45 + 0.85 * number(q, 1)) * np.clip(0.10 + 1.7 * (swell - 0.22), 0.12, 1.5) * is_(q, way); W, W2 = wide_(q, w1) * np.where(is_(q2, w2) | is_(q3, w3), 1, N.smooth(0.5, 20.0, e2)), wide_(q2, w2)
+    sunk = lambda e, W: np.clip(1 - np.maximum(e + rag * np.clip(W / 4, 0.2, 1), 0) / np.maximum(W, 0.35), 0, 1) * (W > 0.35); deep_ = np.maximum(sunk(e, W), sunk(e2 / g, W2))                                      # asked of the two nearest: near where two threads meet both have a say
+    def thread(k, reach, gate): off = reach * W * 1.5 * bit(X, Y, 19, seed + k) ; return ((np.abs(d - off) < 0.58) & (W > 0.7)) * np.where(field(*turned(X, Y), 17, seed + k + 1) > gate, 1.0, np.where(field(*turned(X, Y), 17, seed + k + 1) > gate - 0.07, 0.5, 0.0))
+    return deep_, thread(41, 0.55, 0.43), thread(45, 0.95, 0.55), q, N.smooth(0.50, 0.60, field(*turned(X, Y), 36, seed + 51)) * (number(q, 6) < 0.62)
+
+
+def slabbed(X, Y, r, kind="white", seed=3401, veins="threads", loose=0.5):
+    """Few large slabs of marble, by the tile, over some of them the sheen of the wall; and through them all the veins, colour in the stone and no line on it: grey smoke in the white, milk in the rose."""
+    k = 0.6 + 1.6 * loose; x, y = X + k * bit(X, Y, 15, seed + 7) + 0.35 * k * bit(X, Y, 5, seed + 8), Y + k * bit(X, Y, 15, seed + 9) + 0.35 * k * bit(X, Y, 5, seed + 10); own, other, e, dx, dy, px, py, qx, qy = by_block(x, y, loose, seed); lit = -(0.6 * dx + 0.8 * dy); joint_ = np.where(pair(own, other, 2) < 0.10, 0.25, 1.0); MIDDLE["at"], MIDDLE["next"] = (px, py, np.ones(X.shape, F)), (qx, qy, e, joint_); u, v = x - px, y - py; milk_ = kind == "rose"
+    c, s = np.cos(-0.50), np.sin(-0.50); p_, q_ = X * c + Y * s, -X * s + Y * c; cloud = field(p_ / 3.0, q_ + 7 * bit(X, Y, 40, seed + 14), 15.0, seed + 15) - 0.5; su = u * 0.80 + v * 0.60 - 16 * (number(own, 5) - 0.5); on = number(own, 4) < 0.55; shine = np.where(on & (np.abs(su) < 2.6), 0.85, np.where(on & (su > 4.4) & (su < 5.6), 0.75, 0.0)) * (e > 1.2)
+    deep_, one, two_, vq, honey = smoke(X + 2.6 * (number(own, 2) - 0.5) * joint_, Y + 2.6 * (number(own, 3) - 0.5) * joint_, -0.45, seed + 60); step = np.where(deep_ > 0.62, 2.6, np.where(deep_ > 0.30, 1.8, np.where(deep_ > 0.04, 0.9, 0.0))); fine_ = {"smoke": 0.0, "threads": 1.0, "honey": 0.8}[veins]; t = 4.15 + 1.1 * (own - 0.5) + 1.7 * cloud + shine * (1 - 0.5 * (deep_ > 0.3))
+    t = t + step * (1.22 if milk_ else -0.95) - fine_ * (1.5 * one + 1.0 * two_) * (1.35 if milk_ else 1.0); img = tone(r, np.where(e < 0.65, t - 1.35 * joint_, np.where((e < 1.6) & (lit > 0.1), t + 1.3 * joint_, np.where((e < 1.6) & (lit < -0.4), t - 0.4 * joint_, t)))); H_ = VEIN[kind][2]
+    if veins == "honey": warm = np.asarray(ROW("#d3b78c")[0] if kind == "white" else ROW("#e2b98a")[0]); img = over(img, deep_ > 0.04, warm, honey * np.where(deep_ > 0.30, 0.40, 0.22)); img = over(img, one > 0, warm * 0.80, 0.55 * honey * one)
+    return img
+
+
 # what way the threads run, how many of them there are, how many finer ones leave them, how long and wide the cells of the net are, how much bolder the bold ones, and how much of the ground is of a belt
 VEINS = ((-0.45, 0.82, 0.62, 170.0, 50.0, 2.0, (0.22, 0.42)), (-0.52, 0.90, 0.85, 120.0, 26.0, 1.4, (0.46, 0.60)))
 
