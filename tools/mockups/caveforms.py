@@ -153,24 +153,131 @@ def flow(n=1, seed=0, down=16, full=0.5):
 def shifted_(m, dx): o = np.zeros_like(m); o[:, dx:] = m[:, :-dx]; return o
 
 
-DEW = ramp("#12453f", "#175c4e", "#22795f", "#38a077", "#63c892", "#a2e8b0", "#dcfbd0")
+DEW = ramp("#14504a", "#1b6a5a", "#288a6c", "#43b086", "#74d6a0", "#b2f0ba", "#e4fdd4")
 
 
-def dripfern(seed=0, tall=1.0):
-    """What grows where it drips: thin stalks that arch over, and from each a row of small round leaves that hang; a drop at the end of some, that shines."""
-    p = Plant(40, 52, 8); j = lambda k, n: h(k, n, 740 + seed) - 0.5; side = -1 if seed % 2 else 1; drops = []
-    for k, (P, back, n) in enumerate(((((0, 0), (-0.6 * side, 11), (2.6 * side, 16.5), (6.0 * side, 13.6)), -0.2, 6), (((0, 0), (0.6 * side, 10), (-3.4 * side, 14.0), (-6.6 * side, 10.0)), 0.0, 6), (((0, 0), (0.8, 7), (4.4, 9.4), (7.6, 5.4)), 0.3, 6), (((0, 0), (-0.8, 6.4), (-4.4, 8.4), (-7.6, 4.2)), 0.35, 6), (((0, 0), (0.3, 5), (1.6, 6.6), (3.4, 3.6)), 0.6, 4))):
-        P = np.array([(x + (0.8 * j(k, m) if m else 0), y * tall + (1.6 * j(k, m + 5) if m else 0)) for m, (x, y) in enumerate(P)], float); u = np.linspace(0, 1, 160)[:, None]; C = (1 - u) ** 3 * P[0] + 3 * u * (1 - u) ** 2 * P[1] + 3 * u * u * (1 - u) * P[2] + u ** 3 * P[3]
-        M = np.zeros_like(p.on)
-        for x, y in C: M[int(np.floor(p.oy - y)), int(np.floor(p.ox + x))] = True
-        p.lay(M, np.where(p.Y > 6, 1.6, 0.8).astype(np.float32), 0, 0.6)
-        for q in range(n + 1):
-            v = 0.30 + 0.70 * q / n; x, y = C[int(v * 159)]; r = 1.75 - 0.35 * v + 0.2 * j(k, q + 20); c = 2.6 + back + 1.1 * v + 0.8 * j(k, q + 40); X, Y = x + 0.5 * j(k, q + 60), y - 1.5; d = np.hypot(p.X - X, (p.Y - Y) * 0.95); p.lay(d < r, c + 1.0 * np.clip(-(p.X - X) * 0.6 + (p.Y - Y) * 0.8, -1.2, 1.2), 0, 0.9)
-        x, y = C[-1]
-        if h(k, 3, 741 + seed) < 0.6: drops.append((int(np.floor(p.ox + x)), int(np.floor(p.oy - y)) + 3))
-    s = p.rim().sheet(DEW); g = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy)
+STALK = ramp("#1c2a30", "#26383a", "#345048", "#4a6c58", "#6a8e6e", "#94b48a", "#c4d8ac")
+
+
+def drops_on(s, drops):
+    """Drops that hang at the tips of leaves and shine."""
+    g = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy)
     for (x, y) in drops:
-        for (dy, c) in ((0, (190, 246, 236)), (1, (255, 255, 255))): s.rgb[y + dy, x] = c; s.on[y + dy, x] = True; g.rgb[y + dy, x] = c; g.on[y + dy, x] = True
+        for (dy, c) in ((0, (170, 236, 228)), (1, (255, 255, 255))):
+            if 0 <= y + dy < s.on.shape[0] and 0 <= x < s.on.shape[1]:
+                for q in (s, g): q.rgb[y + dy, x] = c; q.on[y + dy, x] = True
+    s.glow = g; return s
+
+
+def dripfern(seed=0, tall=1.0, lean=0.0):
+    """
+    What grows where it drips, drawn again (the owner: "review the foliage plant here just a little bit"): stalks thin as wire arch out from one foot, with air between them, and from each hangs a row of leaves shaped like the drops they live on, small near the foot, larger and lighter outward; at the end of some a real one shines. `lean`: how far it leans to one side, over the water.
+    """
+    p = Plant(52, 56, 10); j = lambda k, n: h(k, n, 740 + seed) - 0.5; side = -1 if seed % 2 else 1; drops = []
+    arcs = (((-0.6, 0), (-1.8, 15), (3.0, 23.5), (8.4, 17.0), 0.0), ((0.4, 0), (0.6, 13), (-4.6, 20.0), (-9.0, 13.0), 0.1), ((0.8, 0), (2.6, 9.4), (6.6, 12.6), (9.4, 6.6), 0.35), ((-0.8, 0), (-2.8, 8.0), (-6.6, 10.6), (-9.2, 5.2), 0.4), ((0.1, 0), (0.8, 8.0), (3.6, 12.4), (6.0, 9.8), 0.55), ((-0.1, 0), (-0.6, 6.6), (-2.8, 9.4), (-5.0, 7.4), 0.6))
+    for k, (*P, back) in enumerate(arcs):
+        P = np.array([(side * x + (1.0 * j(k, m) if m else 0) + lean * (m / 3.0) ** 1.4 * 7, y * tall + (1.8 * j(k, m + 5) if m else 0)) for m, (x, y) in enumerate(P)], float); u = np.linspace(0, 1, 200)[:, None]; C_ = (1 - u) ** 3 * P[0] + 3 * u * (1 - u) ** 2 * P[1] + 3 * u * u * (1 - u) * P[2] + u ** 3 * P[3]; long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C_, axis=0), axis=1))]); M = np.zeros_like(p.on)
+        for x, y in C_: M[int(np.floor(p.oy - y)), int(np.floor(p.ox + x))] = True
+        last, L_ = -9, []
+        for i in range(200):
+            if i / 199 < 0.34 or long[i] - last < 3.35: continue
+            last = long[i]; L_.append(i)
+        for n, i in enumerate(L_):                                                                                    # the leaves first, then the stalk over the top of them
+            v = i / 199; x, y = C_[i]; a, b = int(np.floor(p.oy - y)) + 1, int(np.floor(p.ox + x)); t = 3.0 + back + 1.7 * v; shape = ((0, 0, -0.3), (1, 0, 0.5), (1, 1, -0.6), (2, 0, 1.1), (2, 1, 0.2), (3, 0, 0.9), (3, 1, -0.4), (4, 0, -0.2)) if v > 0.60 else ((0, 0, -0.4), (1, 0, 0.4), (1, 1, -0.7), (2, 0, 0.7), (2, 1, -0.2), (3, 0, 0.0)) if v > 0.42 else ((0, 0, -0.6), (1, 0, 0.2), (2, 0, -0.2))
+            for (dy, dx, w) in shape: A, B = a + dy, b + dx * side; p.on[A, B] = True; p.t[A, B] = t + w; p.pal[A, B] = 0
+        p.on |= M; p.t[M] = np.where(p.Y > 9, 2.5, np.where(p.Y > 4, 1.8, 1.0))[M]; p.pal[M] = 0; x, y = C_[-1]
+        if h(k, 3, 741 + seed) < 0.5 and k < 4: drops.append((int(np.floor(p.ox + x)), int(np.floor(p.oy - y)) + 6))
+    for q in range(5): x = -3 + 1.5 * q + 0.6 * j(q, 81); up = 3 + int(3 * h(q, 82, 740 + seed)); a = p.oy - 1; p.on[a - up:a + 1, int(p.ox + x)] = True; p.t[a - up:a + 1, int(p.ox + x)] = np.linspace(4.2, 1.4, up + 1); p.pal[a - up:a + 1, int(p.ox + x)] = 0       # young ones about its foot
+    return drops_on(p.sheet(DEW, STALK), drops)
+
+
+# The fourth and fifth try at what grows in rimstone (28 December 2026; the owner, of the weeping fern: "Don't think the new foliage reads very well in game! Ultrathink, iterate, and try again!"). What the plants he took have in common, set side by side in a cave's light: one body with few and broad leaves, dark at the heart and light at the tips;
+# a colour that is not the ground's; and one thing on it that catches the eye. Everything in rimstone catches drops, so this plant does too.
+CUPLEAF = ramp("#12443f", "#195a50", "#247a64", "#3da182", "#6fd0a2", "#b0efc0", "#e6fdda")
+CORAL = ramp("#7c2342", "#a93950", "#d75a5c", "#f38474", "#ffb396", "#ffdcc0", "#fff5e8")
+LILAC = ramp("#3f2f7a", "#5f49a8", "#866cd0", "#ad94ec", "#cfbcfa", "#e9defd", "#fbf7ff")
+SUNNY = ramp("#8a4a1e", "#bb6e22", "#e89c30", "#fcc44e", "#ffe07e", "#fff2b6", "#fffbe4")
+HELD = ramp("#2f8f98", "#58bcb8", "#96e4d2", "#d2fbe8", "#ffffff", "#ffffff", "#ffffff")
+
+
+def cupleaf(seed=0, big=0.92, n=6, inner=CORAL):
+    """A low rosette of broad leaves that stand round a cup, the inmost of them coral; in the cup the water it has caught, with a light on it."""
+    g = Bloom(48, 46, 14); b = big; a0 = 6.28 * h(seed, 1, 771); j = lambda k, m: h(k, m, 772 + seed) - 0.5
+    for k in range(n): a = a0 + 6.2832 * (k + 0.24 * j(k, 1)) / n; g.petal(a, (11.0 + 1.4 * j(k, 2)) * b, 6.0 * b, 0.80, -0.62, (0, 0, 0.6), "spear", 0.42, 0, -1.9 + 0.5 * (k % 2), along=1.5, rib=-0.9, inner=7.0 * b, turn=1.1)
+    for k in range(5): a = a0 + 0.5 + 6.2832 * (k + 0.16 * j(k, 4)) / 5; g.petal(a, 8.4 * b, 5.6 * b, 1.12, 0.10, (0, 0, 1.2), "spear", 0.38, 1, -1.5 + 0.5 * (k % 2), along=1.9, rib=-0.8, inner=4.0 * b, turn=1.1)
+    g.ball(0, 0.3, 4.6 * b, 1.9 * b, 2, 0.2); s = g.sheet(CUPLEAF, inner, HELD); s.cast = None; q = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); q.on[:] = s.on & (g.pal == 2); q.rgb[:] = s.rgb; s.glow = q; return s
+
+
+DISH = ramp("#12443f", "#195a50", "#23765f", "#39997a", "#68c79a", "#a9ebba", "#e2fcd8")
+
+
+def dropleaf(seed=0, big=1.0, n=4):
+    """Round leaves on stout stalks, one over the other, each turned a little toward us, light round its edge and dark where its stalk is; on each lies a drop, and does not run off."""
+    p = Plant(48, 52, 10); b = big; side = -1 if seed % 2 else 1; j = lambda k, m: h(k, m, 781 + seed) - 0.5; at = ((3.4, 15.5, 4.7), (-4.0, 11.6, 4.5), (4.6, 7.0, 4.1), (-3.0, 4.6, 3.7), (0.6, 10.0, 3.6))[:n]; beads = []
+    L_ = [(side * x * b + 0.8 * j(k, 1), (y + 1.2 * j(k, 2)) * b, r * b * (1 + 0.12 * j(k, 3))) for k, (x, y, r) in enumerate(at)]
+    for (x, y, r) in L_: p.leaf([(0.1 * x, 0), (0.15 * x, y * 0.6), (x, y)], 2, -0.9, 0.2, dark=0.3, thin=0.99, gap=0.8)
+    for k, (x, y, r) in enumerate(sorted(L_, key=lambda q: -q[1])):
+        u, v = (p.X - x) / r, (p.Y - y) / (r * 0.80); d = np.hypot(u, v); a = np.arctan2(v, u); m = d < 1 + 0.06 * np.cos(5 * a + seed); t = 3.1 + 0.25 * k + 1.25 * (-u * 0.45 + v * 0.60) + 1.0 * (d > 0.74) * (v > -0.35) - 1.2 * (d < 0.26) - 0.55 * (np.abs(np.sin(2.5 * a + seed)) < 0.20) * (d > 0.26); p.lay(m, t.astype(np.float32), 0, 0.8); beads.append((int(round(p.ox + x - 0.4 * side)), int(round(p.oy - y - 0.6)), k))
+    s = p.rim().sheet(DISH); g = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy)
+    for (x, y, k) in beads:
+        for (dx, dy, c) in ((0, 0, (255, 255, 255)), (1, 0, (190, 246, 234)), (0, 1, (150, 224, 216)), (1, 1, (96, 184, 186))):
+            for q in (s, g): q.rgb[y + dy, x + dx] = c; q.on[y + dy, x + dx] = True
+    s.glow = g; return s
+
+
+def floatleaf(seed=0, n=3, bud=True):
+    """The same round leaves where they have come down on the water: they lie flat on it, side by side, each with its notch, light round the edge, a drop on it; between them, now and then, a coral bud."""
+    w, tall = 34, 30; s, g = Sheet(w, tall, w // 2, tall - 11), Sheet(w, tall, w // 2, tall - 11); P = []
+    for i in range(400):
+        if len(P) >= n: break
+        a, d, r = 6.2832 * h(i, 1, 791 + seed), 9.0 * h(i, 2, 791 + seed) ** 0.7, (4.6, 3.8, 3.3, 3.0)[len(P)] + 0.4 * h(i, 3, 791 + seed); x, y = (np.cos(a) * d, np.sin(a) * d * 0.70) if P else (-1.5, 0.5)
+        if all(np.hypot(x - u, (y - v) * 1.15) > (r + q) * 0.96 for (u, v, q) in P): P.append((x, y, r))
+    yy, xx = np.mgrid[0:tall, 0:w]; X, Y = xx + 0.5 - s.ox, yy + 0.5 - s.oy; D_ = np.asarray(DISH)
+    for k, (x, y, r) in enumerate(sorted(P, key=lambda q: q[1])):
+        u, v = (X - x) / r, (Y - y) / (r * 0.84); d = np.hypot(u, v); a = np.arctan2(v, u); cut = 6.2832 * h(k, 4, 791 + seed) - 3.14; m = (d < 1.0) & ~((np.abs(np.angle(np.exp(1j * (a - cut)))) < 0.24) & (d > 0.58)); low = (shift_down(m, 1) | shift_down(m, 2)) & ~m & ~s.on; s.rgb[low] = (18, 88, 98); s.on |= low; t = 3.0 + 1.0 * (-u * 0.45 - v * 0.55) + 1.1 * (d > 0.72) * (u * 0.4 + v < 0.45) - 1.1 * (d < 0.26); s.rgb[m] = D_[np.clip(np.round(t), 1, 6).astype(int)][m]; s.on |= m
+        X0, Y0 = int(round(x)) + s.ox, int(round(y)) + s.oy
+        for (dx, dy, c) in ((0, -1, (255, 255, 255)), (1, -1, (190, 246, 234)), (0, 0, (150, 224, 216)), (1, 0, (96, 184, 186))):
+            for q in (s, g): q.rgb[Y0 + dy, X0 + dx] = c; q.on[Y0 + dy, X0 + dx] = True
+    if bud and len(P) > 1:
+        x, y, r = P[1]; X0, Y0 = int(round((x + P[0][0]) / 2)) + s.ox, int(round((y + P[0][1]) / 2)) + s.oy - 2; C_ = np.asarray(CORAL)
+        for j, row in enumerate(("..5..", ".464.", "34643", "23432", ".121.")):
+            for i, ch in enumerate(row):
+                if ch != ".": s.rgb[Y0 - 3 + j, X0 - 2 + i] = C_[int(ch)]; s.on[Y0 - 3 + j, X0 - 2 + i] = True
+    s.glow = g; return s
+
+
+def wetleaf(seed=0, big=1.0):
+    """A low one for the very edge: flat lobes that lie over one another on wet stone, glossy, and out of them small umbrellas on stalks, no higher than a boot."""
+    g = Bloom(48, 46, 14); b = big; a0 = 6.28 * h(seed, 1, 751); n = 6
+    for k in range(n): a = a0 + 6.2832 * (k + 0.4 * (h(k, 2, 751 + seed) - 0.5)) / n; g.petal(a, (8.6 + 1.6 * h(k, 3, 751 + seed)) * b, 5.4 * b, 0.30, -0.18, (0, 0, 0.4), "spoon", 0.18, 0, -1.2 + 0.7 * (k % 2), along=0.9, rib=-0.8)
+    for k in range(3 + (h(seed, 4, 751) > 0.5)):
+        a = a0 + 2.1 * k + 0.7; d = (1.0 + 2.6 * h(k, 5, 751 + seed)) * b; x, y = np.cos(a) * d, np.sin(a) * d * 0.8; z = (5.5 + 4.5 * h(k, 6, 751 + seed)) * b; g.stalk([(x, y, 0.5), (x + 0.4, y, z)], 0.55 * b, 1, 0.2)
+        for i in range(7): w = 6.2832 * i / 7 + a; g.petal(w, 3.1 * b, 1.7 * b, 0.25, -0.75, (x + 0.4, y, z), "oval", 0.2, 0, 1.0, along=0.5)
+    s = g.sheet(DEW, STALK); s.cast = None; s.glow = None; return s
+
+
+BUD = ramp("#3f7f8c", "#66aeb0", "#9adccb", "#cdf6e2", "#f2fff4", "#ffffff", "#ffffff")
+
+
+def cress(seed=0, n=7, bloom=True):
+    """What floats on the pans: small round leaves, each with its notch, lying on the water side by side, and over them on a hair of a stalk a bud or two that hold a light. It lies flat but for those."""
+    w, tall = 26, 30; s = Sheet(w, tall, w // 2, tall - 9); s.kind = None; g = Sheet(w, tall, s.ox, s.oy); P = []
+    for i in range(200):
+        if len(P) >= n: break
+        a, d, r = 6.2832 * h(i, 1, 761 + seed), 9.0 * h(i, 2, 761 + seed) ** 0.6, 2.0 + 1.0 * h(i, 3, 761 + seed); x, y = np.cos(a) * d, np.sin(a) * d * 0.72
+        if all(np.hypot(x - u, (y - v) * 1.1) > (r + q) * 0.92 for (u, v, q) in P): P.append((x, y, r))
+    yy, xx = np.mgrid[0:tall, 0:w]; X, Y = xx + 0.5 - s.ox, yy + 0.5 - s.oy
+    for k, (x, y, r) in enumerate(sorted(P, key=lambda q: q[1])):
+        u, v = X - x, (Y - y) / 0.86; d = np.hypot(u, v); a = np.arctan2(v, u); cut = 6.2832 * h(k, 4, 761 + seed) - 3.14; m = (d < r) & ~((np.abs(np.angle(np.exp(1j * (a - cut)))) < 0.42) & (d > 0.6)); under = shift_down(m, 1) & ~m & ~s.on; s.rgb[under] = (22, 92, 100); s.on |= under; t = 3.0 + 1.2 * (h(k, 5, 761 + seed) - 0.4) - 0.9 * (u * 0.5 + v * 0.6) / r + 0.8 * (d > r - 1.1) * (u + v < 0); s.rgb[m] = np.asarray(DEW)[np.clip(np.round(t), 1, 6).astype(int)][m]; s.on |= m
+    if bloom:
+        for k, (x, y, r) in enumerate(P[: 1 + (h(seed, 6, 761) > 0.55)]):
+            X0, Y0, up = int(round(x)) + s.ox, int(round(y)) + s.oy, 6 + int(4 * h(k, 7, 761 + seed))
+            for q in range(1, up): s.rgb[Y0 - q, X0] = STALK[4]; s.on[Y0 - q, X0] = True
+            for j, row in enumerate((".b.", "bca", "cda", "dde", ".e.")):
+                for i, ch in enumerate(row):
+                    if ch != ".":
+                        c = BUD[{"a": 1, "b": 2, "c": 4, "d": 3, "e": 2}[ch]]
+                        for o in (s, g): o.rgb[Y0 - up - 3 + j, X0 - 1 + i] = c; o.on[Y0 - up - 3 + j, X0 - 1 + i] = True
     s.glow = g; return s
 
 

@@ -248,7 +248,20 @@ class Rimstone(Shells):
         put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] and D[int(y) - 2, int(x)] < -1 else None
         for (q, x, y) in (((3, 5.0, 22, 4, 1.0, (5.0, 1.6, 3.4, 11)), 44, 220), ((7, 3.4, 8), 60, 226), ((0, 5.4, 20), 222, 230), ((1, 4.4, 13), 206, 238), ((2, 3.6, 9), 236, 238), ((8, 5.2, 18), 394, 372), ((9, 3.6, 9), 380, 380), ((5, 4.4, 12), 404, 384), ((4, 6.0, 12, 6, 1.0, None, 0.5), 50, 446), ((6, 4.6, 14), 64, 436), ((2, 3.4, 8), 40, 456), ((0, 5.0, 17), 306, 476), ((7, 3.4, 8), 292, 482), ((1, 4.6, 14), 318, 220), ((9, 3.6, 9), 332, 228), ((8, 4.8, 16), 168, 366), ((2, 3.6, 9), 182, 374), ((5, 4.6, 14), 150, 500), ((7, 3.4, 8), 136, 506), ((3, 4.4, 15), 262, 344)): put(drip(q), x, y, q[1] + 3, 7)
         for (k, x, y) in ((1, 118, 216), (2, 132, 224), (0, 384, 238), (2, 214, 450), (0, 228, 458), (3, 414, 430), (0, 120, 446), (2, 108, 454), (3, 262, 318), (0, 60, 322)): s = C.nest(k, (6.2, 6.8, 5.0, 5.6)[k], (4, 6, 3, 1)[k]); put(s, x, y, 9, 8, (2.0, (0.62, 0.74, 0.70), 0.46))
-        self.strew(lambda i: C.dripfern(i, 0.9 + 0.2 * h(i, 1, 913)), [(28, 270), (100, 296), (112, 302), (182, 302), (242, 292), (300, 262), (384, 254), (396, 262), (224, 432), (238, 436), (312, 440), (366, 442), (376, 452), (108, 500), (56, 510), (124, 480), (202, 352), (216, 360), (408, 324), (340, 330), (172, 446), (276, 380), (84, 216), (410, 212)], 913, near=1)
+        # what grows: round leaves with a drop on each at the water's edge, by twos and threes, to its north and its sides and never before it, so that none seems to stand on it; and by handfuls, on the open floor and at the walls, low cups of coral that hold the water they caught
+        edge = lambda x, y: -12 < D[int(y), int(x)] < -5 and (D[max(0, int(y) - 24):int(y) - 3, max(0, int(x) - 7):int(x) + 8] < -2).all(); clear = lambda x, y: D[int(y), int(x)] < -9 and (D[max(0, int(y) - 14):int(y), max(0, int(x) - 7):int(x) + 8] < -2).all()
+        wall = lambda x, y: D[int(y), int(x)] < -14 and not self.floor[max(0, int(y) - 12), int(x)]
+        for i, (x, y) in enumerate(self.some(9, 9131, (1, 12, 27, 33), lambda x, y: (edge(x, y) or wall(x, y)) and not 136 < x < 182, 42)):
+            for k in range(1 + int(2.4 * h(i, 5, 913))):
+                u, w = x + (0, 11, -10)[k] + 3 * (h(i, k, 915) - 0.5), y + (0, 5, 4)[k]
+                if 0 <= u < self.W and self.floor[int(w), int(u)] and (edge(u, w) or D[int(w), int(u)] < -12) and not self.near(u, w, 3 if k == 0 else -2): s = C.dropleaf(i * 3 + k, 1.0 if k == 0 else 0.84, 4 if k == 0 else 3); self.stand(s, u, w, 7, 6, s.glow)
+        for i, (x, y) in enumerate(self.some(10, 9137, (1, 12, 27, 33), lambda x, y: clear(x, y) and not 136 < x < 182, 46)):      # (every other of them only leaves; the colour is the few flowers')
+            blooms = i % 2 == 0
+            for k in range(1 + int((2.2 if blooms else 2.8) * h(i, 6, 913))):
+                u, w = x + (0, 13, -11)[k] + 3 * (h(i, k, 916) - 0.5), y + (0, 7, 8)[k]
+                if 0 <= u < self.W and 0 <= w < self.H and self.floor[int(w), int(u)] and self.floor[int(w) - 7, int(u)] and clear(u, w) and not self.near(u, w, 3 if k == 0 else 0): s = C.cupleaf(i * 3 + k, 0.92 if k == 0 else 0.80, 6, C.CORAL if blooms else C.CUPLEAF); self.stand(s, u, w, 7, 6, s.glow, (1.5, (0.90, 0.74, 0.66), 0.28) if blooms else None)
+        # and where those leaves came down on the water they float
+        for i, (x, y) in enumerate(self.some(9, 9133, (1, 12, 27, 33), lambda x, y: self.water[int(y), int(x)] and D[int(y), int(x)] > 10, 40)): s = C.floatleaf(i, 2 + int(2.2 * h(i, 1, 914)), h(i, 2, 914) < 0.6); self.stand(s, x, y, 3, 3, s.glow, None, False)
         self.fall = [(74, 256), (208, 268), (344, 232), (262, 408), (390, 416), (84, 468), (166, 512), (196, 344), (288, 422)]
         for i, (cx, cy, rx, ry) in enumerate(self.POOLS):
             if T_[min(self.th - 1, int(cy)), int(cx)]: self.light(cx * 16, cy * 16, 2.6 + 0.9 * rx, (0.36, 0.80, 0.80), 0.42)
@@ -403,6 +416,27 @@ class Stonegarden(Deeprock):
     def things(self, t): return [(209, (sprite("sprites/explorer-North-0.*.png")), 200, 208, None, False)]
     def carried(self): return [(200, 200, 6.4, (0.78, 0.68, 0.58), 0.56)]
     def air(self, v): motes(v, 50, 963, (30, 60, 420, 330), (128, 92, 124), 6.0, 6.0, 0.9)
+
+
+class Blocks(Shells):
+    """A few blocks of one rock, and the explorer in the middle of a stroke at them."""
+    STAGE = "blocks"; CHIPS = {1: ("#4d6b6e", "#30494c", "#7b9f9a", "#c4d8b6"), 2: ("#4f637d", "#2e3b50", "#7b92a8", "#a9bac5"), 3: ("#6b3e55", "#3f2032", "#9c687c", "#f492a6")}
+
+    def __init__(self, k, metal):
+        self.ALL, self.metal = k, metal; super().__init__(); self.own_ = []; self.items = []
+        if k == 1: self.veined(902, 0.30)
+        if k == 2: self.shine = np.zeros((self.H, self.W), F); self.fossil(8.3 * 16, 4 * 16 + 8, 7.6, "bronze", 12, 0.05, 0.0, True)
+        if k == 3:
+            for (x, sd) in ((9.5, 3), (8.0, 7)): s = C.wallgems(sd, C.ROSE, 4, 12); self.items += [[79.6, len(self.items), s, int(x * 16), 77, False, False, (int(x * 16), 84)], [79.7, len(self.items) + 1, s.glow, int(x * 16), 77, True, False, None]]; self.light(x * 16, 80, 2.4, (1.0, 0.44, 0.60), 0.4)
+        self.still()
+
+    def shot(self):
+        x, y = 5.6 * 16, 4.9 * 16; hit = (x + 23, y - 14); c = A(*self.CHIPS[self.ALL])
+        def air(v):
+            for i in range(15):                                                       # what flies: chips of this rock, larger near the blow
+                a, d = -2.9 + 1.7 * h(i, 1, 1001), 5 + 17 * h(i, 2, 1001); u, w = int(hit[0] + np.cos(a) * d) - v.x0, int(hit[1] + np.sin(a) * d * 0.8 + 0.03 * d * d) - v.y0; q = 2 if i % 3 else 1; v.out[w:w + q, u:u + q] = c[i % 4] * 1.15
+            for (dx, dy, k) in ((0, 0, 1), (1, 0, 0.8), (-1, 0, 0.8), (0, 1, 0.8), (0, -1, 0.8), (3, 0, 0.6), (-3, 0, 0.6), (0, 3, 0.6), (0, -3, 0.6), (2, 0, .7), (-2, 0, .7), (0, 2, .7), (0, -2, .7)): u, w = int(hit[0]) + dx - v.x0, int(hit[1]) + dy - v.y0; v.out[w, u] = v.out[w, u] * (1 - k) + np.array([255, 246, 214], F) * k
+        return self.picture(46, 22, 144, 88, 2.0, [self.digging(x, y, "East", 6, self.metal)], [(x + 4, y - 8, 8.0, (0.66, 0.60, 0.54), 0.6)], (1.02, 1.02, 1.04), day=0.0, paint=getattr(self, "paint", None), air=air, bloom=0.35)
 
 
 PLACES = dict(rimstone=Rimstone, slate=Slate, deeprock=Deeprock, stonewood=Stonewood, stonegarden=Stonegarden)

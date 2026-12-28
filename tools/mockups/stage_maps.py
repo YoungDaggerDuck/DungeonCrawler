@@ -456,5 +456,10 @@ def stonewood(): alone("stonewood", 28, 24, ((11.0, 9.4, 9.4, 6.2), (19.4, 14.0,
 def stonegarden(): alone("stonegarden", 28, 24, ((17.4, 9.6, 8.6, 6.2), (8.6, 13.4, 7.0, 6.6), (19.4, 18.0, 5.4, 3.8)), ((11, 10, 12, 11),), ((12, 0, 13, 6), (24, 18, 27, 19)), 5)
 
 
+def blocks():
+    """A few blocks of rock on their own ground, for somebody to stand before with a pick."""
+    m = Map(14, 9, rock="%", floor=";").box(0, 0, 13, 8, ";").box(7, 3, 9, 4, "%"); m.box(10, 4, 10, 4, "%"); m.put("R", (1, 7)); m.write("blocks", "j")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast", "border", "lagoon", "silver", "shells", "stonewood", "stonegarden"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast", "border", "lagoon", "silver", "shells", "stonewood", "stonegarden", "blocks"]: globals()[name]()

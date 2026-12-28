@@ -61,7 +61,9 @@ def using(heading, part, tool, flip=False):
     return s
 
 
-PICKS = {"wood": SHAPES["pick", 1], "stone": SHAPES["pick", 2], "copper": SHAPES["pick", 2], "bronze": SHAPES["pick", 3], "iron": SHAPES["pick", 3], "steel": SHAPES["pick", 3]}
+# bronze is poured, not hammered: its head is broader at both ends, as what comes out of a mould can be
+CAST = ("......lllwwww...", "....lllllllwww..", "...llllddm.ww...", "..lllddmmr......", ".llldmmmpo......", ".lldmmmpr.......", ".lldmmpprr......", "lllmro.prr......", "llw.....pyy.....", "lww......oyy....", "www.......orr...", ".w.........plw..", "............mlw.", ".............ml.")
+PICKS = {"wood": SHAPES["pick", 1], "stone": SHAPES["pick", 2], "copper": SHAPES["pick", 2], "bronze": CAST, "iron": SHAPES["pick", 3], "steel": SHAPES["pick", 3]}
 
 
 if __name__ == "__main__":
