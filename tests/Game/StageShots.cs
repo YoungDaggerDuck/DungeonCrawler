@@ -89,6 +89,16 @@ public static class StageShots
                 Picture picture = art.Figure(FigureLook.Player, heading, i == 0 ? FigurePose.Stand : FigurePose.Walk + (i - 1));
                 Repo.SaveShot($"sprites/explorer-{heading}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
             }
+        // And striking with what is in their hand, in nine parts: the figure, with where its hand is, which way what it holds points, and whether that is behind them; and the fingers round it.
+        foreach (global::Game.Sim.Heading heading in Enum.GetValues<global::Game.Sim.Heading>())
+            for (int i = 0; i < FigureArt.Blows; i++)
+            {
+                FigurePose pose = FigurePose.Blow + i;
+                Picture picture = art.Figure(FigureLook.Player, heading, pose);
+                (int x, int y, bool beyond) = art.Figures.Hand(heading, pose);
+                Repo.SaveShot($"sprites/blow-{heading}-{i}_{x}_{y}_{FigureArt.Way(heading, i)}_{(beyond ? 1 : 0)}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
+                if (art.Fist(FigureLook.Player, heading, pose, pose, 0) is { } fist) Repo.SaveShot($"sprites/fist-{heading}-{i}.{fist.OriginX}.{fist.OriginY}.png", fist.Colour);
+            }
         Check.That(File.Exists(Repo.PathOf("build", "shots", "sprites")) || Directory.Exists(Repo.PathOf("build", "shots", "sprites")), "The things are painted.");
     }
 
@@ -114,6 +124,8 @@ public static class StageShots
         foreach (string file in Directory.GetFiles(Path.Combine(Repo.Root, "tools", "mockups", "stages"), "*.layers").Order(StringComparer.Ordinal))
         {
             string name = Path.GetFileNameWithoutExtension(file);
+            // (SANDBOX_STAGES=shells,lagoon paints those alone.)
+            if (Environment.GetEnvironmentVariable("SANDBOX_STAGES") is { } only && !only.Split(',').Contains(name)) continue;
             // (What a stage held before it was drawn anew is not to stand in it still.)
             if (Repo.PathOf("build", "shots", "stages", name) is var before && Directory.Exists(before)) Directory.Delete(before, true);
             string[] lines = File.ReadAllLines(file);

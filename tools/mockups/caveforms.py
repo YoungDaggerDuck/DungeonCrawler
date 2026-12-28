@@ -1,0 +1,372 @@
+# What stands in the shells of a mass of rock (28 December 2026, for shells.py): dripstone, cave pearls and drip ferns in rimstone; ammonites, leaning slates and curled ferns in slate; crystals, geodes and flowers of stone in deeprock.
+# Each is one skin or a few planes (solid.py), seen the game's way, on tiles of its own.
+#
+#   python3 -W ignore tools/mockups/caveforms.py out.png [which ...]          all of them, large, beside the explorer
+
+import os
+import sys
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brush import field  # noqa: E402
+from greenbook import Bloom  # noqa: E402
+from greenery import Plant  # noqa: E402
+from kit import Sheet, h, ramp as hexes  # noqa: E402
+from solid import F, egg, join, limb, limbs, seen  # noqa: E402
+
+ramp = lambda *c: np.asarray(hexes(*c), F)
+
+DRIP = ramp("#2c4e58", "#41706f", "#669488", "#97b99f", "#c4d8b6", "#e6eecf", "#fbfdec")                          # dripstone: its shade is the teal of the rock it grew on, its light is cream
+PEARL = ramp("#4f7480", "#86a9ac", "#c0d9d2", "#ecf7ec", "#ffffff")
+CUP = ramp("#2b4a52", "#3f6a6b", "#628e85", "#93b59d", "#c9dcbb", "#eef4d9")
+
+
+def shining(s, which=(1,), least=0):
+    """Of a picture the part that shines by itself: the ramps `which`, from tone `least` up."""
+    o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:] = s.on & np.isin(s.kind, which) & (s.tone >= least); o.rgb[:] = s.rgb; return o
+
+
+# ------------------------------------------------------------------------------------------------------------ rimstone: what dripping water left
+
+def drip(seed=0, r=6.0, high=18, lobes=5, wet=1.0, twin=None, blunt=0.0):
+    """A cone that dripping water built, smooth as wax: its foot runs out over the floor, it goes up in soft swellings, its tip is round and wet. `twin`: a smaller one that has grown together with it, (how far east, how far south, its r, its height)."""
+    rng = np.random.default_rng(300 + seed); new = lambda: (rng.random(6) * 6.28, 0.12 * (rng.random(2) - 0.5), 5.0 + 1.6 * rng.random()); P = [(0.0, 0.0, r, high, *new())]
+    if twin: P.append((twin[0], twin[1], twin[2], twin[3], *new()))
+    y0 = -r * 0.86 - 1.2 - (max(0, twin[1]) if twin else 0)
+    def one(x, y, z, q):
+        cx, cy, R, H, ph, lean, ring = q; u, v = x - cx - lean[0] * z, (y - y0 - cy - lean[1] * z) / 0.86; a = np.arctan2(v, u); t = np.clip(z / H, 0, 1); s = np.sin(z * 6.2832 / ring + ph[1] + 0.5 * np.cos(a + ph[2]))
+        b = R * ((1 - t) ** 0.62 * (0.56 + 0.44 * (1 - t) ** 1.2) + blunt * t * (1 - t)) + 1.7 * np.exp(-z / 1.3); b = b * (1 + 0.09 * np.cos(lobes * a + ph[0]) * (1 - t)) + 0.30 * s * (1 - t) ** 0.4
+        return np.maximum((np.hypot(u, v) - b) * 0.66, z - H), t, s, a
+    def f(x, y, z):
+        d = one(x, y, z, P[0])[0]
+        for q in P[1:]: d = join(d, one(x, y, z, q)[0], 1.8)
+        return d
+    def dress(x, y, z, n):
+        d, t, s, a = one(x, y, z, P[0])
+        for q in P[1:]: e, t2, s2, a2 = one(x, y, z, q); m = e < d; t, s, a = np.where(m, t2, t), np.where(m, s2, s), np.where(m, a2, a)
+        run = np.cos(a * 9 + 2.2 * np.sin(z * 0.22 + seed)) > 0.80                                                                 # streaked where water runs down
+        return np.where(s < -0.86, -0.55, 0.0) - 0.45 * run * (t < 0.72) + 0.7 * wet * (t > 0.80) - 0.7 * np.clip(1 - z / 1.8, 0, 1)
+    w = int(2 * (r + 4) + (2 * abs(twin[0]) + twin[2] if twin else 0)); return seen(f, w + w % 2, int(-y0 + r + 3), 3, high + 3, DRIP, dress, fine=4, base=1.25, sun=3.9, fill=1.6, close=0.8, shade=0.45, stride=0.8, steps=90)
+
+
+def elder(seed=0, tiers=((22.5, 4.0), (15.6, 11.5), (9.6, 20.0), (4.8, 28.0)), high=43, off=((0, 0), (1.0, -0.6), (-0.8, -0.2), (0.3, 0))):
+    """The oldest dripstone of all, on three tiles by three: bowls that ran over one after another for longer than anybody can say, each with a scalloped lip, drops of stone hung under it, and water standing in it; and a spire on top that is still wet."""
+    rng = np.random.default_rng(360 + seed); r = tiers[0][0]; y0 = -r * 0.86 - 2.0; ph = [rng.random() * 6.28 for _ in tiers]
+    def polar(x, y, k): u, v = x - off[k][0], (y - y0) / 0.86 - off[k][1]; return np.hypot(u, v), np.arctan2(v, u)
+    def rim(k, a): R = tiers[k][0]; n = max(4, int(R * 0.62)); return R * (1 + 0.03 * np.cos(3 * a + ph[k])) - (0.9 if R > 6 else 0.4) * (1 - np.abs(np.sin(n * a * 0.5 + ph[k]))) ** 0.8 * 1.5                      # lobes that meet in notches
+    def bowl(x, y, z, k):
+        R, zt = tiers[k]; q, a = polar(x, y, k); b = rim(k, a); hang = 0 if k == 0 else (zt - tiers[k - 1][1]) * (0.52 + 0.40 * np.cos(11 * a + 3 * ph[k]) * np.cos(7 * a + ph[k])); low = zt - 2.6 - hang; u = np.clip((z - low) / np.maximum(zt - low, 1), 0, 1); foot = 2.2 * np.exp(-z / 1.4) if k == 0 else 0
+        wall = np.maximum(np.maximum((q - b * (0.80 + 0.20 * u ** 0.5) - foot) * 0.8, z - zt), (low - z) * 0.7); return np.maximum(wall, -np.maximum(q - b + 1.7, zt - 1.2 - z)), q, a, b, zt
+    def core(x, y, z): q, a = polar(x, y, len(tiers) - 1); g = np.interp(z, [0, 4, 12, 20, 28, high - 5, high], [r * 0.7, r * 0.55, 9.0, 5.4, 2.9, 1.7, 0.6]); return np.maximum((q - g - 0.3 * np.sin(z * 1.1)) * 0.72, z - high)
+    def f(x, y, z):
+        D = core(x, y, z)
+        for k in range(len(tiers)): D = np.minimum(D, bowl(x, y, z, k)[0])
+        return D
+    def dress(x, y, z, n):
+        D = core(x, y, z); t = np.where(z > high - 7, 0.9, 0.0); kd = np.zeros(x.shape, int); a_ = polar(x, y, 0)[1]
+        for k in range(len(tiers)):
+            d, q, a, b, zt = bowl(x, y, z, k); m = d < D + 0.02; D = np.minimum(D, d); wet = m & (np.abs(z - zt + 1.2) < 0.45) & (q < b - 1.5) & (n[:, 2] > 0.7); lip = m & ~wet & (z > zt - 1.1); shore = np.minimum(b - q - 1.7, 99); v = np.where(wet, np.where(shore < 1.2, 1.1, np.where(shore < 2.6, 0.2, -0.7)), np.where(lip, 0.8, -0.65 * (np.cos(a * 13 + 1.5 * np.sin(z * 0.3 + k)) > 0.62))); t = np.where(m, v, t); kd = np.where(m, wet.astype(int), kd)
+        return t - 0.6 * np.clip(1 - z / 1.8, 0, 1), kd
+    s = seen(f, int(2 * r) + 14, int(2 * r) + 8, 5, high + 4, [DRIP, POOL], dress, fine=3, base=1.30, sun=3.5, fill=1.7, close=0.75, shade=0.55, stride=0.6, steps=170); s.glow = shining(s, (1,)); return s
+
+
+POOL = ramp("#175a6a", "#1f8088", "#34a9a4", "#6cd0bc", "#b2eed6", "#eafff0", "#ffffff")
+
+
+def ball(s, x, y, r, ramp_, shift=0.0):
+    """A small round thing drawn by the pixel, lit from its upper left: a light on it, its own colour, a shade that takes some light back at its lower edge."""
+    for j in range(int(y - r - 1), int(y + r + 2)):
+        for i in range(int(x - r - 1), int(x + r + 2)):
+            u, v = (i + 0.5 - x) / r, (j + 0.5 - y) / r; d = u * u + v * v
+            if d > 1.04: continue
+            w = np.sqrt(max(0, 1 - d)); l = -0.50 * u - 0.55 * v + 0.67 * w; t = 0.6 + 2.9 * max(0, l) + (1.2 if l > 0.93 else 0) + 0.5 * (d > 0.72) * (u + v > 0.7) + shift; s.rgb[j, i] = ramp_[int(np.clip(round(t), 0, len(ramp_) - 1))]; s.on[j, i] = True
+
+
+def nest(seed=0, r=6.0, n=4):
+    """A cup that dripping water wore and rimmed, and pearls in it that rolled round and round until they were round."""
+    rng = np.random.default_rng(330 + seed); w, tall = 20, 18; s = Sheet(w, tall, w // 2, tall - 3); cx, cy = w / 2, tall - 3 - r * 0.80; yy, xx = np.mgrid[0:tall, 0:w]; a = np.arctan2(yy + 0.5 - cy, xx + 0.5 - cx); ph = rng.random(2) * 6.28; R = r * (1 + 0.05 * np.cos(3 * a + ph[0]) + 0.05 * np.cos(5 * a + ph[1])); d = np.hypot(xx + 0.5 - cx, (yy + 0.5 - cy) / 0.80) - R
+    out = d < 1.1; face = shift_down(out, 2) & ~out                                                                                       # its rim stands two pixels high
+    lit = -(np.cos(a) + np.sin(a)) * 0.7
+    for (m, t) in ((face, 0.8 + 0.9 * (xx < cx)), (out, 3.6 + 1.1 * lit), (d < -1.0, 1.2 + 0.8 * (-lit)), (d < -2.2, 1.3 + 1.0 * (yy > cy + 1.0))): k = np.clip(np.round(t * np.ones(m.shape)), 0, len(CUP) - 1).astype(int); s.rgb[m] = CUP[k][m]; s.on |= m
+    B = [(-0.6, 0.4, 2.6)]; tries = 0
+    while len(B) < n and tries < 900:
+        tries += 1; q = (2.1, 1.6, 2.1, 1.5)[len(B) % 4]; b, e = rng.random() * 6.28, (r - 1.6) * rng.random() ** 0.5; x, y = np.cos(b) * e, np.sin(b) * e * 0.8
+        if all(np.hypot(x - u, y - v) > (q + o) * 0.86 for (u, v, o) in B): B.append((x, y, q))
+    g = Sheet(w, tall, s.ox, s.oy)
+    for (x, y, q) in sorted(B, key=lambda b: b[1] + b[2]):
+        for u in (s, g): ball(u, cx + x, cy + y - 1.0, q, PEARL)
+    s.glow = g; return s
+
+
+def shift_down(m, n): o = np.zeros_like(m); o[n:] = m[:-n]; return o | m
+
+
+LEAFLET = ramp("#0f4a48", "#17665a", "#279070", "#4db98a", "#8cdeac", "#d2f7d2")
+
+
+# ------------------------------------------------------------------------------------------------------------ deeprock: crystals
+
+ROSE = ramp("#5a1a44", "#86265c", "#b43c74", "#dc628c", "#f492a6", "#ffc4c4", "#fff0e6")
+VIOLET = ramp("#331c5c", "#4c2b85", "#6d44b0", "#9468d4", "#b993ee", "#dcc2ff", "#f8efff")
+AQUA = ramp("#0f3a5a", "#145a7e", "#1f86a4", "#3fb4c2", "#7cdcd8", "#b8f6ea", "#f2fffa")
+GOLD = ramp("#6a2a12", "#96461a", "#c46c22", "#ea9a36", "#fcc65c", "#ffe69a", "#fffbe0")
+GREEN = ramp("#0e3f3a", "#13614c", "#1f8c5e", "#46b874", "#86de94", "#c4f8bc", "#f2ffec")
+BLUE = ramp("#17205e", "#22348c", "#3452be", "#527ee2", "#84aefa", "#bcd8ff", "#f0f8ff")
+RED = ramp("#4f0f1e", "#7e1826", "#b22a30", "#de4a3c", "#f87e58", "#ffb890", "#fff0dc")
+
+
+def flow(n=1, seed=0, down=16, full=0.5):
+    """Stone that ran down a wall and set: folds as thick as a finger or an arm, over the edge of the block's top and down its face, each round, some as far as the floor where it runs out in a foot, some not, a drop at the end of those. `n` blocks long, whole at both ends. Its origin is the wall's foot, at its left."""
+    w, top = n * 16, 7; tall = top + down + 6; s = Sheet(w + 2, tall, 1, tall - 5); yy, xx = np.mgrid[0:tall, 0:w + 2].astype(F); x, y = xx - 1 + 0.5, yy - top; T, D = np.full(x.shape, -9.0, F), np.full(x.shape, -9.0, F); A_, k, i = [], 1.0, 0
+    while k < w - 1.5: r = 1.5 + 1.9 * h(i, seed, 891) ** 1.5; r = min(r, (w - k) / 2); A_.append((k + r, r, h(i, seed, 892))); k += 2 * r * 0.88; i += 1
+    A_.sort(key=lambda q: q[1])                                                                                          # the thin ones behind, the thick ones over them
+    for (c, r, q) in A_:
+        edge = min(c, w - c) / (w / 2); floor_ = q < full * (0.4 + 0.6 * min(1, edge * 2.2)) and r > 1.8; L = down + 1.0 if floor_ else down * (0.30 + 0.62 * h(int(c * 7), seed, 893)) * (0.55 + 0.45 * min(1, edge * 2)); head = -top * (0.35 + 0.65 * min(1, edge * 1.8)) * (0.7 + 0.3 * h(int(c * 5), seed, 894)); a = 0.5 * np.sin(y * 0.33 + 6 * q)
+        u = np.clip((y - head) / max(1, L - head), 0, 1); R = r * (1 + 0.16 * np.sin(y * 0.62 + 9 * q)) * np.where(floor_, 1 + 0.55 * np.clip((y - down + 3) / 3, 0, 1), np.clip(1.25 * (1 - u ** 3), 0.25, 1)) * np.sqrt(np.clip((y - head) / 2.5, 0, 1)); v = (x - c - a) / np.maximum(R, 0.3); on = (np.abs(v) < 1) & (y >= head) & (y <= L)
+        t = 3.75 - 1.35 * v - 1.0 * v * v + 0.9 * np.clip(1 - (y - head) / 5, 0, 1) - 0.055 * np.clip(y, 0, 40) + 0.35 * np.sin(y * 0.62 + 9 * q + 0.8); t = np.where(~floor_ & (y > L - 1.5), 5.4, t); gap = on | shifted_(on, 1) ; T = np.where(on, t, np.where(gap & (T > -5), np.minimum(T, 1.2), T))
+    m = T > -5; s.on[:] = m; s.rgb[:] = np.asarray(DRIP)[np.clip(np.round(T), 0, len(DRIP) - 1).astype(int)]; return s
+
+
+def shifted_(m, dx): o = np.zeros_like(m); o[:, dx:] = m[:, :-dx]; return o
+
+
+DEW = ramp("#12453f", "#175c4e", "#22795f", "#38a077", "#63c892", "#a2e8b0", "#dcfbd0")
+
+
+def dripfern(seed=0, tall=1.0):
+    """What grows where it drips: thin stalks that arch over, and from each a row of small round leaves that hang; a drop at the end of some, that shines."""
+    p = Plant(40, 52, 8); j = lambda k, n: h(k, n, 740 + seed) - 0.5; side = -1 if seed % 2 else 1; drops = []
+    for k, (P, back, n) in enumerate(((((0, 0), (-0.6 * side, 11), (2.6 * side, 16.5), (6.0 * side, 13.6)), -0.2, 6), (((0, 0), (0.6 * side, 10), (-3.4 * side, 14.0), (-6.6 * side, 10.0)), 0.0, 6), (((0, 0), (0.8, 7), (4.4, 9.4), (7.6, 5.4)), 0.3, 6), (((0, 0), (-0.8, 6.4), (-4.4, 8.4), (-7.6, 4.2)), 0.35, 6), (((0, 0), (0.3, 5), (1.6, 6.6), (3.4, 3.6)), 0.6, 4))):
+        P = np.array([(x + (0.8 * j(k, m) if m else 0), y * tall + (1.6 * j(k, m + 5) if m else 0)) for m, (x, y) in enumerate(P)], float); u = np.linspace(0, 1, 160)[:, None]; C = (1 - u) ** 3 * P[0] + 3 * u * (1 - u) ** 2 * P[1] + 3 * u * u * (1 - u) * P[2] + u ** 3 * P[3]
+        M = np.zeros_like(p.on)
+        for x, y in C: M[int(np.floor(p.oy - y)), int(np.floor(p.ox + x))] = True
+        p.lay(M, np.where(p.Y > 6, 1.6, 0.8).astype(np.float32), 0, 0.6)
+        for q in range(n + 1):
+            v = 0.30 + 0.70 * q / n; x, y = C[int(v * 159)]; r = 1.75 - 0.35 * v + 0.2 * j(k, q + 20); c = 2.6 + back + 1.1 * v + 0.8 * j(k, q + 40); X, Y = x + 0.5 * j(k, q + 60), y - 1.5; d = np.hypot(p.X - X, (p.Y - Y) * 0.95); p.lay(d < r, c + 1.0 * np.clip(-(p.X - X) * 0.6 + (p.Y - Y) * 0.8, -1.2, 1.2), 0, 0.9)
+        x, y = C[-1]
+        if h(k, 3, 741 + seed) < 0.6: drops.append((int(np.floor(p.ox + x)), int(np.floor(p.oy - y)) + 3))
+    s = p.rim().sheet(DEW); g = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy)
+    for (x, y) in drops:
+        for (dy, c) in ((0, (190, 246, 236)), (1, (255, 255, 255))): s.rgb[y + dy, x] = c; s.on[y + dy, x] = True; g.rgb[y + dy, x] = c; g.on[y + dy, x] = True
+    s.glow = g; return s
+
+
+# ------------------------------------------------------------------------------------------------------------ slate: what the sea left between its leaves
+
+SHELL = ramp("#3a2a2c", "#5b3f38", "#80593f", "#a87a48", "#cda05a", "#ecc981", "#fdeebb")                          # bronze: what most of them turned to
+PALE = ramp("#39414f", "#566173", "#7a8796", "#a2adb4", "#c9cfcd", "#e9eadf", "#ffffff")                          # chalk
+# opal: its hue goes over from one to the next as it turns from the light, so it is shaded and coloured by the same steps; three ways of doing so, a chamber each
+OPAL = [ramp("#1d2a5e", "#28508f", "#3585b0", "#5fbcc0", "#a4e4cc", "#eaf8dc", "#fff6e8"), ramp("#2b2360", "#4c3f9c", "#7a68c8", "#b092de", "#e4b8e0", "#ffdcd6", "#fff4e2"), ramp("#16405a", "#1f7484", "#3fae9c", "#86dba6", "#cdf4ae", "#fbf6c4", "#fffbea")]
+
+
+def h_(i, seed): x = (np.asarray(i).astype(np.int64) * 374761393 + seed * 668265263) & 0xffffffff; x = ((x ^ (x >> 13)) * 1274126177) & 0xffffffff; return ((x ^ (x >> 16)) & 0xffff).astype(F) / 65536.0
+
+
+def coil(seed=0, r=8.0, tones=SHELL, turns=2.3, tilt=0.5, ribs=13, opal=0.0, sunk=0.3, grow=2.35, gap=0.5, sutures=0.0):
+    """
+    An ammonite half out of the ground, its broad side up and turned a little toward us: a tube that winds outward and grows as it goes, ribbed across, a dark furrow between one turn and the next. `opal`: how much of its shell is gone, so that the chambers under it show, each a colour of its own; `sunk`: how much of its lower edge lies in the ground.
+    """
+    b = np.log(grow) / 6.2832; end = 6.2832 * turns; fat = (1 - 1 / grow) / (1 + 1 / grow) * 1.02; a0 = r / (np.exp(b * end) * (1 + fat)); ph = 0.9 + 1.4 * h(seed, 1, 441); ct, st = np.cos(tilt), np.sin(tilt); cz = r * st * (1 - sunk) * 0.9; cy = -r * ct * 0.96 - 1.0
+    def local(x, y, z): v, w = y - cy, z - cz; return x, v * ct - w * st, v * st + w * ct                      # x and down along its broad side, and up out of it
+    def tube(x, y, z):
+        u, v, w = local(x, y, z); q = np.hypot(u, v); a = np.mod(np.arctan2(v, u) + ph, 6.2832); D, E, W, Q = np.full(x.shape, 99.0, F), np.full(x.shape, 99.0, F), np.zeros(x.shape, F), np.zeros(x.shape, F)
+        for k in range(int(turns) + 2):
+            th = np.clip(a + 6.2832 * k, 0, end); R = a0 * np.exp(b * th); T = fat * R * (1 + (0.05 if r < 14 else 0.035) * np.cos(th * ribs / 6.2832)); over = np.where(a + 6.2832 * k > end, (a + 6.2832 * k - end) * R, 0); d = np.sqrt((q - R) ** 2 + (w * 1.05) ** 2 + over ** 2) - T; m = d < D; E = np.where(m, D, np.minimum(E, d)); D[m] = d[m]; W[m] = th[m]; Q[m] = ((q - R) / T)[m]
+        return D, E, W, Q
+    f = lambda x, y, z: np.maximum(tube(x, y, z)[0] * 0.85, -z)
+    def dress(x, y, z, n):
+        D, E, th, Q = tube(x, y, z); lean_ = 0.55 * (Q + 0.35) ** 2 if r > 14 else 0; rib = np.cos((th + lean_ / np.maximum(1, ribs / 9)) * ribs / 6.2832 * (2 if r > 14 else 1)); u, v, w = local(x, y, z); t = np.where(rib > 0.30, 0.45, np.where(rib < -0.50, -0.65, 0)) * np.clip(th / end * 1.6 - 0.3, 0, 1) - 0.5 * np.clip(1 - z / 1.6, 0, 1); kd = np.zeros(x.shape, int); t = np.where(E - D < gap, -2.2, t)
+        if opal > 0:
+            cell = np.floor(th * ribs / 6.2832 + 0.5 + (sutures * (0.34 * np.sin(Q * 5.2) + 0.12 * np.sin(Q * 13.0)))); part = np.mod(th * ribs / 6.2832 + 0.5 + (sutures * (0.34 * np.sin(Q * 5.2) + 0.12 * np.sin(Q * 13.0))), 1.0); g = field(x * 0.8 + 50 + 7 * seed, y * 0.8 + z + 50, max(3.4, r * 0.42), 451 + seed); m = (g > 1.02 - opal * 0.75) & (E - D >= gap); lip = (g > 0.985 - opal * 0.75) & ~m & (E - D >= gap); own = h_(cell, 453 + seed); c = np.where(own < 0.45, 0, np.where(own < 0.80, 1, 2)); kd = np.where(m, 1 + c, 0)
+            t = np.where(m, -0.10 + 0.8 * (own - 0.5) + 0.7 * n[:, 0] * -1 + np.where(part < (0.10 if r > 14 else 0.2), -1.6, 0.0), np.where(lip & (r > 14), t - 1.3, t))
+        return t, kd
+    s = seen(f, int(2 * r + 8) // 2 * 2, int(2 * r + 6), 3, int(r * (0.9 + st)) + 6, [tones, *OPAL], dress, fine=4, base=1.25, sun=3.3, fill=1.5, close=0.9, shade=0.45, stride=0.75, steps=110); s.glow = shining(s, (1, 2, 3), 2); return s
+
+
+LEAF_STONE = ramp("#1b2333", "#283347", "#38465c", "#4d5f76", "#697e93", "#8da2b1", "#b6c8cf", "#dfeae6")          # slate itself
+
+
+def slab(seed=0, wide=9.0, thick=3.6, high=15, lean=0.30, yaw=0.45, tones=LEAF_STONE):
+    """A leaf of slate that stands on its edge, leaning back: its broad face to the light, broken along its top, split into thinner leaves at its side."""
+    rng = np.random.default_rng(480 + seed); cy_, sy = np.cos(yaw), np.sin(yaw); cl, sl = np.cos(lean), np.sin(lean); y0 = -(wide / 2 * abs(sy) + thick / 2 * cy_) - 1.5; q = (rng.random() * 2, 1 if rng.random() < 0.5 else -1, rng.random())
+    def local(x, y, z): u, v = x * cy_ + (y - y0) * sy, -x * sy + (y - y0) * cy_; return u, v * cl + z * sl, z * cl - v * sl
+    top = lambda u: high - 1.4 * np.floor(2.4 * np.abs(np.mod(u * 0.22 + q[0], 2) - 1)) - np.maximum(0, u * q[1] - 0.5) * 0.9
+    def f(x, y, z):
+        u, v, w = local(x, y, z); step = np.floor((v / thick + 0.5) * 3).clip(0, 2); return np.maximum(np.maximum(np.abs(u) - wide / 2 * (1 - 0.08 * w / high), np.abs(v) - thick / 2), (w - top(u) + 1.5 * (2 - step)) * 0.8) * 0.9
+    def dress(x, y, z, n):
+        u, v, w = local(x, y, z); front = v > thick / 2 - 0.3; side = ~front & (np.abs(u) > wide / 2 * (1 - 0.08 * w / high) - 0.3); lay = np.mod((v / thick + 0.5) * 3, 1.0) < 0.5; g = field(u * 0.8 + 40 + 9 * seed, w * 0.55 + 40, 3.6, 482); return np.where(front, 0.55 + 1.3 * (g - 0.5) - 0.9 * (np.abs(g - 0.5) < 0.03), np.where(side, np.where(lay, -0.7, 0.9), 0.8)) - 0.7 * np.clip(1 - z / 2, 0, 1)
+    w_ = int(wide * cy_ + thick + 2 * abs(sl) * high * abs(sy)) + 8; return seen(f, w_ + w_ % 2, int(wide * abs(sy) + thick + high * abs(sl)) + 8, 3, high + 4, tones, dress, fine=4, base=1.35, sun=3.6, fill=2.1, close=0.9, shade=0.5, stride=0.8)
+
+
+INK = ramp("#1a2c48", "#1f3d5a", "#28566f", "#3b7a8c", "#62a3a8", "#9fcec5", "#e0f3e2")                          # the leaves of a fern that everybody took for a print in the stone
+WINE = ramp("#34121e", "#57202c", "#83323a", "#b5523f", "#de8350", "#f7b878", "#ffe6b8")
+CURL = ((".445.", "41115", "41415", "41333", "41111"), (".4455.", "411115", "414515", "413415", "411134", "41111."))
+
+
+def curlfern(seed=0, tall=1.0, heads=3):
+    """A fern as old as the slate: its young fronds stand rolled up like the shells round it, those that have opened hang low and pale."""
+    p = Plant(40, 52, 8); j = lambda k, n: h(k, n, 700 + seed) - 0.5; s0 = -1 if seed % 2 else 1
+    for k, (P, back) in enumerate(((((-0.8, 1), (-3.0, 9.0), (-6.2, 9.4), (-8.0, 3.8)), 0.1), (((0.8, 1), (3.2, 8.6), (6.4, 9.0), (8.0, 3.4)), 0.0), (((-0.5, 1), (-2.8, 5.4), (-5.0, 5.6), (-6.8, 1.4)), 0.5), (((0.5, 1), (2.6, 5.0), (5.0, 5.4), (6.6, 1.2)), 0.4))): p.leaf([(x + (0.9 * j(k, m) if m else 0), y * (0.9 + 0.1 * tall) + (1.2 * j(k, m + 5) if m else 0)) for m, (x, y) in enumerate(P)], 1, back + 0.7, 0.9, dark=0.18, comb=2.05, under=3, gap=0.8)
+    at = [(0.6 * s0, 18.5 * tall, 0), (-4.6 * s0, 12.0 * tall, 1), (4.8 * s0, 9.0 * tall, 1), (-1.6 * s0, 7.4 * tall, 1)][:heads]
+    for k, (x, y, small) in enumerate(at):
+        rows = CURL[0 if small else 1]; side = s0 * (1 if k in (0, 2) else -1); w = len(rows[0]); x0 = x - side * (w - 1) / 2; p.leaf([(0.25 * x, 1), (0.45 * x0 + 0.2 * x, y * 0.5), (x0, y - 1)], 1 if small else 2, 0.0, 0.8, dark=0.3, pal=1, thin=0.9, gap=0.8); g = [r[::-1] for r in rows] if side < 0 else rows
+        for a, row in enumerate(g):
+            for b, c in enumerate(row):
+                if c != ".": A, B = p.oy - int(round(y)) - len(rows) + 1 + a, p.ox + int(round(x - (w - 1) / 2)) + b; p.on[A, B] = True; p.t[A, B] = float(c); p.pal[A, B] = 1
+    return p.rim().sheet(INK, WINE)
+
+
+ROOT = ramp("#2a1620", "#3d2230", "#553042", "#6f4356", "#8b5c6c", "#aa7e88")
+
+
+def gems(seed=0, n=5, r=3.2, tall=16, wide=6.0, tones=ROSE, lean=0.42, root=1.0, crowd=None, rock=ROOT):
+    """Crystals that grew out of one root of rock: six sides to each, its point cut by six planes of unlike size, the tallest in the middle. Each plane has one tone, a pale line where two meet, and light that comes up through it from within."""
+    rng = np.random.default_rng(400 + seed); C = []; deep = 0.80
+    for k in range(n):
+        a = 6.2832 * (k + 0.5 * (rng.random() - 0.5)) / max(1, n - 1) + rng.random() * 0.4; d = 0.0 if k == 0 else wide * (0.52 + 0.40 * rng.random()); q = 1.0 if k == 0 else 0.34 + 0.36 * rng.random(); x, y = np.cos(a) * d, np.sin(a) * d * deep
+        to = np.array([lean * np.cos(a) * (k > 0) + 0.16 * (rng.random() - 0.5), 0.55 * lean * np.sin(a) * (k > 0) + 0.10 * (rng.random() - 0.5), 1.0]); C.append([x, y, to / np.linalg.norm(to), r * (1.0 if k == 0 else 0.52 + 0.26 * rng.random()), tall * q, rng.random() * 1.05, rng.random(6), rng.random(6)])
+    if crowd: C = crowd(rng)
+    south = max(c[1] + c[3] for c in C) + 0.8 * root; N_ = []
+    for c in C:
+        d = c[2]; u = np.cross(d, [0, 1, 0]); u /= np.linalg.norm(u); v = np.cross(d, u); R = c[3]; tip = 1.35 * R; S = [np.cos(c[5] + k * 1.0472) * u + np.sin(c[5] + k * 1.0472) * v for k in range(6)]; b = np.hypot(tip, R); T = [s * (tip / b) + d * (R / b) for s in S]; N_.append((np.array(S), np.array(T), 0.34 * R * c[6]))
+    y0 = -south - 1.0; L_ = [(c[0] + 1.4 * (rng.random() - 0.5), c[1] + 1.2 * rng.random(), c[3] * (0.95 + 0.4 * rng.random()) + 1.0) for c in C] if root else []
+    def planes(x, y, z, k):
+        cx, cy, d, R, L, _, _, _ = C[k]; S, T, cut = N_[k]; q = np.stack([x - cx, y - y0 - cy, z]); w = q - L * d[:, None]; return np.concatenate([S @ q - R * 0.92, T @ w + cut[:, None]], 0)
+    def each(x, y, z):
+        D, K = np.full(x.shape, 99.0, F), np.zeros(x.shape, int)
+        for k in range(len(C)): e = planes(x, y, z, k).max(0); m = e < D; D[m] = e[m]; K[m] = k
+        return D, K
+    def lumps(x, y, z):
+        D = np.full(x.shape, 99.0, F)
+        for (u, v, q) in L_: D = np.minimum(D, egg((x, y, z), (u, y0 + v, 0.4), (q, q * 0.84, 2.6 * root)))
+        return D + 0.8 * (field(x + 40, y + z + 40, 2.4, 70 + seed) - 0.5)
+    f = lambda x, y, z: np.minimum(each(x, y, z)[0] * 0.95, lumps(x, y, z) * 0.9) if root else each(x, y, z)[0] * 0.95
+    def dress(x, y, z, n_):
+        D, K = each(x, y, z); t = np.zeros(x.shape, F); rk = (lumps(x, y, z) < D) if root else np.zeros(x.shape, bool)
+        for k in range(len(C)):
+            m = K == k
+            if not m.any(): continue
+            p = planes(x[m], y[m], z[m], k); o = np.sort(p, 0)[::-1]; first = p.argmax(0); cx, cy, d, R, L, _, _, own = C[k]; up = np.clip(((np.stack([x[m] - cx, y[m] - y0 - cy, z[m]])).T @ d) / L, 0, 1)
+            edge = (o[0] - o[1]) < 0.42; tip = first >= 6; t[m] = 0.8 * (own[first % 6] - 0.5) + np.where(tip, 1.0, 0.0) + np.where(edge, 0.9, 0.0) - np.where(tip, 0, 0.9 * (up < 0.30)) + np.where(~tip & (up > 0.55), 0.35, 0)
+        return np.where(rk, 0.3 * (n_[:, 2] > 0.6), t), rk.astype(int)
+    w = int(2 * max(abs(c[0]) + abs(c[2][0]) * c[4] + c[3] + 3 for c in C)); high = int(max(c[4] * c[2][2] for c in C)) + 4; back = int(max(-(c[1] - south) + c[3] + 3 - min(0, c[2][1]) * c[4] for c in C)) + 3
+    s = seen(f, w + w % 2, back, 4, high, [tones, rock], dress, fine=4, base=1.15, sun=3.3, fill=1.7, close=0.9, shade=0.5, stride=0.8, steps=90); s.glow = shining(s, (0,), 3); return s
+
+
+HONEY = ramp("#7a3a1c", "#b0611f", "#e2932c", "#fbc04a", "#ffe27e", "#fff6c0", "#ffffff")
+SNAIL = ramp("#26324a", "#3c4f6c", "#5a7290", "#83a0b4", "#b4ccd2", "#e2f0ea")
+
+
+def lampsnail(step=0):
+    """What crawls in the slate still: a snail with a shell like those in the stone, and light in it."""
+    rows = ("...ooeeo........", "..oeffffeo......", ".oefgooffeo.a.a.", ".ofgofffofo.b.b.", ".ofgofoofoo.cbc.", ".oeffofgffobccc.", "..oeffffeobccdc.", ".bbooeeoobccddcb", "abccccddddddddcb", ".aabbbbccccbbbba")
+    if step % 2: rows = rows[:-2] + (".abcccdddddddccb", "..aabbbccccbbba.")
+    w, tall = 20, 16; s, g = Sheet(w, tall, 9, 13), Sheet(w, tall, 9, 13); c = {**dict(zip("abcd", SNAIL[1:5])), "o": HONEY[1], "e": HONEY[2], "f": HONEY[3], "g": HONEY[5]}
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch == ".": continue
+            for q in ((s, g) if ch in "oefg" else (s,)): q.rgb[13 - len(rows) + 1 + j, i + 1] = c[ch]; q.on[13 - len(rows) + 1 + j, i + 1] = True
+    s.glow = g; return s
+
+
+AGATE = ramp("#5d3a4e", "#8a5a6a", "#b98a90", "#e2bdb6", "#f8e6da", "#fffaf0")
+
+
+RIND = ramp("#3a2c36", "#574450", "#77606a", "#988088", "#baa4a8", "#dac8c8")
+
+
+def geode(seed=0, r=7.0, tones=VIOLET, open_=0.62, rock=RIND, lump=1.1, face=(-0.16, 0.66, 0.74)):
+    """A round stone with a hole broken in it: a dull rind all round, a pale line of agate where it broke, and in its hollow points of crystal, crowded, that catch the light. `open_`: how broad the hole is, as an angle from its middle in quarters of a turn; none, and it is one more round stone."""
+    rng = np.random.default_rng(520 + seed); y0 = -r * 0.78 - 1.0; zc = r * 0.62; N_ = np.array(face, F); N_ /= np.linalg.norm(N_); U_ = np.cross(N_, [0, 0, 1.0]); U_ /= np.linalg.norm(U_); V_ = np.cross(N_, U_); P = []
+    for k in range(40):                                                                                              # points of crystal all over the hollow, each toward its middle
+        a, b = k * 2.39996 + 0.5 * rng.random(), np.arccos(-1 + 1.25 * (k + 0.5) / 40); d = np.sin(b) * np.cos(a) * U_ + np.sin(b) * np.sin(a) * V_ + np.cos(b) * N_; P.append((d, r * (0.20 + 0.26 * rng.random()), rng.random(6), rng.random() * 1.05))
+    def place(x, y, z): return np.stack([x, (y - y0) / 0.78, (z - zc) / 0.80])
+    def shell(x, y, z): q = place(x, y, z); d = np.sqrt((q ** 2).sum(0)) + 1e-6; n = field(x * 0.9 + 50 + 9 * seed, y + z + 50, 4.2, 521) - 0.5; edge = field(np.arctan2(V_ @ q, U_ @ q) * 2.4 + 30, np.full(x.shape, 30.0 + seed * 7), 1.0, 524) - 0.5; return d, d - r + lump * n, ((N_ @ q) / d - np.cos((open_ + 0.26 * edge) * 1.5708)) * r
+    def points(x, y, z):
+        q = place(x, y, z); D, K = np.full(x.shape, 99.0, F), np.zeros(x.shape, F)
+        for k, (d, long, own, tw) in enumerate(P):
+            u = np.cross(d, [0.3, 0.5, 0.81]); u /= np.linalg.norm(u); v = np.cross(d, u); tip = d * (r * 0.82 - long); g = q - tip[:, None]; e = np.stack([((np.cos(tw + j * 2.0944) * u + np.sin(tw + j * 2.0944) * v) @ g) * 0.86 - (d @ g) * 0.50 for j in range(3)]); o = e.max(0); m = o < D; D[m] = o[m]; K[m] = (own[e.argmax(0)] + 0.7 * own[5])[m]
+        return D, K
+    def f(x, y, z):
+        d, o, c = shell(x, y, z); rind = np.maximum(np.maximum(o, c), r * 0.80 - d) if open_ else o
+        return np.maximum((np.minimum(rind, np.maximum(points(x, y, z)[0], o + 0.9)) if open_ else rind) * 0.80, -z)
+    def dress(x, y, z, n):
+        d, o, c = shell(x, y, z); g = 0.5 * (field(x * 0.9 + 20, y + z + 20, 3.0, 522 + seed) - 0.5)
+        if not open_: return g, 2
+        D, own = points(x, y, z); inn = np.maximum(D, o + 0.9) < np.maximum(np.maximum(o, c), r * 0.80 - d); lip = ~inn & (c > -0.45) & (d < r * 0.93); k = np.where(inn, 0, np.where(lip, 1, 2)); return np.where(inn, 3.4 * (own - 0.74) - 1.7 * np.clip(0.78 - d / r, 0, 1) + 1.6 * (own > 1.22), np.where(lip, 0.3, g)), k
+    s = seen(f, int(2 * r) // 2 * 2 + 8, int(2 * r * 0.9 + 4), 3, int(2 * r) + 3, [tones, AGATE, rock], dress, fine=4, base=1.45, sun=3.0, fill=1.6, close=0.4, shade=0.65, stride=0.55, steps=140); s.glow = shining(s, (0,), 3); return s
+
+
+def h2(a, b, seed): x = (np.asarray(a).astype(np.int64) * 374761393 + np.asarray(b).astype(np.int64) * 668265263 + seed * 2147483647 + 12345) & 0xffffffff; x = ((x ^ (x >> 13)) * 1274126177) & 0xffffffff; x = x ^ (x >> 16); return (x & 0xffff).astype(F) / 65536.0
+
+
+SATIN = ramp("#6d5570", "#92758e", "#b799aa", "#d8bfc4", "#eeddd8", "#fbf3e8", "#ffffff")
+
+
+def stoneflower(seed=0, big=0.85, n=6, heart=ROSE):
+    """A flower of stone: satin petals that came out of the rock a hair's breadth in a hundred years, and curled over as they came; in its heart a point of crystal."""
+    g = Bloom(48, 46, 14); b = big; a0 = 6.28 * h(seed, 1, 541)
+    for (m, long, wide, rise, fall, light, turn, r0) in ((n, 12.0, 6.6, 0.80, -1.15, -1.1, 1.3, 0.5), (n - 1, 9.4, 5.4, 1.15, -0.55, -0.1, 1.2, 0.4)):
+        for k in range(m): a = a0 + 6.2832 * (k + 0.24 * (h(k, m, 542 + seed) - 0.5)) / m + 0.55 * (m == n - 1); g.petal(a, long * b * (0.92 + 0.16 * h(k, m, 543 + seed)), wide * b, rise, fall, (0, 0, 0.5), "oval", 0.30, 0, light + 0.35 * (h(k, m, 544 + seed) - 0.5), along=1.3, rib=-0.8, inner=5.5 * b, turn=turn)
+    g.ball(0, 0, 4.4 * b, 1.7 * b, 1, 0.4); s = g.sheet(SATIN, heart); s.cast = None; return s
+
+
+def crowned(seed=0, tones=ROSE, tall=58, r=6.4):
+    """The great crystals: out of one root on nine tiles, one that stands taller than any tree, others leaning away from it to every side."""
+    def crowd(rng):
+        C = []; put = lambda x, y, lx, ly, R, L: C.append([x, y, (lambda v: v / np.linalg.norm(v))(np.array([lx, ly, 1.0])), R, L, rng.random() * 1.05, rng.random(6), rng.random(6)])
+        put(0, -4, 0.06, -0.02, r, tall); put(-9.5, -1, -0.42, 0.02, r * 0.80, tall * 0.72); put(9.5, -2, 0.40, -0.06, r * 0.74, tall * 0.62); put(-4.5, 6, -0.20, 0.28, r * 0.66, tall * 0.46); put(6.5, 6, 0.30, 0.26, r * 0.62, tall * 0.40); put(-15, 3, -0.72, 0.16, r * 0.52, tall * 0.42); put(15, 3.5, 0.74, 0.12, r * 0.50, tall * 0.36); put(1, 9, 0.04, 0.44, r * 0.46, tall * 0.24); put(-10, 8.5, -0.50, 0.40, r * 0.40, tall * 0.22); put(12, 8.5, 0.54, 0.40, r * 0.38, tall * 0.20); return C
+    return gems(seed, tones=tones, crowd=crowd, root=1.5)
+
+
+def wallgems(seed=0, tones=ROSE, n=5, tall=13, r=2.6, rock=ROOT):
+    """Crystals that grew out of the front of a block, toward whoever stands before it and up over its edge. Its origin is the wall's foot, in the middle of the block."""
+    def crowd(rng):
+        C = [[0.4, 0.0, np.array([0.08, 0.34, 1.0]) / np.linalg.norm([0.08, 0.34, 1.0]), r, tall, 0.3, rng.random(6), rng.random(6)]]
+        for k in range(n - 1): a = -1.15 + 2.3 * (k + 0.3 + 0.4 * rng.random()) / max(1, n - 1); q = np.array([a * 0.95, 0.30 + 0.35 * rng.random(), 0.9]); C.append([a * 3.4, 0.6 + 0.5 * rng.random(), q / np.linalg.norm(q), r * (0.55 + 0.25 * rng.random()), tall * (0.42 + 0.30 * rng.random()), rng.random() * 1.05, rng.random(6), rng.random(6)])
+        return C
+    return gems(700 + seed, tones=tones, crowd=crowd, root=0.9, rock=rock)
+
+
+def gembug(tones=ROSE, step=0):
+    """A beetle no longer than a thumb that has cut itself a coat out of what it lives among."""
+    rows = ("....ghh...", "..efgghg..", ".defffghf.", ".ddeeffeeb", "bcddeeddcb", ".b.bb.bbb."); rows = rows if step % 2 == 0 else rows[:-1] + ("..bb.bb.b.",); w, tall = 14, 10; s, g = Sheet(w, tall, 6, 8), Sheet(w, tall, 6, 8); c = {"b": ROOT[1], "c": ROOT[3], "d": tones[1], "e": tones[2], "f": tones[3], "g": tones[4], "h": tones[6]}
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch == ".": continue
+            for q in ((s, g) if ch in "fgh" else (s,)): q.rgb[8 - len(rows) + 1 + j, i + 1] = c[ch]; q.on[8 - len(rows) + 1 + j, i + 1] = True
+    s.glow = g; return s
+
+
+# ------------------------------------------------------------------------------------------------------------ looking at them
+
+SETS = {}
+
+
+def sheet(rows, back=(77, 107, 110), scale=5, wide=330):
+    """Things in rows on a plain ground, each with its shadow, large."""
+    H = sum(r[0] for r in rows) + 6; im = np.zeros((H, wide, 3), F); im[:] = back; y = 0
+    for (tall, things, bg) in rows:
+        y += tall; im[y - tall:y + 6] = bg; x = 6
+        for s in things:
+            w = s.on.shape[1]; x += s.ox
+            hh, ww = s.on.shape; g = np.zeros((H, wide), bool)
+            for r_, c_ in zip(*np.nonzero(s.on)):
+                z = s.oy - r_
+                if z >= 0: v, u = y - 3 + int(0.32 * z) - 0, x - s.ox + c_ + int(0.6 * z)
+                else: v, u = y - 3 - z, x - s.ox + c_
+                if 0 <= v < H and 0 <= u < wide: g[v, u] = True
+            im[g] *= 0.72; a, b = np.nonzero(s.on); v, u = a - s.oy + y - 3, b - s.ox + x; ok = (v >= 0) & (v < H) & (u >= 0) & (u < wide); im[v[ok], u[ok]] = s.rgb[a[ok], b[ok]]; x += w - s.ox + 3
+    return cv2.resize(np.clip(im, 0, 255).astype(np.uint8), None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST)
+
+
+if __name__ == "__main__":
+    from PIL import Image
+    from wonderkit import sprite
+    me = sprite("sprites/explorer-South-0.*.png")
+    A = [me, dripfern(0), dripfern(1, 0.9), dripfern(2, 1.1), drip(0, 5.4, 20), drip(1, 4.6, 14), drip(2, 3.6, 9, 4), drip(3, 5.0, 22, 4, 1.0, (5.0, 1.6, 3.4, 11)), drip(4, 6.4, 12, 6, 1.0, None, 0.5), nest(0, 6.2, 4), nest(1, 6.8, 6), nest(2, 5.0, 3), nest(3, 5.6, 1)]
+    S = [me, coil(0), coil(1, 7.0, PALE, 2.1), coil(2, 8.6, SHELL, opal=0.8), coil(3, 6.6, SHELL, 1.9, 0.9), coil(4, 8.0, PALE, opal=1.3), slab(0), slab(4, 8, 3.8, 11, 0.4, -0.5), curlfern(0), curlfern(1, 0.85, 4), curlfern(2, 1.1, 3)]
+    B = [me, gems(0, 5, 3.4, 18, 6.4, ROSE), gems(1, 6, 3.6, 16, 6.8, VIOLET), gems(2, 4, 3.0, 13, 5.4, AQUA), gems(3, 5, 3.4, 17, 6.6, GOLD), geode(0), geode(1, 6.0, AQUA), geode(2, 5.4, ROSE, 1.5), stoneflower(0), stoneflower(1, 0.7, 6), stoneflower(2, 0.9, 8)]
+    Image.fromarray(sheet([(34, A, (77, 107, 110)), (34, S, (70, 84, 106)), (34, B, (74, 42, 62))])).save(sys.argv[1])
