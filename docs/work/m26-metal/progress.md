@@ -6,7 +6,7 @@ One structure for every natural rock, and nothing of it changes without his word
 
 - **Every front is as high as every other**, `Look.FrontRise` over its tile, whatever is behind it. Never a lower front for thin rock: where it met a deeper one the edge sloped, and he marked that in two pictures ("in the middle" blocks).
 - **Six rows of top over every front** (`BandHigh`), a single block's too: that is its real top. (He, 22:00: "some of these solo nubbins now dont have a real top etc.? ... We cant have those issues".) The front is 18 rows, two fewer than in pictures 48 and 49, so that this holds for every block.
-- **The top is always the lighter surface** (22:09: "for most blocks/walls, they are lighter on top - these seem to be darker on top? ... make sure they also play into the same principles as other walls ... We want a coherent game!"): lit by the brightest floor within two tiles, whichever side that is on, and at the least as its own front is (`LightField.LightTops`, `ReliefLight.Brighter`). `EveryLoneRockByTorchlight` measures it for every rock.
+- **The top is always the lighter surface** (22:09: "for most blocks/walls, they are lighter on top - these seem to be darker on top? ... make sure they also play into the same principles as other walls ... We want a coherent game!"): lit by the brightest floor beside it, whichever side that is on (ending softly a tile and a bit away), and at the least as its own front is (`LightField.LightTops`, `ReliefLight.Brighter`). `EveryLoneRockByTorchlight` measures it for every rock.
 - **The black inner is in every rock** (22:29: "And the black inner is gone? Please review what is approved and in game. These are old walls, but at least the tops worked relatively well"): some five pixels of top in its full light, then five steps of a pixel each down to black (`TerrainPainter.Tops.cs`, `Shown`), the same in every rock (`SeenOf`). Four blocks together have a little black; a wall one block broad gets no darker than a seam (0.6), or it looks like a trough.
 - **A top is painted in the language of its front** (22:29: "Tops still need a fat overhaul"): slabs some nine pixels by seven, each a little aslant and of its own tone, a crack between some; its outline goes in and out and is round at its corners; the light line over the front follows the front's own edge. No flat slabs in a row, no frame of lines.
 - **The edge between top and front never jumps** (22:29, a notch in the marble: "wtf is this glitch"): the mean over five places; marble's is a hardly uneven line (`LineOf`).
@@ -127,3 +127,21 @@ What each take is made of: `gen` 0 the masses of stone and earth with other numb
 - Slate's colours once more, against the picture approved this morning (`3b-slate-wall-close-up`): deep blue by torchlight, floor and wall.
 - Sent: 45 again, 48 and 49 (every rock, out of the game).
 - To write anew: five wall tests taken out of `TerrainTests` (kept in /tmp/probe/TerrainTests.old.cs): dark within and lit beside open ground; a thin wall is seen whole; the black fades in by steps; a room's corner; two rocks meet.
+
+## 28 December, 22:30 to midnight: every place looked at in the new light
+
+- 22:47, on the new tops: "Much much better already! What is our next step? And how is this structured vs old setup? You mention something on per-frame array allocation etc? What is it that we are working on now and need for this to simply work in the game?" Told him: walls know which way they face, light knows where it comes from, put together each frame; what is left is a film, what it costs, the places that had
+  not been looked at, the full tests; then the lumps, rock on dirt floors, and gear to choose from.
+- 22:49: "Amazing! This is great! Then also show me videos from many different places in the game etc. to get a feel for the improved version!"
+
+What was found by walking through 28 places before and now (`TourFilmTests.RoundTheWholeGame`, the old version in a checkout of its own), and mended:
+
+- The far side of a wall two blocks thick was lit out in the dark, a bright strip with black before it. Light on a top now ends softly and round, a tile and a bit from the floor that gives it (`LightTops`, `Lend`), and a front's light fades over the top behind it (`Behind`).
+- Halls of marble had the sun's hard shade in them. They have no sun; nor have a silver meadow or a lagoon (`SunOn`).
+- On sand rock's shade was grey and hard; it is the warm brown that everything on sand throws (`GroundLook.Sunless`), and there is no lit gap between rock and its shade.
+- Pale rock had a dark line round its top on sand: its outermost pixel is hardly darker now.
+- Upright stripes of light on marble by a torch close by: part of a front's light was the same all over a tile and jumped at the next. It runs evenly now (`Foot`).
+- The tavern, the Blushgrove by day and evening, the temple, the keepers' house, the Starwell: as they should be, nothing to mend.
+
+**A torch in hand that lights the way** is built and off (`Look.TorchInHand`): asked him, with the film that shows it.
+
