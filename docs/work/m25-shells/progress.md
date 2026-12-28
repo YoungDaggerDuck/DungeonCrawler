@@ -14,3 +14,4 @@ What the owner said, as it came:
   - "The geodes, crystals, opals, etc. you drew earlier also looked amazing": leave them.
 
 Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.py`), the picks in the owner's own shapes (`picks.py`), the three caves as pictures (`shells.py`). Nothing is in the game.
+- 08:27 "Love progress but for the fossil shells I want them to be 'in the ground' more - as in - in the stone! Tree progress looks amazing though!": a shell is a relief in the rock, level with it, partly covered still; none stands up out of the floor.

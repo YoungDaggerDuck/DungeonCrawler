@@ -14,6 +14,7 @@ from wonderkit import *  # noqa: E402,F403
 import caveforms as C  # noqa: E402
 import garden as G  # noqa: E402
 import grounds as N  # noqa: E402
+import lively as V  # noqa: E402
 import picks as P_  # noqa: E402
 from borderland2 import Land, tinted  # noqa: E402
 from stage_maps import SHELLS  # noqa: E402
@@ -95,9 +96,11 @@ PRINTS["fern"] = fernprint(); PRINTS["fern2"] = fernprint(14, -0.16, 5.0)
 class Shells(Land):
     """The way in. The first map is Mossdeep's rock and rimstone; what of the rimstone is slate and what deeprock is told by how far in it lies, by the same wandering line."""
 
-    def __init__(self, cut=None):
-        Place.__init__(self, "shells"); self.name_ = "shells"; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); X, Y = self.X, self.Y; g = np.array([list(r) for r in self.map]); self.g = g; self.floor_t = np.isin(g, list("j;")); rock = self.area(self.at_("k%")); self.rock = rock; self.wall = rock | shifted(rock, 0, -8); self.floor = ~self.wall; self.stone[:] = True; self.rays[:] = 0; self.day[:] = 0
-        self.puffs, self.bath, self.stands, self.hot = [], [], [], np.zeros((self.H, self.W), F); self.ty, self.tx = np.mgrid[0:self.th, 0:self.tw]; f = lambda size, q: field(self.tx + 60.0, self.ty + 60.0, size, q).astype(F) - 0.5; self.deep_t = self.ty + 3.0 * f(5.5, 502) * 2 + 1.6 * f(2.4, 503); self.shell_t = np.where(g == "k", 0, np.where(g == "j", 0, 1)) + (self.deep_t > SHELLS[1]) + (self.deep_t > SHELLS[2]); self.own_, self.items = self.items, []; self.game = self.img.copy()
+    STAGE, ALL = "shells", None
+
+    def __init__(self):
+        Place.__init__(self, self.STAGE); self.name_ = self.STAGE; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); X, Y = self.X, self.Y; g = np.array([list(r) for r in self.map]); self.g = g; self.floor_t = np.isin(g, list("j;")); rock = self.area(self.at_("k%")); self.rock = rock; self.wall = rock | shifted(rock, 0, -8); self.floor = ~self.wall; self.stone[:] = True; self.rays[:] = 0; self.day[:] = 0
+        self.puffs, self.bath, self.stands, self.hot = [], [], [], np.zeros((self.H, self.W), F); self.ty, self.tx = np.mgrid[0:self.th, 0:self.tw]; f = lambda size, q: field(self.tx + 60.0, self.ty + 60.0, size, q).astype(F) - 0.5; self.deep_t = self.ty + 3.0 * f(5.5, 502) * 2 + 1.6 * f(2.4, 503); self.shell_t = np.where(g == "k", 0, np.where(g == "j", 0, 1)) + (self.deep_t > SHELLS[1]) + (self.deep_t > SHELLS[2]) if self.ALL is None else np.full(g.shape, self.ALL); self.own_, self.items = self.items, []; self.game = self.img.copy()
         big = lambda m: np.repeat(np.repeat(m, 16, 0), 16, 1)[:self.H, :self.W]
         # which rock a pixel is of: by its tile; a wall's top is drawn half a tile up, so it asks the tile it belongs to
         S = big(self.shell_t); up = np.vstack([S[8:], S[-8:]]); face = rock & ~shifted(rock, 0, -16); self.face = face; self.shell = np.where(self.floor | face, S, np.where(rock, up, up)); lum = self.game @ np.array([0.30, 0.59, 0.11], F); self.lum = lum
@@ -119,7 +122,7 @@ class Shells(Land):
 
     def walls(self):
         """The game's own wall in another stone: its shape and its light and shade are kept; on its face lies what the stone is like."""
-        X, Y = self.X, self.Y; lum = self.lum; a = np.percentile(lum[(self.shell == 1) & self.wall & (lum > 12)], 2); b = np.percentile(lum[(self.shell == 1) & self.wall], 99.4); t = np.clip((lum - a) / (b - a), 0, 1); dark = np.clip(lum / max(a, 1), 0, 1)
+        X, Y = self.X, self.Y; lum = self.lum; a = np.percentile(lum[self.wall & (lum > 12)], 2); b = np.percentile(lum[self.wall], 99.4); t = np.clip((lum - a) / (b - a), 0, 1); dark = np.clip(lum / max(a, 1), 0, 1)
         # slate: leaves on edge, like books in a shelf that has sunk
         m = self.wall & (self.shell == 2); lines = np.array([0, 3, 5, 9, 11, 14, 18, 20, 23, 27, 29, 32, 36, 38, 41, 45, 48]); y = Y + 2.4 * (field(X, Y * 0.5, 20, 851) - 0.5) * 2 + 1.0 * (field(X, Y, 7, 852) - 0.5) * 2; q = np.mod(y, 48); L = np.clip(np.searchsorted(lines, q, side="right") - 1, 0, 15); at = q - lines[L]; left = lines[L + 1] - q; row = L + 16 * np.floor(y / 48).astype(int); long = 9 + 14 * N.hash_(row, 3, 853); part = np.floor((X + 40 * N.hash_(row, 5, 854)) / long); own = N.hash_(row, part, 855); joint = np.mod(X + 40 * N.hash_(row, 5, 854), long) < 1.0
         smooth_t = cv2.GaussianBlur(np.where(self.wall, t, 0).astype(F), (0, 0), 2.0) / np.maximum(cv2.GaussianBlur(self.wall.astype(F), (0, 0), 2.0), 0.2); w = 1.4 + 2.6 * smooth_t + 1.5 * (own - 0.5) + 1.25 * (at < 1.0) * (own > 0.35) - 1.35 * (left <= 1.0) * (own > 0.25) - 1.0 * joint; top = 6.0 * t; T = np.where(self.face, w, 0.35 * top + 0.65 * (0.6 + 5.0 * smooth_t) + 0.55 * (own - 0.5) + 0.45 * (at < 1.0)); self.img[m] = (N.tones(N.fine(WALLS["slate"]), 2 * np.clip(T, 0, 6)) * dark[..., None])[m]
@@ -128,19 +131,19 @@ class Shells(Land):
         glint = m & (N.hash_(X, Y, 862) > 0.991) & (dark > 0.9) & (t > 0.22); self.img[glint] = np.array([236, 176, 186], F); g2 = m & shifted(glint, 1, 0) & ~glint; self.img[g2] = self.img[g2] * 0.5 + np.array([150, 90, 112], F) * 0.5
 
     # ---- rimstone
-    def pans(self, tiles, seed=871, size=25.0, deepest=3.6, order=None):
+    def pools(self, tiles, seed=871, size=22.0):
         """
-        Pans of still water, one beside another on level ground, each shut in by a thin pale rim that the water itself laid down. The rims lie on one lattice over the whole world (as basalt's columns do), so a pool of any shape has whole pans, and a tile taken out of it leaves the others as they were.
+        Still water in the floor, level with it (the owner, of the first pans: "Floor looks to raised and not scattered enough around the room"; "a bit too round compared to tiles"): small pools here and there, each close to its tiles, its corners rounded. One looks down into it: at its far side the cut edge of the floor shows, a hand deep; a pale skin of
+        stone has grown on the floor along its edge, here and not there. In a larger one the water has laid down thin rims, just under its surface, that part it into pans; they lie on one lattice over the whole world, as basalt's columns do.
         """
-        X, Y = self.X, self.Y; D = self.rounded(tiles, seed, 5.0, (5.0, 3.0)); own, e, px, py = scales(X + 2.4 * (field(X, Y, 14, seed + 3) - 0.5) * 2, (Y + 2.4 * (field(X, Y, 14, seed + 4) - 0.5) * 2) * 1.12, size, seed + 5, order)
-        D = D + 3.2 * np.clip(e / 7.0, 0, 1) - 1.6; near = np.minimum(e, D); inside_ = (D > 0) & self.floor; lip = inside_ & (near < 1.05) | (D > -1.4) & (D <= 0) & self.floor; lip = lip | (inside_ & ~lip & (cv2.morphologyEx((inside_ & ~lip).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) == 0)); water = inside_ & ~lip; face1 = shifted(lip, 0, 1) & water; face = face1 | shifted(lip, 0, 2) & water; out = shifted(lip, 0, 1) & ~lip & ~inside_ & self.floor; out2 = shifted(lip, 0, 2) & ~lip & ~inside_ & self.floor
-        deep_ = cv2.distanceTransform(water.astype(np.uint8), cv2.DIST_L2, 5) - 0.5; depth = np.clip(deep_ / 8.0, 0, 1); a = 4.7 - (deepest + 1.5 * (own - 0.5)) * depth ** 0.8; a = np.where((a < 4.2) & (deep_ < 1.2), 4.4, a); self.img[water] = N.tones(C.POOL, a)[water]; self.water, self.pan_own, self.pan_near, self.pan_D = water, own, deep_, D; self.pan_c = (px, py)
-        lit = 4.5 + 0.9 * (field(X, Y, 5, seed + 9) - 0.5) + 0.7 * (shifted(~lip, 1, 1) & lip) - 1.3 * (shifted(~lip, -1, -1) & lip); self.img[lip] = N.tones(C.DRIP, lit)[lip]; self.img[face] = N.tones(C.DRIP, 1.7 + 1.0 * face1)[face]; self.img[out2 & ~out] = N.tones(C.DRIP, np.full(X.shape, 0.6))[out2 & ~out]; self.img[out] = N.tones(C.DRIP, np.full(X.shape, 1.6))[out]; self.lip = lip
-        shade = water & ~face & (shifted(lip, 0, 3) | shifted(lip, 1, 3)); self.img[shade] *= 0.80; under = (shifted(out2 | out, 0, 2) | shifted(out2 | out, 1, 2)) & ~out & ~out2 & ~lip & ~inside_ & self.floor; self.img[under] *= 0.74; return water
-
-    def crust(self, tiles, seed=881):
-        """Where water ran over the floor and dried: a skin of pale stone in soft steps, each a hair thicker than the one before."""
-        X, Y = self.X, self.Y; D = self.rounded(tiles, seed, 6.0, (7.0, 3.5)) + 0.9 * (N.hash_(X, np.floor(Y / 2), seed + 8) - 0.5); q = D + 1.5 * (field(X, Y, 9, seed + 2) - 0.5) * 2; step = np.floor(q / 5.0); at = np.mod(q, 5.0); R_ = A("#41595b", "#4f6b69", "#5f7e78", "#73938a", "#8aa89b", "#a6bfad"); t = np.clip(0.9 + 0.55 * step, 0, 3.2) + 0.55 * (at < 1.1) * (field(X, Y, 7, seed + 4) > 0.36) - 0.5 * (at > 4.2); m = (D > 0) & self.floor & (self.shell == 1); self.img[m] = N.tones(N.fine(R_), 2 * t)[m] * self.shade[m][..., None]; e = shifted(m, 0, 1) & ~m & self.floor; self.img[e] *= 0.80; return m
+        X, Y = self.X, self.Y; D = N.inside(tiles, X, Y, seed, 4.8, (4.8, 2.4)); D = np.where(cv2.morphologyEx((D > 0).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0, D, np.minimum(D, -0.5)); hole = (D > 0) & self.floor; base = self.img.copy()
+        b1 = hole & ~shifted(hole, 0, 1); b2 = hole & ~b1 & ~shifted(hole, 0, 2); b3 = hole & ~b1 & ~b2 & ~shifted(hole, 0, 3); b4 = hole & ~b1 & ~b2 & ~b3 & ~shifted(hole, 0, 4); side = hole & ~shifted(hole, 1, 0) & ~b1 & ~b2 & ~b3; water = hole & ~b1 & ~b2 & ~b3 & ~side
+        own, e, px, py = scales(X + 2.4 * (field(X, Y, 14, seed + 3) - 0.5) * 2, (Y + 2.4 * (field(X, Y, 14, seed + 4) - 0.5) * 2) * 1.12, size, seed + 5); depth = cv2.distanceTransform(water.astype(np.uint8), cv2.DIST_L2, 5) - 0.5; rim = water & (e < 0.9) & (depth > 2.2); near = np.minimum(depth, np.where(water, e, 0) + 0.8)
+        a = 4.3 - (2.9 + 1.3 * (own - 0.5)) * np.clip(near / 6.5, 0, 1) ** 0.8; self.img[water] = N.tones(C.POOL, a)[water]; self.img[rim] = N.tones(C.POOL, np.full(X.shape, 4.0))[rim] * 0.80 + np.array([190, 208, 178], F) * 0.20; under = shifted(rim, 0, 1) & water & ~rim; self.img[under] *= 0.84
+        r_ = A("#1c3034", "#294448", "#3a5a5c", "#567a78"); self.img[b1] = r_[3]; self.img[b2] = r_[1]; self.img[b3] = r_[0]; self.img[side] = r_[1]; self.img[b4 & water] = N.tones(C.POOL, np.full(X.shape, 1.0))[b4 & water] * 0.9
+        skin = (D <= 0.2) & (D > -3.4 * N.smooth(0.42, 0.66, field(X, Y, 9, seed + 7)) - 0.9) & self.floor & ~hole & (field(X, Y, 11, seed + 8) > 0.36); self.img[skin] = N.tones(C.DRIP, 2.7 + 1.3 * (D[...] > -1.2) + 0.9 * (field(X, Y, 3, seed + 9) - 0.5))[skin]; lit = ~hole & self.floor & ~skin & (shifted(hole, 0, 1) | shifted(hole, 1, 0)); self.img[lit] = self.img[lit] * 1.22
+        stain = (D <= -1) & (D > -13) & self.floor & ~skin & (N.hash_(X, Y, seed + 11) < 0.34 * np.clip(1 + D / 13, 0, 1) ** 1.5); self.img[stain] = self.img[stain] * 0.70 + np.array([150, 178, 160], F) * 0.30
+        self.water, self.pan_near, self.pan_D = water, near, D; return water
 
     def faces(self, k=None):
         """The blocks whose front shows, from the north to the south."""
@@ -182,9 +185,43 @@ class Shells(Land):
                 if u < 0.25:
                     for (dx, up) in ((-2, 3), (2, 4), (0, 6)): b = int(Y - up * np.sin(np.pi * u / 0.25)); 0 <= b < v.H and v.out.__setitem__((b, X + dx), np.array([236, 255, 250], F))
 
-    def curtain(self, tx, ty, n=1, seed=0, full=0.5):
-        """Folds of stone down the front of a wall, over so many blocks."""
-        s = C.flow(n, seed, 16, full); y = (ty + 1) * 16; self.items.append([y - 0.5, len(self.items), s, tx * 16, y, False, False, (tx * 16 + n * 8, y + 4)])
+    def veined(self, seed=901, most=0.50):
+        """
+        Joints filled with the pale stone that dripping water leaves (the owner, of folds of stone hung down the walls: "not it right now"): it is the game's own wall, stone for stone, but in stretches of it the dark joints between the stones have grown shut and are pale, as the rims between the pans are; where they have, a little of it has run out over the floor.
+        """
+        X, Y = self.X, self.Y; g = self.game; joint = self.wall & (self.shell == 1) & (np.abs(g - np.array([19, 34, 37], F)).sum(2) < 4); k = field(X, Y * 1.3, 40, seed) * 0.72 + field(X, Y, 15, seed + 1) * 0.28; m = joint & self.face & (k > most); e = np.clip((k - most) / 0.05, 0, 1); t = 1.5 + 1.7 * e + 0.9 * (field(X, Y, 3.4, seed + 2) - 0.5) * 2 + 0.7 * (joint & ~shifted(joint, 1, 1)); self.img[m] = N.tones(C.DRIP, np.clip(t, 1, 5))[m]; low = shifted(m, 0, 1) & ~joint & self.face; self.img[low] *= 0.82
+        foot = shifted(self.face, 0, 1) & self.floor; run = np.zeros_like(foot)
+        for d in range(4): run |= shifted(foot, 0, d) & self.floor & (field(X, Y * 0 + 50, 5.5, seed + 4) * (k > most - 0.01) > 0.50 + 0.07 * d)
+        self.img[run] = N.tones(C.DRIP, 2.5 + 0.9 * (field(X, Y, 3, seed + 5) - 0.5) * 2)[run]; self.vein = k > most
+
+    def fossil(self, x, y, r, kind="bronze", seed=0, cover=0.25, opal=0.0, wall=False, turns=2.4, grow=2.3, ribs=15):
+        """
+        A shell in the stone (the owner, of shells that stood up out of the floor: "I want them to be 'in the ground' more - as in - in the stone!"): a low relief, its highest place level with the rock round it, so that one walks over it. The rock's edge shades it where that edge looks away from the light and is lit where it looks to it; some of it is covered by rock still (`cover`),
+        by a broken edge. In the front of a wall (`wall`) it is cut off where the block ends.
+        """
+        m_, x0, y0 = int(r + 7), int(x), int(y); q = (slice(max(0, y0 - m_), min(self.H, y0 + m_ + 1)), slice(max(0, x0 - m_), min(self.W, x0 + m_ + 1))); X, Y = self.X[q], self.Y[q]; hh, ww = X.shape; n = 4; yy, xx = np.mgrid[0:hh * n, 0:ww * n].astype(F); U, V_ = (xx + 0.5) / n + X[0, 0] - x, (yy + 0.5) / n + Y[0, 0] - y
+        if r < 7.6: turns, ribs = min(turns, 1.9), 11
+        hand = 1 if h(seed, 1, 981) < 0.5 else -1; ph = 6.2832 * h(seed, 2, 981); b = np.log(grow) / 6.2832; end = 6.2832 * turns; fat = (1 - 1 / grow) / (1 + 1 / grow) * 1.02; a0 = r / (np.exp(b * end) * (1 + fat)); rr = np.hypot(U, V_); a = np.mod(np.arctan2(V_, U) * hand + ph, 6.2832); H = np.zeros(U.shape, F); TH, Q, best = np.zeros(U.shape, F), np.zeros(U.shape, F), np.full(U.shape, 9.0, F)
+        for k in range(int(turns) + 1):
+            th = a + 6.2832 * k; ok = th <= end; R = a0 * np.exp(b * th); T = fat * R; o = (rr - R) / T; m = ok & (np.abs(o) < np.abs(best)); best = np.where(m, o, best); TH = np.where(m, th, TH); Q = np.where(m, T, Q)
+        inside_ = np.abs(best) < 1; rib = np.cos(TH * ribs / 6.2832 + 1.1 * (best + 0.3) ** 2); H = np.where(inside_, np.sqrt(np.clip(1 - best ** 2, 0, 1)) * Q * 0.62 * (1 + 0.10 * rib * np.clip(Q / 2.2, 0, 1)), 0); gx, gy = np.gradient(H, axis=1) * n, np.gradient(H, axis=0) * n; L = np.sqrt(gx ** 2 + gy ** 2 + 1); sun = np.array([-0.52, -0.40, 0.76]); lit = (-gx * sun[0] - gy * sun[1] + sun[2]) / L
+        tone = 0.9 + 3.9 * np.clip(lit, 0, 1) + np.where(rib > 0.25, 0.35, np.where(rib < -0.45, -0.55, 0)) * np.clip(Q / 1.7, 0, 1) - (2.4 if r < 12 else 1.8) * np.clip((np.abs(best) - 0.66) / 0.34, 0, 1); down = lambda f: f.reshape(hh, n, ww, n).mean((1, 3)); M = down(inside_.astype(F)) > 0.5; t = down(np.where(inside_, tone, 0).astype(F)) / np.maximum(down(inside_.astype(F)), 0.2); th_ = down(TH)
+        # what is covered still, by a broken edge
+        w = 6.2832 * h(seed, 3, 981); u, v = X + 0.5 - x, Y + 0.5 - y; cov = u * np.cos(w) + v * np.sin(w) - r * (1 - 2 * cover) + 0.22 * r * 2 * (field(X + 17 * seed, Y, max(4.0, r * 0.5), 982) - 0.5) + 1.2 * (N.hash_(np.floor((X + Y) / 3), np.floor((X - Y) / 3), 983) - 0.5) > 0; cov |= (field(X + 31 * seed, Y + 9, max(4.0, r * 0.45), 984) > 0.80)
+        where = (self.face if wall else self.floor)[q]; if_, M = M & where, M & where & ~cov
+        if M.sum() < 6: return
+        img = self.img[q]; r_ = FOSSIL[kind]; c = N.tones(r_, np.clip(t, 0.6, 6)); sh = np.zeros(M.shape, F)
+        if opal > 0:
+            cell = np.floor(th_ * ribs / 6.2832 + 0.5); own = C.h_(cell, 985 + seed); g = field(X * 0.8 + 50 + 7 * seed, Y * 0.8 + 50, max(3.4, r * 0.42), 986 + seed); o = M & (g > 1.02 - opal * 0.75); k = np.where(own < 0.45, 0, np.where(own < 0.80, 1, 2)); s = np.stack([N.tones(np.asarray(z), np.clip(t - 0.95 + 0.8 * (own - 0.5), 0, 6)) for z in C.OPAL]); pick_ = np.take_along_axis(s, k[None, ..., None], 0)[0]; c = np.where(o[..., None], pick_, c); sh = np.where(o, 0.30, 0.0)
+        ring = cv2.dilate(M.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; ring &= ~M & where; nw = ring & (shifted(M, -1, -1) | shifted(M, 0, -1) | shifted(M, -1, 0)); se = ring & ~nw; img[se] = np.minimum(255, img[se] * 1.24); img[nw] = img[nw] * 0.62; img[M] = c[M]; over = M & (shifted(~M & where, 1, 1) | shifted(~M & where, 0, 1)); img[over] = img[over] * 0.66
+        if not hasattr(self, "shine"): self.shine = np.zeros((self.H, self.W), F)
+        self.shine[q] = np.maximum(self.shine[q], np.where(M, sh, 0))
+        if not wall:                                                               # hairs in the rock, that run out from it
+            for i in range(3):
+                a_, px, py = 6.2832 * h(seed, 10 + i, 987), x, y; dx, dy = np.cos(a_), np.sin(a_); px, py = x + dx * (r + 1), y + dy * (r + 1)
+                for j in range(int(4 + r * 0.7 * h(seed, 20 + i, 987))):
+                    px, py = px + dx + 0.7 * (h(seed * 31 + i, j, 988) - 0.5), py + dy + 0.7 * (h(seed * 31 + i, j, 989) - 0.5); A_, B = int(py), int(px)
+                    if 0 <= A_ < self.H and 0 <= B < self.W and self.floor[A_, B]: self.img[A_, B] *= 0.70
 
     def print_(self, name, x, y, flip=False, tone=1.0):
         """What is pressed into a leaf of slate: its line lighter than the stone, and under it a line of shade."""
@@ -199,76 +236,65 @@ class Shells(Land):
 # ------------------------------------------------------------------------------------------------------------ the three
 
 class Rimstone(Shells):
-    """Where dripping water built: the oldest dripstone of all in the middle of its pans, dripstone and cups of pearls about them, folds of stone down the walls."""
-    SEEN = (8, 30); AMBIENT = (0.60, 0.66, 0.72); T = 2.0
+    """Ordinary hollows in rimstone: small pools here and there, level with the floor, dripstone and cups of pearls by handfuls near the walls, ferns where it drips, the joints of the wall grown shut in stretches. Nothing in the middle."""
+    SEEN = (8, 30); AMBIENT = (0.62, 0.67, 0.70); T = 2.0; RARE = False
+    POOLS = ((4.6, 15.6, 2.2, 1.5), (6.4, 16.4, 1.5, 1.3), (12.6, 16.8, 1.7, 1.2), (13.4, 15.6, 1.2, 1.1), (21.6, 14.4, 1.7, 1.1), (20.6, 15.6, 1.2, 1.1), (16.2, 25.4, 2.3, 1.5), (17.9, 26.4, 1.7, 1.3), (23.6, 26.2, 1.4, 1.1), (24.6, 25.2, 1.1, 1.1), (5.4, 29.0, 2.0, 1.5), (4.4, 30.4, 1.6, 1.2), (12.4, 21.9, 1.6, 1.2), (11.6, 21.0, 1.1, 1.0))
 
     def __init__(self):
-        super().__init__(); ty, tx = self.ty, self.tx; n = lambda size, q: field(tx + 20.0, ty + 20.0, size, q) - 0.5; blob = lambda x, y, a, b: ((tx + 0.5 - x) / a) ** 2 + ((ty + 0.5 - y) / b) ** 2 < 1
-        pool = (blob(14.6, 25.0, 6.4, 4.3) | blob(19.4, 27.2, 3.6, 2.5) | blob(9.6, 23.2, 3.2, 2.2) | blob(12.2, 20.6, 2.0, 1.9)) & self.floor_t; near = cv2.distanceTransform((~pool).astype(np.uint8), cv2.DIST_L2, 5)
-        self.crust((near < 2.2 + 3.0 * n(3.0, 899)) & self.floor_t | blob(5.0, 13.0, 2.4, 1.6) & self.floor_t); self.pans(pool, order=lambda u, v: -np.hypot(u - 236, (v / 1.12 - 396) * 1.15) / 40.0); D = self.pan_D
-        # the oldest of all, and what stands about it
-        self.stand(C.elder(0), 236, 424, 24, 36)
-        for (r, h_, sd, x, y, tw) in ((5.0, 22, 3, 84, 334, (5.0, 1.6, 3.4, 11)), (4.6, 14, 6, 66, 344, None), (3.4, 8, 7, 100, 346, None), (5.4, 20, 0, 378, 356, None), (4.4, 13, 1, 394, 366, None), (3.6, 9, 2, 364, 366, None), (5.2, 18, 8, 126, 486, None), (3.6, 9, 9, 142, 494, None), (6.0, 12, 4, 330, 486, None), (3.4, 8, 2, 316, 494, None), (4.4, 13, 5, 74, 208, None), (3.4, 8, 7, 60, 214, None), (4.2, 12, 1, 318, 562, None), (4.4, 12, 9, 300, 436, None), (3.4, 9, 2, 176, 386, None)):
-            s = C.drip(sd, r, h_, 5, 1.0, tw); self.stand(self.wade(s, x, y) if D[y - 3, x] > 2 else s, x, y, r + 3, 7)
-        for (k, x, y) in ((0, 330, 330), (1, 92, 414), (2, 78, 404), (0, 282, 504), (3, 90, 222), (2, 402, 442), (3, 344, 338)):
-            s = C.nest(k, (6.2, 6.8, 5.0, 5.6)[k], (4, 6, 3, 1)[k]); self.stand(s, x, y, 9, 8, s.glow, (2.0, (0.62, 0.74, 0.70), 0.50))
-        # folds of stone down the walls: over the pans most of all
-        F_ = self.faces(1); used = set()
-        for (x, y) in F_:
-            if (x, y) in used or not 10 < y < 34: continue
-            run = 1
-            while (x + run, y) in F_ and (x + run, y) not in used and run < 3: run += 1
-            if h(x, y, 915) < 0.62: m = 1 + int(h(x, y, 912) * run); self.curtain(x, y, m, x * 7 + y); used |= {(x + i, y) for i in range(m + 1)}
-        ok = lambda x, y: D[int(y), int(x)] < -7
-        self.strew(lambda i: C.dripfern(i, 0.9 + 0.2 * h(i, 1, 913)), [(150, 300), (164, 292), (274, 302), (290, 308), (408, 384), (398, 394), (112, 372), (100, 364), (254, 504), (240, 510), (176, 498), (98, 204), (330, 560), (384, 430), (66, 364), (350, 470)], 913, near=1)
-        self.fall = [(196, 388), (282, 384), (318, 428), (160, 372), (238, 470), (214, 340), (344, 440), (258, 350)]
-        for (x, y, r, a) in ((236, 392, 8.5, 0.42), (310, 436, 5.4, 0.32), (160, 376, 5.4, 0.34), (204, 336, 4.0, 0.24)): self.light(x, y, r, (0.36, 0.82, 0.82), a)
+        super().__init__(); ty, tx = self.ty, self.tx; T_ = np.zeros((self.th, self.tw), bool)
+        for (cx, cy, rx, ry) in self.POOLS: T_ |= ((tx + 0.5 - cx) / rx) ** 2 + ((ty + 0.5 - cy) / ry) ** 2 < 1
+        if self.RARE: T_ &= ~((tx > 12) & (tx < 24) & (ty > 21) & (ty < 28))
+        T_ = V.whole(T_ & self.floor_t & (self.shell_t == 1), 1) & self.floor_t; self.pools(T_); self.veined(901, 0.44); D = self.pan_D; drip = lambda q: C.drip(*q)
+        put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] and D[int(y) - 2, int(x)] < -1 else None
+        for (q, x, y) in (((3, 5.0, 22, 4, 1.0, (5.0, 1.6, 3.4, 11)), 44, 220), ((7, 3.4, 8), 60, 226), ((0, 5.4, 20), 222, 230), ((1, 4.4, 13), 206, 238), ((2, 3.6, 9), 236, 238), ((8, 5.2, 18), 394, 372), ((9, 3.6, 9), 380, 380), ((5, 4.4, 12), 404, 384), ((4, 6.0, 12, 6, 1.0, None, 0.5), 50, 446), ((6, 4.6, 14), 64, 436), ((2, 3.4, 8), 40, 456), ((0, 5.0, 17), 306, 476), ((7, 3.4, 8), 292, 482), ((1, 4.6, 14), 318, 220), ((9, 3.6, 9), 332, 228), ((8, 4.8, 16), 168, 366), ((2, 3.6, 9), 182, 374), ((5, 4.6, 14), 150, 500), ((7, 3.4, 8), 136, 506), ((3, 4.4, 15), 262, 344)): put(drip(q), x, y, q[1] + 3, 7)
+        for (k, x, y) in ((1, 118, 216), (2, 132, 224), (0, 384, 238), (2, 214, 450), (0, 228, 458), (3, 414, 430), (0, 120, 446), (2, 108, 454), (3, 262, 318), (0, 60, 322)): s = C.nest(k, (6.2, 6.8, 5.0, 5.6)[k], (4, 6, 3, 1)[k]); put(s, x, y, 9, 8, (2.0, (0.62, 0.74, 0.70), 0.46))
+        self.strew(lambda i: C.dripfern(i, 0.9 + 0.2 * h(i, 1, 913)), [(28, 270), (100, 296), (112, 302), (182, 302), (242, 292), (300, 262), (384, 254), (396, 262), (224, 432), (238, 436), (312, 440), (366, 442), (376, 452), (108, 500), (56, 510), (124, 480), (202, 352), (216, 360), (408, 324), (340, 330), (172, 446), (276, 380), (84, 216), (410, 212)], 913, near=1)
+        self.fall = [(74, 256), (208, 268), (344, 232), (262, 408), (390, 416), (84, 468), (166, 512), (196, 344), (288, 422)]
+        for i, (cx, cy, rx, ry) in enumerate(self.POOLS):
+            if T_[min(self.th - 1, int(cy)), int(cx)]: self.light(cx * 16, cy * 16, 2.6 + 0.9 * rx, (0.36, 0.80, 0.80), 0.42)
 
-    def wade(self, s, x, y):
-        """Dripstone that stands in a pan: the lowest of it under water, wet above that, and a line of light where they meet."""
-        o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; ys, xs = np.nonzero(s.on); yy = np.mgrid[0:s.on.shape[0], 0:s.on.shape[1]][0]; foot = np.where(o.on, yy, -99).max(0); d = foot[None] - yy; o.on &= d >= 1; q = o.on & (d < 3); o.rgb[q] = o.rgb[q] * 0.40 + np.array([120, 214, 206], F) * 0.60; q = o.on & (d >= 3) & (d < 5); o.rgb[q] *= 0.72; return o
-
-    def things(self, t): return [self.digging(318, 320, "North", 4, "copper")]
-    def carried(self): return [(318, 312, 7.0, (0.78, 0.68, 0.56), 0.62)]
+    def things(self, t): return [self.digging(326, 398, "North", 4, "copper")]
+    def carried(self): return [(326, 390, 7.0, (0.78, 0.68, 0.56), 0.62)]
     def air(self, v):
         self.drops(v, self.fall)
         g = (N.hash_(np.floor((self.xx[v.q] + 6 * np.sin(v.t * 0.5)) / 9), self.yy[v.q], 921) > 0.93) & self.water[v.q] & (np.mod(self.xx[v.q] + (N.hash_(0 * self.yy[v.q], self.yy[v.q], 922) * 40).astype(int), 19) < 3) & (self.pan_near[v.q] > 1.5); v.out[g] = v.out[g] * 0.45 + np.array([214, 250, 244], F) * 0.55
 
 
+# a fossil's tones: the first are the slate it lies in
+FOSSIL = dict(bronze=A("#1c2433", "#3c3338", "#5e463c", "#856542", "#ae8a50", "#d3b474", "#f0dda8"), chalk=A("#1c2433", "#3a4557", "#5b687a", "#808e9b", "#a6b1b6", "#cad0cc", "#ebece0"))
+
+
 class Slate(Shells):
-    """What a sea left between leaves of stone: its shells, turned to bronze and chalk and opal, one of them as broad as five blocks; what lived in it, pressed flat; and a fern rolled up like the shells, that was thought to be only a print."""
-    SEEN = (42, 30); AMBIENT = (0.62, 0.66, 0.74); T = 2.0; GREAT = (226, 950)
+    """Ordinary hollows in slate: shells half in the ground by handfuls as a tide left them, prints of what lived there, leaves of slate that lean, a fern rolled up like the shells, a snail that carries a light. Nothing in the middle; one larger shell at the foot of a wall."""
+    SEEN = (40, 30); AMBIENT = (0.64, 0.67, 0.74); T = 2.0; BIG = (366, 746)
 
     def __init__(self):
-        super().__init__(); ty, tx = self.ty, self.tx; X, Y = self.X, self.Y; gx, gy = self.GREAT
-        # the floor is broken where the great one came up through it: cracks that run out from it, and leaves of slate pushed up, no two alike, nearer to it and farther
-        d = np.hypot(X - gx, (Y - gy + 34) * 1.02); a = np.arctan2(Y - gy + 34, X - gx); m = self.floor & (d < 52); self.img[m] *= (1 - 0.42 * np.clip((52 - d) / 14, 0, 1))[m][:, None]; way = a + 0.10 * np.sin(d * 0.20 + 3) + 0.05 * np.sin(d * 0.47); spoke = np.floor((way + np.pi) / 6.2832 * 17); off = np.abs(np.mod((way + np.pi) / 6.2832 * 17, 1) - 0.5) * d * 6.2832 / 17; long = 54 + 34 * N.hash_(spoke, 5, 944); m = self.floor & (off < 0.75) & (d > 36) & (d < long) & (N.hash_(spoke, 7, 944) < 0.8); self.img[m] *= 0.56; e = shifted(m, 1, 1) & ~m & self.floor; self.img[e] *= 1.16
-        for i in range(34):
-            a = 6.2832 * (i * 0.382 % 1.0) + 0.3 * (h(i, 1, 931) - 0.5); q = h(i, 2, 931); dd = 40 + 26 * q ** 1.6; x, y = gx + np.cos(a) * dd, gy - 34 + np.sin(a) * dd * 0.98; self.leafed(x, y, a + 0.9 * (h(i, 4, 931) - 0.5), (11.5 - 6.5 * q) * (0.75 + 0.5 * h(i, 3, 931)), i)
-        for (name, x, y, f) in (("fern", 112, 884, 0), ("fish", 330, 872, 0), ("three", 352, 948, 0), ("coil", 128, 966, 0), ("leaf", 300, 796, 0), ("fern2", 372, 910, 1), ("fish", 150, 1006, 1), ("leaf", 86, 938, 1), ("coil", 268, 1016, 0), ("fern", 214, 826, 1), ("three", 100, 806, 0), ("fern2", 306, 992, 0), ("coil", 396, 870, 0)): self.print_(name, x, y, f)
-        great = C.coil(5, 36.0, C.SHELL, 3.2, 0.22, 26, 0.84, 0.55, 2.1, 0.8, 0.8); self.stand(great, gx, gy, 42, 66)
-        put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
-        # shells about it, by handfuls, the small ones as they were left by a tide
-        for (k, x, y) in ((0, 134, 916), (3, 148, 926), (1, 122, 930), (2, 318, 904), (0, 334, 914), (3, 306, 918), (4, 176, 1020), (3, 192, 1026), (1, 338, 1000), (0, 324, 1012), (3, 84, 862), (2, 96, 872), (1, 236, 806), (3, 250, 812), (4, 384, 938), (3, 370, 772), (0, 384, 782)):
-            s = (C.coil(0), C.coil(1, 7.0, C.PALE, 2.1), C.coil(2, 8.6, C.SHELL, opal=0.8), C.coil(3, 5.6, C.SHELL, 1.9, 0.9), C.coil(4, 8.0, C.PALE, opal=1.3))[k]; put(s, x, y, 8, 7, (1.6, (0.62, 0.66, 0.78), 0.35) if k in (2, 4) else None)
-        # leaves of slate that stand on edge, all leaning one way
-        for (q, x, y) in (((0, 9, 3.6, 15, 0.30, 0.45), 74, 906), ((2, 11, 3.6, 11, 0.30, 0.30), 88, 916), ((3, 8, 4.0, 17, 0.25, 0.60), 352, 836), ((5, 7, 3.4, 9, 0.35, 0.50), 368, 844), ((0, 8, 3.4, 12, 0.30, 0.50), 270, 780), ((7, 10, 3.6, 13, 0.30, 0.40), 124, 1034), ((5, 7, 3.4, 9, 0.35, 0.45), 140, 1040), ((8, 9, 3.6, 14, 0.30, 0.50), 396, 1000), ((2, 10, 3.6, 10, 0.30, 0.35), 384, 1008)): put(C.slab(*q), x, y, 10, 7)
-        # the fern
-        self.strew(lambda i: C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6)), [(148, 852), (162, 858), (138, 862), (62, 962), (74, 970), (308, 1034), (292, 1040), (300, 850), (384, 884), (398, 894), (212, 780), (226, 786), (106, 1000), (66, 838)], 933, near=1)
-        for (x, y, k) in ((176, 878, 0), (300, 944, 1), (92, 774, 0), (356, 1032, 1), (400, 822, 0)):
-            s = C.lampsnail(k); s = flipped(s) if x > 280 else s
-            if not hasattr(s, "glow") or s.glow is None: s.glow = flipped(C.lampsnail(k).glow)
-            put(s, x, y, 9, 6, (5.0, (0.98, 0.68, 0.34), 0.72))
-        # what is in the wall itself
+        super().__init__(); X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
+        for (name, x, y, f) in (("fern", 208, 716, 0), ("fish", 296, 806, 0), ("three", 92, 706, 0), ("coil", 372, 800, 0), ("leaf", 246, 768, 0), ("fern2", 150, 860, 1), ("fish", 90, 1000, 1), ("leaf", 192, 940, 1), ("coil", 52, 938, 0), ("fern", 330, 966, 1), ("three", 236, 858, 0), ("fern2", 398, 1000, 0), ("leaf", 322, 712, 0), ("fish", 146, 978, 0)): self.print_(name, x, y, f)
+        bx, by = self.BIG; self.fossil(bx, by, 25, "bronze", 5, 0.30, 0.72, False, 2.9, 2.1, 30)
+        for (k, x, y) in ((0, 226, 802), (4, 246, 810), (1, 206, 814), (2, 296, 734), (4, 316, 746), (0, 56, 716), (4, 76, 728), (1, 100, 742), (3, 172, 900), (0, 194, 908), (4, 156, 916), (0, 72, 964), (1, 52, 978), (4, 92, 982), (2, 372, 1006), (4, 394, 1012), (0, 312, 942), (4, 294, 952), (1, 186, 736), (4, 376, 826), (0, 140, 846), (3, 334, 1026)):
+            self.fossil(x, y, (9.4, 8.6, 9.8, 9.0, 7.2)[k] * (0.94 + 0.2 * h(x, y, 971)), ("bronze", "chalk", "bronze", "chalk", "bronze")[k], x * 3 + y, 0.12 + 0.30 * h(x, y, 972), (0, 0, 0.8, 1.3, 0)[k])
+        for (q, x, y) in (((0, 9, 3.6, 15, 0.30, 0.45), 268, 716), ((2, 11, 3.6, 11, 0.30, 0.30), 284, 724), ((3, 8, 4.0, 17, 0.25, 0.60), 140, 936), ((5, 7, 3.4, 9, 0.35, 0.50), 154, 944), ((0, 8, 3.4, 12, 0.30, 0.50), 394, 938), ((7, 10, 3.6, 13, 0.30, 0.40), 42, 912), ((5, 7, 3.4, 9, 0.35, 0.45), 56, 920), ((8, 9, 3.6, 14, 0.30, 0.50), 196, 838), ((2, 10, 3.6, 10, 0.30, 0.35), 404, 780), ((0, 8, 3.6, 14, 0.30, 0.50), 392, 772)): put(C.slab(*q), x, y, 10, 7)
+        self.strew(lambda i: C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6)), [(206, 772), (220, 778), (196, 782), (340, 806), (354, 812), (112, 872), (126, 878), (212, 966), (224, 972), (200, 978), (60, 1012), (348, 1002), (336, 1008), (402, 722), (48, 700), (118, 954), (292, 780), (170, 1002)], 933, near=1)
+        for (x, y, k) in ((258, 836, 0), (110, 916, 1), (348, 700, 0), (380, 962, 1), (84, 768, 0)):
+            s = C.lampsnail(k); g = s.glow
+            if x > 280: s, g = flipped(s), flipped(g)
+            s.glow = g; put(s, x, y, 9, 6, (5.0, (0.98, 0.68, 0.34), 0.72))
         for (x, y) in self.faces(2):
-            if 46 < y < 66 and h(x, y, 935) < 0.20: self.inwall(C.coil(int(20 * h(x, y, 936)), 5.6, C.SHELL if h(x, y, 937) < 0.6 else C.PALE, 1.9, 0.95, 11), x * 16 + 8, y * 16 + 13)
-        for (x, y, r, c, a) in ((gx - 16, gy - 44, 7.5, (0.50, 0.66, 0.90), 0.42), (gx + 34, gy - 16, 5.0, (0.86, 0.56, 0.84), 0.34), (gx - 36, gy - 4, 5.0, (0.44, 0.84, 0.78), 0.32), (200, 768, 5.0, (0.60, 0.62, 0.72), 0.40)): self.light(x, y, r, c, a)
+            if 40 < y < 65 and h(x, y, 935) < 0.24: self.fossil(x * 16 + 4 + 9 * h(x, y, 936), y * 16 + 6 + 5 * h(x, y, 934), 5.4 + 3.4 * h(x, y, 938), "bronze" if h(x, y, 937) < 0.6 else "chalk", x * 7 + y, 0.05, 0.9 if h(x, y, 939) < 0.2 else 0.0, True)
+        self.light(bx - 6, by - 10, 5.0, (0.60, 0.70, 0.92), 0.42)
+        for (x, y) in ((230, 730), (330, 780), (120, 890), (70, 710), (330, 980)): self.light(x, y, 6.0, (0.56, 0.60, 0.70), 0.26)
+
+    def bed(self, x, y, wide, deep, seed, chips=4):
+        """How a thing sits in the slate: a line of dark where it goes into the floor, and the floor broken a little round it, a few thin pieces lifted."""
+        X, Y = self.X, self.Y; q = (slice(max(0, int(y - 3 * deep - 8)), int(y + deep + 10)), slice(max(0, int(x - wide - 14)), int(x + wide + 15))); u, v = (X[q] - x) / wide, (Y[q] - y + deep * 0.6) / deep; d = np.hypot(u, v); m = self.floor[q] & (d < 1.12 + 0.5 * (field(X[q] + seed, Y[q], 4, 972) - 0.5)); self.img[q][m] *= 0.70
+        for i in range(chips): a = 6.2832 * (i + 0.6 * h(i, seed, 973)) / chips + 0.3; dd = 1.05 + 0.35 * h(i, seed, 974); self.leafed(x + np.cos(a) * wide * dd, y - deep * 0.6 + np.sin(a) * deep * dd * 1.15, a, (3.0 if wide < 12 else 5.0) + (2.0 if wide < 12 else 4.5) * h(i, seed, 975), seed * 7 + i)
 
     def leafed(self, x, y, way, r, seed):
         """A leaf of slate lifted out of the floor: broken off by four or five cuts, its broad side a tone lighter than the floor, a line of light where an edge looks up to it, two thin layers to be seen at its lower edge, and its own shade under it."""
         X, Y = self.X, self.Y; q = (slice(max(0, int(y - 20)), int(y + 21)), slice(max(0, int(x - 20)), int(x + 21))); u, v = X[q] - x, Y[q] - y; m = self.floor[q].copy(); n = 4 + int(2 * h(seed, 9, 941))
         for k in range(n): a = way + 6.2832 * (k + 0.45 * (h(seed, k, 942) - 0.5)) / n; m &= u * np.cos(a) + v * np.sin(a) < r * (0.62 + 0.50 * h(seed, k, 943))
-        if m.sum() < 14: return
+        if m.sum() < 8: return
         r_ = FLOORS["slate"][0]; img = self.img[q]; under = shifted(m, 0, 1) & ~m & self.floor[q]; under2 = shifted(m, 0, 2) & ~m & ~under & self.floor[q]; sh = (shifted(m, 1, 3) | shifted(m, 2, 3) | shifted(m, 1, 2)) & ~m & ~under & ~under2 & self.floor[q]; img[sh] *= 0.60
         t = 3.2 + 1.1 * (h(seed, 4, 941) - 0.35) + 0.9 * (m & ~shifted(m, 1, 1)) - 0.5 * (m & ~shifted(m, -1, 0)) - 0.9 * (np.abs(field(X[q] + 13 * seed, Y[q], 6, 945) - 0.5) < 0.03); img[m] = N.tones(N.fine(r_), 2 * np.clip(t, 0, 4))[m]; img[under] = r_[1]; img[under2] = r_[0] * 0.72
 
@@ -276,45 +302,110 @@ class Slate(Shells):
         """Something that sits in the face of a wall, half out of it."""
         o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb * 0.82; self.items.append([(int(y) // 16 + 1) * 16 - 0.4, len(self.items), o, int(x), int(y), False, False, (int(x), (int(y) // 16 + 1) * 16 + 4)])
 
-    def things(self, t): return [self.digging(336, 846, "North", 4, "bronze")]
-    def carried(self): return [(336, 838, 7.0, (0.78, 0.68, 0.56), 0.62)]
-    def air(self, v): motes(v, 26, 943, (40, 760, 420, 1050), (90, 96, 120), 5.0, 6.0, 0.8)
+    def paint(self, v): v.glow = np.maximum(v.glow, self.shine[v.q])
+    def things(self, t): return [self.digging(252, 700, "North", 4, "bronze")]
+    def carried(self): return [(252, 692, 7.0, (0.78, 0.68, 0.56), 0.62)]
+    def air(self, v): motes(v, 26, 943, (40, 680, 420, 1030), (90, 96, 120), 5.0, 6.0, 0.8)
+
+
+class Stonewood(Slate):
+    """A rare hollow in slate: trees that turned to stone before there was anybody to see it. Some stand to their boughs, and have leaves of opal; some broke off, ring in ring in all the colours stone can take; some lie as they fell, in lengths, for stone breaks clean across."""
+    STAGE, ALL, SEEN, T = "stonewood", 2, (1, 22), 2.0; AMBIENT = (0.62, 0.66, 0.74)
+
+    def __init__(self):
+        Shells.__init__(self); self.own_ = []; X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
+        # the leaves that did come down lie in the slate, some as prints, some still bright
+        for i, (x, y) in enumerate(self.some(26, 991, (2, 5, 26, 20), lambda x, y: True, 22)): self.print_("leaf" if i % 3 else "fern2", x, y, i % 2, 0.9)
+        self.shine = np.zeros((self.H, self.W), F)
+        for (cx, cy) in ((118, 150), (300, 208), (206, 292), (70, 262)):
+            for i in range(26):
+                a, d = 6.2832 * h(i, cx, 992), 34 * h(i, cy, 993) ** 0.7; x, y = int(cx + np.cos(a) * d), int(cy + np.sin(a) * d * 0.7); rows = C.LEAVES[int(5 * h(i, cx, 994))]; r_ = np.asarray(C.OPAL[int(2.6 * h(i, cy, 995))])
+                for j, row in enumerate(rows):
+                    for k, ch in enumerate(row):
+                        if ch != "." and 0 <= y + j < self.H and 0 <= x + k < self.W and self.floor[y + j, x + k]: self.img[y + j, x + k] = r_[{"a": 3, "b": 2, "c": 1}[ch]]; self.shine[y + j, x + k] = 0.35
+        for (k, x, y) in ((0, 340, 262), (4, 356, 270), (1, 52, 116), (2, 250, 110)): self.fossil(x, y, (9.4, 8.6, 9.8, 9.0, 7.2)[k], ("bronze", "chalk", "bronze", "chalk", "bronze")[k], x * 3 + y, 0.2, (0, 0, 0.8, 1.3, 0)[k])
+        for (q, x, y, r) in (((0, 7.4, 46, 1.0, 74), 112, 158, 5.6), ((1, 6.8, 40, 0.9, 60), 304, 216, 5.4), ((3, 7.0, 44, 0.95, 66), 208, 306, 5.6), ((5, 6.2, 36, 0.8, 44), 66, 268, 4.6)): s = C.stonetree(*q); self.stand(s, x, y, 15, 12, s.glow, (r, (0.50, 0.82, 0.86), 0.62)); self.light(x, y - 40, r, (0.66, 0.60, 0.92), 0.30)
+        for (q, x, y) in (((0, 8.0, 34), 196, 142), ((1, 8.6, 50, (0.06, 0), 6, 3), 356, 186), ((2, 8.0, 9, (0, 0), 6, 0), 150, 226), ((3, 6.4, 22, (-0.1, 0), 5, 1), 262, 170), ((4, 8.4, 30, (-0.05, 0), 5, 2), 128, 312), ((5, 7.4, 8, (0, 0), 6, 0), 288, 292), ((6, 7.0, 16, (0.08, 0), 5, 1), 58, 184), ((7, 6.6, 26, (0.04, 0), 5, 2), 382, 246)): self.stand(C.stonetrunk(*q), x, y, 13, 10)
+        for (q, x, y) in (((0, 6.4, 13, 0.62), 222, 224), ((1, 6.2, 12, 0.70), 238, 235), ((3, 6.0, 9, 0.66), 252, 246), ((4, 5.6, 12, 0.62), 266, 254), ((2, 6.6, 12, 2.4), 90, 218), ((6, 6.2, 9, 2.3), 80, 228), ((7, 5.6, 10, 1.1), 326, 308), ((8, 6.4, 13, 0.8), 170, 96)): self.stand(C.stonedrum(*q), x, y, 9, 8)
+        self.strew(lambda i: C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6)), [(216, 158), (228, 164), (170, 236), (182, 242), (328, 236), (342, 240), (148, 330), (100, 290), (240, 320), (254, 326), (60, 152), (74, 158), (374, 210), (278, 118), (40, 246), (394, 280)], 933, near=1)
+        for (x, y, k) in ((158, 186, 0), (322, 290, 1)):
+            s = C.lampsnail(k); g = s.glow
+            if x > 280: s, g = flipped(s), flipped(g)
+            s.glow = g; put(s, x, y, 9, 6, (4.6, (0.98, 0.68, 0.34), 0.66))
+
+    def things(self, t): return [self.digging(276, 258, "West", 4, "bronze")]
+    def carried(self): return [(276, 250, 6.0, (0.78, 0.68, 0.56), 0.56)]
+    def air(self, v): motes(v, 60, 943, (30, 60, 420, 330), (110, 150, 168), 4.0, 8.0, 0.9)
+
+
+HUE = dict(rose=(C.ROSE, (1.0, 0.44, 0.60)), violet=(C.VIOLET, (0.66, 0.46, 1.0)), aqua=(C.AQUA, (0.30, 0.86, 0.92)), gold=(C.GOLD, (1.0, 0.70, 0.32)))
 
 
 class Deeprock(Shells):
-    """What never saw light: rock polished by its own weight, so that it mirrors what stands on it; crystals out of the floor and the walls, one colour to a neighbourhood; round stones with a hollow full of them; flowers of stone; and the great crystals."""
-    SEEN = (75, 30); AMBIENT = (0.62, 0.58, 0.66); T = 2.0; GREAT = (218, 1470)
+    """Ordinary hollows in deeprock: rock polished by its own weight, so that it mirrors what stands on it; crystals out of the floor and the walls by handfuls, one colour to a neighbourhood; round stones, some broken open; a flower of stone here and there. Nothing in the middle."""
+    SEEN = (71, 30); AMBIENT = (0.62, 0.58, 0.66); T = 2.0
+    GEMS = ((0, 5, 3.4, 18, 6.4, "rose", 66, 1262), (11, 4, 2.8, 11, 5.0, "rose", 84, 1272), (12, 5, 3.2, 15, 6.0, "rose", 262, 1244), (13, 3, 2.8, 10, 4.6, "rose", 246, 1252), (20, 5, 3.0, 14, 6.0, "rose", 330, 1352), (21, 3, 2.6, 9, 4.6, "rose", 314, 1358), (14, 6, 3.4, 17, 6.8, "rose", 116, 1336), (1, 6, 3.6, 16, 6.8, "violet", 396, 1250), (16, 4, 3.0, 12, 5.4, "violet", 380, 1258), (17, 5, 3.4, 15, 6.4, "violet", 390, 1420), (15, 3, 2.6, 9, 4.4, "violet", 376, 1428), (18, 5, 3.3, 16, 6.4, "violet", 214, 1400), (19, 4, 2.8, 11, 5.2, "violet", 230, 1408), (23, 5, 3.0, 13, 5.6, "violet", 344, 1502), (22, 5, 3.2, 15, 6.2, "aqua", 34, 1508), (24, 3, 2.6, 9, 4.6, "aqua", 50, 1516), (25, 5, 3.4, 17, 6.4, "aqua", 150, 1540), (26, 4, 2.8, 10, 5.0, "aqua", 134, 1550), (27, 4, 2.8, 11, 5.0, "aqua", 116, 1462))
+    GEODES = ((0, 7.0, "violet", 0.62, 176, 1262), (2, 5.4, "rose", 0.0, 162, 1272), (4, 7.2, "rose", 0.62, 68, 1322), (5, 5.0, "rose", 0.0, 84, 1330), (1, 6.4, "gold", 0.62, 298, 1300), (6, 5.6, "gold", 0.0, 282, 1308), (3, 8.4, "violet", 0.66, 262, 1484), (7, 5.2, "violet", 0.0, 280, 1492), (8, 5.0, "aqua", 0.0, 88, 1560), (9, 6.6, "aqua", 0.62, 72, 1552), (10, 5.4, "violet", 0.0, 352, 1246))
+    FLOWERS = ((0, 232, 1330), (1, 246, 1338), (2, 372, 1360), (1, 386, 1368), (0, 296, 1424), (1, 60, 1470), (0, 74, 1478), (2, 178, 1500), (1, 230, 1290))
+    BUGS = ((146, 1300, 0, "rose"), (330, 1452, 1, "violet"), (110, 1512, 0, "aqua"))
+    near_hue = staticmethod(lambda x, y: "aqua" if y > 88 and x < 13 else "violet" if y > 84 or x > 20 else "rose")
 
     def __init__(self):
-        super().__init__(); gx, gy = self.GREAT; X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
-        # flecks of gold in the floor, and chips of crystal where many stand
-        fleck = self.floor & (self.shell == 3) & (N.hash_(X, Y, 951) > 0.9972); self.img[fleck] = np.array([222, 168, 84], F); e = shifted(fleck, 1, 0) & ~fleck & (N.hash_(X, Y, 952) > 0.5); self.img[e] = np.array([164, 112, 66], F)
-        P, V_ = (1.0, 0.44, 0.60), (0.66, 0.46, 1.0)
-        great = C.crowned(0, C.ROSE); self.stand(great, gx, gy, 38, 26, great.glow)
-        for (sd, n, r, tall, wide, of, x, y) in ((0, 5, 3.4, 18, 6.4, 0, 120, 1392), (11, 4, 2.8, 11, 5.0, 0, 138, 1400), (12, 5, 3.2, 15, 6.0, 0, 318, 1420), (13, 3, 2.8, 10, 4.6, 0, 304, 1428), (14, 6, 3.4, 17, 6.8, 0, 306, 1536), (15, 3, 2.6, 9, 4.4, 0, 150, 1546), (1, 6, 3.6, 16, 6.8, 1, 366, 1444), (16, 4, 3.0, 12, 5.4, 1, 384, 1452), (17, 5, 3.4, 15, 6.4, 1, 372, 1518), (18, 5, 3.3, 16, 6.4, 0, 76, 1486), (19, 4, 2.8, 11, 5.2, 0, 92, 1494), (20, 5, 3.0, 14, 6.0, 0, 232, 1318), (21, 3, 2.6, 9, 4.6, 0, 248, 1324), (22, 5, 3.2, 14, 6.2, 1, 74, 1280), (23, 3, 2.6, 9, 4.6, 1, 90, 1286)):
-            s = C.gems(sd, n, r, tall, wide, (C.ROSE, C.VIOLET)[of]); put(s, x, y, wide + 3, 8, (3.0 if tall > 12 else 2.2, (P, V_)[of], 0.46))
-        for (sd, r, of, op, x, y) in ((0, 7.0, 1, 0.62, 176, 1366), (2, 5.4, 0, 0.0, 162, 1374), (4, 7.2, 0, 0.62, 108, 1564), (5, 5.0, 0, 0.0, 124, 1572), (1, 6.4, 2, 0.62, 346, 1376), (6, 5.6, 0, 0.0, 362, 1382), (3, 9.0, 1, 0.66, 262, 1580), (7, 5.2, 0, 0.0, 282, 1586), (8, 5.0, 0, 0.0, 60, 1420), (9, 6.6, 0, 0.62, 48, 1430)): put(C.geode(sd, r, (C.ROSE, C.VIOLET, C.GOLD)[of], op), x, y, r + 2, 8, (1.8, (P, V_, (1.0, 0.72, 0.36))[of], 0.34) if op else None)
-        for (k, x, y) in ((0, 186, 1572), (1, 200, 1580), (2, 172, 1582), (0, 330, 1470), (1, 346, 1480), (2, 128, 1448), (1, 112, 1454), (0, 268, 1352), (2, 284, 1360), (1, 196, 1304), (0, 62, 1524), (2, 398, 1490), (1, 106, 1316)): put(C.stoneflower(k, (0.80, 0.68, 0.88)[k], (6, 5, 7)[k], C.ROSE if x < 340 else C.VIOLET), x, y, 8, 7)
-        for (x, y, f, of) in ((158, 1424, 0, 0), (286, 1400, 1, 0), (236, 1548, 0, 0), (342, 1552, 1, 1), (96, 1406, 0, 0)): s = C.gembug((C.ROSE, C.VIOLET)[of], f); g = s.glow; s = flipped(s) if f else s; s.glow = flipped(g) if f else g; put(s, x, y, 6, 4, (1.3, (P, V_)[of], 0.30))
+        super().__init__(); X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
+        # flecks of gold in the floor, along the bands
+        there = field(X, Y * 1.2, 34, 824) > 0.52; fleck = self.floor & (self.shell == 3) & there & (N.hash_(X, Y, 951) > 0.9966); self.img[fleck] = np.array([214, 160, 84], F); e = shifted(fleck, 1, 0) & ~fleck & (N.hash_(X, Y, 952) > 0.5) & self.floor; self.img[e] = np.array([156, 106, 66], F)
+        for (sd, n, r, tall, wide, of, x, y) in self.GEMS: put(C.gems(sd, n, r, tall, wide, HUE[of][0]), x, y, wide + 3, 8, (3.2 if tall > 12 else 2.2, HUE[of][1], 0.46))
+        for (sd, r, of, op, x, y) in self.GEODES: put(C.geode(sd, r, HUE[of][0], op), x, y, r + 2, 8, (1.8, HUE[of][1], 0.32) if op else None)
+        for (k, x, y) in self.FLOWERS: put(C.stoneflower(k + int(x), (0.68, 0.56, 0.72)[k], (6, 5, 6)[k], HUE[self.near_hue(x / 16, y / 16)][0]), x, y, 8, 7)
+        for (x, y, f, of) in self.BUGS: self.bug(x, y, f, of)
+        self.others(put)
         for (x, y) in self.faces(3):
-            if 76 < y < 101 and h(x, y, 955) < 0.30:
-                of = 1 if x > 21 or (x < 9 and y < 82) else 0; s = C.wallgems(int(40 * h(x, y, 956)), (C.ROSE, C.VIOLET)[of], 4 + int(2 * h(x, y, 957)), 11 + 4 * h(x, y, 958)); Y0 = (y + 1) * 16; self.items.append([Y0 - 0.4, len(self.items), s, x * 16 + 8, Y0 - 3, False, False, (x * 16 + 8, Y0 + 4)]); self.items.append([Y0 - 0.3, len(self.items), s.glow, x * 16 + 8, Y0 - 3, True, False, None]); self.light(x * 16 + 8, Y0 + 2, 2.8, (P, V_)[of], 0.44)
-        for (x, y, r, c, a) in ((gx, gy - 26, 9.0, (1.0, 0.50, 0.62), 0.58), (gx + 4, gy + 8, 5.0, (1.0, 0.58, 0.66), 0.40), (374, 1480, 5.0, V_, 0.30), (86, 1290, 5.0, V_, 0.30)): self.light(x, y, r, c, a)
+            if self.SEEN[0] < y < self.SEEN[0] + self.SEEN[1] and h(x, y, 955) < 0.24:
+                of = self.near_hue(x, y); s = C.wallgems(int(40 * h(x, y, 956)), HUE[of][0], 4 + int(2 * h(x, y, 957)), 11 + 4 * h(x, y, 958)); Y0 = (y + 1) * 16; self.items.append([Y0 - 0.4, len(self.items), s, x * 16 + 8, Y0 - 3, False, False, (x * 16 + 8, Y0 + 4)]); self.items.append([Y0 - 0.3, len(self.items), s.glow, x * 16 + 8, Y0 - 3, True, False, None]); self.light(x * 16 + 8, Y0 + 2, 2.8, HUE[of][1], 0.44)
+
+    def others(self, put):
+        for (x, y, r, of, a) in ((90, 1280, 6.0, "rose", 0.20), (290, 1270, 6.0, "rose", 0.20), (380, 1400, 6.0, "violet", 0.22), (240, 1440, 7.0, "violet", 0.22), (90, 1520, 6.0, "aqua", 0.24)): self.light(x, y, r, HUE[of][1], a)
+
+    def bug(self, x, y, f, of):
+        s = C.gembug(HUE[of][0], f); g = s.glow; s, g = (flipped(s), flipped(g)) if f else (s, g); s.glow = g
+        if self.floor[int(y), int(x)]: self.stand(s, x, y, 6, 4, g, (1.3, HUE[of][1], 0.26))
 
     def mirrored(self, v, things=()):
         """The floor is polished: what stands on it is seen in it, faint, and fainter the higher it stands."""
         floor = (self.floor & (self.shell == 3))[v.q]
         for (s, X, Y) in [(i[2], i[3], i[4]) for i in self.items] + [(th[1], th[2], th[3]) for th in things]:
-            if X - s.ox > v.x0 + v.W or X - s.ox + s.on.shape[1] < v.x0 or Y < v.y0 - 2 or Y - s.oy > v.y0 + v.H: continue
-            a, b = np.nonzero(s.on); up = s.oy - a; A_, B = (Y + 1 + up * 0.86).astype(int) - v.y0, b - s.ox + int(X) - v.x0; k = up >= 1; ok = k & (A_ >= 0) & (A_ < v.H) & (B >= 0) & (B < v.W); A_, B, a, b, up = A_[ok], B[ok], a[ok], b[ok], up[ok]; ok = floor[A_, B]; A_, B, a, b, up = A_[ok], B[ok], a[ok], b[ok], up[ok]; z = (0.34 * np.clip(1 - up / 46.0, 0, 1))[:, None]; v.img[A_, B] = v.img[A_, B] * (1 - z) + s.rgb[a, b] * z
+            if X - s.ox > v.x0 + v.W or X - s.ox + s.on.shape[1] < v.x0 or Y < v.y0 - 2 or Y - s.oy > v.y0 + v.H or not s.on.any(): continue
+            a, b = np.nonzero(s.on); low = a.max(); up = low - a; base = int(Y) + low - s.oy; A_, B = np.round(base + 1 + up * 0.86).astype(int) - v.y0, b - s.ox + int(X) - v.x0; ok = (A_ >= 0) & (A_ < v.H) & (B >= 0) & (B < v.W); A_, B, a, b, up = A_[ok], B[ok], a[ok], b[ok], up[ok]; ok = floor[A_, B]; A_, B, a, b, up = A_[ok], B[ok], a[ok], b[ok], up[ok]; z = (0.32 * np.clip(1 - up / 46.0, 0, 1))[:, None]; v.img[A_, B] = v.img[A_, B] * (1 - z) + s.rgb[a, b] * z
 
     def paint(self, v): self.mirrored(v, self.things(v.t))
-    def things(self, t): return [self.digging(300, 1322, "East", 5, "iron")]
-    def carried(self): return [(300, 1314, 7.0, (0.78, 0.68, 0.58), 0.62)]
-    def air(self, v): motes(v, 60, 963, (40, 1260, 410, 1600), (150, 92, 118), 7.0, 6.0, 0.9)
+    def things(self, t): return [self.digging(196, 1320, "North", 4, "iron")]
+    def carried(self): return [(196, 1312, 7.0, (0.78, 0.68, 0.58), 0.60)]
+    def air(self, v): motes(v, 50, 963, (40, 1210, 410, 1570), (128, 92, 124), 6.0, 6.0, 0.8)
 
 
-PLACES = dict(rimstone=Rimstone, slate=Slate, deeprock=Deeprock)
+class Stonegarden(Deeprock):
+    """A rare hollow in deeprock: flowers of stone in beds, a colour to each, and beetles that go from one to the next as others do in a meadow; between them seeds of crystal that have just come up."""
+    STAGE, ALL, SEEN, T = "stonegarden", 3, (1, 22), 2.0
+    GEMS = ((12, 5, 3.2, 16, 6.0, "rose", 352, 78), (13, 3, 2.8, 10, 4.6, "rose", 368, 88), (18, 5, 3.3, 16, 6.4, "aqua", 44, 176), (19, 4, 2.8, 11, 5.2, "aqua", 58, 186), (17, 5, 3.4, 15, 6.4, "violet", 384, 268), (16, 4, 3.0, 12, 5.4, "violet", 370, 278))
+    GEODES = ((3, 8.0, "gold", 0.66, 236, 72), (6, 5.4, "gold", 0.0, 252, 82), (0, 7.0, "violet", 0.62, 300, 316), (7, 5.2, "violet", 0.0, 316, 322))
+    FLOWERS, BUGS = (), ((120, 246, 0, "aqua"), (152, 210, 1, "aqua"), (302, 118, 0, "rose"), (338, 176, 1, "rose"), (258, 262, 0, "violet"), (222, 150, 1, "gold"), (92, 284, 0, "aqua"))
+    near_hue = staticmethod(lambda x, y: "aqua" if x < 10 else "violet" if y > 14 else "gold" if x < 15 else "rose")
+    BEDS = (("rose", ((262, 104), (278, 98), (296, 96), (314, 100), (330, 108), (342, 120), (272, 116), (290, 112), (308, 114), (324, 124))), ("rose", ((350, 146), (358, 158), (362, 172), (344, 160), (348, 176))), ("aqua", ((64, 222), (76, 212), (92, 206), (108, 204), (124, 208), (138, 216), (80, 228), (96, 220), (112, 220), (128, 226))), ("aqua", ((62, 262), (70, 274), (82, 266), (100, 262), (114, 268), (106, 280))),
+            ("violet", ((214, 236), (230, 230), (246, 228), (264, 232), (280, 240), (224, 248), (240, 244), (258, 246), (274, 254))), ("gold", ((184, 128), (196, 118), (210, 124), (200, 134), (216, 136))), ("violet", ((300, 262), (314, 268), (328, 276), (306, 276))))
+
+    def others(self, put):
+        for (of, bed) in self.BEDS:
+            for i, (x, y) in enumerate(bed): s = C.stoneflower(i * 7 + int(x), 0.54 + 0.20 * h(i, x, 996), 5 + (h(i, y, 996) > 0.5), HUE[of][0]); put(s, x, y, 7, 6)
+            cx, cy = np.mean(bed, 0); self.light(cx, cy - 4, 4.6, HUE[of][1], 0.44)
+            for i in range(5):
+                a = 6.2832 * h(i, cx, 997); x, y = cx + np.cos(a) * 38 * h(i, cy, 998), cy + 4 + np.sin(a) * 22; 0 <= int(y) < self.H and 0 <= int(x) < self.W and not self.near(x, y, 1) and put(C.gems(60 + i, 3, 1.8, 5.5, 2.8, HUE[of][0]), x, y, 5, 4)
+
+    def things(self, t): return [(209, (sprite("sprites/explorer-North-0.*.png")), 200, 208, None, False)]
+    def carried(self): return [(200, 200, 6.4, (0.78, 0.68, 0.58), 0.56)]
+    def air(self, v): motes(v, 50, 963, (30, 60, 420, 330), (128, 92, 124), 6.0, 6.0, 0.9)
+
+
+PLACES = dict(rimstone=Rimstone, slate=Slate, deeprock=Deeprock, stonewood=Stonewood, stonegarden=Stonegarden)
 
 
 

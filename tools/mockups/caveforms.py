@@ -75,6 +75,27 @@ def elder(seed=0, tiers=((22.5, 4.0), (15.6, 11.5), (9.6, 20.0), (4.8, 28.0)), h
 POOL = ramp("#175a6a", "#1f8088", "#34a9a4", "#6cd0bc", "#b2eed6", "#eafff0", "#ffffff")
 
 
+def organ(seed=0, members=((-24, -7, 5.4, 25), (-13, -9, 6.2, 37), (-1, -10, 7.0, 49), (12, -9, 6.0, 41), (23, -7, 5.2, 29), (-19, 1, 4.6, 14), (-7, 0, 5.0, 22), (6, 1, 5.2, 27), (18, 1, 4.6, 17), (29, 0, 3.8, 11), (-29, 1, 3.6, 9)), lit=None):
+    """Dripstone that stood so close for so long that it grew together at the foot: columns of all heights, in no order but the water's; each rings with a note of its own. `lit`: which of them is ringing."""
+    rng = np.random.default_rng(380 + seed); P = [(x + 1.4 * (rng.random() - 0.5), y + 1.6 * (rng.random() - 0.5), r * (0.94 + 0.12 * rng.random()), high * (0.94 + 0.12 * rng.random()), rng.random(6) * 6.28, 0.05 * (rng.random(2) - 0.5), 5.4 + 2.2 * rng.random()) for (x, y, r, high) in members]; south = max(y + 0.86 * r for (_, y, r, _) in members); y0 = -south - 1.6; tall = max(q[3] for q in P)
+    def one(x, y, z, q):
+        cx, cy, R, H, ph, lean, ring = q; u, v = x - cx - lean[0] * z, (y - y0 - cy - lean[1] * z) / 0.86; a = np.arctan2(v, u); t = np.clip(z / H, 0, 1); s = np.sin(z * 6.2832 / ring + ph[1] + 0.5 * np.cos(a + ph[2])); b = R * (0.52 + 0.30 * (1 - t) ** 1.6 + 0.18 * np.exp(-z / 5.0)) * np.sqrt(np.clip((1 - t) * H / (R * 0.8), 0, 1)) + 1.5 * np.exp(-z / 1.5); b = b * (1 + 0.07 * np.cos(4 * a + ph[0])) + 0.24 * s * (t < 0.93); return np.maximum((np.hypot(u, v) - b) * 0.72, z - H), t, s, a
+    def all_(x, y, z):
+        D = K = T = S_ = A_ = None
+        for k, q in enumerate(P):
+            d, t, s, a = one(x, y, z, q)
+            if D is None: D, K, T, S_, A_ = d, np.zeros(x.shape, int), t, s, a
+            else: m = d < D; K, T, S_, A_ = np.where(m, k, K), np.where(m, t, T), np.where(m, s, S_), np.where(m, a, A_); D = join(D, d, 1.3)
+        return D, K, T, S_, A_
+    f = lambda x, y, z: all_(x, y, z)[0]
+    def dress(x, y, z, n):
+        _, K, t, s, a = all_(x, y, z); run = np.cos(a * 7 + 1.8 * np.sin(z * 0.2 + K)) > 0.82; on = np.zeros(x.shape, bool) if lit is None else (K == lit) & (z > 4); return np.where(s < -0.90, -0.5, 0.0) - 0.4 * run * (t < 0.8) + 0.5 * (t > 0.90) - 0.7 * np.clip(1 - z / 2, 0, 1) + 0.9 * on, on.astype(int)
+    w = int(2 * max(abs(q[0]) + q[2] + 4 for q in P)); back = int(-min(q[1] - q[2] for q in P) - y0 + 4); s = seen(f, w + w % 2, back, 4, int(tall) + 4, [DRIP, RINGING], dress, fine=3, base=1.15, sun=3.9, fill=1.6, close=0.95, shade=0.45, stride=0.8, steps=110); s.glow = shining(s, (1,)); return s
+
+
+RINGING = ramp("#2a6a70", "#3f938f", "#66c0ac", "#9ce4c6", "#ccf8dc", "#effff2", "#ffffff")
+
+
 def ball(s, x, y, r, ramp_, shift=0.0):
     """A small round thing drawn by the pixel, lit from its upper left: a light on it, its own colour, a shade that takes some light back at its lower edge."""
     for j in range(int(y - r - 1), int(y + r + 2)):
@@ -164,11 +185,11 @@ OPAL = [ramp("#1d2a5e", "#28508f", "#3585b0", "#5fbcc0", "#a4e4cc", "#eaf8dc", "
 def h_(i, seed): x = (np.asarray(i).astype(np.int64) * 374761393 + seed * 668265263) & 0xffffffff; x = ((x ^ (x >> 13)) * 1274126177) & 0xffffffff; return ((x ^ (x >> 16)) & 0xffff).astype(F) / 65536.0
 
 
-def coil(seed=0, r=8.0, tones=SHELL, turns=2.3, tilt=0.5, ribs=13, opal=0.0, sunk=0.3, grow=2.35, gap=0.5, sutures=0.0):
+def coil(seed=0, r=8.0, tones=SHELL, turns=2.3, tilt=0.5, ribs=13, opal=0.0, sunk=0.3, grow=2.35, gap=0.5, sutures=0.0, mouth=None):
     """
-    An ammonite half out of the ground, its broad side up and turned a little toward us: a tube that winds outward and grows as it goes, ribbed across, a dark furrow between one turn and the next. `opal`: how much of its shell is gone, so that the chambers under it show, each a colour of its own; `sunk`: how much of its lower edge lies in the ground.
+    An ammonite half out of the ground, its broad side up and turned a little toward us: a tube that winds outward and grows as it goes, ribbed across, a dark furrow between one turn and the next. `opal`: how much of its shell is gone, so that the chambers under it show, each a colour of its own; `sunk`: how much of its lower edge lies in the ground: one, and half of it does. `mouth`: where its open end lies, as an angle, a quarter being toward us, where the ground hides it.
     """
-    b = np.log(grow) / 6.2832; end = 6.2832 * turns; fat = (1 - 1 / grow) / (1 + 1 / grow) * 1.02; a0 = r / (np.exp(b * end) * (1 + fat)); ph = 0.9 + 1.4 * h(seed, 1, 441); ct, st = np.cos(tilt), np.sin(tilt); cz = r * st * (1 - sunk) * 0.9; cy = -r * ct * 0.96 - 1.0
+    b = np.log(grow) / 6.2832; end = 6.2832 * turns; fat = (1 - 1 / grow) / (1 + 1 / grow) * 1.02; a0 = r / (np.exp(b * end) * (1 + fat)); ph = 0.9 + 1.4 * h(seed, 1, 441) if mouth is None else end - mouth; ct, st = np.cos(tilt), np.sin(tilt); cz = r * st * (1 - sunk) * 0.9; cy = -r * ct * 0.96 - 1.0
     def local(x, y, z): v, w = y - cy, z - cz; return x, v * ct - w * st, v * st + w * ct                      # x and down along its broad side, and up out of it
     def tube(x, y, z):
         u, v, w = local(x, y, z); q = np.hypot(u, v); a = np.mod(np.arctan2(v, u) + ph, 6.2832); D, E, W, Q = np.full(x.shape, 99.0, F), np.full(x.shape, 99.0, F), np.zeros(x.shape, F), np.zeros(x.shape, F)
@@ -271,6 +292,72 @@ def lampsnail(step=0):
     s.glow = g; return s
 
 
+# ------------------------------------------------------------------------------------------------------------ the stone forest: trees that turned to stone before there was anybody to see it
+
+BARKSTONE = ramp("#1f2434", "#2f3548", "#454a60", "#61647c", "#83849a", "#a9a8b8", "#d3cfd6", "#f3eee8")                  # what was bark
+WOODSTONE = [ramp("#4a2430", "#7a3638", "#ab4f3e", "#d97c4c", "#f3ae6c", "#fcdca4", "#fff6e0"), ramp("#54382a", "#85603c", "#b68c52", "#dcb878", "#f2dba8", "#fdf2d4", "#ffffff"), ramp("#3a3050", "#5a4a76", "#8470a2", "#b09cc8", "#d6c8e2", "#f0e8f2", "#ffffff")]     # what was wood: red, straw, violet, ring in ring
+
+
+def ringed(q, a, r, seed, big=True):
+    """The end of a trunk that turned to stone: which of its colours lies at a place so far from its heart, and how light it is."""
+    w = q / r + 0.10 * np.sin(3 * a + seed) + 0.06 * np.sin(7 * a + 2 * seed); k = np.floor(w * (5.2 if big else 3.6) + 0.35 * h(seed, 1, 561)); m = h_(k + 3, 562 + seed); return np.where(m < 0.45, 0, np.where(m < 0.78, 1, 2)), np.where(np.mod(w * (10.4 if big else 7.2), 1.0) < 0.28, -0.9, 0.25), w
+
+
+def stonetrunk(seed=0, r=8.0, high=30, lean=(0.05, 0.0), roots=5, stubs=2, cut=0.22):
+    """What is left standing of a tree of stone: its roots over the floor, its bark in deep furrows, and where it broke off, ring in ring in all the colours stone can take."""
+    rng = np.random.default_rng(580 + seed); y0 = -r * 0.86 - 4.5; ax = lambda z: (lean[0] * z + 1.1 * np.sin(z * 0.09 + seed), y0 + lean[1] * z); N_ = np.array([cut * (rng.random() - 0.7), cut * (0.5 + rng.random()), 1.0]); N_ /= np.linalg.norm(N_); top = np.array([ax(high)[0], ax(high)[1], high]); L = []
+    for k in range(roots): a = 6.2832 * (k + 0.5 * rng.random()) / roots + 0.4; d = r * (1.35 + 0.45 * rng.random()); L.append([(np.cos(a) * r * 0.5, y0 + np.sin(a) * r * 0.42, 6.0, r * 0.42), (np.cos(a) * r * 0.95, y0 + np.sin(a) * r * 0.8, 2.6, r * 0.30), (np.cos(a + 0.2) * d, y0 + np.sin(a + 0.2) * d * 0.82, 0.2, r * 0.14)])
+    for k in range(stubs): a = rng.random() * 6.28; z = high * (0.50 + 0.30 * rng.random()); x, y = ax(z); L.append([(x, y, z, r * 0.34), (x + np.cos(a) * r * 1.0, y + np.sin(a) * r * 0.7, z + r * 0.45, r * 0.26), (x + np.cos(a) * r * 1.45, y + np.sin(a) * r * 1.0, z + r * 0.95, r * 0.20)])
+    def parts(x, y, z): c, e = ax(z); u, v = x - c, (y - e) / 0.86; a = np.arctan2(v, u) + 0.012 * z; q = np.hypot(u, v); R = r * (0.80 + 0.12 * np.exp(-z / 7.0) + 0.05 * np.sin(z * 0.17 + seed)) * (1 + 0.05 * np.cos(9 * a + 1.3 * np.sin(z * 0.13)) + 0.04 * np.cos(5 * a + 2)); return q, a, (q - R) * 0.86, R
+    face = lambda x, y, z: N_[0] * (x - top[0]) + N_[1] * (y - top[1]) + N_[2] * (z - top[2])
+    def f(x, y, z):
+        q, a, d, R = parts(x, y, z); d = np.maximum(d, face(x, y, z) + 0.9 * (field(x * 1.2 + 40, y * 1.2 + 40, 2.6, 563 + seed) - 0.5) * (q > R * 0.62))
+        for P in L: d = join(d, limbs((x, y, z), P, 1.5), 2.2)
+        return d
+    def dress(x, y, z, n):
+        q, a, d, R = parts(x, y, z); end = (face(x, y, z) > -1.3) & (n[:, 2] > 0.55) & (q < R * 1.02); w, t, u = ringed(q, a, R, seed, r > 7); bark = np.cos(9 * a + 1.3 * np.sin(z * 0.13)); g = np.where(bark < -0.45, -1.0, np.where(bark > 0.6, 0.45, 0)) - 0.6 * (np.mod(z + 3 * np.floor(a * 3) + 7 * seed, 11) < 1.0); rim = end & (u > 0.90); return np.where(end, np.where(rim, 0.3, 1.3 * t - 1.9), g - 0.5 * np.clip(1 - z / 2, 0, 1)), np.where(end & ~rim, 1 + w, 0)
+    s = seen(f, int(4.4 * r + 2 * abs(lean[0]) * high) // 2 * 2 + 4, int(3.0 * r) + 6, int(0.9 * r) + 4, high + int(r) + 3, [BARKSTONE, *WOODSTONE], dress, fine=3, base=1.25, sun=3.3, fill=1.6, close=1.1, shade=0.45, stride=0.7, steps=110); s.glow = None; return s
+
+
+LEAVES = ((".ab.", "abbc", ".bc."), ("ab..", ".bbc", "..c."), ("..ba", "cbb.", ".c.."), (".a.", "abc", ".bc", "..c"), ("abb.", ".bcc"))
+
+
+def stonetree(seed=0, r=7.4, high=46, wide=1.0, leaves=70, bare=0.0):
+    """One that still has its boughs, and leaves of opal on them: they never fell, for they had turned to stone too."""
+    rng = np.random.default_rng(640 + seed); y0 = -r * 0.86 - 4.5; sway = lambda z: 2.2 * np.sin(z * 0.06 + seed); L, ends = [], []
+    for k in range(6): a = 6.2832 * (k + 0.5 * rng.random()) / 6 + 0.3; d = r * (1.5 + 0.5 * rng.random()); L.append(([(np.cos(a) * r * 0.5, y0 + np.sin(a) * r * 0.42, 7.0, r * 0.42), (np.cos(a) * r * 1.0, y0 + np.sin(a) * r * 0.84, 2.8, r * 0.30), (np.cos(a + 0.2) * d, y0 + np.sin(a + 0.2) * d * 0.82, 0.2, r * 0.13)], 2.4))
+    L.append(([(0, y0, 0, r * 0.95), (sway(14), y0, 14, r * 0.74), (sway(28), y0, 28, r * 0.66), (sway(high * 0.8), y0 - 1, high * 0.8, r * 0.56)], 2.0)); n = 6
+    for k in range(n):
+        a = -1.57 + 6.2832 * (k + 0.35 * (rng.random() - 0.5)) / n + 0.3; z = high * (0.52 + 0.30 * k / n); out = (17 + 9 * rng.random()) * wide; b = [(sway(z), y0, z, r * 0.46), (sway(z) + np.cos(a) * out * 0.45, y0 + np.sin(a) * out * 0.30, z + 8, r * 0.34), (sway(z) + np.cos(a + 0.2) * out, y0 + np.sin(a + 0.2) * out * 0.62, z + 17 + 5 * rng.random(), r * 0.20)]; L.append((b, 1.6))
+        for j in range(4):
+            u = 0.45 + 0.55 * (j + rng.random()) / 4; P0, P1 = (b[1], b[2]) if u > 0.6 else (b[0], b[1]); v = np.clip((u - 0.6) / 0.4 if u > 0.6 else u / 0.6, 0, 1); q = [P0[i] + (P1[i] - P0[i]) * v for i in range(3)]; c = a + (rng.random() - 0.5) * 2.6; e = (6 + 6 * rng.random()) * wide; tip = (q[0] + np.cos(c) * e, q[1] + np.sin(c) * e * 0.7, q[2] + 3 + 6 * rng.random()); L.append(([(*q, r * 0.17), (*tip, r * 0.09)], 0.8)); ends += [tip] + [tuple(q[i] + (tip[i] - q[i]) * w for i in range(3)) for w in (0.35, 0.7)]
+        ends += [b[2][:3]] * 2
+    def f(x, y, z):
+        d = None
+        for P, k in L: g = limbs((x, y, z), P, 1.4) if len(P) > 2 else limb((x, y, z), P[0], P[1]); d = g if d is None else join(d, g, k)
+        return np.maximum(d, -z)
+    def dress(x, y, z, n): a = np.arctan2(y - y0, x - sway(z)); bark = np.cos(9 * a + 1.3 * np.sin(z * 0.13)); near = np.hypot(x - sway(z), y - y0) < r * 1.6; return np.where(near & (bark < -0.45), -0.9, np.where(near & (bark > 0.6), 0.4, 0)) - 0.5 * np.clip(1 - z / 2, 0, 1)
+    W = int(2 * 40 * wide) + 8; s = seen(f, W, int(40 * wide), int(0.9 * r) + 6, high + 34, [BARKSTONE], dress, fine=3, base=1.2, sun=3.2, fill=1.6, close=0.9, shade=0.5, stride=0.8, steps=130, least=0.34); g = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); pick = np.random.default_rng(650 + seed); order = []
+    for k in range(leaves): e = ends[int(pick.random() * len(ends))]; order.append((e[0] + 7 * (pick.random() - 0.5), e[1] + 5 * (pick.random() - 0.5), e[2] - 3 * pick.random() + 1, pick.random(), pick.random(), pick.random()))
+    for (x, y, z, p, q, w) in sorted(order, key=lambda o: o[1]):
+        rows = LEAVES[int(p * len(LEAVES))]; ramp_ = OPAL[0 if q < 0.5 else 1 if q < 0.8 else 2]; X, Y = int(round(x)) + s.ox, int(round(y - z)) + s.oy; lift = 1 if w > 0.6 else 0
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != "." and 0 <= Y + j < s.on.shape[0] and 0 <= X + i - 2 < s.on.shape[1]:
+                    c = ramp_[{"a": 4, "b": 3, "c": 1}[ch] + lift]
+                    for o in (s, g): o.rgb[Y + j, X + i - 2] = c; o.on[Y + j, X + i - 2] = True
+    s.glow = g; return s
+
+
+def stonedrum(seed=0, r=6.0, long=13, way=0.9):
+    """A length of such a trunk, fallen and broken clean across as stone breaks, one end toward us."""
+    c, s_ = np.cos(way), np.sin(way); y0 = -r * 0.5 - long * 0.5 * abs(s_) * 0.86 - 1.5; zc = r * 0.80
+    def parts(x, y, z): u, v = x, (y - y0) / 0.86; along = u * c + v * s_; out = -u * s_ + v * c; w = z - zc; q = np.hypot(out, w); a = np.arctan2(w, out); R = r * (0.93 + 0.05 * np.cos(9 * a) + 0.04 * np.cos(4 * a + seed)); return along, q, a, R
+    def f(x, y, z): along, q, a, R = parts(x, y, z); return np.maximum(np.maximum((q - R) * 0.9, np.abs(along) - long / 2), -z)
+    def dress(x, y, z, n): along, q, a, R = parts(x, y, z); end = np.abs(along) > long / 2 - 0.35; w, t, u = ringed(q, a, R, seed + 5, r > 7); bark = np.cos(9 * a + 0.4 * np.sin(along * 0.5)); rim = end & (u > 0.90); return np.where(end, np.where(rim, 0.3, t + 0.3), np.where(bark < -0.45, -0.9, np.where(bark > 0.6, 0.4, 0)) - 0.7 * (np.abs(np.mod(along + 3.1, 6.2) - 3.1) < 0.4)) - 0.5 * np.clip(1 - z / 1.6, 0, 1), np.where(end & ~rim, 1 + w, 0)
+    w = int(2 * (long / 2 * abs(c) + r * abs(s_) + r * 0.4)) + 6; s = seen(f, w + w % 2, int(-y0 + long * 0.45 * abs(s_) + r) + 4, 3, int(2 * r) + 3, [BARKSTONE, *WOODSTONE], dress, fine=4, base=1.25, sun=3.2, fill=1.8, close=0.9, shade=0.5, stride=0.75); s.glow = None; return s
+
+
 AGATE = ramp("#5d3a4e", "#8a5a6a", "#b98a90", "#e2bdb6", "#f8e6da", "#fffaf0")
 
 
@@ -308,17 +395,9 @@ SATIN = ramp("#6d5570", "#92758e", "#b799aa", "#d8bfc4", "#eeddd8", "#fbf3e8", "
 def stoneflower(seed=0, big=0.85, n=6, heart=ROSE):
     """A flower of stone: satin petals that came out of the rock a hair's breadth in a hundred years, and curled over as they came; in its heart a point of crystal."""
     g = Bloom(48, 46, 14); b = big; a0 = 6.28 * h(seed, 1, 541)
-    for (m, long, wide, rise, fall, light, turn, r0) in ((n, 12.0, 6.6, 0.80, -1.15, -1.1, 1.3, 0.5), (n - 1, 9.4, 5.4, 1.15, -0.55, -0.1, 1.2, 0.4)):
-        for k in range(m): a = a0 + 6.2832 * (k + 0.24 * (h(k, m, 542 + seed) - 0.5)) / m + 0.55 * (m == n - 1); g.petal(a, long * b * (0.92 + 0.16 * h(k, m, 543 + seed)), wide * b, rise, fall, (0, 0, 0.5), "oval", 0.30, 0, light + 0.35 * (h(k, m, 544 + seed) - 0.5), along=1.3, rib=-0.8, inner=5.5 * b, turn=turn)
-    g.ball(0, 0, 4.4 * b, 1.7 * b, 1, 0.4); s = g.sheet(SATIN, heart); s.cast = None; return s
-
-
-def crowned(seed=0, tones=ROSE, tall=58, r=6.4):
-    """The great crystals: out of one root on nine tiles, one that stands taller than any tree, others leaning away from it to every side."""
-    def crowd(rng):
-        C = []; put = lambda x, y, lx, ly, R, L: C.append([x, y, (lambda v: v / np.linalg.norm(v))(np.array([lx, ly, 1.0])), R, L, rng.random() * 1.05, rng.random(6), rng.random(6)])
-        put(0, -4, 0.06, -0.02, r, tall); put(-9.5, -1, -0.42, 0.02, r * 0.80, tall * 0.72); put(9.5, -2, 0.40, -0.06, r * 0.74, tall * 0.62); put(-4.5, 6, -0.20, 0.28, r * 0.66, tall * 0.46); put(6.5, 6, 0.30, 0.26, r * 0.62, tall * 0.40); put(-15, 3, -0.72, 0.16, r * 0.52, tall * 0.42); put(15, 3.5, 0.74, 0.12, r * 0.50, tall * 0.36); put(1, 9, 0.04, 0.44, r * 0.46, tall * 0.24); put(-10, 8.5, -0.50, 0.40, r * 0.40, tall * 0.22); put(12, 8.5, 0.54, 0.40, r * 0.38, tall * 0.20); return C
-    return gems(seed, tones=tones, crowd=crowd, root=1.5)
+    for (m, long, wide, rise, fall, light, turn) in ((n, 12.6, 6.4, 0.62, -0.42, -1.7, 1.1), (n - 1, 10.4, 5.6, 1.02, -0.20, -0.7, 1.1), (max(3, n - 3), 7.0, 4.4, 1.30, 0.35, 0.3, 1.0)):
+        for k in range(m): a = a0 + 6.2832 * (k + 0.24 * (h(k, m, 542 + seed) - 0.5)) / m + 0.55 * (m == n - 1); g.petal(a, long * b * (0.92 + 0.16 * h(k, m, 543 + seed)), wide * b, rise, fall, (0, 0, 0.8), "oval", 0.40, 0, light + 0.5 * (h(k, m, 544 + seed) - 0.5), along=1.5, rib=-0.8, inner=6.0 * b, turn=turn)
+    g.ball(0, 0, 5.0 * b, 2.0 * b, 1, 0.6); s = g.sheet(SATIN, heart); s.cast = None; q = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); q.on[:] = s.on & (g.pal == 1); q.rgb[:] = s.rgb; s.glow = q; return s
 
 
 def wallgems(seed=0, tones=ROSE, n=5, tall=13, r=2.6, rock=ROOT):
@@ -332,7 +411,7 @@ def wallgems(seed=0, tones=ROSE, n=5, tall=13, r=2.6, rock=ROOT):
 
 def gembug(tones=ROSE, step=0):
     """A beetle no longer than a thumb that has cut itself a coat out of what it lives among."""
-    rows = ("....ghh...", "..efgghg..", ".defffghf.", ".ddeeffeeb", "bcddeeddcb", ".b.bb.bbb."); rows = rows if step % 2 == 0 else rows[:-1] + ("..bb.bb.b.",); w, tall = 14, 10; s, g = Sheet(w, tall, 6, 8), Sheet(w, tall, 6, 8); c = {"b": ROOT[1], "c": ROOT[3], "d": tones[1], "e": tones[2], "f": tones[3], "g": tones[4], "h": tones[6]}
+    rows = ("....ghh...m.", "..efgghg..m.", ".defffghf.lm", ".ddeeffeemll", "lcddeeddclm.", ".l.ll.ll.l.."); rows = rows if step % 2 == 0 else rows[:-1] + ("..ll.ll.ll..",); w, tall = 16, 10; s, g = Sheet(w, tall, 7, 8), Sheet(w, tall, 7, 8); c = {"l": ROOT[3], "m": ROOT[5], "c": ROOT[2], "d": tones[1], "e": tones[2], "f": tones[3], "g": tones[4], "h": tones[6]}
     for j, r in enumerate(rows):
         for i, ch in enumerate(r):
             if ch == ".": continue
