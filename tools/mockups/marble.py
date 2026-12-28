@@ -25,6 +25,7 @@ import deepwall as W_
 import grounds as N
 import shells
 import stonefloors as S
+import torches as torches_
 from deepwall import number, pair, pieces
 from stonefloors import F, H, bit, field, over, plated, smoke, tone, turned
 from wonderkit import *  # noqa: F401,F403
@@ -300,12 +301,12 @@ LAMPS = ((118, 120, 7.5), (250, 120, 7.5), (330, 170, 7.5), (120, 230, 7.5), (23
 def hall(rock, paint, kind, out, polish=1.0, torches=((132, 158), (268, 236))):
     b = Hall(rock, paint, kind, polish)
     for (x, y, r) in LAMPS: b.light(x, y, r, (0.92, 0.90, 0.92), 0.17)
-    for (x, y) in torches: b.put(sprite("sprites/torch-0.*.png"), x / 16, y / 16, shade=False); b.light(x, y - 13, 6.0, (1.0, 0.80, 0.56), 0.42, see=False)
+    for (k, (x, y)) in enumerate(torches): s, g = torches_.torch_(TORCH, 3 * k); b.put(s, x / 16, y / 16, glow=g); b.light(x, y - 13, 6.5, (1.0, 0.80, 0.56), 0.44, see=False)
     b.still(); things = [b.digging(246, 150, "North", 4, "bronze")]; im = b.picture(0, 16, None, 22 * 16, 2.0, things, [(246, 142, 7.0, (0.78, 0.68, 0.56), 0.22)], (0.72, 0.72, 0.77), day=0.0, paint=lambda v: b.shone(v, things), air=None, bloom=0.25); save(im, out, 1)
 
 
 if __name__ == "__main__":
-    WALL = os.environ.get("WALL", "")
+    WALL, TORCH = os.environ.get("WALL", ""), os.environ.get("TORCH", "basket")
     folder, what, names = sys.argv[1], sys.argv[2], sys.argv[3:]
     for (n, f, _, _, k) in PIXELS + SUGARS + FLOORS:
         if not names or n in names: hall(("marble" if what == "white" else "marble_rose") + WALL, f, what, os.path.join(folder, "f_%s_%s%s.png" % (what[0], n, WALL)), k); print(n)

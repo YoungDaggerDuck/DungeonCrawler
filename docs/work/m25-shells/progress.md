@@ -55,3 +55,7 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
 - 10:33 (with a picture of SUGAR: one calm mass, fine grains that glint, hardly a vein, streaks of light) "Although k think this one got really fucking close! / So start from this point"
 - 10:36 "What concerns me the most is how out of place the torch looks. Now doubt touch needs a new look too! But that flowing has lost a bit of its pixel tile game charm. / You are starting to get some of it back in your iterations! Perfect even more"
   Learnt: a ground keeps its pixel charm by few flat tones, clean edges and calm between; noise on every pixel, blur and soft gradients make it a photograph, and everything drawn in pixels looks out of place on it.
+  - Marble in pixels (`marble.py`: `flat_mass`, `laid_flat`, `PIXELS`): great slabs, tiles, one mass, white and rose; two walls
+    (`deepwall.marble`, `sugared`). Sent: 14, 15, 16, 17.
+  - Torches (`torches.py`): bound, basket, branch, tripod, with the flame the explorer carries, seen from high up, each with a foot that
+    stands on any floor; beside the one there is now on five grounds. Sent: 18, 19 (the halls with the basket and the tripod in them).
