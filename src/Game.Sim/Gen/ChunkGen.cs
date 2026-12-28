@@ -6,6 +6,7 @@
 // what the passes before it wrote:
 //   1  Biome    the tile's zone and biome, from the seed and the tables (BiomeMap.cs, the plan's)
 //   1b Masses   a mass of harder rock, in layers, with its hollows: a tile of one is wholly its, and passes 2 to 5 are not asked (Masses.cs, decision 0181)
+//   5b Girdles  the rock round a place that has rock of its own about it: sandstone round an oasis (Girdles.cs, decision 0185)
 //   2  Cave     the biome's rock and floor, and whether its noise leaves the tile open (Cave.cs)
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
@@ -138,6 +139,7 @@ public static class ChunkGen
         Vales.Apply(plan, x, y, ref cell);
         Pits.Apply(plan, x, y, ref cell);
         Lay.Apply(plan, x, y, ref cell);
+        Girdles.Apply(plan, x, y, ref cell);
         return cell;
     }
 }

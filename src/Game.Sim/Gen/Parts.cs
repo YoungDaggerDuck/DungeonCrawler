@@ -113,7 +113,10 @@ public static class Parts
     /// The masses of harder rock (Masses.cs, decision 0181): the generator of one, of its hollows, and which kind it is; which squares have one, and how the squares of each size are moved; and the fields its edge is moved by and its layers are thicker by.
     /// </summary>
     public static readonly int Masses = Hash.Text("masses"), MassHollows = Hash.Text("masses.hollows"), MassKind = Hash.Text("masses.kind"), MassSquares = Hash.Text("masses.squares"), MassEdge = Hash.Text("masses.edge"), MassEdgeFine = Hash.Text("masses.edge.fine"),
-        MassThick = Hash.Text("masses.thick"), MassFinds = Hash.Text("masses.finds"), MassHues = Hash.Text("masses.hues");
+        MassThick = Hash.Text("masses.thick"), MassFinds = Hash.Text("masses.finds"), MassHues = Hash.Text("masses.hues"), MassHeld = Hash.Text("masses.held");
+
+    /// <summary>How far the rock round an oasis goes, and what of its floor lies bare (Girdles.cs, decision 0185).</summary>
+    public static readonly int Girdles = Hash.Text("girdles"), GirdleFloors = Hash.Text("girdles.floors");
 
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
@@ -131,5 +134,5 @@ public static class Parts
          ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1),
          ("meeting broad", MeetingBroad, 1), ("meeting lobes", MeetingLobes, 2), ("meeting rock", MeetingRock, 2), ("meeting floor", MeetingFloor, 1),
          ("leans", Leans, 1),
-         ("masses", Masses, 1), ("masses hollows", MassHollows, 1), ("masses kind", MassKind, 1), ("masses squares", MassSquares, 1), ("masses edge", MassEdge, 1), ("masses edge fine", MassEdgeFine, 1), ("masses thick", MassThick, 1), ("masses finds", MassFinds, 1), ("masses hues", MassHues, 3)];
+         ("masses", Masses, 1), ("masses hollows", MassHollows, 1), ("masses kind", MassKind, 1), ("masses squares", MassSquares, 1), ("masses edge", MassEdge, 1), ("masses edge fine", MassEdgeFine, 1), ("masses thick", MassThick, 1), ("masses finds", MassFinds, 1), ("masses hues", MassHues, 3), ("masses held", MassHeld, 1), ("girdles", Girdles, 1), ("girdles floors", GirdleFloors, 1)];
 }

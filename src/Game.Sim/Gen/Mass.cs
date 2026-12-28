@@ -12,9 +12,9 @@ public sealed class Mass
     // Within how many tiles of each other two discs run together.
     const double Runs = 8;
 
-    public Mass(IReadOnlyList<Disc> discs, bool nearHome)
+    public Mass(IReadOnlyList<Disc> discs, int size, bool nearHome)
     {
-        (Discs, NearHome) = ([.. discs], nearHome);
+        (Discs, Size, NearHome) = ([.. discs], size, nearHome);
         foreach (Disc d in Discs) Deepest = Math.Max(Deepest, d.Radius);
         (X0, Y0, X1, Y1) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
         foreach (Disc d in Discs)
@@ -26,6 +26,9 @@ public sealed class Mass
     }
 
     public Disc[] Discs { get; }
+
+    /// <summary>Which of the sizes it is of (MassShape.Sizes).</summary>
+    public int Size { get; }
 
     /// <summary>True for one that lies in the island's sure land round home (IslandShape.HomeLand): it was laid without asking where the shore is.</summary>
     public bool NearHome { get; }
@@ -48,6 +51,9 @@ public sealed class Mass
     /// <summary>Its hollows and the ways between them and in from outside: thought of when first asked after (Masses.Hollow).</summary>
     internal List<MassHollow>? Hollows { get; set; }
     internal List<(Passage Way, int Layer)> Ways { get; } = [];
+
+    /// <summary>The way in from outside, if it has one: from its outermost hollow to a cave of the land.</summary>
+    public Passage? Mouth { get; internal set; }
 
     public bool Covers(int x, int y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1;
 

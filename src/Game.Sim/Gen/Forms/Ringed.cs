@@ -308,7 +308,7 @@ public static class Ringed
         {
             if (band[at] < 0 || letters[at] != pool.On) continue;
             on = band[at];
-            if (deepInBand[at] > pool.Inset + 1 && (!pool.Middle || deepInBand[at] >= deepest - 2)) middles.Add(at);
+            if (deepInBand[at] > pool.Inset + (pool.NoDeeper > 0 ? 0 : 1) && (pool.NoDeeper == 0 || deepInBand[at] <= pool.NoDeeper) && (!pool.Middle || deepInBand[at] >= deepest - 2)) middles.Add(at);
         }
         if (middles.Count == 0) return visited;
         foreach (uint pick in picks)
@@ -321,7 +321,7 @@ public static class Ringed
                 {
                     if (!shape[y * shapeWide + x]) continue;
                     int tx = mx + x, ty = my + y, at = ty * width + tx;
-                    fits = tx > 0 && ty > 0 && tx < width - 1 && ty < height - 1 && band[at] == on && letters[at] == pool.On && !reserved[at] && deepInBand[at] > pool.Inset;
+                    fits = tx > 0 && ty > 0 && tx < width - 1 && ty < height - 1 && band[at] == on && letters[at] == pool.On && !reserved[at] && deepInBand[at] > pool.Inset && (pool.NoDeeper == 0 || deepInBand[at] <= pool.NoDeeper);
                 }
             visited += shape.Length;
             if (!fits) continue;

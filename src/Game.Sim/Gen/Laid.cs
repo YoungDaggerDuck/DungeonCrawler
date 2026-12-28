@@ -227,6 +227,16 @@ public sealed class Laid
         _ => throw new NotSupportedException($"The form {rule.Kind.Form} is not laid yet."),
     };
 
+    // How far each tile round it lies from what it writes: worked out for one that has rock of its own round it, when first asked (Girdles.cs).
+    byte[]? girded;
+
+    /// <summary>How far a tile lies from what it writes, in thirds of a tile, for one within Girdles.Farthest of its rectangle.</summary>
+    internal int Girded(int x, int y)
+    {
+        girded ??= Girdles.Around((i, j) => writes[j * Width + i], Width, Height);
+        return girded[(y - Y + Girdles.Farthest) * (Width + 2 * Girdles.Farthest) + x - X + Girdles.Farthest];
+    }
+
     /// <summary>True if a tile is inside its rectangle.</summary>
     public bool Covers(int x, int y) => x >= X && x < X + Width && y >= Y && y < Y + Height;
 

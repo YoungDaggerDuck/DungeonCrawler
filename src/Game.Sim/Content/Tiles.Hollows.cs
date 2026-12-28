@@ -24,11 +24,17 @@ public static partial class Tiles
     /// <summary>The marbles where they lie in a hall of their own: the same floor, with light in it (decision 0183).</summary>
     public const ushort WhiteMarbleHall = 392, RoseMarbleHall = 393, NavyMarbleHall = 394;
 
+    /// <summary>Sandstone laid bare under the open sky, along the walls of an oasis (decision 0185).</summary>
+    public const ushort SkySandstone = 395;
+
+    /// <summary>The sand of an oasis where the wind has carried it in under the rock round it (decision 0185).</summary>
+    public const ushort BlownSand = 396;
+
     /// <summary>The state of the floor of a hollow in harder rock, as generation laid it: it has a faint light of its own there (the client's Glimmer), which what is dug out has not.</summary>
     public const byte OfAHollow = 1;
 
     /// <summary>The grounds of rock, by name, on which a crystal grows.</summary>
-    public static readonly string[] RockGrounds = ["stone-ground", "rimstone-ground", "slate-ground", "deeprock-ground", "sandstone-ground", "column-ground", "white-marble-ground", "rose-marble-ground", "navy-marble-ground", "sky-white-marble", "sky-rose-marble", "sky-navy-marble"];
+    public static readonly string[] RockGrounds = ["stone-ground", "rimstone-ground", "slate-ground", "deeprock-ground", "sandstone-ground", "sky-sandstone", "column-ground", "white-marble-ground", "rose-marble-ground", "navy-marble-ground", "sky-white-marble", "sky-rose-marble", "sky-navy-marble"];
 
     /// <summary>True for one of the kinds there are four of, a colour each, that begin with this one; and which colour it is.</summary>
     public static bool OfHues(ushort kind, ushort first) => kind >= first && kind < first + 4;
@@ -68,6 +74,8 @@ public static partial class Tiles
         .. Hues.Names.SelectMany(OfHue).OrderBy(k => k.Id), // (kind by kind, and in each its four colours)
 
         Hall(WhiteMarbleHall, "white-marble", "White marble"), Hall(RoseMarbleHall, "rose-marble", "Rose marble"), Hall(NavyMarbleHall, "navy-marble", "Navy marble"),
+        new() { Id = SkySandstone, Name = "sky-sandstone", Title = "Sandstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3, Sky = true },
+        new() { Id = BlownSand, Name = "blown-sand", Title = "Sand", Layer = TileLayer.Ground, Family = "earth", Rank = 6 },
     ];
 
     // A crystal large, small and just come up, out of a wall, in a round stone that lies open, and at the heart of a flower of stone: all of one colour. The small one is what a seed grows into, and neither stops feet; the large ones grew where no one was.

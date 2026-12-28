@@ -479,7 +479,7 @@ public static partial class TerrainLooks
         Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
         // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
         // (decision 0106); its shade, should a water below it ask, is wet sand.
-        Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
+        Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"), Over = Tiles.SandstoneGround,
         Tile = new TileLook
         {
             Style = TileStyle.Dunes, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
@@ -650,6 +650,8 @@ public static partial class TerrainLooks
         }
         // The sand under the coast's rock is the shore's sand under a roof (decision 0163): one material, a look of its own.
         materialById[Tiles.DriftSand] = Tiles.ShoreSand;
+        // The oasis' sand where the wind has carried it in under the rock round it (decision 0185): the same, with a roof over it.
+        (groundById[Tiles.BlownSand], materialById[Tiles.BlownSand]) = (groundById[Tiles.SkySilt], Tiles.SkySilt);
         // An island's black sand is the shore's (decision 0176); and a spring is the rock it is found in, all but what runs out of it.
         (groundById[Tiles.BlackIsle], materialById[Tiles.BlackIsle]) = (groundById[Tiles.BlackSand], Tiles.BlackSand);
         // What lies on a Starwell's bottom is all under one water.

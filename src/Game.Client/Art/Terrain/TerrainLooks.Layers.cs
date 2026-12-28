@@ -73,7 +73,7 @@ public static partial class TerrainLooks
         // The same rock with a shell in its front (TerrainPainter.Walls.cs), or crystals that stand out of it; a hall's floor is its marble with light in it (Rendering/Daylight.cs); and the pools of the rimstone lie in its own floor.
         wallById[Tiles.ShellWall] = wallById[Tiles.OpalShellWall] = wallById[Tiles.SlateWall];
         for (ushort k = 0; k < Hues.Count; k++) wallById[Tiles.CrystalWallFirst + k] = wallById[Tiles.DeeprockWall];
-        foreach ((ushort hall, ushort of) in (ReadOnlySpan<(ushort, ushort)>)[(Tiles.WhiteMarbleHall, Tiles.WhiteMarble), (Tiles.RoseMarbleHall, Tiles.RoseMarble), (Tiles.NavyMarbleHall, Tiles.NavyMarble)]) (groundById[hall], materialById[hall]) = (groundById[of], of);
+        foreach ((ushort hall, ushort of) in (ReadOnlySpan<(ushort, ushort)>)[(Tiles.WhiteMarbleHall, Tiles.WhiteMarble), (Tiles.RoseMarbleHall, Tiles.RoseMarble), (Tiles.NavyMarbleHall, Tiles.NavyMarble), (Tiles.SkySandstone, Tiles.SandstoneGround)]) (groundById[hall], materialById[hall]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with
         {
             Pans = new PanLook

@@ -14,6 +14,19 @@ public sealed class StructureRules
 {
     public IReadOnlyList<StructureRule> All { get; }
 
+    /// <summary>True if any of them has rock of its own round it (Girdles.cs).</summary>
+    public bool AnyGirdle { get; }
+
+    // The rock round a kind of structure, if it has its own: a wall, the ground under it, and what lies blown over that.
+    static GirdleRule? Girded(StructureKind kind)
+    {
+        if (kind.Girdle is not { } girdle) return null;
+        if (Tiles.Named(girdle.Wall) is not { Layer: TileLayer.Wall } wall || Tiles.Named(wall.Under) is not { } under || Tiles.Named(girdle.Blown) is not { Layer: TileLayer.Ground, Edge: false } blown || girdle.Least < 0 || girdle.Most < girdle.Least || girdle.Most > Girdles.Farthest
+            || kind.PlotsAcross > 1 || kind.Sites.Any(s => s.Count > 0))
+            throw Refused($"The structure '{kind.Name}' has rock of its own round it: a wall, and a ground blown over its floor, for no more than {Girdles.Farthest} tiles, and it stands in one plot.");
+        return new GirdleRule(girdle, wall.Id, under.Id, blown.Id);
+    }
+
     /// <summary>The key places, resolved (decision 0054).</summary>
     public IReadOnlyList<KeyRule> Keys { get; }
 
@@ -86,9 +99,10 @@ public sealed class StructureRules
             }
             else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], InMass = inMass, ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], InMass = inMass, Girdle = Girded(kind), ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
         }
         All = all;
+        AnyGirdle = all.Exists(r => r.Girdle != null);
 
         var keys = new List<KeyRule>();
         foreach (KeyPlace key in tables.Keys)

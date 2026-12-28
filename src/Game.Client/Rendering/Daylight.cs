@@ -131,6 +131,14 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
+    /// </summary>
+    public static readonly Rgba SandShade = new(98, 79, 70);
+
+    /// <summary>The day at a tile of an oasis, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnSand(double depth, int x, int y, double clock) => Day(depth, x, y, clock, SandShade);
+
+    /// <summary>
     /// The light in a hall of marble (decision 0183): the stone itself is light through and through, evenly, a little less along its walls; a night-blue hall is as bright, and cooler. No cloud passes and nothing of it moves.
     /// </summary>
     static readonly (float R, float G, float B)[] Halls = [(0.95f, 0.945f, 0.96f), (0.96f, 0.93f, 0.925f), (0.86f, 0.89f, 0.99f)];
@@ -153,7 +161,9 @@ public static class Daylight
     /// nearest ground not under the sky is corner to corner), by the clock, as numbers from 0 to 1: the rim's blue to the
     /// sun's white, times the strength and the cloud shadow passing over the place.
     /// </summary>
-    public static (float R, float G, float B) At(double depth, int x, int y, double clock)
+    public static (float R, float G, float B) At(double depth, int x, int y, double clock) => Day(depth, x, y, clock, Shade);
+
+    static (float R, float G, float B) Day(double depth, int x, int y, double clock, Rgba shade)
     {
         double t = Math.Clamp((depth - 1) / (double)(Deep - 1), 0, 1);
         // A passing cloud: none over some two fifths of the ground, then deepening to its full (art round 24: a cloud over
@@ -165,6 +175,6 @@ public static class Daylight
         double patch = Engine.Noise.VNoise((x + 0.5) / DappleTiles, (y + 0.5) / DappleTiles, 0xDA72);
         double dapple = 1 - Dapple * Math.Clamp((patch - DappleFrom) / 0.2, 0, 1);
         double k = Strength * drift * dapple / 255.0;
-        return ((float)((Shade.R + (Sun.R - Shade.R) * t) * k), (float)((Shade.G + (Sun.G - Shade.G) * t) * k), (float)((Shade.B + (Sun.B - Shade.B) * t) * k));
+        return ((float)((shade.R + (Sun.R - shade.R) * t) * k), (float)((shade.G + (Sun.G - shade.G) * t) * k), (float)((shade.B + (Sun.B - shade.B) * t) * k));
     }
 }

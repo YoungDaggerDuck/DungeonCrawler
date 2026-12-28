@@ -258,6 +258,8 @@ public static partial class TerrainPainter
         GroundLook? ownLook = own == Tiles.None ? null : TerrainLooks.Ground(own);
         // Among the caves' plain grounds there is no bulge: which of them a pixel is of is worked out for the whole tile (PlainRound).
         bool plainOwn = ownLook?.Plain != null;
+        // Nor between sand and the plates it is blown over: which of the two a pixel is of goes by whole plates (TerrainPainter.Blown.cs).
+        bool blown = Blown(a, tx, ty, out ushort sand, out ushort bared);
         for (int oy = -1; oy <= 1; oy++)
         {
             for (int ox = -1; ox <= 1; ox++)
@@ -267,6 +269,7 @@ public static partial class TerrainPainter
                 if (a.Wall(nx, ny) != Tiles.None) continue;
                 ushort ground = a.Ground(nx, ny);
                 if (plainOwn && ground != Tiles.None && TerrainLooks.Ground(ground).Plain != null) continue;
+                if (blown && ground != Tiles.None && (TerrainLooks.Material(ground) == bared || TerrainLooks.Ground(ground).Over == bared)) continue;
                 int other = Tiles.Of(ground).Rank;
                 if (other > rank) higher[higherCount++] = new Near(ox, oy, ground, other, TerrainLooks.Ground(ground).Fringe);
                 else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other, ground != Tiles.None && TerrainLooks.Ground(ground).Fringe);
@@ -340,9 +343,10 @@ public static partial class TerrainPainter
 
         Span<ushort> plains = stackalloc ushort[plainOwn ? Meets * Meets : 0];
         bool mixed = plainOwn && PlainRound(a, tx, ty, plains);
-        (byte, byte) patches = plainOwn ? PatchesRound(a, tx, ty) : default;
+        (byte, byte) patches = plainOwn || blown ? PatchesRound(a, tx, ty) : default;
+        PlainLook? slabs = blown ? TerrainLooks.Ground(bared).Plain : null;
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps && !mixed)
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps && !mixed && !blown)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -446,7 +450,16 @@ public static partial class TerrainPainter
                 // The ground here is this tile's own, unless a higher-ranking one beside it bulges in; a ground that
                 // ends in blades reaches further by its teeth (Teeth, TerrainPainter.Grass.cs). `towards` is the way
                 // from this pixel to the lower ground at the edge it is nearest: for the light on a blade's tip.
-                ushort basis = mixed ? plains[(ly + 1) * Meets + lx + 1] : own, material = basis;
+                ushort basis = mixed ? plains[(ly + 1) * Meets + lx + 1] : own;
+                int joint = 0;
+                if (blown && (!mixed || basis == bared))
+                {
+                    (int mx, int my, _) = slabs!.PieceAt(wx, wy);
+                    basis = Bare(a, tx, ty, bared, mx, my) ? bared : sand;
+                    // Where the stone ends at a joint that has worn away, the joint is still to be told.
+                    if (basis == bared && slabs.NextAt(wx, wy) is { } next && !Bare(a, tx, ty, bared, next.X, next.Y)) joint = -2;
+                }
+                ushort material = basis;
                 // Where both grounds end in blades (fallen petals on grass, beside grass) there is no edge of blades
                 // between them: grass does not hang over grass (review 1, S6). `grassy` says the nearest edge is such.
                 int materialRank = rank, depth = int.MaxValue, towardsX = 0, towardsY = 0, bladeShade = 0;
@@ -516,7 +529,7 @@ public static partial class TerrainPainter
                 if (dark == 0 && based && look.Plain is { } hand)
                 {
                     int laid = mixed ? Laid(plains, lx, ly) : 0;
-                    pixels[at] = PlainColour(a, hand, wx, wy, patches, laid);
+                    pixels[at] = PlainColour(a, hand, wx, wy, patches, laid + joint);
                     if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
                     if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water!.Wets) Wet(ref pixels[at], round, wx, wy);
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;

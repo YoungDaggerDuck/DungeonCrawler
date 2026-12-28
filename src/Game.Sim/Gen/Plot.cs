@@ -282,7 +282,7 @@ public sealed class Plot
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
             if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
-            if (great != null && (plan.Masses?.Touches(x, y, x + width - 1, y + height - 1, 2) ?? false)) continue; // (what is placed before the masses, with none to keep off yet, they keep off)
+            if (great != null && (plan.Masses?.Touches(x, y, x + width - 1, y + height - 1, 0) ?? false)) continue; // (what is placed before the masses, with none to keep off yet, they keep off)
             if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;

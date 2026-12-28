@@ -54,6 +54,9 @@ public sealed record StructureKind
     /// <summary>The state of its ground, tile by tile (decision 0137): rows as many and as long as Rows, '.' for 0, a digit, and past nine a letter from 'a'. None for most.</summary>
     public string[] GroundStates { get; init; } = [];
 
+    /// <summary>For one that has rock of its own round it (decision 0185): what that is, and how far it goes. Null for one that lies in the land's.</summary>
+    public Girdle? Girdle { get; init; }
+
     /// <summary>
     /// How many plots across it lies (decision 0137): 1 for all but a place broader than a plot holds, which stands InWorld and is laid over so many beside each other.
     /// </summary>

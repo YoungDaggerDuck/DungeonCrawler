@@ -20,7 +20,7 @@ namespace Game.Gen;
 public sealed class Masses
 {
     /// <summary>How far past its discs a mass may reach, in tiles: where they run into one another, and as far as its edge may be moved.</summary>
-    public const int Over = 10;
+    public const int Over = 7;
 
     // By how much its edge is moved at the most, by the broad field and by the fine one; how far across their lumps are; and how much thicker or thinner a layer may be, and over what distance that changes.
     const double Broad = 3.6, Fine = 1.4, BroadAcross = 15, FineAcross = 5, Thicker = 0.30, ThickAcross = 46;
@@ -33,6 +33,7 @@ public sealed class Masses
     readonly long none;
     readonly MassRule[] rules;
     readonly Dictionary<(int Size, int X, int Y), Mass?> made = [];
+    readonly HeldPlots held;
     bool homeLaid;
 
     /// <summary>How many masses have been laid so far, for tests.</summary>
@@ -46,6 +47,7 @@ public sealed class Masses
         home = z.Kind.Island!.HomeLand;
         none = (long)((least - Over) * (least - Over));
         rules = [.. plan.Tables.Masses.Select(Resolved)];
+        held = new HeldPlots(plan);
     }
 
     /// <summary>The masses of a plan's island; none in a world with no island, or an island with none.</summary>
@@ -92,6 +94,9 @@ public sealed class Masses
     // How much thicker or thinner the layers of a mass are about a tile.
     double ThickAt(int x, int y) => 1 + 2 * Thicker * (Noise.VNoise(x / ThickAcross, y / ThickAcross, seed ^ Parts.MassThick) - 0.5);
 
+    /// <summary>Which of its mass's layers a tile that lies so deep in it is of, the outermost first (At).</summary>
+    public int LayerAt(Mass mass, double deep, int x, int y) => mass.Rule.LayerAt(deep, mass.Deepest, ThickAt(x, y));
+
     /// <summary>True for a tile that a mass may reach, however its edge is moved: what the plots keep off.</summary>
     public bool Reaches(int x, int y)
     {
@@ -110,6 +115,12 @@ public sealed class Masses
                 double dx = Math.Max(0, Math.Max(x0 - d.X, d.X - x1 - 1)), dy = Math.Max(0, Math.Max(y0 - d.Y, d.Y - y1 - 1));
                 if (Math.Sqrt(dx * dx + dy * dy) < d.Radius + Over + within) return true;
             }
+        // Nor where the way in to one leads. (Of a mass near enough for it: what is hollow in it is thought of here, if it has not been.)
+        foreach (Mass mass in In(x0 - MouthReach, y0 - MouthReach, x1 + MouthReach, y1 + MouthReach))
+        {
+            HollowsOf(mass);
+            if (mass.Mouth is { } way && Plan.SegmentFromRect(way.X0, way.Y0, way.X1, way.Y1, x0, y0, x1, y1) <= 3 + within) return true;
+        }
         return false;
     }
 
@@ -219,7 +230,7 @@ public sealed class Masses
             foreach ((_, Mass mass) in all)
             {
                 int layer = Array.FindIndex(mass.Rule.Layers, l => l.Rare.Any(r => r.Rule == rare));
-                if (layer < 0 || mass.Rare.Count > 0 || !RoomIn(mass, layer, rare)) continue;
+                if (layer < 0 || mass.Rare.Count > 0 || !RoomIn(mass, layer, rare) || PlaceIn(mass, layer, rare) == null) continue;
                 mass.Rare.Add((rare, layer));
                 break;
             }
@@ -230,13 +241,54 @@ public sealed class Masses
     Mass? Laying(int size, int sx, int sy)
     {
         if (made.TryGetValue((size, sx, sy), out Mass? known)) return known;
+        if (size == 0 && !greatLaid && TouchesHome(sx, sy))
+        {
+            LayGreat();
+            return made[(0, sx, sy)];
+        }
         Mass? mass = LaidIn(size, sx, sy);
         made[(size, sx, sy)] = mass;
         if (mass != null) Laid++;
         return mass;
     }
 
-    Mass? LaidIn(int size, int sx, int sy)
+    // The broadest of the island's sure land, all at once: one of them goes down to the innermost rock, whatever the seed, if need be in the place of a meadow.
+    void LayGreat()
+    {
+        greatLaid = true;
+        double need = rules.Where(r => r.Kind.Instead.Length == 0).Max(r => r.Kind.From) + 4;
+        (int sx0, int sy0) = SquareOf(0, -(int)home, -(int)home);
+        (int sx1, int sy1) = SquareOf(0, (int)home, (int)home);
+        List<(uint Roll, int X, int Y)> squares = [];
+        for (int sy = sy0; sy <= sy1; sy++)
+            for (int sx = sx0; sx <= sx1; sx++)
+            {
+                if (!TouchesHome(sx, sy)) continue;
+                squares.Add((Hash.Bits(sx, sy, seed ^ Parts.MassKind), sx, sy));
+                made[(0, sx, sy)] = LaidIn(0, sx, sy);
+            }
+        if (squares.Exists(s => made[(0, s.X, s.Y)] is { NearHome: true } there && there.Deepest >= need)) return;
+        squares.Sort();
+        foreach ((_, int sx, int sy) in squares)
+            if (LaidIn(0, sx, sy, overAll: true) is { NearHome: true } great && great.Deepest >= need)
+            {
+                made[(0, sx, sy)] = great;
+                return;
+            }
+    }
+
+    bool greatLaid;
+
+    // True for a square of the broadest that has a tile of the island's sure land.
+    bool TouchesHome(int sx, int sy)
+    {
+        int across = shape.Sizes[0].Square, x0 = sx * across - Hash.Below(0, 1, seed ^ Parts.MassSquares, across), y0 = sy * across - Hash.Below(0, 2, seed ^ Parts.MassSquares, across);
+        double dx = Math.Max(0, Math.Max(x0, -(x0 + across))), dy = Math.Max(0, Math.Max(y0, -(y0 + across)));
+        return dx * dx + dy * dy < home * home;
+    }
+
+    // (`overAll`: where a plot is held for a place as well, HeldPlots.)
+    Mass? LaidIn(int size, int sx, int sy, bool overAll = false)
     {
         MassSize of = shape.Sizes[size];
         if (Hash.Below(sx, sy, seed ^ Parts.MassSquares ^ (size + 1), 100) >= of.Chance) return null;
@@ -245,34 +297,36 @@ public sealed class Masses
         double q = random.Next(), want = of.Least + (of.Most - of.Least) * q * Math.Sqrt(q), margin = of.Least * shape.RoomFor + Over;
         if (2 * margin >= of.Square) throw new InvalidOperationException("A square of masses is broader than one of them and the margin it keeps to every side.");
         (double x, double y, double room) best = (0, 0, 0);
-        for (int k = 0; k < shape.Tries && best.room < want; k++)
+        for (int k = 0; k < (overAll ? 10 * shape.Tries : shape.Tries) && best.room < want; k++)
         {
-            double x = x0 + margin + random.Next() * (of.Square - 2 * margin), y = y0 + margin + random.Next() * (of.Square - 2 * margin), room = Room(size, x0, y0, x, y, want, best.room);
+            double x = x0 + margin + random.Next() * (of.Square - 2 * margin), y = y0 + margin + random.Next() * (of.Square - 2 * margin), room = Room(size, x0, y0, x, y, want, best.room, overAll);
             if (room > best.room) best = (x, y, room);
         }
         if (best.room < of.Least * shape.RoomFor) return null;
         var discs = new List<Mass.Disc> { new(best.x, best.y, best.room) };
-        // Smaller ones that run into it, each some way round it: a whole number of eighths of a turn and a part, so that no two lie on one another.
-        int many = random.Between(2, 5), first = random.Below(Bearing.Turn);
-        for (int k = 0; k < many; k++)
+        // Others run into it, and into those, each in the room it has: so a mass sends arms out between what it has to keep off, and none is round.
+        for (int k = random.Between(of.ArmsLeast, of.ArmsMost + 1); k > 0; k--)
         {
-            (int wx, int wy) = Bearing.Point((first + k * Bearing.Turn / many + random.Below(Bearing.Turn / many / 2)) & (Bearing.Turn - 1), 4096);
-            double way = Math.Sqrt((double)wx * wx + (double)wy * wy), r = best.room * random.Between(0.40, 0.80), far = best.room * random.Between(0.55, 0.95), x = best.x + wx / way * far, y = best.y + wy / way * far;
-            r = Room(size, x0, y0, x, y, r, 0);
-            if (r >= 4 && far < best.room + 0.4 * r) discs.Add(new(x, y, r));
+            Mass.Disc into = discs[random.Next() < 0.4 ? 0 : random.Below(discs.Count)];
+            (int wx, int wy) = Bearing.Point(random.Below(Bearing.Turn), 4096);
+            double way = Math.Sqrt((double)wx * wx + (double)wy * wy), r = best.room * random.Between(0.40, 0.90), far = into.Radius * random.Between(0.60, 1.05), x = into.X + wx / way * far, y = into.Y + wy / way * far;
+            r = Room(size, x0, y0, x, y, r, 0, overAll);
+            if (r >= 5 && far < into.Radius + 0.4 * r) discs.Add(new(x, y, r));
         }
         double from = Math.Sqrt(best.x * best.x + best.y * best.y);
-        return new Mass(discs, from < home);
+        return new Mass(discs, size, from < home);
     }
 
     // How large a disc has room at a place, up to so large: what it keeps off is asked in the order of what asking costs, and once it is no more than what has been found already, no further.
-    double Room(int size, double x0, double y0, double x, double y, double want, double enough)
+    double Room(int size, double x0, double y0, double x, double y, double want, double enough, bool overAll)
     {
         int across = shape.Sizes[size].Square;
         double from = Math.Sqrt(x * x + y * y), r = Math.Min(want, from - least);
         bool inner = from < home;
         r = Math.Min(r, inner ? home - Over - 1 - from : from - home - Over - 1);
         r = Math.Min(r, Math.Min(Math.Min(x - x0, x0 + across - x), Math.Min(y - y0, y0 + across - y)) - Over);
+        if (r <= enough) return 0;
+        if (!overAll) r = held.FarFrom(x, y, r + Over) - Over;
         if (r <= enough) return 0;
         // The broader masses round it.
         for (int k = 0; k < size; k++)
@@ -308,6 +362,25 @@ public sealed class Masses
 
     // How deep in a mass a hollow of its outermost layer begins at the least, in tiles, so that there is always rock between it and the open; and one of a layer farther in, past where that begins.
     const double Outside = 2.4, Between = 0.8;
+
+    // True if the middle of a hollow may lie at a tile: well in its layer, as thick as that is there.
+    bool Holds(Mass mass, int layer, StructureRule kind, int x, int y)
+    {
+        double deep = DeepAt(mass, x, y), clear = Has * Half(kind), thick = ThickAt(x, y);
+        double begins = mass.Rule.Begins(layer, mass.Deepest) * thick, ends = layer == mass.Rule.Layers.Length - 1 ? double.MaxValue : mass.Rule.Begins(layer + 1, mass.Deepest) * thick;
+        return deep >= begins + clear + (layer == 0 ? Outside : Between) && deep <= ends - clear;
+    }
+
+    // The place where a hollow lies deepest in its layer, of all there are; none if it has no room in it.
+    (int X, int Y)? PlaceIn(Mass mass, int layer, StructureRule kind)
+    {
+        (int X, int Y)? best = null;
+        double deepest = 0;
+        for (int y = mass.Y0; y <= mass.Y1; y += 2)
+            for (int x = mass.X0; x <= mass.X1; x += 2)
+                if (mass.Deep(x, y) is var deep && deep > deepest && Holds(mass, layer, kind, x, y)) (best, deepest) = ((x, y), deep);
+        return best;
+    }
 
     /// <summary>True for a tile where nothing of a mass's layer is hollow: where it is another's, or lies so near the open, or the layer before, that no rock would be left between.</summary>
     public bool Shut(Mass mass, int layer, int x, int y)
@@ -356,20 +429,21 @@ public sealed class Masses
         bool Fits(StructureRule kind, int layer, int x, int y)
         {
             int half = Half(kind);
-            double deep = DeepAt(mass, x, y), clear = Has * half, thick = ThickAt(x, y);
-            double begins = rule.Begins(layer, deepest) * thick, ends = layer == layers - 1 ? double.MaxValue : rule.Begins(layer + 1, deepest) * thick;
-            if (deep < begins + clear + (layer == 0 ? Outside : Between) || deep > ends - clear) return false;
+            if (!Holds(mass, layer, kind, x, y)) return false;
             return !hollows.Exists(h => Math.Max(Math.Abs(h.X - x), Math.Abs(h.Y - y)) < h.Half + half + 1 && (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y) < (h.Half * 0.9 + half * 0.9 + 3) * (h.Half * 0.9 + half * 0.9 + 3));
         }
         // The rare ones first, while there is all the room there is.
         foreach ((StructureRule kind, int layer) in mass.Rare)
-            for (int tries = 0; tries < 400; tries++)
+        {
+            (int X, int Y)? place = null;
+            for (int tries = 0; tries < 200 && place == null; tries++)
             {
                 int x = random.Between(mass.X0, mass.X1), y = random.Between(mass.Y0, mass.Y1);
-                if (!Fits(kind, layer, x, y)) continue;
-                hollows.Add(new MassHollow(mass, kind, x, y, Half(kind), layer));
-                break;
+                if (Fits(kind, layer, x, y)) place = (x, y);
             }
+            place ??= PlaceIn(mass, layer, kind);
+            if (place is var (px, py)) hollows.Add(new MassHollow(mass, kind, px, py, Half(kind), layer));
+        }
         for (int layer = 0; layer < layers; layer++)
         {
             (StructureRule Rule, int Weight)[] kinds = rule.Layers[layer].Hollows;
@@ -427,23 +501,69 @@ public sealed class Masses
             }
         }
         if (random.Below(shape.MouthOneIn) != 0) return;
-        MassHollow? mouth = null;
-        double nearest = double.MaxValue;
-        foreach (MassHollow hollow in hollows)
-            if (hollow.Layer == 0 && mass.Deep(hollow.X, hollow.Y) is var deep && deep < nearest) (mouth, nearest) = (hollow, deep);
-        if (mouth == null) return;
+        foreach (MassHollow hollow in hollows.Where(h => h.Layer == 0).OrderBy(h => mass.Deep(h.X, h.Y)).ThenBy(h => (h.X, h.Y)))
+            if (WayIn(mass, hollows, hollow)) return;
+    }
+
+    // The way in to one hollow, if the land has a cave near enough for it; false if it has none, and then nothing is changed.
+    bool WayIn(Mass mass, List<MassHollow> hollows, MassHollow mouth)
+    {
         // Out from it the way the rock falls off fastest, a tile at a time, until it is well outside.
         double ox = mouth.X, oy = mouth.Y;
         for (int k = 0; k < 60 && mass.Deep(ox, oy) > -Broad - Fine - 1; k++)
         {
             double gx = mass.Deep(ox + 2, oy) - mass.Deep(ox - 2, oy), gy = mass.Deep(ox, oy + 2) - mass.Deep(ox, oy - 2), g = Math.Sqrt(gx * gx + gy * gy);
-            if (g < 1e-6) return;
+            if (g < 1e-6) return false;
             (ox, oy) = (ox - gx / g, oy - gy / g);
         }
-        (int ex, int ey) = ((int)Math.Floor(ox), (int)Math.Floor(oy));
+        // And straight on through the land's own rock to the first of its caves, if there is one near: who walks there sees the way in.
+        double length = Math.Sqrt((ox - mouth.X) * (ox - mouth.X) + (oy - mouth.Y) * (oy - mouth.Y)), sx = (ox - mouth.X) / length, sy = (oy - mouth.Y) / length;
+        int ex = 0, ey = 0;
+        bool open = false;
+        for (int k = 0, run = 0; k < MouthReach && !open; k++, ox += sx, oy += sy)
+        {
+            (ex, ey) = ((int)Math.Floor(ox), (int)Math.Floor(oy));
+            if (At(ex, ey) != null) return false; // another mass
+            run = Cave.Margin(plan, ex, ey, plan.Map.At(ex, ey)) is > 0 ? run + 1 : 0;
+            open = run == 2;
+        }
+        if (!open) return false;
+        // (Through nothing but the outermost layer, as thick as that is there: where the edge bends in, a straight way may cut into the next.)
+        for (int k = 0, steps = Math.Max(Math.Abs(ex - mouth.X), Math.Abs(ey - mouth.Y)); k <= steps; k++)
+            for (int side = -1; side <= 1; side++)
+            {
+                (int x, int y) = (mouth.X + (int)Math.Floor((double)(ex - mouth.X) * k / steps + 0.5 - side * sy), mouth.Y + (int)Math.Floor((double)(ey - mouth.Y) * k / steps + 0.5 + side * sx));
+                if (At(x, y) is var (within, deep) && (within != mass || LayerAt(mass, deep, x, y) != 0)) return false;
+            }
+        // (Inside the square it was looked for in, so that whoever asks a tile of it asks this mass.)
+        if (SquareOf(mass.Size, ex - 3, ey - 3) != SquareOf(mass.Size, (int)mass.Discs[0].X, (int)mass.Discs[0].Y) || SquareOf(mass.Size, ex + 3, ey + 3) != SquareOf(mass.Size, (int)mass.Discs[0].X, (int)mass.Discs[0].Y)) return false;
         foreach (MassHollow other in hollows)
-            if (other != mouth && Gen.Ways.FromSegment(other.X, other.Y, mouth.X, mouth.Y, ex, ey) < other.Half) return;
-        mass.Ways.Add((new Passage(mouth.X, mouth.Y, ex, ey, ex, ey, 2), 0));
+            if (other != mouth && Gen.Ways.FromSegment(other.X, other.Y, mouth.X, mouth.Y, ex, ey) < other.Half) return false;
+        // Nor into a place the world has a set number of, which stood there first.
+        if (mass.NearHome)
+            foreach (Laid place in plan.Landmarks.Everywhere())
+                if (Plan.SegmentFromRect(mouth.X, mouth.Y, ex, ey, place.X, place.Y, place.X + place.Width - 1, place.Y + place.Height - 1) <= 6) return false;
+        mass.Mouth = new Passage(mouth.X, mouth.Y, ex, ey, ex, ey, 2);
+        mass.Ways.Add((mass.Mouth, 0));
+        return true;
+    }
+
+    // How far past the edge of a mass the way in to it looks for a cave, in tiles.
+    const int MouthReach = 20;
+
+    /// <summary>True for a tile of the land that the way in to a mass opens (Ways.cs), given how far edges wander there.</summary>
+    public bool Leads(int x, int y, ref double wander)
+    {
+        if ((long)x * x + (long)y * y < none) return false;
+        for (int size = 0; size < shape.Sizes.Length; size++)
+        {
+            if (Of(size, x, y) is not { } mass || x < mass.X0 - MouthReach || x > mass.X1 + MouthReach || y < mass.Y0 - MouthReach || y > mass.Y1 + MouthReach) continue;
+            HollowsOf(mass);
+            if (mass.Mouth is not { } mouth) continue;
+            if (double.IsNaN(wander)) wander = Gen.Ways.Wander(plan, x, y);
+            if (Gen.Ways.Covers(mouth, x, y, wander)) return true;
+        }
+        return false;
     }
 
     // ---- What is in the rock, and its colours ----

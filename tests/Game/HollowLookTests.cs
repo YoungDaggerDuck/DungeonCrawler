@@ -54,7 +54,28 @@ public static class HollowLookTests
         }
     }
 
-    static PixelCanvas Whole(Renderer2D renderer, GpuCanvas canvas, ArtLibrary art, Hands h, int mx, int my)
+    [GpuTest]
+    public static void TheOasisInSandstone(Renderer2D renderer)
+    {
+        // The nearest three oases of a world, each whole: build/shots/hollows/oasis-<n>.png.
+        const int wide = 60 * World.TS, high = 48 * World.TS;
+        var art = new ArtLibrary();
+        using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+        var h = new Hands(NewGame.Start(2), art);
+        h.Session.Spawning.Quiet = true;
+        Plan plan = h.Session.Generation.Plan!;
+        int n = 0, kind = plan.Structures.IndexOf("skywell");
+        foreach (Laid laid in plan.PlacedIn(-420, -420, 420, 420).Where(l => l.Kind == kind).OrderBy(l => Math.Abs(l.Go.X) + Math.Abs(l.Go.Y)).Take(3))
+        {
+            h.Session.Generation.EnsureAround((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
+            h.Player.StandAt((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
+            h.For(4);
+            Repo.SaveShot($"hollows/oasis-{++n}.png", Pixels.Enlarged(Whole(renderer, canvas, art, h, laid.X + laid.Width / 2, laid.Y + laid.Height / 2, wide, high), 2));
+        }
+        Check.That(n > 0, "There is an oasis within 420 tiles of home.");
+    }
+
+    static PixelCanvas Whole(Renderer2D renderer, GpuCanvas canvas, ArtLibrary art, Hands h, int mx, int my, int Wide = Wide, int High = High)
     {
         using var drawn = new WorldRenderer(h.World, renderer, art);
         double x = mx * World.TS, y = my * World.TS;
