@@ -1,7 +1,7 @@
-import sys, glob, re; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys, glob, re; sys.path.insert(0,'RELIEF')
 from relief import *
 from scipy.ndimage import distance_transform_edt as edt
-SP='/home/claude/dungeoncrawler/build/shots/sprites/'; KEEP={}
+SP='../../build/shots/sprites/'; KEEP={}
 def pic(name):
     if name not in KEEP:
         g=[f for f in glob.glob(SP+name+'.*.png') if re.fullmatch(re.escape(name)+r'\.\d+\.\d+\.png',f.split('/')[-1])]
@@ -15,7 +15,7 @@ def shape_of(a,round_=4.5,detail=0.035):
 SH={}
 class Stage(Scene):
     def base(s):
-        yy=np.arange(s.h)[:,None]-s.M+np.zeros((1,s.w),int); b=np.full((s.h,s.w),-999); fr=(s.part==1)|(s.part==4); foot=(np.floor((yy+s.F-s.vrow)/T)).astype(int)*T; b[fr]=foot[fr]; tp=(s.part==2)|(s.part==3); b[tp]=((np.floor((yy+s.R)/T).astype(int)+1)*T)[tp]; return b
+        yy=np.arange(s.h)[:,None]-s.M+np.zeros((1,s.w),int); b=np.full((s.h,s.w),-999); fr=(s.part==1)|(s.part==4)|(s.part==5); foot=(np.floor((yy+s.F-s.vrow)/T)).astype(int)*T; b[fr]=foot[fr]; tp=(s.part==2)|(s.part==3); b[tp]=((np.floor((yy+s.R)/T).astype(int)+1)*T)[tp]; return b
     def broken(s,things):
         for (name,x,y,kw) in things:
             g=pic(name+'-ground')

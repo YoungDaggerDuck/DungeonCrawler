@@ -58,3 +58,22 @@ The owner, in order:
 
 Sent: `17-light-now-and-new.mp4`, `18-today-first-try-real-3d.mp4`, `19-first-try-and-both-together.mp4`, `20-stone-today-and-new.png`, `21-dirt-today-and-new.png`, `22-five-rocks.png`, `23-by-day.png`. The lab they were made in: `tools/mockups/relief/`.
 
+
+## 28 December 2026, 19:25 to 19:50: round two of the walls
+
+- 19:25, of the five new rocks: "I like it but there is a consideration! Correct that some walls needes revampt! But they still have to fit with the flooring/ground, and they can't be "too" realistic. Still that charmy style from before a bit!"
+- 19:26 "and for all but dirt and rockleverage old style a lot!!" So: stone and dirt have new shapes; mossy rock, rimstone, basalt and every other rock keep the old drawings, and get only the taller front, less top, and light from the side the torch is on (sheet `26-the-others-in-the-old-style.png`).
+- 19:33, of three takes on each (A as he saw, B the same calmed down, C the old round stones with a body): "I like it but noine of them really stand nice on the ground? "merging" into it. Rock a dirt b still best..but try some versions where detail level tuned down just a tad to match floor etc. better"
+- 19:34 "And let's finish lighting and new walls before proceeding to anything else so milestones reviews etc."
+- 19:44, of `27` and `28`: "I think 2 for stone and 2 for dirt (although dont like this top nubbies for dirt). The last thing for calmer would be to reduce contrast a bit so the grooves seem a TAD less deep/dark vs. other facets. This is what makes it a bit "too realistic" so to speak. Those as well as light shoul have a little bit of a softer effect I think - matches flooring and soft floor grooved better"
+- 19:47, of `30-softer-stone-and-dirt.png`: "Perfect! Revised versions are amazing for both! Now lodge the ores a bit more IN the stone. It sits too much as a plaster on top" and "Also torches way smaller actually".
+- Sent at 19:58: `31-ore-in-the-stone.png` (ore in hollows) and `32-smaller-torches.png` (A half as tall, B tiny; the lead's own choice: A).
+
+**What makes rock stand in the ground** (measured on his second reference: a front 20 to 30 light, the floor before it 31, 39, 47, 53, 60, 66, 75 going out from its foot, a pixel a step):
+
+- its foot is no line: each block goes its own depth into the ground, by some two pixels, and its lower corners are off;
+- the floor before it, and only before it, gets darker toward it over six pixels, in steps; no ring round it, no line along it;
+- the rock is well darker than the floor also beside a torch: its lit sides no lighter than the floor, its middle two thirds of it;
+- a stone here and there sits half sunk before it.
+
+**What makes it calm**: grooves half as light as the stone's face and not black, the shaded sides lifted, steps of a tenth, no single light pixels.

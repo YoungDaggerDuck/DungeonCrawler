@@ -3,9 +3,12 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.special import erfinv
 HERE='RELIEF/'; L=ctypes.CDLL(HERE+'librelief.so'); T=16; F32=np.float32
 class Front(ctypes.Structure): _fields_=[("kind",ctypes.c_int)]+[(n,ctypes.c_float) for n in ("pitch","tall","small","out","cut","tilt")]
+class Block(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'pitch stray lean jag cleft shut side0 side1 turn cracks ledge chips tall foot boulders big0 big1 crust stones bank soft'.split()]
+class Lumps(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'up down side tall lip wide high bevel joint stray pebbles clods face'.split()]
+class Pill(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'wide high stray a b round edge joint tone upright tall crack cap pebbles drip foot'.split()]
 class Bank(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'flute deep crust over stones roots crumbs tall bulge down sharp terrace'.split()]
 class Clay(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'wide high out round stones roots soil tall rubble'.split()]
-class Mass(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'pitch jag out0 out1 side0 side1 cleft closed ridge cracks ledge hangs cap stones clods rubble tall'.split()]
+class Mass(ctypes.Structure): _fields_=[(n,ctypes.c_float) for n in 'pitch jag out0 out1 side0 side1 cleft closed ridge cracks ledge hangs cap stones clods rubble tall stray foot big brim'.split()]
 P=lambda a: a.ctypes.data_as(ctypes.c_void_p); f_=ctypes.c_float
 FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def hexc(s): return np.array([[int(c[i:i+2],16) for i in (1,3,5)] for c in s.split()],F32)
@@ -39,10 +42,10 @@ ROCK={
  5:dict(front=(3,0,0,0,0,0,0),mass=dict(pitch=10.5,jag=0.5,out0=2.6,out1=5.4,side0=1.6,side1=3.4,cleft=1.5,closed=0.18,ridge=0.30,cracks=0.80,ledge=1.8,hangs=0.18,cap=2.4,stones=0,clods=0,rubble=0.62,tall=3.0),alb=hexc("#3b3f4b #444855 #4e5361"),inn=hexc("#5f5a72 #6b667c #787287"),gap=np.array([0.22,0.22,0.26],F32)),
 }
 MOSS_=hexc("#26401f #345426 #46702f #5f8f3b #7fae4c")
-METALS=dict(copper=hexc("#54211a #8a3d26 #bb6236 #dd8a50 #f6b680 #fff0d0"),tin=hexc("#3b3a58 #62648c #9093b8 #bcc2dc #e3e8f6 #ffffff"))
+METALS=dict(copper=hexc("#54211a #8a3d26 #bb6236 #dd8a50 #f6b680 #fff0d0"),copper2=hexc("#4f1c16 #83321e #b4532c #d4713b #ec985e #ffe3c0"),tin=hexc("#3b3a58 #62648c #9093b8 #bcc2dc #e3e8f6 #ffffff"))
 GREEN_=hexc("#2a5a50 #3f7f6e #62a88c #9ad6b6")
 class Scene:
-    metal="copper"
+    metal="copper"; lodge=False
     def __init__(s,room=ROOM,floor="stone",kinds=None,ore=None,much=1.0,R=10,F=20,rim=3.4,M=16,seed=3):
         s.H,s.W=len(room),len(room[0]); s.wall=np.array([[0 if c=='F' else (2 if c=='E' else 1) for c in r] for r in room],np.uint8) if kinds is None else kinds; s.R,s.F,s.M=R,F,M; W,H=s.W,s.H; w,h=W*T,H*T+M; s.w,s.h=w,h
         A=cv2.copyMakeBorder(s.wall,2,2,2,2,cv2.BORDER_REPLICATE); fac=np.zeros_like(A,bool); fac[:-1]=(A[:-1]>0)&(A[1:]==0); pw,ph=(W+4)*T,(H+4)*T+M; sil=np.zeros((ph,pw),F32); top=np.zeros((ph,pw),F32)
@@ -53,17 +56,26 @@ class Scene:
         cut=(slice(2*T,2*T+h),slice(2*T,2*T+w))
         def deep(m,sg): c=np.clip(cv2.GaussianBlur(m,(0,0),sg,borderType=cv2.BORDER_REPLICATE),1e-4,1-1e-4); return np.ascontiguousarray((sg*np.sqrt(2)*erfinv(2*c-1)).astype(F32)[cut])
         s.sil=deep(sil,2.3); s.top=deep(top,1.7); sway=1.5*(noise(w,h,9,seed)-0.5)*2*0.8+0.8*(noise(w,h,4,seed+1)-0.5)*2*0.7
-        s.back=(s.sil-(0.55+sway)).astype(F32); K=max(s.wall.max(),max(ROCK))+1; fr=(Front*K)(); ms=(Mass*K)(); cs=(Clay*K)(); bs=(Bank*K)() 
+        s.back=(s.sil-(0.55+sway)).astype(F32); K=max(s.wall.max(),max(ROCK))+1; fr=(Front*K)(); ms=(Mass*K)(); cs=(Clay*K)(); bs=(Bank*K)(); ps=(Pill*K)(); lu=(Lumps*K)(); bl=(Block*K)() 
         for k,v in ROCK.items():
             fr[k]=Front(*[v["front"][0]]+[float(q) for q in v["front"][1:]])
-            if "mass" in v: ms[k]=Mass(**v["mass"])
+            if "mass" in v: ms[k]=Mass(**dict(dict(stray=0.33,foot=0,big=1.0,brim=0),**v["mass"]))
             if "clay" in v: cs[k]=Clay(**v["clay"])
             if "bank" in v: bs[k]=Bank(**v["bank"])
+            if "pill" in v: ps[k]=Pill(**v["pill"])
+            if "lumps" in v: lu[k]=Lumps(**v["lumps"])
+            if "block" in v: bl[k]=Block(**v["block"])
         s.part=np.zeros((h,w),np.uint8); s.kind=np.zeros((h,w),np.uint8); s.z,s.gx,s.gy,s.tone,s.vrow=[np.zeros((h,w),F32) for _ in range(5)]; s.id=np.zeros((h,w),np.int32)
-        L.shape(W,H,P(s.wall),M,R,F,P(s.back),P(s.top),fr,ms,cs,bs,f_(rim),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
+        L.shape(W,H,P(s.wall),M,R,F,P(s.back),P(s.top),fr,ms,cs,bs,ps,lu,bl,f_(rim),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
         for k_,v_ in ROCK.items():
             if "moss" in v_: L.moss(W,H,P(s.wall),M,F,P(s.top),ctypes.c_uint32(1<<k_),f_(v_["moss"][0]),f_(v_["moss"][1]),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
-        if ore is not None: s.ore=np.ascontiguousarray(ore.astype(np.uint8)); L.metal(W,H,P(s.wall),P(s.ore),M,R,F,P(s.top),P(s.back),f_(much),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
+        if ore is not None: s.ore=np.ascontiguousarray(ore.astype(np.uint8)); (L.lodged if s.lodge else L.metal)(*([W,H,P(s.wall),P(s.ore),M,R,F,P(s.top)]+([] if s.lodge else [P(s.back)])+[f_(much)]),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
+        f_m=(s.part==1)|(s.part==4)|(s.part==5); s.over=np.zeros((h,w),np.int32); s.before=np.full((h,w),99,F32)
+        for y_ in range(h-2,-1,-1): s.over[y_]=np.where(f_m[y_]&f_m[y_+1],s.over[y_+1]+1,0)
+        ft_=f_m&(s.over<2)
+        for dy_ in range(1,10):
+            for dx_ in range(-5,6):
+                d_=float(np.hypot(dx_,dy_)); q_=np.zeros((h,w),bool); x0_,x1_=max(0,dx_),min(w,w+dx_); q_[dy_:,x0_:x1_]=ft_[:h-dy_,x0_-dx_:x1_-dx_]; s.before=np.where(q_,np.minimum(s.before,d_),s.before)
         s.shut=np.zeros((h,w),F32); L.close_(w,h,P(s.part),P(s.z),P(s.shut)); s.rim=rim
         s.floor=s.floors(floor)
     def floors(s,name):
@@ -87,7 +99,7 @@ class Scene:
         Eb=g(E,26)/(g(m,26)+0.15)[...,None]; mm=g(m,4.5)+1e-3; Ex=g(E*m[...,None],4.5)/mm[...,None]; Vx=g(V*m[...,None],4.5)/mm[...,None]; Ex=np.where(open_[...,None],0.6*E+0.4*Ex,Ex); Vx=np.where(open_[...,None],V,Vx); amb=np.array(ambient,F32); Et=Ex+k["bounce"]*Eb+amb
         s.last=dict(Et=Et,Vx=Vx,Ex=Ex)
         # where a wall's light is taken from: the floor before a front; the floor beside the edge a top shows
-        X,Y=xx.copy(),yy.copy(); fr=(s.part==1)|(s.part==4); foot=np.zeros((h,w),F32); foot[fr]=(s.F-s.vrow[fr])+5; Y[fr]=yy[fr]+foot[fr]
+        X,Y=xx.copy(),yy.copy(); fr=(s.part==1)|(s.part==4)|(s.part==5); foot=np.zeros((h,w),F32); foot[fr]=(s.F-s.vrow[fr])+5; Y[fr]=yy[fr]+foot[fr]
         dy_,dx_=np.gradient(g(s.top,1.2)); n_=np.sqrt(dx_**2+dy_**2)+1e-4; tp=(s.part==2)|(s.part==3); near=np.clip(s.top,0,12)+6; X[tp]=(xx-dx_/n_*near)[tp]; Y[tp]=(yy-dy_/n_*near)[tp]
         down=tp&((dy_/n_)<-0.6); Y[down]=yy[down]+np.clip(s.top,0,12)[down]+s.F+5
         smp=lambda a: cv2.remap(a,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); Es=smp(Et); Vs=smp(Vx)
@@ -95,28 +107,46 @@ class Scene:
         up=(-s.gy+0.30)/nrm; so=1/nrm; ea=s.gx/nrm; lam=np.clip(ea*ux*ce+so*uy*ce+up*k["elev"],0,None); own=np.clip(-0.42*ea+0.52*so+0.74*up,0,None); rel=k["A"]*(0.35+0.95*own)+k["B"]*(D*lam+(1-D)*(0.55*so+0.45*np.clip(up,0,1)))
         lamt=np.clip(s.gx/nrm*ux*ce+s.gy/nrm*uy*ce+1/nrm*k["elev"],0,None); tilt=np.sqrt(s.gx**2+s.gy**2); relt=np.select([tilt>1.4,tilt>0.5],[1.12,0.82],0.55)*(k["A"]+k["B"]*(D*lamt+(1-D)*0.40)); rel=np.where(tp,relt,rel)
         zz=np.where(fr,s.z,0); bl=cv2.GaussianBlur(zz,(0,0),1.3); wear=np.clip((zz-bl)*0.16,-0.10,0.20); wear[~fr]=0; rel=rel*(1+wear*k.get('wear',1.0))
-        rel*=1-k["ao"]*np.clip(s.shut*1.25-0.05,0,1)**0.9
+        bo_=(s.id>0)&((s.id&(1<<28))>0)&(s.id<(1<<29)); rel*=1-np.where(bo_,0.35,k["ao"])*np.clip(s.shut*1.25-0.05,0,1)**0.9; rel=np.where(bo_,np.where(s.id<0,1.0,1.0)*np.clip(rel,0.34,1.20),rel)
+        if k.get('foot'):   # a front lies in its own shade toward its foot, more and more, in steps
+            q_=s.over+1.6*(noise(w,h,5,91)-0.5)*2; sh_f=np.select([q_<1,q_<3,q_<5.5,q_<8.5],k['foot'],1.0); bo_=(s.id>0)&((s.id&(1<<28))>0)&(s.id<(1<<29)); sh_f=np.where(fr&~bo_,sh_f,1.0); g_=k.get('contrast',1.0); rel=np.where(fr,np.clip(rel,0,None)**g_,rel); rel=np.where(fr,(rel+k.get('lift',0.0)*np.clip(k.get('about',0.9)-rel,0,None))*k.get('front',1.0)*sh_f,rel*sh_f)
         # flat steps, as a hand would put them
-        rel=np.round(rel/0.085)*0.085
+        st_=k.get('step',0.085); rel=np.round(rel/st_)*st_
         out=np.zeros((h,w,3),F32); r3=np.where(rel[...,None]<1,1+(np.array([0.90,0.95,1.16],F32)-1)*np.clip(1-rel[...,None],0,1),1+(np.array([1.06,1.0,0.90],F32)-1)*np.clip(rel[...,None]-1,0,1)*1.5)
         for kd,q in ROCK.items():
             on=(s.kind==kd)&(fr|(s.part==2)); tn=s.tone%4.0; t=np.clip((tn*3).astype(int),0,2); a=q["alb"][t]
             if "soil" in q: a=np.where(((s.tone>=4)&(s.tone<8))[...,None],q["soil"][t],a); a=np.where((s.tone>=8.5)[...,None],q["root"][0],a)
             a=np.where((s.id<0)[...,None],q["inn"][t],a); gap=(s.z<0.3)&on; c=a*rel[...,None]*r3; c=np.where(gap[...,None],a*q["gap"]*0.9,c); out[on]=c[on]
+        if ROCK.get(4,{}).get('filled') and (s.kind==4).any():   # joints that have grown shut with what dripping water leaves
+            pale=hexc('#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf'); mu=0.72*noise(w,h,38,77)+0.28*noise(w,h,15,78)-0.52; jj=(s.kind==4)&fr&(s.z<0.3)&(mu>0); lv=np.clip(np.round(1.2+1.7*np.minimum(1,mu/0.05)+1.8*(noise(w,h,3,79)-0.5)),1,4).astype(int); out[jj]=(pale[lv]*0.86)[jj]
+        bk=s.part==5
+        if bk.any(): fb=cv2.GaussianBlur(s.floor,(0,0),6); step_=np.where(s.gy<-0.8,1.04,np.where(s.over<2,0.74,0.88))*(1+0.06*(s.tone-0.5)*2); out[bk]=(fb*step_[...,None])[bk]
         ms_=(s.id==(1<<29))
         if ms_.any(): c=MOSS_[np.clip(np.round(rel/0.34+1.4*(s.tone-0.5)).astype(int),0,4)]; out[ms_]=c[ms_]
         mt=(s.id>=(1<<30))&(fr|(s.part==2))
         if mt.any():
-            met=METALS[s.metal]; grn=(s.id&1).astype(bool); ow=np.where(tp,np.clip(-0.45*s.gx/nrm-0.35*s.gy/nrm+0.80/nrm,0,None),np.clip(-0.42*ea+0.60*so+0.66*up,0,None)); lm=0.66*(D*(lamt*tp+lam*fr)+(1-D)*ow)+0.34*ow; lm*=1-0.45*np.clip(s.shut*1.3-0.05,0,1); i0=np.digitize(lm,(0.36,0.56,0.74,0.88,0.965)); c=met[i0]; g_=GREEN_[np.digitize(lm,(0.45,0.70,0.90))]; c=np.where(grn[...,None],g_,c); out[mt]=c[mt]
+            met=METALS[s.metal]; grn=(s.id&1).astype(bool); ow=np.where(tp,np.clip(-0.45*s.gx/nrm-0.35*s.gy/nrm+0.80/nrm,0,None),np.clip(-0.42*ea+0.60*so+0.66*up,0,None)); lm=0.66*(D*(lamt*tp+lam*fr)+(1-D)*ow)+0.34*ow; lm*=1-(0.12 if s.lodge else 0.45)*np.clip(s.shut*1.3-0.05,0,1); i0=np.digitize(lm,(0.36,0.56,0.74,0.88,0.965)); i0=np.clip(np.select([(s.id&2)>0,(s.id&4)>0,(s.id&16)>0],[1,3,3],2)+np.digitize(lm,(0.30,0.93))-1,0,4) if s.lodge else i0; i0=np.where(((s.id&8)>0)&s.lodge,5,i0); c=met[i0]; g_=GREEN_[np.digitize(lm,(0.45,0.70,0.90))]; c=np.where(grn[...,None],g_,c); out[mt]=c[mt]
         # the dark within
         dk=s.part==3; inn=s.top-s.rim+1.2; g3=np.clip(1-inn/3.6,0,1); g3=np.round(g3*4)/4; base=np.array([26,24,34],F32); out[dk]=(base*g3[...,None]*0.7)[dk]
         # the floor: what is drawn on it stands out or lies deeper by how light it is; and the shade round what stands
         fl=s.part==0; lum=s.floor@np.array([.3,.59,.11],F32); hy,hx=np.gradient(g(lum,0.6)); fr_=1-k["floor"]*(hx*Vx[...,0]+hy*Vx[...,1])/9.0; fr_=np.clip(fr_,0.78,1.22)
         # where a wall meets the floor, a thin line of shade: at its foot, a little at its sides, none behind it. Nothing else darkens the floor but the light itself.
         d=-s.sil; gy1,gx1=np.gradient(g(s.sil,1.0)); n1=np.sqrt(gx1**2+gy1**2)+1e-4; face=-gy1/n1; at_foot=np.interp(d,[0,1,2,3.2],[0.52,0.68,0.90,1.0]); at_side=np.interp(d,[0,1,2],[0.72,0.92,1.0]); a=np.where(face>0.6,at_foot,np.where(face>-0.6,at_side,1.0)).astype(F32); a=np.round(a*12)/12; sh=0
+        if k.get('ground'):
+            q_=s.before+1.1*(noise(w,h,5,92)-0.5)*2; a=np.select([q_<1.5,q_<2.8,q_<4.6,q_<6.8],k['ground'],1.0).astype(F32); a=np.where((face<0.6)&(face>-0.6)&(d<1.2),np.minimum(a,k.get('side',0.80)),a)
         if len(things):
             from things import shadows; sh=shadows(s,things,Vx)
         out[fl]=(s.floor*(fr_*a*(1-sh))[...,None])[fl]
+        if k.get('chips'):
+            r_=np.random.default_rng(5); nm={}
+            for n_ in range(int(k['chips']*w/16*8)):
+                x_,y_=int(r_.integers(3,w-6)),int(r_.integers(3,h-4)); b_=s.before[y_,x_]; kk=int(s.kind[max(0,y_-10):y_,x_].max()) if y_>10 else 0
+                if not fl[y_,x_] or not 2.2<b_<9.5 or r_.random()>1.15-b_/9 or kk==0: continue
+                ww=int(r_.integers(2,5)) if b_<6 else 2; hh=2 if ww>2 else 1; q_=ROCK[kk]; c_=q_['alb'][int(r_.integers(0,3))]*k.get('chip',1.05)
+                for j_ in range(hh+1):
+                    for i_ in range(ww):
+                        if (hh==2 and j_==0 and i_ in (0,ww-1) and r_.random()<0.6) or not fl[y_+j_,x_+i_]: continue
+                        out[y_+j_,x_+i_]=s.floor[y_+j_,x_+i_]*0.62 if j_==hh else c_*(1.22 if j_==0 else 0.90)
         Efl=np.where(fl[...,None],Et,Es); v=out*Efl/255; v=np.where(v>0.5,0.5+0.5*(1-np.exp(-(v-0.5)/0.5)),v); return np.clip(v*255,0,255)
 def big(im,S): return cv2.resize(im.astype(np.uint8),None,fx=S,fy=S,interpolation=cv2.INTER_NEAREST)
 def crop(im,box,M): x0,y0,x1,y1=box; return im[int(y0*T)+M:int(y1*T)+M,int(x0*T):int(x1*T)]
