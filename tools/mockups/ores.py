@@ -49,7 +49,40 @@ def stage():
     open(path, "w").write("\n".join(rows) + "\n\n" + "\n".join("".join(r) for r in things) + "\nunder ,\n"); print(path, len(rows[0]), len(rows))
 
 
-if __name__ == "__main__" and sys.argv[1:] == ["map"]: stage(); sys.exit()
+# And a wall that somebody digs into, a block at a time: a thread of copper in it, and what it leads to. (`dig` in it: the blocks, in the order they go.)
+WALL = """
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRFFFFRRRRR
+RRRFFFFFFFFFFFFFFFRRR
+RRFFFFFFFFFFFFFFFFFRR
+RRFFFFFFFFFFFFFFFFFRR
+RRRFFFFFFFFFFFFFFFRRR
+RRRRRFFFFFFFFFFFRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRR
+""".split()
+DIG = [(8, 9), (8, 8), (8, 7), (8, 6), (9, 6), (8, 5), (7, 6)]
+NEST = {(7, 6), (8, 6), (9, 6), (10, 6), (7, 5), (8, 5), (9, 5), (10, 5), (11, 5), (8, 4), (9, 4), (10, 4), (9, 3), (6, 5)}
+VEIN = {(7, 9), (8, 9), (8, 8), (9, 8), (8, 7), (7, 7), (9, 7), (6, 6), (11, 6), (11, 4), (7, 4)}
+
+
+def stages():
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stages")
+    for k in range(len(DIG) + 1):
+        g = [list(r.replace("R", "#").replace("F", ",")) for r in WALL]
+        for (x, y) in DIG[:k]: g[y][x] = ","
+        things = [["."] * len(g[0]) for _ in g]; things[-2][-2] = "o"; open(os.path.join(here, "oredig-%d.layers" % k), "w").write("\n".join("".join(r) for r in g) + "\n\n" + "\n".join("".join(r) for r in things) + "\nunder ,\n")
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["map"]: stage(); stages(); sys.exit()
 
 from wonderkit import *  # noqa: E402,F403
 import grounds as N  # noqa: E402
@@ -172,10 +205,10 @@ def nugget(metal, seed, r, n):
 class Cave(Place):
     """One of the four caves of the stage, with ore in it, or as blocks of its own."""
 
-    def __init__(self, rock="stone", metal="copper", how="in", ore=ORE):
-        Place.__init__(self, "ores"); k = [r[0] for r in ROCKS].index(rock); self.at0 = (k % 2 * WIDE, k // 2 * HIGH); self.metal, self.of, self.more = metal, rock, []; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); self.items = []
+    def __init__(self, rock="stone", metal="copper", how="in", ore=ORE, stage="ores", vein=None):
+        Place.__init__(self, stage); k = [r[0] for r in ROCKS].index(rock) if stage == "ores" else 0; self.at0 = (k % 2 * WIDE, k // 2 * HIGH); self.vein = vein; self.metal, self.of, self.more = metal, rock, []; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); self.items = []
         self.rock = self.area(self.at_("#k%b")); self.wall = self.rock | shifted(self.rock, 0, -8); self.floor = ~self.wall; self.face = self.rock & ~shifted(self.rock, 0, -16); self.stone[:] = True; self.rays[:] = 0; self.day[:] = 0
-        self.ore = {(x + self.at0[0], y + self.at0[1]) for (x, y) in ore}; top = self.wall & ~self.face; d = cv2.distanceTransform(np.pad(top, 1, mode="edge").astype(np.uint8), cv2.DIST_L2, 5)[1:-1, 1:-1]
+        self.ore = {(x + self.at0[0], y + self.at0[1]) for (x, y) in ore if self.isrock(x + self.at0[0], y + self.at0[1])}; top = self.wall & ~self.face; d = cv2.distanceTransform(np.pad(top, 1, mode="edge").astype(np.uint8), cv2.DIST_L2, 5)[1:-1, 1:-1]
         self.fade = np.where(top, np.clip((25 - d) / 13.0, 0, 1), 1.0)                                          # metal is seen a little farther into the dark than the rock it is in
         lum = cv2.GaussianBlur(self.img @ np.array([0.30, 0.59, 0.11], F), (0, 0), 1.6); own_ = lum[top & (d < 5) & self.area({(x, y) for y in range(self.at0[1], self.at0[1] + HIGH) for x in range(self.at0[0], self.at0[0] + WIDE)})]; self.sees = np.where(top, np.clip(lum / np.percentile(own_, 45), 0, 1), 1.0)
         self.before = self.img.copy(); getattr(self, how)()
@@ -221,9 +254,9 @@ class Cave(Place):
         q = lambda a, b, k: float(H(np.float32(a), np.float32(b), 300 + k)); (x0, y0, w, h_), have = box, []
         for k, (r, n) in enumerate(sizes):
             for go in range(50):
-                u, v = x0 + w * q(x + 0.13 * go, y, salt + 3 * k), y0 + h_ * q(x, y + 0.17 * go, salt + 3 * k + 1); a, b = min(self.H - 1, max(0, int(v))), min(self.W - 1, max(0, int(u)))
+                u, v = x0 + 0.42 * r + (w - 0.84 * r) * q(x + 0.13 * go, y, salt + 3 * k), y0 + h_ * q(x, y + 0.17 * go, salt + 3 * k + 1); a, b = min(self.H - 1, max(0, int(v))), min(self.W - 1, max(0, int(u)))
                 if keep and not (keep[0] <= v - 0.80 * r and v + 0.80 * r <= keep[1]): continue
-                if self.sees[a, b] < sees or (within is not None and not within[a, b]) or any(np.hypot(u - c, v - d) < 0.84 * (r + e) + apart for (c, d, e) in have + self.near_): continue
+                if self.sees[a, b] < sees or (within is not None and not within[a, b]) or any(np.hypot(u - c, v - d) < 0.84 * (r + e) + apart for (c, d, e) in have): continue      # (asked of its own block alone: what lies in it is the same whatever goes beside it)
                 have.append((u, v, r)); self.more.append((u, v, r + 0.5 * (q(x, y, salt + 3 * k + 2) - 0.5), n, 5 * x + 3 * y + k + salt)); break
         self.near_ += have
 
@@ -252,7 +285,7 @@ class Cave(Place):
 
     def both(self):
         """The two together: blocks of its own, and a vein of it that runs out into the rock round them."""
-        ring = {(x + a, y + b) for (x, y) in self.ore for (a, b) in ((1, 0), (-1, 0), (0, 1), (0, -1)) if self.isrock(x + a, y + b)} - self.ore; ox, oy = self.at0
+        ring = ({(x + a, y + b) for (x, y) in self.ore for (a, b) in ((1, 0), (-1, 0), (0, 1), (0, -1)) if self.isrock(x + a, y + b)} if self.vein is None else {q for q in self.vein if self.isrock(*q)}) - self.ore; ox, oy = self.at0
         self.clusters(ring={q for q in ring if ox <= q[0] < ox + WIDE and oy <= q[1] < oy + HIGH})
 
     # ---- blocks of its own
@@ -287,9 +320,10 @@ class Cave(Place):
         """What catches the light on the metal: a star of five pixels, on one block in so many."""
         for k, (u, w, r, n, seed) in enumerate(sorted(self.more, key=lambda p: -p[2])[:len(self.more) // 4]):
             if H(np.float32(k), np.float32(seed), 91) > 1.0 / every: continue
-            X, Y = int(u - 0.35 * r) - v.x0, int(w - 0.35 * r) - v.y0
+            X, Y = int(u - 0.35 * r) - v.x0, int(w - 0.35 * r) - v.y0; on = 1.0 if not v.t else max(0.0, np.sin(6.283 * (0.22 * v.t + float(H(np.float32(u), np.float32(w), 93))))) ** 8
+            if on < 0.15: continue
             if not (2 < X < v.W - 3 and 2 < Y < v.H - 3) or self.fade[Y + v.y0, X + v.x0] < 0.8: continue
-            for (dx, dy, a) in ((0, 0, 1.0), (1, 0, 0.62), (-1, 0, 0.62), (0, 1, 0.62), (0, -1, 0.62), (2, 0, 0.22), (-2, 0, 0.22), (0, 2, 0.22), (0, -2, 0.22)): v.out[Y + dy, X + dx] = v.out[Y + dy, X + dx] * (1 - a) + np.array([255, 248, 226], F) * a
+            for (dx, dy, a) in ((0, 0, 1.0), (1, 0, 0.62), (-1, 0, 0.62), (0, 1, 0.62), (0, -1, 0.62), (2, 0, 0.22), (-2, 0, 0.22), (0, 2, 0.22), (0, -2, 0.22)): v.out[Y + dy, X + dx] = v.out[Y + dy, X + dx] * (1 - a * on) + np.array([255, 248, 226], F) * a * on
 
     def lit(self, view=(12, 14, 312, 236), torch=((4.6, 6.0), (13.5, 5.2)), ambient=(0.40, 0.40, 0.48), dig=None, lamps=()):
         ox, oy = self.at0[0] * 16, self.at0[1] * 16; things, lamps = [], list(lamps)
@@ -333,3 +367,81 @@ if __name__ == "__main__" and sys.argv[1] == "every":
     titled([(name + "  " + what, big(scene(how, rock, metal)[part[1]:part[1] + part[3], part[0]:part[0] + part[2]], 4)) for (rock, metal, what) in (("moss", "copper", "copper in mossrock"), ("basalt", "copper", "copper in basalt"), ("rimstone", "tin", "tin in rimstone")) for (name, how) in (("A", "inside"), ("C", "both"))], 2, 14, 46, 26).save(sys.argv[2])
 if __name__ == "__main__" and sys.argv[1] == "tin":
     part = (40, 0, 150, 108); titled([(m, big(scene("both", "rimstone", m)[part[1]:part[1] + part[3], part[0]:part[0] + part[2]], 4)) for m in ("tin", "tin2")], 2, 14, 46, 26).save(sys.argv[2])
+
+
+# ------------------------------------------------------------------------------------------------------------ somebody digs along it
+
+CRACKS = (("......d.........", "......dd........", ".......d........", ".......dd.......", "........d......."), ("....d...........", ".....d..........", ".....dd.....d...", "......d....d....", "......ddd.dd....", "........ddd.....", "........d.......", ".......dd.......", ".......d........", "......d........."),
+          ("..d.........d...", "...d.......d....", "...dd.....dd....", "....d....dd.....", "....ddd..d......", "......dddd..dd..", ".....dd..dddd...", "....dd....d.....", "...dd.....dd....", "...d.......d....", "..dd.......dd...", "..d.........d..."))
+STAND = [(8.5, 11.0, "North"), (8.5, 10.0, "North"), (8.5, 9.0, "North"), (8.5, 8.0, "North"), (8.5, 7.0, "East"), (8.5, 7.0, "North"), (8.5, 7.0, "West")]
+
+
+def film(folder, how="both", fps=15, view=(60, 26, 176, 176), scale=5, only=None):
+    """A thread of copper in a wall, dug along a block at a time to what it leads to. Every block that goes shows what is behind it, and what is left is whole as it stands."""
+    os.makedirs(folder, exist_ok=True); caves = []
+    for k in range(len(DIG) + 1):
+        c = Cave("stone", "copper", how, NEST, "oredig-%d" % k, VEIN)
+        for (x, y, q) in ((5.4, 12.2, 0), (13.0, 11.4, 3)): c.light(x * 16, y * 16 - 13, 7.0, (1.0, 0.82, 0.60), 0.95)
+        c.still(); caves.append(c)
+    burn = [torches_.standing("high", f) for f in range(8)]; rng = np.random.default_rng(4); flying, coins, n = [], [], 0; stroke = [0, 1, 2, 3, 4, 5, 5, 6, 7, 8]; px, py = STAND[0][0] * 16, (STAND[0][1] + 1.4) * 16; rock = STONE["stone"][2:6]
+    frames = []                                                                                              # (which cave, where they stand, way, part of a stroke or a step, cracks (tile, stage), what happens)
+    def walk(k, x1, y1, way):
+        nonlocal px, py
+        d = np.hypot(x1 - px, y1 - py); m = max(1, int(round(d / 62.0 * fps)))
+        for i in range(1, m + 1): frames.append((k, px + (x1 - px) * i / m, py + (y1 - py) * i / m, way, ("walk", i), None, None))
+        px, py = x1, y1
+    for _ in range(int(0.8 * fps)): frames.append((0, px, py, "North", ("still", 0), None, None))
+    for k, (x, y, way) in enumerate(STAND):
+        walk(k, x * 16, y * 16 - 1, "North" if y * 16 - 1 < py else way); hits = 2 if k < 3 else 3
+        for s in range(hits):
+            for i, part in enumerate(stroke): last = s == hits - 1 and i >= 6; frames.append((k + 1 if last else k, px, py, way, ("dig", part), None if last or (s == 0 and i < 6) else (DIG[k], min(2, s + (i >= 6)) if hits == 3 else min(2, 2 * s + (i >= 6))), ("hit", k) if i == 5 and s < hits - 1 else ("gone", k) if i == 6 and s == hits - 1 else None))
+        for _ in range(int(0.12 * fps)): frames.append((k + 1, px, py, way, ("still", 0), None, None))
+    for _ in range(int(0.5 * fps)): frames.append((len(DIG), px, py, "East", ("still", 0), None, None))
+    lit_from = len(frames)                                                                                   # a torch in what was dug out: and there it all is
+    for i in range(int(2.6 * fps)): frames.append((len(DIG), px, py, "East" if i < 0.7 * fps else "North", ("still", 0), None, None))
+    for f, (k, x, y, way, (what, part), crack, event) in enumerate(frames):
+        if event:
+            (tx, ty), whole = DIG[event[1]], event[0] == "gone"; ore = DIG[event[1]] in NEST; cx, cy = tx * 16 + 8, ty * 16 + (9 if way == "North" else 2)
+            for _ in range(26 if whole else 9): a, v0 = rng.random() * 6.283, (46 if whole else 34) * (0.4 + rng.random()); flying.append([cx + 10 * (rng.random() - 0.5), cy + 6 * (rng.random() - 0.5), np.cos(a) * v0, np.sin(a) * v0 * 0.7 - 20, 0.0, 0.30 + 0.25 * rng.random(), METAL["copper"][2 + int(3 * rng.random())] if rng.random() < (0.45 if ore else 0.15) else rock[int(4 * rng.random())], 2 if rng.random() < 0.3 else 1])
+            if whole:
+                for q in range(3 if ore else 1): coins.append([cx + 8 * (rng.random() - 0.5), cy + 4 * (rng.random() - 0.5), 40 * (rng.random() - 0.5), -30 - 20 * rng.random(), 0.0, 40 * q + k])
+        c = caves[k]; dt = 1.0 / fps; t = f * dt
+        if only is not None and f not in only: 
+            for p_ in flying: p_[4] += dt
+            for p_ in coins: p_[4] += dt
+            continue
+        s = P_.using(way, part, P_.pick("stone", P_.PICKS["stone"]), False) if what == "dig" else sprite("sprites/explorer-%s-%d.*.png" % (way, 1 + (part * 8 // max(1, int(0.5 * fps))) % 8 if what == "walk" else 0)); things = [(int(y) + 1, s, int(round(x)), int(round(y)), None, True)]
+        for (u, w, q) in ((5.4, 12.2, 0), (13.0, 11.4, 3)): a, g = burn[(int(t * 9) + q) % 8]; things.append((w * 16, a, int(u * 16), int(w * 16), g, True))
+        lamps = [(x, y - 8, 7.4, (0.80, 0.71, 0.60), 0.80)]
+        if f >= lit_from: a, g = burn[int(t * 9) % 8]; things.append((6.9 * 16, a, int(9.6 * 16), int(6.9 * 16), g, True)); lamps.append((9.6 * 16, 6.9 * 16 - 12, 7.0, (1.0, 0.82, 0.60), 1.05))
+        def bits(v, on, light):
+            """What flies when rock is struck: behind whoever strikes a wall behind them."""
+            for p_ in flying:
+                if p_[4] > p_[5]: continue
+                a, b = int(p_[1] + p_[3] * p_[4] + 190 * p_[4] ** 2) - v.y0, int(p_[0] + p_[2] * p_[4]) - v.x0
+                if 0 <= a < v.H - 1 and 0 <= b < v.W - 1: on[a:a + p_[7], b:b + p_[7]] = p_[6] * (np.minimum(1.0, light(a, b) + 0.15) if light else 1.0)
+        def paint(v):
+            if way == "North": bits(v, v.img, None)
+            if not crack: return
+            (tx, ty), stage = crack; faced = not c.isrock(tx, ty + 1); top_ = {0: 3, 1: 2, 2: 1}[stage]
+            for j, row in enumerate(CRACKS[stage]):
+                for i, ch in enumerate(row):
+                    a, b = ty * 16 - (0 if faced else 8) + top_ + j - v.y0, tx * 16 + i - v.x0
+                    if ch != "d" or not (0 < a < v.H - 1 and 0 <= b < v.W): continue
+                    v.img[a, b] = v.img[a, b] * 0.22 + np.array([43, 33, 43], F) * 0.5
+                    if j + 1 >= len(CRACKS[stage]) or CRACKS[stage][j + 1][i] != "d": v.img[a + 1, b] = np.minimum(255, v.img[a + 1, b] * 1.25 + 12)
+        def air(v):
+            c.glint(v, 1.6); lit = lambda a, b: v.light[min(v.H - 1, max(0, a)), min(v.W - 1, max(0, b))]
+            if way != "North": bits(v, v.out, lit)
+            for p_ in coins:
+                u = p_[4] / 0.55
+                if u > 1: continue
+                hx, hy = p_[0] + p_[2] * min(p_[4], 0.25), p_[1] + p_[3] * min(p_[4], 0.25) + 150 * min(p_[4], 0.25) ** 2; g = max(0.0, (u - 0.45) / 0.55) ** 1.5; a, b = int(hy + (y - 14 - hy) * g) - v.y0, int(hx + (x - hx) * g) - v.x0; rgb, on = nugget("copper", int(p_[5]), 2.4, 2); h_, w_ = on.shape
+                if 1 <= a < v.H - h_ and 1 <= b < v.W - w_: v.out[a:a + h_, b:b + w_][on] = (rgb * np.minimum(1.05, lit(a, b) + 0.25))[on]
+        save_(c.picture(view[0], view[1], view[2], view[3], t + 0.01, things, lamps, (0.30, 0.30, 0.38), day=0.0, bloom=0.22, paint=paint, air=air), os.path.join(folder, "%04d.png" % n), scale); n += 1
+        for p_ in flying: p_[4] += dt
+        for p_ in coins: p_[4] += dt
+    return n, len(frames)
+
+
+if __name__ == "__main__" and sys.argv[1] == "film": print(film(sys.argv[2], sys.argv[3], only=[int(a) for a in sys.argv[4].split(",")] if len(sys.argv) > 4 else None))
