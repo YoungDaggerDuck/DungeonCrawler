@@ -19,8 +19,8 @@ public sealed partial class Scene
     const double GreenFor = 9, AirFor = 3;
     const int StepsKept = 40;
 
-    // A step in silver grass: when, where, which way, how large who took it is (the player 1), and a number of its own.
-    record struct SilverStep(double At, double X, double Y, double WayX, double WayY, double Large, int Number);
+    // A step in silver grass: when, where, which way, how large who took it is (the player 1), a number of its own, and whether the crown of a tree is before it: then what is blown up there is behind the leaves.
+    record struct SilverStep(double At, double X, double Y, double WayX, double WayY, double Large, int Number, bool Hidden);
 
     readonly SilverStep[] silverSteps = new SilverStep[StepsKept];
     int silverTrod;
@@ -49,7 +49,7 @@ public sealed partial class Scene
             if (Math.Abs(step.X - PlayerX) > seenX + 24 || Math.Abs(step.Y - PlayerY) > seenY + 24) continue;
             double left = ago / GreenFor;
             Temple.Trodden.Add(new TempleView.Tread(step.X, step.Y, Math.Min(1, 0.35 + 5 * ago) * (1 - left * left), step.Large, step.Number));
-            if (ago < AirFor) BlownUp(step, ago);
+            if (ago < AirFor && !step.Hidden) BlownUp(step, ago);
         }
         if (silverNear) AddDrifting(world, clock);
         foreach ((int x, int y) in emberTrees) AddEmbers(x, y, clock);
@@ -98,7 +98,21 @@ public sealed partial class Scene
         if (world.GetTile(TileLayer.Ground, tx, ty) != Tiles.SilverGrass || world.GetTile(TileLayer.Floor, tx, ty) != Tiles.None) return;
         double way = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy)), side = (left ? 2.6 : -2.6) * large;
         (dx, dy) = (dx / way, dy / way);
-        silverSteps[silverTrod % StepsKept] = new SilverStep(clock, x - dy * side, y + dx * side * 0.6, dx, dy, large, ++silverTrod);
+        silverSteps[silverTrod % StepsKept] = new SilverStep(clock, x - dy * side, y + dx * side * 0.6, dx, dy, large, ++silverTrod, UnderACrown(world, x, y - 5));
+    }
+
+    // True if a tree that stands nearer has leaves before a place.
+    bool UnderACrown(World world, double x, double y)
+    {
+        int px = Num.FloorToInt(x / World.TS), py = Num.FloorToInt(y / World.TS);
+        for (int ty = py; ty <= py + 7; ty++)
+            for (int tx = px - 5; tx <= px + 5; tx++)
+            {
+                ushort kind = world.GetTile(TileLayer.Object, tx, ty);
+                if (kind is not (Tiles.EmberTree or Tiles.SilverTree or Tiles.SilverBirch) || (ty + 1) * World.TS <= y + 6) continue;
+                if (Behind(art.Object(kind, ObjectArt.PictureAt(kind, tx, ty, 0)), x - (tx + 0.5) * World.TS, y - (ty + 1) * World.TS)) return true;
+            }
+        return false;
     }
 
     // What a foot knocks off: a low puff behind the heel that spreads and thins, and flakes that go higher and farther, all of it a little east as the air goes.
@@ -161,12 +175,15 @@ public sealed partial class Scene
         }
         double foot = (ty + 1) * World.TS, middle = (tx + 0.5) * World.TS;
         if (PlayerY > foot - 2 || PlayerY < foot - 110 || Math.Abs(PlayerX - middle) > 76) return;
-        Picture tree = art.Object(Tiles.EmberTree);
+        Picture tree = art.Object(Tiles.EmberTree, ObjectArt.PictureAt(Tiles.EmberTree, tx, ty, 0));
         // Of their head and their middle, whichever is behind a leaf of it.
         if (!Behind(tree, PlayerX - middle, PlayerY - 12 - foot) && !Behind(tree, PlayerX - middle, PlayerY - foot)) return;
         foreach (ref Mover mover in CollectionsMarshal.AsSpan(Movers))
-            if (mover.Order == WorldRenderer.PlayerOrder) mover.Seen = SeenThrough;
+            if (mover.Order == WorldRenderer.PlayerOrder) mover.Seen = SeenThroughEmbers;
     }
+
+    // Its leaves are brighter than a cherry's: whoever is behind them is seen a little more clearly.
+    const double SeenThroughEmbers = 0.66;
 
     static readonly (int, int)[] Beside = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 

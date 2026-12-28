@@ -11,23 +11,24 @@ namespace ArtLab;
 
 public static partial class Subjects
 {
-    /// <summary>The structure screens of seed 1, with their names: the first of each kind in each biome it stands in.</summary>
+    /// <summary>The structure screens of seed 1, and of seed 2 for what is missing there, with their names: the first of each kind in each biome it stands in.</summary>
     public static List<(string Name, PixelCanvas Picture)> Structures()
     {
         var art = new ArtLibrary();
-        var plan = new Plan(1);
         var screens = new List<(string, PixelCanvas)>();
         var shown = new HashSet<(int Kind, int Biome)>();
         int far = RoundHome + 16;
-        foreach (Laid laid in plan.PlacedIn(-far, -far, far, far))
-        {
-            if (!shown.Add((laid.Kind, laid.Biome))) continue;
-            string name = $"{plan.Structures.All[laid.Kind].Kind.Title} in {plan.Rules.Biomes[laid.Biome].Kind.Title}, at ({laid.X}, {laid.Y})";
-            // A screen of the game, or larger where the structure is: it is shown whole, with the cave round it.
-            (int x, int y) = laid.Middle;
-            int wide = Math.Max(ScreenWide, laid.Width + 8), high = Math.Max(ScreenHigh, laid.Height + 6);
-            screens.Add((name, Under(Screen(plan, art, x, y, wide, high), TorchLight)));
-        }
+        // What does not stand round home in seed 1 is shown from seed 2: a place on a border lies in plots of either land, and one world may have it in one alone.
+        foreach (Plan plan in new[] { new Plan(1), new Plan(2) })
+            foreach (Laid laid in plan.PlacedIn(-far, -far, far, far))
+            {
+                if (!shown.Add((laid.Kind, laid.Biome))) continue;
+                string name = $"{plan.Structures.All[laid.Kind].Kind.Title} in {plan.Rules.Biomes[laid.Biome].Kind.Title}, at ({laid.X}, {laid.Y})";
+                // A screen of the game, or larger where the structure is: it is shown whole, with the cave round it.
+                (int x, int y) = laid.Middle;
+                int wide = Math.Max(ScreenWide, laid.Width + 8), high = Math.Max(ScreenHigh, laid.Height + 6);
+                screens.Add((name, Under(Screen(plan, art, x, y, wide, high), TorchLight)));
+            }
         return screens;
     }
 }

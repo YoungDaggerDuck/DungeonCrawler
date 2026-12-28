@@ -180,7 +180,7 @@ public static class DaylightTests
                 }
             Check.That(kind == "pond" ? sky == 0 : sky > 0, $"Seed 1: the {kind} has {(kind == "pond" ? "no sky" : "sky")} ({sky} tiles).");
         }
-        Check.That(kinds.SetEquals(["glade", "pond", "meadow", "grove", "skywell"]), $"Seed 1's plan holds all five places near its centre ({string.Join(", ", kinds)}).");
+        Check.That(kinds.SetEquals(["glade", "pond", "meadow", "grove", "skywell", "silverlea", "warmwater"]), $"Seed 1's plan holds all seven places near its centre ({string.Join(", ", kinds)}).");
 
     }
 
