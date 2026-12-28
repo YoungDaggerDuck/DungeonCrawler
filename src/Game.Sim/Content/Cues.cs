@@ -8,6 +8,9 @@ public static class Cues
 {
     public const string Pickup = "pickup";
     public const string Craft = "craft";
+    /// <summary>Something melted in a furnace, and something beaten on an anvil (decision 0189).</summary>
+    public const string Melts = "metal.melts", Beaten = "anvil.beaten";
+
     public const string Wake = "wake";
     public const string LevelUp = "level.up";
 
@@ -160,7 +163,7 @@ public static class Cues
 
     public static IEnumerable<string> Names => [RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
-        Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
+        Pickup, Craft, Melts, Beaten, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,

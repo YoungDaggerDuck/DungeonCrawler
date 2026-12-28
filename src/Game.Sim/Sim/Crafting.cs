@@ -50,7 +50,7 @@ public sealed class Crafting(GameSession s)
     // Every kind of tile some recipe is made at, in the order of the table.
     static readonly TileKind[] stations = [.. Recipes.All.Where(r => !r.ByHand).Select(r => Tiles.Named(r.Station)!).Distinct()];
 
-    // The nearest tile of a kind within reach of the player's middle, or nothing; the first of the nearest, row by row.
+    // The nearest tile of a kind, at rest or at work (TileKind.Works), within reach of the player's middle, or nothing; the first of the nearest, row by row.
     (int X, int Y)? Nearest(TileKind kind)
     {
         double px = s.Player.Body.X, py = s.Player.Body.Y, reach = Within * World.TS * s.Player.Times(Skill.Crafting);
@@ -62,7 +62,7 @@ public sealed class Crafting(GameSession s)
         {
             for (int tx = tx0; tx <= tx1; tx++)
             {
-                if (s.World.GetTile(kind.Layer, tx, ty) != kind.Id) continue;
+                if (s.World.GetTile(kind.Layer, tx, ty) is var there && there != kind.Id && (there == Tiles.None || Tiles.AtRestOf[there] != kind.Id)) continue;
                 double dx = (tx + 0.5) * World.TS - px, dy = (ty + 0.5) * World.TS - py;
                 if (dx * dx + dy * dy <= bestGap && (best == null || dx * dx + dy * dy < bestGap)) (best, bestGap) = ((tx, ty), dx * dx + dy * dy);
             }
@@ -138,12 +138,28 @@ public sealed class Crafting(GameSession s)
         this.made += made;
         double x = s.Player.Body.X, y = s.Player.Body.Y;
         s.Note(new Note(NoteKind.Made, Item: makes.Id, Count: recipe.Count * made));
-        s.Sounds.At(Cues.Craft, x, y);
+        s.Sounds.At(PutToWork(recipe.Station), x, y);
         if (left > 0)
         {
             s.Drops.Spawn(makes.Id, left, x, y);
             s.Note(new Note(NoteKind.NoRoom, Item: makes.Id, Count: left));
         }
+    }
+
+    // A station that shows its work goes to it: its tile is the kind it is at work, which time turns back, or if it is already, its time begins again (decision 0189). It gives back what making there sounds like.
+    string PutToWork(string station)
+    {
+        if (station.Length == 0 || Tiles.Named(station) is not { } kind || Tiles.AtWorkOf[kind.Id] is not (> 0 and var works) || Nearest(kind) is not { } at) return Cues.Craft;
+        if (s.World.GetTile(kind.Layer, at.X, at.Y) == works) s.Growth.Again(kind.Layer, at.X, at.Y);
+        else s.World.SetTile(kind.Layer, at.X, at.Y, works);
+        return kind.Fire || Tiles.IsFire[works] ? Cues.Melts : Cues.Beaten;
+    }
+
+    /// <summary>The station a tile is, at rest or at work, by name, if anything is made at it; nothing for any other.</summary>
+    public static string? StationOf(ushort tile)
+    {
+        TileKind kind = Tiles.Of(Tiles.AtRestOf[tile] != Tiles.None ? Tiles.AtRestOf[tile] : tile);
+        return tile != Tiles.None && Array.IndexOf(stations, kind) >= 0 ? kind.Name : null;
     }
 
     /// <summary>"a workbench", "an anvil": the title of a station in a sentence, in small letters.</summary>

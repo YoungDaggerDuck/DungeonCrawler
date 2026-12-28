@@ -550,38 +550,38 @@ public static partial class TerrainLooks
     {
         [Tiles.EarthWall] = new WallLook
         {
-            Crack = Rgba.Hex("#4a2c22"), Shade = Rgba.Hex("#653f28"), Mid = Palette.Ochre[3], Light = Rgba.Hex("#83552e"), Glint = Rgba.Hex("#966636"),
-            RimDark = Palette.Ochre[2], RimLight = Rgba.Hex("#83552e"),
+            Crack = Rgba.Hex("#40261d"), Shade = Rgba.Hex("#533421"), Mid = Rgba.Hex("#613d23"), Light = Rgba.Hex("#714928"), Glint = Rgba.Hex("#875c31"),
+            RimDark = Rgba.Hex("#744c35"), RimLight = Rgba.Hex("#9c6a40"), Lip = Rgba.Hex("#cc8b49"),
             Rubble = Palette.Ochre[4],
         },
         [Tiles.StoneWall] = new WallLook
         {
             // Darker throughout than the slate it stands on, whose darkest tone is #5b5a75: a wall of slate
             // on a floor of slate must not be the floor's colour anywhere.
-            Crack = Rgba.Hex("#282439"), Shade = Rgba.Hex("#3d3854"), Mid = Rgba.Hex("#46415f"), Light = Rgba.Hex("#504b6c"), Glint = Rgba.Hex("#5d587e"),
-            RimDark = Rgba.Hex("#423d5b"), RimLight = Rgba.Hex("#565177"),
+            Crack = Rgba.Hex("#221f31"), Shade = Rgba.Hex("#322e45"), Mid = Rgba.Hex("#3b3750"), Light = Rgba.Hex("#45405d"), Glint = Rgba.Hex("#544f71"),
+            RimDark = Rgba.Hex("#565072"), RimLight = Rgba.Hex("#6b658f"), Lip = Rgba.Hex("#7e78ab"),
             Rubble = Palette.Stone[3],
         },
         [Tiles.RimstoneWall] = new WallLook
         {
             // Darker throughout than the rimstone ground, whose darkest tone is #3d5759, and teal as it is.
-            Crack = Rgba.Hex("#132225"), Shade = Rgba.Hex("#1b2e31"), Mid = Rgba.Hex("#21373a"), Light = Rgba.Hex("#283f42"), Glint = Rgba.Hex("#30494c"),
-            RimDark = Rgba.Hex("#25393c"), RimLight = Rgba.Hex("#2d4447"),
+            Crack = Rgba.Hex("#101d20"), Shade = Rgba.Hex("#1a2d30"), Mid = Rgba.Hex("#1c2e31"), Light = Rgba.Hex("#223639"), Glint = Rgba.Hex("#2b4244"),
+            RimDark = Rgba.Hex("#32494d"), RimLight = Rgba.Hex("#3a5357"), Lip = Rgba.Hex("#416367"),
             Rubble = Rgba.Hex("#5a7a7c"), Filled = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf"),
         },
         [Tiles.MossrockWall] = new WallLook
         {
             // Darker throughout than the loam it stands on, whose darkest tone is #50553a, and olive as it is.
-            Crack = Rgba.Hex("#1c2219"), Shade = Rgba.Hex("#29311f"), Mid = Rgba.Hex("#313a25"), Light = Rgba.Hex("#3a442b"), Glint = Rgba.Hex("#465233"),
-            RimDark = Rgba.Hex("#2f3824"), RimLight = Rgba.Hex("#3b452d"),
+            Crack = Rgba.Hex("#181d16"), Shade = Rgba.Hex("#252c1b"), Mid = Rgba.Hex("#29311f"), Light = Rgba.Hex("#323a25"), Glint = Rgba.Hex("#3f4a2e"),
+            RimDark = Rgba.Hex("#3e4831"), RimLight = Rgba.Hex("#4a553b"), Lip = Rgba.Hex("#5f7045"),
             Rubble = Rgba.Hex("#6a7350"),
         },
         [Tiles.BasaltWall] = new WallLook
         {
             // A cool charcoal, darker throughout than the ash it stands on (darkest #6c7586), and a grey under a
             // torch, as the ash is (round G).
-            Crack = Rgba.Hex("#1e2028"), Shade = Rgba.Hex("#282b34"), Mid = Rgba.Hex("#30343e"), Light = Rgba.Hex("#3a3e49"), Glint = Rgba.Hex("#464b57"),
-            RimDark = Rgba.Hex("#2e313b"), RimLight = Rgba.Hex("#383c47"),
+            Crack = Rgba.Hex("#1a1c22"), Shade = Rgba.Hex("#252830"), Mid = Rgba.Hex("#282c34"), Light = Rgba.Hex("#32353f"), Glint = Rgba.Hex("#3f444e"),
+            RimDark = Rgba.Hex("#3c404b"), RimLight = Rgba.Hex("#464a56"), Lip = Rgba.Hex("#5f6676"),
             Rubble = Rgba.Hex("#6c7383"),
         },
         [Tiles.ColumnWall] = new WallLook
@@ -595,8 +595,8 @@ public static partial class TerrainLooks
         {
             // The coast's own rock (decisions 0163 and 0164): a warm sandstone, the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea; the brown of the rock in
             // the coast the owner chose, a little paler and less red than clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
-            Crack = Rgba.Hex("#4c3324"), Shade = Rgba.Hex("#684a31"), Mid = Rgba.Hex("#7c5a3a"), Light = Rgba.Hex("#8e6a44"), Glint = Rgba.Hex("#a27b50"),
-            RimDark = Rgba.Hex("#775637"), RimLight = Rgba.Hex("#98744b"),
+            Crack = Rgba.Hex("#412c1f"), Shade = Rgba.Hex("#553d28"), Mid = Rgba.Hex("#684c31"), Light = Rgba.Hex("#7a5b3a"), Glint = Rgba.Hex("#926f48"),
+            RimDark = Rgba.Hex("#97714e"), RimLight = Rgba.Hex("#b89164"), Lip = Rgba.Hex("#dca76d"),
             Rubble = Rgba.Hex("#bfa27a"),
         },
         [Tiles.TurfrockWall] = new WallLook
@@ -660,7 +660,7 @@ public static partial class TerrainLooks
         // The rock that lies in layers, wall and ground (TerrainLooks.Layers.cs).
         foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
-        foreach (var (kind, of) in LayersOfAnother) wallById[kind] = wallById[of];
+        foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);
         wallById[Tiles.SpringWall] = wallById[Tiles.MossrockWall];

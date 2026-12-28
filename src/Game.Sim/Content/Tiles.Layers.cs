@@ -1,7 +1,7 @@
 // The rock that lies in layers (milestone 25, decision 0180; Tiles.cs is the hub). A mass of rock is rimstone outside, then slate, then deeprock at its heart (Gen/Masses.cs); in a few of them there is marble where others have slate; and round the desert's
 // oasis the rock is sandstone. Every one of them is a wall, the ground that is under it, and a block one carries home. The looks are the owner's choice of 28 December 2026.
 //
-// Until there are veins of ore to be seen in the rock, each kind gives an ore now and then with its block (TileKind.Also): copper out of every land's own rock, tin out of rimstone, iron out of slate.
+// Copper lies in every land's own rock and tin in rimstone, where one sees it (Tiles.Ores.cs); until iron does too, slate gives some now and then with its block (TileKind.Also).
 //
 // Each needs a better pick than the one before (Items.cs has how strong a pick is): rimstone rings off stone, slate off copper, deeprock off bronze. The pick a rock wants takes seven strokes or so to a block, and a better one fewer.
 

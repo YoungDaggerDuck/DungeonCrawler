@@ -16,9 +16,15 @@ public sealed record WallLook
     public required Rgba Light { get; init; }
     public required Rgba Glint { get; init; }
 
-    /// <summary>The stones a wall's top shows, half a tile in from each edge it shows: the darker tone, and the light one.</summary>
+    /// <summary>
+    /// The stones a wall's top shows: the darker tone, and the light one. For rock of stones the light one is well lighter than the face, or nobody can tell what is a wall's top and what its front (the owner, 28 December 2026: "still a
+    /// little difficult to tell top of wall apart from side"), and yet no lighter than the darkest tone of the floor. (Decision 0188.)
+    /// </summary>
     public required Rgba RimDark { get; init; }
     public required Rgba RimLight { get; init; }
+
+    /// <summary>For rock of stones: the edge of a top, where it catches the light. The face's brightest tone if it is not said.</summary>
+    public Rgba? Lip { get; init; }
 
     /// <summary>The rubble at a wall's foot, painted onto the ground beside it.</summary>
     public required Rgba Rubble { get; init; }

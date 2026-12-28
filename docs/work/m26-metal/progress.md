@@ -17,3 +17,18 @@ Times are the owner's (Copenhagen), 28 December 2026.
 - 17:39 "Love it! Maybe give the ores more of a "white star" little sheen like we did marble. Abd tge ub wakks we beed ti vetter be able to differentiate top vs side of wall with ores. visually. Think lighting, angle, etc. Looks a little muddy now! And actually, both furnace and anvil need to fit within one tile, so redo furnace"
   - So: the lumps and the corner as shown are liked; stars on ore as on marble; ore on a wall's top told apart from ore on its front by light and by angle; **furnace and anvil one tile each**. No number was named for the walls: the lead goes on with 2, which is in the film he loved, and told him so.
 - Sent at 17:45: `13-top-and-side.png`, `14-one-tile-each.png`, `11-furnace-and-anvil-at-work.mp4` (new): stars on ore as on marble; on an ore block's top the rock is lighter (1.20) and the ore flat and bright, on its front the rock darker (0.88) and the ore taller, green tears on the front alone, nothing over the brim; furnace 3 on one tile (the bowl as broad as the tile, a thread of metal into one mould, fire between the stones), the anvil on one tile. The lead starts building on these.
+
+## 28 December 2026, 17:55 to 18:25: the owner on the film, and into the game
+
+- 17:55 (with a picture of the rock that stands alone, its top circled): "This is amazing! Although the animation for the furnace is not "circular" but has a hard reset. Also love the rest, but still a little difficult to tell top of wall apart from side? Is there a way to make that clearer?
+  Maybe goes beyond just the ores not sure? Either way, I think we can make the anvil a tad better looking as well! then its really good!"
+- 18:14, of the new walls, whose small rocks showed all of their top: "Love the direction and new drawing etc. but still want to keep the black ridge on top - seems like you worked with such iteration too? Finalize that".
+
+What came of it (all in the game's own painter, so for all plain rock; slate, deeprock, marble and sandstone are as they were):
+
+- **Why one could not tell them apart**: the stones of a top and the lumps of a front had almost the same tone (87 against 80 for stone). Now a top is 1.6 to 1.9 times as light as its front, the edge between them is uneven (each stone hangs over by a pixel, or two, or not at all) and lit, and the front is in
+  its shade for two or three pixels (`TerrainPainter.Faces.cs`, `Hangs`; `WallLook.Lip`). The black in the middle of a top stays as it always was: that is the owner's word, twice now (decision 0023, and this).
+- **The furnace's fire**: the skin on the melt turned by less than a full turn in a loop, so it jumped back (a step of 6.7 where the others were 1.2). Now every place of it swings about its own middle (`firstsmithy.py`, `melt`), and the last picture leads into the first.
+- **The anvil**: bronze and cut wood had one hue, so they ran together, and it looked like a bird's head. Now duller, paler wood under it, a flat face whose edges catch the light, a horn a little lower than the face, a narrow neck, feet that show.
+- Learnt: a thing small enough to stand on one tile is read by its flat surfaces: one tone to each, and light along the edges.
+

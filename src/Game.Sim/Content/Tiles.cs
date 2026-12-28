@@ -162,7 +162,7 @@ public static partial class Tiles
         new() { Id = EarthGround, Name = "earth-ground", Title = "Earth", Layer = TileLayer.Ground, Family = "earth", Rank = 1 },
         new() { Id = StoneGround, Name = "stone-ground", Title = "Stone", Layer = TileLayer.Ground, Family = "stone", Rank = 2 },
         new() { Id = EarthWall, Name = "earth-wall", Title = "Earth wall", Layer = TileLayer.Wall, Family = "earth", Under = "earth-ground", Blocks = true, Health = 150, Threshold = 1, Drops = "earth" },
-        new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Under = "stone-ground", Blocks = true, Health = 445, Threshold = 81, Drops = "stone", Also = "copper-ore", AlsoOneIn = 8 },
+        new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Under = "stone-ground", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
         new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06), Fire = true },
         // Fences join each other and walls (decision 0110). This is the ranch's, of boards with crosses.
         new() { Id = Fence, Name = "fence", Title = "Ranch fence", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Joins = true, Health = 40, Drops = "fence" },
@@ -177,14 +177,14 @@ public static partial class Tiles
         new() { Id = Workbench, Name = "workbench", Title = "Workbench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 60, Drops = "workbench" },
         new() { Id = RimstoneGround, Name = "rimstone-ground", Title = "Rimstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
         // Harder than a stone pick can strike: a copper one breaks it (decision 0180). It is the band round home, and the outermost layer of every mass of rock.
-        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true, Health = RimstoneHealth, Threshold = RimstoneThreshold, Drops = "rimstone", Also = "tin-ore", AlsoOneIn = 8 },
+        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true, Health = RimstoneHealth, Threshold = RimstoneThreshold, Drops = "rimstone" },
         new() { Id = Loam, Name = "loam", Title = "Loam", Layer = TileLayer.Ground, Family = "earth", Rank = 4 },
         new() { Id = Ash, Name = "ash", Title = "Ash", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
         // A soft rock furred with moss: a stone pick breaks it in a few strikes.
-        new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone", Also = "copper-ore", AlsoOneIn = 10 },
+        new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
         // Hard dark rock: a stone pick breaks it, slowly (twenty strikes, where stone takes eight); a wooden pick
         // rings off it.
-        new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone", Also = "copper-ore", AlsoOneIn = 10 },
+        new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
         // The heart of a great mass of rock: an iron pick breaks it (decision 0180). (Tiles.Layers.cs has the ground under it, and the rest of the rock that lies in layers.)
         new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "deeprock-ground", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Drops = "deeprock" },
         // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for one or
@@ -346,6 +346,7 @@ public static partial class Tiles
         .. LagoonKinds(),
         .. SilverKinds(),
         .. LayerKinds(), .. HollowKinds(),
+        .. OreKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
@@ -365,6 +366,10 @@ public static partial class Tiles
 
     /// <summary>By id: true for what burns with fire, which moss draws back from (TileKind.Fire, decision 0121).</summary>
     public static readonly bool[] IsFire = [.. All.Select(k => k.Fire)];
+
+    /// <summary>By id: what a station is while something is made at it, and what one at work is at rest; None for all else (TileKind.Works).</summary>
+    public static readonly IReadOnlyList<ushort> AtWorkOf = [.. All.Select(k => k.Works.Length > 0 ? byName[k.Works].Id : None)];
+    public static readonly IReadOnlyList<ushort> AtRestOf = [.. All.Select(k => All.FirstOrDefault(r => r.Works == k.Name)?.Id ?? None)];
 
     /// <summary>By id: true for a chest, which holds things (TileKind.Stores).</summary>
     public static readonly bool[] IsChest = [.. All.Select(k => k.Stores)];

@@ -136,7 +136,7 @@ public static partial class TerrainPainter
 
                 Rgba tone;
                 if (into < 9) tone = look.Shade;                                  // the top ends in a darker tone of its own colour
-                else if (ofFace ? up < 8 : into < 17) tone = look.Glint;          // the edge catches the light
+                else if (ofFace ? up < 8 : into < 17) tone = look.Lip ?? look.Glint; // the edge catches the light
                 else if (lit < 11 || joint || (k < Rows - 1 && depth >= end - 8)) tone = look.RimDark; // the side of the black, and between stones
                 else tone = (bits & 3) == 0 ? look.RimDark : look.RimLight;       // one stone in four is the darker tone all over
                 row[lx] = Pack(tone);

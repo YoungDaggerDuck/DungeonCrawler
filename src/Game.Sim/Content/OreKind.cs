@@ -1,0 +1,22 @@
+// Ore in one kind of rock (milestone 26, decision 0187): a line of the table in Ores.cs. It names tiles by string, as all tables do; Gen/BiomeRules.cs looks them up, and Gen/Veins.cs and Gen/Lumps.cs lay them.
+
+namespace Game.Content;
+
+public sealed record OreKind
+{
+    /// <summary>The rock it lies in, and that rock with the ore in it: two walls, by name.</summary>
+    public required string Rock { get; init; }
+    public required string Vein { get; init; }
+
+    /// <summary>One square of rock in so many has a vein (Veins.Across tiles a side), of so many blocks at the least and at the most.</summary>
+    public required int VeinOneIn { get; init; }
+    public int Least { get; init; } = 4;
+    public int Most { get; init; } = 9;
+
+    /// <summary>The floor its lumps come up through, by name, and the lumps: the name all three sizes begin with (Tiles.Ores.cs). "" for none on the floors of caves.</summary>
+    public string Floor { get; init; } = "";
+    public string Lump { get; init; } = "";
+
+    /// <summary>One square of caves in so many has a group of lumps (Lumps.Across tiles a side), if there is room in it.</summary>
+    public int LumpsOneIn { get; init; }
+}

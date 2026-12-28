@@ -51,7 +51,6 @@ public static partial class TerrainPainter
                     cell[v * stride + i] = Pack(look.Filled is { } pale && GrownShut(sx, sy) is var light and >= 0 ? pale[light] : look.Crack);
                     continue;
                 }
-                if (v == 0) tone -= 1; // under the lip the face is in the lip's shade, a row deep
                 int speck = Hash.Below(sx, ty * 64 + v, 0x5EC, 100);
                 if (speck < 2) tone += 1;
                 else if (speck < 4) tone -= 1;
@@ -61,6 +60,30 @@ public static partial class TerrainPainter
                 else if (foot < 17 && Hash.Below(sx, sy, 0xF007, 100) < 50) tone -= 1;
                 else if (freeEast && i >= BlockWidth - 3 && Hash.Below(sx, sy, 0xF008, 100) < (i == BlockWidth - 3 ? 35 : 85)) tone -= 1;
                 cell[v * stride + i] = Pack(Math.Clamp(tone, 1, 4) switch { 1 => look.Shade, 2 => look.Mid, 3 => look.Light, _ => look.Glint });
+            }
+        }
+    }
+
+    // The edge of a top over the front (decision 0188). Each stone of the row along it hangs over by a pixel, or two, or not at all, so that the edge is never a line drawn along the tiles; light lies along it; and under it the front is in its
+    // shade, two pixels deep or three: the wall's darkest tone, then its shade, then a tone darker than it would be. `cell` starts at the first row of the wall's top.
+    static void Hangs(in Around a, int tx, int ty, ushort own, Span<uint> cell, int stride)
+    {
+        const int rise = Look.TopRise;
+        for (int lx = 0; lx < BlockWidth; lx++)
+        {
+            int sx = tx * TS + lx;
+            Stone(sx, 0x11F5, 0, out int fromEnd, out _, out int middle, out uint bits);
+            WallLook look = LookAlongFace(a, tx, ty, own, middle);
+            int over = (int)((bits >> 4) % 5) switch { 0 or 1 => 0, 2 or 3 => 1, _ => 2 };
+            if (over > 0 && fromEnd == 0) over--;
+            for (int v = 0; v < over && cell[(rise + v) * stride + lx] != 0; v++) cell[(rise + v) * stride + lx] = Pack(v == over - 1 ? look.Lip ?? look.Glint : look.RimLight);
+            if (over > 0 && cell[(rise - 1) * stride + lx] != 0) cell[(rise - 1) * stride + lx] = Pack((bits & 3) == 0 ? look.RimDark : look.RimLight);
+            int under = 2 + (int)(bits >> 9 & 1);
+            for (int v = over; v < over + under && cell[(rise + v) * stride + lx] != 0; v++)
+            {
+                ref uint pixel = ref cell[(rise + v) * stride + lx];
+                if (pixel == Pack(look.Crack)) continue;
+                pixel = Pack(v == over ? look.Crack : v == over + 1 ? look.Shade : pixel == Pack(look.Glint) ? look.Light : pixel == Pack(look.Light) ? look.Mid : look.Shade);
             }
         }
     }

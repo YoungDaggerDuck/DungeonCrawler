@@ -81,6 +81,9 @@ public sealed class BakedChunk
     /// <summary>The falls of the chunk: the westmost of the springs that run together into one, and how many they are (Scene.Springs.cs). In reading order.</summary>
     public List<(int X, int Y, int Many)> Falls { get; } = [];
 
+    /// <summary>Where a star may stand on the ore in the chunk's walls (decision 0187), in art pixels of the world as the walls are drawn, and the row of tiles of the wall it is on. In reading order of the walls.</summary>
+    public List<(int X, int Y, int Row)> Stars { get; } = [];
+
     /// <summary>
     /// The tiles of the chunk where a ray of daylight falls (decision 0072): ground open to the sky on an opening's north
     /// rim (the tile north of it is not), one in three by a hash of its place (ChunkBaker.HasRay). In reading order.

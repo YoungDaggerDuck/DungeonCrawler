@@ -119,6 +119,12 @@ public sealed record TileKind
     public string Leaves { get; init; } = "";
 
     /// <summary>
+    /// For a station (Recipes.cs): the kind of tile it is while something is made at it, by name (decision 0188): a furnace that burns, an anvil with a
+    /// bar on it. The growth table turns it back. "" for one that looks the same at work, as a workbench does.
+    /// </summary>
+    public string Works { get; init; } = "";
+
+    /// <summary>
     /// For ground that is one picture over several tiles (the temple's star, decision 0120): how many across and down. Generation
     /// gives each tile its part as its state, counted along the rows from the north-west. 1 for ground that is a tile's own.
     /// </summary>

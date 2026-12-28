@@ -79,8 +79,9 @@ public sealed partial class Plan
     /// 205: grottos in the rock behind the beaches, a chest in each; no chest under water nor in the open sand any more, clams far rarer (decision 0169).
     /// 220 and 221: the lands run together, and what lies where they meet (decisions 0173, 0175 and 0176; milestone 24 takes 220 to 239).
     /// 240: harder rock in masses, in layers, with hollows in them (decisions 0180 to 0183; milestone 25 takes 240 to 259); a plot's middle held for its broad places; sandstone round an oasis (decision 0185).
+    /// 260: ore in the rock's own blocks and in lumps on the floors of caves (decision 0187; milestone 26 takes 260 to 279).
     /// </summary>
-    public const int GenVersion = 240;
+    public const int GenVersion = 260;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -138,6 +139,9 @@ public sealed partial class Plan
 
     /// <summary>The grottos in the rock behind its beaches (Grottos.cs, decision 0169), told square by square likewise.</summary>
     public Grottos? Grottos { get; }
+
+    /// <summary>The groups of lumps of ore on the floors of its caves (Lumps.cs, decision 0187), told square by square likewise; none in a world with no ore.</summary>
+    public Lumps? Lumps { get; }
 
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
@@ -202,6 +206,7 @@ public sealed partial class Plan
         Masses = Masses.Of(this);
         Washed = Washed.Of(this);
         Grottos = Grottos.Of(this);
+        if (Rules.Ores.Any(o => o.Lumps.Length > 0)) Lumps = new Lumps(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

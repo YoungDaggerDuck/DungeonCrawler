@@ -481,6 +481,7 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
         DrawCracksOnWalls(view, south, span);
+        DrawOreStars(view, clock); // (WorldRenderer.Ores.cs)
 
         // Pass 4, the light: one picture, made as the screen shows the world, multiplied over all of the above.
         if (Lit)
@@ -593,6 +594,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
+        DrawLumpStars(view, clock, south, span);
 
         // What is seen through what stands before it: once more over all of it, thinly. Where nothing hides it that changes nothing.
         renderer.Depth = DepthMode.Off;
@@ -618,6 +620,7 @@ public sealed partial class WorldRenderer : IDisposable
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
+            DrawFurnaceSparks(view, clock, south, span);
 
             // Pass 7, halos: the glow in the air round each light.
             renderer.Depth = DepthMode.Off;
@@ -929,7 +932,7 @@ public sealed partial class WorldRenderer : IDisposable
             frame = sway ? (step == 3 ? 1 : step) : 1;
         }
         else if (Tiles.IsClam(kind)) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
-        else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        else frame = (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
         return ObjectArt.PictureAt(kind, x, y, frame);
     }
 

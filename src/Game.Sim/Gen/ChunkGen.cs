@@ -13,10 +13,12 @@
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
 //   6  Grottos  in the rock behind an island's beaches, small rooms with a chest in them (Grottos.cs, decision 0169)
 //   7  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
-//   8  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first seven read nothing past their tile: Cell runs them. (Grottos and Washed look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first seven
+//   8  Veins    ore in what is natural rock (Veins.cs, decision 0187); in a mass of harder rock it is told with the mass
+//   9  Lumps    groups of lumps of ore that have come up through the floor (Lumps.cs)
+//   10 Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
+// The first nine read nothing past their tile: Cell runs them. (Grottos, Washed and Lumps look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
-// first seven over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
+// first nine over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
 
 using Engine;
@@ -126,6 +128,8 @@ public static class ChunkGen
         Cell cell = Before(plan, x, y);
         Grottos.Apply(plan, x, y, ref cell);
         Washed.Apply(plan, x, y, ref cell);
+        Veins.Apply(plan, x, y, ref cell);
+        Lumps.Apply(plan, x, y, ref cell);
         return cell;
     }
 
@@ -133,7 +137,11 @@ public static class ChunkGen
     internal static Cell Before(Plan plan, int x, int y)
     {
         var cell = new Cell { Biome = plan.Map.At(x, y) };
-        if (Masses.Apply(plan, x, y, ref cell)) return cell; // a mass of harder rock is its own (decision 0181)
+        if (Masses.Apply(plan, x, y, ref cell)) // a mass of harder rock is its own (decision 0181), and all of it is laid; its ore is told with it
+        {
+            Veins.Lay(plan, x, y, ref cell);
+            return cell;
+        }
         Cave.Apply(plan, x, y, ref cell);
         Ways.Apply(plan, x, y, ref cell);
         Vales.Apply(plan, x, y, ref cell);

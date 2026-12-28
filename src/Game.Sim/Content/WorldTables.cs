@@ -32,11 +32,14 @@ public sealed record WorldTables
     /// <summary>What the masses of harder rock in the island's land are made of (decision 0181). None: there are none.</summary>
     public IReadOnlyList<MassKind> Masses { get; init; } = [];
 
+    /// <summary>Where there is ore, a line for each rock that has some (decision 0187). None: there is no ore.</summary>
+    public IReadOnlyList<OreKind> Ores { get; init; } = [];
+
     /// <summary>The game's own tables.</summary>
     public static readonly WorldTables Game = new()
     {
         Zones = WorldShape.Zones, Biomes = global::Game.Content.Biomes.All, Structures = global::Game.Content.Structures.All,
         Keys = global::Game.Content.Structures.Keys, Spawns = global::Game.Content.Spawns.All,
-        Growths = global::Game.Content.Growths.All, Vales = ValeKinds.All, Borders = global::Game.Content.Borders.All, Masses = MassKinds.All,
+        Growths = global::Game.Content.Growths.All, Vales = ValeKinds.All, Borders = global::Game.Content.Borders.All, Masses = MassKinds.All, Ores = global::Game.Content.Ores.All,
     };
 }

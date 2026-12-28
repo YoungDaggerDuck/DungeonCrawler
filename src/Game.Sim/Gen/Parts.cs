@@ -115,6 +115,9 @@ public static class Parts
     public static readonly int Masses = Hash.Text("masses"), MassHollows = Hash.Text("masses.hollows"), MassKind = Hash.Text("masses.kind"), MassSquares = Hash.Text("masses.squares"), MassEdge = Hash.Text("masses.edge"), MassEdgeFine = Hash.Text("masses.edge.fine"),
         MassThick = Hash.Text("masses.thick"), MassFinds = Hash.Text("masses.finds"), MassHues = Hash.Text("masses.hues"), MassHeld = Hash.Text("masses.held");
 
+    /// <summary>The groups of lumps of ore (Lumps.cs, decision 0187): where in its square one lies, and what it is made of. (Which squares have one, and all of the veins, is told by salts of the ores' own names: BiomeRules.)</summary>
+    public static readonly int Lumps = Hash.Text("lumps");
+
     /// <summary>How far the rock round an oasis goes, and what of its floor lies bare (Girdles.cs, decision 0185).</summary>
     public static readonly int Girdles = Hash.Text("girdles"), GirdleFloors = Hash.Text("girdles.floors");
 

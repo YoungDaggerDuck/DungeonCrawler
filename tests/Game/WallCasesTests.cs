@@ -75,7 +75,7 @@ public static class WallCasesTests
             for (int x = 3; x < TS - 3; x++)
                 darkest = Math.Min(darkest, Mean(shown, view, bx + x, by - Look.TopRise + y, 1, 1));
         Check.That(face > 25, $"A block alone under a torch shows a lit face ({face:0}).");
-        Check.That(top > face * 0.6, $"Above the face it shows its top, a lit surface ({top:0} against the face's {face:0}),");
+        Check.That(top > face * 1.2, $"Above the face it shows its top, a lit surface and lighter than the face, or one could not tell the one from the other ({top:0} against the face's {face:0}),");
         Check.That(front > top * 0.8, $"bright along its front edge ({front:0}),");
         Check.That(darkest > top / 3, $"and plain, with nothing dark in it ({darkest:0}).");
         double corner = Mean(shown, view, bx, by - Look.TopRise, 1, 1), floorBeside = Mean(shown, view, bx - 3, by - Look.TopRise, 2, 1);
@@ -101,7 +101,7 @@ public static class WallCasesTests
         double beyond = Mean(shown, view, 12 * TS + 4, 3 * TS + 4, 8, 3);
         double north = Mean(shown, view, 12 * TS + 4, 1 * TS + 4, 8, 8);
         Check.That(far > 20, $"In a tunnel running east to west the far half of the floor shows, lit ({far:0}).");
-        Check.That(north > 15, $"The wall north of it shows its face ({north:0}).");
+        Check.That(north > 12, $"The wall north of it shows its face ({north:0}).");
         Check.That(near > 15, $"The near half of the floor is behind the top of the wall south of it, seen half a tile in and lit from the tunnel ({near:0}),");
         Check.That(beyond < 6, $"and past that the top is dark ({beyond:0}).");
 

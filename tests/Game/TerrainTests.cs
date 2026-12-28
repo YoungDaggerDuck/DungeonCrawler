@@ -211,7 +211,7 @@ public static class TerrainTests
             ".........",
             ".........").ToWorld();
         WallLook look = TerrainLooks.Wall(Tiles.StoneWall);
-        uint dark = Palette.Void.Packed, shade = look.Shade.Packed, glint = look.Glint.Packed, rimLight = look.RimLight.Packed, rimDark = look.RimDark.Packed, crack = look.Crack.Packed;
+        uint dark = Palette.Void.Packed, shade = look.Shade.Packed, glint = look.Lip!.Value.Packed, rimLight = look.RimLight.Packed, rimDark = look.RimDark.Packed, crack = look.Crack.Packed;
         bool Lit(uint pixel) => pixel == glint || pixel == rimLight || pixel == rimDark;
         bool Rim(uint pixel) => Lit(pixel) || pixel == crack || pixel == shade;
 
@@ -352,7 +352,7 @@ public static class TerrainTests
             && !(Wall(x - 1, y) && Wall(x, y - 1) && Wall(x - 1, y - 1)) && !(Wall(x + 1, y) && Wall(x, y - 1) && Wall(x + 1, y - 1))
             && !(Wall(x - 1, y) && Wall(x, y + 1) && Wall(x - 1, y + 1)) && !(Wall(x + 1, y) && Wall(x, y + 1) && Wall(x + 1, y + 1));
         WallLook look = TerrainLooks.Wall(Tiles.StoneWall);
-        var stones = new HashSet<uint> { look.Shade.Packed, look.Glint.Packed, look.RimLight.Packed, look.RimDark.Packed };
+        var stones = new HashSet<uint> { look.Shade.Packed, look.Lip!.Value.Packed, look.RimLight.Packed, look.RimDark.Packed };
         int thin = 0, seam = 0;
         for (int ty = 0; ty < rows.Length; ty++)
         {
@@ -441,7 +441,7 @@ public static class TerrainTests
             "######",
             "######").ToWorld();
         WallLook look = TerrainLooks.Wall(Tiles.StoneWall);
-        bool Lit(uint pixel) => pixel == look.Glint.Packed || pixel == look.RimLight.Packed || pixel == look.RimDark.Packed;
+        bool Lit(uint pixel) => pixel == look.Lip!.Value.Packed || pixel == look.RimLight.Packed || pixel == look.RimDark.Packed;
         PixelCanvas corner = TerrainPainter.BlockAlone(room, 1, 1);
 
         // Its top's near half is beside the face of the north wall. (Its last rows are at the corner of the
@@ -487,12 +487,18 @@ public static class TerrainTests
             GroundLook floor = TerrainLooks.Ground(ground);
             string name = Tiles.Of(wall).Name;
             double darkest = floor.Tones.Min(Bright);
-            foreach (Rgba tone in new[] { rock.Crack, rock.Shade, rock.Mid, rock.Light, rock.Glint, rock.RimDark, rock.RimLight })
+            foreach (Rgba tone in new[] { rock.Crack, rock.Shade, rock.Mid, rock.Light, rock.Glint, rock.RimDark, rock.RimLight, rock.Lip ?? rock.Glint })
                 Check.That(!floor.Tones.Contains(tone) && tone != floor.Edge, $"No tone of the {name} is a tone of the ground it stands on ({tone}).");
             // (Rock that is painted as one from its top over its edge, slate, deeprock, marble, is about as light on top as its floor is, and stands off it by its cracks and the light along its edge: so the owner chose it, decision 0180.)
             bool ofOnePiece = rock.Slate != null || rock.Rock != null;
             Check.That(Bright(rock.Shade) < darkest * (ofOnePiece ? 0.9 : 0.75), $"The {name} ends in a shade clearly darker than its ground ({Bright(rock.Shade):0} against {darkest:0}).");
-            Check.That(Bright(rock.RimLight) < (ofOnePiece ? 1.3 * darkest : darkest), $"The lit top of the {name} is darker than its ground: rock is a dark mass on a lighter floor ({Bright(rock.RimLight):0} against {darkest:0}).");
+            Check.That(Bright(rock.RimLight) < (ofOnePiece ? 1.3 : 1.2) * darkest, $"The lit top of the {name} is hardly lighter than the darkest of its ground: rock is a dark mass on a lighter floor ({Bright(rock.RimLight):0} against {darkest:0}).");
+            // (The owner, 28 December 2026: "still a little difficult to tell top of wall apart from side". Decision 0188.)
+            if (rock.OfStones && rock.Lip is { } lip)
+            {
+                Check.That(Bright(rock.RimLight) > 1.6 * Bright(rock.Mid), $"The top of the {name} is well lighter than its front, so that one sees which is which ({Bright(rock.RimLight):0} against {Bright(rock.Mid):0}).");
+                Check.That(Bright(lip) > 1.15 * Bright(rock.RimLight) && Bright(rock.RimDark) > Bright(rock.Light), $"Its edge is lighter still ({Bright(lip):0}), and even its darker stones are lighter than the front's light ones.");
+            }
             Check.That(Bright(rock.Mid) < darkest * (ofOnePiece ? 1 : 0.8), $"And so is its face ({Bright(rock.Mid):0} against {darkest:0}).");
             // (Marble is light through and through, and hardly shaded: "too much shading that we don't need", the owner said of it.)
             Check.That(Bright(floor.DeepShadow) < Bright(floor.Shadow) && Bright(floor.Shadow) < Bright(floor.Edge) && (Bright(floor.Edge) < darkest || Tiles.IsMarble(ground)),
@@ -551,8 +557,8 @@ public static class TerrainTests
     {
         // Stone walls west of earth walls, in rows at many places: the two meet on the edge of the tiles (8, y).
         WallLook stone = TerrainLooks.Wall(Tiles.StoneWall), earth = TerrainLooks.Wall(Tiles.EarthWall);
-        var ofStone = new HashSet<uint> { stone.Crack.Packed, stone.Shade.Packed, stone.Mid.Packed, stone.Light.Packed, stone.Glint.Packed, stone.RimDark.Packed, stone.RimLight.Packed };
-        var ofEarth = new HashSet<uint> { earth.Crack.Packed, earth.Shade.Packed, earth.Mid.Packed, earth.Light.Packed, earth.Glint.Packed, earth.RimDark.Packed, earth.RimLight.Packed };
+        var ofStone = new HashSet<uint> { stone.Crack.Packed, stone.Shade.Packed, stone.Mid.Packed, stone.Light.Packed, stone.Glint.Packed, stone.Lip!.Value.Packed, stone.RimDark.Packed, stone.RimLight.Packed };
+        var ofEarth = new HashSet<uint> { earth.Crack.Packed, earth.Shade.Packed, earth.Mid.Packed, earth.Light.Packed, earth.Glint.Packed, earth.Lip!.Value.Packed, earth.RimDark.Packed, earth.RimLight.Packed };
         var rows = new List<string>();
         for (int i = 0; i < 12; i++)
         {

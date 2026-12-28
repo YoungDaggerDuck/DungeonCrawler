@@ -107,6 +107,7 @@ public static partial class ItemArt
         _ when item == Items.Moonheart => HeartIcon(BorderDrawings.Cold),
         _ when OfLayers(item) is { } layers => layers,
         _ when OfHollows(item) is { } hollows => hollows,
+        _ when OfOres(item) is { } metal => metal,
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

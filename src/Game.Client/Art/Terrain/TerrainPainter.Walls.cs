@@ -3,6 +3,7 @@
 //   TerrainPainter.Shape.cs   the shape of the rock: rounded corners, the sway of its outline, its stones
 //   TerrainPainter.Tops.cs    a wall's top: half a tile of stones from every edge, then the black
 //   TerrainPainter.Faces.cs   a wall's front face: a few large lumps of rock
+//   TerrainPainter.Ore.cs     ore in the rock's own blocks, on its front and on its top
 //   TerrainPainter.Built.cs   a wall that is built, top and face
 //   TerrainPainter.Columns.cs basalt in columns: a wall drawn column by column
 //   TerrainPainter.Rock.cs    rock that is painted as one, from its top down its front: deeprock, sandstone, marble
@@ -102,8 +103,10 @@ public static partial class TerrainPainter
             if (faced)
             {
                 Face(a, tx, ty, wall, cell[(Look.TopRise * stride)..], stride);
+                Hangs(a, tx, ty, wall, cell, stride);
                 Damp(a, tx, ty, wall, cell[(Look.TopRise * stride)..], stride);
             }
+            if (Tiles.IsOre(wall)) OreIn(tx, ty, wall, faced, cell, stride);
         }
         Tidy(cell, stride, faced ? BlockHeight : TS, Opens(a, tx, ty), Pack(look.Crack));
     }
