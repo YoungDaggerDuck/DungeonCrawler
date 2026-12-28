@@ -61,9 +61,23 @@ public static class SpringTests
         int Sheets() => scene.Movers.Count(m => m.OriginY == global::Game.Art.SpringArt.Foot);
         Check.Equal(2, Sheets(), "The sheet of water, and what it throws up at its foot.");
         play.World.SetTile(TileLayer.Wall, 6, 1, Tiles.None);
-        h.For(0.8);
+        for (int frame = 0; frame < 40; frame++)
+        {
+            h.Frame();
+            Check.That(Sheets() >= 2, $"There is water to be seen in every frame while the pictures of the new falls are painted (none in frame {frame} after one was dug out).");
+        }
         Check.Equal(2, scene.Falls.Count, "With the middle one gone there are two.");
         Check.Equal(4, Sheets(), "Each with its own.");
+        // One is set beside one that runs, and at no moment is there none.
+        play.World.SetTile(TileLayer.Wall, 8, 1, Tiles.SpringWall);
+        for (int frame = 0; frame < 40; frame++)
+        {
+            h.Frame();
+            Check.That(Sheets() == 4, $"Both falls run in every frame while one of them grows broader ({Sheets() / 2} of them in frame {frame} after a spring was set).");
+        }
+        Check.That(scene.Falls.Contains((7, 1, 2)), $"And then there is one of two ({string.Join(", ", scene.Falls)}).");
+        play.World.SetTile(TileLayer.Wall, 8, 1, Tiles.StoneWall);
+        h.For(0.3);
         play.World.SetTile(TileLayer.Wall, 5, 1, Tiles.StoneWall);
         play.World.SetTile(TileLayer.Wall, 7, 1, Tiles.StoneWall);
         h.For(0.3);

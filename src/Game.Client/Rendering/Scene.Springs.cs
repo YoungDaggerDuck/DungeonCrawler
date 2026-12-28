@@ -17,7 +17,9 @@ public sealed partial class Scene
     const int BordersAcross = Rings.Seen + 8, BordersDown = Rings.Seen + 8, BordersLooked = 8;
 
     // The falls near: the westmost of the springs that run together, and how many they are. The ember trees near, by the tile of their foot. And whether any silver grass, or warm water, is.
-    readonly List<(int X, int Y, int Many)> falls = [];
+    // The falls near, and those that were there before the last of them changed: a spring is set beside another, or taken away, and until the pictures of the new fall are painted the old one runs on.
+    List<(int X, int Y, int Many)> falls = [], fellBefore = [];
+    bool fallsUnpainted;
     readonly List<(int X, int Y)> emberTrees = [];
     bool silverNear;
     double bordersLook;
@@ -30,19 +32,55 @@ public sealed partial class Scene
     {
         double clock = session.Clock + (between - 1) * GameSession.Tick;
         World world = session.World;
-        if (bordersOf != world || clock >= bordersLook || clock < bordersLook - 1)
+        if (bordersOf != world || clock >= bordersLook || clock < bordersLook - 1 || FallsHaveChanged(world))
         {
+            if (bordersOf != world) falls.Clear();
             (bordersOf, bordersLook) = (world, clock + 1.0 / BordersLooked);
             LookForBorders(world);
         }
-        for (int k = 0; k < falls.Count; k++)
-            if (ChunkBaker.SpringRun(world, falls[k].X, falls[k].Y) == falls[k].Many) AddFall(world, falls[k].X, falls[k].Y, falls[k].Many, clock);
+        AddFalls(world, clock);
         AddLagoons(session, clock);
         AddSilver(session, clock);
     }
 
+    // True once a spring beside another has been taken away or set: looked for again at once, for one sees it.
+    bool FallsHaveChanged(World world)
+    {
+        foreach ((int x, int y, int many) in falls)
+            if (ChunkBaker.SpringRun(world, x, y) != many) return true;
+        return false;
+    }
+
+    // All the falls near. One whose pictures are not painted yet has some of them painted in each frame, one fall at a time, so all are before anybody comes near enough to see it; and where it took the place of another a moment ago, that one is seen till then.
+    void AddFalls(World world, double clock)
+    {
+        fallsUnpainted = false;
+        ulong seen = 0;
+        foreach ((int x, int y, int many) in falls)
+        {
+            int look = FallLook(x, y);
+            if (art.Springs.IsPainted(many, look) || (!fallsUnpainted && art.Springs.Of(many, look) != null))
+            {
+                AddFall(world, x, y, many, clock);
+                continue;
+            }
+            fallsUnpainted = true;
+            for (int k = 0; k < Math.Min(64, fellBefore.Count); k++)
+            {
+                (int bx, int by, int was) = fellBefore[k];
+                if (by != y || bx >= x + many || bx + was <= x || (seen >> k & 1) != 0) continue;
+                seen |= 1UL << k;
+                AddFall(world, bx, by, was, clock);
+            }
+        }
+    }
+
+    static int FallLook(int tx, int ty) => Hash.Below(tx, ty, 0x5B00, SpringArt.Looks);
+
     void LookForBorders(World world)
     {
+        // (While the pictures of a new one are still being painted, what was there before it is still what is seen.)
+        if (!fallsUnpainted) (falls, fellBefore) = (fellBefore, falls);
         falls.Clear();
         emberTrees.Clear();
         silverNear = false;
@@ -66,8 +104,8 @@ public sealed partial class Scene
     {
         double x = (tx + many / 2.0) * World.TS, foot = (ty + 1) * World.TS;
         if (Math.Abs(x - PlayerX) > seenX + many * World.TS || Math.Abs(foot - PlayerY) > seenY + 3 * World.TS) return;
-        int look = Hash.Below(tx, ty, 0x5B00, SpringArt.Looks);
-        if (art.Springs.Of(many, look) is not { } water) return;
+        int look = FallLook(tx, ty);
+        if (!art.Springs.IsPainted(many, look) || art.Springs.Of(many, look) is not { } water) return;
         int frame = (int)Math.Floor(clock * SpringArt.Rate + 5 * look), k = Num.FloorMod(frame, SpringArt.Frames);
         PixelCanvas fall = water.Falls[k], foam = water.Foams[Num.FloorMod(frame + 3, SpringArt.Frames)];
         int id = Num.FloorMod(tx * 31 + ty * 7, 4096);

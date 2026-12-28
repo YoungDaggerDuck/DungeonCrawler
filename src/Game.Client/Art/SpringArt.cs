@@ -25,6 +25,9 @@ public sealed class SpringArt
     /// <summary>Where the foot of a fall is in its pictures, down; across it is their middle.</summary>
     public const int Foot = Pad + Tall;
 
+    /// <summary>True once all the pictures of so many springs side by side are there.</summary>
+    public bool IsPainted(int many, int look) => made.TryGetValue((many, look), out var kept) && kept.Made == Frames;
+
     /// <summary>The pictures of so many springs side by side, of one of the looks: the water, and what it throws up. Nothing until all of them are painted, some of them at each asking.</summary>
     public (PixelCanvas[] Falls, PixelCanvas[] Foams)? Of(int many, int look)
     {
