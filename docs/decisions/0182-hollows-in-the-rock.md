@@ -13,6 +13,9 @@ What makes one dig on is what one breaks into. The owner, of the first pictures:
 - **Rimstone**: small pools level with the floor, their water lit from within; dripstone; nests of cave pearls; dewleaf and cupleaf in cool mint, and now and then a coral cup.
 - **Slate**: shells and prints that lie in the stone, some turned to opal, and now and then a great one, two tiles by two; leaning leaves of slate; a fern rolled up as the shells are; a snail with a light. Some blocks of its walls have a shell in them.
 - **Deeprock**: crystals in one colour to a neighbourhood (rose, violet, cyan, and gold now and then), geodes, round stones to break open, flowers of stone, beetles with a gem for a back. Soft reflections in its floor.
+**In every layer there is what that layer is known for.** Of the hollows in a layer the first is the full room (rimstone pools, a fossil hollow, a crystal hollow), in the innermost rock at its heart if that is free; the others are of each kind by weight, more small ones with little in them than full ones, for most rooms are to have nothing in the middle. A rare
+room lies as far out in its layer as it can, so that there is room beside it. Within 480 tiles of home every world has one of each (`MassTests`, `HollowLookTests.InManyWorlds`).
+
 - **Rare**: the stone forest in slate (trees turned to stone, their leaves opal; one that fell lies alone, the owner: "a few too many fossilized trunks on the ground next to each other"), and the stone garden in deeprock.
 
 **A hollow has a faint light of its own** (`Glimmer.cs`), so one sees the room one has broken into. A room dug by hand has none.

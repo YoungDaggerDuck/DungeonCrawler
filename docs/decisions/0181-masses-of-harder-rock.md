@@ -22,7 +22,7 @@ Harder rock has to lie somewhere. Of three maps (one great heart in each land, a
 
 ## Consequences
 
-- Masses are a quarter to a third of the land (26.9 % over five seeds round home). Of the places under the sky at least seven in ten are where they were (`MassTests`).
+- Masses are a quarter to a third of the land (29 % over five seeds round home). Of the places under the sky at least seven in ten are where they were (`MassTests`).
 - The pass comes first: a tile of a mass is the mass's, and no other pass is asked.
 - What lies round home is laid when first asked after, some 30 ms once. Past it a mass is laid as a tile near it is asked.
 - Generation is version 240 (this milestone takes 240 to 259).

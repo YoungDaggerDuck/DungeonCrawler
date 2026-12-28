@@ -414,6 +414,16 @@ public sealed class Masses
                 if (hollow.X + hollow.Half >= x0 && hollow.X - hollow.Half <= x1 && hollow.Y + hollow.Half >= y0 && hollow.Y - hollow.Half <= y1) yield return hollow;
     }
 
+    /// <summary>The hollow a tile is in, in the room itself; nothing in the rock round it, nor in a way that joins two.</summary>
+    public MassHollow? HollowAt(int x, int y)
+    {
+        if (At(x, y) is not var (mass, _)) return null;
+        IReadOnlyList<MassHollow> hollows = HollowsOf(mass);
+        for (int k = 0; k < hollows.Count; k++)
+            if (hollows[k].Near(x, y) && hollows[k].Laid(plan) is var laid && x >= laid.X && y >= laid.Y && x < laid.X + laid.Width && y < laid.Y + laid.Height && laid.Rows[y - laid.Y][x - laid.X] != Letters.Keep) return hollows[k];
+        return null;
+    }
+
     /// <summary>The hollow of a kind nearest to a tile, of those within so many tiles across and down and all of those near home; none if there is none (/go and /find).</summary>
     public MassHollow? Nearest(int kind, int x, int y, int within)
     {

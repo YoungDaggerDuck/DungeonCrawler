@@ -128,7 +128,7 @@ public static class FirstPlayableTests
             if (!cracked && session.Digging.HealthLeft(EarthNear.X, EarthNear.Y) < 0.7)
             {
                 cracked = true;
-                Check.That(scene.Marks.Count >= 2, "Struck, the earth shows cracks.");
+                Check.That(scene.Cracks.Count == 1, "Struck, the earth shows cracks.");
                 Moment("digging earth");
             }
             return !world.IsWall(EarthNear.X, EarthNear.Y);

@@ -9,7 +9,8 @@ namespace Game.Art;
 
 public static class MapArt
 {
-    static readonly (char, string)[] tones = [('i', "#4c3428"), ('I', "#8a6a4c"), ('w', "#fbf3da"), ('r', "#b8402c"), ('R', "#ea7a54"), ('o', "#d98f28"), ('y', "#f6d267"), ('g', "#5f8f3e"), ('G', "#94bf57"), ('d', "#3c6b3f"), ('b', "#4c8290"), ('B', "#a9d2cc"), ('p', "#cf6a8e"), ('P', "#f6b6c6"), ('s', "#8f897f"), ('S', "#cfc7b8"), ('t', "#7a5036"), ('T', "#b07f50"), ('v', "#5a4f94"), ('V', "#a99ad0"), ('k', "#2f2430")];
+    static readonly (char, string)[] tones = [('i', "#4c3428"), ('I', "#8a6a4c"), ('w', "#fbf3da"), ('r', "#b8402c"), ('R', "#ea7a54"), ('o', "#d98f28"), ('y', "#f6d267"), ('g', "#5f8f3e"), ('G', "#94bf57"), ('d', "#3c6b3f"), ('b', "#4c8290"), ('B', "#a9d2cc"), ('p', "#cf6a8e"), ('P', "#f6b6c6"), ('s', "#8f897f"), ('S', "#cfc7b8"), ('t', "#7a5036"), ('T', "#b07f50"), ('v', "#5a4f94"), ('V', "#a99ad0"), ('k', "#2f2430"),
+        ('n', "#26304f"), ('N', "#3d4f86"), ('M', "#5468a6"), ('m', "#9aa3c9"), ('q', "#a5506f")];
 
     static readonly IReadOnlyDictionary<string, string[]> rows = new Dictionary<string, string[]>
     {
@@ -219,6 +220,88 @@ public static class MapArt
             "..iikBBbbbBkii.",
             "....iikkkkii...",
             "......iiii.....",
+        ],
+        // What lies in the harder rock (decision 0182): a tree of stone with leaves of opal and a snail with a light under it; crystals and flowers of stone; and marble, a boulder of each colour, with a glint on it.
+        ["stone-forest"] =
+        [
+            "...B.....V.....",
+            "..BwB...VwVi...",
+            "...BiB.iVViVwV.",
+            ".V..iSi.iSi.V..",
+            "VwVi.iSiSsi.B..",
+            ".ViSiiSSsiiBwB.",
+            "...iSSSssiSiB..",
+            "....iiSSsiii...",
+            ".....iSSsi.....",
+            ".....iSssi..o..",
+            ".....iSssi.iyi.",
+            "....iSSssi.iTi.",
+            "...iiSisisi.i..",
+            "....ii.i.ii....",
+        ],
+        ["stone-garden"] =
+        [
+            "......i........",
+            ".....iwi.......",
+            ".....iVi...i...",
+            "..i..iVvi.iwi..",
+            ".iwi.iVvi.iPi..",
+            ".iBbiiVviiiPpi.",
+            ".iBbiiVviiPPpi.",
+            "..iBbiVviiPpi..",
+            "..iBbiVvipPpi..",
+            ".w.iiiiiiiii...",
+            "wVw..BwB..wPw..",
+            ".w..BwbwB..w...",
+            ".....BwB.......",
+        ],
+        ["white-marble-hall"] =
+        [
+            "............w..",
+            "....iiiiii.w.w.",
+            "...iwwwwmwi.w..",
+            "..iwwwwmwwwi...",
+            ".iwwmmmwwwwwi..",
+            ".imwwwwwwmmwwi.",
+            "iwwwwwmmmwwwwi.",
+            "iSwwmmwwwwwwsi.",
+            "iSSwwwwwwwwssi.",
+            "iSSmSwwwwsssmi.",
+            "iSmSSSSssssmsi.",
+            ".iSSSSSssssmi..",
+            "..iiiiiiiiii...",
+        ],
+        ["rose-marble-hall"] =
+        [
+            "............w..",
+            "....iiiiii.w.w.",
+            "...iPPPPqPi.w..",
+            "..iPPPPqPPPi...",
+            ".iPPqqqPPPPPi..",
+            ".iqPPPPPPqqPPi.",
+            "iPPPPPqqqPPPPi.",
+            "ipPPqqPPPPPPqi.",
+            "ippPPPPPPPPqqi.",
+            "ippqpPPPPqqqqi.",
+            "ipqppppqqqqqqi.",
+            ".ipppppqqqqqi..",
+            "..iiiiiiiiii...",
+        ],
+        ["navy-marble-hall"] =
+        [
+            "............w..",
+            "....iiiiii.w.w.",
+            "...iNNNNBNi.w..",
+            "..iNNNNBNNNi...",
+            ".iNNBBBNNNNNi..",
+            ".iBNNNNNNBBNNi.",
+            "iNNNNNBBBNNNNi.",
+            "iMNNBBNNNNNNni.",
+            "iMMNNNNNNNNnni.",
+            "iMMBMNNNNnnnBi.",
+            "iMBMMMMnnnnBni.",
+            ".iMMMMMnnnnBi..",
+            "..iiiiiiiiii...",
         ],
         ["skywell"] =
         [

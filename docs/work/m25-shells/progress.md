@@ -102,4 +102,15 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
 - **Polish** (`Art/Mirror.cs`, `Rendering/WorldRenderer.Polish.cs`, `Art/Terrain/TerrainPainter.Polish.cs`): in marble clear, in deeprock soft; glints on marble alone.
 - The owner, 12:54, of the first pictures: "Maybe a few too many fossilized trunks on the ground next to each other?" Now a fallen length lies alone, nine tiles from the next, one to three in a room.
 
-Still to do: the new torch, sandstone round the oasis, the way in to one mass in three, the tests, the notes, the film.
+- **The torch** (decision 0186; `tools/mockups/export_torch.py`): eight pictures of its fire, one out, one for the bag, and the flame alone for the one that is carried.
+- **Sandstone round the oasis** (0185; `Content/Girdle.cs`, `Gen/Girdles.cs`, `TerrainPainter.Blown.cs`): bare plates along the walls and in what one digs out, sand in the open; the two lie in each other by whole plates; a warm shade.
+- **Masses round the places, not the places round the masses** (`Gen/HeldPlots.cs`): with the masses laid first, meadows, groves and oases fell to a quarter. Now the broad places are laid first and the masses reach in between them. A way leads in to every mass that has a cave near enough
+  (about one in three), to a hollow of its outermost layer.
+- **A room is shaped by its layer before anything is laid in it** (`Gen/Forms/Room.cs`, `Masses.Shut`): pools had gone missing where a layer cut them.
+- **Tests, notes, film** (`MassTests`, `LayerFilmTests`, `HollowLookTests.InManyWorlds`; decisions 0180 to 0186). Sent at 15:07: `29-through-the-layers.mp4`, digging in through every layer.
+
+## After the film
+
+- 15:11 "This is amazing! Cracks when mining sometimes appear above player head though! Let's make sure this is layered correctly!" They had been drawn last of all, over everything. Now they are part of what is dug (`Rendering/WorldRenderer.Cracks.cs`, `CrackTests`): in a wall right after the walls and as deep as it, on a tree's trunk in its own picture, on boards on the ground.
+  They take the light the rock has, so in the darkest rock they were lost; a pixel of light along the lower lip of each brings them back. Sent: `30-cracks.png`.
+- Ten worlds looked at room by room (`SANDBOX_TEN=1 tools/check.sh InManyWorlds`, `build/shots/hollows/worlds/`). One in ten had no crystal hollow near home, and small rooms were five times as many as full ones: a layer's first hollow is now the full room it is known for. Generation pinned at 240.

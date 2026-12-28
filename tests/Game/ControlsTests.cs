@@ -216,7 +216,7 @@ public static class ControlsTests
 
         play.Walk(0, 0).Use().Step(0.1);
         scene.Build(play.Session, 0);
-        Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.Cracks(1))), "A wall that has been struck shows cracks.");
+        Check.That(scene.Cracks.Count == 1 && scene.Cracks[0] is { Layer: TileLayer.Wall, Stage: 1 }, "A wall that has been struck shows cracks.");
         play.Session.Drops.Spawn(Items.Earth, 1, 2.5 * TS, 1.5 * TS);
         scene.Build(play.Session, 0);
         Check.Equal(1, scene.Movers.Count(m => m.Order == 2), "A drop on the ground is drawn.");

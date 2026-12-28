@@ -46,7 +46,10 @@ public static class ShoreFilmTests
         void At(int x, int y, bool swept = true)
         {
             film.Cut();
-            h.Say($"/go {x} {y}").For(11.5);
+            h.Say($"/go {x} {y}").For(0.2);
+            // (Whoever is left there of an earlier scene's fight has come back with the place, and would come at the player while the lines fade.)
+            foreach (Mob m in session.Mobs.All.Where(m => !m.Kind.Critter).ToList()) session.Mobs.LetGo(m);
+            h.For(11.3);
             if (!swept) return;
             (int px, int py) = TileOf(h);
             for (int ty = py - 12; ty <= py + 12; ty++)
