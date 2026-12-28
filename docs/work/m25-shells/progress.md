@@ -83,3 +83,5 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
 - 11:27 "Some specs here and there (minor etc.) but just a great pixel art feel"
 - 11:30 (SUGAR a third time) "No this one obviously has too much shading that we don't need to replicate etc. / We are not getting it for some reason! think you need to think harder!" So: flat and clean. One light tone, nearly nothing in it but his small veins, evenly strewn as in his tile, and a few specks. No clouds, no blotches, no gradients, no light in pools.
 - Sent: `23-marble-white.png` (A bold veins, B finer), `24-marble-rose-and-navy.png` (C, D), `25-torch.png` and its film. The marble is `marblecaves.py` with `marbletile.net`; the torch `torches.high`.
+- 11:39 (of the four marbles) "Much much much better! Can you keep this but see if it is possible to add a tiny bit of "sheen" look here and there on the floor?"
+- Sent: `26-marble-sheen-white.png` (1 short strokes of light, 2 the same and a faint reflection of what stands on it) and `27-marble-sheen-rose-and-navy.png`. `marblecaves.sheen`, `Cave.turned_over`; the veins and the stone are untouched.
