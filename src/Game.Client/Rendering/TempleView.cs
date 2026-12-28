@@ -22,6 +22,10 @@ public sealed class TempleView
 
     public List<Laid> OnGround { get; } = [];
 
+    /// <summary>Where a foot came down in silver grass (decision 0175), how much of that is still seen, how large whose foot it was is (the player's 1), and the step's own number.</summary>
+    public readonly record struct Tread(double X, double Y, double Strength, double Large, int Number);
+    public List<Tread> Trodden { get; } = [];
+
     /// <summary>What burns in the floor, laid after the world's light; and light that stands in the air, added to what is there.</summary>
     public List<Laid> Burning { get; } = [];
     public List<Laid> InAir { get; } = [];

@@ -67,21 +67,27 @@ public sealed class Digging
     {
         ushort wall = s.World.GetTile(TileLayer.Wall, x, y);
         if (wall != Tiles.None) return Tiles.Of(wall).Health > 0 ? (TileLayer.Wall, Tiles.Of(wall)) : null;
-        x = Itself(x, y);
+        (x, y) = Itself(x, y);
         ushort obj = s.World.GetTile(TileLayer.Object, x, y);
         if (obj != Tiles.None) return Tiles.Of(obj).Health > 0 ? (TileLayer.Object, Tiles.Of(obj)) : null;
         ushort floor = s.World.GetTile(TileLayer.Floor, x, y);
         return floor != Tiles.None && Tiles.Of(floor).Health > 0 ? (TileLayer.Floor, Tiles.Of(floor)) : null;
     }
 
-    // The tile a find that lies over several of a row is on, for any of them (decision 0168).
-    int Itself(int x, int y) => Tiles.RootOf(s.World.GetTile(TileLayer.Object, x, y), s.World.GetState(TileLayer.Object, x, y), x);
+    // The tile a thing that lies over several is struck on, for any of them: the one a find is on (decision 0168), the west end of the front row of a thing that stands over several (decision 0172).
+    (int X, int Y) Itself(int x, int y)
+    {
+        (ushort obj, byte state) = (s.World.GetTile(TileLayer.Object, x, y), s.World.GetState(TileLayer.Object, x, y));
+        if (!Tiles.IsBroad[obj]) return (Tiles.RootOf(obj, state, x), y);
+        (int east, int north) = Tiles.PartOf(obj, state);
+        return (x - east, y + north);
+    }
 
     /// <summary>How much of its health the thing at a tile has left, from 0 to 1: 1 if it has not been struck.</summary>
     public double HealthLeft(int x, int y)
     {
         if (TargetAt(x, y) is not { } target) return 1;
-        if (target.Layer == TileLayer.Object) x = Itself(x, y);
+        if (target.Layer == TileLayer.Object) (x, y) = Itself(x, y);
         return struck.TryGetValue((target.Layer, x, y), out Struck? state) ? state.Left / (double)target.Kind.Health : 1;
     }
 
@@ -95,7 +101,7 @@ public sealed class Digging
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
         double cx = (x + 0.5) * World.TS, cy = (y + 0.5) * World.TS;
-        if (layer == TileLayer.Object) x = Itself(x, y);
+        if (layer == TileLayer.Object) (x, y) = Itself(x, y);
         // A chest is taken up only once there is nothing in it (decision 0169); and at a cross every stroke is a spade's depth, whatever it is dug with.
         if (kind.Stores && s.Chests.Holds(x, y))
         {
@@ -131,7 +137,8 @@ public sealed class Digging
         // with the tile.
         TileKind? left = Tiles.Named(kind.Leaves);
         FishKind? swam = kind.Id == Tiles.FishBowl ? Bowls.In(s.World.GetState(layer, x, y)) : null;
-        s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
+        if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id]) TakeAll(kind, x, y);
+        else s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
         s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
@@ -139,6 +146,14 @@ public sealed class Digging
         if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
+    }
+
+    // Every tile of a thing that stands over several (decision 0172), from the west end of its front row.
+    void TakeAll(TileKind kind, int west, int front)
+    {
+        for (int north = 0; north < kind.Deep; north++)
+            for (int east = 0; east < kind.Wide; east++)
+                if (s.World.GetTile(TileLayer.Object, west + east, front - north) == kind.Id) s.World.SetTile(TileLayer.Object, west + east, front - north, Tiles.None);
     }
 
     // The other pieces of a thing that lies over several tiles in a row (a fallen log), one of which has just broken:

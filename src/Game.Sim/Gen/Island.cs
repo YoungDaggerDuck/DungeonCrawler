@@ -386,8 +386,14 @@ public sealed class Island
         (double fu, double fv) = Aslant(x, y, LandsTurnsScale);
         double wander = shape.LandsWander * (Noise.Fbm(u, v, seed ^ Parts.IslandLands, shape.Lands.Octaves) - landsAtCentre)
             + shape.LandsTurns * (Noise.VNoise(fu, fv, seed ^ Parts.IslandLandsFine) - turnsAtCentre);
-        double near = Math.Sqrt((double)x * x + (double)y * y) / LandsStraightWithin;
-        return Num.Clamp(0.5 + (across + wander * Math.Min(1, near) + ragged) / shape.Across, 0, 1);
+        double off = Math.Sqrt((double)x * x + (double)y * y);
+        double folds = 0, folded = Num.Clamp((off - FoldsFrom) / FoldsFrom, 0, 1);
+        if (folded > 0)
+        {
+            (double cu, double cv) = Turned(x, y, FoldsScale);
+            folds = folded * shape.LandsFolds * (Noise.Fbm(cu, cv, seed ^ Parts.IslandFolds, 2) - 0.5);
+        }
+        return Num.Clamp(0.5 + (across + wander * Math.Min(1, off / LandsStraightWithin) + folds + ragged) / shape.Across, 0, 1);
     }
 
     /// <summary>How many tiles a border between lands is moved at a tile, either way, from rock to rock: so that it is nowhere a line.</summary>
@@ -404,6 +410,31 @@ public sealed class Island
     /// the centre it wanders less, the nearer the less: so that each land has a good part of what lies round home.
     /// </summary>
     const double LandsTurnsScale = 240, LandsRaggedScale = 15, LandsStraightWithin = 800;
+
+    /// <summary>The scale of its folds, and how many tiles from the centre they begin: over as many again they come to their own. So each of the two ways out of the first area leads into a land of its own.</summary>
+    const double FoldsScale = 104, FoldsFrom = 130;
+
+    /// <summary>
+    /// How fast the lands' border is come nearer to at a tile, as a share of what Land says of it: Land counts the wander of a border as well as the way across,
+    /// so a tile that it says is ninety tiles off may be thirty. From how Land changes over some tiles east and south.
+    /// </summary>
+    public double Steep(int x, int y)
+    {
+        const int step = 9;
+        double here = Land(x, y, 0), east = Land(x + step, y, 0) - here, south = Land(x, y + step, 0) - here;
+        return Num.Clamp(Math.Sqrt(east * east + south * south) * shape.Across / step, 0.7, SteepMost);
+    }
+
+    /// <summary>The most Steep says.</summary>
+    public const double SteepMost = 7;
+
+    /// <summary>Half the breadth of the belt in which two lands lie strewn in each other, by a tile, in tiles (decision 0173).</summary>
+    public double HalfBelt(int x, int y)
+    {
+        (double u, double v) = Aslant(x, y, 130);
+        double broad = Num.Clamp(0.5 + 1.4 * (Noise.VNoise(u, v, seed ^ Parts.MeetingBroad) - 0.5), 0, 1);
+        return (shape.BeltLeast + (shape.BeltMost - shape.BeltLeast) * broad) / 2;
+    }
 
     /// <summary>How much Land changes over a tile across the island's own way: so a share of it tells how many tiles off a border lies.</summary>
     public double LandsFall => 1.0 / shape.Across;
@@ -423,7 +454,7 @@ public sealed class Island
     }
 
     /// <summary>Within this many tiles of the centre there are no pockets: past the island's sure land, where its great places stand.</summary>
-    const int PocketsFrom = 460;
+    const int PocketsFrom = 200;
 
     /// <summary>
     /// The pockets' field: its scale in tiles; over this much of it a tile is in a pocket (a field of two octaves is,

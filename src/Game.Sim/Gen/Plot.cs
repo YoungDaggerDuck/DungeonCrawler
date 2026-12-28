@@ -34,8 +34,14 @@ public sealed class Plot
     /// <summary>How many tiles a door keeps off the corners of its edge.</summary>
     public const int DoorMargin = 8;
 
-    /// <summary>How many places inside the plot a structure is given, the first that fits taken.</summary>
-    public const int PlaceTries = 4;
+    /// <summary>How many places inside the plot a structure is given, the first that fits taken; and one half as broad as the plot or broader, which few places have room for (a meadow, between the valleys and the border of the lands).</summary>
+    public const int PlaceTries = 4, BroadTries = 12;
+
+    /// <summary>And one that stands only on the border of two lands, which goes through few plots and through no more than a part of those: most of these tries look at one tile of the map and no more.</summary>
+    public const int BorderTries = 60;
+
+    /// <summary>And one that the world has a set number of (Landmarks.cs), when it was not found so: where two lands run into each other few plots have a broad piece of one of them, and it has to be somewhere near home.</summary>
+    public const int GreatTries = 40;
 
     /// <summary>How far from the line between two plots a door keeps of a structure that lies over both, in tiles.</summary>
     const int DoorsKeep = 12;
@@ -251,35 +257,41 @@ public sealed class Plot
     /// <summary>
     /// A structure laid where it first fits in the plot at a place, beside what stands there already, if the plot is of a biome; nothing if it is not, or has no room (Landmarks.cs).
     /// </summary>
-    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart)
+    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart, bool hard = false)
     {
         (int x0, int y0) = (px * Plots.Size, py * Plots.Size);
         if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0) != biome) return null;
         for (int k = 1; k < rule.Kind.PlotsAcross; k++)
             if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0) != biome) return null;
-        return Placing(plan, rule, px, py, biome, beside, apart);
+        return Placing(plan, rule, px, py, biome, beside, apart, hard: hard);
     }
 
     // A structure laid in a plot by its own generator, where it first fits in so many tries.
-    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null)
+    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null, bool hard = false)
     {
         int room = Plots.Size - 2 * Plots.Reach, broad = rule.Kind.PlotsAcross * Plots.Size - 2 * Plots.Reach;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, rule.Generator)));
         string[] letters = Laid.LettersOf(rule, random);
         int width = letters[0].Length, height = letters.Length;
         // (None is larger than a plot holds: StructureRules refuses one.)
-        for (int t = 0; t < PlaceTries * rule.Kind.PlotsAcross; t++)
+        for (int t = 0, tries = (rule.OnBorder ? BorderTries : hard ? GreatTries : Math.Max(width, height) >= Plots.Size / 2 ? BroadTries : PlaceTries) * rule.Kind.PlotsAcross; t < tries; t++)
         {
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
+            if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
             if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
             var laid = new Laid(rule, letters, x, y, biome, plan.Rules.Biomes[biome], plan.Seed);
-            if (Fits(plan, rule, laid, placed, apart, great)) return laid;
+            if (!Fits(plan, rule, laid, placed, apart, great)) continue;
+            if (rule.OnBorder) laid.Lean(rule.Kind, plan.Map, plan.Seed);
+            return laid;
         }
         return null;
     }
+
+    // How far toward the other land the caves blend at the middle of a place on a border, at the least (BiomeAt.Weight: a half on the line itself, nothing at the belt's rim).
+    const double BorderLeast = 0.2;
 
     // Places what the world has a set number of and gives this plot, and then the structures of the plot's biome that its rolls give it, cheapest first, each where it first fits.
     void PlaceStructures(Plan plan, List<Laid> placed)
@@ -295,8 +307,7 @@ public sealed class Plot
         var candidates = new List<(int Cost, int Order, StructureRule Rule)>();
         foreach (StructureRule rule in plan.Structures.All)
         {
-            int oneIn = rule.OneInPlotsOf(Biome);
-            if (oneIn == 0 || Hash.Below(Px, Py, plan.Seed ^ rule.Roll, oneIn) != 0) continue;
+            if (!rule.Rolls(plan.Seed, Px, Py, Biome)) continue;
             candidates.Add((Hash.Below(Px, Py, plan.Seed ^ rule.Cost, 1 << 20), candidates.Count, rule));
         }
         candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));

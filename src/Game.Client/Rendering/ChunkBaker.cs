@@ -35,8 +35,9 @@ public static class ChunkBaker
             int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
             (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
             int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
-            TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
-            TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+            baked.SetGlows(AnyEmbers(world, x0, y0));
+            TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.GroundGlow : null);
+            TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.WallGlow : null);
             if (last < dy1)
             {
                 baked.MarkPaintedDownTo(last);
@@ -46,6 +47,16 @@ public static class ChunkBaker
         }
         List(world, baked);
         return true;
+    }
+
+    // True if any basalt in a chunk, or a tile past it, is hot (decision 0172).
+    static bool AnyEmbers(World world, int x0, int y0)
+    {
+        for (int y = y0 - 1; y <= y0 + Chunk.Size; y++)
+            for (int x = x0 - 1; x <= x0 + Chunk.Size; x++)
+                if ((world.GetTile(TileLayer.Ground, x, y) == Tiles.ColumnGround && Basalt.Heat(world.GetState(TileLayer.Ground, x, y)) > 0)
+                    || (world.GetTile(TileLayer.Wall, x, y) == Tiles.ColumnWall && Basalt.Heat(world.GetState(TileLayer.Wall, x, y)) > 0)) return true;
+        return false;
     }
 
     /// <summary>Makes a chunk's lists afresh if they are out of date: what stands in it, what gives light, and the rest. No picture is needed for it, and none is painted.</summary>
@@ -59,6 +70,9 @@ public static class ChunkBaker
         baked.Lights.Clear();
         baked.Rays.Clear();
         baked.ClearWater.Clear();
+        baked.Embers.Clear();
+        baked.WaterLights.Clear();
+        baked.Falls.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
         if (chunk != null)
         {
@@ -69,9 +83,19 @@ public static class ChunkBaker
                 {
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
+                    // Basalt that is still hot (decision 0172): whether a wall of it has a face is read of the tile south of it, a change to which marks this chunk out of date (Reach).
+                    if ((walls[at] == Tiles.ColumnWall || ground[at] == Tiles.ColumnGround) && TerrainPainter.Embers(world, x, y) is var hot and > 0) baked.Embers.Add((x, y, walls[at] != Tiles.None, hot));
+                    // Water that comes out of a rock (decision 0176), and warm water that shines: every few tiles of it, where it lies a tile off its shore.
+                    if (walls[at] == Tiles.SpringWall && SpringRun(world, x, y) is var run and > 0)
+                    {
+                        baked.Falls.Add((x, y, run));
+                        baked.WaterLights.Add((x, y + 1, run));
+                    }
+                    if (ground[at] == Tiles.LagoonWater && walls[at] == Tiles.None && Num.FloorMod(x, 5) == 2 && Num.FloorMod(y + 2 * (Num.FloorDiv(x, 5) & 1), 4) == 1 && Warm(world, x - 1, y) && Warm(world, x + 1, y) && Warm(world, x, y - 1) && Warm(world, x, y + 1))
+                        baked.WaterLights.Add((x, y, 0));
                     // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
                     // in this one (Reach), so the list is never stale.
-                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
+                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y) && ground[at] != Tiles.SilverGrass && !Tiles.IsLagoon(ground[at]))
                         baked.Rays.Add((x, y));
                     // Clear water, for the light moving on it (Ripples). Its edges read the tiles round it, a change to which
                     // marks this chunk out of date (Reach).
@@ -83,6 +107,7 @@ public static class ChunkBaker
                     // painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
                     if (Tiles.Of(obj).Unseen) continue; // another tile's picture (decision 0120)
+                    if (Tiles.IsBroad[obj] && Tiles.PartOf(obj, chunk.States(TileLayer.Object)[at]).North > 0) continue; // its front row shows it (decision 0172)
                     // (but for the picture of a flat kind that stands all the same: the lotus, decision 0100)
                     if (Tiles.Of(obj).Flat && !ObjectArt.Stands(obj, ObjectArt.PictureAt(obj, x, y, 0))) continue;
                     baked.Objects.Add(new StandingTile(x, y, obj, ObjectArt.ShapeAt(world, obj, x, y)));
@@ -90,6 +115,26 @@ public static class ChunkBaker
             }
         }
         ListMoss(world, baked);
+    }
+
+    static bool Warm(World world, int x, int y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.LagoonWater;
+
+    /// <summary>The most springs side by side whose water is one fall: a longer row of them is several.</summary>
+    public const int LongestFall = 6;
+
+    /// <summary>
+    /// How many springs run together into one fall that begins at this one (decision 0176): those in a row from it east whose fronts are open; 0 if its own front is not, or it is not the first of them. A row longer than LongestFall is parted into falls of that many, counted from its west end.
+    /// </summary>
+    public static int SpringRun(World world, int x, int y)
+    {
+        bool Runs(int tx) => world.GetTile(TileLayer.Wall, tx, y) == Tiles.SpringWall && TerrainPainter.IsFaced(world, tx, y);
+        if (!Runs(x)) return 0;
+        int west = 0;
+        while (Runs(x - west - 1) && west < 64) west++;
+        if (west % LongestFall != 0) return 0;
+        int many = 1;
+        while (many < LongestFall && Runs(x + many)) many++;
+        return many;
     }
 
     // Where moss may show, and what in the floor can shine. Moss comes to tiles and leaves them without anything of the ground being painted again.

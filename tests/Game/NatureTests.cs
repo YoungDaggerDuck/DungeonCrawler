@@ -51,8 +51,11 @@ public static class NatureTests
             ["pond"] = 0xdaf8c9abba63f291UL,
             ["meadow"] = 0x1078f1c866ce0e9dUL,
             ["grove"] = 0x55259b6a61987d2aUL,
-            // The skywell grown broader for its shore of sand, its spring laid as a pond (decisions 0104, 0105), then sand to its rock (0108).
-            ["skywell"] = 0xdd329e3452ffa109UL,
+            // The skywell grown broader for its shore of sand, its spring laid as a pond (decisions 0104, 0105), then sand to its rock (0108), and then no two of a size (0173).
+            ["skywell"] = 0x62f4de5496a336e0UL,
+            // Where moss and ash meet (decisions 0175 and 0176).
+            ["silverlea"] = 0x3c953bfed021d74aUL,
+            ["warmwater"] = 0x9866684e48aa9a3fUL,
         };
         var now = new Dictionary<string, ulong>();
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
@@ -63,6 +66,28 @@ public static class NatureTests
         }
         foreach ((string name, ulong h) in now)
             Check.That(was.TryGetValue(name, out ulong pinned) && pinned == h, $"The shapes and doors of 500 lays of a {name} are as they were pinned (0x{h:x16}).");
+    }
+
+    [Test]
+    public static void NoTwoOasesAreAlikeAndEachHasItsSpring()
+    {
+        // The owner, 26 December 2026, of a map with its places all over it alike: "too rigid and not random enough". So an oasis is broad or narrow, and lies this way or that; its spring it has always, and palms by it (decisions 0108 and 0173).
+        StructureKind kind = Structures.Named("skywell")!;
+        var sizes = new List<(int Wide, int High)>();
+        int camps = 0, least = int.MaxValue;
+        for (int seed = 0; seed < 400; seed++)
+        {
+            string[] rows = Ringed.Lay(kind, new Mulberry32(seed * 7919 + 11), out _, out _);
+            int water = Of(rows, "wJH").Count, palms = Of(rows, "x").Count, sand = rows.Sum(r => r.Count(c => c != '?'));
+            sizes.Add((rows[0].Length, rows.Length));
+            least = Math.Min(least, water);
+            if (Of(rows, "T").Count > 0) camps++;
+            Check.That(water >= 30, $"Oasis {seed} has its spring ({water} tiles of water in {sand}, {rows[0].Length} by {rows.Length}).");
+            Check.That(palms >= 3, $"Oasis {seed} has palms by it ({palms}).");
+        }
+        Console.WriteLine($"    400 oases: {sizes.Min(s => s.Wide)} to {sizes.Max(s => s.Wide)} tiles across and {sizes.Min(s => s.High)} to {sizes.Max(s => s.High)} down, {sizes.Distinct().Count()} sizes; the smallest spring {least} tiles; somebody camped at {camps}");
+        Check.That(sizes.Distinct().Count() > 100, "No two of them are of a size, as good as.");
+        Check.That(camps is > 200 and < 320, $"Somebody has camped at two of three ({camps} of 400).");
     }
 
     // ---- Places made for these tests: grass round sky grass, one of them with a bank of silt and a spring in its middle.

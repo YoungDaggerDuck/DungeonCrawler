@@ -97,14 +97,25 @@ public sealed record IslandShape
     /// tiles for the whole of a field of this scale, which folds it into great lobes and leaves pieces of one land in the
     /// other (the owner, 26 December 2026, of the lands: "not as cut off biome by biome"); by so many more for a finer
     /// one; and by a few tiles from rock to rock, so that it is nowhere a line. Within some screens of the centre it
-    /// wanders less, the nearer the less, so that each land has its part of what lies round home. Over LandsBlend tiles
-    /// on either side of it the caves of the two lands blend.
+    /// wanders less, the nearer the less, so that each land has its part of what lies round home.
     /// </summary>
     public NoiseRule Lands { get; init; } = new(760, 1, 0.5);
     public double LandsWander { get; init; } = 1600;
     public double LandsTurns { get; init; } = 400;
     public double LandsRagged { get; init; } = 9;
-    public double LandsBlend { get; init; } = 22;
+
+    /// <summary>
+    /// And by so many tiles for the whole of a field about a hundred tiles across, near home as anywhere (decision 0173): enough that the border doubles back on itself, so that tongues of the one land lie in the other, and whole pieces of it, one or two
+    /// screens across, some way off.
+    /// </summary>
+    public double LandsFolds { get; init; } = 420;
+
+    /// <summary>
+    /// How broad the belt along that border is, in tiles, at the least and at the most, in which the two lands lie strewn in each other (decision 0173,
+    /// Game.Gen's Meeting; the plan: "for 20 to 60 tiles"), and over which their caves blend. About a pocket it is as broad as the pocket has room for.
+    /// </summary>
+    public double BeltLeast { get; init; } = 20;
+    public double BeltMost { get; init; } = 60;
 
     /// <summary>Its valleys: ways nobody built, open to the sky (decision 0165). None: an island of caves alone.</summary>
     public ValeShape? Vales { get; init; }

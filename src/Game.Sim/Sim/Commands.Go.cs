@@ -50,6 +50,20 @@ public sealed partial class Commands
             (target, title) = (near, "a valley");
             where = "You are in a valley";
         }
+        else if (s.Generation.Plan is { } lands && lands.Rules.Borders.FirstOrDefault(b => b.Kind.Name == name.Trim().ToLowerInvariant()) is { } border)
+        {
+            // Where two lands meet (decision 0173): the nearest of the rock that border has of its own, looked for a few tiles apart.
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            int own = lands.Rules.BorderIndex(border) + 1;
+            title = border.Kind.Name;
+            if (Nearest.Tile(0, 0, 160, (dx, dy) => lands.Map.At(px + 3 * dx, py + 3 * dy) is { Paved: true } here && here.Border == own) is not { } step)
+            {
+                Refuse($"There is no {title} within 480 tiles of you.");
+                return;
+            }
+            target = (px + 3 * step.X, py + 3 * step.Y);
+            where = $"You are where two lands meet, in {title}";
+        }
         else if (name.Trim().ToLowerInvariant() is "grotto" or "cross")
         {
             // Something of the shore (decisions 0168 and 0169): the nearest there is, wherever on the island; at a grotto one stands before its door.

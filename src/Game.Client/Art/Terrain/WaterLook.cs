@@ -47,6 +47,9 @@ public sealed record WaterLook
     /// </summary>
     public ClearLook? Clear { get; init; }
 
+    /// <summary>True for a water that wets the ground at its shore, some six pixels of it, and leaves a little chalk there where it has dried (decision 0176): the warm lagoon.</summary>
+    public bool Wets { get; init; }
+
     /// <summary>For a water that moves and mirrors what stands by it (decision 0128): how it shows. Rendering/Water/OpenWater.cs draws it.</summary>
     public LivingLook? Living { get; init; }
 

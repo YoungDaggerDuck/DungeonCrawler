@@ -62,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x755E929BD81EB591UL), (-1, 0xC2360CA994EE296AUL), (1, 0x605E102303ACB909UL), (2, 0x376EC768C642B858UL),
-        (3, 0x79315BAC54D4E893UL), (7, 0x86FB686C5FA8B8E4UL), (42, 0xA17551505F7C3BF4UL), (123, 0xFCCE10BC69E57758UL),
-        (2026, 0xABD7507670F7A5D1UL), (31337, 0xEDFD2D41A04FD4A3UL), (65536, 0xD926F4CA2780482DUL), (int.MaxValue, 0x4DE34014430A6C3AUL),
+        (0, 0x4AFAA1496B59619CUL), (-1, 0xF9AD3EF6BDCA7861UL), (1, 0x86464C64E9B30B6EUL), (2, 0xF76D984C259D2F8AUL),
+        (3, 0x8216300F45CC48E5UL), (7, 0xEB3A43DD2324D96DUL), (42, 0xA30B36B060DB1172UL), (123, 0x88634546ED518F4DUL),
+        (2026, 0xC8361E8401B340C0UL), (31337, 0x3062232F48926B94UL), (65536, 0x835C3CF0814EC971UL), (int.MaxValue, 0xEDD5821F1E89FBFBUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 205;
+    const int PinnedAt = 221;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -473,15 +473,18 @@ public static class GenTests
                 BiomeAt at = plan.Map.At(x, y);
                 ZoneRule zone = plan.Rules.Zones[at.Zone];
                 ushort coastSand = biome.Flat || at.Coast == 0 ? Tiles.None : at.Coast == BiomeMap.CoastOpen ? plan.Rules.Biomes[zone.Strand].Ground : zone.CoastGround;
+                // Where two lands run into each other (decision 0173): the rock of the one or of the other, and along some of it the border's own; and the floor likewise.
+                BiomeRule of = plan.Rules.Biomes[at.Of], on = plan.Rules.Biomes[at.On];
+                BorderRule? border = at.Border != 0 ? plan.Rules.Borders[at.Border - 1] : null;
                 if (wall != Tiles.None)
                 {
-                    bool rock = at.Coast == 0 ? (wall == biome.Wall || wall == biome.SeamWall) && ground == Tiles.Named(Tiles.Of(wall).Under)!.Id
+                    bool rock = at.Coast == 0 ? (border != null ? wall == border.Wall : wall == of.Wall || wall == of.SeamWall) && ground == Tiles.Named(Tiles.Of(wall).Under)!.Id
                         : biome.Flat ? wall == zone.CoastWall && ground == biome.Ground
-                        : (wall == zone.CoastWall || wall == biome.SeamWall) && ground == coastSand;
+                        : (wall == zone.CoastWall || wall == of.SeamWall) && ground == coastSand;
                     if (!rock) Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground, or the coast's on its sand or in its sea ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
-                if (ground != Tiles.None && ground != biome.Ground && ground != biome.PatchGround && ground != coastSand)
+                if (ground != Tiles.None && ground != on.Ground && (ground != on.PatchGround || at.Strewn) && ground != coastSand && (border == null || ground != border.Ground))
                     Check.That(false, $"Seed {seed}: the floor at ({x}, {y}) is {biome.Kind.Name}'s ground or its patch ({Tiles.Of(ground).Name}).");
                 if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
                 // What lies loose reads the four tiles beside it: at the edge of what was made, they are not all here.
@@ -495,19 +498,23 @@ public static class GenTests
                     continue;
                 }
                 ushort[] beside = [world.GetTile(TileLayer.Wall, x - 1, y), world.GetTile(TileLayer.Wall, x + 1, y), world.GetTile(TileLayer.Wall, x, y - 1), world.GetTile(TileLayer.Wall, x, y + 1)];
-                bool allowed = biome.Loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
+                // By the rules of the land whose floor it is; and where a border has things of its own, by those too (decision 0173).
+                Litter[] loose = border != null ? [.. border.Loose, .. on.Loose] : on.Loose;
+                bool allowed = loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
                 {
                     LooseWhere.Beside => beside.Contains(rule.Beside),
                     LooseWhere.AwayFromWalls => beside.All(w => w == Tiles.None),
                     _ => true,
                 });
                 // A thing two tiles long (decision 0164): its west piece with its east piece on the next tile, on the rule's ground both.
-                foreach (Litter rule in biome.Loose)
+                foreach (Litter rule in loose)
                 {
                     if (rule.East == Tiles.None || (obj != rule.Object && obj != rule.East)) continue;
-                    int other = obj == rule.Object ? x + 1 : x - 1;
+                    // (Of basalt both pieces are the one kind, and which piece a tile is, its state says: decision 0172.)
+                    bool west = Tiles.IsBroad[obj] ? Tiles.PartOf(obj, world.GetState(TileLayer.Object, x, y)).East == 0 : obj == rule.Object;
+                    int other = west ? x + 1 : x - 1;
                     allowed = ground == rule.Ground && world.GetTile(TileLayer.Ground, other, y) == rule.Ground && world.GetTile(TileLayer.Wall, other, y) == Tiles.None
-                        && world.GetTile(TileLayer.Object, other, y) == (obj == rule.Object ? rule.East : rule.Object);
+                        && world.GetTile(TileLayer.Object, other, y) == (west ? rule.East : rule.Object);
                 }
                 if (!allowed) Check.That(false, $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is laid there by a loose rule of {biome.Kind.Name}.");
             }

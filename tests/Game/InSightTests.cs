@@ -53,7 +53,7 @@ public static class InSightTests
         var art = new ArtLibrary();
         using var broad = new GpuCanvas(renderer, Broad, Tall, depth: true);
         using var window = new GpuCanvas(renderer, Wide, High, depth: true);
-        foreach (string place in new[] { "blushgrove", "amberhollow", "temple", "keepers", "starwell", "beach", "forest", "oasis", "grove", "strand" })
+        foreach (string place in new[] { "blushgrove", "amberhollow", "temple", "keepers", "starwell", "beach", "forest", "oasis", "grove", "strand", "stillfire", "silverlea", "warmwater" })
         {
             var h = new Hands(NewGame.Start(1), art);
             GameSession session = h.Session;

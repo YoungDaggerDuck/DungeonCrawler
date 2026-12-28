@@ -187,6 +187,39 @@ public static class MapArt
             "..P.iTi.P.iti..",
             "...iiiii.iiii..",
         ],
+        // An old tree whose leaves are embers, in grass gone silver; and warm water that steams, on black sand.
+        ["silverlea"] =
+        [
+            ".....iiiii.....",
+            "...iioRooRii...",
+            "..ioRooyoooRi..",
+            ".iroooRoooyori.",
+            ".irrooooRoorri.",
+            "..irrrooorrri..",
+            "...iiirtiiii...",
+            ".....iTti......",
+            "...V.iTti..V...",
+            "..VSVSTttSSVSV.",
+            ".SSBSSiiiSSBSS.",
+            "..SSwSSSSSwSS..",
+            "....SSSSSSS....",
+        ],
+        ["warmwater"] =
+        [
+            "....w....w.....",
+            "...w...w..w....",
+            "....w...w..w...",
+            "...w...w..w....",
+            "....iiiiiiii...",
+            "..iikBBwBBBkii.",
+            ".ikBBwBBBBwBBki",
+            ".ikBBBbbbBBBBki",
+            ".ikBbbbkkbbBBki",
+            ".ikBBbbkGbbBki.",
+            "..iikBBbbbBkii.",
+            "....iikkkkii...",
+            "......iiii.....",
+        ],
         ["skywell"] =
         [
             "...ii...ii.....",

@@ -47,7 +47,7 @@ public static class Biomes
         {
             Name = "mossdeep", Title = "Mossdeep", Zone = "ring", Vale = "vale",
             Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.64),
-            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.66),
+            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.70),
             Open = new NoiseRule(16, 2, 0.47),
             Pits = new NoiseRule(7, 2, 0.8),
             Loose =
@@ -73,7 +73,7 @@ public static class Biomes
         {
             Name = "cinderways", Title = "Cinderways", Zone = "ring", Vale = "wadi",
             Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.66),
-            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.66),
+            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.70),
             Open = new NoiseRule(20, 2, 0.12) { Ridged = true },
             Pits = new NoiseRule(5, 2, 0.72),
             // The dark biome: nothing it lays glows. Stones at the foot of its walls and seams.
@@ -198,6 +198,22 @@ public static class Biomes
         {
             Name = "amberhollow", Title = "The Sleepy Mole", Zone = "", Song = "tavern",
             Felt = new() { Counts = [("tavern-grass", 1), ("tavern-earth", 1), ("tavern-room", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["tavern-grass", "tavern-earth", "tavern-room"] },
+        },
+        // Where the two lands of the island meet (decisions 0172, 0175 and 0176): on the basalt that stands there; in the silver meadow; and at the warm lagoon.
+        new()
+        {
+            Name = "stillfire", Title = "Stillfire", Zone = "",
+            Felt = new() { Counts = [("column-wall", 1), ("column-ground", 1)], AtLeast = 60, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["column-ground", "loam", "ash"] },
+        },
+        new()
+        {
+            Name = "silverlea", Title = "Silverlea", Zone = "", Song = "blushgrove",
+            Felt = new() { Counts = [("silver-grass", 1)], AtLeast = 12, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["silver-grass"] },
+        },
+        new()
+        {
+            Name = "warmwater", Title = "Warmwater", Zone = "",
+            Felt = new() { Counts = [("black-sand", 1), ("lagoon-water", 1)], AtLeast = 12, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["black-sand"] },
         },
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()

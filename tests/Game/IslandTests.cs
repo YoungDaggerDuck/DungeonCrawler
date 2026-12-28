@@ -300,9 +300,9 @@ public static class IslandTests
     [Test]
     public static void ABorderOfTheLandsIsComeToFromBothSides()
     {
-        // Two tiles side by side in two lands: each names the other and leans toward it, nearly a half, so the cave
-        // changes over a border and is not cut at it; at a pocket of one land in the other too.
-        int borders = 0;
+        // Two tiles side by side in two lands, at a pocket of one land in the other too: both lie in the belt where the two are strewn in each other (decision 0173), so the caves of the one blend with the other's and neither rock nor floor changes at a line; and
+        // over the borders of an island as many tiles are of the land across as of their own, or nearly.
+        int borders = 0, across = 0;
         foreach (int seed in Seeds.Take(6))
         {
             var plan = new Plan(seed);
@@ -318,14 +318,16 @@ public static class IslandTests
                     if (at.Biome != before.Biome && lands.Contains(at.Biome) && lands.Contains(before.Biome) && lands.Contains(at.Other) && lands.Contains(before.Other))
                     {
                         borders++;
-                        if (at.Other != before.Biome || before.Other != at.Biome || at.Weight < 0.35 || before.Weight < 0.35)
-                            Check.Fail($"Seed {seed}: at ({x}, {line}) two lands meet, and each leans toward the other by nearly a half ({before.Weight:0.00} toward {before.Other}, {at.Weight:0.00} toward {at.Other}).");
+                        if (at.Of != at.Biome) across++;
+                        if (!at.Strewn || !before.Strewn || Math.Abs(at.Weight - before.Weight) > 0.25)
+                            Check.Fail($"Seed {seed}: at ({x}, {line}) two lands meet, strewn in each other on both sides of the line, their caves blending ({before.Weight:0.00} and {at.Weight:0.00}).");
                     }
                     before = at;
                 }
             }
         }
         Check.That(borders > 40, $"Borders between the lands were crossed ({borders}).");
+        Check.That(across > borders / 4 && across < borders * 3 / 4, $"At the line a tile's rock is of the one land as often as of the other, or nearly ({across} of {borders} of the one across).");
     }
 
     [Test]

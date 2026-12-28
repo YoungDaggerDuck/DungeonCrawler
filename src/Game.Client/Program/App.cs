@@ -21,6 +21,7 @@ using Engine.Input;
 using Engine.Platform;
 using Engine.Text;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Audio;
 using Game.Content;
 using Game.Input;
@@ -74,6 +75,9 @@ public sealed class App : Microsoft.Xna.Framework.Game
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
         Window.Title = Name;
+
+        // The sheets the caves' grounds are painted from are made beside all else that is done as the window opens (decision 0174); whoever paints one before then makes it, or waits for it.
+        _ = Task.Run(TerrainLooks.MakeReady);
 
         // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once. The
         // buses begin at the player's volumes. The soundscape chooses takes and strays with a source of its

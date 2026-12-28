@@ -101,6 +101,10 @@ public static partial class ItemArt
         Items.CherryHeart => CherryHeart(),
         // (Its numbers are counted on from the pots', so they are no constants.)
         _ when Shore(item) is { } shore => shore,
+        _ when item == Items.BasaltColumn => ColumnsIcon(),
+        _ when item == Items.SpringStone => SpringIcon(),
+        _ when item == Items.Emberheart => HeartIcon(BorderDrawings.Warm),
+        _ when item == Items.Moonheart => HeartIcon(BorderDrawings.Cold),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

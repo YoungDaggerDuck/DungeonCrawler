@@ -46,6 +46,7 @@ public static class TerrainTests
     {
         var colours = new HashSet<uint> { look.Edge.Packed };
         foreach (Rgba tone in look.Tones) colours.Add(tone.Packed);
+        foreach (uint colour in look.Plain?.Colours ?? []) colours.Add(colour);
         foreach (Decal decal in look.Decals)
             foreach (uint pixel in decal.Pixels)
                 if (pixel != 0) colours.Add(pixel);
@@ -127,12 +128,12 @@ public static class TerrainTests
     [Test]
     public static void WhereTwoGroundsMeetTheHigherReachesIntoTheLowerAndNeverTheOtherWay()
     {
-        // Earth to the west, stone to the east: stone ranks higher.
-        World world = new TextMap(Enumerable.Repeat("........,,,,,,,,", 16).ToArray()).ToWorld();
+        // Earth to the west, silt to the east: silt ranks higher. (Where two of the caves' plain grounds meet, the line runs to either side of the tiles' edge: PlainGroundTests.)
+        World world = new TextMap(Enumerable.Repeat("........________", 16).ToArray()).ToWorld();
         var ground = new PixelCanvas(16 * TS, 16 * TS);
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 15, 15);
-        HashSet<uint> earth = ColoursOf(TerrainLooks.Ground(Tiles.EarthGround)), stone = ColoursOf(TerrainLooks.Ground(Tiles.StoneGround));
-        Check.That(!earth.Overlaps(stone), "The two grounds share no colour, so a pixel can be told for one or the other.");
+        HashSet<uint> earth = ColoursOf(TerrainLooks.Ground(Tiles.EarthGround)), silt = ColoursOf(TerrainLooks.Ground(Tiles.Silt));
+        Check.That(!earth.Overlaps(silt), "The two grounds share no colour, so a pixel can be told for one or the other.");
 
         int border = 8 * TS, reached = 0, furthest = 0;
         var edgeColumns = new HashSet<int>();
@@ -142,8 +143,8 @@ public static class TerrainTests
             for (int x = 0; x < ground.Width; x++)
             {
                 uint pixel = ground.GetPacked(x, y);
-                if (x >= border) Check.That(stone.Contains(pixel), $"At ({x}, {y}), inside the stone's own tiles, the ground is stone: the lower ground never reaches in.");
-                else if (stone.Contains(pixel))
+                if (x >= border) Check.That(silt.Contains(pixel), $"At ({x}, {y}), inside the silt's own tiles, the ground is silt: the lower ground never reaches in.");
+                else if (silt.Contains(pixel))
                 {
                     reached++;
                     furthest = Math.Max(furthest, border - x);
@@ -152,7 +153,7 @@ public static class TerrainTests
             }
             edgeColumns.Add(first);
         }
-        Check.That(reached > 16 * TS / 2, $"The stone reaches into the earth beside it ({reached} pixels).");
+        Check.That(reached > 16 * TS / 2, $"The silt reaches into the earth beside it ({reached} pixels).");
         Check.That(furthest <= Wobble.Reach, $"It reaches no further than {Wobble.Reach} pixels, but it reached {furthest}.");
         Check.That(edgeColumns.Count >= 3, $"The join is a curve and not the tiles' edge: down the border it lies in {edgeColumns.Count} different columns.");
         Repo.SaveShot("look/two-grounds.png", Pixels.Enlarged(ground, 4));
@@ -501,13 +502,13 @@ public static class TerrainTests
     public static void UnderATorchTheCinderwaysAreGreyAndNotClay()
     {
         // The game's light is a torch's warm light, which turns a plain grey tan: so ash and basalt are cool in
-        // plain light, and stay greys under a torch, where clay is brown (round G; the review of milestone 12, S5).
+        // plain light, and stay greys under a torch, where clay is brown (round G; the review of milestone 12, S5). The ash the owner chose (decision 0174) is a plainer grey than the first: it need lean to blue a little less.
         Rgba torch = Tiles.Of(Tiles.Torch).Light!.Colour;
         double BlueToRed(Rgba c) => c.B * (double)torch.B / Math.Max(1, c.R * (double)torch.R);
         GroundLook ash = TerrainLooks.Ground(Tiles.Ash), clay = TerrainLooks.Ground(Tiles.EarthGround);
         WallLook basalt = TerrainLooks.Wall(Tiles.BasaltWall), earth = TerrainLooks.Wall(Tiles.EarthWall);
         foreach (Rgba tone in ash.Tones)
-            Check.That(BlueToRed(tone) >= 0.7, $"Under a torch, each tone of ash is a grey: its blue at least 0.7 of its red ({BlueToRed(tone):0.00}; {tone}).");
+            Check.That(BlueToRed(tone) >= 0.66, $"Under a torch, each tone of ash is a grey: its blue at least 0.66 of its red ({BlueToRed(tone):0.00}; {tone}).");
         foreach (Rgba tone in new[] { basalt.Shade, basalt.Mid, basalt.Light, basalt.Glint, basalt.RimDark, basalt.RimLight })
             Check.That(BlueToRed(tone) >= 0.7, $"And of basalt ({BlueToRed(tone):0.00}; {tone}).");
         Check.That(clay.Tones.All(t => BlueToRed(t) < 0.45) && BlueToRed(earth.Mid) < 0.45, "Where clay and its earth walls are browns.");
@@ -678,6 +679,7 @@ public static class TerrainTests
                 tiles.Add(h);
             }
         }
-        Check.Equal(32 * 32, tiles.Count, "No two tiles of a thousand of plain ground have the same pixels.");
+        // (Where earth is trodden smooth a whole tile may be of its body alone, and a few of a thousand are.)
+        Check.That(tiles.Count > 1000, $"No two tiles of a thousand of plain ground have the same pixels, but for a few that are smooth ({tiles.Count} of 1,024 differ).");
     }
 }

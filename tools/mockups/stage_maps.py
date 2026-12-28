@@ -324,5 +324,89 @@ def coast():
     m.write("coast", "^")
 
 
+
+def border():
+    """Where Mossdeep runs into the Cinderways (the plan's step 2): moss and glowcaps at the head of it, ash and basalt at its foot, and some twenty tiles between where each lies strewn in the other (borderland.py)."""
+    W, H = 28, 50
+    m = Map(W, H, rock="k", floor="j")
+    f = lambda x, y, size, seed: float(field(np.array(x + 60.0), np.array(y + 60.0), size, seed)) - 0.5
+    for y in range(H):
+        for x in range(W):
+            # one cave, broad here and narrow there, with islands of rock in it
+            a = 1.15 * f(x, y * 0.8, 6.0, 301) * 2 + 0.55 * f(x, y, 3.0, 302) * 2 - 0.30 + 1.6 * max(0.0, abs(x - 13.5 - 2.5 * np.sin(y / 6.5)) - 9.5) / 4.0
+            m.g[y][x] = "k" if a > 0 else "j"
+    for (cx, cy, r) in ((13, 24, 5.4), (9, 31, 3.6), (17, 17, 3.8), (13, 6, 4.2), (15, 43, 4.6), (12, 37, 3.4), (12, 11, 3.0)):
+        for y in range(H):
+            for x in range(W):
+                if np.hypot(x - cx, (y - cy) * 1.15) < r + 1.6 * f(x, y, 3.0, 305): m.g[y][x] = "j"
+    m.smooth(3)
+    for y in range(H):
+        for x in range(W):
+            land = (y - 25.0) / 11.0
+            if m.g[y][x] == "k":
+                if land + 1.5 * f(x, y, 7.0, 311) * 2 > 0: m.g[y][x] = "b"
+            elif land + 1.5 * f(x, y, 4.4, 312) * 2 + 0.8 * f(x, y, 2.2, 313) * 2 > 0: m.g[y][x] = "h"
+    # and patches of either far inside the other
+    lone = [(17.5, 40.5, 2.7, "j"), (12.2, 44.6, 1.7, "j"), (11.0, 34.6, 1.9, "j"), (10.5, 9.0, 2.3, "h"), (19.5, 8.0, 1.5, "h"), (14.8, 15.4, 1.8, "h")]
+    for (cx, cy, r, c) in lone:
+        for y in range(H):
+            for x in range(W):
+                d = np.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.1) + 1.7 * f(x, y, 3.0, 315)
+                if m.g[y][x] in "jh" and d < r: m.g[y][x] = c
+                elif m.g[y][x] in "kb" and d < r + 1.6: m.g[y][x] = "k" if c == "j" else "b"
+    near = lambda x, y, letters: any(m.g[min(H - 1, max(0, y + j))][min(W - 1, max(0, x + i))] in letters for i in (-1, 0, 1) for j in (-1, 0, 1))
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            c, by, r1, r2 = m.g[y][x], near(x, y, "kb"), h(x, y, 321), f(x, y, 3.0, 322) + 0.5
+            fade = min(1.0, max(0.0, (34 - y) / 20.0)); fade = max(fade, 0.9 * any(q == "j" and np.hypot(x + 0.5 - cx, y + 0.5 - cy) < r + 1 for (cx, cy, r, q) in lone))
+            if c == "j":
+                if by and r1 < 0.16 * fade and r2 > 0.45: m.t[y][x] = "g"
+                elif r2 > 0.56 and r1 < 0.34 * fade: m.t[y][x] = "ff33f"[int(h(x, y, 323) * 5)]
+            elif c == "h" and r2 > 0.60 and r1 < 0.30: m.t[y][x] = "4"
+    m.write("border", "j")
+
+def hollowed(name, W, H, rooms, letters, things, seed=0, rough=1.5, solid=(), patches=()):
+    """A cave of a few rooms run together, for a place of its own (borderland2.py): `rooms` (x, y, how wide, how deep), `letters(x, y)` what the rock and the floor are there, `things(x, y, by the wall?, two numbers)` what stands."""
+    m = Map(W, H, rock="k", floor="j"); f = lambda x, y, size, q: float(field(np.array(x + 60.0), np.array(y + 60.0), size, q + seed)) - 0.5
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            if any(np.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) < 1 + rough * f(x, y, 3.4, 501) * 2 / min(rx, ry) for (cx, cy, rx, ry) in rooms): m.g[y][x] = "j"
+    m.smooth(3)
+    for (x0, y0, x1, y1) in solid: m.box(x0, y0, x1, y1, "k")
+    for y in range(H):
+        for x in range(W): rock, floor = letters(x + 2.6 * f(x, y, 5.0, 502) * 2, y + 2.6 * f(x, y, 5.0, 503) * 2); m.g[y][x] = rock if m.g[y][x] == "k" else floor
+    for (cx, cy, rx, ry) in patches:                                             # darker grass, by the tile
+        for y in range(H):
+            for x in range(W):
+                if m.g[y][x] == '"' and np.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) < 1: m.g[y][x] = "*"
+    near = lambda x, y: any(m.g[min(H - 1, max(0, y + j))][min(W - 1, max(0, x + i))] in "kb" for i in (-1, 0, 1) for j in (-1, 0, 1))
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            if m.g[y][x] in "jh":
+                c = things(x, y, m.g[y][x], near(x, y), h(x, y, 504 + seed), f(x, y, 3.0, 505) + 0.5, h(x, y, 506 + seed))
+                if c: m.t[y][x] = c
+    m.write(name, "j")
+
+
+def lagoon():
+    """A warm lagoon where Mossdeep runs into the Cinderways: moss and loam at its head, black sand round the water, ash at its foot."""
+    def things(x, y, g, by, r1, r2, r3):
+        if g == "j" and by and r1 < 0.13: return "g"
+        if g == "j" and r2 > 0.56 and r1 < 0.36: return "ff33f"[int(r3 * 5)]
+        if g == "h" and y > 29 and r2 > 0.62 and r1 < 0.10: return "4"
+    hollowed("lagoon", 28, 37, ((11, 5, 8.4, 4.0), (6.4, 11, 2.7, 4.2), (20.2, 9.6, 2.6, 4.6), (14, 20.6, 12.4, 8.4), (18.0, 29.5, 3.6, 4.0), (15.5, 33.0, 7.6, 2.8)), lambda x, y: ("k" if y < 21 else "b", "j" if y < 12.5 else "h"), things, 3, solid=((10, 8, 15, 12), (9, 9, 9, 12), (11, 7, 13, 7), (9, 12, 16, 12), (10, 13, 15, 13)))
+
+
+def silver():
+    """A silver meadow: what grew where ash fell on moss long ago. Loam and moss at its head, the meadow with its darker patches, ash at its foot."""
+    def things(x, y, g, by, r1, r2, r3):
+        if g == "j" and by and r1 < 0.13: return "g"
+        if g == "j" and r2 > 0.56 and r1 < 0.36: return "ff33f"[int(r3 * 5)]
+        if g == "h" and y > 30 and r2 > 0.60 and r1 < 0.12: return "4"
+    def lies(x, y):                                                              # the meadow's edge toward the ash bends in and out, some tiles either way
+        return "j" if y < 11.0 else '"' if y < 27.2 + 1.9 * np.sin(x * 0.62 + 1.1) + 1.1 * np.sin(x * 1.31 + 0.4) - 0.16 * abs(x - 14) else "h"
+    hollowed("silver", 28, 38, ((17, 5, 9, 4.0), (20.5, 10.5, 3.2, 4.0), (13.5, 20.5, 12.2, 8.8), (8.4, 30, 3.8, 4.0), (13, 34.4, 9.6, 3.0)), lambda x, y: ("k" if y < 24 else "b", lies(x, y)), things, 9)
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast", "border", "lagoon", "silver"]: globals()[name]()

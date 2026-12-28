@@ -120,6 +120,9 @@ public static class Palette
     public static readonly Rgba[] Slab = Ramp("#2a2340", "#433b5c", "#5a5273", "#71698a", "#88809f", "#a29ab4", "#c2bbcd", "#dfdae3");
     public static readonly Rgba[] TempleLight = Ramp("#0d3742", "#125e68", "#1e938f", "#46cdb4", "#9df4d6", "#ecfff4");
     public static readonly Rgba[] Moss = Ramp("#12302a", "#1b4a33", "#2b6637", "#41833a", "#67a53c", "#95c544", "#cdea6a");
+
+    /// <summary>The same, softer, in greens nearer the loam's own: moss that lies in patches in that ground (decision 0174).</summary>
+    public static readonly Rgba[] SoftMoss = Ramp("#33502e", "#3b6233", "#467338", "#54843e", "#669645", "#7ba84f", "#94ba60");
     public static readonly Rgba[] Rubblestone = Ramp("#28232c", "#47403f", "#6a6158", "#8f8474", "#b3a78f", "#d2c8ac", "#ece5cc");
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
     public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");

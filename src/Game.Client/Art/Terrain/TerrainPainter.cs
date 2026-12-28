@@ -25,12 +25,14 @@
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
 //   TerrainPainter.Ground.cs   the ground, pits, the shadows of walls, the rubble at a wall's foot, small details
+//   TerrainPainter.Plain.cs    the caves' plain grounds: what lies in patches in them, and where two of them meet (decision 0174)
 //   TerrainPainter.Water.cs    still water, by how far it lies from its bank
 //   TerrainPainter.Walls.cs    a wall's picture: the walls' own hub
 //   TerrainPainter.Shape.cs    the shape of rock: rounded corners, the sway of an outline, rows of stones
 //   TerrainPainter.Tops.cs     a wall's top
 //   TerrainPainter.Faces.cs    a wall's front face
 //   TerrainPainter.Built.cs    a wall that is built, not rock (decision 0111)
+//   TerrainPainter.Columns.cs  basalt in six-sided columns, as wall and as floor (decision 0172)
 //   TerrainPainter.Slabs.cs    the temple's floor (decision 0120)
 //   TerrainPainter.Floors.cs   floors laid over the ground (decision 0109)
 //   TerrainPainter.Fences.cs   the shadows of fences (decision 0110)
@@ -58,6 +60,19 @@ public static partial class TerrainPainter
         readonly Span<ushort> ground, wall;
         readonly int x0, y0, width;
 
+        /// <summary>Which lines of patches each of the tiles is in (TerrainPainter.Plain.cs), if anything asks.</summary>
+        public Span<byte> Patched { get; init; }
+
+        /// <summary>How green each tile is and one more, for a ground that says (TileKind.Greens), else 0; empty where no tile is of one.</summary>
+        public Span<byte> Greened { get; init; }
+
+        public byte Green(int tx, int ty) => Greened[(ty - y0) * width + tx - x0];
+
+        public byte Patch(int tx, int ty) => Patched.IsEmpty ? (byte)0 : Patched[(ty - y0) * width + tx - x0];
+
+        /// <summary>True if any of the tiles read is a floor of basalt columns (TerrainPainter.Columns.cs), which is told here as the ground that lies under it.</summary>
+        public readonly bool HasColumns;
+
         public Around(World world, int tx0, int ty0, int tx1, int ty1, Span<ushort> ground, Span<ushort> wall)
         {
             x0 = tx0 - Reads;
@@ -74,7 +89,13 @@ public static partial class TerrainPainter
                     int x = x0 + i, y = y0 + j;
                     if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
                     int at = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
-                    ground[j * width + i] = chunk == null ? Tiles.None : WaterUnder(chunk.Tiles(TileLayer.Ground)[at]); // a landing is the water it stands in
+                    ushort own = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[at];
+                    if (own == Tiles.ColumnGround)
+                    {
+                        HasColumns = true;
+                        own = Basalt.Under(chunk!.States(TileLayer.Ground)[at]);
+                    }
+                    ground[j * width + i] = WaterUnder(own); // a landing is the water it stands in
                     wall[j * width + i] = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
                 }
             }
@@ -87,6 +108,13 @@ public static partial class TerrainPainter
         public ushort Wall(int tx, int ty) => wall[(ty - y0) * width + tx - x0];
 
         public bool IsWall(int tx, int ty) => wall[(ty - y0) * width + tx - x0] != Tiles.None;
+
+        /// <summary>True for a wall whose foot is in the warm lagoon (decision 0176): the water goes on under it, and has no shore there. (Of a wall two tiles south nobody asks: no shore is weighed so far.)</summary>
+        public bool InLagoon(int tx, int ty)
+        {
+            int below = (ty + 1 - y0) * width + tx - x0;
+            return below < ground.Length && wall[below] == Tiles.None && ground[below] == Tiles.LagoonWater;
+        }
 
         /// <summary>True for a wall, of a kind that is known, whose south side is open: it shows a front face.</summary>
         public bool IsFaced(int tx, int ty) => Wall(tx, ty) is not (Tiles.None or Unknown) && !IsWall(tx, ty + 1);

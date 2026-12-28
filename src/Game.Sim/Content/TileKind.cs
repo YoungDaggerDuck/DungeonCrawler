@@ -121,6 +121,9 @@ public sealed record TileKind
     public int Across { get; init; } = 1;
     public int Down { get; init; } = 1;
 
+    /// <summary>For ground whose state says how green it is, from 0 to Tiles.MostGreens, which generation tells by how near the moss it lies (decision 0175): silver grass.</summary>
+    public bool Greens { get; init; }
+
     /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
     public bool Fire { get; init; }
 
@@ -139,4 +142,11 @@ public sealed record TileKind
     /// run of tiles from its west end whose pieces count 0, 1, 2…; the stroke that breaks one takes them all.
     /// </summary>
     public int Piece { get; init; } = -1;
+
+    /// <summary>
+    /// For an object that stands over several tiles, all of the one kind (decision 0172): how many across and how many deep. Which of them a tile
+    /// is, its state says (Tiles.PartOf). It is struck as one thing and taken whole. 1 and 1 for a thing of one tile.
+    /// </summary>
+    public int Wide { get; init; } = 1;
+    public int Deep { get; init; } = 1;
 }

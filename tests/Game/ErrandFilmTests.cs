@@ -91,7 +91,7 @@ public static class ErrandFilmTests
     [GpuTest]
     public static void BirgersLine(Renderer2D renderer)
     {
-        using var film = new Film(renderer, NewGame.Start(1), ["errands", "birger-film"]) { Step = Film.Watched ? 2 : 60 };
+        using var film = new Film(renderer, NewGame.Start(AnglingFilmTests.WithAPool()), ["errands", "birger-film"]) { Step = Film.Watched ? 2 : 60 };
         film.Cut();
         Hands h = film.Hands;
         TavernState st = At(h, 12, 26.5, 17.5);

@@ -15,6 +15,13 @@ public sealed record Litter(ushort Object, ushort Ground, LooseWhere Where, usho
     /// <summary>The salt its squares are chosen by: its own, or that of the rule it lies in handfuls with (LooseRule.ClumpsWith).</summary>
     public int ClumpSalt { get; init; } = Salt;
 
-    /// <summary>For a thing two tiles long: its east piece (LooseRule.East); none for a thing of one tile.</summary>
+    /// <summary>For a thing two tiles long: its east piece (LooseRule.East); none for a thing of one tile. A thing that stands over two tiles by its state (TileKind.Wide) is its own.</summary>
     public ushort East { get; init; }
+
+    /// <summary>How hot the ground is where it lies, at the least and at the most (LooseRule.HeatFrom).</summary>
+    public int HeatFrom { get; init; }
+    public int HeatTo { get; init; } = Basalt.MostHeat;
+
+    /// <summary>True for a thing that stops feet: it lies on no way that was planned.</summary>
+    public bool Blocks { get; } = Tiles.Of(Object).Blocks;
 }

@@ -649,7 +649,7 @@ public static class SpawningTests
             {
                 // A grove's is the motewing; a meadow's are its animals (decision 0083), critters all, that keep to sky grass.
                 if (felt == grove) Check.Equal(Creatures.Motewing, mob.Kind.Id, $"{where}: under the sky of a grove a motewing comes ({x}, {y}).");
-                else Check.That(mob.Kind.Critter && mob.Kind.Keeps.SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"{where}: under the sky of a meadow or a wood one of its animals comes, not a {name} ({x}, {y}).");
+                else Check.That(mob.Kind.Critter && mob.Kind.Keeps.Take(3).SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"{where}: under the sky of a meadow or a wood one of its animals comes, not a {name} ({x}, {y}).");
                 Check.That(felt != grove ? ground is Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.SkyEarth : ground is Tiles.SkyGrass or Tiles.SkyPetalfall, $"{where}: on a meadow's own ground, or on a grove's sky grass or petalfall ({x}, {y}), not {Tiles.Of(ground).Name}.");
             }
             else if (felt == pond || felt == skywell)
@@ -663,6 +663,11 @@ public static class SpawningTests
                 Check.That(ground is Tiles.EarthGround or Tiles.StoneGround, $"{where}: on earth or stone ({x}, {y}).");
                 Check.That((long)x * x + (long)y * y >= 24 * 24 && !StartRoom.Covers(x, y), $"{where}: beyond 24 tiles of the centre, never in the start room ({x}, {y}).");
             }
+            else if (mob.Kind.Id == Creatures.BoneSlime && felt == mossdeep)
+            {
+                // In a barrow, which is felt as the moss round it.
+                Check.That(plan.PlacedIn(x, y, x, y).Any(l => plan.Structures.All[l.Kind].Kind.Name == "barrow"), $"{where}: a bone slime comes in a barrow ({x}, {y}).");
+            }
             else if (felt == mossdeep)
             {
                 Check.That(mob.Kind.Id is Creatures.Mossback or Creatures.Stoneback or Creatures.Plateback or Creatures.Hornback, $"{where}: in mossdeep one of its backs comes (decision 0170), not a {name} ({x}, {y}).");
@@ -674,7 +679,7 @@ public static class SpawningTests
                 Check.That(mob.Kind.Id is Creatures.Cinderback or Creatures.Slagback or Creatures.Emberback or Creatures.Scorchback, $"{where}: in cinderways one of its backs comes, not a {name} ({x}, {y}).");
                 Check.That(ground is Tiles.Ash or Tiles.StoneGround, $"{where}: on ash or stone ({x}, {y}).");
             }
-            Check.That(mob.Kind.Critter || !s.Census.Lit(x, y), $"{where}: a creature that is no critter comes on a dark tile ({x}, {y}).");
+            Check.That(mob.Kind.Id == Creatures.BoneSlime || mob.Kind.Critter || !s.Census.Lit(x, y), $"{where}: a creature that is no critter comes on a dark tile ({x}, {y}).");
             string key = $"{name} in {plan.Rules.Biomes[felt].Kind.Name}";
             seen[key] = seen.GetValueOrDefault(key) + 1;
         }

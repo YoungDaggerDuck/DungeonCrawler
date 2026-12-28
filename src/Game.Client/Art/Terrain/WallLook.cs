@@ -25,4 +25,7 @@ public sealed record WallLook
 
     /// <summary>For a wall that is built and not rock (decision 0111): how it is painted instead.</summary>
     public BuiltLook? Built { get; init; }
+
+    /// <summary>For basalt that stands in columns (decision 0172): how it is painted instead.</summary>
+    public ColumnLook? Columns { get; init; }
 }

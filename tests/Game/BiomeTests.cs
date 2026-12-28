@@ -429,7 +429,7 @@ public static class BiomeTests
         // its name as the structure of that name.
         var plan = new Plan(1);
         var places = plan.Rules.Biomes.Select((b, i) => (b, i)).Where(p => p.b.OfPlaces).ToList();
-        Check.Equal(11, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house, the hidden beach, the forest path, the Blushgrove, the Starwell and Amberhollow are biomes of places.");
+        Check.Equal(14, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house, the hidden beach, the forest path, the Blushgrove, the Starwell and Amberhollow are biomes of places, and so are the silver meadow, the warm lagoon and the basalt where two lands meet.");
         foreach ((BiomeRule biome, int index) in places)
         {
             Check.Equal(-1, biome.Zone, $"{biome.Kind.Name} is in no zone.");
@@ -438,6 +438,7 @@ public static class BiomeTests
                 for (int x = -600; x < 600; x += 37)
                     if (plan.Map.At(x, y).Biome == index) Check.That(false, $"The map never gives {biome.Kind.Name} ({x}, {y}).");
             Check.That(Commands.Complete($"/go {biome.Kind.Name[..^1]}", plan).Count(c => c == $"/go {biome.Kind.Name}") == 1, $"/go {biome.Kind.Name} is offered once: the structure's.");
+            if (biome.Kind.Name == "stillfire") continue; // the rock of a border, which one is taken to and no list of places holds
             Check.That(Commands.Complete($"/find {biome.Kind.Name[..^1]}", plan).Count(c => c == $"/find {biome.Kind.Name}") == 1, $"/find {biome.Kind.Name} is offered once: the structure's.");
         }
         foreach (string name in new[] { "meadow", "grove", "skywell", "pond" })

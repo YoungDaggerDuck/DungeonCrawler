@@ -59,6 +59,9 @@ public sealed record RingStrewn
     /// </summary>
     public string[] Rows { get; init; } = [];
 
+    /// <summary>True for a line that is laid only where the one before it laid nothing (nor the one before that, if this is said of that too): a smaller thing where there was no room for the larger (decision 0176).</summary>
+    public bool Else { get; init; }
+
     /// <summary>
     /// In so many places of so many (decision 0129), by the place's nature; lines with the same two numbers are strewn in the same places,
     /// so that a camp and its landing come together. 0 for every place.

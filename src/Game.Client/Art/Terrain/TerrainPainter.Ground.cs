@@ -14,6 +14,8 @@
 // bare earth showing through, each from the pixel's place alone; and where it lies over a lower ground it ends in
 // blades, a toothed edge lit towards the upper left, read from the eight tiles round it as every edge is.
 //
+// The caves' own grounds (earth, stone, rimstone, loam, ash: decision 0174, TerrainPainter.Plain.cs) are sheets with patches in them, and where two of them meet the line between them is worked out for the tile, close to its edge and curved.
+//
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
 // side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones, a stump, chips,
 // a moss sprout) is laid over its own tile's ground (FlatObjects): it reads its own tile alone, so a change repaints it
@@ -43,24 +45,38 @@ public static partial class TerrainPainter
 
     /// <summary>
     /// Paints the ground of the tiles from (tx0, ty0) to (tx1, ty1) into a picture in which the tile
-    /// (originTx, originTy) has its corner at (0, 0). Every pixel of those tiles is written.
+    /// (originTx, originTy) has its corner at (0, 0). Every pixel of those tiles is written. `glow`, if there is one, is as large, and takes what of the ground
+    /// shines by itself.
     /// </summary>
-    public static void PaintGround(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
+    public static void PaintGround(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1, PixelCanvas? glow = null)
     {
         int cells = Around.Cells(tx0, ty0, tx1, ty1);
         int wide = (tx1 - tx0 + 1) * TS, high = (ty1 - ty0 + 1) * TS;
         ushort[] tiles = ArrayPool<ushort>.Shared.Rent(cells * 2);
         ushort[] what = ArrayPool<ushort>.Shared.Rent(wide * high);
+        byte[] patched = ArrayPool<byte>.Shared.Rent(cells * 2);
         try
         {
-            var around = new Around(world, tx0, ty0, tx1, ty1, tiles.AsSpan(0, cells), tiles.AsSpan(cells, cells));
+            PatchesOver(patched.AsSpan(0, cells), tx0 - Reads, ty0 - Reads, tx1 - tx0 + 1 + 2 * Reads, ty1 - ty0 + 1 + 2 * Reads);
+            Span<byte> green = patched.AsSpan(cells, cells);
+            if (!Greens(world, green, tx0 - Reads, ty0 - Reads, tx1 - tx0 + 1 + 2 * Reads)) green = default;
+            var around = new Around(world, tx0, ty0, tx1, ty1, tiles.AsSpan(0, cells), tiles.AsSpan(cells, cells)) { Patched = patched.AsSpan(0, cells), Greened = green };
             Span<uint> pixels = into.Edit();
             for (int ty = ty0; ty <= ty1; ty++)
                 for (int tx = tx0; tx <= tx1; tx++)
                     GroundTile(around, tx, ty, pixels[(((ty - originTy) * TS) * into.Width + (tx - originTx) * TS)..], into.Width,
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
+            MossOver(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
-            Slabs(world, around, what, wide, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, tx0, ty0, tx1, ty1);
+            int first = ((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS;
+            Slabs(world, around, what, wide, pixels[first..], into.Width, tx0, ty0, tx1, ty1);
+            if (glow != null)
+            {
+                Span<uint> shining = glow.Edit();
+                for (int y = 0; y < high; y++) shining.Slice(first + y * into.Width, wide).Clear();
+                ColumnFloors(world, around, pixels[first..], shining[first..], into.Width, tx0, ty0, tx1, ty1);
+            }
+            else ColumnFloors(world, around, pixels[first..], default, into.Width, tx0, ty0, tx1, ty1);
             Landings(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Patches(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
@@ -71,7 +87,22 @@ public static partial class TerrainPainter
         {
             ArrayPool<ushort>.Shared.Return(tiles);
             ArrayPool<ushort>.Shared.Return(what);
+            ArrayPool<byte>.Shared.Return(patched);
         }
+    }
+
+    // How green each tile of a rectangle is and one more, 0 for one of no ground that says (TileKind.Greens); false if none does.
+    static bool Greens(World world, Span<byte> into, int x0, int y0, int wide)
+    {
+        bool any = false;
+        for (int k = 0; k < into.Length; k++)
+        {
+            int x = x0 + k % wide, y = y0 + k / wide;
+            ushort ground = world.GetTile(TileLayer.Ground, x, y);
+            into[k] = ground != Tiles.None && Tiles.Of(ground).Greens ? (byte)(1 + world.GetState(TileLayer.Ground, x, y)) : (byte)0;
+            any |= into[k] != 0;
+        }
+        return any;
     }
 
     // The pictures of the objects that lie flat, by kind and number (ObjectArt.PictureAt), painted once: a table like the looks.
@@ -151,14 +182,15 @@ public static partial class TerrainPainter
     static void UnderWall(in Around a, int tx, int ty, ushort wall, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
     {
         uint under = Pack(TerrainLooks.Wall(wall).Crack);
-        int opens = Opens(a, tx, ty);
+        // The feet of columns stand up to half a step in from the edge of their tile.
+        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : FootReach;
         for (int ly = 0; ly < TS; ly++)
         {
             what.Slice(ly * whatStride, TS).Fill(NotGround);
             for (int lx = 0; lx < TS; lx++)
             {
                 int depth = Depth(lx, ly, opens, CornerRadius), at = ly * stride + lx;
-                if (depth > FootReach)
+                if (depth > reach)
                 {
                     pixels[at] = under;
                     continue;
@@ -211,6 +243,8 @@ public static partial class TerrainPainter
         Span<Near> higher = stackalloc Near[8], lower = stackalloc Near[8];
         int higherCount = 0, lowerCount = 0;
         GroundLook? ownLook = own == Tiles.None ? null : TerrainLooks.Ground(own);
+        // Among the caves' plain grounds there is no bulge: which of them a pixel is of is worked out for the whole tile (PlainRound).
+        bool plainOwn = ownLook?.Plain != null;
         for (int oy = -1; oy <= 1; oy++)
         {
             for (int ox = -1; ox <= 1; ox++)
@@ -219,6 +253,7 @@ public static partial class TerrainPainter
                 int nx = tx + ox, ny = ty + oy;
                 if (a.Wall(nx, ny) != Tiles.None) continue;
                 ushort ground = a.Ground(nx, ny);
+                if (plainOwn && ground != Tiles.None && TerrainLooks.Ground(ground).Plain != null) continue;
                 int other = Tiles.Of(ground).Rank;
                 if (other > rank) higher[higherCount++] = new Near(ox, oy, ground, other, TerrainLooks.Ground(ground).Fringe);
                 else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other, ground != Tiles.None && TerrainLooks.Ground(ground).Fringe);
@@ -258,7 +293,12 @@ public static partial class TerrainPainter
                 lowerCount = kept;
             }
         }
-        else if (roundWater != Tiles.None)
+        // Ground that touches such a water at a corner alone is wet from there too, if the water wets its shore: or its wet edge ends along the tile's.
+        ushort wets = Tiles.None;
+        if (roundWater == Tiles.None && water == null && ownLook?.Plain != null && !a.IsWall(tx, ty))
+            for (int k = 0; k < 4 && wets == Tiles.None; k++)
+                if (IsWater(a, tx + 2 * (k & 1) - 1, ty + (k & 2) - 1) && a.Ground(tx + 2 * (k & 1) - 1, ty + (k & 2) - 1) is var near && TerrainLooks.Ground(near).Water is { Round: true, Wets: true }) wets = near;
+        if (roundWater != Tiles.None && water != null)
         {
             // The bank's ground: the highest-ranking ground beside this water tile, which lies over its edge.
             int best = -1;
@@ -285,10 +325,25 @@ public static partial class TerrainPainter
             lowerCount = kept;
         }
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps)
+        Span<ushort> plains = stackalloc ushort[plainOwn ? Meets * Meets : 0];
+        bool mixed = plainOwn && PlainRound(a, tx, ty, plains);
+        (byte, byte) patches = plainOwn ? PatchesRound(a, tx, ty) : default;
+
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps && !mixed)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
+            if (plain.Plain is { } sheet)
+            {
+                ushort material = TerrainLooks.Material(own);
+                for (int ly = 0; ly < TS; ly++)
+                    for (int lx = 0; lx < TS; lx++)
+                    {
+                        pixels[ly * stride + lx] = PlainColour(a, sheet, tx * TS + lx, ty * TS + ly, patches);
+                        what[ly * whatStride + lx] = material;
+                    }
+                return;
+            }
             ushort ownMaterial = TerrainLooks.Material(own), ownTexture = TerrainLooks.Texture(own);
             for (int ly = 0; ly < TS; ly++)
             {
@@ -368,6 +423,7 @@ public static partial class TerrainPainter
                         ushort bankTexture = TerrainLooks.Texture(bank);
                         bool tip = over.Fringe && round > -BladeTip - Teeth(wx, wy, tx, ty, 0, 1);
                         pixels[at] = tip ? Pack(over.Edge)
+                            : over.Plain is { } sheet ? PlainColour(a, sheet, wx, wy)
                             : over.Bare > 0 && Earth(a, over, bankTexture, wx, wy) is { } bare ? bare : GroundColour(over, bankTexture, wx, wy);
                         what[ly * whatStride + lx] = tip ? (ushort)(TerrainLooks.Material(bank) | Shaded) : TerrainLooks.Material(bank);
                         continue;
@@ -377,7 +433,7 @@ public static partial class TerrainPainter
                 // The ground here is this tile's own, unless a higher-ranking one beside it bulges in; a ground that
                 // ends in blades reaches further by its teeth (Teeth, TerrainPainter.Grass.cs). `towards` is the way
                 // from this pixel to the lower ground at the edge it is nearest: for the light on a blade's tip.
-                ushort material = own;
+                ushort basis = mixed ? plains[(ly + 1) * Meets + lx + 1] : own, material = basis;
                 // Where both grounds end in blades (fallen petals on grass, beside grass) there is no edge of blades
                 // between them: grass does not hang over grass (review 1, S6). `grassy` says the nearest edge is such.
                 int materialRank = rank, depth = int.MaxValue, towardsX = 0, towardsY = 0, bladeShade = 0;
@@ -396,7 +452,7 @@ public static partial class TerrainPainter
                     if (higher[k].Rank > materialRank || (higher[k].Rank == materialRank && reach - d > depth))
                         (material, materialRank, depth, towardsX, towardsY, grassy) = (higher[k].Kind, higher[k].Rank, reach - d, -higher[k].Ox, -higher[k].Oy, higher[k].Fringe && ownFringe);
                 }
-                if (material == own && lowerCount > 0)
+                if (material == basis && lowerCount > 0)
                 {
                     int low = int.MaxValue;
                     for (int k = 0; k < lowerCount; k++)
@@ -417,6 +473,7 @@ public static partial class TerrainPainter
                 GroundLook look = TerrainLooks.Ground(material);
                 // A ground and its open-air kind are one material (decision 0072): one salt, one kind for the details.
                 ushort texture = TerrainLooks.Texture(material);
+                bool based = material == basis;
                 material = TerrainLooks.Material(material);
                 if (water != null && material == own)
                 {
@@ -443,6 +500,15 @@ public static partial class TerrainPainter
                     continue;
                 }
                 int dark = Math.Max(!look.Fringe && depth < EdgeWidth ? 1 : 0, inShadow);
+                if (dark == 0 && based && look.Plain is { } hand)
+                {
+                    int laid = mixed ? Laid(plains, lx, ly) : 0;
+                    pixels[at] = PlainColour(a, hand, wx, wy, patches, laid);
+                    if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
+                    if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water!.Wets) Wet(ref pixels[at], round, wx, wy);
+                    what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
+                    continue;
+                }
                 // In the shade of blades that hang over this ground (water has its own line there).
                 if (material == own && bladeShade > dark && water == null) dark = bladeShade;
                 pixels[at] = dark != 0 ? Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow)
@@ -454,6 +520,20 @@ public static partial class TerrainPainter
         // wholly on this ground.
         if (water == null && roundWater != Tiles.None && ownLook?.Tile is { DetailsNearWaterOneIn: > 0 } tile)
             tile.PaintDetail(tx, ty, pixels, stride, true, what, whatStride, TerrainLooks.Material(own));
+    }
+
+    // How far from a shore that wets it ground may be wet, in eighths of a pixel (under 0: out from the water).
+    const int WetMost = -76;
+
+    // Ground wet at a shore (WaterLook.Wets): dark for some six pixels, and on that, in places, a little chalk dried white. Moss lies over it as over any other ground.
+    static void Wet(ref uint pixel, int round, int wx, int wy)
+    {
+        double uneven = Noise.VNoise(wx / 15.0, wy / 15.0, 0x3E70) - 0.5;
+        if (round <= -(48 + 48 * uneven)) return;
+        Rgba c = Rgba.Unpack(pixel);
+        (double r, double g, double b) = (c.R * 0.70, c.G * 0.72, c.B * 0.78);
+        if (round is <= -10 and > -44 && Noise.VNoise(wx / 4.5, wy / 4.5, 0x3E71) > 0.66 && Hash.Hash2(wx, wy, 0x3E72) < 0.75) (r, g, b) = (r * 0.62 + 64.6, g * 0.62 + 73, b * 0.62 + 71.4);
+        pixel = Pack(new Rgba((byte)r, (byte)g, (byte)b));
     }
 
     // True if a tile within two of (tx, ty) is water.
@@ -505,8 +585,9 @@ public static partial class TerrainPainter
     // patches, and blades two pixels high, lit at the tip. The kind is the material (TerrainLooks.Material).
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
-        // A ground drawn as a tile (decision 0088): the tile's design, and nothing else.
+        // A ground drawn as a tile (decision 0088): the tile's design, and nothing else. One of the caves' plain grounds asked by itself: its sheet, with no patch in it.
         if (look.Tile is { } tile) return tile.At(wx, wy);
+        if (look.Plain is { } plain) return plain.At(wx, wy);
         int body = 2;
         if (look.Patches > 0)
         {
@@ -588,7 +669,7 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = wall.Built != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built
+                    int stones = wall.Built != null || wall.Columns != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built, nor of columns
                     for (int s = 0; s < stones; s++)
                     {
                         int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);

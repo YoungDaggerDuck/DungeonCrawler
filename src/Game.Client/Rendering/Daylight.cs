@@ -116,6 +116,20 @@ public static class Daylight
         return Towards(CoastRim, day, Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
     }
 
+    /// <summary>
+    /// The light of the two places where the lands of the island meet (decisions 0175 and 0176; tools/mockups/borderland2.py): each has a dim sky of its own, the silver meadow a blue one, as of the moon, the warm lagoon a cooler and darker one. It is still, and lies over all of the place alike, a little
+    /// less at its edge; everything bright there is a lamp of the place's own.
+    /// </summary>
+    static readonly (float R, float G, float B) Silver = (0.28f, 0.34f, 0.48f), Lagoon = (0.42f, 0.43f, 0.50f);
+
+    /// <summary>The light at a tile of either, so deep in as At's.</summary>
+    public static (float R, float G, float B) OnBorder(double depth, bool lagoon)
+    {
+        float rim = (float)(0.72 + 0.28 * Math.Clamp((depth - 1) / 2, 0, 1));
+        (float R, float G, float B) sky = lagoon ? Lagoon : Silver;
+        return (sky.R * rim, sky.G * rim, sky.B * rim);
+    }
+
     static (float R, float G, float B) Towards((float R, float G, float B) a, (float R, float G, float B) b, double t) => ((float)(a.R + (b.R - a.R) * t), (float)(a.G + (b.G - a.G) * t), (float)(a.B + (b.B - a.B) * t));
 
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>

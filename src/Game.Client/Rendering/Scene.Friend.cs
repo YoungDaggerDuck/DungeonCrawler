@@ -5,6 +5,7 @@ using Engine;
 using Engine.Graphics;
 using Game.Art;
 using Game.Content;
+using Game.Life;
 using Game.Sim;
 using Game.Worlds;
 
@@ -114,6 +115,8 @@ public sealed partial class Scene
         {
             Picture = flash ? art.Flash(look.Colour) : look.Colour, Glow = flash ? art.Flash(look.Colour) : null, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y, H = up, Order = 3, Id = -1, ShadowWidth = Math.Min(22, own.Wide + 2),
         });
+        FolkPictures.Look stands = own.Of(way, FolkAct.Stand);
+        SettleOn(Settlings.Friend, session.World, new Seen(stands.Colour, stands.OriginX, stands.OriginY), new Seen(look.Colour, look.OriginX, look.OriginY), session.Clock, shows: !flash && f.Act != FriendAct.Down);
         // At the tavern they are one of those one can talk to: the line of light round them is laid there.
         if (session.Tavern.State is { } house)
         {

@@ -129,7 +129,7 @@ public sealed partial class WorldRenderer : IDisposable
         public double Strength;
     }
     readonly LightField light = new();
-    readonly Dictionary<(int X, int Y), LightStamp> stamps = [];
+    readonly Dictionary<(int X, int Y, bool Ember), LightStamp> stamps = [];
     readonly List<LightStamp> movingStamps = [];
     // The light picture of each size the field has had: a view spans one tile more or less as it moves, so the field's
     // size changes by a row or a column as it walks, and each size's picture is kept (milestone 17, step 17: walking made
@@ -238,6 +238,11 @@ public sealed partial class WorldRenderer : IDisposable
             return;
         }
         moss.Touch(change.X, change.Y);
+        // Water that comes out of a row of springs is one fall, told at the first of them, which may be some tiles west of this one (ChunkBaker.SpringRun).
+        if (change.Layer == TileLayer.Wall)
+            foreach (int beside in (ReadOnlySpan<int>)[change.X - 1, change.X + 1])
+                for (int k = 0; world.GetTile(TileLayer.Wall, beside, change.Y) == Tiles.SpringWall && k < 64; k += 4)
+                    if (baked.TryGetValue(Key(Num.FloorDiv(change.X - k, Chunk.Size), Num.FloorDiv(change.Y, Chunk.Size)), out BakedChunk? first)) first.ListsStale = true;
         int tx0 = change.X - ChunkBaker.Reach, tx1 = change.X + ChunkBaker.Reach;
         int ty0 = change.Y - ChunkBaker.Reach, ty1 = change.Y + ChunkBaker.Reach;
         for (int cy = Num.FloorDiv(ty0, Chunk.Size); cy <= Num.FloorDiv(ty1, Chunk.Size); cy++)
@@ -245,9 +250,10 @@ public sealed partial class WorldRenderer : IDisposable
                 if (baked.TryGetValue(Key(cx, cy), out BakedChunk? chunk)) chunk.MarkDirty(tx0, ty0, tx1, ty1);
 
         // A still source's stamp is dropped when a tile changes inside its square.
+        DropWaterStamps(stamp => stamp.Covers(change.X, change.Y));
         if (stamps.Count > 0)
         {
-            List<(int, int)>? stale = null;
+            List<(int, int, bool)>? stale = null;
             foreach (var (place, stamp) in stamps)
                 if (stamp.Covers(change.X, change.Y)) (stale ??= []).Add(place);
             if (stale != null)
@@ -263,9 +269,10 @@ public sealed partial class WorldRenderer : IDisposable
             for (int dx = -1; dx <= 1; dx++)
                 if (baked.TryGetValue(Key(chunk.Cx + dx, chunk.Cy + dy), out BakedChunk? beside))
                     beside.MarkDirty(chunk.TileX - reach, chunk.TileY - reach, chunk.TileX + Chunk.Size - 1 + reach, chunk.TileY + Chunk.Size - 1 + reach);
+        DropWaterStamps(stamp => stamp.Touches(chunk.TileX, chunk.TileY, Chunk.Size));
         // Walls came or went there: the stamps that reach into the chunk are worked out again when next
         // wanted. The rest stand, so that a world growing far from the view costs the view nothing.
-        List<(int, int)>? stale = null;
+        List<(int, int, bool)>? stale = null;
         foreach (var (place, stamp) in stamps)
             if (stamp.Touches(chunk.TileX, chunk.TileY, Chunk.Size)) (stale ??= []).Add(place);
         if (stale != null)
@@ -474,6 +481,7 @@ public sealed partial class WorldRenderer : IDisposable
             DrawPoolLight(view);
             DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawEmbers(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
@@ -503,13 +511,20 @@ public sealed partial class WorldRenderer : IDisposable
                     CrownsThinned++;
                 }
             }
-            standing.Add(new Standing
+            var stands = new Standing
             {
                 Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,
                 Dx = stander.Dx, Dy = stander.Dy, BaseY = (obj.Y + 1) * TS - picture.Back,
                 Light = LightOn(obj.X + picture.LitAcross, obj.Y + picture.LitAt),
                 Dims = picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
-            });
+            };
+            if (Tiles.IsBroad[obj.Kind] && Lit)
+            {
+                // A part of a thing over several tiles is lit from its own west side to its east, as the parts beside it are, so that no line of light runs between them.
+                Rgba westLight = LightOn(obj.X, obj.Y + picture.LitAt), eastLight = LightOn(obj.X + 1, obj.Y + picture.LitAt);
+                (stands.Broad, stands.Light, stands.NorthEast, stands.SouthWest, stands.SouthEast) = (true, westLight, eastLight, westLight, eastLight);
+            }
+            standing.Add(stands);
             // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
             // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
             // held still (CrownsSway) sheds none.
@@ -692,6 +707,8 @@ public sealed partial class WorldRenderer : IDisposable
             for (int cx = cx0; cx <= cx1; cx++)
             {
                 if (Listed(cx, cy) is not { } chunk) continue;
+                LightEmbers(chunk, clock, tx0, ty0, tx1, ty1);
+                LightWaters(chunk, tx0, ty0, tx1, ty1);
                 foreach (StandingTile source in chunk.Lights)
                 {
                     // With amber caps turned off they are plain mushrooms: no light of theirs is laid (review 4, N2).
@@ -699,11 +716,11 @@ public sealed partial class WorldRenderer : IDisposable
                     LightKind kind = Tiles.Of(source.Kind).Light!;
                     double reach = Math.Min(kind.Reach, FurthestReach);
                     if (source.X + reach < tx0 - LightMargin || source.X - reach > tx1 + LightMargin + 1 || source.Y + reach < ty0 - LightMargin || source.Y - reach > ty1 + LightMargin + 1) continue;
-                    if (!stamps.TryGetValue((source.X, source.Y), out LightStamp? stamp))
+                    if (!stamps.TryGetValue((source.X, source.Y, false), out LightStamp? stamp))
                     {
                         stamp = new LightStamp();
                         stamp.Make(world, source.X + 0.5, source.Y + 0.5, reach);
-                        stamps[(source.X, source.Y)] = stamp;
+                        stamps[(source.X, source.Y, false)] = stamp;
                         StampsMade++;
                     }
                     // A flame's strength wanders a little with the clock, each torch out of step with the next.

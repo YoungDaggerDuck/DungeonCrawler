@@ -14,6 +14,8 @@ public static class Ambience
         new() { Sound = "rustle.bough", Family = "bough", Shortest = 2, Longest = 5, Full = 6 },
         new() { Sound = "bird.song", Family = "bough", Shortest = 4, Longest = 9, Full = 6 },
         new() { Sound = "lap.water", Family = "water", Shortest = 0.8, Longest = 1.6, Full = 30 },
+        // A spring that falls out of a rock (decision 0176), one tape running into the next: near it is heard all the time, and from as far as a wall of a room.
+        new() { Sound = "pour.spring", Family = "spring", Shortest = 1.0, Longest = 1.3, Full = 5 },
         // The sea (decision 0162): a wave on the shore every few seconds, two at a time at the most, heard from well inland as a far wash.
         new() { Sound = "wash.surf", Family = "sea", Sky = true, Shortest = 2.4, Longest = 4.2, Full = 90 },
     ];

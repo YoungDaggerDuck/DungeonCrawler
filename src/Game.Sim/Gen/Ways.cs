@@ -46,7 +46,8 @@ public static class Ways
                         if (double.IsNaN(wander)) wander = Wander(plan, x, y);
                         planned |= plot.Opens(plan, x, y, wander, ref patch);
                     }
-                if (patch && biome.PatchGround != Tiles.None) floor = biome.PatchGround;
+                // (Not where two lands lie strewn in each other: there is ground of the two there and of nothing else, decision 0173.)
+                if (patch && biome.PatchGround != Tiles.None && !cell.Biome.Strewn) floor = biome.PatchGround;
             }
         }
         else

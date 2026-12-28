@@ -42,6 +42,30 @@ public sealed class BakedChunk
     /// </summary>
     public PixelCanvas Walls { get; } = new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
 
+    /// <summary>
+    /// What of its ground and of its walls shines by itself (basalt that is still hot, decision 0172), each laid out as that picture is; and whether anything
+    /// does. Made the first time something of a chunk drawn from this one does, and kept.
+    /// </summary>
+    public PixelCanvas? GroundGlow { get; private set; }
+    public PixelCanvas? WallGlow { get; private set; }
+    public bool Glows { get; private set; }
+
+    /// <summary>Says whether anything of the chunk shines by itself: from the first time on its two pictures of that begin empty.</summary>
+    public void SetGlows(bool glows)
+    {
+        if (glows && !Glows)
+        {
+            GroundGlow ??= new PixelCanvas(Pixels, Pixels);
+            WallGlow ??= new PixelCanvas(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
+            GroundGlow.Edit().Clear();
+            WallGlow.Edit().Clear();
+        }
+        Glows = glows;
+    }
+
+    /// <summary>The tiles of the chunk where something glows between columns of basalt, in its floor or in a wall's front, and how hot it is, from 0 to 1. In reading order.</summary>
+    public List<(int X, int Y, bool Wall, float Hot)> Embers { get; } = [];
+
     /// <summary>Which of the chunk's rows of tiles hold a wall: bit y is set for row y.</summary>
     public int WallRows { get; set; }
 
@@ -50,6 +74,12 @@ public sealed class BakedChunk
 
     /// <summary>Every tile in the chunk that gives light, in reading order.</summary>
     public List<StandingTile> Lights { get; } = [];
+
+    /// <summary>Where warm water gives light in the chunk (WorldRenderer.Waterlight.cs, decision 0176): a tile of it, and 0; or the westmost tile at the foot of a fall, and how many springs run together into that. In reading order.</summary>
+    public List<(int X, int Y, int Fall)> WaterLights { get; } = [];
+
+    /// <summary>The falls of the chunk: the westmost of the springs that run together into one, and how many they are (Scene.Springs.cs). In reading order.</summary>
+    public List<(int X, int Y, int Many)> Falls { get; } = [];
 
     /// <summary>
     /// The tiles of the chunk where a ray of daylight falls (decision 0072): ground open to the sky on an opening's north

@@ -225,7 +225,7 @@ public static class StructureTests
                         if (rule.Kind.Name == "shrine") shrines++;
                         bool counted = rule.InWorld.Any(site => site.Biome == plot.Biome);
                         Check.That((counted || rule.OneInPlotsOf(plot.Biome) > 0) && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
-                        if (counted) Check.That(plan.Landmarks.Everywhere().Contains(laid) && plot.Placed.TakeWhile(l => plan.Landmarks.Everywhere().Contains(l)).Contains(laid),
+                        if (counted && !rule.OnBorder) Check.That(plan.Landmarks.Everywhere().Contains(laid) && plot.Placed.TakeWhile(l => plan.Landmarks.Everywhere().Contains(l)).Contains(laid),
                             $"{name}, which there is a set number of in the world, is laid before any that is not.");
                         // One broader than a plot lies over so many beside each other (decision 0137), inside them all together by as much.
                         int first = laid.X - Plots.Reach, last = laid.X + laid.Width - 1 + Plots.Reach;

@@ -25,6 +25,9 @@ public sealed class LightStamp
     public int Y0 { get; private set; }
     public int Size { get; private set; }
 
+    /// <summary>How far it was made to reach, in tiles.</summary>
+    public double Reach { get; private set; }
+
     /// <summary>The share of the light each tile takes on its floor, row by row. A wall takes none.</summary>
     public float[] Share { get; private set; } = [];
 
@@ -34,6 +37,7 @@ public sealed class LightStamp
     /// <summary>Works the stamp out for a source at a place, in tiles (a tile's middle is at .5), with a reach in tiles.</summary>
     public void Make(World world, double sourceX, double sourceY, double reach)
     {
+        Reach = reach;
         int r = (int)Math.Ceiling(reach);
         int sx = Num.FloorToInt(sourceX), sy = Num.FloorToInt(sourceY);
         X0 = sx - r;

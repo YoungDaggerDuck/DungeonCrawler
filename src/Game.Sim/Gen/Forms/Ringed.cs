@@ -231,6 +231,20 @@ public static class Ringed
     /// <summary>How many places for its middle a pool is given, the first that will do taken.</summary>
     public const int PoolTries = 8;
 
+    /// <summary>And how many pools are drawn for a place that is to have one whatever comes (RingPool.Always).</summary>
+    public const int PoolsDrawn = 60;
+
+    /// <summary>The pool of a place, or a patch: one is drawn, or as many as it takes if the place is nothing without it. It gives back how many tiles it looked at.</summary>
+    internal static int Pool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of)
+    {
+        int visited = 0;
+        for (int drawn = 1; ; drawn++)
+        {
+            visited += OnePool(pool, random, width, height, inside, band, deepInBand, letters, reserved, go, of, out bool laid);
+            if (laid || !pool.Always || drawn == PoolsDrawn) return visited;
+        }
+    }
+
     // 4b. The pool (decision 0081), from its own generator, every number drawn before anything is decided: whether there
     // is one, its blobs (how many, and for each its half breadth, its half depth, its step along and its turn), and
     // PoolTries picks of its middle among the tiles of its band deep enough for it. Its shape is the blobs laid along a
@@ -239,8 +253,9 @@ public static class Ringed
     // shape is made one that reads as water (Smoothed). A place for it will do if every tile is bare ground of its band,
     // not reserved for a way in, and deeper in the band than Inset; and it is kept only if the walk from '@' still
     // reaches every tile feet stand on. It gives back how many tiles it looked at.
-    internal static int Pool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of)
+    static int OnePool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of, out bool laid)
     {
+        laid = false;
         bool wanted = random.Below(pool.Of) < pool.In;
         int n = random.Between(pool.BlobsLeast, pool.BlobsMost);
         var blobs = new (int Across, int Down, int Step, int Turn)[pool.BlobsMost];
@@ -306,7 +321,8 @@ public static class Ringed
                 }
             }
             visited += 2 * inside.Length;
-            if (reached == standable) return visited;
+            laid = reached == standable;
+            if (laid) return visited;
             for (int y = 0; y < shapeHigh; y++)
                 for (int x = 0; x < shapeWide; x++)
                     if (shape[y * shapeWide + x]) letters[(my + y) * width + mx + x] = pool.On;

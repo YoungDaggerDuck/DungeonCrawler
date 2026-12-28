@@ -99,6 +99,7 @@ public sealed partial class WorldRenderer
     void DrawShades(in View view)
     {
         if (Temple is not { } temple) return;
+        DrawTrodden(view);
         foreach (TempleView.Laid laid in temple.OnGround) DrawLaid(view, laid);
         foreach (TempleView.Point point in temple.OnFloor)
         {

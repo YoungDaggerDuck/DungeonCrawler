@@ -56,8 +56,13 @@ public sealed partial class Scene
     /// <summary>The player facing a way with nothing worn, standing or doing something.</summary>
     public PixelCanvas Figure(Heading heading, FigurePose pose = FigurePose.Stand) => art.Figure(FigureLook.Player, heading, pose).Colour;
 
-    /// <summary>The player as they are dressed.</summary>
-    public static FigureLook LookOf(Player player) => FigureLook.Wearing(player.Bag[Bag.FirstGear].Item, player.Bag[Bag.FirstGear + 1].Item, player.Bag[Bag.FirstGear + 2].Item, player.Bag.Ravens);
+    /// <summary>The player as they are dressed: everything in their gear slots that is seen when it is worn (FigureWears.cs).</summary>
+    public static FigureLook LookOf(Player player)
+    {
+        FigureLook look = FigureLook.Player;
+        for (int slot = Bag.FirstGear; slot < Bag.AllSlots; slot++) look = look.With(player.Bag[slot].Item);
+        return look;
+    }
 
     /// <summary>How far a step of the walk has lifted whoever walks: nothing as a foot comes down, a pixel between.</summary>
     static int LiftOf(int step) => step >= 0 && step % 4 != 0 ? 1 : 0;
@@ -65,7 +70,11 @@ public sealed partial class Scene
     void AddPlayer(GameSession session, double between)
     {
         Player player = session.Player;
-        if (AsRavens(player, between)) return;
+        if (AsRavens(player, between))
+        {
+            ShakeOffPlayer(session, LookOf(player), seen: true);
+            return;
+        }
         if (player.Stride < lastStride) other = !other;
         lastStride = player.Stride;
 
@@ -80,12 +89,17 @@ public sealed partial class Scene
         bool seated = session.Tavern.State is { You.Seat: >= 0 };
         if ((rests || seated) && player.Walking) step = (int)(session.Clock * 11) & 7;
         FigurePose legs = step >= 0 ? FigurePose.Walk + step : FigurePose.Stand;
-        if (rests && AddResting(session, look, legs)) return;
-        if (seated && AddSeated(session, look, session.Tavern.State!)) return;
+        if (rests && AddResting(session, look, legs) || seated && AddSeated(session, look, session.Tavern.State!))
+        {
+            // Whoever sits down has brushed off what lay on them.
+            ShakeOffPlayer(session, look, seen: false);
+            return;
+        }
         // Holding up what they were given, both arms up; carrying a flame, one.
         if (session.Giving.Now is { For: > Giving.Comes * 0.9 })
         {
             Put(art.Figure(look, Heading.South, FigurePose.Cheer), PlayerX, PlayerY + player.Body.HalfH);
+            SettleOnPlayer(session, look, Heading.South, FigurePose.Cheer, FigurePose.Cheer, 0);
             return;
         }
         if (session.Blushgrove.Flame && player.SwallowedBy == 0)
@@ -123,6 +137,7 @@ public sealed partial class Scene
             X = PlayerX, Y = y, H = h, Sunk = wades,
             Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
         });
+        SettleOnPlayer(session, look, player.Heading, pose, legs, up, shows: !flash && holder == null && sunk == 0);
         if (use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)
         {
@@ -172,6 +187,7 @@ public sealed partial class Scene
         int up = LiftOf(step);
         Picture bears = art.Bearing(look, heading, step >= 0 ? FigurePose.Walk + step : FigurePose.Bear, up);
         Movers.Add(new Mover { Picture = bears.Colour, Glow = bears.Glow, OriginX = bears.OriginX, OriginY = bears.OriginY, X = PlayerX, Y = y, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });
+        SettleOnPlayer(session, look, heading, FigurePose.Bear, step >= 0 ? FigurePose.Walk + step : FigurePose.Bear, up);
         (int flameX, int flameY) = FigureArt.FlameAt(art.Figures, look, heading);
         int lean = step < 0 ? 0 : heading switch { Heading.East => -2, Heading.West => 2, _ => 0 };
         PixelCanvas flame = art.CarriedFlame((int)(clock * FigureArt.FlameRate) % FigureArt.FlameFrames, lean);

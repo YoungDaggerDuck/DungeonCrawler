@@ -4,6 +4,7 @@
 //   TerrainPainter.Tops.cs    a wall's top: half a tile of stones from every edge, then the black
 //   TerrainPainter.Faces.cs   a wall's front face: a few large lumps of rock
 //   TerrainPainter.Built.cs   a wall that is built, top and face
+//   TerrainPainter.Columns.cs basalt in columns: a wall drawn column by column
 //   TerrainPainter.Patches.cs the walls of the Blushgrove's house, a picture to each
 //
 // A wall's picture is a tile wide and BlockHeight high, and is drawn with its first row Look.TopRise above the
@@ -35,28 +36,35 @@ public static partial class TerrainPainter
     /// <summary>
     /// Paints the walls among the tiles from (tx0, ty0) to (tx1, ty1) into a picture in which the tile
     /// (originTx, originTy) has its cell at (0, 0). A cell is BlockWidth by BlockHeight; the cell of a tile
-    /// with no wall is cleared.
+    /// with no wall is cleared. `glow`, if there is one, is as large, and takes what of the walls shines by itself.
     /// </summary>
-    public static void PaintWalls(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
+    public static void PaintWalls(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1, PixelCanvas? glow = null)
     {
         int cells = Around.Cells(tx0, ty0, tx1, ty1);
         ushort[] tiles = System.Buffers.ArrayPool<ushort>.Shared.Rent(cells * 2);
         try
         {
             var around = new Around(world, tx0, ty0, tx1, ty1, tiles.AsSpan(0, cells), tiles.AsSpan(cells, cells));
-            Span<uint> pixels = into.Edit();
+            Span<uint> pixels = into.Edit(), shining = glow == null ? default : glow.Edit();
             for (int ty = ty0; ty <= ty1; ty++)
             {
                 for (int tx = tx0; tx <= tx1; tx++)
                 {
-                    Span<uint> cell = pixels[(((ty - originTy) * BlockHeight) * into.Width + (tx - originTx) * BlockWidth)..];
+                    int from = ((ty - originTy) * BlockHeight) * into.Width + (tx - originTx) * BlockWidth;
+                    Span<uint> cell = pixels[from..], shines = shining.IsEmpty ? default : shining[from..];
                     ushort wall = around.Wall(tx, ty);
                     for (int v = 0; v < BlockHeight; v++) cell.Slice(v * into.Width, BlockWidth).Clear();
+                    for (int v = 0; v < BlockHeight && !shines.IsEmpty; v++) shines.Slice(v * into.Width, BlockWidth).Clear();
                     if (wall is Tiles.None or Unknown) continue;
                     bool faced = !around.IsWall(tx, ty + 1);
                     if (wall == Tiles.GroveWall || Tiles.IsTavernWall(wall))
                     {
                         PatchWall(world, wall, tx, ty, cell, into.Width);
+                        continue;
+                    }
+                    if (TerrainLooks.Wall(wall).Columns is { } columns)
+                    {
+                        ColumnWall(world, around, tx, ty, wall, columns, faced, cell, shines, into.Width);
                         continue;
                     }
                     if (TerrainLooks.Wall(wall).Built is { } built)
@@ -65,7 +73,11 @@ public static partial class TerrainPainter
                         continue;
                     }
                     Top(around, tx, ty, wall, faced, cell, into.Width);
-                    if (faced) Face(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
+                    if (faced)
+                    {
+                        Face(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
+                        Damp(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
+                    }
                     Tidy(cell, into.Width, faced ? BlockHeight : TS, Opens(around, tx, ty), Pack(TerrainLooks.Wall(wall).Crack));
                 }
             }
@@ -73,6 +85,21 @@ public static partial class TerrainPainter
         finally
         {
             System.Buffers.ArrayPool<ushort>.Shared.Return(tiles);
+        }
+    }
+
+    // The front of a rock that water runs down (Tiles.SpringWall, decision 0176), and of the rock beside it for some pixels: dark and wet. The water itself is the client's, and moves (Rendering/Scene.Springs.cs).
+    static void Damp(in Around a, int tx, int ty, ushort wall, Span<uint> face, int stride)
+    {
+        const double reach = 7, most = 0.42;
+        bool own = wall == Tiles.SpringWall, west = a.Wall(tx - 1, ty) == Tiles.SpringWall && a.IsFaced(tx - 1, ty), east = a.Wall(tx + 1, ty) == Tiles.SpringWall && a.IsFaced(tx + 1, ty);
+        if (!own && !west && !east) return;
+        for (int lx = 0; lx < TS; lx++)
+        {
+            double far = own ? 0 : Math.Min(west ? lx + 0.5 : reach, east ? TS - lx - 0.5 : reach), k = most * Math.Max(0, 1 - far / reach);
+            if (k <= 0) continue;
+            for (int v = 0; v < TS; v++)
+                if (face[v * stride + lx] is not 0 and var p) face[v * stride + lx] = Pack(Palette.Between(Rgba.Unpack(p), new Rgba(20, 36, 42), k));
         }
     }
 
@@ -120,10 +147,10 @@ public static partial class TerrainPainter
         return RockLook(a.Wall(tx, ty), own);
     }
 
-    // The look of a wall's rock, or `own` if it is no wall, or one that is built: no stone of rock is a built wall's.
+    // The look of a wall's rock, or `own` if it is no wall, or one that is built or stands in columns: no stone of rock is one of theirs.
     static WallLook RockLook(ushort wall, ushort own)
     {
         WallLook look = TerrainLooks.Wall(wall is Tiles.None or Unknown ? own : wall);
-        return look.Built != null ? TerrainLooks.Wall(own) : look;
+        return look.Built != null || look.Columns != null ? TerrainLooks.Wall(own) : look;
     }
 }

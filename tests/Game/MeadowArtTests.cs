@@ -42,7 +42,7 @@ public static class MeadowArtTests
         // is off unless a look says otherwise. So every ground that is not grass is painted, pixel for pixel, as it was
         // before the step: a stretch of each alone, and a map where they meet each other, pits and walls. The hash was
         // taken from the painter as milestone 16 left it, and taken again when the skywell's ground became sand and its spring lay on it (decisions 0104 to 0106), and again when
-        // the spring became clear and the sand took its patches of grass (0108), and again when the wind had been over the sand (0128).
+        // the spring became clear and the sand took its patches of grass (0108), and again when the wind had been over the sand (0128), and again when the caves' plain grounds were drawn anew (0174).
         ulong h = 14695981039346656037UL;
         foreach (char letter in ".,;jh_-~=")
             h = HashOf(Painted([.. Enumerable.Repeat(new string(letter, 16), 16)]), h);
@@ -59,7 +59,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0xcfbfd7cf7bec0e28UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
+        Check.Equal(0x1a2d349b0bda8a48UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
     }
 
     // Tones of the grounds grass is told from in these tests.
@@ -68,6 +68,7 @@ public static class MeadowArtTests
         GroundLook look = TerrainLooks.Ground(ground);
         var tones = new HashSet<uint> { look.Edge.Packed, look.Shadow.Packed, look.DeepShadow.Packed };
         foreach (Rgba tone in look.Tones) tones.Add(tone.Packed);
+        foreach (uint colour in look.Plain?.Colours ?? []) tones.Add(colour);
         foreach (Decal decal in look.Decals)
             foreach (uint pixel in decal.Pixels)
                 if (pixel != 0) tones.Add(pixel);
@@ -79,16 +80,16 @@ public static class MeadowArtTests
     [Test]
     public static void GrassEndsInBlades()
     {
-        // A straight edge of grass over loam, 200 pixels of it: the line where the grass ends steps up and down in teeth,
+        // A straight edge of grass over earth, 200 pixels of it: the line where the grass ends steps up and down in teeth,
         // never running level for long (TerrainPainter.Autotile.cs: a few pixels and a tooth).
-        string[] rows = [.. Enumerable.Repeat(new string('"', 16), 4), .. Enumerable.Repeat(new string('j', 16), 4)];
+        string[] rows = [.. Enumerable.Repeat(new string('"', 16), 4), .. Enumerable.Repeat(new string('.', 16), 4)];
         PixelCanvas ground = Painted(rows);
-        HashSet<uint> loam = TonesOf(Tiles.Loam);
+        HashSet<uint> earth = TonesOf(Tiles.EarthGround);
         var edge = new List<int>();
         for (int x = 2 * TS; x < 2 * TS + 200; x++)
         {
             int y = 3 * TS;
-            while (y < 6 * TS && !loam.Contains(ground.GetPacked(x, y))) y++;
+            while (y < 6 * TS && !earth.Contains(ground.GetPacked(x, y))) y++;
             edge.Add(y);
         }
         int steps = 0, run = 1, longest = 1;
@@ -97,15 +98,15 @@ public static class MeadowArtTests
             if (edge[i] != edge[i - 1]) (steps, run) = (steps + 1, 1);
             else longest = Math.Max(longest, ++run);
         }
-        Console.WriteLine($"    the grass's edge over loam steps {steps} times in 200 pixels, its longest level run {longest}; it lies {edge.Min() - 4 * TS} to {edge.Max() - 4 * TS} pixels past the tiles' line");
+        Console.WriteLine($"    the grass's edge over earth steps {steps} times in 200 pixels, its longest level run {longest}; it lies {edge.Min() - 4 * TS} to {edge.Max() - 4 * TS} pixels past the tiles' line");
         Check.That(steps >= 40, $"The edge of grass over a lower ground steps at least 40 times in 200 pixels ({steps}).");
         Check.That(longest <= 8, $"And never runs level for more than 8 pixels ({longest}).");
         Check.That(edge.Min() >= 4 * TS + TerrainPainter.LapLeast && edge.Max() <= 4 * TS + TerrainPainter.LapLeast + TerrainPainter.LapTooth, "The grass laps into the lower ground's tile by its least and a tooth at most.");
 
-        // Grass drawn as a tile laps over the loam (decision 0088, TerrainPainter.Autotile.cs): its last pixel is its
-        // darkest tone, a rim, and the loam just past it to the south lies in its shade; over ground north of it, the
-        // same rim and no shade on the loam, the light being from above.
-        GroundLook grass = TerrainLooks.Ground(Tiles.Grass), below = TerrainLooks.Ground(Tiles.Loam);
+        // Grass drawn as a tile laps over the earth (decision 0088, TerrainPainter.Autotile.cs): its last pixel is its
+        // darkest tone, a rim, and the earth just past it to the south lies in its shade; over ground north of it, the
+        // same rim and no shade on the earth, the light being from above.
+        GroundLook grass = TerrainLooks.Ground(Tiles.Grass), below = TerrainLooks.Ground(Tiles.EarthGround);
         uint rim = grass.Tile!.Ramp[0].Packed;
         int shaded = 0, rims = 0;
         for (int i = 0; i < edge.Count; i++)
@@ -115,12 +116,12 @@ public static class MeadowArtTests
             if (ground.GetPacked(x, edge[i]) == below.Shadow.Packed) shaded++;
         }
         Check.That(rims > 150 && shaded > 150, $"Grass over ground south of it ends in its rim ({rims} of 200), and shades the ground a pixel ({shaded}).");
-        PixelCanvas other = Painted([.. Enumerable.Repeat(new string('j', 16), 4), .. Enumerable.Repeat(new string('"', 16), 4)]);
+        PixelCanvas other = Painted([.. Enumerable.Repeat(new string('.', 16), 4), .. Enumerable.Repeat(new string('"', 16), 4)]);
         int tips = 0, unshaded = 0;
         for (int x = 2 * TS; x < 2 * TS + 200; x++)
         {
             int y = 5 * TS;
-            while (y > 2 * TS && !loam.Contains(other.GetPacked(x, y))) y--;
+            while (y > 2 * TS && !earth.Contains(other.GetPacked(x, y))) y--;
             if (other.GetPacked(x, y + 1) == rim) tips++;
             if (other.GetPacked(x, y) != below.Shadow.Packed) unshaded++;
         }
@@ -528,6 +529,29 @@ public static class MeadowArtTests
                 Check.That(left <= 2 && right <= 2, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
             }
         }
+    }
+
+    [Test]
+    public static void ARootLiesWhollyInsideItsTile()
+    {
+        // The owner, 27 December 2026, of the roots drawn anew (decision 0179): "they can't overlap the rocks/walls. Maybe a tad smaller within their tiles?" So a clear pixel at least is left on every side of one, and of what is left of it.
+        bool wrong = false;
+        foreach (ushort kind in new[] { Tiles.Roots, Tiles.RootStump })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+            {
+                Picture picture = ObjectArt.Paint(kind, design * ObjectArt.Frames(kind));
+                int left = 99, right = -99, top = 99, bottom = -99;
+                for (int at = 0; at < picture.Width * picture.Height; at++)
+                {
+                    int x = at % picture.Width, y = at / picture.Width;
+                    if (picture.Colour.GetPixel(x, y).A < 255) continue;
+                    (left, right) = (Math.Min(left, x - picture.OriginX + Look.TS / 2), Math.Max(right, x - picture.OriginX + Look.TS / 2));
+                    (top, bottom) = (Math.Min(top, y - picture.OriginY), Math.Max(bottom, y - picture.OriginY));
+                }
+                Console.WriteLine($"    {Tiles.Of(kind).Name} {design + 1}: from {left} to {right} across, {top} to {bottom} from its foot");
+                wrong |= left < 1 || right > Look.TS - 2 || top < 1 - Look.TS || bottom > -2;
+            }
+        Check.That(!wrong, "Every root has a clear pixel on every side of its tile.");
     }
 
     [Test]

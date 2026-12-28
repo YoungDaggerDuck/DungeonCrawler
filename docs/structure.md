@@ -176,6 +176,9 @@ a file of its own (`TerrainPainter.Grass.cs`, decision 0079). The two tests of i
 a change reaches no further than `TerrainPainter.Reads`.
 Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0013 and 0079.
 
+A plain ground of the caves is a sheet that fits itself on every side, thirty-two tiles across, made once and laid over the world: it says one thing the same all over (`PlainHand`), and in it lie patches by the tile, the same a shade darker or paler and what else belongs in it. A new one is a look with tones of its own, or a hand if it says something new.
+Shown by: `src/Game.Client/Art/Terrain/PlainLook.cs`, `TerrainPainter.Plain.cs`, `TerrainLooks.Plain.cs`, decision 0174.
+
 ### A wall is a block
 
 The ground's picture (`PaintGround`) is floor alone, with the walls' shadows on it, and runs on under the
@@ -292,8 +295,18 @@ Shown by: `src/Game.Client/Rendering/Scene.Player.cs`, `Art/FigureArt.cs`, `Art/
 ### Whoever is seen from every side is one sculpture
 
 A figure is made of rounds that flow into each other, looked at from the game's angle and cut to pixels in few tones, by a script; the game holds only the pictures, packed, in the order of an enum of what can be seen being done.
-So any pose from any side is the same person, and nobody draws a side view. What must be told in pixels is told so and set by eye (eyes). What is worn in any mixture is written as parts, each pixel with how near it lies, and the game lays them together, the nearest seen.
+So any pose from any side is the same person, and nobody draws a side view. What must be told in pixels is told so and set by eye (eyes). What is worn in any mixture is written as layers, each pixel with how near it lies, and the game lays them together, the nearest seen.
 Shown by: `tools/mockups/sculpt.py`, `little_folk.py`, `explorer.py`, `export_folk.py`, `export_figure.py`, `src/Game.Client/Art/FolkPictures.cs`, `FigureParts.cs`, decisions 0142 and 0144.
+
+### What is worn is a line that names its pieces, and never a picture of a mixture
+
+The explorer is nine layers (`FigureLayer`), and what there is to wear adds up in each and multiplies nowhere. A piece is a shape in `explorer.py`; an item's line in `FigureWears` names its pieces, layer by layer; no list anywhere says what lies over what, for each pixel knows how near it is. What one layer does to another is said once, by the piece that does it: a hat says how the hair lies under it. What is a colour (skin, hair, eyes) is a row of tones. Pictures are laid together when they are first wanted and kept for the last few outfits (`Wardrobe`). A test holds every outfit there was to the pixels it had.
+Shown by: `src/Game.Client/Art/FigureLayer.cs`, `FigureWears.cs`, `FigureLook.cs`, `FigureParts.cs`, `Wardrobe.cs`, `tools/mockups/explorer.py` (`LAYERS`, `UNDER`, `SETS`), `tests/Game/FigureLayersTests.cs`, decision 0177.
+
+### What lies on somebody is worked out from their picture, never drawn
+
+Ash on a hat, on hair, on the back of a beast: where it can lie follows from the finished picture (how near each pixel is, so which way it faces; or, with no nearness, its outline), once for each outfit and side (`SettleMap`), and how much of that is covered is a number that goes up and down by steps (`Settlings`). It is a picture of its own laid over theirs, so whatever else is done with a figure need not know of it. What can settle is a line in a table (`SettleKinds`), and so is what throws it up. It decides nothing, so it is the client's.
+Shown by: `src/Game.Client/Art/Settling/`, `Life/Settlings.cs`, `Rendering/Scene.Settles.cs`, `tests/Game/SettlingTests.cs`, decision 0178.
 
 ### What joins has its picture by its neighbours
 
@@ -556,6 +569,11 @@ The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone)
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
 `BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
 `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
+
+### A border is a line in a table, and lands run together by the tile
+
+Which land a place is of goes by its side of a line, and all that is planned goes by that. What a tile is *made of* near that line is told apart (`BiomeAt.Of`, `On`, `Cave`): rock, floor and caves of either land lie strewn in the other over a belt (`Gen/Meeting.cs`), from the place and the seed alone. What a border has of its own is a line in `Borders`: a rock, a ground, what lies loose, how much of the length has it. How far a tile of it leans to one land or the other is the tile's state, given by generation and read by the painter (`Basalt`). A place that stands on a border is a structure like any other whose site says so (`StructureSite.OnBorder`); a letter of it may name one thing on the damp side and another on the dry (`DryObject`).
+Shown by: `src/Game.Sim/Content/BorderKind.cs`, `Borders.cs`, `Basalt.cs`, `src/Game.Sim/Gen/Meeting.cs`, `tests/Game/StillfireTests.cs`, `BorderPlaceTests.cs`, decisions 0172, 0173, 0175 and 0176.
 
 ### The last zone of the game's world is an island and its sea
 

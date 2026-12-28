@@ -614,14 +614,15 @@ public static class PlaceTests
     [Test]
     public static void APlaceIsTheSameWhicheverChunkIsMadeFirst()
     {
-        // Ponds, meadows and groves of three seeds, each made chunk by chunk in two orders, each order with one plan of its
+        // Ponds, meadows and groves of a few seeds, as many as it takes to have some of each, each made chunk by chunk in two orders, each order with one plan of its
         // own whose plot cache fills as that order asks (and the backward one forgetting its plots between chunks), so that
         // the order could touch the cache (review 1, N2). Both are the same tile for tile, and as ChunkGen.Tile says.
         var looked = new Dictionary<string, int>();
-        foreach (int seed in new[] { 1, 42, 7 })
+        (string Kind, int Least)[] wanted = [("pond", 3), ("meadow", 2), ("grove", 2)];
+        for (int seed = 1; seed <= 24 && wanted.Any(w => looked.GetValueOrDefault(w.Kind) < w.Least); seed++)
         {
             var plan = new Plan(seed);
-            foreach (string kind in new[] { "pond", "meadow", "grove" })
+            foreach (string kind in wanted.Where(w => looked.GetValueOrDefault(w.Kind) < w.Least).Select(w => w.Kind).ToArray())
                 foreach (Laid place in plan.PlacedIn(-320, -320, 319, 319).Where(l => plan.Structures.All[l.Kind].Kind.Name == kind).Take(2))
                 {
                     looked[kind] = looked.GetValueOrDefault(kind) + 1;
@@ -647,7 +648,7 @@ public static class PlaceTests
                         }
                 }
         }
-        Check.That(looked.GetValueOrDefault("pond") >= 3 && looked.GetValueOrDefault("meadow") >= 2 && looked.GetValueOrDefault("grove") >= 2,
+        Check.That(wanted.All(w => looked.GetValueOrDefault(w.Kind) >= w.Least),
             $"Ponds, meadows and groves were looked at ({string.Join(", ", looked.Select(kv => $"{kv.Value} {kv.Key}s"))}).");
     }
 
@@ -702,15 +703,14 @@ public static class PlaceTests
                     if (plot.Biome < 0) continue;
                     foreach (StructureRule rule in plan.Structures.All)
                     {
-                        int oneIn = rule.OneInPlotsOf(plot.Biome);
-                        if (oneIn == 0 || Hash.Below(px, py, plan.Seed ^ rule.Roll, oneIn) != 0) continue;
+                        if (!rule.Rolls(plan.Seed, px, py, plot.Biome)) continue;
                         rolled[rule.Kind.Name] = rolled.GetValueOrDefault(rule.Kind.Name) + 1;
                         if (plot.Placed.Any(l => l.Kind == rule.Index)) stood[rule.Kind.Name] = stood.GetValueOrDefault(rule.Kind.Name) + 1;
                     }
                 }
         }
         Console.WriteLine($"    the rings of 12 seeds: {string.Join("; ", rolled.Select(r => $"{r.Key} in {stood.GetValueOrDefault(r.Key)} of {r.Value} plots that rolled it ({stood.GetValueOrDefault(r.Key) / (double)r.Value:0.00}), {stood.GetValueOrDefault(r.Key) / 12.0:0.0} a world"))}");
-        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.2, $"A meadow stands in at least one plot in five that rolls it, for all the great places that go before it ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
+        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.12, $"A meadow stands in at least one plot in eight that rolls it, for all the great places, the valleys and the border of the lands ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
         foreach (string kind in new[] { "pond", "meadow", "grove", "skywell" })
             Check.That(stood.GetValueOrDefault(kind) > 0, $"Some {kind}s stand in the rings.");
     }

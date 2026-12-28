@@ -100,7 +100,7 @@ public sealed partial class OpenWater
                 Vector4 c = water[from] ? under[from] : under[i];
                 // The opening overhead: a pale patch or two that lies still while the waves break its edges.
                 int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
-                float day = SkyAt(sx, sy);
+                float day = look.Overhead ? SkyAt(sx, sy) : 0;
                 if (day > 0) c = Vector4.Lerp(c, sky, day * Math.Min(1, out_ / 14));
                 // What stands by it. Where a wave leans hard it is gone; the farther it hangs, the more it is pulled about.
                 int mu = Math.Clamp(x + aside[i] + (int)MathF.Round(0.8f * MathF.Sin((Top + y) * 0.55f + t * 1.7f)), ax, bx - 1), mv = Math.Clamp(y + along[i], ay, by - 1), at = mv * Wide + mu;
@@ -136,11 +136,21 @@ public sealed partial class OpenWater
                     Foamed(ref c, ref whole, x, y, i, t);
                 }
                 if (laps != null && laps[i] && SkyRough(Left + x, Top + y - (int)(t * 12))) c = Vector4.Lerp(c, bright, 0.8f);
+                // One clear edge, that laps: a line of light where it meets the land, and a fainter one within.
+                if (look.Edge is { } clear)
+                {
+                    float lap = out_ - 1 + 0.8f * MathF.Sin((Left + x) / 5f + t * 1.3f) + 0.7f * MathF.Sin((Top + y) / 4.3f - t * 1.1f);
+                    if (lap < 1.5f) c = Wide4(clear);
+                    else if (lap < 3.2f && look.EdgeWithin is { } within) c = Vector4.Lerp(c, Wide4(within), 0.28f);
+                }
+                if (stone != null) Stirred(ref c, i, x, y, t);
+                if (look.Shines > 0) self = MathF.Max(self, Math.Clamp(look.Shines - out_ * 0.010f, look.ShinesDeep, look.Shines));
                 c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
                 low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;
                 over[i] = self > 0 ? (uint)(c.X * self) | ((uint)(c.Y * self) << 8) | ((uint)(c.Z * self) << 16) | ((uint)(255 * self) << 24) : 0;
                 shines |= self > 0;
             }
+        if (Bathers.Count > 0 || wells.Count > 0) Stir(low, over, t);
         Shines = shines;
     }
 

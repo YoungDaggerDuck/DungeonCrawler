@@ -20,8 +20,8 @@ public sealed class Laid
     readonly bool[] writes;
 
     // What it lays over its ground, and the states of its layers (Cell): made only for a structure that has any (decisions 0120, 0121).
-    readonly ushort[]? over;
-    readonly byte[]? groundState, objState, overState;
+    ushort[]? over;
+    byte[]? groundState, objState, overState;
 
     // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
     readonly bool[] outside;
@@ -53,7 +53,7 @@ public sealed class Laid
     /// <summary>The bays round it (Clearing.cs): hollows against its edge in a few places, opened with the cave round it.</summary>
     public IReadOnlyList<Chamber> Bays { get; }
 
-    /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome; its bays placed with a salt (the seed's).</summary>
+    /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome; its bays placed with a salt (the seed's); and for one on a border, the map, which says how near it lies to either land, tile by tile.</summary>
     public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome, int salt = 0)
     {
         Kind = rule.Index;
@@ -178,6 +178,32 @@ public sealed class Laid
         Go = go ?? (x + Width / 2, y + Height / 2);
         Bays = Clearing.BaysOf(x, y, Width, Height, salt ^ Parts.ClearingBays);
     }
+
+    // A place on a border leans to either land (decision 0175): nearer the dry one a letter may lay another thing, and a ground that says how green it is, is green toward the damp one. Where the one gives way to the other is uneven, tile by tile.
+    // It is asked of a place that has found its spot, and of no other: it asks the biome map of every tile it reads.
+    public void Lean(StructureKind kind, BiomeMap map, int salt)
+    {
+        IReadOnlyList<string> letters = Rows;
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                int at = j * Width + i;
+                if (!writes[at]) continue;
+                string dry = "";
+                foreach (StructureLetter own in kind.Legend)
+                    if (own.Letter == letters[j][i]) dry = own.DryObject;
+                bool greens = ground[at] != Tiles.None && Tiles.Of(ground[at]).Greens;
+                if (dry.Length == 0 && !greens) continue;
+                double damp = map.Damp(X + i, Y + j) + 0.16 * (Noise.VNoise((X + i) / 3.0, (Y + j) / 3.0, salt ^ Parts.Leans) - 0.5);
+                if (dry.Length > 0 && damp < 0.5) obj[at] = Tiles.Named(dry)!.Id;
+                if (!greens) continue;
+                if (groundState == null) (over, groundState, objState, overState) = (new ushort[writes.Length], new byte[writes.Length], new byte[writes.Length], new byte[writes.Length]);
+                groundState[at] = (byte)Math.Floor(Tiles.MostGreens * Num.Clamp((damp - GreenFrom) / (GreenTo - GreenFrom), 0, 1) + 0.5);
+            }
+    }
+
+    // From how much of the damp land on such a ground begins to be green, and where it is wholly so.
+    const double GreenFrom = 0.74, GreenTo = 1.02;
 
     /// <summary>The letters a kind's form lays, drawn from its own generator.</summary>
     public static string[] LettersOf(StructureRule rule, Mulberry32 random) => rule.Kind.Form switch

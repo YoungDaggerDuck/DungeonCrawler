@@ -151,6 +151,8 @@ public static partial class ObjectArt
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
         _ when OfFinds(kind) => FindPicture(kind, design, frame),
+        _ when OfBasalt(kind) => BasaltPicture(kind, design),
+        _ when OfBorderPlaces(kind) => BorderPicture(kind, design),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -204,6 +206,7 @@ public static partial class ObjectArt
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
+        : kind == Tiles.Emberheart ? (9, new Rgba(120, 66, 26)) : kind == Tiles.Moonheart ? (11, new Rgba(44, 66, 116)) : kind == Tiles.EmberTree ? (58, new Rgba(88, 34, 12))
         : kind == Tiles.FloatLampGreen ? (13, new Rgba(60, 190, 150)) : kind == Tiles.FloatLampBlue ? (13, new Rgba(70, 140, 220)) : kind == Tiles.FloatLampAmber ? (13, new Rgba(230, 150, 60)) : (FlameHaloRadius, FlameHaloColour);
 
     /// <summary>
@@ -264,6 +267,8 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
         _ when OfFinds(kind) => FindDesigns(kind),
+        _ when OfBasalt(kind) => BasaltDesigns(kind),
+        _ when OfBorderPlaces(kind) => BorderDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
@@ -282,7 +287,7 @@ public static partial class ObjectArt
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
     /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
-    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || kind == Tiles.LilyPads || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
+    public static bool SideBySide(ushort kind) => kind is Tiles.Emberheart or Tiles.Moonheart or Tiles.LagoonPads || kind == Tiles.LeafClump || kind == Tiles.LilyPads || kind == Tiles.Roots || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
         && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>
@@ -292,6 +297,9 @@ public static partial class ObjectArt
     public static int ShapeAt(World world, ushort kind, int x, int y) =>
         Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number
         : kind == Tiles.MossThicket ? ThicketAt(x, y, world.GetState(TileLayer.Object, x, y))
+        : OfBasalt(kind) ? BasaltShapeAt(world, kind, x, y)
+        : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
+        : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East
         : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>
@@ -315,6 +323,8 @@ public static partial class ObjectArt
         {
             int half = (x + y) & 1, choices = (designs + 1 - half) / 2;
             design = choices <= 1 ? half : Hash.Below(x, y, 0xD351, choices) * 2 + half;
+            // (The warm lagoon has more of its lotus than a pond: of every other tile, one in two; decision 0176.)
+            if (kind == Tiles.LagoonPads && half == (LotusDesign & 1) && (Hash.Bits(x, y, 0xD353) & 1) == 0) design = LotusDesign;
         }
         if (Mirrors(kind) == 2) mirror = (int)(Hash.Bits(x, y, 0xD352) & 1);
         return (design * Mirrors(kind) + mirror) * Frames(kind) + frame;

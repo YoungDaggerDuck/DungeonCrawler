@@ -48,7 +48,8 @@ public static class ChunkGen
                 Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1], cells[at + 1], cells[at - Side].Wall, cells[at + Side].Wall);
                 (ground[i], wall[i], obj[i]) = cell.Layers;
                 // What few structures lay with a state of their own, and over their floor (decisions 0120 and 0121).
-                if (cell.GroundState != 0) chunk.States(TileLayer.Ground)[i] = cell.GroundState;
+                if (cell.StateOf(cell.Ground, cell.GroundState) is var lies and not 0) chunk.States(TileLayer.Ground)[i] = lies;
+                if (cell.StateOf(cell.Wall, 0) is var stands and not 0) chunk.States(TileLayer.Wall)[i] = stands;
                 if (cell.ObjectState != 0) chunk.States(TileLayer.Object)[i] = cell.ObjectState;
                 if (cell.Over != Tiles.None) (chunk.Tiles(TileLayer.Floor)[i], chunk.States(TileLayer.Floor)[i]) = (cell.Over, cell.OverState);
             }

@@ -41,6 +41,10 @@ public sealed record LooseRule
     /// </summary>
     public string East { get; init; } = "";
 
+    /// <summary>For ground of basalt columns (decision 0172): how hot it is where the thing lies, at the least and at the most (Basalt.Heat).</summary>
+    public int HeatFrom { get; init; }
+    public int HeatTo { get; init; } = Basalt.MostHeat;
+
     /// <summary>The salt of its roll, xored with the seed. None: the hash of its role name ("hollows.loose.roots").</summary>
     public int? Salt { get; init; }
 }

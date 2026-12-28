@@ -1,0 +1,43 @@
+// The light that warm water gives (decision 0176): what is milky with chalk shines a little by itself, and so the ground about a lagoon is lit by it, softly and from many places; and where water comes out of a rock it is bright at its foot. Both are still, and kept as every still light's is
+// until a tile changes near it. Which tiles they are, a chunk's lists say (ChunkBaker.List). WorldRenderer.cs is the hub.
+
+using Engine.Graphics;
+
+namespace Game.Rendering;
+
+public sealed partial class WorldRenderer
+{
+    // How far each reaches, in tiles, in what colour, and how brightly; a fall reaches the farther the more springs run together into it.
+    const double WaterReach = 6.0, WaterStrength = 0.62, FallReach = 2.2, FallMore = 0.5, FallStrength = 0.5;
+    static readonly Rgba waterColour = new(97, 184, 194), fallColour = new(184, 240, 250);
+
+    readonly Dictionary<(int X, int Y), LightStamp> waterStamps = [];
+
+    void DropWaterStamps(Predicate<LightStamp> stale)
+    {
+        if (waterStamps.Count == 0) return;
+        List<(int, int)>? gone = null;
+        foreach (var (place, stamp) in waterStamps)
+            if (stale(stamp)) (gone ??= []).Add(place);
+        if (gone != null)
+            foreach ((int, int) place in gone) waterStamps.Remove(place);
+    }
+
+    void LightWaters(BakedChunk chunk, int tx0, int ty0, int tx1, int ty1)
+    {
+        foreach ((int x, int y, int fall) in chunk.WaterLights)
+        {
+            double reach = fall > 0 ? FallReach + FallMore * Math.Min(fall, 5) : WaterReach;
+            if (x + reach < tx0 - LightMargin || x - reach > tx1 + LightMargin + 1 || y + reach < ty0 - LightMargin || y - reach > ty1 + LightMargin + 1) continue;
+            if (!waterStamps.TryGetValue((x, y), out LightStamp? stamp) || stamp.Reach != reach)
+            {
+                stamp = new LightStamp();
+                // A fall's lies at the middle of its foot, on the ground before the rock it comes out of.
+                stamp.Make(world, fall > 0 ? x + fall / 2.0 : x + 0.5, y + 0.25, reach);
+                waterStamps[(x, y)] = stamp;
+                StampsMade++;
+            }
+            light.Add(stamp, fall > 0 ? fallColour : waterColour, fall > 0 ? FallStrength : WaterStrength);
+        }
+    }
+}
