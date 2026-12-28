@@ -5,6 +5,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Content;
+using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
 
@@ -241,5 +242,77 @@ public static class TourFilmTests
         h.For(2);
         film.Cut();
         Check.That(film.Pictures > 12 && h.Playing.Rustling.Moving >= 0, "What grows is walked through.");
+    }
+
+    // A pick's stroke (decision 0193), all four ways: out of a small room lit by two torches, into stone, earth, mossy rock and copper. build/shots/plants/dig/.
+    [GpuTest]
+    public static void DiggingAllFourWays(Renderer2D renderer)
+    {
+        string[] map =
+        [
+            "############kkkkkkkkkkkk",
+            "############kkkkkkkkkkkk",
+            "############kkkkkkkkkkkk",
+            "#########OO#kkkkkkkkkkkk",
+            "##########O#kkkkkkkkkkkk",
+            "#######..###kkkkkkkkkkkk",
+            "######.......kkkkkkkkkkk",
+            "######........eeeeeeeeee",
+            "######........eeeeeeeeee",
+            "#######......eeeeeeeeeee",
+            "#########O#eeeeeeeeeeeee",
+            "########OO#eeeeeeeeeeeee",
+            "###########eeeeeeeeeeeee",
+            "###########eeeeeeeeeeeee",
+            "###########eeeeeeeeeeeee",
+            "###########eeeeeeeeeeeee",
+        ];
+        World world = new TextMap([.. map.Select(row => row.Replace('.', ',').Replace('O', '#'))]).ToWorld();
+        for (int y = 0; y < map.Length; y++)
+            for (int x = 0; x < map[y].Length; x++)
+            {
+                if (map[y][x] == 'O') world.SetTile(TileLayer.Wall, x, y, Tiles.StoneCopper);
+                if (map[y][x] == '.') world.SetTile(TileLayer.Ground, x, y, x > 9 ? Tiles.EarthGround : Tiles.StoneGround);
+            }
+        world.SetTile(TileLayer.Object, 8, 6, Tiles.Torch);
+        world.SetTile(TileLayer.Object, 12, 9, Tiles.Torch);
+        world.SetTile(TileLayer.Object, 6, 8, Tiles.Torch);
+        var play = new Play(world, (9, 8));
+        using var film = new Film(renderer, play.Session, false, ["plants", "dig"]) { Step = Film.Watched ? Film.Every : 30 };
+        Hands h = film.Hands;
+        h.Session.Spawning.Quiet = true;
+        for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, i == 0 ? new ItemStack(Items.CopperPick, 1) : ItemStack.Empty);
+        h.Hold(Items.CopperPick).RestPointer();
+        film.Cut();
+        h.For(8);
+        film.Scene("01-all-four-ways");
+        h.For(0.6);
+        int dug = 0;
+        void Dig(int x, int y)
+        {
+            h.PointAtTile(x, y).For(0.25).Button();
+            for (int k = 0; k < 400 && h.World.IsWall(x, y); k++) h.Frame();
+            if (!h.World.IsWall(x, y)) dug++;
+            h.For(0.2).Button(false).For(0.35);
+        }
+        void Go(int x, int y) => h.Follow(Hands.WayTo(h.World, TileOf(h), (wx, wy) => (wx, wy) == (x, y))!, secondsATile: 5);
+        Dig(9, 10);
+        Go(9, 9);
+        Dig(9, 11);
+        Go(9, 7);
+        Go(13, 7);
+        Dig(14, 7);
+        Dig(15, 7);
+        Go(14, 7);
+        Go(11, 6);
+        Dig(11, 5);
+        Go(7, 7);
+        h.For(0.2);
+        Dig(5, 7);
+        Go(6, 7);
+        Dig(4, 7);
+        h.RestPointer().For(1.2);
+        film.Cut();
+        Check.That(dug == 7, $"The pick breaks what it is swung at, whichever way ({dug} of 7).");
     }
 }
