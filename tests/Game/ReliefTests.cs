@@ -129,4 +129,33 @@ public static class ReliefTests
             Check.That(drawn.WallTilesLit > 0, "Walls are lit pixel by pixel.");
         }
     }
+
+    // What stands in a cave about one torch, by its light: each lit on the side the torch is on, its shade thrown the other way (WorldRenderer.Sides.cs).
+    [GpuTest]
+    public static void WhatStandsByTorchlight(Renderer2D renderer)
+    {
+        string[] names = ["pot-round", "pot-tall", "pot-wide", "chest", "workbench", "furnace", "anvil", "boulder", "tree-stump", "strand-boulder", "black-boulder", "mushrooms"];
+        string[] room = [.. Enumerable.Range(0, 15).Select(y => new string([.. Enumerable.Range(0, 21).Select(x => x is 0 or 20 || y is < 2 or > 13 ? 'R' : 'F')]))];
+        World world = new TextMap([.. room.Select(r => new string(',', r.Length))]).ToWorld();
+        for (int y = 0; y < room.Length; y++)
+            for (int x = 0; x < room[y].Length; x++)
+            {
+                world.SetTile(TileLayer.Ground, x, y, Tiles.StoneGround);
+                world.SetTile(TileLayer.Wall, x, y, room[y][x] == 'R' ? Tiles.StoneWall : Tiles.None);
+            }
+        world.SetTile(TileLayer.Object, 10, 8, Tiles.Torch);
+        ushort[] kinds = [.. names.Select(Tiles.Named).OfType<TileKind>().Select(t => t.Id), .. Enumerable.Range(0, 15).Select(k => (ushort)(Tiles.LumpFirst + k))];
+        (int X, int Y)[] places = [.. Enumerable.Range(0, 13).SelectMany(y => Enumerable.Range(1, 19).Select(x => (x, y))).Where(p => p.y >= 3 && (p.x + p.y) % 2 == 0 && Math.Max(Math.Abs(p.x - 10), Math.Abs(p.y - 8)) is >= 2 and <= 6)
+            .OrderBy(p => Hash.Bits(p.x, p.y, 77))];
+        for (int k = 0; k < Math.Min(places.Length, kinds.Length * 2); k++) world.SetTile(TileLayer.Object, places[k].X, places[k].Y, kinds[k % kinds.Length]);
+        const int wide = 21 * TS, high = 15 * TS;
+        using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+        using var drawn = new WorldRenderer(world, renderer, new ArtLibrary());
+        renderer.Begin(canvas);
+        drawn.Draw(new View(wide, high, 1, 0, 0), 3.4, []);
+        renderer.End();
+        Repo.SaveShot("walls/things-by-torch.png", canvas.Read());
+        Console.WriteLine($"    {drawn.SidesLit} things lit from a side, {drawn.ShadesThrown} shades thrown");
+        Check.That(drawn.SidesLit > 10 && drawn.ShadesThrown > 10, "What stands about a torch is lit from its side and throws its shade away from it.");
+    }
 }
