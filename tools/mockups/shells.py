@@ -517,7 +517,34 @@ class Blocks(Shells):
         return self.picture(46, 22, 144, 88, 2.0, [self.digging(x, y, "East", 6, self.metal)], [(x + 4, y - 8, 8.0, (0.66, 0.60, 0.54), 0.6)], (1.02, 1.02, 1.04), day=0.0, paint=getattr(self, "paint", None), air=air, bloom=0.35)
 
 
-PLACES = dict(rimstone=Rimstone, slate=Slate, deeprock=Deeprock, stonewood=Stonewood, stonegarden=Stonegarden)
+class Other(Shells):
+    """The two rocks that were found on the way to deeprock and that the owner kept for lands or small places of their own: a wall (`deepwall.py`) and a ground that goes with it (`stonefloors.py`)."""
+    STAGE, ALL = "stonewood", 3
+
+    def __init__(self, rock, ground): self.ROCK, self.GROUND = rock, ground; super().__init__(); self.own_, self.items = [], []; self.shine = np.zeros((self.H, self.W), F)
+    def floors(self): self.ground_ = self.GROUND(self.X, self.Y, self); m = self.floor; self.img[m] = (self.ground_ * self.shade[..., None])[m]
+    def deep_(self, m, dark): W_.dressed(self.img, self.X, self.Y, self.wall, self.face, self.floor, m, dark, self.ground_, self.ROCK)
+
+
+PALE = {"rose": "gold", "violet": "aqua", "aqua": "aqua", "gold": "gold"}                               # which colour a thing of the stone garden has in marble
+
+
+class Marblehall(Stonegarden):
+    """How a hollow in marble might be: white, still, so smooth that what stands in it stands on its own picture; a few crystals as clear as ice, and flowers of stone in white and gold."""
+    ROCK, AMBIENT = "marble", (0.86, 0.87, 0.92)
+    GEMS = tuple(g[:5] + (PALE[g[5]],) + g[6:] for g in Stonegarden.GEMS if g[5] != "rose"); GEODES = tuple((s, r, "gold", o, x, y) for (s, r, c, o, x, y) in Stonegarden.GEODES); BUGS = ((120, 246, 0, "aqua"), (302, 118, 0, "gold"), (258, 262, 0, "aqua")); BEDS = tuple((PALE[c], b) for (c, b) in Stonegarden.BEDS[0::2]); near_hue = staticmethod(lambda x, y: "aqua" if x < 13 or y > 14 else "gold")
+
+    def others(self, put):
+        for (of, bed) in self.BEDS:
+            for i, (x, y) in enumerate(bed): s = C.stoneflower(i * 7 + int(x), 0.52 + 0.17 * h(i, x, 996), 5 + (h(i, y, 996) > 0.5), HUE[of][0]); self.stand(s, x, y, 7, 6, s.glow, None, reach=1, loose=4.0) if h(i, x, 999) > 0.12 else None
+            cx, cy = np.mean(bed, 0); self.light(cx, cy - 4, 4.6, HUE[of][1], 0.24)
+
+    def floors(self): self.ground_ = W_.marbled(self.X, self.Y); m = self.floor; self.img[m] = (self.ground_ * self.shade[..., None])[m]
+    def deep_(self, m, dark): W_.dressed(self.img, self.X, self.Y, self.wall, self.face, self.floor, m, dark, self.ground_, self.ROCK)
+    def air(self, v): motes(v, 40, 963, (30, 60, 420, 330), (250, 240, 214), 6.0, 6.0, 0.7)
+
+
+PLACES = dict(rimstone=Rimstone, slate=Slate, deeprock=Deeprock, stonewood=Stonewood, stonegarden=Stonegarden, marblehall=Marblehall)
 
 
 

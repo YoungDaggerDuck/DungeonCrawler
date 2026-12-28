@@ -60,7 +60,7 @@ def seam(T, e, lit, open_, deep_=2.6, lip=1.15, wide=0.72):
 def cracked(X, Y):
     """One mass, smooth and heavy, and a few long cracks through it. Along some of them it has gone to splinters, and there lies all the detail; between them there is none."""
     own, other, e, dx, dy, u, v = pieces(X, Y * 1.08, 27.0, 1101, 0.95, 3.0); q = pair(own, other); lit = -(0.6 * dx + 0.8 * dy); open_ = q < 0.86; near = 1 - np.clip(e / (3.0 + 7.0 * field(X, Y, 19, 1117)), 0, 1); own2, other2, e2, dx2, dy2, u2, v2 = pieces(X, Y, 9.0, 1121, 0.9, 1.0); splint = (near > 0.02) & (field(X, Y, 21, 1118) > 0.46) & open_
-    T = 0.55 * (own - 0.5) + 0.35 * bit(X, Y, 18, 1112); T = np.where(splint, T + 1.5 * (own2 - 0.5), T); T = seam(T, np.where(splint, e2, 9.0), -(0.6 * dx2 + 0.8 * dy2), pair(own2, other2) < 0.80, 1.7, 0.85, 0.6); T = seam(T, e, lit, open_); k = number(own, 1); return T, np.where(k < 0.55, 0, np.where(k < 0.82, 1, 2)), np.where(splint, own2, own), (e < 0.72) & open_, np.where(splint, u2, u)
+    T = 0.55 * (own - 0.5) + 0.35 * bit(X, Y, 18, 1112); T = np.where(splint, T + 1.5 * (own2 - 0.5), T); T = seam(T, np.where(splint, e2, 9.0), -(0.6 * dx2 + 0.8 * dy2), pair(own2, other2) < 0.80, 1.7, 0.85, 0.6); T = seam(T, e, lit, open_, 1.85); k = number(own, 1); return T, np.where(k < 0.55, 0, np.where(k < 0.82, 1, 2)), np.where(splint, own2, own), (e < 0.72) & open_, np.where(splint, u2, u)
 
 
 def banded(X, Y):
@@ -105,8 +105,27 @@ def glass(X, Y):
     red = field(X, Y * 1.2, 19, 1522) * 0.75 + 0.25 * number(own, 6); return T, np.where(red > 0.575, 2, np.where(red > 0.50, 1, 0)), own, np.zeros(X.shape, bool), u
 
 
+def sandstone(X, Y):
+    """`banded` as it was, in the colours of sand that turned to stone."""
+    return banded(X, Y)
+
+
+OCHRE = ROW("#2c1912 #472a1a #65401f #86592f #a4733f #c08f55 #d8ac70 #ecca93 #f9e6bd")
+ROSE_ = ROW("#2e1613 #4a241b #6a3524 #8b4a30 #a96140 #c47c56 #da9b73 #ecbd98 #f9debf")
+CREAM_ = ROW("#30241a #4d3a28 #6c5438 #8d724c #aa8f63 #c5ac7d #dcc799 #eedebb #fbf2da")
+WHITE = ROW("#3f3e4c #59586a #757486 #9291a2 #aeadbb #c8c7d1 #dedde4 #f1f0f4 #ffffff")
+HONEY = ROW("#494149 #665d64 #857b80 #a4999b #c1b6b4 #dad0ca #ede5dc #f9f5ec #ffffff")
+BLACK_ = ROW("#0c0c12 #14141c #1d1d28 #282836 #353545 #48485a #6c6a78 #b9ac90 #f3e6c4")
+BRONZE_ = ROW("#120e0e #1e1614 #2c201b #3d2c23 #513a2b #6d5038 #937050 #cfae78 #f8e6b8")
+GREEN_ = ROW("#0c1a18 #132724 #1b3731 #254940 #315e51 #427766 #649a86 #a9cdb9 #e9f6ec")
+JADE_ = ROW("#10231a #193324 #244730 #325e3e #44784f #5e9566 #86b68a #bddcb8 #f0faea")
+BLUSH_ = ROW("#3a2430 #543544 #704859 #8e5f70 #aa7a88 #c497a1 #dab6ba #edd6d5 #fff7f4")
+PEACH_ = ROW("#40282a #5e3b3a #7d504b #9c6a5f #b98777 #d1a591 #e4c2ae #f3dfd0 #fffaf2")
+GOLD_ = ROW("#33231c #513722 #745030 #986e3c #b98c4a #d3aa60 #e6c680 #f4dfa8 #fdf3d4")
+
+
 MIX = lambda a, b, k: a * (1 - k) + b * k
-ROCKS = dict(cracked=(cracked, (WINE, MIX(WINE, PLUM, 0.45), MIX(WINE, RUST, 0.45)), 0.1), banded=(banded, (WINE, MIX(WINE, PLUM, 0.65), MIX(WINE, RUST, 0.55)), 0.0), fitted=(fitted, (WINE, MIX(WINE, PLUM, 0.5), MIX(WINE, RUST, 0.5), MIX(WINE, GREY, 0.5)), 0.05), garnets=(garnets, (MIX(PLUM, WINE, 0.35), MIX(PLUM, WINE, 0.65), GARNET), -0.15), glass=(glass, (GLASS, MIX(GLASS, EMBER, 0.55), EMBER), 0.25))
+ROCKS = dict(cracked=(cracked, (WINE, MIX(WINE, PLUM, 0.45), MIX(WINE, RUST, 0.45)), 0.1), banded=(banded, (WINE, MIX(WINE, PLUM, 0.65), MIX(WINE, RUST, 0.55)), 0.0), fitted=(fitted, (WINE, MIX(WINE, PLUM, 0.5), MIX(WINE, RUST, 0.5), MIX(WINE, GREY, 0.5)), 0.05), garnets=(garnets, (MIX(PLUM, WINE, 0.35), MIX(PLUM, WINE, 0.65), GARNET), -0.15), glass=(glass, (GLASS, MIX(GLASS, EMBER, 0.55), EMBER), 0.25), sandstone=(sandstone, (OCHRE, CREAM_, ROSE_), -0.15), marble=(glass, (WHITE, MIX(WHITE, HONEY, 0.55), HONEY), 0.30), marble_rose=(glass, (BLUSH_, MIX(BLUSH_, PEACH_, 0.55), PEACH_), 0.30), marble_green=(glass, (GREEN_, MIX(GREEN_, JADE_, 0.55), JADE_), 0.30), marble_black=(glass, (BLACK_, MIX(BLACK_, BRONZE_, 0.55), BRONZE_), 0.25))
 
 
 def runs(s, row, seed, c, levels):
@@ -133,3 +152,12 @@ def dressed(img, X, Y, wall, face, floor, m, dark, ground, name):
 
 
 def _u(own, X, Y): return 6.0 * np.sin((X * np.cos(own * 77) + Y * np.sin(own * 77)) * 0.5 + own * 50)
+
+
+FLOOR = ROW("#a5a2a9 #b5b2b7 #c5c2c5 #d3d1d2 #dfdddb #ebe9e5 #f6f4ef")
+
+
+def marbled(X, Y):
+    """The floor in marble: the same stone, trodden smooth: a tone or two lighter than its walls and calm. A soft light and dark lies in it, and long veins that run, part and fade; a hair of gold beside one in a while."""
+    x, y = X + 9 * bit(X, Y, 23, 1851), Y + 9 * bit(X, Y, 23, 1852); t = 3.3 + 0.95 * bit(X, Y * 1.2, 46, 1841) + 0.30 * bit(X, Y, 12, 1842); n = field(x * 0.8 + 0.5 * y, y - 0.3 * x, 38, 1853) - 0.5; g = np.hypot(np.gradient(n, axis=1), np.gradient(n, axis=0)) + 1e-4; d = n / g; there = N.smooth(0.36, 0.56, field(X, Y, 27, 1854)); m = field(x * 0.6 - 0.7 * y, y + 0.4 * x, 21, 1855) - 0.5; q = m / (np.hypot(np.gradient(m, axis=1), np.gradient(m, axis=0)) + 1e-4); thin = N.smooth(0.50, 0.60, field(X, Y, 23, 1856))
+    t = t - np.where(np.abs(d) < 0.75, 1.55, np.where(np.abs(d) < 1.9, 0.65, 0.0)) * there - np.where(np.abs(q) < 0.55, 0.85, 0.0) * thin; gold = (np.abs(d - 2.6) < 0.5) & (there > 0.75) & (field(X, Y, 17, 1857) > 0.56); c = FLOOR[np.clip(np.round(t), 0, 6).astype(int)]; return np.where(gold[..., None], c * 0.62 + np.array([206, 168, 104], F) * 0.38, c)
