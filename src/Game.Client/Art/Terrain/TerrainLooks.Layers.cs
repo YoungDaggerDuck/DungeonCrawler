@@ -54,7 +54,7 @@ public static partial class TerrainLooks
         // Marble. Of a floor: the stone is the third tone; then its veins, faint, plain and dark, a speck and a white one.
         yield return (Tiles.WhiteMarble, Marbled(0x9241, "#c9c5d2 #dcd8e1 #ebe8ed #f5f3f7 #ffffff", "#d6d3e0 #b5b4cd #8788ae #dad7e2 #ffffff", "#dcd8e1", "#bdb9c9", "#9490a6"));
         yield return (Tiles.RoseMarble, Marbled(0x9242, "#d8b7b9 #e8cac9 #f4dcd9 #fcebe6 #fffaf5", "#e8c5c8 #d09dac #a96b8a #ebcccd #fffbf6", "#e8cac9", "#cba4ab", "#a67b88"));
-        yield return (Tiles.NavyMarble, Marbled(0x9243, "#26284a #2e3154 #36395f #41456f #50568a", "#4c588a #7d8dbf #dbe2f6 #454b77 #b9c4e4", "#2e3154", "#23264a", "#181a36"));
+        yield return (Tiles.NavyMarble, Marbled(0x9243, "#26284a #2e3154 #36395f #41456f #50568a", "#4c588a #7d8dbf #dbe2f6 #454b77 #b9c4e4", "#2e3154", "#23264a", "#1c1e3c"));
     }
 
     // Its walls. The same rock with a shell in its front (TerrainPainter.Walls.cs), or crystals that stand out of it, is the rock.

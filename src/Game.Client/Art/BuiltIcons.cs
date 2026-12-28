@@ -39,6 +39,8 @@ static class BuiltIcons
         // (In a slot nothing is lit, and the darkest of a dark rock would be a black ring round it: so it is shown as a torch near by would show it, every tone a quarter of the way to its lightest and past it.)
         Rgba light = Palette.Between(TerrainLooks.Wall(kind).Glint, new Rgba(255, 255, 255), 0.3);
         PixelCanvas icon = Block(kind, x, y, [0, 1, 2, 4, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 23]);
+        if (kind is not (Tiles.SlateWall or Tiles.DeeprockWall or Tiles.NavyMarbleWall or Tiles.RimstoneWall)) return icon;
+        if (kind == Tiles.RimstoneWall) light = Rgba.Hex("#7fcdb4"); // (its seams' own mint, or it turns grey)
         for (int py = 0; py < icon.Height; py++)
             for (int px = 0; px < icon.Width; px++)
                 if (icon.GetPixel(px, py) is { A: > 0 } tone) icon.SetPixel(px, py, Palette.Between(tone, light, 0.24));

@@ -46,14 +46,19 @@ public static class LayerFilmTests
             {
                 int x = laid.Go.X;
                 while (!w.IsWall(x, y) && x > laid.X - 2) x--;
-                // Three tiles of floor behind it that one can walk onto, and rock all the way before it.
-                if (!Enumerable.Range(1, 3).All(k => Free(w, x + k, y)) || !Enumerable.Range(0, thick + 7).All(k => w.IsWall(x - k, y) && w.IsWall(x - k, y - 1))) continue;
+                // Three tiles of floor behind it that one can walk onto, and rock before it.
+                if (!Enumerable.Range(1, 3).All(k => Free(w, x + k, y)) || !Enumerable.Range(0, thick).All(k => w.IsWall(x - k, y) && w.IsWall(x - k, y - 1))) continue;
                 for (int k = thick; k < thick + 6; k++)
-                    for (int up = 0; up <= (k > thick ? 1 : 0); up++) w.SetTile(TileLayer.Wall, x - k, y - up, Tiles.None);
+                    for (int up = 0; up <= (k > thick ? 1 : 0); up++)
+                    {
+                        w.SetTile(TileLayer.Wall, x - k, y - up, Tiles.None);
+                        w.SetTile(TileLayer.Object, x - k, y - up, Tiles.None);
+                    }
                 w.SetTile(TileLayer.Object, x - thick - 3, y - 1, Tiles.Torch);
                 h.Player.StandAt((x - thick - 3 + 0.5) * TS, (y + 0.5) * TS);
                 return (x - thick + 1, y);
             }
+        for (int y = laid.Y - 2; y < laid.Y + laid.Height + 2; y++) Console.WriteLine(string.Concat(Enumerable.Range(laid.X - 6, laid.Width + 12).Select(x => (x, y) == laid.Go ? '@' : w.IsWall(x, y) ? '#' : Free(w, x, y) ? '.' : 'o')));
         throw new InvalidOperationException($"No way in to the hollow at {laid.Go}.");
     }
 

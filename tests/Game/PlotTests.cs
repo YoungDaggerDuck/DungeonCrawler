@@ -134,7 +134,11 @@ public static class PlotTests
             foreach (string biome in new[] { "mossdeep", "cinderways" })
             {
                 // A place that lies over several plots is walked through from another of them (ReachTests walks whole worlds): here one that has none.
-                Plot plot = plan.Map.MiddlesOf(plan.Rules.IndexOf(biome)).Select(m => plan.Plots.At(Plots.Of(m.X), Plots.Of(m.Y))).First(p => p.Placed.All(l => plan.Structures.All[l.Kind].Kind.PlotsAcross == 1));
+                // (Nor a mass of harder rock near it, which may part a plot in two that one walks round: decision 0181.)
+                int land = plan.Rules.IndexOf(biome);
+                (int mx, int my) = plan.Map.MiddleOf(land);
+                Plot plot = (from py in Enumerable.Range(Plots.Of(my) - 5, 11) from px in Enumerable.Range(Plots.Of(mx) - 5, 11) orderby (px - Plots.Of(mx)) * (px - Plots.Of(mx)) + (py - Plots.Of(my)) * (py - Plots.Of(my)), px, py select plan.Plots.At(px, py))
+                    .First(p => p.Biome == land && !plan.Masses!.Touches(p.X - 1, p.Y - 1, p.X + Plots.Size, p.Y + Plots.Size, 0) && p.Placed.All(l => plan.Structures.All[l.Kind].Kind.PlotsAcross == 1));
                 List<(int X, int Y)> places = [.. plot.Doors, .. plot.Hollows.Select(h => (h.X, h.Y))];
                 Check.That(places.Count >= 3, $"Seed {seed}: the plot at the middle of {biome} has doors and hollows ({places.Count}).");
 
@@ -188,6 +192,7 @@ public static class PlotTests
         // the eye; a slow or busy machine changes that, never the counts.)
         var asked = new List<long>();
         var chosen = new List<long>();
+        var laid = new List<long>();
         var tested = new List<int>();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         int seed = 1;
@@ -199,6 +204,10 @@ public static class PlotTests
             long first = plan.Map.Asked;
             plan.Landmarks.Everywhere();
             chosen.Add(plan.Map.Asked - first);
+            // So are the masses of harder rock round home, with the broad places they keep off (decision 0181).
+            first = plan.Map.Asked;
+            plan.Masses!.At(200, 0);
+            laid.Add(plan.Map.Asked - first);
             foreach ((int px, int py) in RingPlots())
             {
                 if (asked.Count == 2000) break;
@@ -211,6 +220,7 @@ public static class PlotTests
         Console.WriteLine($"  planning a plot: {asked.Average():0} tiles of the map asked on the mean, {asked.Max()} at most; " +
             $"{tested.Average():0} tiles tested for passages on the mean, {tested.Max()} at most; {watch.Elapsed.TotalMilliseconds / 2000:0.000} ms a plot (not held)");
         Console.WriteLine($"  choosing what a world has a set number of: {chosen.Average():0} tiles of the map asked on the mean, {chosen.Max()} at most, once a world");
+        Console.WriteLine($"  laying the masses round home: {laid.Average():0} tiles of the map asked on the mean, {laid.Max()} at most, once a world");
         Check.That(asked.Average() <= MeanAsked && asked.Max() <= MostAsked, $"A plot asks the biome map for at most {MeanAsked} tiles on the mean and {MostAsked} at most ({asked.Average():0}, {asked.Max()}).");
         Check.That(chosen.Max() <= MostChosen, $"Choosing what a world has a set number of asks the biome map for at most {MostChosen} tiles, once ({chosen.Max()}).");
         Check.That(tested.Average() <= MeanTested && tested.Max() <= MostTested, $"A plot's joining tests at most {MeanTested} tiles on the mean and {MostTested} at most ({tested.Average():0}, {tested.Max()}).");

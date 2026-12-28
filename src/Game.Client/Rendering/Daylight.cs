@@ -141,12 +141,12 @@ public static class Daylight
     /// <summary>
     /// The light in a hall of marble (decision 0183): the stone itself is light through and through, evenly, a little less along its walls; a night-blue hall is as bright, and cooler. No cloud passes and nothing of it moves.
     /// </summary>
-    static readonly (float R, float G, float B)[] Halls = [(0.95f, 0.945f, 0.96f), (0.96f, 0.93f, 0.925f), (0.86f, 0.89f, 0.99f)];
+    static readonly (float R, float G, float B)[] Halls = [(0.965f, 0.96f, 0.97f), (0.97f, 0.94f, 0.935f), (0.87f, 0.90f, 0.995f)];
 
     /// <summary>The light at a tile of one, so deep in as At's: white 0, rose 1, navy 2.</summary>
     public static (float R, float G, float B) InHall(double depth, int which)
     {
-        float rim = (float)(0.97 + 0.03 * Math.Clamp((depth - 1) / 2, 0, 1)); // (hardly any: "too much shading that we don't need", the owner said of its floor)
+        float rim = (float)(0.988 + 0.012 * Math.Clamp((depth - 1) / 2, 0, 1)); // (hardly any: "too much shading that we don't need", the owner said of its floor)
         (float R, float G, float B) hall = Halls[which];
         return (hall.R * rim, hall.G * rim, hall.B * rim);
     }

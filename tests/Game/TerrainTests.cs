@@ -489,11 +489,13 @@ public static class TerrainTests
             double darkest = floor.Tones.Min(Bright);
             foreach (Rgba tone in new[] { rock.Crack, rock.Shade, rock.Mid, rock.Light, rock.Glint, rock.RimDark, rock.RimLight })
                 Check.That(!floor.Tones.Contains(tone) && tone != floor.Edge, $"No tone of the {name} is a tone of the ground it stands on ({tone}).");
-            Check.That(Bright(rock.Shade) < darkest * 0.75, $"The {name} ends in a shade clearly darker than its ground ({Bright(rock.Shade):0} against {darkest:0}).");
-            // (Deeprock's top is as light as its floor is dark, and stands off it by its cracks and the light along its edge: so the owner chose it, decision 0180.)
-            Check.That(Bright(rock.RimLight) < (Tiles.Named(Tiles.Of(wall).Under)!.Id == Tiles.DeeprockGround ? 1.25 * darkest : darkest), $"The lit top of the {name} is darker than its ground: rock is a dark mass on a lighter floor ({Bright(rock.RimLight):0} against {darkest:0}).");
-            Check.That(Bright(rock.Mid) < darkest * (Tiles.Named(Tiles.Of(wall).Under)!.Id == Tiles.DeeprockGround ? 1 : 0.8), $"And so is its face ({Bright(rock.Mid):0} against {darkest:0}).");
-            Check.That(Bright(floor.DeepShadow) < Bright(floor.Shadow) && Bright(floor.Shadow) < Bright(floor.Edge) && Bright(floor.Edge) < darkest,
+            // (Rock that is painted as one from its top over its edge, slate, deeprock, marble, is about as light on top as its floor is, and stands off it by its cracks and the light along its edge: so the owner chose it, decision 0180.)
+            bool ofOnePiece = rock.Slate != null || rock.Rock != null;
+            Check.That(Bright(rock.Shade) < darkest * (ofOnePiece ? 0.9 : 0.75), $"The {name} ends in a shade clearly darker than its ground ({Bright(rock.Shade):0} against {darkest:0}).");
+            Check.That(Bright(rock.RimLight) < (ofOnePiece ? 1.3 * darkest : darkest), $"The lit top of the {name} is darker than its ground: rock is a dark mass on a lighter floor ({Bright(rock.RimLight):0} against {darkest:0}).");
+            Check.That(Bright(rock.Mid) < darkest * (ofOnePiece ? 1 : 0.8), $"And so is its face ({Bright(rock.Mid):0} against {darkest:0}).");
+            // (Marble is light through and through, and hardly shaded: "too much shading that we don't need", the owner said of it.)
+            Check.That(Bright(floor.DeepShadow) < Bright(floor.Shadow) && Bright(floor.Shadow) < Bright(floor.Edge) && (Bright(floor.Edge) < darkest || Tiles.IsMarble(ground)),
                 $"The shadow on the ground under the {name} is its ground's own tones, each darker than the last.");
             Check.That(Bright(floor.DeepShadow) > 30, "And none of them is near black.");
         }
