@@ -45,9 +45,9 @@ public static class Creatures
         // grass alike but keeps to the ground under the sky; and a small frog of the banks, which hops on silt and grass
         // and calls now and then (the client's soundscape hears it, Soundscape.Calls.cs).
         new() { Id = Motewing, Name = "motewing", Title = "Motewing", Family = "critter", Health = 1, Radius = 0.2, Speed = 40, Notices = 0,
-            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-petalfall"] },
+            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-petalfall", "silver-grass", "black-sand"] },
         new() { Id = Mudhop, Name = "mudhop", Title = "Mudhop", Family = "critter", Health = 1, Radius = 0.25, Speed = 30, Notices = 0,
-            Critter = true, Keeps = ["silt", "sky-silt", "grass", "sky-grass"], Call = "call.mudhop" },
+            Critter = true, Keeps = ["silt", "sky-silt", "grass", "sky-grass", "black-sand"], Call = "call.mudhop" },
         // The meadow's animals (decision 0083), after the owner's pictures: critters as the two above are, keeping to
         // the grass under the sky. All but the butterfly are shy: they take flight when the player comes near, faster
         // than a player walks. A fawn stands long and trots off; a fox wanders more and slips off sooner; a rabbit
@@ -55,11 +55,11 @@ public static class Creatures
         new() { Id = Fawn, Name = "fawn", Title = "Fawn", Family = "critter", Health = 1, Radius = 0.35, Speed = 40, Notices = 0,
             Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 3, FleeFor = 1.4, FleeSpeed = 92, Restless = 0.35 },
         new() { Id = Fox, Name = "fox", Title = "Fox", Plural = "Foxes", Family = "critter", Health = 1, Radius = 0.3, Speed = 48, Notices = 0,
-            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 4, FleeFor = 1.6, FleeSpeed = 96, Restless = 0.6 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth", "silver-grass"], Shy = 4, FleeFor = 1.6, FleeSpeed = 96, Restless = 0.6 },
         new() { Id = Rabbit, Name = "rabbit", Title = "Rabbit", Family = "critter", Health = 1, Radius = 0.25, Speed = 40, Notices = 0,
             Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = WhiteRabbit, Name = "white-rabbit", Title = "White rabbit", Figure = "rabbit", Family = "critter", Health = 1, Radius = 0.25, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth", "silver-grass"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = Bluebird, Name = "bluebird", Title = "Bluebird", Family = "critter", Health = 1, Radius = 0.2, Speed = 30, Notices = 0,
             Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 120, Restless = 0.3 },
         new() { Id = Butterfly, Name = "butterfly", Title = "Butterfly", Plural = "Butterflies", Family = "critter", Health = 1, Radius = 0.2, Speed = 44, Notices = 0,
