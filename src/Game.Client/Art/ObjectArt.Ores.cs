@@ -24,7 +24,8 @@ public static partial class ObjectArt
         (0, 0) => OreDrawings.StoneSmall, (0, 1) => OreDrawings.StoneMiddling, (0, _) => OreDrawings.StoneGreat,
         (1, 0) => OreDrawings.MossSmall, (1, 1) => OreDrawings.MossMiddling, (1, _) => OreDrawings.MossGreat,
         (2, 0) => OreDrawings.BasaltSmall, (2, 1) => OreDrawings.BasaltMiddling, (2, _) => OreDrawings.BasaltGreat,
-        (_, 0) => OreDrawings.RimstoneSmall, (_, 1) => OreDrawings.RimstoneMiddling, _ => OreDrawings.RimstoneGreat,
+        (3, 0) => OreDrawings.RimstoneSmall, (3, 1) => OreDrawings.RimstoneMiddling, (3, _) => OreDrawings.RimstoneGreat,
+        (_, 0) => OreDrawings.EarthSmall, (_, 1) => OreDrawings.EarthMiddling, _ => OreDrawings.EarthGreat,
     };
 
     static Drawing[] LumpFloors(ushort kind) => (Tiles.IsTin(kind), Tiles.LumpSize(kind)) switch
@@ -38,7 +39,8 @@ public static partial class ObjectArt
         (0, 0) => OreDrawings.StoneSmallStars, (0, 1) => OreDrawings.StoneMiddlingStars, (0, _) => OreDrawings.StoneGreatStars,
         (1, 0) => OreDrawings.MossSmallStars, (1, 1) => OreDrawings.MossMiddlingStars, (1, _) => OreDrawings.MossGreatStars,
         (2, 0) => OreDrawings.BasaltSmallStars, (2, 1) => OreDrawings.BasaltMiddlingStars, (2, _) => OreDrawings.BasaltGreatStars,
-        (_, 0) => OreDrawings.RimstoneSmallStars, (_, 1) => OreDrawings.RimstoneMiddlingStars, _ => OreDrawings.RimstoneGreatStars,
+        (3, 0) => OreDrawings.RimstoneSmallStars, (3, 1) => OreDrawings.RimstoneMiddlingStars, (3, _) => OreDrawings.RimstoneGreatStars,
+        (_, 0) => OreDrawings.EarthSmallStars, (_, 1) => OreDrawings.EarthMiddlingStars, _ => OreDrawings.EarthGreatStars,
     };
 
     // Counted once: how many designs a lump of each kind has; for a great one its two halves apart.
@@ -70,7 +72,7 @@ public static partial class ObjectArt
     }
 
     // A shadow in the dark of the floor a lump stands on.
-    static Rgba LumpShade(ushort kind) => Tiles.LumpRock(kind) switch { 0 => ShadePlum, 1 => Rgba.Hex("#141a10"), 2 => Rgba.Hex("#15151d"), _ => RimShade };
+    static Rgba LumpShade(ushort kind) => Tiles.LumpRock(kind) switch { 0 => ShadePlum, 1 => Rgba.Hex("#141a10"), 2 => Rgba.Hex("#15151d"), 3 => RimShade, _ => Rgba.Hex("#24121c") };
 
     static Picture OrePicture(ushort kind, int design, int frame)
     {

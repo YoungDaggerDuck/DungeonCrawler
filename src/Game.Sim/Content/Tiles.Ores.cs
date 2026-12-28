@@ -14,9 +14,9 @@ public static partial class Tiles
     /// <summary>Rock with ore in it, a kind for each rock there is ore in.</summary>
     public const ushort StoneCopper = 397, MossrockCopper = 398, BasaltCopper = 399, RimstoneTin = 400;
 
-    /// <summary>The first of the lumps: three sizes, and of each the four of the rocks above, in their order.</summary>
+    /// <summary>The first of the lumps: three sizes, and of each one that has come up through stone, through loam, through ash, through rimstone, which alone is of tin, and through home's earth.</summary>
     public const ushort LumpFirst = 401;
-    public const int LumpSizes = 3, LumpRocks = 4;
+    public const int LumpSizes = 3, LumpRocks = 5, TinRock = 3;
 
     public const ushort Furnace = LumpFirst + LumpSizes * LumpRocks, FurnaceLit = Furnace + 1, Anvil = Furnace + 2, AnvilLit = Furnace + 3;
 
@@ -24,7 +24,7 @@ public static partial class Tiles
     public static bool IsOre(ushort wall) => wall is >= StoneCopper and <= RimstoneTin;
 
     /// <summary>True for ore of tin, in rock or in a lump; all the rest is copper.</summary>
-    public static bool IsTin(ushort tile) => tile == RimstoneTin || IsLump(tile) && LumpRock(tile) == LumpRocks - 1;
+    public static bool IsTin(ushort tile) => tile == RimstoneTin || IsLump(tile) && LumpRock(tile) == TinRock;
 
     /// <summary>The rock a wall is: of one with ore in it, the rock the ore is in; any other is itself.</summary>
     public static ushort RockOf(ushort wall) => wall switch
@@ -36,13 +36,13 @@ public static partial class Tiles
         _ => wall,
     };
 
-    /// <summary>True for a lump of ore on a cave's floor; how large it is, 0 to 2; and which of the rocks it came up through.</summary>
+    /// <summary>True for a lump of ore on a cave's floor; how large it is, 0 to 2; and which floor it came up through, 0 to 4.</summary>
     public static bool IsLump(ushort thing) => thing is >= LumpFirst and < Furnace;
     public static int LumpSize(ushort lump) => (lump - LumpFirst) / LumpRocks;
     public static int LumpRock(ushort lump) => (lump - LumpFirst) % LumpRocks;
 
     /// <summary>What a lump is called in tables: "copper-lump-moss-great". (Told by a function: tables kept in two files of one class are made in no set order.)</summary>
-    static string LumpName(int size, int rock) => $"{(rock == LumpRocks - 1 ? "tin" : "copper")}-lump-{rock switch { 0 => "stone", 1 => "moss", 2 => "basalt", _ => "rimstone" }}-{size switch { 0 => "small", 1 => "middling", _ => "great" }}";
+    static string LumpName(int size, int rock) => $"{(rock == TinRock ? "tin" : "copper")}-lump-{rock switch { 0 => "stone", 1 => "moss", 2 => "basalt", 3 => "rimstone", _ => "earth" }}-{size switch { 0 => "small", 1 => "middling", _ => "great" }}";
 
     // How hard: a stone pick (140) breaks copper out of any rock, a copper one (240) tin.
     const int CopperHealth = 480, CopperThreshold = 90, TinHealth = 700, TinThreshold = 165;
@@ -66,7 +66,7 @@ public static partial class Tiles
     // A small one is half a tile, a middling one a tile, a great one stands over two. Shots go over all but the great.
     static TileKind Lump(int size, int rock)
     {
-        bool tin = rock == LumpRocks - 1;
+        bool tin = rock == TinRock;
         (int Health, int Least, int Most) of = size switch { 0 => (260, 2, 3), 1 => (420, 3, 4), _ => (620, 4, 6) };
         return new()
         {

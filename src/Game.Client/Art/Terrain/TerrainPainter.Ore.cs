@@ -236,7 +236,7 @@ public static partial class TerrainPainter
         if (pixel == 0 || pixel == Pack(Palette.Void)) return 0;
         if (pixel == Pack(look.Crack)) return 0.72;
         for (int k = 0; k < Palette.Gloom.Length; k++)
-            if (pixel == Pack(Palette.Gloom[k])) return k == 0 ? 0.48 : k == 1 ? 0.26 : 0;
+            if (pixel == Pack(Palette.Gloom[k])) return k == 0 ? 0.38 : k == 1 ? 0.16 : 0;
         return 1;
     }
 

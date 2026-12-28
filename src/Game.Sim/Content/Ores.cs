@@ -10,9 +10,10 @@ public static class Ores
     public static readonly OreKind[] All =
     [
         // Home's rock is earth with seams of stone in it: there is less of it to have a vein, so more of it has.
-        new() { Rock = "stone-wall", Vein = "stone-copper-wall", VeinOneIn = 2, Floor = "stone-ground", Lump = "copper-lump-stone", LumpsOneIn = 2 },
-        new() { Rock = "mossrock-wall", Vein = "mossrock-copper-wall", VeinOneIn = 5, Floor = "loam", Lump = "copper-lump-moss", LumpsOneIn = 5 },
-        new() { Rock = "basalt-wall", Vein = "basalt-copper-wall", VeinOneIn = 5, Floor = "ash", Lump = "copper-lump-basalt", LumpsOneIn = 3 },
+        new() { Rock = "stone-wall", Vein = "stone-copper-wall", VeinOneIn = 2, Floor = "stone-ground", Lump = "copper-lump-stone", LumpsOneIn = 1 },
+        new() { Floor = "earth-ground", Lump = "copper-lump-earth", LumpsOneIn = 2 },
+        new() { Rock = "mossrock-wall", Vein = "mossrock-copper-wall", VeinOneIn = 4, Floor = "loam", Lump = "copper-lump-moss", LumpsOneIn = 2 },
+        new() { Rock = "basalt-wall", Vein = "basalt-copper-wall", VeinOneIn = 4, Floor = "ash", Lump = "copper-lump-basalt", LumpsOneIn = 2 },
         new() { Rock = "rimstone-wall", Vein = "rimstone-tin-wall", VeinOneIn = 5, Least = 3, Most = 7 },
     ];
 }

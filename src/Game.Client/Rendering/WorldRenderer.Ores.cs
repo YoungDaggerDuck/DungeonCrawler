@@ -19,15 +19,19 @@ public sealed partial class WorldRenderer
 
     static readonly Rgba starLight = Rgba.Hex("#fffcf4");
 
+    // Of so many places of a hundred that could have a star, so many ever do; how long it is from one to the next, in seconds, and for how much of that it is there: rarer than on marble, for ore has many more places close together, and it is to be a glint now and then and no glitter.
+    const int StarShare = 62;
+    const double StarEvery = 6, StarLasts = 0.26;
+
     // How far a star's arms reach at a moment, in pixels; under 0 when it is not there, which one in four never is.
     static int StarArm(int x, int y, double clock)
     {
-        if (Hash.Below(x, y, 0x0EE1, 100) >= GlintShare) return -1;
-        double z = clock / GlintEvery * (Hash.Hash2(x, y, 0x0EE3) < 0.4 ? 2 : 1) + Hash.Hash2(x, y, 0x0EE4);
+        if (Hash.Below(x, y, 0x0EE1, 100) >= StarShare) return -1;
+        double z = clock / StarEvery * (Hash.Hash2(x, y, 0x0EE3) < 0.4 ? 2 : 1) + Hash.Hash2(x, y, 0x0EE4);
         z -= Math.Floor(z);
-        if (z >= GlintLasts) return -1;
+        if (z >= StarLasts) return -1;
         int full = Hash.Hash2(x, y, 0x0EE2) < 0.5 ? 2 : 1;
-        return Math.Min(full, (int)Math.Floor((full + 1) * Math.Sin(Math.PI * z / GlintLasts) - 0.01));
+        return Math.Min(full, (int)Math.Floor((full + 1) * Math.Sin(Math.PI * z / StarLasts) - 0.01));
     }
 
     // A pixel, or a cross of one or two to each side, its ends fainter; its middle on an art pixel of the world as it is drawn.

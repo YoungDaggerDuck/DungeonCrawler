@@ -4,12 +4,12 @@ namespace Game.Content;
 
 public sealed record OreKind
 {
-    /// <summary>The rock it lies in, and that rock with the ore in it: two walls, by name.</summary>
-    public required string Rock { get; init; }
-    public required string Vein { get; init; }
+    /// <summary>The rock it lies in, and that rock with the ore in it: two walls, by name. "" for ore that only comes up through a floor.</summary>
+    public string Rock { get; init; } = "";
+    public string Vein { get; init; } = "";
 
     /// <summary>One square of rock in so many has a vein (Veins.Across tiles a side), of so many blocks at the least and at the most.</summary>
-    public required int VeinOneIn { get; init; }
+    public int VeinOneIn { get; init; }
     public int Least { get; init; } = 4;
     public int Most { get; init; } = 9;
 

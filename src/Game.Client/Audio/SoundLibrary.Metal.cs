@@ -82,15 +82,15 @@ public static partial class SoundLibrary
 
     static Tape Melts(Mulberry32 h)
     {
-        var t = new Tape(2.6);
+        var t = new Tape(2.4);
         Swish(t, 0, 0.7, 180, 900, 0.5, h);
         Swish(t, 0.5, 1.3, 700, 240, 0.34, h);
         // Bubbles, thick and slow, each a drop that goes up.
         for (int k = 0; k < 9; k++) Knock(t, 0.35 + 0.17 * k + h.Between(0, 0.09), h.Between(120, 230) * (1 + 0.03 * k), 0.045, h.Between(0.25, 0.5), (1, 1, 1), (1.5, 0.4, 0.6));
         // It runs, and hisses where it is caught.
-        Swish(t, 1.15, 0.9, 2600, 5200, 0.20, h);
-        Grains(t, 1.1, 1.0, 46, 2500, 8000, 0.12, h);
-        Knock(t, 1.95, 900, 0.16, 0.16, Bronze);
+        Swish(t, 1.15, 0.85, 2600, 5200, 0.20, h);
+        Grains(t, 1.1, 0.95, 46, 2500, 8000, 0.12, h);
+        Knock(t, 1.85, 900, 0.14, 0.16, Bronze);
         return t.Peak(-12);
     }
 

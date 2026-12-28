@@ -1,6 +1,6 @@
 // Lumps of ore on the floors of caves (ChunkGen.cs, decision 0187): in groups of one to four, a large one and smaller ones a step or two from it, come up through the floor of the rock they are of.
 //
-// The caves are told in squares of tiles. A square's hash says whether it has a group; then its generator gives it some places to look at, and the first that is open floor with room round it is the group's heart: a floor that has ore under it (OreRule.Floor), nothing on it, no wall on any side, no way that was
+// The caves are told in squares of tiles. A square's hash says whether it has a group; then its generator gives it some places to look at, and the first that is open floor with room round it is the group's heart: a floor that has ore under it (OreRule.Floor), nothing on it, no wall on any side, no passage that was
 // planned, no valley, no mass, no grotto. Round it the others find places by the same rules, none beside another. A great one lies over two tiles. Whichever tile asks first, a square has the same; what it has is kept with the plan, as what the sea brought is (Washed.cs), and never saved.
 //
 // Ore of copper is broken by the first pick there is, so no lump ever shuts a way for good; and since there is open floor all round each, none shuts one at all.
@@ -61,13 +61,19 @@ public sealed class Lumps(Plan plan)
     static bool Drawn(OreRule ore, int sx, int sy, int salt) => ore.Lumps.Length > 0 && Hash.Below(sx, sy, salt ^ ore.LumpSalt, ore.Kind.LumpsOneIn) == 0;
     bool Drawn(OreRule ore, int sx, int sy) => Drawn(ore, sx, sy, plan.Seed);
 
-    static bool Bare(in Cell cell) => cell.Open && !cell.Planned && !cell.Laid && !cell.Vale && cell.Wall == Tiles.None && cell.Object == Tiles.None && cell.Biome.Border == 0;
+    static bool Bare(in Cell cell) => cell.Open && !cell.Laid && !cell.Vale && cell.Wall == Tiles.None && cell.Object == Tiles.None && cell.Biome.Border == 0;
 
-    // Room for a lump so many tiles wide: its own tiles bare floor of the one kind, open ground on every side of it and at its corners, and no other lump beside it.
+    // Room for a lump so many tiles wide: its own tiles bare floor of the one kind, open ground on every side of it and at its corners, and no other lump beside it. Where a way was planned, only in a room: open ground two tiles about it, which no passage is broad enough for.
     bool Fits(int x, int y, int wide, ushort floor, List<Lump> others)
     {
         foreach (Lump other in others)
             if (x <= other.X + other.Wide && x + wide >= other.X && Math.Abs(y - other.Y) <= 1) return false;
+        foreach (Spawn lives in plan.Spawns)
+            if (Math.Abs(lives.X - x) <= 2 && Math.Abs(lives.Y - y) <= 2) return false;
+        if (ChunkGen.Before(plan, x, y).Planned)
+            for (int j = -2; j <= 2; j++)
+                for (int i = -2; i <= wide + 1; i++)
+                    if (ChunkGen.Before(plan, x + i, y + j).Wall != Tiles.None) return false;
         for (int j = -1; j <= 1; j++)
             for (int i = -1; i <= wide; i++)
             {

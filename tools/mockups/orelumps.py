@@ -21,7 +21,7 @@ from solid import join, seen  # noqa: E402
 
 FE = A("#1c0f12", "#43201f", "#703a2f", "#9d5f49", "#c98f70", "#efc7a4", "#fff1dc")
 MET = dict(copper=CU, tin=SN, iron=FE)
-BODY = dict(stone=A("#1c1828", "#2c263c", "#3f3853", "#554c6c", "#6e6487", "#8a80a4", "#aaa2c0", "#cbc5d8"), moss=A("#141a0f", "#202a16", "#303d20", "#43532b", "#5a6c3a", "#778a4f", "#9aac6e", "#c2cf9a"), rimstone=A("#0e1d1d", "#173030", "#234544", "#335d5a", "#497a74", "#679a90", "#90bdb0", "#c2ded0"),
+BODY = dict(earth=A("#1f1820", "#312732", "#463943", "#5f4f56", "#7a686c", "#98857f", "#b8a596", "#d6c6b2"), stone=A("#1c1828", "#2c263c", "#3f3853", "#554c6c", "#6e6487", "#8a80a4", "#aaa2c0", "#cbc5d8"), moss=A("#141a0f", "#202a16", "#303d20", "#43532b", "#5a6c3a", "#778a4f", "#9aac6e", "#c2cf9a"), rimstone=A("#0e1d1d", "#173030", "#234544", "#335d5a", "#497a74", "#679a90", "#90bdb0", "#c2ded0"),
             basalt=A("#121219", "#1e1e28", "#2d2d3a", "#40414f", "#575866", "#737582", "#969aa4", "#c0c3ca"), slate=A("#101722", "#1b2534", "#29374a", "#3a4b61", "#50647b", "#6d8398", "#94a8b8", "#c4d1da"))
 SUNNY = np.array([-0.46, 0.34, 0.82], F)
 
@@ -30,7 +30,7 @@ def ramp_of(base, warm=0.0):
     b = np.array(base, F); k = np.array([0.30, 0.45, 0.61, 0.78, 0.93, 1.05, 1.20, 1.40], F)[:, None]; cool = np.array([0.94, 0.95, 1.06], F); return np.clip(b * k * np.where(k < 0.9, cool, 1.0), 0, 255).astype(F)
 
 
-FLOOR = dict(stone=ramp_of((108, 107, 139)), moss=ramp_of((92, 96, 66)), rimstone=ramp_of((77, 107, 110)), basalt=ramp_of((121, 124, 133)), slate=ramp_of((84, 98, 118)))
+FLOOR = dict(stone=ramp_of((108, 107, 139)), moss=ramp_of((92, 96, 66)), rimstone=ramp_of((77, 107, 110)), basalt=ramp_of((121, 124, 133)), slate=ramp_of((84, 98, 118)), earth=ramp_of((184, 116, 95)))
 
 
 def body(seed, r, high, ry=0.76):

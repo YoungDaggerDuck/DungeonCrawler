@@ -1,6 +1,6 @@
 # What the first metal needs (milestone 26, decisions 0187 to 0189), written out of the mock-ups the owner approved on 28 December 2026 (orelumps.py: "i like this version best, but maybe some more stone in there", "Love it!"; firstsmithy.py: "Love the direction and new drawing"):
 #
-#   src/Game.Client/Art/OreDrawings.g.cs      lumps of copper that have come up through the floor of stone, of loam and of ash, and of tin through rimstone's, in three sizes; what the floor round each does; where a star may stand on it
+#   src/Game.Client/Art/OreDrawings.g.cs      lumps of copper that have come up through the floor of stone, of loam, of ash and of earth, and of tin through rimstone's, in three sizes; what the floor round each does; where a star may stand on it
 #   src/Game.Client/Art/SmithyDrawings.g.cs   the furnace, cold and through its fire, which comes round; the anvil, and with something hot on it; bars, and the two of them as they are carried
 #
 # What is broken in the floor round a lump is written as letters for so much dark or light over whatever floor it lies on (ObjectArt.Ores.cs).
@@ -40,7 +40,7 @@ def floor_of(g):
 
 def ores():
     q, stars = {}, {}
-    for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone")):
+    for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone"), ("Earth", "earth", "copper", "Copper through home's earth")):
         for (size, n, how) in ((0, len(U.SMALLS), "small"), (1, len(U.TILES), "middling"), (2, len(U.GREATS), "great")):
             got = [U.made(rock, metal, size, k) for k in range(n)]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [FS.points(s, 3) for (s, _) in got]
             if name in ("Stone", "Rimstone"): q[("Copper" if metal == "copper" else "Tin") + how.capitalize() + "Floor"] = ([floor_of(g) for (_, g) in got], "And what the floor does round it.")
@@ -70,12 +70,10 @@ STUFF = dict(copper=R("3a1a1c", "6a2f26", "9c4a31", "c86d42", "e99a62", "ffcf9c"
 
 
 def bar(metal):
-    """An ingot as it comes out of the mould: broad below, narrow above, its upper side pressed in a little; two of them, one across the other's end."""
-    c = K.Carve(); flat = lambda p, n, along: np.where(n[:, 2] > 0.7, 0.2, 0.0)
-    def one(x, y, z, yaw):
-        f = K.Frame((x, y, z), K.turn(yaw, 0, 0)); c.group(f, k=0.5)
-        c.box((0, 0, 1.6), (6.4, 2.9, 1.7), metal, 0.7, tone=flat).box((0, 0, 3.0), (5.4, 2.0, 1.2), metal, 0.5, tone=flat); c.box((0, 0, 4.5), (4.2, 1.1, 0.7), metal, 0.3, op=K.CUT, k=0.2)
-    one(0.2, -4.2, 0, -24); return K.seen(c, STUFF, 20, 14, 5, 10, warm=0.0)
+    """An ingot as it comes out of the mould, for the bag: broad below, narrower above, a hollow pressed in its upper side."""
+    c = K.Carve(); long, wide, high = 7.0, 3.7, 3.6; f = K.Frame((0, -4.6, 0), K.turn(-26, 0, 0)); c.group(f, k=0.2)
+    c.box((0, 0, high * 0.28), (long, wide, high * 0.28), metal, 0.3, tone=0.1).box((0, 0, high * 0.74), (long - 1.0, wide - 0.9, high * 0.28), metal, 0.3, tone=lambda p, n, along: np.where(n[:, 2] > 0.75, 0.15, 0.1))
+    c.box((0, 0, high * 1.02), (long - 2.6, wide - 2.0, 0.9), metal, 0.15, op=K.CUT, k=0.05, tone=-1.4); return K.seen(c, STUFF, 22, 16, 6, 12, warm=0.0)
 
 
 def smithy():
