@@ -16,6 +16,7 @@ import garden as G  # noqa: E402
 import grounds as N  # noqa: E402
 import lively as V  # noqa: E402
 import picks as P_  # noqa: E402
+import slatewall as S_  # noqa: E402
 from borderland2 import Land, tinted  # noqa: E402
 from stage_maps import SHELLS  # noqa: E402
 
@@ -39,11 +40,11 @@ def cells2(X, Y, size, seed, jitter=0.82, near=3.2):
     return own, other, np.maximum(0, -near * np.log(np.maximum(soft, 1e-9))), e, dx, dy, px, py
 
 
-def scales(X, Y, size, seed, order=None, jitter=0.62, broad=(0.70, 0.90)):
+def scales(X, Y, size, seed, order=None, jitter=0.62, broad=(0.70, 0.90), crimp=0.9):
     """Round pieces that lie over one another like the scales of a fish: for each place the one that lies uppermost there, a number for it, how far its edge or that of one lying over it is, and its middle. `order(u, v)`: which lies over which, the greatest uppermost; by chance if it is not said."""
     i, j = np.floor(X / size).astype(int), np.floor(Y / size).astype(int); S = []
     for q in range(-2, 3):
-        for p in range(-2, 3): I, J = i + p, j + q; u, v = ((I + 0.5 + jitter * (N.hash_(I, J, seed) - 0.5)) * size).astype(F), ((J + 0.5 + jitter * (N.hash_(I, J, seed + 1) - 0.5)) * size).astype(F); o = N.hash_(I, J, seed + 2); R = size * (broad[0] + (broad[1] - broad[0]) * N.hash_(I, J, seed + 3)); z = (order(u, v) if order else 0) + 0.35 * o; w = np.arctan2(Y - v, X - u); n = np.round(R * 0.55); c = R - np.hypot(X - u, Y - v) - 0.9 * (1 - np.abs(np.sin(w * n * 0.5 + 6 * o))); S.append((u, v, o, z, c))
+        for p in range(-2, 3): I, J = i + p, j + q; u, v = ((I + 0.5 + jitter * (N.hash_(I, J, seed) - 0.5)) * size).astype(F), ((J + 0.5 + jitter * (N.hash_(I, J, seed + 1) - 0.5)) * size).astype(F); o = N.hash_(I, J, seed + 2); R = size * (broad[0] + (broad[1] - broad[0]) * N.hash_(I, J, seed + 3)); z = (order(u, v) if order else 0) + 0.35 * o; w = np.arctan2(Y - v, X - u); n = np.round(R * 0.55); c = R - np.hypot(X - u, Y - v) - crimp * (1 - np.abs(np.sin(w * n * 0.5 + 6 * o))); S.append((u, v, o, z, c))
     best = np.full(X.shape, -1e9, F); own, px, py, inn = np.zeros(X.shape, F), np.zeros(X.shape, F), np.zeros(X.shape, F), np.full(X.shape, -1e9, F)
     for (u, v, o, z, c) in S: s = np.where(c > 0, 1000 + z, c); m = s > best; best = np.where(m, s, best); own, px, py, inn = np.where(m, o, own), np.where(m, u, px), np.where(m, v, py), np.where(m, c, inn)
     near = inn.copy(); top = best - 1000
@@ -100,7 +101,7 @@ class Shells(Land):
 
     def __init__(self):
         Place.__init__(self, self.STAGE); self.name_ = self.STAGE; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); X, Y = self.X, self.Y; g = np.array([list(r) for r in self.map]); self.g = g; self.floor_t = np.isin(g, list("j;")); rock = self.area(self.at_("k%")); self.rock = rock; self.wall = rock | shifted(rock, 0, -8); self.floor = ~self.wall; self.stone[:] = True; self.rays[:] = 0; self.day[:] = 0
-        self.puffs, self.bath, self.stands, self.hot = [], [], [], np.zeros((self.H, self.W), F); self.ty, self.tx = np.mgrid[0:self.th, 0:self.tw]; f = lambda size, q: field(self.tx + 60.0, self.ty + 60.0, size, q).astype(F) - 0.5; self.deep_t = self.ty + 3.0 * f(5.5, 502) * 2 + 1.6 * f(2.4, 503); self.shell_t = np.where(g == "k", 0, np.where(g == "j", 0, 1)) + (self.deep_t > SHELLS[1]) + (self.deep_t > SHELLS[2]) if self.ALL is None else np.full(g.shape, self.ALL); self.own_, self.items = self.items, []; self.game = self.img.copy()
+        self.puffs, self.bath, self.stands, self.hot = [], [], [], np.zeros((self.H, self.W), F); self.ty, self.tx = np.mgrid[0:self.th, 0:self.tw]; f = lambda size, q: field(self.tx + 60.0, self.ty + 60.0, size, q).astype(F) - 0.5; self.deep_t = self.ty + 3.0 * f(5.5, 502) * 2 + 1.6 * f(2.4, 503); self.shell_t = np.where(g == "k", 0, np.where(g == "j", 0, 1)) + (self.deep_t > SHELLS[1]) + (self.deep_t > SHELLS[2]) if self.ALL is None else np.full(g.shape, self.ALL); self.shell_t = np.where((self.ALL is None) & (self.ty >= 40) & (self.shell_t == 1), 2, self.shell_t); self.own_, self.items = self.items, []; self.game = self.img.copy()
         big = lambda m: np.repeat(np.repeat(m, 16, 0), 16, 1)[:self.H, :self.W]
         # which rock a pixel is of: by its tile; a wall's top is drawn half a tile up, so it asks the tile it belongs to
         S = big(self.shell_t); up = np.vstack([S[8:], S[-8:]]); face = rock & ~shifted(rock, 0, -16); self.face = face; self.shell = np.where(self.floor | face, S, np.where(rock, up, up)); lum = self.game @ np.array([0.30, 0.59, 0.11], F); self.lum = lum
@@ -123,12 +124,79 @@ class Shells(Land):
     def walls(self):
         """The game's own wall in another stone: its shape and its light and shade are kept; on its face lies what the stone is like."""
         X, Y = self.X, self.Y; lum = self.lum; a = np.percentile(lum[self.wall & (lum > 12)], 2); b = np.percentile(lum[self.wall], 99.4); t = np.clip((lum - a) / (b - a), 0, 1); dark = np.clip(lum / max(a, 1), 0, 1)
-        # slate: leaves on edge, like books in a shelf that has sunk
-        m = self.wall & (self.shell == 2); lines = np.array([0, 3, 5, 9, 11, 14, 18, 20, 23, 27, 29, 32, 36, 38, 41, 45, 48]); y = Y + 2.4 * (field(X, Y * 0.5, 20, 851) - 0.5) * 2 + 1.0 * (field(X, Y, 7, 852) - 0.5) * 2; q = np.mod(y, 48); L = np.clip(np.searchsorted(lines, q, side="right") - 1, 0, 15); at = q - lines[L]; left = lines[L + 1] - q; row = L + 16 * np.floor(y / 48).astype(int); long = 9 + 14 * N.hash_(row, 3, 853); part = np.floor((X + 40 * N.hash_(row, 5, 854)) / long); own = N.hash_(row, part, 855); joint = np.mod(X + 40 * N.hash_(row, 5, 854), long) < 1.0
-        smooth_t = cv2.GaussianBlur(np.where(self.wall, t, 0).astype(F), (0, 0), 2.0) / np.maximum(cv2.GaussianBlur(self.wall.astype(F), (0, 0), 2.0), 0.2); w = 1.4 + 2.6 * smooth_t + 1.5 * (own - 0.5) + 1.25 * (at < 1.0) * (own > 0.35) - 1.35 * (left <= 1.0) * (own > 0.25) - 1.0 * joint; top = 6.0 * t; T = np.where(self.face, w, 0.35 * top + 0.65 * (0.6 + 5.0 * smooth_t) + 0.55 * (own - 0.5) + 0.45 * (at < 1.0)); self.img[m] = (N.tones(N.fine(WALLS["slate"]), 2 * np.clip(T, 0, 6)) * dark[..., None])[m]
+        m = self.wall & (self.shell == 2)
+        if m.any(): self.img[m] = (self.slate_(m) * dark[..., None])[m]
         # deeprock: the same stones as everywhere, but each is cut, and here and there a point in it catches the light
         m = self.wall & (self.shell == 3); own, other, soft, e, dx, dy, px, py = cells2(X, Y * 1.1, 9.0, 861); cut = np.where((X - px) * 0.8 + (Y * 1.1 - py) < -0.6, 0.75, np.where((X - px) - (Y * 1.1 - py) > 2.2, -0.55, 0.0)); T = 5.6 * t + np.where(self.face, 0.9 * cut + 0.8 * (own - 0.5), 0.35 * cut); self.img[m] = (N.tones(N.fine(WALLS["deeprock"]), 2 * np.clip(T, 0, 6)) * dark[..., None])[m]
         glint = m & (N.hash_(X, Y, 862) > 0.991) & (dark > 0.9) & (t > 0.22); self.img[glint] = np.array([236, 176, 186], F); g2 = m & shifted(glint, 1, 0) & ~glint; self.img[g2] = self.img[g2] * 0.5 + np.array([150, 90, 112], F) * 0.5
+
+    def slate_(self, m):
+        """The wall of slate: a stack of plates (`slatewall.py`), its front and its top; its edge, which takes the light where it looks up or to the left or lies over the front; and dark where two walls meet."""
+        X, Y = self.X, self.Y; s = S_.Slate(); T, K = np.zeros(X.shape, F), np.zeros(X.shape, int); f = m & self.face; T[f], K[f] = s.front(X[f], Y[f]); top = self.wall & ~self.face; d = cv2.distanceTransform(np.pad(top, 1, mode="edge").astype(np.uint8), cv2.DIST_L2, 5)[1:-1, 1:-1]; q = m & top & (d < 24)
+        T[q], K[q] = s.above(d[q], X[q], Y[q], lambda u, v: d[np.clip(np.round(v), 0, self.H - 1).astype(int), np.clip(np.round(u), 0, self.W - 1).astype(int)]); edge = lambda dy, dx: q & ~shifted(top, dx, dy); T = np.where(edge(-1, 0), T + 1.6, T); T = np.where(edge(1, 0) | edge(0, 1), T + 1.5, T); T = np.where(edge(0, -1), T - 0.6, T)
+        self.foot(s, m & self.face)
+        left, right = shifted(top, 1, 0) | shifted(top, 2, 0) | shifted(top, 3, 0), shifted(top, -1, 0) | shifted(top, -2, 0) | shifted(top, -3, 0); T = np.where(f & left, T - 0.9, np.where(f & right, T - 0.5, T)); return S_.paint(T, K)
+
+    def foot(self, s, face):
+        """What came off the wall and lies at its foot, one or two plates to a block and at some blocks none: broken aslant, a light upper edge, a dark side under it, and a little shade on the floor."""
+        for (tx, ty) in self.faces(2):
+            for i in range(2):
+                q = lambda k: float(N.hash_(tx * 2 + i, ty, 760 + k))
+                if q(1) > 0.56: continue
+                large = q(3) > 0.60; w, deep = (6 if large else 3) + int(4 * q(2)), 3 if large else 1; x, y = tx * 16 + int(14 * q(4)), ty * 16 + 15 + int(2.6 * q(5)); k = int(S_.stone_of(np.float32(q(6)))); tone = 4.3 + 1.1 * q(7); lean = 1 if q(8) < 0.5 else -1
+                for j in range(deep + 2):
+                    for u in range(-1, w + 2):
+                        a, b = x + u, y + j
+                        if not (0 <= a < self.W and 0 <= b < self.H) or not (self.floor[b, a] or (face[b, a] and j < 1)): continue
+                        e0, e1 = (deep - 1 - min(j, deep - 1)) * (lean > 0), w - 1 - (deep - 1 - min(j, deep - 1)) * (lean < 0); on = e0 <= u <= e1
+                        if j < deep and on: self.img[b, a] = S_.TONES[k][int(np.clip(round(tone + (1.5 if j == 0 or u == e0 else 0.0) - (0.6 if u == e1 else 0)), 0, 8))]
+                        elif j == deep and on: self.img[b, a] = S_.TONES[k][int(np.clip(round(tone - 2.4), 0, 8))]
+                        elif self.floor[b, a] and j >= 1 and (on or u == e1 + 1): self.img[b, a] *= 0.72
+
+    # ---- where a thing may stand
+    def settled(self, s, x, y, ok=None, reach=2, loose=2.0):
+        """
+        Where a thing stands, as in the game: on a tile of its own (or as many as its foot is broad), a pixel or two out of the middle, no two alike. (The owner, of things set down by the pixel: "looks a tad too dense up against wall", "few things extending over the wall".) Nothing of it reaches over a wall at its side or before it, only up in front of one behind it;
+        nothing stands where a wall before it would hide its foot; and what is high keeps the tile behind it free. The tile asked for, else the nearest that will do within `reach`; none, and it is left out.
+        """
+        if not hasattr(self, "taken"): self.taken, self.left_out = {}, []
+        if not hasattr(self, "feet"): self.feet = []
+        ys, xs = np.nonzero(s.on); left, right, low, up = int(xs.min()) - s.ox, int(xs.max()) - s.ox, int(ys.max()) - s.oy, s.oy - int(ys.min()); foot = ys >= ys.max() - 7; fl, fr = int(xs[foot].min()) - s.ox, int(xs[foot].max()) - s.ox; wide = max(1, int(np.ceil((fr - fl - 1.0) / 16.0))); tx0, ty0 = int((x - 8 * (wide - 1)) // 16), int((y - 1) // 16)
+        near = sorted(((a, b) for a in range(-reach, reach + 1) for b in range(-reach, reach + 1)), key=lambda q: (q[0] ** 2 + 1.3 * q[1] ** 2, q))
+        for (a, b) in near:
+            tx, ty = tx0 + a, ty0 + b; own = [(tx + i, ty) for i in range(wide)]
+            if any(not (0 < u < self.tw - 1 and 0 < v < self.th - 1) or not self.floor_t[v, u] or not self.floor_t[v + 1, u] or (u, v) in self.taken for u, v in own): continue
+            if up > 20 and (tx, ty - 1) in self.taken and self.taken[(tx, ty - 1)] < 99: continue
+            if self.taken.get((tx, ty + 1), 0) > 20: continue
+            cx = tx * 16 + 8 * wide - (fl + fr + 1) / 2 + loose * (h(tx, ty, 1011) - 0.5) * 2; cy = ty * 16 + 14 - max(0, low - 1) - (max(0, loose) * 1.5 * h(tx, ty, 1012) if up < 18 else (h(tx, ty, 1012) - 0.5) * 2); lo, hi = tx * 16, (tx + wide) * 16                                # how far it may reach to either side: as far as there is floor beside it
+            while lo > 0 and self.floor_t[ty, lo // 16 - 1] and lo > tx * 16 - 48: lo -= 16
+            while hi < self.W and self.floor_t[ty, hi // 16] and hi < (tx + wide) * 16 + 48: hi += 16
+            if right - left + 3 > hi - lo: continue
+            cx = min(max(cx, lo + 1 - left), hi - 2 - right)
+            if ok and not ok(cx, cy): continue
+            X0, Y0 = int(round(cx)), int(round(cy)); px, py = np.clip(xs - s.ox + X0, 0, self.W - 1), np.clip(ys - s.oy + Y0, 0, self.H - 1)                                               # and by the pixel: over no wall but one behind it, and no foot on another's
+            if (self.wall[py, px] & (~self.floor_t[ty, px // 16] | (py >= (ty + 1) * 16 - 8) & ~self.floor_t[ty + 1, px // 16])).any(): continue
+            base = (X0 + fl, X0 + fr, Y0 + low - 5, Y0 + low)
+            if any(base[0] <= q[1] and q[0] <= base[1] and base[2] <= q[3] and q[2] <= base[3] for q in self.feet): continue
+            self.feet.append(base)
+            for q in own: self.taken[q] = up
+            return cx, cy
+        self.left_out.append((round(x), round(y))); return None
+
+    def stand(self, s, x, y, wide=10, deep=8, glow=None, light=None, shade=True, ok=None, reach=2, free=False, loose=2.0):
+        """Sets a thing down on a tile of its own near a place; says where it came to stand."""
+        at = (x, y) if free else self.settled(s, x, y, ok, reach, loose)
+        if at: Land.stand(self, s, *at, wide, deep, glow, light, shade)
+        return at
+
+    def keep_free(self, x, y, w, d):
+        """The tiles something in the floor lies on, so that nothing stands on it."""
+        self.keep(*[(a, b) for a in range(int(x - w) // 16, int(x + w) // 16 + 1) for b in range(int(y - d) // 16, int(y + d) // 16 + 1)], up=5)
+
+    def keep(self, *tiles, up=99):
+        """Tiles that are to stay empty: where somebody stands, and the way through."""
+        if not hasattr(self, "taken"): self.taken, self.left_out = {}, []
+        for q in tiles: self.taken.setdefault(q, up)
 
     # ---- rimstone
     def pools(self, tiles, seed=871, size=22.0):
@@ -137,9 +205,10 @@ class Shells(Land):
         stone has grown on the floor along its edge, here and not there. In a larger one the water has laid down thin rims, just under its surface, that part it into pans; they lie on one lattice over the whole world, as basalt's columns do.
         """
         X, Y = self.X, self.Y; D = N.inside(tiles, X, Y, seed, 4.8, (4.8, 2.4)); D = np.where(cv2.morphologyEx((D > 0).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0, D, np.minimum(D, -0.5)); hole = (D > 0) & self.floor; base = self.img.copy()
-        b1 = hole & ~shifted(hole, 0, 1); b2 = hole & ~b1 & ~shifted(hole, 0, 2); b3 = hole & ~b1 & ~b2 & ~shifted(hole, 0, 3); b4 = hole & ~b1 & ~b2 & ~b3 & ~shifted(hole, 0, 4); side = hole & ~shifted(hole, 1, 0) & ~b1 & ~b2 & ~b3; water = hole & ~b1 & ~b2 & ~b3 & ~side
-        own, e, px, py = scales(X + 2.4 * (field(X, Y, 14, seed + 3) - 0.5) * 2, (Y + 2.4 * (field(X, Y, 14, seed + 4) - 0.5) * 2) * 1.12, size, seed + 5); depth = cv2.distanceTransform(water.astype(np.uint8), cv2.DIST_L2, 5) - 0.5; rim = water & (e < 0.9) & (depth > 2.2); near = np.minimum(depth, np.where(water, e, 0) + 0.8)
-        a = 4.3 - (2.9 + 1.3 * (own - 0.5)) * np.clip(near / 6.5, 0, 1) ** 0.8; self.img[water] = N.tones(C.POOL, a)[water]; self.img[rim] = N.tones(C.POOL, np.full(X.shape, 4.0))[rim] * 0.80 + np.array([190, 208, 178], F) * 0.20; under = shifted(rim, 0, 1) & water & ~rim; self.img[under] *= 0.84
+        b1 = hole & ~shifted(hole, 0, 1); b2 = hole & ~b1 & ~shifted(hole, 0, 2); b3 = hole & ~b1 & ~b2 & ~shifted(hole, 0, 3); b4 = hole & ~b1 & ~b2 & ~b3 & ~shifted(hole, 0, 4); side = hole & ~shifted(hole, 1, 0) & ~b1 & ~b2 & ~b3 & shifted(hole, 0, -4); side &= shifted(side, 0, 1) | shifted(side, 0, -1); water = hole & ~b1 & ~b2 & ~b3 & ~side
+        own, e, px, py = scales(X + 2.4 * (field(X, Y, 14, seed + 3) - 0.5) * 2, (Y + 2.4 * (field(X, Y, 14, seed + 4) - 0.5) * 2) * 1.12, size, seed + 5, crimp=0.0); depth = cv2.distanceTransform(water.astype(np.uint8), cv2.DIST_L2, 5) - 0.5; rim = water & (e < 0.75) & (depth > 1.6)
+        rim = (cv2.morphologyEx(rim.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0) & water; lone = cv2.connectedComponentsWithStats(rim.astype(np.uint8), connectivity=8); rim &= np.isin(lone[1], [i for i in range(1, lone[0]) if lone[2][i, cv2.CC_STAT_AREA] > 14]); near = np.minimum(depth, cv2.distanceTransform((~rim).astype(np.uint8), cv2.DIST_L2, 5) - 0.2)
+        a = 4.2 - (3.0 + 1.3 * (own - 0.5)) * np.clip(near / 4.8, 0, 1) ** 0.8; T_ = np.round(a); T_ = np.where(water, T_, 0); T_ = np.where(water & (cv2.blur(water.astype(F), (3, 3)) > 0.99), cv2.medianBlur(np.clip(T_, 0, 6).astype(np.uint8), 3), T_); self.img[water] = N.tones(C.POOL, T_)[water]; self.img[rim] = N.tones(C.POOL, np.full(X.shape, 4.0))[rim] * 0.72 + np.array([176, 200, 172], F) * 0.20; under = shifted(rim, 0, 1) & water & ~rim; self.img[under] *= 0.84
         r_ = A("#1c3034", "#294448", "#3a5a5c", "#567a78"); self.img[b1] = r_[3]; self.img[b2] = r_[1]; self.img[b3] = r_[0]; self.img[side] = r_[1]; self.img[b4 & water] = N.tones(C.POOL, np.full(X.shape, 1.0))[b4 & water] * 0.9
         skin = (D <= 0.2) & (D > -3.4 * N.smooth(0.42, 0.66, field(X, Y, 9, seed + 7)) - 0.9) & self.floor & ~hole & (field(X, Y, 11, seed + 8) > 0.36); self.img[skin] = N.tones(C.DRIP, 2.7 + 1.3 * (D[...] > -1.2) + 0.9 * (field(X, Y, 3, seed + 9) - 0.5))[skin]; lit = ~hole & self.floor & ~skin & (shifted(hole, 0, 1) | shifted(hole, 1, 0)); self.img[lit] = self.img[lit] * 1.22
         stain = (D <= -1) & (D > -13) & self.floor & ~skin & (N.hash_(X, Y, seed + 11) < 0.34 * np.clip(1 + D / 13, 0, 1) ** 1.5); self.img[stain] = self.img[stain] * 0.70 + np.array([150, 178, 160], F) * 0.30
@@ -201,6 +270,7 @@ class Shells(Land):
         """
         m_, x0, y0 = int(r + 7), int(x), int(y); q = (slice(max(0, y0 - m_), min(self.H, y0 + m_ + 1)), slice(max(0, x0 - m_), min(self.W, x0 + m_ + 1))); X, Y = self.X[q], self.Y[q]; hh, ww = X.shape; n = 4; yy, xx = np.mgrid[0:hh * n, 0:ww * n].astype(F); U, V_ = (xx + 0.5) / n + X[0, 0] - x, (yy + 0.5) / n + Y[0, 0] - y
         if r < 7.6: turns, ribs = min(turns, 1.9), 11
+        if not wall: self.keep_free(x, y, r - 2, r - 2)
         hand = 1 if h(seed, 1, 981) < 0.5 else -1; ph = 6.2832 * h(seed, 2, 981); b = np.log(grow) / 6.2832; end = 6.2832 * turns; fat = (1 - 1 / grow) / (1 + 1 / grow) * 1.02; a0 = r / (np.exp(b * end) * (1 + fat)); rr = np.hypot(U, V_); a = np.mod(np.arctan2(V_, U) * hand + ph, 6.2832); H = np.zeros(U.shape, F); TH, Q, best = np.zeros(U.shape, F), np.zeros(U.shape, F), np.full(U.shape, 9.0, F)
         for k in range(int(turns) + 1):
             th = a + 6.2832 * k; ok = th <= end; R = a0 * np.exp(b * th); T = fat * R; o = (rr - R) / T; m = ok & (np.abs(o) < np.abs(best)); best = np.where(m, o, best); TH = np.where(m, th, TH); Q = np.where(m, T, Q)
@@ -225,7 +295,7 @@ class Shells(Land):
 
     def print_(self, name, x, y, flip=False, tone=1.0):
         """What is pressed into a leaf of slate: its line lighter than the stone, and under it a line of shade."""
-        rows = PRINTS[name]; rows = [r[::-1] for r in rows] if flip else rows; h_, w = len(rows), max(len(r) for r in rows); on, hi = np.zeros((self.H, self.W), bool), np.zeros((self.H, self.W), bool)
+        self.keep_free(x, y, 6, 6); rows = PRINTS[name]; rows = [r[::-1] for r in rows] if flip else rows; h_, w = len(rows), max(len(r) for r in rows); on, hi = np.zeros((self.H, self.W), bool), np.zeros((self.H, self.W), bool)
         for j, r in enumerate(rows):
             for i, c in enumerate(r):
                 a, b = int(y) - h_ // 2 + j, int(x) - w // 2 + i
@@ -246,22 +316,18 @@ class Rimstone(Shells):
         if self.RARE: T_ &= ~((tx > 12) & (tx < 24) & (ty > 21) & (ty < 28))
         T_ = V.whole(T_ & self.floor_t & (self.shell_t == 1), 1) & self.floor_t; self.pools(T_); self.veined(901, 0.44); D = self.pan_D; drip = lambda q: C.drip(*q)
         put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] and D[int(y) - 2, int(x)] < -1 else None
-        for (q, x, y) in (((3, 5.0, 22, 4, 1.0, (5.0, 1.6, 3.4, 11)), 44, 220), ((7, 3.4, 8), 60, 226), ((0, 5.4, 20), 222, 230), ((1, 4.4, 13), 206, 238), ((2, 3.6, 9), 236, 238), ((8, 5.2, 18), 394, 372), ((9, 3.6, 9), 380, 380), ((5, 4.4, 12), 404, 384), ((4, 6.0, 12, 6, 1.0, None, 0.5), 50, 446), ((6, 4.6, 14), 64, 436), ((2, 3.4, 8), 40, 456), ((0, 5.0, 17), 306, 476), ((7, 3.4, 8), 292, 482), ((1, 4.6, 14), 318, 220), ((9, 3.6, 9), 332, 228), ((8, 4.8, 16), 168, 366), ((2, 3.6, 9), 182, 374), ((5, 4.6, 14), 150, 500), ((7, 3.4, 8), 136, 506), ((3, 4.4, 15), 262, 344)): put(drip(q), x, y, q[1] + 3, 7)
-        for (k, x, y) in ((1, 118, 216), (2, 132, 224), (0, 384, 238), (2, 214, 450), (0, 228, 458), (3, 414, 430), (0, 120, 446), (2, 108, 454), (3, 262, 318), (0, 60, 322)): s = C.nest(k, (6.2, 6.8, 5.0, 5.6)[k], (4, 6, 3, 1)[k]); put(s, x, y, 9, 8, (2.0, (0.62, 0.74, 0.70), 0.46))
-        # what grows: round leaves with a drop on each at the water's edge, by twos and threes, to its north and its sides and never before it, so that none seems to stand on it; and by handfuls, on the open floor and at the walls, low cups of coral that hold the water they caught
-        edge = lambda x, y: -12 < D[int(y), int(x)] < -5 and (D[max(0, int(y) - 24):int(y) - 3, max(0, int(x) - 7):int(x) + 8] < -2).all(); clear = lambda x, y: D[int(y), int(x)] < -9 and (D[max(0, int(y) - 14):int(y), max(0, int(x) - 7):int(x) + 8] < -2).all()
-        wall = lambda x, y: D[int(y), int(x)] < -14 and not self.floor[max(0, int(y) - 12), int(x)]
-        for i, (x, y) in enumerate(self.some(9, 9131, (1, 12, 27, 33), lambda x, y: (edge(x, y) or wall(x, y)) and not 136 < x < 182, 42)):
-            for k in range(1 + int(2.4 * h(i, 5, 913))):
-                u, w = x + (0, 11, -10)[k] + 3 * (h(i, k, 915) - 0.5), y + (0, 5, 4)[k]
-                if 0 <= u < self.W and self.floor[int(w), int(u)] and (edge(u, w) or D[int(w), int(u)] < -12) and not self.near(u, w, 3 if k == 0 else -2): s = C.dropleaf(i * 3 + k, 1.0 if k == 0 else 0.84, 4 if k == 0 else 3); self.stand(s, u, w, 7, 6, s.glow)
-        for i, (x, y) in enumerate(self.some(10, 9137, (1, 12, 27, 33), lambda x, y: clear(x, y) and not 136 < x < 182, 46)):      # (every other of them only leaves; the colour is the few flowers')
-            blooms = i % 2 == 0
-            for k in range(1 + int((2.2 if blooms else 2.8) * h(i, 6, 913))):
-                u, w = x + (0, 13, -11)[k] + 3 * (h(i, k, 916) - 0.5), y + (0, 7, 8)[k]
-                if 0 <= u < self.W and 0 <= w < self.H and self.floor[int(w), int(u)] and self.floor[int(w) - 7, int(u)] and clear(u, w) and not self.near(u, w, 3 if k == 0 else 0): s = C.cupleaf(i * 3 + k, 0.92 if k == 0 else 0.80, 6, C.CORAL if blooms else C.CUPLEAF); self.stand(s, u, w, 7, 6, s.glow, (1.5, (0.90, 0.74, 0.66), 0.28) if blooms else None)
+        dry = lambda x, y: (D[int(y) - 5:int(y) + 1, max(0, int(x) - 6):int(x) + 7] < -1.5).all(); self.keep((20, 24), (20, 25), *[(x, y) for x in (9, 10) for y in range(8, 14)], *[(x, y) for x in (18, 19) for y in range(29, 40)]); at = lambda s, tx, ty, light=None: self.stand(s, tx * 16 + 8, ty * 16 + 14, 7, 6, getattr(s, "glow", None), light, ok=dry, reach=0) or print("no room at", tx, ty)
+        # dripstone by twos and threes, a tall one and its small ones
+        for (q, x, y) in (((0, 5.0, 20), 1, 14), ((7, 3.4, 8), 2, 13), ((1, 4.4, 13), 12, 13), ((2, 3.6, 9), 13, 13), ((8, 5.0, 18), 24, 22), ((9, 3.6, 9), 23, 22), ((5, 4.2, 12), 9, 26), ((7, 3.4, 8), 10, 27), ((3, 5.0, 21), 12, 29), ((2, 3.4, 9), 11, 29), ((4, 5.4, 12, 6, 1.0, None, 0.5), 15, 21), ((6, 4.4, 13), 5, 33), ((9, 3.4, 8), 20, 20)): at(C.drip(*q), x, y)
+        # cups of pearls
+        for (k, x, y) in ((1, 7, 13), (2, 8, 12), (0, 24, 14), (0, 11, 25), (2, 12, 26), (3, 23, 27), (0, 8, 28)): s = C.nest(k, (6.0, 6.4, 5.0, 5.6)[k], (4, 5, 3, 1)[k]); at(s, x, y, (2.0, (0.62, 0.74, 0.70), 0.46))
+        # what grows: round leaves with a drop on each, by ones and twos, near the water and never before it; low rosettes of the same mint; and few flowers, which bring the colour
+        for (k, x, y) in ((0, 4, 12), (1, 10, 16), (2, 23, 17), (3, 14, 20), (4, 10, 21), (5, 13, 24), (6, 22, 25), (7, 7, 27), (8, 2, 27)): at(C.dropleaf(k, 0.82, 4 if k % 3 else 3), x, y)
+        for (k, x, y) in ((0, 2, 17), (1, 14, 18), (2, 19, 17), (3, 16, 23), (4, 21, 27), (5, 9, 31), (6, 1, 15), (7, 12, 19)): at(C.cupleaf(k * 3, 0.76, 6, C.CUPLEAF), x, y)
+        for (k, x, y) in ((0, 8, 15), (1, 20, 18), (2, 19, 22), (3, 14, 28), (4, 7, 32), (5, 15, 29)): at(C.cupleaf(k * 3 + 1, 0.80, 6, C.CORAL), x, y, (1.5, (0.90, 0.74, 0.66), 0.28))
         # and where those leaves came down on the water they float
-        for i, (x, y) in enumerate(self.some(9, 9133, (1, 12, 27, 33), lambda x, y: self.water[int(y), int(x)] and D[int(y), int(x)] > 10, 40)): s = C.floatleaf(i, 2 + int(2.2 * h(i, 1, 914)), h(i, 2, 914) < 0.6); self.stand(s, x, y, 3, 3, s.glow, None, False)
+        for (k, x, y) in ((0, 66, 244), (1, 206, 258), (2, 350, 236), (3, 192, 346), (4, 250, 408), (5, 68, 468), (6, 402, 418)):
+            if D[y, x] > 6: Land.stand(self, C.floatleaf(k, 2 + int(2.2 * h(k, 1, 914)), k in (1, 2, 5)), x, y, 3, 3, C.floatleaf(k, 2 + int(2.2 * h(k, 1, 914)), k in (1, 2, 5)).glow, None, False)
         self.fall = [(74, 256), (208, 268), (344, 232), (262, 408), (390, 416), (84, 468), (166, 512), (196, 344), (288, 422)]
         for i, (cx, cy, rx, ry) in enumerate(self.POOLS):
             if T_[min(self.th - 1, int(cy)), int(cx)]: self.light(cx * 16, cy * 16, 2.6 + 0.9 * rx, (0.36, 0.80, 0.80), 0.42)
@@ -283,6 +349,7 @@ class Slate(Shells):
 
     def __init__(self):
         super().__init__(); X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
+        self.keep((15, 43), (15, 42), *[(x, y) for x in (18, 19) for y in range(38, 45)], *[(x, y) for x in (8, 9) for y in range(63, 78)])
         for (name, x, y, f) in (("fern", 208, 716, 0), ("fish", 296, 806, 0), ("three", 92, 706, 0), ("coil", 372, 800, 0), ("leaf", 246, 768, 0), ("fern2", 150, 860, 1), ("fish", 90, 1000, 1), ("leaf", 192, 940, 1), ("coil", 52, 938, 0), ("fern", 330, 966, 1), ("three", 236, 858, 0), ("fern2", 398, 1000, 0), ("leaf", 322, 712, 0), ("fish", 146, 978, 0)): self.print_(name, x, y, f)
         bx, by = self.BIG; self.fossil(bx, by, 25, "bronze", 5, 0.30, 0.72, False, 2.9, 2.1, 30)
         for (k, x, y) in ((0, 226, 802), (4, 246, 810), (1, 206, 814), (2, 296, 734), (4, 316, 746), (0, 56, 716), (4, 76, 728), (1, 100, 742), (3, 172, 900), (0, 194, 908), (4, 156, 916), (0, 72, 964), (1, 52, 978), (4, 92, 982), (2, 372, 1006), (4, 394, 1012), (0, 312, 942), (4, 294, 952), (1, 186, 736), (4, 376, 826), (0, 140, 846), (3, 334, 1026)):
@@ -328,7 +395,7 @@ class Stonewood(Slate):
     def __init__(self):
         Shells.__init__(self); self.own_ = []; X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
         # the leaves that did come down lie in the slate, some as prints, some still bright
-        for i, (x, y) in enumerate(self.some(26, 991, (2, 5, 26, 20), lambda x, y: True, 22)): self.print_("leaf" if i % 3 else "fern2", x, y, i % 2, 0.9)
+        for i, (x, y) in enumerate(self.some(15, 991, (2, 5, 26, 20), lambda x, y: True, 34)): self.print_("leaf" if i % 3 else "fern2", x, y, i % 2, 0.9)
         self.shine = np.zeros((self.H, self.W), F)
         for (cx, cy) in ((118, 150), (300, 208), (206, 292), (70, 262)):
             for i in range(26):
@@ -337,17 +404,18 @@ class Stonewood(Slate):
                     for k, ch in enumerate(row):
                         if ch != "." and 0 <= y + j < self.H and 0 <= x + k < self.W and self.floor[y + j, x + k]: self.img[y + j, x + k] = r_[{"a": 3, "b": 2, "c": 1}[ch]]; self.shine[y + j, x + k] = 0.35
         for (k, x, y) in ((0, 340, 262), (4, 356, 270), (1, 52, 116), (2, 250, 110)): self.fossil(x, y, (9.4, 8.6, 9.8, 9.0, 7.2)[k], ("bronze", "chalk", "bronze", "chalk", "bronze")[k], x * 3 + y, 0.2, (0, 0, 0.8, 1.3, 0)[k])
-        for (q, x, y, r) in (((0, 7.4, 46, 1.0, 74), 112, 158, 5.6), ((1, 6.8, 40, 0.9, 60), 304, 216, 5.4), ((3, 7.0, 44, 0.95, 66), 208, 306, 5.6), ((5, 6.2, 36, 0.8, 44), 66, 268, 4.6)): s = C.stonetree(*q); self.stand(s, x, y, 15, 12, s.glow, (r, (0.50, 0.82, 0.86), 0.62)); self.light(x, y - 40, r, (0.66, 0.60, 0.92), 0.30)
-        for (q, x, y) in (((0, 8.0, 34), 196, 142), ((1, 8.6, 50, (0.06, 0), 6, 3), 356, 186), ((2, 8.0, 9, (0, 0), 6, 0), 150, 226), ((3, 6.4, 22, (-0.1, 0), 5, 1), 262, 170), ((4, 8.4, 30, (-0.05, 0), 5, 2), 128, 312), ((5, 7.4, 8, (0, 0), 6, 0), 288, 292), ((6, 7.0, 16, (0.08, 0), 5, 1), 58, 184), ((7, 6.6, 26, (0.04, 0), 5, 2), 382, 246)): self.stand(C.stonetrunk(*q), x, y, 13, 10)
-        for (q, x, y) in (((0, 6.4, 13, 0.62), 222, 224), ((1, 6.2, 12, 0.70), 238, 235), ((3, 6.0, 9, 0.66), 252, 246), ((4, 5.6, 12, 0.62), 266, 254), ((2, 6.6, 12, 2.4), 90, 218), ((6, 6.2, 9, 2.3), 80, 228), ((7, 5.6, 10, 1.1), 326, 308), ((8, 6.4, 13, 0.8), 170, 96)): self.stand(C.stonedrum(*q), x, y, 9, 8)
-        self.strew(lambda i: C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6)), [(216, 158), (228, 164), (170, 236), (182, 242), (328, 236), (342, 240), (148, 330), (100, 290), (240, 320), (254, 326), (60, 152), (74, 158), (374, 210), (278, 118), (40, 246), (394, 280)], 933, near=1)
-        for (x, y, k) in ((158, 186, 0), (322, 290, 1)):
+        self.keep((15, 13), (15, 14)); at = lambda s, tx, ty, light=None, w=9, d=7, reach=1: self.stand(s, tx * 16 + 8, ty * 16 + 14, w, d, getattr(s, "glow", None), light, reach=reach)
+        for (q, x, y, r) in (((0, 7.4, 46, 1.0, 74), 6, 9, 5.6), ((1, 6.8, 40, 0.9, 60), 20, 13, 5.4), ((3, 7.0, 42, 0.90, 62), 10, 18, 5.6), ((5, 6.2, 36, 0.8, 44), 3, 16, 4.6)): s = C.stonetree(*q); at(s, x, y, (r, (0.50, 0.82, 0.86), 0.56), 15, 12); self.light(x * 16 + 8, y * 16 - 26, r, (0.66, 0.60, 0.92), 0.26)
+        for (q, x, y) in (((0, 8.0, 34), 12, 7), ((1, 8.6, 50, (0.06, 0), 6, 3), 23, 11), ((2, 8.0, 9, (0, 0), 6, 0), 9, 12), ((3, 6.4, 22, (-0.1, 0), 5, 1), 16, 10), ((4, 8.4, 28, (-0.05, 0), 5, 2), 6, 18), ((5, 7.4, 8, (0, 0), 6, 0), 17, 17), ((6, 7.0, 16, (0.08, 0), 5, 1), 3, 10), ((7, 6.6, 26, (0.04, 0), 5, 2), 24, 15)): at(C.stonetrunk(*q), x, y, None, 13, 10)
+        for (q, x, y) in (((0, 6.2, 12, 0.35), 10, 13), ((1, 6.0, 12, 0.42), 11, 13), ((3, 5.9, 11, 0.38), 12, 13), ((4, 5.7, 12, 0.35), 13, 13), ((2, 6.6, 12, 2.4), 5, 13), ((7, 5.6, 10, 1.1), 20, 18), ((8, 6.4, 13, 0.8), 9, 6)): at(C.stonedrum(*q), x, y, None, 9, 8, 0 if y == 13 and x > 9 else 1)      # (one that fell from its stump to the east, and broke in four)
+        for i, (x, y) in enumerate(((14, 9), (13, 10), (4, 8), (17, 5), (22, 16), (18, 15), (17, 14), (5, 19), (14, 17), (25, 13))): at(C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6)), x, y)
+        for (x, y, k) in ((8, 10, 0), (22, 18, 1)):
             s = C.lampsnail(k); g = s.glow
-            if x > 280: s, g = flipped(s), flipped(g)
-            s.glow = g; put(s, x, y, 9, 6, (4.6, (0.98, 0.68, 0.34), 0.66))
+            if x > 17: s, g = flipped(s), flipped(g)
+            s.glow = g; at(s, x, y, (4.6, (0.98, 0.68, 0.34), 0.66))
 
-    def things(self, t): return [self.digging(276, 258, "West", 4, "bronze")]
-    def carried(self): return [(276, 250, 6.0, (0.78, 0.68, 0.56), 0.56)]
+    def things(self, t): return [self.digging(246, 224, "West", 5, "bronze")]
+    def carried(self): return [(246, 216, 6.0, (0.78, 0.68, 0.56), 0.56)]
     def air(self, v): motes(v, 60, 943, (30, 60, 420, 330), (110, 150, 168), 4.0, 8.0, 0.9)
 
 
@@ -365,6 +433,8 @@ class Deeprock(Shells):
 
     def __init__(self):
         super().__init__(); X, Y = self.X, self.Y; put = lambda s, x, y, w=9, d=7, light=None: self.stand(s, x, y, w, d, getattr(s, "glow", None), light) if self.floor[int(y), int(x)] and self.floor[int(y) - 6, int(x)] else None
+        if self.STAGE == "shells": self.keep((12, 82), (12, 81), *[(x, y) for x in (8, 9) for y in range(68, 78)])
+        else: self.keep((12, 12), (12, 13), *[(x, y) for x in (12, 13) for y in range(0, 7)])
         # flecks of gold in the floor, along the bands
         there = field(X, Y * 1.2, 34, 824) > 0.52; fleck = self.floor & (self.shell == 3) & there & (N.hash_(X, Y, 951) > 0.9966); self.img[fleck] = np.array([214, 160, 84], F); e = shifted(fleck, 1, 0) & ~fleck & (N.hash_(X, Y, 952) > 0.5) & self.floor; self.img[e] = np.array([156, 106, 66], F)
         for (sd, n, r, tall, wide, of, x, y) in self.GEMS: put(C.gems(sd, n, r, tall, wide, HUE[of][0]), x, y, wide + 3, 8, (3.2 if tall > 12 else 2.2, HUE[of][1], 0.46))
@@ -383,12 +453,18 @@ class Deeprock(Shells):
         s = C.gembug(HUE[of][0], f); g = s.glow; s, g = (flipped(s), flipped(g)) if f else (s, g); s.glow = g
         if self.floor[int(y), int(x)]: self.stand(s, x, y, 6, 4, g, (1.3, HUE[of][1], 0.26))
 
-    def mirrored(self, v, things=()):
-        """The floor is polished: what stands on it is seen in it, faint, and fainter the higher it stands."""
-        floor = (self.floor & (self.shell == 3))[v.q]
-        for (s, X, Y) in [(i[2], i[3], i[4]) for i in self.items] + [(th[1], th[2], th[3]) for th in things]:
+    def mirrored(self, v, things=(), strong=0.36, fades=30.0):
+        """
+        The floor is polished: what stands on it is seen in it (the owner: "softer and more blurred reflections"): clear only where it touches the floor, and the farther from that the fainter and the more it runs, most of all downward, as in stone that is smooth and no mirror. For the game: a picture of each thing made once, turned over and blurred, laid on the ground.
+        """
+        floor = (self.floor & (self.shell == 3))[v.q]; C_, A_ = np.zeros((v.H, v.W, 3), F), np.zeros((v.H, v.W), F); far = np.zeros((v.H, v.W), F)
+        for (s, X, Y) in sorted([(i[2], i[3], i[4]) for i in self.items] + [(th[1], th[2], th[3]) for th in things], key=lambda q: q[2]):
             if X - s.ox > v.x0 + v.W or X - s.ox + s.on.shape[1] < v.x0 or Y < v.y0 - 2 or Y - s.oy > v.y0 + v.H or not s.on.any(): continue
-            a, b = np.nonzero(s.on); low = a.max(); up = low - a; base = int(Y) + low - s.oy; A_, B = np.round(base + 1 + up * 0.86).astype(int) - v.y0, b - s.ox + int(X) - v.x0; ok = (A_ >= 0) & (A_ < v.H) & (B >= 0) & (B < v.W); A_, B, a, b, up = A_[ok], B[ok], a[ok], b[ok], up[ok]; ok = floor[A_, B]; A_, B, a, b, up = A_[ok], B[ok], a[ok], b[ok], up[ok]; z = (0.32 * np.clip(1 - up / 46.0, 0, 1))[:, None]; v.img[A_, B] = v.img[A_, B] * (1 - z) + s.rgb[a, b] * z
+            a, b = np.nonzero(s.on); low = a.max(); up = low - a; base = int(Y) + low - s.oy; R, B = np.round(base + 1 + up * 0.86).astype(int) - v.y0, b - s.ox + int(X) - v.x0; ok = (R >= 0) & (R < v.H) & (B >= 0) & (B < v.W); R, B, a, b, up = R[ok], B[ok], a[ok], b[ok], up[ok]; C_[R, B] = s.rgb[a, b]; A_[R, B] = np.clip(1 - up / fades, 0, 1) ** 1.3; far[R, B] = up
+        out, total = np.zeros_like(C_), np.zeros_like(A_)
+        for (lo, hi, sx, sy) in ((-1, 5, 0.7, 1.0), (4, 13, 1.3, 2.3), (12, 60, 2.1, 4.2)):                                        # near its foot, halfway, and far: each blurred more than the last, and they run into one another
+            w = A_ * np.clip(np.minimum(far - lo, hi - far) / 2.0, 0, 1) * (far >= 0); w2 = cv2.GaussianBlur(w, (0, 0), sigmaX=sx, sigmaY=sy); out += cv2.GaussianBlur(C_ * w[..., None], (0, 0), sigmaX=sx, sigmaY=sy); total += w2
+        z = np.clip(total, 0, 1) * strong * floor; c = out / np.maximum(total, 1e-4)[..., None]; v.img[:] = v.img * (1 - z[..., None]) + c * z[..., None]
 
     def paint(self, v): self.mirrored(v, self.things(v.t))
     def things(self, t): return [self.digging(196, 1320, "North", 4, "iron")]
@@ -408,7 +484,7 @@ class Stonegarden(Deeprock):
 
     def others(self, put):
         for (of, bed) in self.BEDS:
-            for i, (x, y) in enumerate(bed): s = C.stoneflower(i * 7 + int(x), 0.54 + 0.20 * h(i, x, 996), 5 + (h(i, y, 996) > 0.5), HUE[of][0]); put(s, x, y, 7, 6)
+            for i, (x, y) in enumerate(bed): s = C.stoneflower(i * 7 + int(x), 0.52 + 0.17 * h(i, x, 996), 5 + (h(i, y, 996) > 0.5), HUE[of][0]); self.stand(s, x, y, 7, 6, s.glow, None, reach=1, loose=4.0) if h(i, x, 999) > 0.12 else None
             cx, cy = np.mean(bed, 0); self.light(cx, cy - 4, 4.6, HUE[of][1], 0.44)
             for i in range(5):
                 a = 6.2832 * h(i, cx, 997); x, y = cx + np.cos(a) * 38 * h(i, cy, 998), cy + 4 + np.sin(a) * 22; 0 <= int(y) < self.H and 0 <= int(x) < self.W and not self.near(x, y, 1) and put(C.gems(60 + i, 3, 1.8, 5.5, 2.8, HUE[of][0]), x, y, 5, 4)
@@ -448,6 +524,6 @@ if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); which = sys.argv[2:] or ["bare"]
     for name in which:
         if name in PLACES:
-            p = PLACES[name](); p.still(); y0, n = p.SEEN; save(p.picture(0, y0 * 16, None, n * 16, p.T, p.things(p.T), p.carried(), p.AMBIENT, day=0.0, paint=getattr(p, "paint", None), air=p.air, bloom=0.35), os.path.join(out, name + ".png"), 3)
+            p = PLACES[name](); print(name, "left out:", getattr(p, "left_out", [])); p.still(); y0, n = p.SEEN; save(p.picture(0, y0 * 16, None, n * 16, p.T, p.things(p.T), p.carried(), p.AMBIENT, day=0.0, paint=getattr(p, "paint", None), air=p.air, bloom=0.35), os.path.join(out, name + ".png"), 3)
     if "bare" in which:
         p = Shells(); p.print_("fern", 230, 960); p.print_("fish", 150, 1000); p.print_("three", 280, 1010); p.print_("coil", 200, 1040); p.print_("leaf", 330, 930, True); p.print_("fern2", 120, 930); p.still(); im = np.clip(p.img, 0, 255).astype(np.uint8); Image.fromarray(im).save(os.path.join(out, "bare.png"))
