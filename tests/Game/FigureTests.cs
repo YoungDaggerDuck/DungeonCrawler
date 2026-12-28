@@ -126,7 +126,7 @@ public static class FigureTests
                     foreach ((ushort body, ushort legs) in new[] { (Items.None, Items.None), (Items.BlossomRobe, Items.BlossomSandals), (Items.MossTunic, Items.MossLeggings) })
                     {
                         Picture whole = parts.Whole(FigureLook.Wearing(head, body, legs), heading, pose, pose);
-                        Check.That(whole.Width is > 14 and < 40 && whole.Height is > 28 and < 50, $"In {Items.Of(head).Name} and {Items.Of(body).Name}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
+                        Check.That(whole.Width is > 11 and < 40 && whole.Height is > 23 and < 50, $"In {Items.Of(head).Name} and {Items.Of(body).Name}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
                         Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 4, "Its feet are at its foot, under its middle.");
                     }
         // Drinking, the mug is before the face; from behind nothing of a face is seen; and drawn back over the head, the hand is behind the hair.

@@ -31,7 +31,7 @@ STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam"
 HANDS = ("mitts", "skin", "gloves"); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "_mug", "_foam")                    # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines
 SHOD = ("boot", "straw", "ribbon", "hide", "fur")                                                                                    # legs and feet are sculpted as one: what of them is on the feet
 FAMILIES = ("legs", "body", "head", "back", "under"); GONE = 65535; BLUSH = "#f59a82"; LEVEL = 20                                                        # what is told of how near a pixel is: twice it, from so far behind
-LEGS_OF = lambda n: "Stance" if n.startswith("Blow") or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
+LEGS_OF = lambda n: "Stance" if n.startswith(("Blow", "Lift")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
 HOME = {}                                                                                                                            # the set each piece was sculpted in: the first that has it
 for family in FAMILIES:
     for name_, wears in E.SETS[family].items():
@@ -141,7 +141,7 @@ def write(raw):
              "// from their sculpture (tools/mockups/explorer.py), as the owner approved it on 24 December 2026. Never edited by hand: change the sculpture and run the script again.", "", "namespace Game.Art;", "", "public static class FigureDrawings", "{", "    /// <summary>What there is of each layer, by its name, in the order of FigureLayer; of hair every style in each of its forms.</summary>", "    public static readonly string[][] Names =", "    [", *names, "    ];", "",
              "    /// <summary>What of them is only a colour, by name: the first of each is their own.</summary>", *("    public static readonly string[] %s = [%s];" % (n, ", ".join('"%s"' % q for q in some)) for n, some in (("Skins", E.SKINS), ("Hairs", E.HAIRS), ("Eyes", E.EYES))), "",
              "    /// <summary>All of it, deflated and written in letters.</summary>", '    public static ReadOnlySpan<byte> Packed => "%s"u8;' % text, "}", ""]
-    open(os.path.join(ROOT, "src/Game.Client/Art/FigureDrawings.g.cs"), "w", newline="\n").write("\n".join(lines)); return len(text)
+    open(os.environ.get("INTO", os.path.join(ROOT, "src/Game.Client/Art/FigureDrawings.g.cs")), "w", newline="\n").write("\n".join(lines)); return len(text)
 
 
 if __name__ == "__main__":

@@ -56,24 +56,30 @@ public static class StrokeTests
             (string name, int dx, int dy) = ways[way];
             Hands h = InARoom(Items.CopperPick);
             h.PointAtTile(4 + 2 * dx, 4 + 2 * dy).For(0.3).Button();
-            double lasts = Items.Of(Items.CopperPick).Swing, leap = 0, down = 0, all = 0;
+            double lasts = Items.Of(Items.CopperPick).Swing, leap = 0, lifts = 0, before = 0, down = 0, all = 0;
             (double X, double Y)? was = null;
             h.AfterFrame = _ =>
             {
                 if (End(h) is not { } end) return;
                 all++;
-                if (was is { } before) leap = Math.Max(leap, Math.Sqrt((end.X - before.X) * (end.X - before.X) + (end.Y - before.Y) * (end.Y - before.Y)));
-                was = end;
                 // Toward what is struck: so far from the middle of the figure, which is some eleven pixels over its feet.
                 double toward = end.X * dx + (end.Y + 11) * dy;
+                if (was is { } from)
+                {
+                    double moved = Math.Sqrt((end.X - from.X) * (end.X - from.X) + (end.Y - from.Y) * (end.Y - from.Y));
+                    if (toward >= before) leap = Math.Max(leap, moved);
+                    else lifts = Math.Max(lifts, moved);
+                }
+                (was, before) = (end, toward);
                 if (toward > 12) down++;
                 reach[way] = Math.Max(reach[way], toward);
             };
             h.For(4 * lasts);
             Check.That(reach[way] > 14, $"To the {name} the pick reaches what it strikes ({reach[way]:0.0} pixels from the middle of whoever digs).");
             Check.That(down > 0.2 * all && down < 0.7 * all, $"To the {name} it is down for a part of each stroke and lifted for the rest ({down} of {all} frames).");
-            // (It falls in four frames. Gone once round and begun again it was thirty pixels away from one frame to the next.)
-            Check.That(leap < 20, $"To the {name} it never leaps from one place to another ({leap:0.0} pixels in a frame at the most).");
+            // It falls in four frames, and is lifted again in a dozen. (Gone once round and begun again it was thirty pixels away from one frame to the next, going back.)
+            Check.That(leap < 28, $"To the {name} it falls in a few frames and not in one ({leap:0.0} pixels in a frame at the most).");
+            Check.That(lifts < 14, $"To the {name} it is lifted again and never leaps back to where a stroke begins ({lifts:0.0} pixels in a frame at the most).");
             // Let go, it is soon put away, and hands are empty.
             h.Button(false).For(lasts);
             Check.That(End(h) == null, "Once one stops digging the pick is put away.");

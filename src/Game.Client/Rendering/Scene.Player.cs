@@ -40,7 +40,7 @@ public sealed partial class Scene
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
         double lasts = Math.Min(SwingLasts, held.Swing);
-        if (IsPick(held)) return PickAt(player.Heading, since / lasts, goesOn) is >= 0 and var at ? FigurePose.Blow + at : null;
+        if (IsPick(held)) return PickAt(player.Heading, since / lasts, goesOn) is not PutAway and var at ? FigurePose.Blow + at : null;
         if (since >= lasts) return null;
         double left = 1 - since / lasts;
         return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
@@ -53,14 +53,16 @@ public sealed partial class Scene
     // was turned the wrong way about: the owner, "something with the pickaxe swing animation looks off?")
     const double PickFalls = 0.17, PickStays = 0.36, PickLifted = 0.94, PickPutAway = 0.66;
 
-    /// <summary>At which place of a swing a pick is, so much of its time after it struck, whoever swings it facing a way; -1 once it is put away.</summary>
+    const int PutAway = int.MinValue;
+
+    /// <summary>At which place of a swing a pick is, so much of its time after it struck, whoever swings it facing a way: under 0 it is lifted higher than a swing begins (FigurePose.Lift); PutAway once it is.</summary>
     static int PickAt(Heading heading, double share, bool goesOn)
     {
-        // Where it is lifted to, and where it lands: before the one who strikes, whichever way that is (FigureArt.Way).
-        (int raised, int lands) = heading is Heading.East or Heading.West ? (2, 7) : (1, 6);
+        // Where it is lifted to, over the shoulder, and where it lands, before the one who strikes, whichever way that is (FigureArt.Way).
+        (int raised, int lands) = heading is Heading.East or Heading.West ? (1, 7) : (-1, 6);
         if (share < PickFalls) return raised + (int)Math.Round((lands - raised) * Math.Pow(share / PickFalls, 1.6));
         if (share < PickStays) return lands;
-        if (!goesOn) return share < PickPutAway ? lands - 1 : -1;
+        if (!goesOn) return share < PickPutAway ? lands - 1 : PutAway;
         double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
         return lands - 1 + (int)Math.Round((raised - lands + 1) * (up * up * (3 - 2 * up)));
     }
@@ -188,7 +190,7 @@ public sealed partial class Scene
             return;
         }
         int way = aimed ? (int)Math.Round((Math.Atan2(session.Input.AimY - player.Body.Y, session.Input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways
-            : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+            : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, -FigureArt.Lifts, FigureArt.Blows - 1));
         if (art.Tool(item, way, player.Heading == Heading.West && !aimed) is not { } tool) return;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;

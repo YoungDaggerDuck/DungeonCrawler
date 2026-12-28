@@ -45,6 +45,42 @@ TONES = dict(w="#fffaf4", p="#ffd6d8", d="#cf5a7c", y="#ffd45c", s="#e2ecff", b=
 SKINS = dict(fair=SKIN, rosy=ROSY, tan=TAN, brown=BROWN, dark=ramp("24141c 3f2426 5e3730 7c4d3e 9c6a52 c08e6e e2ba94")); HAIRS = dict(chestnut=CHESTNUT, ginger=GINGER, blond=BLOND, raven=RAVEN, silver=STONEHAIR, white=WHITE); EYES = {n: IRIS[n] for n in ("brown", *(n for n in IRIS if n != "brown"))}
 
 
+# How they are built (decision 0194; the owner, 28 December 2026: "redo character a tad slimmer and smaller"). They were sculpted at a size of 0.84, as broad as the bundle they are; every number below is still of that. size: how large they are made; big: their head, of that; wide, deep and thin: how broad
+# their body is, how thick from front to back, and how thick an arm or a leg; arms: how much higher their hands hang; goggles: how much higher those sit on their hair, but from behind. EXPLORER="size=0.84,wide=1" tries another.
+BUILD = dict(size=0.84, big=1.02, wide=1.0, deep=1.0, thin=1.0, arms=0.0, goggles=0.0)
+BUILD.update({k: float(v) for k, v in (q.split("=") for q in os.environ.get("EXPLORER", "").split(",") if q)})
+SCALE = BUILD["size"] / 0.84                                                                                                         # what is told in pixels from their feet, a hand's place in a swing, is told of the size they were sculpted at
+
+
+class Built(L.Sculpt):
+    """The same rounds, those of the body narrower, from front to back too, and a limb thinner; the head is as it is told."""
+    way = ""
+    def _slim(self): return self.part in ("legs", "body", "neck", "pack", "cloak")
+    def _to(self, q): return (q[0] * BUILD["wide"], q[1] * BUILD["deep"], q[2], *(v * BUILD["thin"] for v in q[3:]))
+    def _up(self, c): return (c[0], c[1], c[2] + BUILD["goggles"]) if self.part == "hat" and self.bare and self.way != "back" else c
+    def limb(self, a, b, of, **k): return super().limb(*((self._to(q) for q in (a, b)) if self._slim() else (a, b)), of, **k)
+    def bent(self, a, b, c, of, **k): return super().bent(*((self._to(q) for q in (a, b, c)) if self._slim() else (a, b, c)), of, **k)
+    def egg(self, c, r, of, **k):
+        if self._slim(): c, r = self._to(c), (r[0] * (BUILD["wide"] + BUILD["thin"]) / 2, r[1] * (BUILD["deep"] + BUILD["thin"]) / 2, r[2])
+        return super().egg(self._up(c), r, of, **k)
+    def ring(self, c, r, thick, of, **k):
+        if self._slim(): c, r, thick = self._to(c), r * BUILD["wide"], thick * BUILD["thin"]
+        return super().ring(self._up(c), r, thick, of, **k)
+    def box(self, c, r, of, **k):
+        if self._slim(): c, r = self._to(c), (r[0] * BUILD["wide"], r[1] * BUILD["deep"], r[2])
+        return super().box(c, r, of, **k)
+    def turned(self, c, profile, of, **k):
+        if self._slim(): c, profile = self._to(c), [(z, r * BUILD["wide"]) for z, r in profile]
+        return super().turned(c, profile, of, **k)
+
+
+class Explorer(L.One):
+    """Somebody from one side, built so."""
+    def __init__(self, way, head, bare, **k): super().__init__(way, head, size=BUILD["size"], big=BUILD["big"], **k); self.s = Built(); self.s.way, self.s.bare = way, bare
+    def sleeve(self, m, a, e, w, of, free=False, **k): up = BUILD["arms"]; return super().sleeve(m, a, (*e[:2], e[2] + up / 2, e[3]), (*w[:2], w[2] + up, w[3]), of, free, **k)
+    def wrist(self, m): f = super().wrist(m); f.at = f.at + self.body.A @ np.array([0, 0, BUILD["arms"] * self.body.big]); return f
+
+
 def stamp(o, at, rows, near=1.6):
     """Sets a small picture where a place of the world is seen, if nothing is before it."""
     for j, row in enumerate(rows): [o.marks.append(("at", np.asarray(at) + np.array([i - len(row) // 2, near, near * DEEP - (j - len(rows) // 2)]), None, None, TONES[c], None, None)) for i, c in enumerate(row) if c != "."]
@@ -52,7 +88,7 @@ def stamp(o, at, rows, near=1.6):
 
 def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", back=None):
     """The player from one side, doing something, in what they wear."""
-    o = One(way, (0, 1.4, 20.8), pose=pose, size=0.84, big=1.02, nod=-16, gait=(3.7, 2.6, 1.2, 4.0, 30.0)); s, b, h_, n_ = o.s, o.body, o.head, o.neck; sides = (-1, 1)
+    o = Explorer(way, (0, 1.4, 20.8), head in ("bare", "crown"), pose=pose, nod=-16, gait=(3.7, 2.6, 1.2, 4.0, 30.0)); s, b, h_, n_ = o.s, o.body, o.head, o.neck; sides = (-1, 1)
 
     s.part = "legs"
     if legs == "boots": boots(o, 3.1, 1.6, "boot", (2.9, 3.9, 2.5), "legs", 7.0, 2.8, 1.2)
@@ -176,7 +212,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
 
 # ---- What they are seen doing ----
 
-WAYS = ("front", "side", "west", "back"); STEPS, BLOWS = 8, 9
+WAYS = ("front", "side", "west", "back"); STEPS, BLOWS, LIFTS = 8, 9, 2                                                            # LIFTS: places before the first of a swing, for a pick, which is lifted higher
 
 
 def pointing(way, k):
@@ -187,6 +223,7 @@ def pointing(way, k):
 def reach(way, a):
     """Where the hand is, seen from their feet, when what is in it points that way, and how near us: round their shoulder, further off over the head than before the feet."""
     c, d = math.cos(a * math.pi / 8), math.sin(a * math.pi / 8)
+    if way == "front" and a in (11, 12): return {11: (-8.6, -20.5, -1.0), 12: (-5.6, -24.0, -3.0)}[a]                                 # a pick over the head: the hand goes up beside it
     if way in ("side", "west"): m = 1 if way == "side" else -1; return (m * 1.4 + c * 9.0, -13.4 + d * (11.0 if d < 0 else 6.4), 1.0 + 3.0 * d if c * m > 0.1 else -6.5)
     if way == "front": return (-2.4 + c * 10.0, -11.0 + d * (8.0 if d < 0 else 7.4), 4.0 + 5.0 * d)
     return (2.4 + c * 9.6, -14.0 + d * (11.5 if d < 0 else 6.0), -4.0 + 3.0 * d)
@@ -197,15 +234,16 @@ def hand(way): """The hand that uses: their right one from before and behind; fr
 
 def poses(way):
     """Everything they do, seen from one side: (name, what they do)."""
-    m, k = (-1 if way == "west" else 1), hand(way); side = way in ("side", "west"); out = [("Stand", {}), ("Shut", dict(eyes="shut"))]; to = lambda x, y, near: ("seen", (x, y, near))
+    m, k = (-1 if way == "west" else 1), hand(way); side = way in ("side", "west"); out = [("Stand", {}), ("Shut", dict(eyes="shut"))]; to = lambda x, y, near: ("seen", (x * SCALE, y * SCALE, near * SCALE))
     out += [("Walk%d" % n, dict(step=1 - n / STEPS, beat=n / STEPS)) for n in range(STEPS)]
-    for n in range(BLOWS):                                                                                                           # drawn back, thrown forward, and the weight goes with it
+    for n in range(-LIFTS, BLOWS):                                                                                                   # drawn back, thrown forward, and the weight goes with it
         u = n / (BLOWS - 1); x, y, near = reach(way, pointing(way, n)); swing = -1 + 2 * u; other = dict(hands={}) if not side else dict(hands={-k: to(m * (3.0 - 9.0 * u), -7.4 - 1.4 * u, 6.0)})
         other["hands"][k] = to(x, y, near); lean = dict(roll=m * 6.0 * swing) if side else dict(lean=(5.0 if way == "front" else -5.0) * swing, roll=3.0 * swing * (1 if way == "front" else -1))
-        out.append(("Blow%d" % n, dict(other, far=1.45, stance=1.9, nod=(-3.0 + 6.0 * u) if way != "back" else 0, beat=u * 0.5, **lean)))
+        out.append(("Blow%d" % n if n >= 0 else "Lift%d" % (n + LIFTS), dict(other, far=1.45, stance=1.9, nod=(-3.0 + 6.0 * u) if way != "back" else 0, beat=max(0.0, u * 0.5), **lean)))
     x, y, near = dict(side=(11.0, -12.0, 2.0), west=(-11.0, -12.0, 2.0), front=(-6.0, -6.0, 9.0), back=(7.0, -18.0, -8.0))[way]; out.append(("Out", dict(hands={k: to(x, y, near)}, far=1.2, roll=m * 1.5 if side else 0.0)))
     x2, y2, near2 = dict(side=(1.0, -12.0, 7.0), west=(-1.0, -12.0, 7.0), front=(3.4, -11.6, 8.0), back=(-3.0, -16.0, -6.0))[way]; out.append(("Draw", dict(hands={-k: to(x2, y2, near2), k: to(*dict(side=(11.4, -13.0, 1.0), west=(-11.4, -13.0, 1.0), front=(-4.0, -6.4, 9.0), back=(6.0, -18.6, -8.0))[way])}, far=1.35, roll=m * -2.0 if side else 0.0, stance=1.4)))
-    x, y, near = dict(side=(11.4, -15.0, 0.0), west=(-11.4, -15.0, 0.0), front=(-12.4, -15.6, 3.0), back=(12.4, -16.6, 0.0))[way]; bear = {k: to(x, y, near)}; out.append(("Bear", dict(hands=bear, far=1.2)))
+    # A torch is held close (the owner, 28 December 2026, of an arm stretched out with it: "it puts the arm far out of the tile and often messes up in front of and behind walls"): the hand before the shoulder, the flame beside the head.
+    x, y, near = dict(side=(8.8, -11.5, 0.0), west=(-8.8, -11.5, 0.0), front=(-8.4, -10.5, 4.0), back=(8.4, -11.5, 0.0))[way]; bear = {k: to(x, y, near)}; out.append(("Bear", dict(hands=bear, far=1.2)))
     out.append(("Cheer", dict(hands={-1: ("up", (-1.0, 1.0, 3.4)), 1: ("up", (1.0, 1.0, 3.4))}, far=1.4, mouth="open", eyes="smile", lift=0.8, nod=-5)))
     out += [("Sit", dict(sit=True)), ("SitShut", dict(sit=True, eyes="shut")), ("SitHold", dict(sit=True, holds={k: "mug"}, hands={k: "table"})), ("SitDrink", dict(sit=True, holds={k: "mug"}, hands={k: "mouth"}, eyes="shut", nod=-4))]
     return out

@@ -4,6 +4,17 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 26: copper, tin and bronze; walls with depth, and light with a direction
+
+- Ore lies in the rock's own blocks (decision 0187, the owner's choice): copper in the rock of every land, tin in rimstone, in veins that lean one way and end where they end, seen on the front of a block and on its top. And it has come up through the floors of caves in lumps of three sizes, one to four together; a great one leaves a smaller one, and so on. Copper is near where one begins in every world.
+- A furnace and an anvil, a tile each (decision 0189): bars of copper, tin and bronze. Nothing takes time to make. The copper pick is made of bars at the workbench, the bronze one at the anvil.
+- Every rock has one build (decision 0188): fronts of one height, six rows of top over each, the top always the lighter, black within, and each rock carved and painted anew in flat steps: stone, earth, mossy rock, rimstone, the rock of the ash land, basalt, the coast's; slate, deeprock, sandstone and marble in their own drawing, taller.
+- Light has a direction (decision 0190): a torch carried past a wall lights the sides of the stones that look to it. What stands in a cave is lit from that side too and throws a soft shade away from it. Torches are much smaller.
+- What one walks through stands on the very bottom of its tile, so whoever has their feet lower is always in front (decision 0191).
+- Grass, ferns, flowers and bushes give way to whoever walks through them and swing back; a tree shakes when it is struck; and a light wind with gusts goes over everything that lies open to the sky (decision 0192).
+- A pick comes down, stays a moment and is lifted again, in all four directions (decision 0193); to the west every tool pointed the wrong way.
+- Generation is version 260: worlds of milestone 25 are refused.
+
 ### Milestone 25: rock in layers, and the picks for it
 
 - Harder rock lies in the island in masses of every size, one layer inside the other: rimstone, slate, deeprock at the heart of the great ones (decisions 0180 and 0181). They are about a quarter to a third of the land; nothing is closed off by one, for the land's own rock and caves go round each. Meadows, groves and oases keep their room.
