@@ -106,10 +106,10 @@ public static partial class TerrainPainter
     {
         const int stride = BlockWidth;
         WallLook look = TerrainLooks.Wall(wall);
-        if (look.Rock != null) RockWall(a, tx, ty, look, faced, cell, stride);
+        if (look.Rock != null) RockWall(a, tx, ty, look, faced, cell, form, stride);
         else if (look.Slate != null)
         {
-            SlateWall(a, tx, ty, look, faced, cell, stride);
+            SlateWall(a, tx, ty, look, faced, cell, form, stride);
             if (faced && ObjectArt.InWall(wall, tx, ty) is { } shell) Pressed(shell, cell[(Look.TopRise * stride)..], stride);
         }
         else

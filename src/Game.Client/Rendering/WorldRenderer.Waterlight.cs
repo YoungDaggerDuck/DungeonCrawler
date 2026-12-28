@@ -38,7 +38,7 @@ public sealed partial class WorldRenderer
             {
                 stamp = new LightStamp();
                 // A fall's lies at the middle of its foot, on the ground before the rock it comes out of.
-                stamp.Make(world, fall > 0 ? x + fall / 2.0 : x + 0.5, y + 0.25, reach);
+                stamp.Make(world, fall > 0 ? x + fall / 2.0 : x + 0.5, y + 0.25, reach, soft: true);
                 waterStamps[(x, y)] = stamp;
                 StampsMade++;
             }

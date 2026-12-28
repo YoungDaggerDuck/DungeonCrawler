@@ -20,7 +20,7 @@ public static partial class TerrainPainter
         if (!Tiles.IsMarble(a.Ground(tx, ty)) || a.Wall(tx, ty - 1) is Tiles.None or Unknown || !a.IsFaced(tx, ty - 1) || TerrainLooks.Wall(a.Wall(tx, ty - 1)) is not { Rock: not null } wall) return;
         Span<uint> cell = stackalloc uint[BlockWidth * Look.BlockHigh];
         cell.Clear();
-        RockWall(a, tx, ty - 1, wall, true, cell, BlockWidth, frontAlone: true);
+        RockWall(a, tx, ty - 1, wall, true, cell, [], BlockWidth, frontAlone: true);
         for (int lx = 0; lx < TS; lx++)
         {
             int foot = Look.BlockHigh - 1;

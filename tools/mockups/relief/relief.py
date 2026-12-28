@@ -70,9 +70,13 @@ class Scene:
         L.set_kind.argtypes=[ctypes.c_int,ctypes.c_void_p]
         for k,v in ROCK.items():
             q_=v.get('q',[]); c_=v.get('cover',[]); ks_=KindS(v.get('gen',0),(ctypes.c_float*24)(*q_),1 if c_ else 0,(ctypes.c_float*16)(*c_)); L.set_kind(k,ctypes.byref(ks_))
+        s.mat=np.zeros((h,w),np.uint8); L.set_mat.argtypes=[ctypes.c_void_p]; L.set_mat(P(s.mat) if any('fams' in v for v in ROCK.values()) else None)
         L.shape(W,H,P(s.wall),M,R,F,P(s.back),P(s.top),fr,ms,cs,bs,ps,lu,bl,f_(rim),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
         for k_,v_ in ROCK.items():
             if "moss" in v_: L.moss(W,H,P(s.wall),M,F,P(s.top),ctypes.c_uint32(1<<k_),f_(v_["moss"][0]),f_(v_["moss"][1]),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
+        L.set_mat(None); s.dim=np.ones((h,w),F32); L.set_dim.argtypes=[ctypes.c_void_p]
+        for k_,v_ in ROCK.items():
+            if 'basalt' in v_: L.set_mat(P(s.mat)); L.set_dim(P(s.dim)); bq_=np.array(v_['basalt'],F32); L.basalt(W,H,P(s.wall),M,F,k_,P(bq_),P(s.top),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow)); L.set_mat(None); L.set_dim(None)
         if any('cover' in v for v in ROCK.values()): L.cover(W,H,P(s.wall),M,F,P(s.top),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
         if ore is not None: s.ore=np.ascontiguousarray(ore.astype(np.uint8)); (L.grooved if s.lodge==2 else L.lodged if s.lodge else L.metal)(*([W,H,P(s.wall),P(s.ore),M,R,F,P(s.top)]+([ms] if s.lodge==2 else [] if s.lodge else [P(s.back)])+[f_(much)]),P(s.part),P(s.kind),P(s.z),P(s.gx),P(s.gy),P(s.id),P(s.tone),P(s.vrow))
         f_m=(s.part==1)|(s.part==4)|(s.part==5); s.over=np.zeros((h,w),np.int32); s.before=np.full((h,w),99,F32)
@@ -122,11 +126,21 @@ class Scene:
         for kd,q in ROCK.items():
             on=(s.kind==kd)&(fr|(s.part==2)); tn=s.tone%4.0; t=np.clip((tn*3).astype(int),0,2); a=q["alb"][t]
             if "soil" in q: a=np.where(((s.tone>=4)&(s.tone<8))[...,None],q["soil"][t],a); a=np.where((s.tone>=8.5)[...,None],q["root"][0],a)
+            if 'fams' in q:
+                hf_=((s.id.astype(np.int64)*2654435761)%1000)/1000.0; fm_=np.where(s.part==2,np.select([hf_<0.68,hf_<0.86,hf_<0.96],[0,1,2],3),np.clip(s.mat.astype(int)-2,0,3))
+                for j_ in range(4): a=np.where((fm_==j_)[...,None],q['fams'][j_][t],a)
             a=np.where((s.id<0)[...,None],q["inn"][t],a); gap=(s.z<0.3)&on; c=a*rel[...,None]*r3; c=np.where(gap[...,None],a*q["gap"]*0.9,c); out[on]=c[on]
         if k.get('slabs'):
             flat_=(s.part==2)&(s.top>=1.3)&(s.id!=(1<<29))
             for kd,q in ROCK.items():
-                on=flat_&(s.kind==kd); t=np.clip(((s.tone%4.0)*3).astype(int),0,2); a=q.get('topalb',q['alb'])[t]*np.array([1.15,1.20,1.26],F32)*np.where(s.z<0.3,0.62,1.0)[...,None]; out[on]=a[on]
+                on=flat_&(s.kind==kd); t=np.clip(((s.tone%4.0)*3).astype(int),0,2); a=q.get('topalb',q['alb'])[t]
+                if 'fams' in q:
+                    hf_=((s.id.astype(np.int64)*2654435761)%1000)/1000.0; fm_=np.select([hf_<0.68,hf_<0.86,hf_<0.96],[0,1,2],3)
+                    for j_ in range(4): a=np.where((fm_==j_)[...,None],q['fams'][j_][t],a)
+                a=a*np.array([1.15,1.20,1.26],F32)*np.where(s.z<0.3,0.62,1.0)[...,None]; out[on]=a[on]
+        for kd,q in ROCK.items():
+            if 'flat' in q: on=(s.kind==kd)&(s.mat==1); out[on]=q['flat'][np.clip(np.round(s.tone).astype(int),0,len(q['flat'])-1)][on]
+        if s.dim.min()<1: out*=s.dim[...,None]
         cov_=np.zeros((h,w),bool)
         for kd,q in ROCK.items():
             on=(s.kind==kd)&(fr|(s.part==2)); t=np.clip(((s.tone%4.0)*3).astype(int),0,2)
@@ -165,7 +179,9 @@ class Scene:
                     for i_ in range(ww):
                         if (hh==2 and j_==0 and i_ in (0,ww-1) and r_.random()<0.6) or not fl[y_+j_,x_+i_]: continue
                         out[y_+j_,x_+i_]=s.floor[y_+j_,x_+i_]*0.62 if j_==hh else c_*(1.22 if j_==0 else 0.90)
-        Efl=np.where(fl[...,None],Et,Es); v=out*Efl/255; v=np.where(v>0.5,0.5+0.5*(1-np.exp(-(v-0.5)/0.5)),v) if k.get('knee',1) else np.minimum(v,1.0); return np.clip(v*255,0,255)
+        Efl=np.where(fl[...,None],Et,Es)
+        if k.get('paint') is not None: out=k['paint'].astype(F32)
+        v=out*Efl/255; v=np.where(v>0.5,0.5+0.5*(1-np.exp(-(v-0.5)/0.5)),v) if k.get('knee',1) else np.minimum(v,1.0); return np.clip(v*255,0,255)
 def big(im,S): return cv2.resize(im.astype(np.uint8),None,fx=S,fy=S,interpolation=cv2.INTER_NEAREST)
 def crop(im,box,M): x0,y0,x1,y1=box; return im[int(y0*T)+M:int(y1*T)+M,int(x0*T):int(x1*T)]
 def label(im,t,size=34): i=Image.fromarray(im); d=ImageDraw.Draw(i); d.text((14,10),t,fill=(240,234,222),font=ImageFont.truetype(FONT,size),stroke_width=4,stroke_fill=(16,14,22)); return np.asarray(i)

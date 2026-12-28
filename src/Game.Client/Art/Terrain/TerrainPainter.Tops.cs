@@ -75,7 +75,7 @@ public static partial class TerrainPainter
                 WallLook look = TerrainLooks.Wall(whose);
                 Rgba tone = (look.TopStuff ?? look.Stuff!).Own[Math.Clamp((int)(Of(stretch, side, 916) * 3), 0, 2)];
                 (ex, ey) = Eighth(MathF.Atan2(ey, ex));
-                bool overFront = faced && ey > 0.6f;
+                bool overFront = ey > 0.6f;
                 // Its brim falls off toward the side it shows; within that it lies flat, a slab at a time, each a little aslant, with a joint to the next.
                 if (into < 1.3f)
                 {

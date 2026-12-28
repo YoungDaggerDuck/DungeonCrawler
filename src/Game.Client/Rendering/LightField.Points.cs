@@ -1,0 +1,351 @@
+// The light in fine: four points to a tile each way, each with how much light comes to the floor there and the way it comes from (decision 0190). The hub is LightField.cs.
+//
+//   from lamps    what each stamp says of the point (LightStamp.Fine.cs): a shadow's edge lies where it lies and not at the tiles' sides
+//   beside that   the glimmer and the day, what bounces, and the day round an opening, which are worked out by the tile and run smoothly from one tile's middle to the next, but never through a wall
+//   in a wall     what is seen of a wall's top is lit by the floor beside it: from the open points nearest, a point at a time inward, six at the most (Spread). Two rooms with a wall between them each light their own side of it
+//
+// The way is a line along the floor toward the light, east and south; how long it is says how much of the light comes along the ground. Right under a torch there is none, between two torches they take from each other, and in a shadow, where all that comes has bounced, it is short. The day stands still in the sky, before what one looks
+// at and to its left.
+//
+// The numbers lie in rows of their own, red, green, blue, east and south, so that the wall's kernel reads eight at a time (ReliefLight.cs).
+
+using System.Numerics;
+using System.Runtime.InteropServices;
+using Engine;
+using Engine.Graphics;
+using Game.Art;
+using Game.Worlds;
+
+namespace Game.Rendering;
+
+public sealed partial class LightField
+{
+    /// <summary>How many points there are to a tile, each way.</summary>
+    public const int Fine = LightStamp.Fine;
+
+    /// <summary>How far into rock light is known, in points: farther than the top of any rock is seen.</summary>
+    public const int Spread = 6;
+
+    /// <summary>How much of the light beside it the top of a built wall takes all over, and of the light two tiles off where none is beside it.</summary>
+    public const float BuiltShare = 0.72f, BuiltDeep = 0.6f;
+
+    /// <summary>The way the day comes from.</summary>
+    public const float DayEast = -0.55f, DaySouth = 0.22f;
+
+    /// <summary>The size of the grid of points, and of the picture it is painted into.</summary>
+    public int FineWidth => Width * Fine;
+    public int FineHeight => Height * Fine;
+
+    float[] red = [], green = [], blue = [], east = [], south = [], lamps = [];
+
+    // Of each point: 0 while its light is not known, then in which round it was; Queued while it waits for its round, and Shut for the floor of a shut door, which gives none of its light away.
+    byte[] known = [];
+    const byte Queued = 253, Shut = 254;
+    int[] round = [], next = [];
+
+    public ReadOnlySpan<float> Red => red;
+    public ReadOnlySpan<float> Green => green;
+    public ReadOnlySpan<float> Blue => blue;
+    public ReadOnlySpan<float> East => east;
+    public ReadOnlySpan<float> South => south;
+
+    /// <summary>How light a colour is to the eye.</summary>
+    static float Bright(float r, float g, float b) => 0.30f * r + 0.59f * g + 0.11f * b;
+
+    /// <summary>How much of its own colour light keeps where there is more of it than can be shown: the rest of the way it goes to white, as a flame's heart does.</summary>
+    public const float Keeps = 0.65f;
+
+    // Light cannot be lighter than the stuff it falls on is. If each colour were cut off for itself, two torches would make yellow, and white where they meet.
+    static void Clipped(ref float r, ref float g, ref float b)
+    {
+        float most = Math.Max(r, Math.Max(g, b));
+        if (most <= 1) return;
+        float by = Keeps / most;
+        (r, g, b) = (Math.Min(r, 1) * (1 - Keeps) + r * by, Math.Min(g, 1) * (1 - Keeps) + g * by, Math.Min(b, 1) * (1 - Keeps) + b * by);
+    }
+
+    void BeginPoints()
+    {
+        int n = Width * Height * Fine * Fine;
+        if (red.Length < n)
+        {
+            (red, green, blue, east, south, lamps) = (new float[n], new float[n], new float[n], new float[n], new float[n], new float[n]);
+            known = new byte[n];
+            (round, next) = (new int[n], new int[n]);
+        }
+        foreach (float[] row in (ReadOnlySpan<float[]>)[red, green, blue, east, south, lamps]) Array.Clear(row, 0, n);
+        Array.Clear(known, 0, n);
+    }
+
+    // A stamp's points, over the field's tiles from (i0, j0) up to (i1, j1).
+    void AddFine(LightStamp stamp, float r, float g, float b, int i0, int i1, int j0, int j1)
+    {
+        float light = Bright(r, g, b);
+        int wide = FineWidth, its = stamp.Size * Fine, x0 = i0 * Fine, many = (i1 - i0) * Fine;
+        for (int y = j0 * Fine; y < j1 * Fine; y++)
+        {
+            int from = (y + (Y0 - stamp.Y0) * Fine) * its + x0 + (X0 - stamp.X0) * Fine, to = y * wide + x0;
+            ReadOnlySpan<float> near = stamp.Near.AsSpan(from, many);
+            More(red.AsSpan(to, many), near, r);
+            More(green.AsSpan(to, many), near, g);
+            More(blue.AsSpan(to, many), near, b);
+            More(lamps.AsSpan(to, many), near, light);
+            More(east.AsSpan(to, many), stamp.East.AsSpan(from, many), light);
+            More(south.AsSpan(to, many), stamp.South.AsSpan(from, many), light);
+        }
+    }
+
+    static void More(Span<float> to, ReadOnlySpan<float> from, float share)
+    {
+        int k = 0;
+        if (Vector.IsHardwareAccelerated)
+        {
+            Span<Vector<float>> into = MemoryMarshal.Cast<float, Vector<float>>(to);
+            ReadOnlySpan<Vector<float>> of = MemoryMarshal.Cast<float, Vector<float>>(from);
+            for (int v = 0; v < into.Length; v++) into[v] += of[v] * share;
+            k = into.Length * Vector<float>.Count;
+        }
+        for (; k < to.Length; k++) to[k] += from[k] * share;
+    }
+
+    // How much of the way from a tile's middle to the next one's the two points on that side of it lie.
+    static readonly float[] toNext = [2f / World.TS, 6f / World.TS];
+
+    void MakePoints()
+    {
+        int wide = FineWidth;
+        for (int j = 0; j < Height; j++)
+        {
+            for (int i = 0; i < Width; i++)
+            {
+                int at = j * Width + i;
+                if (wall[at]) continue;
+                byte mark = shut[at] ? Shut : (byte)1;
+                for (int q = 0; q < 4; q++)
+                {
+                    // Toward each open tile on this side; light does not come round a corner that walls close off on both sides.
+                    int sx = (q & 1) * 2 - 1, sy = (q >> 1) * 2 - 1;
+                    bool beside = Open(i + sx, j), above = Open(i, j + sy), across = (beside || above) && Open(i + sx, j + sy);
+                    int h = beside ? at + sx : at, v = above ? at + sy * Width : at, d = across ? at + sx + sy * Width : at;
+                    bool any = Any(own, 4, at, h, v, d), outside = Any(dayOut, 3, at, h, v, d);
+                    for (int b = 0; b < 2; b++)
+                    {
+                        int row = (j * Fine + (sy < 0 ? 1 - b : 2 + b)) * wide + i * Fine;
+                        for (int a = 0; a < 2; a++)
+                        {
+                            int p = row + (sx < 0 ? 1 - a : 2 + a);
+                            float wa = toNext[a], wb = toNext[b], w0 = (1 - wa) * (1 - wb), w1 = wa * (1 - wb), w2 = (1 - wa) * wb, w3 = wa * wb, r = red[p], g = green[p], l = blue[p], sun = 0;
+                            if (any)
+                            {
+                                r += w0 * own[at * 4] + w1 * own[h * 4] + w2 * own[v * 4] + w3 * own[d * 4];
+                                g += w0 * own[at * 4 + 1] + w1 * own[h * 4 + 1] + w2 * own[v * 4 + 1] + w3 * own[d * 4 + 1];
+                                l += w0 * own[at * 4 + 2] + w1 * own[h * 4 + 2] + w2 * own[v * 4 + 2] + w3 * own[d * 4 + 2];
+                                sun = w0 * own[at * 4 + 3] + w1 * own[h * 4 + 3] + w2 * own[v * 4 + 3] + w3 * own[d * 4 + 3];
+                            }
+                            Clipped(ref r, ref g, ref l);
+                            r = Math.Max(r, w0 * back[at * 3] + w1 * back[h * 3] + w2 * back[v * 3] + w3 * back[d * 3]);
+                            g = Math.Max(g, w0 * back[at * 3 + 1] + w1 * back[h * 3 + 1] + w2 * back[v * 3 + 1] + w3 * back[d * 3 + 1]);
+                            l = Math.Max(l, w0 * back[at * 3 + 2] + w1 * back[h * 3 + 2] + w2 * back[v * 3 + 2] + w3 * back[d * 3 + 2]);
+                            if (outside)
+                            {
+                                r = Math.Max(r, w0 * dayOut[at * 3] + w1 * dayOut[h * 3] + w2 * dayOut[v * 3] + w3 * dayOut[d * 3]);
+                                g = Math.Max(g, w0 * dayOut[at * 3 + 1] + w1 * dayOut[h * 3 + 1] + w2 * dayOut[v * 3 + 1] + w3 * dayOut[d * 3 + 1]);
+                                l = Math.Max(l, w0 * dayOut[at * 3 + 2] + w1 * dayOut[h * 3 + 2] + w2 * dayOut[v * 3 + 2] + w3 * dayOut[d * 3 + 2]);
+                            }
+                            float all = Math.Max(Bright(r, g, l), lamps[p] + sun);
+                            (red[p], green[p], blue[p], known[p]) = (r, g, l, mark);
+                            (east[p], south[p]) = all > 1e-4f ? ((east[p] + sun * DayEast) / all, (south[p] + sun * DaySouth) / all) : (0, 0);
+                        }
+                    }
+                }
+            }
+        }
+        IntoRock();
+        if (anyBuilt) LightBuilt();
+    }
+
+    // Whether any of four tiles has a number that is not 0 in a row of so many numbers a tile.
+    static bool Any(float[] of, int each, int a, int b, int c, int d) =>
+        of[a * each] + of[a * each + 1] + of[a * each + 2] + of[b * each] + of[b * each + 1] + of[b * each + 2] + of[c * each] + of[c * each + 1] + of[c * each + 2] + of[d * each] + of[d * each + 1] + of[d * each + 2] > 0;
+
+    // From the open points into the rock beside them: in each round those next to a known one, each the mean of all the known ones round it.
+    void IntoRock()
+    {
+        int wide = FineWidth, high = FineHeight, many = 0;
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                if (!wall[j * Width + i]) continue;
+                bool north = Open(i, j - 1), southward = Open(i, j + 1), west = Open(i - 1, j), eastward = Open(i + 1, j);
+                if (!north && !southward && !west && !eastward) continue;
+                for (int v = 0; v < Fine; v++)
+                    for (int u = 0; u < Fine; u++)
+                    {
+                        if (!(north && v == 0 || southward && v == Fine - 1 || west && u == 0 || eastward && u == Fine - 1)) continue;
+                        int p = (j * Fine + v) * wide + i * Fine + u;
+                        round[many++] = p;
+                        known[p] = Queued;
+                    }
+            }
+        for (byte turn = 2; turn < 2 + Spread && many > 0; turn++)
+        {
+            for (int k = 0; k < many; k++)
+            {
+                int p = round[k], x = p % wide, y = p / wide, count = 0;
+                float r = 0, g = 0, b = 0, e = 0, s = 0;
+                for (int dy = y > 0 ? -1 : 0; dy <= (y < high - 1 ? 1 : 0); dy++)
+                    for (int dx = x > 0 ? -1 : 0; dx <= (x < wide - 1 ? 1 : 0); dx++)
+                    {
+                        int o = p + dy * wide + dx;
+                        if (known[o] == 0 || known[o] >= turn) continue;
+                        count++;
+                        (r, g, b, e, s) = (r + red[o], g + green[o], b + blue[o], e + east[o], s + south[o]);
+                    }
+                if (count == 0) continue;
+                float share = 1f / count;
+                (red[p], green[p], blue[p], east[p], south[p]) = (r * share, g * share, b * share, e * share, s * share);
+            }
+            for (int k = 0; k < many; k++) known[round[k]] = turn;
+            int more = 0;
+            for (int k = 0; k < many; k++)
+            {
+                int p = round[k], x = p % wide, y = p / wide;
+                if (x > 0 && known[p - 1] == 0) known[next[more++] = p - 1] = Queued;
+                if (x < wide - 1 && known[p + 1] == 0) known[next[more++] = p + 1] = Queued;
+                if (y > 0 && known[p - wide] == 0) known[next[more++] = p - wide] = Queued;
+                if (y < high - 1 && known[p + wide] == 0) known[next[more++] = p + wide] = Queued;
+            }
+            (round, next, many) = (next, round, more);
+        }
+        for (int k = 0; k < many; k++) known[round[k]] = 0;
+    }
+
+    // The light on the top of a wall that is built (decision 0111). Rock's top is lit on the side its room is and black beyond; what is built is seen whole: all of its top takes BuiltShare of the brightest open tile beside it, so that a house lit from within keeps its corners in the dark, and one with no open tile beside
+    // it BuiltDeep of the brightest two tiles off, so that a thick wall is paved and not a hole. Each side keeps its own light where that is the brighter.
+    void LightBuilt()
+    {
+        for (int j = 0; j < Height; j++)
+        {
+            for (int i = 0; i < Width; i++)
+            {
+                if (!built[j * Width + i]) continue;
+                (float r, float g, float b) = Brightest(i, j, 1);
+                float share = BuiltShare;
+                if (r + g + b <= 0)
+                {
+                    (r, g, b) = Brightest(i, j, 2);
+                    share = BuiltDeep;
+                }
+                for (int v = 0; v < Fine; v++)
+                    for (int u = 0; u < Fine; u++)
+                    {
+                        int p = (j * Fine + v) * FineWidth + i * Fine + u;
+                        (red[p], green[p], blue[p]) = (Math.Max(red[p], r * share), Math.Max(green[p], g * share), Math.Max(blue[p], b * share));
+                    }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The light at a place given in tiles, between the four points round it: what something that stands there is tinted with. It is the same blend the ground's picture is drawn with, so a thing is lit as the ground under it is. In rock it is the light its top has. Outside the field it is dark.
+    /// </summary>
+    public Rgba FloorAt(double tileX, double tileY)
+    {
+        if (!Round(tileX, tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11)) return Rgba.Black;
+        return Colour(red[a] * w00 + red[b] * w10 + red[c] * w01 + red[d] * w11, green[a] * w00 + green[b] * w10 + green[c] * w01 + green[d] * w11, blue[a] * w00 + blue[b] * w10 + blue[c] * w01 + blue[d] * w11);
+    }
+
+    /// <summary>The way the light at a place comes from, east and south; its length how much of it comes along the ground, up to 1.</summary>
+    public (float East, float South) WayAt(double tileX, double tileY) =>
+        !Round(tileX, tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11) ? (0, 0)
+            : (east[a] * w00 + east[b] * w10 + east[c] * w01 + east[d] * w11, south[a] * w00 + south[b] * w10 + south[c] * w01 + south[d] * w11);
+
+    // The four points round a place, and the share of each.
+    bool Round(double tileX, double tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11)
+    {
+        double fx = (tileX - X0) * Fine - 0.5, fy = (tileY - Y0) * Fine - 0.5;
+        (a, b, c, d, w00, w10, w01, w11) = (0, 0, 0, 0, 0, 0, 0, 0);
+        if (fx < -0.5 || fy < -0.5 || fx > FineWidth - 0.5 || fy > FineHeight - 0.5) return false;
+        int x = Num.Clamp(Num.FloorToInt(fx), 0, FineWidth - 1), y = Num.Clamp(Num.FloorToInt(fy), 0, FineHeight - 1), x1 = Math.Min(x + 1, FineWidth - 1), y1 = Math.Min(y + 1, FineHeight - 1);
+        float tx = (float)Num.Clamp(fx - x, 0, 1), ty = (float)Num.Clamp(fy - y, 0, 1);
+        (a, b, c, d) = (y * FineWidth + x, y * FineWidth + x1, y1 * FineWidth + x, y1 * FineWidth + x1);
+        (w00, w10, w01, w11) = ((1 - tx) * (1 - ty), tx * (1 - ty), (1 - tx) * ty, tx * ty);
+        return true;
+    }
+
+    /// <summary>
+    /// The light at the foot of the front that the wall at a tile has, or whose top it lies behind, for the sixteen pixels along it: red, green, blue, and the way it comes from. False if there is no front there.
+    /// </summary>
+    internal bool Foot(int tx, int ty, Span<float> to)
+    {
+        int i = tx - X0, j = ty - Y0;
+        if (i < 0 || j < 0 || i >= Width || j >= Height) return false;
+        int row = j + 1 < Height && !wall[(j + 1) * Width + i] ? j + 1 : j + 2 < Height && !wall[(j + 2) * Width + i] ? j + 2 : -1;
+        if (row < 0) return false;
+        int first = row * Fine * FineWidth + i * Fine, second = first + FineWidth;
+        for (int lx = 0; lx < World.TS; lx++)
+        {
+            float at = Math.Clamp((lx + 0.5f) / LightStamp.FineStep - 0.5f, 0, Fine - 1);
+            int a = Math.Min((int)at, Fine - 2);
+            float t = at - a, w = (1 - t) / 2, w2 = t / 2;
+            float Of(float[] row) => (row[first + a] + row[second + a]) * w + (row[first + a + 1] + row[second + a + 1]) * w2;
+            (to[lx], to[World.TS + lx], to[2 * World.TS + lx], to[3 * World.TS + lx], to[4 * World.TS + lx]) = (Of(red), Of(green), Of(blue), Of(east), Of(south));
+        }
+        return true;
+    }
+
+    /// <summary>The light over a tile's sixteen pixels at one row of the ground, `y` counted in art pixels, as it is carried into rock: for the top of a wall.</summary>
+    internal void TopRow(int tx, int y, Span<float> to)
+    {
+        float down = Math.Clamp((y + 0.5f) / LightStamp.FineStep - 0.5f - Y0 * Fine, 0, FineHeight - 1);
+        int upper = (int)down, lower = Math.Min(upper + 1, FineHeight - 1), start = (tx - X0) * Fine;
+        float v = down - upper;
+        for (int lx = 0; lx < World.TS; lx++)
+        {
+            float at = Math.Clamp(start + (lx + 0.5f) / LightStamp.FineStep - 0.5f, 0, FineWidth - 1);
+            int a = (int)at, b = Math.Min(a + 1, FineWidth - 1);
+            float t = at - a, w00 = (1 - t) * (1 - v), w10 = t * (1 - v), w01 = (1 - t) * v, w11 = t * v;
+            int p = upper * FineWidth + a, q = upper * FineWidth + b, r = lower * FineWidth + a, s = lower * FineWidth + b;
+            to[lx] = red[p] * w00 + red[q] * w10 + red[r] * w01 + red[s] * w11;
+            to[World.TS + lx] = green[p] * w00 + green[q] * w10 + green[r] * w01 + green[s] * w11;
+            to[2 * World.TS + lx] = blue[p] * w00 + blue[q] * w10 + blue[r] * w01 + blue[s] * w11;
+            to[3 * World.TS + lx] = east[p] * w00 + east[q] * w10 + east[r] * w01 + east[s] * w11;
+            to[4 * World.TS + lx] = south[p] * w00 + south[q] * w10 + south[r] * w01 + south[s] * w11;
+        }
+    }
+
+    /// <summary>
+    /// The light the screen shows at a place given in tiles: the floor's where floor shows; where a wall's front stands, that on the floor at its foot; and where the top of a wall is drawn, half a tile up the screen, the light that top has, or, over a front, that at the front's foot (decisions 0021 and 0190). For tests, and for what
+    /// is drawn flat over the world. How light a pixel of rock then is goes by the way it faces too (ReliefLight.cs).
+    /// </summary>
+    public Rgba ShownAt(double tileX, double tileY)
+    {
+        int i = Num.FloorToInt(tileX) - X0, j = Num.FloorToInt(tileY) - Y0, below = Num.FloorToInt(tileY + Up) - Y0;
+        if (i < 0 || j < 0 || i >= Width || j >= Height) return Rgba.Black;
+        if (Faced(i, j)) return FootOf(tileX, j + 1);
+        if (below >= Height || !wall[below * Width + i]) return FloorAt(tileX, tileY);
+        return Faced(i, below) && !built[below * Width + i] ? FootOf(tileX, below + 1) : FloorAt(tileX, tileY + Up);
+    }
+
+    // How far up the screen from its place on the ground a wall's top is drawn, in tiles.
+    const double Up = Look.TopRise / (double)World.TS;
+
+    /// <summary>How far under a front's foot its light is taken from, in tiles: between the first two rows of points of the floor before it.</summary>
+    public const double AtFoot = 4.0 / World.TS;
+
+    // The light at the foot of a front whose floor begins with row `row` of the field; from the floor of its own tile alone.
+    Rgba FootOf(double tileX, int row)
+    {
+        double least = Math.Floor(tileX) + 0.5 / Fine;
+        return FloorAt(Math.Clamp(tileX, least, least + 1 - 1.0 / Fine), row + Y0 + AtFoot);
+    }
+
+    /// <summary>Paints the light on the ground into a picture, a pixel to a point. The picture must be FineWidth by FineHeight.</summary>
+    public void PaintPicture(PixelCanvas picture)
+    {
+        Span<uint> pixels = picture.Edit();
+        int n = FineWidth * FineHeight;
+        for (int i = 0; i < n; i++)
+            pixels[i] = (uint)(Math.Min(1f, red[i]) * 255f + 0.5f) | (uint)(Math.Min(1f, green[i]) * 255f + 0.5f) << 8 | (uint)(Math.Min(1f, blue[i]) * 255f + 0.5f) << 16 | 0xFF000000;
+    }
+}

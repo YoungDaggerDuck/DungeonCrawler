@@ -38,6 +38,7 @@ public static class ChunkBaker
             baked.SetGlows(AnyEmbers(world, x0, y0));
             TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.GroundGlow : null);
             TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.WallGlow : null, baked.WallRelief);
+            baked.SeeWhatShows(dx0, dy0, dx1, last);
             if (last < dy1)
             {
                 baked.MarkPaintedDownTo(last);

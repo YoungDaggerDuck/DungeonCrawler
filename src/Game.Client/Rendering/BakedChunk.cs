@@ -45,6 +45,28 @@ public sealed class BakedChunk
     /// <summary>The walls' relief, laid out as their picture is: which way each pixel faces, and how much of the light gets to it (Relief.cs, decision 0190). The light asks it (ReliefLight.cs).</summary>
     public ReliefCanvas WallRelief { get; } = new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
 
+    /// <summary>For each tile of the chunk, in reading order, down to which row its wall's picture has anything in it that is not black: 0 for none, and for what lies deep in rock. The light looks no farther.</summary>
+    public byte[] WallShows { get; } = new byte[Chunk.Size * Chunk.Size];
+
+    /// <summary>Works out WallShows for a rectangle of tiles that has been painted, counted within the chunk.</summary>
+    public void SeeWhatShows(int x0, int y0, int x1, int y1)
+    {
+        ReadOnlySpan<uint> pixels = Walls.Pixels;
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++)
+            {
+                int rows = 0;
+                for (int v = TerrainPainter.BlockHeight - 1; v >= 0 && rows == 0; v--)
+                    foreach (uint pixel in pixels.Slice((y * TerrainPainter.BlockHeight + v) * Walls.Width + x * TerrainPainter.BlockWidth, TerrainPainter.BlockWidth))
+                    {
+                        if (pixel is 0 or 0xFF000000) continue;
+                        rows = v + 1;
+                        break;
+                    }
+                WallShows[y * Chunk.Size + x] = (byte)rows;
+            }
+    }
+
     /// <summary>A copy of the walls' picture as it is in plain light: for whoever has none to lay on it (Overview.cs).</summary>
     public PixelCanvas WallsInPlainLight()
     {

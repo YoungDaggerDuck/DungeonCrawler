@@ -29,6 +29,15 @@ public sealed partial class RockSheet
 
     static double Lit(double wayX, double wayY) => -(0.6 * wayX + 0.8 * wayY);
 
+    // The way a place of a piece faces: aslant as the piece lies, by two numbers of its own, `lies` at the most; and within `broad` pixels of its edge down toward the next piece, `falls` at the most.
+    static (double East, double South) Faces(in Piece p, double lies, double broad, double falls, double wayX, double wayY, double edge)
+    {
+        double down = edge < broad ? falls * (1 - edge / broad) : 0;
+        return (2 * lies * (Piece.Number(p.Own, 11) - 0.5) + down * wayX, 1.4 * lies * (Piece.Number(p.Own, 12) - 0.5) + down * wayY);
+    }
+
+    static sbyte Part(double way) => (sbyte)Math.Clamp((int)Math.Round(way * 100), -100, 100);
+
     static Told[] Each(Func<int, int, Told> told)
     {
         var sheet = new Told[Across * Across];
@@ -42,23 +51,33 @@ public sealed partial class RockSheet
     Told[] PaintCracked()
     {
         Weave w = Woven;
-        PieceField great = PieceField.Upright(w, 101, 27, 0.95, 1.08), small = PieceField.Upright(w, 121, 9, 0.9);
+        PieceField great = PieceField.Upright(w, 101, 27, 0.95, 1.08), small = PieceField.Upright(w, 121, 9, 0.9), hewn = PieceField.Upright(w, 141, 12, 0.95, 1.25);
         return Each((x, y) =>
         {
             (double gx, double gy) = Moved(x, y, 3.0, 106);
             Piece p = great.At(gx, gy);
             bool open = p.Pair() < 0.86;
-            double near = 1 - Math.Clamp(p.Edge / (3 + 7 * w.Field(x, y, 19, 117)), 0, 1), t = 0.55 * (p.Own - 0.5) + 0.35 * w.Bit(x, y, 18, 112), own = p.Own, along = p.U;
+            double near = 1 - Math.Clamp(p.Edge / (3 + 7 * w.Field(x, y, 19, 117)), 0, 1), t = 0.55 * (p.Own - 0.5) + 0.35 * w.Bit(x, y, 18, 112), own = p.Own, along = p.U, splitE = 0, splitS = 0;
             if (near > 0.02 && open && w.Field(x, y, 21, 118) > 0.46)
             {
                 (double sx, double sy) = Moved(x, y, 1.0, 126);
                 Piece s = small.At(sx, sy);
                 t = Seam(t + 1.5 * (s.Own - 0.5), s.Edge, Lit(s.DirX, s.DirY), s.Pair() < 0.80, 1.7, 0.85, 0.6);
                 (own, along) = (s.Own, s.U);
+                (splitE, splitS) = Faces(s, 0.42, 1.6, 0.4, s.DirX, s.DirY, s.Edge);
+            }
+            else
+            {
+                // A great plate is not smooth: it broke along flats, each a little aslant, with no line between them.
+                (double hx, double hy) = Moved(x, y, 1.4, 146);
+                Piece h = hewn.At(hx, hy);
+                t += 0.9 * (Piece.Number(h.Own, 2) - 0.5) + (h.Edge < 0.7 && Lit(h.DirX, h.DirY) > 0.35 && h.Pair() < 0.5 ? 0.5 : 0);
+                (splitE, splitS) = Faces(h, 0.34, 1, 0, 0, 0, 9);
             }
             t = Seam(t, p.Edge, Lit(p.DirX, p.DirY), open, 1.85);
             double k = Piece.Number(p.Own, 1);
-            return new Told((float)t, (byte)(k < 0.55 ? 0 : k < 0.82 ? 1 : 2), (float)own, p.Edge < 0.72 && open, (float)along);
+            (double e, double s2) = Faces(p, 0.20, 3.4, open ? 0.62 : 0.25, p.DirX, p.DirY, p.Edge);
+            return new Told((float)t, (byte)(k < 0.55 ? 0 : k < 0.82 ? 1 : 2), (float)own, p.Edge < 0.72 && open, (float)along, Part(e + splitE), Part(s2 + splitS));
         });
     }
 
@@ -98,7 +117,10 @@ public sealed partial class RockSheet
             bool open = p.Pair() < 0.62;
             t = Seam(t, p.Edge, Lit(p.DirX, p.DirY), open, crack, lip, 0.66);
             double q = Engine.Hash.Hash2(band, 7, Salt + 215);
-            return new Told((float)t, (byte)(q < 0.40 ? 0 : q < 0.74 ? 1 : 2), (float)p.Own, p.Edge < 0.66 && open, (float)p.U);
+            // Each band is a layer that wind has rounded: its upper side looks up, its lower down.
+            double bent = 0.34 * Math.Cos(2 * Math.PI * a / broad);
+            (double e, double s) = Faces(p, 0.16, 2.6, open ? 0.55 : 0.2, p.DirX, p.DirY, p.Edge);
+            return new Told((float)t, (byte)(q < 0.40 ? 0 : q < 0.74 ? 1 : 2), (float)p.Own, p.Edge < 0.66 && open, (float)p.U, Part(e - bent * sx / steep), Part(s - bent * sy / steep));
         });
     }
 
@@ -118,7 +140,8 @@ public sealed partial class RockSheet
             if (edge > 1.0) t += (LightVeins ? 1 : -1) * dark[veins[y * Across + x]];
             if (edge < 0.95 && lit > 0.10) t = p.Pair() < 0.72 ? 2.7 : Math.Max(t, 0) + 1.0;
             else if (edge < 0.95 && lit < -0.10) t -= 1.15;
-            return new Told((float)t, (byte)(Piece.Number(p.Own, 6) < 0.66 ? 0 : 1), (float)p.Own, false, (float)p.U);
+            (double e, double s) = Faces(p, 0.44, 1.2, 0.35, wayX, wayY, edge);
+            return new Told((float)t, (byte)(Piece.Number(p.Own, 6) < 0.66 ? 0 : 1), (float)p.Own, false, (float)p.U, Part(e), Part(s));
         });
     }
 }

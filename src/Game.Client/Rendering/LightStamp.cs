@@ -37,7 +37,8 @@ public sealed partial class LightStamp
     bool[] walls = [], stops = [];
 
     /// <summary>Works the stamp out for a source at a place, in tiles (a tile's middle is at .5), with a reach in tiles.</summary>
-    public void Make(World world, double sourceX, double sourceY, double reach)
+    /// <param name="soft">True for what is no flame but glows all over, a patch of water or of ember: its light is worked out from its middle alone.</param>
+    public void Make(World world, double sourceX, double sourceY, double reach, bool soft = false)
     {
         Reach = reach;
         int r = (int)Math.Ceiling(reach);
@@ -87,7 +88,7 @@ public sealed partial class LightStamp
                 Share[j * Size + i] = (float)(f * clear / 4.0);
             }
         }
-        MakeFine(lx * World.TS, ly * World.TS, reach * World.TS);
+        MakeFine(lx * World.TS, ly * World.TS, reach * World.TS, soft);
     }
 
     // Walks the grid along a line from the source to a point inside the tile (tx, ty). True if no wall is

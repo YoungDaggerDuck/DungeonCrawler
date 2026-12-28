@@ -180,6 +180,9 @@ public sealed partial class WorldRenderer : IDisposable
     /// <summary>Rows of walls drawn in the last frame: one piece for each row of a chunk's tiles that holds a wall.</summary>
     public int WallRowsDrawn { get; private set; }
 
+    /// <summary>Tiles of wall that were lit pixel by pixel in the last frame (ReliefLight.cs).</summary>
+    public int WallTilesLit => relief.Tiles;
+
     /// <summary>How many baked chunks are kept.</summary>
     public int ChunksKept => baked.Count;
 
@@ -484,9 +487,9 @@ public sealed partial class WorldRenderer : IDisposable
         DrawOreStars(view, clock); // (WorldRenderer.Ores.cs)
 
         // Pass 4, the light: one picture, made as the screen shows the world, multiplied over all of the above.
+        LayLight(view);
         if (Lit)
         {
-            LayLight(view);
             DrawPoolLight(view);
             DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
@@ -862,19 +865,13 @@ public sealed partial class WorldRenderer : IDisposable
     public const int HaloRadius = ObjectArt.FlameHaloRadius;
     public static readonly Rgba HaloColour = ObjectArt.FlameHaloColour;
 
-    // Keeps the grain: the light picture, four pixels to a tile, is drawn smoothed into a canvas of one dot to
-    // an art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling
-    // and Multiply, so light and shade step in whole art pixels, like everything they fall on.
+    readonly ReliefLight relief = new();
+
+    // The light on the ground and on the walls, multiplied over them. It keeps the grain: the picture of the field's points, four to a tile each way, is drawn smoothed into a canvas of one dot to an art pixel, the size of the view; over it, dot for dot, the light on the walls (ReliefLight.cs). That canvas is then drawn over the world at x S with
+    // point sampling and Multiply, so light and shade step in whole art pixels, like everything they fall on. Where there is no light at all (Lit is off) the ground is as it is painted, and the walls are in plain light: what they are painted with is not what they look like (Relief.Gain).
     void LayLight(in View view)
     {
         int s = view.S;
-        if (!lightPictures.TryGetValue((light.FineWidth, light.FineHeight), out PixelCanvas? lightPicture))
-        {
-            if (lightPictures.Count >= 8) lightPictures.Clear();
-            lightPictures[(light.FineWidth, light.FineHeight)] = lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
-        }
-        light.PaintPicture(lightPicture);
-
         int artLeft = Num.FloorDiv(view.CamX, s), artTop = Num.FloorDiv(view.CamY, s);
         int artWide = (view.Width + s - 1) / s + 1, artHigh = (view.Height + s - 1) / s + 1;
         if (lightCanvas == null || lightCanvas.Width != artWide || lightCanvas.Height != artHigh)
@@ -882,14 +879,27 @@ public sealed partial class WorldRenderer : IDisposable
             lightCanvas?.Dispose();
             lightCanvas = new GpuCanvas(renderer, artWide, artHigh);
         }
+        PixelCanvas walls = relief.Paint(Lit ? light : null, seen, artLeft, artTop, artWide, artHigh);
 
         renderer.PushTarget(lightCanvas);
         lightCanvas.ResetState();
         renderer.Blend = BlendMode.Copy;
-        renderer.Smooth = true;
-        // A pixel of the picture is a quarter of a tile, so its middle falls on the tile's quarter point, and
-        // the blend runs from one quarter point to the next.
-        renderer.DrawImage(lightPicture, light.X0 * TS - artLeft, light.Y0 * TS - artTop, light.Width * TS, light.Height * TS);
+        if (Lit)
+        {
+            if (!lightPictures.TryGetValue((light.FineWidth, light.FineHeight), out PixelCanvas? lightPicture))
+            {
+                if (lightPictures.Count >= 8) lightPictures.Clear();
+                lightPictures[(light.FineWidth, light.FineHeight)] = lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
+            }
+            light.PaintPicture(lightPicture);
+            // A dot of the picture is four pixels of the world, so its middle falls on the point, and the blend runs from one point to the next.
+            renderer.Smooth = true;
+            renderer.DrawImage(lightPicture, light.X0 * TS - artLeft, light.Y0 * TS - artTop, light.Width * TS, light.Height * TS);
+            renderer.Smooth = false;
+        }
+        else renderer.FillRect(0, 0, artWide, artHigh, Rgba.White);
+        renderer.Blend = BlendMode.SourceOver;
+        renderer.DrawImage(walls, 0, 0, artWide, artHigh);
         renderer.PopTarget();
 
         renderer.Blend = BlendMode.Multiply;

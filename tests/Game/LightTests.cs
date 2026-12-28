@@ -218,7 +218,7 @@ public static class LightTests
         field.Add(stamp, Rgba.White, 1);
         field.Finish();
         Rgba atFoot = field.FloorAt(2.25, 2.25), lip = field.ShownAt(2.25, 0.75), beyond = field.ShownAt(2.25, 0.25);
-        Check.That(lip.R > atFoot.R * LightField.LipShare - 3, $"The band of top above a face is lit by the room in front of the face ({lip.R} of {atFoot.R}).");
+        Check.That(lip.R > atFoot.R * 0.5f - 3, $"The band of top above a face is lit by the room in front of the face ({lip.R} of {atFoot.R}).");
         Check.Equal(Rgba.Black, beyond, "Beyond the band, deeper into the rock, no light shows.");
     }
 

@@ -74,7 +74,7 @@ public static class Relief
         if ((cell & HewnBit) == 0)
         {
             float by = 1 + east * fromEast + south * fromSouth;
-            if ((cell & StepsBit) != 0) by = MathF.Round(by / BroadStep) * BroadStep;
+            if ((cell & StepsBit) != 0) by = MathF.Floor(by / BroadStep + 0.5f) * BroadStep;
             return Math.Max(0, Much(cell) / 31f * Shaded(cell) * by);
         }
         float from = MathF.Sqrt(fromEast * fromEast + fromSouth * fromSouth);
@@ -83,7 +83,7 @@ public static class Relief
         float x = Much(cell) * MuchUnit * (Still * (0.35f + 0.95f * own) + Given * (lit + (1 - from) * round));
         x *= Curve1 + x * (Curve2 + x * Curve3);
         x += Lift * Math.Max(0, Middle - x);
-        return MathF.Round(x * Front * Shaded(cell) / Step) * Step;
+        return MathF.Floor(x * Front * Shaded(cell) / Step + 0.5f) * Step;
     }
 
     /// <summary>What the light on a pixel does to its colour, from red to blue, when light of so much red, green and blue comes from so far east and south.</summary>

@@ -68,7 +68,7 @@ public static partial class TerrainPainter
     }
 
     // A wall of rock that is one: its top, and its front if it has one. Or its front alone, which reads the tiles beside it and no farther (TerrainPainter.Polish.cs).
-    static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, int stride, bool frontAlone = false)
+    static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, Span<uint> form, int stride, bool frontAlone = false)
     {
         RockSheet look = wall.Rock!;
         int rows = faced ? Look.BlockHigh : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
@@ -97,14 +97,15 @@ public static partial class TerrainPainter
                 byte part = parts[v * TS + lx];
                 if (part == Clear) continue; // clear: what is behind shows
                 ref readonly RockSheet.Told told = ref look.At(x0 + lx, y0 + v);
-                bool isTop = part != IsFront;
+                bool isTop = part != IsFront, over = false;
                 if (isTop && part != IsLap)
                 {
                     if (frontAlone) continue;
-                    int lit = SeenOf(edges, lx, v, x0 + lx, y0 + v);
+                    int lit = SeenOf(edges, lx, v, x0 + lx, y0 + v, out over);
                     if (lit <= 0)
                     {
                         row[lx] = Darkening(-lit, wall, dark);
+                        if (over && !form.IsEmpty) form[v * stride + lx] = Relief.FlatFront;
                         continue;
                     }
                 }
@@ -136,14 +137,18 @@ public static partial class TerrainPainter
                     }
                 }
                 row[lx] = look.Tone(told.Stone, t);
+                // It keeps the light it is painted with, and takes a little of the side the light is on (decision 0190); a top less, which lies flat.
+                if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn(told.East * (isTop ? 0.006 : 0.01), told.South * (isTop ? 0.006 : 0.01), 1, 1, !isTop || over || part == IsLap);
             }
         }
     }
 
     // How much of a top is seen yet at a place of it, in eighths of a pixel, from the edge it shows to where the dark begins: that breaks off by the length of a stone, as it does with rock of stones (TerrainPainter.Tops.cs). Under 0 past it.
-    static int SeenOf(ReadOnlySpan<int> edges, int lx, int v, int wx, int wy)
+    // `over`: whether that edge is the top line of a front, so that the place takes the light at that front's foot.
+    static int SeenOf(ReadOnlySpan<int> edges, int lx, int v, int wx, int wy, out bool over)
     {
         int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
+        over = towardY > 0 && towardY >= Math.Abs(towardX);
         if (far >= Seen + 8 + Halo + Palette.Gloom.Length * FadeStep) return Seen - far;
         bool sideways = Math.Abs(towardX) > Math.Abs(towardY);
         int side = sideways ? towardX > 0 ? 1 : 2 : towardY > 0 ? 3 : 4, stretch = StretchAt(sideways ? wy : wx, side, out _, out float toNext);

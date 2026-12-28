@@ -40,8 +40,8 @@ public sealed partial class RockSheet
     /// <summary>For marble: true if its veins are lighter than the stone, as in the navy one.</summary>
     public bool LightVeins { get; init; }
 
-    /// <summary>What the rock is like at a place: how much lighter or darker, in tones; which of its stones; a number of its piece's own; true in a crack; and how far along its piece the place lies, which slants the edge of a top.</summary>
-    public readonly record struct Told(float Tone, byte Stone, float Own, bool Crack, float Along)
+    /// <summary>What the rock is like at a place: how much lighter or darker, in tones; which of its stones; a number of its piece's own; true in a crack; and how far along its piece the place lies, which slants the edge of a top.And which way it faces, east and south, in parts of a hundred: its piece lies a little aslant, and turns down toward the next along its edge (decision 0190).</summary>
+    public readonly record struct Told(float Tone, byte Stone, float Own, bool Crack, float Along, sbyte East = 0, sbyte South = 0)
     {
         /// <summary>A number of the piece's own between two others, one for each k.</summary>
         public double Between(double k, double low, double high)

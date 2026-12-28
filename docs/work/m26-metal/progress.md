@@ -88,3 +88,16 @@ Sent: `17-light-now-and-new.mp4`, `18-today-first-try-real-3d.mp4`, `19-first-tr
 Sent: `33-only-taller-basalt-slate-deeprock.png`, `34-only-taller-sandstone-marble.png` (before and after, from the game), `35-the-same-top-on-every-rock.png` (from the game), and from the lab (`tools/mockups/relief/kinds.py`, `kinds.c`) three takes each of: `36` mossy rock, `37` rimstone, `38` the ash land's dark rock, `39` the coast's rock, `40` the rock under turf. The lead's own picks: 1, 1, 1, 2, 1. **His word is awaited.**
 
 What each take is made of: `gen` 0 the masses of stone and earth with other numbers, 1 ledges (also rows of boulders), 2 dripstone, 3 lava in tongues; and a cover that lies along every line that looks up: moss, ash, turf (with blades), salt from the foot up; blades of grass over the foot where grass is before it.
+
+## 28 December, 20:48 to 21:30
+
+- The owner on the takes of 36 to 40: mossy rock 1; the ash land's dark rock 1 ("I love 1"); the coast 2 ("I love 2"); rock under turf: all three ("FUCKING LOVE all 3"), which stand nowhere in the world yet; rimstone "something like
+  1 but better, more natural shapes". Sent since: 41 and 42 (every wall block), 43 (rimstone, A and B), 44 (basalt and slate).
+- 20:53: "Overhaul slate, rimstone and basalt shading and deeprock and sandstone and marble a little bit. Just because many of the new ones are so good, I want these to keep up! For basalt, the darkness between should almost follow that
+  6-edged shape a little bit and not straight line."
+- 21:04, on 44: "Slate closer to old one with coloring and shape etc. can be much better". So slate is the old drawing again, in the game's own painter: longer plates, a head that steps, ends that break bed by bed, each plate told which
+  way it faces; and painted as blue as it takes to be blue by torchlight, its floor with it.
+- Deeprock, sandstone and marble keep their drawing; each piece now lies a little aslant and turns down at its edge (`RockSheet.Told.East`, `South`), deeprock's great plates break along flats.
+- The light in the game (`LightField.Points.cs`, `LightStamp.Fine.cs`, `ReliefLight.cs`): four points a tile, each with the way its light comes from; walls lit pixel by pixel. A lamp's light is softened (`Soften`), and light keeps its
+  hue where there is too much of it (`Clipped`), so two torches no longer make a yellow-green spot.
+- Sent: 45 (slate), 46 (deeprock, sandstone), 47 (both marbles), before and now, from the game by torchlight (`ReliefTests.EveryRockByTorchlight`).
