@@ -3,7 +3,7 @@
 // The tiles say where there is wall; the rock says where exactly it ends. What the rock is like is told by the place on the screen and by nothing else, so what runs over a top runs on over its edge and down its front. Then:
 //
 //   the outline   stands back from the tiles' open sides by up to four pixels, a piece of the rock at a time, each a little more or a little less than the next; its corners are worn round
-//   the edge      between top and front lies some pixels higher or lower for each piece, aslant, lower where a crack comes down over it and where the wall ends; and beside the top of the wall at a room's side it turns down in a curve
+//   the edge      between top and front (Look.FrontRise over the tile's own line, decision 0190) lies some pixels higher or lower for each piece, aslant, lower where a crack comes down over it and where the wall ends; and beside the top of the wall at a room's side it turns down in a curve
 //   the light     is all that tells top from front: a top is a tone or so lighter; a line of light lies along its front edge and along the sides that look to the light, shade along the others and at the foot
 //   the dark      begins half a tile in from every edge a top shows, as for any rock (decision 0023)
 //
@@ -25,7 +25,7 @@ public static partial class TerrainPainter
 
     // How much of that brush, laid on each pixel across a wall's cell, falls on the tile before it, on it and on the one after; and down it, on each of the half tiles from the one over it to the one under it.
     static readonly float[] rockAcross = [.. from x in Enumerable.Range(0, TS) from c in Enumerable.Range(-1, 3) select (float)(Under((TS * (c + 1) - x - 0.5) / RockBrush) - Under((TS * c - x - 0.5) / RockBrush))];
-    static readonly float[] rockDown = [.. from v in Enumerable.Range(0, BlockHeight) from k in Enumerable.Range(-1, 5) select (float)(Under((TS / 2 * (k + 1) - v - 0.5) / RockBrush) - Under((TS / 2 * k - v - 0.5) / RockBrush))];
+    static readonly float[] rockDown = [.. from v in Enumerable.Range(0, Look.BlockHigh) from k in Enumerable.Range(-1, 5) select (float)(Under((TS / 2 * (k + 1) - v - 0.5) / RockBrush) - Under((TS / 2 * k - v - 0.5) / RockBrush))];
 
     const byte Clear = 0, IsTop = 1, IsFront = 2, IsLap = 3; // (a lap: a top that hangs over the front beside it)
 
@@ -71,7 +71,7 @@ public static partial class TerrainPainter
     static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, int stride, bool frontAlone = false)
     {
         RockSheet look = wall.Rock!;
-        int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        int rows = faced ? Look.BlockHigh : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         uint dark = Pack(Palette.Void);
         int open = 0, faces = 0;
         if (!frontAlone) NearOpen(a, tx, ty, out open, out faces);
@@ -82,7 +82,7 @@ public static partial class TerrainPainter
         }
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
-        Span<byte> parts = stackalloc byte[TS * BlockHeight];
+        Span<byte> parts = stackalloc byte[TS * Look.BlockHigh];
         int standing = Standing(a, tx, ty);
         // Beside the front, the tops of the walls at a room's sides.
         bool west = faced && a.IsWall(tx - 1, ty) && !a.IsFaced(tx - 1, ty), east = faced && a.IsWall(tx + 1, ty) && !a.IsFaced(tx + 1, ty);
@@ -108,7 +108,7 @@ public static partial class TerrainPainter
                         continue;
                     }
                 }
-                double t = told.Tone + (isTop ? top : front - 0.03 * Math.Max(0, v - Look.TopRise));
+                double t = told.Tone + (isTop ? top : front - 0.024 * Math.Max(0, v - BandHigh));
                 bool Stands(ReadOnlySpan<byte> parts, int dx, int dy) => StandsAt(parts, rows, standing, lx + dx, v + dy);
                 bool openWest = !Stands(parts, -1, 0), openEast = !Stands(parts, 1, 0);
                 if (isTop)
@@ -153,7 +153,7 @@ public static partial class TerrainPainter
     // Which pixels of a wall's cell are its top, which its front, and which neither, for the outline stands back.
     static void RockParts(in Around a, int tx, int ty, RockSheet look, bool faced, bool west, bool east, int standing, Span<byte> parts)
     {
-        int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        int rows = faced ? Look.BlockHigh : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         parts.Clear();
         // (A wall a tile broad stands back half as far on either side, or little were left of it.)
         double broad = !a.IsWall(tx - 1, ty) && !a.IsWall(tx + 1, ty) || !a.IsWall(tx, ty - 1) && !faced && !a.IsWall(tx, ty + 1) ? 0.5 : 1;
@@ -164,17 +164,21 @@ public static partial class TerrainPainter
             bool openWest = !a.IsWall(tx - 1, ty), openEast = !a.IsWall(tx + 1, ty);
             for (int lx = 0; lx < TS; lx++)
             {
-                ref readonly RockSheet.Told at = ref look.At(x0 + lx, ty * TS);
+                ref readonly RockSheet.Told at = ref look.At(x0 + lx, ty * TS - Look.FrontRise);
                 double k = at.Between(91.7, -2.4, 3.2) + at.Between(47.3, -0.275, 0.275) * Math.Clamp(at.Along, -9, 9);
-                if (at.Crack || look.At(x0 + lx, ty * TS - 1).Crack) k += 1.3;
+                if (at.Crack || look.At(x0 + lx, ty * TS - Look.FrontRise - 1).Crack) k += 1.3;
                 int end = Math.Min(openWest ? lx : TS, openEast ? TS - 1 - lx : TS);
                 if (end < 3) k += (2.6 - end) * 0.9;
-                begins[lx] = Math.Clamp((int)Math.Round(k + 0.9 * Uneven(look, x0 + lx, ty * TS)), -3, 6);
+                begins[lx] = Math.Clamp((int)Math.Round(k + 0.9 * Uneven(look, x0 + lx, ty * TS - Look.FrontRise)), 1 - BandHigh, 6);
             }
         }
+        Span<int> ends = stackalloc int[TS];
+        if (faced)
+            for (int lx = 0; lx < TS; lx++) ends[lx] = PieceFoot(TerrainLooks.Wall(a.Wall(tx, ty)), x0 + lx, ty);
         for (int v = 0; v < rows; v++)
             for (int lx = 0; lx < TS; lx++)
             {
+                if (faced && v >= rows - 2 && v >= rows + ends[lx]) continue; // past its foot
                 double inside = InRock(standing, lx, v);
                 ref readonly RockSheet.Told told = ref look.At(x0 + lx, y0 + v);
                 if (inside < AlwaysRock)
@@ -184,7 +188,7 @@ public static partial class TerrainPainter
                     if (faced && v >= rows - 4 && StandsAt([], 0, standing, lx - 4, v) && StandsAt([], 0, standing, lx + 4, v)) back *= AtTheFoot;
                     if (inside <= back) continue;
                 }
-                int down = v - Look.TopRise;
+                int down = v - BandHigh;
                 if (!faced || down < begins[lx])
                 {
                     parts[v * TS + lx] = IsTop;

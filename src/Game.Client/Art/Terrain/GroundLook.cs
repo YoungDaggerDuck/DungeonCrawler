@@ -34,6 +34,9 @@ public sealed record GroundLook
     public required Rgba Shadow { get; init; }
     public required Rgba DeepShadow { get; init; }
 
+    /// <summary>What becomes of its colour before a front of natural rock (decision 0190, TerrainPainter.Foot.cs): which way its hue leans in that shade, by channel, and how deep the shade is, 1 for as deep as it is on stone and earth. A pale polished floor has a light one, of the hue its own shadow has.</summary>
+    public (float R, float G, float B, float Deep) Foot { get; init; } = (1, 1, 1, 1);
+
     /// <summary>Pixels in a thousand that are a tone lighter than the body, and as many again that are a tone darker.</summary>
     public int Grain { get; init; } = 165;
 

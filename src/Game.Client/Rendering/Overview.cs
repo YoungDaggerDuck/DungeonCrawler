@@ -107,11 +107,12 @@ public static class Overview
         foreach (BakedChunk chunk in chunks)
         {
             // Each row of a chunk's walls is one piece on the row's base line, drawn TopRise up from its tiles.
+            PixelCanvas walls = chunk.WallsInPlainLight();
             for (int row = 0; row < Chunk.Size; row++)
             {
                 int ty = chunk.Cy * Chunk.Size + row;
                 if ((chunk.WallRows & (1 << row)) == 0 || ty < ty0 || ty > ty1) continue;
-                standing.Add(((ty + 1) * TS, standing.Count, chunk.Walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
+                standing.Add(((ty + 1) * TS, standing.Count, walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
                     chunk.Cx * BakedChunk.Pixels - originX, ty * TS - Look.TopRise - originY));
             }
         }

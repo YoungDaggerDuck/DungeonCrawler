@@ -42,6 +42,18 @@ public sealed class BakedChunk
     /// </summary>
     public PixelCanvas Walls { get; } = new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
 
+    /// <summary>The walls' relief, laid out as their picture is: which way each pixel faces, and how much of the light gets to it (Relief.cs, decision 0190). The light asks it (ReliefLight.cs).</summary>
+    public ReliefCanvas WallRelief { get; } = new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
+
+    /// <summary>A copy of the walls' picture as it is in plain light: for whoever has none to lay on it (Overview.cs).</summary>
+    public PixelCanvas WallsInPlainLight()
+    {
+        PixelCanvas plain = Walls.Clone();
+        Span<uint> pixels = plain.Edit(), forms = WallRelief.Cells;
+        for (int k = 0; k < pixels.Length; k++) pixels[k] = Relief.Plain(forms[k], pixels[k]);
+        return plain;
+    }
+
     /// <summary>
     /// What of its ground and of its walls shines by itself (basalt that is still hot, decision 0172), each laid out as that picture is; and whether anything
     /// does. Made the first time something of a chunk drawn from this one does, and kept.

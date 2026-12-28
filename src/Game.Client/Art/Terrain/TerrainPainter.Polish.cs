@@ -18,15 +18,15 @@ public static partial class TerrainPainter
     static void MirrorFront(in Around a, int tx, int ty, Span<uint> pixels, int stride)
     {
         if (!Tiles.IsMarble(a.Ground(tx, ty)) || a.Wall(tx, ty - 1) is Tiles.None or Unknown || !a.IsFaced(tx, ty - 1) || TerrainLooks.Wall(a.Wall(tx, ty - 1)) is not { Rock: not null } wall) return;
-        Span<uint> cell = stackalloc uint[BlockWidth * BlockHeight];
+        Span<uint> cell = stackalloc uint[BlockWidth * Look.BlockHigh];
         cell.Clear();
         RockWall(a, tx, ty - 1, wall, true, cell, BlockWidth, frontAlone: true);
         for (int lx = 0; lx < TS; lx++)
         {
-            int foot = BlockHeight - 1;
+            int foot = Look.BlockHigh - 1;
             while (foot > Look.TopRise && cell[foot * BlockWidth + lx] == 0) foot--;
             // (Its foot stands back from the floor's tile by a pixel or three: there it is the wall's own tile, and in its shade.)
-            int back = BlockHeight - 1 - foot;
+            int back = Look.BlockHigh - 1 - foot;
             for (int ly = 0; ly + back < FrontSeen; ly++)
             {
                 int row = foot - ly - back;

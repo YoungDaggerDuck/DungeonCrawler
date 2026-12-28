@@ -21,7 +21,7 @@ public static partial class TerrainPainter
     static void SlateWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, int stride)
     {
         SlateLook look = wall.Slate!;
-        int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        int rows = faced ? Look.BlockHigh : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         uint dark = Pack(Palette.Void);
         NearOpen(a, tx, ty, out int open, out int faces);
         if (open == 0)
@@ -31,7 +31,7 @@ public static partial class TerrainPainter
         }
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
-        int standing = Standing(a, tx, ty), tops = faced ? Look.TopRise : TS;
+        int standing = Standing(a, tx, ty), tops = faced ? BandHigh : TS;
         for (int v = 0; v < tops; v++)
             for (int lx = 0; lx < TS; lx++)
             {
@@ -41,15 +41,17 @@ public static partial class TerrainPainter
             }
         if (!faced) return;
         bool west = a.IsWall(tx - 1, ty) && !a.IsFaced(tx - 1, ty), east = a.IsWall(tx + 1, ty) && !a.IsFaced(tx + 1, ty);
-        Span<double> tones = stackalloc double[TS];
-        Span<byte> whose = stackalloc byte[TS];
+        Span<double> tones = stackalloc double[FrontHigh];
+        Span<byte> whose = stackalloc byte[FrontHigh];
         for (int lx = 0; lx < TS; lx++)
         {
             SlateFront(x0 + lx, ty, tones, whose);
             // In the shade of the top of a wall at the room's side.
             double shade = west && lx < 3 ? 0.9 : east && lx >= TS - 3 ? 0.5 : 0;
-            for (int v = 0; v < TS; v++)
-                if (InRock(standing, lx, Look.TopRise + v) > 0) cell[(Look.TopRise + v) * stride + lx] = look.Tone(whose[v], tones[v] - shade);
+            int ends = FrontHigh + PieceFoot(wall, x0 + lx, ty);
+            tones[ends - 1] = Math.Min(tones[ends - 1], 1.0);
+            for (int v = 0; v < ends; v++)
+                if (InRock(standing, lx, BandHigh + v) > 0) cell[(BandHigh + v) * stride + lx] = look.Tone(whose[v], tones[v] - shade);
         }
     }
 
@@ -67,24 +69,25 @@ public static partial class TerrainPainter
         else if (own < next && plate.Edge < (lit > 0.1 ? 1.8 : 0.8)) t -= lit > 0.1 ? 1.9 : 1.2;
         else if (own == next && plate.Edge < 0.7) t -= 0.8;
         // Its own edges: the one over the front, and those that look to the light and away from it.
-        bool Rock(int x, int y) => x is >= 0 and < TS && y >= 0 && y < (faced ? Look.TopRise : TS) ? InRock(standing, x, y) > 0 : StandsAt([], 0, standing, x, y);
-        if (faced && v == Look.TopRise - 1) t += 1.6;
+        bool Rock(int x, int y) => x is >= 0 and < TS && y >= 0 && y < (faced ? BandHigh : TS) ? InRock(standing, x, y) > 0 : StandsAt([], 0, standing, x, y);
+        if (faced && v == BandHigh - 1) t += 1.6;
         if (!Rock(lx, v - 1) || !Rock(lx - 1, v)) t += 1.5;
         if (!Rock(lx + 1, v)) t -= 0.6;
         return look.Tone(SlateLook.StoneOf(Piece.Number(plate.Own, 5)), t);
     }
 
-    // One pixel's breadth of the front, from its head to its foot.
+    // One pixel's breadth of the front, from its head, Look.FrontRise over the tile's own line, to its foot: FrontHigh tones.
     static void SlateFront(int x, int ty, Span<double> tones, Span<byte> whose)
     {
         tones.Fill(1.0);
         whose.Clear();
-        int highest = SlateLook.BedAt(x, 0, ty) - 3, lowest = SlateLook.BedAt(x, TS - 1, ty) + 1;
+        const int rise = Look.FrontRise;
+        int highest = SlateLook.BedAt(x, -rise, ty) - 3, lowest = SlateLook.BedAt(x, TS - 1, ty) + 1;
         for (int bed = lowest; bed >= highest; bed--)
         {
-            int begins = SlateLook.Begins(bed, x, ty), low = SlateLook.Begins(bed + 1, x, ty), top = Math.Max(0, begins);
-            if (low <= 0 || top >= TS) continue;
-            bool first = begins <= 0;
+            int begins = SlateLook.Begins(bed, x, ty), low = SlateLook.Begins(bed + 1, x, ty), top = Math.Max(-rise, begins);
+            if (low <= -rise || top >= TS) continue;
+            bool first = begins <= -rise;
             int stands = SlateLook.StandsOut(bed, x, begins), over = first ? 0 : SlateLook.StandsOut(bed - 1, x, SlateLook.Begins(bed - 1, x, ty)), high = low - top;
             int left = SlateLook.StandsOut(bed, x - 1, begins), farther = SlateLook.StandsOut(bed, x - 2, begins);
             (int piece, double from, double to) = SlateLook.PieceAt(x, bed);
@@ -93,7 +96,7 @@ public static partial class TerrainPainter
             byte stone = (byte)SlateLook.StoneOf(Hash.Hash2(Num.FloorDiv(piece, 2), bed, 0x5133));
             // The ledge.
             for (int v = top; v < Math.Min(TS, top + stands); v++)
-                (tones[v], whose[v]) = (v == top + stands - 1 ? 6.6 + 0.9 * (own - 0.5) : 5.1 + 0.9 * (own - 0.5) - (v - (top + over) < 1 ? 1.4 : 0), stone);
+                (tones[v + rise], whose[v + rise]) = (v == top + stands - 1 ? 6.6 + 0.9 * (own - 0.5) : 5.1 + 0.9 * (own - 0.5) - (v - (top + over) < 1 ? 1.4 : 0), stone);
             // Its front: with a corner flaked off it, or split again.
             bool flaked = high >= 5 && Of(10) < 0.55, split = !flaked && high >= 5 && Of(6) < 0.6 && from > 2 + 6 * Of(8) && to > 2 + 6 * Of(9), joint = Of(5) < 0.36 && left == stands;
             double at = 3 + 9 * Of(11);
@@ -113,10 +116,9 @@ public static partial class TerrainPainter
                 if (split && c == (Of(7) > 0.5 ? 3 : 2)) t -= 1.2;
                 t += stands > left ? 1.1 : left > stands ? -1.7 : farther > stands + 1 ? -1.0 : 0;
                 if (joint) t = from < 1.0 ? 1.1 : from < 2.0 ? t + 0.7 : t;
-                (tones[v], whose[v]) = (t, stone);
+                (tones[v + rise], whose[v + rise]) = (t, stone);
             }
         }
-        tones[TS - 1] = Math.Min(tones[TS - 1], 1.0);
     }
 
     // What came off the wall and lies at its foot, on the ground before it: broken aslant, a light upper edge, a dark side under it, and a little shade on the floor. `x`, `y`: the first pixel of the tile before the wall, in the picture.

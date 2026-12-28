@@ -59,7 +59,7 @@ public sealed partial class WorldRenderer
                 if (arm < 0) continue;
                 int lx = x - chunk.Cx * BakedChunk.Pixels, v = y - row * TS + Look.TopRise;
                 ushort wall = world.GetTile(TileLayer.Wall, Num.FloorDiv(x, TS), row);
-                if (!Tiles.IsOre(wall) || !TerrainPainter.IsOre(chunk.Walls.GetPacked(lx, (row - chunk.Cy * Chunk.Size) * TerrainPainter.BlockHeight + v), wall) || !Bright(LightOn((x + 0.5) / TS, row + (v >= Look.TopRise ? 1.4 : 0)))) continue;
+                if (!Tiles.IsOre(wall) || !TerrainPainter.IsGlint(chunk.Walls.GetPacked(lx, (row - chunk.Cy * Chunk.Size) * TerrainPainter.BlockHeight + v), wall) || !Bright(LightOn((x + 0.5) / TS, row + (v >= Look.TopRise ? 1.4 : 0)))) continue;
                 StarAt(view, x, y, arm);
             }
     }

@@ -42,6 +42,18 @@ public sealed record WallLook
     public RockSheet? Rock { get; init; }
     public SlateLook? Slate { get; init; }
 
-    /// <summary>True for rock whose stones may lie among the next rock's (decision 0022): not what is built, nor columns, nor rock that is painted as one.</summary>
-    public bool OfStones => Built == null && Columns == null && Rock == null && Slate == null;
+    /// <summary>For natural rock of blocks or of stones (decision 0190): what it is made of, as light finds it. The tones above are of the rock as one sees it in plain light: for a map, for the rubble it leaves, for what lies beside it.</summary>
+    public StuffLook? Stuff { get; init; }
+
+    /// <summary>What the edge of its top is made of, where that is not the rock itself: turf.</summary>
+    public StuffLook? TopStuff { get; init; }
+
+    /// <summary>For rock that is one mass and has broken (decision 0190: stone, and dirt): how its front is built.</summary>
+    public MassLook? Mass { get; init; }
+
+    /// <summary>True for rock whose stones may lie among the next rock's (decision 0022): not what is built, nor columns, nor rock that is painted as one, nor rock that is one mass.</summary>
+    public bool OfStones => Built == null && Columns == null && Rock == null && Slate == null && Mass == null;
+
+    /// <summary>True for natural rock, whose front goes up Look.FrontRise over its tile and stands in the ground (decision 0190): all but what is built.</summary>
+    public bool Natural => Built == null;
 }

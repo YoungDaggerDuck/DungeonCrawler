@@ -552,7 +552,7 @@ public static partial class TerrainLooks
         {
             Crack = Rgba.Hex("#40261d"), Shade = Rgba.Hex("#533421"), Mid = Rgba.Hex("#613d23"), Light = Rgba.Hex("#714928"), Glint = Rgba.Hex("#875c31"),
             RimDark = Rgba.Hex("#744c35"), RimLight = Rgba.Hex("#9c6a40"), Lip = Rgba.Hex("#cc8b49"),
-            Rubble = Palette.Ochre[4],
+            Rubble = Palette.Ochre[4], Mass = MassLook.Dirt, Stuff = new StuffLook { Own = Row("#6d4132 #774938 #825140"), Other = Row("#5d4a40 #67534a #735f54"), Groove = (0.504f, 0.450f, 0.414f) },
         },
         [Tiles.StoneWall] = new WallLook
         {
@@ -560,7 +560,7 @@ public static partial class TerrainLooks
             // on a floor of slate must not be the floor's colour anywhere.
             Crack = Rgba.Hex("#221f31"), Shade = Rgba.Hex("#322e45"), Mid = Rgba.Hex("#3b3750"), Light = Rgba.Hex("#45405d"), Glint = Rgba.Hex("#544f71"),
             RimDark = Rgba.Hex("#565072"), RimLight = Rgba.Hex("#6b658f"), Lip = Rgba.Hex("#7e78ab"),
-            Rubble = Palette.Stone[3],
+            Rubble = Palette.Stone[3], Mass = MassLook.Stone, Stuff = new StuffLook { Own = Row("#4c4868 #56526f #615c79"), Groove = (0.450f, 0.441f, 0.504f) },
         },
         [Tiles.RimstoneWall] = new WallLook
         {
@@ -568,13 +568,14 @@ public static partial class TerrainLooks
             Crack = Rgba.Hex("#101d20"), Shade = Rgba.Hex("#1a2d30"), Mid = Rgba.Hex("#1c2e31"), Light = Rgba.Hex("#223639"), Glint = Rgba.Hex("#2b4244"),
             RimDark = Rgba.Hex("#32494d"), RimLight = Rgba.Hex("#3a5357"), Lip = Rgba.Hex("#416367"),
             Rubble = Rgba.Hex("#5a7a7c"), Filled = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf"),
+            Stuff = new StuffLook { Own = Row("#2d4845 #34524f #3d5d5a"), Groove = (0.46f, 0.50f, 0.50f) },
         },
         [Tiles.MossrockWall] = new WallLook
         {
             // Darker throughout than the loam it stands on, whose darkest tone is #50553a, and olive as it is.
             Crack = Rgba.Hex("#181d16"), Shade = Rgba.Hex("#252c1b"), Mid = Rgba.Hex("#29311f"), Light = Rgba.Hex("#323a25"), Glint = Rgba.Hex("#3f4a2e"),
             RimDark = Rgba.Hex("#3e4831"), RimLight = Rgba.Hex("#4a553b"), Lip = Rgba.Hex("#5f7045"),
-            Rubble = Rgba.Hex("#6a7350"),
+            Rubble = Rgba.Hex("#6a7350"), Stuff = new StuffLook { Own = Row("#363b32 #3e4339 #464c40"), Groove = (0.46f, 0.48f, 0.44f) },
         },
         [Tiles.BasaltWall] = new WallLook
         {
@@ -582,7 +583,7 @@ public static partial class TerrainLooks
             // torch, as the ash is (round G).
             Crack = Rgba.Hex("#1a1c22"), Shade = Rgba.Hex("#252830"), Mid = Rgba.Hex("#282c34"), Light = Rgba.Hex("#32353f"), Glint = Rgba.Hex("#3f444e"),
             RimDark = Rgba.Hex("#3c404b"), RimLight = Rgba.Hex("#464a56"), Lip = Rgba.Hex("#5f6676"),
-            Rubble = Rgba.Hex("#6c7383"),
+            Rubble = Rgba.Hex("#6c7383"), Stuff = new StuffLook { Own = Row("#353944 #3d414d #464b57"), Groove = (0.46f, 0.46f, 0.50f) },
         },
         [Tiles.ColumnWall] = new WallLook
         {
@@ -597,7 +598,7 @@ public static partial class TerrainLooks
             // the coast the owner chose, a little paler and less red than clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
             Crack = Rgba.Hex("#412c1f"), Shade = Rgba.Hex("#553d28"), Mid = Rgba.Hex("#684c31"), Light = Rgba.Hex("#7a5b3a"), Glint = Rgba.Hex("#926f48"),
             RimDark = Rgba.Hex("#97714e"), RimLight = Rgba.Hex("#b89164"), Lip = Rgba.Hex("#dca76d"),
-            Rubble = Rgba.Hex("#bfa27a"),
+            Rubble = Rgba.Hex("#bfa27a"), Stuff = new StuffLook { Own = Row("#6e5237 #7c5e41 #8b6b4c"), Groove = (0.54f, 0.48f, 0.44f) },
         },
         [Tiles.TurfrockWall] = new WallLook
         {
@@ -605,7 +606,8 @@ public static partial class TerrainLooks
             // than the grass and the loam beside it. Laid only by the turfed edge of a place, the owner's to choose.
             Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#2b3522"), Light = Rgba.Hex("#2f3a25"), Glint = Rgba.Hex("#343f28"),
             RimDark = Rgba.Hex("#24452c"), RimLight = Rgba.Hex("#2d5834"),
-            Rubble = Rgba.Hex("#5f7a48"),
+            Rubble = Rgba.Hex("#5f7a48"), Stuff = new StuffLook { Own = Row("#2c3524 #333d2a #3b4631"), Groove = (0.46f, 0.50f, 0.44f) },
+            TopStuff = new StuffLook { Own = Row("#254a2e #2b5532 #326038"), Groove = (0.46f, 0.50f, 0.44f) },
         },
     };
 

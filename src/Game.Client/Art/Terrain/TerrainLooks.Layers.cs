@@ -42,18 +42,18 @@ public static partial class TerrainLooks
     static IEnumerable<(ushort Kind, GroundLook Look)> LayerGrounds()
     {
         // Slate: a blue grey, in leaves.
-        yield return (Tiles.SlateGround, Plain(PlainHand.Leaves, 0x9210, Row("#38455b #414f66 #4a5971 #56677f #677a92"), Row("#303c50 #38465a #415065 #4c5c73 #5b6d84"), Row("#3b485e #44526a #4e5d76 #5a6b84 #6b7e96"), "#38455b", "#2a3548", "#1e2736", []));
+        yield return (Tiles.SlateGround, Plain(PlainHand.Leaves, 0x9210, Row("#38455b #414f66 #4a5971 #56677f #677a92"), Row("#303c50 #38465a #415065 #4c5c73 #5b6d84"), Row("#3b485e #44526a #4e5d76 #5a6b84 #6b7e96"), "#38455b", "#2a3548", "#1e2736", []) with { Foot = (0.92f, 0.98f, 1.10f, 1) });
 
         // Deeprock: a dark red, polished by its own weight, with bands in it as in agate and flecks of gold.
         yield return (Tiles.DeeprockGround, Plain(PlainHand.Agate, 0x9220, Row("#38222f #432938 #4f3142 #5e3c4f #735064"), Row("#301c28 #39222f #432a38 #503344 #614256"), Row("#3b2432 #472c3c #533446 #624053 #785468"), "#3a2331", "#33202c", "#2b1a25", [], bits: Row("#d6a054 #9c6a42")));
 
         // Sandstone: plates, some a shade darker, some red; the wall in bands of ochre, cream and rose.
         yield return (Tiles.SandstoneGround, Plain(PlainHand.Plates, 0x9230, Row("#b88a60 #c79a6d #d5aa7c #e1bb8e #edcea5"), Row("#a67a53 #b58a60 #c49a6e #d1ab7f #dfbe94"), Row("#c0936a #cea277 #dbb086 #e6c096 #f1d4ae"), "#b88a60", "#96694a", "#754c38", [], PlainPatch.Tinted,
-            tinted: Row("#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f"), whole: true));
+            tinted: Row("#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f"), whole: true) with { Foot = (1.16f, 0.94f, 0.90f, 0.74f) });
 
         // Marble. Of a floor: the stone is the third tone; then its veins, faint, plain and dark, a speck and a white one.
-        yield return (Tiles.WhiteMarble, Marbled(0x9241, "#c9c5d2 #dcd8e1 #ebe8ed #f5f3f7 #ffffff", "#d6d3e0 #b5b4cd #8788ae #dad7e2 #ffffff", "#dcd8e1", "#bdb9c9", "#9490a6"));
-        yield return (Tiles.RoseMarble, Marbled(0x9242, "#d8b7b9 #e8cac9 #f4dcd9 #fcebe6 #fffaf5", "#e8c5c8 #d09dac #a96b8a #ebcccd #fffbf6", "#e8cac9", "#cba4ab", "#a67b88"));
+        yield return (Tiles.WhiteMarble, Marbled(0x9241, "#c9c5d2 #dcd8e1 #ebe8ed #f5f3f7 #ffffff", "#d6d3e0 #b5b4cd #8788ae #dad7e2 #ffffff", "#dcd8e1", "#bdb9c9", "#9490a6") with { Foot = (0.97f, 0.96f, 1.10f, 0.60f) });
+        yield return (Tiles.RoseMarble, Marbled(0x9242, "#d8b7b9 #e8cac9 #f4dcd9 #fcebe6 #fffaf5", "#e8c5c8 #d09dac #a96b8a #ebcccd #fffbf6", "#e8cac9", "#cba4ab", "#a67b88") with { Foot = (1.10f, 0.90f, 1.02f, 0.66f) });
         yield return (Tiles.NavyMarble, Marbled(0x9243, "#26284a #2e3154 #36395f #41456f #50568a", "#4c588a #7d8dbf #dbe2f6 #454b77 #b9c4e4", "#2e3154", "#23264a", "#1c1e3c"));
     }
 

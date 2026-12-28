@@ -18,7 +18,7 @@
 // The caves' own grounds (earth, stone, rimstone, loam, ash: decision 0174, TerrainPainter.Plain.cs) are sheets with patches in them, and where two of them meet the line between them is worked out for the tile, close to its edge and curved.
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
-// side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones, a stump, chips,
+// side), and plates at the foot of slate. Last, an object that lies flat (roots, loose stones, a stump, chips,
 // a moss sprout) is laid over its own tile's ground (FlatObjects): it reads its own tile alone, so a change repaints it
 // whole.
 
@@ -83,6 +83,7 @@ public static partial class TerrainPainter
             Patches(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
+            FootShade(around, tx0, ty0, tx1, ty1, pixels[first..], into.Width);
         }
         finally
         {
@@ -177,18 +178,17 @@ public static partial class TerrainPainter
         else UnderWall(a, tx, ty, wall, pixels, stride, what, whatStride);
     }
 
-    // As far in from a tile's edge as the outline of rock ever stands back, and a pixel and a half more.
-    const int FootReach = Wobble.SwayReach + GapNotch + 12;
+    // As far in from a tile's edge as the outline of a wall ever stands back, and a pixel and a half more, in eighths; and that of natural rock.
+    const int FootReach = Wobble.SwayReach + 22, NaturalReach = 54;
 
     // Under a wall: the floor of the nearest open tile, run on under the wall's edge and shaded where the
     // rock stands, and the wall's darkest tone further in.
     static void UnderWall(in Around a, int tx, int ty, ushort wall, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
     {
         uint under = Pack(TerrainLooks.Wall(wall).Crack);
-        // The feet of columns stand up to half a step in from the edge of their tile.
-        // Rock that is painted as one stands back by up to four pixels and more, a piece at a time.
-        bool one = TerrainLooks.Wall(wall) is { Rock: not null } or { Slate: not null };
-        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : one ? (int)(8 * AlwaysRock) + 12 : FootReach;
+        // Natural rock stands back by some pixels, a piece at a time, most of all at its foot; and the feet of columns up to half a step.
+        bool one = TerrainLooks.Wall(wall).Natural;
+        int opens = Opens(a, tx, ty), reach = one ? NaturalReach : FootReach;
         for (int ly = 0; ly < TS; ly++)
         {
             what.Slice(ly * whatStride, TS).Fill(NotGround);
@@ -203,14 +203,13 @@ public static partial class TerrainPainter
 
                 ushort ground = Tiles.None;
                 int nearest = int.MaxValue;
-                bool lee = false;
                 for (int oy = -1; oy <= 1; oy++)
                 {
                     for (int ox = -1; ox <= 1; ox++)
                     {
                         if ((ox == 0 && oy == 0) || a.IsWall(tx + ox, ty + oy)) continue;
                         int d = Distance(lx, ly, ox, oy);
-                        if (d < nearest) (nearest, ground, lee) = (d, a.Ground(tx + ox, ty + oy), ox > 0 || oy > 0);
+                        if (d < nearest) (nearest, ground) = (d, a.Ground(tx + ox, ty + oy));
                     }
                 }
                 if (ground == Tiles.None)
@@ -225,9 +224,9 @@ public static partial class TerrainPainter
                 int wx = tx * TS + lx, wy = ty * TS + ly, outside = Wobble.Sway(wx, wy) - depth;
                 if (one)
                 {
-                    // As much of the floor shows here as the rock leaves free: it is the floor itself, in the rock's shade, and deep in it at its foot and on its side away from the light.
+                    // As much of the floor shows here as the rock leaves free: it is the floor itself, a little in the rock's shade at its sides and behind it. (At its foot: FootShade.)
                     Rgba floor = Rgba.Unpack(look.Plain?.At(wx, wy) ?? GroundColour(look, TerrainLooks.Texture(ground), wx, wy));
-                    pixels[at] = Pack(!lee ? Palette.Between(floor, look.Shadow, 0.40) : depth < 12 ? Palette.Between(floor, look.Shadow, 0.85) : look.DeepShadow);
+                    pixels[at] = Pack(!a.IsWall(tx, ty + 1) && ly >= TS - 7 ? floor : Palette.Between(floor, look.Shadow, 0.40));
                     continue;
                 }
                 pixels[at] = Pack(outside < 4 ? look.DeepShadow : outside < 14 ? look.Shadow : look.Edge);
@@ -277,8 +276,8 @@ public static partial class TerrainPainter
         }
         // A wall beside this tile throws a shadow on it (Shadow). South of this tile a wall throws none that
         // is seen: the ground there is behind the wall's top.
-        int walls = (Stands(a, tx, ty - 1) ? North : 0) | (Stands(a, tx - 1, ty) ? West : 0) | (Stands(a, tx + 1, ty) ? East : 0)
-            | (Stands(a, tx - 1, ty - 1) ? NorthWest : 0) | (Stands(a, tx + 1, ty - 1) ? NorthEast : 0);
+        int walls = (Shades(a, tx, ty - 1) ? North : 0) | (Shades(a, tx - 1, ty) ? West : 0) | (Shades(a, tx + 1, ty) ? East : 0)
+            | (Shades(a, tx - 1, ty - 1) ? NorthWest : 0) | (Shades(a, tx + 1, ty - 1) ? NorthEast : 0);
         ushort north = a.Ground(tx, ty - 1);
 
         // Water is painted by how far it lies from its bank, which may be two tiles off (TerrainPainter.Water.cs).
@@ -603,8 +602,8 @@ public static partial class TerrainPainter
     // thinning out over two more.
     static int Fall(int away, int chance) => away == 0 ? 2 : away == 1 ? 1 : away == 2 ? (chance < 60 ? 1 : 0) : away == 3 && chance < 22 ? 1 : 0;
 
-    // True if a wall of a known kind stands at a place. (What is beyond the edge of the world shades nothing.)
-    static bool Stands(in Around a, int tx, int ty) => a.Wall(tx, ty) is not (Tiles.None or Unknown);
+    // True if a wall stands at a place whose shade is painted on the ground beside it: what is built. Natural rock has another (TerrainPainter.Foot.cs), and what is beyond the edge of the world shades nothing.
+    static bool Shades(in Around a, int tx, int ty) => a.Wall(tx, ty) is var wall && wall is not (Tiles.None or Unknown) && !TerrainLooks.Wall(wall).Natural;
 
     // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
     // pixels a tone lighter and a tone darker strewn over both; for grass, long soft swaths a tone either way under the
@@ -674,7 +673,7 @@ public static partial class TerrainPainter
 
     // ---- Small details ----
 
-    // Cracks and stones on plain ground, and rubble at the foot of a wall's face. A detail belongs to a tile
+    // Cracks and stones on plain ground, and what came off a wall of slate and lies at its foot. A detail belongs to a tile
     // and may reach into the tiles east and south of it, so tiles a step north and west of the rectangle are
     // gone through too.
     // A detail lies on bare earth as on the grass round it (earth is of grass's material): a tuft or two breaks a patch,
@@ -695,19 +694,7 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = wall.OfStones ? Hash.Below(tx, ty, 0x7B1, 3) : 0; // no rubble at the foot of what is built, nor of columns, nor of rock that is one
                     if (wall.Slate is { } slate) SlatePlates(slate, tx, ty - 1, x, y, pixels, stride, what, whatStride, wide, high);
-                    for (int s = 0; s < stones; s++)
-                    {
-                        int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);
-                        bool wideStone = (Hash.Bits(tx, ty, 0x7D2 + s) & 1) != 0;
-                        Dot(pixels, stride, what, whatStride, wide, high, sx, sy, ground, wall.Rubble);
-                        Dot(pixels, stride, what, whatStride, wide, high, sx + 1, sy, ground, wall.Rubble);
-                        if (wideStone) Dot(pixels, stride, what, whatStride, wide, high, sx + 2, sy, ground, wall.Mid);
-                        Dot(pixels, stride, what, whatStride, wide, high, sx, sy + 1, ground, wall.Shade);
-                        Dot(pixels, stride, what, whatStride, wide, high, sx + 1, sy + 1, ground, wall.Shade);
-                        if (wideStone) Dot(pixels, stride, what, whatStride, wide, high, sx + 2, sy + 1, ground, wall.Shade);
-                    }
                 }
 
                 if (DetailOf(ground, tx, ty) is not { } decal) continue;
@@ -742,15 +729,5 @@ public static partial class TerrainPainter
         if (Hash.Below(tx, ty, 0xDEC1, 128_000) >= look.DecalTiles * density) return null;
         int half = (tx + ty) & 1, choices = (look.Decals.Length + 1 - half) / 2;
         return choices == 0 ? null : look.Decals[Hash.Below(tx, ty, 0xDEC2, choices) * 2 + half];
-    }
-
-    // One pixel of a stone lying on the ground: set only on ground of its own kind, shaded or not.
-    static void Dot(Span<uint> pixels, int stride, Span<ushort> what, int whatStride, int wide, int high, int px, int py, ushort ground, Rgba colour)
-    {
-        if ((uint)px >= (uint)wide || (uint)py >= (uint)high) return;
-        int kind = what[py * whatStride + px];
-        if (kind == NotGround || (kind & ~Shaded) != ground) return;
-        pixels[py * stride + px] = Pack(colour);
-        what[py * whatStride + px] = (ushort)(ground | Shaded); // no crack is drawn across a stone
     }
 }

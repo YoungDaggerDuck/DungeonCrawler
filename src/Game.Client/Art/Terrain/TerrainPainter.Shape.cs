@@ -167,7 +167,7 @@ public static partial class TerrainPainter
 
     // The edges Far measures to, from the bits NearOpen gives: each a rectangle, west, north, east and south,
     // in half pixels from the wall's corner, four numbers to an edge. How many numbers it wrote is given back.
-    // An open tile is open all over; a wall with a face is open, to the tops round it, in its near half.
+    // An open tile is open all over; a wall with a face is open, to the tops round it, from where its front begins (BandHigh).
     static int Edges(int open, int faced, Span<int> edges)
     {
         int n = 0;
@@ -177,7 +177,7 @@ public static partial class TerrainPainter
             {
                 int top;
                 if (Has(open, i, j)) top = 32 * j;
-                else if (Has(faced, i, j)) top = 32 * j + 16;
+                else if (Has(faced, i, j)) top = 32 * j + 2 * BandHigh;
                 else continue;
                 edges[n++] = 32 * i;
                 edges[n++] = top;

@@ -5,8 +5,8 @@
 //   - Its top is its own tile's square, drawn TopRise art pixels up the screen from where the wall stands. So
 //     the tops of all walls are one plane, half a tile up, and a wall hides TopRise pixels of whatever is
 //     north of it.
-//   - A wall with open ground south of it shows a front face, a tile high, on its own tile. The face covers
-//     the near half of the wall's own top, so above a face a band of top TopRise high shows.
+//   - A wall with open ground south of it shows a front face on its own tile, a tile high, or for natural rock
+//     FrontRise more. The face covers the near half of the wall's own top, so above a face the far half shows, less that.
 // A block alone is therefore a tile and a half tall on the screen (docs/art/walls.md has the measurements).
 
 using Game.Worlds;
@@ -23,6 +23,15 @@ public static class Look
 
     /// <summary>The height of a block's picture: the band of top that shows above a face, over the face.</summary>
     public const int BlockHigh = TS + TopRise;
+
+    /// <summary>
+    /// How far over its own tile the front of natural rock goes up (decision 0190; the owner, 28 December 2026: "I also suggest we generally make walls a tiny bit taller than they are here! And then the area you can see on top slightly smaller"). So its front is a tile and this high, and of its top this much
+    /// less is seen over it; as high in all as every block is, so nothing more is hidden behind it. What is built, and basalt in columns, have fronts a tile high.
+    /// </summary>
+    public const int FrontRise = 4;
+
+    /// <summary>How far before its own tile a stone at the foot of rock may lie, in art pixels down the screen.</summary>
+    public const int FootOver = 3;
 
     /// <summary>
     /// Whether the crowns of trees sway by the clock (decision 0076). The owner may rather they stood still: this one

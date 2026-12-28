@@ -1,14 +1,17 @@
-// Ore in the rock's own blocks (milestone 26, decision 0187). The walls' hub is TerrainPainter.Walls.cs; the drawing it follows, stroke for stroke, is tools/mockups/oreblocks.py, number 2, which the owner chose on 28 December 2026.
+// Ore in the rock's own blocks (milestone 26, decision 0187). The walls' hub is TerrainPainter.Walls.cs. The drawing it follows is tools/mockups/relief (relief.c, `grooved`), as the owner had it on 28 December 2026: "Now lodge the ores a bit more IN the stone. It sits too much as a plaster on top"; and of that,
+// "Love the new ores. Ensure it fits to the natural grooves of eg. the stone."
 //
-// A block with ore in it is painted as its rock is, and then the ore is laid in it. It is seen from every side a block shows:
+// So it sits in hollows, deeper than the stone round it, and it follows the rock: long pieces run down a groove between two blocks, bent as that is bent; flat ones lie along a break across a block, and now and then in a block's face; small ones sit in what is left of the grooves; and one may lie over the
+// brim, seen from above and from before at once. Nothing of it stands out of the rock.
 //
-//   on its front   nuggets sit wedged in the joints between the rock's stones, the largest where joints meet, each long the way its joint runs. One sees them from before: they stand out a little, light lies along their upper edge and it is dark under them. The rock's
-//                  lip is dark over them and lit below, green lies in the hollows, and from the largest a tear of it runs down now and then
-//   on its top     one looks down on them: flat, broad, all in the light, a dark line behind each where the hollow's far rim is and a lit one before it. Nothing lies on the edge between, nor over it
+// The pieces are drawn by hand, a letter to a pixel, and a letter says which way its pixel faces, so that light from any side shows a hollow:
 //
-// Where they lie is told by the block's own place and by its rock, as if it stood in a wall without end: so that a nugget stays where it is when the block beside it is dug away.
+//   k the dark under the stone's upper edge   < and > the hollow's sides, which are stone and look into it   _ the stone's lower edge, in the light   s a splinter of stone across it
+//   1 metal in the shade of the edge   2 metal   3 a grain that is lighter   4 metal that looks up into the light   5 its glint   g green, in a corner of the hollow
 //
-// The largest have a small white star now and then, as marble has (WorldRenderer.Ores.cs): where, OreStars says.
+// Where they lie is told by the block's own place and by its rock's grooves as they would run in a wall without end: so a piece stays where it is when the block beside it is dug away.
+//
+// On a glint stands a small white star now and then, as on marble (WorldRenderer.Ores.cs): where, OreStars says.
 
 using Engine;
 using Engine.Graphics;
@@ -19,160 +22,293 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainPainter
 {
-    // The nuggets of a front: how large each is, the first the largest; how far apart they keep; and in which rows and columns of the face their middles lie.
-    static readonly double[] nuggets = [2.55, 2.15, 1.8, 1.45, 1.15];
-    const double NuggetGap = 1.4;
-    const int NuggetTop = 4, NuggetFoot = 11, NuggetSide = 2;
-
-    // A nugget in a front: its middle, how large it is, and which way it lies.
-    readonly record struct Nugget(int X, int Y, double Size, double AlongX, double AlongY);
-
-    // What lies on a top, as it is seen from above: tones by number. The larger ones first.
-    static readonly string[][] flakes =
+    // Long ones, for a groove that runs down: three large, three middling, three small.
+    static readonly string[][] tallPieces =
     [
-        [".4443.", "345443", ".3332."], ["..443.", "345433", ".332.."], [".443.", "34543", ".333."], ["443.", "3543"], [".443", "3532"], ["443", "33."], [".43", "342"], ["43"], ["4"],
+        [".kkk.", "k12k.", "<12k.", "<23s>", "k2s3>", "<333>", ".<34>", ".<45>", "..g_."], ["..kk.", ".k12k", ".<23>", "<233>", "<3s3>", "<34k.", "<45>.", "._g.."], [".kk..", "k12k.", "<232>", "<s33>", ".<34>", ".<43>", ".<5g.", "..__."],
+        [".kk.", "k12k", "<23>", "<s3>", "<45>", ".__."], [".kk.", "k12>", "<33>", "<34>", "k5g.", ".__."], [".kk.", "<12k", "<23>", ".<4>", ".<5>", "..g."],
+        ["kk.", "<2>", "<4>", ".__"], [".kk", "<1>", "<3>", "<5>", "._."], [".k.", "<2>", "<3>", "_g."],
     ];
 
-    // Where on a top they lie, from its corner, and how large: a block with a front, which shows half its top, and one without, which shows all of it.
-    static readonly (double X, double Y, double MoreX, double MoreY, int Kind)[] onBand = [(4.4, 3.6, 2.6, 0, 0), (11.6, 4.6, 1.6, -1.6, 3), (8.6, 2.2, 2.0, 0, 5), (1.9, 5.1, 1.2, 0, 7)];
-    static readonly (double X, double Y, double MoreX, double MoreY, int Kind)[] onWhole = [(4.0, 3.8, 2.0, 1.0, 0), (11.2, 5.6, 1.6, 1.4, 2), (6.4, 9.8, 2.4, 1.0, 1), (12.4, 12.6, 0, 0, 5), (2.6, 12.8, 0, 0, 5), (8.6, 2.0, 0, 0, 7)];
+    // Flat ones, for one that runs across, and for a face: four large, three middling, two small.
+    static readonly string[][] flatPieces =
+    [
+        ["..kkkk...", ".k1221kk.", "k1233s21k", "<2334s22>", "<2345s33>", ".g244_34>", "..___.__."], ["......kkk", "...kkk12>", ".kk12233>", "k1223s33>", "<2s3345>.", "<344.4g..", ".___.__.."],
+        ["kkk......", "<12kkk...", "<2332s1k.", ".<3s3322k", "..<33s45>", "...g4344>", "....____."], ["...kkkk.", ".kk1221k", "k122s33>", "<2s3345>", "<334s4>.", ".g4.__..", "..__...."],
+        ["..kkk..", "kk122kk", "<23s32>", ".<345g.", "..___.."], [".kkk...", "k122kkk", "<33s22>", ".g<453>", "...___."], ["...kkk.", "kkk221k", "<22s33>", "<354>g.", ".___..."],
+        [".kkk", "k123", "<345", ".___"], ["kkk.", "<23k", ".45>", ".__."],
+    ];
 
-    static double OreChance(int tx, int ty, int k) => Hash.Hash2(tx, ty, 0x04E0 + k);
+    // And those that lie over the brim: their first row is on the top, their second the edge itself.
+    static readonly string[][] brimPieces = [[".2332.", "<4554>", "k1222k", ".k12k."], [".32...", "<454>.", "k122k.", ".k2k.."], [".223.", "<454>", "k12k.", ".k3k.", "..__."]];
 
-    // The ore of a block, laid on its rock as that is painted. `cell` starts at the first row of the wall's top.
-    static void OreIn(int tx, int ty, ushort wall, bool faced, Span<uint> cell, int stride)
+    // What is tried for each block of ore, in turn: how likely, how large (0 to 2), and whether it is to lie along a break or in a face rather than down a groove.
+    static readonly (double Chance, int Size, bool Flat)[] tries = [(1, 0, false), (0.85, 1, false), (0.75, 1, true), (0.35, 1, false), (0.42, 2, false), (0.42, 2, false), (0.42, 2, false), (0.42, 2, false), (0.42, 2, false)];
+
+    const int OreTries = 60, OrePieces = 10;
+
+    // One piece as it lies: which drawing, whether it is turned about, where its corner is from the block's (across, and down from the front's first row), and whether it is one of the tall ones, or lies over the brim.
+    readonly record struct OrePiece(string[] Art, bool Turned, int X, int Y, bool Tall, bool Brim)
     {
-        OreLook ore = TerrainLooks.Ore(wall);
-        WallLook look = TerrainLooks.Wall(wall);
-        Flakes(tx, ty, ore, look, faced, cell, stride);
-        if (faced) Nuggets(tx, ty, ore, look, cell[(Look.TopRise * stride)..], stride);
-    }
+        public int Wide => Art[0].Length;
+        public int High => Art.Length;
 
-    // ---- on the front
-
-    static void Nuggets(int tx, int ty, OreLook ore, WallLook look, Span<uint> face, int stride)
-    {
-        Span<Nugget> lie = stackalloc Nugget[nuggets.Length];
-        int many = NuggetsOf(tx, ty, lie);
-        Span<sbyte> tones = stackalloc sbyte[TS * TS]; // -1 where there is no ore
-        tones.Fill(-1);
-        for (int k = 0; k < many; k++) Shape(tx, ty, ore, lie[k], tones);
-        bool Metal(ReadOnlySpan<sbyte> t, int x, int y) => x is >= 0 and < TS && y is >= 0 and < TS && t[y * TS + x] >= 0;
-        // The rock's lips first, each a step of its own tones; then the green; then the ore.
-        for (int y = 2; y < TS - 1; y++)
-            for (int x = 0; x < TS; x++)
-            {
-                ref uint pixel = ref face[y * stride + x];
-                if (pixel == 0 || tones[y * TS + x] >= 0) continue;
-                bool over = Metal(tones, x, y + 1) || Metal(tones, x + 1, y), under = !over && y < TS - 2 && (Metal(tones, x, y - 1) || Metal(tones, x - 1, y)), joint = pixel == Pack(look.Crack);
-                if (ore.Green.Length > 0 && (over || joint) && (over || under || Metal(tones, x - 1, y - 1) || Metal(tones, x + 1, y - 1) || Metal(tones, x - 1, y + 1) || Metal(tones, x + 1, y + 1))
-                    && Noise.VNoise((tx * TS + x) / 2.6, (ty * TS + y) / 2.6, 0x04F1) > 0.60)
-                    pixel = Pack(ore.Green[0]);
-                else if (over) pixel = Pack(pixel == Pack(look.Glint) ? look.Shade : look.Crack);
-                else if (under && !joint) pixel = Pack(pixel == Pack(look.Shade) ? look.Mid : pixel == Pack(look.Mid) ? look.Light : look.Glint);
-            }
-        for (int y = 0; y < TS; y++)
-            for (int x = 0; x < TS; x++)
-                if (tones[y * TS + x] is >= 0 and var tone && face[y * stride + x] != 0) face[y * stride + x] = Pack(ore.Front[tone]);
-        if (ore.Green.Length == 0) return;
-        for (int k = 0; k < many; k++)
+        /// <summary>The letter at a place of it, turned about if it is: what looked east looks west.</summary>
+        public char At(int u, int v)
         {
-            if (lie[k].Size <= 1.5 || OreChance(tx * 7 + k, ty, 71) >= 0.55) continue;
-            // From the middle of its lowest row.
-            int from = -1, first = 0, last = 0;
-            for (int y = 0; y < TS; y++)
-                for (int x = 0; x < TS; x++)
-                {
-                    if (tones[y * TS + x] < 0 || Math.Abs(x - lie[k].X) > 4 || Math.Abs(y - lie[k].Y) > 4) continue;
-                    if (y != from) (from, first) = (y, x);
-                    last = x;
-                }
-            int at = (first + last) / 2, length = 2 + (int)(3 * OreChance(tx * 7 + k, ty, 72));
-            for (int j = 0; j < length && from + 1 + j < TS - 2; j++)
-                if (face[(from + 1 + j) * stride + at] != 0 && tones[(from + 1 + j) * TS + at] < 0) face[(from + 1 + j) * stride + at] = Pack(ore.Green[j < 2 ? 1 : 2]);
+            char c = Art[v][Turned ? Wide - 1 - u : u];
+            return !Turned ? c : c == '<' ? '>' : c == '>' ? '<' : c;
         }
     }
 
-    // One nugget's pixels, by number of tone: three over most of it, two on the side away from the light, one along its foot and in its upper left corner where the rock's lip is over it, and a light place with a glint in it.
-    static void Shape(int tx, int ty, OreLook ore, Nugget n, Span<sbyte> tones)
+    static double OreChance(int tx, int ty, int k) => Hash.Hash2(tx, ty, 0x04E0 + k);
+
+    // The grooves of a front as they would run in a wall without end: for each pixel of the block and LineSide to either side of it, which way a groove runs there, 0 for none.
+    const int LineSide = 3, LineWide = TS + 2 * LineSide;
+    const byte RunsDown = 1, RunsAcross = 2;
+
+    static void LinesOf(int tx, int ty, WallLook look, Span<byte> lines)
     {
-        const int r = 4, side = 2 * r + 1;
-        Span<bool> on = stackalloc bool[side * side];
-        for (int j = -r; j <= r; j++)
-            for (int i = -r; i <= r; i++)
-            {
-                int x = n.X + i, y = n.Y + j;
-                if (x is < 0 or >= TS || y is < 3 or >= TS - 2 || tones[y * TS + x] >= 0) continue;
-                double along = i * n.AlongX + j * n.AlongY, across = -i * n.AlongY + j * n.AlongX, ragged = 0.42 * (Noise.VNoise((tx * TS + x) / 1.8, (ty * TS + y) / 1.8, 0x04F2) - 0.5);
-                double far = ore.Cubes ? Math.Max(Math.Abs(along) / 1.05, Math.Abs(across) / 0.86) + 0.3 * ragged : Math.Sqrt(along * along / (1.22 * 1.22) + across * across / (0.88 * 0.88)) + ragged;
-                on[(j + r) * side + i + r] = far < n.Size;
-            }
-        bool On(ReadOnlySpan<bool> o, int i, int j) => i is >= -r and <= r && j is >= -r and <= r && o[(j + r) * side + i + r];
-        for (int j = -r; j <= r; j++)
-            for (int i = -r; i <= r; i++)
-            {
-                if (!On(on, i, j)) continue;
-                bool top = !On(on, i, j - 1), west = !On(on, i - 1, j), foot = !On(on, i, j + 1);
-                double down = (i * 0.55 + j * 0.84) / n.Size;
-                int tone = down < 0.22 ? 3 : 2;
-                if (foot && down > 0.5) tone = 1;
-                if (top) tone = west ? 1 : 2;
-                else if (Math.Abs(j + 0.18 * n.Size) < 0.62)
-                {
-                    if (Math.Abs(i + 0.34 * n.Size) < 0.62) tone = n.Size > 1.5 ? 5 : 4;
-                    else if (i < 0.1 * n.Size) tone = 4;
-                }
-                tones[(n.Y + j) * TS + n.X + i] = (sbyte)tone;
-            }
+        lines.Clear();
+        int first = tx * TS - LineSide;
+        if (look.Mass is not { } m)
+        {
+            int salt = Hash.Mix(ty, 0xFACE), phase = Hash.Below(ty, 0, 0xFA5E, LumpHeight);
+            for (int v = 0; v < FrontHigh; v++)
+                for (int u = 0; u < LineWide; u++)
+                    if (JointAt(first + u, v - Look.FrontRise + phase, salt, out (float X, float Y) way)) lines[v * LineWide + u] = Math.Abs(way.Y) >= Math.Abs(way.X) ? RunsDown : RunsAcross;
+            return;
+        }
+        int block0 = (int)MathF.Floor(first / m.Pitch) - 2, blocks = (int)MathF.Ceiling(LineWide / m.Pitch) + 5;
+        for (int i = block0; i < block0 + blocks; i++)
+        {
+            // Its lowest break, from the groove west of it to the one east.
+            for (int u = 0; u < LineWide; u++)
+                if (BreakAt(m, i, ty, first + u + 0.5f) is var y and >= 0 and < FrontHigh && first + u + 0.5f > GrooveAt(m, i, ty, y) && first + u + 0.5f < GrooveAt(m, i + 1, ty, y)) lines[(int)y * LineWide + u] = RunsAcross;
+            for (int v = 0; v < FrontHigh; v++)
+                if ((int)MathF.Floor(GrooveAt(m, i, ty, v + 0.5f)) - first is >= 0 and < LineWide and var at) lines[v * LineWide + at] = RunsDown;
+        }
     }
 
-    // Where the nuggets of a block's front lie: the largest where the most joints meet, the next where there is room; and if the joints have not room for three, the rest in the stones.
-    static int NuggetsOf(int tx, int ty, Span<Nugget> lie)
+    // How far down the lowest break across a block of a mass runs, at a place along it; under 0 for one that is whole. As Carve has it.
+    static float BreakAt(MassLook m, int i, int row, float px)
     {
-        const int margin = 3, wide = TS + 2 * margin;
-        int salt = Hash.Mix(ty, 0xFACE), phase = Hash.Below(ty, 0, 0xFA5E, LumpHeight);
-        Span<bool> joints = stackalloc bool[wide * wide];
-        Span<(float X, float Y)> ways = stackalloc (float, float)[wide * wide];
-        for (int y = -margin; y < TS + margin; y++)
-            for (int x = -margin; x < TS + margin; x++)
-                joints[(y + margin) * wide + x + margin] = JointAt(tx * TS + x, y + phase, salt, out ways[(y + margin) * wide + x + margin]);
-        // How good a place each is, best first: by how much joint there is about it, and a little chance.
-        Span<(double Score, int X, int Y)> places = stackalloc (double, int, int)[(NuggetFoot - NuggetTop + 1) * (TS - 2 * NuggetSide)];
-        int count = 0;
-        for (int y = NuggetTop; y <= NuggetFoot; y++)
-            for (int x = NuggetSide; x < TS - NuggetSide; x++)
-            {
-                bool joint = joints[(y + margin) * wide + x + margin];
-                double score = 0.45 * Hash.Hash2(tx * TS + x, ty * TS + y, 0x04F3) - (joint ? 0 : 10);
-                for (int j = -margin; j <= margin && joint; j++)
-                    for (int i = -margin; i <= margin; i++)
-                        if (joints[(y + j + margin) * wide + x + i + margin]) score += about[(j + margin) * (2 * margin + 1) + i + margin];
-                places[count++] = (score, x, y);
-            }
-        places.Sort(static (a, b) => a.Score != b.Score ? b.Score.CompareTo(a.Score) : a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
-        int have = 0;
-        foreach ((double score, int x, int y) in places)
+        if (Of(i, row, 898) >= m.Cracks) return -1;
+        int last = Of(i, row, 899) < m.Cracks * 0.55f ? 1 : 0;
+        float middle = (BeginsAt(m, i, row) + BeginsAt(m, i + 1, row)) / 2, y = last == 0 ? Of(i, row, 900, FrontHigh * 0.28f, FrontHigh * 0.74f) : Of(i, row, 901, FrontHigh * 0.55f, FrontHigh * 0.80f);
+        return y + Of(i, row, 902 + last, -0.32f, 0.32f) * (px - middle) + 0.7f * Waver(px / 2.6f, i * 3.0f + last, 904);
+    }
+
+    // Where the pixels of a piece come to lie: a tall one is laid row by row and a flat one column by column, each moved as the groove goes that it lies in. `moved` takes how far, for each row or column.
+    static void Bend(in OrePiece p, ReadOnlySpan<byte> lines, Span<int> moved)
+    {
+        moved.Clear();
+        if (p.Brim) return;
+        int long_ = p.Tall ? p.High : p.Wide, middle = long_ / 2, across = p.Tall ? p.X + p.Wide / 2 : p.Y + (p.High - 1) / 2;
+        byte kind = p.Tall ? RunsDown : RunsAcross;
+        // From its middle to either end, each step to the nearest pixel of the groove, by one at the most.
+        static bool Runs(ReadOnlySpan<byte> lines, bool tall, byte kind, int along, int across)
         {
-            bool few = score < -5; // no joint is left
-            if (have >= (few ? 3 : nuggets.Length)) break;
-            double size = few ? Math.Max(1.45, nuggets[have]) : nuggets[have];
-            bool free = true;
-            for (int k = 0; k < have && free; k++)
+            (int x, int y) = tall ? (across, along) : (along, across);
+            return x >= -LineSide && x < TS + LineSide && y >= 0 && y < FrontHigh && lines[y * LineWide + x + LineSide] == kind;
+        }
+        int from = p.Tall ? p.Y : p.X;
+        if (!Runs(lines, p.Tall, kind, from + middle, across) && !Runs(lines, p.Tall, kind, from + middle, across - 1) && !Runs(lines, p.Tall, kind, from + middle, across + 1)) return; // it lies in a face
+        foreach (int way in (ReadOnlySpan<int>)[-1, 1])
+        {
+            int at = across;
+            for (int k = middle; k >= 0 && k < long_; k += way)
             {
-                double dx = lie[k].X - x, dy = lie[k].Y - y, off = size + lie[k].Size + NuggetGap;
-                free = dx * dx + dy * dy >= off * off;
+                if (Runs(lines, p.Tall, kind, from + k, at)) { }
+                else if (Runs(lines, p.Tall, kind, from + k, at - 1)) at--;
+                else if (Runs(lines, p.Tall, kind, from + k, at + 1)) at++;
+                moved[k] = Math.Clamp(at - across, -2, 2);
             }
-            if (!free) continue;
-            (float ax, float ay) = few ? (1, 0) : ways[(y + margin) * wide + x + margin];
-            lie[have++] = new Nugget(x, y, size, ax, ay);
+        }
+    }
+
+    // Which pieces of ore lie in a block's front.
+    static int PiecesOf(int tx, int ty, WallLook look, ReadOnlySpan<byte> lines, Span<OrePiece> into)
+    {
+        Span<bool> taken = stackalloc bool[LineWide * FrontHigh];
+        Span<int> moved = stackalloc int[16];
+        taken.Clear();
+        int have = 0;
+        for (int t = 0; t < tries.Length && have < into.Length - 1; t++)
+        {
+            (double chance, int size, bool flat) = tries[t];
+            double Of(int k) => Hash.Hash2(tx * 16 + t, ty, 0x0500 + k);
+            if (Of(0) > chance) continue;
+            string[] art = !flat ? tallPieces[size * 3 + (int)(3 * Of(1))] : Of(5) < 0.5 ? flatPieces[(int)(4 * Of(1))] : flatPieces[4 + (int)(3 * Of(1))];
+            bool turned = Of(2) < 0.5;
+            OrePiece best = default;
+            double most = double.NegativeInfinity;
+            for (int e = 0; e < OreTries; e++)
+            {
+                double Try(int k) => Hash.Hash2(tx * 16 + t, ty * 64 + e, 0x0510 + k);
+                int y = 2 + (int)((FrontHigh - 4 - art.Length) * Try(0)), x = (int)((TS - art[0].Length + 1) * Try(1));
+                var p = new OrePiece(art, turned, x, y, !flat, false);
+                // On a groove that runs its way, by how much of that lies under its middle; the large one near the block's own middle.
+                double score = -0.4 * Math.Abs(x + art[0].Length / 2.0 - TS / 2.0) * (size == 0 ? 1.6 : 0.6);
+                int hit = 0;
+                if (flat)
+                {
+                    for (int u = 1; u < p.Wide - 1; u++)
+                        for (int k = -1; k <= 1; k++)
+                            if (lines[(y + (p.High - 1) / 2 + k) * LineWide + x + u + LineSide] == RunsAcross) hit += k == 0 ? 2 : 1;
+                    // (Never across a groove that runs down.)
+                    for (int v = 0; v < p.High; v++)
+                        for (int u = 0; u < p.Wide; u++)
+                            if (art[v][u] != '.' && lines[(y + v) * LineWide + x + u + LineSide] == RunsDown) score -= 0.9;
+                }
+                else
+                    for (int v = 0; v < p.High; v++)
+                        for (int k = -1; k <= 1; k++)
+                            if (lines[(y + v) * LineWide + Math.Clamp(x + p.Wide / 2 + k + LineSide, 0, LineWide - 1)] == RunsDown) hit += k == 0 ? 3 : 1;
+                score += (flat ? 0.7 : 1.0) * hit;
+                if (!flat && hit < p.High) score -= 14;
+                if (score <= most || Overlaps(p, lines, taken, moved)) continue;
+                (best, most) = (p, score);
+            }
+            if (most < (size == 0 ? -20 : flat ? -7 : -2)) continue;
+            Take(best, lines, taken, moved);
+            into[have++] = best;
+        }
+        // And over the brim, where a groove comes up to it.
+        if (OreChance(tx, ty, 90) < 0.55)
+        {
+            string[] art = brimPieces[(int)(3 * OreChance(tx, ty, 91))];
+            int at = -1;
+            for (int k = 0, from = (int)(TS * OreChance(tx, ty, 92)); k < TS && at < 0; k++)
+                if (lines[2 * LineWide + (from + k) % TS + LineSide] == RunsDown) at = (from + k) % TS;
+            if (at < 0) at = 4 + (int)(8 * OreChance(tx, ty, 93));
+            var p = new OrePiece(art, OreChance(tx, ty, 94) < 0.5, Math.Clamp(at - art[0].Length / 2, 0, TS - art[0].Length), 0, false, true);
+            if (!Overlaps(p, lines, taken, moved)) into[have++] = p;
         }
         return have;
     }
 
-    // A soft round brush, seven pixels across, that weighs how much joint there is about a place.
-    static readonly double[] about = [.. from j in Enumerable.Range(-3, 7) from i in Enumerable.Range(-3, 7) select Math.Exp(-(i * i + j * j) / (2 * 1.5 * 1.5)) / (2 * Math.PI * 1.5 * 1.5)];
+    static bool Overlaps(in OrePiece p, ReadOnlySpan<byte> lines, ReadOnlySpan<bool> taken, Span<int> moved)
+    {
+        Bend(p, lines, moved);
+        for (int v = 0; v < p.High; v++)
+            for (int u = 0; u < p.Wide; u++)
+            {
+                if (p.At(u, v) == '.') continue;
+                int x = p.X + u + (p.Tall ? moved[v] : 0), y = p.Y + v + (p.Tall ? 0 : moved[u]);
+                if (x < -1 || x > TS || y < 0 || y >= FrontHigh - 2) return true;
+                if (taken[y * LineWide + x + LineSide]) return true;
+            }
+        return false;
+    }
 
-    // Whether a place on a face is in the gap between two lumps of it, and which way that gap runs: Rock's own points (TerrainPainter.Faces.cs), all of them, wherever they fall, so that the answer is the place's own whatever stands beside it.
+    // Marks where a piece lies, and a pixel to each side of it.
+    static void Take(in OrePiece p, ReadOnlySpan<byte> lines, Span<bool> taken, Span<int> moved)
+    {
+        Bend(p, lines, moved);
+        for (int v = 0; v < p.High; v++)
+            for (int u = 0; u < p.Wide; u++)
+            {
+                if (p.At(u, v) == '.') continue;
+                int x = p.X + u + (p.Tall ? moved[v] : 0) + LineSide, y = p.Y + v + (p.Tall ? 0 : moved[u]);
+                if ((uint)y >= FrontHigh) continue;
+                for (int k = -1; k <= 1; k++)
+                    if ((uint)(x + k) < LineWide) taken[y * LineWide + x + k] = true;
+            }
+    }
+
+    // The ore of a block's front, laid in its rock as that is carved and coloured. `cell` and `form` begin at the first row of the wall's cell.
+    static void OreInFront(int tx, int ty, ushort wall, WallLook look, in Carving carved, Span<uint> cell, Span<uint> form, int stride)
+    {
+        OreLook ore = TerrainLooks.Ore(wall);
+        Span<byte> lines = stackalloc byte[LineWide * FrontHigh];
+        LinesOf(tx, ty, look, lines);
+        Span<OrePiece> pieces = new OrePiece[OrePieces];
+        int many = PiecesOf(tx, ty, look, lines, pieces);
+        Span<int> moved = stackalloc int[16];
+        for (int k = 0; k < many; k++)
+        {
+            OrePiece p = pieces[k];
+            Bend(p, lines, moved);
+            // One over the brim hangs from where the front begins under it.
+            int down = p.Y;
+            if (p.Brim)
+            {
+                int first = 0, column = p.X + p.Wide / 2;
+                while (first < BandHigh + 5 && cell[first * stride + column] == 0) first++;
+                down = first - BandHigh - 1;
+            }
+            for (int v = 0; v < p.High; v++)
+                for (int u = 0; u < p.Wide; u++)
+                {
+                    char c = p.At(u, v);
+                    int x = p.X + u + (p.Tall ? moved[v] : 0), y = down + v + (p.Tall || p.Brim ? 0 : moved[u]), row = y + BandHigh;
+                    if (c == '.' || (uint)x >= TS || row < 0 || row >= BandHigh + FrontHigh) continue;
+                    bool onTop = p.Brim && v == 0;
+                    int at = row * stride + x;
+                    if (onTop ? c is < '1' or > '5' : cell[at] == 0) continue;
+                    if (!onTop && carved.Part[(y + CarveOver) * CarveWide + x + CarveSide] >= SunkPart) continue; // behind a stone that lies before the wall
+                    Lay(c, ore, look, onTop, x - p.X - p.Wide / 2, ref cell[at], ref form[at]);
+                }
+        }
+    }
+
+    // One pixel of a piece, over the stone that is there.
+    static void Lay(char c, OreLook ore, WallLook look, bool onTop, int fromMiddle, ref uint pixel, ref uint form)
+    {
+        StuffLook stuff = look.Stuff!;
+        if (c is 'k' or '<' or '>' or '_' or 's')
+        {
+            if (c == 'k')
+            {
+                Rgba tone = stuff.Own[0];
+                (pixel, form) = (Pack(new Rgba((byte)(tone.R * stuff.Groove.R), (byte)(tone.G * stuff.Groove.G), (byte)(tone.B * stuff.Groove.B))), Relief.FlatFront);
+                return;
+            }
+            // Stone, turned the way the letter says.
+            if ((form & Relief.HewnBit) == 0) pixel = Pack(Raw(stuff.Own[1]));
+            form = c switch { '<' => Relief.Hewn(0.70, 0.70, 0.14), '>' => Relief.Hewn(-0.70, 0.70, 0.14), '_' => Relief.Hewn(0, 0.64, 0.96), _ => Relief.Hewn(0, 0.96, 0.57) };
+            return;
+        }
+        // Metal is drawn: its tones are its own, and light moves them by a step. What lies in the shade of the stone over it looks down.
+        Rgba own = c == 'g' ? ore.Green ?? ore.Tones[2] : ore.Tones[c switch { '1' => 1, '2' => 2, '3' or '4' => 3, _ => 5 }];
+        double lean = Math.Clamp(-0.08 * fromMiddle, -0.24, 0.24);
+        (pixel, form) = (Pack(own), Relief.Drawn(lean, c == '1' ? 0.05 : c == '4' ? 0.30 : 0.15, front: !onTop, steps: true));
+    }
+
+    // In the worn edge of a block's top: flat pieces, level with the stone, a dark line behind each where the hollow's far rim is.
+    static void OreInTop(int tx, int ty, ushort wall, bool faced, Span<uint> cell, Span<uint> form, int stride)
+    {
+        OreLook ore = TerrainLooks.Ore(wall);
+        int rows = faced ? BandHigh : TS;
+        for (int k = 0; k < (faced ? 3 : 7); k++)
+        {
+            double Of(int j) => OreChance(tx, ty, 100 + 8 * k + j);
+            double wide = 1.2 + 1.1 * Of(0), high = wide * (0.55 + 0.25 * Of(1)), x = 2 + 12 * Of(2), y = 1 + (rows - 2) * Of(3);
+            if (Of(4) > 0.75) continue;
+            for (int v = Math.Max(0, (int)(y - high - 1)); v <= Math.Min(rows - 1, (int)(y + high + 1)); v++)
+                for (int lx = Math.Max(0, (int)(x - wide - 1)); lx <= Math.Min(TS - 1, (int)(x + wide + 1)); lx++)
+                {
+                    double dx = (lx + 0.5 - x) / wide, dy = (v + 0.5 - y) / high;
+                    int at = v * stride + lx;
+                    // (Only in the stone that is seen: not where the outline is, nor in the dark.)
+                    if (dx * dx + dy * dy > 1 || (form[at] & Relief.HewnBit) == 0 && !InWorn(cell, stride, rows, lx, v) || cell[at] == 0) continue;
+                    (cell[at], form[at]) = (Pack(ore.Tones[dy < -0.35 ? 1 : 2 + (int)(1.99 * Of(5))]), Relief.Drawn(0, 0, front: (form[at] & Relief.FrontBit) != 0, steps: true));
+                }
+        }
+    }
+
+    // Whether a pixel of a top is stone yet, and none of the steps down into the dark.
+    static bool InWorn(ReadOnlySpan<uint> cell, int stride, int rows, int lx, int v)
+    {
+        uint pixel = cell[v * stride + lx];
+        if (pixel == 0 || pixel == Pack(Palette.Void)) return false;
+        foreach (Rgba step in Palette.Gloom)
+            if (pixel == Pack(step)) return false;
+        return true;
+    }
+
+    // Whether a place on a face is in the gap between two lumps of it, and which way that gap runs: the lumps' own points (TerrainPainter.Faces.cs), all of them, wherever they fall, so that the answer is the place's own whatever stands beside it.
     static bool JointAt(int x, int y, int salt, out (float X, float Y) way)
     {
         const int lw = LumpWidth, lh = LumpHeight, jitterX = lw / 2 - 2, jitterY = lh / 2 - 2;
@@ -195,83 +331,30 @@ public static partial class TerrainPainter
         return between * between < 4 * apart;
     }
 
-    // ---- on the top
-
-    static void Flakes(int tx, int ty, OreLook ore, WallLook look, bool faced, Span<uint> cell, int stride)
-    {
-        int rows = faced ? Look.TopRise : TS;
-        for (int k = 0; k < (faced ? onBand : onWhole).Length; k++)
-        {
-            (string[] art, int left, int top) = Flake(tx, ty, faced, k);
-            for (int j = -1; j <= art.Length; j++)
-                for (int i = 0; i < art[0].Length; i++)
-                {
-                    int x = left + i, y = top + j;
-                    if (y < 0 || y >= (faced ? rows - 1 : rows)) continue;
-                    ref uint pixel = ref cell[y * stride + x];
-                    double seen = SeenThrough(pixel, look);
-                    if (seen <= 0) continue;
-                    char mark = j >= 0 && j < art.Length ? art[j][i] : '.', below = j + 1 >= 0 && j + 1 < art.Length ? art[j + 1][i] : '.', above = j - 1 >= 0 && j - 1 < art.Length ? art[j - 1][i] : '.';
-                    if (mark != '.') pixel = Pack(Dimmed(ore.Top[mark - '0'], seen));
-                    else if (below != '.') pixel = Pack(Dimmed(look.Shade, seen)); // behind it
-                    else if (above != '.' && seen >= 1) pixel = Pack(look.Lip ?? look.RimLight); // and before it
-                }
-        }
-    }
-
-    // One of the flakes of a block's top: its picture, and where its corner is in the wall's cell.
-    static (string[] Art, int Left, int Top) Flake(int tx, int ty, bool faced, int k)
-    {
-        (double X, double Y, double MoreX, double MoreY, int Kind) at = (faced ? onBand : onWhole)[k];
-        double x = at.X + at.MoreX * OreChance(tx, ty, 2 * k + 1), y = at.Y + at.MoreY * OreChance(tx, ty, 2 * k + 2);
-        if (OreChance(tx, ty, 40) < 0.5) x = TS - x;
-        string[] art = flakes[Math.Min(flakes.Length - 1, at.Kind + (int)(2.99 * OreChance(tx, ty, 20 + k)))];
-        int wide = art[0].Length;
-        return (art, Math.Clamp((int)Math.Round(x - wide / 2.0), 1, TS - 1 - wide), (int)Math.Round(y - art.Length / 2.0));
-    }
-
-    // How much of ore is seen through what a pixel of a top is: all of it on stone, less where the dark begins, and nothing in the black. Metal is seen a little farther into the dark than the rock it is in.
-    static double SeenThrough(uint pixel, WallLook look)
-    {
-        if (pixel == 0 || pixel == Pack(Palette.Void)) return 0;
-        if (pixel == Pack(look.Crack)) return 0.72;
-        for (int k = 0; k < Palette.Gloom.Length; k++)
-            if (pixel == Pack(Palette.Gloom[k])) return k == 0 ? 0.38 : k == 1 ? 0.16 : 0;
-        return 1;
-    }
-
-    // Copper goes a little redder in the dark, as it loses what light there is.
-    static Rgba Dimmed(Rgba c, double seen) => seen >= 1 ? c : new((byte)(c.R * seen), (byte)(c.G * seen * (0.92 + 0.08 * seen)), (byte)(c.B * seen * (0.88 + 0.12 * seen)));
-
     /// <summary>
-    /// Where on a block of ore a star may stand, in art pixels of the world, as the walls are drawn on the screen: on the light place of its larger nuggets, and on the larger flakes of its top. It adds them to a list. Whether one is out of the dark the wall's picture says
-    /// (IsOre).
+    /// Where on a block of ore a star may stand, in art pixels of the world, as the walls are drawn on the screen: on the glints of the pieces in its front. It adds them to a list. Whether one is out of the dark the wall's picture says (IsGlint).
     /// </summary>
     public static void OreStars(World world, int tx, int ty, List<(int X, int Y, int Row)> into)
     {
-        if (!Tiles.IsOre(world.GetTile(TileLayer.Wall, tx, ty))) return;
-        bool faced = IsFaced(world, tx, ty);
-        int x0 = tx * TS, y0 = ty * TS - Look.TopRise;
-        if (faced)
+        ushort wall = world.GetTile(TileLayer.Wall, tx, ty);
+        if (!Tiles.IsOre(wall) || !IsFaced(world, tx, ty)) return;
+        WallLook look = TerrainLooks.Wall(wall);
+        Span<byte> lines = stackalloc byte[LineWide * FrontHigh];
+        LinesOf(tx, ty, look, lines);
+        Span<OrePiece> pieces = new OrePiece[OrePieces];
+        int many = PiecesOf(tx, ty, look, lines, pieces);
+        Span<int> moved = stackalloc int[16];
+        for (int k = 0; k < many; k++)
         {
-            Span<Nugget> lie = stackalloc Nugget[nuggets.Length];
-            int many = NuggetsOf(tx, ty, lie);
-            for (int k = 0; k < many; k++)
-                if (lie[k].Size > 1.5) into.Add((x0 + lie[k].X - (int)Math.Round(0.34 * lie[k].Size), y0 + Look.TopRise + lie[k].Y - (int)Math.Round(0.18 * lie[k].Size), ty));
-        }
-        for (int k = 0; k < (faced ? onBand : onWhole).Length; k++)
-        {
-            (string[] art, int left, int top) = Flake(tx, ty, faced, k);
-            if (art[0].Length > 3 && top >= 0 && top < (faced ? Look.TopRise - 1 : TS)) into.Add((x0 + left + 1, y0 + top, ty));
+            OrePiece p = pieces[k];
+            if (p.Brim) continue;
+            Bend(p, lines, moved);
+            for (int v = 0; v < p.High; v++)
+                for (int u = 0; u < p.Wide; u++)
+                    if (p.At(u, v) == '5') into.Add((tx * TS + p.X + u + (p.Tall ? moved[v] : 0), ty * TS - Look.FrontRise + p.Y + v + (p.Tall ? 0 : moved[u]), ty));
         }
     }
 
-    /// <summary>True if a pixel of a wall's picture is ore out of the dark.</summary>
-    public static bool IsOre(uint pixel, ushort wall)
-    {
-        OreLook ore = TerrainLooks.Ore(wall);
-        for (int k = 1; k < ore.Front.Length; k++)
-            if (pixel == Pack(ore.Front[k]) || pixel == Pack(ore.Top[k])) return true;
-        return false;
-    }
+    /// <summary>True if a pixel of a wall's picture is a glint on ore.</summary>
+    public static bool IsGlint(uint pixel, ushort wall) => pixel == Pack(TerrainLooks.Ore(wall).Tones[5]);
 }

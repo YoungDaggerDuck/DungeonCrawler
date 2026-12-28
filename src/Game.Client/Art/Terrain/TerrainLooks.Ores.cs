@@ -7,8 +7,8 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainLooks
 {
-    static readonly OreLook copper = OreLook.Of(Row("#3a1a1c #6a2f26 #9c4a31 #c86d42 #e99a62 #ffcf9c #fff3da"), Row("#1c3f3b #44806c #2b6153"), cubes: false);
-    static readonly OreLook tin = OreLook.Of(Row("#333a52 #586683 #8a9ab6 #bac9dc #dfe9f3 #f7fbff #ffffff"), [], cubes: true);
+    static readonly OreLook copper = new() { Tones = Row("#4f1c16 #83321e #b4532c #d4713b #ec985e #ffe3c0"), Green = Rgba.Hex("#4c9079") };
+    static readonly OreLook tin = new() { Tones = Row("#33344f #565a80 #858bb0 #aeb6d3 #d2d9ec #ffffff") };
 
     /// <summary>What the ore in a wall looks like.</summary>
     public static OreLook Ore(ushort wall) => Tiles.IsTin(wall) ? tin : copper;

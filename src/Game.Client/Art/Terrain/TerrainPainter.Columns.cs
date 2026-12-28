@@ -3,7 +3,7 @@
 // They stand on one lattice laid over the whole world, a column to each eight pixels across and down, every other row of them half a step lower: four to a tile. So a wall's columns stand in the pattern of the floor at their foot, tiles meet with no
 // seam, and rock that is dug out leaves the floor it stood on. A column belongs to the tile its middle is in.
 //
-// The wall is a block as every wall of the game is (decision 0021): a tile high on its own tile, its top half a tile up the screen, dug out tile by tile. What is its own is that it is drawn column by column, the farthest first, each to a height of its
+// The wall is a block as every wall of the game is (decision 0021), its front Look.FrontRise higher than its tile (decision 0190), dug out tile by tile. What is its own is that it is drawn column by column, the farthest first, each to a height of its
 // own: the front ones from the ground up, their three sides seen, one toward the light and one turned from it; of the others the heads alone. It is seen farther in than other rock is, a tile from every edge, and then goes dark (ColumnsSeen): that is
 // what makes a mass of them stand. Beside other rock it is seen no farther in than that is, so that the two go dark together.
 //
@@ -24,8 +24,8 @@ public static partial class TerrainPainter
     /// <summary>A column to so many pixels across and down.</summary>
     const int ColumnStep = 8;
 
-    /// <summary>How far in from an edge a wall of columns is seen whole, and over how many pixels it then goes dark, in eighths of a pixel. (Together no more than the two tiles a painter reads can tell, less a face: 24 pixels.)</summary>
-    const int ColumnsSeen = 15 * 8, ColumnsFade = 9 * 8;
+    /// <summary>How far in from an edge a wall of columns is seen whole, and over how many pixels it then goes dark, in eighths of a pixel. (Together no more than the two tiles a painter reads can tell, less a front: 20 pixels.)</summary>
+    const int ColumnsSeen = 12 * 8, ColumnsFade = 8 * 8;
 
     // Within so far of an edge what lies between two heads is the ground beside: a mass of them ends in the shape of its columns.
     const int ColumnsOutline = 3 * 8;
@@ -73,11 +73,11 @@ public static partial class TerrainPainter
     // ---- The wall ----
 
     /// <summary>
-    /// One wall's picture: rows 0 to 15 where a wall stands south of it, all of BlockHeight where it has a face. `glow`, if there is one, takes the pixels that shine, in a cell laid out as `cell` is.
+    /// One wall's picture: rows 0 to 15 where a wall stands south of it, all of Look.BlockHigh where it has a face. `glow`, if there is one, takes the pixels that shine, in a cell laid out as `cell` is.
     /// </summary>
     static void ColumnWall(World world, in Around a, int tx, int ty, ushort own, ColumnLook look, bool faced, Span<uint> cell, Span<uint> glow, int stride)
     {
-        int rows = faced ? BlockHeight : TS;
+        int rows = faced ? Look.BlockHigh : TS;
         uint dark = Pack(Palette.Void);
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..ColumnEdges(a, tx, ty, edgeSpace)];
@@ -130,7 +130,7 @@ public static partial class TerrainPainter
                 if (a.IsWall(tx + i, ty + j)) continue;
                 bool face = j > -2 && a.IsWall(tx + i, ty + j - 1);
                 edges[n++] = 32 * i;
-                edges[n++] = 32 * (face ? j - 1 : j);
+                edges[n++] = face ? 32 * (j - 1) - 2 * Look.FrontRise : 32 * j;
                 edges[n++] = 32 * i + 32;
                 edges[n++] = 32 * j + 32;
             }
@@ -143,7 +143,7 @@ public static partial class TerrainPainter
         int x = i * ColumnStep + ColumnStep / 2, y = j * ColumnStep + ((i & 1) != 0 ? ColumnStep / 2 : 0), tx = i >> 1, ty = j >> 1;
         bool front = !a.IsWall(tx, (y + 11) >> 4);
         float high = Own(i, j, 0xC01A), its = Own(i, j, 0xC01B) - 0.5f;
-        int up = front ? 11 + (int)MathF.Round(4 * high * MathF.Sqrt(high)) : 8 + (int)MathF.Round(4 * high);
+        int up = Look.FrontRise + (front ? 11 + (int)MathF.Round(4 * high * MathF.Sqrt(high)) : 8 + (int)MathF.Round(4 * high));
         // No head stands over the band of a wall's top that is seen: a wall is as high as every wall is.
         if (a.Wall(tx, ty - 1) != own) up = Math.Min(up, y - ty * TS + ColumnStep / 2);
         int cx = x - x0, foot0 = y - y0, top0 = foot0 - up;
@@ -333,12 +333,12 @@ public static partial class TerrainPainter
         }
     }
 
-    // A pixel of the floor as the walls beside it shade it: the shadow every ground has (Shadow), and darker yet where it lies under a wall's own edge.
+    // A pixel of the floor as what is built beside it shades it: the shadow every ground has (Shadow). (Before natural rock: FootShade.)
     static uint InShade(in Around a, uint colour, int wx, int wy)
     {
         int tx = Num.FloorDiv(wx, TS), ty = Num.FloorDiv(wy, TS);
-        if (a.IsWall(tx, ty)) return Dimmed(colour, 150) | 0xFF000000;
-        int walls = (Stands(a, tx, ty - 1) ? North : 0) | (Stands(a, tx - 1, ty) ? West : 0) | (Stands(a, tx + 1, ty) ? East : 0) | (Stands(a, tx - 1, ty - 1) ? NorthWest : 0) | (Stands(a, tx + 1, ty - 1) ? NorthEast : 0);
+        if (a.IsWall(tx, ty)) return colour;
+        int walls = (Shades(a, tx, ty - 1) ? North : 0) | (Shades(a, tx - 1, ty) ? West : 0) | (Shades(a, tx + 1, ty) ? East : 0) | (Shades(a, tx - 1, ty - 1) ? NorthWest : 0) | (Shades(a, tx + 1, ty - 1) ? NorthEast : 0);
         int shade = walls == 0 ? 0 : Shadow(wx - tx * TS, wy - ty * TS, walls, wx, wy);
         return shade == 0 ? colour : Dimmed(colour, shade == 1 ? 215 : 179) | 0xFF000000;
     }
