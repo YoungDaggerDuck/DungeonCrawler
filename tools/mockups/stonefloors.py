@@ -174,8 +174,8 @@ KINDS = dict(white=(PALE, GREY_, ROW("#8c8da6 #a9aabd #c9a868")), rose=(ROSY, MA
 S5 = lambda s: [N.ramp(*r.split()) for r in s]
 STONES = dict(sandstone=S5(("#b88a60 #c79a6d #d5aa7c #e1bb8e #edcea5", "#a67a53 #b58a60 #c49a6e #d1ab7f #dfbe94", "#c79c72 #d5ab80 #e1bb90 #ebcaa2 #f4dbb8", "#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f")),
               white=S5(("#aba7b2 #bfbbc3 #d2cfd4 #e4e1e4 #f8f6f5", "#9a96a4 #aeaab5 #c1bdc6 #d3d0d6 #e6e3e6", "#bebac2 #d1ced3 #e3e0e2 #f0eeee #fdfcfb", "#b0a6a4 #c4bab6 #d6ccc7 #e6ddd7 #f6efe9")),
-              rose=S5(("#bd9fab #cbafb8 #d8bfc5 #e4cfd2 #f1e2e1", "#ab8d9b #ba9da8 #c8adb5 #d5bdc3 #e3cfd2", "#cbb0b9 #d8bfc6 #e4cfd2 #eedddd #f8edea", "#c1a29f #cfb2ad #dcc2bb #e8d2ca #f4e4dc")))
-VEIN = dict(white=ROW("#85839a #aaa7b8 #c6a565"), rose=ROW("#a96f82 #c295a1 #cf9f5c"))
+              rose=S5(("#bd9fab #cbafb8 #d8bfc5 #e4cfd2 #f1e2e1", "#ab8d9b #ba9da8 #c8adb5 #d5bdc3 #e3cfd2", "#cbb0b9 #d8bfc6 #e4cfd2 #eedddd #f8edea", "#c09e9d #ceafab #dbbfba #e7d0ca #f4e3dd")))
+VEIN = dict(white=ROW("#8d899e #b0acbb #ceb27a #747089"), rose=ROW("#ab7086 #c99ca8 #d8ae76 #90596f"))
 N.BITS["sandstone"] = (dict(a="#8f6a49", b="#f0d6b0", c="#c08f68"), (("ab", ".."), ("b.a", "..."), ("aab", "..."), (".cc.", "c..c", ".cc.")))
 N.BITS["white"] = (dict(a="#ffffff", b="#a19eb0"), (("a.", ".b"), ("ab", ".."), ("a", ".")))
 N.BITS["rose"] = (dict(a="#fff8f4", b="#b88a9a"), (("a.", ".b"), ("ab", ".."), ("a", ".")))
@@ -185,10 +185,31 @@ MIDDLE = {}                                                                     
 def tone(ramp_, t): return N.tones(N.fine(ramp_), t)
 
 
-def stone_plates(X, Y, r, seed=3001, size=13.5, share=0.45, large=(9.0, 15.0), small=(1.0, 6.5), there=(0.33, 0.45), ripples=0.85):
-    """Plates of every shape and size, broken where they broke; here one can see every joint, there they have worn away, and where they have, the ripples of the sea it once lay under are still in the stone."""
-    x, y = X + 2.0 * bit(X, Y, 10, seed + 7) + 0.8 * bit(X, Y, 4, seed + 8), Y + 2.0 * bit(X, Y, 10, seed + 9) + 0.8 * bit(X, Y, 4, seed + 10); own, other, e, dx, dy, u, v, big = W.packed(x, y * 1.06, size, seed, share, large, small); lit = -(0.6 * dx + 0.8 * dy); much = N.smooth(*there, field(X, Y, 19, seed + 11)); MIDDLE["at"] = (X - u, Y - v / 1.06, much); t = 4.0 + 1.1 * (own - 0.5) * much; wave, on = N.curves(X, Y, seed + 20, 6.0, 0.40, ripples, 22.0, 1.1, (0.40, 0.56)); t = t + np.where(e > 1.8, wave, 0) * (1 - 0.72 * much)
-    joint = e < 0.7; t = np.where(joint, t - 1.9 * much, t); t = np.where(~joint & (e < 1.7) & (lit > 0.1), t + 1.35 * much, t); t = np.where(~joint & (e < 1.6) & (lit < -0.35), t - 0.65 * much, t); return tone(r, t)
+def turned(x, y): return x * 0.8 + y * 0.6, -x * 0.6 + y * 0.8                                     # noise runs level along the lines of its own grid: read it out of line with the tiles
+
+
+def plated(X, Y, size, seed, share, large, small):
+    """Pieces large and small pressed together, as `deepwall.packed`; and with the middle of each and the middle of the one across the nearest edge, so that both sides of a joint can agree on what it is like."""
+    i, j = np.floor(X / size).astype(int), np.floor(Y / size).astype(int); C = []
+    for q in range(-3, 4):
+        for p in range(-3, 4): I, J = i + p, j + q; k = H(I, J, seed + 3); C.append((((I + 0.5 + 0.8 * (H(I, J, seed) - 0.5)) * size).astype(F), ((J + 0.5 + 0.8 * (H(I, J, seed + 1) - 0.5)) * size).astype(F), np.where(H(I, J, seed + 2) < share, large[0] + (large[1] - large[0]) * k, small[0] + (small[1] - small[0]) * k), H(I, J, seed + 4)))
+    a = np.full(X.shape, 1e9, F); px, py, own, big = (np.zeros(X.shape, F) for _ in range(4))
+    for (u, v, r, o) in C: d = (X - u) ** 2 + (Y - v) ** 2 - r * r; m = d < a; a = np.where(m, d, a); px, py, own, big = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own), np.where(m, r, big)
+    e, other, dx, dy, qx, qy = np.full(X.shape, 1e9, F), *(np.zeros(X.shape, F) for _ in range(5))
+    for (u, v, r, o) in C: g = np.hypot(u - px, v - py); s = np.where(g > 0.01, ((X - u) ** 2 + (Y - v) ** 2 - r * r - a) / (2 * np.maximum(g, 0.01)), 1e9); m = s < e; e = np.where(m, s, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy); qx, qy = np.where(m, u, qx), np.where(m, v, qy)
+    return own, other, e, dx, dy, px, py, qx, qy, big
+
+
+def stone_plates(X, Y, r, seed=3001, size=13.5, share=0.45, large=(9.0, 15.0), small=(1.0, 6.5), worn=(0.60, 0.70)):
+    """
+    Plates of every shape and size, and plates nearly everywhere. Here and there feet have worn a joint away, whole, so
+    that two plates have become one, and where several are gone there is a smooth place which is still plainly of them:
+    the last of its joints run out into it and end. In one plate of some, very faint, the layers it is made of.
+    """
+    x, y = X + 2.0 * bit(X, Y, 10, seed + 7) + 0.8 * bit(X, Y, 4, seed + 8), Y + 2.0 * bit(X, Y, 10, seed + 9) + 0.8 * bit(X, Y, 4, seed + 10); own, other, e, dx, dy, px, py, qx, qy, big = plated(x, y * 1.06, size, seed, share, large, small); lit = -(0.6 * dx + 0.8 * dy); gone = lambda a, b: N.smooth(*worn, field(*turned(a, b / 1.06), 33, seed + 11)); wear = gone((px + qx) / 2, (py + qy) / 2) * N.smooth(0.12, 0.3, pair(own, other, 2)); there = 1 - gone(px, py); joint_ = np.clip(1.15 - wear - 0.55 * (wear > 0.02) * (field(X, Y, 8, seed + 13) > 0.56), 0, 1); MIDDLE["at"], MIDDLE["next"] = (px, py / 1.06, there), (qx, qy / 1.06, e, joint_)
+    t = 4.0 + 1.35 * (own - 0.5) * (0.35 + 0.65 * there) + 0.35 * bit(X, Y, 46, seed + 12); wave, _ = N.curves(X, Y, seed + 20, 5.0, 0.40, 0.50, 22.0, 0.0, (0.0, 0.1)); t = np.where((number(own, 5) < 0.16) & (e > 2.2) & (there > 0.5), t + wave, t)
+    c_own, c_other, ce, cx, cy, *_ = pieces(X, Y, 15.0, seed + 40, 0.9, 1.6); crack = (pair(c_own, c_other) < 0.13) & (big > 11) & (e > 1.5) & (field(X, Y, 9, seed + 41) > 0.44); t = np.where(crack & (ce < 0.55), t - 1.15, np.where(crack & (ce < 1.5) & (cx * 0.6 + cy * 0.8 < 0), t + 0.6, t))
+    seam_ = e < 0.7; t = np.where(seam_, t - 1.9 * joint_, t); t = np.where(~seam_ & (e < 1.7) & (lit > 0.1), t + 1.35 * joint_, t); t = np.where(~seam_ & (e >= 1.7) & (e < 2.7) & (lit > 0.45), t + 0.45 * joint_, t); t = np.where(~seam_ & (e < 1.6) & (lit < -0.35), t - 0.65 * joint_, t); return tone(r, t)
 
 
 def shelves(X, Y, r, seed=3101):
@@ -218,9 +239,74 @@ def sheen(X, Y, own, u, v, share=0.45):
     s = u * 0.80 + v * 0.60 - 7 * (number(own, 5) - 0.5); on = number(own, 4) < share; return np.where(on & (np.abs(s) < 1.6), 0.95, np.where(on & (s > 2.8) & (s < 3.8), 0.75, 0.0))
 
 
-def floes(X, Y, r, kind="white", seed=3401):
-    """Broad pieces that drifted apart by a hair and froze, of every shape; most of their joints have healed. Over some lies the sheen of the wall, and long veins go through them all."""
-    own, other, e, dx, dy, u, v, big = W.packed(X + 1.6 * bit(X, Y, 12, seed + 7), Y + 1.6 * bit(X, Y, 12, seed + 9), 16.0, seed, 0.5, (10.0, 19.0), (1.0, 8.0)); lit = -(0.6 * dx + 0.8 * dy); much = N.smooth(0.30, 0.42, field(X, Y, 22, seed + 11)); MIDDLE["at"] = (X - u, Y - v, much); t = 4.0 + 1.5 * (own - 0.5) * (0.35 + 0.65 * much) + 0.9 * bit(X, Y, 50, seed + 12) * 0.6 + sheen(X, Y, own, u, v) * (e > 1.2); c = tone(r, np.where(e < 0.65, t - 1.7 * much, np.where((e < 1.6) & (lit > 0.1), t + 1.5 * much, np.where((e < 1.6) & (lit < -0.4), t - 0.5 * much, t)))); return with_veins(c, X, Y, kind, seed + 60)
+def web(X, Y, turn, long, wide, seed, warp=(8.0, 2.6, 0.7)):
+    """A net drawn out one way, as cracks in marble once ran: the edges of long cells. How far the nearest thread is, in pixels; a number for it that both its sides agree on; which side one is on; how far its nearer end is; the numbers of the two threads that go on from there; and of all three how much each runs with the net and not across it."""
+    x, y = X + warp[0] * bit(X, Y, 43, seed + 1) + warp[1] * bit(X, Y, 13, seed + 2) + warp[2] * bit(X, Y, 4, seed + 3), Y + warp[0] * bit(X, Y, 43, seed + 4) + warp[1] * bit(X, Y, 13, seed + 5) + warp[2] * bit(X, Y, 4, seed + 6); c, s = np.cos(turn), np.sin(turn); x, y = (x * c + y * s) / long, (-x * s + y * c) / wide; i, j = np.floor(x).astype(int), np.floor(y).astype(int); C = []
+    for q in range(-2, 3):
+        for p in range(-2, 3): I, J = i + p, j + q; C.append(((I + 0.5 + 0.9 * (H(I, J, seed + 7) - 0.5)).astype(F), (J + 0.5 + 0.9 * (H(I, J, seed + 8) - 0.5)).astype(F), H(I, J, seed + 9)))
+    a = np.full(X.shape, 1e9, F); px, py, own = (np.zeros(X.shape, F) for _ in range(3))
+    for (u, v, o) in C: d = (x - u) ** 2 + (y - v) ** 2; m = d < a; a = np.where(m, d, a); px, py, own = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own)
+    e, e2 = np.full(X.shape, 1e9, F), np.full(X.shape, 1e9, F); other, third, ox, oy, tx, ty = (np.zeros(X.shape, F) for _ in range(6))
+    for (u, v, o) in C:
+        g = np.maximum(np.hypot(u - px, v - py), 1e-4); n = np.hypot((u - px) / long, (v - py) / wide) / g; t = np.where(g > 0.01, ((x - u) ** 2 + (y - v) ** 2 - a) / (2 * g * np.maximum(n, 1e-6)), 1e9)
+        first = t < e; second = ~first & (t < e2); e2 = np.where(first, e, np.where(second, t, e2)); third, tx, ty = np.where(first, other, np.where(second, o, third)), np.where(first, ox, np.where(second, u, tx)), np.where(first, oy, np.where(second, v, ty)); e, other, ox, oy = np.where(first, t, e), np.where(first, o, other), np.where(first, u, ox), np.where(first, v, oy)
+    way = lambda ax, ay, bx, by: np.abs(by - ay) / wide / np.maximum(np.hypot((bx - ax) / long, (by - ay) / wide), 1e-6)                        # 1: the thread runs with the net; 0: straight across it
+    return e, pair(own, other), own < other, e2, pair(own, third), pair(other, third), way(px, py, ox, oy), way(px, py, tx, ty), way(ox, oy, tx, ty)
+
+
+def grown(X, Y, turn, seed, main=0.8, side_=0.55, long=120.0, wide=36.0, bold=1.0, belt=(0.36, 0.54)):
+    """
+    What has grown in marble. Threads that go a long way in slow curves, swell and thin out; they come in belts, and
+    between the belts the stone is clean. One that ends thins out first, and none runs across the others. Beside each,
+    on one side, the stone is stained as with smoke: strong at the thread and gone some pixels off. Finer ones leave
+    them at a flat angle and fade the farther they get. Gives how thick the thread is where one stands (below nothing:
+    none), how far it is, its number, whether one is on the side of the smoke, the smoke, and how strong and how far
+    the nearest fine one is.
+    """
+    X, Y = X + 17 * bit(X, Y, 97, seed + 31), Y + 17 * bit(X, Y, 97, seed + 32); c, s = np.cos(turn), np.sin(turn); belts = N.smooth(*belt, field((X * c + Y * s) / 2.2, -X * s + Y * c, 58, seed + 33)); is_ = lambda q, way: q < main * N.smooth(0.82, 0.97, way)
+    def true(e, side): d = np.where(side, e, -e); return e / np.clip(np.hypot(np.gradient(d, axis=1), np.gradient(d, axis=0)), 0.6, 3.5)
+    e, q, side, e2, q2, q3, w1, w2, w3 = web(X, Y, turn, long, wide, seed); e = true(e, side); swell = field(*turned(X, Y), 26, seed + 20); w = (0.34 + 0.60 * number(q, 1) + 0.60 * bold * (number(q, 4) > 0.70)) * (0.35 + 1.15 * swell) * belts * np.where(is_(q2, w2) | is_(q3, w3), 1, N.smooth(0.5, 17.0, e2)); w = np.where(is_(q, w1), w - 0.16, -1)
+    B = web(X, Y, turn + 0.42 * np.sign(H(np.floor(X / 512), np.floor(Y / 512), seed + 34) - 0.5), long * 0.40, wide * 0.55, seed + 50, (6.0, 2.2, 0.6)); fine_ = np.where((B[1] < side_ * N.smooth(0.78, 0.95, B[6])) & (w > 0.05), np.exp(-e / 12.0) * np.clip(0.55 + w, 0, 1.2) * N.smooth(0.5, 6.0, B[3]), 0)
+    lee = side ^ (number(q, 3) < 0.5); reach = 2.0 + 19.0 * np.clip(w, 0, 1) * (0.25 + 1.1 * field(X, Y, 12, seed + 21)); smoke = np.where((w > 0) & lee, np.clip(1 - e / reach, 0, 1) ** 1.3, np.where(w > 0, np.clip(1 - e / (0.22 * reach + 0.8), 0, 1) * 0.55, 0)) * np.clip(0.30 + 1.1 * w, 0, 1); return w, e, q, lee, smoke, fine_, true(B[0], B[2])
+
+
+def over(img, m, colour, much):
+    a = (m * much)[..., None] if np.ndim(much) else np.asarray(m)[..., None] * much; return img * (1 - a) + colour * a
+
+
+def by_tile(X, Y, loose, seed, join=0.56, small=0.20, broad=0.17):
+    """
+    Broad pieces, each of them begun in a tile: a dial between the tiles and none. At `loose` 0 every piece is a tile, or
+    two, three or four that are one; the higher it is, the farther their middles stray, the more they differ in size and the more
+    their edges bend, until at 1 nobody would find the tiles. In some places where four meet lies a small one between them.
+    As `plated`, but the middles given are the pieces', not the tiles'.
+    """
+    G = 16.0; i, j = np.floor(X / G).astype(int), np.floor(Y / G).astype(int); C = []
+    def root(I, J):                                                                                  # the tile a tile's piece was begun in: four together, two or three together, or itself
+        h, a, b = H(I, J, seed + 5), np.floor_divide(I, 2), np.floor_divide(J, 2); four = H(a, b, seed + 11) < broad; return np.where(four, 2 * a, np.where(h < join / 2, I + 1, I)), np.where(four, 2 * b, np.where((h >= join / 2) & (h < join), J + 1, J))
+    mid = lambda I, J: (((I + 0.5 + loose * (H(I, J, seed) - 0.5)) * G).astype(F), ((J + 0.5 + loose * (H(I, J, seed + 1) - 0.5)) * G).astype(F))
+    for q in range(-2, 3):
+        for p in range(-2, 3):
+            I, J = i + p, j + q; rI, rJ = root(I, J); (u, v), (ru, rv) = mid(I, J), mid(rI, rJ); C.append((u, v, 90 * loose * H(I, J, seed + 2), H(rI, rJ, seed + 4), (u + ru) / 2, (v + rv) / 2))
+            if p < 2 and q < 2: ids = [root(I + a_, J + b_) for (a_, b_) in ((0, 0), (1, 0), (0, 1), (1, 1))]; there = (H(I, J, seed + 6) < small) & (sum(((ids[n_][0] != ids[m_][0]) | (ids[n_][1] != ids[m_][1])).astype(int) for (n_, m_) in ((0, 1), (0, 2), (1, 3), (2, 3))) >= 3); u, v = ((I + 1 + 0.7 * loose * (H(I, J, seed + 7) - 0.5)) * G).astype(F), ((J + 1 + 0.7 * loose * (H(I, J, seed + 8) - 0.5)) * G).astype(F); C.append((u, v, np.where(there, 45 * loose - 62 + 38 * H(I, J, seed + 9), -1e6), H(I, J, seed + 10), u, v))
+    a = np.full(X.shape, 1e9, F); px, py, own, mx, my = (np.zeros(X.shape, F) for _ in range(5))
+    for (u, v, w, o, cu, cv) in C: d = (X - u) ** 2 + (Y - v) ** 2 - w; m = d < a; a = np.where(m, d, a); px, py, own, mx, my = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own), np.where(m, cu, mx), np.where(m, cv, my)
+    e, other, dx, dy, qx, qy = np.full(X.shape, 1e9, F), *(np.zeros(X.shape, F) for _ in range(5))
+    for (u, v, w, o, cu, cv) in C: g = np.hypot(u - px, v - py); s = np.where((g > 0.01) & (o != own), ((X - u) ** 2 + (Y - v) ** 2 - w - a) / (2 * np.maximum(g, 0.01)), 1e9); m = s < e; e = np.where(m, s, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy); qx, qy = np.where(m, cu, qx), np.where(m, cv, qy)
+    return own, other, e, dx, dy, mx, my, qx, qy
+
+
+def floes(X, Y, r, kind="white", seed=3401, style=0, loose=0.5):
+    """Broad pieces that drifted apart by a hair and froze; how near they keep to the tiles `loose` says (`by_tile`). Over some lies the sheen of the wall. The veins ask nothing of the tiles: they go through the pieces a long way, and are broken by a pixel or so at each joint, for the pieces moved after they had grown."""
+    k = 0.5 + 1.2 * loose; x, y = X + k * bit(X, Y, 12, seed + 7) + 0.4 * k * bit(X, Y, 5, seed + 8), Y + k * bit(X, Y, 12, seed + 9) + 0.4 * k * bit(X, Y, 5, seed + 10); own, other, e, dx, dy, px, py, qx, qy = by_tile(x, y, loose, seed); lit = -(0.6 * dx + 0.8 * dy); gone = lambda a, b: N.smooth(0.60, 0.70, field(*turned(a, b), 31, seed + 11)); there = 1 - gone(px, py); joint_ = 1 - gone((px + qx) / 2, (py + qy) / 2); MIDDLE["at"], MIDDLE["next"] = (px, py, there), (qx, qy, e, joint_); u, v = x - px, y - py; V = VEIN[kind]
+    c, s = np.cos(-0.50), np.sin(-0.50); p_, q_ = X * c + Y * s, -X * s + Y * c; cloud = field(p_ / 3.0, q_ + 7 * bit(X, Y, 40, seed + 14), 15.0, seed + 15) - 0.5; shine = sheen(X, Y, own, u, v) * (e > 1.2); t = 4.15 + 1.2 * (own - 0.5) * (0.35 + 0.65 * there) + 2.0 * cloud + shine
+    w, ve, vq, lee, smoke, fine_, be = grown(X + 2.6 * (number(own, 2) - 0.5) * joint_, Y + 2.6 * (number(own, 3) - 0.5) * joint_, VEINS[style][0], seed + 60, *VEINS[style][1:]); t = t - 3.4 * smoke; img = tone(r, np.where(e < 0.65, t - 1.4 * joint_, np.where((e < 1.6) & (lit > 0.1), t + 1.35 * joint_, np.where((e < 1.6) & (lit < -0.4), t - 0.4 * joint_, t))))
+    img = over(img, be < 0.66, V[0], np.where(fine_ > 0.62, 0.52, np.where(fine_ > 0.40, 0.34, np.where(fine_ > 0.22, 0.18, 0.0)))); thin = (w > 0) & (ve < 0.62); core = (w > 0.22) & (ve < np.where(lee, 0.40 + 1.25 * w, 0.62)); fringe = (w > 0.22) & ~core & (ve < np.where(lee, 1.45 + 1.25 * w, 1.55)); img = over(img, fringe, V[1], 0.42); img = over(img, thin & ~core, V[0], np.where(w > 0.13, 0.62, np.where(w > 0.06, 0.40, 0.22))); img = over(img, core, V[0], 0.86); img = over(img, core & (w > 0.62) & (ve < 0.62), V[3], 0.90)
+    rich = number(vq, 6) < 0.42; off = 0.75 + 3.2 * np.clip(field(X, Y, 17, seed + 93) - 0.42, 0, 1) * 2; run = field(*turned(X, Y), 30, seed + 91); gold = rich & (w > 0.05) & ~lee & (np.abs(ve - off) < 0.55); img = over(img, gold, V[2], np.where(run > 0.50, 0.85, np.where(run > 0.44, 0.45, 0.0))); img = over(img, rich & (w > 0.05) & ~lee & (ve > 0.6) & (ve < off + 2.2) & (run > 0.47) & ~gold, V[2], 0.13); return over(img, (shine > 0.5) & (ve < 1.6) & (w > 0), r[4], 0.28)
+
+
+# what way the threads run, how many of them there are, how many finer ones leave them, how long and wide the cells of the net are, how much bolder the bold ones, and how much of the ground is of a belt
+VEINS = ((-0.45, 0.82, 0.62, 170.0, 50.0, 2.0, (0.22, 0.42)), (-0.52, 0.90, 0.85, 120.0, 26.0, 1.4, (0.46, 0.60)))
 
 
 def sixes(X, Y, size, seed, jitter=0.2, large=0.30):
@@ -257,9 +343,11 @@ def splinters(X, Y, r, kind="white", seed=3701):
 
 
 def laid(img, T, what, X, Y, seed):
-    """A patch of the same ground in another shade, on a set of tiles, its corners round and its edge restless. Where one sees the pieces they are of it whole or not at all; where they have worn away the edge is soft, and grains of the one lie in the other."""
-    MIDDLE.clear(); c = what(X, Y); D = N.inside(T, X, Y, seed); soft_ = D + 3.4 * (H(np.floor(X / 2), Y, seed + 7) - 0.5) + 1.6 * (H(X, np.floor(Y / 2), seed + 8) - 0.5)
-    if MIDDLE: x, y, much = MIDDLE["at"]; a, b = np.clip(np.round(x - X.min()).astype(int), 0, X.shape[1] - 1), np.clip(np.round(y - Y.min()).astype(int), 0, X.shape[0] - 1); soft_ = np.where(much > 0.45, D[b, a] + 1.0, soft_)
+    """A patch of the same ground in another shade, on a set of tiles, its corners round and its edge restless. Where one sees the pieces they are of it whole or not at all, and where it ends there is a joint, worn or not; where there are none the edge is soft, and grains of the one lie in the other."""
+    MIDDLE.clear(); c = what(X, Y); D = N.inside(T, X, Y, seed); soft_ = D + 3.4 * (H(np.floor(X / 2), Y, seed + 7) - 0.5) + 1.6 * (H(X, np.floor(Y / 2), seed + 8) - 0.5); at = lambda x, y: D[np.clip(np.round(y - Y.min()).astype(int), 0, X.shape[0] - 1), np.clip(np.round(x - X.min()).astype(int), 0, X.shape[1] - 1)] + 1.0
+    if "next" in MIDDLE:
+        (x, y, _), (qx, qy, e, joint_) = MIDDLE["at"], MIDDLE["next"]; mine, next_ = at(x, y) > 0, at(qx, qy) > 0; out = np.where(mine[..., None], c, img); return np.where(((mine != next_) & (e < 0.7) & (joint_ < 0.5))[..., None], out * 0.90, out)
+    if "at" in MIDDLE: x, y, much = MIDDLE["at"]; soft_ = np.where(much > 0.45, at(x, y), soft_)
     return np.where((soft_ > 0)[..., None], c, img)
 
 
@@ -272,7 +360,7 @@ def ground(what, kind, land, seed):
     return paint
 
 
-NATURAL_S = (("plates", stone_plates, "PLATES", "every shape, worn away in places"), ("shelves", shelves, "SHELVES", "sheets with long curved edges"), ("seabed", seabed, "OLD SEABED", "ripples in stone, few cracks"), ("flowing", flowing, "BANDS", "the wall's lines, coming and going"))
+NATURAL_S = (("plates", stone_plates, "PLATES", "nearly everywhere, joints worn away here and there"), ("shelves", shelves, "SHELVES", "sheets with long curved edges"), ("seabed", seabed, "OLD SEABED", "ripples in stone, few cracks"), ("flowing", flowing, "BANDS", "the wall's lines, coming and going"))
 NATURAL_M = (("floes", floes, "FLOES", "broad pieces, sheen, long veins"), ("crystals", crystals, "CRYSTALS", "basalt's cousin, in fields"), ("clouded", clouded, "CLOUDS", "drawn out one way, veins along them"), ("splinters", splinters, "SPLINTERS", "the wall's shards, lying flat"))
 
 

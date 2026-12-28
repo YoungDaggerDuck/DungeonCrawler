@@ -39,3 +39,12 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
   - Drawn so, four each (`stonefloors.NATURAL_S`, `NATURAL_M`): sandstone in plates, shelves, an old seabed, bands; marble, white and
     rose, in broad pieces, crystals, clouds, shards. The oasis has the plates bare along its walls and in a dug room, sand in the open
     (`sandstone_oasis.py`). Sent: 10, 12, 12b, 13.
+- 10:15 "I like A best for sandstone - but make the plates take up significantly more and ripples should be very limited/muted. Few "non-plate" areas a fine but should blend better with the plates. / For marble i think a is best - but let's improve veins a lot."
+- 10:21 (of the marble with its new veins) "I like it but maybe soften the veins a bit? And somehow (not sure how) make a tiny bit more tile-based? Let me know if possible and what it would look like. Show me options. This is a tough one to get right! / Also soften cracks in sandstone walls just a tiny both to match softer flooring a bit more"
+- 10:21 "But still veins across more tiles for marble! Strike a good balance"
+  - Sandstone's floor (`stonefloors.stone_plates`): plates nearly everywhere; a joint wears away whole, so a smooth spot is plates that
+    have become one; a trace of layers in one plate of six. The wall's cracks a touch softer (`deepwall.sandstone`).
+  - Marble's veins from scratch (`stonefloors.web`, `grown`): the edges of long cells, only those that run with the net; they swell, thin
+    out, are stained on one side as with smoke, finer ones leave them; gold runs beside some. Softer after his word.
+  - Marble by the tile is a dial (`by_tile`, `loose`): each piece is begun in a tile, and strays the more the higher it is. The veins ask
+    nothing of the tiles. Three settings sent, white and rose: A a hint 0.80, B in between 0.52, C clear 0.26. Sent: 13, 14, 15, 16.

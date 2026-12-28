@@ -63,11 +63,11 @@ def cracked(X, Y):
     T = 0.55 * (own - 0.5) + 0.35 * bit(X, Y, 18, 1112); T = np.where(splint, T + 1.5 * (own2 - 0.5), T); T = seam(T, np.where(splint, e2, 9.0), -(0.6 * dx2 + 0.8 * dy2), pair(own2, other2) < 0.80, 1.7, 0.85, 0.6); T = seam(T, e, lit, open_, 1.85); k = number(own, 1); return T, np.where(k < 0.55, 0, np.where(k < 0.82, 1, 2)), np.where(splint, own2, own), (e < 0.72) & open_, np.where(splint, u2, u)
 
 
-def banded(X, Y):
+def banded(X, Y, crack=2.2, lip=0.9):
     """Rock that was soft once and flowed: broad bands and thin lines, that close round an eye and are put out of line where the rock has slipped."""
     own, other, e, dx, dy, u, v = pieces(X, Y, 30.0, 1201, 0.92, 2.2); w = Y * 0.36 + X * 0.08 + 7.4 * bit(X, Y * 1.2, 34, 1211) + 1.1 * bit(X, Y, 12, 1212) + 2.6 * (own - 0.5) * 2; g = np.hypot(np.gradient(w, axis=1), np.gradient(w, axis=0)) + 0.06; big = np.floor(w / 5.0).astype(int); a = np.mod(w, 5.0); T = 1.7 * (H(big, 3, 1213) - 0.5)
     for (at, tone, k, share) in ((0.0, 1.5, 1, 0.9), (1.05, -0.9, 2, 0.6), (2.0, 0.95, 3, 0.7), (3.0, -0.9, 4, 0.5), (3.9, 0.9, 5, 0.55)): T = np.where((np.abs(a - at - 0.55 * g) < 0.52 * g) & (H(big, k, 1214) < share), T + tone, T)
-    T = seam(T, e, -(0.6 * dx + 0.8 * dy), pair(own, other) < 0.62, 2.2, 0.9, 0.66); k = H(big, 7, 1215); return T, np.where(k < 0.40, 0, np.where(k < 0.74, 1, 2)), own, (e < 0.66) & (pair(own, other) < 0.62), u
+    T = seam(T, e, -(0.6 * dx + 0.8 * dy), pair(own, other) < 0.62, crack, lip, 0.66); k = H(big, 7, 1215); return T, np.where(k < 0.40, 0, np.where(k < 0.74, 1, 2)), own, (e < 0.66) & (pair(own, other) < 0.62), u
 
 
 def packed(X, Y, size, seed, share, large, small):
@@ -106,8 +106,8 @@ def glass(X, Y):
 
 
 def sandstone(X, Y):
-    """`banded` as it was, in the colours of sand that turned to stone."""
-    return banded(X, Y)
+    """`banded` in the colours of sand that turned to stone, its cracks a touch softer, as its floor is."""
+    return banded(X, Y, 1.55, 0.75)
 
 
 OCHRE = ROW("#2c1912 #472a1a #65401f #86592f #a4733f #c08f55 #d8ac70 #ecca93 #f9e6bd")
