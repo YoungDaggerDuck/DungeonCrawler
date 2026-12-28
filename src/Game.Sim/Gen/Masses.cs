@@ -434,44 +434,80 @@ public sealed class Masses
         var random = new Mulberry32(Hash.Bits((int)Math.Floor(mass.Discs[0].X), (int)Math.Floor(mass.Discs[0].Y), seed ^ Parts.MassHollows));
         int layers = rule.Layers.Length;
         if (rule.Heart is { } heart) hollows.Add(new MassHollow(mass, heart, (int)Math.Floor(mass.Discs[0].X), (int)Math.Floor(mass.Discs[0].Y), Half(heart), layers - 1));
-        // How much there is of each layer, looked at a tile in sixteen: as many hollows as that is worth.
+        // How much there is of each layer, looked at a tile in sixteen: as many hollows as that is worth. And within what rectangle it lies.
         var tiles = new int[layers];
+        var within = new (int X0, int Y0, int X1, int Y1)[layers];
         for (int y = mass.Y0; y <= mass.Y1; y += 4)
             for (int x = mass.X0; x <= mass.X1; x += 4)
-                if (mass.Deep(x, y) is var deep and > 0) tiles[rule.LayerAt(deep, deepest)] += 16;
+            {
+                if (mass.Deep(x, y) is not (var deep and > 0)) continue;
+                int layer = rule.LayerAt(deep, deepest);
+                within[layer] = tiles[layer] == 0 ? (x, y, x, y) : (Math.Min(within[layer].X0, x), Math.Min(within[layer].Y0, y), Math.Max(within[layer].X1, x), Math.Max(within[layer].Y1, y));
+                tiles[layer] += 16;
+            }
         // Where one may lie: its middle well in its layer, as thick as that is there, and clear of the others.
-        bool Fits(StructureRule kind, int layer, int x, int y)
+        bool Clear(int half, int x, int y) =>
+            !hollows.Exists(h => Math.Max(Math.Abs(h.X - x), Math.Abs(h.Y - y)) < h.Half + half + 1 && (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y) < (h.Half * 0.9 + half * 0.9 + 3) * (h.Half * 0.9 + half * 0.9 + 3));
+        // Puts one somewhere there is room for it, tried so many times; true if it found a place.
+        bool Put(StructureRule kind, int layer, int tries)
         {
-            int half = Half(kind);
-            if (!Holds(mass, layer, kind, x, y)) return false;
-            return !hollows.Exists(h => Math.Max(Math.Abs(h.X - x), Math.Abs(h.Y - y)) < h.Half + half + 1 && (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y) < (h.Half * 0.9 + half * 0.9 + 3) * (h.Half * 0.9 + half * 0.9 + 3));
+            for (int half = Half(kind); tries > 0; tries--)
+            {
+                int x = random.Between(within[layer].X0, within[layer].X1), y = random.Between(within[layer].Y0, within[layer].Y1);
+                if (!Holds(mass, layer, kind, x, y) || !Clear(half, x, y)) continue;
+                hollows.Add(new MassHollow(mass, kind, x, y, half, layer));
+                return true;
+            }
+            return false;
         }
-        // The rare ones first, while there is all the room there is.
+        // One of the innermost rock, that is to have a place there if there is any: at the heart of the mass; then tried here and there; then all over the layer. It is laid at once, for it is far less broad than it might be, and so what lies beside it is told how
+        // broad it is.
+        bool Given(StructureRule kind, int layer)
+        {
+            int guess = Half(kind) * 2 / 3, laid = 0;
+            bool Here(int x, int y)
+            {
+                if (laid == 4 || !Holds(mass, layer, kind, x, y) || !Clear(guess, x, y)) return false;
+                MassHollow there = new MassHollow(mass, kind, x, y, Half(kind), layer).Measured(plan);
+                laid++;
+                if (!Clear(there.Half, x, y)) return false;
+                hollows.Add(there);
+                return true;
+            }
+            if (Here((int)Math.Floor(mass.Discs[0].X), (int)Math.Floor(mass.Discs[0].Y))) return true;
+            for (int tries = 0; tries < 40; tries++)
+                if (Here(random.Between(within[layer].X0, within[layer].X1), random.Between(within[layer].Y0, within[layer].Y1))) return true;
+            for (int y = within[layer].Y0; y <= within[layer].Y1; y += 3)
+                for (int x = within[layer].X0; x <= within[layer].X1; x += 3)
+                    if (Here(x, y)) return true;
+            return false;
+        }
+        // The rare ones first, while there is all the room there is; as far out in their layer as they can lie, of so many places, so that there is room beside them for what else that layer has.
         foreach ((StructureRule kind, int layer) in mass.Rare)
         {
             (int X, int Y)? place = null;
-            for (int tries = 0; tries < 200 && place == null; tries++)
+            double least = double.MaxValue;
+            for (int tries = 0; tries < 200; tries++)
             {
-                int x = random.Between(mass.X0, mass.X1), y = random.Between(mass.Y0, mass.Y1);
-                if (Fits(kind, layer, x, y)) place = (x, y);
+                int x = random.Between(within[layer].X0, within[layer].X1), y = random.Between(within[layer].Y0, within[layer].Y1);
+                if (mass.Deep(x, y) is var deep && deep < least && Holds(mass, layer, kind, x, y) && Clear(Half(kind), x, y)) (place, least) = ((x, y), deep);
             }
             place ??= PlaceIn(mass, layer, kind);
-            if (place is var (px, py)) hollows.Add(new MassHollow(mass, kind, px, py, Half(kind), layer));
+            if (place is var (px, py)) hollows.Add(new MassHollow(mass, kind, px, py, Half(kind), layer).Measured(plan));
         }
         for (int layer = 0; layer < layers; layer++)
         {
             (StructureRule Rule, int Weight)[] kinds = rule.Layers[layer].Hollows;
             int many = (tiles[layer] + shape.TilesToAHollow / 2) / shape.TilesToAHollow, weights = kinds.Sum(k => k.Weight);
             if (weights == 0) continue;
-            for (int tries = many * 14; many > 0 && tries > 0; tries--)
+            // Where there is more than one layer the first is of the broadest kind, wherever there is room for it: whoever comes down to a layer finds what that layer has. The others are of each kind by its weight; or of the smallest, where there is no more room.
+            StructureRule broadest = kinds.MaxBy(k => Half(k.Rule)).Rule, smallest = kinds.MinBy(k => Half(k.Rule)).Rule;
+            for (int n = 0; n < many; n++)
             {
-                // Every number drawn before anything is decided.
-                int x = random.Between(mass.X0, mass.X1), y = random.Between(mass.Y0, mass.Y1), pick = random.Below(weights);
-                int k = 0;
+                int pick = random.Below(weights), k = 0;
                 while (pick >= kinds[k].Weight) pick -= kinds[k++].Weight;
-                if (!Fits(kinds[k].Rule, layer, x, y)) continue;
-                hollows.Add(new MassHollow(mass, kinds[k].Rule, x, y, Half(kinds[k].Rule), layer));
-                many--;
+                bool first = n == 0 && layers > 1;
+                if (first && layer == layers - 1 ? !Given(broadest, layer) : !Put(first ? broadest : kinds[k].Rule, layer, 40)) Put(smallest, layer, 20);
             }
         }
         Join(mass, hollows, random);

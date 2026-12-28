@@ -11,6 +11,7 @@ namespace Game.Gen;
 public sealed class MassHollow(Mass mass, StructureRule rule, int x, int y, int half, int layer)
 {
     Laid? laid;
+    int half = half;
 
     public Mass Mass => mass;
     public StructureRule Rule => rule;
@@ -22,6 +23,17 @@ public sealed class MassHollow(Mass mass, StructureRule rule, int x, int y, int 
     public int Layer => layer;
 
     public bool Near(int tx, int ty) => tx >= x - half && tx <= x + half && ty >= y - half && ty <= y + half;
+
+    /// <summary>Lays it at once, and from now on it is as broad as it is, not as it might have been.</summary>
+    public MassHollow Measured(Plan plan)
+    {
+        Laid it = Laid(plan);
+        half = 1;
+        for (int j = 0; j < it.Height; j++)
+            for (int i = 0; i < it.Width; i++)
+                if (it.Rows[j][i] != Letters.Keep) half = Math.Max(half, Math.Max(Math.Abs(it.X + i - x), Math.Abs(it.Y + j - y)) + 1);
+        return this;
+    }
 
     /// <summary>The hollow as it is laid.</summary>
     public Laid Laid(Plan plan)

@@ -62,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x4AFAA1496B59619CUL), (-1, 0xF9AD3EF6BDCA7861UL), (1, 0x86464C64E9B30B6EUL), (2, 0xF76D984C259D2F8AUL),
-        (3, 0x8216300F45CC48E5UL), (7, 0xEB3A43DD2324D96DUL), (42, 0xA30B36B060DB1172UL), (123, 0x88634546ED518F4DUL),
-        (2026, 0xC8361E8401B340C0UL), (31337, 0x3062232F48926B94UL), (65536, 0x835C3CF0814EC971UL), (int.MaxValue, 0xEDD5821F1E89FBFBUL),
+        (0, 0x8DD1D6E4A1416FBDUL), (-1, 0x274583DCE61E040DUL), (1, 0x6D3ACD74F3BD7167UL), (2, 0x0CA691409B5F20EEUL),
+        (3, 0x6CA74463DFF00B63UL), (7, 0xFBF6BC4BBDDE9BD0UL), (42, 0x244EC78BAA512D70UL), (123, 0x5808F0F44D89D03FUL),
+        (2026, 0x146B616F068A0966UL), (31337, 0x41AEA9A9C41D96FFUL), (65536, 0xF898DE39CBF5BF5DUL), (int.MaxValue, 0x08CB210FD56FE64EUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 221;
+    const int PinnedAt = 240;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.

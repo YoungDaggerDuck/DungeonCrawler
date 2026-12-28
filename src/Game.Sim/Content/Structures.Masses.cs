@@ -63,9 +63,9 @@ public static partial class Structures
                 ],
                 pool: Water(1, 1) with { BlobsLeast = 3, BlobsMost = 5, DownMost = 2, StepMost = 2, AcrossLeast = 2, AcrossMost = 2, Least = 12, Always = true }, more: [Water(2, 3)]),
 
-            Hollow("slate-nook", "Slate nook", "slate-hollows", "slate-wall", 5, leaves, new() { AcrossLeast = 3, AcrossMost = 4, DownLeast = 3, DownMost = 3, MoreLeast = 0, MoreMost = 1, BlocksMost = 0 },
+            Hollow("slate-nook", "Slate nook", "slate-hollows", "slate-wall", 8, leaves, new() { AcrossLeast = 3, AcrossMost = 4, DownLeast = 3, DownMost = 3, MoreLeast = 0, MoreMost = 1, BlocksMost = 0 },
                 [Some('s', 1, 3), Some('q', 0, 1), Some('p', 1, 2, 3), Some('c', 0, 2, 2, from: 1, to: 2), Some('l', 0, 1, to: 2), Some('n', 0, 1, from: 2)]),
-            Hollow("slate-hollow", "Fossil hollow", "slate-hollows", "slate-wall", 6, leaves, new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 3, BlocksMost = 2 },
+            Hollow("slate-hollow", "Fossil hollow", "slate-hollows", "slate-wall", 5, leaves, new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 3, BlocksMost = 2 },
                 [
                     new() { Letter = '1', Rows = ["12", "34"], On = 'a', OneIn = 1, Most = 1, From = 3, In = 1, Of = 4 },
                     new() { Letter = 's', On = 'a', Least = 3, Most = 5, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "1234", Clear = 1 },

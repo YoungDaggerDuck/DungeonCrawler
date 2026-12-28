@@ -47,7 +47,7 @@ public static class MassTests
     }
 
     [Test]
-    public static void EveryWorldHasMarbleAndTheRareRoomsNearHome()
+    public static void EveryWorldHasMarbleAndARoomOfEachKindNearHome()
     {
         for (int seed = 1; seed <= 24; seed++)
         {
@@ -61,6 +61,9 @@ public static class MassTests
                 int rule = plan.Structures.IndexOf(hollow);
                 Check.That(home.Exists(m => masses.HollowsOf(m).Any(h => h.Rule.Index == rule)), $"There is a {hollow} near home in world {seed}.");
             }
+            // And of what each layer is known for one that is not far.
+            foreach (string hollow in (ReadOnlySpan<string>)["rimstone-pools", "slate-hollow", "deeprock-hollow"])
+                Check.That(masses.Nearest(plan.Structures.IndexOf(hollow), 0, 0, 480) != null, $"There is a {hollow} within 480 tiles of home in world {seed}.");
         }
     }
 
