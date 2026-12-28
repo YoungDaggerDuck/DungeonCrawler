@@ -98,7 +98,7 @@ PRINTS["fern"] = fernprint(); PRINTS["fern2"] = fernprint(14, -0.16, 5.0)
 class Shells(Land):
     """The way in. The first map is Mossdeep's rock and rimstone; what of the rimstone is slate and what deeprock is told by how far in it lies, by the same wandering line."""
 
-    STAGE, ALL = "shells", None
+    STAGE, ALL, ROCK = "shells", None, "cracked"
 
     def __init__(self):
         Place.__init__(self, self.STAGE); self.name_ = self.STAGE; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); X, Y = self.X, self.Y; g = np.array([list(r) for r in self.map]); self.g = g; self.floor_t = np.isin(g, list("j;")); rock = self.area(self.at_("k%")); self.rock = rock; self.wall = rock | shifted(rock, 0, -8); self.floor = ~self.wall; self.stone[:] = True; self.rays[:] = 0; self.day[:] = 0
@@ -130,29 +130,7 @@ class Shells(Land):
         m = self.wall & (self.shell == 3)
         if m.any(): self.deep_(m, dark)
 
-    def deep_(self, m, dark):
-        """
-        The wall of deeprock (`deepwall.py`). The owner: "Edges between top and sides are too straight and flat - think this is what ruins the immersion. Should still be clear what is top or side." So no edge of it is a line of the tiles. The outline goes by the plates of the top, each a pixel or three farther out or in; the edge between top and front is made by the blocks of the front, which end higher or lower; their feet stand on the floor or in it. The top is light and level, the front dark and broken.
-        """
-        X, Y, img = self.X, self.Y, self.img; top = m & ~self.face; far = lambda a: cv2.distanceTransform((~a).astype(np.uint8), cv2.DIST_L2, 5); to_top, to_face, to_floor = far(self.wall & ~self.face), far(self.face), far(self.floor); near = self.floor & (self.shell == 3) & (to_top <= 3.6) & (to_top < to_face); T, K = W_.above(X, Y); jag = W_.outline(X, Y); s = np.where(self.floor, 0.5 - to_top, to_floor - 0.5)
-        on = (top & ((s + jag > 0) | (to_floor > 3.6))) | (near & (s + jag > 0)); bare = top & ~on; ground = deep(X, Y); img[bare] = ground[bare] * 0.62; T = np.maximum(T + 1.15, 1.6); edge = lambda dy, dx: on & ~shifted(on | self.face, dx, dy) & (shifted(self.floor | bare, dx, dy)); T = np.where(edge(1, 0) | edge(0, 1), np.maximum(T, 4.0) + 1.3, T); T = np.where(edge(0, -1), T - 1.3, T)
-        under = on | (m & self.face & (np.mod(Y, 16) < 9)); img[under] = (W_.level(T, K) * np.where(self.floor, 1.0, dark)[..., None])[under]; shade = self.floor & ~on & (shifted(on, 1, 0) | shifted(on, 1, 1)) & (to_top < 5) & (self.shell == 3); img[shade] *= 0.72
-        F_ = set(self.faces(3))
-        for (tx, ty) in F_:                                                                                       # the fronts, one block of the wall after another, each a little over its own tile
-            open_ = lambda dx: not self.rock[min(self.H - 1, ty * 16 + 8), np.clip((tx + dx) * 16 + 8, 0, self.W - 1)]; l, r = open_(-1), open_(1)
-            for row in range(-W_.ABOVE, 16 + W_.BELOW):
-                y = ty * 16 + row
-                if not 0 <= y < self.H: continue
-                jl, jr = (int(W_.side(tx * 2, ty, row)) if l else 0), (int(W_.side(tx * 2 + 1, ty, row)) if r else 0); x = np.arange(max(0, tx * 16 - jl), min(self.W, tx * 16 + 16 + jr)); t, k, there = W_.front(x, np.full(x.shape, ty), np.full(x.shape, row)); last = there & ~W_.front(x, np.full(x.shape, ty), np.full(x.shape, min(row + 1, 15 + W_.BELOW)))[2] if row < 15 + W_.BELOW else there; t = t - 0.30 - 0.03 * max(row, 0); t = np.where(last & (row > 11), np.minimum(t, 0.9), t)
-                if l: t = np.where(x == tx * 16 - jl, t + 0.8, t)
-                if r: t = np.where(x >= tx * 16 + 15 + jr, t - 1.2, np.where(x >= tx * 16 + 14 + jr, t - 0.5, t))
-                if not l and row >= 0 and self.wall[min(self.H - 1, y + 16), max(0, tx * 16 - 2)]: t = np.where(x < tx * 16 + 3, t - 0.9, t)
-                ok = there & (self.floor[y, x] | self.wall[y, x]) & ((row < 16) | self.floor[y, x]) & (((x >= tx * 16) & (x < tx * 16 + 16)) | (row < 15) | ~last); d_ = np.where(self.floor[y, x], 1.0, dark[y, x]) if row < 0 else np.ones(len(x)); c = W_.paint(t, k) * np.maximum(d_, 0)[:, None]; img[y, x[ok]] = c[ok]
-                if row >= 9: hole = ~there & self.face[y, x]; img[y, x[hole]] = W_.WINE[1] if row < 12 else ground[y, x[hole]] * 0.50
-                if row >= 16: low = ~there & self.floor[y, x]; img[y, x[low]] *= 0.86
-                if jl < 0: gap = np.arange(tx * 16, tx * 16 - jl); img[y, gap] = ground[y, gap] * 0.55 if row >= 0 else img[y, gap]
-                if jr < 0: gap = np.arange(tx * 16 + 16 + jr, tx * 16 + 16); img[y, gap] = ground[y, gap] * 0.45 if row >= 0 else img[y, gap]
-        gold = (on | (m & self.face)) & (N.hash_(X, Y, 771) > 0.9968) & (img.sum(2) > 120) & (dark > 0.9); img[gold] = np.array([196, 142, 84], F)
+    def deep_(self, m, dark): W_.dressed(self.img, self.X, self.Y, self.wall, self.face, self.floor, m, dark, deep(self.X, self.Y), self.ROCK)
 
     def slate_(self, m):
         """The wall of slate: a stack of plates (`slatewall.py`), its front and its top; its edge, which takes the light where it looks up or to the left or lies over the front; and dark where two walls meet."""
@@ -448,7 +426,7 @@ HUE = dict(rose=(C.ROSE, (1.0, 0.44, 0.60)), violet=(C.VIOLET, (0.66, 0.46, 1.0)
 
 class Deeprock(Shells):
     """Ordinary hollows in deeprock: rock polished by its own weight, so that it mirrors what stands on it; crystals out of the floor and the walls by handfuls, one colour to a neighbourhood; round stones, some broken open; a flower of stone here and there. Nothing in the middle."""
-    SEEN = (71, 30); AMBIENT = (0.62, 0.58, 0.66); T = 2.0
+    SEEN = (71, 30); AMBIENT = (0.70, 0.66, 0.74); T = 2.0
     GEMS = ((0, 5, 3.4, 18, 6.4, "rose", 66, 1262), (11, 4, 2.8, 11, 5.0, "rose", 84, 1272), (12, 5, 3.2, 15, 6.0, "rose", 262, 1244), (13, 3, 2.8, 10, 4.6, "rose", 246, 1252), (20, 5, 3.0, 14, 6.0, "rose", 330, 1352), (21, 3, 2.6, 9, 4.6, "rose", 314, 1358), (14, 6, 3.4, 17, 6.8, "rose", 116, 1336), (1, 6, 3.6, 16, 6.8, "violet", 396, 1250), (16, 4, 3.0, 12, 5.4, "violet", 380, 1258), (17, 5, 3.4, 15, 6.4, "violet", 390, 1420), (15, 3, 2.6, 9, 4.4, "violet", 376, 1428), (18, 5, 3.3, 16, 6.4, "violet", 214, 1400), (19, 4, 2.8, 11, 5.2, "violet", 230, 1408), (23, 5, 3.0, 13, 5.6, "violet", 344, 1502), (22, 5, 3.2, 15, 6.2, "aqua", 34, 1508), (24, 3, 2.6, 9, 4.6, "aqua", 50, 1516), (25, 5, 3.4, 17, 6.4, "aqua", 150, 1540), (26, 4, 2.8, 10, 5.0, "aqua", 134, 1550), (27, 4, 2.8, 11, 5.0, "aqua", 116, 1462))
     GEODES = ((0, 7.0, "violet", 0.62, 176, 1262), (2, 5.4, "rose", 0.0, 162, 1272), (4, 7.2, "rose", 0.62, 68, 1322), (5, 5.0, "rose", 0.0, 84, 1330), (1, 6.4, "gold", 0.62, 298, 1300), (6, 5.6, "gold", 0.0, 282, 1308), (3, 8.4, "violet", 0.66, 262, 1484), (7, 5.2, "violet", 0.0, 280, 1492), (8, 5.0, "aqua", 0.0, 88, 1560), (9, 6.6, "aqua", 0.62, 72, 1552), (10, 5.4, "violet", 0.0, 352, 1246))
     FLOWERS = ((0, 232, 1330), (1, 246, 1338), (2, 372, 1360), (1, 386, 1368), (0, 296, 1424), (1, 60, 1470), (0, 74, 1478), (2, 178, 1500), (1, 230, 1290))

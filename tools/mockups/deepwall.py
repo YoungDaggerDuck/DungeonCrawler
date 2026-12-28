@@ -1,149 +1,135 @@
 #!/usr/bin/env python3
 """
-The wall of deeprock. The owner, of the one before: "nice but nowhere near as good as slate! Try to really iterate,
-perfect. Right level of detail and 3d look".
+The wall of deeprock, begun afresh, five ways to choose from. The owner, of the ones before: "Top and sides don't really
+match, looks unnatural", "edges between top and sides are too straight and flat", "the actual 3d should only be very
+subtle, maybe even less than slate".
 
-What was wrong with that one: its planes were only painted. Slate is right because it is built, and what is seen follows
-from how it is built. So deeprock is built too: great blocks pressed against each other until their corners broke off,
-some standing farther out than others, small pieces caught between them, and behind the gaps more of the same, in the
-dark. It is made here as a relief, four times as fine as the picture, and then it is seen from above as everything in
-the game is, so that the top of a block that stands out is seen and its underside is not; lit from the upper left, with
-the shade one block throws on the next; and only then is it put into the game's few tones. The larger faces are cut
-through the bands that the polished floor has too.
+So there is one thing here that all five share, and one in which they differ.
 
-Slate is thin and lies; this is thick and stands.
+What they share is how a wall is lit (`dressed`). The rock is one: what runs over its top runs on over the edge and down
+the front, for it is told from the place on the picture and from nothing else. Top and front differ by the light alone,
+and hardly by more than a tone and a half. The edge between them, the outline at the sides and the foot are uneven by the
+rock's own pieces: each a pixel or two farther out or in than its neighbour, never by the pixel.
 
-It is a strip that repeats after sixteen blocks, eight different ones, and a square for the top, so the game can keep it
-as numbers and look them up by the place in the world, as it does with the slabs of the temple.
+What they differ in is the rock (`ROCKS`): cracked, banded, in fitted blocks, full of crystals, or dark as glass.
 """
 
 import cv2
 import numpy as np
 
 import grounds as N
+from brush import field
 
 F = np.float32
 H = N.hash_
-S, WIDE, STRIPS = 4, 256, 8                                       # how much finer the relief is than the picture; how long a strip is; how many there are
 
 ROW = lambda s: np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in s.split()], F)
-WINE = ROW("#0c0511 #190919 #290e25 #3b1431 #501d3e #69294c #873d5e #ab5c75 #d9959f")
-TONES = np.stack([WINE] + [WINE * 0.78 + ROW(s) * 0.22 for s in (
-    "#0a0814 #15101f #211930 #302341 #413154 #55426a #6e5a83 #8f7ca1 #bcadc8",
-    "#0f0708 #1f0c0c #341414 #4b1f1c #652d27 #813f35 #9e5847 #bd7c63 #e2b293",
-    "#0b0a0f #16141b #221f29 #312c39 #433d4b #57505f #706877 #918997 #bfb8c4")])                      # wine red, and blocks that run to violet, to rust, to grey
-
-_l = np.array([-0.50, 0.66, 0.58]); LIGHT = _l / np.linalg.norm(_l)                                    # from the left, from above, from before the wall
-
-
-def nearest(x, z, C):
-    """Of all the pieces round a place the one it is of: which, its middle, how large it is."""
-    best = np.full(x.shape, 1e9); cu, cv, cr, who = np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape, int)
-    for (u, v, r, w) in C: d = (x - u) ** 2 + (z - v) ** 2 - r * r; m = d < best; best = np.where(m, d, best); cu, cv, cr, who = np.where(m, u, cu), np.where(m, v, cv), np.where(m, r, cr), np.where(m, w, who)
-    return who, cu, cv, cr, best
+WINE = ROW("#0f0812 #1b0e1c #291528 #3a1c34 #4c2641 #623250 #7e4562 #a06077 #c78a98")
+PLUM = ROW("#0d0913 #17111f #231b30 #322741 #433554 #57466a #715d82 #907c9d #b4a4be")
+RUST = ROW("#110809 #1f0f12 #31181c #462328 #5c3035 #754044 #935757 #b4756f #d49e92")
+GREY = ROW("#0e0b10 #19151c #25202a #332d39 #443d4a #58505e #706775 #8d8490 #b0a8b1")
+GLASS = ROW("#0a070e #120b17 #1b1020 #26152a #341c36 #482a49 #665070 #9184a6 #c9c2dc")
+EMBER = ROW("#0c070c #180a11 #260e18 #371421 #4c1c2c #66293a #875160 #ab8596 #d8c0cf")
 
 
-def packed(x, z, wide, tall, seed, size, share, large, small):
-    """Pieces packed against each other, large ones and what lies between them. It repeats after `wide`, and after `tall` if that is said."""
-    nx = int(round(wide / size)); gx = wide / nx; nz = int(round(tall / size)) if tall else 0; gz = tall / nz if tall else size; i, j = np.floor(x / gx).astype(int), np.floor(z / gz).astype(int); C = []
+GARNET = ROW("#120810 #210c18 #351324 #4a1a2e #61263b #7a354a #94495d #b06675 #cf9598")
+
+
+def pieces(X, Y, size, seed, jitter=0.86, warp=0.0):
+    """Pieces side by side: for each place a number for its piece and one for the piece across its nearest edge, how far that edge is, which way it lies, and the middle of the piece."""
+    x, y = (X + warp * 2 * (field(X, Y, 9, seed + 5) - 0.5) + 0.45 * warp * 2 * (field(X, Y, 4, seed + 6) - 0.5), Y + warp * 2 * (field(X, Y, 9, seed + 7) - 0.5) + 0.45 * warp * 2 * (field(X, Y, 4, seed + 8) - 0.5)) if warp else (X, Y); i, j = np.floor(x / size).astype(int), np.floor(y / size).astype(int); C = []
+    for q in range(-2, 3):
+        for p in range(-2, 3): I, J = i + p, j + q; C.append((((I + 0.5 + jitter * (H(I, J, seed) - 0.5)) * size).astype(F), ((J + 0.5 + jitter * (H(I, J, seed + 1) - 0.5)) * size).astype(F), H(I, J, seed + 2)))
+    a = np.full(X.shape, 1e9, F); px, py, own = (np.zeros(X.shape, F) for _ in range(3))
+    for (u, v, o) in C: d = (x - u) ** 2 + (y - v) ** 2; m = d < a; a = np.where(m, d, a); px, py, own = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own)
+    e, other, dx, dy = np.full(X.shape, 1e9, F), np.zeros(X.shape, F), np.zeros(X.shape, F), np.zeros(X.shape, F)
+    for (u, v, o) in C: g = np.hypot(u - px, v - py); t = np.where(g > 0.01, ((x - u) ** 2 + (y - v) ** 2 - a) / (2 * np.maximum(g, 0.01)), 1e9); m = t < e; e = np.where(m, t, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy)
+    return own, other, e, dx, dy, x - px, y - py
+
+
+def number(o, k): return np.mod(o * (37.13 + 11.7 * k) + 0.37 * k, 1.0)                              # more numbers out of a piece's one
+def pair(a, b, k=0): return np.mod((a + b) * (53.7 + 9.1 * k), 1.0)                                  # one that both sides of an edge agree on
+def bit(X, Y, size, seed): return 2 * (field(X, Y, size, seed) - 0.5)
+
+
+def seam(T, e, lit, open_, deep_=2.6, lip=1.15, wide=0.72):
+    """A joint or a crack, drawn as one is: a pixel of dark, and on the side that looks to the light a pixel of light beside it."""
+    T = np.where((e >= wide) & (e < wide + 1.05) & (lit > 0.08) & open_, np.maximum(T, 0) + lip + 0.25, T); return np.where((e < wide) & open_, np.minimum(T, 0.3) - deep_, T)
+
+
+def cracked(X, Y):
+    """One mass, smooth and heavy, and a few long cracks through it. Along some of them it has gone to splinters, and there lies all the detail; between them there is none."""
+    own, other, e, dx, dy, u, v = pieces(X, Y * 1.08, 27.0, 1101, 0.95, 3.0); q = pair(own, other); lit = -(0.6 * dx + 0.8 * dy); open_ = q < 0.86; near = 1 - np.clip(e / (3.0 + 7.0 * field(X, Y, 19, 1117)), 0, 1); own2, other2, e2, dx2, dy2, u2, v2 = pieces(X, Y, 9.0, 1121, 0.9, 1.0); splint = (near > 0.02) & (field(X, Y, 21, 1118) > 0.46) & open_
+    T = 0.55 * (own - 0.5) + 0.35 * bit(X, Y, 18, 1112); T = np.where(splint, T + 1.5 * (own2 - 0.5), T); T = seam(T, np.where(splint, e2, 9.0), -(0.6 * dx2 + 0.8 * dy2), pair(own2, other2) < 0.80, 1.7, 0.85, 0.6); T = seam(T, e, lit, open_); k = number(own, 1); return T, np.where(k < 0.55, 0, np.where(k < 0.82, 1, 2)), np.where(splint, own2, own), (e < 0.72) & open_, np.where(splint, u2, u)
+
+
+def banded(X, Y):
+    """Rock that was soft once and flowed: broad bands and thin lines, that close round an eye and are put out of line where the rock has slipped."""
+    own, other, e, dx, dy, u, v = pieces(X, Y, 30.0, 1201, 0.92, 2.2); w = Y * 0.36 + X * 0.08 + 7.4 * bit(X, Y * 1.2, 34, 1211) + 1.1 * bit(X, Y, 12, 1212) + 2.6 * (own - 0.5) * 2; g = np.hypot(np.gradient(w, axis=1), np.gradient(w, axis=0)) + 0.06; big = np.floor(w / 5.0).astype(int); a = np.mod(w, 5.0); T = 1.7 * (H(big, 3, 1213) - 0.5)
+    for (at, tone, k, share) in ((0.0, 1.5, 1, 0.9), (1.05, -0.9, 2, 0.6), (2.0, 0.95, 3, 0.7), (3.0, -0.9, 4, 0.5), (3.9, 0.9, 5, 0.55)): T = np.where((np.abs(a - at - 0.55 * g) < 0.52 * g) & (H(big, k, 1214) < share), T + tone, T)
+    T = seam(T, e, -(0.6 * dx + 0.8 * dy), pair(own, other) < 0.62, 2.2, 0.9, 0.66); k = H(big, 7, 1215); return T, np.where(k < 0.40, 0, np.where(k < 0.74, 1, 2)), own, (e < 0.66) & (pair(own, other) < 0.62), u
+
+
+def packed(X, Y, size, seed, share, large, small):
+    """Pieces large and small, pressed together: as `pieces`, and how large each is."""
+    i, j = np.floor(X / size).astype(int), np.floor(Y / size).astype(int); C = []
     for q in range(-3, 4):
-        for p in range(-3, 4):
-            I, J = np.mod(i + p, nx), np.mod(j + q, nz) if tall else j + q; u, v = (i + p + 0.5 + 0.8 * (H(I, J, seed) - 0.5)) * gx, (j + q + 0.5 + 0.8 * (H(I, J, seed + 1) - 0.5)) * gz; k = H(I, J, seed + 3); C.append((u, v, np.where(H(I, J, seed + 2) < share, large[0] + (large[1] - large[0]) * k, small[0] + (small[1] - small[0]) * k), I * 1000 + J + 500))
-    return C
+        for p in range(-3, 4): I, J = i + p, j + q; k = H(I, J, seed + 3); C.append((((I + 0.5 + 0.8 * (H(I, J, seed) - 0.5)) * size).astype(F), ((J + 0.5 + 0.8 * (H(I, J, seed + 1) - 0.5)) * size).astype(F), np.where(H(I, J, seed + 2) < share, large[0] + (large[1] - large[0]) * k, small[0] + (small[1] - small[0]) * k), H(I, J, seed + 4)))
+    a = np.full(X.shape, 1e9, F); px, py, own, big = (np.zeros(X.shape, F) for _ in range(4))
+    for (u, v, r, o) in C: d = (X - u) ** 2 + (Y - v) ** 2 - r * r; m = d < a; a = np.where(m, d, a); px, py, own, big = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own), np.where(m, r, big)
+    e, other, dx, dy = np.full(X.shape, 1e9, F), np.zeros(X.shape, F), np.zeros(X.shape, F), np.zeros(X.shape, F)
+    for (u, v, r, o) in C: g = np.hypot(u - px, v - py); t = np.where(g > 0.01, ((X - u) ** 2 + (Y - v) ** 2 - r * r - a) / (2 * np.maximum(g, 0.01)), 1e9); m = t < e; e = np.where(m, t, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy)
+    return own, other, e, dx, dy, X - px, Y - py, big
 
 
-def stacked(x, z, wide, seed, size=11.5):
-    """The same for the front of a wall, whose blocks are whole: they stand in two rows, one on the other, no joint over another, and here and there one that is as high as the wall."""
-    n = int(round(wide / size)); g = wide / n; i = np.floor(x / g).astype(int); C = []
-    for p in range(-4, 5):
-        for row in (0, 1): I = np.mod(i + p, n); q = lambda k: H(I * 2 + row, 7, seed + k); tall_ = H(I * 2, 9, seed) < 0.24; r = np.where(tall_, 10.0 if row else 0.0, 4.5 + 3.2 * q(3)); C.append(((i + p + 0.25 + 0.5 * row + 0.62 * (q(1) - 0.5)) * g, np.where(tall_ & (row == 1), 8.6, 4.0 + 8.4 * row + 3.4 * (q(2) - 0.5)), r, I * 2 + row))
-    return C
+def fitted(X, Y):
+    """Pieces, large ones and what lies between, that were pressed against each other until nothing fits in the joint. Some have the bands that the floor has."""
+    x, y = X + 1.5 * bit(X, Y, 9, 1305), Y + 1.5 * bit(X, Y, 9, 1306); own, other, e, dx, dy, u, v, big = packed(x, y * 1.06, 10.5, 1301, 0.45, (8.5, 12.5), (2.0, 6.0)); q = pair(own, other); lit = -(0.6 * dx + 0.8 * dy); T = 1.15 * (own - 0.5) + 0.2 * bit(X, Y, 7, 1311); T = np.where((e < 1.6) & (lit < -0.25), T - 0.5, T); T = seam(T, e, lit, q < 0.80, 2.5, 1.2, 0.68); T = seam(T, e, lit, q >= 0.80, 0.9, 0.5, 0.6)
+    s = np.hypot(u - 24 * np.cos(6.28 * number(own, 3)), v - 24 * np.sin(6.28 * number(own, 3))); a = np.mod(s, 3.6 + 1.4 * number(own, 5)); line = (number(own, 4) < 0.34) & (e > 1.9) & (big > 7); T = np.where(line & (a < 0.95), T + 0.8, np.where(line & (a > 1.9) & (a < 2.7), T - 0.45, T)); k = number(own, 1); return T, np.where(k < 0.52, 0, np.where(k < 0.76, 1, np.where(k < 0.92, 2, 3))), own, e < 0.68, u
 
 
-def cut(x, z, wide, tall, seed, size=11.0, share=0.5, large=(9.0, 14.0), small=(5.5, 9.0), deep=0.0, out=(1.8, 4.7), joint=(-0.6, 2.2), corners=2, steep=(0.35, 1.0), keep=(0.40, 0.95), lean=0.38, fast=0.42):
+def garnets(X, Y):
+    """Dark rock with garnets in it, as there is deep down: dull, of the rock's own red, one here and three there and then none for a while; and the grain of the rock goes round each, for it was pressed round them while they grew."""
+    size = 11.5; i, j = np.floor(X / size).astype(int), np.floor(Y / size).astype(int); push, best = np.zeros(X.shape, F), np.full(X.shape, 9.0, F); gu, gv, gr, go, ga = (np.zeros(X.shape, F) for _ in range(5))
+    for q in range(-2, 3):
+        for p in range(-2, 3):
+            I, J = i + p, j + q; h = lambda k: H(I, J, 1601 + k); cx, cy = (I + 0.5 + 0.62 * (h(0) - 0.5)) * size, (J + 0.5 + 0.62 * (h(1) - 0.5)) * size; there = field(cx.astype(F), cy.astype(F), 30, 1611) + 0.30 * (h(2) - 0.5) > 0.545; R = np.where(there, 2.0 + 2.7 * h(3) ** 1.3, 0.0); x, y = X - cx, Y - cy; a = 1.05 * (h(4) - 0.5); f = np.max([np.abs(x * np.cos(a + k * np.pi / 3) + y * np.sin(a + k * np.pi / 3)) for k in range(3)], 0); d = np.where(there, f / np.maximum(R, 0.1), 9.0); m = d < best; best = np.where(m, d, best); gu, gv, gr, go, ga = np.where(m, x, gu), np.where(m, y, gv), np.where(m, R, gr), np.where(m, h(5), go), np.where(m, a, ga); push += np.where(there, 2.4 * R * np.sign(y) * np.exp(-((x / (2.6 * R + 0.1)) ** 2 + (y / (1.9 * R + 0.1)) ** 2)), 0)
+    w = (Y + 0.14 * X - 0.60 * push) * 0.42 + 3.0 * bit(X, Y, 30, 1612); a, n = np.mod(w, 2.7), np.floor(w / 2.7).astype(int); T = 0.9 * (H(n, 1, 1616) - 0.5) + np.where(a < 0.46, 0.85, np.where((a > 1.35) & (a < 1.80), -0.70, 0.0)) * (H(n, 2, 1616) < 0.8); K = np.where(H(n, 3, 1616) < 0.38, 1, 0); own, other, e, dx, dy, u, v = pieces(X, Y, 26.0, 1651, 0.92, 2.4); on = best < 1.0; open_ = (pair(own, other) < 0.62) & (best * gr > gr + 1.2); T = seam(T, e, -(0.6 * dx + 0.8 * dy), open_, 2.2, 0.9, 0.68)
+    edge = best * gr - gr; T = np.where((edge >= 0) & (edge < 0.95) & (gr > 0), np.where(gu * 0.6 + gv * 0.8 > 0, -2.0, -0.9), T); side = np.mod(np.round((np.arctan2(gv, gu) - ga) / (np.pi / 3)), 6); c = np.cos(side * np.pi / 3 + ga - np.arctan2(-0.8, -0.6)); T = np.where(on, np.where(best < 0.52, 0.55, 0.30 + 1.25 * c) + 0.4 * (go - 0.5), T); K = np.where(on, 2, K); return T, K, own, (e < 0.68) & open_, u
+
+
+def glass(X, Y):
+    """Rock that cooled too fast to grow anything: black as glass, and it breaks as glass does, in long shards that lie across each other. In a shard one sees a little way: a sheen goes over it aslant, and far in some of them there is red."""
+    c, s = np.cos(0.62), np.sin(0.62); x, y = (X * c + Y * s) * 0.62, (-X * s + Y * c) * 1.05; own, other, e, dx, dy, u, v = pieces(x, y, 11.0, 1501, 0.92, 0.0); gx, gy = dx * 0.62 * c - dy * 1.05 * s, dx * 0.62 * s + dy * 1.05 * c; n = np.hypot(gx, gy) + 1e-6; lit = -(0.6 * gx + 0.8 * gy) / n; e = e / n
+    a = 6.28 * number(own, 3); w = (u * np.cos(a) + v * np.sin(a)) / 6.0; T = -0.50 + 1.05 * np.clip(w, -1, 1) + 0.8 * (own - 0.5); b = w - 0.9 * (number(own, 5) - 0.5); T = np.where((np.abs(b) < 0.20) & (number(own, 4) < 0.50), T + 0.9, np.where((np.abs(b - 0.42) < 0.07) & (number(own, 4) < 0.50), T + 0.6, T)); q = pair(own, other); there = field(X, Y, 9, 1524) > 0.46; T = np.where((e < 0.95) & (lit > 0.12), np.where((q < 0.42) & there, 2.3, np.where(q < 0.75, 0.9, 0.2)), T); T = np.where((e < 0.95) & (lit < -0.12), T - 1.0, T)
+    red = field(X, Y * 1.2, 19, 1522) * 0.75 + 0.25 * number(own, 6); return T, np.where(red > 0.575, 2, np.where(red > 0.50, 1, 0)), own, np.zeros(X.shape, bool), u
+
+
+MIX = lambda a, b, k: a * (1 - k) + b * k
+ROCKS = dict(cracked=(cracked, (WINE, MIX(WINE, PLUM, 0.45), MIX(WINE, RUST, 0.45)), 0.1), banded=(banded, (WINE, MIX(WINE, PLUM, 0.65), MIX(WINE, RUST, 0.55)), 0.0), fitted=(fitted, (WINE, MIX(WINE, PLUM, 0.5), MIX(WINE, RUST, 0.5), MIX(WINE, GREY, 0.5)), 0.05), garnets=(garnets, (MIX(PLUM, WINE, 0.35), MIX(PLUM, WINE, 0.65), GARNET), -0.15), glass=(glass, (GLASS, MIX(GLASS, EMBER, 0.55), EMBER), 0.25))
+
+
+def runs(s, row, seed, c, levels):
+    at = lambda i: (i + 0.10 + 0.80 * H(i, row, seed)) * c; i = np.floor(s / c).astype(int); i = np.where(s < at(i), i - 1, i); q = H(i, row, seed + 1); return np.asarray(levels)[np.clip((q * len(levels)).astype(int), 0, len(levels) - 1)]
+
+
+def dressed(img, X, Y, wall, face, floor, m, dark, ground, name):
     """
-    The blocks: how far out each place of them stands. A block has a face that leans a little, corners cut off by planes, and sides that go down into the joint. Most joints are deep; but two blocks in five hold fast to each other still, with a crease between them and no more: so it is one rock that broke, and no heap of stones.
+    The wall, painted into `img`. `m`: where it is of this rock. The tiles say where there is wall; the rock says where exactly it ends. Its corners are worn round; its outline, its foot and the edge over the front go out and in with the pieces of the rock, a piece at a time. Then the light, which is all that tells top from front.
     """
-    front = not (tall or deep); C = stacked(x, z, wide, seed, size) if front else packed(x, z, wide, tall, seed, size, share, large, small); who, cu, cv, cr, best = nearest(x, z, C); h = lambda k: H(who, k, seed + 9); far_ = lambda w: out[0] + (out[1] - out[0]) * H(w, 0, seed + 9); far = far_(who); u, v = x - cu, z - cv
-    D = far + lean * (h(1) - 0.5) * u + (0.03 - 0.16 * h(2)) * v; flat = D.copy(); half = np.clip(cr, 5, 11) * 0.8
-    for k in range(corners): a = 6.2832 * h(3 + 3 * k); D = np.minimum(D, far + 0.1 - (steep[0] + (steep[1] - steep[0]) * h(5 + 3 * k)) * (u * np.cos(a) + v * np.sin(a) - (keep[0] + (keep[1] - keep[0]) * h(4 + 3 * k)) * half))
-    for (a, b, r, w) in C: g = np.hypot(a - cu, b - cv); e = np.where(g > 0.01, ((x - a) ** 2 + (z - b) ** 2 - r * r - best) / (2 * np.maximum(g, 0.01)), 1e9); holds = H(np.minimum(who, w), np.maximum(who, w), seed + 8) < fast; D = np.minimum(D, np.where(holds, 0.60 * np.minimum(far, far_(w)) + 1.5 * e, joint[0] + joint[1] * e))
-    if front:                                                                                         # where each block ends above, by a height and a slant of its own, over the line of the wall's top or under it; and how far it goes down before the floor hides it
-        up, foot = 16.2 + np.where(h(21) < 0.5, -4.6 * h(22), 4.2 * h(22)) + 0.62 * (h(23) - 0.5) * u, -2.2 + 3.2 * h(24) + 0.3 * (h(26) - 0.5) * u; D = np.minimum(D, joint[0] + joint[1] * (up - z)); D = np.where((z > up + 0.1) | (z < foot), -99.0, D)
-    return D - deep, who, u, v, D > flat - 0.02, h
+    rock, rows, tone = ROCKS[name]; T, K, own, crack, along = rock(X, Y); rows = np.stack(rows); top0, (h_, w_) = wall & ~face, X.shape; roll = lambda a, dy, dx: np.pad(a, 5)[5 - dy:5 - dy + h_, 5 - dx:5 - dx + w_]; soft = lambda a, s: cv2.GaussianBlur(np.pad(a.astype(F), 8, mode="edge"), (0, 0), s)[8:-8, 8:-8]; n1 = lambda k, lo, hi: lo + (hi - lo) * np.mod(own * k, 1.0); yy = Y.astype(int); v = np.mod(yy, 16)
+    # where the rock ends: by the tiles, its corners round, and by the piece that is there; no farther than three pixels from the tiles
+    body = 6.2 * (soft(wall, 2.5) - 0.5); lean = 0.10 * (_u(own, X, Y)); solid = body + n1(23.9, -1.5, 2.3) + lean > 0; deep_in = cv2.distanceTransform(wall.astype(np.uint8), cv2.DIST_L2, 5) > 3.2; out_ = cv2.distanceTransform((~wall).astype(np.uint8), cv2.DIST_L2, 5) > 3.2; solid = (solid | deep_in) & ~out_ & (wall | floor); reach = cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0; solid &= reach
+    # the edge over the front, asked of the piece that lies at the line: higher or lower, aslant, lower where a crack comes down over it and where the wall ends
+    line = face & ~roll(face, 1, 0) & m; edge = np.full(X.shape, 99.0, F); ys, xs = np.nonzero(line)
+    for (y, x) in zip(ys, xs):
+        o = float(own[y, x]); k = -2.4 + 5.6 * ((o * 91.7) % 1.0) + 0.55 * (((o * 47.3) % 1.0) - 0.5) * float(np.clip(along[y, x], -9, 9)) + (1.3 if crack[y, x] or crack[max(0, y - 1), x] else 0); ends = [d for d in range(4) if (x - d - 1 < 0 or not wall[y + 8, x - d - 1]) or (x + d + 1 >= w_ or not wall[y + 8, x + d + 1])]; k += (2.6 - ends[0]) * 0.9 if ends and ends[0] < 3 else 0; edge[max(0, y - 4):y + 20, x] = np.clip(np.round(k), -3, 6)
+    for s in (1, 2, 3): edge = np.where((edge > 90) & floor, np.minimum(roll(edge - 99, 0, s) + 99, roll(edge - 99, 0, -s) + 99), edge)
+    base = np.where(face | roll(face, 1, 0) | roll(face, 2, 0) | roll(face, 3, 0), 0, 0); r_ = np.where(v >= 12, v - 16, v); below = (roll(face, 1, 0) | roll(face, 2, 0) | roll(face, 3, 0)) & floor; r_ = np.where(face, v, np.where(below, 16 + v, r_)); front = solid & (edge < 90) & (r_ >= edge) & (r_ < 20); top = solid & ~front & ~below; front |= solid & below; side = top & (edge > 90); ds = cv2.distanceTransform((~side).astype(np.uint8), cv2.DIST_L2, 5); R = n1(17.3, 3.5, 6.0); dr = r_ - edge + 0.5; lap = front & ~below & ((ds <= n1(61.7, 0.0, 2.6)) | ((ds < R) & (dr < R) & ((R - ds) ** 2 + (R - dr) ** 2 > R * R))); front &= ~lap; top |= lap; edge = np.where(lap, 99.0, edge); all_ = top | front; gone = m & ~all_; img[gone] = ground[gone] * 0.58
+    # the light
+    t = tone + T + np.where(top, 4.60, 3.30 - 0.03 * np.clip(r_, 0, 18)); lip = top & roll(front, -1, 0); t = np.where(lip, np.maximum(t, 4.2) + 0.95, t); t = np.where(front & roll(top, 1, 0), t + 0.60, t); t = np.where(front & roll(top, 2, 0), t + 0.20, t); open_ = lambda dy, dx: all_ & ~roll(all_, dy, dx) & roll(floor | gone, dy, dx); t = np.where(top & (open_(1, 0) | open_(0, 1)), t + 0.80, t); t = np.where(front & open_(0, 1), t + 0.55, t); t = np.where(open_(0, -1), t - 0.8, np.where(all_ & roll(floor | gone, 0, -2), t - 0.35, t)); t = np.where(front & open_(-1, 0), t - 1.2, t)
+    for (d, k) in ((1, 0.8), (2, 0.6), (3, 0.3)): t = np.where(front & roll(top & (edge > 90), 0, d), t - k, np.where(front & roll(top & (edge > 90), 0, -d), t - 0.6 * k, t))
+    c = rows[np.clip(K, 0, len(rows) - 1), np.clip(np.round(t), 0, 8).astype(int)]; d_ = np.where(top0, dark, 1.0)[..., None]; img[all_] = (c * d_)[all_]; a = floor & ~all_ & roll(front, 1, 0); img[a] *= 0.66; b = floor & ~all_ & ~a & (roll(front, 2, 0) | roll(front, 1, 1) | roll(all_, 0, 1)); img[b] *= 0.82
 
 
-def blur(D, s, tall): return cv2.GaussianBlur(np.pad(D, ((60, 60), (60, 60)), mode="wrap") if tall else np.pad(np.pad(D, ((0, 0), (60, 60)), mode="wrap"), ((60, 60), (0, 0)), mode="edge"), (0, 0), s * S)[60:-60, 60:-60]
-
-
-def lit(D, tall):
-    """The light on a relief: how much a place looks to it, whether something stands in its way, how deep it lies among its neighbours, and where a ridge is."""
-    wrap = (lambda a, k: np.roll(a, k, 0)) if tall else (lambda a, k: np.vstack([a[-k:], np.repeat(a[-1:], -k, 0)]) if k < 0 else np.vstack([np.repeat(a[:1], k, 0), a[:-k]])); Dx, Dz = (np.roll(D, -1, 1) - np.roll(D, 1, 1)) * S / 2, (wrap(D, -1) - wrap(D, 1)) * S / 2; n = np.sqrt(Dx ** 2 + Dz ** 2 + 1); d = np.clip((-Dx * LIGHT[0] - Dz * LIGHT[1] + LIGHT[2]) / n, 0, 1); shade = np.zeros_like(D)
-    for t in np.arange(0.5, 9, 0.5): a, b = int(round(t * LIGHT[0] * S)), int(round(t * LIGHT[1] * S)); shade = np.maximum(shade, np.clip(1.2 * (np.roll(wrap(D, -b), -a, 1) - D - t * LIGHT[2]), 0, 1))
-    return d, 1 - shade, np.clip(blur(D, 1.2, tall) - D, 0, 3) + np.clip(blur(D, 3.0, tall) - D, 0, 3), np.clip(D - blur(D, 0.6, tall), 0, 1), np.clip(-Dz / n, 0, 1)
-
-
-def built(x, z, wide, tall, seed, **how):
-    """The relief, how light it is, which of the four stones each place is of, and which block."""
-    D, who, u, v, face, h = cut(x, z, wide, tall, seed, **how); B, who2, _, _, _, h2 = cut(x, z, wide, tall, seed + 31, 7.0, 0.25, (4.5, 7.0), (0.5, 3.0), 3.0); B = B if tall else np.where((z > 16.2 + 1.6 * (H(who2, 25, seed) - 0.5)) | (z < 0.6), -99.0, B); under = B > D; D = np.maximum(D, B); none = D < -50; d, open_, low, ridge, up = lit(np.maximum(D, -2.4), tall); D = np.where(none, -99.0, D)
-    T = 0.2 + 4.9 * d * (0.42 + 0.58 * open_) + 0.8 * up - 0.55 * np.clip(low, 0, 4) + 1.7 * ridge * (d > 0.35) * open_ + 0.9 * (np.where(under, h2(12), h(12)) - 0.5) - 0.7 * under
-    r = np.hypot(u - 26 * np.cos(6.2832 * h(14)), v - 26 * np.sin(6.2832 * h(14))) + 40; w = np.mod(r + 3 * h(15), 3.6 + 1.6 * h(16)); band = face & ~under & (h(17) < 0.42); T = np.where(band & (w < 0.95), T + 0.95, np.where(band & (w > 1.9) & (w < 2.7), T - 0.6, T)); q = np.where(under, h2(13), h(13)); return D, T, np.where(q < 0.46, 0, np.where(q < 0.70, 1, np.where(q < 0.90, 2, 3))), np.where(under, -1 - who2, who)
-
-
-def down(a): m, n = a.shape; return a.reshape(m // S, S, n // S, S).mean((1, 3))
-
-
-def most(k): m, n = k.shape; return np.argmax(np.stack([down((k == i).astype(F)) for i in range(4)]), 0)
-
-
-def over(D, T, K, who, rows, drop, high=1.0, first=0.0):
-    """
-    What is seen of a relief from above, in the picture's own pixels: a place that stands out is seen lower down, and hides what is under it. The light is the mean of what a pixel holds, made a little crisper, as somebody would who draws it by hand: an edge is a line and not a blur. `first`: how far over the picture's first row the relief begins. Also given: where there is anything of it at all.
-    """
-    m, n = D.shape; at = high * (m - np.arange(m) - 0.5)[:, None] - first * S + drop * np.maximum(D, -0.6) * S; seen = np.full((rows * S, n), -1); cols = np.arange(n)
-    for i in range(m - 1):
-        there = (D[i] > -50) & (D[i + 1] > -50)
-        for q in range(8): r = np.floor(at[i] + (at[i + 1] - at[i]) * q / 8).astype(int); ok = there & (r >= 0) & (r < rows * S); seen[r[ok], cols[ok]] = i
-    on = seen >= 0; get = lambda A: np.where(on, A[np.maximum(seen, 0), cols[None]], 0); share = down(on.astype(F)); t = down(get(T)) / np.maximum(share, 0.05); k = most(np.where(on, get(K), -1)); w = share + 1e-3; soft = cv2.GaussianBlur(np.pad(t * w, 4, mode="edge").astype(F), (0, 0), 1.0)[4:-4, 4:-4] / cv2.GaussianBlur(np.pad(w, 4, mode="edge").astype(F), (0, 0), 1.0)[4:-4, 4:-4]; return t + 0.75 * (t - soft), k, share > 0.5
-
-
-_kept = {}
-FLAT = dict(size=16.0, share=0.5, large=(11.0, 17.0), small=(8.0, 12.0), lean=0.10, corners=1, steep=(0.25, 0.5), keep=(0.75, 1.15), out=(2.6, 4.0), fast=0.62)          # the rock as the top of the wall has it: broad and level, for that is where it was pressed
-
-
-ABOVE, BELOW = 6, 4                                              # how many rows over the line of the top, and under the foot, a front may reach
-
-
-def fronts():
-    if "f" not in _kept:
-        x, z = np.meshgrid((np.arange(WIDE * S) + 0.5) / S, -5 + (np.arange(27 * S) + 0.5) / S); a = [over(*built(x, z, WIDE, 0, 100 + 57 * s), ABOVE + 16 + BELOW, 0.66, 0.86, 22 * 0.86 - 16 * 0.86 - ABOVE) for s in range(STRIPS)]; _kept["f"] = [np.stack([r[i] for r in a]) for i in range(3)]
-    return _kept["f"]
-
-
-def tops():
-    if "t" not in _kept: x, z = np.meshgrid((np.arange(WIDE * S) + 0.5) / S, (np.arange((WIDE + 16) * S) + 0.5) / S); _kept["t"] = [a[8:-8] for a in over(*built(x, z, WIDE, WIDE, 911, **FLAT), WIDE + 16, 0.45)]
-    return _kept["t"]
-
-
-def front(x, ty, row):
-    """`row`: from `-ABOVE` over the upper line of the front to `BELOW` under its foot. How light, of which stone, and whether there is anything of the front there."""
-    s, a = (H(ty, 3, 761) * STRIPS).astype(int), np.mod(x + (WIDE * H(ty, 5, 762)).astype(int), WIDE); return [k[s, row + ABOVE, a] for k in fronts()]
-
-
-def above(x, y): T, K, _ = tops(); x, y = x.astype(int), y.astype(int); return T[y % WIDE, x % WIDE], K[y % WIDE, x % WIDE]
-
-
-def outline(x, y):
-    """How far the edge of the top is moved there, by whole plates: out, over the floor, or in."""
-    who, _, _, _, _ = nearest(x, y, packed(x, y, WIDE * 8, WIDE * 8, 977, 8.5, 0.4, (5.0, 7.5), (1.0, 4.0))); return np.array([-2.2, -1.2, 0.0, 0.8, 1.6, 2.6, 3.2])[(H(who, 3, 978) * 7).astype(int)]
-
-
-def side(a, ty, row): k = int(np.floor((row + 5 * float(H(a, ty, 981))) / 5.0)); return (-2, -1, 0, 1, 1, 2, 3)[int(7 * float(H(a * 31 + k, ty, 982)))]
-
-
-def level(T, K):
-    """The top: the same rock in the light that falls from above, a little colder and greyer than the front."""
-    c = paint(T, K); g = c.mean(-1, keepdims=True); return c * 0.80 + g * np.array([0.19, 0.18, 0.235], F)
-
-
-def paint(T, K): return TONES[np.clip(K, 0, 3), np.clip(np.round(T), 0, 8).astype(int)]
+def _u(own, X, Y): return 6.0 * np.sin((X * np.cos(own * 77) + Y * np.sin(own * 77)) * 0.5 + own * 50)
