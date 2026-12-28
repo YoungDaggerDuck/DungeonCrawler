@@ -202,8 +202,8 @@ public sealed partial class LightField
         Array.Copy(floor, tops[k], FineWidth * FineHeight);
     }
 
-    // How much of a floor's light is lost on a top for each point it is away.
-    const float TopLoses = 0.012f;
+    // How much of a floor's light there is on a top so many points away from it: nearly all of it on a wall one tile broad, and past that less and less, so that the far side of a thicker one is not lit out in the dark, with the black between.
+    static readonly float[] onTop = [.. Enumerable.Range(0, 2 * Fine + 1).Select(far => far <= Fine ? 1 - 0.012f * far : (1 - 0.012f * Fine) * MathF.Pow((2 * Fine + 0.5f - far) / (Fine + 0.5f), 1.5f))];
 
     // One rule for every rock (the owner, 28 December 2026: "Can we make sure they also play into the same principles as other walls? And same lighting etc.? We want a coherent game!"): a top is the lightest there is of a rock, for it takes the light of the
     // brightest floor beside it, up to two tiles off, whichever side that is on. (What lies before its front is that front's own light: ReliefLight.cs takes the brighter.) So the top of a thin wall is lit though the floor behind it is dark.
@@ -231,7 +231,7 @@ public sealed partial class LightField
                         float most = Bright(red[p], green[p], blue[p]), share = 1;
                         void Try(int from, int far)
                         {
-                            float kept = 1 - TopLoses * far, light = Bright(red[from], green[from], blue[from]) * kept;
+                            float kept = onTop[far], light = Bright(red[from], green[from], blue[from]) * kept;
                             if (light > most) (most, best, share) = (light, from, kept);
                         }
                         if (west >= 0) Try(y * wide + west, x - west);

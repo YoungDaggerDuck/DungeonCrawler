@@ -475,9 +475,13 @@ public static partial class TerrainLooks
         ['e'] = Rgba.Hex("#e8b84f"), ['f'] = Rgba.Hex("#c4833a"), ['g'] = Rgba.Hex("#9aa0a2"), ['h'] = Rgba.Hex("#c8ccc8"), ['i'] = Rgba.Hex("#6e7476"),
     };
 
+    // What sand keeps of itself in the shade of rock: that of ObjectArt.SandShade laid over it as deep as a palm's.
+    static (float, float, float) OnSand => (0.70f, 0.64f, 0.61f);
+
     static GroundLook OasisSand() => new()
     {
         Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
+        Sunless = OnSand,
         // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
         // (decision 0106); its shade, should a water below it ask, is wet sand.
         Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"), Over = Tiles.SandstoneGround,

@@ -134,9 +134,9 @@ public static partial class TerrainPainter
                     if (v + 1 < rows && parts[(v + 1) * TS + lx] == IsFront) t = Math.Max(t, top) + 1.0; // the edge over the front, which is the lightest there is of it
                     else if (openWest || openEast || openNorth)
                     {
-                        // Its outermost pixel falls off toward the floor, a tone and a half darker than the top is; within it a line of light, on the sides that look to it. So a pale top never runs together with a pale floor.
-                        t = top - 1.2;
-                        (rimEast, rimSouth) = (openEast ? 0.45 : openWest ? -0.45 : 0, openNorth ? -0.3 : 0);
+                        // Its outermost pixel falls off toward the floor, hardly a tone darker than the top is, or it were a line drawn round it; within it a line of light, on the sides that look to it. So a pale top never runs together with a pale floor.
+                        t = top - 0.75;
+                        (rimEast, rimSouth) = (openEast ? 0.22 : openWest ? -0.22 : 0, openNorth ? -0.15 : 0);
                     }
                     else if (!Stands(parts, -2, 0) || !Stands(parts, 0, -2)) t = Math.Max(t, top) + 0.7;
                 }

@@ -49,7 +49,7 @@ public static partial class TerrainLooks
 
         // Sandstone: plates, some a shade darker, some red; the wall in bands of ochre, cream and rose.
         yield return (Tiles.SandstoneGround, Plain(PlainHand.Plates, 0x9230, Row("#b88a60 #c79a6d #d5aa7c #e1bb8e #edcea5"), Row("#a67a53 #b58a60 #c49a6e #d1ab7f #dfbe94"), Row("#c0936a #cea277 #dbb086 #e6c096 #f1d4ae"), "#b88a60", "#96694a", "#754c38", [], PlainPatch.Tinted,
-            tinted: Row("#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f"), whole: true) with { Foot = (1.16f, 0.94f, 0.90f, 0.74f) });
+            tinted: Row("#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f"), whole: true) with { Foot = (1.16f, 0.94f, 0.90f, 0.74f), Sunless = OnSand });
 
         // Marble. Of a floor: the stone is the third tone; then its veins, faint, plain and dark, a speck and a white one.
         yield return (Tiles.WhiteMarble, Marbled(0x9241, "#c9c5d2 #dcd8e1 #ebe8ed #f5f3f7 #ffffff", "#d6d3e0 #b5b4cd #8788ae #dad7e2 #ffffff", "#dcd8e1", "#bdb9c9", "#9490a6") with { Foot = (0.97f, 0.96f, 1.10f, 0.60f) });

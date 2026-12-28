@@ -24,9 +24,9 @@ public static partial class TerrainPainter
     const int FootSide = 5, FootReachDown = 8, NoFoot = -99;
     const float PastTheEnd = 2.6f;
 
-    // How long rock's shade is in the sun, which way the sun stands, and how much of each colour is left in it.
+    // How long rock's shade is in the sun, and which way the sun stands. How much of each colour is left in it is the ground's own (GroundLook.Sunless).
     const int SunLong = 10;
-    const float SunEast = -0.928f, SunSouth = 0.371f, SunR = 0.54f, SunG = 0.60f, SunB = 0.72f;
+    const float SunEast = -0.928f, SunSouth = 0.371f;
 
     /// <summary>True for a wall of natural rock that shows a front.</summary>
     static bool NaturalFront(in Around a, int tx, int ty) => a.IsFaced(tx, ty) && TerrainLooks.Wall(a.Wall(tx, ty)).Natural;
@@ -142,14 +142,17 @@ public static partial class TerrainPainter
                 }
                 ushort ground = wall ? a.Ground(tx, ty + 1) : a.Ground(tx, ty);
                 var (hueR, hueG, hueB, deep) = ground == Tiles.None ? (1, 1, 1, 1) : TerrainLooks.Ground(ground).Foot;
-                bool sun = !wall && a.Ground(tx, ty) != Tiles.None && Tiles.IsSky[a.Ground(tx, ty)] && NearRock(a, tx, ty);
-                if (!any && !sun) continue;
+                bool sun = !wall && SunOn(a.Ground(tx, ty)) && NearRock(a, tx, ty);
+                // Where rock stands back from its tile's side the ground shows beside it: on the side away from the sun it lies in the same shade, or a lit line ran between the two.
+                bool beside = wall && !a.IsWall(tx + 1, ty) && SunOn(a.Ground(tx + 1, ty)) && TerrainLooks.Wall(a.Wall(tx, ty)).Natural;
+                var (sunR, sunG, sunB) = sun ? TerrainLooks.Ground(ground).Sunless : beside ? TerrainLooks.Ground(a.Ground(tx + 1, ty)).Sunless : (1, 1, 1);
+                if (!any && !sun && !beside) continue;
                 Span<uint> tile = pixels[((ty - ty0) * TS * stride + (tx - tx0) * TS)..];
                 for (int ly = 0; ly < TS; ly++)
                 {
                     // How far this row lies under the line the feet are told from.
                     int down = wall ? ly - TS : ly;
-                    if (!sun && (down < -7 || down > FootReachDown + Look.FootOver)) continue;
+                    if (!sun && !beside && (down < -7 || down > FootReachDown + Look.FootOver)) continue;
                     for (int lx = 0; lx < TS; lx++)
                     {
                         float light = 1;
@@ -176,7 +179,8 @@ public static partial class TerrainPainter
                         }
                         if (light < 1) light = 1 - (1 - light) * deep;
                         float lean = 1.7f * (1 - light), r = light * (1 + lean * (hueR - 1)), g = light * (1 + lean * (hueG - 1)), b = light * (1 + lean * (hueB - 1));
-                        if (sun && SunBehind(a, tx, ty, lx, ly) is var share and > 0) (r, g, b) = (r * (1 - share * (1 - SunR)), g * (1 - share * (1 - SunG)), b * (1 - share * (1 - SunB)));
+                        float share = sun ? SunBehind(a, tx, ty, lx, ly) : beside && lx >= TS / 2 ? 1 : 0;
+                        if (share > 0) (r, g, b) = (r * (1 - share * (1 - sunR)), g * (1 - share * (1 - sunG)), b * (1 - share * (1 - sunB)));
                         if (r >= 1 && g >= 1 && b >= 1) continue;
                         ref uint pixel = ref tile[ly * stride + lx];
                         pixel = (uint)((pixel & 255) * r + 0.5f) | (uint)((pixel >> 8 & 255) * g + 0.5f) << 8 | (uint)((pixel >> 16 & 255) * b + 0.5f) << 16 | pixel & 0xFF000000;
@@ -184,6 +188,9 @@ public static partial class TerrainPainter
                 }
             }
     }
+
+    // Whether the sun itself comes to a ground: it is open to the sky, and that sky is no dim one, nor the still light of a hall of marble, which comes from nowhere (Daylight.InHall, OnBorder).
+    static bool SunOn(ushort ground) => ground != Tiles.None && Tiles.IsSky[ground] && !Tiles.IsHall(ground) && ground != Tiles.SilverGrass && !Tiles.IsLagoon(ground);
 
     static bool NearRock(in Around a, int tx, int ty)
     {
