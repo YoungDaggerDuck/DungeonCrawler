@@ -44,8 +44,8 @@ public static class FeltTests
             for (int b = 0; b < plan.Rules.Biomes.Count; b++)
             {
                 if (!plan.Rules.Biomes[b].Stands) continue; // a band of rock, or the sea past its shallows: no one stands there
-                // Where a place lies over the middle, great or small, the nearest of its other middles that has none.
-                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10) && plan.PlacedIn(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9).Count == 0)];
+                // Where a place lies over the middle, great or small, or a mass of harder rock is near it, the nearest of its other middles that has none.
+                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).SelectMany(m => Round(m, b, plan)).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10) && plan.PlacedIn(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9).Count == 0 && !plan.Masses!.Touches(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9, 0))];
                 if (free.Count == 0) continue;
                 asked++;
                 (int x, int y) = free[0];
@@ -56,6 +56,15 @@ public static class FeltTests
             }
         }
         Check.That(asked >= 4 * Seeds.Length, $"Most middles were asked of (a place lies over some): the hollows', each land's, the strand's and the shallows' ({asked}).");
+    }
+
+    // A middle and places farther and farther round it, eight ways, of the same biome of the map: one of them lies clear of what else is there.
+    static IEnumerable<(int X, int Y)> Round((int X, int Y) middle, int biome, Plan plan)
+    {
+        yield return middle;
+        for (int far = 24; far <= 288; far += 24)
+            foreach ((int dx, int dy) in new[] { (1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1) })
+                if (plan.Map.At(middle.X + dx * far, middle.Y + dy * far) is var at && at.Biome == biome && !at.Strewn && at.Coast == 0) yield return (middle.X + dx * far, middle.Y + dy * far);
     }
 
     [Test]
@@ -79,7 +88,7 @@ public static class FeltTests
             foreach (Chunk chunk in world.Chunks)
             {
                 (int x, int y) = (chunk.TileX + 8, chunk.TileY + 8);
-                if (Walls(chunk, Tiles.RimstoneWall) * 2 >= Chunk.Area)
+                if (Walls(chunk, Tiles.RimstoneWall) * 2 >= Chunk.Area && plan.Map.At(x, y).Biome == rimstone) // (a mass of rimstone is no band, and is felt as what it is: decision 0182)
                 {
                     bands++;
                     Check.Equal(rimstone, felt.At(x, y), $"Seed {seed}: chunk ({chunk.Cx}, {chunk.Cy}), at least half rimstone wall, is felt as the band.");
@@ -298,6 +307,8 @@ public static class FeltTests
                     {
                         // (A valley is the ground of a place without being one that was laid: open grass under the sky is felt as a meadow wherever it lies, and sand as a skywell. Decision 0165; ValeTests holds how.)
                         if (GenTests.InAVale(plan, x, y)) continue;
+                        // (So is a mass of harder rock, which is felt from its rock wherever one stands on its ground: decision 0182.)
+                        if (plan.Masses!.At(x, y) != null) continue;
                         off++;
                         // (The borderland is felt from its basalt, and is no place that was laid: decision 0173.)
                         if (at >= 0 && plan.Rules.Biomes[at].OfPlaces && plan.Rules.Biomes[at].Kind.Name != "stillfire") wrong.Add(Why("off every place, beside the"));

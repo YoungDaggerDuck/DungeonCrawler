@@ -16,11 +16,12 @@ public sealed record MassShape
         new(Square: 76, Chance: 95, Least: 9, Most: 18, ArmsLeast: 4, ArmsMost: 8),
     ];
 
-    /// <summary>How many tiles one keeps from the band of rock round home, from the shore, from a valley's sky, from a place there is a set number of, and from another mass.</summary>
+    /// <summary>How many tiles one keeps from the band of rock round home, from the shore, from a valley's sky, from a place there is a set number of, from a broad place of a plot (a meadow, HeldPlots.cs), and from another mass.</summary>
     public double OffHome { get; init; } = 26;
     public double OffShore { get; init; } = 44;
     public double OffVales { get; init; } = 9;
-    public double OffPlaces { get; init; } = 10;
+    public double OffPlaces { get; init; } = 17;
+    public double OffBroad { get; init; } = 12;
     public double OffOthers { get; init; } = 14;
 
     /// <summary>In how many places of its square one is tried, the one with the most room taken; and how much of the least of its size it must have room for, or there is none.</summary>

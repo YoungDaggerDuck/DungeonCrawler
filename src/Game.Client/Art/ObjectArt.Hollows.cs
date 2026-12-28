@@ -40,15 +40,27 @@ public static partial class ObjectArt
 
     static Drawing[] Hued(int hue, Drawing[] rose, Drawing[] violet, Drawing[] aqua, Drawing[] gold) => hue switch { 0 => rose, 1 => violet, 2 => aqua, _ => gold };
 
-    static readonly Dictionary<ushort, int> hollowDesigns = [];
+    // How many pictures each kind has. (A great fossil has one more, an empty one: it is seen from the first of its four tiles. What is strewn loosely has every design in every of its places.)
+    static int HollowDesigns(ushort kind) => Strewn.Designs[kind];
 
-    // (Counted once a kind. A great fossil has one picture more, an empty one: it is seen from the first of its four tiles. What is strewn loosely has every design in every of its places.)
-    static int HollowDesigns(ushort kind)
+    // A class of its own, so that it is made when it is first asked, and not before the tables of drawings are.
+    static class Strewn
     {
-        lock (hollowDesigns)
+        // How far off the middle of its tile a thing that lies loosely may be, and how far up from its foot, in pixels.
+        public static readonly int[] OffMiddle = [0, -2, 3, -4, 2], OffFoot = [0, 2, 5];
+
+        public static readonly int[] Designs = [.. Enumerable.Range(0, Tiles.Count).Select(k => OfHollows((ushort)k) ? Count((ushort)k) : 0)];
+
+        static int Count(ushort kind) => kind == Tiles.GreatFossil ? HollowDrawings(kind).Length + 1 : HollowDrawings(kind).Length * (Loosely(kind) ? OffMiddle.Length * OffFoot.Length : 1);
+
+        // The shells in the front of a wall, ready to be laid over it: of stone, and of opal.
+        public static readonly PixelCanvas[] Shells = [.. SlateDrawings.InWall.Select((d, i) => Front(d, SlateDrawings.InWallIn[i]))], Opals = [.. SlateDrawings.OpalWall.Select((d, i) => Front(d, SlateDrawings.OpalWallIn[i]))];
+
+        static PixelCanvas Front(Drawing own, Drawing edge)
         {
-            if (!hollowDesigns.TryGetValue(kind, out int many)) hollowDesigns[kind] = many = kind == Tiles.GreatFossil ? HollowDrawings(kind).Length + 1 : HollowDrawings(kind).Length * (Loosely(kind) ? OffMiddle.Length * OffFoot.Length : 1);
-            return many;
+            PixelCanvas picture = Pressed(own, edge, out int ox, out int oy), front = new(Look.TS, Look.TS);
+            front.DrawImage(picture, Look.TS / 2 - ox, Look.TS - oy);
+            return front;
         }
     }
 
@@ -56,20 +68,18 @@ public static partial class ObjectArt
     static bool Loosely(ushort kind) => kind is Tiles.CavePearls or Tiles.PearlNest or Tiles.Dewleaf or Tiles.Cupleaf or Tiles.CoralCup or Tiles.CutDewleaf or Tiles.CutCupleaf or Tiles.CutCoralCup or Tiles.StoneShell or Tiles.OpalShell or Tiles.StonePrint or Tiles.Curlfern or Tiles.CutCurlfern
         || kind is >= Tiles.SmallCrystalFirst and < Tiles.CrystalWallFirst || kind is >= Tiles.StoneFlowerFirst and < Tiles.StoneFlowerFirst + Hues.Count;
 
-    static readonly int[] OffMiddle = [0, -2, 3, -4, 2], OffFoot = [0, 2, 5];
-
     /// <summary>
     /// The number of the picture of such a thing at a tile: its design, no two side by side alike, and how far off the middle it is; never over a wall at its side, and as far up as may be where one stands before it, whose top would hide its foot.
     /// </summary>
     static int LooselyAt(World world, ushort kind, int x, int y)
     {
         int many = HollowDrawings(kind).Length, half = (x + y) & 1, choices = (many + 1 - half) / 2, design = choices <= 1 ? half % many : Hash.Below(x, y, 0xD351, choices) * 2 + half;
-        int aside = Hash.Below(x, y, 0xD365, OffMiddle.Length), up = Hash.Below(x, y, 0xD366, OffFoot.Length);
+        int aside = Hash.Below(x, y, 0xD365, Strewn.OffMiddle.Length), up = Hash.Below(x, y, 0xD366, Strewn.OffFoot.Length);
         Drawing drawn = HollowDrawings(kind)[design];
-        int left = Look.TS / 2 + OffMiddle[aside] - drawn.OriginX, right = left + drawn.Width;
+        int left = Look.TS / 2 + Strewn.OffMiddle[aside] - drawn.OriginX, right = left + drawn.Width;
         if (left < 0 && world.IsWall(x - 1, y) || right > Look.TS && world.IsWall(x + 1, y)) aside = 0;
-        if (world.IsWall(x, y + 1)) up = OffFoot.Length - 1;
-        return (up * OffMiddle.Length + aside) * many + design;
+        if (world.IsWall(x, y + 1)) up = Strewn.OffFoot.Length - 1;
+        return (up * Strewn.OffMiddle.Length + aside) * many + design;
     }
 
     static bool InStone(ushort kind) => kind is Tiles.StoneShell or Tiles.OpalShell or Tiles.StonePrint or Tiles.GreatFossil;
@@ -82,7 +92,7 @@ public static partial class ObjectArt
         {
             Picture placed = HollowPictureOf(kind, number % drawings.Length);
             int off = number / drawings.Length;
-            return placed with { OriginX = placed.OriginX - OffMiddle[off % OffMiddle.Length], OriginY = placed.OriginY + OffFoot[off / OffMiddle.Length] };
+            return placed with { OriginX = placed.OriginX - Strewn.OffMiddle[off % Strewn.OffMiddle.Length], OriginY = placed.OriginY + Strewn.OffFoot[off / Strewn.OffMiddle.Length] };
         }
         return HollowPictureOf(kind, number);
     }
@@ -158,20 +168,9 @@ public static partial class ObjectArt
     /// <summary>The shell in the front of a wall at a tile, and what the stone's edge does round it, to be laid over that front; its design is the tile's (TerrainPainter.Walls.cs).</summary>
     public static PixelCanvas? InWall(ushort wall, int x, int y)
     {
-        if (wall is not (Tiles.ShellWall or Tiles.OpalShellWall)) return null;
-        bool opal = wall == Tiles.OpalShellWall;
-        Drawing[] own = opal ? SlateDrawings.OpalWall : SlateDrawings.InWall, edge = opal ? SlateDrawings.OpalWallIn : SlateDrawings.InWallIn;
-        int design = Hash.Below(x, y, 0xD363, own.Length);
-        lock (inWalls)
-        {
-            if (inWalls.TryGetValue((opal, design), out PixelCanvas? kept)) return kept;
-            PixelCanvas picture = Pressed(own[design], edge[design], out int ox, out int oy), front = new(Look.TS, Look.TS);
-            front.DrawImage(picture, Look.TS / 2 - ox, Look.TS - oy);
-            return inWalls[(opal, design)] = front;
-        }
+        PixelCanvas[]? shells = wall == Tiles.ShellWall ? Strewn.Shells : wall == Tiles.OpalShellWall ? Strewn.Opals : null;
+        return shells?[Hash.Below(x, y, 0xD363, shells.Length)];
     }
-
-    static readonly Dictionary<(bool Opal, int Design), PixelCanvas> inWalls = [];
 
     /// <summary>The number of the picture of a great fossil at one of its four tiles: its design by the place of the first of them, and nothing from the others.</summary>
     static int GreatFossilAt(World world, int x, int y)

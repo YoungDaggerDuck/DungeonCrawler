@@ -16,10 +16,10 @@ public static class Girdles
 
     const int Straight = 3, Corner = 4;
 
-    /// <summary>Gives a tile of the cave near a structure that has rock of its own round it that rock.</summary>
-    public static void Apply(Plan plan, int x, int y, ref Cell cell)
+    /// <summary>The rock round a place that a tile lies in, and how far it lies from that place, in tiles; none for a tile in no such rock.</summary>
+    public static (GirdleRule Rule, double Far)? At(Plan plan, int x, int y)
     {
-        if (cell.Laid || cell.Vale || cell.Biome.Zone == 0 || cell.Biome.Coast != 0 || !plan.Structures.AnyGirdle || plan.Rules.Biomes[cell.Biome.Biome].Open == null) return;
+        if (!plan.Structures.AnyGirdle) return null;
         for (int py = Plots.Of(y - Plots.Reach); py <= Plots.Of(y + Plots.Reach); py++)
             for (int px = Plots.Of(x - Plots.Reach); px <= Plots.Of(x + Plots.Reach); px++)
             {
@@ -28,18 +28,23 @@ public static class Girdles
                 {
                     if (plan.Structures.All[placed[i].Kind].Girdle is not { } girdle || !placed[i].Near(x, y, Farthest)) continue;
                     double far = placed[i].Girded(x, y) / (double)Straight, reach = girdle.Kind.Least + (girdle.Kind.Most - girdle.Kind.Least) * Noise.VNoise(x / 7.0, y / 7.0, plan.Seed ^ Parts.Girdles);
-                    if (far > reach) continue;
-                    if (cell.Wall != Tiles.None)
-                    {
-                        (cell.Wall, cell.Ground) = (girdle.Wall, girdle.Ground);
-                        return;
-                    }
-                    if (cell.Ground == Tiles.None || Tiles.NoFooting(cell.Ground)) return;
-                    cell.Ground = cell.Floor = far < 1.7 || Noise.VNoise(x / 4.0, y / 4.0, plan.Seed ^ Parts.GirdleFloors) > 0.56 ? girdle.Ground : girdle.Blown;
-                    cell.GroundState = 0;
-                    return;
+                    if (far <= reach) return (girdle, far);
                 }
             }
+        return null;
+    }
+
+    /// <summary>Gives a tile of the cave near a structure that has rock of its own round it that rock.</summary>
+    public static void Apply(Plan plan, int x, int y, ref Cell cell)
+    {
+        if (cell.Laid || cell.Vale || cell.Biome.Zone == 0 || cell.Biome.Coast != 0 || plan.Rules.Biomes[cell.Biome.Biome].Open == null || At(plan, x, y) is not var (girdle, far)) return;
+        if (cell.Wall != Tiles.None) (cell.Wall, cell.Ground) = (girdle.Wall, girdle.Ground);
+        else if (cell.Ground != Tiles.None && !Tiles.NoFooting(cell.Ground))
+        {
+            // Along its walls, and here and there, the stone lies bare; else the wind has laid sand over it.
+            cell.Ground = cell.Floor = far < 1.7 || Noise.VNoise(x / 4.0, y / 4.0, plan.Seed ^ Parts.GirdleFloors) > 0.56 ? girdle.Ground : girdle.Blown;
+            cell.GroundState = 0;
+        }
     }
 
     /// <summary>How far every tile of a rectangle grown by Farthest lies from what a structure writes in it, in thirds of a tile: a chamfer, two sweeps of it.</summary>

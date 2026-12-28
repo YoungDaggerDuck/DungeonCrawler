@@ -19,8 +19,9 @@ public static partial class Subjects
         var shown = new HashSet<(int Kind, int Biome)>();
         int far = RoundHome + 16;
         // What does not stand round home in seed 1 is shown from seed 2: a place on a border lies in plots of either land, and one world may have it in one alone.
+        // (And of the rooms in the masses of harder rock the nearest of each, however far out: decision 0182.)
         foreach (Plan plan in new[] { new Plan(1), new Plan(2) })
-            foreach (Laid laid in plan.PlacedIn(-far, -far, far, far))
+            foreach (Laid laid in plan.PlacedIn(-far, -far, far, far).Concat(plan.Structures.All.Where(r => r.InMass >= 0 && !shown.Contains((r.Index, r.InMass))).Select(r => plan.Masses!.Nearest(r.Index, 0, 0, 900)?.Laid(plan)).OfType<Laid>()))
             {
                 if (!shown.Add((laid.Kind, laid.Biome))) continue;
                 string name = $"{plan.Structures.All[laid.Kind].Kind.Title} in {plan.Rules.Biomes[laid.Biome].Kind.Title}, at ({laid.X}, {laid.Y})";

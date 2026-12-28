@@ -58,8 +58,17 @@ public static class LifeTests
                     var places = plan.PlacedIn(chunk.TileX, chunk.TileY, chunk.TileX + Chunk.Size - 1, chunk.TileY + Chunk.Size - 1)
                         .SelectMany(l => l.Creatures.Select(p => (p.X, p.Y, plan.Rules.Biomes[l.Biome].Native))).ToHashSet();
                     foreach (Spawn spawn in here)
+                    {
+                        // (In a mass of harder rock lives what one of its hollows has a place for, and does no harm: decision 0182.)
+                        if (plan.Masses!.At(spawn.X, spawn.Y) != null)
+                        {
+                            Check.That(Creatures.Of(spawn.Creature).Critter && plan.Masses.HollowsIn(spawn.X, spawn.Y, spawn.X, spawn.Y).Any(h => h.Laid(plan).Lives.Any(l => (l.X, l.Y) == (spawn.X, spawn.Y))),
+                                $"Seed {seed}: the {Creatures.Of(spawn.Creature).Name} at ({spawn.X}, {spawn.Y}) lives where a hollow has a place for it.");
+                            continue;
+                        }
                         Check.That(places.Contains((spawn.X, spawn.Y, spawn.Creature)),
                             $"Seed {seed}: the {Creatures.Of(spawn.Creature).Name} at ({spawn.X}, {spawn.Y}) in {name} is a structure's guardian, the native of its biome.");
+                    }
                     guardians += here.Count;
                 }
                 Console.WriteLine($"  life: seed {seed}: {guardians} guardians round {name}'s middle, and no other creature");

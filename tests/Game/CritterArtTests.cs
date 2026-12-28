@@ -30,8 +30,8 @@ public static class CritterArtTests
         foreach (CreatureKind creature in Creatures.All.Skip(1))
         {
             int frames = CreatureArt.Frames(creature.Id);
-            int expected = creature.Name switch { "motewing" or "butterfly" or "rabbit" or "white-rabbit" => 2, "fawn" or "fox" or "leaf-creature" => 3, "bluebird" => 4, "turkey" => 10, _ => 1 };
-            Check.Equal(expected, frames, $"The {creature.Name} has {frames} frames: two for wings and for a hop, three for a walk, four for a bird.");
+            int expected = creature.Name switch { "motewing" or "butterfly" or "rabbit" or "white-rabbit" => 2, "fawn" or "fox" or "leaf-creature" => 3, "bluebird" => 4, "turkey" => 10, "lamp-snail" => 2, _ when Creatures.IsGemBeetle(creature.Id) => 2, _ => 1 };
+            Check.Equal(expected, frames, $"The {creature.Name} has {frames} frames: two for wings, for a hop and for a crawl, three for a walk, four for a bird.");
             foreach (Facing facing in Enum.GetValues<Facing>())
                 for (int frame = 0; frame < frames; frame++)
                 {

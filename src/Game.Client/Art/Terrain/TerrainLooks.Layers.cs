@@ -38,48 +38,57 @@ public static partial class TerrainLooks
     static WallLook MarbleWall(int salt, string stone, string warmer, double top, double front, bool lightVeins = false) =>
         Whole(new RockSheet { Hand = RockHand.Shards, Salt = salt, Rows = [Row(stone), Row(warmer)], Top = top, Front = front, LightVeins = lightVeins });
 
-    static void AddLayers()
+    // The floors of the layers' rock.
+    static IEnumerable<(ushort Kind, GroundLook Look)> LayerGrounds()
     {
         // Slate: a blue grey, in leaves.
-        groundById[Tiles.SlateGround] = Plain(PlainHand.Leaves, 0x9210, Row("#38455b #414f66 #4a5971 #56677f #677a92"), Row("#303c50 #38465a #415065 #4c5c73 #5b6d84"), Row("#3b485e #44526a #4e5d76 #5a6b84 #6b7e96"), "#38455b", "#2a3548", "#1e2736", []);
-        Rgba[] slate = Row("#0c111a #121a26 #1a2433 #243142 #304054 #3f526a #526883 #6b839c #8ba2b5");
-        wallById[Tiles.SlateWall] = Toned(slate, 4) with
-        {
-            Slate = new SlateLook(slate, Row("#0e0f1a #161827 #202234 #2b2e45 #393d58 #4a4f6f #5f6587 #7a809f #9a9fb8"), Row("#0b1319 #111d24 #182930 #21373f #2d4850 #3b5c65 #4d747c #66908f #89adaa"), Row("#12121a #1c1b24 #292630 #38333c #4a434a #61575a #7c6f6c #998a80 #b8a996")),
-        };
+        yield return (Tiles.SlateGround, Plain(PlainHand.Leaves, 0x9210, Row("#38455b #414f66 #4a5971 #56677f #677a92"), Row("#303c50 #38465a #415065 #4c5c73 #5b6d84"), Row("#3b485e #44526a #4e5d76 #5a6b84 #6b7e96"), "#38455b", "#2a3548", "#1e2736", []));
 
         // Deeprock: a dark red, polished by its own weight, with bands in it as in agate and flecks of gold.
-        groundById[Tiles.DeeprockGround] = Plain(PlainHand.Agate, 0x9220, Row("#38222f #432938 #4f3142 #5e3c4f #735064"), Row("#301c28 #39222f #432a38 #503344 #614256"), Row("#3b2432 #472c3c #533446 #624053 #785468"), "#3a2331", "#2a1822", "#1e1018", [], bits: Row("#d6a054 #9c6a42"));
-        Rgba[] wine = Row("#0f0812 #1b0e1c #291528 #3a1c34 #4c2641 #623250 #7e4562 #a06077 #c78a98"), plum = Row("#0d0913 #17111f #231b30 #322741 #433554 #57466a #715d82 #907c9d #b4a4be"), rust = Row("#110809 #1f0f12 #31181c #462328 #5c3035 #754044 #935757 #b4756f #d49e92");
-        wallById[Tiles.DeeprockWall] = Whole(new RockSheet { Hand = RockHand.Cracked, Salt = 0x9310, Rows = [wine, Mixed(wine, plum, 0.45), Mixed(wine, rust, 0.45)], Top = 4.70, Front = 3.40 });
+        yield return (Tiles.DeeprockGround, Plain(PlainHand.Agate, 0x9220, Row("#38222f #432938 #4f3142 #5e3c4f #735064"), Row("#301c28 #39222f #432a38 #503344 #614256"), Row("#3b2432 #472c3c #533446 #624053 #785468"), "#3a2331", "#33202c", "#2b1a25", [], bits: Row("#d6a054 #9c6a42")));
 
         // Sandstone: plates, some a shade darker, some red; the wall in bands of ochre, cream and rose.
-        groundById[Tiles.SandstoneGround] = Plain(PlainHand.Plates, 0x9230, Row("#b88a60 #c79a6d #d5aa7c #e1bb8e #edcea5"), Row("#a67a53 #b58a60 #c49a6e #d1ab7f #dfbe94"), Row("#c0936a #cea277 #dbb086 #e6c096 #f1d4ae"), "#b88a60", "#96694a", "#754c38", [], PlainPatch.Tinted,
-            tinted: Row("#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f"), whole: true);
-        wallById[Tiles.SandstoneWall] = Whole(new RockSheet
+        yield return (Tiles.SandstoneGround, Plain(PlainHand.Plates, 0x9230, Row("#b88a60 #c79a6d #d5aa7c #e1bb8e #edcea5"), Row("#a67a53 #b58a60 #c49a6e #d1ab7f #dfbe94"), Row("#c0936a #cea277 #dbb086 #e6c096 #f1d4ae"), "#b88a60", "#96694a", "#754c38", [], PlainPatch.Tinted,
+            tinted: Row("#b27b5e #c18b6c #cf9b7b #dbac8b #e7be9f"), whole: true));
+
+        // Marble. Of a floor: the stone is the third tone; then its veins, faint, plain and dark, a speck and a white one.
+        yield return (Tiles.WhiteMarble, Marbled(0x9241, "#c9c5d2 #dcd8e1 #ebe8ed #f5f3f7 #ffffff", "#d6d3e0 #b5b4cd #8788ae #dad7e2 #ffffff", "#dcd8e1", "#bdb9c9", "#9490a6"));
+        yield return (Tiles.RoseMarble, Marbled(0x9242, "#d8b7b9 #e8cac9 #f4dcd9 #fcebe6 #fffaf5", "#e8c5c8 #d09dac #a96b8a #ebcccd #fffbf6", "#e8cac9", "#cba4ab", "#a67b88"));
+        yield return (Tiles.NavyMarble, Marbled(0x9243, "#26284a #2e3154 #36395f #41456f #50568a", "#4c588a #7d8dbf #dbe2f6 #454b77 #b9c4e4", "#2e3154", "#23264a", "#181a36"));
+    }
+
+    // Its walls. The same rock with a shell in its front (TerrainPainter.Walls.cs), or crystals that stand out of it, is the rock.
+    static IEnumerable<(ushort Kind, WallLook Look)> LayerWalls()
+    {
+        Rgba[] slate = Row("#0c111a #121a26 #1a2433 #243142 #304054 #3f526a #526883 #6b839c #8ba2b5");
+        yield return (Tiles.SlateWall, Toned(slate, 4) with
+        {
+            Slate = new SlateLook(slate, Row("#0e0f1a #161827 #202234 #2b2e45 #393d58 #4a4f6f #5f6587 #7a809f #9a9fb8"), Row("#0b1319 #111d24 #182930 #21373f #2d4850 #3b5c65 #4d747c #66908f #89adaa"), Row("#12121a #1c1b24 #292630 #38333c #4a434a #61575a #7c6f6c #998a80 #b8a996")),
+        });
+
+        Rgba[] wine = Row("#0f0812 #1b0e1c #291528 #3a1c34 #4c2641 #623250 #7e4562 #a06077 #c78a98"), plum = Row("#0d0913 #17111f #231b30 #322741 #433554 #57466a #715d82 #907c9d #b4a4be"), rust = Row("#110809 #1f0f12 #31181c #462328 #5c3035 #754044 #935757 #b4756f #d49e92");
+        yield return (Tiles.DeeprockWall, Whole(new RockSheet { Hand = RockHand.Cracked, Salt = 0x9310, Rows = [wine, Mixed(wine, plum, 0.45), Mixed(wine, rust, 0.45)], Top = 4.70, Front = 3.40 }));
+
+        yield return (Tiles.SandstoneWall, Whole(new RockSheet
         {
             Hand = RockHand.Banded, Salt = 0x9320, Top = 4.45, Front = 3.15,
             Rows = [Row("#2c1912 #472a1a #65401f #86592f #a4733f #c08f55 #d8ac70 #ecca93 #f9e6bd"), Row("#30241a #4d3a28 #6c5438 #8d724c #aa8f63 #c5ac7d #dcc799 #eedebb #fbf2da"), Row("#2e1613 #4a241b #6a3524 #8b4a30 #a96140 #c47c56 #da9b73 #ecbd98 #f9debf")],
-        });
+        }));
 
-        // Marble. Of a floor: the stone is the third tone; then its veins, faint, plain and dark, a speck and a white one.
-        groundById[Tiles.WhiteMarble] = Marbled(0x9241, "#c9c5d2 #dcd8e1 #ebe8ed #f5f3f7 #ffffff", "#d6d3e0 #b5b4cd #8788ae #dad7e2 #ffffff", "#dcd8e1", "#bdb9c9", "#9490a6");
-        wallById[Tiles.WhiteMarbleWall] = MarbleWall(0x9331, "#2b2942 #45435f #66647f #8987a0 #aba9bd #c9c6d4 #dedbe4 #f0eef2 #ffffff", "#302a43 #4b435e #6c637d #90879d #b1a9b9 #cdc6cf #e1dce1 #f2efef #ffffff", 5.80, 4.62);
-        groundById[Tiles.RoseMarble] = Marbled(0x9242, "#d8b7b9 #e8cac9 #f4dcd9 #fcebe6 #fffaf5", "#e8c5c8 #d09dac #a96b8a #ebcccd #fffbf6", "#e8cac9", "#cba4ab", "#a67b88");
-        wallById[Tiles.RoseMarbleWall] = MarbleWall(0x9332, "#351a36 #562e4c #7d4a65 #a46d80 #c5939c #dcb3b5 #ecccc9 #f8e4dd #ffffff", "#3a1b32 #5e3245 #87505c #ae7577 #cd9b94 #e2baae #f0d2c4 #fae8db #ffffff", 5.72, 4.50);
-        groundById[Tiles.NavyMarble] = Marbled(0x9243, "#26284a #2e3154 #36395f #41456f #50568a", "#4c588a #7d8dbf #dbe2f6 #454b77 #b9c4e4", "#2e3154", "#23264a", "#181a36");
-        wallById[Tiles.NavyMarbleWall] = MarbleWall(0x9333, "#0d0d1c #181931 #252748 #343a62 #495483 #6573a4 #8f9cc6 #c3cce8 #f4f6fd", "#100d1d #1c1733 #2c254b #403761 #585080 #7770a3 #9e9ac6 #cbc9e6 #f6f4fc", 3.30, 2.25, lightVeins: true);
-
-        // The same rock with a shell in its front (TerrainPainter.Walls.cs), or crystals that stand out of it; a hall's floor is its marble with light in it (Rendering/Daylight.cs); and the pools of the rimstone lie in its own floor.
-        wallById[Tiles.ShellWall] = wallById[Tiles.OpalShellWall] = wallById[Tiles.SlateWall];
-        for (ushort k = 0; k < Hues.Count; k++) wallById[Tiles.CrystalWallFirst + k] = wallById[Tiles.DeeprockWall];
-        foreach ((ushort hall, ushort of) in (ReadOnlySpan<(ushort, ushort)>)[(Tiles.WhiteMarbleHall, Tiles.WhiteMarble), (Tiles.RoseMarbleHall, Tiles.RoseMarble), (Tiles.NavyMarbleHall, Tiles.NavyMarble), (Tiles.SkySandstone, Tiles.SandstoneGround)]) (groundById[hall], materialById[hall]) = (groundById[of], of);
-        (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with
-        {
-            Pans = new PanLook
-            {
-                Water = Row("#175a6a #1f8088 #34a9a4 #6cd0bc #b2eed6 #eafff0 #ffffff"), Stone = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf #fbfdec"), Cut = Row("#1c3034 #294448 #3a5a5c #567a78"), Rim = Rgba.Hex("#a3d3bc"), Stain = Rgba.Hex("#96b2a0"),
-            },
-        }, Tiles.RimstoneGround);
+        yield return (Tiles.WhiteMarbleWall, MarbleWall(0x9331, "#2b2942 #45435f #66647f #8987a0 #aba9bd #c9c6d4 #dedbe4 #f0eef2 #ffffff", "#302a43 #4b435e #6c637d #90879d #b1a9b9 #cdc6cf #e1dce1 #f2efef #ffffff", 5.80, 4.62));
+        yield return (Tiles.RoseMarbleWall, MarbleWall(0x9332, "#351a36 #562e4c #7d4a65 #a46d80 #c5939c #dcb3b5 #ecccc9 #f8e4dd #ffffff", "#3a1b32 #5e3245 #87505c #ae7577 #cd9b94 #e2baae #f0d2c4 #fae8db #ffffff", 5.72, 4.50));
+        yield return (Tiles.NavyMarbleWall, MarbleWall(0x9333, "#0d0d1c #181931 #252748 #343a62 #495483 #6573a4 #8f9cc6 #c3cce8 #f4f6fd", "#100d1d #1c1733 #2c254b #403761 #585080 #7770a3 #9e9ac6 #cbc9e6 #f6f4fc", 3.30, 2.25, lightVeins: true));
     }
+
+    // The rock that has something in its front, and which rock that is.
+    static IEnumerable<(ushort Kind, ushort Of)> LayersOfAnother => [(Tiles.ShellWall, Tiles.SlateWall), (Tiles.OpalShellWall, Tiles.SlateWall), .. Enumerable.Range(0, Hues.Count).Select(k => ((ushort)(Tiles.CrystalWallFirst + k), Tiles.DeeprockWall))];
+
+    // Floors that are another's under another light: a hall's is its marble with light in it (Rendering/Daylight.cs), an oasis' bare stone its sandstone in the sun.
+    static (ushort Kind, ushort Of)[] LayersInLight => [(Tiles.WhiteMarbleHall, Tiles.WhiteMarble), (Tiles.RoseMarbleHall, Tiles.RoseMarble), (Tiles.NavyMarbleHall, Tiles.NavyMarble), (Tiles.SkySandstone, Tiles.SandstoneGround)];
+
+    // The pools of the rimstone lie in its own floor (TerrainPainter.Pans.cs).
+    static PanLook RimstonePans() => new PanLook
+    {
+        Water = Row("#175a6a #1f8088 #34a9a4 #6cd0bc #b2eed6 #eafff0 #ffffff"), Stone = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf #fbfdec"), Cut = Row("#1c3034 #294448 #3a5a5c #567a78"), Rim = Rgba.Hex("#a3d3bc"), Stain = Rgba.Hex("#96b2a0"),
+    };
 }

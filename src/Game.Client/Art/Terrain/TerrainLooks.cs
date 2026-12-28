@@ -657,7 +657,12 @@ public static partial class TerrainLooks
         // What lies on a Starwell's bottom is all under one water.
         for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;
-        AddLayers(); // the rock that lies in layers, wall and ground (TerrainLooks.Layers.cs)
+        // The rock that lies in layers, wall and ground (TerrainLooks.Layers.cs).
+        foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
+        foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
+        foreach (var (kind, of) in LayersOfAnother) wallById[kind] = wallById[of];
+        foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
+        (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);
         wallById[Tiles.SpringWall] = wallById[Tiles.MossrockWall];
         // The temple's floor: every kind of it is of its slabs' own tones, and is painted by TerrainPainter.Slabs.cs.
         for (ushort slab = Tiles.TempleFloor; slab <= Tiles.OldPavingBroken; slab++)

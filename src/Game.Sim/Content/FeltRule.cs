@@ -26,4 +26,7 @@ public sealed record FeltRule
 
     /// <summary>The grounds, by name, it is felt on; none for any ground. A biome of places has some (decision 0073).</summary>
     public string[] Underfoot { get; init; } = [];
+
+    /// <summary>A biome of the map, by name, where this one is not felt though its tiles are there: the band of rimstone round home is no mass of rimstone (decision 0182). Empty for none.</summary>
+    public string Unless { get; init; } = "";
 }

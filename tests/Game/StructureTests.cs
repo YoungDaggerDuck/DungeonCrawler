@@ -500,7 +500,7 @@ public static class StructureTests
             string? said = null;
             try
             {
-                _ = new Plan(1, WorldTables.Game with { Structures = [kind], Keys = [] });
+                _ = new Plan(1, WorldTables.Game with { Structures = [kind], Keys = [], Masses = [] });
             }
             catch (InvalidOperationException e)
             {
@@ -511,14 +511,14 @@ public static class StructureTests
         string? twice = null;
         try
         {
-            _ = new Plan(1, WorldTables.Game with { Structures = [shrine, shrine], Keys = [] });
+            _ = new Plan(1, WorldTables.Game with { Structures = [shrine, shrine], Keys = [], Masses = [] });
         }
         catch (InvalidOperationException e)
         {
             twice = e.Message;
         }
         Check.That(twice != null && twice.Contains("Two structures", StringComparison.Ordinal), $"Two structures of one name are refused: {twice}");
-        Check.That(new Plan(1, WorldTables.Game with { Structures = [], Keys = [] }).Placed.Count == 0, "A world of caves alone has no structures.");
+        Check.That(new Plan(1, WorldTables.Game with { Structures = [], Keys = [], Masses = [] }).Placed.Count == 0, "A world of caves alone has no structures.");
 
         // A key place that will not do is refused too.
         StructureKind gate = Structures.Named("gate")!;

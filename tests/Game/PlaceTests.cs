@@ -153,7 +153,7 @@ public static class PlaceTests
         },
     };
 
-    static IEnumerable<StructureKind> RingedKinds => Structures.All.Where(k => k.Form == StructureForm.Ringed).Append(Walled).Append(Thicket);
+    static IEnumerable<StructureKind> RingedKinds => Structures.All.Where(k => k.Ringed is { Room: null }).Append(Walled).Append(Thicket);
 
     const int Lays = 2000;
 
@@ -443,6 +443,43 @@ public static class PlaceTests
     }
 
     [Test]
+    public static void AHollowInTheRockIsOneRoomShapedByItsLayer()
+    {
+        // The hollows in the masses of harder rock (decision 0182) are laid by the same rules, but have no door and are shaped by what the rock round them leaves of them: each is one piece of ground feet stand on, with a place to stand in it; its water
+        // lies in from its walls, and nothing of it lies where the rock is shut.
+        foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: not null }))
+        {
+            Func<char, Read> reader = Reader(kind);
+            int least = int.MaxValue, water = 0;
+            for (int seed = 0; seed < 200; seed++)
+            {
+                // Whole; cut off by a layer that ends in a straight line a few tiles from its middle; and by one on either side.
+                Func<int, int, bool>?[] shuts = [null, (x, _) => x > 3, (x, y) => x + y > 4 || x + y < -4];
+                for (int s = 0; s < shuts.Length; s++)
+                {
+                    string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out _, out _, shuts[s]);
+                    int w = rows[0].Length, h = rows.Length;
+                    (HashSet<(int X, int Y)> stands, HashSet<(int X, int Y)> reached) = Walk(reader, rows);
+                    Check.Equal(stands.Count, reached.Count, $"A {kind.Name} is one piece ({s}, seed {seed}).");
+                    least = Math.Min(least, stands.Count);
+                    for (int y = 0; y < h; y++)
+                        for (int x = 0; x < w; x++)
+                        {
+                            Read here = reader(rows[y][x]);
+                            Check.That(shuts[s] == null || !shuts[s]!(x - w / 2, y - h / 2) || !here.Place, $"Nothing of a {kind.Name} lies where the rock is shut ({s}, seed {seed}).");
+                            if (!kind.Legend.Any(l => l.Letter == rows[y][x] && l.Ground == "rimstone-pool")) continue;
+                            water++;
+                            for (int oy = -1; oy <= 1; oy++)
+                                for (int ox = -1; ox <= 1; ox++) Check.That(reader(rows[y + oy][x + ox]).Place, $"The water of a {kind.Name} lies in from its walls ({s}, seed {seed}).");
+                        }
+                }
+            }
+            Console.WriteLine($"    {kind.Name}: {least} tiles to stand on at the least, {water} of water in 600 lays");
+            Check.That(least >= 8, $"However it is cut, a {kind.Name} is a room ({least}).");
+        }
+    }
+
+    [Test]
     public static void ADoorIsOnTheEdgeAndThePlaceToStandIsJustInside()
     {
         foreach (StructureKind kind in RingedKinds)
@@ -531,7 +568,7 @@ public static class PlaceTests
     public static void TheSkyOfAPlaceIsWhole()
     {
         // In every lay of the game's places, no ground that is not under the sky lies as deep as a tile that is, or deeper.
-        foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
+        foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null }))
         {
             Func<char, Read> reader = Reader(kind);
             for (int seed = 0; seed < Lays; seed++)
@@ -710,7 +747,7 @@ public static class PlaceTests
                 }
         }
         Console.WriteLine($"    the rings of 12 seeds: {string.Join("; ", rolled.Select(r => $"{r.Key} in {stood.GetValueOrDefault(r.Key)} of {r.Value} plots that rolled it ({stood.GetValueOrDefault(r.Key) / (double)r.Value:0.00}), {stood.GetValueOrDefault(r.Key) / 12.0:0.0} a world"))}");
-        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.12, $"A meadow stands in at least one plot in eight that rolls it, for all the great places, the valleys and the border of the lands ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
+        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.12, $"A meadow stands in at least one plot in eight that rolls it, for all the great places, the valleys, the border of the lands and the masses of harder rock ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
         foreach (string kind in new[] { "pond", "meadow", "grove", "skywell" })
             Check.That(stood.GetValueOrDefault(kind) > 0, $"Some {kind}s stand in the rings.");
     }
@@ -755,7 +792,7 @@ public static class PlaceTests
         // at most; and a flood of the guard for a try of a thing that blocks, only where the ring round the thing does
         // not all stand. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 1). And it is quick: the
         // median of 500 lays of each place is far under a frame's worth.
-        foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
+        foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null }))
         {
             int blockers = 0;
             foreach (RingStrewn s in kind.Ringed!.Strewn)

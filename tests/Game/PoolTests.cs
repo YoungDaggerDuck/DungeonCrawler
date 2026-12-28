@@ -211,7 +211,7 @@ public static class PoolTests
         Refused("A pool of grass", good with { Letter = 'v' }, "not water alone");
         Refused("A pool in three places of two", good with { In = 3, Of = 2 }, "in so many places of so many");
         Refused("A pool whose blobs may part", good with { StepMost = 6 }, "its steps no longer than a blob is across");
-        Refused("A pool of blobs a tile across", good with { AcrossLeast = 1 }, "each 2 or more across");
+        Refused("A pool of blobs with no breadth", good with { AcrossLeast = 0 }, "each 1 or more across"); // (one of a tile to either side is three across, as the small pools of the rimstone are: decision 0182)
     }
 
     [Test]

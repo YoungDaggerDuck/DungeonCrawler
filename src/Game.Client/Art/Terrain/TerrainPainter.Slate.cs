@@ -42,14 +42,14 @@ public static partial class TerrainPainter
         if (!faced) return;
         bool west = a.IsWall(tx - 1, ty) && !a.IsFaced(tx - 1, ty), east = a.IsWall(tx + 1, ty) && !a.IsFaced(tx + 1, ty);
         Span<double> tones = stackalloc double[TS];
-        Span<byte> stones = stackalloc byte[TS];
+        Span<byte> whose = stackalloc byte[TS];
         for (int lx = 0; lx < TS; lx++)
         {
-            SlateFront(x0 + lx, ty, tones, stones);
+            SlateFront(x0 + lx, ty, tones, whose);
             // In the shade of the top of a wall at the room's side.
             double shade = west && lx < 3 ? 0.9 : east && lx >= TS - 3 ? 0.5 : 0;
             for (int v = 0; v < TS; v++)
-                if (InRock(standing, lx, Look.TopRise + v) > 0) cell[(Look.TopRise + v) * stride + lx] = look.Tone(stones[v], tones[v] - shade);
+                if (InRock(standing, lx, Look.TopRise + v) > 0) cell[(Look.TopRise + v) * stride + lx] = look.Tone(whose[v], tones[v] - shade);
         }
     }
 
@@ -75,10 +75,10 @@ public static partial class TerrainPainter
     }
 
     // One pixel's breadth of the front, from its head to its foot.
-    static void SlateFront(int x, int ty, Span<double> tones, Span<byte> stones)
+    static void SlateFront(int x, int ty, Span<double> tones, Span<byte> whose)
     {
         tones.Fill(1.0);
-        stones.Clear();
+        whose.Clear();
         int highest = SlateLook.BedAt(x, 0, ty) - 3, lowest = SlateLook.BedAt(x, TS - 1, ty) + 1;
         for (int bed = lowest; bed >= highest; bed--)
         {
@@ -93,7 +93,7 @@ public static partial class TerrainPainter
             byte stone = (byte)SlateLook.StoneOf(Hash.Hash2(Num.FloorDiv(piece, 2), bed, 0x5133));
             // The ledge.
             for (int v = top; v < Math.Min(TS, top + stands); v++)
-                (tones[v], stones[v]) = (v == top + stands - 1 ? 6.6 + 0.9 * (own - 0.5) : 5.1 + 0.9 * (own - 0.5) - (v - (top + over) < 1 ? 1.4 : 0), stone);
+                (tones[v], whose[v]) = (v == top + stands - 1 ? 6.6 + 0.9 * (own - 0.5) : 5.1 + 0.9 * (own - 0.5) - (v - (top + over) < 1 ? 1.4 : 0), stone);
             // Its front: with a corner flaked off it, or split again.
             bool flaked = high >= 5 && Of(10) < 0.55, split = !flaked && high >= 5 && Of(6) < 0.6 && from > 2 + 6 * Of(8) && to > 2 + 6 * Of(9), joint = Of(5) < 0.36 && left == stands;
             double at = 3 + 9 * Of(11);
@@ -113,7 +113,7 @@ public static partial class TerrainPainter
                 if (split && c == (Of(7) > 0.5 ? 3 : 2)) t -= 1.2;
                 t += stands > left ? 1.1 : left > stands ? -1.7 : farther > stands + 1 ? -1.0 : 0;
                 if (joint) t = from < 1.0 ? 1.1 : from < 2.0 ? t + 0.7 : t;
-                (tones[v], stones[v]) = (t, stone);
+                (tones[v], whose[v]) = (t, stone);
             }
         }
         tones[TS - 1] = Math.Min(tones[TS - 1], 1.0);

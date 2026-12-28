@@ -468,6 +468,23 @@ public static class GenTests
                         Check.That(false, $"Seed {seed}: the valley's tile ({x}, {y}) is ground of its kind with a thing of its kind on it or none ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
+                // A mass of harder rock (decision 0181): the rock of the layer it is of, on that rock's own ground, or that rock with something in it; or open, where one of its hollows or a way between two is.
+                if (plan.Map.At(x, y).Zone != 0 && plan.Masses?.At(x, y) is var (mass, deep))
+                {
+                    MassLayerRule layer = mass.Rule.Layers[plan.Masses.LayerAt(mass, deep, x, y)];
+                    bool hollow = plan.Masses.HollowsIn(x, y, x, y).Any(h => h.Laid(plan).At(x, y) != null);
+                    bool own = wall == layer.Wall || layer.Wall == Tiles.SlateWall && wall is Tiles.ShellWall or Tiles.OpalShellWall || layer.Wall == Tiles.DeeprockWall && wall is >= Tiles.CrystalWallFirst and < Tiles.CrystalWallFirst + Hues.Count;
+                    if (!hollow && (ground != layer.Ground || wall != Tiles.None && !own || wall == Tiles.None && obj != Tiles.None))
+                        Check.That(false, $"Seed {seed}: the tile ({x}, {y}) in a mass is {Tiles.Of(layer.Wall).Name} on its own ground, or a way through it ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
+                // The rock round a place that has its own (decision 0185): that rock on its ground, and open, that ground or what the wind laid over it.
+                if (plan.Map.At(x, y) is { Zone: not 0, Coast: 0 } && biome.Open != null && Girdles.At(plan, x, y) is var (girdle, _))
+                {
+                    if (wall != Tiles.None ? wall != girdle.Wall || ground != girdle.Ground : ground != Tiles.None && ground != girdle.Ground && ground != girdle.Blown)
+                        Check.That(false, $"Seed {seed}: the tile ({x}, {y}) lies in the rock round a place, and is of that ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
                 // The coast's own rock (decision 0163): near the water the land's rock is the coast's, on the beach's sand under the open sky and on that sand under a roof further in; and in the shallows it stands on
                 // the sea's own ground.
                 BiomeAt at = plan.Map.At(x, y);

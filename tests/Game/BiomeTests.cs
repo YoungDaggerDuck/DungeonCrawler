@@ -429,7 +429,7 @@ public static class BiomeTests
         // its name as the structure of that name.
         var plan = new Plan(1);
         var places = plan.Rules.Biomes.Select((b, i) => (b, i)).Where(p => p.b.OfPlaces).ToList();
-        Check.Equal(14, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house, the hidden beach, the forest path, the Blushgrove, the Starwell and Amberhollow are biomes of places, and so are the silver meadow, the warm lagoon and the basalt where two lands meet.");
+        Check.Equal(22, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house, the hidden beach, the forest path, the Blushgrove, the Starwell and Amberhollow are biomes of places, and so are the silver meadow, the warm lagoon and the basalt where two lands meet, and the eight there are in the masses of harder rock.");
         foreach ((BiomeRule biome, int index) in places)
         {
             Check.Equal(-1, biome.Zone, $"{biome.Kind.Name} is in no zone.");
@@ -437,6 +437,8 @@ public static class BiomeTests
             for (int y = -600; y < 600; y += 37)
                 for (int x = -600; x < 600; x += 37)
                     if (plan.Map.At(x, y).Biome == index) Check.That(false, $"The map never gives {biome.Kind.Name} ({x}, {y}).");
+            // (What is felt in a mass of harder rock is its rock: one goes there by the name of a room, decision 0182.)
+            if (Structures.All.All(k => k.Name != biome.Kind.Name) && biome.Kind.Name != "stillfire") continue;
             Check.That(Commands.Complete($"/go {biome.Kind.Name[..^1]}", plan).Count(c => c == $"/go {biome.Kind.Name}") == 1, $"/go {biome.Kind.Name} is offered once: the structure's.");
             if (biome.Kind.Name == "stillfire") continue; // the rock of a border, which one is taken to and no list of places holds
             Check.That(Commands.Complete($"/find {biome.Kind.Name[..^1]}", plan).Count(c => c == $"/find {biome.Kind.Name}") == 1, $"/find {biome.Kind.Name} is offered once: the structure's.");

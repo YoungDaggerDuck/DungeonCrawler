@@ -205,15 +205,15 @@ public static class CommandTests
         Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find moonheart, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
-        Check.Equal("/go strand, /go starwell, /go stillfire, /go start", Completed("/go st"), "And the start, after the biomes, the places and the border that begin as it does.");
-        Check.Equal("", Completed("/go rim"), "Not rimstone, which is solid rock.");
+        Check.Equal("/go strand, /go starwell, /go stone-forest, /go stone-garden, /go stillfire, /go start", Completed("/go st"), "And the start, after the biomes, the places and the border that begin as it does.");
+        Check.Equal("/go rimstone-nook, /go rimstone-pools", Completed("/go rim"), "Not the band of rimstone, which is solid rock, but the rooms there are in a mass of it.");
         Check.Equal("/go shallows, /go shrine", Completed("/go sh"), "The sea's shallows, which are waded, and not its shelf, which is open water.");
-        Check.Equal("", Completed("/go dee"), "Nor the deep.");
+        Check.Equal("/go deeprock-nook, /go deeprock-hollow", Completed("/go dee"), "Nor the deep.");
         // The biomes are the session's plan's, from its tables (the review of milestone 12, N3).
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find strand-boulder, /find stoneback, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find strand, /find starwell, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find strand-boulder, /find stone-shell, /find stone-print, /find stone-trunk, /find stone-length, /find stone-stump, /find stonewood-floor, /find stonewood-wall, /find stone-flower-rose, /find stone-flower-violet, /find stone-flower-aqua, /find stone-flower-gold, /find stoneback, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find stonewood, /find strand, /find starwell, /find stone-forest, /find stone-garden, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
