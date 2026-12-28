@@ -33,7 +33,9 @@ public static class RendererTests
                 renderer.End();
                 PixelCanvas actual = canvas.Read();
 
-                Pixels.Same(expected, actual, $"{mode} at scale {s} gives the same pixels on the GPU as the sum worked out on the CPU.");
+                // (Twice a product may fall between two steps, and each machine rounds that its own way.)
+                if (mode == BlendMode.Overlight) Check.That(Pixels.LargestDifference(expected, actual) <= 1, $"{mode} at scale {s} gives the pixels the CPU does, or a step beside them.");
+                else Pixels.Same(expected, actual, $"{mode} at scale {s} gives the same pixels on the GPU as the sum worked out on the CPU.");
                 if (s == 4) cells.Add(actual);
             }
             if (cells.Count > 0) rows.Add(Pixels.Row(4, [.. cells]));

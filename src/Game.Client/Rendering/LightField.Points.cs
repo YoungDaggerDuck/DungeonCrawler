@@ -93,6 +93,7 @@ public sealed partial class LightField
         {
             (red, green, blue, east, south, lamps, cave) = (new float[n], new float[n], new float[n], new float[n], new float[n], new float[n], new float[n]);
             known = new byte[n];
+            near = new bool[Width * Height];
             (round, next) = (new int[n], new int[n]);
         }
         foreach (float[] row in (ReadOnlySpan<float[]>)[red, green, blue, east, south, lamps, cave]) Array.Clear(row, 0, n);
@@ -202,47 +203,118 @@ public sealed partial class LightField
         Array.Copy(floor, tops[k], FineWidth * FineHeight);
     }
 
-    // How much of a floor's light there is on a top so many points away from it: nearly all of it on a wall one tile broad, and past that less and less, so that the far side of a thicker one is not lit out in the dark, with the black between.
-    static readonly float[] onTop = [.. Enumerable.Range(0, 2 * Fine + 1).Select(far => far <= Fine ? 1 - 0.012f * far : (1 - 0.012f * Fine) * MathF.Pow((2 * Fine + 0.5f - far) / (Fine + 0.5f), 1.5f))];
+    // How much of a floor's light there is on a top, by the square of how many points away it lies: nearly all of it on a wall one tile broad, and past that less and less to nothing at two. So the light on a top ends softly and round where the
+    // floor that gives it ends, and the far side of thicker rock is not lit out in the dark, with the black between.
+    const int TopReach = 2 * Fine;
+    static readonly float[] onTop = [.. Enumerable.Range(0, 2 * TopReach * TopReach + 1).Select(d => MathF.Sqrt(d)).Select(far =>
+        far <= Fine ? 1 - 0.012f * far : far >= TopReach ? 0 : (1 - 0.012f * Fine) * MathF.Pow((TopReach - far) / (TopReach - Fine), 1.3f))];
+
+    // Of each point, where on a floor its light comes from, the row in the upper half of the number and the column in the lower, or -1; and how light it is on a floor.
+    int[] lent = [];
+    float[] glow = [];
 
     // One rule for every rock (the owner, 28 December 2026: "Can we make sure they also play into the same principles as other walls? And same lighting etc.? We want a coherent game!"): a top is the lightest there is of a rock, for it takes the light of the
-    // brightest floor beside it, up to two tiles off, whichever side that is on. (What lies before its front is that front's own light: ReliefLight.cs takes the brighter.) So the top of a thin wall is lit though the floor behind it is dark.
+    // brightest floor about it, whichever side that is on. (What lies before its front is that front's own light: ReliefLight.cs takes the brighter.) So the top of a thin wall is lit though the floor behind it is dark.
+    //
+    // It is found in two sweeps, down and up again: a point asks its neighbours which place on a floor lights them, and takes the one that lights itself most.
     void LightTops()
     {
-        int wide = FineWidth;
+        int wide = FineWidth, n = wide * FineHeight;
         FromFloor(0, red);
         FromFloor(1, green);
         FromFloor(2, blue);
         FromFloor(3, east);
         FromFloor(4, south);
+        if (lent.Length < n) (lent, glow) = (new int[n], new float[n]);
+        bool any = false;
         for (int j = 0; j < Height; j++)
             for (int i = 0; i < Width; i++)
             {
                 int at = j * Width + i;
-                if (!wall[at] || built[at]) continue;
-                // The nearest open tile to each side, if it is one of two.
-                int west = Open(i - 1, j) ? i * Fine - 1 : Open(i - 2, j) ? (i - 1) * Fine - 1 : -1, eastward = Open(i + 1, j) ? (i + 1) * Fine : Open(i + 2, j) ? (i + 2) * Fine : -1;
-                int north = Open(i, j - 1) ? j * Fine - 1 : Open(i, j - 2) ? (j - 1) * Fine - 1 : -1, southward = Open(i, j + 1) ? (j + 1) * Fine : Open(i, j + 2) ? (j + 2) * Fine : -1;
-                if ((west & eastward & north & southward) == -1) continue;
+                bool open = !wall[at];
+                near[at] = !open && !built[at] && AnyOpen(i, j);
+                any |= near[at];
+                for (int v = 0; v < Fine; v++)
+                {
+                    int p = (j * Fine + v) * wide + i * Fine;
+                    for (int u = 0; u < Fine; u++, p++) (lent[p], glow[p]) = open ? (j * Fine + v << 16 | i * Fine + u, Bright(red[p], green[p], blue[p])) : (-1, 0);
+                }
+            }
+        if (!any) return;
+        Lend(1);
+        Lend(-1);
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                if (!near[j * Width + i]) continue;
                 for (int v = 0; v < Fine; v++)
                     for (int u = 0; u < Fine; u++)
                     {
-                        int x = i * Fine + u, y = j * Fine + v, p = y * wide + x, best = -1;
-                        float most = Bright(red[p], green[p], blue[p]), share = 1;
-                        void Try(int from, int far)
-                        {
-                            float kept = onTop[far], light = Bright(red[from], green[from], blue[from]) * kept;
-                            if (light > most) (most, best, share) = (light, from, kept);
-                        }
-                        if (west >= 0) Try(y * wide + west, x - west);
-                        if (eastward >= 0) Try(y * wide + eastward, eastward - x);
-                        if (north >= 0) Try(north * wide + x, y - north);
-                        if (southward >= 0) Try(southward * wide + x, southward - y);
-                        if (best < 0) continue;
-                        (tops[0][p], tops[1][p], tops[2][p], tops[3][p], tops[4][p]) = (red[best] * share, green[best] * share, blue[best] * share, east[best], south[best]);
+                        int y = j * Fine + v, x = i * Fine + u, p = y * wide + x, place = lent[p];
+                        if (place < 0) continue;
+                        int from = (place >> 16) * wide + (place & 0xFFFF);
+                        float share = OnTop(place, x, y);
+                        if (glow[from] * share <= Bright(red[p], green[p], blue[p])) continue;
+                        (tops[0][p], tops[1][p], tops[2][p], tops[3][p], tops[4][p]) = (red[from] * share, green[from] * share, blue[from] * share, east[from], south[from]);
                     }
             }
     }
+
+    // Which walls have an open tile within two of them.
+    bool[] near = [];
+
+    bool AnyOpen(int i, int j)
+    {
+        for (int y = Math.Max(0, j - 2); y <= Math.Min(Height - 1, j + 2); y++)
+            for (int x = Math.Max(0, i - 2); x <= Math.Min(Width - 1, i + 2); x++)
+                if (!wall[y * Width + x]) return true;
+        return false;
+    }
+
+    static float OnTop(int place, int x, int y)
+    {
+        int dx = (place & 0xFFFF) - x, dy = (place >> 16) - y, d = dx * dx + dy * dy;
+        return d < onTop.Length ? onTop[d] : 0;
+    }
+
+    // One sweep over the walls near a floor, from the first point to the last or back.
+    void Lend(int way)
+    {
+        int wide = FineWidth, high = FineHeight;
+        for (int row = 0; row < high; row++)
+        {
+            int y = way > 0 ? row : high - 1 - row, tiles = y / Fine * Width;
+            for (int column = 0; column < Width; column++)
+            {
+                int i = way > 0 ? column : Width - 1 - column;
+                if (!near[tiles + i]) continue;
+                for (int k = 0; k < Fine; k++)
+                {
+                    int x = i * Fine + (way > 0 ? k : Fine - 1 - k), p = y * wide + x, best = lent[p];
+                    float most = best < 0 ? 0 : LightOf(best, x, y);
+                    bool west = x - way >= 0 && x - way < wide, above = y - way >= 0 && y - way < high, eastward = x + way >= 0 && x + way < wide;
+                    if (west) Ask(lent[p - way], x, y, ref best, ref most);
+                    if (above)
+                    {
+                        int over = p - way * wide;
+                        if (west) Ask(lent[over - way], x, y, ref best, ref most);
+                        Ask(lent[over], x, y, ref best, ref most);
+                        if (eastward) Ask(lent[over + way], x, y, ref best, ref most);
+                    }
+                    lent[p] = best;
+                }
+            }
+        }
+    }
+
+    void Ask(int place, int x, int y, ref int best, ref float most)
+    {
+        if (place < 0 || place == best) return;
+        float light = LightOf(place, x, y);
+        if (light > most) (best, most) = (place, light);
+    }
+
+    float LightOf(int place, int x, int y) => glow[(place >> 16) * FineWidth + (place & 0xFFFF)] * OnTop(place, x, y);
 
     // Whether any of four tiles has a number that is not 0 in a row of so many numbers a tile.
     static bool Any(float[] of, int each, int a, int b, int c, int d) =>
@@ -361,11 +433,12 @@ public sealed partial class LightField
     const float FromAbout = 0.42f, AtEnds = 0.65f;
 
     /// <summary>
-    /// The light at the foot of the front that the wall at a tile has, or whose top it lies behind, for the sixteen pixels along it: red, green, blue, and the way it comes from. False if there is no front there.
+    /// The light at the foot of the front that the wall at a tile has (`faced`), or whose top it lies behind, for the sixteen pixels along it: red, green, blue, and the way it comes from. False if there is no front there.
     /// </summary>
-    internal bool Foot(int tx, int ty, Span<float> to)
+    internal bool Foot(int tx, int ty, Span<float> to, out bool faced)
     {
         int i = tx - X0, j = ty - Y0;
+        faced = j + 1 < Height && j >= 0 && i >= 0 && i < Width && !wall[(j + 1) * Width + i];
         if (i < 0 || j < 0 || i >= Width || j >= Height) return false;
         int row = j + 1 < Height && !wall[(j + 1) * Width + i] ? j + 1 : j + 2 < Height && !wall[(j + 2) * Width + i] ? j + 2 : -1;
         if (row < 0) return false;
@@ -400,6 +473,9 @@ public sealed partial class LightField
         }
         return true;
     }
+
+    /// <summary>How much of a front's light comes to the top behind it, for each row of the tile to its north: all of it by the edge, and none on the far side of that tile, which is another room's.</summary>
+    internal static float Behind(int row) => Math.Clamp((row - 1) / 12f, 0, 1);
 
     /// <summary>The light on the top of a wall, over its tile's sixteen pixels at one row of it, `y` counted in art pixels (LightTops).</summary>
     internal void TopRow(int tx, int y, Span<float> to)
@@ -441,7 +517,9 @@ public sealed partial class LightField
         Span<float> all = stackalloc float[5 * World.TS];
         int tx = Num.FloorToInt(tileX), lx = Math.Clamp((int)((tileX - tx) * World.TS), 0, World.TS - 1);
         float r = tops[0][a] * w00 + tops[0][b] * w10 + tops[0][c] * w01 + tops[0][d] * w11, g = tops[1][a] * w00 + tops[1][b] * w10 + tops[1][c] * w01 + tops[1][d] * w11, l = tops[2][a] * w00 + tops[2][b] * w10 + tops[2][c] * w01 + tops[2][d] * w11;
-        return Foot(tx, row + Y0, all) && all[lx] + all[World.TS + lx] + all[2 * World.TS + lx] > r + g + l ? Colour(all[lx], all[World.TS + lx], all[2 * World.TS + lx]) : Colour(r, g, l);
+        if (!Foot(tx, row + Y0, all, out bool faced)) return Colour(r, g, l);
+        float share = faced ? 1 : Behind((int)((tileY - row - Y0) * World.TS)), footR = all[lx] * share, footG = all[World.TS + lx] * share, footB = all[2 * World.TS + lx] * share;
+        return footR + footG + footB > r + g + l ? Colour(footR, footG, footB) : Colour(r, g, l);
     }
 
     // The light on the front of the wall in a row of the field, at a place along it.
@@ -449,7 +527,7 @@ public sealed partial class LightField
     {
         Span<float> all = stackalloc float[5 * World.TS];
         int tx = Num.FloorToInt(tileX), lx = Math.Clamp((int)((tileX - tx) * World.TS), 0, World.TS - 1);
-        return Foot(tx, row + Y0, all) ? Colour(all[lx], all[World.TS + lx], all[2 * World.TS + lx]) : Rgba.Black;
+        return Foot(tx, row + Y0, all, out _) ? Colour(all[lx], all[World.TS + lx], all[2 * World.TS + lx]) : Rgba.Black;
     }
 
     // How far up the screen from its place on the ground a wall's top is drawn, in tiles.

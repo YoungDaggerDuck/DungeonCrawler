@@ -55,14 +55,14 @@ public sealed class ReliefLight
                     int rows = chunk.WallShows[j * Chunk.Size + i], tx = chunk.Cx * Chunk.Size + i, x0 = tx * TS - left;
                     if (rows == 0 || x0 >= wide || x0 + TS <= 0) continue;
                     Tiles++;
-                    bool front = light != null && light.Foot(tx, ty, foot);
+                    bool faced = false, front = light != null && light.Foot(tx, ty, foot, out faced);
                     float cave = light?.CaveAt(tx, ty) ?? 0;
                     int from = Math.Max(0, -x0), to = Math.Min(TS, wide - x0);
                     for (int v = Math.Max(0, -y0); v < rows && y0 + v < high; v++)
                     {
                         int at = (j * TerrainPainter.BlockHeight + v) * stride + i * TerrainPainter.BlockWidth;
                         light?.TopRow(tx, ty * TS + v, row);
-                        if (front) Brighter(row, foot);
+                        if (front) Brighter(row, foot, faced ? 1 : LightField.Behind(v));
                         Light(cells.Slice(at, TS), colours.Slice(at, TS), light == null ? [] : front ? foot : row, row, cave, lit);
                         lit[from..to].CopyTo(into[((y0 + v) * wide + x0 + from)..]);
                     }
@@ -72,12 +72,15 @@ public sealed class ReliefLight
         return picture;
     }
 
-    // A top over a front is at the least as light as that front.
-    static void Brighter(float[] row, float[] foot)
+    // A top over a front is at the least as light as that front (LightField.Behind says how far back).
+    static void Brighter(float[] row, float[] foot, float share)
     {
         for (int lx = 0; lx < TS; lx++)
-            if (foot[lx] + foot[TS + lx] + foot[2 * TS + lx] > row[lx] + row[TS + lx] + row[2 * TS + lx])
-                for (int k = 0; k < 5; k++) row[k * TS + lx] = foot[k * TS + lx];
+        {
+            if ((foot[lx] + foot[TS + lx] + foot[2 * TS + lx]) * share <= row[lx] + row[TS + lx] + row[2 * TS + lx]) continue;
+            for (int k = 0; k < 3; k++) row[k * TS + lx] = foot[k * TS + lx] * share;
+            (row[3 * TS + lx], row[4 * TS + lx]) = (foot[3 * TS + lx], foot[4 * TS + lx]);
+        }
     }
 
     /// <summary>

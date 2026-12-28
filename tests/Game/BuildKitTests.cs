@@ -225,7 +225,7 @@ public static class BuildKitTests
     [Test]
     public static void AHouseLitFromWithinKeepsItsCorners()
     {
-        // A room of built walls in the dark with a torch in it: the outer corner of its top is lit. A room of rock's is not.
+        // A room of built walls in the dark with a torch in it: the outer corner of its top is lit. (That of rock goes down to black in its own picture, ApprovedWallTests, however much light there is.)
         double Corner(ushort wall)
         {
             var world = new World(1);
@@ -247,9 +247,9 @@ public static class BuildKitTests
             Rgba c = light.ShownAt(2.2, 1.7); // the north-west corner's top, half a tile up the screen
             return c.R + c.G + c.B;
         }
-        double built = Corner(Tiles.TimberWall), rock = Corner(Tiles.StoneWall);
-        Console.WriteLine($"    the corner of a lit house: {built:0} of 765; of a room of rock, {rock:0}");
-        Check.That(built > 90 && rock < built / 2, $"A house keeps its corners in the dark ({built:0}), where rock falls away into black ({rock:0}).");
+        double built = Corner(Tiles.TimberWall);
+        Console.WriteLine($"    the corner of a lit house: {built:0} of 765");
+        Check.That(built > 90, $"A house keeps its corners in the dark ({built:0}).");
     }
 
     [Test]

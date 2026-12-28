@@ -115,7 +115,7 @@ public static class LayerFilmTests
         (int X, int Y) stand = beside[0];
         (int X, int Y) bench = beside.Last(b => Math.Abs(b.X - stand.X) + Math.Abs(b.Y - stand.Y) is 2 or 3);
         w.SetTile(TileLayer.Object, bench.X, bench.Y, Tiles.Workbench);
-        Bagged(h, (Items.StonePick, 1), (Items.Torch, 40), (Items.CopperOre, 9), (Items.Wood, 12));
+        Bagged(h, (Items.StonePick, 1), (Items.Torch, 40), (Items.CopperBar, 5), (Items.Wood, 12));
         h.Player.StandAt((stand.X + 0.5) * TS, (stand.Y + 0.5) * TS);
         h.For(12);
         film.Scene("01-a-pick-of-copper");
