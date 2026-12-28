@@ -102,7 +102,7 @@ public sealed partial class Scene
             SettleOnPlayer(session, look, Heading.South, FigurePose.Cheer, FigurePose.Cheer, 0);
             return;
         }
-        if (session.Blushgrove.Flame && player.SwallowedBy == 0)
+        if ((session.Blushgrove.Flame || TorchInHand && player.Held.Item == Items.Torch && session.Angling.State == null) && player.SwallowedBy == 0)
         {
             AddBearer(session, look, step);
             return;
@@ -179,14 +179,18 @@ public sealed partial class Scene
         void Put(Picture picture, double x, double at) => Movers.Add(new Mover { Picture = picture.Colour, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = at, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });
     }
 
+    /// <summary>Whether a torch in hand is held up and lights the way; from Look.TorchInHand, and a film may turn it on.</summary>
+    public bool TorchInHand { get; set; } = Look.TorchInHand;
+
     // Somebody with a torch held up: the figure and the stick, what the flame's light does to them, the flame, which leans back from the way they go, and its light on all about them.
     void AddBearer(GameSession session, FigureLook look, int step)
     {
         Heading heading = session.Player.Heading;
         double y = PlayerY + session.Player.Body.HalfH, clock = session.Clock;
-        int up = LiftOf(step);
+        int up = LiftOf(step), wades = Wades(PlayerX, y);
+        y += wades / 2;
         Picture bears = art.Bearing(look, heading, step >= 0 ? FigurePose.Walk + step : FigurePose.Bear, up);
-        Movers.Add(new Mover { Picture = bears.Colour, Glow = bears.Glow, OriginX = bears.OriginX, OriginY = bears.OriginY, X = PlayerX, Y = y, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });
+        Movers.Add(new Mover { Picture = bears.Colour, Glow = bears.Glow, OriginX = bears.OriginX, OriginY = bears.OriginY, X = PlayerX, Y = y, Sunk = wades, Order = WorldRenderer.PlayerOrder, ShadowWidth = wades > 0 ? 0 : FigureArt.Shadow });
         SettleOnPlayer(session, look, heading, FigurePose.Bear, step >= 0 ? FigurePose.Walk + step : FigurePose.Bear, up);
         (int flameX, int flameY) = FigureArt.FlameAt(art.Figures, look, heading);
         int lean = step < 0 ? 0 : heading switch { Heading.East => -2, Heading.West => 2, _ => 0 };

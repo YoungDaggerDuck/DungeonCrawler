@@ -69,4 +69,9 @@ public static class Look
     /// and its light in the simulation stay, so nothing generated moves.)
     /// </summary>
     public const bool AmberCaps = true;
+
+    /// <summary>
+    /// Whether a torch that is chosen in the hotbar is held up and lights the way (Scene.Player.cs, AddBearer), as the flame of the Blushgrove is. Off until the owner has said so: today only a torch that is set down gives light (28 December 2026).
+    /// </summary>
+    public const bool TorchInHand = false;
 }

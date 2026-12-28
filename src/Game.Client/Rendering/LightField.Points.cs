@@ -432,6 +432,32 @@ public sealed partial class LightField
     // How much of a front's light is that of all the open floor about it, and not of the strip at its foot alone: what lights a wall is the whole floor it looks out on, so its light does not end where a shadow on the ground does.
     const float FromAbout = 0.42f, AtEnds = 0.65f;
 
+    // The mean light of the floor before a front, whose foot lies at a tile: that tile, twice; those to either side of it, before it and beside its ends; and the one farther out.
+    void About(int i, int row, Span<float> to)
+    {
+        to.Clear();
+        float sum = 0;
+        void Add(int x, int y, float share, Span<float> to)
+        {
+            if (!Open(x, y)) return;
+            int p = (y * Fine + 1) * FineWidth + x * Fine + 1, q = p + FineWidth + 1;
+            to[0] += share * (red[p] + red[q]);
+            to[1] += share * (green[p] + green[q]);
+            to[2] += share * (blue[p] + blue[q]);
+            to[3] += share * (east[p] + east[q]);
+            to[4] += share * (south[p] + south[q]);
+            sum += 2 * share;
+        }
+        Add(i, row, 2, to);
+        Add(i - 1, row, 1, to);
+        Add(i + 1, row, 1, to);
+        Add(i - 1, row - 1, 1, to);
+        Add(i + 1, row - 1, 1, to);
+        Add(i, row + 1, 1, to);
+        if (sum > 0)
+            for (int k = 0; k < 5; k++) to[k] /= sum;
+    }
+
     /// <summary>
     /// The light at the foot of the front that the wall at a tile has (`faced`), or whose top it lies behind, for the sixteen pixels along it: red, green, blue, and the way it comes from. False if there is no front there.
     /// </summary>
@@ -442,21 +468,12 @@ public sealed partial class LightField
         if (i < 0 || j < 0 || i >= Width || j >= Height) return false;
         int row = j + 1 < Height && !wall[(j + 1) * Width + i] ? j + 1 : j + 2 < Height && !wall[(j + 2) * Width + i] ? j + 2 : -1;
         if (row < 0) return false;
-        // The floor before it, twice; that to either side of it, before it and beside its ends; and that farther out.
-        float r = 0, g = 0, b = 0, e = 0, s = 0, sum = 0;
-        void About(int x, int y, float share)
-        {
-            if (!Open(x, y)) return;
-            int p = (y * Fine + 1) * FineWidth + x * Fine + 1, q = p + FineWidth + 1;
-            (r, g, b, e, s, sum) = (r + share * (red[p] + red[q]), g + share * (green[p] + green[q]), b + share * (blue[p] + blue[q]), e + share * (east[p] + east[q]), s + share * (south[p] + south[q]), sum + 2 * share);
-        }
-        About(i, row, 2);
-        About(i - 1, row, 1);
-        About(i + 1, row, 1);
-        About(i - 1, row - 1, 1);
-        About(i + 1, row - 1, 1);
-        About(i, row + 1, 1);
-        float of = FromAbout / sum;
+        // What all the floor before it gives, for this tile and for those beside it that show a front in the same line: it goes evenly from the middle of one to the middle of the next, or there were an upright edge of light between two blocks.
+        Span<float> own = stackalloc float[5], toWest = stackalloc float[5], toEast = stackalloc float[5];
+        About(i, row, own);
+        if (InLine(i - 1)) About(i - 1, row, toWest); else own.CopyTo(toWest);
+        if (InLine(i + 1)) About(i + 1, row, toEast); else own.CopyTo(toEast);
+        bool InLine(int x) => Open(x, row) && x >= 0 && x < Width && !Open(x, row - 1);
         // At an end that stands free it turns to the floor beside it, and takes that light more and more.
         int first = row * Fine * FineWidth + i * Fine, second = first + FineWidth, beside = first - 2 * FineWidth;
         bool west = Open(i - 1, row - 1), east_ = Open(i + 1, row - 1);
@@ -465,11 +482,15 @@ public sealed partial class LightField
             float at = Math.Clamp((lx + 0.5f) / LightStamp.FineStep - 0.5f, 0, Fine - 1);
             int a = Math.Min((int)at, Fine - 2);
             float t = at - a, w = (1 - t) / 2 * (1 - FromAbout), w2 = t / 2 * (1 - FromAbout);
-            float Of(float[] row, float about) => (row[first + a] + row[second + a]) * w + (row[first + a + 1] + row[second + a + 1]) * w2 + about * of;
-            float end = east_ && lx > 7 ? (lx - 7) * AtEnds / 8 : west && lx < 8 ? (8 - lx) * AtEnds / 8 : 0;
+            float end = east_ && lx > 7 ? (lx - 7) * AtEnds / 8 : west && lx < 8 ? (8 - lx) * AtEnds / 8 : 0, off = (lx + 0.5f) / World.TS - 0.5f, away = Math.Abs(off);
             int side = lx > 7 ? beside + Fine : beside - 1;
-            float With(float[] row, float about) => end > 0 ? Of(row, about) * (1 - end) + row[side] * end : Of(row, about);
-            (to[lx], to[World.TS + lx], to[2 * World.TS + lx], to[3 * World.TS + lx], to[4 * World.TS + lx]) = (With(red, r), With(green, g), With(blue, b), With(east, e), With(south, s));
+            ReadOnlySpan<float> next = off < 0 ? toWest : toEast;
+            for (int k = 0; k < 5; k++)
+            {
+                float[] of = k == 0 ? red : k == 1 ? green : k == 2 ? blue : k == 3 ? east : south;
+                float light = (of[first + a] + of[second + a]) * w + (of[first + a + 1] + of[second + a + 1]) * w2 + FromAbout * (own[k] * (1 - away) + next[k] * away);
+                to[k * World.TS + lx] = end > 0 ? light * (1 - end) + of[side] * end : light;
+            }
         }
         return true;
     }

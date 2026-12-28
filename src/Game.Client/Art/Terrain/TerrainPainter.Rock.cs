@@ -161,8 +161,8 @@ public static partial class TerrainPainter
                 row[lx] = look.Tone(marble && flat != 0 ? look.At(flat > 0 ? x0 + TS - 3 : x0 + 2, y0 + BandHigh + 10).Stone : told.Stone, t);
                 if (seen < 1) row[lx] = Pack(Dimmed(Rgba.Unpack(row[lx]), seen));
                 double turns = CornerTurns * flat;
-                // It keeps the light it is painted with, and takes a little of the side the light is on (decision 0190); a top less, which lies flat.
-                if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn((flat != 0 ? 0 : told.East * (isTop ? 0.004 : 0.01)) + turns + rimEast, told.South * (isTop ? 0.004 : 0.006) + rimSouth, 1, 1, !isTop);
+                // It keeps the light it is painted with, and takes a little of the side the light is on (decision 0190); a top less, which lies flat; and marble's smooth faces less too, or by a torch close by one goes from light to dark in upright stripes.
+                if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn((flat != 0 ? 0 : told.East * (isTop ? 0.004 : marble ? 0.005 : 0.01)) + turns + rimEast, told.South * (isTop ? 0.004 : 0.006) + rimSouth, 1, 1, !isTop);
             }
         }
     }

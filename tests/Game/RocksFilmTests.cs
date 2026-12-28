@@ -77,6 +77,8 @@ public static class RocksFilmTests
         film.Cut();
         for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, i == 0 ? new ItemStack(Items.Torch, 12) : ItemStack.Empty);
         h.Tap(Keys.D1).RestPointer();
+        // (A torch in hand lights the way in this film, whether it does so in the game yet or not: Look.TorchInHand.)
+        h.Playing.Scene.TorchInHand = true;
         h.For(1);
         film.Scene("01-past-every-rock");
         h.For(0.8);
