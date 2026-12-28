@@ -203,11 +203,10 @@ public sealed partial class LightField
         Array.Copy(floor, tops[k], FineWidth * FineHeight);
     }
 
-    // How much of a floor's light there is on a top, by the square of how many points away it lies: nearly all of it on a wall one tile broad, and past that less and less to nothing at two. So the light on a top ends softly and round where the
-    // floor that gives it ends, and the far side of thicker rock is not lit out in the dark, with the black between.
-    const int TopReach = 2 * Fine;
-    static readonly float[] onTop = [.. Enumerable.Range(0, 2 * TopReach * TopReach + 1).Select(d => MathF.Sqrt(d)).Select(far =>
-        far <= Fine ? 1 - 0.012f * far : far >= TopReach ? 0 : (1 - 0.012f * Fine) * MathF.Pow((TopReach - far) / (TopReach - Fine), 1.3f))];
+    // How much of a floor's light there is on a top, by the square of how many points away it lies: nearly all of it on a wall one tile broad, and past that soon none. So the light on a top ends softly and round where the floor that gives it ends; and rock
+    // two tiles broad is lit on this side alone: its far side is another room's, which one does not see from here (the owner, 28 December 2026: "sometimes you can see tops of walls behind the current wall? Even when you shouldn't be able to see that room?").
+    const float TopReach = 1.55f * Fine;
+    static readonly float[] onTop = [.. Enumerable.Range(0, (int)(TopReach * TopReach) + 1).Select(d => MathF.Sqrt(d)).Select(far => far <= Fine ? 1 - 0.012f * far : (1 - 0.012f * Fine) * (TopReach - far) / (TopReach - Fine))];
 
     // Of each point, where on a floor its light comes from, the row in the upper half of the number and the column in the lower, or -1; and how light it is on a floor.
     int[] lent = [];
@@ -251,10 +250,13 @@ public sealed partial class LightField
                     for (int u = 0; u < Fine; u++)
                     {
                         int y = j * Fine + v, x = i * Fine + u, p = y * wide + x, place = lent[p];
-                        if (place < 0) continue;
+                        if (place < 0)
+                        {
+                            (tops[0][p], tops[1][p], tops[2][p]) = (0, 0, 0);
+                            continue;
+                        }
                         int from = (place >> 16) * wide + (place & 0xFFFF);
                         float share = OnTop(place, x, y);
-                        if (glow[from] * share <= Bright(red[p], green[p], blue[p])) continue;
                         (tops[0][p], tops[1][p], tops[2][p], tops[3][p], tops[4][p]) = (red[from] * share, green[from] * share, blue[from] * share, east[from], south[from]);
                     }
             }
@@ -495,8 +497,8 @@ public sealed partial class LightField
         return true;
     }
 
-    /// <summary>How much of a front's light comes to the top behind it, for each row of the tile to its north: all of it by the edge, and none on the far side of that tile, which is another room's.</summary>
-    internal static float Behind(int row) => Math.Clamp((row - 1) / 12f, 0, 1);
+    /// <summary>How much of a front's light comes to the top behind it, for each row of the tile to its north: all of it by the edge, and none on the far half of that tile, which is another room's.</summary>
+    internal static float Behind(int row) => Math.Clamp((row - 7) / 6f, 0, 1);
 
     /// <summary>The light on the top of a wall, over its tile's sixteen pixels at one row of it, `y` counted in art pixels (LightTops).</summary>
     internal void TopRow(int tx, int y, Span<float> to)

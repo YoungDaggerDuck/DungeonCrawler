@@ -148,3 +148,19 @@ What was found by walking through 28 places before and now (`TourFilmTests.Round
 - 23:36: "Yeah so this is fucking good, what is next?" Told him the order: the films, the last checks and the full tests, copper on the ground with stone walls on dirt floors, gear of copper and bronze to choose from, a film and a build.
 - 23:40, of the torch in hand: "The thing is - light in hand makes sense - and I like the art and all.. but it puts the arm far out of the tile and often messes up in front of and behind walls etc.? I am not sure exactly how we solve for this. The character honestly feels a little large, but I love the style! I think we backlog this as next up after walls and lighting works".
   - So it stays off. Next up after walls and light: the torch held close, arm and flame inside the figure's own tile; and the figure carved a little smaller from the same sculpture, both shown beside today's first.
+
+## 28 December, 23:47: what he saw in the films
+
+"Alright amazing progress! Three initial things:
+
+1) sometimes you can see tops of walls behind the current wall? Even when you shouldn't be able to see that room?
+2) something with the pickaxe swing animation looks off?
+3) something with what is shown on front? I think we need to make sure foliage always is at the very bottom of its tile - if it is standing tall at least? There is this issue now where character is both further down (feet) yet still behind?
+
+Also, can you give all shrubs etc. a nice shake when player walks through? Analyze core keeper - they also have it! Also trees and flowers need to move just a little bit in the wind to make it feel more alive.
+
+I suggest we manage those, then redo character a tad slimmer and smaller"
+
+With two pictures: a faint strip of top on the far side of rock two tiles thick, out in the black; and the explorer at the lagoon, his feet lower than a fern's foot and yet behind it.
+
+So the order is: these three, then plants that shake and move in the wind, then the character slimmer and smaller (with the torch in hand); the lumps and the gear after that.
