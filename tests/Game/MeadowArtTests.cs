@@ -532,6 +532,29 @@ public static class MeadowArtTests
     }
 
     [Test]
+    public static void ARootLiesWhollyInsideItsTile()
+    {
+        // The owner, 27 December 2026, of the roots drawn anew (decision 0179): "they can't overlap the rocks/walls. Maybe a tad smaller within their tiles?" So a clear pixel at least is left on every side of one, and of what is left of it.
+        bool wrong = false;
+        foreach (ushort kind in new[] { Tiles.Roots, Tiles.RootStump })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+            {
+                Picture picture = ObjectArt.Paint(kind, design * ObjectArt.Frames(kind));
+                int left = 99, right = -99, top = 99, bottom = -99;
+                for (int at = 0; at < picture.Width * picture.Height; at++)
+                {
+                    int x = at % picture.Width, y = at / picture.Width;
+                    if (picture.Colour.GetPixel(x, y).A < 255) continue;
+                    (left, right) = (Math.Min(left, x - picture.OriginX + Look.TS / 2), Math.Max(right, x - picture.OriginX + Look.TS / 2));
+                    (top, bottom) = (Math.Min(top, y - picture.OriginY), Math.Max(bottom, y - picture.OriginY));
+                }
+                Console.WriteLine($"    {Tiles.Of(kind).Name} {design + 1}: from {left} to {right} across, {top} to {bottom} from its foot");
+                wrong |= left < 1 || right > Look.TS - 2 || top < 1 - Look.TS || bottom > -2;
+            }
+        Check.That(!wrong, "Every root has a clear pixel on every side of its tile.");
+    }
+
+    [Test]
     public static void TheLotusIsTheOwnersAndStands()
     {
         // The owner's licensed water lotus (decision 0100): one design of the lily pads, its bloom on a little pad 20 by 15, which stands among the

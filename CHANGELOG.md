@@ -4,6 +4,17 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 24: lands that run together
+
+- Where Mossdeep and the Cinderways meet they run into each other (decision 0173): over 20 to 60 tiles their rock, their floors and what grows on them lie strewn in one another, by the tile, with islands of the one in the other and a patch now and then farther out. Natural places come by handfuls: many of a kind in one stretch of the world, none in another.
+- Basalt (decision 0172, the owner's choice): along stretches of that border the rock stands in six-sided columns, four to a tile, green with moss toward the one land, dusted with ash and still glowing low down toward the other. It is dug out tile by tile and leaves its floor; stubs and stands of it lie about, and ferns that have turned gold. `/go stillfire`.
+- The silver meadow (decision 0175): where ash fell on moss long ago. Silver grass under a dim sky, trees and bushes with ash on their leaves, one old tree in the middle that kept its fire; low flowers with an ember in them round its foot, and farther out the same flower with a cold light. Both can be picked, and shine wherever they are set down. A step blows ash up, and where a foot came down the grass is green for a while. A fox, white rabbits and motewings live there. `/go silverlea`.
+- The warm lagoon (decision 0176): milky water on black sand, steam over it, a small island, boulders, reeds and lotus, and the beasts of both lands lying in it side by side, harming nobody. Its water falls out of the rock by the block: a spring is a rock one takes with a pick and sets into a wall wherever one likes, and warm water comes out of it there. `/go warmwater`.
+- Ash settles on whoever walks in the silver meadow (decision 0178, the owner's asking): on hair, hats, shoulders and packs, on beasts and rabbits too. It comes with some fourteen steps, falls off again over twenty steps elsewhere, and a blow shakes a good part of it off. Nobody draws it: where it lies is worked out from the figure.
+- The explorer is laid together from nine layers (decision 0177, the owner's asking): feet, legs, body, neck, pack, face, hair, hat, cloak. Nothing looks other than it did. Any hat goes with any hair and any coat; skin, hair colour and eyes are colours that can be chosen, once there is somewhere to choose them.
+- Earth, loam, stone, ash and rimstone are drawn again (decision 0174, the owner's choice of each): quieter and of one piece, each with one thing of its own, and patches in them. Roots are drawn anew: small, wholly inside their tile (decision 0179).
+- Generation is version 221: worlds of milestone 23 are refused.
+
 ### Milestone 23: the island and its coast
 
 - A world is an island in a sea (decision 0160): past the rimstone the land goes on for about a thousand tiles each way, to a shore the seed makes: bays, capes, a few deep cuts. Mossdeep and the Cinderways share it to either side of a border that goes by

@@ -113,7 +113,7 @@ RUNS = (
 
 
 # "Better - but they can't overlap the rocks/walls. Maybe a tad smaller within their tiles?" So each is laid as much smaller as it takes to lie wholly on its own tile, a pixel off its edges, its shade and all.
-WIDE, HIGH_ = 15, 15
+WIDE, HIGH_ = 14, 14
 
 
 def fitted(strands, ends, seed):
@@ -138,6 +138,7 @@ def cut(k):
             for dx in range(-3, 4):
                 u, v = s.ox + int(np.floor(x)) + dx, s.oy + int(np.floor(y - z)) + dy; d = np.hypot(dx / (0.92 * r), dy / (0.78 * r))
                 if d <= 1.0 and 0 <= v < s.on.shape[0]: s.on[v, u] = True; s.cast[v, u] = False; s.rgb[v, u] = np.asarray(("#f0dcb4", "#dcbb88", "#a97c52")[0 if 0.30 < d < 0.75 else 1 if d <= 0.30 else 2 if dx + dy > 0 else 1] and [int(("#f0dcb4", "#dcbb88", "#a97c52")[0 if 0.30 < d < 0.75 else 1 if d <= 0.30 else 2 if dx + dy > 0 else 1][q:q + 2], 16) for q in (1, 3, 5)], F)
+    ys, xs = np.nonzero(s.on); off = (xs.min() - s.ox + xs.max() - s.ox + 1) // 2; s.ox += off; s.ends = [(a - off, b) for a, b in s.ends]; xx = np.mgrid[0:s.on.shape[0], 0:s.on.shape[1]][1]; s.on &= (xx - s.ox >= -7) & (xx - s.ox < 7)          # in the middle of its tile, a pixel clear on either side
     return s
 
 
