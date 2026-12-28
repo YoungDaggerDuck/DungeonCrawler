@@ -92,7 +92,7 @@ public static partial class TerrainPainter
         (double ux, double uy) = slatePlates.Place(plate.U, plate.V);
         (double wx, double wy) = slatePlates.Place(plate.NextX - plate.MidX, plate.NextY - plate.MidY);
         int own = High(edges, lx - ux, v - uy, plate.Own), next = High(edges, lx - ux + wx, v - uy + wy, plate.Next);
-        double lit = -(0.62 * plate.DirX + 0.78 * plate.DirY), t = 4.5 + 1.1 * (Piece.Number(plate.Own, 4) - 0.5) + 0.25 * Math.Min(own, 3);
+        double lit = -(0.62 * plate.DirX + 0.78 * plate.DirY), t = 4.3 + 1.1 * (Piece.Number(plate.Own, 4) - 0.5) + 0.25 * Math.Min(own, 3);
         double east = 0.24 * (Piece.Number(plate.Own, 11) - 0.5), south = 0.20 * (Piece.Number(plate.Own, 12) - 0.5);
         if (own > next && plate.Edge < 1.0)
         {
@@ -142,7 +142,7 @@ public static partial class TerrainPainter
             for (int v = top; v < Math.Min(TS, top + stands); v++)
             {
                 bool lip = v == top + stands - 1;
-                bits[v + zero] = new SlateBit { Tone = lip ? 6.4 + 0.9 * (own - 0.5) : 5.0 + 0.9 * (own - 0.5) - (v - (top + over) < 1 ? 1.4 : 0), East = leans, South = lip ? 0.24f : -0.10f, Stone = stone, Back = back };
+                bits[v + zero] = new SlateBit { Tone = lip ? 6.2 + 0.9 * (own - 0.5) : 4.7 + 0.9 * (own - 0.5) - (v - (top + over) < 1 ? 1.4 : 0), East = leans, South = lip ? 0.24f : -0.10f, Stone = stone, Back = back };
             }
             // Its front: with a corner flaked off it, or split again.
             bool flaked = high >= 5 && Of(10) < 0.45, split = !flaked && high >= 5 && Of(6) < 0.6 && from > 2 + 6 * Of(8) && to > 2 + 6 * Of(9), joint = Of(5) < 0.24 && left == stands;
@@ -150,7 +150,7 @@ public static partial class TerrainPainter
             for (int v = top + stands; v < Math.Min(TS, low + stands); v++)
             {
                 int c = v - top - stands, e = low + stands - 1 - v, under = over - stands;
-                double t = 3.85 + 1.4 * (own - 0.5) - 0.05 * v;
+                double t = 3.50 + 1.4 * (own - 0.5) - 0.05 * v;
                 float east = leans, south = nods;
                 if (c < 1 && stands == over && !first) t += 0.55;
                 if (e < 1) (t, south) = (t - 1.2, south - 0.16f);

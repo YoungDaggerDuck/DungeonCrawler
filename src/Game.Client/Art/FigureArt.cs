@@ -41,7 +41,7 @@ public static class FigureArt
     public const int FlameFrames = 8, FlameRate = 10;
 
     /// <summary>The flame of a torch in a hand: a picture so wide and high, whose foot is so far from its left and at its lower edge. It leans so many pixels at its tip, against the way one goes.</summary>
-    public const int FlameWidth = 19, FlameHeight = 17, FlameX = 9;
+    public const int FlameWidth = 13, FlameHeight = 12, FlameX = 6;
 
     public static PixelCanvas Flame(int frame, int lean)
     {

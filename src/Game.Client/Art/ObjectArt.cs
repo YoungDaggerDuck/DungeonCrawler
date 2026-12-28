@@ -173,7 +173,7 @@ public static partial class ObjectArt
         (Math.Clamp(Look.TS / 2 - picture.OriginX, 0, Look.TS - picture.Width), Math.Clamp(Look.TS - picture.OriginY, 0, Look.TS - picture.Height));
 
     /// <summary>The glow in the air round a flame, in art pixels, and its colour.</summary>
-    public const int FlameHaloRadius = 15;
+    public const int FlameHaloRadius = 12;
     public static readonly Rgba FlameHaloColour = new(255, 150, 60);
 
     /// <summary>

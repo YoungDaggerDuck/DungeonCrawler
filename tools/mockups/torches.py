@@ -165,6 +165,50 @@ def standing(name, k):
     return _kept[name, k % 8]
 
 
+
+# ------------------------------------------------------------------------------------------------------------ the same, half as tall
+#
+# The owner, 28 December 2026, of the new walls by torchlight: "Also torches way smaller actually". So it is the same branch and the same fire, thirteen pixels high: its head a small cup with embers in it, a little moss round its foot,
+# and one flame with two small ones beside it. Its light is what it was.
+
+SMALL = (".665.", "6vwv3", "5uvu3", ".543.", ".542.", ".532.", "h542g", ".hgg.")
+SMALL_FOOT, SMALL_FIRE = (2, 7), (2, 1)
+SMALL_TONGUES = ((-1.1, 3.2, 0.95, 0.9, -0.2, 3), (1.2, 3.9, 0.95, 3.3, 0.2, 3), (0.05, 6.6, 1.95, 0.0, 0.0, 5))
+
+
+def small_blaze(k, W=9, H=12):
+    """Its fire at one of eight moments: rows of numbers, 0 for none, 5 the hottest; its foot is the middle of the last."""
+    g = np.zeros((H, W), int); t = k / 8.0 * 2 * np.pi; mid = (W - 1) / 2
+    for off, high_, broad, ph, lean, most in SMALL_TONGUES:
+        h_ = high_ + 0.75 * np.sin(t + ph) + 0.30 * np.sin(2 * t + ph)
+        for y in range(int(np.ceil(h_)) + 1):
+            u = y / max(1.0, h_)
+            if u > 1: continue
+            c = mid + off + lean * y * 0.6 + 0.95 * u ** 1.25 * np.sin(t + ph - 0.8 * y); w = broad * ((0.60 + 1.40 * u) if u < 0.28 else (1.0 - ((u - 0.28) / 0.72) ** 1.15)) + 0.28
+            for x in range(W):
+                d = abs(x - c) / max(0.3, w)
+                if d <= 1.0: m = 1 + (d < 0.86 - 0.34 * u) + (d < 0.72 - 0.60 * u) + (d < 0.58 - 1.02 * max(0.0, u - 0.05)) + (d < 0.42 - 1.75 * abs(u - 0.16)); g[H - 1 - y, x] = max(g[H - 1 - y, x], min(m, most))
+    y, x = int(SMALL_TONGUES[-1][1]) + 1 + (k * 3) % 3, int(round(mid + 1.6 * np.sin(t * 2 + 1)))  # a spark over it
+    if k % 4 != 3 and 0 <= H - 1 - y and not g[max(0, H - 2 - y):H + 1 - y, max(0, x - 1):x + 2].any(): g[H - 1 - y, x] = 2 if k % 2 else 3
+    return g
+
+
+def small(k):
+    """The small torch at a moment of its fire: the thing, and what of it shines. The cup's near edge stands before the fire."""
+    s, g = Sheet(17, 24, 8, 18), Sheet(17, 24, 8, 18); (fx, fy), (bx, by) = SMALL_FOOT, SMALL_FIRE; b = small_blaze(k); mid = (b.shape[1] - 1) // 2
+    for before in (False, True):
+        for j, row in enumerate(SMALL):
+            if before and not 2 <= j <= 3: continue
+            for i, c in enumerate(row):
+                if c == ".": continue
+                s.put(i - fx, j - fy, INK[c])
+                if c in "uvwx": g.put(i - fx, j - fy, INK[c])
+        if before: continue
+        for j, i in zip(*np.nonzero(b)):
+            x, y = i - mid + bx - fx, j - b.shape[0] + 1 + by - fy; s.put(x, y, HEAT[b[j, i]]); g.put(x, y, HEAT[b[j, i]])
+    return s, g
+
+
 if __name__ == "__main__":
     from PIL import Image
     NAMES = ("branch",) + tuple(BUILT); z = 14; W = Image.new("RGB", (len(NAMES) * 24 * z, 46 * z), (86, 74, 84))

@@ -193,7 +193,7 @@ public sealed partial class Scene
         PixelCanvas flame = art.CarriedFlame((int)(clock * FigureArt.FlameRate) % FigureArt.FlameFrames, lean);
         Movers.Add(new Mover { Picture = flame, Glow = flame, OriginX = FigureArt.FlameX, OriginY = FigureArt.FlameHeight, X = PlayerX + flameX, Y = y, H = up - flameY, Depth = y + 0.4, Order = WorldRenderer.PlayerOrder, Id = 1 });
         double flicker = 0.035 * Math.Sin(clock * 13) + 0.03 * Math.Sin(clock * 7.3 + 1);
-        Lights.Add(new MovingLight { X = PlayerX + flameX * 0.6, Y = PlayerY, Reach = 5.4 + 0.12 * Math.Sin(clock * 9.1), Colour = TorchLight, Strength = 0.80 + flicker, HaloRadius = 26, HaloHeight = -flameY + 2 });
+        Lights.Add(new MovingLight { X = PlayerX + flameX * 0.6, Y = PlayerY, Reach = 5.4 + 0.12 * Math.Sin(clock * 9.1), Colour = TorchLight, Strength = 0.80 + flicker, HaloRadius = 18, HaloHeight = -flameY + 2 });
     }
 
     static readonly Rgba TorchLight = new(255, 194, 112);

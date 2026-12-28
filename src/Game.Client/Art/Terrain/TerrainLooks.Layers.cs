@@ -42,7 +42,7 @@ public static partial class TerrainLooks
     static IEnumerable<(ushort Kind, GroundLook Look)> LayerGrounds()
     {
         // Slate: a blue grey, in leaves.
-        yield return (Tiles.SlateGround, Plain(PlainHand.Leaves, 0x9210, Row("#3a4a70 #43557e #4c618e #586f9f #6a83b2"), Row("#324064 #3a4a70 #43567e #4e6290 #5d74a3"), Row("#3d4e74 #465883 #506593 #5c73a4 #6e87b6"), "#3a4a70", "#2b385a", "#1f2844", []) with { Foot = (0.92f, 0.98f, 1.10f, 1) });
+        yield return (Tiles.SlateGround, Plain(PlainHand.Leaves, 0x9210, Row("#344b79 #3c5484 #445c8d #50699c #6179ab"), Row("#2c4170 #344a78 #3c5384 #476090 #5870a2"), Row("#374e7d #405787 #486091 #546da0 #657dae"), "#344b79", "#26375c", "#1b2744", []) with { Foot = (0.92f, 0.98f, 1.10f, 1) });
 
         // Deeprock: a dark red, polished by its own weight, with bands in it as in agate and flecks of gold.
         yield return (Tiles.DeeprockGround, Plain(PlainHand.Agate, 0x9220, Row("#38222f #432938 #4f3142 #5e3c4f #735064"), Row("#301c28 #39222f #432a38 #503344 #614256"), Row("#3b2432 #472c3c #533446 #624053 #785468"), "#3a2331", "#33202c", "#2b1a25", [], bits: Row("#d6a054 #9c6a42")));
@@ -60,11 +60,11 @@ public static partial class TerrainLooks
     // Its walls. The same rock with a shell in its front (TerrainPainter.Walls.cs), or crystals that stand out of it, is the rock.
     static IEnumerable<(ushort Kind, WallLook Look)> LayerWalls()
     {
-        // (Slate is never seen but by torchlight, which takes nearly half of a stone's blue: so it is painted as blue as it takes to be blue there.)
-        Rgba[] slate = Row("#0c1222 #142036 #1f3050 #2b426c #385688 #486ba4 #5e86bf #7ca3d6 #a2c2e8");
+        // (Slate is never seen but by a flame's light, which takes a third of a stone's blue: so it is painted a little bluer than it is to look.)
+        Rgba[] slate = Row("#0a101e #101a2f #1a2a49 #263b63 #325080 #41659c #577fba #759dd2 #9bbce6");
         yield return (Tiles.SlateWall, Toned(slate, 4) with
         {
-            Slate = new SlateLook(slate, Row("#10122a #1c1e40 #2b2e5c #3b3f7a #4b5296 #5f67ae #7a82c6 #989fd8 #bcc1ea"), Row("#0b1a28 #12293a #1c3e54 #28546e #346a88 #4482a0 #5c9db8 #7cb8ce #a4d4e2"), Row("#16152a #252442 #38345c #4c4676 #615a8e #7a70a4 #958cb8 #b2aacc #d0cadf")),
+            Slate = new SlateLook(slate, Row("#0e1026 #181a38 #262950 #353971 #454c8c #5860a6 #737cc0 #9299d4 #b6bbe6"), Row("#0a1826 #102736 #1a3a50 #265068 #326682 #427e9c #5a99b4 #7ab4ca #a0d0de"), Row("#13132a #20213e #323158 #454272 #58548a #706ca2 #8a87b6 #a8a4ca #c6c2dc")),
         });
 
         Rgba[] wine = Row("#0f0812 #1b0e1c #291528 #3a1c34 #4c2641 #623250 #7e4562 #a06077 #c78a98"), plum = Row("#0d0913 #17111f #231b30 #322741 #433554 #57466a #715d82 #907c9d #b4a4be"), rust = Row("#110809 #1f0f12 #31181c #462328 #5c3035 #754044 #935757 #b4756f #d49e92");

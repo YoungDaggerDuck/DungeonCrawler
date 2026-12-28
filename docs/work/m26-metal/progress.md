@@ -101,3 +101,14 @@ What each take is made of: `gen` 0 the masses of stone and earth with other numb
 - The light in the game (`LightField.Points.cs`, `LightStamp.Fine.cs`, `ReliefLight.cs`): four points a tile, each with the way its light comes from; walls lit pixel by pixel. A lamp's light is softened (`Soften`), and light keeps its
   hue where there is too much of it (`Clipped`), so two torches no longer make a yellow-green spot.
 - Sent: 45 (slate), 46 (deeprock, sandstone), 47 (both marbles), before and now, from the game by torchlight (`ReliefTests.EveryRockByTorchlight`).
+
+## 28 December, 21:30 to 22:00
+
+- Every rock is in the game's painter in its new shape: `MassLook` (stone, dirt, Mossdeep's, the ash land's dark rock, the coast's, turf's), `DripLook` (rimstone, take A of picture 43 for now), `CobbleLook` (not used by a wall yet), `CoverLook`
+  (moss, ash, turf that lie on rock, and the skirt of grass at any rock's foot in a meadow); basalt's columns take the light side by side and go dark a whole column at a time. The old flat lumps (`TerrainPainter.Faces.cs`) are gone.
+- A lamp in a cave lights as in the mock-ups he chose (`LightField.Points.cs`): more light by a flame than a floor is painted for (`BlendMode.Overlight`, the pictures say half), the air about it a little blue, nothing pale burnt out (`Knee`, told by
+  the mean of the ground, `TerrainLooks.BodyOf`; a wall pixel by pixel). Where there is daylight of any kind (`cave` is 0) light is as it was.
+- The small torch (`torches.small`, exported), the flame in the hand and both glows smaller with it.
+- Slate's colours once more, against the picture approved this morning (`3b-slate-wall-close-up`): deep blue by torchlight, floor and wall.
+- Sent: 45 again, 48 and 49 (every rock, out of the game).
+- To write anew: five wall tests taken out of `TerrainTests` (kept in /tmp/probe/TerrainTests.old.cs): dark within and lit beside open ground; a thin wall is seen whole; the black fades in by steps; a room's corner; two rocks meet.
