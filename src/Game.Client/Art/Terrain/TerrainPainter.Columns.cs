@@ -24,8 +24,8 @@ public static partial class TerrainPainter
     /// <summary>A column to so many pixels across and down.</summary>
     const int ColumnStep = 8;
 
-    /// <summary>How far in from an edge a wall of columns is seen whole, and over how many pixels it then goes dark, in eighths of a pixel. (Together no more than the two tiles a painter reads can tell, less a front: 20 pixels.)</summary>
-    const int ColumnsSeen = 12 * 8, ColumnsFade = 8 * 8;
+    /// <summary>How far in from an edge a wall of columns is seen whole, and over how many pixels it then goes dark, in eighths of a pixel: as far as the heads of the front ones reach, and the row behind them goes dark; as much as is seen of any rock's top.</summary>
+    const int ColumnsSeen = 7 * 8, ColumnsFade = 5 * 8;
 
     // Within so far of an edge what lies between two heads is the ground beside: a mass of them ends in the shape of its columns.
     const int ColumnsOutline = 3 * 8;

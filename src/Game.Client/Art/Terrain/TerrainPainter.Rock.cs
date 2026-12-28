@@ -144,10 +144,10 @@ public static partial class TerrainPainter
     static int SeenOf(ReadOnlySpan<int> edges, int lx, int v, int wx, int wy)
     {
         int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
-        if (far >= Seen + Halo + Palette.Gloom.Length * FadeStep) return Seen - far;
+        if (far >= Seen + 8 + Halo + Palette.Gloom.Length * FadeStep) return Seen - far;
         bool sideways = Math.Abs(towardX) > Math.Abs(towardY);
-        Stone(sideways ? wy : wx, sideways ? 0x51DE : 0xA10F, Rows - 1, out int fromEnd, out _, out _, out uint bits);
-        return Seen - NotchInside(fromEnd, bits) - far;
+        int side = sideways ? towardX > 0 ? 1 : 2 : towardY > 0 ? 3 : 4, stretch = StretchAt(sideways ? wy : wx, side, out _, out float toNext);
+        return (int)(8 * SeenAt(stretch, side, toNext, wx, wy)) - far;
     }
 
     // Which pixels of a wall's cell are its top, which its front, and which neither, for the outline stands back.

@@ -77,3 +77,14 @@ Sent: `17-light-now-and-new.mp4`, `18-today-first-try-real-3d.mp4`, `19-first-tr
 - a stone here and there sits half sunk before it.
 
 **What makes it calm**: grooves half as light as the stone's face and not black, the shaded sides lifted, steps of a tenth, no single light pixels.
+
+
+## 28 December 2026, 20:00 to 21:30: every other rock
+
+- 20:00, of `31-ore-in-the-stone.png`: "Love the new ores. Ensure it fits to the natural grooves of eg. the stone. This is somewhat good in the seond picture! for lighting u asked something with before and after of sun with new lighting. Let me see". 20:01 "The grass is too light in the new - can you plaese soften a bit? and this seems like old foliage too?" 20:03 "Grass seems a bit too washed out in new still". So: under the open sky grass and plants keep their own colours to the tone; only walls, shades and the light's side change.
+- 20:13: "All the old walls naturally have to be revised. We have landed stone and dirt relatively well! For the rest lets review and iterate together! Some of them: Basalt, slate were VERY good already (basically keep exactly.. art.. 3d feel.. - just taller), some need more tweaking." (This takes back 19:26 for the rocks that still had the old flat stones.)
+- 20:27, of `33` and `34`: "Something with how much top you can see? Should match across different blocks! Middle between these and the new dirt/rock". So six pixels of top are seen of every rock (`Seen`), and the dark breaks off slab by slab the same way on all of them.
+
+Sent: `33-only-taller-basalt-slate-deeprock.png`, `34-only-taller-sandstone-marble.png` (before and after, from the game), `35-the-same-top-on-every-rock.png` (from the game), and from the lab (`tools/mockups/relief/kinds.py`, `kinds.c`) three takes each of: `36` mossy rock, `37` rimstone, `38` the ash land's dark rock, `39` the coast's rock, `40` the rock under turf. The lead's own picks: 1, 1, 1, 2, 1. **His word is awaited.**
+
+What each take is made of: `gen` 0 the masses of stone and earth with other numbers, 1 ledges (also rows of boulders), 2 dripstone, 3 lava in tongues; and a cover that lies along every line that looks up: moss, ash, turf (with blades), salt from the foot up; blades of grass over the foot where grass is before it.

@@ -1,12 +1,12 @@
 // A wall's top. The walls' hub is TerrainPainter.Walls.cs.
 //
-// The top of rock is dark. Along every edge it shows, open ground or the top line of a front, lies a worn edge three pixels broad and some, a stone at a time a little broader or less, that turns down toward the side it shows; within it, over three very dark greys (Palette.Gloom), comes black: what is inside
-// rock and is not seen (decisions 0023 and 0190). A rock is told from the floor by that. It was measured on the picture the owner sent on 28 December 2026: a floor three times as light as anything on the rock, and no line drawn round it. Until then the edge of a top was half a tile broad and as light as the
-// floor beside it, and he saw it at once: "This corner blends too much into ground ruining depth perception". The black in the middle is his word, three times now: "still want to keep the black ridge on top".
+// Of every rock's top six pixels are seen, in from the edge it shows, open ground or the top line of a front (Seen); within that, over three very dark greys (Palette.Gloom), comes black: what is inside rock and is not seen (decisions 0023 and 0190). The black is the owner's word, three times now: "still want to keep
+// the black ridge on top". How much is seen of a top was half a tile at first, then three pixels in the new stone and earth, and he saw at once that they differed: "Should match across different blocks! Middle between these and the new dirt/rock" (28 December 2026).
 //
-// The edge turns the way it looks, so it takes the light of the side the torch is on, and the one behind a rock is dark. Over a front it is lit from the floor at the front's foot, as the front is (Relief.FrontBit); along every other side, from the floor beside it.
+// The top of stone, of earth and of the old lumps is of slabs side by side along the edge. Its brim falls off toward the side it shows, and so takes the light of the side the torch is on; the slabs lie flat. Over a front it is lit from the floor at the front's foot, as the front is (Relief.FrontBit); along every
+// other side, from the floor beside it.
 //
-// Rock that is painted as one rock (deeprock, sandstone, marble) and slate have tops of their own, seen half a tile in (TerrainPainter.Rock.cs, TerrainPainter.Slate.cs), over fronts as high as these.
+// Rock that is painted as one rock (deeprock, sandstone, marble), slate and basalt in columns have tops of their own (TerrainPainter.Rock.cs, TerrainPainter.Slate.cs, TerrainPainter.Columns.cs), over fronts as high as these.
 
 using Engine;
 using Engine.Graphics;
@@ -19,11 +19,11 @@ public static partial class TerrainPainter
     const int Halo = 9;     // of rock that is one: the black begins with a line of the wall's darkest tone, in eighths of a pixel
     const int FadeStep = 8; // and then a pixel of each step of Palette.Gloom
 
-    // The rows of stones along an edge of rock that is one: two, each half as deep as what is seen of a top, in eighths of a pixel.
-    const int Rows = 2;
+    // How much a slab that lies flat takes of the light's side: a little, by how it lies. (Light that comes along the ground would leave all of a top dark; it is as light as is painted here, as every other rock's is.)
+    const float TopTurns = 0.12f;
 
-    // How broad the worn edge is, in pixels; how much broader or less from one stretch of it to the next, and within a stretch; and how long a stretch is.
-    const float WornBroad = 3.4f, WornStray = 0.7f, WornUneven = 1.5f, WornLong = 12;
+    // A top is of slabs side by side along the edge it shows, some SlabLong pixels each: how much farther in one is seen than the next, and how uneven that is in itself.
+    const float SlabLong = 12, SlabStray = 0.9f, SlabUneven = 0.5f;
 
     // The rows of a wall's top that show and are not painted yet: the whole square, or what is seen of it over a front.
     static void WornTop(in Around a, int tx, int ty, ushort own, bool faced, Span<uint> cell, Span<uint> form, int stride)
@@ -57,12 +57,11 @@ public static partial class TerrainPainter
                 float into = far / 8f, length = MathF.Sqrt(towardX * towardX + towardY * towardY) + 0.001f, ex = towardX / length, ey = towardY / length;
                 bool sideways = Math.Abs(ex) > Math.Abs(ey);
                 int along = sideways ? wy : wx, side = sideways ? ex > 0 ? 1 : 2 : ey > 0 ? 3 : 4;
-                int stretch = StretchAt(along, side, out float middle);
-                float broad = WornBroad + Of(stretch, side, 912, -WornStray, WornStray) + WornUneven * Waver(wx / 4.0f, wy / 4.0f, 917);
+                int stretch = StretchAt(along, side, out float middle, out float toNext);
+                float broad = SeenAt(stretch, side, toNext, wx, wy);
                 if (into > broad)
                 {
-                    int step = (int)(into - broad);
-                    cell[at] = step < Palette.Gloom.Length ? Pack(Palette.Gloom[step]) : dark;
+                    cell[at] = Darkening((int)((into - broad) * 8), ownLook, dark);
                     continue;
                 }
 
@@ -77,39 +76,44 @@ public static partial class TerrainPainter
                 Rgba tone = (look.TopStuff ?? look.Stuff!).Own[Math.Clamp((int)(Of(stretch, side, 916) * 3), 0, 2)];
                 (ex, ey) = Eighth(MathF.Atan2(ey, ex));
                 bool overFront = faced && ey > 0.6f;
-                if (into < 2.6f)
+                // Its brim falls off toward the side it shows; within that it lies flat, a slab at a time, each a little aslant, with a joint to the next.
+                if (into < 1.3f)
                 {
-                    // Its brim falls off toward the side it shows, and within that it still leans that way.
-                    float steep = into < 1.3f ? 1.9f : 0.75f, n = MathF.Sqrt(steep * steep + 1);
+                    float n = MathF.Sqrt(1.9f * 1.9f + 1);
                     cell[at] = Pack(Raw(tone));
-                    form[at] = Relief.Hewn(ex * steep / n, ey * steep / n, 1 / n, into < 1.3f ? 1.1f : 0.80f, into < 1.3f ? 1 : 0.88f, overFront);
+                    form[at] = Relief.Hewn(ex * 1.9f / n, ey * 1.9f / n, 1 / n, 1.12f, 1, overFront);
                 }
                 else
                 {
-                    cell[at] = Pack(new Rgba((byte)(tone.R * 0.40f), (byte)(tone.G * 0.41f), (byte)(tone.B * 0.44f)));
-                    form[at] = overFront ? Relief.FlatFront : Relief.Flat;
+                    cell[at] = Pack(Worn(tone, toNext < 0.6f ? 0.62f : into > broad - 1.2f ? 0.86f : 1));
+                    form[at] = Relief.Drawn(Of(stretch, side, 913, -TopTurns, TopTurns), Of(stretch, side, 914, -TopTurns, TopTurns), 1, 1, overFront);
                 }
             }
         }
     }
 
-    // The stretch of a worn edge that a place along it is in, and its middle: some WornLong pixels each, one more and the next less.
-    static int StretchAt(int along, int side, out float middle)
+    // How far in a slab is seen, in pixels.
+    static float SeenAt(int stretch, int side, float toNext, int wx, int wy) =>
+        Seen / 8f + Of(stretch, side, 912, -SlabStray, SlabStray * 0.5f) + SlabUneven * Waver(wx / 4.0f, wy / 4.0f, 917) - (toNext < 1 ? 1 : 0);
+
+    // What rock looks like that lies flat and has lain so for long: a little lighter than where it broke, and less warm.
+    static Rgba Worn(Rgba tone, float light) => new((byte)Math.Min(255, tone.R * light * 1.15f), (byte)Math.Min(255, tone.G * light * 1.20f), (byte)Math.Min(255, tone.B * light * 1.26f));
+
+    // The slab of a top that a place along its edge is in, its middle, and how far the place is from the next: some SlabLong pixels each, one more and the next less.
+    static int StretchAt(int along, int side, out float middle, out float toNext)
     {
-        int c = (int)MathF.Floor(along / WornLong), best = c;
-        float least = float.MaxValue;
+        int c = (int)MathF.Floor(along / SlabLong), best = c;
+        float least = float.MaxValue, second = float.MaxValue;
         middle = 0;
         for (int j = c - 1; j <= c + 1; j++)
         {
-            float at = (j + 0.5f + Of(j, side, 911, -0.34f, 0.34f)) * WornLong;
-            if (Math.Abs(along - at) < least) (least, best, middle) = (Math.Abs(along - at), j, at);
+            float at = (j + 0.5f + Of(j, side, 911, -0.34f, 0.34f)) * SlabLong, far = Math.Abs(along + 0.5f - at);
+            if (far < least) (second, least, best, middle) = (least, far, j, at);
+            else if (far < second) second = far;
         }
+        toNext = (second - least) / 2;
         return best;
     }
-
-    // The stone at a place along an edge, of row k of the rows along it. The inner row is set three pixels along from the outer, so the joints of the one do not meet the joints of the other.
-    static void Stone(int t, int salt, int k, out int fromEnd, out bool joint, out int middle, out uint bits) =>
-        StoneOfRow(t + 3 * k, salt + 0x3B1 * k, out fromEnd, out joint, out middle, out bits);
 
     // A pixel `beyond` eighths past where the black begins, in rock that is one: a line of the wall's darkest tone, then a pixel of each step of Palette.Gloom, then black.
     static uint Darkening(int beyond, WallLook look, uint dark)

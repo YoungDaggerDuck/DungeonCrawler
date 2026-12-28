@@ -114,6 +114,9 @@ public static partial class TerrainPainter
                     t += side > 0 ? -0.75 : side > -1.3 ? 0.8 : 0;
                 }
                 if (split && c == (Of(7) > 0.5 ? 3 : 2)) t -= 1.2;
+                // The bed at the head of the front is split in most places, or it were one broad face there.
+                if (first && high > 6 && Of(13) < 0.84 && c == (Of(14) < 0.5 ? 3 : 4)) t += 2.1;
+                else if (first && high > 6 && Of(13) < 0.84 && c == (Of(14) < 0.5 ? 2 : 3)) t -= 1.3;
                 t += stands > left ? 1.1 : left > stands ? -1.7 : farther > stands + 1 ? -1.0 : 0;
                 if (joint) t = from < 1.0 ? 1.1 : from < 2.0 ? t + 0.7 : t;
                 (tones[v + rise], whose[v + rise]) = (t, stone);
