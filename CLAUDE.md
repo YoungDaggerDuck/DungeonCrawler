@@ -246,6 +246,8 @@ files that show them. A new pattern is written into it in the same pull request.
   through `Darkening`. A wall's top is lit all over by the room it borders (`LightField.Quarter`).
 - **A tile is not always under the pointer where its square is.** A wall is aimed at where it is drawn: ask
   `View.TileAt`. In a test, `Hands.PointAtTile` points at a part of the tile that shows.
+- **The cracks in what is dug are part of it** (the owner, 28 December: "Cracks when mining sometimes appear above player head though!"; `WorldRenderer.Cracks.cs`): in a wall right after the walls, pixel for pixel over what is painted of it and as deep as it; in what stands, in its own picture (`ArtLibrary.Cracked`); in boards and a shell in the stone, on the ground. Never a
+  mark (`Scene.Marks` is drawn over everything, for what is aimed at and what somebody says). `CrackTests` plays it from every side.
 - **Walls are drawn before the light and things after it.** The light picture is made as the screen shows the
   world (`LightField.Compose`); a thing is tinted by `LightField.FloorAt`. A test of light on screen reads
   `ShownAt`.

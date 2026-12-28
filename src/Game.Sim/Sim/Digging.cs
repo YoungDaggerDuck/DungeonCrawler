@@ -49,13 +49,13 @@ public sealed class Digging
     }
 
     /// <summary>Puts every tile that has been struck and has not healed into a list, with how much of its health is left, from 0 to 1: for the client to show, each frame, which keeps the list so that nothing is made.</summary>
-    public void Hurt(List<(int X, int Y, double Left)> into)
+    public void Hurt(List<(TileLayer Layer, int X, int Y, double Left)> into)
     {
         into.Clear();
         foreach (var (place, state) in struck)
         {
             ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
-            if (tile != Tiles.None) into.Add((place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health));
+            if (tile != Tiles.None) into.Add((place.Layer, place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health));
         }
     }
 

@@ -10,7 +10,7 @@
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
 //  7  halos           Off     a soft disc round each light, and a ray of daylight at an opening's north rim (decision
 //                             0072), added with Lighter
-//  8  marks           Off     what is drawn over the world, unlit: the aimed tile, cracks over what is dug
+//  8  marks           Off     what is drawn over the world, unlit: the aimed tile, what somebody says (the cracks in what is dug are part of that, WorldRenderer.Cracks.cs)
 //  9  beyond shown    Off     past Spawning.Shown tiles from the player, the dark of what is not seen (decision 0062)
 //
 // (The see-through pass and the interface arrive with their milestones.)
@@ -409,12 +409,18 @@ public sealed partial class WorldRenderer : IDisposable
         DrawWaters(view, clock, movers);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
         DrawPetals(view, tx0, ty0, tx1, ty1);
+        DrawCracksOnGround(view);
 
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
         // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture
         // if it has one (ObjectArt.Cast), else an oval.
         foreach (Stander stander in standers)
-            if (stander.Picture.Ground is { } ground) renderer.DrawImage(ground, stander.Dx, stander.Dy, ground.Width * s, ground.Height * s);
+        {
+            if (stander.Picture.Ground is not { } ground) continue;
+            renderer.DrawImage(ground, stander.Dx, stander.Dy, ground.Width * s, ground.Height * s);
+            // What lies in the stone is all ground, and it is the stone round it that gives way.
+            if (ObjectArt.InStone(stander.Tile.Kind) && CrackedAt(stander.Tile.X, stander.Tile.Y) is > 0 and var stage) DrawCracksInStone(view, stander.Tile, stage);
+        }
         foreach (Stander stander in standers)
         {
             (StandingTile obj, Picture picture) = (stander.Tile, stander.Picture);
@@ -474,6 +480,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
+        DrawCracksOnWalls(view, south, span);
 
         // Pass 4, the light: one picture, made as the screen shows the world, multiplied over all of the above.
         if (Lit)
@@ -512,6 +519,7 @@ public sealed partial class WorldRenderer : IDisposable
                     CrownsThinned++;
                 }
             }
+            if (CrackedAt(obj.X, obj.Y) is > 0 and var hurt) colour = art.Cracked(colour, picture.OriginX, picture.OriginY, hurt, Tiles.Of(obj.Kind));
             var stands = new Standing
             {
                 Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,

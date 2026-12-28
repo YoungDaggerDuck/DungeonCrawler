@@ -82,7 +82,8 @@ public static partial class ObjectArt
         return (up * Strewn.OffMiddle.Length + aside) * many + design;
     }
 
-    static bool InStone(ushort kind) => kind is Tiles.StoneShell or Tiles.OpalShell or Tiles.StonePrint or Tiles.GreatFossil;
+    /// <summary>True for what lies in the stone of a floor and does not stand on it: its picture is all ground (Picture.Ground).</summary>
+    public static bool InStone(ushort kind) => kind is Tiles.StoneShell or Tiles.OpalShell or Tiles.StonePrint or Tiles.GreatFossil;
 
     static Picture HollowPicture(ushort kind, int number)
     {

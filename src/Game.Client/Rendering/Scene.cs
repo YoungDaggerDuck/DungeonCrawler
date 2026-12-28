@@ -22,8 +22,11 @@ public sealed partial class Scene(ArtLibrary art)
     public List<MovingLight> Lights { get; } = [];
     public List<Mark> Marks { get; } = [];
 
+    /// <summary>What is being dug and is hurt, and how badly (WorldRenderer.Cracks.cs).</summary>
+    public List<Crack> Cracks { get; } = [];
+
     // What has been struck and not healed, this frame (Digging.Hurt).
-    readonly List<(int X, int Y, double Left)> hurt = [];
+    readonly List<(TileLayer Layer, int X, int Y, double Left)> hurt = [];
 
     /// <summary>The colour of the light carried by whoever wears a crown of glowcaps.</summary>
     static readonly Rgba CrownLight = new(184, 236, 212);
@@ -53,6 +56,7 @@ public sealed partial class Scene(ArtLibrary art)
         Movers.Clear();
         Lights.Clear();
         Marks.Clear();
+        Cracks.Clear();
         Said.Clear();
         InPool.Clear();
         Temple.OnGround.Clear();
@@ -203,16 +207,11 @@ public sealed partial class Scene(ArtLibrary art)
             });
         }
 
-        // Marks go where the thing they mark is drawn. A wall's top is TopRise up the screen from its tile,
-        // and its face, if it has one, is on its tile: cracks go on the face, or on the top of a wall that
-        // has none, and the mark of what is aimed at goes round all of the wall that shows.
-        World world = session.World;
+        // What is hurt has cracks in it.
         session.Digging.Hurt(hurt);
-        foreach ((int x, int y, double left) in hurt)
-        {
-            bool onTop = world.IsWall(x, y) && !TerrainPainter.IsFaced(world, x, y);
-            Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS - (onTop ? Look.TopRise : 0), Strength = 1 });
-        }
+        foreach ((TileLayer layer, int x, int y, double left) in hurt) Cracks.Add(new Crack(layer, x, y, left > 0.66 ? 1 : left > 0.33 ? 2 : 3));
+        // A mark goes where the thing it marks is drawn: a wall's top is TopRise up the screen from its tile, and its face, if it has one, is on its tile. That of what is aimed at goes round all of the wall that shows.
+        World world = session.World;
         // (In the Blushgrove only round what can be taken with what is held: nearly nothing there can.)
         if (showTarget && showPlayer && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
         {

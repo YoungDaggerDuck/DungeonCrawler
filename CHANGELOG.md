@@ -14,6 +14,7 @@ What each change added, newest first. Kept up to date with each change.
 - A new torch everywhere (decision 0186): a branch seen from high up, its fire in eight pictures.
 - To build with: every rock of the layers as a wall and a floor, marble in three colours, stone wood as boards and as a timbered wall.
 - `/go` and `/find` know the hollows: `/go stone-forest`, `/go stone-garden`, `/go white-marble-hall`, `/go rose-marble-hall`, `/go rimstone-pools`, `/go slate-hollow`, `/go deeprock-hollow`.
+- The cracks in what is being dug are part of it now (the owner's asking): behind whoever stands before it, on the trunk of a tree, under the feet of who takes up a board; as dark as the rock is, with a thin lit lip so that they show in the darkest.
 - Generation is version 240: worlds of milestone 24 are refused.
 
 ### Milestone 24: lands that run together

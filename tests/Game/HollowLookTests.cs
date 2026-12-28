@@ -55,6 +55,37 @@ public static class HollowLookTests
     }
 
     [GpuTest]
+    public static void InManyWorlds(Renderer2D renderer)
+    {
+        // The nearest room of each kind in several worlds, side by side: build/shots/hollows/worlds/<kind>.png. Two worlds in the suite, ten with SANDBOX_TEN=1, to look at before a room goes to the owner.
+        int worlds = Environment.GetEnvironmentVariable("SANDBOX_TEN") == "1" ? 10 : 2, across = Math.Min(5, worlds);
+        const int wide = 34 * World.TS, high = 27 * World.TS;
+        var art = new ArtLibrary();
+        using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+        StructureKind[] kinds = [.. Structures.All.Where(k => k.Ringed?.Room != null && k.Name != "navy-marble-hall")]; // (navy lies far out, and not in every world)
+        var sheets = kinds.ToDictionary(k => k.Name, _ => new PixelCanvas(across * wide, (worlds + across - 1) / across * high));
+        for (int n = 0; n < worlds; n++)
+        {
+            var h = new Hands(NewGame.Start(101 + 7 * n), art);
+            h.Session.Spawning.Quiet = true;
+            Plan plan = h.Session.Generation.Plan!;
+            foreach (StructureKind kind in kinds)
+            {
+                MassHollow? found = plan.Masses!.Nearest(plan.Structures.IndexOf(kind.Name), 0, 0, 480);
+                Check.That(found != null, $"World {101 + 7 * n}: there is a {kind.Title} within 480 tiles of home.");
+                Laid laid = found!.Laid(plan);
+                int floor = laid.Rows.Sum(row => row.Count(c => c != Letters.Keep));
+                Check.That(floor >= 9, $"World {101 + 7 * n}: the {kind.Title} at {laid.Go} is a room ({floor} tiles).");
+                h.Session.Generation.EnsureAround((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
+                h.Player.StandAt((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
+                h.For(1);
+                sheets[kind.Name].DrawImage(Whole(renderer, canvas, art, h, laid.X + laid.Width / 2, laid.Y + laid.Height / 2, wide, high), n % across * wide, n / across * high);
+            }
+        }
+        foreach ((string name, PixelCanvas sheet) in sheets) Repo.SaveShot($"hollows/worlds/{name}.png", sheet);
+    }
+
+    [GpuTest]
     public static void TheOasisInSandstone(Renderer2D renderer)
     {
         // The nearest three oases of a world, each whole: build/shots/hollows/oasis-<n>.png.
