@@ -32,7 +32,7 @@ public static partial class TerrainPainter
         }
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
-        int standing = Standing(a, tx, ty);
+        int standing = Standing(a, tx, ty), thick = Thick(open);
         Span<int> heads = stackalloc int[TS];
         for (int lx = 0; lx < TS; lx++) heads[lx] = faced ? BandHigh + SlateLook.HeadAt(x0 + lx, ty) : TS;
         for (int lx = 0; lx < TS; lx++)
@@ -41,9 +41,7 @@ public static partial class TerrainPainter
                 Piece plate = slatePlates.At((x0 + lx) & 511, (y0 + v) & 511);
                 double inside = InRock(standing, lx, v);
                 if (inside <= 0 || inside <= 1.5 * Piece.Number(plate.Own, 13)) continue; // clear: what is behind shows; and each plate ends where it broke
-                int lit = SeenOf(edges, lx, v, x0 + lx, y0 + v, out bool over), at = v * stride + lx;
-                over |= v >= BandHigh;
-                if (over) form[at] = Relief.FlatFront;
+                int lit = SeenOf(edges, thick, lx, v, x0 + lx, y0 + v, out bool over), at = v * stride + lx;
                 if (lit <= 0) cell[at] = Darkening(-lit, wall, dark);
                 else SlateTop(look, plate, lx, v, edges, faced, standing, faced && v == heads[lx] - 1, over, out cell[at], out form[at]);
             }
@@ -116,7 +114,7 @@ public static partial class TerrainPainter
         if (!Rock(lx - 1, v)) east -= 0.35;
         if (!Rock(lx + 1, v)) (t, east) = (t - 0.3, east + 0.35);
         colour = look.Tone(SlateLook.StoneOf(Piece.Number(plate.Own, 5)), t);
-        form = Relief.Drawn(east, south, 1, 1, over);
+        form = Relief.Drawn(east, south, 1, 1, false);
     }
 
     // One pixel's breadth of the front, from its head, so far under Look.FrontRise over the tile's own line, to its foot.

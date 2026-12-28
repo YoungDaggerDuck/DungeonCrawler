@@ -28,6 +28,7 @@ public static partial class TerrainPainter
     // The rows of a wall's top that show and are not painted yet: the whole square, or what is seen of it over a front.
     static void WornTop(in Around a, int tx, int ty, ushort own, bool faced, Span<uint> cell, Span<uint> form, int stride)
     {
+        bool thin = faced && !a.IsWall(tx, ty - 1);
         int rows = faced ? BandHigh : TS;
         uint dark = Pack(Palette.Void);
         NearOpen(a, tx, ty, out int open, out int faces);
@@ -41,6 +42,8 @@ public static partial class TerrainPainter
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
         WallLook ownLook = TerrainLooks.Wall(own);
+        int thick = Thick(open);
+        RockCorner ends = RockCorner.Of(a, tx, ty);
 
         int x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         for (int v = 0; v < rows; v++)
@@ -51,40 +54,92 @@ public static partial class TerrainPainter
                 if (cell[at] != 0) continue; // a block of the front that stands up over its line
                 // Clear, past the outline: what is behind shows.
                 int inside = faced ? (opens & North) != 0 ? ShoulderDepth(lx, v, opens) : Depth(lx, v, opens, CornerRadius) : Depth(lx, v, opens, CornerRadius);
-                if (inside != Deep && inside <= Wobble.Sway(wx, wy)) continue;
-
                 int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
                 float into = far / 8f, length = MathF.Sqrt(towardX * towardX + towardY * towardY) + 0.001f, ex = towardX / length, ey = towardY / length;
                 bool sideways = Math.Abs(ex) > Math.Abs(ey);
                 int along = sideways ? wy : wx, side = sideways ? ex > 0 ? 1 : 2 : ey > 0 ? 3 : 4;
                 int stretch = StretchAt(along, side, out float middle, out float toNext);
+                // One slab here and there lies a pixel farther back than the next: so an edge is of stones, and no line. And grass ends in blades.
+                int back = thin && v < BandHigh - 1 ? (int)(8 * Math.Max(TopBack(ends, ty, wx + 0.5f) - v + inside / 8f, 0)) : side == 3 ? Wobble.Sway(wx, wy) : ownLook.Cover is { Teeth: > 0 } ? (int)(8 * (2.4f - Blade(along, side + 5 * (sideways ? tx : ty)))) : Wobble.Sway(wx, wy) + (Of(stretch, side, 919) < 0.42f ? 8 : 0);
+                if (inside != Deep && inside <= back) continue;
                 float broad = SeenAt(stretch, side, toNext, wx, wy);
-                if (into > broad)
+                if (into > broad && DarkBy(thick, lx, v) is > 0 and var deep)
                 {
-                    cell[at] = Darkening((int)((into - broad) * 8), ownLook, dark);
+                    cell[at] = Darkening(Math.Min((int)((into - broad) * 8), deep), ownLook, dark);
                     continue;
                 }
+                // Its brim lies along its outline as that really is.
+                if (side != 3 && back > 0) into = Math.Max(0, into - back / 8f);
 
-                StuffLook stuff = ownLook.Stuff!;
-                Rgba tone = (stuff.Top.Length > 0 ? stuff.Top : stuff.Own)[Math.Clamp((int)(Of(stretch, side, 916) * 3), 0, 2)];
                 (ex, ey) = Eighth(MathF.Atan2(ey, ex));
-                bool overFront = ey > 0.6f;
-                if (ownLook.Cover is { } cover && Patch(cover, wx, wy, overFront, out cell[at], out form[at])) continue;
-                // Its brim falls off toward the side it shows; within that it lies flat, a slab at a time, each a little aslant, with a joint to the next.
-                if (into < 1.3f)
+                TopPixel(ownLook, wx, wy, into, ex, ey, stretch, side, toNext < 0.6f ? 0.62f : into > broad - 1.2f ? 0.86f : 1, out cell[at], out form[at]);
+            }
+        }
+    }
+
+    // A pixel of the top of rock whose front is carved: `into` pixels in from the edge it shows, which lies (ex, ey) from it.
+    static void TopPixel(WallLook look, int wx, int wy, float into, float ex, float ey, int stretch, int side, float worn, out uint colour, out uint form)
+    {
+        StuffLook stuff = look.Stuff!;
+        Rgba tone = (stuff.Top.Length > 0 ? stuff.Top : stuff.Own)[Math.Clamp((int)(Of(stretch, side, 916) * 3), 0, 2)];
+        const bool overFront = false; // (a top takes the light of tops: LightField.LightTops)
+        if (look.Cover is { } cover && Patch(cover, wx, wy, overFront, into, ex, out colour, out form)) return;
+        // Its brim falls off toward the side it shows; within that it lies flat, a slab at a time, each a little aslant, with a joint to the next.
+        // (On its far side, which nobody sees fall off, it is only a shade darker: or there were a black line along it wherever the light is before the wall.)
+        if (into < 1.3f && ey < -0.6f && stuff.Rim.Length == 0)
+        {
+            (colour, form) = (Pack(Worn(tone, 0.80f)), Relief.Drawn(0.3f * ex, -0.12f, front: false));
+            return;
+        }
+        if (into < 1.3f)
+        {
+            float n = MathF.Sqrt(1.9f * 1.9f + 1);
+            uint hewn = Relief.Hewn(ex * 1.9f / n, ey * 1.9f / n, 1 / n, 1.12f, 1, overFront);
+            if (stuff.Rim.Length > 0) Ramped(stuff.Rim, hewn, 0.34f, -1.7f, overFront, out colour, out form);
+            else (colour, form) = (Pack(Raw(tone)), hewn);
+            return;
+        }
+        colour = Pack(Worn(tone, worn));
+        form = Relief.Drawn(Of(stretch, side, 913, -TopTurns, TopTurns), Of(stretch, side, 914, -TopTurns, TopTurns), 1, 1, overFront);
+    }
+
+    // Where a front ends at the side of a wall that comes toward us, that wall's top hangs over it a little, a slab more and the next less, or the blades of its grass (TerrainPainter.Corners.cs). `cell` and `form` begin at the front's first row.
+    static void TopBeside(in Around a, int tx, int ty, Span<uint> cell, Span<uint> form, int stride)
+    {
+        for (int way = -1; way <= 1; way += 2)
+        {
+            ushort wall = a.Wall(tx + way, ty);
+            if (wall is Tiles.None or Unknown || a.IsFaced(tx + way, ty) || TerrainLooks.Wall(wall) is not { Stuff: not null } look) continue;
+            bool grass = look.Cover is { Teeth: > 0 };
+            for (int v = 0; v < FrontHigh; v++)
+            {
+                int wy = ty * TS - Look.FrontRise + v, line = 7 * ty + 2 * tx + (way < 0 ? 0 : 1);
+                float over = grass ? Blade(wy, 3 * tx + way) : Broken(v, line, 0x71A9, 4.5f, 2.8f) - 0.3f;
+                for (int d = 0; d < over; d++)
                 {
-                    float n = MathF.Sqrt(1.9f * 1.9f + 1);
-                    uint hewn = Relief.Hewn(ex * 1.9f / n, ey * 1.9f / n, 1 / n, 1.12f, 1, overFront);
-                    if (stuff.Rim.Length > 0) Ramped(stuff.Rim, hewn, 0.34f, -1.7f, overFront, out cell[at], out form[at]);
-                    else (cell[at], form[at]) = (Pack(Raw(tone)), hewn);
+                    int lx = way < 0 ? d : TS - 1 - d, at = v * stride + lx;
+                    int stretch = StretchAt(wy, way < 0 ? 1 : 2, out _, out _);
+                    TopPixel(look, tx * TS + lx, wy, over - d - 0.5f, -way, 0, stretch, way < 0 ? 1 : 2, 1, out cell[at], out form[at]);
                 }
-                else
+                // What it hangs over lies in its shade.
+                int beside = (int)MathF.Ceiling(over);
+                for (int d = beside; d < beside + 2; d++)
                 {
-                    cell[at] = Pack(Worn(tone, toNext < 0.6f ? 0.62f : into > broad - 1.2f ? 0.86f : 1));
-                    form[at] = Relief.Drawn(Of(stretch, side, 913, -TopTurns, TopTurns), Of(stretch, side, 914, -TopTurns, TopTurns), 1, 1, overFront);
+                    int at = v * stride + (way < 0 ? d : TS - 1 - d);
+                    if (cell[at] != 0) cell[at] = Pack(Dimmed(Rgba.Unpack(cell[at]), d == beside ? 0.72f : 0.88f));
                 }
             }
         }
+    }
+
+    static Rgba Dimmed(Rgba c, float light) => new((byte)(c.R * light + 0.5f), (byte)(c.G * light + 0.5f), (byte)(c.B * light + 0.5f));
+
+    // How far a blade of grass at the side of a top reaches over its edge at a row, in pixels: blades two or three rows high, each longest at its first.
+    static float Blade(int wy, int line)
+    {
+        int k = Num.FloorDiv(wy, 3), row = wy - 3 * k;
+        float longest = Of(k, line, 0x71B1, 0.6f, 3.4f);
+        return Math.Max(0, row == 0 ? longest : row == 1 ? longest - 0.6f : longest - 1.9f);
     }
 
     // How far in a slab is seen, in pixels.

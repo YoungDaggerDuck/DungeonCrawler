@@ -210,6 +210,32 @@ public static partial class TerrainPainter
         return best < FarRoot.Length ? FarRoot[best] : FarAway;
     }
 
+    // Which corners of the nine tiles about a wall's own lie in rock on all four sides, bit 4 · (j + 1) + i + 1 for the corner at the north-west of the tile i east and j south, from the bits NearOpen gives.
+    static int Thick(int open)
+    {
+        int thick = 0;
+        for (int j = -1; j <= 2; j++)
+            for (int i = -1; i <= 2; i++)
+                if (!Has(open, i - 1, j - 1) && !Has(open, i, j - 1) && !Has(open, i - 1, j) && !Has(open, i, j)) thick |= 1 << (4 * (j + 1) + i + 1);
+        return thick;
+    }
+
+    // How far into the dark a pixel of a top may lie at the most, in eighths of a pixel; under 0 where it may not. The black ridge is on every rock of two blocks by three and more (the owner, 28 December 2026: "still want to keep the black
+    // ridge on top"). A smaller one has none, a single block, a wall one block broad, four that stand together: their top is seen whole, or it is a trough and no top ("some of these solo nubbins now dont have a real top").
+    // So what counts are the corners of the wall's own tile that lie in rock on all sides, and have another such corner beside them.
+    static int DarkBy(int thick, int lx, int v)
+    {
+        float best = float.MaxValue, x = lx + 0.5f, y = v + 0.5f;
+        for (int k = 0; k < 4 && thick != 0; k++)
+        {
+            int i = 1 + (k & 1), j = 1 + (k >> 1), at = 4 * j + i;
+            if ((thick >> at & 1) == 0 || (thick & (1 << at - 1 | 1 << at + 1 | 1 << at - 4 | 1 << at + 4)) == 0) continue;
+            float dx = x - (i - 1) * TS, dy = y - (j - 1) * TS;
+            best = Math.Min(best, dx * dx + dy * dy);
+        }
+        return best > 15 * 15 ? -FarAway : (int)(8 * (15 - MathF.Sqrt(best))) + 1;
+    }
+
     // Square roots for Far: of a distance squared in half pixels, the distance in eighths.
     static readonly short[] FarRoot = MakeFarRoots();
 

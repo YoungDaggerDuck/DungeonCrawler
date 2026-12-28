@@ -190,6 +190,53 @@ public sealed partial class LightField
         }
         IntoRock();
         if (anyBuilt) LightBuilt();
+        LightTops();
+    }
+
+    // The light on the tops of rock, for each point of its tiles: red, green, blue, and the way it comes from.
+    readonly float[][] tops = [[], [], [], [], []];
+
+    // How much of a floor's light is lost on a top for each point it is away.
+    const float TopLoses = 0.012f;
+
+    // One rule for every rock (the owner, 28 December 2026: "Can we make sure they also play into the same principles as other walls? And same lighting etc.? We want a coherent game!"): a top is the lightest there is of a rock, for it takes the light of the
+    // brightest floor beside it, up to two tiles off, whichever side that is on. (What lies before its front is that front's own light: ReliefLight.cs takes the brighter.) So the top of a thin wall is lit though the floor behind it is dark.
+    void LightTops()
+    {
+        int wide = FineWidth, n = wide * FineHeight;
+        float[][] floors = [red, green, blue, east, south];
+        for (int k = 0; k < 5; k++)
+        {
+            if (tops[k].Length < n) tops[k] = new float[red.Length];
+            Array.Copy(floors[k], tops[k], n);
+        }
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                int at = j * Width + i;
+                if (!wall[at] || built[at]) continue;
+                // The nearest open tile to each side, if it is one of two.
+                int west = Open(i - 1, j) ? i * Fine - 1 : Open(i - 2, j) ? (i - 1) * Fine - 1 : -1, eastward = Open(i + 1, j) ? (i + 1) * Fine : Open(i + 2, j) ? (i + 2) * Fine : -1;
+                int north = Open(i, j - 1) ? j * Fine - 1 : Open(i, j - 2) ? (j - 1) * Fine - 1 : -1, southward = Open(i, j + 1) ? (j + 1) * Fine : Open(i, j + 2) ? (j + 2) * Fine : -1;
+                if ((west & eastward & north & southward) == -1) continue;
+                for (int v = 0; v < Fine; v++)
+                    for (int u = 0; u < Fine; u++)
+                    {
+                        int x = i * Fine + u, y = j * Fine + v, p = y * wide + x, best = -1;
+                        float most = Bright(red[p], green[p], blue[p]), share = 1;
+                        void Try(int from, int far)
+                        {
+                            float kept = 1 - TopLoses * far, light = Bright(red[from], green[from], blue[from]) * kept;
+                            if (light > most) (most, best, share) = (light, from, kept);
+                        }
+                        if (west >= 0) Try(y * wide + west, x - west);
+                        if (eastward >= 0) Try(y * wide + eastward, eastward - x);
+                        if (north >= 0) Try(north * wide + x, y - north);
+                        if (southward >= 0) Try(southward * wide + x, southward - y);
+                        if (best < 0) continue;
+                        (tops[0][p], tops[1][p], tops[2][p], tops[3][p], tops[4][p]) = (red[best] * share, green[best] * share, blue[best] * share, east[best], south[best]);
+                    }
+            }
     }
 
     // Whether any of four tiles has a number that is not 0 in a row of so many numbers a tile.
@@ -349,7 +396,7 @@ public sealed partial class LightField
         return true;
     }
 
-    /// <summary>The light over a tile's sixteen pixels at one row of the ground, `y` counted in art pixels, as it is carried into rock: for the top of a wall.</summary>
+    /// <summary>The light on the top of a wall, over its tile's sixteen pixels at one row of it, `y` counted in art pixels (LightTops).</summary>
     internal void TopRow(int tx, int y, Span<float> to)
     {
         float down = Math.Clamp((y + 0.5f) / LightStamp.FineStep - 0.5f - Y0 * Fine, 0, FineHeight - 1);
@@ -361,11 +408,11 @@ public sealed partial class LightField
             int a = (int)at, b = Math.Min(a + 1, FineWidth - 1);
             float t = at - a, w00 = (1 - t) * (1 - v), w10 = t * (1 - v), w01 = (1 - t) * v, w11 = t * v;
             int p = upper * FineWidth + a, q = upper * FineWidth + b, r = lower * FineWidth + a, s = lower * FineWidth + b;
-            to[lx] = red[p] * w00 + red[q] * w10 + red[r] * w01 + red[s] * w11;
-            to[World.TS + lx] = green[p] * w00 + green[q] * w10 + green[r] * w01 + green[s] * w11;
-            to[2 * World.TS + lx] = blue[p] * w00 + blue[q] * w10 + blue[r] * w01 + blue[s] * w11;
-            to[3 * World.TS + lx] = east[p] * w00 + east[q] * w10 + east[r] * w01 + east[s] * w11;
-            to[4 * World.TS + lx] = south[p] * w00 + south[q] * w10 + south[r] * w01 + south[s] * w11;
+            for (int k = 0; k < 5; k++)
+            {
+                float[] of = tops[k];
+                to[k * World.TS + lx] = of[p] * w00 + of[q] * w10 + of[r] * w01 + of[s] * w11;
+            }
         }
     }
 
@@ -377,23 +424,21 @@ public sealed partial class LightField
     {
         int i = Num.FloorToInt(tileX) - X0, j = Num.FloorToInt(tileY) - Y0, below = Num.FloorToInt(tileY + Up) - Y0;
         if (i < 0 || j < 0 || i >= Width || j >= Height) return Rgba.Black;
-        if (Faced(i, j)) return FootOf(tileX, j + 1);
+        if (Faced(i, j)) return OnFront(tileX, j);
         if (below >= Height || !wall[below * Width + i]) return FloorAt(tileX, tileY);
-        return Faced(i, below) && !built[below * Width + i] ? FootOf(tileX, below + 1) : FloorAt(tileX, tileY + Up);
+        return Faced(i, below) && !built[below * Width + i] ? OnFront(tileX, below) : FloorAt(tileX, tileY + Up);
+    }
+
+    // The light on the front of the wall in a row of the field, at a place along it.
+    Rgba OnFront(double tileX, int row)
+    {
+        Span<float> all = stackalloc float[5 * World.TS];
+        int tx = Num.FloorToInt(tileX), lx = Math.Clamp((int)((tileX - tx) * World.TS), 0, World.TS - 1);
+        return Foot(tx, row + Y0, all) ? Colour(all[lx], all[World.TS + lx], all[2 * World.TS + lx]) : Rgba.Black;
     }
 
     // How far up the screen from its place on the ground a wall's top is drawn, in tiles.
     const double Up = Look.TopRise / (double)World.TS;
-
-    /// <summary>How far under a front's foot its light is taken from, in tiles: between the first two rows of points of the floor before it.</summary>
-    public const double AtFoot = 4.0 / World.TS;
-
-    // The light at the foot of a front whose floor begins with row `row` of the field; from the floor of its own tile alone.
-    Rgba FootOf(double tileX, int row)
-    {
-        double least = Math.Floor(tileX) + 0.5 / Fine;
-        return FloorAt(Math.Clamp(tileX, least, least + 1 - 1.0 / Fine), row + Y0 + AtFoot);
-    }
 
     /// <summary>How much of a cave a wall's place is, from 0 to 1: that of the floor its front stands on, or of the points about its middle.</summary>
     internal float CaveAt(int tx, int ty)

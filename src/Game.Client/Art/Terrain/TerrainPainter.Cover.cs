@@ -82,7 +82,7 @@ public static partial class TerrainPainter
         if (down < over) return false;
         if (down > low)
         {
-            shade = down < low + 1;
+            shade = down < low + (k.Teeth > 0 ? 2 : 1);
             return false;
         }
         // Round: where it turns back over the edge a little darker, then its light side, then down into its own shade.
@@ -91,11 +91,17 @@ public static partial class TerrainPainter
         south = deep < 2.6f ? t < 0.6f ? -1 : 0 : down - over < 0.8f && deep > 4.5f ? -0.45f : t < 0.22f ? -1.05f : -1.15f + 2 * (t - 0.22f);
         if (deep >= 2.6f && low - down < 1) south = 0.95f;
         tone = Of(which, line, 3307);
+        if (k.Teeth > 0)
+        {
+            // Grass: light where it bends over the edge, and from there each blade goes its own way down into the shade.
+            south = t < 0.20f ? -1.05f : -0.85f + 1.75f * (t - 0.20f) / 0.80f;
+            tone = 0.5f * tone + 1.7f * Of(x, line, 3308) - 0.6f;
+        }
         return true;
     }
 
     // Whether the top of a wall has some at a place, and what that looks like: cushions side by side, each light on the side that looks up and to the left, dark where it dips to the next.
-    static bool Patch(CoverLook k, int wx, int wy, bool front, out uint colour, out uint form)
+    static bool Patch(CoverLook k, int wx, int wy, bool front, float into, float ex, out uint colour, out uint form)
     {
         const float wide = 5.5f, high = 3.6f;
         (colour, form) = (0, 0);
@@ -109,6 +115,8 @@ public static partial class TerrainPainter
                 if (d < best) (best, east, south, tone) = (d, 0.9f * u, v - 0.1f, Of(i, j, 3342));
             }
         float n = MathF.Sqrt(east * east + south * south + 1), light = (0.35f - 0.42f * east - 0.55f * south) / n;
+        // The tips of its blades, over the side of the wall: dark where they hang away from the light.
+        if (k.Teeth > 0 && into < 1.6f && !front) light += ex > 0.6f ? -0.85f : ex < -0.6f ? 0.35f : 0;
         colour = Pack(k.Tones[Math.Clamp((int)MathF.Floor(1.75f + 1.5f * light + k.Vary * (tone - 0.5f)), 0, k.Tones.Length - 1)]);
         form = Relief.Drawn(0.5f * east / n, 0.5f * south / n, 1, 1, front, steps: true);
         return true;

@@ -99,10 +99,8 @@ public static partial class TerrainPainter
         for (int v = 0; v < rows; v++)
             for (int lx = 0; lx < BlockWidth; lx++)
             {
-                int at = v * stride + lx, far = Far(2 * lx + 1, 2 * (v - Look.TopRise) + 1, edges, out int towardX, out int towardY);
+                int at = v * stride + lx, far = Far(2 * lx + 1, 2 * (v - Look.TopRise) + 1, edges, out _, out _);
                 if (cell[at] == 0) cell[at] = far <= ColumnsOutline ? 0 : far < ColumnsDark ? Pack(Palette.Gloom[^1]) : dark;
-                // A head over a front takes the light at that front's foot.
-                if (v < BandHigh + 4 && towardY > 0 && towardY >= Math.Abs(towardX)) form[at] |= Relief.FrontBit;
             }
     }
 
@@ -208,7 +206,7 @@ public static partial class TerrainPainter
                 cell[at] = Shown(Pack(green
                     ? ToneOf(look.Moss, 2.6f + 0.9f * its + (p.Edge > 0 ? 1.2f : p.Edge < 0 ? -1.1f : 0) + 3.2f * (Mottle(x + p.X, y - up + p.Y) - 0.5f), 6)
                     : ToneOf(look.Stone, body + (brim ? 1.5f : p.Edge > 0 ? 0.9f : p.Edge < 0 ? -0.7f : 0), 7)));
-                form[at] = Relief.Drawn(p.X < -2 ? -0.22 : p.X > 2 ? 0.22 : 0, brim ? 0.18 : p.Y < -2 ? -0.18 : 0, front: front);
+                form[at] = Relief.Drawn(p.X < -2 ? -0.22 : p.X > 2 ? 0.22 : 0, brim ? 0.18 : p.Y < -2 ? -0.18 : 0, front: false);
             }
             if (!glow.IsEmpty) glow[at] = 0;
         }

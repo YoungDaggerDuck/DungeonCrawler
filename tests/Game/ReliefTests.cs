@@ -130,6 +130,95 @@ public static class ReliefTests
         }
     }
 
+    // Rock that stands alone, in pairs, in thin walls and in crosses, on its own floor, with torches on every side of it: each piece has a top one can see (TerrainPainter.Thin.cs).
+    static readonly string[] LoneRocks =
+    [
+        "RRRRRRRRRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRRRRRRRRR",
+        "R....................R",
+        "R..R...RR...R....R...R",
+        "R...........R...RR...R",
+        "R....t.....t....t....R",
+        "R..R....RRRR....R....R",
+        "R...............RR...R",
+        "R..RR.....R..........R",
+        "R..RR....RRR...R..R..R",
+        "R.....t...R..t.......R",
+        "R....................R",
+        "RRRRRRRRRRRRRRRRRRRRRR",
+    ];
+
+    [GpuTest]
+    public static void EveryLoneRockByTorchlight(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        string[]? wanted = Environment.GetEnvironmentVariable("SANDBOX_ROCKS")?.Split(',');
+        for (int k = 0; k < Rocks.Length; k++)
+        {
+            if (wanted != null && !wanted.Contains(Rocks[k].Name)) continue;
+            World world = new TextMap([.. LoneRocks.Select(r => new string(',', r.Length))]).ToWorld();
+            for (int y = 0; y < LoneRocks.Length; y++)
+                for (int x = 0; x < LoneRocks[y].Length; x++)
+                {
+                    world.SetTile(TileLayer.Ground, x, y, Rocks[k].Floor);
+                    if (LoneRocks[y][x] == 'R') world.SetTile(TileLayer.Wall, x, y, Rocks[k].Rock);
+                    if (LoneRocks[y][x] == 't') world.SetTile(TileLayer.Object, x, y, Tiles.Torch);
+                }
+            int wide = LoneRocks[0].Length * TS, high = LoneRocks.Length * TS;
+            using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+            using var drawn = new WorldRenderer(world, renderer, art);
+            renderer.Begin(canvas);
+            drawn.Draw(new View(wide, high, 1, 0, 0), 3.4, []);
+            renderer.End();
+            PixelCanvas shown = canvas.Read();
+            Repo.SaveShot($"walls/lone-{Rocks[k].Name}.png", shown);
+            TopsAreLightest(world, shown, Rocks[k].Name);
+        }
+    }
+
+    // Of every wall in the room that has a front: how light its top is on the screen, its front, and the floor beside it. Which of its pixels are top and which front its relief says.
+    static void TopsAreLightest(World world, PixelCanvas shown, string name)
+    {
+        static double Bright(Rgba c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
+        var walls = new PixelCanvas(TS, TerrainPainter.BlockHeight);
+        var relief = new ReliefCanvas(TS, TerrainPainter.BlockHeight);
+        double tops = 0, fronts = 0, floors = 0, worst = 99, worstFloor = 99;
+        int many = 0;
+        var low = new List<string>();
+        for (int ty = 2; ty < LoneRocks.Length - 1; ty++)
+            for (int tx = 1; tx < LoneRocks[0].Length - 1; tx++)
+            {
+                if (!TerrainPainter.IsFaced(world, tx, ty)) continue;
+                TerrainPainter.PaintWalls(world, walls, tx, ty, tx, ty, tx, ty, null, relief);
+                double top = 0, front = 0, floor = 0;
+                int t = 0, f = 0, g = 0;
+                for (int v = 0; v < TerrainPainter.BlockHeight; v++)
+                    for (int x = 0; x < TS; x++)
+                    {
+                        Rgba c = walls.GetPixel(x, v);
+                        if (c.A == 0 || c.R + c.G + c.B < 60) continue;
+                        double light = Bright(shown.GetPixel(tx * TS + x, ty * TS - Look.TopRise + v));
+                        if ((relief.Cells[v * TS + x] & Relief.FrontBit) != 0) (front, f) = (front + light, f + 1);
+                        else (top, t) = (top + light, t + 1);
+                    }
+                // The floor to either side of it and before it, wherever that is lightest.
+                foreach ((int dx, int dy) in new[] { (-1, 0), (1, 0), (0, 1), (0, -1) })
+                {
+                    if (world.IsWall(tx + dx, ty + dy) || world.GetTile(TileLayer.Object, tx + dx, ty + dy) != Tiles.None) continue;
+                    double sum = 0;
+                    for (int y = 4; y < 12; y++)
+                        for (int x = 4; x < 12; x++) sum += Bright(shown.GetPixel((tx + dx) * TS + x, (ty + dy) * TS + y));
+                    (floor, g) = (Math.Max(floor, sum / 64), 1);
+                }
+                if (t < 20 || f < 40 || g == 0 || floor < 30) continue;
+                (top, front) = (top / t, front / f);
+                (tops, fronts, floors, many) = (tops + top, fronts + front, floors + floor, many + 1);
+                (worst, worstFloor) = (Math.Min(worst, top / front), Math.Min(worstFloor, floor / top));
+                if (top / front < 1.15) low.Add($"({tx},{ty}) {top / front:0.00}");
+            }
+        Console.WriteLine($"    {name}: of the floor's light a top has {tops / floors:0.00}, a front {fronts / floors:0.00}; the least by which a top is lighter than its front {worst:0.00}, the floor than a top {worstFloor:0.00} ({many} walls); hardly lighter: {string.Join(' ', low)}");
+    }
+
     // What stands in a cave about one torch, by its light: each lit on the side the torch is on, its shade thrown the other way (WorldRenderer.Sides.cs).
     [GpuTest]
     public static void WhatStandsByTorchlight(Renderer2D renderer)

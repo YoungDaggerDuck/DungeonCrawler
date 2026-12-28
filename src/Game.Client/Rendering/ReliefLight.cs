@@ -62,6 +62,7 @@ public sealed class ReliefLight
                     {
                         int at = (j * TerrainPainter.BlockHeight + v) * stride + i * TerrainPainter.BlockWidth;
                         light?.TopRow(tx, ty * TS + v, row);
+                        if (front) Brighter(row, foot);
                         Light(cells.Slice(at, TS), colours.Slice(at, TS), light == null ? [] : front ? foot : row, row, cave, lit);
                         lit[from..to].CopyTo(into[((y0 + v) * wide + x0 + from)..]);
                     }
@@ -69,6 +70,14 @@ public sealed class ReliefLight
             }
         }
         return picture;
+    }
+
+    // A top over a front is at the least as light as that front.
+    static void Brighter(float[] row, float[] foot)
+    {
+        for (int lx = 0; lx < TS; lx++)
+            if (foot[lx] + foot[TS + lx] + foot[2 * TS + lx] > row[lx] + row[TS + lx] + row[2 * TS + lx])
+                for (int k = 0; k < 5; k++) row[k * TS + lx] = foot[k * TS + lx];
     }
 
     /// <summary>

@@ -110,7 +110,8 @@ public static class Relief
     {
         if ((cell & HewnBit) == 0 && (cell & 0x1FFFFFFF) >> 21 == 0xFF || packed == 0) return packed; // (nothing takes from it)
         (float r, float g, float b) = (cell & HewnBit) != 0 ? On(cell, 1, 1, 1, PlainEast, PlainSouth) : On(cell & ~0x1FFFFFu, 1, 1, 1, 0, 0);
-        static uint Of(uint v, float k) => (uint)Math.Clamp((int)(v * k + 0.5f), 0, 255);
+        // (By a share of 255, as the renderer lays it: so both show the same.)
+        static uint Of(uint v, float k) => Rgba.Mul255(v, (uint)Math.Clamp((int)(k * 255 + 0.5f), 0, 255));
         return Of(packed & 255, r) | Of(packed >> 8 & 255, g) << 8 | Of(packed >> 16 & 255, b) << 16 | packed & 0xFF000000;
     }
 }

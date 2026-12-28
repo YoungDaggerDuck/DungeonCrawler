@@ -86,10 +86,11 @@ public static partial class TerrainPainter
             return;
         }
         // Rock that is one, and slate: each piece ends where it ends, and a corner is off.
+        var corner = RockCorner.Of(a, tx, ty);
         for (int lx = 0; lx < TS; lx++)
         {
-            int end = Math.Min(a.IsWall(tx - 1, ty) ? TS : lx, a.IsWall(tx + 1, ty) ? TS : TS - 1 - lx);
-            foot[lx] = PieceFoot(look, first + lx, ty) - (end < 1 ? 2 : end < 2 || look.Rock != null ? 1 : 0); // (rock that is one stands back a pixel all along: RockParts)
+            float from = corner.From(first + lx + 0.5f, out int side);
+            foot[lx] = PieceFoot(look, first + lx, ty) - (look.Rock != null ? (int)MathF.Round(corner.Up(from, side)) : from < 1 ? 2 : from < 2 ? 1 : 0);
         }
     }
 

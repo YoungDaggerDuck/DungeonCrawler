@@ -31,7 +31,7 @@ public sealed record CoverLook
     /// <summary>How ragged it hangs: blades of grass.</summary>
     public float Teeth { get; init; }
 
-    static readonly Rgba[] turf = Palette.Row("#2c5a24 #467c28 #6ba12c #96c234 #c2dd4c");
+    static readonly Rgba[] turf = Palette.Row("#2b5c31 #3f7d39 #5a9b43 #7cb94e #a6d862");
 
     public static readonly CoverLook Moss = new()
     {

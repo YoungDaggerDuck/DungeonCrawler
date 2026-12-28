@@ -157,10 +157,11 @@ public static partial class TerrainPainter
         if (m.Brim > 0) top += m.Brim * Waver(px / 3.2f, row * 5.0f, 2091) + (px - from < 2 || to - px < 2 ? 0.6f : 0);
         float end = Math.Min(endWest ? px - run.West : 99, endEast ? run.East - px : 99);
         if (end < 2.5f) top += (2.5f - end) * 0.9f;
+        if (c.Thin) top = Math.Max(top, 0.2f * top + 0.4f); // (or what little is seen of its top were hidden)
         float tone = Of(i, row, 876);
         if (pv < top)
         {
-            float cap = m.Cap + Of(i, row, 873, -0.9f, 0.9f) + 0.8f * Waver(px / 3.5f, row * 2.0f, 874);
+            float cap = c.Thin ? 1 : m.Cap + Of(i, row, 873, -0.9f, 0.9f) + 0.8f * Waver(px / 3.5f, row * 2.0f, 874);
             if (pv < top - cap) return;
             c.Set(at, px - left < 0.7f && !endWest ? GroovePart : CapPart, m.Out.From, Of(i, row, 877, -0.10f, 0.10f), -3.2f, tone);
             return;

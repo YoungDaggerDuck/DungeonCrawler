@@ -25,8 +25,11 @@ public static partial class TerrainPainter
     // And what more there is to say of one: that it lies in the shade of something, or is where the stone is palest.
     const byte Shady = 1, Pale = 2;
 
-    readonly ref struct Carving(Span<float> numbers, Span<byte> bytes)
+    readonly ref struct Carving(Span<float> numbers, Span<byte> bytes, bool thin)
     {
+        /// <summary>True for rock one block deep: what is seen of its top is all there is of it.</summary>
+        public readonly bool Thin = thin;
+
         /// <summary>For every pixel: how far it stands out, how steeply it falls east and south, how light its stuff is; what it is of; and what more there is to say of it.</summary>
         public readonly Span<float> Out = numbers[..CarveCells], East = numbers.Slice(CarveCells, CarveCells), South = numbers.Slice(2 * CarveCells, CarveCells), Tone = numbers.Slice(3 * CarveCells, CarveCells);
         public readonly Span<byte> Part = bytes[..CarveCells], Mark = bytes.Slice(CarveCells, CarveCells);
@@ -73,13 +76,14 @@ public static partial class TerrainPainter
     {
         Span<float> numbers = stackalloc float[4 * CarveCells];
         Span<byte> parts = stackalloc byte[2 * CarveCells];
-        var carved = new Carving(numbers, parts);
+        var carved = new Carving(numbers, parts, !a.IsWall(tx, ty - 1));
         parts.Clear();
         if (look.Mass is { } mass) CarveMass(a, tx, ty, mass, carved);
         else if (look.Drips is { } drips) CarveDrips(a, tx, ty, drips, carved);
         else CarveCobbles(a, tx, ty, look.Cobbles!, carved);
         if (look.Cover is { } cover) Cover(cover, tx, ty, carved);
         ColourFront(a, tx, ty, own, carved, cell, form, stride);
+        TopBeside(a, tx, ty, cell[(BandHigh * stride)..], form[(BandHigh * stride)..], stride);
         if (Tiles.IsOre(own)) OreInFront(tx, ty, own, look, carved, cell, form, stride);
         if (a.Ground(tx, ty + 1) is var before && before is not (Tiles.None or Unknown) && TerrainLooks.Ground(before).Skirt is { } blades) Skirt(blades, tx, ty, carved, cell, form, stride);
     }

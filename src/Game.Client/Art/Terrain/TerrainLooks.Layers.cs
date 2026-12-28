@@ -76,8 +76,8 @@ public static partial class TerrainLooks
             Rows = [Row("#2c1912 #472a1a #65401f #86592f #a4733f #c08f55 #d8ac70 #ecca93 #f9e6bd"), Row("#30241a #4d3a28 #6c5438 #8d724c #aa8f63 #c5ac7d #dcc799 #eedebb #fbf2da"), Row("#2e1613 #4a241b #6a3524 #8b4a30 #a96140 #c47c56 #da9b73 #ecbd98 #f9debf")],
         }));
 
-        yield return (Tiles.WhiteMarbleWall, MarbleWall(0x9331, "#2b2942 #45435f #66647f #8987a0 #aba9bd #c9c6d4 #dedbe4 #f0eef2 #ffffff", "#302a43 #4b435e #6c637d #90879d #b1a9b9 #cdc6cf #e1dce1 #f2efef #ffffff", 5.80, 4.62));
-        yield return (Tiles.RoseMarbleWall, MarbleWall(0x9332, "#351a36 #562e4c #7d4a65 #a46d80 #c5939c #dcb3b5 #ecccc9 #f8e4dd #ffffff", "#3a1b32 #5e3245 #87505c #ae7577 #cd9b94 #e2baae #f0d2c4 #fae8db #ffffff", 5.72, 4.50));
+        yield return (Tiles.WhiteMarbleWall, MarbleWall(0x9331, "#2b2942 #45435f #66647f #8987a0 #aba9bd #c9c6d4 #dedbe4 #f0eef2 #ffffff", "#302a43 #4b435e #6c637d #90879d #b1a9b9 #cdc6cf #e1dce1 #f2efef #ffffff", 5.10, 3.70));
+        yield return (Tiles.RoseMarbleWall, MarbleWall(0x9332, "#351a36 #562e4c #7d4a65 #a46d80 #c5939c #dcb3b5 #ecccc9 #f8e4dd #ffffff", "#3a1b32 #5e3245 #87505c #ae7577 #cd9b94 #e2baae #f0d2c4 #fae8db #ffffff", 5.05, 3.70));
         yield return (Tiles.NavyMarbleWall, MarbleWall(0x9333, "#0d0d1c #181931 #252748 #343a62 #495483 #6573a4 #8f9cc6 #c3cce8 #f4f6fd", "#100d1d #1c1733 #2c254b #403761 #585080 #7770a3 #9e9ac6 #cbc9e6 #f6f4fc", 3.30, 2.25, lightVeins: true));
     }
 
