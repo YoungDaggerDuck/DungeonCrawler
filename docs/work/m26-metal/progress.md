@@ -32,3 +32,29 @@ What came of it (all in the game's own painter, so for all plain rock; slate, de
 - **The anvil**: bronze and cut wood had one hue, so they ran together, and it looked like a bird's head. Now duller, paler wood under it, a flat face whose edges catch the light, a horn a little lower than the face, a narrow neck, feet that show.
 - Learnt: a thing small enough to stand on one tile is read by its flat surfaces: one tone to each, and light along the edges.
 
+## 28 December 2026, 18:34 to 19:20: walls with depth, and light that knows which way a pixel faces
+
+The owner, in order:
+
+- 18:34 (our block with its top left corner circled, and a picture of another game): "This corner blends too much into ground ruining depth perception. Lets make sure that cant happen. / Think nubbins also blend too much into grounbd? / Also, let's make the rock wall a tad more 3D like inspiration image. Also notice, there can easily be rock walls where there is dirt ground.. And rock ores with copper nubbims etc. I think this creates much more variation! / I do, also think we can still make it easier to see and understand depth and height perception of orus walls. Please see reference image! Not sure if it is lighting, shading, etc. Please analyze, evaluate, research, and iterate and show me current vs. some new options!"
+- 18:35 (a second picture): "Because the reference doesn't even have those hard outlines and still its easy to see."
+- 18:37 "Maybe for the light, we update the engine entirely? So torches etc. make that dynamic 3d lighting? Maybe blocks etc. are in the engine understood as 3d? Not sure, let's analyze what makes sense!!"
+- 18:39 "some of our walls still look at bit flat compared to reference - especially the rocks and dirt I think I also suggest we generally make walls a tiny bit taller than they are here! And then the area you can see on top slightly smaller"
+- 18:40 "show me before after of overhauled walls! We can revise nad update engine to make the game and blocks more ACTUAL 3D if needed. as long as game still is efficient and optimal etc. Could maybe also helpt with e.g., snow and ashe landing on player etc."
+- 18:44 "Research other engine structured too such as actual 3d but shown i 2.5d etc. ... what is scalable, robust and can also work with other mechanics later! But still keeping it simple and scalable"
+- 19:03 (a picture, the dark ring round the walls circled): "seems like the walls are "radiating" shadows? this doesnt seem like or like the reference? Did you actually consider the 3d option or what happened here?"
+- 19:12, of the film with today's light, the first try and a true 3D light under each other: "both are for sure better than today! I think the art of "first try" is for sure better than real 3D light... There is a world where we go with the "first try" version due to the charm of the style"
+- 19:17, of the first try and the first try's look over true 3D shadows: "What are the benefts of each? Because I like first try the most still"
+
+**Chosen: the first try.** What it is, and what was found on the way:
+
+- Measured on both pictures: a floor is some three times as light as anything on the rock, and a top goes black almost at once; there is no outline. In ours the edge of a top was exactly as light as the floor beside it (108 against 107): that was the corner. So: rock dark, floor light, everywhere; no line drawn round anything.
+- A front 20 pixels high instead of 16, the top above it 4 instead of 8: as high in all as before, so nothing more is hidden behind a wall and nothing else in the game moves.
+- Every pixel of a wall knows which way it faces and how shut in it is; the light of a place has a direction. A stone's tone is set in flat steps by both. (Smooth shading of the same stones looked like a render: he saw that at once.)
+- **Nothing darkens the floor but the light itself**, and a thin line where a wall meets it: a soft shade painted round every wall "radiated".
+- Each rock has a shape of its own: stone broken blocks with ledges, dirt crumbled earth with clods and stones in it, mossy rock boulders with moss over their brim, rimstone dripped folds, basalt sharp and dark.
+- How others do it (read, not copied): flat pictures with a map of which way each pixel faces (most), a world of 3D models seen from a fixed angle (one, whose makers found the modelling the hard part), sprites laid out in 3D. Ours are made by code from shapes, so what they face is known without drawing it again.
+- A true 3D light by the pixel was built and timed too (C#, one core of a slow machine: 0.2 ms a lamp at 640 by 360); kept in mind for single great moments. What was chosen works light out every four pixels and is about the same however many torches there are.
+
+Sent: `17-light-now-and-new.mp4`, `18-today-first-try-real-3d.mp4`, `19-first-try-and-both-together.mp4`, `20-stone-today-and-new.png`, `21-dirt-today-and-new.png`, `22-five-rocks.png`, `23-by-day.png`. The lab they were made in: `tools/mockups/relief/`.
+
