@@ -17,6 +17,7 @@ import grounds as N  # noqa: E402
 import lively as V  # noqa: E402
 import picks as P_  # noqa: E402
 import slatewall as S_  # noqa: E402
+import deepwall as W_  # noqa: E402
 from borderland2 import Land, tinted  # noqa: E402
 from stage_maps import SHELLS  # noqa: E402
 
@@ -101,7 +102,7 @@ class Shells(Land):
 
     def __init__(self):
         Place.__init__(self, self.STAGE); self.name_ = self.STAGE; self.X, self.Y = self.xx.astype(F), self.yy.astype(F); X, Y = self.X, self.Y; g = np.array([list(r) for r in self.map]); self.g = g; self.floor_t = np.isin(g, list("j;")); rock = self.area(self.at_("k%")); self.rock = rock; self.wall = rock | shifted(rock, 0, -8); self.floor = ~self.wall; self.stone[:] = True; self.rays[:] = 0; self.day[:] = 0
-        self.puffs, self.bath, self.stands, self.hot = [], [], [], np.zeros((self.H, self.W), F); self.ty, self.tx = np.mgrid[0:self.th, 0:self.tw]; f = lambda size, q: field(self.tx + 60.0, self.ty + 60.0, size, q).astype(F) - 0.5; self.deep_t = self.ty + 3.0 * f(5.5, 502) * 2 + 1.6 * f(2.4, 503); self.shell_t = np.where(g == "k", 0, np.where(g == "j", 0, 1)) + (self.deep_t > SHELLS[1]) + (self.deep_t > SHELLS[2]) if self.ALL is None else np.full(g.shape, self.ALL); self.shell_t = np.where((self.ALL is None) & (self.ty >= 40) & (self.shell_t == 1), 2, self.shell_t); self.own_, self.items = self.items, []; self.game = self.img.copy()
+        self.puffs, self.bath, self.stands, self.hot = [], [], [], np.zeros((self.H, self.W), F); self.ty, self.tx = np.mgrid[0:self.th, 0:self.tw]; f = lambda size, q: field(self.tx + 60.0, self.ty + 60.0, size, q).astype(F) - 0.5; self.deep_t = self.ty + 3.0 * f(5.5, 502) * 2 + 1.6 * f(2.4, 503); self.shell_t = np.where(g == "k", 0, np.where(g == "j", 0, 1)) + (self.deep_t > SHELLS[1]) + (self.deep_t > SHELLS[2]) if self.ALL is None else np.full(g.shape, self.ALL); self.shell_t = np.where(self.ty >= 40, np.maximum(self.shell_t, 2), self.shell_t) if self.ALL is None else self.shell_t; self.shell_t = np.where(self.ty >= 73, np.maximum(self.shell_t, 3), self.shell_t) if self.ALL is None else self.shell_t; self.own_, self.items = self.items, []; self.game = self.img.copy()
         big = lambda m: np.repeat(np.repeat(m, 16, 0), 16, 1)[:self.H, :self.W]
         # which rock a pixel is of: by its tile; a wall's top is drawn half a tile up, so it asks the tile it belongs to
         S = big(self.shell_t); up = np.vstack([S[8:], S[-8:]]); face = rock & ~shifted(rock, 0, -16); self.face = face; self.shell = np.where(self.floor | face, S, np.where(rock, up, up)); lum = self.game @ np.array([0.30, 0.59, 0.11], F); self.lum = lum
@@ -126,9 +127,32 @@ class Shells(Land):
         X, Y = self.X, self.Y; lum = self.lum; a = np.percentile(lum[self.wall & (lum > 12)], 2); b = np.percentile(lum[self.wall], 99.4); t = np.clip((lum - a) / (b - a), 0, 1); dark = np.clip(lum / max(a, 1), 0, 1)
         m = self.wall & (self.shell == 2)
         if m.any(): self.img[m] = (self.slate_(m) * dark[..., None])[m]
-        # deeprock: the same stones as everywhere, but each is cut, and here and there a point in it catches the light
-        m = self.wall & (self.shell == 3); own, other, soft, e, dx, dy, px, py = cells2(X, Y * 1.1, 9.0, 861); cut = np.where((X - px) * 0.8 + (Y * 1.1 - py) < -0.6, 0.75, np.where((X - px) - (Y * 1.1 - py) > 2.2, -0.55, 0.0)); T = 5.6 * t + np.where(self.face, 0.9 * cut + 0.8 * (own - 0.5), 0.35 * cut); self.img[m] = (N.tones(N.fine(WALLS["deeprock"]), 2 * np.clip(T, 0, 6)) * dark[..., None])[m]
-        glint = m & (N.hash_(X, Y, 862) > 0.991) & (dark > 0.9) & (t > 0.22); self.img[glint] = np.array([236, 176, 186], F); g2 = m & shifted(glint, 1, 0) & ~glint; self.img[g2] = self.img[g2] * 0.5 + np.array([150, 90, 112], F) * 0.5
+        m = self.wall & (self.shell == 3)
+        if m.any(): self.deep_(m, dark)
+
+    def deep_(self, m, dark):
+        """
+        The wall of deeprock (`deepwall.py`). The owner: "Edges between top and sides are too straight and flat - think this is what ruins the immersion. Should still be clear what is top or side." So no edge of it is a line of the tiles. The outline goes by the plates of the top, each a pixel or three farther out or in; the edge between top and front is made by the blocks of the front, which end higher or lower; their feet stand on the floor or in it. The top is light and level, the front dark and broken.
+        """
+        X, Y, img = self.X, self.Y, self.img; top = m & ~self.face; far = lambda a: cv2.distanceTransform((~a).astype(np.uint8), cv2.DIST_L2, 5); to_top, to_face, to_floor = far(self.wall & ~self.face), far(self.face), far(self.floor); near = self.floor & (self.shell == 3) & (to_top <= 3.6) & (to_top < to_face); T, K = W_.above(X, Y); jag = W_.outline(X, Y); s = np.where(self.floor, 0.5 - to_top, to_floor - 0.5)
+        on = (top & ((s + jag > 0) | (to_floor > 3.6))) | (near & (s + jag > 0)); bare = top & ~on; ground = deep(X, Y); img[bare] = ground[bare] * 0.62; T = np.maximum(T + 1.15, 1.6); edge = lambda dy, dx: on & ~shifted(on | self.face, dx, dy) & (shifted(self.floor | bare, dx, dy)); T = np.where(edge(1, 0) | edge(0, 1), np.maximum(T, 4.0) + 1.3, T); T = np.where(edge(0, -1), T - 1.3, T)
+        under = on | (m & self.face & (np.mod(Y, 16) < 9)); img[under] = (W_.level(T, K) * np.where(self.floor, 1.0, dark)[..., None])[under]; shade = self.floor & ~on & (shifted(on, 1, 0) | shifted(on, 1, 1)) & (to_top < 5) & (self.shell == 3); img[shade] *= 0.72
+        F_ = set(self.faces(3))
+        for (tx, ty) in F_:                                                                                       # the fronts, one block of the wall after another, each a little over its own tile
+            open_ = lambda dx: not self.rock[min(self.H - 1, ty * 16 + 8), np.clip((tx + dx) * 16 + 8, 0, self.W - 1)]; l, r = open_(-1), open_(1)
+            for row in range(-W_.ABOVE, 16 + W_.BELOW):
+                y = ty * 16 + row
+                if not 0 <= y < self.H: continue
+                jl, jr = (int(W_.side(tx * 2, ty, row)) if l else 0), (int(W_.side(tx * 2 + 1, ty, row)) if r else 0); x = np.arange(max(0, tx * 16 - jl), min(self.W, tx * 16 + 16 + jr)); t, k, there = W_.front(x, np.full(x.shape, ty), np.full(x.shape, row)); last = there & ~W_.front(x, np.full(x.shape, ty), np.full(x.shape, min(row + 1, 15 + W_.BELOW)))[2] if row < 15 + W_.BELOW else there; t = t - 0.30 - 0.03 * max(row, 0); t = np.where(last & (row > 11), np.minimum(t, 0.9), t)
+                if l: t = np.where(x == tx * 16 - jl, t + 0.8, t)
+                if r: t = np.where(x >= tx * 16 + 15 + jr, t - 1.2, np.where(x >= tx * 16 + 14 + jr, t - 0.5, t))
+                if not l and row >= 0 and self.wall[min(self.H - 1, y + 16), max(0, tx * 16 - 2)]: t = np.where(x < tx * 16 + 3, t - 0.9, t)
+                ok = there & (self.floor[y, x] | self.wall[y, x]) & ((row < 16) | self.floor[y, x]) & (((x >= tx * 16) & (x < tx * 16 + 16)) | (row < 15) | ~last); d_ = np.where(self.floor[y, x], 1.0, dark[y, x]) if row < 0 else np.ones(len(x)); c = W_.paint(t, k) * np.maximum(d_, 0)[:, None]; img[y, x[ok]] = c[ok]
+                if row >= 9: hole = ~there & self.face[y, x]; img[y, x[hole]] = W_.WINE[1] if row < 12 else ground[y, x[hole]] * 0.50
+                if row >= 16: low = ~there & self.floor[y, x]; img[y, x[low]] *= 0.86
+                if jl < 0: gap = np.arange(tx * 16, tx * 16 - jl); img[y, gap] = ground[y, gap] * 0.55 if row >= 0 else img[y, gap]
+                if jr < 0: gap = np.arange(tx * 16 + 16 + jr, tx * 16 + 16); img[y, gap] = ground[y, gap] * 0.45 if row >= 0 else img[y, gap]
+        gold = (on | (m & self.face)) & (N.hash_(X, Y, 771) > 0.9968) & (img.sum(2) > 120) & (dark > 0.9); img[gold] = np.array([196, 142, 84], F)
 
     def slate_(self, m):
         """The wall of slate: a stack of plates (`slatewall.py`), its front and its top; its edge, which takes the light where it looks up or to the left or lies over the front; and dark where two walls meet."""
