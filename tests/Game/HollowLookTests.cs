@@ -1,0 +1,73 @@
+// What the hollows in the masses of harder rock look like in the game (milestone 25, decisions 0181 to 0183): each kind of them whole, in one picture as the broadest window would see it and with nothing of the interface, build/shots/hollows/<kind>-<n>.png. They are
+// looked at beside the pictures the owner approved.
+
+using System.Runtime.InteropServices;
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Gen;
+using Game.Rendering;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class HollowLookTests
+{
+    const int Wide = 34 * World.TS, High = 28 * World.TS;
+
+    [GpuTest]
+    public static void EveryKindOfHollowWhole(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        using var canvas = new GpuCanvas(renderer, Wide, High, depth: true);
+        string asked = Environment.GetEnvironmentVariable("SANDBOX_HOLLOWS") ?? "";
+        foreach (int seed in new[] { 2 })
+        {
+            Hands? h = null;
+            foreach (StructureKind kind in Structures.All.Where(k => k.Ringed?.Room != null))
+            {
+                if (asked.Length > 0 && !asked.Split(',').Contains(kind.Name)) continue;
+                h ??= new Hands(NewGame.Start(seed), art);
+                h.Session.Spawning.Quiet = true;
+                Plan plan = h.Session.Generation.Plan!;
+                // The nearest of it to home, wherever that is.
+                MassHollow? found = null;
+                for (int within = 400; within <= 1000 && found == null; within += 300) found = plan.Masses!.Nearest(plan.Structures.IndexOf(kind.Name), 0, 0, within);
+                Check.That(found != null, $"Seed {seed}: there is a {kind.Title} within a thousand tiles of home.");
+                Laid laid = found!.Laid(plan);
+                (int mx, int my) = (laid.X + laid.Width / 2, laid.Y + laid.Height / 2);
+                Console.WriteLine($"    {kind.Name}: at ({laid.Go.X}, {laid.Go.Y}), {laid.Width} by {laid.Height} tiles");
+                h.Session.Generation.EnsureAround((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
+                h.Player.StandAt((laid.Go.X + 0.5) * World.TS, (laid.Go.Y + 0.5) * World.TS);
+                h.For(4);
+                foreach (bool lit in new[] { false, true })
+                {
+                    if (lit)
+                        foreach ((int dx, int dy) in new[] { (-5, -2), (5, -2), (0, 4) })
+                            if (Nearest.Tile(laid.Go.X + dx, laid.Go.Y + dy, 5, (x, y) => !h.World.IsWall(x, y) && h.World.GetTile(TileLayer.Object, x, y) == Tiles.None && !Tiles.NoFooting(h.World.GetTile(TileLayer.Ground, x, y))) is { } at) h.World.SetTile(TileLayer.Object, at.X, at.Y, Tiles.Torch);
+                    Repo.SaveShot($"hollows/{kind.Name}{(lit ? "-torches" : "")}.png", Pixels.Enlarged(Whole(renderer, canvas, art, h, mx, my), 2));
+                }
+            }
+        }
+    }
+
+    static PixelCanvas Whole(Renderer2D renderer, GpuCanvas canvas, ArtLibrary art, Hands h, int mx, int my)
+    {
+        using var drawn = new WorldRenderer(h.World, renderer, art);
+        double x = mx * World.TS, y = my * World.TS;
+        for (int k = 0; k < 3; k++)
+        {
+            Scene scene = h.Playing.Scene;
+            scene.Shows(Wide / 2.0 + 8, High / 2.0 + 8);
+            scene.Build(h.Session, 1, showTarget: false, showPlayer: false);
+            (drawn.Temple, drawn.Pool, drawn.InPool, drawn.Waters, drawn.Sea) = (scene.Temple, scene.Pool, scene.InPool, scene.Waters, scene.Sea);
+            renderer.Begin(canvas);
+            drawn.Draw(new View(Wide, High, 1, (int)x - Wide / 2, (int)y - High / 2), h.Session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights));
+            renderer.End();
+        }
+        return canvas.Read();
+    }
+}

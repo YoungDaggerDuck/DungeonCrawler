@@ -629,6 +629,8 @@ public static partial class TerrainLooks
         [Tiles.PineFloor] = new FloorLook { Wood = Palette.Walnut, Boards = BuiltTextures.Cabin },
         // Driftwood, bleached by the sea, laid across as a walk over sand is (decision 0168).
         [Tiles.DriftFloor] = new FloorLook { Wood = Palette.Bleached, Boards = FindDrawings.Boardwalk },
+        // Of trees that turned to stone (decision 0182).
+        [Tiles.StonewoodFloor] = new FloorLook { Wood = Palette.Stonewood, Boards = BuiltTextures.Parquet },
     };
 
     static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
@@ -662,6 +664,7 @@ public static partial class TerrainLooks
             if (Tiles.IsHouseFloor(kind)) groundById[kind] = groundById[Tiles.TempleFloor];
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
+        wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         // The Blushgrove's house (decision 0137) is a picture to a wall (TerrainPainter.Patches.cs); it is lit as every wall that is built.
         wallById[Tiles.TavernWall1] = wallById[Tiles.TavernWall2] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });

@@ -69,5 +69,17 @@ public static partial class TerrainLooks
         wallById[Tiles.RoseMarbleWall] = MarbleWall(0x9332, "#351a36 #562e4c #7d4a65 #a46d80 #c5939c #dcb3b5 #ecccc9 #f8e4dd #ffffff", "#3a1b32 #5e3245 #87505c #ae7577 #cd9b94 #e2baae #f0d2c4 #fae8db #ffffff", 5.72, 4.50);
         groundById[Tiles.NavyMarble] = Marbled(0x9243, "#26284a #2e3154 #36395f #41456f #50568a", "#4c588a #7d8dbf #dbe2f6 #454b77 #b9c4e4", "#2e3154", "#23264a", "#181a36");
         wallById[Tiles.NavyMarbleWall] = MarbleWall(0x9333, "#0d0d1c #181931 #252748 #343a62 #495483 #6573a4 #8f9cc6 #c3cce8 #f4f6fd", "#100d1d #1c1733 #2c254b #403761 #585080 #7770a3 #9e9ac6 #cbc9e6 #f6f4fc", 3.30, 2.25, lightVeins: true);
+
+        // The same rock with a shell in its front (TerrainPainter.Walls.cs), or crystals that stand out of it; a hall's floor is its marble with light in it (Rendering/Daylight.cs); and the pools of the rimstone lie in its own floor.
+        wallById[Tiles.ShellWall] = wallById[Tiles.OpalShellWall] = wallById[Tiles.SlateWall];
+        for (ushort k = 0; k < Hues.Count; k++) wallById[Tiles.CrystalWallFirst + k] = wallById[Tiles.DeeprockWall];
+        foreach ((ushort hall, ushort of) in (ReadOnlySpan<(ushort, ushort)>)[(Tiles.WhiteMarbleHall, Tiles.WhiteMarble), (Tiles.RoseMarbleHall, Tiles.RoseMarble), (Tiles.NavyMarbleHall, Tiles.NavyMarble)]) (groundById[hall], materialById[hall]) = (groundById[of], of);
+        (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with
+        {
+            Pans = new PanLook
+            {
+                Water = Row("#175a6a #1f8088 #34a9a4 #6cd0bc #b2eed6 #eafff0 #ffffff"), Stone = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf #fbfdec"), Cut = Row("#1c3034 #294448 #3a5a5c #567a78"), Rim = Rgba.Hex("#a3d3bc"), Stain = Rgba.Hex("#96b2a0"),
+            },
+        }, Tiles.RimstoneGround);
     }
 }

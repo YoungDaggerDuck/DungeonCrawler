@@ -95,7 +95,7 @@ public sealed partial class Scene(ArtLibrary art)
             // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
             // mudhop hops while it moves.
             bool moving = mob.Body.X != mob.PreviousX || mob.Body.Y != mob.PreviousY;
-            int frame = CreatureArt.FrameAt(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing);
+            int frame = CreatureArt.OfHollows(mob.Kind.Id) ? CrawlStep(mob) : CreatureArt.FrameAt(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing);
             Picture picture = mob.Heading switch
             {
                 Heading.South => art.Creature(mob.Kind.Id, Facing.Front, frame: frame),
@@ -144,6 +144,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddAngling(session, between);
         AddGrove(session, between);
         AddBorders(session, between);
+        AddHollows(session, between);
         AddFriend(session, between);
         AddTavern(session, between);
         AddWaystones(session);

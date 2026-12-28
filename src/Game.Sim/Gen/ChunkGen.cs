@@ -5,6 +5,7 @@
 // Generation is passes over a tile (decision 0045), each a file of its own, run in this order, each reading only
 // what the passes before it wrote:
 //   1  Biome    the tile's zone and biome, from the seed and the tables (BiomeMap.cs, the plan's)
+//   1b Masses   a mass of harder rock, in layers, with its hollows: a tile of one is wholly its, and passes 2 to 5 are not asked (Masses.cs, decision 0181)
 //   2  Cave     the biome's rock and floor, and whether its noise leaves the tile open (Cave.cs)
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
@@ -131,6 +132,7 @@ public static class ChunkGen
     internal static Cell Before(Plan plan, int x, int y)
     {
         var cell = new Cell { Biome = plan.Map.At(x, y) };
+        if (Masses.Apply(plan, x, y, ref cell)) return cell; // a mass of harder rock is its own (decision 0181)
         Cave.Apply(plan, x, y, ref cell);
         Ways.Apply(plan, x, y, ref cell);
         Vales.Apply(plan, x, y, ref cell);

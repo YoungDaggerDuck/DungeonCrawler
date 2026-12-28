@@ -10,6 +10,14 @@ public sealed record StructureSite
     /// <summary>The biome it may stand in, by name (Biomes.cs).</summary>
     public required string Biome { get; init; }
 
+    /// <summary>
+    /// In a mass of harder rock (decision 0181), in its layer of this wall, by name: a hollow in the rock, that no way leads to. The biome is then the layer's own, one of places. Of a layer's hollows it is as many as its Weight is of all their weights. A
+    /// rare one has none: it is in one mass of so many that have such a layer broad enough for it, once, and in one near home in every world. One that is the heart of a mass is named there (MassKind.Heart), and has neither. "" for one that stands in the open land.
+    /// </summary>
+    public string InMass { get; init; } = "";
+    public int Weight { get; init; }
+    public int RareOneIn { get; init; }
+
     /// <summary>In the first area: how many the plan places.</summary>
     public int Count { get; init; }
 

@@ -95,6 +95,10 @@ public sealed record TileKind
     /// </summary>
     public int DropsUpTo { get; init; }
 
+    /// <summary>What else it leaves with that, by an item's name, one time in so many (1: every time), drawn from the session's chance: an ore in the rock, a shell in the slate (decision 0181). "" for nothing.</summary>
+    public string Also { get; init; } = "";
+    public int AlsoOneIn { get; init; }
+
     /// <summary>
     /// For an object: what is in it, by the name of a hoard (Hoards.cs, decision 0168). What is struck to pieces throws it
     /// out (a cask, a net, an old boat); a chest that nobody has opened yet has it in its slots.

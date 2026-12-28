@@ -123,6 +123,9 @@ public static class Palette
 
     /// <summary>The same, softer, in greens nearer the loam's own: moss that lies in patches in that ground (decision 0174).</summary>
     public static readonly Rgba[] SoftMoss = Ramp("#33502e", "#3b6233", "#467338", "#54843e", "#669645", "#7ba84f", "#94ba60");
+    /// <summary>Wood that turned to stone (decision 0182): sawn and polished it shows its rings, rose and cream; its bark stayed grey.</summary>
+    public static readonly Rgba[] Stonewood = Ramp("#3a2838", "#5b3f4e", "#805c66", "#a9807d", "#caa594", "#e4c9b1", "#f7ead6");
+    public static readonly Rgba[] StoneBark = Ramp("#231f30", "#3a3448", "#57506a", "#7a728c", "#a098ae", "#c6bfcc", "#ebe5e6");
     public static readonly Rgba[] Rubblestone = Ramp("#28232c", "#47403f", "#6a6158", "#8f8474", "#b3a78f", "#d2c8ac", "#ece5cc");
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
     public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");

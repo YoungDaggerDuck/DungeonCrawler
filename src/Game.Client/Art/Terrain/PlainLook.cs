@@ -91,6 +91,9 @@ public sealed partial class PlainLook
     /// <summary>The tones of what lies in a sheet that is none of its ground: a bit of leaf, water in a cup and the light on it.</summary>
     public Rgba[] Bits { get; init; } = [];
 
+    /// <summary>The lightest of them: of marble, what a glint on it shows.</summary>
+    public Rgba Brightest => Bits.Length > 0 ? Bits[^1] : Rgba.White;
+
     /// <summary>How many steps a ramp is painted in: its five tones and one between each two.</summary>
     public const int Steps = 9;
 

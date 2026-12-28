@@ -246,6 +246,7 @@ public static partial class TerrainPainter
             {
                 ushort kind = a.IsWall(tx + ox, ty + oy) ? Tiles.None : a.Ground(tx + ox, ty + oy);
                 if (kind != Tiles.None && TerrainLooks.Ground(kind).Plain == null) kind = Tiles.None;
+                kind = TerrainLooks.Material(kind); // (one ground in two kinds does not meet itself: a hall's marble, the rimstone a pool lies in)
                 round[(oy + 1) * 3 + ox + 1] = kind;
                 if (kind != Tiles.None && !found[..many].Contains(kind)) found[many++] = kind;
             }

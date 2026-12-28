@@ -214,8 +214,11 @@ public sealed class Plot
         return open;
     }
 
-    /// <summary>True for ground plots plan: a tile of a biome that opens, past the first area, not in a closing edge.</summary>
-    public static bool Ground(Plan plan, int x, int y)
+    /// <summary>True for ground plots plan: a tile of a biome that opens, past the first area, not in a closing edge, and where no mass of harder rock is (Masses.cs, decision 0181): a way, a hollow and a structure keep off those.</summary>
+    public static bool Ground(Plan plan, int x, int y) => Land(plan, x, y) && !(plan.Masses?.Reaches(x, y) ?? false);
+
+    // The same whatever masses there are: for what the world has a set number of, which is placed before them, and which they keep off.
+    static bool Land(Plan plan, int x, int y)
     {
         BiomeAt at = plan.Map.At(x, y);
         return at.Zone != 0 && !at.Closing && plan.Rules.Biomes[at.Biome].Open != null;
@@ -246,11 +249,11 @@ public sealed class Plot
     }
 
     // The biome at the plot's middle, or at the first of its quarters' middles that is ground a plot plans; -1 if none is.
-    static int BiomeOf(Plan plan, int x, int y)
+    static int BiomeOf(Plan plan, int x, int y, bool first = false)
     {
         int half = Plots.Size / 2, quarter = Plots.Size / 4;
         foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(half, half), (quarter, quarter), (half + quarter, quarter), (quarter, half + quarter), (half + quarter, half + quarter)])
-            if (Ground(plan, x + dx, y + dy)) return plan.Map.At(x + dx, y + dy).Biome;
+            if (first ? Land(plan, x + dx, y + dy) : Ground(plan, x + dx, y + dy)) return plan.Map.At(x + dx, y + dy).Biome;
         return -1;
     }
 
@@ -260,9 +263,9 @@ public sealed class Plot
     internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart, bool hard = false)
     {
         (int x0, int y0) = (px * Plots.Size, py * Plots.Size);
-        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0) != biome) return null;
+        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0, first: true) != biome) return null;
         for (int k = 1; k < rule.Kind.PlotsAcross; k++)
-            if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0) != biome) return null;
+            if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0, first: true) != biome) return null;
         return Placing(plan, rule, px, py, biome, beside, apart, hard: hard);
     }
 
@@ -279,6 +282,7 @@ public sealed class Plot
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
             if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
+            if (great != null && (plan.Masses?.Touches(x, y, x + width - 1, y + height - 1, 2) ?? false)) continue; // (what is placed before the masses, with none to keep off yet, they keep off)
             if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
@@ -347,7 +351,7 @@ public sealed class Plot
     {
         int x1 = laid.X + laid.Width - 1, y1 = laid.Y + laid.Height - 1;
         foreach (Door door in laid.Doors)
-            if (!Clearing.Fit(door, (x, y) => Ground(plan, x, y))) return false;
+            if (!Clearing.Fit(door, (x, y) => great == null ? Land(plan, x, y) : Ground(plan, x, y))) return false;
         foreach (Laid other in placed)
             if (x1 >= other.X - apart && laid.X < other.X + other.Width + apart &&
                 y1 >= other.Y - apart && laid.Y < other.Y + other.Height + apart) return false;

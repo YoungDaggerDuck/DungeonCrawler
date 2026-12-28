@@ -22,6 +22,9 @@ public static class Luck
     /// <summary>A random state with a stir mixed in: for a given stir, each state gives another.</summary>
     public static uint Stirred(uint state, uint stir) => Hash.Bits(unchecked((int)state), unchecked((int)stir), StirSalt);
 
+    /// <summary>One time in so many: drawn from the session's chance only when it is not every time, nor never.</summary>
+    public static bool One(Mulberry32 random, int oneIn) => oneIn == 1 || (oneIn > 1 && random.Below(oneIn) == 0);
+
     /// <summary>A count from least to most, both kept: drawn from the session's chance only when they differ.</summary>
     public static int Count(Mulberry32 random, int least, int most) => most <= least ? least : random.Between(least, most);
 }

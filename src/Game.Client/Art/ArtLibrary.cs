@@ -65,6 +65,28 @@ public sealed class ArtLibrary
         return picture;
     }
 
+    // What a polished floor shows of a picture, in marble and in deeprock, for as long as there is the picture.
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, BothMirrors> mirrors = [];
+
+    sealed class BothMirrors
+    {
+        public Mirror? InMarble, InRock;
+        public bool MarbleMade, RockMade;
+    }
+
+    /// <summary>What a polished floor shows of a picture (Mirror.cs), made once: in marble, or in deeprock. Nothing for a picture with nothing in it.</summary>
+    public Mirror? Mirrored(PixelCanvas picture, bool marble)
+    {
+        if (!mirrors.TryGetValue(picture, out BothMirrors? both)) mirrors.Add(picture, both = new BothMirrors());
+        if (marble)
+        {
+            if (!both.MarbleMade) (both.InMarble, both.MarbleMade) = (Mirror.Of(picture, true), true);
+            return both.InMarble;
+        }
+        if (!both.RockMade) (both.InRock, both.RockMade) = (Mirror.Of(picture, false), true);
+        return both.InRock;
+    }
+
     /// <summary>
     /// A tree's picture with its crown thinned (decision 0082): every other pixel of its crown rows dropped, as a
     /// chessboard, its trunk below them whole. Each pixel is still wholly there or not. Made once and kept.

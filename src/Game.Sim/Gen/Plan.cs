@@ -128,6 +128,9 @@ public sealed partial class Plan
     /// <summary>The valleys of its island (Vales.cs, decision 0165): walked out of the seed as tiles ask after them, and kept; none in a world with no island or no valleys.</summary>
     public Vales? Vales { get; }
 
+    /// <summary>The masses of harder rock in its land (Masses.cs, decision 0181), laid as tiles ask after them, and kept; none in a world with no island or no masses.</summary>
+    public Masses? Masses { get; }
+
     /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
     public Washed? Washed { get; }
 
@@ -194,6 +197,7 @@ public sealed partial class Plan
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
+        Masses = Masses.Of(this);
         Washed = Washed.Of(this);
         Grottos = Grottos.Of(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));

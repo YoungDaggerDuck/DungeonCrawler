@@ -29,6 +29,9 @@ public sealed record StructureRule
     /// <summary>True for one that stands only where two lands run into each other (StructureSite.OnBorder).</summary>
     public bool OnBorder { get; init; }
 
+    /// <summary>For one that is a hollow in a mass of harder rock (StructureSite.InMass, decision 0181): the biome of places its layer is, by its place in the tables; -1 for any other.</summary>
+    public int InMass { get; init; } = -1;
+
     /// <summary>
     /// The number its generator in a plot is drawn with, mixed with the seed and the plot (Plot.cs): the hash of
     /// "structures." and its name, so that a structure added later moves none of the others. Worked out once.

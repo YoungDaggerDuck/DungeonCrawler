@@ -451,6 +451,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
 
         DrawShades(view);
+        DrawPolish(view, clock, movers, tx0, ty0, tx1, ty1); // what is seen in a polished floor (WorldRenderer.Polish.cs)
 
         // Pass 3, walls: each row of a chunk's walls is one piece on the row's base line, its tops drawn
         // TopRise up the screen. They write depth, so that whatever stands north of a wall is hidden behind it.
@@ -719,7 +720,8 @@ public sealed partial class WorldRenderer : IDisposable
                     if (!stamps.TryGetValue((source.X, source.Y, false), out LightStamp? stamp))
                     {
                         stamp = new LightStamp();
-                        stamp.Make(world, source.X + 0.5, source.Y + 0.5, reach);
+                        // (Crystals that stand out of a wall light the floor before it.)
+                        stamp.Make(world, source.X + 0.5, source.Y + (ObjectArt.OnWall(source.Kind) ? 1.25 : 0.5), reach);
                         stamps[(source.X, source.Y, false)] = stamp;
                         StampsMade++;
                     }

@@ -29,11 +29,14 @@ public sealed record WorldTables
     /// <summary>What the borders of the island's lands have of their own (decision 0173). None: its lands lie strewn in each other, and nothing more.</summary>
     public IReadOnlyList<BorderKind> Borders { get; init; } = [];
 
+    /// <summary>What the masses of harder rock in the island's land are made of (decision 0181). None: there are none.</summary>
+    public IReadOnlyList<MassKind> Masses { get; init; } = [];
+
     /// <summary>The game's own tables.</summary>
     public static readonly WorldTables Game = new()
     {
         Zones = WorldShape.Zones, Biomes = global::Game.Content.Biomes.All, Structures = global::Game.Content.Structures.All,
         Keys = global::Game.Content.Structures.Keys, Spawns = global::Game.Content.Spawns.All,
-        Growths = global::Game.Content.Growths.All, Vales = ValeKinds.All, Borders = global::Game.Content.Borders.All,
+        Growths = global::Game.Content.Growths.All, Vales = ValeKinds.All, Borders = global::Game.Content.Borders.All, Masses = MassKinds.All,
     };
 }

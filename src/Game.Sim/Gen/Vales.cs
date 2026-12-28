@@ -89,6 +89,38 @@ public sealed class Vales
         return best <= -Reaches ? ValeAt.None : new ValeAt(best, mid);
     }
 
+    /// <summary>
+    /// How far a place lies from the sky of the nearest valley, in tiles, before its edge wanders; `within` if none comes so near. Every valley that may is laid first, whatever has been asked before.
+    /// </summary>
+    public double FarFrom(double x, double y, double within)
+    {
+        // (In the sure land round home that is those begun there, and no other comes so near one that asks: Masses keeps off the edge of that land as valleys do.)
+        double edge = (innerTo + outerFrom) / 2;
+        int half = shape.Square / 2;
+        if (x * x + y * y < edge * edge) LayHome();
+        else for (double dy = -within; ; dy = Math.Min(within, dy + half))
+        {
+            for (double dx = -within; ; dx = Math.Min(within, dx + half))
+            {
+                At((int)Math.Floor(x + dx), (int)Math.Floor(y + dy));
+                if (dx >= within) break;
+            }
+            if (dy >= within) break;
+        }
+        double nearest = within;
+        for (int by = Num.FloorDiv((int)Math.Floor(y - within), Bucket); by <= Num.FloorDiv((int)Math.Floor(y + within), Bucket); by++)
+            for (int bx = Num.FloorDiv((int)Math.Floor(x - within), Bucket); bx <= Num.FloorDiv((int)Math.Floor(x + within), Bucket); bx++)
+            {
+                if (!buckets.TryGetValue(Key(bx, by), out List<int>? near)) continue;
+                foreach (int i in near)
+                {
+                    Line l = lines[i];
+                    nearest = Math.Min(nearest, Ways.FromSegment(x, y, l.X0, l.Y0, l.X1, l.Y1) - Math.Max(l.H0, l.H1));
+                }
+            }
+        return nearest;
+    }
+
     /// <summary>How far round a place the nearest valley is looked for (Nearest), in tiles.</summary>
     public const int Seeks = 512;
 

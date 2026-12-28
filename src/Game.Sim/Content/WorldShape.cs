@@ -43,7 +43,7 @@ public static class WorldShape
             Name = "ring", Ways = new NoiseRule(26, 2, 0.08) { Ridged = true },
             Island = new IslandShape
             {
-                Strand = "strand", Rock = "saltstone-wall", Vales = new ValeShape(),
+                Strand = "strand", Rock = "saltstone-wall", Vales = new ValeShape(), Masses = new MassShape(),
                 Sea = [("shallows", 10), ("shelf", 18), ("deep", 26), ("dusk", 30), ("dark", 34), ("night", IslandShape.Endless)],
             },
         },

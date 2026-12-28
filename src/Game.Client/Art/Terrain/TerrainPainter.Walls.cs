@@ -91,7 +91,11 @@ public static partial class TerrainPainter
     {
         WallLook look = TerrainLooks.Wall(wall);
         if (look.Rock != null) RockWall(a, tx, ty, look, faced, cell, stride);
-        else if (look.Slate != null) SlateWall(a, tx, ty, look, faced, cell, stride);
+        else if (look.Slate != null)
+        {
+            SlateWall(a, tx, ty, look, faced, cell, stride);
+            if (faced && ObjectArt.InWall(wall, tx, ty) is { } shell) Pressed(shell, cell[(Look.TopRise * stride)..], stride);
+        }
         else
         {
             Top(a, tx, ty, wall, faced, cell, stride);
@@ -102,6 +106,14 @@ public static partial class TerrainPainter
             }
         }
         Tidy(cell, stride, faced ? BlockHeight : TS, Opens(a, tx, ty), Pack(look.Crack));
+    }
+
+    // A shell in the front of a wall (decision 0182), laid over it: its own pixels, and round them the edge of the stone, darker or lighter. None of it where the wall itself is not.
+    static void Pressed(PixelCanvas shell, Span<uint> face, int stride)
+    {
+        for (int v = 0; v < TS; v++)
+            for (int lx = 0; lx < TS; lx++)
+                if (shell.GetPixel(lx, v) is { A: > 0 } c && face[v * stride + lx] is not 0 and var under) face[v * stride + lx] = Pack(c.A == 255 ? c : Palette.Between(Rgba.Unpack(under), c.WithAlpha(255), c.A / 255.0));
     }
 
     // Where a wall meets one of another rock, and either is painted as one rock (rock of stones has its stones lie among each other: decision 0022), the line between them winds by some pixels to either side of the tiles'. What lies over the line in this
@@ -136,6 +148,7 @@ public static partial class TerrainPainter
     {
         if (beside is Tiles.None or Unknown || beside == own) return Tiles.None;
         WallLook look = TerrainLooks.Wall(beside);
+        if (ReferenceEquals(look, TerrainLooks.Wall(own))) return Tiles.None; // the same rock, with a shell in it or crystals out of it
         return look.Built != null || look.Columns != null || stones && look.OfStones ? Tiles.None : beside;
     }
 

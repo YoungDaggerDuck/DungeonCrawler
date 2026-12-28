@@ -106,6 +106,11 @@ public static partial class Items
     public static readonly ushort CopperPick = (ushort)(CaptainsChest + 5), BronzePick = (ushort)(CaptainsChest + 6), IronPick = (ushort)(CaptainsChest + 7), Rimstone = (ushort)(CaptainsChest + 8), Slate = (ushort)(CaptainsChest + 9), Deeprock = (ushort)(CaptainsChest + 10),
         Sandstone = (ushort)(CaptainsChest + 11), WhiteMarble = (ushort)(CaptainsChest + 12), RoseMarble = (ushort)(CaptainsChest + 13), NavyMarble = (ushort)(CaptainsChest + 14), IronOre = (ushort)(CaptainsChest + 15);
 
+    /// <summary>And what their hollows give (decision 0182; Items.Hollows.cs): what grows there, what lies in the stone, and four kinds of each thing of crystal, a colour each, in the order of Hues.</summary>
+    public static readonly ushort CavePearl = (ushort)(CaptainsChest + 16), Dewleaf = (ushort)(CaptainsChest + 17), Cupleaf = (ushort)(CaptainsChest + 18), CoralCup = (ushort)(CaptainsChest + 19), Curlfern = (ushort)(CaptainsChest + 20),
+        StoneShell = (ushort)(CaptainsChest + 21), OpalShell = (ushort)(CaptainsChest + 22), StonePrint = (ushort)(CaptainsChest + 23), GreatFossil = (ushort)(CaptainsChest + 24), Stonewood = (ushort)(CaptainsChest + 25), Opal = (ushort)(CaptainsChest + 26),
+        StonewoodFloor = (ushort)(CaptainsChest + 27), StonewoodWall = (ushort)(CaptainsChest + 28), CrystalFirst = (ushort)(CaptainsChest + 29), GemFirst = (ushort)(CaptainsChest + 33), StoneFlowerFirst = (ushort)(CaptainsChest + 37);
+
     public static readonly ItemKind[] All =
     [
         // An empty hand: enough to take up a torch, nothing to a wall worth the name, and a weak blow.
@@ -213,7 +218,7 @@ public static partial class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>

@@ -20,6 +20,9 @@ public sealed partial class Shore
         Flings(Draws(Hoards.Named(Tiles.Of(tile).Hoard)!), fx, fy - 6);
     }
 
+    /// <summary>What a thing that is no find of the shore's holds, thrown out where it was broken open (a round stone out of deeprock).</summary>
+    internal void Spills(string hoard, double x, double y) => Flings(Draws(Hoards.Named(hoard)!), x, y);
+
     /// <summary>A stroke at a cross. It says whether that freed what lies under it.</summary>
     internal bool DigsAt(int x, int y)
     {

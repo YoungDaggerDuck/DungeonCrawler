@@ -18,6 +18,9 @@ public sealed record GroundLook
     /// </summary>
     public required Rgba[] Tones { get; init; }
 
+    /// <summary>For still water in rimstone, which lies in a floor of this look (decision 0182): how it is painted over it. Null for any other ground.</summary>
+    public PanLook? Pans { get; init; }
+
     /// <summary>The tone of its rim where it lies over a lower-ranking ground, and of ground at the edge of a wall's shadow.</summary>
     public required Rgba Edge { get; init; }
 

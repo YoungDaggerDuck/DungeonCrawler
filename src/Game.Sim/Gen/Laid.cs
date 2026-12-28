@@ -50,6 +50,9 @@ public sealed class Laid
     /// <summary>Its places for creatures ('C'), in reading order.</summary>
     public IReadOnlyList<(int X, int Y)> Creatures { get; }
 
+    /// <summary>Where a creature its own legend names lives from the first (StructureLetter.Life), and which, by its number.</summary>
+    public IReadOnlyList<(int X, int Y, ushort Kind)> Lives { get; } = [];
+
     /// <summary>The bays round it (Clearing.cs): hollows against its edge in a few places, opened with the cave round it.</summary>
     public IReadOnlyList<Chamber> Bays { get; }
 
@@ -94,6 +97,15 @@ public sealed class Laid
                         break;
                 }
             }
+        if (rule.Kind.Legend.Any(l => l.Life.Length > 0))
+        {
+            var lives = new List<(int, int, ushort)>();
+            for (int j = 0; j < Height; j++)
+                for (int i = 0; i < Width; i++)
+                    foreach (StructureLetter own in rule.Kind.Legend)
+                        if (own.Letter == letters[j][i] && own.Life.Length > 0) lives.Add((x + i, y + j, Game.Content.Creatures.Named(own.Life)!.Id));
+            Lives = lives;
+        }
         if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
         {
             var states = new byte[128];

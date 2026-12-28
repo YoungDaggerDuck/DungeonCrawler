@@ -67,14 +67,15 @@ public static partial class TerrainPainter
         return k is >= 0 and < 5 && (standing >> (3 * k + c) & 1) != 0;
     }
 
-    // A wall of rock that is one: its top, and its front if it has one.
-    static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, int stride)
+    // A wall of rock that is one: its top, and its front if it has one. Or its front alone, which reads the tiles beside it and no farther (TerrainPainter.Polish.cs).
+    static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, int stride, bool frontAlone = false)
     {
         RockSheet look = wall.Rock!;
         int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         uint dark = Pack(Palette.Void);
-        NearOpen(a, tx, ty, out int open, out int faces);
-        if (open == 0)
+        int open = 0, faces = 0;
+        if (!frontAlone) NearOpen(a, tx, ty, out open, out faces);
+        if (open == 0 && !frontAlone)
         {
             for (int v = 0; v < rows; v++) cell.Slice(v * stride, BlockWidth).Fill(dark); // deep in the rock: all dark
             return;
@@ -99,6 +100,7 @@ public static partial class TerrainPainter
                 bool isTop = part != IsFront;
                 if (isTop && part != IsLap)
                 {
+                    if (frontAlone) continue;
                     int lit = SeenOf(edges, lx, v, x0 + lx, y0 + v);
                     if (lit <= 0)
                     {

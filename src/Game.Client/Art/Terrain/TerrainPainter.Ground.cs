@@ -8,6 +8,7 @@
 //   ground           its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
 //                    the rim of a ground that lies over a lower one, and in the shadow of a wall (Shadow)
 //   a pit            dark, with the cut edge of the ground showing along its north side
+//                    (but in rimstone, whose pools are laid over its floor: TerrainPainter.Pans.cs)
 //   water            by how far it lies from its bank: a wet line, shallows, its body, its deep (TerrainPainter.Water.cs)
 //
 // Grass has more to it (decision 0079, TerrainPainter.Grass.cs): clover in drifts, blotches and
@@ -169,6 +170,8 @@ public static partial class TerrainPainter
         {
             OpenTile(a, tx, ty, pixels, stride, what, whatStride);
             ShoreBank(a, tx, ty, pixels, stride);
+            PanTile(a, tx, ty, pixels, stride, what, whatStride);
+            MirrorFront(a, tx, ty, pixels, stride);
         }
         else if (wall == Unknown) Fill(pixels, stride, what, whatStride, Pack(Palette.Void), NotGround);
         else UnderWall(a, tx, ty, wall, pixels, stride, what, whatStride);

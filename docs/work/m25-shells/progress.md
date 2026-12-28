@@ -90,3 +90,16 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
 - 11:54, on the polish without stripes and on the whole of what I said I would build (one white cave with bold veins and one rose; navy kept for a rare third; the new torch everywhere; masses in all sizes, number 3 of the map picture; rimstone, slate, deeprock, sandstone round the oasis, stone forest and stone garden, the copper, bronze and iron picks): "This is so fucking good! Now proceed!" **So building begins.**
 
 ## Building
+
+28 December, from 11:54. What is in the game, in the order it was built:
+
+- **Rock, as blocks, walls and floors** (37c7ef4): slate, deeprock, sandstone, three marbles; three picks; rimstone as the owner chose it. `LayerRockTests`.
+- **Masses in the world** (`Content/MassShape.cs`, `MassKinds.cs`; `Gen/Masses.cs`, `Mass.cs`, `MassHollow.cs`): of three sizes, laid from the seed before the plots, off home, coast, valleys, great places and each other. A pass of their own, first of all: a tile
+  of a mass is the mass's. In every world near home: one white mass, one rose, one stone forest, one stone garden. Navy only far out.
+- **Hollows** (`Content/RoomShape.cs`, `Structures.Masses.cs`; `Gen/Forms/Room.cs`; `Tiles.Hollows.cs`, `Items.Hollows.cs`, `Hues.cs`): rooms with everything of the approved pictures. A hollow ends where its layer does (`MassHollow.Clip`). Crystals take the colour of their
+  neighbourhood (`Masses.HueAt`). Shells and crystals in the walls. `HollowLookTests` paints every kind whole: `build/shots/hollows/`.
+- **Their light**: a hollow's floor has a faint light of its own (`Rendering/Glimmer.cs`), so that one sees at once what one broke into; a hall of marble is as bright as in the pictures (`Daylight.InHall`).
+- **Polish** (`Art/Mirror.cs`, `Rendering/WorldRenderer.Polish.cs`, `Art/Terrain/TerrainPainter.Polish.cs`): in marble clear, in deeprock soft; glints on marble alone.
+- The owner, 12:54, of the first pictures: "Maybe a few too many fossilized trunks on the ground next to each other?" Now a fallen length lies alone, nine tiles from the next, one to three in a room.
+
+Still to do: the new torch, sandstone round the oasis, the way in to one mass in three, the tests, the notes, the film.
