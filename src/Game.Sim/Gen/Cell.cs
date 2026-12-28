@@ -31,6 +31,9 @@ public struct Cell
     /// <summary>True in a zone's closing edge, where nothing opens and no planned way applies (Cave).</summary>
     public bool Closing;
 
+    /// <summary>True for a tile of a valley (Vales, decision 0165): what is on it is the valley's, and nothing lies loose there.</summary>
+    public bool Vale;
+
     /// <summary>
     /// True where something is laid as it is written (Lay): a structure's letters but its '?', and the start room's
     /// whole rectangle, '?' included. Nothing lies loose there.

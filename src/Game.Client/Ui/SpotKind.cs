@@ -10,7 +10,7 @@ public enum SpotKind
     /// <summary>A window's background: a click there is the interface's and does nothing.</summary>
     Panel,
 
-    /// <summary>A slot of the bag, by its number (0 to 39; the hotbar is 0 to 9).</summary>
+    /// <summary>A slot of the bag, by its number (0 to 39; the hotbar is 0 to 9), a gear slot, or one of an open chest (from Bag.FirstChest on).</summary>
     Slot,
 
     /// <summary>A button of the pause menu, by its place in the menu.</summary>
@@ -36,6 +36,9 @@ public enum SpotKind
 
     /// <summary>A note on the tavern's board, by the place it hangs at; and the button on the one held up, that promises it.</summary>
     Note, NoteButton,
+
+    /// <summary>A button of the window of a chest, by its place (ChestButton).</summary>
+    ChestButton,
 
     /// <summary>A button of the title menu: Continue, New world, Quit (TitleMenu.Buttons).</summary>
     TitleButton,

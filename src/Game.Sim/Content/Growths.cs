@@ -40,5 +40,8 @@ public static class Growths
         new() { Tile = "amber-spawn", Becomes = "amber-caps", After = 6 * 60, Within = 10 * 60 },
         // Tea puts out new leaves where they were picked (decision 0137).
         new() { Tile = "grove-tea-picked", Becomes = "grove-tea", After = 3 * 60, Within = 5 * 60 },
+        // A clam makes another pearl (decision 0168), the violet one taking its time.
+        new() { Tile = "coral-clam-bare", Becomes = "coral-clam", After = 14 * 60, Within = 24 * 60 },
+        new() { Tile = "violet-clam-bare", Becomes = "violet-clam", After = 40 * 60, Within = 60 * 60 },
     ];
 }

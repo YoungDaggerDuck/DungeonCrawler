@@ -145,16 +145,16 @@ public static class FightTests
     [Test]
     public static void ABlowLandsAtItsTimeAndNotBeforeAndHitsNothingBehindTheOneWhoStrikes()
     {
-        // The creature's own blow: it winds up for 0.35 s and lands 0.05 s after that.
+        // The creature's own blow: it winds up, throws itself at the player and lands as it meets them (decision 0171).
         Play play = InHall().Stand(6.5, 2.5);
         Mob mob = play.Spawn(Creatures.Mossback, 7.6, 2.5);
-        Check.That(play.StepUntil(() => mob.State == MobState.Attack, 1), "A creature with the player within a tile and a half attacks.");
+        Check.That(play.StepUntil(() => mob.State == MobState.Attack, 4), "A creature with the player within its reach attacks, once it has looked at them for a while.");
         BlowKind bite = Blows.Named("bite")!;
         Check.That(mob.WindingUp, "It begins by winding up: the warning.");
         double began = play.Session.Clock;
         Check.That(play.StepUntil(() => play.Player.Health < play.Player.MaxHealth, 1), "Its blow lands.");
         double took = play.Session.Clock - began;
-        Check.Near(bite.Windup + bite.LandsAt, took, GameSession.Tick * 1.5, $"It lands 0.40 s after the creature began, and not before (it took {took:0.000}).");
+        Check.That(took >= bite.Windup && took <= bite.Windup + bite.Runs + GameSession.Tick * 1.5, $"It lands after the {bite.Windup} s it warns for, while it runs, and not before (it took {took:0.000}).");
         Check.That(!mob.WindingUp, "By then the winding up is over.");
 
         // The player's sword: what is in front is hit, what is behind is not.
@@ -259,8 +259,11 @@ public static class FightTests
         // The player strikes back, aiming at the creature wherever it is, until it is dead.
         double before = mob.Health;
         bool flashed = false, pushed = false, staggered = false;
+        // (It gives ground, so they go after it.)
         Until(() =>
         {
+            double dx = mob.Body.X - play.Player.Body.X;
+            play.Walk(Math.Abs(dx) > 18 ? Math.Sign(dx) : 0, 0);
             play.AimAt(mob.Body.X / TS, mob.Body.Y / TS).Use();
             flashed |= mob.FlashFor > 0;
             pushed |= mob.Body.VX > 20;
@@ -271,7 +274,7 @@ public static class FightTests
         Check.That(pushed, "It was pushed back.");
         Check.That(staggered, "And could do nothing for a moment.");
         Check.That(before > 0, "It had health to lose.");
-        play.Use(false);
+        play.Use(false).Walk(0, 0);
 
         Until(() => play.Session.Mobs.All.Count == 0, "A moment later it is gone.");
         Check.That(play.Session.Drops.All.Count >= 1, "It leaves something.");

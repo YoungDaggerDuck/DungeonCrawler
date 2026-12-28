@@ -30,6 +30,13 @@ public static class Hashing
         h = Mix(h, mob.Strike.Y);
         h = Mix(h, (ulong)(uint)mob.FarFor);
         if (mob.Held > 0) h = Mix(h, mob.Held);
+        if (mob.Kind.Manner.Thinks)
+        {
+            h = Mix(h, mob.Mind.For);
+            h = Mix(h, mob.Mind.Off);
+            h = Mix(h, mob.SinceTurn);
+            h = Mix(h, (ulong)(uint)mob.Mind.Is | (mob.Mind.Way > 0 ? 16UL : 0) | (mob.Met ? 32UL : 0) | (mob.Heels ? 64UL : 0) | (mob.Roused ? 128UL : 0) | (ulong)(uint)mob.Struck << 8 | (ulong)(uint)mob.Taken << 24);
+        }
         if (mob.Kind.Hops != null)
         {
             h = Mix(h, mob.Hop.For);

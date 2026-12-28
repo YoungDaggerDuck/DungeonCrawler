@@ -163,11 +163,28 @@ public static class PlaceFilmTests
                         if (Tiles.IsSky[world.GetTile(TileLayer.Ground, x, y)]) return true;
                 return false;
             }
+            // And where the walk ends no ground under the sky lies within hearing, this meadow's or another place's: the
+            // way out goes on, five tiles at a time, until none does. (The world is made round each place asked of first.)
+            bool SkyHeard((int X, int Y) at)
+            {
+                session.Generation.EnsureAround((at.X + 0.5) * TS, (at.Y + 0.5) * TS);
+                int reach = (int)Soundscape.Hearing + 1;
+                for (int y = at.Y - reach; y <= at.Y + reach; y++)
+                    for (int x = at.X - reach; x <= at.X + reach; x++)
+                        if ((x - at.X) * (x - at.X) + (y - at.Y) * (y - at.Y) <= reach * reach && Tiles.IsSky[world.GetTile(TileLayer.Ground, x, y)]) return true;
+                return false;
+            }
+            (int X, int Y)? Quiet(Door door)
+            {
+                for (int by = OutBy; by <= OutBy + 30; by += 5)
+                    if (Out(world, laid, door, by) is { } at && !SkySeen(at) && !SkyHeard(at)) return at;
+                return null;
+            }
             (int X, int Y) from = default, to = default;
             int inBy = -1;
             for (int d = 0; d < 2 && inBy < 0 && centre != null; d++)
             {
-                if (Out(world, laid, laid.Doors[d], OutBy) is not { } a || Out(world, laid, laid.Doors[1 - d], OutBy) is not { } b || SkySeen(a) || SkySeen(b)) continue;
+                if (Out(world, laid, laid.Doors[d], OutBy) is not { } a || SkySeen(a) || Quiet(laid.Doors[1 - d]) is not { } b) continue;
                 if (Hands.WayTo(world, a, (x, y) => (x, y) == centre) == null || Hands.WayTo(world, centre.Value, (x, y) => (x, y) == b) == null) continue;
                 (from, to, inBy) = (a, b, d);
             }
@@ -274,7 +291,7 @@ public static class PlaceFilmTests
             through &= way != null && h.Follow(way);
         }
         int arrived = frame;
-        // The last seconds of the walk out: stood where it ends, 15 tiles past the door.
+        // The last seconds of the walk out: stood where it ends, 15 tiles past the door or as many more as it takes to be out of hearing.
         h.For(3);
         h.AfterFrame = null;
         Check.That(h.Interface.Notes.Lines.Count == 0, "No note stood over the walk's frames.");

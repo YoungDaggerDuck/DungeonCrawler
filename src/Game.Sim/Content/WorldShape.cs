@@ -1,11 +1,13 @@
-// The world's shape (engine guide §8.8 [model], decision 0047): zones from the centre out, one line each, each
+// The world's shape (engine guide §8.8 [model], decisions 0047 and 0160): zones from the centre out, one line each, each
 // filled by the biomes of the table that name it. The first zone is the first area, a disc of 96 tiles whose
-// chambers and passages the plan lays out, its edge exact; then a band of rimstone to 116; a ring to 320, shared
-// by two biomes in four sectors; and the great wall, without end (decision 0048). The model's radii (140, 450,
-// 520) are scaled by about 0.7 from the first area's 96. Every other edge
-// is moved by a warp of noise, at most Warp tiles; within a zone of several biomes they share it in sectors that
-// the seed turns, whose borders wander by Wobble tiles more, and across a border the cave's openness blends over
-// Blend tiles. Data only; Game.Gen's BiomeMap reads it.
+// chambers and passages the plan lays out, its edge exact; then a band of rimstone to 116; and then the island and
+// its sea, without end: its lands share it by a field and run into one another, sand lies along its shore, and the
+// sea round it goes from shallows one wades to the dark where the world ends (IslandShape.cs). Every edge of the
+// first two zones but the first area's
+// is moved by a warp of noise, at most Warp tiles. In a zone of several biomes that is no island they share it in
+// sectors that the seed turns, whose borders wander by Wobble tiles more, and across a border the cave's openness
+// blends over Blend tiles: the tests' own tables are made so.
+// Data only; Game.Gen's BiomeMap reads it.
 
 namespace Game.Content;
 
@@ -33,8 +35,17 @@ public static class WorldShape
     [
         new() { Name = "centre", Outer = Centre, Closing = 3 },
         new() { Name = "rimstone", Outer = 116 },
-        // The ring's own ways, narrow and winding, run through both its biomes and over the borders between them.
-        new() { Name = "ring", Outer = 320, Rounds = 2, Ways = new NoiseRule(26, 2, 0.08) { Ridged = true } },
-        new() { Name = "great-wall" },
+        // The island: its own ways, narrow and winding, run through all its lands and over the borders between them.
+        // The sea's kinds end so many tiles from the shore: near enough that from the shallows' edge the dark is seen
+        // (a window shows 28 tiles); the shelf grows broad when there are isles to put on it (the plan's second stage).
+        new()
+        {
+            Name = "ring", Ways = new NoiseRule(26, 2, 0.08) { Ridged = true },
+            Island = new IslandShape
+            {
+                Strand = "strand", Rock = "saltstone-wall", Vales = new ValeShape(),
+                Sea = [("shallows", 10), ("shelf", 18), ("deep", 26), ("dusk", 30), ("dark", 34), ("night", IslandShape.Endless)],
+            },
+        },
     ];
 }

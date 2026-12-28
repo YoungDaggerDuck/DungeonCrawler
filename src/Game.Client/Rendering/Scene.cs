@@ -62,6 +62,7 @@ public sealed partial class Scene(ArtLibrary art)
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
+        KeepSea(session);
         // The player always carries a small light, so the dark is never total where they stand. A scene without
         // the player (the title's, Front.cs) has neither the light nor the figure.
         // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
@@ -81,6 +82,11 @@ public sealed partial class Scene(ArtLibrary art)
             if (SlimeArt.Draws(mob.Kind.Id))
             {
                 AddSlime(mob, session, between);
+                continue;
+            }
+            if (BackArt.Draws(mob.Kind.Id))
+            {
+                AddBack(mob, session, between);
                 continue;
             }
             // A dying creature flickers out.
@@ -108,14 +114,16 @@ public sealed partial class Scene(ArtLibrary art)
                 int perch = ObjectArt.PerchHeight(session.World.GetTile(TileLayer.Object, tx, ty));
                 if (perch > 0) (feetY, lift, shadow) = ((ty + 1) * World.TS + 1, perch + 1, 0);
             }
+            // Whatever stands in the open sea is seen in it, a quarter of it at the most (decision 0162).
+            int wades = lift == 0 ? Math.Min(Wades(Num.Lerp(mob.PreviousX, mob.Body.X, between), feetY), picture.Colour.Height / 4) : 0;
             Movers.Add(new Mover
             {
                 Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
-                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY,
+                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY + wades / 2,
                 // It rears up as it winds up for a blow: the warning.
-                H = lift,
-                Order = 3, Id = mob.Id, ShadowWidth = shadow,
+                H = lift, Sunk = wades,
+                Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : shadow,
             });
         }
 
@@ -125,6 +133,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddSplashes(session, between);
         AddStarwell(session, between);
         AddWaters(session, between);
+        AddSpray(session.Clock + (between - 1) * GameSession.Tick);
         AddAngling(session, between);
         AddGrove(session, between);
         AddFriend(session, between);
@@ -133,6 +142,8 @@ public sealed partial class Scene(ArtLibrary art)
         AddWaiting(session, between);
         AddFlowers(session, between);
         AddBowls(session, session.Clock);
+        AddFinds(session, between, showPlayer);
+        AddChests(session, between);
 
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
@@ -143,7 +154,7 @@ public sealed partial class Scene(ArtLibrary art)
                 continue;
             }
             // A skull that comes home turns over and over as it goes (decision 0114).
-            if (shot.Kind.Returns)
+            if (shot.Kind.Returns && !shot.Kind.Reels)
             {
                 PixelCanvas skull = art.Skull((int)Math.Floor(session.Clock * 14) & 3);
                 Movers.Add(new Mover
@@ -156,7 +167,7 @@ public sealed partial class Scene(ArtLibrary art)
                 Lights.Add(new MovingLight { X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between), Reach = 2.2, Colour = SkullLight, Strength = 0.6 });
                 continue;
             }
-            if (AddStar(session, shot, between)) continue;
+            if (AddStar(session, shot, between) || AddShoreShot(session, shot, between)) continue;
             int octant = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (Math.PI / 4));
             PixelCanvas arrow = art.Arrow(octant);
             Movers.Add(new Mover
@@ -166,6 +177,8 @@ public sealed partial class Scene(ArtLibrary art)
                 H = 7, Order = 5, Id = shot.Id, ShadowWidth = 4,
             });
         }
+
+        AddFlash(session.Clock + (between - 1) * GameSession.Tick);
 
         for (int i = 0; i < session.Drops.All.Count; i++)
         {

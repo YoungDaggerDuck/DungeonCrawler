@@ -324,7 +324,7 @@ public static partial class Structures
                 new() { Letter = 'T', Ground = "sky-silt", Object = "tent" },
                 new() { Letter = 'Y', Ground = "sky-silt", Object = "tent-side" },
                 new() { Letter = 'F', Ground = "sky-silt", Object = "campfire" },
-                new() { Letter = 'K', Ground = "sky-silt", Object = "camp-chest" },
+                new() { Letter = 'K', Ground = "sky-silt", Object = "camp-chest", State = Tiles.Sealed },
                 new() { Letter = 'p', Ground = "sky-silt", Object = "pot-tall" },
                 new() { Letter = 'v', Ground = "sky-silt", Object = "pot-round" },
                 new() { Letter = '8', Ground = "sky-silt", Object = "pot-small" },

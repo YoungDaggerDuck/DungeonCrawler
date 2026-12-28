@@ -4,6 +4,44 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 23: the island and its coast
+
+- A world is an island in a sea (decision 0160): past the rimstone the land goes on for about a thousand tiles each way, to a shore the seed makes: bays, capes, a few deep cuts. Mossdeep and the Cinderways share it to either side of a border that goes by
+  home and wanders, with pockets of one in the other. The great wall is gone. Everything there was is on it; what a world has a set number of stands near home as before.
+- Its coast (decisions 0160 and 0161): a strand of sand along most of the shore, broad in a bay; rock standing in the sea on capes and rocky stretches, with a pocket of sand here and there; then the sea in six kinds, by the tile: shallows one wades,
+  the shelf, the deep, and three kinds of dark where the world ends. Boards can be laid over the shallows and built on.
+- The coast has a rock of its own, saltstone (decision 0163): pale rock at the water and behind the beaches, its rim in the day; where a cave comes out through it, a pocket of sand in the sun; rock and groups of rocks standing in the
+  shallows, with the sea breaking at their foot; bare pebbles and rocks by handfuls on the sand. Generation 201.
+- The coast's rocks are the ones the owner chose (decision 0164): sculpted boulders in the shallows, wet at the foot, the sea breaking round each; crags, a great stone with smaller ones against it over two tiles, taken whole with a stone
+  pick; boulders and pebbles of the same stone on the strand. Saltstone is a warm sandstone. Generation 202.
+- Finds on the shore (decisions 0168 and 0169, the owner's asking): chests on the sand, letters in bottles, crosses to dig at, clams that open and shut with a pearl in them, great shells, nets with glass floats, casks, driftwood, an anchor, an old boat; one every few screens, chests and clams rare. A cask, a net, driftwood, a boat, an anchor
+  and a shell are struck to pieces and throw out what was in them; a cross is dug at, four spades deep, until the captain's chest stands free; a letter, a clam and a chest are for the hand (E, or a click). A chest holds one of nine treasures, never the same twice until all have been had (a captain's hat, a cutlass, a pirate's gun and its
+  bullets, a harpoon on a line, a compass, a jelly in a jar, a gull whistle, a crab's claw, a sea chart), and beside it an ore, something to eat, what is of use and coins. A letter tells of a cross and puts it on the map. Nets give floats that become lamps with a torch and driftwood; an anchor and a boat give plain iron and wood; driftwood
+  makes pale boards. Pearls make a string that traders pay for and a pendant that heals in water; a great shell is a horn that holds what hunts you. The sea brings the small things again after a while.
+- Chests open as chests do (decision 0169, the owner's asking): the lid goes up and the chest's thirty slots lie over the bag's; clicks, half stacks, drags and the gamepad work across both; buttons to take all, put all, put what is of a kind with what lies there, and sort. One nobody has opened glints, and lets gold light out the first
+  time. Emptied it can be taken home, and a workbench makes one of twelve wood. What lies in one is saved.
+- Grottos (decision 0169): small rooms of sand in the rock behind a beach, with the day falling in through the roof, a pool or old casks, and a chest at the back. One in six has its mouth blocked by fallen rock. `/go grotto`. Generation 205.
+- Gulls and crabs live on the shore (decision 0168): gulls sit on the rocks, walk the wet sand, cry, and hang over the water in slow circles with their shadows under them; they are off when somebody walks up. Crabs run about on the sand, sideways, and out of one's way.
+- The backs (decision 0170, the owner's choice): the mossback drawn anew as a sculpture, and three more beasts of Mossdeep with it, each under a shell of its land and each with a habit: the stoneback lies there as a mossy stone until somebody is beside it; platebacks are small and quick and come by twos and threes; the hornback lowers its
+  horn and charges, and is missed by whoever steps aside. The Cinderways have the same four in black stone and fire: cinderback, slagback, emberback, and the scorchback, which leaves the ground burning where it has run. They walk with their whole body, their colours still on it. Four new sounds.
+- How they fight (decision 0171): every beast and every slime has a way of its own. They go round the player, stand and look, only pretend, give ground, spring aside and strike back; they take turns, come from every side and no longer lie in a heap; a bite is a short run, whichever way the player stands. A stoneback shuts itself up and bursts open, a pack of platebacks scatters as one of them falls, a hornback that has missed wheels round, a puddle slime slinks off to lie in wait again. Once one has begun to make ready it strikes, hit or miss; a frying pan knocks that out of it, and stars go round over its head.
+- The slimes have no dark ring round them any more, and the backs roll less as they walk.
+- A chest opens with the camera where it is: its window at the head of the screen, the bag at the foot.
+- Waves break on what stands in the sea (decision 0167, the owner's asking): on rocks, crags and walls, along their own outline and where they are seen to stand in the water. A wave is seen to rise before the rock it is on its way to. The water is thrown up from that edge and falls back as drops, white water
+  runs back out from it and opens into lace, a ring goes out to sea, foam trails in behind, and behind it is calm: a line of foam bends round both sides and closes. Whoever stands in the shallows is splashed too, but not in the lee of a rock.
+  A wave that strikes near the player is heard. Away from rocks the shore is as it was.
+- Waves fade toward the sand (decision 0166, the owner's asking): a white line of foam breaks up into lace and is gone before the edge of the water, and a wave runs up the sand with a faint front. On every beach.
+- Valleys (decision 0165): ways nobody built, open to the sky. One leads away from each gate of home; others cross the island, 13 to 23 of them, a few hundred tiles long each, eight tiles broad at their narrowest and a dell of twenty-six at
+  their broadest; some come down to a beach through the coast's rock. Green in Mossdeep, with the meadow's trees, flowers, ferns and animals and a trail worn down the middle; dry sand with palms in the Cinderways. Nothing hostile comes
+  there. No structure stands in one. `/go valley`. Generation 203.
+- The island's coast has a day of its own (decision 0162): whole and nearly white on the sand and the sea, with a cloud's shadow passing in broad pools, where a meadow's is warm and dappled. The sea's water is a tone lighter where a wave
+  turns to the light and a tone darker where it turns away, which gives it its shape; its glints run along the crests.
+- The sea moves (decision 0162), as the owner chose it: clear shallows over pale sand with weed, shells and sea stars on the bed; a wave runs up the sand and back, leaving it wet; lines of foam roll in to the shore, whichever way the shore faces; past
+  the shallows the water goes down in two steps to a bluer shelf with glints and a long swell, and then, kind by kind, to the dark where the world ends. Whoever walks into the shallows wades to the shins, with rings going out, and their steps
+  splash; the surf is heard from well inland. The sea breaks white at the foot of rock and of boards laid in it.
+- `/go strand`, `/go shallows`; `--overview` paints a seed's whole island with its sea. Worlds begun before this version are refused (generation 200; 204 now).
+- Mended: the Blushgrove's petals in the air no longer drift over a grove or a meadow that happens to lie beside it; every ray of light has its motes, whatever else the window shows.
+
 ### Milestone 22: quest lines (in progress)
 
 - The map, on M, always there (decision 0155): a drawn sheet that fills in as one walks, with every place found by its name, marks of

@@ -214,6 +214,33 @@ public static class TerrainLooks
             Grain = 0, Patches = 0,
             Water = new WaterLook { Line = Rgba.Hex("#66bfb8"), Shallow = Rgba.Hex("#8fd0bf"), Deep = Rgba.Hex("#1f5f7f"), DeepFrom = 14, Rim = Rgba.Hex("#d6f0e8"), Round = true, RoundReach = 0.9, Clear = SpringClear(), Living = SeaLiving() },
         },
+        // The island's shore and its sea (decisions 0160 and 0161; tools/mockups/coast.py, the owner's home water): the hidden
+        // beach's sand; the shallows clear and pale, a pale line where they meet the sand; then each kind of sea a tone of
+        // its own, darker the further out, to the dark where the world ends. Each lies over the next, its edge following
+        // the tiles as every meeting of grounds does. These are what the painter lays under the sea: what is seen of it is
+        // the sea's own picture over them, moving (HomeWater below, Rendering/Sea/OpenSea.cs, decision 0162).
+        [Tiles.ShoreSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
+        // The same sand under the coast's rock and on the floor of a cave that opens through it (decision 0163): not open to the sky. One material with the shore's (materialById below), so no line shows where a
+        // cave's mouth meets the beach; but with an edge and shadows of its own, each darker than the last, for the rock that stands on it to shade.
+        [Tiles.DriftSand] = OasisSand() with
+        {
+            Edge = Rgba.Hex("#9d7550"), Shadow = Rgba.Hex("#8f6e48"), DeepShadow = Rgba.Hex("#7a5c3c"),
+            Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 },
+        },
+        [Tiles.SeaShallows] = Sea("#58c8c6", "#66cfc9", "#78d7cd", "#8cdfd3", "#45b6bc", "#3aa6b2", "#2f96a8", line: "#a9e6da", shallow: "#c0eedf", deep: "#4dbfc2", rim: "#eaf8f0"),
+        [Tiles.SeaShelf] = Sea("#237c99", "#27839e", "#2b8aa3", "#3091a8", "#1f7392", "#1b6889", "#185d7f", line: "#2b8aa3", shallow: "#3597ab", deep: "#1f7392"),
+        [Tiles.SeaDeep] = Sea("#164a6c", "#184f72", "#1a5477", "#1d5a7d", "#144464", "#123d5b", "#103652", line: "#1a5477", shallow: "#1f5f82", deep: "#144464"),
+        [Tiles.SeaDusk] = Sea("#10354f", "#113954", "#133d59", "#15425f", "#0f3049", "#0d2b42", "#0b263b", line: "#133d59", shallow: "#164463", deep: "#0f3049"),
+        [Tiles.SeaDark] = Sea("#0a2134", "#0b2438", "#0c273c", "#0e2b41", "#091e2f", "#081a2a", "#071725", line: "#0c273c", shallow: "#0f2d44", deep: "#091e2f"),
+        [Tiles.SeaNight] = Sea("#050f1a", "#06111d", "#071320", "#081523", "#050e18", "#040c15", "#040a12", line: "#071320", shallow: "#091828", deep: "#050e18"),
+    };
+
+    // A kind of the island's sea: four tones of its body, its edge and its two shades, and how it meets what lies beside it.
+    static GroundLook Sea(string a, string b, string c, string d, string edge, string shadow, string deepShadow, string line, string shallow, string deep, string? rim = null) => new()
+    {
+        Tones = [Rgba.Hex(a), Rgba.Hex(b), Rgba.Hex(c), Rgba.Hex(d)],
+        Edge = Rgba.Hex(edge), Shadow = Rgba.Hex(shadow), DeepShadow = Rgba.Hex(deepShadow), Grain = 0, Patches = 60, PatchShift = 5,
+        Water = new WaterLook { Line = Rgba.Hex(line), Shallow = Rgba.Hex(shallow), Deep = Rgba.Hex(deep), DeepFrom = 14, Rim = rim == null ? null : Rgba.Hex(rim), Round = true, RoundReach = 0.9 },
     };
 
     /// <summary>
@@ -434,6 +461,28 @@ public static class TerrainLooks
         Things = SpringClear().Things, ThingsOneIn = 3, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 60,
     };
 
+    /// <summary>
+    /// The island's sea (decision 0162, the owner's choice of 27 December 2026; tools/mockups/coast.py, its fourth look): as clear as a lagoon over pale sand far out, a shade bluer in the deep, lines of surf coming in over it. Its tones
+    /// are the mock-up's two waters' between them.
+    /// </summary>
+    public static SeaLook HomeWater { get; } = new()
+    {
+        Kinds = [Tiles.SeaShallows, Tiles.SeaShelf, Tiles.SeaDeep, Tiles.SeaDusk, Tiles.SeaDark, Tiles.SeaNight],
+        Tones =
+        [
+            Rgba.Hex("#c1ebdf"), Rgba.Hex("#97ded7"), Rgba.Hex("#6dcecf"), Rgba.Hex("#4cbac6"), Rgba.Hex("#34a0b9"), Rgba.Hex("#2888ab"),
+            Rgba.Hex("#20719a"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
+        ],
+        Bed = Tiles.ShoreSand,
+        Weed = [Rgba.Hex("#06262e"), Rgba.Hex("#0f3d3a"), Rgba.Hex("#1c5f4a"), Rgba.Hex("#3f9264"), Rgba.Hex("#7cc47a")],
+        Things =
+        [
+            .. SpringClear().Things,
+            new() { Name = "sea star", Rows = ["..a..", "..b..", "aabba", ".bcb.", ".b.b.", "a...a"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#ffc27a"), ['b'] = Rgba.Hex("#f2904e"), ['c'] = Rgba.Hex("#c9633a") } },
+            new() { Name = "red sea star", Rows = ["...a...", "...b...", "aabbbba", ".bcbcb.", "..bbb..", ".bb.bb.", ".a...a."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#ff9a86"), ['b'] = Rgba.Hex("#e2625c"), ['c'] = Rgba.Hex("#a83c48") } },
+        ],
+    };
+
     static Dictionary<char, Rgba> ShellColours => new()
     {
         ['a'] = Rgba.Hex("#f2d9c4"), ['b'] = Rgba.Hex("#e0a98f"), ['c'] = Rgba.Hex("#b97a68"), ['d'] = Rgba.Hex("#fff1e0"),
@@ -559,6 +608,14 @@ public static class TerrainLooks
             RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
             Rubble = Rgba.Hex("#7a5462"),
         },
+        [Tiles.SaltstoneWall] = new WallLook
+        {
+            // The coast's own rock (decisions 0163 and 0164): a warm sandstone, the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea; the brown of the rock in
+            // the coast the owner chose, a little paler and less red than clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
+            Crack = Rgba.Hex("#4c3324"), Shade = Rgba.Hex("#684a31"), Mid = Rgba.Hex("#7c5a3a"), Light = Rgba.Hex("#8e6a44"), Glint = Rgba.Hex("#a27b50"),
+            RimDark = Rgba.Hex("#775637"), RimLight = Rgba.Hex("#98744b"),
+            Rubble = Rgba.Hex("#bfa27a"),
+        },
         [Tiles.TurfrockWall] = new WallLook
         {
             // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
@@ -587,6 +644,8 @@ public static class TerrainLooks
         [Tiles.PalmFloor] = new FloorLook { Wood = Palette.Honey, Boards = BuiltTextures.Parquet },
         [Tiles.CherryFloor] = new FloorLook { Wood = Palette.Cherry, Boards = BuiltTextures.Herringbone },
         [Tiles.PineFloor] = new FloorLook { Wood = Palette.Walnut, Boards = BuiltTextures.Cabin },
+        // Driftwood, bleached by the sea, laid across as a walk over sand is (decision 0168).
+        [Tiles.DriftFloor] = new FloorLook { Wood = Palette.Bleached, Boards = FindDrawings.Boardwalk },
     };
 
     static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
@@ -604,6 +663,8 @@ public static class TerrainLooks
             groundById[sky] = bare is { } own ? groundById[of]! with { Bare = own } : groundById[of];
             materialById[sky] = of;
         }
+        // The sand under the coast's rock is the shore's sand under a roof (decision 0163): one material, a look of its own.
+        materialById[Tiles.DriftSand] = Tiles.ShoreSand;
         // What lies on a Starwell's bottom is all under one water.
         for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;

@@ -103,7 +103,8 @@ public static class GreenBookFilmTests
                 h.Button(false).For(0.1);
             }
         h.PointAtScreen(1180, 90);
-        h.WalkTo(f.X / TS + 0.3, f.Y / TS + 1.1, 4);
+        (double byX, double byY) = FlowerLooksTests.By(h, f, 1.1, 0.3);
+        h.WalkTo(byX, byY, 4);
         h.For(4.6).Tap(Keys.E).For(3.4);
         film.Cut();
         Check.That(s.Errands.Ready(line), "And that one.");

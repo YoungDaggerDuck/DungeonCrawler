@@ -70,8 +70,15 @@ public sealed partial class Plan
     /// fanleaves nor reeds at a skywell's water (the owner's word). 112: the skywell sand to its rock and broader
     /// (decision 0108). 120: three temples in every world, each laid before anything else of its plot (decision 0120; milestone 19 takes 120 to 139). 121: no lotus in the temple's basin, no tree in its fallen wing. 160: Amberhollow and its tavern
     /// (decision 0140; milestone 21 takes 160 to 179). 161: its hearth, its mole, its fire, its stalls, its tubs and its court made anew (decision 0154). 162: its donkey's stall.
+    /// 200: the world is an island (decision 0160; milestone 23 takes 200 to 219): past the rimstone its lands share it by a field and run into one another,
+    /// sand lies along its shore but for where rock stands in the sea, and round it the sea goes from shallows to the dark; the great wall is gone.
+    /// 201: the coast's own rock near the water and behind a beach, the caves closed at a shore with no beach and no more opened behind one, rock and rocks standing in the shallows, bare pebbles and rocks by
+    /// handfuls on the sand (decision 0163). 202: crags over two tiles among the rocks in the shallows, and the strand's boulders and pebbles the same stone (decision 0164).
+    /// 203: valleys, open to the sky: one from each gate of home, others by chance, some down to the sea; structures keep off them (decision 0165).
+    /// 204: what the sea has washed up on the strand and in the shallows, and what lies hidden at it (decision 0168).
+    /// 205: grottos in the rock behind the beaches, a chest in each; no chest under water nor in the open sand any more, clams far rarer (decision 0169).
     /// </summary>
-    public const int GenVersion = 162;
+    public const int GenVersion = 205;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -117,6 +124,15 @@ public sealed partial class Plan
     /// plan's own, never saved, never deciding anything by what it holds.
     /// </summary>
     public Plots Plots { get; }
+
+    /// <summary>The valleys of its island (Vales.cs, decision 0165): walked out of the seed as tiles ask after them, and kept; none in a world with no island or no valleys.</summary>
+    public Vales? Vales { get; }
+
+    /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
+    public Washed? Washed { get; }
+
+    /// <summary>The grottos in the rock behind its beaches (Grottos.cs, decision 0169), told square by square likewise.</summary>
+    public Grottos? Grottos { get; }
 
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
@@ -173,9 +189,13 @@ public sealed partial class Plan
         Tables = tables ?? WorldTables.Game;
         Rules = new BiomeRules(Tables);
         Map = new BiomeMap(Rules, seed);
+        for (int z = 0; z < Rules.Zones.Count && Vales == null; z++)
+            if (Rules.Zones[z].Kind.Island?.Vales != null && Map.Island != null) Vales = new Vales(this, z);
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
+        Washed = Washed.Of(this);
+        Grottos = Grottos.Of(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

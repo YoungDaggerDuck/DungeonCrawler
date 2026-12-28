@@ -154,6 +154,9 @@ public sealed class Chart
         return world.GetTile(TileLayer.Floor, x, y) is not Tiles.None and var floor ? floor : world.GetTile(TileLayer.Ground, x, y);
     }
 
+    /// <summary>Puts something on it that the player has not seen themselves: what a sea chart shows (Shore.Calls.cs, decision 0168).</summary>
+    internal void Draw(int x, int y, ushort kind) => Put(x, y, kind);
+
     void Put(int x, int y, ushort kind)
     {
         (int, int) key = (Num.FloorDiv(x, Chunk.Size), Num.FloorDiv(y, Chunk.Size));

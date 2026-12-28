@@ -6,7 +6,8 @@
 // the bag's too, and so the session's: it is saved and hashed, and it is put back when the bag is closed.
 //
 // Taking things in, giving them out and asking what is carried are here. The moves the interface asks for,
-// one table of rules for lifting, putting, merging, swapping and splitting, are in Bag.Moves.cs; they reach
+// one table of rules for lifting, putting, merging, swapping and splitting, are in Bag.Moves.cs, and those
+// between the bag and a chest that is open in Bag.Chest.cs; they reach
 // the bag as orders (Orders.cs), carried out at the start of a tick. Nothing here makes or loses an item:
 // every move only moves stacks (BagTests says so over many runs of random moves).
 
@@ -30,7 +31,8 @@ public sealed partial class Bag
 
     readonly ItemStack[] slots = new ItemStack[AllSlots];
 
-    public ItemStack this[int slot] => slots[slot];
+    /// <summary>What lies in a slot, or, while a chest is open, in one of the chest's (Bag.Chest.cs).</summary>
+    public ItemStack this[int slot] => slot < AllSlots ? slots[slot] : chest is { } open ? open[slot - FirstChest] : ItemStack.Empty;
 
     /// <summary>The stack lifted out of a slot, held over the bag until it is put down; empty if none.</summary>
     public ItemStack Lifted { get; private set; } = ItemStack.Empty;
@@ -139,6 +141,34 @@ public sealed partial class Bag
                 if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Spares is > 0 and var spares && (least == 0 || spares < least)) least = spares;
             return least;
         }
+    }
+
+    /// <summary>What is worn from the shore (decision 0168), all in one: how much sooner its wearer swings again, one in how many of those they beat drops coins, how much health a second water gives them, and how much more they are given for what they sell; the most any one piece does.</summary>
+    public (double Swings, int Coins, double Water, double Sells) Shore
+    {
+        get
+        {
+            (double swings, int coins, double water, double sells) = (0, 0, 0, 0);
+            for (int i = FirstGear; i < AllSlots; i++)
+            {
+                if (slots[i].IsEmpty) continue;
+                ItemKind kind = Items.Of(slots[i].Item);
+                (swings, water, sells) = (Math.Max(swings, kind.SwingsFaster), Math.Max(water, kind.MendsInWater), Math.Max(sells, kind.SellsFor));
+                if (kind.Coins > 0 && (coins == 0 || kind.Coins < coins)) coins = kind.Coins;
+            }
+            return (swings, coins, water, sells);
+        }
+    }
+
+    /// <summary>True while something is worn that points to what nobody has found; and while a jelly floats along beside its wearer (decision 0168).</summary>
+    public bool Points => Worn(static k => k.Points);
+    public bool Jelly => Worn(static k => k.Jelly);
+
+    bool Worn(Func<ItemKind, bool> is_)
+    {
+        for (int i = FirstGear; i < AllSlots; i++)
+            if (!slots[i].IsEmpty && is_(Items.Of(slots[i].Item))) return true;
+        return false;
     }
 
     /// <summary>True while something is worn in which one goes as ravens (ItemKind.Ravens).</summary>
@@ -260,7 +290,7 @@ public sealed partial class Bag
     public void Resume(ItemStack lifted, int from)
     {
         Lifted = Within(-1, lifted);
-        LiftedFrom = Lifted.IsEmpty ? -1 : IsSlot(from) ? from : 0;
+        LiftedFrom = Lifted.IsEmpty ? -1 : IsSlot(from) || IsChest(from) ? from : 0;
     }
 
     /// <summary>A copy of the bag, lifted stack and all: what the interface shows while its moves wait for a tick.</summary>
@@ -268,12 +298,12 @@ public sealed partial class Bag
     {
         var copy = new Bag();
         Array.Copy(slots, copy.slots, AllSlots);
-        (copy.Lifted, copy.LiftedFrom) = (Lifted, LiftedFrom);
+        (copy.Lifted, copy.LiftedFrom, copy.chest) = (Lifted, LiftedFrom, (ItemStack[]?)chest?.Clone());
         return copy;
     }
 
     /// <summary>True if two bags hold the same in every slot and lift the same.</summary>
-    public bool SameAs(Bag other) => slots.AsSpan().SequenceEqual(other.slots) && Lifted == other.Lifted && LiftedFrom == other.LiftedFrom;
+    public bool SameAs(Bag other) => slots.AsSpan().SequenceEqual(other.slots) && chest.AsSpan().SequenceEqual(other.chest) && Lifted == other.Lifted && LiftedFrom == other.LiftedFrom;
 
     // A stack as a slot may hold it: nothing of nothing, never more than its kind allows, and one alone in a gear slot.
     static ItemStack Within(int slot, ItemStack stack) => stack.IsEmpty ? ItemStack.Empty : stack.With(Math.Min(stack.Count, IsGear(slot) ? 1 : stack.Most));

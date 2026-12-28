@@ -1,9 +1,9 @@
 // /go (Commands.cs is the hub; decision 0048): takes the player to the middle of a biome, to the nearest structure of
-// a kind (Commands.Structures.cs), to a place given as two whole numbers of tiles (a border, say), or back to the start. For a biome or a place it goes by the plan's map
+// a kind (Commands.Structures.cs), to the nearest valley (decision 0165), to a place given as two whole numbers of tiles (a border, say), or back to the start. For a biome or a place it goes by the plan's map
 // to the biome there, and by what generation would make there to open ground of that biome near it; it
 // makes the world round that place as a jump does (Generation.EnsureAround); and it stands the player on the
 // nearest tile the world itself has open there, for the player may have built or dug since. It is refused for a
-// band of solid rock, which has nowhere to stand; before anything is made, if a part of the world there cannot
+// band of solid rock and for the sea past its shallows, which have nowhere to stand; before anything is made, if a part of the world there cannot
 // be read just now (IChunkKeeper.WaitsFor); and, after, if there is nowhere to stand. It draws no chance.
 
 using System.Globalization;
@@ -26,7 +26,7 @@ public sealed partial class Commands
     {
         if (rest.Length == 0)
         {
-            Refuse("Go where? /go mossdeep, /go shrine, /go 200 -40, or /go start.");
+            Refuse("Go where? /go mossdeep, /go shrine, /go valley, /go 200 -40, or /go start.");
             return;
         }
         string name = string.Join(' ', rest);
@@ -37,6 +37,33 @@ public sealed partial class Commands
             (double wx, double wy) = s.Player.Wake;
             (target, title) = ((Num.FloorToInt(wx / World.TS), Num.FloorToInt(wy / World.TS)), "the start");
             where = $"You are at {title}";
+        }
+        else if (name.Trim().ToLowerInvariant() == "valley")
+        {
+            // A valley (decision 0165): the nearest tile of a valley's middle line, of those that come within reach of here.
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            if (s.Generation.Plan?.Vales is not { } vales || vales.Nearest(px, py) is not { } near)
+            {
+                Refuse($"There is no valley within {Vales.Seeks} tiles of you.");
+                return;
+            }
+            (target, title) = (near, "a valley");
+            where = "You are in a valley";
+        }
+        else if (name.Trim().ToLowerInvariant() is "grotto" or "cross")
+        {
+            // Something of the shore (decisions 0168 and 0169): the nearest there is, wherever on the island; at a grotto one stands before its door.
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            bool grotto = name.Trim().Equals("grotto", StringComparison.OrdinalIgnoreCase);
+            (int X, int Y)? near = grotto ? s.Generation.Plan?.Grottos?.Nearest(px, py, 30, static _ => true)?.Mouth
+                : s.Generation.Plan?.Washed?.Nearest(px, py, 90, static k => k.Name == "cross", static _ => true) is { } cross ? (cross.X, cross.Y + 1) : null;
+            if (near is not { } there)
+            {
+                Refuse($"There is no {(grotto ? "grotto" : "cross")} in this world.");
+                return;
+            }
+            (target, title) = (there, grotto ? "a grotto" : "a cross");
+            where = grotto ? "You are at the door of a grotto" : "You are at a cross";
         }
         else if (s.Generation.Plan is { } planned && Exactly(name, StructureNames(planned)) is { } kind)
         {
@@ -71,9 +98,9 @@ public sealed partial class Commands
             BiomeRule biome = plan.Rules.Biomes[id];
             title = biome.Kind.Title;
             where = $"You are in {title}";
-            if (biome.Open == null)
+            if (!biome.Stands)
             {
-                Refuse($"{title} is solid rock: there is nowhere to stand.");
+                Refuse(biome.Flat ? $"{title} is open water: there is nowhere to stand." : $"{title} is solid rock: there is nowhere to stand.");
                 return;
             }
             (int mx, int my) = place ?? plan.Map.MiddleOf(id);

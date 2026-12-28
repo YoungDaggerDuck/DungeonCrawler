@@ -134,7 +134,31 @@ public static class Cues
     public static readonly string[] Lilies = ["lily.0", "lily.1", "lily.2", "lily.3"];
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
-    public static IEnumerable<string> Names => [RodRings, RareCaught,
+    /// <summary>A wave that strikes a rock in the sea (decision 0167): the client has it heard of itself, at the moment it is seen.</summary>
+    public const string WaveStrikes = "wave.strikes";
+
+    // The shore's finds (decision 0168): a chest's lid and what is in it, one dug up, a cask, a net, what is pulled to pieces, sand, paper, a shell, a pearl; and what is blown, called and unrolled.
+    public const string LidUp = "lid.up";
+    public const string LidDown = "lid.down";
+    public const string ChestCreaks = "chest.creaks";
+    public const string ChestOpens = "chest.opens";
+    public const string ChestFound = "chest.found";
+    public const string CaskBursts = "cask.bursts";
+    public const string NetTaken = "net.taken";
+    public const string TakenApart = "taken.apart";
+    public const string SandDug = "sand.dug";
+    public const string LetterTaken = "letter.taken";
+    public const string ShellTaken = "shell.taken";
+    public const string PearlTaken = "pearl.taken";
+    public const string HornBlown = "horn.blown";
+    public const string WhistleBlown = "whistle.blown";
+    public const string GullStrikes = "gull.strikes";
+    public const string GullCries = "gull.cries";
+    public const string ChartUnrolled = "chart.unrolled";
+    public const string HarpoonHome = "harpoon.home";
+    public const string GunEmpty = "gun.empty";
+
+    public static IEnumerable<string> Names => [RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

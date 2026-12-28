@@ -23,26 +23,26 @@ public static class BiomeFilmTests
     /// <summary>The most light stamps a frame of the walk may work out: glowcaps and the player's own coming into reach.</summary>
     public const int MostStamps = 12;
 
-    // Where the film begins and the way it walks: open ground of mossdeep near a border with cinderways, and the
-    // shortest way from it on foot to cinderways past the blend. Looked for along the ring's four borders between
-    // sectors, from the inside out, in a world a fresh plan makes round each place; the first with a way wins.
-    static ((int X, int Y) Start, int Steps) Crossing(Plan plan)
+    // Where the film begins: open ground of mossdeep by the border with cinderways, from which there is a way on foot
+    // into cinderways past the blend. Looked for where the island's lands meet round home (decision 0160), a chunk
+    // apart from the inside out, in a world a fresh plan makes round each place; the first with a way wins.
+    static (int X, int Y) Crossing(Plan plan)
     {
         int mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
-        int ring = plan.Rules.Biomes[mossdeep].Zone;
-        ZoneRule zone = plan.Rules.Zones[ring];
-        for (int r = zone.Inner + 24; r <= zone.Outer - 24; r += 16)
-            for (int k = 0; k < 4; k++)
-            {
-                (int px, int py) = Bearing.Point((plan.Map.TurnOf(ring) + k * Bearing.Quarter) & (Bearing.Turn - 1), r);
-                if (ChunkGen.OpenNear(plan, mossdeep, px, py, 12, Commands.GoRoom) is not { } start) continue;
-                var world = new World(plan.Seed);
-                int cx = Num.FloorDiv(start.X, Chunk.Size), cy = Num.FloorDiv(start.Y, Chunk.Size);
-                for (int j = cy - Generation.AtOnce; j <= cy + Generation.AtOnce; j++)
-                    for (int i = cx - Generation.AtOnce; i <= cx + Generation.AtOnce; i++)
-                        world.AddChunk(ChunkGen.Make(plan, i, j));
-                if (Hands.WayTo(world, start, Into(plan, cinderways), furthest: 90) is { } way) return (start, way.Count);
-            }
+        var places = new List<(int X, int Y)>();
+        for (int y = -RoundHome.Far; y <= RoundHome.Far; y += Chunk.Size)
+            for (int x = -RoundHome.Far; x <= RoundHome.Far; x += Chunk.Size)
+                if (plan.Map.At(x, y) is { Weight: >= 0.35 } at && at.Biome == mossdeep && at.Other == cinderways) places.Add((x, y));
+        foreach ((int px, int py) in places.OrderBy(p => (long)p.X * p.X + (long)p.Y * p.Y))
+        {
+            if (ChunkGen.OpenNear(plan, mossdeep, px, py, 12, Commands.GoRoom) is not { } start) continue;
+            var world = new World(plan.Seed);
+            int cx = Num.FloorDiv(start.X, Chunk.Size), cy = Num.FloorDiv(start.Y, Chunk.Size);
+            for (int j = cy - Generation.AtOnce; j <= cy + Generation.AtOnce; j++)
+                for (int i = cx - Generation.AtOnce; i <= cx + Generation.AtOnce; i++)
+                    world.AddChunk(ChunkGen.Make(plan, i, j));
+            if (Hands.WayTo(world, start, Into(plan, cinderways), furthest: 90) != null) return start;
+        }
         throw new InvalidOperationException("No border of mossdeep and cinderways has a way over it on foot near it.");
     }
 
@@ -57,7 +57,7 @@ public static class BiomeFilmTests
         var hands = new Hands(NewGame.Start(1), art);
         Plan plan = hands.Session.Generation.Plan!;
         int mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
-        ((int X, int Y) start, int steps) = Crossing(plan);
+        (int X, int Y) start = Crossing(plan);
 
         using var canvas = new GpuCanvas(renderer, Hands.Width, Hands.Height, depth: true);
         WorldRenderer? worldRenderer = null;
@@ -96,7 +96,12 @@ public static class BiomeFilmTests
         Check.Equal(start, landed, "/go to a place lands on the open ground of mossdeep that generation made there.");
         Check.Equal(mossdeep, plan.Map.At(landed.X, landed.Y).Biome, "In mossdeep.");
 
+        // The way is the game's own world's, and the same in a world a fresh plan makes of the same chunks.
         List<(int X, int Y)>? way = Hands.WayTo(hands.World, landed, Into(plan, cinderways), furthest: 90);
+        var fresh = new World(plan.Seed);
+        var again = new Plan(plan.Seed);
+        foreach (Chunk chunk in hands.World.Chunks) fresh.AddChunk(ChunkGen.Make(again, chunk.Cx, chunk.Cy));
+        int steps = Hands.WayTo(fresh, landed, Into(plan, cinderways), furthest: 90)?.Count ?? -1;
         Check.That(way != null && way.Count == steps, $"The world the game made there has the way a fresh plan has ({way?.Count} steps of {steps}).");
         hands.AfterFrame = Draw;
         Draw(hands);

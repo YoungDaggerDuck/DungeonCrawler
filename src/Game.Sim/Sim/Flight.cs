@@ -43,6 +43,9 @@ public sealed class Shot
         return Kind.High * 4 * u * (1 - u);
     }
 
+    /// <summary>For one on a line (ShotKind.Reels): the creature it has hit and brings back, while it has it.</summary>
+    public Mob? Caught;
+
     /// <summary>Everything it has hit already: a shot hits a thing once.</summary>
     public List<Being> Struck { get; } = [];
 }
@@ -66,7 +69,7 @@ public sealed class Flight(GameSession s)
     public event Action<Splash>? CameDown;
 
     /// <summary>Looses a shot from a place towards a direction, whose length is how far off what is aimed at is. It takes its owner's side and never hits its owner.</summary>
-    public Shot Loose(ShotKind kind, Being owner, double x, double y, double dirX, double dirY)
+    public Shot Loose(ShotKind kind, Being owner, double x, double y, double dirX, double dirY, bool heard = true)
     {
         double length = Math.Sqrt(dirX * dirX + dirY * dirY), far = length;
         if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
@@ -77,7 +80,7 @@ public sealed class Flight(GameSession s)
         };
         if (kind.Leaps > 0) shot.LeapLasts = Math.Max(0.12, (kind.Aimed ? Math.Min(far, kind.Leap * World.TS) : kind.Leap * World.TS) / (kind.Speed * World.TS));
         all.Add(shot);
-        s.Sounds.At(kind.Sound, x, y);
+        if (heard) s.Sounds.At(kind.Sound, x, y);
         return shot;
     }
 
@@ -132,15 +135,47 @@ public sealed class Flight(GameSession s)
                     double hx = shot.Owner.Body.X - shot.X, hy = shot.Owner.Body.Y - shot.Y, far = Math.Sqrt(hx * hx + hy * hy);
                     if (!shot.Owner.Alive || far <= shot.Kind.Speed * World.TS * dt + 2)
                     {
+                        if (shot.Kind.Reels) s.Sounds.At(Cues.HarpoonHome, shot.X, shot.Y, 0.6);
                         all.RemoveAt(i);
                         continue;
                     }
                     (shot.DirX, shot.DirY) = (hx / far, hy / far);
+                    if (shot.Kind.Reels) Reel(shot, far, dt);
                 }
             }
             bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
             shot.Life -= dt;
             if (ended || shot.Life <= 0) all.RemoveAt(i);
+        }
+    }
+
+    /// <summary>How near the one who threw it a creature on the line is let go, how far behind it one may be before it slips off, and how near a thing that lies about must be to come along, in tiles; and for how long whoever was brought in stands there, in seconds.</summary>
+    const double LetsGo = 1.5, SlipsOff = 1.4, Gathers = 0.85, Dazed = 0.45;
+
+    // On its way home it brings what it hit along, over the ground as that would go itself: a wall holds it, and it slips off. And whatever lies near its way comes too.
+    void Reel(Shot shot, double far, double dt)
+    {
+        if (shot.Caught is { } mob)
+        {
+            double dx = shot.X - mob.Body.X, dy = shot.Y - mob.Body.Y, off = Math.Sqrt(dx * dx + dy * dy);
+            if (!mob.Alive || off > SlipsOff * World.TS || far < LetsGo * World.TS)
+            {
+                if (mob.Alive) mob.Held = Math.Max(mob.Held, Dazed);
+                shot.Caught = null;
+            }
+            else
+            {
+                double step = Math.Min(off, shot.Kind.Speed * World.TS * dt * 1.2);
+                if (off > 0.01) mob.Body.Move(s.World, dx / off * step, dy / off * step);
+                (mob.Body.VX, mob.Body.VY) = (0, 0);
+                mob.Held = Math.Max(mob.Held, 0.1);
+            }
+        }
+        for (int k = 0; k < s.Drops.All.Count; k++)
+        {
+            Drop drop = s.Drops.All[k];
+            double dx = drop.Body.X - shot.X, dy = drop.Body.Y - shot.Y;
+            if (dx * dx + dy * dy <= Gathers * Gathers * World.TS * World.TS) (drop.Body.VX, drop.Body.VY) = (shot.DirX * shot.Kind.Speed * World.TS, shot.DirY * shot.Kind.Speed * World.TS);
         }
     }
 
@@ -205,6 +240,7 @@ public sealed class Flight(GameSession s)
             Being? met = null;
             foreach (Being being in s.Fighting.Near(shot.X, shot.Y, x1, y1))
             {
+                if (shot.Kind.Reels && shot.Bounced > 0) break; // its line is short, and its head points away
                 if (being == shot.Owner || !Sides.Hostile(shot.Owner.Side, being.Side) || being.Airborne || shot.Struck.Contains(being)) continue;
                 if (Meets(shot.X, shot.Y, x1, y1, being.Body.X, being.Body.Y, being.HurtRadius + shot.Kind.Radius) is not { } t || t >= first) continue;
                 (first, met) = (t, being);
@@ -226,8 +262,15 @@ public sealed class Flight(GameSession s)
                 // The player's shots harm more as their ranged skill goes up, and teach it when they land (decision 0035).
                 Player? player = shot.Owner as Player;
                 double harm = shot.Kind.Harm * (player?.Times(Skill.Ranged) ?? 1);
-                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner)))
+                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1)))
                     player?.Train(Skill.Ranged, Skills.RangedExperience);
+                if (shot.Kind.Reels)
+                {
+                    // It has it, and comes home with it.
+                    TurnBack(shot);
+                    shot.Caught = met as Mob;
+                    return false;
+                }
                 if (shot.Kind.Pierces) continue;
                 if (shot.BouncesLeft <= 0) return true;
                 // Off the round edge of its circle.

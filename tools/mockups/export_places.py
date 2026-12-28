@@ -9,7 +9,6 @@ import oasis as O  # noqa: E402
 from export_temple import drawing, many  # noqa: E402
 from kit import h  # noqa: E402
 import lively as V  # noqa: E402
-import stonework as S_  # noqa: E402
 from stonework import Sheet  # noqa: E402
 
 HEAD = "// Written by tools/mockups/export_places.py from the mock-ups the owner chose (23 December 2026). Never edited by hand: change the\n// mock-ups and run the script again. ObjectArt.Places.cs says what each is."
@@ -38,8 +37,6 @@ def fire(t, lit=True):
 out = [HEAD, "", "namespace Game.Art;", "", "static class PlaceDrawings", "{"]
 out += drawing("Tent", O.tent(), move=(0, 3), note="A tent of striped cloth, three tiles across, its door open to the south.")
 out += many("Campfire", [fire(k * 0.13) for k in range(8)], "A fire in a ring of stones: eight frames.")
-S_.GOLD = [c * 0.5 for c in map(np.asarray, S_.OAK)]                                       # what lay in it has been taken
-out += drawing("Chest", S_.coffer(), note="A chest of planks.") + drawing("ChestOpen", S_.coffer(True), note="The same, open, and nothing left in it.")
 while out[-1] == "": out.pop()
 open("src/Game.Client/Art/PlaceDrawings.g.cs", "w", newline="\n").write("\n".join(out + ["}", ""]))
 print(len(out))

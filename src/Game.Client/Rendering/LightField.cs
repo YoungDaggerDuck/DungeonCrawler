@@ -61,7 +61,8 @@ public sealed class LightField
     // worked out by AddDaylight; and whether any tile of it is sky.
     bool[] sky = [], skyWall = [];
 
-    // Where that ground is the Blushgrove's (1), or the floor of its house (2): its evening is its own (decision 0137).
+    // Where that ground is the Blushgrove's (1), or the floor of its house (2): its evening is its own (decision 0137). Amberhollow's likewise (3, and 4 within the tavern; decision 0140); and the island's coast (5), whose day
+    // is the whole sky's (decision 0162).
     byte[] grove = [];
     byte[] depth = [], outside = [];
     int skyWidth, skyHeight;
@@ -136,7 +137,7 @@ public sealed class LightField
                 ushort ground = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[index];
                 bool open = Tiles.IsSky[ground];
                 sky[j * skyWidth + i] = open;
-                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : 0);
+                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : Tiles.IsCoast(ground) ? 5 : 0);
                 skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }
@@ -176,7 +177,8 @@ public sealed class LightField
                     {
                         0 => Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
                         < 3 => Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2),
-                        _ => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, amberDusk, grove[s] == 4),
+                        < 5 => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, amberDusk, grove[s] == 4),
+                        _ => Daylight.OnCoast(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
                     };
                     // The tavern's own rooms, when somebody in there has put the lights out.
                     if (grove[s] == 4 && gloom > 0) (r, g, b) = (r * (float)(1 - 0.92 * gloom), g * (float)(1 - 0.90 * gloom), b * (float)(1 - 0.72 * gloom));

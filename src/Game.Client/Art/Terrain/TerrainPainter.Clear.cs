@@ -52,6 +52,22 @@ public static partial class TerrainPainter
                 under[ly * TS + lx] = !around.IsWall(tx, ty) && RoundShore(around, tx, ty, lx, ly, reach) - Wobble.Bulge(tx * TS + lx, ty * TS + ly) > 0;
     }
 
+    /// <summary>
+    /// The same for a tile of a sea or beside one (decision 0162, Rendering/Sea/SeaChunk.Shore.cs), but with whatever stands in the sea taken for the water it stands in: a sea's shore is the land's, and a rock in it has the sea all
+    /// round its foot.
+    /// </summary>
+    public static void RoundSea(World world, int tx, int ty, double reach, Span<bool> under)
+    {
+        const int cells = (1 + Reads * 2) * (1 + Reads * 2);
+        Span<ushort> ground = stackalloc ushort[cells], wall = stackalloc ushort[cells];
+        var around = new Around(world, tx, ty, tx, ty, ground, wall);
+        for (int k = 0; k < cells; k++)
+            if (wall[k] is not (Tiles.None or Unknown) && ground[k] != Tiles.None && TerrainLooks.Ground(ground[k]).Water != null) wall[k] = Tiles.None;
+        for (int ly = 0; ly < TS; ly++)
+            for (int lx = 0; lx < TS; lx++)
+                under[ly * TS + lx] = RoundShore(around, tx, ty, lx, ly, reach) - Wobble.Bulge(tx * TS + lx, ty * TS + ly) > 0;
+    }
+
     static readonly (int, int, int)[] Round8 =
         [(0, -1, EdgeN), (0, 1, EdgeS), (-1, 0, EdgeW), (1, 0, EdgeE), (-1, -1, EdgeNW), (1, -1, EdgeNE), (-1, 1, EdgeSW), (1, 1, EdgeSE)];
 

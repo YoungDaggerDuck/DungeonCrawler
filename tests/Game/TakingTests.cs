@@ -375,6 +375,41 @@ public static class TakingTests
         Check.Equal(6, held.Player.Bag.CountOf(Items.Wood), "And its six wood is taken up on the way.");
     }
 
+    [Test]
+    public static void TheCoastsRocksAreBrokenWithAStonePickAndACragGoesWhole()
+    {
+        // Decisions 0163 and 0164. A rock in the sea and a boulder on the strand are a boulder to a pick: a stone pick alone, two to four stone. A crag is two tiles of rock that a shot does not fly over, and the
+        // stroke that breaks one of its pieces takes the other.
+        foreach (ushort rock in new[] { Tiles.SeaRock, Tiles.StrandBoulder })
+        {
+            TileKind kind = Tiles.Of(rock);
+            Check.That(kind.Blocks && kind.Low && kind.Piece < 0, $"A {kind.Name} stops feet, lets a shot over and is one tile.");
+            Check.Equal(-1, Strokes(rock, Items.WoodPick), $"A wooden pick rings off a {kind.Name}.");
+            Check.Equal(5, Strokes(rock, Items.StonePick), $"A stone pick breaks a {kind.Name} in five strokes.");
+            Check.That(kind.Drops == "stone" && kind.DropCount == 2 && kind.DropsUpTo == 4, "It gives two to four stone.");
+        }
+        TileKind west = Tiles.Of(Tiles.SeaCragWest), east = Tiles.Of(Tiles.SeaCragEast);
+        Check.That(west.Blocks && east.Blocks && !west.Low && !east.Low, "A crag stops feet, and a shot too: it stands too high.");
+        Check.Equal(-1, Strokes(Tiles.SeaCragWest, Items.WoodPick), "A wooden pick rings off a crag.");
+        int strokes = Strokes(Tiles.SeaCragWest, Items.StonePick);
+        Check.That(strokes is > 5 and <= 12, $"A stone pick breaks a crag in more strokes than a boulder takes, and not many more ({strokes}).");
+        for (int struck = 0; struck < 2; struck++)
+        {
+            var play = new Play(new TextMap(
+                "^^^^^^^^^^",
+                "^@^^^^^^^^",
+                "^^^^^^^^^^"));
+            ushort[] row = [Tiles.SeaCragWest, Tiles.SeaCragEast, Tiles.SeaCragWest, Tiles.SeaCragEast];
+            for (int i = 0; i < row.Length; i++) play.World.SetTile(TileLayer.Object, 3 + i, 1, row[i]);
+            for (int k = 1; k < strokes; k++) Check.Equal(Strike.Hurt, play.Session.Digging.Strike(3 + struck, 1, Items.Of(Items.StonePick).Harm), "A stroke hurts the piece.");
+            Check.Equal(Strike.Broke, play.Session.Digging.Strike(3 + struck, 1, Items.Of(Items.StonePick).Harm), "The last breaks it.");
+            Check.That(ObjectAt(play, 3, 1) == Tiles.None && ObjectAt(play, 4, 1) == Tiles.None, $"With its {(struck == 0 ? "west" : "east")} piece broken the crag is gone whole.");
+            Check.That(ObjectAt(play, 5, 1) == Tiles.SeaCragWest && ObjectAt(play, 6, 1) == Tiles.SeaCragEast, "The crag standing on in the same row stays.");
+            Check.That(play.Session.Drops.All.Sum(d => d.Count) is >= 4 and <= 8 && play.Session.Drops.All.All(d => d.Item == Items.Stone), $"It gives four to eight stone ({play.Session.Drops.All.Sum(d => d.Count)}).");
+        }
+        Check.That(Growths.All.All(g => g.Becomes is not ("sea-rock" or "sea-crag-west" or "sea-crag-east" or "strand-boulder")), "None of them comes back.");
+    }
+
     static readonly string[] NotYetTaken = [];
     static readonly string[] NeverTaken = ["pale-lily", "lily-pads", "tent", "tent-side"];
 

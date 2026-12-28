@@ -78,7 +78,7 @@ public static partial class SlimeArt
                 int n = Far(a + 0.36, b - 0.52) < (high is > 6 and < 18 ? 0.24 : 0.13) ? 4 : d < 0.62 ? 3 : d < 1.18 ? 2 : 1;
                 bool Has(int dx, int dv) => places.ContainsKey((x + dx, v + dv));
                 bool edge = !(Has(0, 1) && Has(0, -1) && Has(-1, 0) && Has(1, 0));
-                if (edge) n = 0;
+                if (edge) n = RimAt(a, b, n);
                 else if (a > 0.10 && b < 0.25 && !(Has(1, 0) && Has(2, 0) && Has(1, -1) && Has(0, -2))) n = 5;
                 on[(x, v)] = (n, a, b, edge);
                 At(x, v, tone[sort == Sort.Ember && n == 5 ? 2 : n]);
@@ -92,6 +92,13 @@ public static partial class SlimeArt
         }
 
         static double Far(double x, double y) => Math.Sqrt(x * x + y * y);
+
+        // Its edge has no line round it (the owner, 27 December 2026: "reduce harsh outline of slimes"): it is lit as the rest of it is, a step deeper than what lies beside it where it looks up to the light, its shade where it looks aside, and deepest under it, away from the light, where it meets the ground.
+        static int RimAt(double a, double b, int inside)
+        {
+            double up = 0.82 * b - 0.57 * a;
+            return up > 0.22 ? Math.Min(inside, 2) : up > -0.42 ? 1 : 6;
+        }
 
         // The body's half width at a height from 0 to 1, as a part of the most it has.
         double HalfAt(double t)

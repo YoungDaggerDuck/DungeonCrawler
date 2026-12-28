@@ -83,14 +83,14 @@ public static class SavingTests
     static bool Quiet(GameSession s) => s.Flight.All.Count == 0 && s.Digging.Count == 0;
 
     /// <summary>
-    /// The game's tables with a spawn line that brings a mossback or two anywhere at once, to a cap of two, and growths of
+    /// The game's tables with a spawn line that brings a stoneback or two anywhere at once, to a cap of two (one that lies there and leaves the script alone; what beasts are at in a fight is saved in MannerTests), and growths of
     /// seconds: so that the run sees creatures come of themselves and be let go (decisions 0062 and 0063), and what it
     /// cuts and plants grow and come back (decision 0065), which the game's own lines, with two minutes of calm in the
     /// first area and growths of minutes, would not show in 55 s.
     /// </summary>
     static readonly WorldTables Coming = WorldTables.Game with
     {
-        Spawns = [new() { Creature = "mossback", Biome = "", GroupMost = 2, OneIn = 1, Cap = 2 }],
+        Spawns = [new() { Creature = "stoneback", Biome = "", GroupMost = 2, OneIn = 1, Cap = 2 }],
         Growths =
         [
             new() { Tile = "root-stump", Becomes = "roots", After = 4, Within = 9 },

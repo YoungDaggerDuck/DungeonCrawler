@@ -23,11 +23,14 @@ public sealed record WorldTables
     /// <summary>What changes with time, a line each (decision 0065). None: nothing grows or comes back.</summary>
     public IReadOnlyList<GrowthRule> Growths { get; init; } = [];
 
+    /// <summary>The kinds of valley its biomes name (decision 0165). None: no biome names one.</summary>
+    public IReadOnlyList<ValeKind> Vales { get; init; } = [];
+
     /// <summary>The game's own tables.</summary>
     public static readonly WorldTables Game = new()
     {
         Zones = WorldShape.Zones, Biomes = global::Game.Content.Biomes.All, Structures = global::Game.Content.Structures.All,
         Keys = global::Game.Content.Structures.Keys, Spawns = global::Game.Content.Spawns.All,
-        Growths = global::Game.Content.Growths.All,
+        Growths = global::Game.Content.Growths.All, Vales = ValeKinds.All,
     };
 }

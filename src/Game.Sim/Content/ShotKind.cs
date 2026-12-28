@@ -34,6 +34,9 @@ public sealed record ShotKind
     /// </summary>
     public bool Returns { get; init; }
 
+    /// <summary>For one that comes back, on a line (decision 0168): true if it turns as it hits a creature and brings it along, and whatever lies on its way with it.</summary>
+    public bool Reels { get; init; }
+
     // ---- What a wand throws (decision 0124): it goes through the air in leaps, over whatever is low, and does what it does where it comes down. ----
 
     /// <summary>How many leaps it makes; 0 for a shot that flies straight. In the air it passes over everything but walls.</summary>
@@ -59,4 +62,8 @@ public sealed record ShotKind
 
     /// <summary>How many times it may turn off a wall or a creature before the next meeting ends it.</summary>
     public int Bounces { get; init; }
+
+    /// <summary>How many fly at once, and how far apart, as a share of the way they go: a fan of small balls (decision 0168). Each does its own harm, and none gives a moment of safety from the next.</summary>
+    public int Many { get; init; } = 1;
+    public double Fan { get; init; }
 }

@@ -9,10 +9,12 @@
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
-//   6  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first five read nothing past their tile: Cell runs them. Loose reads its four neighbours, as the first five
+//   6  Grottos  in the rock behind an island's beaches, small rooms with a chest in them (Grottos.cs, decision 0169)
+//   7  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
+//   8  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
+// The first seven read nothing past their tile: Cell runs them. (Grottos and Washed look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first seven
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
-// first five over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
+// first seven over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
 
 using Engine;
@@ -43,7 +45,7 @@ public static class ChunkGen
             {
                 int i = Chunk.Index(lx, ly), at = (ly + Apron) * Side + lx + Apron;
                 Cell cell = cells[at];
-                Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1].Wall, cells[at + 1].Wall, cells[at - Side].Wall, cells[at + Side].Wall);
+                Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1], cells[at + 1], cells[at - Side].Wall, cells[at + Side].Wall);
                 (ground[i], wall[i], obj[i]) = cell.Layers;
                 // What few structures lay with a state of their own, and over their floor (decisions 0120 and 0121).
                 if (cell.GroundState != 0) chunk.States(TileLayer.Ground)[i] = cell.GroundState;
@@ -58,7 +60,7 @@ public static class ChunkGen
     public static (ushort Ground, ushort Wall, ushort Object) Tile(Plan plan, int x, int y)
     {
         Cell cell = Cell(plan, x, y);
-        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y).Wall, Cell(plan, x + 1, y).Wall, Cell(plan, x, y - 1).Wall, Cell(plan, x, y + 1).Wall);
+        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y), Cell(plan, x + 1, y), Cell(plan, x, y - 1).Wall, Cell(plan, x, y + 1).Wall);
         return cell.Layers;
     }
 
@@ -118,9 +120,19 @@ public static class ChunkGen
     /// <summary>A tile as the passes that read nothing past it leave it: everything but what lies loose.</summary>
     public static Cell Cell(Plan plan, int x, int y)
     {
+        Cell cell = Before(plan, x, y);
+        Grottos.Apply(plan, x, y, ref cell);
+        Washed.Apply(plan, x, y, ref cell);
+        return cell;
+    }
+
+    /// <summary>The same without grottos and what the sea has brought: what those look for a place by.</summary>
+    internal static Cell Before(Plan plan, int x, int y)
+    {
         var cell = new Cell { Biome = plan.Map.At(x, y) };
         Cave.Apply(plan, x, y, ref cell);
         Ways.Apply(plan, x, y, ref cell);
+        Vales.Apply(plan, x, y, ref cell);
         Pits.Apply(plan, x, y, ref cell);
         Lay.Apply(plan, x, y, ref cell);
         return cell;

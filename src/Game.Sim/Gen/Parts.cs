@@ -73,11 +73,48 @@ public static class Parts
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);
 
+    /// <summary>The island's own generator (Island.cs, decision 0160): its lobes, and which way its wet side lies.</summary>
+    public static readonly int Island = Hash.Text("island");
+
+    /// <summary>The fields its shore is made of: how deeply it is cut, its three sizes of turn, and the two that give the shore its last turns.</summary>
+    public static readonly int IslandRagged = Hash.Text("island.ragged"), IslandBroad = Hash.Text("island.broad"), IslandBays = Hash.Text("island.bays"), IslandCoves = Hash.Text("island.coves"),
+        IslandShore = Hash.Text("island.shore"), IslandShoreFine = Hash.Text("island.shore.fine");
+
+    /// <summary>
+    /// The fields of its bands: where rock stands in the sea along a shore, where a pocket of sand lies among it all the
+    /// same, how broad the beach and the shallows are, where the sea's kinds end; and of its lands, and their pockets.
+    /// </summary>
+    public static readonly int IslandRocky = Hash.Text("island.rocky"), IslandSand = Hash.Text("island.sand"), IslandBeach = Hash.Text("island.beach"), IslandShallows = Hash.Text("island.shallows"),
+        IslandSea = Hash.Text("island.sea"), IslandLands = Hash.Text("island.lands"), IslandLandsFine = Hash.Text("island.lands.fine"), IslandLandsRagged = Hash.Text("island.lands.ragged"), IslandPockets = Hash.Text("island.pockets");
+
+    /// <summary>The fields of its coast's own rock (decision 0163): how deep in it goes, and where it stands in the shallows, small and broad.</summary>
+    public static readonly int IslandRock = Hash.Text("island.rock"), IslandStacks = Hash.Text("island.stacks"), IslandStacksBroad = Hash.Text("island.stacks.broad");
+
+    /// <summary>
+    /// The valleys' (Vales.cs, decision 0165): the one that leads away from each gate; which squares of the island begin one, where in the square, which way, how long, and whether it makes for the sea; the fields it
+    /// turns by and is broad by; where its way is worn; and the nature of what a plot strews over it.
+    /// </summary>
+    public static readonly int ValeGates = Hash.Text("vale.gates"), ValeSquares = Hash.Text("vale.squares"), ValeBeginsX = Hash.Text("vale.begins.x"), ValeBeginsY = Hash.Text("vale.begins.y"), ValeWay = Hash.Text("vale.way"),
+        ValeLength = Hash.Text("vale.length"), ValeToSea = Hash.Text("vale.to-sea"), ValeTurns = Hash.Text("vale.turns"), ValeBroad = Hash.Text("vale.broad"), ValeWorn = Hash.Text("vale.worn"), ValeStrewn = Hash.Text("vale.strewn");
+
+    /// <summary>What the sea has washed up (Washed.cs, decision 0168): which squares of the shore have a find on their sand, and which one in their shallows; of which kind; where in the square; and what comes in its stead once it was taken.</summary>
+    public static readonly int WashedUp = Hash.Text("washed.up"), WashedOut = Hash.Text("washed.out"), WashedKind = Hash.Text("washed.kind"), WashedWhere = Hash.Text("washed.where"), WashedAgain = Hash.Text("washed.again");
+
+    /// <summary>The grottos' (Grottos.cs, decision 0169): which squares of the shore have one, where in the square and how it is dug, and the unevenness of its walls.</summary>
+    public static readonly int GrottoSquares = Hash.Text("grotto.squares"), GrottoWhere = Hash.Text("grotto.where"), GrottoShape = Hash.Text("grotto.shape");
+
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
-        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys)];
+        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys), ("island", Island)];
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1),
+         ("island ragged", IslandRagged, 1), ("island broad", IslandBroad, 1), ("island bays", IslandBays, 1), ("island coves", IslandCoves, 1), ("island shore", IslandShore, 2), ("island shore fine", IslandShoreFine, 1),
+         ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2),
+         ("island rock", IslandRock, 2), ("island stacks", IslandStacks, 1), ("island stacks broad", IslandStacksBroad, 1),
+         ("vale gates", ValeGates, 1), ("vale squares", ValeSquares, 1), ("vale begins x", ValeBeginsX, 1), ("vale begins y", ValeBeginsY, 1), ("vale way", ValeWay, 1), ("vale length", ValeLength, 1),
+         ("vale to sea", ValeToSea, 1), ("vale turns", ValeTurns, 1), ("vale broad", ValeBroad, 1), ("vale worn", ValeWorn, 1), ("vale strewn", ValeStrewn, 1),
+         ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1),
+         ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1)];
 }

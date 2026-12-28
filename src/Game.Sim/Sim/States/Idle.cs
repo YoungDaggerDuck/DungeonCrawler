@@ -11,9 +11,30 @@ namespace Game.Sim;
 
 public static class Idle
 {
+    // One of its pack, near it, is after somebody already (decision 0171).
+    static bool Called(Mob mob, GameSession s)
+    {
+        if (!s.Player.Alive) return false;
+        IReadOnlyList<Mob> all = s.Mobs.All;
+        for (int i = 0; i < all.Count; i++)
+            if (all[i] is { State: MobState.Chase or MobState.Attack, Unseen: 0 } other && other.Kind == mob.Kind && Crowd.Far2(other, mob) < 7 * World.TS * 7 * World.TS) return true;
+        return false;
+    }
+
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        if (!kind.Critter && Mobs.Sees(mob, s)) return MobState.Chase;
+        if (!kind.Critter && (Mobs.Sees(mob, s) || kind.Manner.Calls && Called(mob, s)))
+        {
+            Ploys.Notices(mob, s);
+            // One that has been lying there gets up first (decision 0170): it is held where it is until it stands.
+            if (kind.Hides && kind.Rises > 0)
+            {
+                (mob.Held, mob.Rest) = (Math.Max(mob.Held, kind.Rises), Math.Max(mob.Rest, kind.Rises + 0.15));
+                s.Sounds.At(kind.Wakes, mob.Body.X, mob.Body.Y);
+                mob.Face(s.Player.Body.X - mob.Body.X, s.Player.Body.Y - mob.Body.Y);
+            }
+            return MobState.Chase;
+        }
 
         // One that hides lies where it is and draws nothing (decision 0114).
         if (kind.Hides) return MobState.Idle;

@@ -257,6 +257,10 @@ public sealed class ArtLibrary
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];
 
+    /// <summary>One of the backs, in all it does (BackPictures.cs, decision 0170).</summary>
+    public BackPictures Back(ushort kind) => backs[kind] ??= new BackPictures(Creatures.Of(kind).Name);
+    readonly BackPictures?[] backs = new BackPictures?[Creatures.All.Length];
+
     /// <summary>A star out of Villads' staff, in one of four turns.</summary>
     public PixelCanvas Star(bool large, int turn) => stars[(large ? 4 : 0) + (turn & 3)] ??= StarArt.Of(large, turn & 3);
     readonly PixelCanvas?[] stars = new PixelCanvas?[8];
@@ -278,6 +282,18 @@ public sealed class ArtLibrary
 
     /// <summary>The flowers of the green book (FlowerArt.cs).</summary>
     public FlowerArt Herbal => herbal ??= new FlowerArt();
+
+    /// <summary>An item's picture the other way about: a horn held to the right.</summary>
+    public PixelCanvas Turned(ushort item) => turned.TryGetValue(item, out PixelCanvas? made) ? made : turned[item] = Sprites.Mirrored(Item(item));
+    readonly Dictionary<ushort, PixelCanvas> turned = [];
+
+    /// <summary>What is seen round the finds of the shore (decision 0168).</summary>
+    public FindArt Finds => finds ??= new FindArt();
+    FindArt? finds;
+
+    /// <summary>The shore's gulls and its crabs (decision 0168).</summary>
+    public GullArt Gulls { get; } = new();
+    public CrabArt Crabs { get; } = new();
     FlowerArt? herbal;
     FishArt? fish;
 
@@ -292,6 +308,14 @@ public sealed class ArtLibrary
     /// <summary>A needle that points one of sixteen ways, 0 up and on clockwise (CompassArt.cs).</summary>
     public PixelCanvas Compass(int way) => compasses[way & 15] ??= CompassArt.Pointing(way & 15);
     readonly PixelCanvas?[] compasses = new PixelCanvas?[16];
+
+    readonly PixelCanvas?[] chestPictures = new PixelCanvas?[6];
+
+    /// <summary>The window of a chest, the captain's or any other (ChestPanelArt.cs): so broad and high, its lid so deep, which never change.</summary>
+    public PixelCanvas ChestPanel(bool captain, int wide, int high, int lid) => chestPictures[captain ? 3 : 0] ??= ChestPanelArt.Panel(captain, wide, high, lid);
+
+    /// <summary>And one of its slots, under the pointer or not.</summary>
+    public PixelCanvas ChestWell(bool captain, bool lit) => chestPictures[(captain ? 3 : 0) + (lit ? 2 : 1)] ??= ChestPanelArt.Well(captain, lit);
 
     /// <summary>One of the interface's own pictures: a slot's well, the held slot, the gamepad's focus, the pointer.</summary>
     public PixelCanvas Interface(InterfacePicture which)
@@ -381,7 +405,10 @@ public sealed class ArtLibrary
     public Picture SlimeBurst(int frame) => strewn.TryGetValue(("burst", 0, frame), out Picture? p) ? p : Keep(("burst", 0, frame), SlimeArt.Burst(frame));
 
     /// <summary>A patch of burning ground.</summary>
-    public Picture Fire(int moment, bool low) => strewn.TryGetValue(("fire", 0, moment * 2 + (low ? 1 : 0)), out Picture? p) ? p : Keep(("fire", 0, moment * 2 + (low ? 1 : 0)), SlimeArt.Fire(moment, low));
+    public Picture Fire(int moment, bool low, int way) => strewn.TryGetValue(("fire", (ushort)way, moment * 2 + (low ? 1 : 0)), out Picture? p) ? p : Keep(("fire", (ushort)way, moment * 2 + (low ? 1 : 0)), SlimeArt.Fire(moment, low, way));
+
+    /// <summary>A star over the head of one that is dazed: one of those in front, or behind.</summary>
+    public PixelCanvas DazeStar(bool near) => (strewn.TryGetValue(("daze", 0, near ? 1 : 0), out Picture? p) ? p : Keep(("daze", 0, near ? 1 : 0), Plain(near ? DazeArt.Near() : DazeArt.Far()))).Colour;
 
     /// <summary>The bone slime's skull in the air.</summary>
     public PixelCanvas Skull(int turn) => (strewn.TryGetValue(("skull", 0, turn), out Picture? p) ? p : Keep(("skull", 0, turn), Plain(SlimeArt.SkullTurned(turn)))).Colour;

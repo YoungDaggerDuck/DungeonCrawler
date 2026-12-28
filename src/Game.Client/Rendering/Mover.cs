@@ -37,6 +37,9 @@ public struct Mover
     /// <summary>How wide its shadow on the ground is, in art pixels. 0 for none.</summary>
     public int ShadowWidth;
 
+    /// <summary>How many rows of its picture, up from its feet, are under the water it stands in (decision 0162): they are not drawn with it, but seen in the water (OpenSea.Sink). 0 for something on dry ground.</summary>
+    public int Sunk;
+
     /// <summary>
     /// The base line it is drawn by, when that is not its Y (0 for its Y): a bird on a crown just south of its tree's,
     /// so it is drawn over the tree; one in flight over all (anything south of the view: it is the view's south edge then).

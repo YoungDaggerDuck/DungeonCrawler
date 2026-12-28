@@ -72,6 +72,39 @@ public static class DaylightTests
     }
 
     [Test]
+    public static void TheCoastsDayIsTheWholeSkys()
+    {
+        // The island's sand and sea lie under the whole sky (decision 0162): a day nearly white, with no standing shade in it, a cloud's shadow passing in broad pools; a meadow beside it keeps its own.
+        World world = Field(40, 9, (x, y) => y is >= 1 and < 8 && x is >= 2 and < 38 ? '^' : '"', (1, 4)).ToWorld();
+        for (int y = 1; y < 8; y++)
+            for (int x = 20; x < 38; x++) world.SetTile(TileLayer.Ground, x, y, x < 30 ? Tiles.ShoreSand : Tiles.SeaShallows);
+        LightField field = Lit(world, 0, 0, 40, 9);
+        (float R, float G, float B) sand = field.FloorOf(26, 4), sea = field.FloorOf(33, 4), grass = field.FloorOf(10, 4);
+        Check.Equal(Daylight.OnCoast(Daylight.Deep, 26, 4, 0), sand, "Sand of the shore, four tiles in, has the coast's day.");
+        Check.Equal(Daylight.OnCoast(Daylight.Deep, 33, 4, 0), sea, "So has the sea.");
+        Check.Equal(Daylight.At(Daylight.Deep, 10, 4, 0), grass, "And the grass beside them the meadow's.");
+        Check.That(sand.B / sand.R > 0.94 && grass.B / grass.R < 0.90, $"The coast's day is whiter than a meadow's ({sand.B / sand.R:0.000} of its red is blue, against {grass.B / grass.R:0.000}).");
+
+        // Over a broad stretch and a long while: never less than a cloud's middle leaves, and in the sun more often than not.
+        int tiles = 0, sunny = 0;
+        double least = 1;
+        for (int clock = 0; clock < 600; clock += 120)
+            for (int y = 0; y < 40; y++)
+                for (int x = 0; x < 40; x++)
+                {
+                    (float r, float g, float b) = Daylight.OnCoast(Daylight.Deep, 300 + x, 700 + y, clock);
+                    least = Math.Min(least, Math.Min(r, Math.Min(g, b)));
+                    tiles++;
+                    if (r > 0.999f) sunny++;
+                }
+        Console.WriteLine($"    the coast's day: {100.0 * sunny / tiles:0} % of 8,000 tiles in full sun, the least {least:0.000}");
+        Check.That(least >= Daylight.CoastLeast - 1e-6, $"No open tile of the coast has less than a cloud's middle leaves it ({least:0.000}).");
+        Check.That(sunny * 20 > tiles * 9 && sunny < tiles, $"Most of the coast is in the sun, and some of it under a cloud ({sunny} of {tiles}).");
+        (float R, float G, float B) rim = Daylight.OnCoast(1, 300, 700, 0);
+        Check.That(rim.B > rim.R && rim.R < 0.5, $"Under the rock at a beach's back the shade is the rock's, cool and deep ({rim}).");
+    }
+
+    [Test]
     public static void DaylightIsFullInTheOpenAndLessUnderTheRim()
     {
         World world = Opening.ToWorld();

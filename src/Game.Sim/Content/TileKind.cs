@@ -47,6 +47,12 @@ public sealed record TileKind
     public bool Edge { get; init; }
 
     /// <summary>
+    /// For ground: true for water feet go into, as the sea's shallows (decision 0161): it is walked as any ground is, to the
+    /// shins, and only a floor is laid on it.
+    /// </summary>
+    public bool Wade { get; init; }
+
+    /// <summary>
     /// For ground: true if it lies open to the sky, where the cave's roof has fallen away (decision 0072). It looks,
     /// ranks and sounds as the ground it is the open-air kind of; the light, the simulation's light and the sound read
     /// it.
@@ -89,8 +95,18 @@ public sealed record TileKind
     /// </summary>
     public int DropsUpTo { get; init; }
 
-    /// <summary>For a chest: all that lies in it, which the blow that opens it gives, whole (decision 0129).</summary>
-    public (string Item, int Count)[] Holds { get; init; } = [];
+    /// <summary>
+    /// For an object: what is in it, by the name of a hoard (Hoards.cs, decision 0168). What is struck to pieces throws it
+    /// out (a cask, a net, an old boat); a chest that nobody has opened yet has it in its slots.
+    /// </summary>
+    public string Hoard { get; init; } = "";
+
+    /// <summary>
+    /// For an object: true for a chest, which is opened and holds things (decision 0169, Game.Sim's Chests). Its state is how
+    /// far its lid is up (Tiles.LidOf), and whether nobody has opened it yet (Tiles.Sealed). It is taken up with a pick once
+    /// there is nothing in it.
+    /// </summary>
+    public bool Stores { get; init; }
 
     /// <summary>
     /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
@@ -113,6 +129,9 @@ public sealed record TileKind
     /// picture is one of them's (a lamp keeper, decision 0120), or something drawn by what it is on (moss that has drawn back).
     /// </summary>
     public bool Unseen { get; init; }
+
+    /// <summary>For an object in the sea's shallows: true if it lies deep in the water (decision 0168), so that waves go over it and none breaks on it (the client's SeaChunk).</summary>
+    public bool Sunk { get; init; }
 
     /// <summary>
     /// For a piece of a thing that lies over several tiles in a row (a fallen log, decision 0084): how many tiles west

@@ -12,6 +12,11 @@
 //      order, turned by the seed (a turn of its own for each zone, from the hash of its name). The sector comes
 //      from the bearing of the moved place (Bearing.cs: whole numbers, no arctangent), with a wobble of its own
 //      added: a third field of noise, WorldShape.Wobble tiles at most.
+//   3a A zone that is an island and its sea (Zone.Island, decision 0160; Island.cs) has no sectors. A tile out past its
+//      shore is of the kind of sea that lies so far out; one within the breadth of the beach there is its strand; any
+//      other is land, and its lands share it by one field across it, each to its side. Within the lands' blend of
+//      where two meet, and within Blend tiles of a beach, a tile names the biome over the border and a weight toward
+//      it, as in 4.
 //   4  A border is where the biome changes, not where a sector ends: two sectors of one biome side by side
 //      have none between them. Within WorldShape.Blend tiles of a border, the tile also names the biome over it
 //      and a weight toward it, over which the cave's openness blends (Cave.cs).
@@ -30,11 +35,14 @@ public sealed class BiomeMap
     readonly int seed;
     readonly int[] turns;
     readonly bool warped;
+    readonly List<(int X, int Y)>?[] middles;
+    Island? isle;
 
     public BiomeMap(BiomeRules rules, int seed)
     {
         this.rules = rules;
         this.seed = seed;
+        middles = new List<(int X, int Y)>?[rules.Biomes.Count];
         turns = [.. rules.Zones.Select(z => Hash.Mix(seed, Parts.TurnOf(z.Kind.Name)) & (Bearing.Turn - 1))];
         // Past the first area the warp matters only if there is an edge or a border to move.
         warped = rules.Zones.Count > 2 || rules.Zones[1].Biomes.Length > 1;
@@ -42,6 +50,9 @@ public sealed class BiomeMap
 
     /// <summary>How many tiles it has been asked for: a counter for tests of how much work a plot does (PlotTests).</summary>
     public long Asked { get; private set; }
+
+    /// <summary>The island the world is, if its shape has one (decision 0160): worked out when first asked for, since the first area never asks.</summary>
+    public Island? Island => isle ??= rules.Zones.FirstOrDefault(z => z.Kind.Island != null) is { } zone ? new Island(zone.Kind.Island!, seed) : null;
 
     /// <summary>How far a zone's sectors are turned, in bearing units: where its first sector begins, unwobbled.</summary>
     public int TurnOf(int zone) => turns[zone];
@@ -63,8 +74,98 @@ public sealed class BiomeMap
         int zone = 1;
         while (zone < rules.Zones.Count - 1 && moved2 >= Squared(rules.Zones[zone].Outer)) zone++;
         ZoneRule z = rules.Zones[zone];
+        if (z.Kind.Island != null) return Islanded(zone, x, y);
         bool closes = z.Closing > 0 && !z.Endless && moved2 >= Squared(z.Outer - z.Closing);
         return Sectors(zone, x, y, mx, my, wobbles: true, closes);
+    }
+
+    // The biome of a tile of an island and its sea: by how far it lies from the shore, and on land by the lands' field.
+    BiomeAt Islanded(int zone, int x, int y)
+    {
+        ZoneRule z = rules.Zones[zone];
+        Island island = Island!;
+        // Near the centre it is land, with no shore near: nothing is asked of where the shore lies.
+        if (island.Home(x, y)) return Landed(zone, z, island, x, y, far: IslandShape.Endless, beach: 0);
+        double far = island.Shore(x, y);
+        if (far <= 0)
+        {
+            // The sea: the shallows as far out as they go here, and each kind after them as broad as its line says.
+            int kind = 0;
+            double shallows = island.Shallows(x, y);
+            if (-far > shallows)
+            {
+                double past = -far - shallows + z.Sea[0].To - island.SeaWander(x, y);
+                for (kind = 1; kind < z.Sea.Length - 1 && past > z.Sea[kind].To; kind++) { }
+            }
+            // Off a shore with no beach, rock of the coast stands in the shallows here and there (decision 0163).
+            IslandShape shape = z.Kind.Island!;
+            bool stack = kind == 0 && z.CoastWall != Tiles.None && -far <= shape.RockOut && island.Beach(x, y) < 0.5 && island.Stack(x, y, -far);
+            return new BiomeAt(zone, z.Sea[kind].Biome, z.Sea[kind].Biome, 0, false, stack ? CoastOpen : (byte)0);
+        }
+        double beach = island.Beach(x, y);
+        if (far <= beach) return new BiomeAt(zone, z.Strand, z.Strand, 0, false);
+        return Landed(zone, z, island, x, y, far, beach);
+    }
+
+    // The biome of a tile of an island's land, so far in from the shore, where the beach is so broad (none: 0).
+    static BiomeAt Landed(int zone, ZoneRule z, Island island, int x, int y, double far, double beach)
+    {
+        // Its lands lie side by side across the island, each as broad as its share; and here and there a pocket of
+        // one lies inside the land beside it.
+        double ragged = island.Ragged(x, y);
+        int land = LandOf(z, island, x, y, ragged, out double before, out double after);
+        int biome = z.Lands[land], other = biome;
+        double weight = 0, blend = z.Kind.Island!.LandsBlend;
+        if (z.Lands.Length > 1)
+        {
+            // The land beside it is the one over the nearer of its two borders. (A pocket's edge is moved from rock to rock as the lands' own is.)
+            double border = Math.Min(before, after), pocket = island.Pocket(x, y) + ragged;
+            int beside = z.Lands[before <= after ? land - 1 : land + 1];
+            // In a pocket the tile is of the land beside its own, and its border is the pocket's edge or the lands' own,
+            // whichever is nearer; off one, the pocket's edge is a border as the lands' own is.
+            if (pocket > 0) (biome, beside) = (beside, biome);
+            border = Math.Min(border, Math.Abs(pocket));
+            if (border < blend) (other, weight) = (beside, 0.5 * (1 - border / blend));
+        }
+        // Toward a shore with no beach the caves close, so that rock stands at the water (decision 0163; a way that was planned still comes out through it). Toward a beach a cave is as anywhere: a mouth here, rock there.
+        // (Generation 200 broke the rock up toward a beach, which left every beach backed by a band of open cave, dark beside the sand.)
+        IslandShape shape = z.Kind.Island!;
+        if (beach < RockyUnder && far < shape.RockyCloses)
+        {
+            double toward = MostRocky * (1 - far / shape.RockyCloses) * (1 - beach / RockyUnder);
+            if (toward > weight) (other, weight) = (Solid, toward);
+        }
+        // And near the water, or a beach's back, the rock is the coast's own: under the open sky for its first tiles, so that the rock at the water stands in the day and a cave's mouth is a pocket of sand; then
+        // under the land's roof.
+        byte coast = 0;
+        if (z.CoastWall != Tiles.None && far - beach < shape.RockMost)
+        {
+            double deep = island.RockDeep(x, y);
+            if (far - beach < deep) coast = far - beach < shape.RockOpen * deep ? CoastOpen : CoastRoofed;
+        }
+        return new BiomeAt(zone, biome, other, weight, false, coast);
+    }
+
+    /// <summary>What a tile names in place of the biome beside it where the caves blend toward solid rock (BiomeAt.Other).</summary>
+    public const int Solid = -1;
+
+    /// <summary>What BiomeAt.Coast says of a tile whose rock is the coast's own: that it lies under the land's roof, or under the open sky.</summary>
+    public const byte CoastRoofed = 1, CoastOpen = 2;
+
+    /// <summary>Under this many tiles of beach a shore counts as rock for its caves' closing, the less the broader; and how far toward solid rock they blend at the water itself.</summary>
+    const double RockyUnder = 3, MostRocky = 0.62;
+
+    // Which of an island's lands a tile lies in before any pocket, by its place in the zone's list, and how many tiles
+    // off its borders with the land before it and the land after it lie (as far as can be where there is none).
+    static int LandOf(ZoneRule z, Island island, int x, int y, double ragged, out double before, out double after)
+    {
+        int total = 0, land = 0;
+        foreach (int share in z.LandShares) total += share;
+        double lies = island.Land(x, y, ragged) * total, begins = 0;
+        while (land < z.Lands.Length - 1 && lies >= begins + z.LandShares[land]) begins += z.LandShares[land++];
+        before = land > 0 ? (lies - begins) / total / island.LandsFall : double.MaxValue;
+        after = land < z.Lands.Length - 1 ? (begins + z.LandShares[land] - lies) / total / island.LandsFall : double.MaxValue;
+        return land;
     }
 
     /// <summary>
@@ -84,6 +185,26 @@ public sealed class BiomeMap
         if (zone < 0) return []; // a biome of places is on no map (decision 0073)
         if (zone == 0) return [(0, 0)];
         ZoneRule z = rules.Zones[zone];
+        if (z.Kind.Island != null)
+        {
+            // A land's middle is where it lies deepest in from the shore, from its borders and from its pockets, past the island's sure
+            // land round the centre, where the great places stand; a beach's or a sea's, the nearest of it to the centre.
+            // Looked for over the whole island, so what is found is kept: the same whenever it is asked, and it decides nothing.
+            if (middles[biome] is { } kept) return [.. kept];
+            Island island = Island!;
+            (int X, int Y)? found = rules.Biomes[biome].Flat
+                ? island.Seek((x, y) => At(x, y).Biome == biome)
+                : island.Deepest((x, y) =>
+                {
+                    if (island.Home(x, y)) return 0;
+                    BiomeAt at = At(x, y);
+                    if (at.Zone != zone || at.Biome != biome) return 0;
+                    LandOf(z, island, x, y, 0, out double before, out double after);
+                    return Math.Min(island.Shore(x, y), Math.Min(Math.Min(before, after), Math.Abs(island.Pocket(x, y)))) * (at.Weight > 0 ? 0.25 : 1);
+                });
+            middles[biome] = found is { } middle ? [middle] : [];
+            return [.. middles[biome]!];
+        }
         double radius = z.Endless ? z.Inner + 2 * WorldShape.Warp : (z.Inner + z.Outer) / 2.0;
         int slots = z.Rounds * z.TotalShare;
         var runs = new List<(long Begins, long Ends)>();

@@ -32,9 +32,9 @@ public static class OverviewTests
     {
         var plan = new Plan(1);
         PixelCanvas map = WorldMap.Paint(plan);
-        int r = WorldMap.Radius;
+        int r = WorldMap.RadiusOf(plan);
         Check.Equal((2 * r, 2 * r), (map.Width, map.Height), "The map is a pixel to a tile, out to its radius each way.");
-        Check.That(r > plan.Rules.Zones[^2].Outer + WorldShape.Warp, "It reaches past the ring and its warp, into the great wall.");
+        Check.That(r > plan.Map.Island!.Reach + WorldWalkTests.MostShallows + 36, "It reaches past the island's last land, its shallows and every kind of its sea but the last, which has no end.");
 
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
@@ -50,11 +50,13 @@ public static class OverviewTests
             if (biome.SeamWall != Tiles.None) colours.Add(WorldMap.ColourOf(biome.SeamGround, biome.SeamWall, Tiles.None).Packed);
             if (biome.PatchGround != Tiles.None) colours.Add(WorldMap.ColourOf(biome.PatchGround, Tiles.None, Tiles.None).Packed);
             foreach (Litter rule in biome.Loose) colours.Add(WorldMap.ColourOf(biome.Ground, Tiles.None, rule.Object).Packed);
+            // (A beach or a kind of sea is a band a few tiles broad: its middle's own tile is asked.)
+            int round = biome.Flat ? 0 : 6;
             foreach ((int x, int y) in plan.Map.MiddlesOf(b))
             {
                 int own = 0, all = 0;
-                for (int j = -6; j <= 6; j++)
-                    for (int i = -6; i <= 6; i++)
+                for (int j = -round; j <= round; j++)
+                    for (int i = -round; i <= round; i++)
                     {
                         all++;
                         if (colours.Contains(map.GetPacked(x + r + i, y + r + j))) own++;
@@ -82,19 +84,22 @@ public static class OverviewTests
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
             if (plan.Rules.Biomes[b].OfPlaces) continue; // on no map (decision 0073)
-            if (plan.Rules.Zones[plan.Rules.Biomes[b].Zone].Endless)
+            ZoneRule zone = plan.Rules.Zones[plan.Rules.Biomes[b].Zone];
+            if (zone.Kind.Island != null && plan.Rules.Biomes[b].Flat)
             {
-                // The great wall's name is in the map's lower right corner, over the great wall alone: not over the
-                // ring's biomes at the edge of the map (the review of milestone 12, N4).
+                // Of an island's strand and sea only the last kind of sea is named (decision 0160), in the map's lower right
+                // corner, over the sea of that name alone: not over a land at the edge of the map (the review of milestone 12, N4).
+                if (zone.Sea[^1].Biome != b) continue;
+                string title = plan.Rules.Biomes[b].Kind.Title;
                 int over = 0, others = 0;
                 for (int py = named.Height - 24; py < named.Height; py++)
                     for (int px = named.Width - 200; px < named.Width; px++)
                     {
                         if (named.GetPacked(px, py) != InterfaceArt.Letters.Packed) continue;
-                        if (plan.Map.At(px - r, py - r).Biome == b) over++;
+                        if (plan.Rules.Biomes[plan.Map.At(px - r, py - r).Biome].Kind.Title == title) over++;
                         else others++;
                     }
-                Check.That(over > 10 && others == 0, $"The name of {plan.Rules.Biomes[b].Kind.Name} lies over it alone ({over} of its letters' pixels over it, {others} over another biome).");
+                Check.That(over > 10 && others == 0, $"The name of {plan.Rules.Biomes[b].Kind.Name} lies over the sea of that name alone ({over} of its letters' pixels over it, {others} over another biome).");
                 continue;
             }
             foreach ((int x, int y) in plan.Map.MiddlesOf(b))

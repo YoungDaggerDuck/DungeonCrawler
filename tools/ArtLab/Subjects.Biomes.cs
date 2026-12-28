@@ -1,8 +1,9 @@
 // The biomes as the game shows them (decision 0047), for the owner to judge: screens of real cave from a fresh
 // plan of seed 1, painted by the overview's painter (Overview.Paint) and put under a torch. Each biome that can be
-// stood in at its middle, on open ground with room round it; each band where most of its rock is seen beside the
-// cave (the rimstone from the ring, the great wall from the ring); and a border of the ring's two biomes, where
-// both are most open. The hub is Subjects.cs; the sheet is written by Lab.Report.cs as biomes.png.
+// stood in at its middle, on open ground with room round it (the island's strand and its shallows too, decision
+// 0160); each band where most of its rock is seen beside the cave (the rimstone from the island); the sea past its
+// shallows once for each name it has, where it lies nearest the centre; and a border of the island's two lands round
+// home, where both are most open. The hub is Subjects.cs; the sheet is written by Lab.Report.cs as biomes.png.
 
 using Engine;
 using Engine.Graphics;
@@ -28,29 +29,39 @@ public static partial class Subjects
         var screens = new List<(string, PixelCanvas)>();
         void Add(string name, (int X, int Y) at) => screens.Add((name, Under(Screen(plan, art, at.X, at.Y), TorchLight)));
 
+        var seas = new HashSet<string>();
         for (int b = 0; b < rules.Biomes.Count; b++)
         {
             BiomeRule biome = rules.Biomes[b];
             // A biome of places is on no map: its places are on the places' sheet (decision 0073).
             if (biome.OfPlaces) continue;
-            if (biome.Open != null)
+            if (biome.Stands)
             {
                 (int mx, int my) = plan.Map.MiddleOf(b);
                 Add($"{biome.Kind.Title}: its middle", ChunkGen.OpenNear(plan, b, mx, my, Commands.GoSeeks, Commands.GoRoom) ?? (mx, my));
             }
-            else Add($"{biome.Kind.Title}: where the cave meets it", BandPlace(plan, b));
+            else if (!biome.Flat) Add($"{biome.Kind.Title}: where the cave meets it", BandPlace(plan, b));
+            // The sea past its shallows: once for each name its kinds have, where the first of that name lies nearest the centre.
+            else if (seas.Add(biome.Kind.Title)) Add($"{biome.Kind.Title}: out from the shore", plan.Map.MiddleOf(b));
         }
 
+        // Where the island's two lands meet round home: of places a chunk apart whose cave blends toward the other
+        // land, the one whose screen shows most of both.
         int mossdeep = rules.IndexOf("mossdeep"), cinderways = rules.IndexOf("cinderways");
-        int ring = rules.Biomes[mossdeep].Zone;
-        ZoneRule zone = rules.Zones[ring];
         var across = new List<(int X, int Y)>();
-        for (int k = 0; k < 4; k++)
-            for (int r = zone.Inner + 12; r <= zone.Outer - 12; r += 8)
-                across.Add(Bearing.Point((plan.Map.TurnOf(ring) + k * Bearing.Quarter) & (Bearing.Turn - 1), r));
+        for (int y = -RoundHome; y <= RoundHome; y += 16)
+            for (int x = -RoundHome; x <= RoundHome; x += 16)
+            {
+                BiomeAt at = plan.Map.At(x, y);
+                if (at.Weight >= 0.35 && ((at.Biome == mossdeep && at.Other == cinderways) || (at.Biome == cinderways && at.Other == mossdeep))) across.Add((x, y));
+            }
+        if (across.Count == 0) across.Add((0, 160));
         Add("Mossdeep into Cinderways", Best(plan, across, mossdeep, cinderways));
         return screens;
     }
+
+    /// <summary>How far round home the lab looks for what lies there, in tiles across or down: as far as the ring went before the world was an island (decision 0160).</summary>
+    public const int RoundHome = 320;
 
     /// <summary>
     /// Where a band of solid rock is best seen: of 64 bearings at its inner border and 64 at its outer (if it has

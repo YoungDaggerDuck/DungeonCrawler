@@ -25,6 +25,7 @@
 
 using Engine;
 using Game.Content;
+using Game.Gen.Forms;
 
 namespace Game.Gen;
 
@@ -78,6 +79,9 @@ public sealed class Plot
     /// <summary>The biome it plans for, by its place in the tables; -1 if it holds no ground a plot plans.</summary>
     public int Biome { get; } = -1;
 
+    /// <summary>What is strewn over the valleys that lie in it (ValeStrewing.cs, decision 0165); none if no valley does.</summary>
+    public ValeStamp? Vale { get; }
+
     /// <summary>A plot's plan, from the seed and its place alone.</summary>
     public Plot(Plan plan, int px, int py)
     {
@@ -89,6 +93,7 @@ public sealed class Plot
         var clearings = new List<Chamber>();
         (Doors, Hollows, Passages, Placed, Clearings) = (doors, hollows, passages, placed, clearings);
         if (!MayHold(plan, X, Y)) return;
+        Vale = ValeStrewing.Of(plan, px, py);
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, Parts.Plots)));
 
         int last = Plots.Size - 1;
@@ -246,17 +251,17 @@ public sealed class Plot
     /// <summary>
     /// A structure laid where it first fits in the plot at a place, beside what stands there already, if the plot is of a biome; nothing if it is not, or has no room (Landmarks.cs).
     /// </summary>
-    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside)
+    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart)
     {
         (int x0, int y0) = (px * Plots.Size, py * Plots.Size);
         if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0) != biome) return null;
         for (int k = 1; k < rule.Kind.PlotsAcross; k++)
             if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0) != biome) return null;
-        return Placing(plan, rule, px, py, biome, beside);
+        return Placing(plan, rule, px, py, biome, beside, apart);
     }
 
     // A structure laid in a plot by its own generator, where it first fits in so many tries.
-    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed)
+    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null)
     {
         int room = Plots.Size - 2 * Plots.Reach, broad = rule.Kind.PlotsAcross * Plots.Size - 2 * Plots.Reach;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, rule.Generator)));
@@ -266,11 +271,12 @@ public sealed class Plot
         for (int t = 0; t < PlaceTries * rule.Kind.PlotsAcross; t++)
         {
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
-            if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue; // asked first: laying it out costs far more
+            if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
+            if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
             var laid = new Laid(rule, letters, x, y, biome, plan.Rules.Biomes[biome], plan.Seed);
-            if (Fits(plan, rule, laid, placed)) return laid;
+            if (Fits(plan, rule, laid, placed, apart, great)) return laid;
         }
         return null;
     }
@@ -279,6 +285,13 @@ public sealed class Plot
     void PlaceStructures(Plan plan, List<Laid> placed)
     {
         placed.AddRange(plan.Landmarks.In(Px, Py));
+        // What the world has a set number of, here and in the plots round this one: everything else keeps well off it
+        // (Landmarks.Apart), so that no ground lies within the feel of a great place and of another.
+        var great = new List<Laid>();
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                foreach (Laid other in plan.Landmarks.In(Px + i, Py + j))
+                    if (!great.Contains(other)) great.Add(other);
         var candidates = new List<(int Cost, int Order, StructureRule Rule)>();
         foreach (StructureRule rule in plan.Structures.All)
         {
@@ -288,7 +301,7 @@ public sealed class Plot
         }
         candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));
         foreach ((_, _, StructureRule rule) in candidates)
-            if (Placing(plan, rule, Px, Py, Biome, placed) is { } laid) placed.Add(laid);
+            if (Placing(plan, rule, Px, Py, Biome, placed, StructuresApart, great) is { } laid) placed.Add(laid);
     }
 
     // True if every tile of the edge of a rectangle is in a biome a structure stands in.
@@ -301,16 +314,36 @@ public sealed class Plot
         return true;
     }
 
+    /// <summary>How far a structure keeps from the edge of a valley's sky, in tiles: its rim, how far its edge wanders, and room for the ground round the structure.</summary>
+    public const int OffAVale = 6;
+
+    // True if a valley comes within OffAVale tiles of a rectangle: a structure does not stand in one, nor across one, so that a way nobody built is not walled off by what somebody did (decision 0165). Asked of the
+    // rectangle's edge, grown so far: a valley is longer than any structure is broad, so one that is in it crosses its edge.
+    static bool InAVale(Plan plan, int x0, int y0, int x1, int y1)
+    {
+        if (plan.Vales is not { } vales) return false;
+        (x0, y0, x1, y1) = (x0 - OffAVale, y0 - OffAVale, x1 + OffAVale, y1 + OffAVale);
+        for (int i = x0; i <= x1; i++)
+            if (vales.At(i, y0).Deep > 0 || vales.At(i, y1).Deep > 0) return true;
+        for (int j = y0; j <= y1; j++)
+            if (vales.At(x0, j).Deep > 0 || vales.At(x1, j).Deep > 0) return true;
+        return false;
+    }
+
     // True if a structure laid in the plot, every tile of its edge in a biome it stands in (EdgeStands), may stand where it is:
     // ground a plot plans where the passage to each door ends, and clear of every structure taken.
-    static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed)
+    static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed, int apart, List<Laid>? great)
     {
         int x1 = laid.X + laid.Width - 1, y1 = laid.Y + laid.Height - 1;
         foreach (Door door in laid.Doors)
             if (!Clearing.Fit(door, (x, y) => Ground(plan, x, y))) return false;
         foreach (Laid other in placed)
-            if (x1 >= other.X - StructuresApart && laid.X < other.X + other.Width + StructuresApart &&
-                y1 >= other.Y - StructuresApart && laid.Y < other.Y + other.Height + StructuresApart) return false;
+            if (x1 >= other.X - apart && laid.X < other.X + other.Width + apart &&
+                y1 >= other.Y - apart && laid.Y < other.Y + other.Height + apart) return false;
+        if (great != null)
+            foreach (Laid other in great)
+                if (x1 >= other.X - Landmarks.Apart && laid.X < other.X + other.Width + Landmarks.Apart &&
+                    y1 >= other.Y - Landmarks.Apart && laid.Y < other.Y + other.Height + Landmarks.Apart) return false;
         // And it keeps off a key place's way out, as far as its edge can wander, and a tile more.
         foreach (Key key in plan.Keys)
         {
@@ -334,7 +367,10 @@ public sealed class Plot
         {
             ZoneRule zone = plan.Rules.Zones[z];
             if (!zone.Biomes.Any(b => plan.Rules.Biomes[b].Open != null)) continue;
-            if (far >= zone.Inner - WorldShape.Warp && (zone.Endless || near <= zone.Outer + WorldShape.Warp)) return true;
+            if (far < zone.Inner - WorldShape.Warp || (!zone.Endless && near > zone.Outer + WorldShape.Warp)) continue;
+            // An island's land ends somewhere (decision 0160): a plot wholly past it holds none.
+            if (zone.Kind.Island != null && plan.Map.Island is { } island && island.NoLand(x, y, Plots.Size)) continue;
+            return true;
         }
         return false;
     }

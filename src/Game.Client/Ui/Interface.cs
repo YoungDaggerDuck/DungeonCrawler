@@ -42,8 +42,11 @@ public sealed partial class Interface
     /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
     public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None) | Wide | (Talks ? Open.Talk : Open.None);
 
-    // Which of the windows that need a layout of their own is open: the one for trading, or the notice board.
-    Open Wide => Trading ? Open.Trade : Reads ? Open.Board : Open.None;
+    // Which of the windows that need a layout of their own is open: the one for trading, the notice board, or a chest's.
+    Open Wide => Trading ? Open.Trade : Reads ? Open.Board : AtChest ? Open.Chest : Open.None;
+
+    // The hearts beyond ten, which a chest's window keeps clear of; no other window comes near them.
+    int MoreHearts => AtChest && session != null ? session.Player.HeartsGiven : 0;
 
     /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
     public bool SkillsPage { get; private set; }
@@ -124,6 +127,7 @@ public sealed partial class Interface
         session.Giving.Took += Gifts.Taken;
         Place.Reset();
         Gifts.Reset();
+        (atChest, leftChest) = (false, false);
     }
 
     /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
@@ -135,7 +139,7 @@ public sealed partial class Interface
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide)) Layout = Made(width, height);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide, MoreHearts)) Layout = Made(width, height);
         Layout.PromisesShown = GatherPledges();
         Layout.FriendShown = session?.Company.With != null;
         Layout.DiceShown = Talks && session!.Tavern.Dice != null;

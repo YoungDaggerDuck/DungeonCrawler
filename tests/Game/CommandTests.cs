@@ -86,7 +86,7 @@ public static class CommandTests
             Check.That(d2 >= Commands.SpawnNearest * Commands.SpawnNearest && d2 <= Commands.SpawnFarthest * Commands.SpawnFarthest, $"Each is two to eight tiles from the player: ({mx}, {my}).");
             Check.That(play.World.IsOpen(mx, my), "On open ground.");
         }
-        Check.That(mobs[0].Body.X == 12.5 * TS && mobs[0].Body.Y == 3.5 * TS, "The first is on the tile aimed at.");
+        Check.That(Math.Abs(mobs[0].Body.X - 12.5 * TS) < 2 && Math.Abs(mobs[0].Body.Y - 3.5 * TS) < 2, "The first is on the tile aimed at, or making room for the next beside it.");
         Check.That(mobs.Select(m => (m.Body.X, m.Body.Y)).Distinct().Count() == 3, "Each on a tile of its own.");
 
         Play again = Room();
@@ -199,19 +199,21 @@ public static class CommandTests
     {
         var plan = new Plan(1);
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
-        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray", Completed("/give mo"),
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray, /give moon-pearl, /give moon-pendant", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
-        Check.Equal("/go starwell, /go start", Completed("/go st"), "And the start, after the places that begin as it does.");
-        Check.Equal("", Completed("/go great"), "Not the great wall, which is solid rock.");
+        Check.Equal("/go strand, /go starwell, /go start", Completed("/go st"), "And the start, after the biomes and the places that begin as it does.");
+        Check.Equal("", Completed("/go rim"), "Not rimstone, which is solid rock.");
+        Check.Equal("/go shallows, /go shrine", Completed("/go sh"), "The sea's shallows, which are waded, and not its shelf, which is open water.");
+        Check.Equal("", Completed("/go dee"), "Nor the deep.");
         // The biomes are the session's plan's, from its tables (the review of milestone 12, N3).
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find starwell, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find strand-boulder, /find stoneback, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find strand, /find starwell, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
@@ -280,6 +282,30 @@ public static class CommandTests
     static (int X, int Y) TileOf(GameSession s) => ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor(s.Player.Body.Y / TS));
 
     [Test]
+    public static void GoTakesThePlayerToTheNearestValley()
+    {
+        // Decision 0165. From the start, /go valley stands the player in a valley, under the sky, and it is the same place for two games of a seed whatever was asked of the valleys before; it draws no chance.
+        foreach (int seed in new[] { 1, 2, 3 })
+        {
+            GameSession s = NewGame.Start(seed), other = NewGame.Start(seed);
+            Plan plan = s.Generation.Plan!;
+            uint chance = s.Random.State;
+            // (The other game has been asked of the valleys far away first.)
+            other.Generation.Plan!.Vales!.At(700, -650);
+            Note went = Run(s, "/go valley");
+            (int X, int Y) there = TileOf(s);
+            Check.That(went.Kind == NoteKind.Reply && went.Text.StartsWith("You are in a valley", StringComparison.Ordinal), $"Seed {seed}: /go valley goes: {went.Text}");
+            Check.That(GenTests.InAVale(plan, there.X, there.Y) && Tiles.IsSky[s.World.GetTile(TileLayer.Ground, there.X, there.Y)], $"Seed {seed}: it stands the player in a valley, under its sky, at ({there.X}, {there.Y}).");
+            Check.That(plan.Vales!.At(there.X, there.Y).Mid < 3, $"Seed {seed}: by its middle line ({plan.Vales.At(there.X, there.Y).Mid:0.0} tiles from it).");
+            Run(other, "/go valley");
+            Check.Equal(there, TileOf(other), $"Seed {seed}: and a game asked of far valleys first goes to the same place.");
+            Check.Equal(chance, s.Random.State, $"Seed {seed}: it draws no chance.");
+        }
+        Check.That(Commands.Complete("/go va", new Plan(1)).Contains("/go valley"), "The console completes it.");
+        Check.Equal("", string.Join(", ", Commands.Complete("/go va", new Plan(1, TestTables.FourSectors))), "Not in a world of tables with no valleys.");
+    }
+
+    [Test]
     public static void GoTakesThePlayerToABiomeAndBack()
     {
         GameSession s = NewGame.Start(1);
@@ -302,11 +328,11 @@ public static class CommandTests
 
         Run(s, "/go start");
         Check.Equal((0, 0), TileOf(s), "/go start comes back to where the player wakes.");
-        Check.Equal("The Great Wall is solid rock: there is nowhere to stand.", Run(s, "/go great-wall").Text, "A band of solid rock is refused.");
-        Check.Equal("Rimstone is solid rock: there is nowhere to stand.", Run(s, "/go rimstone").Text, "Rimstone too.");
+        Check.Equal("Rimstone is solid rock: there is nowhere to stand.", Run(s, "/go rimstone").Text, "A band of solid rock is refused.");
+        Check.Equal("The Deep is open water: there is nowhere to stand.", Run(s, "/go deep").Text, "And the sea past its shallows.");
         Check.Equal(NoteKind.Refused, Run(s, "/go nowhere").Kind, "And a name of no biome.");
         Check.Equal("Rimstone is solid rock: there is nowhere to stand.", Run(s, "/go 0 -106").Text, "A place in a band is refused by its biome.");
-        Check.Equal("The Great Wall is solid rock: there is nowhere to stand.", Run(s, "/go 2000000000 -2000000000").Text, "And a place past the ring, however far.");
+        Check.Equal("The Deep is open water: there is nowhere to stand.", Run(s, "/go 2000000000 -2000000000").Text, "And a place out at sea, however far.");
         Check.Equal((0, 0), TileOf(s), "None of them moved the player.");
 
         // A place given in tiles: the nearest open ground of the biome there.
@@ -440,7 +466,7 @@ public static class CommandTests
             rows[y] = new string([.. Enumerable.Range(0, 48).Select(x => (x, y) == (24, 24) ? '@' : (x, y) == (0, 0) ? 'g' : 'j')]);
         var play = new Play(new TextMap(rows));
         uint random = play.Session.Random.State;
-        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback, Moss slime, Puddle slime, Bone slime.", play.Command("/felt").Text,
+        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Hornback, Stoneback, Plateback, Mossback, Moss slime, Puddle slime, Bone slime.", play.Command("/felt").Text,
             "/felt says the biome felt where the player stands, its score against what it needs, the tiles counted, and what could come.");
         Check.Equal(random, play.Session.Random.State, "It draws no chance.");
         Check.Equal(NoteKind.Refused, play.Command("/felt here").Kind, "/felt takes nothing after it.");

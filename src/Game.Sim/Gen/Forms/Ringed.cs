@@ -213,7 +213,7 @@ public static class Ringed
             for (int k = 0; k < count; k++)
                 visited += Pool(patch, new Mulberry32(Hash.Mix(Hash.Mix(Hash.Mix(nature, Parts.Patch), p), k + 1)), width, height, inside, band, deepInBand, letters, reserved, go, Of);
         }
-        var strewing = new Strewing(kind, width, height, inside, band, deepInBand, letters, reserved, go, Of);
+        var strewing = new Strewing(rule, width, height, inside, band, deepInBand, letters, reserved, go, Of);
         strewing.Run(nature);
         visited += strewing.Visited;
         floods += strewing.Floods;
@@ -239,7 +239,7 @@ public static class Ringed
     // shape is made one that reads as water (Smoothed). A place for it will do if every tile is bare ground of its band,
     // not reserved for a way in, and deeper in the band than Inset; and it is kept only if the walk from '@' still
     // reaches every tile feet stand on. It gives back how many tiles it looked at.
-    static int Pool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of)
+    internal static int Pool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of)
     {
         bool wanted = random.Below(pool.Of) < pool.In;
         int n = random.Between(pool.BlobsLeast, pool.BlobsMost);
@@ -432,7 +432,7 @@ public static class Ringed
     /// <summary>What a letter of a ringed place is to feet: a wall, ground feet stand on with nothing in the way, or water (ground that is an edge).</summary>
     internal readonly record struct Footing(bool Wall, bool Stands, bool Water);
 
-    static Footing Footed(char letter, StructureLetter[] legend)
+    internal static Footing Footed(char letter, StructureLetter[] legend)
     {
         if (letter is Letters.Ground or Letters.Go or Letters.Door) return new Footing(false, true, false);
         if (letter == Letters.Keep) return new Footing(false, false, false);

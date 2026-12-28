@@ -4,7 +4,7 @@
 //
 // The first biome, the clay hollows of the first area, holds version 3's numbers as they were (decision 0037),
 // with the salts version 3 drew with. Past it, a band of rimstone, which no pick yet made breaks (0037); then
-// the ring's two biomes, and the great wall. The names, numbers and looks are the owner's to judge by feel; the
+// the island's two lands, its strand and its sea (decision 0160). The names, numbers and looks are the owner's to judge by feel; the
 // rules a biome gives no salt draw with the hash of their role names. Each is felt from the tiles round a place by
 // its felt line (decision 0060): what the player is shown, what comes there and what is heard go by that, and the
 // map's biome is only where nothing is felt.
@@ -41,11 +41,11 @@ public static class Biomes
             Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground",
             Felt = new() { Counts = [("rimstone-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
         },
-        // The ring, in four sectors, two of each. Mossdeep: wide caverns of mossrock over loam, with seams of
+        // The island's lands, each to its side of it, running into one another (decision 0160). Mossdeep: wide caverns of mossrock over loam, with seams of
         // stone and patches of earth.
         new()
         {
-            Name = "mossdeep", Title = "Mossdeep", Zone = "ring",
+            Name = "mossdeep", Title = "Mossdeep", Zone = "ring", Vale = "vale",
             Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.64),
             Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.66),
             Open = new NoiseRule(16, 2, 0.47),
@@ -71,7 +71,7 @@ public static class Biomes
         // more pits.
         new()
         {
-            Name = "cinderways", Title = "Cinderways", Zone = "ring",
+            Name = "cinderways", Title = "Cinderways", Zone = "ring", Vale = "wadi",
             Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.66),
             Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.66),
             Open = new NoiseRule(20, 2, 0.12) { Ridged = true },
@@ -86,12 +86,42 @@ public static class Biomes
             Hollows = new() { Count = 2, Smallest = 3, Largest = 5, PatchOneIn = 3 },
             Felt = new() { Counts = [("basalt-wall", 1), ("ash", 1)], AtLeast = 600, Rank = 2 },
         },
-        // The great wall: deeprock without end, which nothing digs. The world's content ends at it, for now.
+        // The island's shore and its sea (decisions 0160 and 0161): biomes with no rock, each all its own ground. The strand
+        // is sand under the sky, with what grows in sand; the shallows are the sea feet go into, and are felt as a place of
+        // their own; the rest is the sea nobody stands on, darker kind by kind out to where the world ends.
         new()
         {
-            Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground",
-            Felt = new() { Counts = [("deeprock-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
+            Name = "strand", Title = "Saltstrand", Zone = "ring", Flat = true, Ground = "shore-sand", Song = "daylight",
+            Loose =
+            [
+                new() { Object = "greatfern", Where = LooseWhere.AwayFromWalls, OneIn = 90 },
+                new() { Object = "dwarf-palm", Where = LooseWhere.AwayFromWalls, OneIn = 150 },
+                new() { Object = "agave", Where = LooseWhere.AwayFromWalls, OneIn = 130 },
+                new() { Object = "dry-grass", Where = LooseWhere.Anywhere, OneIn = 45 },
+                // What the sea left (decisions 0163 and 0164): boulders by twos and threes with pebbles round them, here and there, and a lone handful of pebbles now and then: the stone of the rocks in the sea.
+                new() { Object = "strand-boulder", Where = LooseWhere.AwayFromWalls, OneIn = 6, ClumpAcross = 4, ClumpOneIn = 26 },
+                new() { Object = "shore-pebbles", Where = LooseWhere.Anywhere, OneIn = 4, ClumpAcross = 4, ClumpOneIn = 11 },
+                new() { Object = "shore-pebbles", Where = LooseWhere.Anywhere, OneIn = 110 },
+            ],
+            Felt = new() { Counts = [("shore-sand", 1), ("sea-shallows", 1)], AtLeast = 24, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["shore-sand"] },
         },
+        new()
+        {
+            Name = "shallows", Title = "The Shallows", Zone = "ring", Flat = true, Ground = "sea-shallows", Song = "daylight",
+            // Rocks stand in it by handfuls (decision 0163; the owner, 27 December 2026: "love the rocks"): one wades round them.
+            Loose =
+            [
+                // A crag in about every other handful of rocks, and the rocks (decision 0164).
+                new() { Object = "sea-crag-west", East = "sea-crag-east", Ground = "sea-shallows", OneIn = 8, ClumpAcross = 4, ClumpOneIn = 22, ClumpsWith = "sea-rock" },
+                new() { Object = "sea-rock", Where = LooseWhere.AwayFromWalls, OneIn = 5, ClumpAcross = 4, ClumpOneIn = 12 },
+            ],
+            Felt = new() { Counts = [("sea-shallows", 1), ("sea-shelf", 1)], AtLeast = 24, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["sea-shallows"] },
+        },
+        new() { Name = "shelf", Title = "The Sea", Zone = "ring", Flat = true, Ground = "sea-shelf" },
+        new() { Name = "deep", Title = "The Deep", Zone = "ring", Flat = true, Ground = "sea-deep" },
+        new() { Name = "dusk", Title = "The Deep", Zone = "ring", Flat = true, Ground = "sea-dusk" },
+        new() { Name = "dark", Title = "The Deep", Zone = "ring", Flat = true, Ground = "sea-dark" },
+        new() { Name = "night", Title = "The Deep", Zone = "ring", Flat = true, Ground = "sea-night" },
 
         // Biomes of places (decision 0073): of no zone, so on no map; each felt where a natural place's own ground is
         // underfoot and enough of its own tiles lie within eight (Reach), so that its border is its outline and its name and song

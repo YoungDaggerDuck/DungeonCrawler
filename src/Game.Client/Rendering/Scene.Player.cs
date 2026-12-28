@@ -17,7 +17,7 @@ namespace Game.Rendering;
 public sealed partial class Scene
 {
     /// <summary>Seconds a swing takes at most, a hand is held out, and a bow is seen after its arrow has gone; and how often, and for how long, their eyes are shut.</summary>
-    const double SwingLasts = 0.4, Reaching = 0.15, Loosing = 0.28, EyesShutEvery = 3.7, EyesShutFor = 0.13;
+    const double SwingLasts = 0.4, Reaching = 0.15, Loosing = 0.28, Calling = 0.8, EyesShutEvery = 3.7, EyesShutFor = 0.13;
 
     // Which foot comes down next: the scene counts the strides itself, by seeing each begin.
     bool other;
@@ -35,6 +35,8 @@ public sealed partial class Scene
         if (player.Grilled != Items.None) return since < Player.GrillTime ? FigurePose.Out : null;
         if (held.Grills.Length > 0) return null;
         if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
+        // What is blown or unrolled is held up before them for as long as that takes (decision 0168).
+        if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
         double lasts = Math.Min(SwingLasts, held.Swing);
         if (since >= lasts) return null;
@@ -111,12 +113,15 @@ public sealed partial class Scene
             (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, whole.OriginX, whole.OriginY, PlayerX, y);
             (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
         }
+        // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
+        int wades = holder == null && sunk == 0 ? Wades(PlayerX, y) : 0;
+        y += wades / 2;
         Movers.Add(new Mover
         {
             Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
             OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
-            X = PlayerX, Y = y, H = h,
-            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 ? 0 : FigureArt.Shadow,
+            X = PlayerX, Y = y, H = h, Sunk = wades,
+            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
         });
         if (use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)
@@ -129,6 +134,16 @@ public sealed partial class Scene
         // What is in the hand. A bow and a wand point where the player aims; a tool where its swing has got to.
         ushort item = player.Held.Item;
         bool aimed = Items.Of(item).Shoots.Length > 0;
+        // A harpoon that has been thrown is on its line (Scene.Finds.Shots.cs), not in the hand.
+        if (item == Items.Harpoon && session.Flight.IsOut(player)) return;
+        if (Items.Of(item).Calls.Length > 0)
+        {
+            (int atX, int atY, bool behind) = art.Figures.Hand(player.Heading, pose);
+            PixelCanvas thing = art.Item(item);
+            bool turned = player.Heading == Heading.East && Items.Of(item).Calls != "chart";
+            Movers.Add(new Mover { Picture = turned ? art.Turned(item) : thing, OriginX = thing.Width / 2, OriginY = thing.Height / 2 + 2, X = PlayerX + atX, Y = y, H = h - atY + up - sunk, Depth = behind ? y - 0.1 : y + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1 });
+            return;
+        }
         int way = aimed ? (int)Math.Round((Math.Atan2(session.Input.AimY - player.Body.Y, session.Input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways
             : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
         if (art.Tool(item, way, player.Heading == Heading.West && !aimed) is not { } tool) return;

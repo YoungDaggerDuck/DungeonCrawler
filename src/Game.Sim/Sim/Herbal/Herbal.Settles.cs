@@ -60,7 +60,8 @@ public sealed partial class Herbal
                 {
                     Flower.Shybell => Grass(x, y) ? Round(x, y, 3, Grass) - (Round(x, y, 1, Grass) < 9 ? 20 : 0) + (Open(x, y) ? 20 : 0) : 0,
                     Flower.Nightlamp => Bare(x, y) && !Water(x, y) && Round(x, y, 1, Water) > 0 ? 1 + Round(x, y, 2, Dry) : 0,
-                    Flower.Emberwort => steps![(y - at.Y) * at.Wide + x - at.X],
+                    // (Not within reach of a fire that burns there already, a structure's torch: it would never be found asleep.)
+                    Flower.Emberwort => Round(x, y, 2, Fire) > 0 ? 0 : steps![(y - at.Y) * at.Wide + x - at.X],
                     Flower.Skypad => Afar(x, y),
                     Flower.QueensPetal => Round(x, y, 2, Grass) >= 21 ? 1000 - Math.Abs(2 * (x - at.X) - at.Wide) - Math.Abs(2 * (y - at.Y) - at.High) : 0,
                     Flower.CrabThrift => Sand(x, y) && Sand(x, y - 1) && Sand(x, y + 1) ? Run(x, y) + (Round(x, y, 3, Water) > 0 ? 6 : 0) : 0,
@@ -106,6 +107,7 @@ public sealed partial class Herbal
         return many;
     }
 
+    bool Fire(int x, int y) => Tiles.IsFire[s.World.GetTile(TileLayer.Object, x, y)];
     bool Bare(int x, int y) => Spots.Bare(s.World, x, y);
     bool Dry(int x, int y) => Spots.Dry(s.World, x, y);
     bool Water(int x, int y) => Spots.Wet(s.World, x, y);

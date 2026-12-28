@@ -38,7 +38,10 @@ public sealed partial class Tavern
     }
 
     /// <summary>What whoever the player trades with gives for so many of an item, in whole coins.</summary>
-    public static int Gives(TavernShelf shelf, ushort item, int count) => count * Items.Of(item).Worth * (item == shelf.Wants ? 2 : 1) / 10;
+    public static int Gives(TavernShelf shelf, ushort item, int count, double more = 0) => (int)(count * Items.Of(item).Worth * (item == shelf.Wants ? 2 : 1) * (1 + more) / 10 + 1e-9);
+
+    /// <summary>The same, to the player as they are: a string of pearls about their neck is worth something to whoever trades (decision 0168).</summary>
+    public int GivesPlayer(TavernShelf shelf, ushort item, int count) => Gives(shelf, item, count, s.Player.Bag.Shore.Sells);
 
     /// <summary>The fewest of an item they give a coin for, or 0 if they give nothing for it.</summary>
     public static int LeastOf(TavernShelf shelf, ushort item)
@@ -93,7 +96,7 @@ public sealed partial class Tavern
     {
         if (State is not { } st || Shelf is not { } shelf || slot < 0 || slot >= Bag.Slots || s.Player.Bag[slot] is not { IsEmpty: false } stack) return false;
         count = Math.Min(count, stack.Count);
-        int coins = Gives(shelf, stack.Item, count);
+        int coins = GivesPlayer(shelf, stack.Item, count);
         st.You.TalksFor = 0;
         if (coins <= 0)
         {

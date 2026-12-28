@@ -30,13 +30,13 @@ using Game.Content;
 
 namespace Game.Gen.Forms;
 
-/// <summary>The strewing of one ringed place: made by Ringed.Lay over the place's own arrays, which it writes letters into.</summary>
-sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Ringed.Footing> of)
+/// <summary>The strewing of one ringed place, or of a piece of valley (ValeStrewing.cs): made over the place's own arrays, which it writes letters into.</summary>
+sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Ringed.Footing> of)
 {
     /// <summary>How far a map of nearness counts: further is as far as this.</summary>
     public const int Far = 8;
 
-    readonly RingBand[] bands = kind.Ringed!.Bands;
+    readonly RingBand[] bands = rule.Bands;
     readonly int[] queue = new int[width * height];
     readonly int[] seen = new int[width * height];
     readonly int[] near = new int[width * height], off = new int[width * height];
@@ -57,7 +57,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
         standable = 0;
         for (int at = 0; at < inside.Length; at++)
             if (inside[at] && of(letters[at]).Stands) standable++;
-        RingStrewn[] lines = kind.Ringed!.Strewn;
+        RingStrewn[] lines = rule.Strewn;
         int share = new Mulberry32(Hash.Mix(nature, Parts.Shared)).Below(1 << 20);
         for (int line = 0; line < lines.Length; line++)
         {
@@ -90,7 +90,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
     void Lay(RingStrewn strewn, Mulberry32 random)
     {
         // A line is strewn on a band's bare tiles, or on the bare water of the place's pool, which lies in a band.
-        RingPool? pool = kind.Ringed!.Pool is { } p && p.Letter == strewn.On ? p : null;
+        RingPool? pool = rule.Pool is { } p && p.Letter == strewn.On ? p : null;
         int on = Array.FindIndex(bands, b => b.Letter == (pool?.On ?? strewn.On));
         char ground = pool?.Letter ?? bands[on].Letter;
         string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];

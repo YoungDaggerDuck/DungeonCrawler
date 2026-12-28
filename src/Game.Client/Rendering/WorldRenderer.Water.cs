@@ -1,4 +1,4 @@
-// The pools and springs near the player, drawn (decision 0128): each lies on the ground before any shadow falls on it, over what the terrain painter has there, and what shines in it (a flame, upside down) once more after the light. The pictures are
+// The pools and springs near the player, and the open sea, drawn (decisions 0128 and 0162): each lies on the ground before any shadow falls on it, over what the terrain painter has there, and what shines in it (a flame, upside down) once more after the light. The pictures are
 // OpenWater's; it is painted again when it has moved, or when the view has. Scene.Waters.cs finds them. WorldRenderer.cs is the hub.
 
 using Engine.Graphics;
@@ -22,8 +22,20 @@ public sealed partial class WorldRenderer
         return false;
     }
 
+    /// <summary>The open sea near the player (decision 0162, Rendering/Sea/OpenSea.cs). None where nobody says so.</summary>
+    public OpenSea? Sea { get; set; }
+
+    // The sea: one picture as large as the view, painted again when it has moved or the view has left it.
+    void DrawSea(in View view, double clock, ReadOnlySpan<Mover> movers)
+    {
+        if (Sea is not { } sea) return;
+        sea.Paint(clock, view.Left, view.Top, view.Right, view.Bottom, movers);
+        if (sea.Any) renderer.DrawImage(sea.Under, view.SpeckX(sea.Left), view.SpeckY(sea.Top), sea.Wide * view.S, sea.High * view.S);
+    }
+
     void DrawWaters(in View view, double clock, ReadOnlySpan<Mover> movers)
     {
+        DrawSea(view, clock, movers);
         if (Waters == null) return;
         for (int k = 0; k < Math.Min(Waters.Count, waterSeen.Length); k++)
         {

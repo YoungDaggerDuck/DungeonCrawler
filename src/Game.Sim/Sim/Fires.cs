@@ -25,11 +25,12 @@ public sealed class Fires(GameSession s)
     // Seconds until the player may be burnt again, by whichever fire.
     double wait;
 
-    /// <summary>Lights the ground at a place, if there is ground there to burn on and nothing solid: not water, nor a pit.</summary>
+    /// <summary>Lights the ground at a place, if there is ground there to burn on and nothing solid: not water, waded or not, nor a pit.</summary>
     public void Light(double x, double y, double lasts = Lasts)
     {
         int tx = Num.FloorToInt(x / World.TS), ty = Num.FloorToInt(y / World.TS);
-        if (s.World.IsWall(tx, ty) || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, tx, ty)) || Tiles.IsStarWater(s.World.GetTile(TileLayer.Ground, tx, ty))) return;
+        ushort ground = s.World.GetTile(TileLayer.Ground, tx, ty);
+        if (s.World.IsWall(tx, ty) || Tiles.NoFooting(ground) || Tiles.IsStarWater(ground) || Tiles.IsWade[ground]) return;
         // One already burning there burns on from the beginning.
         for (int i = 0; i < all.Count; i++)
         {

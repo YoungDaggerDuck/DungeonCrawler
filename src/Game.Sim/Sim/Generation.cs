@@ -34,6 +34,10 @@ public sealed class Generation
     readonly GameSession s;
     readonly Queue<(int X, int Y)> waiting = new();
     readonly Queue<(int Px, int Py)> plotsAhead = new();
+    readonly Queue<(int X, int Y)> grottosAhead = new();
+
+    /// <summary>How many chunks past those that are made the squares of the shore are looked at, whether they have a grotto (decision 0169): that takes more than a chunk's own making, and is done before any chunk asks.</summary>
+    public const int GrottosAhead = 3;
 
     // What else is to be planned while there is nothing nearer to plan: the plots round a place, ring by ring; null when they all are.
     (int Px, int Py, int Rings)? foreseen;
@@ -49,6 +53,9 @@ public sealed class Generation
     /// that planning ahead keeps up as the player walks (decision 0053). It is not saved: a session counts its own.
     /// </summary>
     public int PlannedInTurn { get; private set; }
+
+    /// <summary>How many plots have been planned here, ahead of whoever will need them: a counter for tests, as the one before is. What more there are somebody else has asked for.</summary>
+    public int PlannedAhead { get; private set; }
 
     /// <summary>How many chunks wait to be made.</summary>
     public int Waiting => waiting.Count;
@@ -76,6 +83,18 @@ public sealed class Generation
             for (int i = cx - Around; i <= cx + Around; i++)
                 if (s.World.GetChunk(i, j) == null) Make(i, j);
         PlanAround(x, y);
+        foreach ((int gx, int gy) in GrottosAbout(cx, cy, Around)) Plan!.Grottos!.In(gx, gy);
+    }
+
+    // The squares of the shore within so many chunks of one that have yet to be looked at.
+    IEnumerable<(int X, int Y)> GrottosAbout(int cx, int cy, int chunks)
+    {
+        if (Plan?.Grottos is not { } grottos) yield break;
+        (int gx0, int gy0) = Grottos.SquareOf((cx - chunks) * Chunk.Size, (cy - chunks) * Chunk.Size);
+        (int gx1, int gy1) = Grottos.SquareOf((cx + chunks + 1) * Chunk.Size - 1, (cy + chunks + 1) * Chunk.Size - 1);
+        for (int gy = gy0; gy <= gy1; gy++)
+            for (int gx = gx0; gx <= gx1; gx++)
+                if (grottos.Wants(gx, gy)) yield return (gx, gy);
     }
 
     /// <summary>
@@ -110,6 +129,8 @@ public sealed class Generation
                         else waiting.Enqueue((i, j));
                     }
             ListPlotsAhead();
+            grottosAhead.Clear();
+            foreach ((int, int) square in GrottosAbout(cx, cy, Around + GrottosAhead)) grottosAhead.Enqueue(square);
         }
         PlanPlotsAhead();
         for (int made = 0; made < PerTick && waiting.Count > 0; made++)
@@ -143,10 +164,35 @@ public sealed class Generation
             (int px, int py) = plotsAhead.Dequeue();
             if (Plan!.Plots.Has(px, py)) continue;
             Plan.Plots.At(px, py);
+            PlannedAhead++;
             planned++;
         }
         // Never beside others in the same tick: those it asked for wait for a tick with nothing else to plan.
-        if (planned == 0 && plotsAhead.Count == 0 && s.TickNo % 2 == 0) Foresee();
+        if (planned == 0 && plotsAhead.Count == 0 && !LookForGrottos() && s.TickNo % 2 == 0) Foresee();
+    }
+
+    // A square of the shore a little way ahead: first the plots that reach over it, one a tick, then whether it has a grotto, a little a tick. It says whether it did anything.
+    bool LookForGrottos()
+    {
+        while (grottosAhead.TryPeek(out (int X, int Y) square))
+        {
+            if (Plan!.Grottos!.Wants(square.X, square.Y))
+            {
+                (int px0, int py0, int px1, int py1) = Grottos.PlotsOf(square.X, square.Y);
+                for (int py = py0; py <= py1; py++)
+                    for (int px = px0; px <= px1; px++)
+                        if (!Plan.Plots.Has(px, py))
+                        {
+                            Plan.Plots.At(px, py);
+                            PlannedAhead++;
+                            return true;
+                        }
+                if (Plan.Grottos.Further(square.X, square.Y)) grottosAhead.Dequeue();
+                return true;
+            }
+            grottosAhead.Dequeue();
+        }
+        return false;
     }
 
     /// <summary>Asks for the plots round one to be planned, one every other tick and only when no chunk waits for one: for whoever will look for something there soon. It changes how long a tick takes, never what a tick does.</summary>
@@ -161,6 +207,7 @@ public sealed class Generation
                 {
                     if (Plan!.Plots.Has(round.Px + i, round.Py + j)) continue;
                     Plan.Plots.At(round.Px + i, round.Py + j);
+                    PlannedAhead++;
                     return;
                 }
         foreseen = null;

@@ -150,6 +150,7 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HousePicture(kind, design),
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
+        _ when OfFinds(kind) => FindPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -176,6 +177,10 @@ public static partial class ObjectArt
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
         Tiles.Pebbles => Pebbles(design),
+        Tiles.ShorePebbles => ShorePebbles(design),
+        Tiles.SeaRock => SeaRock(design),
+        Tiles.SeaCragWest or Tiles.SeaCragEast => CragPiece(kind, design),
+        Tiles.StrandBoulder => StrandBoulder(design),
         Tiles.LilyPads => LilyPads(design),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
@@ -198,7 +203,8 @@ public static partial class ObjectArt
     public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
-        : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
+        : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
+        : kind == Tiles.FloatLampGreen ? (13, new Rgba(60, 190, 150)) : kind == Tiles.FloatLampBlue ? (13, new Rgba(70, 140, 220)) : kind == Tiles.FloatLampAmber ? (13, new Rgba(230, 150, 60)) : (FlameHaloRadius, FlameHaloColour);
 
     /// <summary>
     /// How high over its tile's south edge the top of a low thing is, in art pixels, where a bird may sit on it (decision
@@ -219,7 +225,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => Sways(kind) ? SwayFrames : 1,
+        _ => Sways(kind) ? SwayFrames : OfFinds(kind) ? FindFrames(kind) : 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
@@ -247,12 +253,17 @@ public static partial class ObjectArt
         Tiles.YoungSpruce => YoungSpruceDesigns,
         Tiles.Boulder => BoulderDesigns,
         Tiles.Pebbles => PebblesDesigns,
+        Tiles.ShorePebbles => ShorePebblesDesigns,
+        Tiles.SeaRock => SeaRockDesigns,
+        Tiles.SeaCragWest or Tiles.SeaCragEast => CragDesigns,
+        Tiles.StrandBoulder => StrandBoulderDesigns,
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
         _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
+        _ when OfFinds(kind) => FindDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
@@ -281,7 +292,7 @@ public static partial class ObjectArt
     public static int ShapeAt(World world, ushort kind, int x, int y) =>
         Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number
         : kind == Tiles.MossThicket ? ThicketAt(x, y, world.GetState(TileLayer.Object, x, y))
-        : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
+        : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by

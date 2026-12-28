@@ -52,18 +52,19 @@ public static class ArtLabTests
     }
 
     [Test]
-    public static void TheBiomeSheetShowsEveryBiomeAndABorderOfTheRing()
+    public static void TheBiomeSheetShowsEveryBiomeAndABorderOfTheLands()
     {
         List<(string Name, PixelCanvas Picture)> screens = Subjects.Biomes();
         // Every biome of the map: a biome of places is on none (decision 0073), and its places are on the places' sheet.
+        // The sea past its shallows is shown once for each name its kinds have (decision 0161).
         BiomeKind[] mapped = [.. Biomes.All.Where(k => k.Zone.Length > 0)];
-        Check.Equal(mapped.Length + 1, screens.Count, "The biome sheet has a screen of each biome of the map, and one across a border of the ring.");
+        Check.Equal(mapped.Select(k => k.Title).Distinct().Count() + 1, screens.Count, "The biome sheet has a screen for each name a biome of the map has, and one across the border of the island's lands.");
         // A band is shown where its own rock is seen, its faces over the cave, not as the black inside rock (the
         // review of milestone 12, S5: the rimstone's inner border showed none, the first area closing in its own rock).
         var plan = new Plan(1);
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
-            if (plan.Rules.Biomes[b].Open != null || plan.Rules.Biomes[b].OfPlaces) continue;
+            if (plan.Rules.Biomes[b].Open != null || plan.Rules.Biomes[b].OfPlaces || plan.Rules.Biomes[b].Flat) continue;
             (int x, int y) = Subjects.BandPlace(plan, b);
             int seen = Subjects.RockSeen(plan, x, y, plan.Rules.Biomes[b].Wall);
             Check.That(seen >= 8, $"The screen of {plan.Rules.Biomes[b].Kind.Title} shows the faces of its rock ({seen} of them, at ({x}, {y})).");
@@ -578,8 +579,9 @@ public static class ArtLabTests
             Console.WriteLine($"    {edges[e].Name.Split(':')[0]}: the floor at the foot of the rock beside the place, {rockLight[e]:F2} of full ({count} faces)");
         }
         Check.That(rockLight[0] < 0.12, $"By the fringe, the rock beside the place stands unlit ({rockLight[0]:F2}).");
-        // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds.)
-        Check.That(rockLight[1] > 0.15 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
+        // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds. It goes by the place's own outline: 0.18 at the meadow nearest the middle of seed 1 until generation 203,
+        // 0.14 at the one that is nearest since.)
+        Check.That(rockLight[1] > 0.10 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
         WallLook turf = TerrainLooks.Wall(Tiles.TurfrockWall);
         GroundLook grass = TerrainLooks.Ground(Tiles.SkyGrass);
         foreach (Rgba tone in new[] { turf.Mid, turf.Light, turf.Glint })

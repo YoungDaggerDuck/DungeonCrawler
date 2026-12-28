@@ -102,7 +102,8 @@ public static class SoundTests
             Check.That(TileSounds.ByFamily.ContainsKey(rule.Family), $"\"{rule.Sound}\" is given by a family of tiles there is ('{rule.Family}').");
             voices += sound.Most;
         }
-        Check.That(voices <= 7, $"The ambience holds at most 7 of the mixer's {Mixer.MostVoices} voices ({voices}).");
+        // (Seven for the natural places, decision 0075, and two for the sea's wash, decision 0162.)
+        Check.That(voices <= 9, $"The ambience holds at most 9 of the mixer's {Mixer.MostVoices} voices ({voices}).");
     }
 
     // Plays a scripted run: digging, placing, a fight, walking. With a soundscape it is heard; without, it is not.

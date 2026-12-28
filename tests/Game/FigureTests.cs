@@ -79,6 +79,23 @@ public static class FigureTests
     }
 
     [Test]
+    public static void WhateverOneStrikesOrShootsWithIsSeenInTheHand()
+    {
+        // (The frying pan was not, for six days: nobody had looked at one being swung.)
+        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Blow.Length > 0 || i.Shoots.Length > 0))];
+        var sheet = new PixelCanvas(ToolArt.Side * 8, ToolArt.Side * used.Length);
+        sheet.Fill(Rgba.Hex("#5b6a4a"));
+        int row = 0;
+        foreach (ItemKind item in used)
+        {
+            Check.That(ToolArt.Turned(item.Id, 0) != null, $"A {item.Name} is seen in the hand that uses it.");
+            for (int k = 0; k < 8; k++) sheet.DrawImage(ToolArt.Turned(item.Id, k * 2)!, k * ToolArt.Side, row * ToolArt.Side);
+            row++;
+        }
+        Repo.SaveShot("figure/tools.png", Pixels.Enlarged(sheet, 4));
+    }
+
+    [Test]
     public static void ItWalksAFootToATile()
     {
         (Hands h, _) = Standing(Items.None);

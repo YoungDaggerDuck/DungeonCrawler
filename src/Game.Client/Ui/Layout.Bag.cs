@@ -37,8 +37,8 @@ public sealed partial class Layout
     /// <summary>Room to the right of the inventory and the page, for the crafting window (milestone 10): it may be narrow.</summary>
     public Rect Beside { get; private set; }
 
-    /// <summary>Every slot's place, by its number: the hotbar's first, the gear's last.</summary>
-    public Rect[] Slots { get; } = new Rect[Bag.AllSlots];
+    /// <summary>Every slot's place, by its number: the hotbar's first, then the bag's and the gear's, and an open chest's last (Layout.Chest.cs).</summary>
+    public Rect[] Slots { get; } = new Rect[Bag.PastChest];
 
     void PlaceBag()
     {

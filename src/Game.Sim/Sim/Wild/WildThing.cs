@@ -17,4 +17,10 @@ public enum WildThing
 
     /// <summary>What an errand has put somewhere: the line's place among all of them times sixteen, and the lead's in the errand (Errands.Lies.cs).</summary>
     Found,
+
+    /// <summary>What the sea has brought and is taken by hand, a bottle or a clam's pearl (Shore.cs, decision 0168): the tile it is on, in one number (Wild.Pack).</summary>
+    Washed,
+
+    /// <summary>A chest, to be opened or shut (Chests.cs, decision 0169): its tile likewise.</summary>
+    Chest,
 }

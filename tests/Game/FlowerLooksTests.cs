@@ -51,8 +51,24 @@ public static class FlowerLooksTests
         h.Player.StandAt((at.X + at.Wide / 2.0) * TS, (at.Y + at.High / 2.0) * TS);
         Check.That(h.Until(() => s.Herbal.Find(lead.Flower) is { Stands: true }, 5), $"{lead.Flower} grows there.");
         FlowerState f = s.Herbal.Find(lead.Flower)!;
-        h.Player.StandAt(f.X + east * TS, f.Y + south * TS);
+        (double x, double y) = By(h, f, south, east);
+        h.Player.StandAt(x * TS, y * TS);
         return f;
+    }
+
+    /// <summary>
+    /// Where to stand by a flower, in tiles: so far south and east of it if feet can stand there, else the nearest place round it where they can (a flower by a pond has water on one side or another, by the world
+    /// it grows in).
+    /// </summary>
+    public static (double X, double Y) By(Hands h, FlowerState f, double south, double east)
+    {
+        // (With room for a body: a place whose every corner, most of half a tile off it, is open to feet.)
+        bool Open(double x, double y) => (Collision.At(h.World, (int)Math.Floor(x), (int)Math.Floor(y)) & Layers.Feet) == 0;
+        bool Free(double x, double y) => Open(x - 0.4, y - 0.4) && Open(x + 0.4, y - 0.4) && Open(x - 0.4, y + 0.4) && Open(x + 0.4, y + 0.4);
+        (double fx, double fy) = (f.X / TS, f.Y / TS);
+        foreach ((double dx, double dy) in ((double, double)[])[(east, south), (0, 0.75), (-1.0, 0.9), (1.0, 0.9), (-1.2, 0.1), (1.2, 0.1), (0.2, -1.1), (-1.0, -1.0), (1.0, -1.0), (-2.0, 0.6), (2.0, 0.6)])
+            if (Free(fx + dx, fy + dy)) return (fx + dx, fy + dy);
+        return (fx + east, fy + south);
     }
 
     [GpuTest]

@@ -443,7 +443,7 @@ static property has a setter. And from the source, every file of it, with static
 first values taken out as start-up: no readonly static table is written into by an index or a member, changed
 by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; and a table that can grow (a
 collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
-cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
+cannot grow (`CreatureArt.MotewingPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
 Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
 
@@ -556,6 +556,42 @@ The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone)
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
 `BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
 `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
+
+### The last zone of the game's world is an island and its sea
+
+A zone may be an island (`Zone.Island`, an `IslandShape` of numbers): it has no sectors and no end. `Gen/Island.cs` makes
+its shore from the seed and answers for any tile how far it lies from the water (`Shore`), how much of a bay it lies in,
+how broad the beach and the shallows are there, and where it lies between the lands (`Land`, `Pocket`); `BiomeMap.Islanded`
+turns that into a biome: a kind of sea by how far out, the strand within the beach's breadth, else a land. A biome with no
+rock is `Flat` (the strand, each kind of sea): `Cave` opens every tile of it onto its ground. **The coast has a rock of
+its own** (decision 0163): `BiomeAt.Coast` marks the land's tiles within a few of the water or of a beach's back, whose
+rock `Cave` makes the zone's `CoastWall` and whose floor the beach's sand, under the sky for the first tiles and under
+the roof (`CoastGround`) after; in the shallows the same mark says rock stands in the sea. A land's caves close toward a
+shore with no beach (`BiomeAt.Other` is then `BiomeMap.Solid`, no biome). What lies loose may lie by handfuls
+(`LooseRule.ClumpAcross`), and a rock in the sea is a thing (`sea-rock`), not a wall. **A loose rule may lay a thing two
+tiles long** (decision 0164, `LooseRule.East`: a crag): its west piece on every other tile of a row where the roll passes
+and both tiles are bare, its east piece on the next by the same questions of the same two tiles, so the pieces agree
+across chunks; the client paints it whole and cuts it at the line between (`ObjectArt.CragPiece`, as a short log), and a
+stroke takes both (`TileKind.Piece`). A picture chosen from a mock-up comes in through an export script
+(`tools/mockups/export_coast.py` into `CoastDrawings.g.cs`). What needs the whole shore (how far a tile is from it) is a coarse field worked out once, when the shore is
+first asked after; near the centre there is land whatever the seed (`Island.Home`), and nothing asks. A field of noise is
+read turned out of line with the tiles (`Turned`, `Aslant`), or a shore follows its grid dead straight. A new salt goes
+into `Parts.Salts`. A test that looks at what lies round home measures by `RoundHome.Far`, not by the last zone.
+Shown by: `src/Game.Sim/Content/IslandShape.cs`, `Tiles.Island.cs`, `src/Game.Sim/Gen/Island.cs`, `BiomeMap.cs` (`Islanded`,
+`Landed`), `Cave.cs`, `Loose.cs`, `src/Game.Client/Art/ObjectArt.Coast.cs`, `tests/Game/IslandTests.cs`,
+`tests/Support/RoundHome.cs`, decisions 0160, 0161, 0163 and 0164.
+
+### A valley is a line walked out of the seed, and a pass
+
+A way nobody built (decision 0165). `Content/ValeShape.cs` holds the numbers and `Content/ValeKinds.cs` what one is made of in each land (a biome
+names its kind, `BiomeKind.Vale`); `Gen/Vales.cs` walks the lines, keeps them by squares of 32 tiles for asking, and is the pass that opens their
+tiles (`Vales.Apply`, between `Ways` and `Pits`). Two things keep it the seed's alone: **it is laid by region, not by whoever asks** (home's sure land
+at once; past it a tile's valleys are those begun in the squares round its own, as far as one reaches), and **a tile far from any is told nothing**,
+so no answer depends on what was asked before. What is strewn over a valley is a plot's (`Plot.Vale`, a `ValeStamp` made by
+`Gen/Forms/ValeStrewing.cs` when the plot is planned): the meadow's own `Strewing` over each piece of valley in the plot's square, by chances where a
+place has counts. A pattern to copy for anything long that crosses plots: reserve the plot's outermost tiles and the thing's own middle, let each plot
+keep its own pieces walkable, and let a planned way win over what was strewn. A structure asks `Plot.InAVale` before it asks the map.
+Shown by: the files named, `src/Game.Sim/Gen/ValeRule.cs`, `ValeAt.cs`, `ValeStamp.cs`, `tests/Game/ValeTests.cs`, `ValeShotsTests.cs`.
 
 ### A place is felt from its counted tiles
 
@@ -689,10 +725,35 @@ says what the letters mean, and `Scene.<Place>.cs` adds what lives there. A thin
 **Water that moves** is a `LivingLook` on a ground's `WaterLook` and nothing more: `Rendering/Water/OpenWater.cs` finds it, and `Surf`, `Flows` and `Banks` make a sea or a brook of it. What stands in water and is walked on (a landing, a stepping
 stone) is a ground of its own that `TerrainPainter.WaterUnder` names the water of. Shown by: `TerrainLooks.cs`, decisions 0128 to 0131, `tests/Game/LivelyPlacesTests.cs`.
 
+**A water with no far shore is kept by the chunk and painted a window at a time** (decision 0162). A pool is one body, held whole; a sea is not, so what never changes of it is worked out once a chunk from the tiles (`SeaChunk`: its shore, its bed, the
+still water over it), and a frame is painted from that for the window alone, by the clock and the place and nothing kept, so that any two windows show the same water. What is costly and unchanging goes into the chunk; what moves is a few look-ups a
+pixel. A chunk is made some steps a frame while it is far (`Rings.Ready`), and at once only if it is in sight unmade; a painting is spread over two frames where frames come faster than the water moves. Whoever stands in it tells the renderer how
+much of them is under (`Mover.Sunk`), and the water shows that part. Shown by: `src/Game.Client/Rendering/Sea/` (`OpenSea.cs` is the hub), `Art/Terrain/SeaLook.cs`, `tests/Game/SeaTests.cs`, `CoastShotsTests.cs`, `CoastFilmTests.cs`.
+
+**What is hidden to be found is two tables and a pass** (decision 0168). What lies somewhere is a line (`Finds`: its tile, how long, where, its share, what it holds, whether it comes again); what is in it another (`Hoards`: what it always holds, groups it holds so many lines of, treasures of which it holds one); where, a pass of generation says from the seed alone, square by square (`Washed`), so that
+anybody may ask it for the nearest without a world being made. The system that opens it (`Shore`) keeps only what the tiles do not say. A new hiding place on land goes the same way. Shown by: `src/Game.Sim/Content/Finds.cs`, `Hoards.cs`, `Gen/Washed.cs`, `Sim/Shore/`, `tests/Game/ShoreTests.cs`.
+
+**What holds things is the bag numbered on** (decision 0169). A chest's slots follow the bag's own, and can be reached for as long as it is open; so a click on one, a half stack, a drag, shift, the gamepad and the preview are what they are for the bag, with no second set of orders. What is in it is kept beside the world, by its tile (`Chests`), since a chunk has no room for it; what takes the tile away lets it fall out. Another
+thing that stores (a barrel, a shelf) is a tile that says so. Shown by: `src/Game.Sim/Sim/Chests/Chests.cs`, `Sim/Bag.Chest.cs`, `src/Game.Client/Ui/Interface.Chest.cs`, `tests/Game/ChestTests.cs`, `ChestWindowTests.cs`.
+
+**What costs too much to find at once is looked for ahead** (decision 0169). Where a grotto fits takes hundreds of tiles asked. The looking is an object that remembers how far it has come (`GrottoLook`) and does one small piece when asked (`Grottos.Further`); generation asks it a piece a tick for the squares the player is coming to, and whoever needs the answer first asks for all the pieces that are left. Both ways end in the same answer, which a test plays.
+Shown by: `src/Game.Sim/Gen/Grottos.cs`, `GrottoLook.cs`, `Generation.cs`, `tests/Game/GrottoTests.cs`.
+
+**A creature that is a sculpture is drawn by poses** (decision 0170). A script looks at it from four sides in everything it does and packs that (`export_backs.py`, `BackDrawings.g.cs`); the client unpacks it when one is first seen (`BackPictures`); which pose shows is worked out each frame from the creature alone (`Scene.Backs.cs`: its state, how long it has been in it, what its blow says, and, for a step, where it is on the ground), and nothing is kept but what it was seen
+doing in the last frame, for the dust that throws up. Another family goes the same way. Shown by: `src/Game.Client/Art/BackPictures.cs`, `Rendering/Scene.Backs.cs`, `tests/Game/BackTests.cs`, `WalkTests.cs`.
+
+**How a creature bears itself in a fight is a line of data and a small set of ploys** (decision 0171). `Content/Manners.cs` has one `MannerKind` to a creature; `Sim/States/Chase.cs` asks whether it strikes now (rested, near enough, its turn), and otherwise `Ploys.cs` steps whatever it is up to, one file for all of them; `Sim/Crowd.cs` is all that goes on among several (turns, room, spreading). A trick only one or two have is a state of its own beside them (`Shell.cs`, `Charge.cs`). A chance is drawn as it makes up its mind, never each tick. How hard it comes out is measured by somebody who plays by what can be seen (`tests/Support/BeastFighter.cs`), and filmed on a stage (`FightStage.cs`).
+
+**What strikes what is worked out from the pictures themselves, by the clock** (decision 0167). Where a thing meets the water is read from the picture it is drawn with (`Waterline`), never written down beside it, so it is true for whatever is
+drawn next. What stands in the way of the waves is told once a chunk, as a map of how much comes to each place and how late; when a wave is at an edge is then a question of the clock and the place, asked afresh each time, and what it throws up is
+laid into one field of water each frame, whose skin is what is drawn. Nothing is kept from one frame to the next, so any window shows the same, and a thing that moves is asked about in the same way as one that stands. Shown by:
+`src/Game.Client/Art/Waterline.cs`, `Rendering/Sea/SeaChunk.Waves.cs`, `OpenSea.Strikes.cs`, `WaterSheet.cs`, `Rendering/Scene.Spray.cs`, `tests/Game/WaveTests.cs`.
+
 ### What there is a set number of is placed first, for the whole world
 
 One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,
-the first with room taking it. It is a cache like the plots', never saved.
+the first with room taking it. It is a cache like the plots', never saved. On the island they are chosen near home, every tile of their plots within its sure land (decision 0160), and they keep
+`Landmarks.Apart` from each other, as every other structure does from them: no ground lies within the feel of two great places.
 Shown by: `src/Game.Sim/Gen/Landmarks.cs`, `Plot.cs` (`PlaceStructures`), `TempleTests.EveryWorldHasItsTemples`, decision 0120.
 
 ### A key place is a line in a table, fixed when the world is made
@@ -923,10 +984,10 @@ Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `S
 `src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
 0042, 0074 and 0075.
 
-What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) and the leaves they shake (`Leaves`) read the tiles round the player, move
+What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`), the leaves they shake (`Leaves`), the shore's gulls (`Gulls`) and its crabs (`Crabs`) read the tiles round the player, move
 by the game's clock with a random source of their own, and are drawn as movers; nothing of them is saved or hashed, and
-the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`,
-decisions 0101 and 0102.
+the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`, `ShoreLifeTests.cs`,
+decisions 0101, 0102 and 0168.
 
 ### A song is text, checked as it loads, played as it goes
 

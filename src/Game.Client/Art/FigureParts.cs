@@ -15,7 +15,7 @@ public sealed class FigureParts
     const int Wide = 56, High = 60, FeetX = 28, FeetY = 50;
 
     // What there is of each part, of poses and of sides, as the script writes them.
-    const int Legs = 4, Bodies = 4, Heads = 7, Backs = 1, Under = Legs + Bodies + Heads + Backs, Kinds = Under + Bodies, Ways = 4, Tones = 7, None = 0xFFFF;
+    const int Legs = 4, Bodies = 4, Heads = 8, Backs = 1, Under = Legs + Bodies + Heads + Backs, Kinds = Under + Bodies, Ways = 4, Tones = 7, None = 0xFFFF;
 
     readonly record struct Piece(int Left, int Top, int Wide, int High, int At);
 
@@ -45,7 +45,7 @@ public sealed class FigureParts
         for (int k = 0; k < pieces.Length; k++, at += 4)
         {
             pieces[k] = new Piece((sbyte)raw[at], (sbyte)raw[at + 1], raw[at + 2], raw[at + 3], from);
-            from += 2 * pieces[k].Wide * pieces[k].High;
+            from += 3 * pieces[k].Wide * pieces[k].High;
         }
         poses = raw[at++];
         which = new ushort[Ways * poses * Kinds];
@@ -67,7 +67,7 @@ public sealed class FigureParts
     /// <summary>The player in what they wear, doing one thing with body and head and another with their legs, the upper part so many pixels higher (as a step lifts it).</summary>
     public Picture Whole(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up = 0)
     {
-        Span<byte> seen = stackalloc byte[Wide * High];
+        Span<ushort> seen = stackalloc ushort[Wide * High];
         Lay(seen, look, heading, pose, legs, up);
         return Cut(seen);
     }
@@ -75,7 +75,8 @@ public sealed class FigureParts
     /// <summary>Their head alone, and how low its chin is: whoever lies in a bed.</summary>
     public Picture Head(FigureLook look, Heading heading, FigurePose pose)
     {
-        Span<byte> seen = stackalloc byte[Wide * High], near = stackalloc byte[Wide * High], part = stackalloc byte[Wide * High];
+        Span<ushort> seen = stackalloc ushort[Wide * High];
+        Span<byte> near = stackalloc byte[Wide * High], part = stackalloc byte[Wide * High];
         Put(seen, near, part, which[At(heading, pose) * Kinds + Legs + Bodies + look.Head], 1, 0);
         return Cut(seen);
     }
@@ -83,7 +84,7 @@ public sealed class FigureParts
     /// <summary>The hand that uses something, alone: it is laid once more over what it holds, so that it is closed round it. Null if nothing is seen of it.</summary>
     public Picture? Fist(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up = 0)
     {
-        Span<byte> seen = stackalloc byte[Wide * High];
+        Span<ushort> seen = stackalloc ushort[Wide * High];
         Lay(seen, look, heading, pose, legs, up);
         (int handX, int handY, _) = Hand(heading, pose);
         bool any = false;
@@ -100,7 +101,7 @@ public sealed class FigureParts
     int At(Heading heading, FigurePose pose) => heading switch { Heading.South => 0, Heading.East => 1, Heading.West => 2, _ => 3 } * poses + (int)pose;
 
     // Lays the parts on the field: what is seen in each place is the nearest, and beside something nearer of another part it is a tone darker.
-    void Lay(Span<byte> seen, FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up)
+    void Lay(Span<ushort> seen, FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up)
     {
         Span<byte> near = stackalloc byte[Wide * High], part = stackalloc byte[Wide * High];
         int own = At(heading, pose) * Kinds;
@@ -120,11 +121,12 @@ public sealed class FigureParts
             }
     }
 
-    void Put(Span<byte> seen, Span<byte> near, Span<byte> part, ushort piece, byte of, int up)
+    void Put(Span<ushort> seen, Span<byte> near, Span<byte> part, ushort piece, byte of, int up)
     {
         if (piece == None) return;
         Piece p = pieces[piece];
-        int depths = p.At + p.Wide * p.High;
+        // A piece is three fields: its colours, how near each pixel lies, and what of a colour's number is over 255.
+        int depths = p.At + p.Wide * p.High, over = depths + p.Wide * p.High;
         for (int y = 0; y < p.High; y++)
         {
             int row = y + p.Top + FeetY - up;
@@ -132,7 +134,7 @@ public sealed class FigureParts
             for (int x = 0; x < p.Wide; x++)
             {
                 int column = x + p.Left + FeetX, from = y * p.Wide + x, i = row * Wide + column;
-                byte tone = raw[p.At + from];
+                ushort tone = (ushort)(raw[p.At + from] | raw[over + from] << 8);
                 if (tone == 0 || (uint)column >= Wide || part[i] != 0 && raw[depths + from] < near[i]) continue;
                 (seen[i], near[i], part[i]) = (tone, raw[depths + from], of);
             }
@@ -140,7 +142,7 @@ public sealed class FigureParts
     }
 
     // The field's picture, cut to what is on it.
-    Picture Cut(ReadOnlySpan<byte> seen)
+    Picture Cut(ReadOnlySpan<ushort> seen)
     {
         int left = Wide, top = High, right = -1, bottom = -1;
         for (int i = 0; i < seen.Length; i++)

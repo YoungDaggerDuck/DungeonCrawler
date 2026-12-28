@@ -27,4 +27,10 @@ public sealed record Zone
     /// biomes, and joins their caves; no pit is dug in one. None: no ways but its biomes' own caves.
     /// </summary>
     public NoiseRule? Ways { get; init; }
+
+    /// <summary>
+    /// For a zone that is an island and its sea (decision 0160): its shape. Its biomes with rock share its land by a field,
+    /// not in sectors; those without (BiomeKind.Flat) are its beach and its sea, by how far a tile lies from the shore.
+    /// </summary>
+    public IslandShape? Island { get; init; }
 }

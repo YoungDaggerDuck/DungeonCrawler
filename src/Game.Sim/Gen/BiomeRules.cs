@@ -30,6 +30,7 @@ public sealed class BiomeRules
         var zones = new List<ZoneRule>();
         var biomes = new List<BiomeRule>();
         var names = new HashSet<string>();
+        var vales = new Dictionary<string, ValeRule>();
         foreach (BiomeKind kind in tables.Biomes)
             if (!names.Add(kind.Name)) throw Refused($"Two biomes are named '{kind.Name}'.");
 
@@ -51,7 +52,41 @@ public sealed class BiomeRules
                 salts.Add(($"{zone.Name}.ways", salt, rule.Octaves));
                 ways = new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged);
             }
-            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways));
+            // An island (decision 0160): its lands are its biomes with rock; its beach and its sea are named by its shape.
+            int[] lands = [], landShares = [];
+            int strand = -1;
+            ushort coast = Tiles.None;
+            (int, double)[] sea = [];
+            int[] flat = [.. own.Where(b => tables.Biomes[b].Flat)];
+            if (zone.Island is { } island)
+            {
+                if (zone.Outer != Zone.Endless) throw Refused($"The zone '{zone.Name}' is an island and its sea: it goes on without end.");
+                int Flat(string name, string what)
+                {
+                    int b = Array.FindIndex(flat, f => tables.Biomes[f].Name == name);
+                    return b < 0 ? throw Refused($"The island of the zone '{zone.Name}' names '{name}' as {what}, which is no biome of it with no rock.") : flat[b];
+                }
+                lands = [.. own.Where(b => !tables.Biomes[b].Flat)];
+                if (lands.Length == 0) throw Refused($"The island of the zone '{zone.Name}' has at least one land: a biome with rock.");
+                landShares = [.. lands.Select(b => tables.Biomes[b].Share)];
+                strand = Flat(island.Strand, "its beach");
+                sea = [.. island.Sea.Select(k => (Flat(k.Biome, "a kind of its sea"), k.To))];
+                if (sea.Length == 0 || sea[^1].Item2 < IslandShape.Endless) throw Refused($"The sea of the zone '{zone.Name}' has at least one kind, and its last goes on without end.");
+                for (int k = 1; k < sea.Length; k++)
+                    if (sea[k].Item2 <= sea[k - 1].Item2 || sea[k - 1].Item2 <= 0) throw Refused($"The kinds of the sea of the zone '{zone.Name}' end each further from the shore than the one before.");
+                if (flat.Any(f => f != strand && !sea.Any(k => k.Item1 == f)) || sea.Any(k => k.Item1 == strand) || sea.Select(k => k.Item1).Distinct().Count() != sea.Length)
+                    throw Refused($"Every biome with no rock of the zone '{zone.Name}' is its beach or one kind of its sea, each once.");
+                if (island.Across < 600 || island.FewestLobes < 0 || island.MostLobes < island.FewestLobes || island.Lands.Scale <= 0 || island.Lands.Octaves < 1 || island.LandsBlend <= 0)
+                    throw Refused($"The island of the zone '{zone.Name}' is at least 600 tiles across, with lobes from none up, and a field for its lands.");
+                if (island.Rock.Length > 0)
+                {
+                    if (Tiles.Named(island.Rock) is not { Layer: TileLayer.Wall, Built: false } rock) throw Refused($"The island of the zone '{zone.Name}' names '{island.Rock}' as the rock of its coast, which is no rock.");
+                    if (island.RockLeast < 0 || island.RockMost < island.RockLeast || island.RockOut < 0 || island.RockyCloses <= 0) throw Refused($"The rock of the coast of the zone '{zone.Name}' goes in from no tiles up, at the most no less than at the least, and its caves close over more than none.");
+                    coast = rock.Id;
+                }
+            }
+            else if (flat.Length > 0) throw Refused($"The biome '{tables.Biomes[flat[0]].Name}' has no rock, which only a biome of an island may be: the zone '{zone.Name}' is none.");
+            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways) { Lands = lands, LandShares = landShares, Strand = strand, Sea = sea, CoastWall = coast, CoastGround = coast == Tiles.None ? Tiles.None : Tiles.Named(Tiles.Of(coast).Under)!.Id });
             inner = zone.Outer;
         }
         if (zones.Count == 0 || !zones[^1].Endless) throw Refused("The last zone goes on without end.");
@@ -65,7 +100,9 @@ public sealed class BiomeRules
             }
             int zone = zones.FindIndex(z => z.Kind.Name == kind.Zone);
             if (zone < 0) throw Refused($"The biome '{kind.Name}' is in the zone '{kind.Zone}', which the world's shape does not have.");
-            if (kind.Wall.Length == 0 || kind.Ground.Length == 0) throw Refused($"The biome '{kind.Name}' of the zone '{kind.Zone}' names its rock and its ground.");
+            if (kind.Flat && (kind.Wall.Length > 0 || kind.Ground.Length == 0 || kind.SeamWall.Length > 0 || kind.Seam != null || kind.PatchGround.Length > 0 || kind.Patch != null || kind.Open != null || kind.Pits != null || kind.Hollows != null || kind.Native.Length > 0))
+                throw Refused($"The biome '{kind.Name}' has no rock: it names its ground, and what lies loose on it, and nothing else of generation.");
+            if (!kind.Flat && (kind.Wall.Length == 0 || kind.Ground.Length == 0)) throw Refused($"The biome '{kind.Name}' of the zone '{kind.Zone}' names its rock and its ground.");
             if (kind.Share < 1) throw Refused($"The biome '{kind.Name}' has a share of at least 1.");
             var roles = new HashSet<string>();
             Field? Resolve(NoiseRule? rule, string role)
@@ -77,7 +114,7 @@ public sealed class BiomeRules
                 return new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged);
             }
 
-            ushort wall = Tile(kind.Wall, TileLayer.Wall, kind.Name, "wall");
+            ushort wall = kind.Flat ? Tiles.None : Tile(kind.Wall, TileLayer.Wall, kind.Name, "wall");
             ushort seamWall = 0;
             if ((kind.SeamWall.Length > 0) != (kind.Seam != null)) throw Refused($"The biome '{kind.Name}' names a seam's wall and its rule together, or neither.");
             if (kind.Seam != null) seamWall = Tile(kind.SeamWall, TileLayer.Wall, kind.Name, "seam's wall");
@@ -95,7 +132,27 @@ public sealed class BiomeRules
                 if (rule.OneIn < 1) throw Refused($"A loose rule of the biome '{kind.Name}' lies one in at least 1.");
                 int salt = SaltOf(rule.Salt, kind.Name, $"loose.{rule.Object}", roles);
                 salts.Add(($"{kind.Name}.loose.{rule.Object}", salt, 1));
-                loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt));
+                if (rule.ClumpOneIn < 0 || (rule.ClumpOneIn > 0 && rule.ClumpAcross < 1)) throw Refused($"A loose rule of the biome '{kind.Name}' that lies by handfuls names squares of at least a tile, one in at least 1.");
+                // A thing two tiles long (decision 0164): its pieces count on from its west end, it names its ground and lies anywhere, and it comes before the biome's rules for things of one tile.
+                ushort east = Tiles.None;
+                if (rule.East.Length > 0)
+                {
+                    east = Tile(rule.East, TileLayer.Object, kind.Name, "loose object's east piece");
+                    if (Tiles.Of(obj).Piece != 0 || Tiles.Of(east).Piece != 1) throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}' and '{rule.East}' names a thing's west piece and its east, in that order.");
+                    if (ground == Tiles.None || rule.Where != LooseWhere.Anywhere) throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}', a thing two tiles long, names its ground and lies anywhere.");
+                    if (loose.Exists(l => l.East == Tiles.None)) throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}', a thing two tiles long, comes before its rules for things of one tile.");
+                }
+                loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt) { ClumpAcross = rule.ClumpAcross, ClumpOneIn = rule.ClumpOneIn, East = east });
+            }
+            // What lies in handfuls with another rule's takes that rule's salt for its squares.
+            for (int i = 0; i < kind.Loose.Length; i++)
+            {
+                LooseRule rule = kind.Loose[i];
+                if (rule.ClumpsWith.Length == 0) continue;
+                int with = Array.FindIndex(kind.Loose, r => r.Object == rule.ClumpsWith && r.ClumpOneIn > 0 && r.ClumpsWith.Length == 0);
+                if (rule.ClumpOneIn <= 0 || with < 0 || kind.Loose[with].ClumpAcross != rule.ClumpAcross)
+                    throw Refused($"The loose rule of the biome '{kind.Name}' for '{rule.Object}' lies in handfuls with '{rule.ClumpsWith}', which no rule of the biome lays by handfuls of its own in squares as broad.");
+                loose[i] = loose[i] with { ClumpSalt = loose[with].Salt };
             }
             ushort native = Creatures.None;
             if (kind.Native.Length > 0)
@@ -115,8 +172,8 @@ public sealed class BiomeRules
 
             biomes.Add(new BiomeRule
             {
-                Kind = kind, Zone = zone,
-                Wall = wall, WallGround = UnderOf(wall, kind.Name),
+                Kind = kind, Zone = zone, Flat = kind.Flat,
+                Wall = wall, WallGround = kind.Flat ? Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground") : UnderOf(wall, kind.Name),
                 SeamWall = seamWall, SeamGround = seamWall == 0 ? Tiles.None : UnderOf(seamWall, kind.Name), Seam = Resolve(kind.Seam, "seam"),
                 Ground = Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground"), PatchGround = patch, Patch = Resolve(kind.Patch, "patch"),
                 Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
@@ -125,6 +182,7 @@ public sealed class BiomeRules
                 // The one place a structure's 'C' is resolved to a creature (decision 0062).
                 Native = native,
                 Felt = felt,
+                Vale = Vale(tables, kind, vales),
             });
         }
         // The rules counted near a place read one square for all of them (Game.Sim's Felt): one reach.
@@ -133,6 +191,37 @@ public sealed class BiomeRules
         Zones = zones;
         Biomes = biomes;
         Salts = salts;
+    }
+
+    // The kind of valley a biome names, resolved once for all the biomes that name it (decision 0165): its bands' grounds, what its way is worn to, what each letter of its legend lays, and its rule as a ringed place's
+    // for the strewing. Refused with a sentence: a name that is no kind, a band or a way that is no letter of its legend or lays more than ground, a last band that is not 0 deep.
+    static ValeRule? Vale(WorldTables tables, BiomeKind biome, Dictionary<string, ValeRule> made)
+    {
+        if (biome.Vale.Length == 0) return null;
+        if (made.TryGetValue(biome.Vale, out ValeRule? rule)) return rule;
+        ValeKind? kind = tables.Vales.FirstOrDefault(v => v.Name == biome.Vale) ?? throw Refused($"The biome '{biome.Name}' names the kind of valley '{biome.Vale}', which there is none of.");
+        if (biome.Flat) throw Refused($"The biome '{biome.Name}' has no rock: no valley opens in it.");
+        var lays = new Dictionary<char, (ushort Ground, ushort Object)>();
+        foreach (StructureLetter letter in kind.Legend)
+        {
+            (ushort ground, ushort wall, ushort thing) = Letters.Lay(letter.Letter, null, kind.Legend)!.Value;
+            if (wall != Tiles.None || ground == Tiles.None) throw Refused($"The letter '{letter.Letter}' of the valley '{kind.Name}' lays ground, and a thing on it or none: a valley has no rock.");
+            lays[letter.Letter] = (ground, thing);
+        }
+        if (kind.Bands.Length == 0 || kind.Bands[^1].Deep != 0 || kind.Bands[..^1].Any(b => b.Deep < 1)) throw Refused($"The valley '{kind.Name}' has bands from its edge in, each a tile deep at the least, and the last, 0 deep, its ground under the sky.");
+        foreach (RingBand band in kind.Bands)
+            if (!lays.TryGetValue(band.Letter, out var laid) || laid.Object != Tiles.None) throw Refused($"The band '{band.Letter}' of the valley '{kind.Name}' is a letter of its legend that lays ground alone.");
+        ushort way = Tiles.None;
+        if (kind.Way != '\0')
+        {
+            if (!lays.TryGetValue(kind.Way, out var worn) || worn.Object != Tiles.None || Tiles.NoFooting(worn.Ground)) throw Refused($"The way of the valley '{kind.Name}' is worn to a letter of its legend that lays ground feet stand on, alone.");
+            way = worn.Ground;
+        }
+        foreach (RingStrewn strewn in kind.Strewn)
+            foreach (char letter in strewn.Rows.Length > 0 ? string.Concat(strewn.Rows) : strewn.Letter.ToString())
+                if (letter != Letters.Keep && !lays.ContainsKey(letter)) throw Refused($"The valley '{kind.Name}' strews the letter '{letter}', which is none of its legend.");
+        var ringed = new RingedRule { Bands = kind.Bands, Strewn = kind.Strewn, Pool = kind.Pool, Patches = kind.Patches };
+        return made[biome.Vale] = new ValeRule(kind, ringed, [.. kind.Bands.Select(b => lays[b.Letter].Ground)], [.. kind.Bands.Select(b => b.Deep)], way, lays);
     }
 
     // A biome's felt line resolved: its tiles and weights, its score and rank, and, if it is gated, its grounds underfoot

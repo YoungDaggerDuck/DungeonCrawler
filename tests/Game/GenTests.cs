@@ -15,11 +15,11 @@ public static class GenTests
 {
     /// <summary>
     /// The golden area reaches this many chunks each way from the centre (128 tiles): the first area, the whole
-    /// band of rimstone round it, and the ring's inner edge.
+    /// band of rimstone round it, and the island's lands beyond it, where the border between them goes by.
     /// </summary>
     public const int Chunks = 8;
 
-    /// <summary>The border window: so many chunks square, where the ring's first border crosses its middle.</summary>
+    /// <summary>The border window: so many chunks square, at the island's shore where its strand lies nearest the centre (decision 0160): land, sand and the sea's kinds.</summary>
     public const int WindowChunks = 6;
 
     static IEnumerable<(int X, int Y)> Places()
@@ -38,16 +38,14 @@ public static class GenTests
         return world;
     }
 
-    /// <summary>The chunk at the corner of a seed's border window: the window is centred where the ring's first border, before the warp and the wobble move it, crosses the ring's middle.</summary>
+    /// <summary>The chunk at the corner of a seed's border window: the window is centred on the strand's place nearest the centre.</summary>
     public static (int Cx, int Cy) WindowCorner(Plan plan)
     {
-        int ring = plan.Rules.Zones.Count - 2;
-        ZoneRule zone = plan.Rules.Zones[ring];
-        (int x, int y) = Bearing.Point(plan.Map.TurnOf(ring), (zone.Inner + zone.Outer) / 2.0);
+        (int x, int y) = plan.Map.MiddleOf(plan.Rules.IndexOf("strand"));
         return (Num.FloorDiv(x, Chunk.Size) - WindowChunks / 2, Num.FloorDiv(y, Chunk.Size) - WindowChunks / 2);
     }
 
-    /// <summary>A seed's border window: where two biomes of the ring meet.</summary>
+    /// <summary>A seed's border window: where the island meets its sea.</summary>
     public static World Window(int seed)
     {
         var plan = new Plan(seed);
@@ -64,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xF4A29A53EFB32C31UL), (-1, 0xDE78907A2173DB75UL), (1, 0x3E975A849AD707C9UL), (2, 0x9BC9BB0EA3AE5019UL),
-        (3, 0x6F69A58239BBA56AUL), (7, 0x8296992540790A57UL), (42, 0x196742BCDFDBF4CBUL), (123, 0x2879BE359201CFB0UL),
-        (2026, 0x5BB000B03A2E006CUL), (31337, 0x86537DE81998E464UL), (65536, 0x463460B4A5326552UL), (int.MaxValue, 0x92D213AE0E29D2E8UL),
+        (0, 0x755E929BD81EB591UL), (-1, 0xC2360CA994EE296AUL), (1, 0x605E102303ACB909UL), (2, 0x376EC768C642B858UL),
+        (3, 0x79315BAC54D4E893UL), (7, 0x86FB686C5FA8B8E4UL), (42, 0xA17551505F7C3BF4UL), (123, 0xFCCE10BC69E57758UL),
+        (2026, 0xABD7507670F7A5D1UL), (31337, 0xEDFD2D41A04FD4A3UL), (65536, 0xD926F4CA2780482DUL), (int.MaxValue, 0x4DE34014430A6C3AUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 162;
+    const int PinnedAt = 205;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -228,8 +226,20 @@ public static class GenTests
         (Tiles.BeachSand, Tiles.None, Tiles.None) => 'ε',
         (Tiles.SeaWater, Tiles.None, Tiles.None) => 'ζ',
         (Tiles.Landing, Tiles.None, _) => 'η',
-        (Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.BeachSand or Tiles.SeaWater or Tiles.SkySilt, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
-        _ => '?',
+        // The island's strand and the kinds of its sea, from the shallows out to where the world ends (decisions 0160 and 0161).
+        (Tiles.ShoreSand, Tiles.None, Tiles.None) => 'θ',
+        (Tiles.SeaShallows, Tiles.None, Tiles.None) => 'ι',
+        (Tiles.SeaShelf, Tiles.None, Tiles.None) => 'κ',
+        (Tiles.SeaDeep, Tiles.None, Tiles.None) => 'λ',
+        (Tiles.SeaDusk, Tiles.None, Tiles.None) => 'μ',
+        (Tiles.SeaDark, Tiles.None, Tiles.None) => 'ν',
+        (Tiles.SeaNight, Tiles.None, Tiles.None) => 'ξ',
+        (Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.BeachSand or Tiles.SeaWater or Tiles.SkySilt or Tiles.ShoreSand, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
+        // Whatever else there is, of the great places that may stand near home (decision 0160): a thing by its number
+        // among the Cyrillic as above, a wall among the letters with marks, a ground among the signs of the Yi.
+        (_, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
+        (_, not Tiles.None, _) => (char)('\u1E00' + wall),
+        (not Tiles.None, Tiles.None, Tiles.None) => (char)('\uA000' + ground),
     };
 
     /// <summary>A rectangle of a world as text, a row of tiles to a line, its first tile at (x0, y0).</summary>
@@ -309,9 +319,8 @@ public static class GenTests
             for (int layer = 0; layer < Chunk.Layers; layer++)
                 Check.That(first.Tiles((TileLayer)layer).AsSpan().SequenceEqual(again.Tiles((TileLayer)layer)), $"Seed {seed}: a chunk made again from the seed alone is the same chunk.");
 
-            // And a window of 10 by 10 chunks across a border between the ring's biomes, out to the great wall's face.
-            int ring = plan.Rules.Zones.Count - 2;
-            (int bx, int by) = Bearing.Point(plan.Map.TurnOf(ring), plan.Rules.Zones[ring].Outer - 3 * Chunk.Size);
+            // And a window of 10 by 10 chunks at the island's shore: land, its strand and the kinds of its sea.
+            (int bx, int by) = plan.Map.MiddleOf(plan.Rules.IndexOf("strand"));
             List<(int X, int Y)> across = [];
             for (int cy = Num.FloorDiv(by, Chunk.Size) - 5; cy < Num.FloorDiv(by, Chunk.Size) + 5; cy++)
                 for (int cx = Num.FloorDiv(bx, Chunk.Size) - 5; cx < Num.FloorDiv(bx, Chunk.Size) + 5; cx++)
@@ -326,10 +335,10 @@ public static class GenTests
             var otherPlan = new Plan(seed);
             var mixed = new World(seed);
             foreach ((int cx, int cy) in across) mixed.AddChunk(ChunkGen.Make(otherPlan, cx, cy));
-            Check.Equal(inTurn.Hash(), mixed.Hash(), $"Seed {seed}: chunks across a border of the ring and up to the great wall, made in another order by another plan of the seed, are the same.");
+            Check.Equal(inTurn.Hash(), mixed.Hash(), $"Seed {seed}: chunks across the island's shore, made in another order by another plan of the seed, are the same.");
             var biomes = new HashSet<int>();
             foreach ((int cx, int cy) in across) biomes.Add(plan.Map.At(cx * Chunk.Size, cy * Chunk.Size).Biome);
-            Check.That(biomes.Count >= 3, $"Seed {seed}: the window holds both biomes of the ring and the great wall ({biomes.Count} biomes).");
+            Check.That(biomes.Count >= 3, $"Seed {seed}: the window holds land and more than one kind of sea ({biomes.Count} biomes).");
         }
         Check.That(Whole(1).Hash() != Whole(2).Hash(), "Another seed is another world.");
     }
@@ -405,22 +414,24 @@ public static class GenTests
             Check.That(earth > 5000 && stone > 2000, $"Seed {seed}: there is earth to dig and stone that a first pick cannot ({earth} and {stone} tiles).");
             Check.That(ring > 1000, $"Seed {seed}: the golden area reaches past the band into the ring ({ring} tiles).");
 
-            // Every tile's rock and ground are its biome's, and what lies loose follows its biome's rules; in the
-            // border window, too, where each biome of the ring has open ground of its own.
+            // Every tile's rock and ground are its biome's, and what lies loose follows its biome's rules: in the golden area,
+            // where each land of the island has open ground of its own (the border between them goes by home, decision 0160),
+            // and in the border window, where the island's strand and its shallows lie.
             World window = Window(seed);
-            TheTilesAreTheirBiomes(seed, plan, world);
-            Dictionary<int, int> open = TheTilesAreTheirBiomes(seed, plan, window);
-            int ringZone = plan.Rules.Zones.Count - 2;
-            foreach (int biome in plan.Rules.Zones[ringZone].Biomes)
-                Check.That(open.GetValueOrDefault(biome) > 200, $"Seed {seed}: {plan.Rules.Biomes[biome].Kind.Name} has open ground in the border window ({open.GetValueOrDefault(biome)} tiles).");
+            Dictionary<int, int> open = TheTilesAreTheirBiomes(seed, plan, world), shore = TheTilesAreTheirBiomes(seed, plan, window);
+            ZoneRule island = plan.Rules.Zones[^1];
+            foreach (int biome in island.Lands)
+                Check.That(open.GetValueOrDefault(biome) > 200, $"Seed {seed}: {plan.Rules.Biomes[biome].Kind.Name} has open ground in the golden area ({open.GetValueOrDefault(biome)} tiles).");
+            foreach (int biome in (int[])[island.Strand, island.Sea[0].Biome, island.Sea[1].Biome])
+                Check.That(shore.GetValueOrDefault(biome) > 100, $"Seed {seed}: {plan.Rules.Biomes[biome].Kind.Name} lies in the border window ({shore.GetValueOrDefault(biome)} tiles).");
 
-            // And the great wall has none: round it, past the warp, every tile is deeprock.
-            ZoneRule wall = plan.Rules.Zones[^1];
+            // And far out the sea is its last kind, without end: all round, well past the last of the land, the dark.
+            ushort last = plan.Rules.Biomes[island.Sea[^1].Biome].Ground;
             for (int b = 0; b < Bearing.Turn; b += 64)
             {
-                (int x, int y) = Bearing.Point(b, wall.Inner + WorldShape.Warp + 1 + (b & 63));
+                (int x, int y) = Bearing.Point(b, plan.Map.Island!.Reach * 1.5 + 100 + (b & 63));
                 var tile = ChunkGen.Tile(plan, x, y);
-                if (tile.Wall != Tiles.DeeprockWall) Check.That(false, $"Seed {seed}: ({x}, {y}), past the ring, is the great wall's deeprock.");
+                if (tile.Wall != Tiles.None || tile.Ground != last || tile.Object != Tiles.None) Check.That(false, $"Seed {seed}: ({x}, {y}), far past the island, is the sea's last kind.");
             }
         }
     }
@@ -428,9 +439,13 @@ public static class GenTests
     /// <summary>True where a key place's way out opens a tile.</summary>
     public static bool OnAKeyWay(Plan plan, int x, int y) => plan.Keys.Any(k => Ways.Covers(k.Way, x, y, Ways.Wander(plan, x, y)));
 
+    /// <summary>True for a tile of a valley (decision 0165): of its land's kind, in its sky or its rim.</summary>
+    public static bool InAVale(Plan plan, int x, int y) =>
+        plan.Vales is { } vales && plan.Map.At(x, y) is { Zone: not 0, Closing: false } at && plan.Rules.Biomes[at.Biome].Vale is { } kind && vales.In(kind, x, y) != null;
+
     /// <summary>True where a structure the plan placed lays a tile (not its '?').</summary>
     public static bool LaidAt(Plan plan, int x, int y) =>
-        plan.Placed.Any(laid => laid.At(x, y) != null) || plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed.Any(laid => laid.At(x, y) != null);
+        plan.Grottos?.At(x, y) is not (null or ' ') || plan.Placed.Any(laid => laid.At(x, y) != null) || plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed.Any(laid => laid.At(x, y) != null);
 
     // Checks that every tile of a world, outside the start room, has its biome's rock or floor, and that what lies
     // loose on it is what a loose rule of its biome lays there. Gives back how many tiles of each biome are open.
@@ -442,21 +457,43 @@ public static class GenTests
             for (int i = 0; i < Chunk.Area; i++)
             {
                 int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
-                // What is laid as it is written keeps its own letters (StructureTests): the start room and the structures.
+                // What is laid as it is written keeps its own letters (StructureTests, GrottoTests): the start room, the structures and the grottos.
                 if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
-                if (wall != Tiles.None)
+                // A valley (decision 0165): ground of its land's kind of valley with no rock on it, and on it a thing of that kind's legend or nothing.
+                if (plan.Vales is { } vales && biome.Vale is { } vale && plan.Map.At(x, y) is { Zone: not 0, Closing: false } && vales.In(vale, x, y) != null)
                 {
-                    if ((wall != biome.Wall && wall != biome.SeamWall) || ground != Tiles.Named(Tiles.Of(wall).Under)!.Id)
-                        Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
+                    if (wall != Tiles.None || !vale.Lays.Values.Any(l => l.Ground == ground) || (obj != Tiles.None && !vale.Lays.Values.Any(l => l.Object == obj)))
+                        Check.That(false, $"Seed {seed}: the valley's tile ({x}, {y}) is ground of its kind with a thing of its kind on it or none ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
-                if (ground != Tiles.None && ground != biome.Ground && ground != biome.PatchGround)
+                // The coast's own rock (decision 0163): near the water the land's rock is the coast's, on the beach's sand under the open sky and on that sand under a roof further in; and in the shallows it stands on
+                // the sea's own ground.
+                BiomeAt at = plan.Map.At(x, y);
+                ZoneRule zone = plan.Rules.Zones[at.Zone];
+                ushort coastSand = biome.Flat || at.Coast == 0 ? Tiles.None : at.Coast == BiomeMap.CoastOpen ? plan.Rules.Biomes[zone.Strand].Ground : zone.CoastGround;
+                if (wall != Tiles.None)
+                {
+                    bool rock = at.Coast == 0 ? (wall == biome.Wall || wall == biome.SeamWall) && ground == Tiles.Named(Tiles.Of(wall).Under)!.Id
+                        : biome.Flat ? wall == zone.CoastWall && ground == biome.Ground
+                        : (wall == zone.CoastWall || wall == biome.SeamWall) && ground == coastSand;
+                    if (!rock) Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground, or the coast's on its sand or in its sea ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
+                if (ground != Tiles.None && ground != biome.Ground && ground != biome.PatchGround && ground != coastSand)
                     Check.That(false, $"Seed {seed}: the floor at ({x}, {y}) is {biome.Kind.Name}'s ground or its patch ({Tiles.Of(ground).Name}).");
                 if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
                 // What lies loose reads the four tiles beside it: at the edge of what was made, they are not all here.
                 if (obj is Tiles.None or Tiles.Torch || new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) }.Any(t => world.ChunkAt(t.Item1, t.Item2) == null)) continue;
+                // What the sea has brought, or somebody has hidden at it, lies where the finds' own plan says (decision 0168).
+                if (obj is >= Tiles.SeaChest and <= Tiles.LastFind)
+                {
+                    int root = Tiles.RootOf(obj, world.GetState(TileLayer.Object, x, y), x);
+                    (int sx, int sy) = Washed.SquareOf(root, y);
+                    Check.That(plan.Washed!.In(sx, sy, FindLies.Sand) is { } a && (a.X, a.Y) == (root, y) || plan.Washed.In(sx, sy, FindLies.Shallows) is { } b && (b.X, b.Y) == (root, y), $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is a find where the plan has one.");
+                    continue;
+                }
                 ushort[] beside = [world.GetTile(TileLayer.Wall, x - 1, y), world.GetTile(TileLayer.Wall, x + 1, y), world.GetTile(TileLayer.Wall, x, y - 1), world.GetTile(TileLayer.Wall, x, y + 1)];
                 bool allowed = biome.Loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
                 {
@@ -464,6 +501,14 @@ public static class GenTests
                     LooseWhere.AwayFromWalls => beside.All(w => w == Tiles.None),
                     _ => true,
                 });
+                // A thing two tiles long (decision 0164): its west piece with its east piece on the next tile, on the rule's ground both.
+                foreach (Litter rule in biome.Loose)
+                {
+                    if (rule.East == Tiles.None || (obj != rule.Object && obj != rule.East)) continue;
+                    int other = obj == rule.Object ? x + 1 : x - 1;
+                    allowed = ground == rule.Ground && world.GetTile(TileLayer.Ground, other, y) == rule.Ground && world.GetTile(TileLayer.Wall, other, y) == Tiles.None
+                        && world.GetTile(TileLayer.Object, other, y) == (obj == rule.Object ? rule.East : rule.Object);
+                }
                 if (!allowed) Check.That(false, $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is laid there by a loose rule of {biome.Kind.Name}.");
             }
         }
@@ -557,17 +602,14 @@ public static class GenTests
         foreach (int seed in new[] { 1, 42, -7 })
         {
             var plan = new Plan(seed);
-            // Chunks of the first area and its rim, of the band, of each biome of the ring, on a border between
-            // them, and on the great wall's face.
-            int ring = plan.Rules.Zones.Count - 2;
-            ZoneRule zone = plan.Rules.Zones[ring];
+            // Chunks of the first area and its rim, of the band, where the island's lands meet beside it, of each land's
+            // middle, of its strand and its shallows, and far out at sea.
+            ZoneRule zone = plan.Rules.Zones[^1];
             List<(int X, int Y)> tiles =
             [
-                (0, 0), (-16, 0), (32, -48), (-96, 16), (80, 80), (112, 0), (-60, -100),
-                Bearing.Point(plan.Map.TurnOf(ring), (zone.Inner + zone.Outer) / 2.0),
-                Bearing.Point(plan.Map.TurnOf(ring) + Bearing.Quarter, zone.Inner),
-                Bearing.Point(plan.Map.TurnOf(ring), zone.Outer),
-                .. zone.Biomes.Select(plan.Map.MiddleOf),
+                (0, 0), (-16, 0), (32, -48), (-96, 16), (80, 80), (112, 0), (-60, -100), (150, 40), (-40, 170),
+                .. zone.Lands.Select(plan.Map.MiddleOf), plan.Map.MiddleOf(zone.Strand), plan.Map.MiddleOf(zone.Sea[0].Biome), plan.Map.MiddleOf(zone.Sea[1].Biome),
+                (plan.Map.Island!.Reach + 200, 64),
             ];
             foreach ((int cx, int cy) in tiles.Select(t => (Num.FloorDiv(t.X, Chunk.Size), Num.FloorDiv(t.Y, Chunk.Size))))
             {
@@ -645,7 +687,7 @@ public static class GenTests
     // Content's files of the world's tables, which generation reads.
     static readonly string[] TableFiles =
     [
-        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "FeltRule.cs", "FeltOver.cs",
+        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "IslandShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "FeltRule.cs", "FeltOver.cs",
         "StructureKind.cs", "Structures.cs", "StructureForm.cs", "StructureSite.cs", "StructureLetter.cs", "StructurePiece.cs",
         "GrownRule.cs", "HollowRule.cs", "KeyPlace.cs",
     ];

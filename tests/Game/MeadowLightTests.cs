@@ -177,7 +177,7 @@ public static class MeadowLightTests
         Console.WriteLine($"    at a rim: {worldRenderer.RaysDrawn} rays, {worldRenderer.HalosDrawn} halos (a ray and its pool each), {least} to {most} motes over 30 seconds");
         Check.That(worldRenderer.RaysDrawn >= 5, $"Rays fall at the rim ({worldRenderer.RaysDrawn}).");
         Check.Equal(2 * worldRenderer.RaysDrawn, worldRenderer.HalosDrawn, "Each ray lands in a pool of light: two quads a ray, and no other halo.");
-        Check.That(most >= 1 && most <= WorldRenderer.MostMotes, $"Motes drift in the rays, twenty a screen at the most ({least} to {most}).");
+        Check.That(most >= 1 && most <= WorldRenderer.MostMotes, $"Motes drift in the rays, two a ray at the most ({least} to {most}).");
         Check.That(counts.Count > 1, "They come and go with the clock.");
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 240; i++) Draw(renderer, worldRenderer, canvas, rim, 40 + i / 60.0);

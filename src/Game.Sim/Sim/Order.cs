@@ -46,6 +46,14 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
     /// <summary>A note on the tavern's board taken on, or given up again (decision 0147), by the place it is pinned at.</summary>
     public static Order Promise(int place) => new(OrderKind.Promise, place);
 
-    /// <summary>True for an order that only moves stacks within the bag: what the interface's preview shows.</summary>
-    public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw;
+    /// <summary>With a chest open (decision 0169): everything out of it, everything into it, only what it has some of, it put in order, and it shut.</summary>
+    public static Order TakeAll() => new(OrderKind.TakeAll);
+    public static Order PutAll() => new(OrderKind.PutAll);
+    public static Order PutAlike() => new(OrderKind.PutAlike);
+    public static Order SortChest() => new(OrderKind.SortChest);
+    public static Order ShutChest() => new(OrderKind.ShutChest);
+
+    /// <summary>True for an order that only moves stacks within the bag and the chest that is open: what the interface's preview shows.</summary>
+    public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw
+        or OrderKind.TakeAll or OrderKind.PutAll or OrderKind.PutAlike or OrderKind.SortChest;
 }

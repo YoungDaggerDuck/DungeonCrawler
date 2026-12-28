@@ -44,6 +44,12 @@ public sealed record CreatureKind
     public string Blow { get; init; } = "";
     public double StrikesWithin { get; init; } = 1.5;
 
+    /// <summary>How near it comes to whoever it is after before it stops pushing in, in tiles: a bigger one stops sooner, or it would stand on top of them; one that runs at them (decision 0170) wants room for that.</summary>
+    public double KeepsOff { get; init; } = 0.6;
+
+    /// <summary>How it bears itself between its blows (decision 0171, Manners.cs): who it is in a fight.</summary>
+    public MannerKind Manner { get; init; } = Manners.None;
+
     /// <summary>
     /// The shot it looses instead of a blow, by name, and how near its target must be: in tiles. It winds up, looses it and,
     /// while the shot is out, is blind (decision 0114): the bone slime's skull. "" for none.
@@ -62,6 +68,15 @@ public sealed record CreatureKind
     /// What it notices is then only what comes near.
     /// </summary>
     public bool Hides { get; init; }
+
+    /// <summary>
+    /// For one that hides: how long it takes to get up once somebody is near, in seconds, and the sound of that (decision 0170: the stoneback). It can do nothing until it stands. 0 and "" for one that is there at once.
+    /// </summary>
+    public double Rises { get; init; }
+    public string Wakes { get; init; } = "";
+
+    /// <summary>True for one too heavy to be put off its blow by anything (decision 0170), not by a heavy weapon either (BlowKind.Breaks), and not while it gets its breath back: it is hurt as any is, and goes on.</summary>
+    public bool Steady { get; init; }
 
     /// <summary>The creature it comes apart into when it is killed, by name, and how many (decision 0114). "" for none.</summary>
     public string Splits { get; init; } = "";

@@ -32,6 +32,8 @@ public sealed partial class Scene
         double x = Num.Lerp(mob.PreviousX, mob.Body.X, between), y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH;
         int tick = (int)Math.Floor(clock * (kind == Creatures.EmberSlime ? 9 : 5) + mob.Id * 0.37) & (SlimeArt.Ticks - 1);
         SlimeLook look = LookOf(mob, clock, t);
+        Steams(mob, x, y, clock, 12);
+        Stars(mob, x, y, clock, 18, 8);
 
         if (mob.State == MobState.Dying)
         {
@@ -172,8 +174,10 @@ public sealed partial class Scene
         {
             Fire fire = session.Fires.All[i];
             double left = fire.Lasts - fire.Age;
-            Picture picture = art.Fire((int)Math.Floor(session.Clock * 9 + fire.Id * 0.7) % 3, low: left < 0.7 || fire.Age < 0.08);
-            Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = fire.X, Y = fire.Y, Order = FireOrder, Id = fire.Id });
+            // One beside the next is not laid out as it is, and lies a little to one side.
+            int own = (int)(Hash.Hash2(fire.Id, 1, 0xF12E) * 4096), way = own % SlimeArt.FireWays, aside = own / 4 % 7 - 3, on = own / 28 % 5 - 2;
+            Picture picture = art.Fire((int)Math.Floor(session.Clock * 9 + fire.Id * 0.7) % 3, low: left < 0.7 || fire.Age < 0.08, way);
+            Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = fire.X + aside, Y = fire.Y + on, Order = FireOrder, Id = fire.Id });
             Lights.Add(new MovingLight { X = fire.X, Y = fire.Y - 3, Reach = 2.4, Colour = EmberLight, Strength = Math.Min(1, left / 0.7) * (0.62 + 0.08 * Math.Sin(session.Clock * 13 + fire.Id * 2.1)) });
         }
     }

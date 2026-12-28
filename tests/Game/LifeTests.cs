@@ -68,7 +68,7 @@ public static class LifeTests
         Check.Equal("mossback", Biomes.Named("mossdeep")!.Native, "Mossdeep's native creature is the mossback.");
         Check.Equal("cinderback", Biomes.Named("cinderways")!.Native, "Cinderways' is the cinderback.");
         Check.Equal("mossback", Biomes.Named("hollows")!.Native, "The hollows' is the mossback, as its chambers hold.");
-        Check.That(Biomes.Named("rimstone")!.Native == "" && Biomes.Named("great-wall")!.Native == "", "The bands have none.");
+        Check.That(Biomes.Named("rimstone")!.Native == "" && Biomes.Named("strand")!.Native == "" && Biomes.Named("shallows")!.Native == "", "The band has none, nor the strand, nor the sea.");
     }
 
     [Test]
@@ -78,7 +78,7 @@ public static class LifeTests
         {
             var plan = new Plan(seed);
             var again = new Plan(seed);
-            int far = plan.Rules.Zones[^1].Inner + 16, places = 0;
+            int far = 2 * RoundHome.Far, places = 0;
             foreach (Laid laid in plan.PlacedIn(-far, -far, far, far).Where(l => l.Creatures.Count > 0).Take(6))
             {
                 ushort native = plan.Rules.Biomes[laid.Biome].Native;
@@ -101,7 +101,7 @@ public static class LifeTests
         // retired (decision 0062): in the ring, every creature generation puts in a structure's chunk stands on a place
         // for one, and nothing else is put there (what comes of itself is the spawn director's).
         var ringPlan = new Plan(1);
-        int ringFar = ringPlan.Rules.Zones[^1].Inner + 16, chunksLooked = 0;
+        int ringFar = RoundHome.Far + 16, chunksLooked = 0;
         long firstArea = (long)(Plan.Radius + 2 * Chunk.Size) * (Plan.Radius + 2 * Chunk.Size);
         foreach (Laid laid in ringPlan.PlacedIn(-ringFar, -ringFar, ringFar, ringFar).Where(l => l.Creatures.Count > 0 && (long)l.X * l.X + (long)l.Y * l.Y > firstArea).Take(4))
         {

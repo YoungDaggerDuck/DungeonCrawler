@@ -139,6 +139,13 @@ public sealed class Play
         return this;
     }
 
+    /// <summary>Steps the simulation so many ticks.</summary>
+    public Play Ticks(int ticks)
+    {
+        for (int i = 0; i < ticks; i++) Session.Step();
+        return this;
+    }
+
     /// <summary>Steps until something comes true, or for `atMost` seconds. It gives back whether it came true.</summary>
     public bool StepUntil(Func<bool> done, double atMost = 10)
     {

@@ -25,14 +25,21 @@ public static class Creatures
     public const ushort EmberSlime = 17;
     public const ushort BoneSlime = 18;
     public const ushort PetalQueen = 19;
+    public const ushort Stoneback = 20;
+    public const ushort Plateback = 21;
+    public const ushort Hornback = 22;
+    public const ushort Slagback = 23;
+    public const ushort Emberback = 24;
+    public const ushort Scorchback = 25;
 
     public static readonly CreatureKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Health = 0 },
-        // The first creature: a beetle of the cave with moss on its shell. It notices, chases, rears up and bites.
-        new() { Id = Mossback, Name = "mossback", Title = "Mossback", Health = 40, Speed = 44, Blow = "bite", Drops = "moss", DropsUpTo = 2 },
-        // Cinderways' beetle: a mossback's shape with a shell of cinders, tougher and a little slower (decision 0049).
-        new() { Id = Cinderback, Name = "cinderback", Title = "Cinderback", Figure = "mossback", Health = 60, Armour = 4, Speed = 38, Blow = "bite", Drops = "stone", DropsUpTo = 2 },
+        // The backs (decision 0170, the owner's four of the four drawn): beasts that carry a piece of their land about on them, four in Mossdeep here and their four cousins of the Cinderways further down. The mossback was the first
+        // creature there was: it notices, chases, rears up and bites.
+        new() { Id = Mossback, Name = "mossback", Title = "Mossback", Health = 55, Radius = 0.5, Speed = 44, KeepsOff = 1.05, Manner = Manners.Mossback, Blow = "bite", StrikesWithin = 3.6, RestsFrom = 0.4, RestsTo = 1.9, Drops = "moss", DropsUpTo = 2 },
+        // Its cousin of the Cinderways, tougher and a little slower (decision 0049).
+        new() { Id = Cinderback, Name = "cinderback", Title = "Cinderback", Health = 75, Armour = 4, Radius = 0.5, Speed = 38, KeepsOff = 1.05, Manner = Manners.Cinderback, Blow = "bite", StrikesWithin = 3.5, RestsFrom = 0.6, RestsTo = 1.6, Drops = "stone", DropsUpTo = 2 },
         // Critters of natural places (decision 0074): harmless, hostile to none and struck by none, keeping to their
         // grounds. The names are the owner's to change. A moth of the meadows and groves, which flies over water and
         // grass alike but keeps to the ground under the sky; and a small frog of the banks, which hops on silt and grass
@@ -67,25 +74,37 @@ public static class Creatures
             Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.2, FleeFor = 1.0, FleeSpeed = 70, Restless = 0.45 },
         // The slimes (decision 0114), the owner's five of the eight drawn. They go by hops, and each has a trick of its own. The
         // moss slime squats and leaps on the player.
-        new() { Id = MossSlime, Name = "moss-slime", Title = "Moss slime", Family = "slime", Health = 28, Radius = 0.42, Speed = 38, Notices = 7,
-            Hops = new(), Blow = "slam", StrikesWithin = 3, RestsFrom = 0.9, RestsTo = 2.2, Drops = "gel", DropsUpTo = 2 },
+        new() { Id = MossSlime, Name = "moss-slime", Title = "Moss slime", Family = "slime", Health = 42, Radius = 0.42, Speed = 38, Notices = 7,
+            Hops = new(), Manner = Manners.MossSlime, Blow = "slam", StrikesWithin = 4.0, RestsFrom = 0.4, RestsTo = 2.0, Drops = "gel", DropsUpTo = 2 },
         // The puddle slime lies about as a puddle. It takes in whoever comes near, and is struck off from within.
         new() { Id = PuddleSlime, Name = "puddle-slime", Title = "Puddle slime", Family = "slime", Health = 50, Radius = 0.42, Speed = 34, Notices = 2.3,
-            Hops = new(), Hides = true, Blow = "swallow", StrikesWithin = 2.3, RestsFrom = 1.6, RestsTo = 2.6, Drops = "gel", DropsUpTo = 2 },
+            Hops = new(), Manner = Manners.PuddleSlime, Hides = true, Blow = "swallow", StrikesWithin = 2.3, RestsFrom = 1.6, RestsTo = 2.6, Drops = "gel", DropsUpTo = 2 },
         // The petal slime comes apart into two when it is killed; a blow each is enough for those.
-        new() { Id = PetalSlime, Name = "petal-slime", Title = "Petal slime", Family = "slime", Health = 26, Radius = 0.42, Speed = 42, Notices = 6,
-            Hops = new(), Blow = "slam", StrikesWithin = 2.6, RestsFrom = 1.2, RestsTo = 2.6, Drops = "gel", Splits = "small-petal-slime" },
+        new() { Id = PetalSlime, Name = "petal-slime", Title = "Petal slime", Family = "slime", Health = 36, Radius = 0.42, Speed = 42, Notices = 7,
+            Hops = new(), Manner = Manners.PetalSlime, Blow = "slam", StrikesWithin = 3.6, RestsFrom = 0.5, RestsTo = 1.4, Drops = "gel", Splits = "small-petal-slime" },
         new() { Id = SmallPetalSlime, Name = "small-petal-slime", Title = "Small petal slime", Family = "slime", Health = 8, Radius = 0.32, Speed = 48, Notices = 8,
-            Hops = new() { Squats = 0.14, Air = 0.28, Rests = 0.16 }, Blow = "small-slam", StrikesWithin = 1.9, RestsFrom = 0.8, RestsTo = 1.8, Drops = "bloom" },
+            Hops = new() { Squats = 0.14, Air = 0.28, Rests = 0.16 }, Manner = Manners.SmallPetalSlime, Blow = "small-slam", StrikesWithin = 3.0, RestsFrom = 0.4, RestsTo = 1.4, Drops = "bloom" },
         // The ember slime leaves fire where it lands. Near the player, it swells and blows itself up.
-        new() { Id = EmberSlime, Name = "ember-slime", Title = "Ember slime", Family = "slime", Health = 40, Armour = 2, Radius = 0.42, Speed = 40, Notices = 8,
-            Hops = new(), Burns = true, Blow = "blast", StrikesWithin = 1.4, Drops = "ember", DropsUpTo = 2 },
+        new() { Id = EmberSlime, Name = "ember-slime", Title = "Ember slime", Family = "slime", Health = 48, Armour = 2, Radius = 0.42, Speed = 40, Notices = 8,
+            Hops = new(), Burns = true, Manner = Manners.EmberSlime, Blow = "blast", StrikesWithin = 1.8, Drops = "ember", DropsUpTo = 2 },
         // The bone slime spits its own skull, and is blind until it comes home.
-        new() { Id = BoneSlime, Name = "bone-slime", Title = "Bone slime", Family = "slime", Health = 46, Armour = 2, Radius = 0.42, Speed = 32, Notices = 9,
-            Hops = new(), Shoots = "skull", ShootsWithin = 6, RestsFrom = 1.2, RestsTo = 2.2, Drops = "gel", DropsUpTo = 3 },
+        new() { Id = BoneSlime, Name = "bone-slime", Title = "Bone slime", Family = "slime", Health = 60, Armour = 2, Radius = 0.42, Speed = 32, Notices = 9,
+            Hops = new(), Manner = Manners.BoneSlime, Shoots = "skull", ShootsWithin = 6.2, RestsFrom = 0.5, RestsTo = 1.4, Drops = "gel", DropsUpTo = 3 },
         // The queen of the petal slimes (decision 0158): there is one, in a glade, for whoever is after the petal she wears (Herbal.Beasts.cs). She is far larger, leaps far and lands hard, and sheds two of her small ones with each quarter of her that is struck off.
         new() { Id = PetalQueen, Name = "petal-queen", Title = "Queen of the petal slimes", Plural = "Queens of the petal slimes", Figure = "petal-slime", Family = "slime", Health = 260, Armour = 2, Radius = 0.8, Speed = 58, Notices = 8,
             Hops = new() { Squats = 0.34, Air = 0.52, Rests = 0.40 }, Blow = "queen-slam", StrikesWithin = 4.2, RestsFrom = 0.9, RestsTo = 1.7, Drops = "gel", DropsUpTo = 6, Sheds = "small-petal-slime" },
+        // The other backs (decision 0170). The stoneback lies among the rocks and is taken for one, moss, glowcaps and all, until somebody is beside it; then it gets up. It is slow and hard, and nothing stops it once it has begun to bite.
+        new() { Id = Stoneback, Name = "stoneback", Title = "Stoneback", Health = 75, Armour = 5, Radius = 0.5, Speed = 32, KeepsOff = 1.1, Manner = Manners.Stoneback, Notices = 2.6, Hides = true, Rises = 0.45, Wakes = "back.wakes", Steady = true,
+            Blow = "maul", StrikesWithin = 2.5, RestsFrom = 0.8, RestsTo = 1.8, Drops = "stone", DropsUpTo = 4 },
+        // The plateback is small and quick, and never alone (Spawns).
+        new() { Id = Plateback, Name = "plateback", Title = "Plateback", Health = 28, Armour = 2, Radius = 0.42, Speed = 54, KeepsOff = 0.95, Notices = 9, Manner = Manners.Plateback, Blow = "nip", StrikesWithin = 3.8, RestsFrom = 0.7, RestsTo = 1.9, Drops = "moss" },
+        // The hornback lowers its horn and runs at whoever it sees, straight on, until it meets them, or a wall. Then it has to get its breath back.
+        new() { Id = Hornback, Name = "hornback", Title = "Hornback", Health = 115, Armour = 2, Radius = 0.5, Speed = 40, KeepsOff = 2.4, Notices = 9, Steady = true, Manner = Manners.Hornback, Blow = "ram", StrikesWithin = 6.5, RestsFrom = 0.5, RestsTo = 2.3, Drops = "moss", DropsUpTo = 4 },
+        // And those three as the Cinderways have them: harder, slower, and full of fire. Where a scorchback has run, the ground burns.
+        new() { Id = Slagback, Name = "slagback", Title = "Slagback", Health = 110, Armour = 8, Radius = 0.5, Speed = 28, KeepsOff = 1.1, Manner = Manners.Slagback, Notices = 2.6, Hides = true, Rises = 0.45, Wakes = "back.wakes", Steady = true,
+            Blow = "maul", StrikesWithin = 2.5, RestsFrom = 0.8, RestsTo = 1.8, Drops = "stone", DropsUpTo = 5 },
+        new() { Id = Emberback, Name = "emberback", Title = "Emberback", Health = 40, Armour = 4, Radius = 0.42, Speed = 51, KeepsOff = 0.95, Notices = 9, Manner = Manners.Emberback, Blow = "ember-nip", StrikesWithin = 3.6, RestsFrom = 0.6, RestsTo = 1.8, Drops = "ember" },
+        new() { Id = Scorchback, Name = "scorchback", Title = "Scorchback", Health = 150, Armour = 5, Radius = 0.5, Speed = 38, KeepsOff = 2.4, Notices = 9, Steady = true, Manner = Manners.Scorchback, Blow = "scorch-ram", StrikesWithin = 6.5, RestsFrom = 0.5, RestsTo = 2.3, Drops = "ember", DropsUpTo = 4 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

@@ -273,6 +273,7 @@ public static class SavedGame
         foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
         foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
         session.Herbal.Resume(saved.Flowers);
+        session.Shore.Resume(saved.Shore);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
         Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);
@@ -283,6 +284,7 @@ public static class SavedGame
         foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);
         session.Resume(saved.Clock, saved.Tick);
         session.Passing = saved.Passing;
+        session.Chests.Resume(saved.Chests); // once the tick is known: which slots can be reached goes by it
 
         // A save always has the chunks next to the player's. One that does not (an older save, or one whose
         // chunks could not be read) has the world round the player made now, before the first tick; a chunk

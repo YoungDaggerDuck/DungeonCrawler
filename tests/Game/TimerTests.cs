@@ -11,6 +11,7 @@
 using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
+using Game.Gen;
 using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
@@ -114,9 +115,25 @@ public static class TimerTests
         Check.That(Same(saved, again.Session.World.GetChunk(0, 0)!), "Opened again, the chunk has its timers as they were.");
     }
 
-    // Five chunks of the region (0, 0), each more than five chunks from the others, so that the player standing in one
-    // leaves the others put away: the first three timed, the last the one that is changed.
-    static readonly (int Cx, int Cy)[] Five = [(6, 3), (13, 3), (20, 3), (27, 3), (13, 10)];
+    // Five chunks of the region (0, 0), each more than six chunks from the others, so that the player standing in one
+    // leaves the others put away: the first three timed, the last the one that is changed. Plain cave, all of them: no
+    // structure of seed 1 stands in one or within half a chunk of it, since some change by themselves while somebody
+    // stands there (a temple's moss grows, a door opens), and a chunk is to come back as it was.
+    static readonly (int Cx, int Cy)[] Five = PlainFive(new Plan(1));
+
+    static (int Cx, int Cy)[] PlainFive(Plan plan)
+    {
+        var five = new List<(int Cx, int Cy)>();
+        for (int cy = 2; cy < 30 && five.Count < 5; cy++)
+            for (int cx = 2; cx < 30 && five.Count < 5; cx++)
+            {
+                if (five.Exists(c => Math.Max(Math.Abs(c.Cx - cx), Math.Abs(c.Cy - cy)) < 7)) continue;
+                if (plan.PlacedIn(cx * Chunk.Size - 8, cy * Chunk.Size - 8, cx * Chunk.Size + Chunk.Size + 7, cy * Chunk.Size + Chunk.Size + 7).Count > 0) continue;
+                five.Add((cx, cy));
+            }
+        if (five.Count < 5) throw new InvalidOperationException("Seed 1 has five chunks of plain cave in its region (0, 0), each seven chunks from the others.");
+        return [.. five];
+    }
 
     [Test]
     public static void ARegionRewrittenKeepsEveryOtherChunkWithItsTimers()

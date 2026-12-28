@@ -61,22 +61,27 @@ public sealed class Digging
 
     /// <summary>
     /// What a strike would land on at a tile: its wall if it has one, else its object, else the floor laid there (decision
-    /// 0109). Nothing if what is there cannot be dug.
+    /// 0109). Nothing if what is there cannot be dug. A part of a thing that lies over several tiles is the thing itself.
     /// </summary>
     public (TileLayer Layer, TileKind Kind)? TargetAt(int x, int y)
     {
         ushort wall = s.World.GetTile(TileLayer.Wall, x, y);
         if (wall != Tiles.None) return Tiles.Of(wall).Health > 0 ? (TileLayer.Wall, Tiles.Of(wall)) : null;
+        x = Itself(x, y);
         ushort obj = s.World.GetTile(TileLayer.Object, x, y);
         if (obj != Tiles.None) return Tiles.Of(obj).Health > 0 ? (TileLayer.Object, Tiles.Of(obj)) : null;
         ushort floor = s.World.GetTile(TileLayer.Floor, x, y);
         return floor != Tiles.None && Tiles.Of(floor).Health > 0 ? (TileLayer.Floor, Tiles.Of(floor)) : null;
     }
 
+    // The tile a find that lies over several of a row is on, for any of them (decision 0168).
+    int Itself(int x, int y) => Tiles.RootOf(s.World.GetTile(TileLayer.Object, x, y), s.World.GetState(TileLayer.Object, x, y), x);
+
     /// <summary>How much of its health the thing at a tile has left, from 0 to 1: 1 if it has not been struck.</summary>
     public double HealthLeft(int x, int y)
     {
         if (TargetAt(x, y) is not { } target) return 1;
+        if (target.Layer == TileLayer.Object) x = Itself(x, y);
         return struck.TryGetValue((target.Layer, x, y), out Struck? state) ? state.Left / (double)target.Kind.Health : 1;
     }
 
@@ -90,6 +95,14 @@ public sealed class Digging
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
         double cx = (x + 0.5) * World.TS, cy = (y + 0.5) * World.TS;
+        if (layer == TileLayer.Object) x = Itself(x, y);
+        // A chest is taken up only once there is nothing in it (decision 0169); and at a cross every stroke is a spade's depth, whatever it is dug with.
+        if (kind.Stores && s.Chests.Holds(x, y))
+        {
+            s.Sounds.At(TileSounds.Of(kind).Dig, cx, cy);
+            return Sim.Strike.Nothing;
+        }
+        if (kind.Id == Tiles.BuriedCross) return s.Shore.DigsAt(x, y) ? Sim.Strike.Broke : Sim.Strike.Hurt;
         // Hands do nothing to a floor, and it does not ring: a house is lived in.
         if (layer == TileLayer.Floor && harm <= kind.Threshold) return Sim.Strike.Nothing;
         if (harm <= kind.Threshold)
@@ -107,6 +120,13 @@ public sealed class Digging
             return Sim.Strike.Hurt;
         }
 
+        // What the sea has left goes to pieces whole, and throws out what is in it (decision 0169).
+        if (kind.Hoard.Length > 0 && !kind.Stores && Finds.Of(kind.Id) is { } find)
+        {
+            s.Shore.Breaks(find, x, y);
+            return Sim.Strike.Broke;
+        }
+
         // What it leaves takes its place (a stump, chips: decision 0066; stems, a bare tree: 0076); the table's entry goes
         // with the tile.
         TileKind? left = Tiles.Named(kind.Leaves);
@@ -116,8 +136,6 @@ public sealed class Digging
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
-        foreach ((string held, int count) in kind.Holds)
-            if (Items.Named(held) is { } inside) s.Drops.Burst(inside.Id, count, dx, dy);
         if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;

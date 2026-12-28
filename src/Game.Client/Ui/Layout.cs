@@ -6,7 +6,7 @@
 // the fullest set of things shown at once would not fit. Every place is on the interface's own grid of art
 // pixels, counted from the window's top-left corner. The parts are in files by subject: the heads-up display
 // (Layout.Hud.cs), the bag and the page above it (Layout.Bag.cs), the crafting window beside them
-// (Layout.Crafting.cs), the windows for talking (Layout.Talk.cs) and trading (Layout.Trade.cs), the notice board and what was promised on it (Layout.Board.cs), the chat (Layout.Chat.cs), the pause menu (Layout.Pause.cs), what is under a point and
+// (Layout.Crafting.cs), the windows for talking (Layout.Talk.cs) and trading (Layout.Trade.cs), the notice board and what was promised on it (Layout.Board.cs), a chest's (Layout.Chest.cs), the chat (Layout.Chat.cs), the pause menu (Layout.Pause.cs), what is under a point and
 // what the focus moves between (Layout.Spots.cs), and the part of the window left to the world, where the
 // player is drawn (Layout.World.cs). All places are in window pixels.
 
@@ -37,28 +37,28 @@ public sealed partial class Layout
     /// <summary>True for a layout made while the crafting window is open: its scale leaves room for it beside the bag.</summary>
     public bool ForCrafting { get; }
 
-    /// <summary>Which of the windows that need more room than the bag this layout was made for, if one of them is open: the one for trading, or the notice board.</summary>
+    /// <summary>Which of the windows that need more room than the bag this layout was made for, if one of them is open: the one for trading, the notice board, or a chest's.</summary>
     public Open ForWide { get; }
 
     /// <summary>The windows that need more room than the bag.</summary>
-    public const Open Wide = Open.Trade | Open.Board;
+    public const Open Wide = Open.Trade | Open.Board | Open.Chest;
 
     // The window's size in the interface's art pixels, whole ones only.
     readonly int gridW, gridH;
 
     /// <summary>The layout of a window of this size, for an interface-size setting; one for the crafting window if asked, or for one of those that need more room (Wide).</summary>
-    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false, Open forWide = Open.None) => new(width, height, sizeSetting, forCrafting, forWide);
+    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false, Open forWide = Open.None, int moreHearts = 0) => new(width, height, sizeSetting, forCrafting, forWide, moreHearts);
 
     /// <summary>True if this layout is the one a window of this size and this setting would have.</summary>
-    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false, Open forWide = Open.None) =>
-        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting && forWide == ForWide;
+    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false, Open forWide = Open.None, int moreHearts = 0) =>
+        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting && forWide == ForWide && moreHearts == MoreHearts;
 
-    Layout(int width, int height, int sizeSetting, bool forCrafting, Open forWide)
+    Layout(int width, int height, int sizeSetting, bool forCrafting, Open forWide, int moreHearts)
     {
         (Width, Height) = (Math.Max(1, width), Math.Max(1, height));
         SizeSetting = Math.Clamp(sizeSetting, -MostSize, MostSize);
-        (ForCrafting, ForWide) = (forCrafting, forWide);
-        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting, forWide);
+        (ForCrafting, ForWide, MoreHearts) = (forCrafting, forWide, moreHearts);
+        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting, forWide, moreHearts);
         (gridW, gridH) = (Width / Scale, Height / Scale);
         PlaceHud();
         PlaceBag();
@@ -66,6 +66,7 @@ public sealed partial class Layout
         PlaceTalk();
         PlaceTrade();
         PlaceBoard();
+        PlaceChest();
         PlaceMap();
         PlaceChat();
         PlacePause();

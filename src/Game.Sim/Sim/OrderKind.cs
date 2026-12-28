@@ -1,5 +1,5 @@
 // What an order (Order.cs) asks of the session: a move in the bag, a throw, putting a lifted stack back, a
-// making by a recipe, or a line of the developer's console.
+// making by a recipe, what is done with a chest that is open, or a line of the developer's console.
 
 namespace Game.Sim;
 
@@ -34,4 +34,7 @@ public enum OrderKind
 
     /// <summary>A note on the tavern's board taken on, or given up again (Tavern.Promise).</summary>
     Promise,
+
+    /// <summary>With a chest open (Bag.Chest.cs): everything out of it, everything in, only what it has some of, it put in order; and it shut (Chests.Shut).</summary>
+    TakeAll, PutAll, PutAlike, SortChest, ShutChest,
 }

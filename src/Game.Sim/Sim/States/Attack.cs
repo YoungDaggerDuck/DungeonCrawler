@@ -4,7 +4,8 @@
 //
 // Three blows are more than that (decision 0114). One that leaps goes through the air to where the player stood as it left
 // the ground, and lands there; one that swallows takes them in if it comes down on them (Hold); and one that ends is the last
-// thing its striker does. A creature that shoots winds up and looses its shot, and has nothing to do then but wait for it.
+// thing its striker does. A creature that shoots winds up and looses its shot, and has nothing to do then but wait for it. A fourth
+// is a run, which has a file of its own (Charge.cs, decision 0170).
 
 using Game.Content;
 using Game.Worlds;
@@ -18,10 +19,15 @@ public static class Attack
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        if (Shots.Named(kind.Shoots) is { } shot) return Shoot(mob, kind, shot, s);
+        if (Shots.Named(kind.Shoots) is { } shot) return Shoot(mob, kind, shot, s, dt);
         if (Blows.Named(kind.Blow) is not { } blow) return MobState.Chase;
+        if (blow.Runs > 0) return Charge.Step(mob, kind, blow, s, dt);
         double t = mob.StateTime;
-        if (t == 0) s.Sounds.At(blow.Warns, mob.Body.X, mob.Body.Y);
+        if (t == 0)
+        {
+            mob.Met = false;
+            s.Sounds.At(blow.Warns, mob.Body.X, mob.Body.Y);
+        }
         if (t < blow.Windup) return MobState.Attack;
 
         double down = blow.Windup + blow.Leaps;
@@ -51,17 +57,16 @@ public static class Attack
                 // Whoever walks with the player is too much of a mouthful: they are only knocked.
                 if (s.Company.Fights) s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y);
             }
-            else s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y);
+            else mob.Met = s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y) > 0;
             if (blow.Ends)
             {
                 Burst(mob, s);
                 return MobState.Dying;
             }
+            Ploys.Decides(mob, kind, s);
         }
         if (t < down + blow.Lasts) return MobState.Attack;
-
-        mob.Rest = s.Random.Between(kind.RestsFrom, kind.RestsTo);
-        return MobState.Chase;
+        return Ploys.After(mob, kind, s, dt);
     }
 
     // The leap, as it leaves the ground: to where the player is now, or a share of the way on to where they are going, and never
@@ -69,7 +74,7 @@ public static class Attack
     static void Aim(Mob mob, CreatureKind kind, BlowKind blow, GameSession s)
     {
         Body to = s.Company.QuarryOf(mob, out _).Body;
-        double ahead = blow.Leads * blow.Leaps;
+        double ahead = (blow.LeadsTo > blow.Leads ? s.Random.Between(blow.Leads, blow.LeadsTo) : blow.Leads) * blow.Leaps;
         double dx = (to.X + to.VX * ahead - mob.Body.X) / World.TS, dy = (to.Y + to.VY * ahead - mob.Body.Y) / World.TS;
         double far = Math.Sqrt(dx * dx + dy * dy), most = kind.StrikesWithin + 0.5;
         if (far > most) (dx, dy) = (dx / far * most, dy / far * most);
@@ -88,7 +93,7 @@ public static class Attack
         foreach ((double dx, double dy) in new[] { (-1.1, -0.3), (1.1, -0.3), (-0.6, 0.8), (0.7, 0.7) }) s.Fires.Light(x + dx * World.TS, y + dy * World.TS);
     }
 
-    static MobState Shoot(Mob mob, CreatureKind kind, ShotKind shot, GameSession s)
+    static MobState Shoot(Mob mob, CreatureKind kind, ShotKind shot, GameSession s, double dt)
     {
         if (mob.StateTime < Aims) return MobState.Attack;
         if (!mob.Strike.Lunged)
@@ -100,7 +105,6 @@ public static class Attack
             s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx, dy);
         }
         if (mob.StateTime < Aims + Spent) return MobState.Attack;
-        mob.Rest = s.Random.Between(kind.RestsFrom, kind.RestsTo);
-        return MobState.Chase;
+        return Ploys.After(mob, kind, s, dt);
     }
 }

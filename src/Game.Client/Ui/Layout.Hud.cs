@@ -78,7 +78,7 @@ public sealed partial class Layout
     {
         get
         {
-            if (PromisesShown == 0) return notices;
+            if (PromisesShown == 0 || ForWide == Open.Chest) return notices;
             double from = Hearts.Right + 4 * Scale, to = Math.Min(notices.Right, Promises[0].X - 4 * Scale), wide = Math.Max(0, Math.Min(notices.W, to - from));
             return new Rect(Math.Clamp(Math.Floor((Width - wide) / 2 / Scale) * Scale, from, Math.Max(from, to - wide)), notices.Y, wide, notices.H);
         }
@@ -115,7 +115,7 @@ public sealed partial class Layout
     public double NoticeBottom(Open open)
     {
         double bottom = Notices.Bottom;
-        if ((open & Open.Bag) != 0) bottom = Math.Min(bottom, PagePanel.Y - Gap * Scale);
+        if ((open & Open.Bag) != 0) bottom = Math.Min(bottom, ((open & Open.Chest) != 0 ? BagPanel.Y : PagePanel.Y) - Gap * Scale);
         if ((open & Open.Chat) != 0 && ChatLog.X < Notices.Right && Notices.X < ChatLog.Right) bottom = Math.Min(bottom, ChatLog.Y - Gap * Scale);
         if ((open & Open.Crafting) != 0 && CraftingPanel.X < Notices.Right && Notices.X < CraftingPanel.Right) bottom = Math.Min(bottom, CraftingPanel.Y - Gap * Scale);
         return bottom;

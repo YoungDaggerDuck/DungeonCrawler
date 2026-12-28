@@ -25,7 +25,7 @@ public static class ReachTests
     sealed class Seen
     {
         public readonly List<string> Broken = [];
-        public int Structures, OnFoot, MostDug, Doors, Passages, Rounds, Bays, PlaceTiles;
+        public int Structures, OnFoot, MostDug, Doors, Passages, Rounds, Bays, PlaceTiles, Shores, ShoresOnFoot, DugToShore;
         public double Around, LeastAround = 1;
 
         // By kind of structure: how many stood, and how many of them were walked to from the start, the seals broken.
@@ -36,7 +36,7 @@ public static class ReachTests
     public static void EveryStructureIsReachedDiggingOnlyWhatAPickBreaks()
     {
         var seen = new Seen[Seeds];
-        Parallel.For(1, Seeds + 1, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, seed => seen[seed - 1] = Look(seed));
+        Parallel.For(1, Seeds + 1, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, seed => seen[seed - 1] = Look(seed, whole: seed <= WholeIslands));
         foreach (Seen world in seen)
             foreach (string sentence in world.Broken) Check.That(false, sentence);
         int structures = seen.Sum(s => s.Structures), rounds = seen.Sum(s => s.Rounds);
@@ -47,10 +47,18 @@ public static class ReachTests
         Check.That(seen.Sum(s => s.Bays) >= structures, $"Structures have their bays ({seen.Sum(s => s.Bays)} open).");
         var kinds = seen.SelectMany(s => s.ByKind).GroupBy(p => p.Key).Select(g => $"{g.Key} {g.Sum(p => p.Value.Walked)} walked to, {g.Sum(p => p.Value.Stood - p.Value.Walked)} dug to");
         Console.WriteLine($"    by kind: {string.Join("; ", kinds)}; {seen.Sum(s => s.PlaceTiles)} tiles of natural places walked to from their doors.");
+        Console.WriteLine($"    {seen.Sum(s => s.Shores)} whole islands: the sea is walked to from home on {seen.Sum(s => s.ShoresOnFoot)} of them, the seals broken, and dug to on the rest ({seen.Max(s => s.DugToShore)} tiles dug at most).");
+        Check.Equal(WholeIslands, seen.Sum(s => s.Shores), "The first few worlds are looked over whole, out to their shores.");
     }
 
     // Makes a seed's whole world and looks it over.
-    static Seen Look(int seed)
+    /// <summary>
+    /// How many of the worlds, from seed 1, are made whole, out to their shores (decision 0160): an island is some ten times
+    /// the ground round home, so the rest are made as far as RoundHome.Far each way, which is all a world was before.
+    /// </summary>
+    const int WholeIslands = 4;
+
+    static Seen Look(int seed, bool whole)
     {
         var seen = new Seen();
         void Must(bool ok, string sentence)
@@ -58,15 +66,15 @@ public static class ReachTests
             if (!ok) seen.Broken.Add(sentence);
         }
 
-        // The whole world inside the great wall, as a fresh plan makes it: every chunk that comes within a chunk of it.
+        // The world round home as a fresh plan makes it, a square of whole plots; or the whole island, past its shore.
         var plan = new Plan(seed);
-        int far = plan.Rules.Zones[^1].Inner + (int)WorldShape.Warp + Chunk.Size, chunks = far / Chunk.Size + 1, half = chunks * Chunk.Size;
+        int far = whole ? plan.Map.Island!.Reach + 2 * Chunk.Size : RoundHome.Far + (int)WorldShape.Warp + Chunk.Size, half = (Plots.Of(far) + 1) * Plots.Size, chunks = half / Chunk.Size;
         var world = new World(seed);
         for (int cy = -chunks; cy < chunks; cy++)
             for (int cx = -chunks; cx < chunks; cx++)
-                if (Plan.FromRect(0, 0, cx * Chunk.Size, cy * Chunk.Size, cx * Chunk.Size + Chunk.Size - 1, cy * Chunk.Size + Chunk.Size - 1) <= far)
-                    world.AddChunk(ChunkGen.Make(plan, cx, cy));
-        List<Laid> ring = [.. plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => !plan.Placed.Contains(l))];
+                world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        // What stands wholly inside what was made, a tile from its edge: a place over two plots may lie half outside.
+        List<Laid> ring = [.. plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => !plan.Placed.Contains(l) && l.X > -half + 1 && l.Y > -half + 1 && l.X + l.Width < half - 1 && l.Y + l.Height < half - 1)];
         string Name(Laid laid) => $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y})";
 
         // No passage is cut: each is walked from its one end to its bend and its other end, near its own tiles.
@@ -105,6 +113,15 @@ public static class ReachTests
             world.SetTile(TileLayer.Wall, sx, sy, Tiles.None);
         }
         Reach dug = Reach.Round(world, half, digs: true, plan.Start), walkedIn = Reach.Round(world, half, digs: false, plan.Start);
+        if (whole)
+        {
+            // The sea: its strand's place nearest home is reached, digging only what a pick breaks; on foot alone, on most islands.
+            (int X, int Y) shore = plan.Map.MiddleOf(plan.Rules.IndexOf("strand"));
+            seen.Shores++;
+            Must(dug.Reached(shore), $"Seed {seed}: the island's strand at ({shore.X}, {shore.Y}) is reached from the start, the seals broken, digging only what a stone pick breaks.");
+            if (dug.Reached(shore)) seen.DugToShore = dug.DugTo(shore);
+            if (walkedIn.Reached(shore)) seen.ShoresOnFoot++;
+        }
         foreach (Key key in plan.Keys)
             Must(dug.Reached(key.End), $"Seed {seed}: its seal broken, the end of a gate's way ({key.End.X}, {key.End.Y}) is reached from the start.");
         foreach (Laid laid in plan.Placed.Concat(ring))

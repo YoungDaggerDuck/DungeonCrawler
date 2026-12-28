@@ -55,10 +55,19 @@ public sealed partial class Layout
                 if (TalkChoices[i].Contains(x, y)) return Spot.TalkChoice(i);
             return TalkPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
         }
-        bool bag = (open & Open.Bag) != 0;
-        int slots = !bag ? Bag.Hotbar : (open & Open.Skills) != 0 ? Bag.Slots : Bag.AllSlots;
+        bool bag = (open & Open.Bag) != 0, chest = (open & Open.Chest) != 0;
+        int slots = !bag ? Bag.Hotbar : chest || (open & Open.Skills) != 0 ? Bag.Slots : Bag.AllSlots;
         for (int i = 0; i < slots; i++)
             if (Slots[i].Contains(x, y)) return Spot.Slot(i);
+        if (chest)
+        {
+            for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
+                if (Slots[i].Contains(x, y)) return Spot.Slot(i);
+            for (int i = 0; i < ChestButtons.Length; i++)
+                if (ChestButtons[i].Contains(x, y)) return Spot.ChestButton(i);
+            // Between the two windows is the world, with the player and the chest in it.
+            return ChestPanel.Contains(x, y) || BagPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
+        }
         if (bag)
             for (int t = 0; t < Tabs.Length; t++)
                 if (Tabs[t].Contains(x, y)) return new Spot(SpotKind.Tab, t);
@@ -71,14 +80,17 @@ public sealed partial class Layout
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesWait(Open open) =>
         ((open & Open.Trade) != 0 && (Notes.Intersects(CardPanel) || Notes.Intersects(ShelfPanel))) || ((open & Open.Board) != 0 && Notes.Intersects(BoardPanel)) ||
-        ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)))
+        ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects((open & Open.Chest) != 0 ? ChestPanel : PagePanel) || Notes.Intersects(BagPanel)))
         || ((open & Open.Crafting) != 0 && Notes.Intersects(CraftingPanel));
+
+    /// <summary>True while the panel of whoever walks with the player would lie under a chest's window: then it is not shown.</summary>
+    public bool FriendWaits(Open open) => (open & Open.Chest) != 0 && Friend.Intersects(ChestPanel);
 
     /// <summary>True while what was promised is shown at the corner: while no window is open that would lie there.</summary>
     public static bool PromisesShow(Open open) => (open & (Open.Bag | Open.Crafting | Open.Trade | Open.Board)) == 0;
 
     // What the focus can be on, made once for the layout: it is asked for every frame.
-    Spot[]? boardFocus, tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
+    Spot[]? chestFocus, boardFocus, tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
 
     // The crafting window's recipes and buttons, after the bag's slots in its focus list.
     IEnumerable<Spot> CraftingFocus() =>
@@ -91,6 +103,8 @@ public sealed partial class Layout
         if ((open & Open.Board) != 0) return boardFocus ??= [.. Enumerable.Range(0, NotePapers.Length).Select(Spot.Note), new Spot(SpotKind.NoteButton)];
         if ((open & Open.Trade) != 0) return tradeFocus ??= [.. Enumerable.Range(0, WareWells.Length).Select(Spot.Ware), .. Enumerable.Range(0, TradeButtons.Length).Select(Spot.TradeButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         if ((open & Open.Talk) != 0) return talkFocus ??= [.. Enumerable.Range(0, TalkChoices.Length).Select(Spot.TalkChoice)];
+        if ((open & Open.Chest) != 0)
+            return chestFocus ??= [.. Enumerable.Range(Bag.FirstChest, Bag.ChestSlots).Select(Spot.Slot), .. Enumerable.Range(0, ChestButtons.Length).Select(Spot.ChestButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         if ((open & Open.Crafting) != 0)
             return (open & Open.Skills) != 0
                 ? craftingBagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. CraftingFocus()]
@@ -114,6 +128,7 @@ public sealed partial class Layout
         SpotKind.TradeButton => TradeButtons[spot.Index],
         SpotKind.Note => NotePapers[spot.Index],
         SpotKind.NoteButton => NoteButton,
+        SpotKind.ChestButton => ChestButtons[spot.Index],
         _ => default,
     };
 
@@ -132,9 +147,10 @@ public sealed partial class Layout
         }
         yield return ("hearts", Hearts, null);
         yield return ("droplets", Droplets, null);
+        if (MoreHearts > 0) yield return ("more hearts", MoreHeartsAt, null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
-        if (FriendShown)
+        if (FriendShown && !FriendWaits(open))
         {
             yield return ("friend", Friend, null);
             yield return ("friend's face", FriendFace, "friend");
@@ -184,6 +200,14 @@ public sealed partial class Layout
         {
             yield return ("bag panel", BagPanel, null);
             for (int i = 0; i < Bag.Slots; i++) yield return ($"slot {i}", Slots[i], "bag panel");
+            if ((open & Open.Chest) != 0)
+            {
+                yield return ("chest panel", ChestPanel, null);
+                yield return ("chest name", ChestName, "chest panel");
+                for (int i = 0; i < ChestButtons.Length; i++) yield return ($"chest button {i}", ChestButtons[i], "chest panel");
+                for (int i = Bag.FirstChest; i < Bag.PastChest; i++) yield return ($"slot {i}", Slots[i], "chest panel");
+                yield break;
+            }
             yield return ("page panel", PagePanel, null);
             for (int t = 0; t < Tabs.Length; t++) yield return ($"tab {t}", Tabs[t], "page panel");
             if ((open & Open.Skills) != 0)

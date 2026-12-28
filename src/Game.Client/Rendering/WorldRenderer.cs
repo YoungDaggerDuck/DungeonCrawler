@@ -168,7 +168,7 @@ public sealed partial class WorldRenderer : IDisposable
     /// <summary>Rays of daylight drawn in the last frame (decision 0072): a quad each.</summary>
     public int RaysDrawn { get; private set; }
 
-    /// <summary>Motes of light drawn in the last frame (decision 0085): MostMotes at the most.</summary>
+    /// <summary>Motes of light drawn in the last frame (decision 0085): two a ray at the most.</summary>
     public int MotesDrawn => motes.Count;
 
     /// <summary>Trees' dappled shades drawn in the last frame, each in place of the oval shadow it would have had.</summary>
@@ -536,7 +536,8 @@ public sealed partial class WorldRenderer : IDisposable
         {
             var part = new Standing
             {
-                Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
+                // (What of it is under water is not drawn with it: the sea shows that, OpenSea.Sink.)
+                Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Sunk > 0 ? Math.Clamp(mover.OriginY + 1 - mover.Sunk, 1, mover.Picture.Height) : mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen,
@@ -564,7 +565,7 @@ public sealed partial class WorldRenderer : IDisposable
             renderer.Z = (south - item.BaseY) / span;
             renderer.Tint = item.Light;
             renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
-            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+            DrawStanding(item.Picture, item, s);
         }
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
@@ -575,7 +576,7 @@ public sealed partial class WorldRenderer : IDisposable
         {
             if (item.Seen <= 0) continue;
             (renderer.Tint, renderer.Alpha) = (item.Light, item.Seen);
-            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+            DrawStanding(item.Picture, item, s);
         }
         (renderer.Tint, renderer.Alpha) = (Rgba.White, 1);
 
@@ -589,7 +590,8 @@ public sealed partial class WorldRenderer : IDisposable
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
                 renderer.Alpha = 1 - item.Dims;
-                renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
+                if (item.Sh < item.Picture.Height) DrawStanding(item.Glow, item, s);
+                else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
 
@@ -631,6 +633,13 @@ public sealed partial class WorldRenderer : IDisposable
 
         (int rx0, int ry0, int rx1, int ry1) = ChunksReadyFor(view);
         LetGo((rx1 - rx0 + 1) * (ry1 - ry0 + 1));
+    }
+
+    // A picture of something that stands: all of it, or as many of its rows from its top as are to be seen (what stands in water).
+    void DrawStanding(PixelCanvas picture, in Standing item, int s)
+    {
+        if (item.Sh >= item.Picture.Height) renderer.DrawImage(picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+        else renderer.DrawImage(picture, 0, 0, Math.Min(item.Sw, picture.Width), Math.Min(item.Sh, picture.Height), item.Dx, item.Dy, Math.Min(item.Sw, picture.Width) * s, Math.Min(item.Sh, picture.Height) * s);
     }
 
     // The light on what stands at a place, in tiles. One whose foot lies past all the light worked out, and which reaches into the view all the same, has that of the nearest place there is.
@@ -780,7 +789,9 @@ public sealed partial class WorldRenderer : IDisposable
                 int poolWide = (PoolNarrowest + 4 * Hash.Below(x, y, 0x5A7F, 5)) & ~1;
                 halos.Add(new Halo { Picture = art.Pool(poolWide, poolWide * 5 / 8 & ~1, PoolColour), X = footX + 6 * s, Y = footY + (TS + 2) * s, Strength = breath * Daylight.Strength });
                 if (!Motes) continue;
-                for (int i = 0; i < MotesARay && motes.Count < MostMotes; i++)
+                // (Every ray has its own, whatever else the view shows: a cap on the screen gave a ray at a window's rim
+                // motes or none by how many rays stood before it, InSightTests.)
+                for (int i = 0; i < MotesARay; i++)
                 {
                     // A mote lives a loop of some seconds: it rises and drifts east through it, fades in and out, and is
                     // hidden for the loop's last third. Where its loop begins is its own, in the ray's lower half.
@@ -808,8 +819,11 @@ public sealed partial class WorldRenderer : IDisposable
     /// </summary>
     public static readonly Rgba RayColour = new(255, 180, 70);
 
-    /// <summary>How many motes drift in a ray at the most, and on a screen (decision 0085).</summary>
-    public const int MotesARay = 2, MostMotes = 20;
+    /// <summary>
+    /// How many motes drift in a ray at the most (decision 0085), and so on a screen that shows as many rays as a window
+    /// does (26 at the most, PlaceCostTests).
+    /// </summary>
+    public const int MotesARay = 2, MostMotes = 52;
 
     /// <summary>How many stirrings a tree's dappled shade has.</summary>
     public const int ShadeStirs = 3;
@@ -871,7 +885,7 @@ public sealed partial class WorldRenderer : IDisposable
 
     /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, or one its state chose, found as its chunk was baked; any other's as below.</summary>
     public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
-        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + ObjectArt.FindFrame(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
@@ -887,6 +901,7 @@ public sealed partial class WorldRenderer : IDisposable
             int step = (int)((Math.Floor(clock / SwayStep) + Hash.Below(x, y, 0xC404, 4)) % 4);
             frame = sway ? (step == 3 ? 1 : step) : 1;
         }
+        else if (Tiles.IsClam(kind)) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
         else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
         return ObjectArt.PictureAt(kind, x, y, frame);
     }

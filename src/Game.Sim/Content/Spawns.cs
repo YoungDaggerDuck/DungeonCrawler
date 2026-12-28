@@ -22,8 +22,15 @@ public static class Spawns
     public static readonly SpawnRule[] All =
     [
         new() { Creature = "mossback", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 24, After = 120, OneIn = 120, Cap = 3, Crowd = 2 },
-        new() { Creature = "mossback", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 1, GroupMost = 2, OneIn = 60, Cap = 6, Crowd = 3 },
-        new() { Creature = "cinderback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 40, Cap = 5, Crowd = 2 },
+        // The backs (decision 0170), the rarest first, since the first line that passes wins: one hornback about at a time; stonebacks that lie among the rocks; platebacks by twos and threes; and the mossback, commonest still.
+        new() { Creature = "hornback", Biome = "mossdeep", On = ["loam", "earth-ground"], OneIn = 300, Cap = 1, Crowd = 1 },
+        new() { Creature = "stoneback", Biome = "mossdeep", On = ["loam", "earth-ground"], OneIn = 130, Cap = 3, Crowd = 1 },
+        new() { Creature = "plateback", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 2, GroupMost = 3, OneIn = 150, Cap = 4, Crowd = 3 },
+        new() { Creature = "mossback", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 1, GroupMost = 2, OneIn = 75, Cap = 5, Crowd = 3 },
+        new() { Creature = "scorchback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 260, Cap = 1, Crowd = 1 },
+        new() { Creature = "slagback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 110, Cap = 3, Crowd = 1 },
+        new() { Creature = "emberback", Biome = "cinderways", On = ["ash", "stone-ground"], GroupLeast = 2, GroupMost = 3, OneIn = 120, Cap = 4, Crowd = 3 },
+        new() { Creature = "cinderback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 55, Cap = 4, Crowd = 2 },
         // The slimes (decision 0114), each where its look belongs: the moss slime first and commonest, in the first area and
         // the moss; the puddle rarer, lying in wait in both; embers in the ash; bones in a barrow. The petal slime is of the
         // meadow (below), and comes by day as its animals do. Starting numbers, the owner's to judge by feel.
