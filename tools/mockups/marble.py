@@ -216,9 +216,14 @@ def streak(X, Y, own, share=0.5):
     s = np.mod(X + Y + np.floor(64 * number(own, 5)), 64.0); on = number(own, 4) < share; return np.where(on & (s < 9), 1.0, np.where(on & (s >= 12) & (s < 14), 1.0, 0.0))
 
 
-def laid_flat(X, Y, r, kind, seed, ids, worn, round_=2.0, sway=0.0, share=0.5, chips=0.30, mixed=1.0):
+def bent(X, Y, seed, loose):
+    """The same tiles, and the same of them grown together, but not quite square: the middle of each has strayed a little, so that a joint runs a touch aslant and bends, and a corner is worn round; seldom a small stone lies where four meet. `loose` says how far; at 0.15 one hardly knows why it looks laid by hand."""
+    k = 0.45 + 2.4 * loose; x, y = X + k * bit(X, Y, 13, seed + 951) + 0.45 * k * bit(X, Y, 5, seed + 952), Y + k * bit(X, Y, 13, seed + 953) + 0.45 * k * bit(X, Y, 5, seed + 954); own, other, e, dx, dy, *_ = S.by_tile(x, y, loose, seed + 940, 0.44, 0.30 * loose, 0.24); e2 = S.MIDDLE["corner"]; w = 3.0 + 4.0 * loose; h_ = np.maximum(w - np.abs(e2 - e), 0); return own, other, e - h_ * h_ / (4 * w), -(0.6 * dx + 0.8 * dy), np.where(e2 < 2.6, 0.16, np.where(e2 < 3.6, 0.11, 0.0))
+
+
+def laid_flat(X, Y, r, kind, seed, ids, worn, round_=2.0, sway=0.0, share=0.5, chips=0.30, mixed=1.0, loose=None):
     """Slabs of it, by the tile. Each is whole of one shade: most of the stone's own, some a shade darker or lighter, one in fifteen of its other colour. A joint one pixel wide, with the light on the slab's edge beside it, gone in many places; a corner chipped here and there; and on some the streak that belongs to it."""
-    own, other, e, lit = of_tiles(X, Y, ids, seed + 961, round_, sway); corner = TILT["corner"]; sort = lambda o: np.where(number(o, 6) < 0.20 * mixed, 1, np.where((number(o, 6) > 0.80 - 0.18 * mixed) & (number(o, 6) < 0.80), 2, np.where(number(o, 6) > 1 - 0.065 * mixed, 3, 0))); mine = sort(own); k = (field(*turned(X, Y), 23, seed + 962) < worn) | (mine != sort(other)); t, star = flat_mass(X + np.round(3 * (number(own, 2) - 0.5)), Y + np.round(3 * (number(own, 3) - 0.5)), kind, seed); t = t + 1.35 * streak(X, Y, own, share) * (e > 1.8); TILT["flat"] = TILT["slabs"] = True
+    own, other, e, lit, corner = bent(X, Y, seed, loose) if loose is not None else (*of_tiles(X, Y, ids, seed + 961, round_, sway), None); corner = TILT["corner"] if corner is None else corner; sort = lambda o: np.where(number(o, 6) < 0.20 * mixed, 1, np.where((number(o, 6) > 0.80 - 0.18 * mixed) & (number(o, 6) < 0.80), 2, np.where(number(o, 6) > 1 - 0.065 * mixed, 3, 0))); mine = sort(own); k = (field(*turned(X, Y), 23, seed + 962) < worn) | (mine != sort(other)); t, star = flat_mass(X + np.round(3 * (number(own, 2) - 0.5)), Y + np.round(3 * (number(own, 3) - 0.5)), kind, seed); t = t + 1.35 * streak(X, Y, own, share) * (e > 1.8); TILT["flat"] = TILT["slabs"] = True
     chip = (corner > 0.135) & (number(own, 8) < chips); rim = (corner > 0.095) & (number(own, 8) < chips) & ~chip; t = np.where(chip, t - 2.0, np.where((e < 0.60) & k, t - 2.3, np.where(rim | ((e >= 0.60) & (e < 1.65) & (lit > 0.1) & k), t + 1.7, t))); star = star * (e > 1.7) * ~chip; rows = R[kind]; out = sprinkled(rows[0], t, star)
     for i in (1, 2, 3): out = np.where((mine == i)[..., None], sprinkled(rows[i], t, star), out)
     return out
@@ -234,6 +239,16 @@ def p_tiles(X, Y, r, kind, seed=3401):
     return laid_flat(X, Y, r, kind, seed, single_ids(seed + 940, 0.44, 0.24), 0.60, 2.2, 0.0, 0.30, 0.25, 0.55)
 
 
+def p_tiles_a(X, Y, r, kind, seed=3401):
+    """The tiles, a touch rugged."""
+    return laid_flat(X, Y, r, kind, seed, None, 0.60, share=0.30, chips=0.25, mixed=0.55, loose=0.10)
+
+
+def p_tiles_b(X, Y, r, kind, seed=3401):
+    """The tiles, a little more so."""
+    return laid_flat(X, Y, r, kind, seed, None, 0.60, share=0.30, chips=0.25, mixed=0.55, loose=0.19)
+
+
 def p_chunks(X, Y, r, kind, seed=3401):
     """Chunks of eight or ten tiles, their corners round and their edges a little restless."""
     return laid_flat(X, Y, r, kind, seed, chunk_ids(seed + 900), 1.0, 3.2, 1.2, 0.6)
@@ -244,7 +259,7 @@ def p_mass(X, Y, r, kind, seed=3401):
     t, star = flat_mass(X, Y, kind, seed); n = np.floor((X + Y) / 96.0); s = X + Y - 96 * n - np.floor(40 * H(n, 1, seed)); there = field(X - Y + 57 * n, n * 31.0, 44, seed + 5) > 0.44; TILT["flat"] = True; return sprinkled(r, t + 1.2 * there * np.where((s > 0) & (s < 17), 1.0, np.where((s > 21) & (s < 25), 1.0, 0.0)), star)
 
 
-PIXELS = (("p_slabs", p_slabs, "GREAT SLABS", "two tiles deep, two to four long", 1.0), ("p_tiles", p_tiles, "TILES", "one to a tile, some grown together", 1.0), ("p_chunks", p_chunks, "CHUNKS", "whole tiles, round corners", 1.0), ("p_mass", p_mass, "ONE MASS", "patches by the tile, no joints", 1.0))
+PIXELS = (("p_slabs", p_slabs, "GREAT SLABS", "two tiles deep, two to four long", 1.0), ("p_tiles", p_tiles, "TILES", "one to a tile, some grown together", 1.0), ("p_tiles_a", p_tiles_a, "A TOUCH RUGGED", "", 1.0), ("p_tiles_b", p_tiles_b, "A LITTLE MORE", "", 1.0), ("p_chunks", p_chunks, "CHUNKS", "whole tiles, round corners", 1.0), ("p_mass", p_mass, "ONE MASS", "patches by the tile, no joints", 1.0))
 # name, floor, title, words, how strong the polish is
 SUGARS = (("s_patches", sugar_patches, "PATCHES", "tiles as in ash and sand", 1.0), ("s_light", sugar_light, "TILES IN THE LIGHT", "they shine where light falls", 1.0), ("s_slabs", sugar_slabs, "GREAT SLABS", "a hair between them, worn", 1.0), ("s_tiles", sugar_tiles, "WORN TILES", "tiles, plainly, but soft", 1.0))
 FLOORS = (("tchunks", tiled_chunks, "CHUNKS OF TILES", "whole tiles, a hair apart", 1.0), ("tveins", tiled_veins, "VEINS BETWEEN", "the same, grown together", 1.0), ("tlight", in_the_light, "TILES IN THE LIGHT", "seen where light falls", 1.25), ("tsquares", soft_squares, "SOFT SQUARES", "tiles, polished and worn", 1.0),
@@ -301,12 +316,12 @@ LAMPS = ((118, 120, 7.5), (250, 120, 7.5), (330, 170, 7.5), (120, 230, 7.5), (23
 def hall(rock, paint, kind, out, polish=1.0, torches=((132, 158), (268, 236))):
     b = Hall(rock, paint, kind, polish)
     for (x, y, r) in LAMPS: b.light(x, y, r, (0.92, 0.90, 0.92), 0.17)
-    for (k, (x, y)) in enumerate(torches): s, g = torches_.torch_(TORCH, 3 * k); b.put(s, x / 16, y / 16, glow=g); b.light(x, y - 13, 6.5, (1.0, 0.80, 0.56), 0.44, see=False)
+    for (k, (x, y)) in enumerate(torches): s, g = torches_.standing(TORCH, 3 * k); b.put(s, x / 16, y / 16, glow=g); b.light(x, y - 13, 6.5, (1.0, 0.80, 0.56), 0.44, see=False)
     b.still(); things = [b.digging(246, 150, "North", 4, "bronze")]; im = b.picture(0, 16, None, 22 * 16, 2.0, things, [(246, 142, 7.0, (0.78, 0.68, 0.56), 0.22)], (0.72, 0.72, 0.77), day=0.0, paint=lambda v: b.shone(v, things), air=None, bloom=0.25); save(im, out, 1)
 
 
 if __name__ == "__main__":
-    WALL, TORCH = os.environ.get("WALL", ""), os.environ.get("TORCH", "basket")
+    WALL, TORCH = os.environ.get("WALL", ""), os.environ.get("TORCH", "fork")
     folder, what, names = sys.argv[1], sys.argv[2], sys.argv[3:]
     for (n, f, _, _, k) in PIXELS + SUGARS + FLOORS:
         if not names or n in names: hall(("marble" if what == "white" else "marble_rose") + WALL, f, what, os.path.join(folder, "f_%s_%s%s.png" % (what[0], n, WALL)), k); print(n)

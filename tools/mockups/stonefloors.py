@@ -291,9 +291,9 @@ def by_tile(X, Y, loose, seed, join=0.56, small=0.20, broad=0.17):
             if p < 2 and q < 2: ids = [root(I + a_, J + b_) for (a_, b_) in ((0, 0), (1, 0), (0, 1), (1, 1))]; there = (H(I, J, seed + 6) < small) & (sum(((ids[n_][0] != ids[m_][0]) | (ids[n_][1] != ids[m_][1])).astype(int) for (n_, m_) in ((0, 1), (0, 2), (1, 3), (2, 3))) >= 3); u, v = ((I + 1 + 0.7 * loose * (H(I, J, seed + 7) - 0.5)) * G).astype(F), ((J + 1 + 0.7 * loose * (H(I, J, seed + 8) - 0.5)) * G).astype(F); C.append((u, v, np.where(there, 45 * loose - 62 + 38 * H(I, J, seed + 9), -1e6), H(I, J, seed + 10), u, v))
     a = np.full(X.shape, 1e9, F); px, py, own, mx, my = (np.zeros(X.shape, F) for _ in range(5))
     for (u, v, w, o, cu, cv) in C: d = (X - u) ** 2 + (Y - v) ** 2 - w; m = d < a; a = np.where(m, d, a); px, py, own, mx, my = np.where(m, u, px), np.where(m, v, py), np.where(m, o, own), np.where(m, cu, mx), np.where(m, cv, my)
-    e, other, dx, dy, qx, qy = np.full(X.shape, 1e9, F), *(np.zeros(X.shape, F) for _ in range(5))
-    for (u, v, w, o, cu, cv) in C: g = np.hypot(u - px, v - py); s = np.where((g > 0.01) & (o != own), ((X - u) ** 2 + (Y - v) ** 2 - w - a) / (2 * np.maximum(g, 0.01)), 1e9); m = s < e; e = np.where(m, s, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy); qx, qy = np.where(m, cu, qx), np.where(m, cv, qy)
-    return own, other, e, dx, dy, mx, my, qx, qy
+    e, other, dx, dy, qx, qy = np.full(X.shape, 1e9, F), *(np.zeros(X.shape, F) for _ in range(5)); next_ = np.full(X.shape, 1e9, F)
+    for (u, v, w, o, cu, cv) in C: g = np.hypot(u - px, v - py); s = np.where((g > 0.01) & (o != own), ((X - u) ** 2 + (Y - v) ** 2 - w - a) / (2 * np.maximum(g, 0.01)), 1e9); m = s < e; next_ = np.where(m & (o != other), e, np.where(~m & (o != other), np.minimum(next_, s), next_)); e = np.where(m, s, e); other = np.where(m, o, other); dx, dy = np.where(m, (u - px) / np.maximum(g, 0.01), dx), np.where(m, (v - py) / np.maximum(g, 0.01), dy); qx, qy = np.where(m, cu, qx), np.where(m, cv, qy)
+    MIDDLE["corner"] = next_; return own, other, e, dx, dy, mx, my, qx, qy
 
 
 def floes(X, Y, r, kind="white", seed=3401, style=0, loose=0.5):

@@ -59,3 +59,9 @@ Done so far: the stage (`stage_maps.py shells`), what stands there (`caveforms.p
     (`deepwall.marble`, `sugared`). Sent: 14, 15, 16, 17.
   - Torches (`torches.py`): bound, basket, branch, tripod, with the flame the explorer carries, seen from high up, each with a foot that
     stands on any floor; beside the one there is now on five grounds. Sent: 18, 19 (the halls with the basket and the tripod in them).
+- 10:45 "B and B seem best to be - but maybe we can make a tiny bit more rigid? A little too square maybe? Just a TINY bit to still keep that marble structure / Keep existing and show vs that! Sandstone is great! / Torch C is best bust show a tad more from top-down and a tad more 3d look"
+  So: marble's floor is TILES and its wall GREAT BLOCKS, a touch more rugged; sandstone approved as it is (plates, softer cracks).
+- 10:45 "Actually a for walls" (so: the floor is TILES, the wall LARGE SHARDS)
+  - The tiles a tiny bit rugged (`marble.p_tiles_a`, loose 0.10) and a touch more (`p_tiles_b`, 0.19) beside them as they were; the wall's
+    edges uneven in themselves (`deepwall.ROUGH`), and its shade on the floor by where the rock is, not by the tiles. Sent: 20, 21.
+  - The branch torch built as a body (`torches.fork`, `burl`, `log_`: `solid.py`), seen from as high up as the walls. Sent: 22.

@@ -17,6 +17,7 @@ import sys
 
 import numpy as np
 
+import solid as V
 import torch as T
 from kit import Sheet, hexc
 
@@ -51,9 +52,73 @@ def torch_(name, k):
     return s, g
 
 
+# ------------------------------------------------------------------------------------------------------------ the branch, as a body
+#
+# The owner: "Torch C is best but show a tad more from top-down and a tad more 3d look". So it is no longer drawn row by
+# row but built, as all that grew is (`solid.py`): one skin, lit, and looked at from as high up as the walls are. One sees
+# into what burns, and round it what holds it.
+
+ROWS = lambda s: np.array([hexc(c) for c in s.split()], np.float32)
+BARK, GLOW, MOSS_, CUT = ROWS("#3a2230 #593536 #7b4e3d #9f6b47 #c08d5a #dcb37d #f3daa8"), ROWS("#9c3216 #cc541a #ee7f28 #ffa840 #ffcc62 #ffe796 #fff6cf"), ROWS("#1e3a2c #2c5638 #437a40 #659c49 #97c05d #bfdc82"), ROWS("#5c3a30 #875c42 #b48457 #d8ad75 #efcf98 #fae7bf")
+
+
+def barked(x, y, z, every=1.0): return np.where(np.mod(np.arctan2(y, x) * 2.6 * every + 0.35 * np.sin(z * 0.9) + 40, 2.0) < 0.75, -0.75, 0.15)
+
+
+def of_parts(parts, dressing):
+    """A thing of several stuffs: which of its parts one sees, and that part's own dress."""
+    def dress(x, y, z, n): D = np.stack([f(x, y, z) for f in parts]); w = D.argmin(0); return np.select([w == i for i in range(len(parts))], [d(x, y, z, n) if callable(d) else np.full(x.shape, d, np.float32) for d in dressing]), w
+    return dress
+
+
+def fork():
+    """A branch with three fingers, two of them tall as horns, and in their grip a lump of resin that burns; moss at its foot and up one side."""
+    fingers = [(np.cos(a), np.sin(a), h, k) for a, h, k in zip(np.radians((176, 82, 4, 270)), (14.6, 10.9, 14.0, 14.0), (4.9, 3.9, 4.8, 4.0))]
+    def wood(x, y, z):
+        p = (x, y, z); d = V.limbs(p, [(0, 0, 0, 2.5), (-0.9, 0.0, 3.4, 2.1), (-0.3, 0.0, 6.4, 2.0), (0.2, 0.0, 9.0, 2.8)], 1.5)
+        for (c, s, h, k) in fingers: d = V.join(d, V.limb(p, (0.2 + 1.8 * c, 1.8 * s, 8.6, 1.9), (0.2 + k * c, k * s, h, 1.15)), 1.0)
+        return V.join(d, V.limb(p, (-1.4, 0.9, 4.6, 0.95), (-4.6, 1.9, 6.6, 0.75)), 0.9)
+    lump = lambda x, y, z: V.egg((x, y, z), (0.2, 0.0, 12.0), (3.5, 3.4, 2.5)); moss = lambda x, y, z: np.minimum(V.egg((x, y, z), (0.0, 0.5, 0.0), (4.3, 2.5, 1.35)) + 0.35 * np.sin(x * 2.1 + 1) * np.sin(y * 2.3), V.egg((x, y, z), (1.6, 1.3, 5.2), (1.4, 1.2, 1.8)))
+    return (wood, lump, moss), (lambda x, y, z, n: barked(x, y, z), -0.9, -0.55), (0.2, 12.6), 20, 18
+
+
+def burl():
+    """A branch that swelled to a knot at its end; the knot is hollow, and in the hollow it burns."""
+    def wood(x, y, z):
+        p = (x, y, z); d = V.limbs(p, [(0, 0, 0, 2.6), (0.9, 0.0, 3.4, 2.1), (0.2, 0.0, 6.4, 2.2)], 1.5); d = V.join(d, V.egg(p, (0.0, 0.0, 10.2), (5.3, 5.0, 3.9)) + 0.25 * np.sin(3 * np.arctan2(y, x) + 1), 1.6); d = np.maximum(d, -V.egg(p, (0.0, 0.0, 14.0), (3.9, 3.7, 3.7))); return V.join(d, V.limb(p, (1.6, 0.8, 4.4, 0.95), (4.6, 1.7, 6.2, 0.75)), 0.9)
+    lump = lambda x, y, z: V.egg((x, y, z), (0.0, 0.0, 11.0), (3.5, 3.3, 1.5)); moss = lambda x, y, z: np.minimum(V.egg((x, y, z), (0.0, 0.5, 0.0), (4.3, 2.5, 1.35)) + 0.35 * np.sin(x * 2.1 + 1) * np.sin(y * 2.3), V.egg((x, y, z), (-3.9, 2.6, 9.6), (1.6, 1.6, 2.2)))
+    return (wood, lump, moss), (lambda x, y, z, n: barked(x, y, z, 1.3), lambda x, y, z, n: -0.4 + 1.3 * (np.sin(x * 2.1 + 1) * np.sin(y * 2.4) > 0.1), -0.55), (0.0, 12.4), 20, 18
+
+
+def log_():
+    """A piece of a trunk set on its end, split across, that burns from within: one looks down on its rings, and the fire is in the clefts."""
+    r = lambda x, y: 5.2 + 0.30 * np.sin(5 * np.arctan2(y, x) + 0.6) + 0.18 * np.sin(9 * np.arctan2(y, x)); cleft = lambda x, y: np.minimum(np.abs(x), np.abs(y * 0.96 - x * 0.28))
+    def wood(x, y, z): q = np.hypot(x, y) - r(x, y); return np.maximum(np.maximum(np.maximum(q, z - 9.0), (q + z - 9.0) * 0.7071 + 0.45), -np.maximum(cleft(x, y) - 0.62, 4.2 - z))
+    lump = lambda x, y, z: np.maximum(np.maximum(np.hypot(x, y) - r(x, y) + 0.8, z - 8.0), cleft(x, y) - 0.9); moss = lambda x, y, z: np.minimum(V.egg((x, y, z), (0.0, 0.5, 0.0), (6.6, 5.2, 1.3)) + 0.35 * np.sin(x * 2.1 + 1) * np.sin(y * 2.3), V.egg((x, y, z), (-4.6, 1.9, 5.0), (1.3, 1.7, 2.3)))
+    def dress(x, y, z, n): D = np.stack([f(x, y, z) for f in (wood, lump, moss)]); w = D.argmin(0); up = (w == 0) & (n[:, 2] > 0.75); ring = np.where(np.mod(np.hypot(x, y) * 0.55, 1.0) < 0.34, -0.9, 0.3) - 1.2 * (np.hypot(x, y) < 2.2); return np.where(up, ring, np.where(w == 0, barked(x, y, z, 1.5), np.where(w == 1, 0.6, -0.55))), np.where(up, 3, w)
+    return (wood, lump, moss), dress, (0.0, 9.4), 20, 16
+
+
+def built(make, k):
+    """One of these, at a frame of its flame: the thing, and what of it shines."""
+    parts, d, (fx, fz), w, high = make(); f = lambda x, y, z: np.minimum(np.minimum(parts[0](x, y, z), parts[1](x, y, z)), parts[2](x, y, z)); s = V.seen(f, w, 9, 7, high, [BARK, GLOW, MOSS_, CUT], d if callable(d) else of_parts(parts, d), fine=5, base=0.95, sun=3.6, fill=2.1, close=1.15, shade=0.45, stride=0.7, steps=110); fl = T.fire(k); up = 12; o, g = Sheet(w, s.on.shape[0] + up, s.ox, s.oy + up), Sheet(w, s.on.shape[0] + up, s.ox, s.oy + up); o.on[up:], o.rgb[up:] = s.on, s.rgb; m = s.on & (s.kind == 1); g.on[up:], g.rgb[up:] = m, s.rgb; o.cast = np.pad(s.cast, ((up, 0), (0, 0))) if s.cast is not None else None
+    for j, i in zip(*np.nonzero(fl.on)): x, y = i - fl.ox + int(round(fx)), j - fl.oy - int(round(fz)); o.put(x, y, fl.rgb[j, i]); g.put(x, y, fl.rgb[j, i])
+    return o, g
+
+
+BUILT = dict(fork=fork, burl=burl, log=log_)
+_kept = {}
+
+
+def standing(name, k):
+    if name not in BUILT: return torch_(name, k)
+    if (name, k % 8) not in _kept: _kept[name, k % 8] = built(BUILT[name], k)
+    return _kept[name, k % 8]
+
+
 if __name__ == "__main__":
     from PIL import Image
-    z = 14; W = Image.new("RGB", (len(STANDS) * 24 * z, 40 * z), (86, 74, 84))
-    for n, name in enumerate(STANDS):
-        s, _ = torch_(name, 0); a = np.zeros(s.on.shape + (4,), np.uint8); a[..., :3] = np.clip(s.rgb, 0, 255); a[..., 3] = s.on * 255; im = Image.fromarray(a).resize((s.on.shape[1] * z, s.on.shape[0] * z), 0); W.paste(im, ((n * 24 + 2) * z, 4 * z), im)
+    NAMES = ("branch",) + tuple(BUILT); z = 14; W = Image.new("RGB", (len(NAMES) * 24 * z, 46 * z), (86, 74, 84))
+    for n, name in enumerate(NAMES):
+        s, _ = standing(name, 0); a = np.zeros(s.on.shape + (4,), np.uint8); a[..., :3] = np.clip(s.rgb, 0, 255); a[..., 3] = s.on * 255; im = Image.fromarray(a).resize((s.on.shape[1] * z, s.on.shape[0] * z), 0); W.paste(im, ((n * 24 + 2) * z, 4 * z), im)
     W.save(os.path.join(sys.argv[1], "torches.png")); print(W.size)
