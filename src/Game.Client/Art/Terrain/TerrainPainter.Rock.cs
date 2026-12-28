@@ -89,6 +89,7 @@ public static partial class TerrainPainter
         RockParts(a, tx, ty, look, faced, west, east, standing, parts);
 
         double top = look.Top, front = look.Front;
+        bool freeWest = faced && !a.IsWall(tx - 1, ty), freeEast = faced && !a.IsWall(tx + 1, ty);
         for (int v = 0; v < rows; v++)
         {
             Span<uint> row = cell.Slice(v * stride, BlockWidth);
@@ -123,22 +124,24 @@ public static partial class TerrainPainter
                     else if (v > 1 && parts[(v - 2) * TS + lx] is IsTop or IsLap) t += 0.20;
                     if (openWest) t += 0.55;
                 }
-                if (openEast) t -= 0.8;
-                else if (!Stands(parts, 2, 0)) t -= 0.35;
+                if (openEast) t -= isTop ? 0.8 : 0.35;
+                else if (!Stands(parts, 2, 0)) t -= isTop ? 0.35 : 0.15;
                 if (!isTop)
                 {
                     if (!Stands(parts, 0, 1)) t -= 1.2;
                     // In the shade of a top beside it.
                     for (int d = 1; d <= 3; d++)
                     {
-                        double k = d == 1 ? 0.8 : d == 2 ? 0.6 : 0.3;
+                        double k = d == 1 ? 0.55 : d == 2 ? 0.35 : 0.15;
                         if (lx - d < 0 ? west : parts[v * TS + lx - d] == IsLap) t -= k;
                         else if (lx + d >= TS ? east : parts[v * TS + lx + d] == IsLap) t -= 0.6 * k;
                     }
                 }
                 row[lx] = look.Tone(told.Stone, t);
+                // The end of a wall that stands free is worn round: it turns to the floor beside it.
+                double turns = isTop ? 0 : freeEast && lx >= TS - 7 ? 0.075 * (lx - TS + 8) : freeWest && lx < 7 ? -0.075 * (7 - lx) : 0;
                 // It keeps the light it is painted with, and takes a little of the side the light is on (decision 0190); a top less, which lies flat.
-                if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn(told.East * (isTop ? 0.006 : 0.01), told.South * (isTop ? 0.006 : 0.01), 1, 1, !isTop || over || part == IsLap);
+                if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn(told.East * (isTop ? 0.006 : 0.01) + turns, told.South * (isTop ? 0.006 : 0.01), 1, 1, !isTop || over || part == IsLap);
             }
         }
     }
@@ -172,9 +175,9 @@ public static partial class TerrainPainter
                 ref readonly RockSheet.Told at = ref look.At(x0 + lx, ty * TS - Look.FrontRise);
                 double k = at.Between(91.7, -2.4, 3.2) + at.Between(47.3, -0.275, 0.275) * Math.Clamp(at.Along, -9, 9);
                 if (at.Crack || look.At(x0 + lx, ty * TS - Look.FrontRise - 1).Crack) k += 1.3;
+                // (At an end that stands free the top does not hang down over the front: the two end in one line.)
                 int end = Math.Min(openWest ? lx : TS, openEast ? TS - 1 - lx : TS);
-                if (end < 3) k += (2.6 - end) * 0.9;
-                begins[lx] = Math.Clamp((int)Math.Round(k + 0.9 * Uneven(look, x0 + lx, ty * TS - Look.FrontRise)), 1 - BandHigh, 6);
+                begins[lx] = Math.Clamp((int)Math.Round(k + 0.9 * Uneven(look, x0 + lx, ty * TS - Look.FrontRise)), 1 - BandHigh, end < 4 ? 1 : 6);
             }
         }
         Span<int> ends = stackalloc int[TS];
@@ -186,7 +189,13 @@ public static partial class TerrainPainter
                 if (faced && v >= rows - 2 && v >= rows + ends[lx]) continue; // past its foot
                 double inside = InRock(standing, lx, v);
                 ref readonly RockSheet.Told told = ref look.At(x0 + lx, y0 + v);
-                if (inside < AlwaysRock)
+                if (faced && v - BandHigh >= begins[lx])
+                {
+                    // A front stands upright: where it ends beside open floor it does so as the top over it does, in a line that is only a little uneven, and its corner is off at the foot alone.
+                    int end = Math.Min(a.IsWall(tx - 1, ty) ? TS : lx, a.IsWall(tx + 1, ty) ? TS : TS - 1 - lx);
+                    if (end < Math.Clamp((int)Math.Round(told.Between(23.9, -0.4, 1.6) + (v >= rows - 2 ? 1 : 0)), 0, 2)) continue;
+                }
+                else if (inside < AlwaysRock)
                 {
                     double back = told.Between(23.9, StandsLeast, StandsMost) - Lean(told, x0 + lx, y0 + v) - Uneven(look, x0 + lx, y0 + v);
                     if (back > 0) back *= broad;

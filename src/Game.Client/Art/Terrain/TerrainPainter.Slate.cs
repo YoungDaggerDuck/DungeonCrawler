@@ -49,13 +49,14 @@ public static partial class TerrainPainter
             }
         if (!faced) return;
         bool west = a.IsWall(tx - 1, ty) && !a.IsFaced(tx - 1, ty), east = a.IsWall(tx + 1, ty) && !a.IsFaced(tx + 1, ty);
+        bool freeWest = !a.IsWall(tx - 1, ty), freeEast = !a.IsWall(tx + 1, ty);
         Span<SlateBit> bits = stackalloc SlateBit[SlateOver + FrontHigh];
         for (int lx = 0; lx < TS; lx++)
         {
             int ends = FrontHigh + PieceFoot(wall, x0 + lx, ty);
             SlateFront(x0 + lx, ty, heads[lx] - BandHigh, bits);
             // In the shade of the top of a wall at the room's side.
-            double shade = west && lx < 3 ? 0.9 : east && lx >= TS - 3 ? 0.5 : 0;
+            double shade = west && lx < 3 ? 0.55 - 0.15 * lx : east && lx >= TS - 3 ? 0.3 : 0;
             ref double last = ref bits[SlateOver + ends - 1].Tone;
             last = Math.Min(last, 1.2);
             for (int v = heads[lx] - BandHigh; v < ends; v++)
@@ -64,7 +65,9 @@ public static partial class TerrainPainter
                 if (InRock(standing, lx, BandHigh + v) <= bit.Back) continue;
                 int at = (BandHigh + v) * stride + lx;
                 cell[at] = look.Tone(bit.Stone, bit.Tone - shade);
-                form[at] = Relief.Drawn(bit.East, bit.South);
+                // (At an end that stands free the plates turn to the floor beside it.)
+                float turns = freeEast && lx >= TS - 6 ? 0.075f * (lx - TS + 7) : freeWest && lx < 6 ? -0.075f * (6 - lx) : 0;
+                form[at] = Relief.Drawn(bit.East + turns, bit.South);
             }
         }
     }

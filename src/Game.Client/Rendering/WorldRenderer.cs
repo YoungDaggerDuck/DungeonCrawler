@@ -77,6 +77,9 @@ public sealed partial class WorldRenderer : IDisposable
 
         // How clearly it is seen through what stands before it (Mover.Seen).
         public double Seen;
+
+        // How much of the light on it comes from a side (WorldRenderer.Sides.cs): over 0 from the east, under 0 from the west.
+        public float Side;
     }
 
     // Something that stands and can be seen this frame: its tile, which of its pictures it shows, and where the picture's corner goes on the screen.
@@ -382,6 +385,7 @@ public sealed partial class WorldRenderer : IDisposable
         motes.Clear();
         RaysDrawn = 0;
         ShadesDrawn = 0;
+        ShadesThrown = 0;
         if (Lit)
         {
             WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
@@ -427,9 +431,20 @@ public sealed partial class WorldRenderer : IDisposable
         foreach (Stander stander in standers)
         {
             (StandingTile obj, Picture picture) = (stander.Tile, stander.Picture);
+            // In a cave a thing throws its shade away from the light (WorldRenderer.Sides.cs); in the day's light it has the one it is painted with, and between the two some of each.
+            float cave = picture.Cast != null || picture.ShadowWidth > 0 ? CaveOn(obj.X + 0.5, obj.Y + 0.8) : 0;
+            if (cave > 0 && HasSides(obj.Kind))
+            {
+                (int half, int high) = art.BodyOf(picture.Colour);
+                bool lamp = Tiles.Of(obj.Kind).Light != null;
+                ThrowShade(view, obj.X * TS + TS / 2, (obj.Y + 1) * TS, half, high, lamp ? 0.6f * cave : cave, contact: true);
+                if (cave >= 1) continue;
+                renderer.Alpha = 1 - cave;
+            }
             if (picture.Cast is { } cast)
             {
                 renderer.DrawImage(cast, stander.Dx, stander.Dy, cast.Width * s, cast.Height * s);
+                renderer.Alpha = 1;
                 continue;
             }
             if (picture.ShadowWidth <= 0) continue;
@@ -448,12 +463,14 @@ public sealed partial class WorldRenderer : IDisposable
             // Under its foot: the middle of the tile across, and where its picture ends down the screen.
             renderer.DrawImage(shadow, view.TileX(obj.X) + (TS / 2 - shadow.Width / 2) * s,
                 view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shadow.Height / 2) * s, shadow.Width * s, shadow.Height * s);
+            renderer.Alpha = 1;
         }
         foreach (Mover mover in movers)
         {
             if (mover.Cast is { } cast)
                 renderer.DrawImage(cast, view.MoverX(mover.X) + mover.CastX * s, view.MoverY(mover.Y) + mover.CastY * s, cast.Width * s, cast.Height * s);
             if (mover.ShadowWidth <= 0) continue;
+            if (CaveOn(mover.X / TS, mover.Y / TS) is > 0 and var cave) ThrowShade(view, mover.X, mover.Y + 2, Math.Clamp(mover.ShadowWidth * 3 / 8, 1, ThrownShade.MostHalf), HighOf(mover), WalkersShade * cave, contact: false);
             PixelCanvas shadow = art.Shadow(mover.ShadowWidth);
             // Centred by a whole number of art pixels, so that the shadow sits on the art-pixel grid at every scale.
             renderer.DrawImage(shadow, view.MoverX(mover.X) - shadow.Width / 2 * s, view.MoverY(mover.Y) - shadow.Height / 2 * s, shadow.Width * s, shadow.Height * s);
@@ -531,6 +548,11 @@ public sealed partial class WorldRenderer : IDisposable
                 Light = LightOn(obj.X + picture.LitAcross, obj.Y + picture.LitAt),
                 Dims = picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
             };
+            if (Lit && Tiles.Of(obj.Kind).Light == null && HasSides(obj.Kind))
+            {
+                stands.Side = SideOn(obj.X + 0.5, obj.Y + 0.8, CaveOn(obj.X + 0.5, obj.Y + 0.8), out float behind);
+                if (stands.Side != 0 || behind < 1) stands.Light = Share(stands.Light, behind);
+            }
             if (Tiles.IsBroad[obj.Kind] && Lit)
             {
                 // A part of a thing over several tiles is lit from its own west side to its east, as the parts beside it are, so that no line of light runs between them.
@@ -591,12 +613,13 @@ public sealed partial class WorldRenderer : IDisposable
         foreach (Standing item in standing)
         {
             renderer.Z = (south - item.BaseY) / span;
-            renderer.Tint = item.Light;
+            renderer.Tint = item.Side == 0 ? item.Light : Share(item.Light, 1 - Math.Abs(item.Side));
             renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
             DrawStanding(item.Picture, item, s);
         }
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
+        if (Lit) DrawSides(south, span, s);
         DrawLumpStars(view, clock, south, span);
 
         // What is seen through what stands before it: once more over all of it, thinly. Where nothing hides it that changes nothing.

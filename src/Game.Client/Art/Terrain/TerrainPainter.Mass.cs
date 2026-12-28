@@ -140,6 +140,9 @@ public static partial class TerrainPainter
         }
     }
 
+    // How broad the side is, at the end of a wall that stands free, that turns away, and the edge between that and its face.
+    const float CornerSide = 3.6f, CornerTurn = 3.2f;
+
     // One pixel of a block: `left` and `right`, where the grooves beside it run at this height.
     static void Carve(MassLook m, int row, in RockRun run, int i, float left, float right, float px, float pv, bool lone, ReadOnlySpan<HewnStone> stuck, int at, in Carving c)
     {
@@ -174,7 +177,7 @@ public static partial class TerrainPainter
             return;
         }
 
-        float stands = Of(i, row, 891, m.Out), sideWest = endWest ? 3.4f : Of(i, row, 892, m.Side), sideEast = endEast ? 3.4f : Of(i, row, 893, m.Side);
+        float stands = Of(i, row, 891, m.Out), sideWest = endWest ? CornerSide : Of(i, row, 892, m.Side), sideEast = endEast ? CornerSide : Of(i, row, 893, m.Side);
         (sideWest, sideEast) = (Math.Min(sideWest, wide * 0.42f), Math.Min(sideEast, wide * 0.42f));
         if (shutWest && !endWest) sideWest *= 1.3f;
         if (shutEast && !endEast) sideEast *= 1.3f;
@@ -207,6 +210,9 @@ public static partial class TerrainPainter
         float z = stands - (px < ridge ? turnWest * (ridge - px) : turnEast * (px - ridge)) - lean * (pv - FrontHigh * 0.5f), faceEast = px < ridge ? -turnWest : turnEast, faceSouth = lean;
         if (low + west * steepWest is var onWest && onWest < z) (z, faceEast, faceSouth) = (onWest, -steepWest, 0);
         if (low + east * steepEast is var onEast && onEast < z) (z, faceEast, faceSouth) = (onEast, steepEast, 0);
+        // The corner of a wall is worn: beyond its side it turns once more, half as much, before it faces us.
+        if (endWest && west >= sideWest && west < sideWest + CornerTurn) faceEast = -0.55f;
+        else if (endEast && east >= sideEast && east < sideEast + CornerTurn) faceEast = 0.55f;
         if (off is >= 0 and < 1.7f) (faceSouth, z) = (-1.25f, z - (1.7f - off) * 0.6f);
         else if (off is < 0 and > -1.2f) z -= 0.8f;
         if (pv - top < 1.1f) (faceSouth, faceEast) = (-1.05f, faceEast * 0.6f);

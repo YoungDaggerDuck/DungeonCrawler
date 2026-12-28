@@ -288,6 +288,10 @@ public sealed partial class LightField
         !Round(tileX, tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11) ? (0, 0)
             : (east[a] * w00 + east[b] * w10 + east[c] * w01 + east[d] * w11, south[a] * w00 + south[b] * w10 + south[c] * w01 + south[d] * w11);
 
+    /// <summary>How much of a cave a place given in tiles is, from 0 in any daylight to 1.</summary>
+    public float CaveOn(double tileX, double tileY) =>
+        !Round(tileX, tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11) ? 0 : cave[a] * w00 + cave[b] * w10 + cave[c] * w01 + cave[d] * w11;
+
     // The four points round a place, and the share of each.
     bool Round(double tileX, double tileY, out int a, out int b, out int c, out int d, out float w00, out float w10, out float w01, out float w11)
     {
@@ -301,6 +305,9 @@ public sealed partial class LightField
         return true;
     }
 
+    // How much of a front's light is that of all the open floor about it, and not of the strip at its foot alone: what lights a wall is the whole floor it looks out on, so its light does not end where a shadow on the ground does.
+    const float FromAbout = 0.42f, AtEnds = 0.65f;
+
     /// <summary>
     /// The light at the foot of the front that the wall at a tile has, or whose top it lies behind, for the sixteen pixels along it: red, green, blue, and the way it comes from. False if there is no front there.
     /// </summary>
@@ -310,14 +317,34 @@ public sealed partial class LightField
         if (i < 0 || j < 0 || i >= Width || j >= Height) return false;
         int row = j + 1 < Height && !wall[(j + 1) * Width + i] ? j + 1 : j + 2 < Height && !wall[(j + 2) * Width + i] ? j + 2 : -1;
         if (row < 0) return false;
-        int first = row * Fine * FineWidth + i * Fine, second = first + FineWidth;
+        // The floor before it, twice; that to either side of it, before it and beside its ends; and that farther out.
+        float r = 0, g = 0, b = 0, e = 0, s = 0, sum = 0;
+        void About(int x, int y, float share)
+        {
+            if (!Open(x, y)) return;
+            int p = (y * Fine + 1) * FineWidth + x * Fine + 1, q = p + FineWidth + 1;
+            (r, g, b, e, s, sum) = (r + share * (red[p] + red[q]), g + share * (green[p] + green[q]), b + share * (blue[p] + blue[q]), e + share * (east[p] + east[q]), s + share * (south[p] + south[q]), sum + 2 * share);
+        }
+        About(i, row, 2);
+        About(i - 1, row, 1);
+        About(i + 1, row, 1);
+        About(i - 1, row - 1, 1);
+        About(i + 1, row - 1, 1);
+        About(i, row + 1, 1);
+        float of = FromAbout / sum;
+        // At an end that stands free it turns to the floor beside it, and takes that light more and more.
+        int first = row * Fine * FineWidth + i * Fine, second = first + FineWidth, beside = first - 2 * FineWidth;
+        bool west = Open(i - 1, row - 1), east_ = Open(i + 1, row - 1);
         for (int lx = 0; lx < World.TS; lx++)
         {
             float at = Math.Clamp((lx + 0.5f) / LightStamp.FineStep - 0.5f, 0, Fine - 1);
             int a = Math.Min((int)at, Fine - 2);
-            float t = at - a, w = (1 - t) / 2, w2 = t / 2;
-            float Of(float[] row) => (row[first + a] + row[second + a]) * w + (row[first + a + 1] + row[second + a + 1]) * w2;
-            (to[lx], to[World.TS + lx], to[2 * World.TS + lx], to[3 * World.TS + lx], to[4 * World.TS + lx]) = (Of(red), Of(green), Of(blue), Of(east), Of(south));
+            float t = at - a, w = (1 - t) / 2 * (1 - FromAbout), w2 = t / 2 * (1 - FromAbout);
+            float Of(float[] row, float about) => (row[first + a] + row[second + a]) * w + (row[first + a + 1] + row[second + a + 1]) * w2 + about * of;
+            float end = east_ && lx > 7 ? (lx - 7) * AtEnds / 8 : west && lx < 8 ? (8 - lx) * AtEnds / 8 : 0;
+            int side = lx > 7 ? beside + Fine : beside - 1;
+            float With(float[] row, float about) => end > 0 ? Of(row, about) * (1 - end) + row[side] * end : Of(row, about);
+            (to[lx], to[World.TS + lx], to[2 * World.TS + lx], to[3 * World.TS + lx], to[4 * World.TS + lx]) = (With(red, r), With(green, g), With(blue, b), With(east, e), With(south, s));
         }
         return true;
     }

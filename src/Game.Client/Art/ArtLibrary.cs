@@ -20,7 +20,7 @@ using Game.Sim;
 
 namespace Game.Art;
 
-public sealed class ArtLibrary
+public sealed partial class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(int Frame, int Lean), PixelCanvas> carried = [];

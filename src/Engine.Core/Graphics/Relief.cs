@@ -34,6 +34,11 @@ public static class Relief
     /// <summary>What a pixel takes in its own shade, and in full light, from red to blue: beside a plain grey of 1.</summary>
     public const float CoolR = 0.90f, CoolG = 0.95f, CoolB = 1.16f, WarmR = 1.06f, WarmG = 1.00f, WarmB = 0.90f;
 
+    /// <summary>
+    /// The floor before a front is lit, and gives some of that back: so a part of a front's light comes from before it, whatever side the lamp is on (the rest comes from there). Without it a front with the lamp beside it is a dark box.
+    /// </summary>
+    public const float FromFloor = 0.40f;
+
     /// <summary>The bits that say a cell is of a front, that it is hewn, and that light changes it in broad steps.</summary>
     public const uint FrontBit = 1u << 31, HewnBit = 1u << 30, StepsBit = 1u << 29;
 
@@ -71,6 +76,7 @@ public static class Relief
     public static float Light(uint cell, float fromEast, float fromSouth)
     {
         float east = East(cell), south = South(cell), up = Up(cell);
+        if ((cell & FrontBit) != 0) (fromEast, fromSouth) = (fromEast * (1 - FromFloor), fromSouth * (1 - FromFloor) + FromFloor);
         if ((cell & HewnBit) == 0)
         {
             float by = 1 + east * fromEast + south * fromSouth;

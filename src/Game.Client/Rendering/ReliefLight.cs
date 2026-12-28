@@ -105,6 +105,11 @@ public sealed class ReliefLight
                 fromSouth = hewn & Vector256.Create(Relief.PlainSouth);
             }
 
+            // (What the floor before a front gives back.)
+            Vector256<float> ofFront = Vector256.ShiftRightArithmetic(cell, 31).AsSingle();
+            fromEast = Vector256.ConditionalSelect(ofFront, fromEast * (1 - Relief.FromFloor), fromEast);
+            fromSouth = Vector256.ConditionalSelect(ofFront, fromSouth * (1 - Relief.FromFloor) + Vector256.Create(Relief.FromFloor), fromSouth);
+
             Vector256<float> east = Vector256.ConvertToSingle(Vector256.ShiftRightArithmetic(Vector256.ShiftLeft(cell, 25), 25)) * unit, south = Vector256.ConvertToSingle(Vector256.ShiftRightArithmetic(Vector256.ShiftLeft(cell, 18), 25)) * unit;
             Vector256<float> up = Vector256.ConvertToSingle(Vector256.ShiftRightArithmetic(Vector256.ShiftLeft(cell, 11), 25)) * unit;
             Vector256<float> much = Vector256.ConvertToSingle(Vector256.ShiftRightLogical(cell, 21) & Vector256.Create(31)), shade = Vector256.Create(Relief.Deepest) + Vector256.ConvertToSingle(Vector256.ShiftRightLogical(cell, 26) & Vector256.Create(7)) * Relief.ShadeUnit;
