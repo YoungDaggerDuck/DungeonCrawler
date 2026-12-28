@@ -57,18 +57,33 @@ def stones(t=0.0, lit=True):
     return s
 
 
+PRINT = ("..x.x..", "x.x.x.x", "x.x.x.x", "x.xxx.x", "xxxxxxx", ".xxxxx.", "..xxx..")
+
+
+def _print(s, x, y):
+    """A hand pressed into the clay while it was wet: a tone and a half deeper, its lower edge catching the light. By the pixel, for there is no other way at such a size."""
+    at = lambda j, i: 0 <= j < len(PRINT) and 0 <= i < len(PRINT[0]) and PRINT[j][i] == "x"
+    for j in range(len(PRINT) + 1):
+        for i in range(len(PRINT[0]) + 1):
+            a, b = y + s.oy + j, x + s.ox + i
+            if not s.on[a, b]: continue
+            r = min((CLAY, CLAY_HOT), key=lambda q: np.abs(q - s.rgb[a, b]).sum(1).min()); k = int(np.abs(r - s.rgb[a, b]).sum(1).argmin())
+            if at(j, i): s.rgb[a, b] = r[2 if at(j - 1, i) else 1]
+            elif at(j - 1, i) or at(j - 1, i - 1): s.rgb[a, b] = r[min(len(r) - 1, k + 1)]
+
+
 def clay(t=0.0, lit=True):
     """Two tiles broad. One body of clay that was built up by hand and fired by its own fire, on a ring of stones; its mouth has a lip, its top a hole; and there is a hand in it, of whoever made it."""
     c = K.Carve(); r = np.random.default_rng(3); n = 15; half, z = 4.8, 4.6
     for k in range(n): a = TAU * k / n + 0.1; c.group(k=0.6).egg((14.2 * np.cos(a), -7.8 + 8.6 * np.sin(a), 1.5), (3.2 + 0.7 * r.random(), 2.8, 2.6 + 0.6 * r.random()), ("stone", "blue", "warm")[k % 3], tone=r.uniform(-0.2, 0.3))
-    hand = lambda x, zz: (np.hypot(x - 8.4, (zz - 9.2) / 1.0) < 1.55) | np.min([np.hypot(x - 8.4 - d, zz - 9.2 - e) < 0.62 for d, e in ((-1.9, 1.6), (-0.7, 2.8), (0.6, 2.9), (1.7, 2.1), (-2.2, 0.0), (-1.6, 2.1), (-0.6, 3.5), (0.7, 3.6), (1.9, 2.8))], 0).astype(bool) if False else (np.hypot(x - 8.4, zz - 9.2) < 1.5) | np.any([np.hypot(x - 8.4 - d, zz - 9.2 - e) < 0.62 for d, e in ((-1.8, 1.5), (-0.6, 2.5), (0.6, 2.5), (1.7, 1.9), (-2.2, 0.0), (-0.7, 3.3), (0.7, 3.3))], 0)
-    coils = lambda p, n_, along: 0.42 * np.cos(p[:, 2] * TAU / 3.3 + 0.8 * field(p[:, 0] * 0.4 + 30, p[:, 2] * 0.3 + 30, 3.0, 4)) + 0.7 * (field(p[:, 0] + 50, p[:, 2] * 1.3 + p[:, 1] + 50, 3.2, 9) - 0.5) - 1.5 * (hand(p[:, 0], p[:, 2]) & (p[:, 1] > -6)) - 1.1 * (np.hypot(p[:, 0], p[:, 2] - z) < half + 4.6) * (p[:, 2] > 5) * np.clip(1 - np.abs(p[:, 0]) / 9, 0, 1)
+    coils = lambda p, n_, along: 0.42 * np.cos(p[:, 2] * TAU / 3.3 + 0.8 * field(p[:, 0] * 0.4 + 30, p[:, 2] * 0.3 + 30, 3.0, 4)) + 0.7 * (field(p[:, 0] + 50, p[:, 2] * 1.3 + p[:, 1] + 50, 3.2, 9) - 0.5) - 1.1 * (np.hypot(p[:, 0], p[:, 2] - z) < half + 4.6) * (p[:, 2] > 5) * np.clip(1 - np.abs(p[:, 0]) / 9, 0, 1)
     c.group(k=2.4).egg((0, -7.8, 2.0), (13.6, 9.6, 14.0), "clay", tex=coils).turned((0, -7.8, 0), ((11, 8.2), (14.5, 6.6), (17.0, 5.6), (19.0, 5.8), (19.8, 5.3)), "clay", deep=0.80, tex=coils)
     c.turned((0, -7.8, 0), ((12.5, 3.6), (40, 4.0)), "soot", deep=0.80, op=K.CUT, k=0.4); c.limb((0, -9, z, half), (0, 9, z, half), "soot", op=K.CUT, k=0.3); c.block(-half, half, -9 - half * 0.6, 9, 0.6, z, "soot", op=K.CUT, soft=0.3, k=0.3)
     c.group(k=0.8).bent((-half - 0.6, 1.2, 1.4, 1.5), (0, 1.6, z + half + 3.4, 1.7), (half + 0.6, 1.2, 1.4, 1.5), "clay", tone=0.45); c.group(k=0.6).block(-half - 2.0, half + 2.0, -1.0, 4.0, -1, 1.6, "slab", soft=0.9)
     c.group().disc((0, -7.8, 14.8), 3.9, 0.5, "molten" if lit else "soot", tex=lambda p, n_, along: L.embers(p, t, 0.4) if lit else 0 * along, narrow=0.8); c.group(k=1.2).egg((0, -4.4, 1.4), (4.4, 4.0, 1.8), "ember" if lit else "coal", tex=lambda p, n_, along: L.embers(p, t, 0.6) if lit else 0 * along)
     if lit: c.fire((0, 0.6, 5), 16).fire((0, -7.8, 18), 8)
     s = K.seen(c, STUFF, 40, 20, 6, 30, warm=2.5 if lit else 0.0)
+    _print(s, -10, -20)
     if lit: L.blaze(s, 0, -1, t, ((-1.8, 1.5, 6.6, 1.0, 1), (1.4, 1.7, 8.0, 1.2, 1), (0.0, 1.3, 5.4, 0.9, 2)), clear=lambda x, y: (np.abs(np.asarray(x)) < half) & (np.asarray(y) > -z - half), sparks=0)
     return s
 
