@@ -46,6 +46,7 @@ public static class MeadowArtTests
         ulong h = 14695981039346656037UL;
         foreach (char letter in ".,;jh_-~=")
             h = HashOf(Painted([.. Enumerable.Repeat(new string(letter, 16), 16)]), h);
+        Check.Equal(0x5214ad97d3101c98UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters, a stretch of each alone, are painted as they were before grass changed.");
         h = HashOf(Painted(
             "eeeeeeeeeeeeeeeeeeeeeeee",
             "e......,,,,,,jjjjjjhhhhe",
@@ -59,7 +60,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0x944cdf64fb540231UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
+        Check.Equal(0x707f836508f4202eUL, h, "And so is a map where they meet each other, pits and walls.");
     }
 
     // Tones of the grounds grass is told from in these tests.
@@ -235,7 +236,7 @@ public static class MeadowArtTests
     static (int[] Tone, int Width, int Height) CrownOf(int design)
     {
         var canvas = new PixelCanvas(ObjectArt.BroadWidth, ObjectArt.BroadHeight);
-        return (ObjectArt.PaintCrown(canvas, ObjectArt.BroadLumps(design), 0, Palette.Canopy, 0x1EAF + design * 53), canvas.Width, canvas.Height);
+        return (ObjectArt.PaintCrown(canvas, ObjectArt.BroadLumps(design), Palette.Canopy, 0x1EAF + design * 53), canvas.Width, canvas.Height);
     }
 
     [Test]
@@ -243,14 +244,14 @@ public static class MeadowArtTests
     {
         // Decision 0103 (amending 0090): the owner's own regular tree, birch (and a golden birch) and four palms, from their
         // pictures: about three tiles across and four high, each standing on its trunk's foot, its patch of grass its
-        // ground, never mirrored, still (they do not sway), each design its own, and the crown the rows that hold leaves,
+        // ground, never mirrored, each design its own, and the crown the rows that hold leaves,
         // which thin when the player is behind.
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in new[]
             { (Tiles.LeafTree, 1, 40, 52, 50, 62), (Tiles.Birch, 1, 40, 52, 52, 64), (Tiles.GoldenBirch, 1, 40, 52, 52, 64), (Tiles.Greatfern, 4, 44, 56, 60, 72) })
         {
             string name = Tiles.Of(kind).Name;
             Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has {designs} designs.");
-            Check.That(ObjectArt.Frames(kind) == 1 && ObjectArt.Mirrors(kind) == 1 && !ObjectArt.Sways(kind), $"The {name} stands still and is never mirrored.");
+            Check.That(ObjectArt.Frames(kind) == 1 && ObjectArt.Mirrors(kind) == 1, $"The {name} has one picture a design and is never mirrored.");
             for (int design = 0; design < designs; design++)
             {
                 Picture tree = ObjectArt.Paint(kind, design);
@@ -365,23 +366,23 @@ public static class MeadowArtTests
         {
             string name = Tiles.Of(kind).Name;
             Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has its designs.");
-            Check.That(ObjectArt.Sways(kind) && ObjectArt.Frames(kind) == ObjectArt.SwayFrames && ObjectArt.Mirrors(kind) == 1, $"The {name} sways and is never mirrored.");
+            Check.That(ObjectArt.Frames(kind) == 1 && ObjectArt.Mirrors(kind) == 1, $"The {name} has one picture a design and is never mirrored.");
             for (int design = 0; design < designs; design++)
             {
-                Picture tree = ObjectArt.Paint(kind, design * ObjectArt.SwayFrames + 1);
+                Picture tree = ObjectArt.Paint(kind, design);
                 (int wide, int high) = BoxOf(tree.Colour);
                 Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
                 Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
                 Check.That(tree.OriginX == tree.Width / 2 && tree.Colour.GetPixel(tree.OriginX, tree.Height - 1).A > 0, $"The {name} stands on the middle of its trunk's foot.");
                 for (int other = design + 1; other < designs; other++)
-                    Check.That(!tree.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other * ObjectArt.SwayFrames + 1).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
+                    Check.That(!tree.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
             }
         }
-        (int squatWide, int squatHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 2 * ObjectArt.SwayFrames + 1).Colour);
-        (int _, int slimHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 1).Colour);
+        (int squatWide, int squatHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 2).Colour);
+        (int _, int slimHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 0).Colour);
         Check.That(squatHigh <= slimHigh - 6 && squatHigh < squatWide * 3 / 2, $"One young spruce is squat and round ({squatWide} by {squatHigh}, where the first is {slimHigh} high).");
         // Two spruces are tall and two of middle size.
-        int[] heights = [.. Enumerable.Range(0, ObjectArt.SpruceDesigns).Select(d => BoxOf(ObjectArt.Paint(Tiles.Spruce, d * ObjectArt.SwayFrames + 1).Colour).Height)];
+        int[] heights = [.. Enumerable.Range(0, ObjectArt.SpruceDesigns).Select(d => BoxOf(ObjectArt.Paint(Tiles.Spruce, d).Colour).Height)];
         Check.That(heights.Count(h => h >= 64) == 2 && heights.Count(h => h <= 54) == 2, $"Two spruces are tall and two of middle size ({string.Join(", ", heights)}).");
     }
 
@@ -418,7 +419,7 @@ public static class MeadowArtTests
         for (int design = 0; design < ObjectArt.SpruceDesigns; design++)
         {
             var canvas = new PixelCanvas(ObjectArt.SpruceWidth, ObjectArt.SpruceHeight);
-            int[] tier = ObjectArt.PaintSpruce(canvas, ObjectArt.SpruceWidth / 2, 6, ObjectArt.SpruceHeight - 8, 5, 20, 0, false, 0x5B0 + design * 29);
+            int[] tier = ObjectArt.PaintSpruce(canvas, ObjectArt.SpruceWidth / 2, 6, ObjectArt.SpruceHeight - 8, 5, 20, false, 0x5B0 + design * 29);
             // The first row of each tier under the top one, where it lies over the tier above... is the one above's
             // shade; its own top row, two rows up from where the upper tier's hem ends, is lit.
             int tops = 0, lit = 0, shaded = 0, under = 0;

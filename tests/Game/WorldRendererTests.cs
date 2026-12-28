@@ -451,8 +451,8 @@ public static class WorldRendererTests
         {
             World world = Grove(tree);
             var view = new View(12 * TS, 10 * TS, 1, 0, 0);
-            using var thins = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
-            using var whole = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false, CrownsThin = false };
+            using var thins = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0 };
+            using var whole = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0, CrownsThin = false };
             Mover behind = ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, 1);
             PixelCanvas alone = Render(renderer, whole, view), hidden = Render(renderer, whole, view, [behind]), through = Render(renderer, thins, view, [behind]);
             Check.Equal(1, thins.CrownsThinned, $"A {Tiles.Of(tree).Name} with the player behind it is drawn thinned.");
@@ -514,7 +514,7 @@ public static class WorldRendererTests
         World world = new TextMap(rows).ToWorld();
         world.SetTile(TileLayer.Object, 7, 8, Tiles.LeafTree);
         world.SetTile(TileLayer.Object, 12, 8, Tiles.LeafTree);
-        using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
+        using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0 };
         PixelCanvas whole = Render(renderer, worldRenderer, new View(20 * TS, 12 * TS, 1, 0, 0));
         // The view between the two trunks: its first tile the one past the first trunk's, its last the one before the other's.
         int left = 8 * TS, wide = 4 * TS;
@@ -535,58 +535,29 @@ public static class WorldRendererTests
     }
 
     [GpuTest]
-    public static void ACrownSwaysByTheClockAndNothingIsBakedAgain(Renderer2D renderer)
+    public static void TheWindMovesACrownAndNothingIsBakedAgain(Renderer2D renderer)
     {
         var art = new ArtLibrary();
-        // A tree's frame changes with the clock, through left, middle, right and middle; two side by side are out of step
-        // at some moment of a few seconds.
-        var frames = new HashSet<int>();
-        bool apart = false;
-        for (double clock = 0; clock < 8; clock += 0.1)
-        {
-            int one = WorldRenderer.ObjectFrame(Tiles.YoungTree, 5, 6, clock), next = WorldRenderer.ObjectFrame(Tiles.YoungTree, 6, 6, clock);
-            frames.Add(one % ObjectArt.SwayFrames);
-            apart |= one % ObjectArt.SwayFrames != next % ObjectArt.SwayFrames;
-            Check.Equal(ObjectArt.PictureAt(Tiles.YoungTree, 5, 6, 1), WorldRenderer.ObjectFrame(Tiles.YoungTree, 5, 6, clock, sway: false), "A crown held still shows its middle frame.");
-        }
-        Check.Equal(3, frames.Count, "A crown shows all three of its frames as the clock goes on.");
-        Check.That(apart, "Two trees side by side sway out of step.");
-
-        // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        // (The meadow's broadleaf and birch and the skywell's palms are the owner's own and stand still, and so does the cherry: decisions 0090, 0103, 0135.)
-        ushort[] thatSway = [Tiles.YoungTree];
-        int sheetWide = 4 + thatSway.Sum(k => ObjectArt.Designs(k) * (ObjectArt.Paint(k, 0).Width + 4));
-        int rowHigh = thatSway.Max(k => ObjectArt.Paint(k, 0).Height) + 4;
-        var sheet = new PixelCanvas(sheetWide, rowHigh * (ObjectArt.SwayFrames + 1) + 4);
+        // The trees still painted by the older painter, each design.
+        ushort[] painted = [Tiles.YoungTree, Tiles.Spruce, Tiles.YoungSpruce];
+        var sheet = new PixelCanvas(4 + painted.Sum(k => Enumerable.Range(0, ObjectArt.Designs(k)).Sum(d => ObjectArt.Paint(k, d).Width + 4)), painted.Max(k => ObjectArt.Paint(k, 0).Height) + 8);
         sheet.Fill(Rgba.Hex("#5caa3f"));
         int column = 4;
-        foreach (ushort kind in thatSway)
-        {
-            int designs = ObjectArt.Designs(kind);
-            for (int d = 0; d < designs; d++)
+        foreach (ushort kind in painted)
+            for (int d = 0; d < ObjectArt.Designs(kind); d++)
             {
-                Picture middle = ObjectArt.Paint(kind, d * ObjectArt.SwayFrames + 1);
-                for (int f = 0; f < ObjectArt.SwayFrames; f++)
-                {
-                    Picture p = ObjectArt.Paint(kind, d * ObjectArt.SwayFrames + f);
-                    Check.That(p.Width == middle.Width && p.Height == middle.Height && p.OriginX == middle.OriginX && p.OriginY == middle.OriginY, "Every frame stands on the same foot.");
-                    for (int y = p.Height - 5; y < p.Height; y++)
-                        for (int x = 0; x < p.Width; x++)
-                            Check.That(p.Colour.GetPacked(x, y) == middle.Colour.GetPacked(x, y), $"Frame {f} of design {d} of the {Tiles.Of(kind).Name} has the same trunk foot ({x}, {y}).");
-                    if (f != 1) Check.That(!Pixels.Equal(p.Colour, middle.Colour), $"Frame {f} of design {d} of the {Tiles.Of(kind).Name} moves its crown.");
-                    sheet.DrawImage(p.Colour, column, 4 + f * rowHigh + rowHigh - 4 - p.Height);
-                }
-                column += middle.Width + 4;
+                Picture p = ObjectArt.Paint(kind, d);
+                sheet.DrawImage(p.Colour, column, sheet.Height - 4 - p.Height);
+                column += p.Width + 4;
             }
-        }
-        Check.That(!ObjectArt.Sways(Tiles.BlossomTree) && ObjectArt.Designs(Tiles.BlossomTree) == ObjectArt.Designs(Tiles.BareTree), "A cherry stands still, and has a bare tree of its own for each of its designs.");
+        Check.That(ObjectArt.Designs(Tiles.BlossomTree) == ObjectArt.Designs(Tiles.BareTree), "A cherry has a bare tree of its own for each of its designs.");
         Repo.SaveShot("places/trees.png", Pixels.Enlarged(sheet, 3));
 
         // What stands in a meadow and at a skywell's water, each design, beside a figure and the reeds, on grass.
         var standing = new List<PixelCanvas> { art.Figure(FigureLook.Player, Heading.South).Colour, ObjectArt.Paint(Tiles.Reeds, 0).Colour };
         foreach (ushort kind in new[] { Tiles.Greatfern, Tiles.LeafTree, Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
             for (int d = 0; d < ObjectArt.Designs(kind); d++)
-                standing.Add(ObjectArt.Paint(kind, d * ObjectArt.Frames(kind) + ObjectArt.Frames(kind) / 2).Colour);
+                standing.Add(ObjectArt.Paint(kind, d * ObjectArt.Frames(kind)).Colour);
         int wide = standing.Sum(p => p.Width + 4) + 4, high = standing.Max(p => p.Height) + 8;
         var row = new PixelCanvas(wide, high);
         row.Fill(Rgba.Hex("#5caa3f"));
@@ -601,23 +572,25 @@ public static class WorldRendererTests
         Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Heading.South).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 1.4,
             $"The palm stands a figure and a half high and over the reeds ({palm.Width} by {palm.Height}).");
 
-        // In the renderer, a crown swaying paints no chunk again; held still, the picture never changes.
+        // In the renderer, wind in the crowns paints no chunk again; with none, the picture never changes (decision 0192).
         World world = Grove();
         var view = new View(12 * TS, 10 * TS, 1, 0, 0);
-        using var swaying = new WorldRenderer(world, renderer, art);
-        Render(renderer, swaying, view);
+        using var windy = new WorldRenderer(world, renderer, art);
+        Render(renderer, windy, view);
         var seen = new HashSet<ulong>();
-        for (double clock = 0; clock < 4; clock += 0.3)
+        int bent = 0;
+        for (double clock = 0; clock < 12; clock += 0.5)
         {
-            PixelCanvas picture = Render(renderer, swaying, view, clock: clock);
-            Check.Equal(0, swaying.ChunksPainted, "A crown that sways paints no chunk again: its frames are pictures of the atlas.");
+            PixelCanvas picture = Render(renderer, windy, view, clock: clock);
+            Check.Equal(0, windy.ChunksPainted, "A crown in the wind paints no chunk again: it is its picture, a row at a time.");
+            bent = Math.Max(bent, windy.Bent);
             seen.Add(Pixels.Hash(picture));
         }
-        Check.That(seen.Count >= 3, $"Swaying, the view shows the crown in three places and more over four seconds ({seen.Count}).");
-        using var still = new WorldRenderer(world, renderer, art) { CrownsSway = false, Lit = false }; // the day's clouds drift by the clock
+        Check.That(seen.Count >= 3 && bent > 0, $"In the wind the view shows the crowns in three places and more over twelve seconds ({seen.Count}; {bent} bent at the most).");
+        using var still = new WorldRenderer(world, renderer, art) { Wind = 0, Lit = false }; // the day's clouds drift by the clock
         PixelCanvas first = Render(renderer, still, view, clock: 0);
-        Repo.SaveShot("places/tree-grove.png", Pixels.Enlarged(Render(renderer, swaying, view, clock: 1), 4));
+        Repo.SaveShot("places/tree-grove.png", Pixels.Enlarged(Render(renderer, windy, view, clock: 1), 4));
         for (double clock = 0; clock < 4; clock += 0.3)
-            Pixels.Same(first, Render(renderer, still, view, clock: clock), "A renderer made with crowns held still never moves them.");
+            Pixels.Same(first, Render(renderer, still, view, clock: clock), "A renderer made with no wind never moves them.");
     }
 }

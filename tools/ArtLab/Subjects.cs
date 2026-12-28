@@ -242,7 +242,7 @@ public static partial class Subjects
         // The other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
         foreach ((string name, ushort kind) in new[] { ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
-                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
+                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design).Colour) { Ours = true }));
         foreach ((string side, Heading heading) in new[] { ("front", Heading.South), ("side", Heading.East), ("back", Heading.North) })
             subjects.Add(new Subject($"figure-{side}", "creatures", "sprite", art.Figure(FigureLook.Player, heading).Colour) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });

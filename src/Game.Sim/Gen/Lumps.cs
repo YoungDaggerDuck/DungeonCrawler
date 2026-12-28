@@ -15,6 +15,12 @@ public sealed class Lumps(Plan plan)
     /// <summary>How many tiles a square is across; how far inside it the heart of its group lies, and how far from that the others; how many places it looks at.</summary>
     public const int Across = 22, Inside = 4, Spread = 3, Looks = 10;
 
+    /// <summary>How far past its square a look for a group reads: the others stand as far as Spread and a tile from its heart, and room is asked for two tiles about each (Plots.For).</summary>
+    public const int Past = 2;
+
+    /// <summary>How near a lump may stand to the line a way runs along: its middle is always free, and so are its ends.</summary>
+    const double OffAWay = 1.6;
+
     /// <summary>One lump of a group: its tile, which for a great one is the west of its two, and what it is.</summary>
     public readonly record struct Lump(int X, int Y, ushort Tile)
     {
@@ -70,6 +76,7 @@ public sealed class Lumps(Plan plan)
             if (x <= other.X + other.Wide && x + wide >= other.X && Math.Abs(y - other.Y) <= 1) return false;
         foreach (Spawn lives in plan.Spawns)
             if (Math.Abs(lives.X - x) <= 2 && Math.Abs(lives.Y - y) <= 2) return false;
+        if (OnAWay(x, y, wide)) return false;
         if (ChunkGen.Before(plan, x, y).Planned)
             for (int j = -2; j <= 2; j++)
                 for (int i = -2; i <= wide + 1; i++)
@@ -83,6 +90,28 @@ public sealed class Lumps(Plan plan)
                 if (plan.Grottos is { } grottos && grottos.At(x + i, y + j) != ' ') return false;
             }
         return true;
+    }
+
+    // Whether the line some way runs along comes near a lump so many tiles wide: a passage's of the first area or of a plot, or a gate's way out.
+    bool OnAWay(int x, int y, int wide)
+    {
+        foreach (Passage way in plan.Passages)
+            if (Near(way)) return true;
+        foreach (Key key in plan.Keys)
+            if (Near(key.Way)) return true;
+        (int px0, int py0, int px1, int py1) = Plots.Touching(x - 2, y - 2, x + wide + 1, y + 2);
+        for (int py = py0; py <= py1; py++)
+            for (int px = px0; px <= px1; px++)
+                foreach (Passage way in plan.Plots.At(px, py).Passages)
+                    if (Near(way)) return true;
+        return false;
+
+        bool Near(Passage way)
+        {
+            for (int i = 0; i < wide; i++)
+                if (Ways.FromSegment(x + i, y, way.X0, way.Y0, way.BendX, way.BendY) < OffAWay || Ways.FromSegment(x + i, y, way.BendX, way.BendY, way.X1, way.Y1) < OffAWay) return true;
+            return false;
+        }
     }
 
     /// <summary>Lays the lump there is on a tile, and keeps the tiles beside one free of what lies loose.</summary>

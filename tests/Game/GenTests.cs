@@ -62,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x8DD1D6E4A1416FBDUL), (-1, 0x274583DCE61E040DUL), (1, 0x6D3ACD74F3BD7167UL), (2, 0x0CA691409B5F20EEUL),
-        (3, 0x6CA74463DFF00B63UL), (7, 0xFBF6BC4BBDDE9BD0UL), (42, 0x244EC78BAA512D70UL), (123, 0x5808F0F44D89D03FUL),
-        (2026, 0x146B616F068A0966UL), (31337, 0x41AEA9A9C41D96FFUL), (65536, 0xF898DE39CBF5BF5DUL), (int.MaxValue, 0x08CB210FD56FE64EUL),
+        (0, 0x6766B41A405E55E5UL), (-1, 0xC10F70F654109ED8UL), (1, 0x08FAF69F144849D9UL), (2, 0x6BD60D9936922BA1UL),
+        (3, 0xD61D89A0CFDC97F1UL), (7, 0x0FAF611C1294CCA2UL), (42, 0x89F88EEE052105D2UL), (123, 0x0D26ABA4778122FAUL),
+        (2026, 0x0D21DE396851E509UL), (31337, 0x2A65057C3F651311UL), (65536, 0xF222CBA606DF8DC9UL), (int.MaxValue, 0xCA26664AD03555BDUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 240;
+    const int PinnedAt = 260;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; milestone 26: 260 to 279; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181, 0187), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -235,6 +235,14 @@ public static class GenTests
         (Tiles.SeaDark, Tiles.None, Tiles.None) => 'ν',
         (Tiles.SeaNight, Tiles.None, Tiles.None) => 'ξ',
         (Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.BeachSand or Tiles.SeaWater or Tiles.SkySilt or Tiles.ShoreSand, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
+        // Ore in the rock, and the lumps on the floors, small, middling and great (decision 0187).
+        (_, Tiles.StoneCopper, _) => '¢',
+        (_, Tiles.MossrockCopper, _) => 'ç',
+        (_, Tiles.BasaltCopper, _) => '¤',
+        (_, Tiles.RimstoneTin, _) => 'ŧ',
+        (_, Tiles.None, >= Tiles.LumpFirst and < Tiles.LumpFirst + Tiles.LumpRocks) => '•',
+        (_, Tiles.None, >= Tiles.LumpFirst + Tiles.LumpRocks and < Tiles.LumpFirst + 2 * Tiles.LumpRocks) => '●',
+        (_, Tiles.None, >= Tiles.LumpFirst + 2 * Tiles.LumpRocks and < Tiles.Furnace) => '◆',
         // Whatever else there is, of the great places that may stand near home (decision 0160): a thing by its number
         // among the Cyrillic as above, a wall among the letters with marks, a ground among the signs of the Yi.
         (_, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
@@ -404,9 +412,9 @@ public static class GenTests
                     BiomeAt at = plan.Map.At(x, y);
                     // A gate and its way out are laid and cut through the band and the rim; elsewhere they are whole.
                     if (LaidAt(plan, x, y) || OnAKeyWay(plan, x, y)) continue;
-                    if (at.Zone == 1) Check.Equal(Tiles.RimstoneWall, walls[i], $"Seed {seed}: the tile ({x}, {y}), in the band beyond the first area, is rimstone.");
+                    if (at.Zone == 1) Check.Equal(Tiles.RimstoneWall, Tiles.RockOf(walls[i]), $"Seed {seed}: the tile ({x}, {y}), in the band beyond the first area, is rimstone.");
                     else if (at.Zone > 1) ring++;
-                    else if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(walls[i] is Tiles.EarthWall or Tiles.StoneWall, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock a stone pick can dig.");
+                    else if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(Tiles.RockOf(walls[i]) is Tiles.EarthWall or Tiles.StoneWall, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock a stone pick can dig.");
                     else if (walls[i] == Tiles.EarthWall) earth++;
                     else if (walls[i] == Tiles.StoneWall) stone++;
                 }
@@ -461,6 +469,19 @@ public static class GenTests
                 if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
+                // Ore (decision 0187): a wall with ore in it is rock where a vein of that rock's ore runs, and is that rock to every rule here; and a lump on a floor is one of the plan's, bare floor beside it.
+                if (Tiles.IsOre(wall))
+                {
+                    if (plan.Rules.OreIn(Tiles.RockOf(wall)) is not { } ore || ore.Vein != wall || !Veins.Runs(ore, plan.Seed, x, y)) Check.That(false, $"Seed {seed}: the ore at ({x}, {y}) ({Tiles.Of(wall).Name}) lies in a vein of it.");
+                    wall = Tiles.RockOf(wall);
+                }
+                if (Tiles.IsLump(obj) && plan.Masses?.At(x, y) == null) // (those in a hollow of harder rock are the hollow's own)
+                {
+                    int root = Tiles.IsBroad[obj] ? x - Tiles.PartOf(obj, world.GetState(TileLayer.Object, x, y)).East : x;
+                    if (!plan.Lumps!.In(Num.FloorDiv(root, Lumps.Across), Num.FloorDiv(y, Lumps.Across)).Any(l => (l.X, l.Y, l.Tile) == (root, y, obj)))
+                        Check.That(false, $"Seed {seed}: the lump at ({x}, {y}) ({Tiles.Of(obj).Name}) is one of a group the plan has there.");
+                    continue;
+                }
                 // A valley (decision 0165): ground of its land's kind of valley with no rock on it, and on it a thing of that kind's legend or nothing.
                 if (plan.Vales is { } vales && biome.Vale is { } vale && plan.Map.At(x, y) is { Zone: not 0, Closing: false } && vales.In(vale, x, y) != null)
                 {
@@ -514,7 +535,7 @@ public static class GenTests
                     Check.That(plan.Washed!.In(sx, sy, FindLies.Sand) is { } a && (a.X, a.Y) == (root, y) || plan.Washed.In(sx, sy, FindLies.Shallows) is { } b && (b.X, b.Y) == (root, y), $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is a find where the plan has one.");
                     continue;
                 }
-                ushort[] beside = [world.GetTile(TileLayer.Wall, x - 1, y), world.GetTile(TileLayer.Wall, x + 1, y), world.GetTile(TileLayer.Wall, x, y - 1), world.GetTile(TileLayer.Wall, x, y + 1)];
+                ushort[] beside = [.. new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(d => Tiles.RockOf(world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2)))];
                 // By the rules of the land whose floor it is; and where a border has things of its own, by those too (decision 0173).
                 Litter[] loose = border != null ? [.. border.Loose, .. on.Loose] : on.Loose;
                 bool allowed = loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
@@ -578,7 +599,7 @@ public static class GenTests
                     lying++;
                     Check.That(world.IsOpen(x, y), $"Seed {seed}: what lies loose at ({x}, {y}) lies on open ground.");
                     ushort wanted = obj == Tiles.Roots ? Tiles.EarthWall : Tiles.StoneWall;
-                    bool beside = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2) == wanted);
+                    bool beside = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => Tiles.RockOf(world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2)) == wanted);
                     if (beside) besideRock++;
                     else Check.That(obj == Tiles.LooseStones && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.All(d => !world.IsWall(x + d.Item1, y + d.Item2)),
                         $"Seed {seed}: roots lie beside earth and loose stones beside stone, or else loose stones on open floor away from walls ({x}, {y}).");

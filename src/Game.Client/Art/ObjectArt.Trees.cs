@@ -2,7 +2,7 @@
 //
 // It is the owner's own tree in bloom, made its own: the crown is theirs with its clumps nudged, its edge soft, single flowers on it; the trunk is a cherry's, banded and redder. There are two, one upright and one that leans, its crown with it, each in flower
 // two ways: tools/mockups/blossoms.py draws them and export_blossom.py writes them into ObjectArt.Blossom.g.cs, with the petals round the foot as its ground; its shade is a flat round of leaves (CrownShade). Which stands where goes by the tile (PictureAt), and the bare tree there is the same one. It
-// does not sway, as the owner's trees do not; its petals fall all the while.
+// is bent by the wind as every tree is (ObjectArt.Pliant.cs); its petals fall all the while.
 
 using Engine;
 using Engine.Graphics;
@@ -11,9 +11,6 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    /// <summary>How many frames a crown that sways has.</summary>
-    public const int SwayFrames = 3;
-
     /// <summary>How many designs the blossom tree has; the bare tree has as many.</summary>
     public static int TreeDesigns => BlossomDesignsTable.Length;
 

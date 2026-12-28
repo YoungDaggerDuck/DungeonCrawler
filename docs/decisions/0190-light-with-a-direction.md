@@ -17,7 +17,7 @@ Looked at: a true 3D engine seen from above; solid blocks lit in 3D and cut to p
 **Each frame the two are put together** (`ReliefLight`), eight pixels at a time, on the walls that can be seen, in flat steps:
 
 - a front takes the light at its foot, and much of that of all the floor before it, running evenly from one block to the next;
-- a top takes the light of the brightest floor within a tile of it, whichever side that is on, ending softly and round at two; over a front it has at the least that front's light, less and less toward its far side;
+- a top takes the light of the brightest floor within a tile of it, whichever side that is on, ending softly and round at one and a half, so the far edge of rock two tiles broad stays dark (the owner, 28 December: "sometimes you can see tops of walls behind the current wall? Even when you shouldn't be able to see that room?"); over a front it has at the least that front's light, less and less toward its far side;
 - what is built is lit whole, as it was (0111).
 
 **In a cave there is more light by a flame than a floor is painted for**: pictures of light say half of it and are laid with `BlendMode.Overlight`; what is pale does not burn out (`Knee`); the air about a flame is a little blue. Where any daylight falls, light is as it was before: it only takes away.

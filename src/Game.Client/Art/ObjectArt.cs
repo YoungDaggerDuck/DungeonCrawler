@@ -105,7 +105,9 @@ public static partial class ObjectArt
     /// The picture of an object by its kind and the number of its picture (PictureAt): its design, whether it is
     /// mirrored, and its frame (a torch's flame).
     /// </summary>
-    public static Picture Paint(ushort kind, int picture)
+    public static Picture Paint(ushort kind, int picture) => Bending(kind, OnItsFoot(kind, Painted(kind, picture)));
+
+    static Picture Painted(ushort kind, int picture)
     {
         int frame = picture % Frames(kind), rest = picture / Frames(kind);
         bool mirrored = Mirrors(kind) == 2 && rest % 2 == 1;
@@ -150,9 +152,9 @@ public static partial class ObjectArt
         Tiles.Boulder => Boulder(design),
         Tiles.Birch => DrawnBirch(design, false),
         Tiles.GoldenBirch => DrawnBirch(design, true),
-        Tiles.Spruce => Spruce(design, frame),
-        Tiles.YoungTree => YoungTree(design, frame),
-        Tiles.YoungSpruce => YoungSpruce(design, frame),
+        Tiles.Spruce => Spruce(design),
+        Tiles.YoungTree => YoungTree(design),
+        Tiles.YoungSpruce => YoungSpruce(design),
         Tiles.TreeStump => TreeStump(design),
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
@@ -206,11 +208,9 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => Sways(kind) ? SwayFrames : OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : 1,
+        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : 1,
     };
 
-    /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     // Counted once, as the beach's are (ObjectArt.Beach.cs).
     static readonly int campfires = PlaceDrawings.Campfire.Length, altars = TempleDrawings.Altar.Length, waystones = ForestDrawings.Marks.Length;

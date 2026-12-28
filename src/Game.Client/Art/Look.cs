@@ -34,12 +34,6 @@ public static class Look
     public const int FootOver = 3;
 
     /// <summary>
-    /// Whether the crowns of trees sway by the clock (decision 0076). The owner may rather they stood still: this one
-    /// line. A renderer is made with it (WorldRenderer.CrownsSway).
-    /// </summary>
-    public const bool CrownsSway = true;
-
-    /// <summary>
     /// Whether a tree's crown thins while the player stands behind it (decision 0082), so that they are seen through
     /// it. The owner may rather it did not: this one line. A renderer is made with it (WorldRenderer.CrownsThin).
     /// </summary>
@@ -69,6 +63,9 @@ public static class Look
     /// and its light in the simulation stay, so nothing generated moves.)
     /// </summary>
     public const bool AmberCaps = true;
+
+    /// <summary>How much wind there is over what grows under the open sky (decision 0192, Rendering/Breeze.cs): 0 and every tree and flower stands still. One line.</summary>
+    public const float Wind = 1;
 
     /// <summary>
     /// Whether a torch that is chosen in the hotbar is held up and lights the way (Scene.Player.cs, AddBearer), as the flame of the Blushgrove is. Off until the owner has said so: today only a torch that is set down gives light (28 December 2026).

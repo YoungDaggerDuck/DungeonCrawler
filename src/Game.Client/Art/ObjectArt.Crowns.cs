@@ -12,8 +12,8 @@
 // foliage show, and it is never an outline (docs/art/style.md, rule 1). The ramps turn hue with the light: their dark
 // steps are the bluer greens and their light ones the yellow, so leaves in shade are cool and dull.
 //
-// A crown sways as every tree's does (WorldRenderer.ObjectFrame): its lumps a pixel left, in the middle, a pixel right,
-// over the same trunk. Trees are never mirrored, which would light them from the upper right.
+// A crown is painted as it stands in no wind; the wind bends the picture, a row at a time (ObjectArt.Pliant.cs). Trees
+// are never mirrored, which would light them from the upper right.
 //
 // The blossom tree keeps the older painter (Crown, in ObjectArt.Trees.cs).
 
@@ -91,11 +91,11 @@ public static partial class ObjectArt
     static readonly (double C, double S)[] Turns = [(1, 0), (0.9659258, 0.2588190), (0.8660254, 0.5)];
 
     /// <summary>
-    /// Paints a crown of lumps into a picture, back to front, moved `sway` pixels across, in the tones of a ramp (0 the
+    /// Paints a crown of lumps into a picture, back to front, in the tones of a ramp (0 the
     /// darkest; a crown uses up to seven). Every pixel is wholly there or not. Gives back, for tests and for the shade a
     /// crown throws, which pixels are crown and each one's tone: −1 where there is none.
     /// </summary>
-    public static int[] PaintCrown(PixelCanvas into, ReadOnlySpan<Lump> lumps, int sway, Rgba[] ramp, int salt, bool whole = true)
+    public static int[] PaintCrown(PixelCanvas into, ReadOnlySpan<Lump> lumps, Rgba[] ramp, int salt, bool whole = true)
     {
         int width = into.Width, height = into.Height;
         var owner = new int[width * height];
@@ -110,7 +110,7 @@ public static partial class ObjectArt
         for (int m = 0; m < lumps.Length; m++)
         {
             Lump lump = lumps[m];
-            double cx = lump.X + sway;
+            double cx = lump.X;
             // The crown as a whole is lit from above and a little from the left: its top lumps a tone brighter, its
             // lowest a tone darker, as the owner's tiered tree glows at its top and sinks to blue-green below.
             double stands = -(0.35 * (lump.X - midX) / halfX + 0.94 * (lump.Y - midY) / halfY) * 0.24;
@@ -136,7 +136,7 @@ public static partial class ObjectArt
                     // scalloped, a cauliflower's and not a thistle's; the whole in clumps of two pixels by two, a little
                     // in or out, so no two leaves are cut alike.
                     double reach = 0.94 + Hash.Below(leaf, m, salt + 1, 5) * 0.03;
-                    double edge = reach * (0.90 + 0.12 * (1 - across * across)) + (Hash.Below((x - sway + 64) >> 1, (y + 64) >> 1, salt + 2 + m, 3) - 1) * 0.03;
+                    double edge = reach * (0.90 + 0.12 * (1 - across * across)) + (Hash.Below((x + 64) >> 1, (y + 64) >> 1, salt + 2 + m, 3) - 1) * 0.03;
                     if (r > edge) continue;
 
                     // A rounded mass, lit from the upper left; where the lump stands in the crown moves it all.
@@ -150,7 +150,7 @@ public static partial class ObjectArt
                     // upper left is a tone up and its lower right a tone down, one leaf in four lit all over and one in
                     // six in shade. So a cap of light is several pale leaf shapes with a toothed edge, not one flat
                     // band, and a lump is never smooth (review 1, S9).
-                    int ly = y + 64 + m * 5, row = ly / 3, lx = x - sway + 64 + m * 3 + (row & 1) * 2, u = lx & 3, v = ly % 3;
+                    int ly = y + 64 + m * 5, row = ly / 3, lx = x + 64 + m * 3 + (row & 1) * 2, u = lx & 3, v = ly % 3;
                     int leafy = Hash.Below(lx >> 2, row, salt + 3 + m, 12);
                     int turn = (v == 0 && u is 1 or 2) || (v == 1 && u == 0) ? 1 : (v == 1 && u == 3) || (v == 2 && u is 1 or 2) ? -1 : 0;
                     if (across > 0.74 && r > 0.42 && t >= 2) t--;
@@ -329,11 +329,11 @@ public static partial class ObjectArt
     }
 
     /// <summary>
-    /// A young tree (decision 0078), one of YoungTreeDesigns, in one of SwayFrames: the broad tree small, two tiles
+    /// A young tree (decision 0078), one of YoungTreeDesigns: the broad tree small, two tiles
     /// across, a crown of six lumps a step lighter than its elders' on a thin trunk; two of the designs bushier and
     /// darker, as the owner's second picture has them. It stands and stops feet.
     /// </summary>
-    public static Picture YoungTree(int design, int frame)
+    public static Picture YoungTree(int design)
     {
         design %= YoungTreeDesigns;
         var colour = new PixelCanvas(YoungWidth, YoungHeight);
@@ -347,17 +347,17 @@ public static partial class ObjectArt
         PaintBough(colour, top - 1, under + 4, top - 7, under - 3, 2, Palette.Bark);
         PaintBough(colour, top + 1, under + 3, top + 7, under - 3, 2, Palette.Bark);
         PaintFootGrass(colour, foot - 7, foot + 7, bottom, salt + 7);
-        PaintCrown(colour, lumps, frame - 1, bushy ? Palette.Canopy : Palette.Canopy[1..], salt);
+        PaintCrown(colour, lumps, bushy ? Palette.Canopy : Palette.Canopy[1..], salt);
         return new Picture(colour, foot, YoungHeight + 2) { ShadowWidth = 28, ShadowHeight = 10, ShadowTone = Shade, Dappled = true };
     }
 
     /// <summary>
-    /// A birch, or one turned gold (decision 0078), one of BirchDesigns, in one of SwayFrames: a tall white trunk with
+    /// A birch, or one turned gold (decision 0078), one of BirchDesigns: a tall white trunk with
     /// dark marks, forking near its top, and four or five lumps of leaf that stand apart with the trunk between them. The
     /// golden birch is the same shapes in another ramp, so that a stand that generation turns gold agrees. It stands
     /// and stops feet.
     /// </summary>
-    public static Picture Birch(int design, int frame, bool golden)
+    public static Picture Birch(int design, bool golden)
     {
         design %= BirchDesigns;
         var colour = new PixelCanvas(BirchWidth, BirchHeight);
@@ -400,15 +400,15 @@ public static partial class ObjectArt
             PaintBough(colour, X((int)lump.Y + 9), lump.Y + 9, lump.X, lump.Y + 1, 2, Palette.Birchbark);
         }
         PaintFootGrass(colour, foot - 8, foot + 8, bottom, salt + 7);
-        PaintCrown(colour, lumps, frame - 1, golden ? Palette.Gold : Palette.Canopy[1..], salt, whole: false);
+        PaintCrown(colour, lumps, golden ? Palette.Gold : Palette.Canopy[1..], salt, whole: false);
         return new Picture(colour, foot, BirchHeight + 2) { ShadowWidth = 30, ShadowHeight = 11, ShadowTone = Shade, Dappled = true, Thins = (int)lumps.Max(l => l.Y + l.Ry) + 1 };
     }
 
     /// <summary>
-    /// A meadow's broad tree in leaf, one of LeafTreeDesigns, in one of SwayFrames (decision 0078): four tiles across,
+    /// A meadow's broad tree in leaf, one of LeafTreeDesigns (decision 0078): four tiles across,
     /// a crown of eleven lumps over a trunk that flares and forks. It stands and stops feet.
     /// </summary>
-    public static Picture LeafTree(int design, int frame)
+    public static Picture LeafTree(int design)
     {
         design %= LeafTreeDesigns;
         var colour = new PixelCanvas(BroadWidth, BroadHeight);
@@ -424,7 +424,7 @@ public static partial class ObjectArt
         PaintBough(colour, top + 3, under + 12, top + 19, under - 5, 5, Palette.Bark);
         PaintBough(colour, top + (design % 2 == 0 ? 1 : -1), under + 8, top + (design % 2 == 0 ? 6 : -7), under - 8, 4, Palette.Bark);
         PaintFootGrass(colour, foot - flare / 2 - 10, foot + flare / 2 + 10, bottom, salt + 7);
-        PaintCrown(colour, lumps, frame - 1, Palette.Canopy, salt);
+        PaintCrown(colour, lumps, Palette.Canopy, salt);
         return new Picture(colour, foot, BroadHeight + 2) { ShadowWidth = 62, ShadowHeight = 22, ShadowTone = Shade, Dappled = true, Thins = under + 5 };
     }
 }

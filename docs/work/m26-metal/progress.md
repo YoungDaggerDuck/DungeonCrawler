@@ -164,3 +164,11 @@ I suggest we manage those, then redo character a tad slimmer and smaller"
 With two pictures: a faint strip of top on the far side of rock two tiles thick, out in the black; and the explorer at the lagoon, his feet lower than a fern's foot and yet behind it.
 
 So the order is: these three, then plants that shake and move in the wind, then the character slimmer and smaller (with the torch in hand); the lumps and the gear after that.
+
+### Done of it, 29 December
+
+- Rock two tiles broad is lit from this side alone (0190; `LightTests.TheFarEdgeOfRockTwoTilesBroadStaysDark`, every rock).
+- The pick's stroke (0193), all four ways; the bug to the west was every tool's.
+- What one walks through stands on the bottom row of its tile (0191).
+- Plants that give way and swing back, wind in grass, flowers and trees (0192). A leap in the wind after hours of play was found by its test and is gone.
+- The full run at dd5fd2d (1,109 tests) found ten to mend, all mended: four of the golden worlds (pinned anew at version 260, with letters for ore and lumps), the coast's rock with copper in its seams, the grounds by a wall, what lies in a wall's shade, the console's names; and two that were faults: a lump could stand on the end of a way (they keep off the line of every way now), and a chunk planned plots in its own turn to look for lumps (`Plots.For` asks for them ahead).

@@ -86,9 +86,9 @@ public static partial class Subjects
         return new Picture(whole, originX - Look.TS / 2, originY);
     }
 
-    // The number of the picture of a design of a kind, unmirrored, in its middle frame if it has frames of sway.
+    // The number of the picture of a design of a kind, unmirrored, in its first frame.
     static int PictureOf(ushort kind, int design) =>
-        design % ObjectArt.Designs(kind) * ObjectArt.Mirrors(kind) * ObjectArt.Frames(kind) + (ObjectArt.Sways(kind) ? 1 : 0);
+        design % ObjectArt.Designs(kind) * ObjectArt.Mirrors(kind) * ObjectArt.Frames(kind);
 
     // Our pool as the game makes it (review 4, N6): the pool of the first meadow that has one, in the world as generated,
     // with what grows by it, unlit; the part so wide and high about the pool's north bank (a part named for the bank),

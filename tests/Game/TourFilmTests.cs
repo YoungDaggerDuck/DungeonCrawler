@@ -190,4 +190,56 @@ public static class TourFilmTests
         film.Cut();
         Check.That(film.Pictures > 12, "The caves are walked through.");
     }
+
+    // What grows gives way (decision 0192): through a meadow's flowers and grass, past its bushes, a tree struck with a pick; down a forest path; among the ferns by the warm lagoon; and over the silver meadow. build/shots/plants/film/<scene>/.
+    [GpuTest]
+    public static void AmongThePlants(Renderer2D renderer)
+    {
+        GameSession session = NewGame.Start(1);
+        session.Spawning.Quiet = true;
+        using var film = new Film(renderer, session, false, ["plants", "film"]) { Step = Film.Watched ? Film.Every : 30 };
+        Hands h = film.Hands;
+        World w = h.World;
+        film.Cut();
+        for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, i == 0 ? new ItemStack(Items.CopperPick, 1) : ItemStack.Empty);
+        void At(string scene, string go, int x, int y)
+        {
+            film.Cut();
+            h.LeftStick(0, 0).Say($"/go {go}").For(1);
+            h.Player.StandAt((x + 0.5) * TS, (y + 0.5) * TS);
+            h.Hold(Items.CopperPick).RestPointer();
+            h.For(11);
+            film.Scene(scene);
+            h.For(0.8);
+        }
+        void Go(params (int X, int Y)[] by)
+        {
+            foreach ((int x, int y) in by)
+            {
+                (int X, int Y) to = Enumerable.Range(0, 121).Select(k => (X: x + k % 11 - 5, Y: y + k / 11 - 5)).Where(t => Free(w, t.X, t.Y)).MinBy(t => (t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y));
+                if (Hands.WayTo(w, TileOf(h), (wx, wy) => (wx, wy) == to) is { } way) h.Follow(way, secondsATile: 5);
+            }
+        }
+
+        At("01-a-meadow", "meadow", 237, -97);
+        Go((230, -98), (229, -98), (229, -100), (228, -100), (230, -100), (232, -102), (233, -103), (234, -103), (233, -104), (232, -104), (232, -107), (234, -107), (232, -106));
+        h.For(1.2);
+        Go((230, -104));
+        h.PointAtTile(231, -104).For(0.2).Button().For(1.0).Button(false).RestPointer();
+        h.For(2.5);
+
+        At("02-a-forest-path", "forest", 139, -156);
+        Go((149, -156), (149, -153), (150, -153), (153, -153), (157, -153), (157, -155), (153, -156));
+        h.For(2);
+
+        At("03-by-the-warm-lagoon", "warmwater", -22, -307);
+        Go((-18, -307), (-14, -307), (-12, -306), (-10, -306), (-13, -305), (-14, -307), (-19, -306));
+        h.For(1.6);
+
+        At("04-the-silver-meadow", "silverlea", 167, 113);
+        Go((170, 111), (172, 109), (171, 107), (166, 106), (163, 106), (160, 105), (157, 104), (155, 106));
+        h.For(2);
+        film.Cut();
+        Check.That(film.Pictures > 12 && h.Playing.Rustling.Moving >= 0, "What grows is walked through.");
+    }
 }

@@ -224,6 +224,44 @@ public static class LightTests
         Check.That(band.R >= front.R - 2, $"The band of top over a front is lit as the front is, or more ({band} and {front}).");
     }
 
+    // The owner, 28 December 2026: "sometimes you can see tops of walls behind the current wall? Even when you shouldn't be able to see that room?" Rock two tiles broad has a room on either side, and a torch in one of them. Its top is lit from this
+    // side as far as its middle and no farther: a line of light along its far edge gave away where the other room is.
+    [GpuTest]
+    public static void TheFarEdgeOfRockTwoTilesBroadStaysDark(Renderer2D renderer)
+    {
+        const int s = 1, across = 9, down = 9;
+        var view = new View(across * TS * s, (down * TS + Look.TopRise) * s, s, 0, -Look.TopRise * s);
+        ushort[] rocks = [Tiles.StoneWall, Tiles.EarthWall, Tiles.MossrockWall, Tiles.RimstoneWall, Tiles.BasaltWall, Tiles.SlateWall, Tiles.DeeprockWall, Tiles.SandstoneWall, Tiles.WhiteMarbleWall, Tiles.RoseMarbleWall, Tiles.SaltstoneWall];
+        foreach (ushort rock in rocks)
+        {
+            // A room at the bottom with a torch in its middle, a wall over it on the rows 3 and 4, and a room nobody can see above that.
+            World world = new TextMap([.. Enumerable.Range(0, down).Select(y => y is 0 or 3 or 4 or down - 1 ? new string('#', across) : "#" + new string(',', across - 2) + "#")]).ToWorld();
+            for (int y = 0; y < down; y++)
+                for (int x = 0; x < across; x++)
+                    if (world.IsWall(x, y)) world.SetTile(TileLayer.Wall, x, y, rock);
+            world.SetTile(TileLayer.Object, 4, 6, Tiles.Torch);
+            using var lit = new WorldRenderer(world, renderer, new ArtLibrary());
+            using var bright = new WorldRenderer(world, renderer, new ArtLibrary()) { Lit = false };
+            PixelCanvas shown = Render(renderer, lit, view), full = Render(renderer, bright, view);
+            double Share(int from, int to) // the light on a stretch of rows over the wall's foot, as a share of what they are in full light
+            {
+                double has = 0, of = 0;
+                for (int up = from; up < to; up++)
+                    for (int x = 2 * TS; x < 7 * TS; x++)
+                    {
+                        Rgba a = shown.GetPixel(x, view.TileY(5) - 1 - up), f = full.GetPixel(x, view.TileY(5) - 1 - up);
+                        has += a.R + a.G + a.B;
+                        of += f.R + f.G + f.B;
+                    }
+                return has / Math.Max(1, of);
+            }
+            string name = Tiles.Of(rock).Name;
+            double front = Share(4, 14), over = Share(19, 23), far = Share(2 * TS + 2, 2 * TS + Look.TopRise);
+            Check.That(front > 0.35 && over > 0.35, $"The front of {name} and the top over it are lit ({front:0.00} and {over:0.00} of full light).");
+            Check.That(far < 0.03, $"The far edge of its top, toward the room nobody can see, is dark ({far:0.000} of full light).");
+        }
+    }
+
     [GpuTest]
     public static void ATorchLightsARoomAndTheFloorBehindAWallStaysDark(Renderer2D renderer)
     {

@@ -47,6 +47,9 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// <summary>How far north of its tile's south edge a thing's base line is, in art pixels: a door swung back against a wall.</summary>
     public int Back { get; init; }
 
+    /// <summary>How it bends in the wind and as somebody walks through it, or null for what stands still (decision 0192).</summary>
+    public Pliant? Ply { get; init; }
+
     /// <summary>
     /// Where down its tile it takes its light from: its middle, or over 1 for a thing that is seen as a wall's face is and is lit,
     /// as one is, by the floor at its foot (decision 0117).

@@ -5,6 +5,7 @@
 // (decision 0138); they carry a flame held up, hold up what they are given, and sit, in a spring or on a cushion; and as ravens they are Scene.Player.Ravens.cs's. Nothing here
 // decides anything. Scene.cs is the hub.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game.Art;
@@ -26,9 +27,9 @@ public sealed partial class Scene
     /// <summary>
     /// What the player is seen doing so many seconds after they last used what they hold: a place of a swing, a hand held out, a bow
     /// drawn, or nothing, their hands empty. A swing is quick at first and slows as it comes down, and with the button held the next begins
-    /// where a tool's own time says.
+    /// where a tool's own time says. A pick goes as a pick does (PickAt); `goesOn` says that the button is held.
     /// </summary>
-    public static FigurePose? UseOf(Player player, double since)
+    public static FigurePose? UseOf(Player player, double since, bool goesOn)
     {
         ItemKind held = player.Held.IsEmpty ? Items.Of(Items.None) : Items.Of(player.Held.Item);
         // Held over a fire, for as long as it takes.
@@ -39,10 +40,36 @@ public sealed partial class Scene
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
         double lasts = Math.Min(SwingLasts, held.Swing);
+        if (IsPick(held)) return PickAt(player.Heading, since / lasts, goesOn) is >= 0 and var at ? FigurePose.Blow + at : null;
         if (since >= lasts) return null;
         double left = 1 - since / lasts;
         return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
     }
+
+    static bool IsPick(ItemKind held) => held.Blow == "pick";
+
+    // A pick's stroke, as shares of the time from one to the next. What it strikes is struck as the stroke begins, so it is down at once: from over the shoulder, faster and faster, in a few frames. There it stays a moment, comes off the rock by a little, and is
+    // lifted again, so that while one digs it goes up and down and never leaps from the end of a stroke to the beginning of the next. Struck once, it is put away from there. (Until 28 December 2026 it went once round from behind to in front, and to the west it
+    // was turned the wrong way about: the owner, "something with the pickaxe swing animation looks off?")
+    const double PickFalls = 0.17, PickStays = 0.36, PickLifted = 0.94, PickPutAway = 0.66;
+
+    /// <summary>At which place of a swing a pick is, so much of its time after it struck, whoever swings it facing a way; -1 once it is put away.</summary>
+    static int PickAt(Heading heading, double share, bool goesOn)
+    {
+        // Where it is lifted to, and where it lands: before the one who strikes, whichever way that is (FigureArt.Way).
+        (int raised, int lands) = heading is Heading.East or Heading.West ? (2, 7) : (1, 6);
+        if (share < PickFalls) return raised + (int)Math.Round((lands - raised) * Math.Pow(share / PickFalls, 1.6));
+        if (share < PickStays) return lands;
+        if (!goesOn) return share < PickPutAway ? lands - 1 : -1;
+        double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
+        return lands - 1 + (int)Math.Round((raised - lands + 1) * (up * up * (3 - 2 * up)));
+    }
+
+    // How much farther down the screen a pick counts as standing that is swung toward us, in art pixels: past the foot of the block it strikes.
+    const double PickComesOver = 30;
+
+    /// <summary>Whether a pick bites just now: the one who strikes leans a pixel into it.</summary>
+    static bool Bites(double share) => share is >= 0.12 and < PickStays;
 
     // A heading's facing, and whether it is the side seen from the west: a creature's picture is mirrored for that; the player has four sides of their own.
     static (Facing Facing, bool Mirrored) FacingOf(Heading heading) => heading switch
@@ -70,6 +97,7 @@ public sealed partial class Scene
     void AddPlayer(GameSession session, double between)
     {
         Player player = session.Player;
+        int first = Movers.Count;
         if (AsRavens(player, between))
         {
             ShakeOffPlayer(session, LookOf(player), seen: true);
@@ -82,7 +110,7 @@ public sealed partial class Scene
         // over it (Player.Stride). Pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
         int step = player.Striding ? (other ? 4 : 0) + Math.Min(3, (int)(player.Stride * 4)) : -1;
         double since = player.SinceUse + between * GameSession.Tick;
-        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since);
+        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld);
         FigureLook look = LookOf(player);
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
         bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
@@ -165,16 +193,29 @@ public sealed partial class Scene
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);
-        double front = holder != null ? y + 0.4 : y;
+        // A pick that comes down before one's feet is seen over what it strikes, which stands farther down the screen than they do.
+        bool pick = IsPick(Items.Of(item));
+        double front = (holder != null ? y + 0.4 : y) + (pick && player.Heading == Heading.South ? PickComesOver : 0);
         Movers.Add(new Mover
         {
             Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX, Y = y, H = h - handY + up - sunk,
             Depth = beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         });
         // Their fingers, closed round it.
-        if (beyond || art.Fist(look, player.Heading, pose, legs, up) is not { } fist) return;
-        PixelCanvas fingers = holder != null ? art.Tinted(fist.Colour, slime, 0.32) : fist.Colour;
-        Movers.Add(new Mover { Picture = flash ? art.Flash(fingers) : fingers, Glow = flash ? art.Flash(fingers) : null, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 });
+        if (!beyond && art.Fist(look, player.Heading, pose, legs, up) is { } fist) AddFingers(fist);
+        if (pick && Bites(since / Math.Min(SwingLasts, Items.Of(item).Swing)))
+            foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..])
+            {
+                part.X += player.Heading == Heading.East ? 1 : player.Heading == Heading.West ? -1 : 0;
+                part.H += player.Heading == Heading.North ? 1 : player.Heading == Heading.South ? -1 : 0;
+            }
+        return;
+
+        void AddFingers(Picture fist)
+        {
+            PixelCanvas fingers = holder != null ? art.Tinted(fist.Colour, slime, 0.32) : fist.Colour;
+            Movers.Add(new Mover { Picture = flash ? art.Flash(fingers) : fingers, Glow = flash ? art.Flash(fingers) : null, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 });
+        }
 
         void Put(Picture picture, double x, double at) => Movers.Add(new Mover { Picture = picture.Colour, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = at, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });
     }

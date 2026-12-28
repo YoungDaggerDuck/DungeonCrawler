@@ -258,7 +258,7 @@ public sealed partial class ArtLibrary
     {
         if (!tools.TryGetValue((item, way, mirrored), out PixelCanvas? picture))
         {
-            picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, way) is { } plain ? Sprites.Mirrored(plain) : null;
+            picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, (3 * ToolArt.Ways / 2 - way) % ToolArt.Ways) is { } plain ? Sprites.Mirrored(plain) : null;
             tools[(item, way, mirrored)] = picture;
             Painted++;
         }
@@ -713,7 +713,7 @@ public sealed partial class ArtLibrary
     /// The dappled shade under a tree (decision 0085): so wide and high, in a deep green at two strengths with a
     /// checked edge between them, its outline lumpy as a crown's is, and one cell in six of it a hole where the sun
     /// comes through. `stir` is which of its stirrings it is: the holes of one differ from another's, so that drawn by
-    /// the crown's sway the shade stirs as the crown does.
+    /// how far the wind has the crown the shade stirs as the crown does.
     /// </summary>
     public PixelCanvas Shade(int width, int height, int stir)
     {
