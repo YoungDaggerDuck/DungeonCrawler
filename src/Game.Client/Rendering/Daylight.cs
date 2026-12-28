@@ -120,7 +120,7 @@ public static class Daylight
     /// The light of the two places where the lands of the island meet (decisions 0175 and 0176; tools/mockups/borderland2.py): each has a dim sky of its own, the silver meadow a blue one, as of the moon, the warm lagoon a cooler and darker one. It is still, and lies over all of the place alike, a little
     /// less at its edge; everything bright there is a lamp of the place's own.
     /// </summary>
-    static readonly (float R, float G, float B) Silver = (0.44f, 0.48f, 0.60f), Lagoon = (0.42f, 0.43f, 0.50f);
+    static readonly (float R, float G, float B) Silver = (0.28f, 0.34f, 0.48f), Lagoon = (0.42f, 0.43f, 0.50f);
 
     /// <summary>The light at a tile of either, so deep in as At's.</summary>
     public static (float R, float G, float B) OnBorder(double depth, bool lagoon)

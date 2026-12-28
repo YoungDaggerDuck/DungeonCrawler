@@ -17,7 +17,7 @@ public sealed class SpringArt
     // How many pixels the water falls in a loop, how high the front of a block is, and how much room there is round it for what is thrown up.
     const int Run = 48, Tall = Look.TS, Pad = 14;
 
-    static readonly Rgba[] tones = [.. new[] { "#143a48", "#1f5768", "#357f90", "#55a5ae", "#84c9c8", "#b6e4dc", "#e2f6ee", "#ffffff" }.Select(Rgba.Hex)];
+    static readonly Rgba[] tones = [.. new[] { "#123e50", "#1c5c71", "#30889e", "#50aebd", "#81dde2", "#b2f7f4", "#d3ffff", "#ecffff" }.Select(Rgba.Hex)];
 
     readonly Dictionary<(int Many, int Look), (PixelCanvas[] Falls, PixelCanvas[] Foams, int Made)> made = [];
     readonly Dictionary<(int, int), PixelCanvas> puddles = [];

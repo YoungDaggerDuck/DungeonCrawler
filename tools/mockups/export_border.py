@@ -38,6 +38,14 @@ def fallen(seed):
     return s
 
 
+def alight(s):
+    """
+    What burns of it as the owner saw it and approved it, in the tree's own light: that lifted its leaves above their own tones, toward yellow. Light in the game only ever takes away, so they are painted so.
+    """
+    if s is None: return None
+    r, g, b = (s.rgb[..., k] for k in range(3)); hot = s.on & (r > b + 40) & (r > 96); s.rgb[hot] = np.minimum(s.rgb[hot] * np.array([1.10, 1.26, 1.14], F), 255); return s
+
+
 def rosette(big, seed):
     """The leaves of the flower alone, as they are once it is picked: low, silver, open to the middle, with the end of its stalk in it."""
     g = SB.Silver(48, 46, 14)
@@ -71,8 +79,8 @@ def isles():
 
 
 def main():
-    looks = ((1.0, 0.3, 0.74, 0), (1.0, 0.6, 0.64, 1), (0.55, 0.2, 0.70, 2), (0.80, 0.4, 0.58, 4), (1.0, 0.8, 0.70, 3), (0.0, 0.4, 0.68, 3)); warm = [SB.emberheart(*q) for q in looks]; cold = [SB.emberheart(*q, heart=SB.MOON, petal=SB.PALE) for q in looks]; trees = [B.ember_tree(k) for k in range(3)]; bare, mossy = stones()
-    lists = (("Trees", trees, "The ember tree, and what of it shines."), ("Fallen", [fallen(k) for k in range(3)], "What has fallen from it."), ("Warm", [(q, q.shine) for q in warm], "The low flower with an ember in it: open, half open, and one shut."),
+    looks = ((1.0, 0.3, 0.74, 0), (1.0, 0.6, 0.64, 1), (0.55, 0.2, 0.70, 2), (0.80, 0.4, 0.58, 4), (1.0, 0.8, 0.70, 3), (0.0, 0.4, 0.68, 3)); warm = [SB.emberheart(*q) for q in looks]; cold = [SB.emberheart(*q, heart=SB.MOON, petal=SB.PALE) for q in looks]; trees = [tuple(alight(q) for q in B.ember_tree(k)) for k in range(3)]; bare, mossy = stones()
+    lists = (("Trees", trees, "The ember tree, and what of it shines."), ("Fallen", [alight(fallen(k)) for k in range(3)], "What has fallen from it."), ("Warm", [(q, q.shine) for q in warm], "The low flower with an ember in it: open, half open, and one shut."),
              ("Cold", [(q, q.shine) for q in cold], "The same with a cold light in it."), ("Leaves", [rosette(b, k) for (b, k) in ((0.70, 0), (0.62, 1), (0.74, 2))], "Its leaves once it is picked."), ("Bare", [fewer(q) for q in bare], "Black boulders."), ("Mossy", [fewer(q) for q in mossy], "The same with moss over them."),
              ("BareSunk", [fewer(sunk(q)) for q in bare], "And with their foot in the water."), ("MossySunk", [fewer(sunk(q)) for q in mossy], "With moss over them, and their foot in the water."), ("Isles", [fewer(q) for q in isles()], "The great stone of an island, over two tiles, a smaller one against it."))
     out = [HEAD, "", "namespace Game.Art;", "", "static class BorderDrawings", "{"]

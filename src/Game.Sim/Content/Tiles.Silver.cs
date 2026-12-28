@@ -23,7 +23,7 @@ public static partial class Tiles
         new() { Id = EmberTree, Name = "ember-tree", Title = "Ember tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Light = new LightKind(9.5, new Rgba(255, 138, 66), Flicker: 0.03) },
         new() { Id = EmberTreeSide, Name = "ember-tree-side", Title = "Ember tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Unseen = true },
         new() { Id = Emberheart, Name = "emberheart", Title = "Emberheart", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "emberheart", Leaves = "cut-emberheart", Light = new LightKind(2.6, new Rgba(128, 79, 41)) },
-        new() { Id = Moonheart, Name = "moonheart", Title = "Moonheart", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "moonheart", Leaves = "cut-moonheart", Light = new LightKind(3.2, new Rgba(60, 77, 107)) },
+        new() { Id = Moonheart, Name = "moonheart", Title = "Moonheart", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "moonheart", Leaves = "cut-moonheart", Light = new LightKind(3.0, new Rgba(72, 93, 129)) },
         new() { Id = CutEmberheart, Name = "cut-emberheart", Title = "Emberheart leaves", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = CutMoonheart, Name = "cut-moonheart", Title = "Moonheart leaves", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // The meadows' trees, ferns and bushes with ash on their leaves: each is felled, or cut, as its green one is.

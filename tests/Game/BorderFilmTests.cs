@@ -132,26 +132,37 @@ public static class BorderFilmTests
         Idle(h);
         h.For(1.8);
 
-        // At home: a wall of stone, and the spring in it.
+        // At home: a small room of stone and boards with two springs in its wall already. A third is set beside them, and the fall is so much broader; and a flower of the silver meadow is set down by it, which shines there as it did where it grew.
         film.Cut();
         h.Say("/go start").For(1);
         (int sx, int sy) = TileOf(h);
-        for (int y = sy - 4; y <= sy + 3; y++)
-            for (int x = sx - 5; x <= sx + 5; x++)
+        for (int y = sy - 5; y <= sy + 3; y++)
+            for (int x = sx - 6; x <= sx + 6; x++)
             {
+                bool wall = y <= sy - 2 && y > sy - 5 || Math.Abs(x - sx) == 5 && y < sy + 3;
                 w.SetTile(TileLayer.Object, x, y, Tiles.None);
-                w.SetTile(TileLayer.Wall, x, y, y <= sy - 2 && Math.Abs(x - sx) <= 3 && !(x == sx + 1 && y == sy - 2) ? Tiles.CastleWall : Tiles.None);
+                w.SetTile(TileLayer.Wall, x, y, wall && Math.Abs(x - sx) <= 5 ? Tiles.CastleWall : Tiles.None);
+                if (y >= sy - 1 && Math.Abs(x - sx) < 5) w.SetTile(TileLayer.Floor, x, y, Tiles.OakFloor);
             }
-        w.SetTile(TileLayer.Object, sx - 3, sy - 1, Tiles.Torch);
+        foreach (int x in new[] { sx - 1, sx }) w.SetTile(TileLayer.Wall, x, sy - 2, Tiles.SpringWall);
+        w.SetTile(TileLayer.Wall, sx + 1, sy - 2, Tiles.None);
+        foreach (int x in new[] { sx - 4, sx + 4 }) w.SetTile(TileLayer.Object, x, sy - 1, Tiles.Torch);
+        w.SetTile(TileLayer.Object, sx - 3, sy - 1, Tiles.Emberheart);
+        w.SetTile(TileLayer.Object, sx + 3, sy + 2, Tiles.Fern);
+        w.SetTile(TileLayer.Object, sx - 4, sy + 2, Tiles.Fern);
         for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
         h.Player.Bag.Put(0, new ItemStack(Items.SpringStone, 1));
-        h.For(11).Hold(Items.SpringStone);
+        h.Player.Bag.Put(1, new ItemStack(Items.Moonheart, 1));
+        h.Say($"/go {sx + 1} {sy}").For(11).Hold(Items.SpringStone);
         film.Scene("06-at-home");
-        h.For(0.8).PointAtTile(sx + 1, sy - 2).For(0.4).Click();
+        h.For(1.0).PointAtTile(sx + 1, sy - 2).For(0.4).Click();
         Idle(h);
         Check.That(h.Until(() => w.GetTile(TileLayer.Wall, sx + 1, sy - 2) == Tiles.SpringWall, 2), "The spring is set into the wall.");
-        h.For(4);
-        Check.That(h.Playing.Scene.Falls.Count == 1, "And water runs out of it.");
+        h.For(1.6).Hold(Items.Moonheart).PointAtTile(sx + 3, sy - 1).For(0.4).Click();
+        Idle(h);
+        Check.That(h.Until(() => w.GetTile(TileLayer.Object, sx + 3, sy - 1) == Tiles.Moonheart, 2), "And the flower set down.");
+        h.For(3.4);
+        Check.That(h.Playing.Scene.Falls.Count == 1, "And water runs out of it, in one fall with the others.");
     }
 
     // The springs of a lagoon, west to east.

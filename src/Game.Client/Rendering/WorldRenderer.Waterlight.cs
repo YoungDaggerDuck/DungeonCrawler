@@ -8,7 +8,7 @@ namespace Game.Rendering;
 public sealed partial class WorldRenderer
 {
     // How far each reaches, in tiles, in what colour, and how brightly; a fall reaches the farther the more springs run together into it.
-    const double WaterReach = 5.5, WaterStrength = 0.44, FallReach = 2.2, FallMore = 0.5, FallStrength = 0.5;
+    const double WaterReach = 6.0, WaterStrength = 0.62, FallReach = 2.2, FallMore = 0.5, FallStrength = 0.5;
     static readonly Rgba waterColour = new(97, 184, 194), fallColour = new(184, 240, 250);
 
     readonly Dictionary<(int X, int Y), LightStamp> waterStamps = [];
