@@ -104,22 +104,58 @@ class Ore(O.Cave):
             else: self.nest_(pick(self.D1, 6), int(X + 1.5 + 4 * q(7)), int(Y - 6 + 5 * q(8)), self.up); self.stamp(["34", "21"], int(X + 1 + 12 * q(9)), Y + 5, self.up); self.stamp(["342", ".21"], int(X + 1 + 11 * q(10)), Y - 7, self.up)
         M = self.M; mid = ~M & self.wall & ((sh(M, 1, 0) & sh(M, -1, 0)) | (sh(M, 0, 1) & sh(M, 0, -1)) | (sh(M, 1, 1) & sh(M, -1, -1)) | (sh(M, -1, 1) & sh(M, 1, -1))); self.K[mid] = 0.46; self.done(1.26, 0.66, True)
 
+    # 2, as the owner had it changed (17:39: "we need to better be able to differentiate top vs side of wall with ores visually. Think lighting, angle, etc."): on top it lies flat and bright, in front it is taller and a step darker; the rock of the top is lighter, of the front darker; nothing lies over the brim; the green runs down the front alone
+    TOPS=[[".4443.","345443",".3332."],["..443.","345433",".332.."],[".443.","34543",".333."],["443.","3543"],[".443","3532"],["443","33."],[".43","342"],["43"],["4"]]
+    lit_top, lit_front, rock_top, rock_front = 0.98, 1.03, 1.20, 0.88                                  # how light the metal is on top and in front, and the rock itself
+    def front(self, x, y, sizes=(2.55,2.15,1.8,1.45,1.15)):
+        """On the front: seen from before. It stands as high as it is broad, light lies along its upper edge alone, and it is dark below, where its own shadow falls on the rock."""
+        X,Y=x*16,y*16; way,near=self.way,self.near; have=[]; ok=np.zeros_like(self.wall); ok[Y+3:Y+12,X+2:X+14]=True; ok&=self.face&self.own_; J=np.argwhere(ok&self.joint)
+        if not len(J): J=np.argwhere(ok)
+        s=near[J[:,0],J[:,1]]+0.45*H(J[:,1].astype(F),J[:,0].astype(F),5661); k0=0; order=[tuple(J[k]) for k in np.argsort(-s)]; rest=np.argwhere(ok&~self.joint); r_=H(rest[:,1].astype(F),rest[:,0].astype(F),5671); order+=[None]+[tuple(rest[k]) for k in np.argsort(-r_)]; few=False
+        for p in order:
+            if p is None: few=True; continue
+            b,a=p
+            if k0>=(3 if few else len(sizes)): break
+            r=sizes[k0] if not few else max(1.45,sizes[k0])
+            if any(np.hypot(a-c,b-d)<r+e+1.4 for (c,d,e) in have): continue
+            have.append((a,b,r)); k0+=1; an=float(way[b,a]); u,v=self.X-a,self.Y-b; p_,w_=u*np.cos(an)+v*np.sin(an),-u*np.sin(an)+v*np.cos(an); d=np.sqrt((p_/1.22)**2+(w_/0.88)**2)+self.rag if self.metal!="tin" else np.maximum(np.abs(p_)/1.05,np.abs(w_)/0.86)+0.3*self.rag; M=(d<r)&self.face&self.own_&(np.mod(self.yy,16)>1)&~self.M
+            n,w,s_,e_=self.shade(M); g=(u*0.55+v*0.84)/r; T=np.where(g<0.22,3,2); T=np.where(M&~sh(M,0,-1)&(g>0.5),1,T); T=np.where(n&w,1,np.where(n,2,T)); hot=M&~n&(np.abs(u+0.34*r)<0.62)&(np.abs(v+0.18*r)<0.62); T=np.where(hot,5 if r>1.5 else 4,T); T=np.where(M&~n&~hot&(u<0.1*r)&(np.abs(v+0.18*r)<0.62),4,T); self.T[M]=T[M]; self.M|=M
+            above=self.face&(sh(M,0,-1)|sh(M,-1,0))&~M; self.K[above]=np.minimum(self.K[above],0.58); low=self.face&(sh(M,0,1)|sh(M,1,0))&~M&~self.foot&~self.joint&~above; self.K[low]=np.maximum(self.K[low],1.20)
+            if hot.any() and r>1.5: b1,a1=np.argwhere(hot)[0]; self.stars.append((a1,b1))
+            if self.metal=="copper" and self.q(a,b,71)<(0.55 if r>1.5 else 0.0):                              # and from some of them a tear of green, one, down the front
+                low_=np.argwhere(M); m=low_[:,0].max(); c=low_[low_[:,0]==m,1]; self.drops.append((int(c[len(c)//2]),m+1,2+int(3*self.q(a,b,72))))
+    def over(self, x, y, fc):
+        """On the top: seen from above. It lies flat and broad, all of its upper side in the light, and of its south side one sees a line."""
+        X,Y=x*16,y*16; q=lambda k:self.q(x,y,40+k); have=[]; spots=((4.4+2.6*q(1),-4.4),(11.6+1.6*q(2),-3.4-1.6*q(3)),(8.6+2*q(4),-5.8),(1.9+1.2*q(5),-2.9)) if fc else ((4.0+2*q(1),-4.2+q(5)),(11.2+1.6*q(2),-2.4+1.4*q(3)),(6.4+2.4*q(4),1.8+q(6)),(12.4,4.6),(2.6,4.8),(8.6,-6.0)); kinds=(0,3,5,7) if fc else (0,2,1,5,5,7)
+        if q(7)<0.5: spots=[(16-a,b) for a,b in spots]
+        for k,((a,b),n) in enumerate(zip(spots,kinds)):
+            art=self.TOPS[min(8,n+int(q(20+k)*2.99))]; w,h_=len(art[0]),len(art); u,v=int(round(X+a-w/2)),int(round(Y+b-h_/2)); u=min(max(u,X+1),X+15-w); J=[(du,dv) for du in (0,1,-1,2,-2) for dv in (0,1,-1)]
+            for (du,dv) in J:                                                # (where it covers a joint of the top, if there is one near)
+                if self.joint[v+dv:v+dv+h_,u+du:u+du+w].any() and self.up[v+dv+h_,u+du:u+du+w].all() and not self.brim[v+dv:v+dv+h_,u+du:u+du+w].any(): u,v=u+du,v+dv; break
+            for j,row in enumerate(art):
+                for i,ch in enumerate(row):
+                    if ch!="." and self.up[v+j,u+i] and not self.brim[v+j,u+i]: self.M[v+j,u+i]=True; self.T[v+j,u+i]=int(ch); self.lift[v+j,u+i]=True
+            for j,row in enumerate(art):                                      # sunk in the top: the far rim of its hollow dark behind it, the near one lit
+                for i,ch in enumerate(row):
+                    if ch==".": continue
+                    if self.up[v+j-1,u+i] and not self.M[v+j-1,u+i]: self.K[v+j-1,u+i]=0.56
+                    if self.up[v+j+1,u+i] and not self.M[v+j+1,u+i] and not self.brim[v+j+1,u+i]: self.K[v+j+1,u+i]=max(self.K[v+j+1,u+i],1.22)
+            if w>3: self.stars.append((u+1,v))
     def two(self):
-        self.begun(); way = self.lie(); near = self.near; rag = 0.42 * (field(self.X, self.Y, 1.8, 5610) - 0.5)
-        for (x, y) in self.tiles_():
-            fc = self.faced(x, y); X, Y = x * 16, y * 16; have = []
-            for (surf, y0, y1, sizes, tall, salt) in (((self.face, Y + 1, Y + 13, (2.35, 1.95, 1.6, 1.3, 1.1, 0.9), 1.0, 60), (self.up, Y - 6, Y - 1, (1.8, 1.4, 1.1), 1.30, 80)) if fc else ((self.up, Y - 7, Y + 7, (2.2, 1.9, 1.6, 1.3, 1.1, 0.9), 1.15, 100),)):
-                ok = np.zeros_like(self.wall); ok[y0:y1, X + 2:X + 14] = True; ok &= surf & self.own_ & ~self.brim; J = np.argwhere(ok & self.joint & (self.sees > 0.3))
-                if not len(J): continue
-                s = near[J[:, 0], J[:, 1]] + 0.45 * H(J[:, 1].astype(F), J[:, 0].astype(F), 5601 + salt); k0 = 0
-                for k in np.argsort(-s):
-                    b, a = J[k]
-                    if k0 >= len(sizes): break
-                    r = sizes[k0]
-                    if any(np.hypot(a - c, (b - d) * tall) < r + e + 1.4 for (c, d, e) in have): continue
-                    have.append((a, b, r)); k0 += 1; an = float(way[b, a]); u, v = self.X - a, (self.Y - b) * tall; p_, w_ = u * np.cos(an) + v * np.sin(an), -u * np.sin(an) + v * np.cos(an); d = np.sqrt((p_ / 1.28) ** 2 + (w_ / 0.84) ** 2) + rag if self.metal != "tin" else np.maximum(np.abs(p_) / 1.08, np.abs(w_) / 0.84) + 0.3 * rag; M = (d < r) & surf & self.own_ & ~self.brim & ~self.M; g = (u * 0.62 + v * 0.78) / r; T = np.where(g < -0.25, 4, np.where(g < 0.45, 3, 2)); ring = (d < r + 1.0) & ~M & surf & ~self.brim & ~self.foot; self.K[ring & ~self.joint & (g < 0.35)] = 0.62; self.T[M] = T[M]; self.M |= M
-                    hot = M & (np.abs(u + 0.30 * r) < 0.6) & (np.abs(v + 0.30 * r) < 0.6); self.T[hot] = 5 if r > 1.3 else 4
-        n, w, s, e = self.shade(self.M); self.T = np.where(n & w, 2, self.T); self.done(1.22, 0.70)
+        self.begun(); self.way=self.lie(); self.rag=0.42*(field(self.X,self.Y,1.8,5610)-0.5); self.stars=[]; self.drops=[]; self.lift=np.zeros_like(self.wall)
+        for (x,y) in self.tiles_():
+            fc=self.faced(x,y); self.over(x,y,fc)
+            if fc: self.front(x,y)
+        self.put_down()
+    def put_down(self):
+        img,M,f=self.img,self.M,self.fade; soft=np.clip(cv2.distanceTransform(np.pad(self.own_|~self.wall,1,constant_values=True).astype(np.uint8),cv2.DIST_L1,3)[1:-1,1:-1]/5.0,0,1)*self.own_; rk=np.where(self.up&~self.brim,self.rock_top,np.where(self.brim,self.rock_top*1.10,self.rock_front)); rk=1+(rk-1)*np.round(soft*3)/3; img[:]=np.where((self.wall&~M)[...,None],np.minimum(255,img*(self.K*rk)[...,None]),img); c=RAMP[self.metal][np.clip(np.round(self.T),0,6).astype(int)]; k=np.where(self.face,0.88*self.lit_front,1.12*self.lit_top)*f; tint=np.stack([k,k*(0.92+0.08*f),k*(0.88+0.12*f)],2); img[M]=np.minimum(255,c*tint)[M]
+        if self.metal=="copper": self.tears()
+    def tears(self):
+        """The green is on the front alone: water takes it down."""
+        ring=(cv2.dilate((self.M&self.face).astype(np.uint8),np.ones((3,3),np.uint8))>0)&~self.M&self.face&~self.foot; G=ring&(self.joint|(self.K<0.9))&(field(self.X,self.Y,2.6,5901)>0.60); self.img[G]=PATINA[1]*0.9
+        for (a,b,n) in self.drops:
+            for j in range(n):
+                if self.face[b+j,a] and not self.M[b+j,a] and not self.foot[b+j,a]: z=0.72-0.13*j; self.img[b+j,a]=self.img[b+j,a]*(1-z)+PATINA[3 if j<2 else 2]*z*0.92
 
     def three(self, share=0.70):
         self.begun(); f = field(self.X, self.Y, 5.5, 5501); near = self.near; row = np.mod(self.yy, 16); mine = self.own_ & ~self.brim & (~self.face | (row < 12)); M = self.joint & mine & (f + 0.9 * (near - 0.40) > 1 - share); knot = (near + 0.24 * (field(self.X, self.Y, 2.0, 5504) - 0.5) > np.where(self.face, 0.54, 0.58)) & mine & (f > 0.30); M = self.tidy(M | knot, 5)
@@ -160,11 +196,28 @@ class Ore(O.Cave):
         way = number(own, 5); a = (number(own, 6) - 0.5) * 1.4; line = u * (0.7 + 0.3 * a) + v * (0.7 - 0.3 * a) + (number(own, 8) - 0.5) * 1.6; T = np.where(way < 0.60, 3.0, np.where(way < 0.80, 4.0, 2.0)); T = np.where(line < -0.9, T + 1, np.where(line > 1.6, T - 1, T)); self.T[metal] = np.clip(T, 1, 5)[metal]; self.M |= metal; self.free &= ~crack; self.done(1.20, 1.0)
 
 
+def twinkle(c,v,t,share=0.74,every=5.0,still=False):
+    """A small white star on a nugget here and there, as on the marble: each at a moment of its own, it grows and goes, and most of the time it is not there."""
+    for k,(a,b) in enumerate(c.stars):
+        h=lambda n: float(H(np.float32(a),np.float32(b),6000+n))
+        if h(1)>share: continue
+        full=1+(h(2)<0.5); z=(t/every*(1+(h(3)<0.4))+h(4))%1.0
+        arm=(full if h(5)<0.34 else -1) if still else (min(full,int(np.floor((full+1)*np.sin(np.pi*z/0.42)-0.01))) if z<0.42 else -1)
+        X,Y=a-v.x0,b-v.y0
+        if arm<0 or not (3<X<v.W-3 and 3<Y<v.H-3): continue
+        L_=float(np.clip(v.light[Y,X].mean()*1.25,0.25,1.0))*float(c.fade[b,a])
+        if L_<0.42: continue
+        for du in range(-arm,arm+1):
+            for dv in range(-arm,arm+1):
+                if du and dv: continue
+                w=1.0 if abs(du)+abs(dv)<2 else 0.55; v.out[Y+dv,X+du]=v.out[Y+dv,X+du]*(1-w)+np.array([255,252,244],F)*L_*w
+
+
 WAYS = [("1   small nubs, close together", "one"), ("2   nuggets wedged between the stones", "two"), ("3   run into the cracks", "three"), ("4   cut flush with the stone", "four"), ("5   broken up: small stones, some of copper", "five")]
 
 
 def scene(how, rock="stone", metal="copper"):
-    c = Ore(rock, metal, how); return c.lit(view=(0, 0, 336, 272), torch=((3.9, 6.4), (12.0, 8.3)), dig=(15.62, 10.05, "West", 5, "stone"), ambient=(0.46, 0.46, 0.54), lamps=((6.6 * 16, 5.4 * 16, 6.5, (1.0, 0.90, 0.76), 0.62),))
+    c = Ore(rock, metal, how); return c.lit(air=(lambda v: twinkle(c, v, 0.0, still=True)) if hasattr(c, "stars") else None, view=(0, 0, 336, 272), torch=((3.9, 6.4), (12.0, 8.3)), dig=(15.62, 10.05, "West", 5, "stone"), ambient=(0.46, 0.46, 0.54), lamps=((6.6 * 16, 5.4 * 16, 6.5, (1.0, 0.90, 0.76), 0.62),))
 
 
 def close(how, **k):

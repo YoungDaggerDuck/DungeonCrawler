@@ -325,11 +325,11 @@ class Cave(Place):
             if not (2 < X < v.W - 3 and 2 < Y < v.H - 3) or self.fade[Y + v.y0, X + v.x0] < 0.8: continue
             for (dx, dy, a) in ((0, 0, 1.0), (1, 0, 0.62), (-1, 0, 0.62), (0, 1, 0.62), (0, -1, 0.62), (2, 0, 0.22), (-2, 0, 0.22), (0, 2, 0.22), (0, -2, 0.22)): v.out[Y + dy, X + dx] = v.out[Y + dy, X + dx] * (1 - a * on) + np.array([255, 248, 226], F) * a * on
 
-    def lit(self, view=(12, 14, 312, 236), torch=((4.6, 6.0), (13.5, 5.2)), ambient=(0.40, 0.40, 0.48), dig=None, lamps=()):
+    def lit(self, view=(12, 14, 312, 236), torch=((4.6, 6.0), (13.5, 5.2)), ambient=(0.40, 0.40, 0.48), dig=None, lamps=(), air=None):
         ox, oy = self.at0[0] * 16, self.at0[1] * 16; things, lamps = [], list(lamps)
         for (k, (x, y)) in enumerate(torch): s, g = torches_.standing("high", 3 * k); self.put(s, x + self.at0[0], y + self.at0[1], glow=g); self.light(x * 16 + ox, y * 16 - 13 + oy, 8.0, (1.0, 0.82, 0.60), 1.05)
         if dig: x, y, way, part, pick = dig; x, y = int(x * 16) + ox, int(y * 16) + oy; things = [(y + 1, P_.using(way, part, P_.pick(pick, P_.PICKS[pick]), False), x, y, None, False)]; lamps += [(x, y - 8, 7.0, (0.78, 0.68, 0.56), 0.62)]
-        self.still(); return self.picture(view[0] + ox, view[1] + oy, view[2], view[3], 0.0, things, lamps, ambient, day=0.0, bloom=0.22, air=(lambda v: self.glint(v)) if self.more else None)
+        self.still(); return self.picture(view[0] + ox, view[1] + oy, view[2], view[3], 0.0, things, lamps, ambient, day=0.0, bloom=0.22, air=air or ((lambda v: self.glint(v)) if self.more else None))
 
 
 def save_(img, path, scale=4): Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((img.shape[1] * scale, img.shape[0] * scale), 0).save(path)

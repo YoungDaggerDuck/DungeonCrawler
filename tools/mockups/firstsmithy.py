@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""
+The first smithy (milestone 26): the furnace and the anvil the owner chose on 28 December 2026 ("Furnace 3", "Anvil work with 4 but better", and at 17:39 "both furnace and anvil need to fit within one tile, so redo furnace"), each on one tile, carved as the tavern's hearth is (carve.py). And both at work in a cave with ore in
+its walls and on its floor.
+
+    python3 -W ignore tools/mockups/firstsmithy.py out.png|folder [frame]        a picture, or 240 frames of them at work
+    python3 -W ignore tools/mockups/firstsmithy.py out.png tiles                 each on its tile
+"""
+
+import os
+import sys
+
+_B = sys.argv[1:]; sys.argv = [sys.argv[0], "none"]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np  # noqa: E402
+import carve as K  # noqa: E402
+import orelumps as U  # noqa: E402
+import ores as O  # noqa: E402
+import picks as P_  # noqa: E402
+import smithy as S  # noqa: E402
+import tavern_looks as L  # noqa: E402
+from block import field  # noqa: E402
+from oreblocks import F, Ore, twinkle  # noqa: E402
+from tavern_looks import R, TAU  # noqa: E402
+
+# The stump is in the browns of the owner's own stumps (ObjectArt.Foliage.g.cs).
+BARK=R("26130f","42221a","633424","7d4d2c","966438","b38048","cfa062")
+CUT=R("6a4224","94632f","b88446","d2a25e","e4bd7c","f2d69c","fdebc2")
+BRZ=R("2b1a22","53301f","85522a","b97d38","dfa954","f7d486","fff3c8")
+DARK=R("17141c","231f29","322d39","464050","5f586a","7e778a","a49db0")
+STUFF = {**S.STUFF, "bark": BARK, "cut": CUT, "bronze": (BRZ, S.BRONZE_HOT), "iron": DARK}
+D = 0.82
+
+
+def anvil(hot=None,t=0.0,hammer=2):
+    """One tile broad, horn and all: a low cut stump, on it an anvil of bronze: a foot, a waist one sees the stump past, a face, a horn."""
+    c=K.Carve(); y0=-6.9; r=6.9; h=3.6; x0=0.7
+    bark=lambda p,n,along: 0.9*(np.mod(np.floor(np.arctan2(p[:,1]-y0,p[:,0]-0.3)*2.4+20)*0.618,1.0)-0.5)-0.7*(np.mod(np.arctan2(p[:,1]-y0,p[:,0]-0.3)*2.4+20,1.0)<0.16)
+    c.group(k=0.9).turned((0.3,y0,0),((-1,7.4),(0.5,7.2),(1.6,7.0),(h,r)),"bark",deep=D,tone=0.8,tex=bark)
+    q=lambda p: np.hypot(p[:,0]-0.3,(p[:,1]-y0)/D)
+    c.group(k=0.3).disc((0.3,y0,h),r-0.05,0.4,lambda p,n,along: np.where(q(p)>r-0.7,"bark","cut"),narrow=D,tone=0.75,tex=lambda p,n,along: np.where(np.abs(q(p)-4.9)<0.42,-0.8,0.0))
+    z=h+0.2; ya=y0-0.4; g=c.group(k=0.5)
+    g.block(x0-3.1,x0+3.3,ya-2.2,ya+2.2,z,z+1.5,"bronze",soft=0.4,tone=lambda p,n,along: np.where(n[:,2]>0.6,0.4,1.1)).block(x0-1.7,x0+1.9,ya-1.4,ya+1.4,z+1.0,z+6.6,"bronze",soft=0.5,tone=lambda p,n,along: 0.5-0.6*(p[:,0]>x0+0.9))
+    c.group(k=0.3).block(x0-3.5,x0+5.8,ya-2.8,ya+2.8,z+5.8,z+8.9,"bronze",soft=0.4,tone=lambda p,n,along: np.where(n[:,2]>0.7,0.0,0.5),tex=lambda p,n,along: np.where((p[:,0]-x0)*0.62+(p[:,1]-ya)*0.9<-0.6,0.35,-0.25)*(n[:,2]>0.7)).block(x0+3.6,x0+4.8,ya-1.5,ya-0.3,z+7.9,z+12,"soot",op=K.CUT,k=0.1,soft=0.1)
+    c.group(k=0.7).bent((x0-2.8,ya,z+7.0,2.1),(x0-6.0,ya,z+7.7,1.45),(x0-8.6,ya,z+8.7,0.35),"bronze",tone=0.1)
+    if hot is not None: c.group(k=0.3).block(x0-2.3,x0+2.3,ya-0.9,ya+0.7,z+8.9,z+10.0,"molten",soft=0.3,tone=0.6+0.4*np.sin(TAU*t)); c.fire((x0,ya+1,z+11.4),8)
+    if hammer==2: c.group(k=0.3).limb((-5.6,-0.2,0.9,0.7),(-5.0,-1.4,7.0,0.6),"oak",tone=0.8); c.group(K.Frame((-5.4,0.0,1.1),K.turn(10,0,-8)),k=0.3).box((0,0,0),(2.0,1.1,1.1),"iron",0.35,tone=0.7)
+    return K.seen(c,STUFF,24,16,4,20,warm=2.2 if hot is not None else 0.0)
+def furnace(t=0.0,lit=True,v=0):
+    """Furnace 3 on one tile: stones close round a fire, on them a bowl of clay as broad as the tile, the metal in it molten; over its lip a thread of it falls into the one mould before it."""
+    c=K.Carve(); r=np.random.default_rng(6+v); y0=-10.0
+    c.group(k=0.3).turned((0,y0,0),((-1,5.0),(4.4,4.8)),"soot",deep=D)
+    for k,(off,of,big) in enumerate(((46,"warm",1.0),(-46,"stone",1.0),(92,"blue",0.95),(-92,"warm",0.95),(138,"stone",1.0),(-138,"blue",1.0),(180,"slab",1.0))):
+        a=np.radians(90+off); c.group(k=0.4).egg((5.7*np.cos(a),y0+6.4*D*np.sin(a),2.1),(2.7*big,2.3,3.5+0.5*r.random()),of,tone=0.55+r.uniform(-0.1,0.2),tex=L.rough(0.4,2.4,4+k))
+    c.group(k=0.8).egg((0,-6.2,1.6),(3.4,2.4,3.0),"ember" if lit else "coal",tone=0.5 if lit else 0.0,tex=lambda p,n_,along: L.embers(p,t,0.6) if lit else 0*along)
+    c.group(k=0.4).turned((0,y0,0),((4.2,3.6),(5.6,5.8),(7.4,6.9),(8.6,7.2),(9.1,6.9)),"clay",deep=D,tone=0.15).turned((0,y0,0),((5.6,4.4),(7.4,5.7),(13,6.1)),"soot",deep=D,op=K.CUT); c.limb((0,y0+4.0,9.0,1.25),(0,y0+9,8.0,1.25),"soot",op=K.CUT,k=0.2)
+    c.group().disc((0,y0,7.9),6.05,0.4,"molten" if lit else "copper",tex=lambda p,n_,along: S._skin(p[:,0],(p[:,1]-y0)/D,t,6.3) if lit else 0.4*(field(p[:,0]+40,p[:,1]+40,3.0,17)-0.5),narrow=D)
+    c.group(k=0.5).limb((0,y0+4.6,7.3,1.5),(0,y0+6.9,6.7,1.35),"clay",tone=0.2)
+    if lit: c.group(k=0.3).limb((0,y0+4.4,8.3,1.0),(0,y0+6.7,7.7,0.95),"molten",tone=-0.4).limb((0,y0+6.9,7.4,0.95),(0,-1.9,2.0,0.95),"molten",tone=lambda p,n_,along: -0.7+1.2*np.cos(TAU*(1.5*along-2*t)))
+    c.group(k=0.3).block(-5.8,5.8,-3.9,0.6,-1,2.2,"slab",soft=0.6,tone=0.25); c.block(-4.5,4.5,-3.0,-0.5,1.0,6,"soot",op=K.CUT,k=0.12,soft=0.4)
+    c.group(k=0.3).block(-4.3,4.3,-2.9,-0.6,0.5,1.9,"molten" if lit else "copper",soft=0.3,tone=-0.5 if lit else 0.3,tex=lambda p,n_,along: 0.9*(field(p[:,0]+40,p[:,1]+40,2.0,27)-0.5))
+    if lit: c.fire((0,y0,11.6),12).fire((0,-3.4,3.4),7).fire((0,-1,4),5)
+    return K.seen(c,STUFF,24,18,4,18,warm=1.9 if lit else 0.0)
+
+
+HAMMER=(".....ll.........","....lwml........","...lwmmml.......","..lwmmmdd.......",".lwmmmdd........","lwmmmddr........","lmmmdd.or.......",".mmdd...or......","..dd.....or.....","..........or....","...........or...","............or..",".............or.","..............p.")
+tool=P_.pick("iron",HAMMER)
+def points(s,most=3):
+    """Where a star may stand on a lump: the lightest place of each of its rounds."""
+    on=(s.kind==1)&(s.tone>=5); ys,xs=np.nonzero(on); out=[]
+    for k in np.argsort(-s.value[ys,xs]):
+        if len(out)>=most: break
+        if all(abs(ys[k]-b)+abs(xs[k]-a)>7 for (a,b) in out): out.append((xs[k],ys[k]))
+    return [(a-s.ox,b-s.oy) for (a,b) in out]
+def build(lumps=((5.4,8.9,1,0),(6.6,12.3,2,0),(15.7,11.9,1,3),(16.4,8.9,0,1),(4.6,10.9,0,2)),torch=((4.6,5.6),(13.5,5.3))):
+    c=Ore("stone","copper","two"); n=len(c.items); U.standing(c,lumps); c.on_lumps=[]
+    for it in c.items[n:]: c.on_lumps+=[(it[3]+a,it[4]+b,it[3],it[4]) for (a,b) in points(it[2],3)]
+    c.light(FX*16,FY*16-8,5.6,(1.0,0.68,0.38),1.0,0.10)
+    for k,(x,y) in enumerate(torch): c.light(x*16,y*16-13,7.0,(1.0,0.82,0.60),0.95); s,g=O.torches_.standing("high",3*k+2); c.put(s,x,y,glow=g)
+    c.light(10*16,9*16,13.0,(0.74,0.74,0.90),0.44,see=False); c.still(); return c
+FX,FY,AX,AY=9.5,11.0,11.5,11.0
+def stars(c,v,t):
+    twinkle(c,v,t); keep=c.stars,c.fade; c.stars=[(a,b) for (a,b,_,_) in c.on_lumps]; c.fade=np.ones_like(c.fade); twinkle(c,v,t+1.3,share=0.72); c.stars,c.fade=keep
+def tiles(path):
+    """Each on its tile, cold and at work, the explorer beside them for size."""
+    from PIL import ImageDraw, ImageFont
+    from wonderkit import sprite
+    c=Ore("stone","copper","none"); Y=12
+    for x in (5,7,9,11,13):
+        a,b=Y*16-16,x*16; r=c.img[a:a+16,b:b+16]; r[:]=np.minimum(255,r*1.06); r[0]=r[0]*1.10+6; r[-1]=r[-1]*1.10+6; r[:,0]=r[:,0]*1.10+6; r[:,-1]=r[:,-1]*1.10+6
+    for x,s in ((5.5,furnace(lit=False)),(7.5,furnace(0.3)),(9.5,anvil()),(11.5,anvil(hot=1,hammer=0)),(13.5,sprite("sprites/explorer-South-0.*.png"))): c.put(s,x,Y-0.06)
+    im=c.lit(view=(0,0,336,272),torch=(),ambient=(0.62,0.62,0.68),lamps=((9.5*16,11.0*16,10.0,(1.0,0.92,0.80),0.60),(7.5*16,10.8*16,3.4,(1.0,0.66,0.36),0.45),(11.5*16,10.8*16,2.6,(1.0,0.74,0.44),0.30)))
+    o=O.big(im[int(9.75*16):int(12.75*16),int(4.4*16):int(14.7*16)],8); d=ImageDraw.Draw(o); f=ImageFont.truetype(O.FONT,28)
+    for n,x in (("cold",5.5),("at work",7.5),("anvil",9.5),("at work",11.5)): d.text(((x-4.4)*128,26),n,fill=(240,234,222),font=f,anchor="mm",stroke_width=4,stroke_fill=(16,14,22))
+    o.save(path)
+
+
+if __name__=="__main__":
+    c=build(); loop=[furnace(k/16) for k in range(16)]; hot=[anvil(hot=1,t=k/8,hammer=0) for k in range(8)]; stroke=[0,1,2,4,4,4,3,2,1,0,0,0]; rng=np.random.default_rng(3); SPARK=[[(rng.random()*TAU,24+36*rng.random(),rng.random()) for _ in range(11)] for _ in range(5)]
+    def frame(f,view=(50,30,212,178)):
+        s=loop[f%16]; a=hot[(f//2)%8]; me=P_.using("West",stroke[f%12],tool,False); things=[(FY*16,s,FX*16,FY*16,s.glow,True),(AY*16,a,AX*16,AY*16,None,True),((AY-0.02)*16,me,int(AX*16+16),int(AY*16-1),None,True)]; lamps=[(AX*16,AY*16-16,3.0,(1.0,0.72,0.40),0.40)]
+        def air(v):
+            stars(c,v,f/12.0)
+            for q in range(3):
+                u=(f/16+q/3+0.17*q)%1.0; x,y=int(FX*16+(q-1)*2.6+2*np.sin(TAU*u+2*q))-v.x0,int(FY*16-23-22*u)-v.y0
+                if 0<=x<v.W and 0<=y<v.H and u<0.8: v.out[y,x]=np.array([255,190-90*u,90-50*u])*(1-0.5*u)
+            n=(f//12)%5; w=(f%12-3)/12.0
+            if 0<=w<0.42:
+                for (an,sp,l) in SPARK[n]:
+                    if w>0.18+0.24*l: continue
+                    X,Y=int(AX*16+1+np.cos(an)*sp*w*1.2)-v.x0,int(AY*16-20-abs(np.sin(an))*sp*w*0.8+95*w*w)-v.y0
+                    if 0<=X<v.W and 0<=Y<v.H: v.out[Y,X]=np.array([255,226-150*w,140-200*w]).clip(40,255)
+        return c.picture(view[0],view[1],view[2],view[3],f/12.0,things,lamps,(0.34,0.34,0.42),day=0.0,bloom=0.40,air=air)
+    if _B[1:] == ['tiles']: tiles(_B[0])
+    elif _B[0].endswith('.png'): O.big(frame(int(_B[1]) if len(_B)>1 else 5),6).save(_B[0])
+    else:
+        os.makedirs(_B[0],exist_ok=True)
+        for f in range(240): O.big(frame(f),5).save('%s/%03d.png'%(_B[0],f),compress_level=1)
