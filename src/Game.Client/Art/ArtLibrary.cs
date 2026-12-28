@@ -34,6 +34,7 @@ public sealed class ArtLibrary
     readonly Dictionary<(string What, ushort Kind, int Number), Picture> strewn = [];
     readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
+    readonly Dictionary<int, PixelCanvas> targetMarks = [];
     readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
     readonly Dictionary<(int Width, int Height, int Stir), PixelCanvas> shades = [];
@@ -563,8 +564,8 @@ public sealed class ArtLibrary
     /// </summary>
     public PixelCanvas TargetMark(int high = Look.TS)
     {
-        string key = "target" + high;
-        if (!marks.TryGetValue(key, out PixelCanvas? picture))
+        // (By a number and not a name: it is asked every frame, and a name put together each time is something new.)
+        if (!targetMarks.TryGetValue(high, out PixelCanvas? picture))
         {
             const int wide = Look.TS;
             picture = new PixelCanvas(wide, high);
@@ -577,7 +578,7 @@ public sealed class ArtLibrary
                     picture.SetPixel(cx, cy + dy * i, i == 3 ? shade : light);
                 }
             }
-            marks[key] = picture;
+            targetMarks[high] = picture;
             Painted++;
         }
         return picture;

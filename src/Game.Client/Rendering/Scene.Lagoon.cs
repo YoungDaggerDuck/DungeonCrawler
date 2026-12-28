@@ -28,8 +28,10 @@ public sealed partial class Scene
     void AddLagoons(GameSession session, double clock)
     {
         Bathing = 0;
-        foreach (OpenWater water in Waters)
+        // (By index: a foreach over a list behind an interface would make an enumerator each frame.)
+        for (int w = 0; w < Waters.Count; w++)
         {
+            OpenWater water = Waters[w];
             if (water.Kind != Tiles.LagoonWater || !water.Ready) continue;
             if (!bathers.TryGetValue(water, out Bather[]? here))
             {
