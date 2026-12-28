@@ -24,44 +24,20 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    public const int TorchFrames = 4;
+    /// <summary>How many moments of its fire a torch has.</summary>
+    public const int TorchFrames = 8;
 
-    /// <summary>A standing torch: a stake with an iron cup. Its flame is its glow picture.</summary>
+    /// <summary>
+    /// A torch, as the owner approved it on 28 December 2026 (decision 0186, tools/mockups/torches.py): a branch seen from high up, its head a cup one looks into, embers in it and a lively fire out of the middle of it; a leaf, a twig, and a ring of moss at its
+    /// foot. The fire is its glow, and throws no shadow; the branch does.
+    /// </summary>
     public static Picture Torch(int frame)
     {
-        Rgba[] f = Palette.Flame, w = Palette.Wood, m = Palette.Metal;
-        var pal = new Pal
-        {
-            { 'W', f[5] }, { 'Y', f[4] }, { 'y', f[3] }, { 'o', f[2] }, { 'r', f[1] },
-            { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'n', m[1] }, { 'm', m[2] }, { 'M', m[3] }, { 'G', m[4] },
-        };
-        string[][] flames =
-        [
-            ["...y...", "..yYy..", "..yWy..", ".oyWyo.", ".oYWYo.", ".royor.", "..rrr.."],
-            ["..y....", "..yY...", "..yWy..", ".oyWYo.", ".oYWyo.", ".royor.", "..rrr.."],
-            ["...y...", "...Yy..", "..yWy..", ".oYWyo.", ".oyWYo.", ".roYor.", "..rrr.."],
-            ["....y..", "...Yy..", "..yWy..", ".oyWyo.", ".oYWYo.", ".royor.", "..rrr.."],
-        ];
-        string[] stand =
-        [
-            "mGMMMmn",
-            ".mMMmn.",
-            "..mMn..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            ".bbBll.",
-        ];
-        string[] flame = flames[frame % TorchFrames];
-        var colour = new PixelCanvas(7, flame.Length - 1 + stand.Length);
-        Sprites.Stamp(colour, stand, pal, 0, flame.Length - 1);
-        var glow = new PixelCanvas(colour.Width, colour.Height);
-        Sprites.Stamp(colour, flame, pal, 0, 0);
-        Sprites.Stamp(glow, flame, pal, 0, 0);
-        return new Picture(colour, 3, colour.Height + 3, glow) { ShadowWidth = 9 };
+        Drawing burning = TorchDrawings.Burning[frame % TorchFrames], stick = TorchDrawings.Out;
+        PixelCanvas colour = burning.Colour();
+        // (Its shadow is of the branch alone: laid from a picture as large as this one.)
+        PixelCanvas shade = Placed(stick.Colour(), burning.Width, burning.Height, burning.OriginX - stick.OriginX, burning.OriginY - stick.OriginY);
+        return new Picture(colour, burning.OriginX, burning.OriginY, burning.Shining()) { Cast = Cast(shade, 0, ShadePlum) };
     }
 
     /// <summary>

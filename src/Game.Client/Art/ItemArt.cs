@@ -47,7 +47,7 @@ public static partial class ItemArt
     {
         Items.Earth => Earth(),
         Items.Stone => Stone(),
-        Items.Torch => ObjectArt.Torch(0).Colour,
+        Items.Torch => TorchDrawings.Held.Colour(),
         Items.Fence => ObjectArt.FenceIcon(Tiles.Fence),
         Items.PicketFence => ObjectArt.FenceIcon(Tiles.PicketFence),
         Items.WattleFence => ObjectArt.FenceIcon(Tiles.WattleFence),
