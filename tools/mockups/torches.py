@@ -52,6 +52,54 @@ def torch_(name, k):
     return s, g
 
 
+# ------------------------------------------------------------------------------------------------------------ the branch again, from higher up, and its fire
+#
+# The owner: "I like before [the branch as first drawn] more, just improve fire and show more top down (higher angle)". So
+# it is that branch: the same wood, its leaf, its twig, the moss at its foot. But one stands higher: its head is an oval
+# that one looks into, embers in it, its near edge before the fire; what is under it is shorter; and the moss lies round
+# its foot as a ring.
+
+HIGH = ("....5665....", "...5uvvu4...", "..6uvwwvu4..", "..5uvwwvu3..", "..45uvvu33..", "...455433...", "....5432....", ".lL.5432.3..", "..lh543234..", "....5432....", "...54332....", "...5432.....", "..i5432h....", ".iih543hhg..", "..ihhhhgg...", "....ggg.....")
+HIGH_FOOT, HIGH_FIRE, HIGH_BEFORE = (5, 13), (5, 2), (3, 5)                                              # where it stands, where the fire has its foot, and which rows of it lie before the fire
+INK.update(l=hexc("#5f9a48"), L=hexc("#93c25c"))
+
+
+def blaze(k):
+    """The fire at one of eight frames: three tongues of which each has its own time, the middle one the highest; hot low down, red at its tips; and a spark that has come loose."""
+    W, H_ = 13, 17; g = np.zeros((H_, W), int); t = k / 8.0 * 2 * np.pi
+    for (off, high, broad, ph, lean, most) in ((-1.9, 5.6, 1.35, 0.9, -0.30, 3), (2.0, 6.8, 1.40, 3.3, 0.26, 3), (0.15, 11.4, 3.05, 0.0, 0.0, 5)):
+        h_ = high + 1.15 * np.sin(t + ph) + 0.45 * np.sin(2 * t + ph)
+        for y in range(int(np.ceil(h_)) + 1):
+            u = y / max(1.0, h_)
+            if u > 1: continue
+            c = 6.0 + off + lean * y * 0.6 + 1.45 * u ** 1.25 * np.sin(t + ph - 0.60 * y); w = broad * ((0.56 + 1.57 * u) if u < 0.28 else (1.0 - ((u - 0.28) / 0.72) ** 1.15)) + 0.28
+            for x in range(W):
+                d = abs(x - c) / max(0.3, w)
+                if d <= 1.0: m = 1 + (d < 0.84 - 0.34 * u) + (d < 0.70 - 0.60 * u) + (d < 0.56 - 1.02 * max(0.0, u - 0.04)) + (d < 0.36 - 1.75 * abs(u - 0.15)); g[H_ - 1 - y, x] = max(g[H_ - 1 - y, x], min(m, most))
+    y, x = 12 + (k * 3) % 5, 6 + int(round(2.2 * np.sin(t * 2 + 1)))
+    if k % 4 != 3 and not g[max(0, H_ - 2 - y):H_ + 1 - y, max(0, x - 1):x + 2].any(): g[H_ - 1 - y, x] = 2 if k % 2 else 3
+    return g
+
+
+HEAT = [None, hexc("#c43a1c"), hexc("#ee6a22"), hexc("#ffa032"), hexc("#ffd25a"), hexc("#fff4c4")]
+
+
+def high(k):
+    """The torch at a frame of its fire: the thing, and what of it shines."""
+    fx, fy = HIGH_FOOT; s, g = Sheet(25, 40, 12, 32), Sheet(25, 40, 12, 32); put = lambda sh, x, y, c: sh.put(x - fx, y - fy, c)
+    for part in (0, 1):                                                                                # first all of it, then, over the fire, the near edge of its head
+        for j, row in enumerate(HIGH):
+            if part == 1 and not HIGH_BEFORE[0] <= j <= HIGH_BEFORE[1]: continue
+            for i, c in enumerate(row):
+                if c == ".": continue
+                put(s, i, j, INK[c])
+                if c in "uvwx": put(g, i, j, INK[c])
+        if part == 0:
+            b = blaze(k)
+            for j, i in zip(*np.nonzero(b)): x, y = i - 6 + HIGH_FIRE[0], j - b.shape[0] + 1 + HIGH_FIRE[1]; put(s, x, y, HEAT[b[j, i]]); put(g, x, y, HEAT[b[j, i]])
+    return s, g
+
+
 # ------------------------------------------------------------------------------------------------------------ the branch, as a body
 #
 # The owner: "Torch C is best but show a tad more from top-down and a tad more 3d look". So it is no longer drawn row by
@@ -111,6 +159,7 @@ _kept = {}
 
 
 def standing(name, k):
+    if name == "high": return high(k % 8)
     if name not in BUILT: return torch_(name, k)
     if (name, k % 8) not in _kept: _kept[name, k % 8] = built(BUILT[name], k)
     return _kept[name, k % 8]

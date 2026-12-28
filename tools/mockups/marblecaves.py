@@ -51,9 +51,9 @@ class Cave(shells.Other):
 LIGHT = dict(day=((0.95, 0.95, 0.96), 0.07), dark=((0.20, 0.20, 0.28), 0.95))
 
 
-def room(name, out, kind="white", light="day", torches=((132, 158), (268, 236)), window=(36, 28, 300, 230), zoom=6):
+def room(name, out, kind="white", light="day", torches=((132, 158), (268, 236)), window=(36, 28, 300, 230), frame=0):
     b = Cave(name, kind); around, fire = LIGHT[light]
-    for (k, (x, y)) in enumerate(torches): s, g = torches_.standing("branch", 3 * k); b.put(s, x / 16, y / 16, glow=g); b.light(x, y - 13, 4.6, (1.0, 0.80, 0.55), fire, see=light == "dark")
+    for (k, (x, y)) in enumerate(torches): s, g = torches_.standing("high", frame + 3 * k); b.put(s, x / 16, y / 16, glow=g); b.light(x, y - 13, 4.6, (1.0, 0.80, 0.55), fire, see=light == "dark")
     b.still(); things = [b.digging(246, 150, "North", 4, "bronze")]; save(b.picture(window[0], window[1], window[2], window[3], 2.0, things, [(246, 142, 7.0, (0.78, 0.68, 0.56), 0.05)], around, day=0.0, air=None, bloom=0.12), out, 1)
 
 
