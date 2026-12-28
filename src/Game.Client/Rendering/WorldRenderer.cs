@@ -868,7 +868,7 @@ public sealed partial class WorldRenderer : IDisposable
     readonly ReliefLight relief = new();
 
     // The light on the ground and on the walls, multiplied over them. It keeps the grain: the picture of the field's points, four to a tile each way, is drawn smoothed into a canvas of one dot to an art pixel, the size of the view; over it, dot for dot, the light on the walls (ReliefLight.cs). That canvas is then drawn over the world at x S with
-    // point sampling and Multiply, so light and shade step in whole art pixels, like everything they fall on. Where there is no light at all (Lit is off) the ground is as it is painted, and the walls are in plain light: what they are painted with is not what they look like (Relief.Gain).
+    // point sampling and Overlight (by a flame there is more light than a floor is painted for, LightField.Most: the pictures say half of it), so light and shade step in whole art pixels, like everything they fall on. Where there is no light at all (Lit is off) the ground is as it is painted, and the walls are in plain light: what they are painted with is not what they look like (Relief.Gain).
     void LayLight(in View view)
     {
         int s = view.S;
@@ -902,7 +902,7 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.DrawImage(walls, 0, 0, artWide, artHigh);
         renderer.PopTarget();
 
-        renderer.Blend = BlendMode.Multiply;
+        renderer.Blend = Lit ? BlendMode.Overlight : BlendMode.Multiply;
         renderer.DrawImage(lightCanvas, artLeft * s - view.CamX, artTop * s - view.CamY, artWide * s, artHigh * s);
         renderer.Blend = BlendMode.SourceOver;
     }

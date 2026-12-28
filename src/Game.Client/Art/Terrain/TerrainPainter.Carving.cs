@@ -20,16 +20,18 @@ public static partial class TerrainPainter
     const int CarveSide = 4, CarveOver = 7, CarveWide = TS + 2 * CarveSide, CarveHigh = CarveOver + FrontHigh + Look.FootOver, CarveCells = CarveWide * CarveHigh;
 
     // What a carved pixel is of: nothing, a block or a stone, its top seen over its edge, a groove, a stone that sticks in the front, a stone sunk in the ground before it (of the rock's own stuff, or of another).
-    const byte NoPart = 0, BlockPart = 1, CapPart = 2, GroovePart = 3, StuckPart = 4, SunkPart = 5, SunkOther = 6;
+    const byte NoPart = 0, BlockPart = 1, CapPart = 2, GroovePart = 3, StuckPart = 4, SunkPart = 5, SunkOther = 6, CoverPart = 7;
 
-    readonly ref struct Carving(Span<float> numbers, Span<ushort> whose, Span<byte> parts)
+    // And what more there is to say of one: that it lies in the shade of something, or is where the stone is palest.
+    const byte Shady = 1, Pale = 2;
+
+    readonly ref struct Carving(Span<float> numbers, Span<byte> bytes)
     {
-        /// <summary>For every pixel: how far it stands out, how steeply it falls east and south, how light its stuff is; the wall whose rock it is of; and what it is of.</summary>
+        /// <summary>For every pixel: how far it stands out, how steeply it falls east and south, how light its stuff is; what it is of; and what more there is to say of it.</summary>
         public readonly Span<float> Out = numbers[..CarveCells], East = numbers.Slice(CarveCells, CarveCells), South = numbers.Slice(2 * CarveCells, CarveCells), Tone = numbers.Slice(3 * CarveCells, CarveCells);
-        public readonly Span<ushort> Whose = whose;
-        public readonly Span<byte> Part = parts;
+        public readonly Span<byte> Part = bytes[..CarveCells], Mark = bytes.Slice(CarveCells, CarveCells);
 
-        public void Set(int at, ushort of, byte part, float stands, float east, float south, float tone) => (Whose[at], Part[at], Out[at], East[at], South[at], Tone[at]) = (of, part, stands, east, south, tone);
+        public void Set(int at, byte part, float stands, float east, float south, float tone) => (Part[at], Out[at], East[at], South[at], Tone[at]) = (part, stands, east, south, tone);
     }
 
     static float Of(int x, int y, int salt) => (Hash.Bits(x, y, salt) >> 8) / 16777216f;
@@ -70,14 +72,16 @@ public static partial class TerrainPainter
     static void Front(in Around a, int tx, int ty, ushort own, WallLook look, Span<uint> cell, Span<uint> form, int stride)
     {
         Span<float> numbers = stackalloc float[4 * CarveCells];
-        Span<ushort> whose = stackalloc ushort[CarveCells];
-        Span<byte> parts = stackalloc byte[CarveCells];
-        var carved = new Carving(numbers, whose, parts);
+        Span<byte> parts = stackalloc byte[2 * CarveCells];
+        var carved = new Carving(numbers, parts);
         parts.Clear();
-        if (look.Mass is { } mass) CarveMass(a, tx, ty, own, mass, carved);
-        else CarveStones(a, tx, ty, own, carved);
+        if (look.Mass is { } mass) CarveMass(a, tx, ty, mass, carved);
+        else if (look.Drips is { } drips) CarveDrips(a, tx, ty, drips, carved);
+        else CarveCobbles(a, tx, ty, look.Cobbles!, carved);
+        if (look.Cover is { } cover) Cover(cover, tx, ty, carved);
         ColourFront(a, tx, ty, own, carved, cell, form, stride);
         if (Tiles.IsOre(own)) OreInFront(tx, ty, own, look, carved, cell, form, stride);
+        if (a.Ground(tx, ty + 1) is var before && before is not (Tiles.None or Unknown) && TerrainLooks.Ground(before).Skirt is { } blades) Skirt(blades, tx, ty, carved, cell, form, stride);
     }
 
     static void ColourFront(in Around a, int tx, int ty, ushort own, in Carving c, Span<uint> cell, Span<uint> form, int stride)
@@ -107,13 +111,13 @@ public static partial class TerrainPainter
                     over[lx] = 0;
                     continue;
                 }
-                bool sunk = part >= SunkPart;
+                bool sunk = part is SunkPart or SunkOther;
                 int down = over[lx]++;
-                StuffLook stuff = c.Part[at] == NoPart || c.Whose[at] == own ? look.Stuff! : TerrainLooks.Wall(c.Whose[at]).Stuff!;
+                StuffLook stuff = look.Stuff!;
                 Rgba tone = (part is StuckPart or SunkOther ? stuff.Other : stuff.Own)[Math.Clamp((int)(c.Tone[at] * 3), 0, 2)];
                 if (part == GroovePart || c.Out[at] < 0.3f)
                 {
-                    cell[to] = Pack(look.Filled is { } pale && GrownShut(wx, wy) is var light and >= 0 ? pale[light] : new Rgba((byte)(tone.R * stuff.Groove.R + 0.5f), (byte)(tone.G * stuff.Groove.G + 0.5f), (byte)(tone.B * stuff.Groove.B + 0.5f)));
+                    cell[to] = Pack(new Rgba((byte)(tone.R * stuff.Groove.R + 0.5f), (byte)(tone.G * stuff.Groove.G + 0.5f), (byte)(tone.B * stuff.Groove.B + 0.5f)));
                     form[to] = Relief.FlatFront;
                     continue;
                 }
@@ -133,9 +137,22 @@ public static partial class TerrainPainter
                 float worn = Math.Clamp((c.Out[at] - about) * 0.16f, -0.10f, 0.20f) * 0.30f, dark = MathF.Pow(Math.Clamp(shut / 8 * 1.25f - 0.05f, 0, 1), 0.9f) * (sunk ? 0.35f : 0.56f);
                 // Toward its foot it lies more and more in its own shade.
                 float q = down + 1.6f * Waver(wx / 5.0f, wy / 5.0f, 0x9A11), shade = sunk ? 1 : q < 1 ? 0.82f : q < 3 ? 0.90f : q < 5.5f ? 0.96f : 1, n = MathF.Sqrt(c.East[at] * c.East[at] + c.South[at] * c.South[at] + 1);
-                cell[to] = Pack(Raw(tone));
-                form[to] = Relief.Hewn(c.East[at] / n, 1 / n, (0.30f - c.South[at]) / n, (1 + worn) * (1 - dark), shade);
+                if (c.Mark[at] == Shady) shade *= 0.74f;
+                uint hewn = Relief.Hewn(c.East[at] / n, 1 / n, (0.30f - c.South[at]) / n, (1 + worn) * (1 - dark), shade);
+                // What lies on the rock, its palest places and the worn edges of the coast's have few tones of their own, one to each step of light.
+                if (part == CoverPart) Ramped(look.Cover!.Tones, hewn, look.Cover.Step, look.Cover.Vary * (c.Tone[at] - 0.5f) - look.Cover.Low, true, out cell[to], out form[to]);
+                else if (c.Mark[at] == Pale) Ramped(stuff.Pale, hewn, 0.36f, -0.6f, true, out cell[to], out form[to]);
+                else if (stuff.Rim.Length > 0 && (part == CapPart || c.South[at] < LooksUp)) Ramped(stuff.Rim, hewn, 0.34f, -0.8f, true, out cell[to], out form[to]);
+                else (cell[to], form[to]) = (Pack(Raw(tone)), hewn);
             }
+    }
+
+    // A pixel of something that has a row of tones of its own: the one for how light it is in plain light, and it is a step lighter or darker by the side the light is on.
+    static void Ramped(Rgba[] tones, uint hewn, float step, float add, bool front, out uint colour, out uint form)
+    {
+        float light = Relief.Light(hewn, Relief.PlainEast, Relief.PlainSouth);
+        colour = Pack(tones[Math.Clamp((int)MathF.Floor(light / step + add + 0.5f), 0, tones.Length - 1)]);
+        form = Relief.Drawn(0.55f * Relief.East(hewn), 0, 1, 1, front, steps: true);
     }
 
     static float Height(in Carving c, int at) => c.Part[at] == NoPart ? 0 : c.Out[at];

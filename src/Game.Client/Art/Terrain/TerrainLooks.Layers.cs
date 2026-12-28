@@ -11,7 +11,7 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainLooks
 {
-    static Rgba[] Row(string hex) => [.. hex.Split(' ').Select(Rgba.Hex)];
+    static Rgba[] Row(string hex) => Palette.Row(hex);
 
     static Rgba[] Mixed(Rgba[] a, Rgba[] b, double k) => [.. a.Select((c, i) => Palette.Between(c, b[i], k))];
 

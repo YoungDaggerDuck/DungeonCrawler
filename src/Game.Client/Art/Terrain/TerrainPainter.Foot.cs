@@ -58,18 +58,15 @@ public static partial class TerrainPainter
             }
             return;
         }
-        if (look.OfStones)
+        if (look.Drips is { } drips)
         {
-            RockRun run = RunOf(a, tx, ty, null);
-            Span<HewnStone> space = stackalloc HewnStone[4];
-            ReadOnlySpan<HewnStone> sunk = space[..SunkStones(SunkShare, SunkLarge, ty, run, first, first + TS, space)];
-            int salt = Hash.Mix(ty, 0xFACE), phase = Hash.Below(ty, 0, 0xFA5E, LumpHeight);
-            for (int lx = 0; lx < TS; lx++)
-            {
-                Lump lump = LumpAt(a, ty, first + lx, TS - 1 + phase, salt);
-                float end = Math.Min(a.IsWall(tx - 1, ty) ? 99 : lx + 0.5f, a.IsWall(tx + 1, ty) ? 99 : TS - lx - 0.5f);
-                foot[lx] = Math.Max((int)MathF.Round(StonesFoot(ty, lump, end) - FrontHigh), SunkAt(sunk, first + lx + 0.5f));
-            }
+            for (int lx = 0; lx < TS; lx++) foot[lx] = (int)MathF.Round(DripFoot(drips, ty, first + lx + 0.5f) - FrontHigh);
+            return;
+        }
+        if (look.Cobbles is { } cobbles)
+        {
+            RockRun run = RunOf(a, tx, ty, cobbles);
+            for (int lx = 0; lx < TS; lx++) foot[lx] = (int)MathF.Round(CobbleFoot(cobbles, ty, first + lx + 0.5f, run) - FrontHigh);
             return;
         }
         if (look.Columns != null)
@@ -112,10 +109,6 @@ public static partial class TerrainPainter
         }
         return own < 0.36 ? 0 : own < 0.74 ? -1 : -2;
     }
-
-    // How deep a lump at the foot of rock of stones goes, in pixels down from the front's top line; its corners are off.
-    static float StonesFoot(int ty, in Lump lump, float end) =>
-        FrontHigh + Of((int)(lump.Bits & 0xFFFF), ty, 2061, -LumpFoot, LumpFoot * 0.4f) - (Math.Min(lump.Far, end) is var edge && edge < 1 ? 2.4f : edge < 2 ? 1.2f : edge < 3 ? 0.5f : 0);
 
     // How far under the tile's south side a stone half sunk before the wall goes, at a place along it.
     static int SunkAt(ReadOnlySpan<HewnStone> sunk, float px)

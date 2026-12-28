@@ -3,7 +3,7 @@
 // Of every rock's top six pixels are seen, in from the edge it shows, open ground or the top line of a front (Seen); within that, over three very dark greys (Palette.Gloom), comes black: what is inside rock and is not seen (decisions 0023 and 0190). The black is the owner's word, three times now: "still want to keep
 // the black ridge on top". How much is seen of a top was half a tile at first, then three pixels in the new stone and earth, and he saw at once that they differed: "Should match across different blocks! Middle between these and the new dirt/rock" (28 December 2026).
 //
-// The top of stone, of earth and of the old lumps is of slabs side by side along the edge. Its brim falls off toward the side it shows, and so takes the light of the side the torch is on; the slabs lie flat. Over a front it is lit from the floor at the front's foot, as the front is (Relief.FrontBit); along every
+// The top of rock whose front is carved is of slabs side by side along the edge. Its brim falls off toward the side it shows, and so takes the light of the side the torch is on; the slabs lie flat. Over a front it is lit from the floor at the front's foot, as the front is (Relief.FrontBit); along every
 // other side, from the floor beside it.
 //
 // Rock that is painted as one rock (deeprock, sandstone, marble), slate and basalt in columns have tops of their own (TerrainPainter.Rock.cs, TerrainPainter.Slate.cs, TerrainPainter.Columns.cs), over fronts as high as these.
@@ -65,23 +65,18 @@ public static partial class TerrainPainter
                     continue;
                 }
 
-                // A stretch is of the rock its middle is in, where rock of stones meets another such rock.
-                ushort whose = own;
-                if (ownLook.OfStones)
-                {
-                    int nx = sideways ? tx : Math.Clamp(Num.FloorDiv((int)middle, TS), tx - 1, tx + 1), ny = sideways ? Math.Clamp(Num.FloorDiv((int)middle + Look.TopRise, TS), ty - 1, ty + 1) : ty;
-                    if (a.Wall(nx, ny) is var beside && beside is not (Tiles.None or Unknown) && TerrainLooks.Wall(beside).OfStones) whose = beside;
-                }
-                WallLook look = TerrainLooks.Wall(whose);
-                Rgba tone = (look.TopStuff ?? look.Stuff!).Own[Math.Clamp((int)(Of(stretch, side, 916) * 3), 0, 2)];
+                StuffLook stuff = ownLook.Stuff!;
+                Rgba tone = (stuff.Top.Length > 0 ? stuff.Top : stuff.Own)[Math.Clamp((int)(Of(stretch, side, 916) * 3), 0, 2)];
                 (ex, ey) = Eighth(MathF.Atan2(ey, ex));
                 bool overFront = ey > 0.6f;
+                if (ownLook.Cover is { } cover && Patch(cover, wx, wy, overFront, out cell[at], out form[at])) continue;
                 // Its brim falls off toward the side it shows; within that it lies flat, a slab at a time, each a little aslant, with a joint to the next.
                 if (into < 1.3f)
                 {
                     float n = MathF.Sqrt(1.9f * 1.9f + 1);
-                    cell[at] = Pack(Raw(tone));
-                    form[at] = Relief.Hewn(ex * 1.9f / n, ey * 1.9f / n, 1 / n, 1.12f, 1, overFront);
+                    uint hewn = Relief.Hewn(ex * 1.9f / n, ey * 1.9f / n, 1 / n, 1.12f, 1, overFront);
+                    if (stuff.Rim.Length > 0) Ramped(stuff.Rim, hewn, 0.34f, -1.7f, overFront, out cell[at], out form[at]);
+                    else (cell[at], form[at]) = (Pack(Raw(tone)), hewn);
                 }
                 else
                 {

@@ -23,10 +23,10 @@ public static partial class TerrainPainter
         public float Wide => East - West;
     }
 
-    // Whether a wall's front is of one rock: of this mass, or, with none, of stones.
-    static bool FrontOf(in Around a, int tx, int ty, MassLook? m) => a.IsFaced(tx, ty) && TerrainLooks.Wall(a.Wall(tx, ty)) is var look && (m == null ? look.OfStones : ReferenceEquals(look.Mass, m));
+    // Whether a wall's front is of one rock with another: carved from the same look (WallLook.Carved).
+    static bool FrontOf(in Around a, int tx, int ty, object carved) => a.IsFaced(tx, ty) && ReferenceEquals(TerrainLooks.Wall(a.Wall(tx, ty)).Carved, carved);
 
-    static RockRun RunOf(in Around a, int tx, int ty, MassLook? m)
+    static RockRun RunOf(in Around a, int tx, int ty, object m)
     {
         const int far = 1 << 14;
         int west = 1, east = 1;
@@ -106,7 +106,7 @@ public static partial class TerrainPainter
     }
 
     // Carves the front of a wall of such rock, and what of it lies some pixels to either side.
-    static void CarveMass(in Around a, int tx, int ty, ushort own, MassLook m, in Carving c)
+    static void CarveMass(in Around a, int tx, int ty, MassLook m, in Carving c)
     {
         RockRun run = RunOf(a, tx, ty, m);
         int first = tx * TS - CarveSide;
@@ -129,19 +129,19 @@ public static partial class TerrainPainter
                 if (Foremost(sunk, px, pv, ref stands, out float east, out float south) is >= 0 and var stone)
                 {
                     (east, south) = Flattened(east, south);
-                    c.Set(at, own, m.Sticks > 0 && Of(sunk[stone].Id & 0x0fffffff, 3, 867) < 0.3f ? SunkOther : SunkPart, m.Out.To + stands, east, south, sunk[stone].Tone);
+                    c.Set(at, m.Sticks > 0 && Of(sunk[stone].Id & 0x0fffffff, 3, 867) < 0.3f ? SunkOther : SunkPart, m.Out.To + stands, east, south, sunk[stone].Tone);
                     continue;
                 }
                 if (pv > FrontHigh) continue;
                 while (!lone && b < blocks - 1 && px >= grooves[b + 1]) b++;
                 (int i, float left, float right) = lone ? ((int)MathF.Floor((run.West + run.East) * 0.5f / m.Pitch), run.West - 1, run.East + 1) : (block0 + b, grooves[b], grooves[b + 1]);
-                Carve(m, own, ty, run, i, left, right, px, pv, lone, stuck, at, c);
+                Carve(m, ty, run, i, left, right, px, pv, lone, stuck, at, c);
             }
         }
     }
 
     // One pixel of a block: `left` and `right`, where the grooves beside it run at this height.
-    static void Carve(MassLook m, ushort own, int row, in RockRun run, int i, float left, float right, float px, float pv, bool lone, ReadOnlySpan<HewnStone> stuck, int at, in Carving c)
+    static void Carve(MassLook m, int row, in RockRun run, int i, float left, float right, float px, float pv, bool lone, ReadOnlySpan<HewnStone> stuck, int at, in Carving c)
     {
         if (pv > FootOf(m, i, row, px, Math.Max(left, run.West), Math.Min(right, run.East)) && !lone || lone && pv > FootOf(m, i, row, px, run.West, run.East)) return;
         bool endWest = left < run.West && run.FreeWest, endEast = right > run.East && run.FreeEast;
@@ -159,7 +159,7 @@ public static partial class TerrainPainter
         {
             float cap = m.Cap + Of(i, row, 873, -0.9f, 0.9f) + 0.8f * Waver(px / 3.5f, row * 2.0f, 874);
             if (pv < top - cap) return;
-            c.Set(at, own, px - left < 0.7f && !endWest ? GroovePart : CapPart, m.Out.From, Of(i, row, 877, -0.10f, 0.10f), -3.2f, tone);
+            c.Set(at, px - left < 0.7f && !endWest ? GroovePart : CapPart, m.Out.From, Of(i, row, 877, -0.10f, 0.10f), -3.2f, tone);
             return;
         }
 
@@ -170,7 +170,7 @@ public static partial class TerrainPainter
         float west = px - left, east = right - px;
         if (!endWest && !shutWest && west < cleftWest * 0.5f || !endEast && !shutEast && east < cleftEast * 0.5f)
         {
-            c.Set(at, own, GroovePart, 0, 0, 0, tone);
+            c.Set(at, GroovePart, 0, 0, 0, tone);
             return;
         }
 
@@ -213,7 +213,7 @@ public static partial class TerrainPainter
         z = Math.Max(0.35f, z + lift);
 
         float sticks = 0.25f;
-        if (Foremost(stuck, px, pv, ref sticks, out float stoneEast, out float stoneSouth) is >= 0 and var stone) c.Set(at, own, StuckPart, z + sticks, stoneEast, stoneSouth, stuck[stone].Tone);
-        else c.Set(at, own, BlockPart, z, faceEast, faceSouth, tone);
+        if (Foremost(stuck, px, pv, ref sticks, out float stoneEast, out float stoneSouth) is >= 0 and var stone) c.Set(at, StuckPart, z + sticks, stoneEast, stoneSouth, stuck[stone].Tone);
+        else c.Set(at, BlockPart, z, faceEast, faceSouth, tone);
     }
 }

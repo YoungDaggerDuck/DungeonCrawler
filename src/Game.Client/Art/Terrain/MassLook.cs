@@ -50,9 +50,32 @@ public sealed record MassLook
         Cap = 2.2f, Tall = 2.6f, Foot = 2.4f, Sunk = 0.476f, Large = 1.35f,
     };
 
+    /// <summary>The rock of Mossdeep, broad and calm under its moss; the dark rock of the ash land, sharp and broken; the coast's, worn round; and what turf grows on: earth with stones in it, and blocks.</summary>
+    public static readonly MassLook Mossy = Stone with
+    {
+        Pitch = 15, Crooked = 1.2f, Out = (2.8f, 4.6f), Side = (3.0f, 4.8f), Cleft = 1.4f, Closed = 0.35f, Ridge = 0.12f, Cracks = 0.35f, Cap = 1.6f, Tall = 2.4f, Brim = 0.5f,
+    };
+
+    public static readonly MassLook Dark = Stone with
+    {
+        Pitch = 13, Stray = 0.34f, Crooked = 1.6f, Out = (2.6f, 5.4f), Closed = 0.2f, Ridge = 0.28f, Cracks = 0.8f, Ledge = 2.0f, Hangs = 0.12f, Cap = 1.4f, Tall = 3.0f, Brim = 0.2f, Foot = 2.6f, Sunk = 0.56f, Large = 1.4f,
+    };
+
+    public static readonly MassLook Coast = Stone with
+    {
+        Pitch = 16, Crooked = 1.2f, Out = (2.8f, 4.6f), Side = (3.2f, 5.2f), Cleft = 1.3f, Closed = 0.35f, Ridge = 0.12f, Cracks = 0.45f, Ledge = 1.7f, Cap = 1.6f, Tall = 2.8f, Brim = 0.6f, Foot = 2.6f, Large = 1.5f,
+    };
+
+    public static readonly MassLook TurfBlocks = Stone with
+    {
+        Pitch = 14, Crooked = 1.2f, Out = (2.8f, 4.6f), Side = (2.8f, 4.8f), Cleft = 1.5f, Closed = 0.3f, Ridge = 0.14f, Cap = 1.6f, Tall = 2.4f, Brim = 0.5f, Foot = 2.5f,
+    };
+
     public static readonly MassLook Dirt = new()
     {
         Pitch = 14.5f, Stray = 0.33f, Crooked = 1.7f, Out = (2.0f, 3.0f), Side = (3.0f, 4.6f), Cleft = 0.8f, Closed = 1.0f, Ridge = 0, Cracks = 0.85f, Ledge = 1.3f, Hangs = 0.15f,
         Cap = 1.4f, Tall = 1.8f, Brim = 0.9f, Foot = 2.2f, Sunk = 0.392f, Large = 1.4f, Sticks = 0.16f,
     };
+
+    public static readonly MassLook TurfEarth = Dirt with { Sticks = 0.30f };
 }

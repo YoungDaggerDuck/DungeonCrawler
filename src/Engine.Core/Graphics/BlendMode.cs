@@ -29,4 +29,7 @@ public enum BlendMode
 
     /// <summary>s·d, keeping d's alpha: light falling on what is there.</summary>
     Multiply,
+
+    /// <summary>2s·d, keeping d's alpha: light that can be more than what is there was painted for, twice as much at the most.</summary>
+    Overlight,
 }

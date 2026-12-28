@@ -43,6 +43,7 @@ public sealed partial class LightField
 
     // The walls among them that are built and not rock (decision 0111); and whether there are any.
     bool[] built = [];
+    ushort[] under = []; // what lies on each tile: boards, or its ground
     bool anyBuilt;
 
     // Ground open to the sky, and walls, over the field and Daylight.Deep tiles further each way; each tile's depth under
@@ -78,6 +79,7 @@ public sealed partial class LightField
             wall = new bool[n];
             shut = new bool[n];
             built = new bool[n];
+            under = new ushort[n];
         }
         Array.Clear(floor, 0, n * 3);
         Array.Clear(dayOut, 0, n * 3);
@@ -96,13 +98,14 @@ public sealed partial class LightField
                 shut[j * width + i] = chunk != null && Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 wall[j * width + i] = stands != Tiles.None;
                 // The floor of a hollow in harder rock has a faint light of its own (Glimmer.cs).
-                if (chunk != null && stands == Tiles.None && chunk.Tiles(TileLayer.Ground)[index] is var under && Glimmer.Has(under) && chunk.States(TileLayer.Ground)[index] == Tiles.OfAHollow)
+                if (chunk != null && stands == Tiles.None && chunk.Tiles(TileLayer.Ground)[index] is var ground && Glimmer.Has(ground) && chunk.States(TileLayer.Ground)[index] == Tiles.OfAHollow)
                 {
                     int at = j * width + i;
-                    (float r, float g, float b) = Glimmer.Of(under);
+                    (float r, float g, float b) = Glimmer.Of(ground);
                     (floor[at * 3], floor[at * 3 + 1], floor[at * 3 + 2]) = (own[at * 4], own[at * 4 + 1], own[at * 4 + 2]) = (r, g, b);
                 }
                 built[j * width + i] = isBuilt[stands];
+                under[j * width + i] = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Floor)[index] is not Tiles.None and var boards ? boards : chunk.Tiles(TileLayer.Ground)[index];
                 anyBuilt |= isBuilt[stands];
             }
         }
@@ -363,6 +366,10 @@ public sealed partial class LightField
         return Colour(r, g, b);
     }
 
-    static Rgba Colour(float r, float g, float b) =>
-        new((byte)(Math.Min(1f, r) * 255f + 0.5f), (byte)(Math.Min(1f, g) * 255f + 0.5f), (byte)(Math.Min(1f, b) * 255f + 0.5f));
+    // As a colour to tint something with, which cannot make it lighter than it is painted: of more than that, the hue.
+    static Rgba Colour(float r, float g, float b)
+    {
+        float k = 255f / Math.Max(1f, Math.Max(r, Math.Max(g, b)));
+        return new Rgba((byte)(r * k + 0.5f), (byte)(g * k + 0.5f), (byte)(b * k + 0.5f));
+    }
 }

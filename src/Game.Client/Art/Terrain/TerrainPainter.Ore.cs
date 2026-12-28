@@ -73,10 +73,20 @@ public static partial class TerrainPainter
         int first = tx * TS - LineSide;
         if (look.Mass is not { } m)
         {
-            int salt = Hash.Mix(ty, 0xFACE), phase = Hash.Below(ty, 0, 0xFA5E, LumpHeight);
+            // Rock that dripping water has left: down the side of each drip, where one stands before the next.
+            if (look.Drips is not { } d) return;
+            const int far = 1 << 14;
+            Span<Drip> space = stackalloc Drip[DripsNear];
+            ReadOnlySpan<Drip> drips = space[..DripsAlong(d, ty, new RockRun(tx * TS - far, tx * TS + far, false, false), first - 1, first + LineWide, space)];
             for (int v = 0; v < FrontHigh; v++)
-                for (int u = 0; u < LineWide; u++)
-                    if (JointAt(first + u, v - Look.FrontRise + phase, salt, out (float X, float Y) way)) lines[v * LineWide + u] = Math.Abs(way.Y) >= Math.Abs(way.X) ? RunsDown : RunsAcross;
+                for (int u = 0, was = -2; u < LineWide; u++)
+                {
+                    int which = -1;
+                    for (int k = 0; k < drips.Length && which < 0; k++)
+                        if (OfDrip(d, drips[k], first + u + 0.5f, v + 0.5f, 0, out _, out _, out _, out _)) which = k;
+                    if (which != was && was != -2) lines[v * LineWide + u] = RunsDown;
+                    was = which;
+                }
             return;
         }
         int block0 = (int)MathF.Floor(first / m.Pitch) - 2, blocks = (int)MathF.Ceiling(LineWide / m.Pitch) + 5;
@@ -306,29 +316,6 @@ public static partial class TerrainPainter
         foreach (Rgba step in Palette.Gloom)
             if (pixel == Pack(step)) return false;
         return true;
-    }
-
-    // Whether a place on a face is in the gap between two lumps of it, and which way that gap runs: the lumps' own points (TerrainPainter.Faces.cs), all of them, wherever they fall, so that the answer is the place's own whatever stands beside it.
-    static bool JointAt(int x, int y, int salt, out (float X, float Y) way)
-    {
-        const int lw = LumpWidth, lh = LumpHeight, jitterX = lw / 2 - 2, jitterY = lh / 2 - 2;
-        int row = Num.FloorDiv(y, lh), d1 = int.MaxValue, d2 = int.MaxValue, x1 = 0, y1 = 0, x2 = 0, y2 = 0;
-        for (int j = row - 1; j <= row + 1; j++)
-        {
-            int along = (j & 1) != 0 ? lw / 2 : 0, column = Num.FloorDiv(x - along, lw);
-            for (int i = column - 1; i <= column + 1; i++)
-            {
-                uint h = Hash.Bits(i, j, salt);
-                int px = i * lw + along + lw / 2 + (int)((h & 0xFF) * (uint)(2 * jitterX + 1) >> 8) - jitterX, py = j * lh + lh / 2 + (int)(((h >> 8) & 0xFF) * (uint)(2 * jitterY + 1) >> 8) - jitterY;
-                int dx = x - px, dy = y - py, d = dx * dx + dy * dy;
-                if (d < d1) (d2, x2, y2, d1, x1, y1) = (d1, x1, y1, d, px, py);
-                else if (d < d2) (d2, x2, y2) = (d, px, py);
-            }
-        }
-        long between = d2 - d1, ex = x2 - x1, ey = y2 - y1, apart = ex * ex + ey * ey;
-        double length = Math.Sqrt(Math.Max(1, apart));
-        way = ((float)(-ey / length), (float)(ex / length)); // across the line from the one's middle to the other's
-        return between * between < 4 * apart;
     }
 
     /// <summary>

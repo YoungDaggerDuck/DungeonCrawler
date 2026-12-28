@@ -14,6 +14,7 @@ using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Worlds;
 
 namespace Game.Rendering;
@@ -36,7 +37,7 @@ public sealed partial class LightField
     public int FineWidth => Width * Fine;
     public int FineHeight => Height * Fine;
 
-    float[] red = [], green = [], blue = [], east = [], south = [], lamps = [];
+    float[] red = [], green = [], blue = [], east = [], south = [], lamps = [], cave = [];
 
     // Of each point: 0 while its light is not known, then in which round it was; Queued while it waits for its round, and Shut for the floor of a shut door, which gives none of its light away.
     byte[] known = [];
@@ -52,16 +53,37 @@ public sealed partial class LightField
     /// <summary>How light a colour is to the eye.</summary>
     static float Bright(float r, float g, float b) => 0.30f * r + 0.59f * g + 0.11f * b;
 
-    /// <summary>How much of its own colour light keeps where there is more of it than can be shown: the rest of the way it goes to white, as a flame's heart does.</summary>
-    public const float Keeps = 0.65f;
+    // In a cave: how much of a lamp's light there is; and what of it hangs in the air about it and comes back from the rock: a share of the bounce, bluer than it is (the shade in a cave is cool).
+    const float Lamps = 1.12f, AirR = 0.17f, AirG = 0.20f, AirB = 0.45f;
 
-    // Light cannot be lighter than the stuff it falls on is. If each colour were cut off for itself, two torches would make yellow, and white where they meet.
-    static void Clipped(ref float r, ref float g, ref float b)
+    /// <summary>How much light there can be at a place, and from how much on there is less and less more of it. It keeps its hue: were each colour cut off for itself, two torches would make yellow and then white where they meet.</summary>
+    public const float Most = 1.45f;
+    const float MostFrom = 1.05f;
+
+    // How much of the day there is where nothing is a cave's any more. There light is as it was before any of this: it only ever takes away.
+    const float NoCave = 0.30f;
+
+    static void Held(ref float r, ref float g, ref float b)
     {
         float most = Math.Max(r, Math.Max(g, b));
-        if (most <= 1) return;
-        float by = Keeps / most;
-        (r, g, b) = (Math.Min(r, 1) * (1 - Keeps) + r * by, Math.Min(g, 1) * (1 - Keeps) + g * by, Math.Min(b, 1) * (1 - Keeps) + b * by);
+        if (most <= MostFrom) return;
+        float by = (MostFrom + (Most - MostFrom) * Nearing((most - MostFrom) / (Most - MostFrom))) / most;
+        (r, g, b) = (r * by, g * by, b * by);
+    }
+
+    // From 0 toward 1, as steeply as x at first and then less and less: 1 - e^-x, near enough.
+    static float Nearing(float x) => 1 - 1 / (1 + x * (1 + x * (0.5f + x * 0.1667f)));
+
+    /// <summary>
+    /// From how light on a thing looks less light than the light on it would make it, more and more so: half of what can be shown. So what is pale does not burn out by a flame, and what is dark may be lighter there than it is painted. A
+    /// place's floor is told by the mean of its ground; a wall pixel by pixel (ReliefLight.cs).
+    /// </summary>
+    public const float Knee = 0.5f;
+
+    static float Kneed(float light, float tone, float cave)
+    {
+        float v = light * tone;
+        return v <= Knee ? light : light * (1 + cave * ((Knee + (1 - Knee) * Nearing((v - Knee) / (1 - Knee))) / v - 1));
     }
 
     void BeginPoints()
@@ -69,11 +91,11 @@ public sealed partial class LightField
         int n = Width * Height * Fine * Fine;
         if (red.Length < n)
         {
-            (red, green, blue, east, south, lamps) = (new float[n], new float[n], new float[n], new float[n], new float[n], new float[n]);
+            (red, green, blue, east, south, lamps, cave) = (new float[n], new float[n], new float[n], new float[n], new float[n], new float[n], new float[n]);
             known = new byte[n];
             (round, next) = (new int[n], new int[n]);
         }
-        foreach (float[] row in (ReadOnlySpan<float[]>)[red, green, blue, east, south, lamps]) Array.Clear(row, 0, n);
+        foreach (float[] row in (ReadOnlySpan<float[]>)[red, green, blue, east, south, lamps, cave]) Array.Clear(row, 0, n);
         Array.Clear(known, 0, n);
     }
 
@@ -142,10 +164,16 @@ public sealed partial class LightField
                                 l += w0 * own[at * 4 + 2] + w1 * own[h * 4 + 2] + w2 * own[v * 4 + 2] + w3 * own[d * 4 + 2];
                                 sun = w0 * own[at * 4 + 3] + w1 * own[h * 4 + 3] + w2 * own[v * 4 + 3] + w3 * own[d * 4 + 3];
                             }
-                            Clipped(ref r, ref g, ref l);
-                            r = Math.Max(r, w0 * back[at * 3] + w1 * back[h * 3] + w2 * back[v * 3] + w3 * back[d * 3]);
-                            g = Math.Max(g, w0 * back[at * 3 + 1] + w1 * back[h * 3 + 1] + w2 * back[v * 3 + 1] + w3 * back[d * 3 + 1]);
-                            l = Math.Max(l, w0 * back[at * 3 + 2] + w1 * back[h * 3 + 2] + w2 * back[v * 3 + 2] + w3 * back[d * 3 + 2]);
+                            float backR = w0 * back[at * 3] + w1 * back[h * 3] + w2 * back[v * 3] + w3 * back[d * 3], backG = w0 * back[at * 3 + 1] + w1 * back[h * 3 + 1] + w2 * back[v * 3 + 1] + w3 * back[d * 3 + 1];
+                            float backB = w0 * back[at * 3 + 2] + w1 * back[h * 3 + 2] + w2 * back[v * 3 + 2] + w3 * back[d * 3 + 2], dark = Math.Max(0, 1 - sun / NoCave);
+                            if (dark > 0)
+                            {
+                                float moreR = r + red[p] * (Lamps - 1) + backR * AirR, moreG = g + green[p] * (Lamps - 1) + backG * AirG, moreB = l + blue[p] * (Lamps - 1) + backB * AirB;
+                                Held(ref moreR, ref moreG, ref moreB);
+                                (r, g, l) = (Math.Min(r, 1) * (1 - dark) + moreR * dark, Math.Min(g, 1) * (1 - dark) + moreG * dark, Math.Min(l, 1) * (1 - dark) + moreB * dark);
+                            }
+                            cave[p] = dark;
+                            (r, g, l) = (Math.Max(dark > 0 ? r : Math.Min(r, 1), backR), Math.Max(dark > 0 ? g : Math.Min(g, 1), backG), Math.Max(dark > 0 ? l : Math.Min(l, 1), backB));
                             if (outside)
                             {
                                 r = Math.Max(r, w0 * dayOut[at * 3] + w1 * dayOut[h * 3] + w2 * dayOut[v * 3] + w3 * dayOut[d * 3]);
@@ -192,18 +220,18 @@ public sealed partial class LightField
             for (int k = 0; k < many; k++)
             {
                 int p = round[k], x = p % wide, y = p / wide, count = 0;
-                float r = 0, g = 0, b = 0, e = 0, s = 0;
+                float r = 0, g = 0, b = 0, e = 0, s = 0, c = 0;
                 for (int dy = y > 0 ? -1 : 0; dy <= (y < high - 1 ? 1 : 0); dy++)
                     for (int dx = x > 0 ? -1 : 0; dx <= (x < wide - 1 ? 1 : 0); dx++)
                     {
                         int o = p + dy * wide + dx;
                         if (known[o] == 0 || known[o] >= turn) continue;
                         count++;
-                        (r, g, b, e, s) = (r + red[o], g + green[o], b + blue[o], e + east[o], s + south[o]);
+                        (r, g, b, e, s, c) = (r + red[o], g + green[o], b + blue[o], e + east[o], s + south[o], c + cave[o]);
                     }
                 if (count == 0) continue;
                 float share = 1f / count;
-                (red[p], green[p], blue[p], east[p], south[p]) = (r * share, g * share, b * share, e * share, s * share);
+                (red[p], green[p], blue[p], east[p], south[p], cave[p]) = (r * share, g * share, b * share, e * share, s * share, c * share);
             }
             for (int k = 0; k < many; k++) known[round[k]] = turn;
             int more = 0;
@@ -340,12 +368,38 @@ public sealed partial class LightField
         return FloorAt(Math.Clamp(tileX, least, least + 1 - 1.0 / Fine), row + Y0 + AtFoot);
     }
 
-    /// <summary>Paints the light on the ground into a picture, a pixel to a point. The picture must be FineWidth by FineHeight.</summary>
+    /// <summary>How much of a cave a wall's place is, from 0 to 1: that of the floor its front stands on, or of the points about its middle.</summary>
+    internal float CaveAt(int tx, int ty)
+    {
+        int i = tx - X0, j = ty - Y0;
+        if (i < 0 || j < 0 || i >= Width || j >= Height) return 0;
+        if (j + 1 < Height && !wall[(j + 1) * Width + i]) j++;
+        int row = j * Fine * FineWidth + i * Fine;
+        float most = 0;
+        for (int v = 0; v < Fine; v += Fine - 1)
+            for (int u = 0; u < Fine; u += Fine - 1) most = Math.Max(most, cave[row + v * FineWidth + u]);
+        return most;
+    }
+
+    /// <summary>What light is said by in a picture that is laid over the world: half of it, so that there can be more than 1 (BlendMode.Overlight).</summary>
+    public const float Said = 127.5f;
+
+    /// <summary>Paints the light on the ground into a picture, a pixel to a point, said by half (Said). The picture must be FineWidth by FineHeight.</summary>
     public void PaintPicture(PixelCanvas picture)
     {
         Span<uint> pixels = picture.Edit();
-        int n = FineWidth * FineHeight;
-        for (int i = 0; i < n; i++)
-            pixels[i] = (uint)(Math.Min(1f, red[i]) * 255f + 0.5f) | (uint)(Math.Min(1f, green[i]) * 255f + 0.5f) << 8 | (uint)(Math.Min(1f, blue[i]) * 255f + 0.5f) << 16 | 0xFF000000;
+        int wide = FineWidth;
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                (float toneR, float toneG, float toneB) = TerrainLooks.BodyOf(under[j * Width + i]);
+                for (int v = 0; v < Fine; v++)
+                    for (int p = (j * Fine + v) * wide + i * Fine, end = p + Fine; p < end; p++)
+                    {
+                        float r = red[p], g = green[p], b = blue[p], dark = cave[p];
+                        if (dark > 0) (r, g, b) = (Kneed(r, toneR, dark), Kneed(g, toneG, dark), Kneed(b, toneB, dark));
+                        pixels[p] = (uint)(r * Said + 0.5f) | (uint)(g * Said + 0.5f) << 8 | (uint)(b * Said + 0.5f) << 16 | 0xFF000000;
+                    }
+            }
     }
 }

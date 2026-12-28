@@ -92,7 +92,7 @@ public static partial class TerrainPainter
         form[..front].Fill(Relief.Flat);
         form[front..].Fill(Relief.FlatFront);
         if (wall == Tiles.GroveWall || Tiles.IsTavernWall(wall)) PatchWall(world, wall, tx, ty, cell, BlockWidth);
-        else if (look.Columns is { } columns) ColumnWall(world, a, tx, ty, wall, columns, faced, cell, shines, BlockWidth);
+        else if (look.Columns is { } columns) ColumnWall(world, a, tx, ty, wall, columns, faced, cell, form, shines, BlockWidth);
         else if (look.Built is { } built) BuiltWall(a, tx, ty, built, faced, cell, BlockWidth);
         else
         {
@@ -133,12 +133,11 @@ public static partial class TerrainPainter
                 if (shell.GetPixel(lx, v) is { A: > 0 } c && face[v * stride + lx] is not 0 and var under) face[v * stride + lx] = Pack(c.A == 255 ? c : Palette.Between(Rgba.Unpack(under), c.WithAlpha(255), c.A / 255.0));
     }
 
-    // Where a wall meets one of another rock, and either is painted as one rock (rock of stones has its stones lie among each other: decision 0022), the line between them winds by some pixels to either side of the tiles'. What lies over the line in this
+    // Where a wall meets one of another rock, the line between them winds by some pixels to either side of the tiles'. What lies over the line in this
     // wall's cell is painted as the other's.
     static void Joined(in Around a, int tx, int ty, ushort own, bool faced, Span<uint> cell, Span<uint> form)
     {
-        bool stones = TerrainLooks.Wall(own).OfStones;
-        ushort north = Other(a.Wall(tx, ty - 1), own, stones), south = faced ? Tiles.None : Other(a.Wall(tx, ty + 1), own, stones), west = Other(a.Wall(tx - 1, ty), own, stones), east = Other(a.Wall(tx + 1, ty), own, stones);
+        ushort north = Other(a.Wall(tx, ty - 1), own), south = faced ? Tiles.None : Other(a.Wall(tx, ty + 1), own), west = Other(a.Wall(tx - 1, ty), own), east = Other(a.Wall(tx + 1, ty), own);
         if ((north | south | west | east) == Tiles.None) return;
         int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         Span<uint> other = stackalloc uint[BlockWidth * BlockHeight], its = stackalloc uint[BlockWidth * BlockHeight];
@@ -163,12 +162,12 @@ public static partial class TerrainPainter
     }
 
     // The rock beside a wall that it is not to meet along the tiles' line; None if there is none.
-    static ushort Other(ushort beside, ushort own, bool stones)
+    static ushort Other(ushort beside, ushort own)
     {
         if (beside is Tiles.None or Unknown || beside == own) return Tiles.None;
         WallLook look = TerrainLooks.Wall(beside);
         if (ReferenceEquals(look, TerrainLooks.Wall(own))) return Tiles.None; // the same rock, with a shell in it or crystals out of it
-        return look.Built != null || look.Columns != null || stones && look.OfStones ? Tiles.None : beside;
+        return look.Built != null || look.Columns != null ? Tiles.None : beside;
     }
 
     // How far the line between two rocks lies past the tiles' line, at a place along it: five pixels either way at the most.
@@ -234,10 +233,10 @@ public static partial class TerrainPainter
         return RockLook(a.Wall(tx, ty), own);
     }
 
-    // The look of a wall's rock, or `own` if it is no wall, or one whose stones do not lie among others: what is built, columns, rock that is one.
+    // The look of a wall's rock, or `own` if it is no wall, or one that no loose stones come off: what is built, columns, rock that is one.
     static WallLook RockLook(ushort wall, ushort own)
     {
         WallLook look = TerrainLooks.Wall(wall is Tiles.None or Unknown ? own : wall);
-        return look.OfStones ? look : TerrainLooks.Wall(own);
+        return look.Carved != null ? look : TerrainLooks.Wall(own);
     }
 }

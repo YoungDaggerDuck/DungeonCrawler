@@ -15,6 +15,9 @@ namespace Game.Art;
 
 public static class Palette
 {
+    /// <summary>Some colours, written one after another: "#1c3222 #2b4f2c".</summary>
+    public static Rgba[] Row(string hex) => [.. hex.Split(' ').Select(Rgba.Hex)];
+
     /// <summary>The darkest colour a picture may hold: a shadow on the ground, the window round the game. Not for outlines.</summary>
     public static readonly Rgba Ink = Rgba.Hex("#1a1320");
 

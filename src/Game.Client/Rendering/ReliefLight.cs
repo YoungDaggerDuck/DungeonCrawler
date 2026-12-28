@@ -56,12 +56,13 @@ public sealed class ReliefLight
                     if (rows == 0 || x0 >= wide || x0 + TS <= 0) continue;
                     Tiles++;
                     bool front = light != null && light.Foot(tx, ty, foot);
+                    float cave = light?.CaveAt(tx, ty) ?? 0;
                     int from = Math.Max(0, -x0), to = Math.Min(TS, wide - x0);
                     for (int v = Math.Max(0, -y0); v < rows && y0 + v < high; v++)
                     {
                         int at = (j * TerrainPainter.BlockHeight + v) * stride + i * TerrainPainter.BlockWidth;
                         light?.TopRow(tx, ty * TS + v, row);
-                        Light(cells.Slice(at, TS), colours.Slice(at, TS), light == null ? [] : front ? foot : row, row, lit);
+                        Light(cells.Slice(at, TS), colours.Slice(at, TS), light == null ? [] : front ? foot : row, row, cave, lit);
                         lit[from..to].CopyTo(into[((y0 + v) * wide + x0 + from)..]);
                     }
                 }
@@ -73,8 +74,9 @@ public sealed class ReliefLight
     /// <summary>
     /// What the light makes of a row of sixteen pixels: the share of each channel to multiply its colour by. Those of a front take the light of `foot`, any others that of `top`, five rows of sixteen each; with no `foot` they are in plain light. Clear where the colour is clear or black.
     /// </summary>
-    public static void Light(ReadOnlySpan<uint> cells, ReadOnlySpan<uint> colours, ReadOnlySpan<float> foot, ReadOnlySpan<float> top, Span<uint> to)
+    public static void Light(ReadOnlySpan<uint> cells, ReadOnlySpan<uint> colours, ReadOnlySpan<float> foot, ReadOnlySpan<float> top, float cave, Span<uint> to)
     {
+        Vector256<uint> low = Vector256.Create(255u);
         Vector256<float> one = Vector256<float>.One, zero = Vector256<float>.Zero, unit = Vector256.Create(1 / 63f);
         for (int k = 0; k < TS; k += 8)
         {
@@ -124,14 +126,25 @@ public sealed class ReliefLight
             r *= Vector256.ConditionalSelect(hewn, bare * (one + cool * (Relief.CoolR - 1) + warm * (Relief.WarmR - 1)), by);
             g *= Vector256.ConditionalSelect(hewn, bare * (one + cool * (Relief.CoolG - 1) + warm * (Relief.WarmG - 1)), by);
             b *= Vector256.ConditionalSelect(hewn, bare * (one + cool * (Relief.CoolB - 1) + warm * (Relief.WarmB - 1)), by);
-            // More than all of a colour cannot be shown: the light keeps the most of its hue (LightField.Clipped).
-            Vector256<float> over = Vector256.Create(LightField.Keeps) / Vector256.Max(one, Vector256.Max(r, Vector256.Max(g, b)));
-            const float White = 1 - LightField.Keeps;
-            (r, g, b) = (Vector256.Min(one, r) * White + r * over, Vector256.Min(one, g) * White + g * over, Vector256.Min(one, b) * White + b * over);
-            Vector256<uint> packed = Part(r) | Vector256.ShiftLeft(Part(g), 8) | Vector256.ShiftLeft(Part(b), 16) | Vector256.Create(0xFF000000);
+            float said = foot.Length > 0 ? LightField.Said : 255;
+            if (cave > 0)
+            {
+                Kneed(ref r, colour & low, cave);
+                Kneed(ref g, Vector256.ShiftRightLogical(colour, 8) & low, cave);
+                Kneed(ref b, Vector256.ShiftRightLogical(colour, 16) & low, cave);
+            }
+            Vector256<uint> packed = Part(r, said) | Vector256.ShiftLeft(Part(g, said), 8) | Vector256.ShiftLeft(Part(b, said), 16) | Vector256.Create(0xFF000000);
             (packed & seen).CopyTo(to.Slice(k, 8));
         }
     }
 
-    static Vector256<uint> Part(Vector256<float> share) => Vector256.ConvertToInt32(Vector256.Min(Vector256<float>.One, share) * 255 + Vector256.Create(0.5f)).AsUInt32();
+    // What is light of itself by a flame is less light than its light would make it (LightField.Knee).
+    static void Kneed(ref Vector256<float> share, Vector256<uint> tone, float cave)
+    {
+        Vector256<float> one = Vector256<float>.One, v = Vector256.ConvertToSingle(tone.AsInt32()) * (1 / 255f) * share, x = Vector256.Max(Vector256<float>.Zero, v - Vector256.Create(LightField.Knee)) * (1 / (1 - LightField.Knee));
+        Vector256<float> held = one - Vector256.Create(1 - LightField.Knee) / (one + x * (one + x * (Vector256.Create(0.5f) + x * 0.1667f)));
+        share *= Vector256.ConditionalSelect(Vector256.GreaterThan(v, Vector256.Create(LightField.Knee)), one + (held / v - one) * cave, one);
+    }
+
+    static Vector256<uint> Part(Vector256<float> share, float said) => Vector256.ConvertToInt32(Vector256.Min(share * said + Vector256.Create(0.5f), Vector256.Create(255f))).AsUInt32();
 }
