@@ -45,6 +45,9 @@ public static class Creatures
     /// <summary>The raven thieves (decision 0216), who live in camps: a thief, one with a bow, a brute, and their captain.</summary>
     public const ushort RavenThief = Oreback + 1, RavenBowman = Oreback + 2, RavenBrute = Oreback + 3, RavenCaptain = Oreback + 4;
 
+    /// <summary>A small slime, off a large one that ate a chest (Game.Sim's Gulps, decision 0218).</summary>
+    public const ushort Slimelet = RavenCaptain + 1;
+
     /// <summary>True for one of the raven thieves.</summary>
     public static bool IsRook(ushort kind) => kind is >= RavenThief and <= RavenCaptain;
 
@@ -144,6 +147,9 @@ public static class Creatures
             Blow = "rook-club", StrikesWithin = 2.0, RestsFrom = 1.1, RestsTo = 2.0, Drops = "coin", DropsUpTo = 8, Also = "raven-feather" },
         new() { Id = RavenCaptain, Name = "raven-captain", Title = "Raven captain", Family = "rook", Health = 170, Armour = 4, Radius = 0.4, Speed = 56, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,
             Blow = "rook-cut", StrikesWithin = 3.6, RestsFrom = 0.7, RestsTo = 1.5, Drops = "raven-key", Also = "raven-mask", AlsoOneIn = 5 },
+        // Off the slime that ate a chest: as small as the petal slime's, and gone at a blow or two (decision 0218).
+        new() { Id = Slimelet, Name = "slimelet", Title = "Slimelet", Family = "slime", Health = 11, Radius = 0.32, Speed = 46, Notices = 9,
+            Hops = new() { Squats = 0.14, Air = 0.28, Rests = 0.18 }, Manner = Manners.SmallPetalSlime, Blow = "small-slam", StrikesWithin = 3.0, RestsFrom = 0.5, RestsTo = 1.6, Drops = "gel", DropsUpTo = 1 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

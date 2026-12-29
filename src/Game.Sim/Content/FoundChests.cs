@@ -27,6 +27,8 @@ public static class FoundChests
         new("restless", "restless", "restless-chest"),
         // What stands in a raven camp that has been there a while (decision 0216): any oak chest, to look at.
         new("raven", "oak", "raven-chest") { Looks = "cave" },
+        // What a slime had for supper (decision 0218).
+        new("gulp", "mossy", "gulp-chest") { Looks = "mossy" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;

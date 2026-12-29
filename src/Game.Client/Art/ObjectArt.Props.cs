@@ -19,7 +19,7 @@ public static partial class ObjectArt
         Tiles.HermitStove => PropDrawings.Stoves, Tiles.HermitBooks => PropDrawings.Bookcases, Tiles.HermitDesk => PropDrawings.Desks, Tiles.HermitCandles => PropDrawings.Candles, Tiles.HermitSack => PropDrawings.Sacks,
         Tiles.HermitBed => PropDrawings.Beds, Tiles.HermitRug => PropDrawings.Rugs, Tiles.Kettle => PropDrawings.Kettles,
         Tiles.RavenTent => PropDrawings.Tents, Tiles.CampFire => PropDrawings.CampFires[..^1], Tiles.CampFireOut => PropDrawings.CampFires[^1..], Tiles.CampBench => PropDrawings.CampBenches, Tiles.CampChair => PropDrawings.CampChairs, Tiles.CampSack => PropDrawings.CampSacks,
-        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.WickHeap => PropDrawings.WickHeaps, Tiles.WickCandles => PropDrawings.WickCandles, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
+        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.WickHeap => PropDrawings.WickHeaps, Tiles.WickCandles => PropDrawings.WickCandles, Tiles.Gulp or Tiles.GulpSide => PropDrawings.CageBacks, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
     /// <summary>In how many pictures what burns there does: the thieves' fire, the light thieves' heap, candles.</summary>
@@ -44,6 +44,7 @@ public static partial class ObjectArt
     static Picture PropPicture(ushort kind, int design, int frame)
     {
         const int TS = Look.TS;
+        if (Tiles.Of(kind).Unseen) return new Picture(new PixelCanvas(1, 1), 0, 1);
         int broad = Tiles.Of(kind).Wide;
         (int across, int down) = FlatParts(kind);
         Drawing[] all = PropDrawingsOf(kind);

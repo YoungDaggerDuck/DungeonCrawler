@@ -221,12 +221,14 @@ public static class StructureTests
                 for (int px = -6; px < 6; px++)
                 {
                     Plot plot = plan.Plots.At(px, py);
-                    if (plot.Biome == plan.Rules.IndexOf("mossdeep")) mossdeepPlots++;
+                    // (Where something stands that there is a set number of near home, there is little room for a shrine: those plots are not counted, decisions 0053 and 0213.)
+                    bool given = plot.Placed.Any(l => plan.Landmarks.Everywhere().Contains(l));
+                    if (!given && plot.Biome == plan.Rules.IndexOf("mossdeep")) mossdeepPlots++;
                     foreach (Laid laid in plot.Placed)
                     {
                         StructureRule rule = plan.Structures.All[laid.Kind];
                         string name = $"Seed {seed}: the {rule.Kind.Name} at ({laid.X}, {laid.Y}) in the plot ({px}, {py})";
-                        if (rule.Kind.Name == "shrine") shrines++;
+                        if (!given && rule.Kind.Name == "shrine") shrines++;
                         bool counted = rule.InWorld.Any(site => site.Biome == plot.Biome);
                         Check.That((counted || rule.OneInPlotsOf(plot.Biome) > 0) && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
                         // (Of a small place there may be more, by plots: decision 0213.)

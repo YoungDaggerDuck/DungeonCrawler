@@ -1,0 +1,12 @@
+// What the slime that ate a chest is doing (Gulps.cs; decision 0218).
+
+namespace Game.Sim;
+
+public enum GulpAct
+{
+    /// <summary>It sleeps; it wakes; it sits there and looks; it swells, for it is about to spit; and it settles after that.</summary>
+    Sleeps, Wakes, Waits, Bulges, Settles,
+
+    /// <summary>It draws itself up; it has come down, and the floor with it; and it is about to burst.</summary>
+    Rears, Lands, Bursts,
+}

@@ -63,6 +63,9 @@ public sealed partial class Scene
             Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = 3.6 + 2.6 * swells, Colour = EmberLight, Strength = 0.88 + 0.08 * Math.Sin(clock * 11 + mob.Id) + 0.25 * swells, HaloRadius = 14, HaloHeight = 8 + look.Lift });
         }
 
+        // What came off the slime that ate a chest shines a little, as it did (Scene.Gulps.cs).
+        if (kind == Creatures.Slimelet) Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = 2.7, Colour = GulpLight, Strength = 0.6 });
+
         (Facing facing, bool mirrored) = look.ToUs ? (Facing.Front, false) : FacingOf(mob.Heading);
         Picture body = look.Lies ? art.SlimeLying(tick, look.Looks) : art.Slime(kind, facing, mirrored, look.Pose, look.Mood, tick);
         bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;

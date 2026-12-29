@@ -31,6 +31,14 @@ public static partial class SoundLibrary
         new(Cues.WickSets, 3, WickSets, Stray: 0.8, Most: 2, What: "and sets it into the wax of the heap"),
         new(Cues.WickCheers, 2, WickCheers, Stray: 0.4, Most: 1, What: "all of them are glad at once"),
         new(Cues.WickGoesOut, 2, WickGoesOut, Stray: 0.5, Most: 1, What: "a candle goes out"),
+        new(Cues.GulpWakes, 2, GulpWakes, Stray: 0.4, Most: 1, What: "a very large slime is struck, and wakes"),
+        new(Cues.GulpBulges, 3, GulpBulges, Stray: 0.6, Most: 1, What: "it swells, for it is about to spit"),
+        new(Cues.GulpSpits, 3, GulpSpits, Stray: 0.7, Most: 2, What: "and spits"),
+        new(Cues.GulpSplats, 4, GulpSplats, Stray: 1.0, Most: 3, What: "what it spat comes down"),
+        new(Cues.GulpSwells, 2, GulpSwells, Stray: 0.3, Most: 1, What: "it draws itself up"),
+        new(Cues.GulpSlams, 2, GulpSlams, Stray: 0.4, Most: 1, What: "and comes down, all of it"),
+        new(Cues.GulpBursts, 1, GulpBursts, Stray: 0.2, Most: 1, What: "it bursts, and everything it had for supper comes out"),
+        new("gulp.snores", 3, GulpSnores, Stray: 0.7, Most: 1, What: "it sleeps: a bubble that comes up and goes (heard of itself)"),
         new("kettle.simmers", 5, KettleSimmers, Stray: 1.2, Most: 1, What: "a kettle over its embers (heard of itself)"),
     ];
 
@@ -81,6 +89,89 @@ public static partial class SoundLibrary
         var t = new Tape(0.25);
         for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, (320 + 40 * h.Below(4)) * (1 + 0.22 * n), 0.024, 0.6 - 0.1 * n);
         return t.Peak(-21);
+    }
+
+    // Something large and wet moves in itself: low bubbles, that go up or down.
+    static void Gurgle(Tape t, double at, double lasts, double from, double to, double loud, Mulberry32 h)
+    {
+        int many = (int)(lasts / 0.045);
+        for (int k = 0; k < many; k++)
+        {
+            double u = k / (double)many, hz = (from + (to - from) * u) * h.Between(0.9, 1.1);
+            Bubble(t, at + 0.045 * k, hz, loud * (0.6 + 0.4 * Math.Sin(Math.PI * u)), h);
+        }
+    }
+
+    static Tape GulpWakes(Mulberry32 h)
+    {
+        var t = new Tape(1.4);
+        Knock(t, 0.0, 74, 0.22, 0.9);
+        Gurgle(t, 0.04, 0.8, 90, 230, 0.5, h);
+        Swish(t, 0.0, 0.3, 500, 260, 0.3, h);
+        return t.Peak(-15);
+    }
+
+    static Tape GulpBulges(Mulberry32 h)
+    {
+        var t = new Tape(1.0);
+        Gurgle(t, 0.0, 0.7, 110, 320, 0.45, h);
+        return t.Peak(-20);
+    }
+
+    static Tape GulpSpits(Mulberry32 h)
+    {
+        var t = new Tape(0.7);
+        Knock(t, 0.0, 130 * h.Between(0.94, 1.06), 0.09, 0.9);
+        for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, 210 + 90 * n, 0.04, 0.5 - 0.1 * n);
+        Swish(t, 0.0, 0.24, 1500, 500, 0.5, h);
+        return t.Peak(-16);
+    }
+
+    static Tape GulpSplats(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        Knock(t, 0.0, 165 * h.Between(0.9, 1.1), 0.06, 0.7);
+        Swish(t, 0.0, 0.18, 2200, 600, 0.45, h);
+        Bubble(t, 0.07, 300 * h.Between(0.9, 1.1), 0.3, h);
+        return t.Peak(-18);
+    }
+
+    static Tape GulpSwells(Mulberry32 h)
+    {
+        var t = new Tape(1.6);
+        Gurgle(t, 0.0, 1.2, 70, 300, 0.5, h);
+        Swish(t, 0.1, 1.1, 220, 760, 0.22, h);
+        return t.Peak(-18);
+    }
+
+    static Tape GulpSlams(Mulberry32 h)
+    {
+        var t = new Tape(1.2);
+        Knock(t, 0.0, 52, 0.30, 1.0);
+        Knock(t, 0.01, 96, 0.14, 0.6);
+        Swish(t, 0.0, 0.34, 1300, 240, 0.5, h);
+        Gurgle(t, 0.12, 0.5, 210, 100, 0.26, h);
+        return t.Peak(-12);
+    }
+
+    static Tape GulpBursts(Mulberry32 h)
+    {
+        var t = new Tape(2.4);
+        Knock(t, 0.0, 60, 0.34, 1.0);
+        for (int n = 0; n < 8; n++) Knock(t, 0.008 * n, 150 + 80 * n, 0.05, 0.6 - 0.06 * n);
+        Swish(t, 0.0, 0.5, 2600, 300, 0.7, h);
+        for (int k = 0; k < 16; k++) Bubble(t, 0.12 + h.Between(0.0, 1.3), h.Between(180.0, 520.0), 0.3, h);
+        for (int k = 0; k < 7; k++) Ting(t, 0.3 + h.Between(0.0, 0.8), h.Between(1700.0, 2600.0), 0.3, 0.16);
+        return t.Peak(-11);
+    }
+
+    static Tape GulpSnores(Mulberry32 h)
+    {
+        var t = new Tape(2.0);
+        for (int n = 0; n < 12; n++) Knock(t, 0.06 * n, 96 + 6 * n, 0.07, 0.26 + 0.02 * n);
+        Bubble(t, 0.95, 150 * h.Between(0.92, 1.08), 0.6, h);
+        Swish(t, 1.05, 0.7, 420, 240, 0.12, h);
+        return t.Peak(-24);
     }
 
     // A voice as small as a finger: notes that slide up.

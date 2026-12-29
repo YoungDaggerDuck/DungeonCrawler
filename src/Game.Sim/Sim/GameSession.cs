@@ -120,6 +120,9 @@ public sealed class GameSession
     /// <summary>The light thieves, and whoever of them has come along (decision 0217).</summary>
     public Wicks Wicks { get; }
 
+    /// <summary>The slime that ate a chest (decision 0218).</summary>
+    public Gulps Gulps { get; }
+
     /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
     public Wayfinding Wayfinding { get; }
 
@@ -216,6 +219,7 @@ public sealed class GameSession
         Hermit = new Hermit(this);
         Camps = new Camps(this);
         Wicks = new Wicks(this);
+        Gulps = new Gulps(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -266,6 +270,7 @@ public sealed class GameSession
         Sites.Step(input, dt);  // or sits in warm water; and what else there is at a site
         Hermit.Step(dt);     // and the hermit goes about his day
         Wicks.Step(dt);      // and the light thieves about theirs
+        Gulps.Step(dt);      // and what one has gone too near to
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
@@ -333,6 +338,7 @@ public sealed class GameSession
         h = Hermit.Mixed(h);
         h = Camps.Mixed(h);
         h = Wicks.Mixed(h);
+        h = Gulps.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

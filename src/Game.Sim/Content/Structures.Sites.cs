@@ -32,6 +32,35 @@ public static partial class Structures
 
     static StructureKind[] WildSites() =>
     [
+        // The slime that ate a chest (decision 0218), asleep in a hollow in the earth among glowcaps, and what is left of whoever came for it before.
+        new()
+        {
+            Name = "gulp", Title = "Something large, asleep", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = [new() { Biome = "mossdeep", InWorld = 1, OneIn = 24 }],
+            Legend =
+            [
+                new() { Letter = 'z', Ground = "loam", Object = "gulp" }, new() { Letter = 'x', Ground = "loam", Object = "gulp-side" }, new() { Letter = 'F', Ground = "loam", Object = "fern" }, new() { Letter = 'm', Ground = "loam", Object = "mushrooms" },
+                new() { Letter = 'n', Ground = "loam", Object = "moss-clump" }, new() { Letter = 'p', Ground = "loam", Object = "potsherds" }, new() { Letter = 'c', Ground = "loam", Object = "glowcap" },
+                new() { Letter = 's', Ground = "loam", Object = "camp-sack" }, new() { Letter = 'u', Ground = "loam", Object = "camp-chair" },
+            ],
+            // (Whoever came for the chest before had a fire here, and a chair by it.)
+            Sets = [("camp-fire-out", [(15, 8, 0), (16, 8, 1)])],
+            Rows =
+            [
+                "?????eeeeeeeeeee?????",
+                "???eeejFjjjjjjjeee???",
+                "??eejjjjjjjjjjjjcee??",
+                "??ejcjjjjjjjjjjjjjee?",
+                "?eejjjjjjxxxjjjjjjje?",
+                "?ejjjjjjxxzxxjjjjjFe?",
+                "?ejFjjjjjxxxjjjjjjje?",
+                "?ejjjjjjjjjjjjjujjje?",
+                "?eecpjjjjjjjjjjjjsje?",
+                "??eejjjjjjjjjjjjjjce?",
+                "???eenjjjjjjjjjpjee??",
+                "????eeejjjj@jjjeee???",
+                "??????eeejj+jeee?????",
+            ],
+        },
         new()
         {
             Name = "geode", Title = "Geode", Form = StructureForm.Ringed, Small = true, Sites = InBothLands(1, 11),

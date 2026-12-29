@@ -49,8 +49,13 @@ public static partial class Tiles
     /// <summary>Their heap, three tiles by two: a hill of wax, and in it whatever ever had a light. And candles burned down on a stone.</summary>
     public const ushort WickHeap = LastMine + 23, WickCandles = LastMine + 24;
 
+    // ---- The slime that ate a chest (Game.Sim's Gulps, decision 0218) ----
+
+    /// <summary>The middle of it, whose state says how much of its supper it has spat out; and the rest of the floor it lies on. Neither is drawn: the client draws the slime.</summary>
+    public const ushort Gulp = LastMine + 25, GulpSide = LastMine + 26;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = WickCandles;
+    public const ushort LastProp = GulpSide;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -83,5 +88,8 @@ public static partial class Tiles
 
         new() { Id = WickHeap, Name = "wick-heap", Title = "Everything that shone", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Wide = 3, Deep = 2, Light = new LightKind(8.5, new Rgba(255, 196, 112), Flicker: 0.05), Fire = true },
         new() { Id = WickCandles, Name = "wick-candles", Title = "Candles", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(4.2, new Rgba(255, 200, 122), Flicker: 0.07), Fire = true },
+
+        new() { Id = Gulp, Name = "gulp", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
+        new() { Id = GulpSide, Name = "gulp-side", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
     ];
 }

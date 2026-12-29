@@ -86,6 +86,9 @@ public sealed record SavedWorld
     /// <summary>The light thieves, and whoever of them has come along (decision 0217).</summary>
     public WicksKept Wicks { get; init; } = WicksKept.None;
 
+    /// <summary>The slime that ate a chest, while somebody is near it (decision 0218).</summary>
+    public GulpState? Gulp { get; init; }
+
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
     public HermitState? Hermit { get; init; }
 

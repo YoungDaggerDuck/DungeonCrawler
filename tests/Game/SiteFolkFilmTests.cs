@@ -6,6 +6,7 @@ using Game.Content;
 using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
+using Tests.Support;
 using Microsoft.Xna.Framework.Input;
 
 namespace Tests.Game;
@@ -95,7 +96,7 @@ public static class SiteFolkFilmTests
             h.Follow(Way(s, d.X + 11, d.Y + 8), secondsATile: 1.2);
             h.For(1.4);
             ushort ruby = Items.Named("ruby")!.Id;
-            h.Player.Bag.Add(ruby, 1);
+            h.Player.Bag.Put(0, new ItemStack(ruby, 1));
             h.Hold(ruby).For(2.2);
             h.WalkTo(d.X + 10.5, d.Y + 7.0, 4);
             h.For(1.0);
@@ -113,6 +114,35 @@ public static class SiteFolkFilmTests
             h.Follow(Way(s, d.X + 17, d.Y + 8), secondsATile: 1.2);
             h.Follow(Way(s, lit.X, lit.Y), secondsATile: 1.2);
             h.For(1.2);
+        }
+        film.Cut();
+        if (v.Rolls("14"))
+        {
+            // The slime that ate a chest: come upon asleep, struck, fought by what can be seen, and what is left of it.
+            v.In("gulp");
+            Laid laid = SiteLookTests.In(s.Generation.Plan!, "gulp");
+            (int gx, int gy) = (laid.X + 10, laid.Y + 5);
+            Check.Equal(Tiles.Gulp, s.World.GetTile(TileLayer.Object, gx, gy), "there it lies");
+            Dressed(h, "bronze");
+            v.Stand(gx + 0.5, gy + 8.6);
+            h.For(0.6);
+            film.Scene("14-gulp");
+            h.WalkTo(gx + 0.5, gy + 4.9);
+            h.PointAtTile(gx, gy).For(2.6);
+            var who = new GulpFighter(0.24);
+            for (double t = 0; t < 45 && (s.Gulps.State != null || s.Mobs.All.Any(m => m.Alive && m.Kind.Id == Creatures.Slimelet)); t += 1 / 60.0)
+            {
+                (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
+                h.LeftStick(x, y);
+                h.PointAt(ax / TS, ay / TS);
+                h.Button(strikes);
+                h.Frame();
+            }
+            h.LeftStick(0, 0).Button(false).RestPointer();
+            h.For(0.8);
+            h.WalkTo(gx + 0.5, gy + 2.2);
+            h.PointAtTile(gx, gy).For(0.4);
+            h.Tap(Keys.E).For(3.0);
         }
         film.Cut();
     }
