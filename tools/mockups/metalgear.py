@@ -14,10 +14,11 @@ import explorer as E  # noqa: E402
 import little_folk as L  # noqa: E402
 from explorer import CUT, KEEP, Frame, folds, grain, ramp, ribbed, rings, tilt, turn  # noqa: E402
 
+E.TONES.update(u="#2a2a4e")
 E.DRESS.update(copper=ramp("4a1c28 7a2f38 a8462f d0693a ec8d4c fbb478 ffe0a8"), bronze=ramp("33221e 5a3b24 84592a ad7d34 cfa04a ecc872 fbeba8"), jacket=ramp("38202a 57322f 7c4a33 a0683f bf8a54 d8ae78 ecd2a6"), quilt=ramp("5a3a3a 85583c b07c44 d2a052 e9c06a f6d98e fdeec0"),
                work=ramp("28283e 3a3e58 505874 6c7690 8c98ac b0bac6 d6dcdf"), rope=ramp("6a4a34 94703e bd9850 d8ba6c ead494 f6e8bc fdf6dc"), lamp=ramp("e08a2a f6b440 ffd766 ffeb98 fff6c8 fffbe6 ffffff"), wax=ramp("a08a78 c8b49c e4d6bc f4ead6 fcf6e8 fffcf4 ffffff"),
                crest=ramp("4c1430 7c1e38 b02c3c d8423e f0664c fa9468 ffc89c"), blue=ramp("1c2450 27387a 3452a4 4a72c6 6a98de 98c0f0 cce4fc"), strap=ramp("2e1a24 4a2a2c 6c4034 8c5a40 ac7a54 c89c74 e2c4a0"), horn=ramp("5a4a48 84705e aa957a cbb898 e4d6b8 f4ead2 fffaf0"), fell=ramp("4a3a44 6e5a5c 947e78 b8a596 d6c8b6 ece2d2 fdf8ec"),
-               snout=ramp("8a3a4a b4586a d87e88 f0a4a4 fcc6c0 ffe0d8 fff2ec"))
+               beak=ramp("8a3a1c b8561e e07a28 f49a3c ffba5c ffd68a fff0c4"), flame=ramp("c8401c e8642a ff8c34 ffb444 ffd45c ffe88c fff8d0"), moss=ramp("1e2c22 2e4430 446040 5f7e50 80a064 a6c27e d2e0a6"), snout=ramp("8a3a4a b4586a d87e88 f0a4a4 fcc6c0 ffe0d8 fff2ec"))
 SIDES = (-1, 1)
 
 
@@ -49,35 +50,35 @@ def sleeves(o, of, cuff, hand, tone=0.2, thick=3.0):
 def lampcap(o, way):
     """A round cap beaten out of one sheet, a comb along its top, and a small lamp at the brow."""
     s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "copper", tex=None); s.group(h, 0.4); s.ring((0, -1.0, 2.6), 7.7, 1.05, "strap", tone=0.6, narrow=0.95, pitch=-5)
-    s.group(h, 0.5); s.bent((0, 6.2, 5.4, 0.9), (0, 0.6, 12.0, 1.2), (0, -8.0, 5.6, 0.9), "copper", tone=0.9)
+    s.group(h, 0.5); s.bent((0, 6.0, 4.6, 0.9), (0, 0.2, 10.6, 1.25), (0, -7.8, 4.8, 0.9), "copper", tone=1.0)
     if way != "back": s.group(h, 0.4); s.egg((0, 7.0, 6.2), (2.9, 1.8, 2.9), "brass", tone=0.2); s.group(h, 0.2); s.egg((0, 8.5, 6.3), (1.9, 0.9, 1.9), "lamp", tone=1.5)
     else: s.group(h, 0.3); s.egg((0, -8.4, 3.4), (1.5, 1.0, 1.5), "brass", tone=0.4)
 
 
 @low
 def candlehat(o, way):
-    """A hat of copper with a brim all round, and a candle stuck on it with its own wax."""
-    s, h = o.s, o.head; under(o); s.part = "hat"; s.group(h, 1.0); s.disc((0, -1.0, 3.6), 10.2, 0.85, "copper", hang=1.5, pitch=-7 if way != "back" else 7, tone=0.1); s.group(h, 0.7); s.egg((0, -1.1, 4.6), (6.7, 6.4, 5.6), "copper", tone=0.4)
-    s.group(h, 0.3); s.ring((0, -1.1, 4.8), 6.6, 0.75, "strap", tone=0.4, pitch=-6)
-    x = -4.6 if way in ("front", "west") else 4.6; y = 5.2 if way != "back" else -6.4
-    s.group(h, 0.5); s.egg((x, y, 5.0), (2.5, 2.1, 1.2), "wax", tone=0.2).limb((x, y, 5.0, 1.35), (x, y, 9.6, 1.25), "wax", tone=0.8); E.stamp(o, h((x, y + 0.6, 12.0)), (".w.", ".y.", "yey", ".f."), 2.0)
+    """A hat of copper with a brim all round, and on top of it a stump of candle in its own wax, burning."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; s.group(h, 1.0); s.disc((0, -1.0, 3.2), 9.8, 0.85, "copper", hang=1.7, pitch=-7 if way != "back" else 7, tone=0.05); s.group(h, 0.8); s.egg((0, -1.2, 4.2), (6.5, 6.1, 4.4), "copper", tone=0.4)
+    s.group(h, 0.3); s.ring((0, -1.2, 4.4), 6.4, 0.75, "strap", tone=0.3, pitch=-5)
+    s.group(h, 0.5); s.egg((0, -0.8, 8.2), (3.3, 3.0, 1.3), "wax", tone=-0.3); s.limb((1.6, 1.6, 8.2, 0.9), (2.6, 3.4, 5.8, 0.8), "wax", tone=0.0); s.limb((0, -0.8, 8.4, 1.55), (0, -0.8, 11.0, 1.45), "wax", tone=0.6)
+    s.group(h, 0.2); s.egg((0, -0.8, 13.6), (1.9, 1.8, 1.9), "flame", tone=0.6).limb((0, -0.8, 14.2, 1.3), (0.3 + o.wave(0.1, 0.5), -0.8, 17.0, 0.5), "flame", tone=-0.4); E.stamp(o, h((0, -0.6, 13.4)), ("w", "w"), 2.0)
 
 
 @low
 def molecap(o, way):
-    """A cap like a mole's head: its snout the peak, two small round ears."""
-    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "copper", r=(7.9, 7.6, 7.0)); s.group(h, 1.4); s.egg((0, 3.4, 5.6), (5.2, 6.4, 3.4), "copper", tone=0.5).egg((0, 9.2, 4.6), (2.6, 2.6, 2.0), "copper", tone=0.7)
-    s.group(h, 0.3); s.egg((0, 11.6, 5.2), (1.6, 1.2, 1.3), "snout", tone=1.0)
-    for x in SIDES: s.group(h, 0.3); s.egg((x * 6.2, -1.4, 8.6), (2.2, 1.2, 2.3), "copper", tone=0.2, yaw=x * 20); s.group(h, 0.2); s.egg((x * 6.3, -0.4, 8.6), (1.2, 0.8, 1.3), "snout", tone=0.0)
-    s.group(h, 0.3); s.ring((0, -1.0, 2.6), 7.9, 0.95, "strap", tone=0.5, narrow=0.95, pitch=-5)
-    if way != "back": o.marks += [("at", h((x * 3.0, 8.4, 7.4)), None, None, "#2a1420", None, None) for x in SIDES]
+    """A cap like a mole's head: its long snout the peak, pink at the end, two small round ears low at the sides, its eyes shut."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "copper", r=(7.8, 7.6, 6.6)); s.group(h, 1.6); s.egg((0, 3.6, 5.4), (4.6, 6.6, 3.2), "copper", tone=0.6).egg((0, 9.6, 4.2), (2.5, 2.8, 2.0), "copper", tone=0.8)
+    s.group(h, 0.3); s.egg((0, 12.2, 4.6), (1.9, 1.3, 1.6), "snout", tone=1.0)
+    for x in SIDES: s.group(h, 0.3); s.egg((x * 7.4, -1.6, 6.4), (1.3, 1.9, 1.9), "copper", tone=-0.4); s.group(h, 0.2); s.egg((x * 8.1, -1.2, 6.4), (0.8, 1.2, 1.2), "snout", tone=0.2)
+    s.group(h, 0.3); s.ring((0, -1.0, 2.4), 7.9, 0.95, "strap", tone=0.5, narrow=0.95, pitch=-5)
+    if way != "back": o.marks += [("at", h((x * (3.4 + k), 7.4, 6.8 - 0.4 * k)), None, None, "#3a1820", None, None) for x in SIDES for k in (0, 1)]
 
 
 def lampjacket(o, way, pack, scarf):
     """A jacket of thick leather, plates of copper on its shoulders, a rope over it."""
     s, b = o.s, o.body; s.group(b, 2.2); s.turned((0, 0, 0), [(4.8, 6.8), (6.2, 6.5), (10.0, 5.6), (14.0, 4.8), (16.2, 3.0)], "jacket", tex=folds(5, 0.6, 9), tone=0.1); sleeves(o, "jacket", "fell", "strap")
     s.group(b, 0.5); s.ring((0, 0.1, 7.6), 6.2, 1.0, "strap", tone=0.0, narrow=0.92); s.box((0, 6.3, 7.7), (1.5, 0.7, 1.3), "copper", soft=0.3, tone=1.0)
-    for x in SIDES: s.group(b, 0.4); s.egg((x * 5.9, 0.1, 14.0), (3.6, 3.7, 2.1), "copper", tone=0.3, roll=x * 32); s.group(b, 0.2); s.egg((x * 6.4, 0.1, 15.0), (2.6, 2.7, 1.5), "copper", tone=0.9, roll=x * 32)
+    for x in SIDES: s.group(b, 0.4); s.egg((x * 6.8, 0.4, 12.6), (3.6, 4.0, 2.5), "copper", tone=0.2, roll=x * 40); s.group(b, 0.2); s.egg((x * 6.4, 0.3, 14.4), (3.2, 3.5, 2.0), "copper", tone=0.9, roll=x * 34)
     pack(); s.part = "body"; s.group(b, 0.3); s.ring((-0.4, 0.4, 11.2), 6.4, 0.95, "rope", tone=0.4, roll=-46, tex=rings(1.6, 0.9, 0.4)); s.part = "neck"; scarf("scarf")
 
 
@@ -120,22 +121,23 @@ def crested(o, way):
 
 
 @low
-def starhelm(o, way):
-    """The Keepers' own: a bronze cap with a brim of blue and a star standing on it."""
-    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "bronze", r=(7.7, 7.3, 7.2)); s.group(h, 0.4); s.ring((0, -1.0, 2.8), 7.8, 1.2, "blue", tone=0.6, narrow=0.95, pitch=-6)
-    s.group(h, 0.3); s.limb((0, -0.6, 9.6, 1.0), (0, -0.6, 12.2, 0.7), "bronze", tone=0.8)
-    for x in SIDES: s.group(h, 0.4); s.bent((x * 6.8, -0.6, 5.0, 1.0), (x * 9.6, -1.2, 8.0, 1.4), (x * 9.2, -2.0, 12.0, 0.4), "blue", tone=0.6)
-    if way == "back": E.stamp(o, h((0, -1.4, 14.6)), ("..y..", ".yyy.", "yyyyy", ".yyy.", ".y.y."), 1.6)
-    else: E.stamp(o, h((0, 0.2, 14.6)), ("..w..", ".wyw.", "wyyyy", ".yyy.", ".y.y."), 1.6)
+def owlhelm(o, way):
+    """A helmet like an owl's head, for who keeps watch: two great round eyes over the brow, a beak between them, a tuft over each."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "bronze", r=(7.8, 7.7, 6.8)); s.group(h, 0.4); s.ring((0, -1.0, 2.2), 7.8, 0.95, "strap", tone=0.4, narrow=0.95, pitch=-6)
+    for x in SIDES: s.group(h, 0.4); s.bent((x * 3.8, 2.6, 9.2, 1.6), (x * 6.2, 0.6, 10.4, 1.4), (x * 7.8, -1.0, 12.6, 0.5), "bronze", tone=0.7)
+    if way == "back": return
+    round_ = (".yy.", "yvwy", "yvvy", ".yy."); s.group(h, 0.3); s.egg((0, 6.4, 6.2), (6.6, 2.0, 3.0), "bronze", tone=0.9)
+    for x in SIDES: E.stamp(o, h((x * 3.2 + (0.5 if x < 0 else 0.5), 8.4, 6.9)), tuple(q.replace("v", "u") for q in round_), 2.0)
+    s.group(h, 0.2); s.limb((0, 8.2, 6.0, 1.0), (0, 9.4, 3.6, 0.6), "beak", tone=0.6)
 
 
 @low
 def ramhelm(o, way):
-    """A helmet with the horns of a ram, grown round and forward at the sides."""
-    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "bronze", r=(7.7, 7.4, 6.8)); s.group(h, 0.3); s.ring((0, -1.0, 2.5), 7.7, 0.95, "strap", tone=0.6, narrow=0.95, pitch=-6)
-    if way != "back": s.group(h, 0.4); s.limb((0, 6.8, 6.4, 1.1), (0, 7.8, -0.6, 0.9), "bronze", tone=1.0)
-    ringed = rings(1.1, 1.0, 0.35)
-    for x in SIDES: s.group(h, 0.5); s.bent((x * 5.2, 0.6, 9.0, 1.9), (x * 11.0, -3.6, 9.0, 2.3), (x * 10.6, -1.6, 2.8, 2.0), "horn", tone=0.3, tex=ringed).bent((x * 10.6, -1.6, 2.8, 2.0), (x * 10.0, 2.6, 0.6, 1.5), (x * 11.2, 5.0, 3.6, 0.5), "horn", tone=0.6, tex=ringed)
+    """A cap of bronze, and the horns of a ram grown close round the ears."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "bronze", r=(7.6, 7.3, 6.7)); s.group(h, 0.3); s.ring((0, -1.0, 2.5), 7.6, 0.95, "strap", tone=0.6, narrow=0.95, pitch=-6)
+    if way != "back": s.group(h, 0.4); s.bent((0, 6.4, 7.0, 1.2), (0, 7.6, 3.6, 1.2), (0, 7.8, 1.4, 0.9), "bronze", tone=1.1)
+    ringed = rings(1.3, 1.0, 0.5)
+    for x in SIDES: s.group(h, 0.4); s.bent((x * 5.4, -0.4, 6.6, 1.9), (x * 9.4, -3.4, 6.4, 2.4), (x * 9.8, -2.6, 1.2, 2.2), "horn", tone=0.0, tex=ringed); s.group(h, 0.3); s.bent((x * 9.8, -2.6, 1.2, 2.1), (x * 9.8, 0.6, -2.4, 1.8), (x * 9.6, 4.0, -0.6, 0.7), "horn", tone=0.4, tex=ringed)
 
 
 def cuirass(o, way, pack, scarf):
@@ -143,7 +145,7 @@ def cuirass(o, way, pack, scarf):
     s, b = o.s, o.body; s.group(b, 2.0); s.turned((0, 0, 0), [(4.8, 6.6), (6.4, 6.4), (10.0, 5.6), (14.0, 4.8), (16.2, 3.0)], "blue", tex=folds(6, 0.8, 9), tone=0.1); sleeves(o, "blue", "bronze", "strap")
     s.group(b, 0.3)
     for n in range(11): a = 2 * math.pi * (n + 0.5) / 11; c, d = math.sin(a), math.cos(a); s.limb((c * 6.0, d * 5.6, 8.0, 1.35), (c * 6.9, d * 6.3, 4.2, 1.25), "strap", tone=0.7 if n % 2 else 0.1)
-    s.group(b, 0.8); s.turned((0, 0, 0), [(7.6, 6.1), (9.6, 5.9), (12.4, 6.0), (14.6, 5.0), (15.4, 3.6)], "bronze", tone=0.3); s.egg((-2.1, 4.6, 12.4), (2.6, 1.8, 2.1), "bronze", tone=0.4).egg((2.1, 4.6, 12.4), (2.6, 1.8, 2.1), "bronze", tone=0.2)
+    s.group(b, 0.8); s.turned((0, 0, 0), [(7.6, 6.1), (9.6, 5.9), (12.4, 6.0), (14.6, 5.0), (15.4, 3.6)], "bronze", tone=0.8); s.egg((-2.1, 4.6, 12.4), (2.6, 1.8, 2.1), "bronze", tone=0.4).egg((2.1, 4.6, 12.4), (2.6, 1.8, 2.1), "bronze", tone=0.2)
     s.group(b, 0.3); s.ring((0, 0.1, 8.0), 6.2, 0.75, "bronze", tone=1.0, narrow=0.95)
     for x in SIDES: s.group(b, 0.4); s.egg((x * 5.9, 0.1, 14.2), (3.2, 3.4, 1.9), "bronze", tone=0.7, roll=x * 32)
     s.part = "neck"; s.group(b, 0.8); s.ring((0, 0.2, 16.0), 4.4, 1.5, "crest", tone=0.4, narrow=0.95)
@@ -160,12 +162,13 @@ def scales(o, way, pack, scarf):
 
 
 def warden(o, way, pack, scarf):
-    """A coat of dark leather with a round shield of a plate on the chest, wool at the neck."""
-    s, b = o.s, o.body; s.group(b, 2.2); s.turned((0, 0, 0), [(4.4, 7.0), (6.0, 6.7), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "strap", tex=folds(5, 0.6, 9), tone=0.5); sleeves(o, "strap", "bronze", "strap", tone=0.5)
-    s.group(b, 0.4); s.ring((0, 0.1, 7.2), 6.4, 1.0, "bronze", tone=0.4, narrow=0.93)
-    s.group(b, 0.3); s.egg((0, 4.6, 11.6), (4.0, 1.6, 3.7), "bronze", tone=0.3, pitch=-8); s.group(b, 0.2); s.egg((0, 6.0, 11.7), (1.5, 0.9, 1.5), "bronze", tone=1.4)
+    """A green coat under a harness of leather, a round boss of bronze where the straps cross, wool at the neck."""
+    s, b = o.s, o.body; s.group(b, 2.2); s.turned((0, 0, 0), [(4.2, 7.1), (6.0, 6.8), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "moss", tex=folds(5, 0.7, 9), tone=0.1); sleeves(o, "moss", "bronze", "strap", tone=0.1)
+    s.group(b, 0.4); s.ring((0, 0.1, 7.4), 6.3, 1.0, "strap", tone=0.3, narrow=0.93)
+    for x in SIDES: s.group(b, 0.2); s.bent((x * 4.6, 3.0, 14.6, 0.9), (x * 1.6, 6.0, 11.4, 0.9), (x * -4.0, 4.8, 7.8, 0.9), "strap", tone=0.5)
+    s.group(b, 0.3); s.egg((0, 5.6, 11.2), (2.5, 1.3, 2.4), "bronze", tone=0.6, pitch=-8); s.group(b, 0.2); s.egg((0, 6.7, 11.4), (1.0, 0.7, 1.0), "bronze", tone=1.8)
     for x in SIDES: s.group(b, 0.4); s.egg((x * 5.9, 0.1, 14.1), (3.4, 3.6, 2.0), "bronze", tone=0.5, roll=x * 32)
-    pack(); s.part = "neck"; s.group(b, 0.9); s.ring((0, 0.4, 15.6), 4.8, 2.4, "fell", tone=0.5, narrow=0.95, tex=grain(1.2, 0.8))
+    s.group(b, 0.7); s.ring((0, -0.4, 14.6), 5.0, 1.9, "fell", tone=0.1, narrow=0.95, tex=grain(1.2, 0.8)); pack(); scarf("scarf")
 
 
 def bronzelegs(o, way, of="strap"):
@@ -175,8 +178,8 @@ def bronzelegs(o, way, of="strap"):
     for k in SIDES: s.group(o.foot(k), 0.4); s.limb((k * 3.15, 1.3, 5.6, 2.2), (k * 3.2, 1.2, 2.6, 2.2), "bronze", tone=0.6).box((k * 3.2, -3.4, 4.0), (4.0, 2.6, 5.0), "bronze", op=CUT, k=0.3)
 
 
-E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, starhelm=starhelm, ramhelm=ramhelm, cuirass=cuirass, scales=scales, warden=warden, bronzelegs=bronzelegs)
-SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("starhelm", "scales", "bronzelegs"), ("ramhelm", "warden", "bronzelegs")))
+E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, owlhelm=owlhelm, ramhelm=ramhelm, cuirass=cuirass, scales=scales, warden=warden, bronzelegs=bronzelegs)
+SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("owlhelm", "scales", "bronzelegs"), ("ramhelm", "warden", "bronzelegs")))
 WAYS = (("front", {}), ("side", {}), ("west", {}), ("back", {}), ("front", dict(step=0.12, beat=0.12)), ("side", dict(step=0.0)))
 
 if __name__ == "__main__":

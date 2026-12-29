@@ -15,10 +15,12 @@ import numpy as np  # noqa: E402
 import carve as K  # noqa: E402
 import firstsmithy as FS  # noqa: E402
 import orelumps as U  # noqa: E402
+import lumps as V  # noqa: E402
 from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 from tavern_looks import R  # noqa: E402
 
+WAY = os.environ.get("LUMPS", "")                                                                            # (a try: lumps.py's clear, boulder or heap)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HEAD = "// Written by tools/mockups/export_ores.py from the mock-ups the owner approved (28 December 2026). Never edited by hand: change the\n// script and run it again. %s says what each is."
 SHOWN = []
@@ -42,13 +44,13 @@ def ores():
     q, stars = {}, {}
     for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone"), ("Earth", "earth", "copper", "Copper through home's earth")):
         for (size, n, how) in ((0, len(U.SMALLS), "small"), (1, len(U.TILES), "middling"), (2, len(U.GREATS), "great")):
-            got = [U.made(rock, metal, size, k) for k in range(n)]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [FS.points(s, 3) for (s, _) in got]
+            got = [(V.made(rock, metal, size, k, WAY) if WAY else U.made(rock, metal, size, k)) for k in range(n)]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [FS.points(s, 3) for (s, _) in got]
             if name in ("Stone", "Rimstone"): q[("Copper" if metal == "copper" else "Tin") + how.capitalize() + "Floor"] = ([floor_of(g) for (_, g) in got], "And what the floor does round it.")
     text = [HEAD % "ObjectArt.Ores.cs", "", "namespace Game.Art;", "", "static class OreDrawings", "{"]
     for (n, (items, note)) in q.items(): text += many(n, items, note)
     text += ["    // Where a star may stand on each, from its foot (WorldRenderer.Ores.cs)."]
     for (n, lists) in stars.items(): text += ["    public static readonly (int X, int Y)[][] %sStars = [%s];" % (n, ", ".join("[%s]" % ", ".join("(%d, %d)" % p for p in one) for one in lists))]
-    with open(os.path.join(ROOT, "src", "Game.Client", "Art", "OreDrawings.g.cs"), "w") as f: f.write("\n".join(text).rstrip() + "\n}\n")
+    with open(os.environ.get("INTO") or os.path.join(ROOT, "src", "Game.Client", "Art", "OreDrawings.g.cs"), "w") as f: f.write("\n".join(text).rstrip() + "\n}\n")
     SHOWN.append(("ores", q))
 
 

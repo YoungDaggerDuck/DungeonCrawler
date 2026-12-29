@@ -1,5 +1,6 @@
 // The player's layers (decision 0177): whatever they wear is put together from pieces, and looks to the pixel as it did before there were nine of them. The owner, 27 December 2026: "I don't want to change the look of ANYTHING or any animation by implementing this! Just want it to be scalable but look as it
 // does now!" So every outfit of that day is laid together here from every side, in every pose, walking while it strikes, bathing, and held against a hash that was taken from the four layers there were before (tests/Golden/figures.txt).
+// It was taken again on 29 December 2026, when a torch came to be held close to the body and a pick over the head: every other pose was as it was, each by its own hash.
 
 using System.Text;
 using Engine;
@@ -71,7 +72,7 @@ public static class FigureLayersTests
         string[] was = File.ReadAllText(Repo.PathOf("tests", "Golden", "figures.txt"), Encoding.UTF8).Split('\n', StringSplitOptions.RemoveEmptyEntries);
         string[] differ = [.. was.Except(lines).Select(l => l[18..])];
         Check.Equal(outfits.Length, was.Length, "As many outfits are kept as there were.");
-        Check.That(differ.Length == 0, $"Every outfit looks to the pixel as it did on 27 December 2026; {differ.Length} do not, first {(differ.Length > 0 ? differ[0] : "")}.");
+        Check.That(differ.Length == 0, $"Every outfit looks to the pixel as it is kept; {differ.Length} do not, first {(differ.Length > 0 ? differ[0] : "")}.");
     }
 
     [Test]

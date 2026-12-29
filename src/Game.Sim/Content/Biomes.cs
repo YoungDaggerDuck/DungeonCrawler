@@ -18,8 +18,8 @@ public static class Biomes
         new()
         {
             Name = "hollows", Title = "Clay Hollows", Zone = "centre",
-            Wall = "earth-wall", SeamWall = "stone-wall", Seam = new NoiseRule(17, 2, 0.61) { Salt = 0x570E },
-            Ground = "earth-ground", PatchGround = "stone-ground", Patch = new NoiseRule(13, 2, 0.64) { Salt = 0x51A7 },
+            Wall = "earth-wall", SeamWall = "stone-wall", Seam = new NoiseRule(17, 2, 0.57) { Salt = 0x570E },
+            Ground = "earth-ground", PatchGround = "stone-ground", Patch = new NoiseRule(13, 2, 0.58) { Salt = 0x51A7 },
             Open = new NoiseRule(11, 3, 0.36) { Salt = 0xCA7E },
             Pits = new NoiseRule(6, 2, 0.74) { Salt = 0x9175 },
             Loose =
@@ -46,8 +46,8 @@ public static class Biomes
         new()
         {
             Name = "mossdeep", Title = "Mossdeep", Zone = "ring", Vale = "vale",
-            Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.64),
-            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.70),
+            Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.59),
+            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.62),
             Open = new NoiseRule(16, 2, 0.47),
             Pits = new NoiseRule(7, 2, 0.8),
             Loose =
@@ -72,8 +72,8 @@ public static class Biomes
         new()
         {
             Name = "cinderways", Title = "Cinderways", Zone = "ring", Vale = "wadi",
-            Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.66),
-            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.70),
+            Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.60),
+            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.62),
             Open = new NoiseRule(20, 2, 0.12) { Ridged = true },
             Pits = new NoiseRule(5, 2, 0.72),
             // The dark biome: nothing it lays glows. Stones at the foot of its walls and seams.
