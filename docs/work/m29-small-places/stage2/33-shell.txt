@@ -1,0 +1,37 @@
+size 1180 960 3
+wall earth-wall
+around earth-wall
+ground earth-ground
+o loose-stones
+s stone-chips
+---
+                        
+        #######         
+       #.......#        
+       #.s.....#        
+        #......#        
+        #.....##        
+        #...o.#         
+        #.....#         
+        #.....#         
+       ##.....#         
+       #......##        
+       #.......#        
+       #.......#        
+       ##.....##        
+        #######         
+                        
+---
+put old_shell 11.4 11.2 light=glow reach=8 strong=1.15 shadow=40
+put rubble 8.8 9.4
+put rubble2 14.0 8.6
+put rubble 9.0 12.6
+put rubble2 13.8 12.8
+put rubble 9.4 5.4
+put rubble2 13.4 4.6
+put dust 10.2 13.2
+put dust 13.0 13.4
+flat cracks 11.4 13.5
+you 11.2 4.6
+light 11.2 4.6 light=torch reach=7 halo=0
+light 11.4 13.2 light=glow reach=5 strong=0.7

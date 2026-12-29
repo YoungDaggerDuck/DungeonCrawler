@@ -267,6 +267,9 @@ def altar_stone():
 THINGS = dict(glowcap=great_glowcap, rail_across=lambda: rails("across"), rail_down=lambda: rails("down"), rail_bend=lambda: rails("bend"), cart=cart, frame=frame, crate=crate, crate2=lambda: crate(1), nest=nest, shell=great_shell, poppy=poppy, poppy2=lambda: poppy(1), poppy3=lambda: poppy(2), kiln=kiln, woodpile=woodpile, skep=skep, menhir=menhir, menhir2=lambda: menhir(1), menhir3=lambda: menhir(2), menhir4=lambda: menhir(3), menhir5=lambda: menhir(4), candles1=candle_stone, candles2=lambda: candle_stone(1), candles3=lambda: candle_stone(2), rack=rack, swords=swords, cairn=cairn, forge=forge, bees=bees, coals=lambda: cart(CHAR), altar=altar_stone)
 
 
+SHINE = []                                                                                                           # what else gives light of its own: (a ramp, from which tone up)
+
+
 def export(folder, names=None):
     """Each picture by itself, its shadow with it."""
     from PIL import Image
@@ -279,8 +282,10 @@ def export(folder, names=None):
         out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8); out[..., :3] = np.clip(s.rgb[y0:y1, x0:x1], 0, 255); out[..., 3] = 255 * s.on[y0:y1, x0:x1]; Image.fromarray(out).save(f"{folder}/{n}.{s.ox - x0}.{s.oy - y0}.png")
         lit = np.zeros(s.on.shape, bool)                                                                                  # what gives light of its own is not darkened by the dark
         for k, r in enumerate(getattr(s, "ramps", [])):
-            for shining, least in ((GLOWCAP, 3), (GILL, 3), (EMBER, 2), (LAIR, 2), (FLAME, 0)):
+            for shining, least in ((GLOWCAP, 3), (GILL, 3), (EMBER, 2), (LAIR, 2), (FLAME, 0), *SHINE):
                 if r is shining: lit |= s.on & (s.kind == k) & (s.tone >= least)
+        if getattr(s, "lit", None) is not None: lit |= s.lit & s.on
+        if getattr(s, "shines", None) is not None: lit |= s.shines
         glow = f"{folder}/{n}-glow.png"
         if os.path.exists(glow): os.remove(glow)
         if lit.any(): out[..., 3] = 255 * lit[y0:y1, x0:x1]; Image.fromarray(out).save(glow)

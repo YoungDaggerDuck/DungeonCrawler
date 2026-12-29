@@ -1,0 +1,19 @@
+size 1180 520 3
+wall stone-wall
+ground stone-ground
+e earth-ground
+o loose-stones
+s stone-chips
+---
+                          
+  ##########              
+ ##........#              
+ #.........#     #####    
+ ......@s..#    ##...##   
+ #.........#    #..s..#   
+ ##....o...#    ##...##   
+  ##########     #####    
+                          
+---
+put dagny 19.2 5.7 light=torch reach=6 strong=1.1
+put lamppost 4.0 4.0 light=lamp

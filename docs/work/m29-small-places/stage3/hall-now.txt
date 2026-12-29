@@ -1,0 +1,59 @@
+size 1500 1000 3
+wall stone-wall
+ground stone-ground
+w castle-wall
+p old-paving
+b old-paving-broken
+m old-paving moss-carpet:5
+o loose-stones
+s fallen-stone
+h potsherds
+c glowcap
+f fern
+k moss-clump
+g grass
+---
+                                    
+   wwwwwwpbwwwwwwwwwwwwwwwwww       
+   wbppppppppppppbpppppppppppw      
+   wppppbpppmmppppppppppppbppw      
+   wppppppppppppppppppsppppppw      
+   pppmmpppppppppbppppppppmmpp      
+   sppppppppppppppppppppppppps      
+   wppppppppbppppppppppppppppw      
+   wppbpppppppppppppppbppppppw      
+   wpppppppppppmmpppppppppppps      
+   wppppppppppppppppppppppfppp      
+   wmmppppppppppppppppppppppps      
+   wpppppbpppppppppppppbpppppw      
+   wcpppppppppppppbppppppppppw      
+   wpphppppppppppppppppppppmpw      
+   wfppppppbppppppppppppppppkw      
+   wwwwwwwwwwwwppppwwwwwwwwwww      
+              #pppp#                
+               #pp#                 
+                ##                  
+---
+put hall_fire_old 14.5 4.1
+put hall_case_old 6.4 4.0
+put hall_vase_old 9.6 4.0
+put piano_old 23.0 4.4
+put hall_candles_old 4.8 5.2
+put hall_candles_old 27.2 5.0
+put feast_old 9.6 8.6
+put hall_bench_old 9.6 9.5
+put feast2_old 8.6 13.8
+flat hall_carpet_old 19.4 11.8
+put hall_candles_old 4.8 15.2
+put hall_candles_old 27.4 15.4
+put hall_chair_old 24.8 13.8
+put hall_table_old 26.0 9.2
+put rubble 28.6 9.6
+put rubble2 29.6 11.0
+you 16.0 9.8
+light 4.6 14.0 light=glow reach=4 strong=0.8
+light 8 6 light=day reach=10 strong=0.34
+light 24 6 light=day reach=10 strong=0.34
+light 8 14 light=day reach=9 strong=0.26
+light 25 14 light=day reach=10 strong=0.34
+light 27 13.6 light=glow reach=4 strong=0.6

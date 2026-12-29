@@ -1,0 +1,198 @@
+using System.Globalization;
+using System.Reflection;
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Client;
+using Game.Rendering;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+namespace Tests.Game;
+// A stage for places that are not in the game yet: a map of letters, and pictures put anywhere on it with lights of their own, in the game's own light.
+public sealed class ZStage : IDisposable
+{
+    public const int TS = World.TS;
+    public const string Root = "/tmp/probe/small/";
+    public sealed class Put { public string Stem = ""; public PixelCanvas Picture = null!; public PixelCanvas? Glow; public int OX, OY; public double X, Y, H; public int Shadow; public double Depth; public bool Hidden; public Rgba Colour; public double Reach, Strength = 1; public int Halo; public double HaloAt; public double Flicker; public float Clear; /* 1: only as it was, -1: only as it is */ public int When; }
+    public readonly List<Put> Puts = [];
+    public World World = null!; public Hands Hands = null!; public WorldRenderer Drawn = null!; public ArtLibrary Art = new();
+    public int W, H, Wide = 960, High = 720, Scale = 3; public double MidX, MidY; public bool NoPlayer; public double Seconds = 1.2; public double Carried = 1;
+    readonly Renderer2D renderer;
+    static readonly Dictionary<string, (PixelCanvas, PixelCanvas?, int, int)> Pictures = [];
+    public static ushort T(string name) => Tiles.Named(name)?.Id ?? throw new Exception("no tile " + name);
+    public static double D(string s) => double.Parse(s, CultureInfo.InvariantCulture);
+    public Dictionary<char, string[]> Legend = []; public string Wall = "stone-wall", Ground = "stone-ground", Outside = "", Name = "";
+    public string[] Rows = [];
+    const int margin = 18;
+    /// <summary>The same place as it once was, and which tiles are so now.</summary>
+    public Dictionary<char, string[]> ThenLegend = []; public string ThenWall = "", ThenGround = "", ThenOutside = ""; public string[] ThenRows = []; bool[,]? isThen;
+
+    static readonly Dictionary<string, (Rgba C, double Reach, int Halo, double At, double Flicker)> Lamps = new()
+    {
+        ["torch"] = (new Rgba(255, 190, 116), 7.5, 13, 15, 0.08), ["fire"] = (new Rgba(255, 170, 92), 9.0, 20, 9, 0.10), ["candle"] = (new Rgba(255, 196, 120), 3.8, 7, 10, 0.06), ["blue"] = (new Rgba(110, 226, 220), 5.5, 0, 0, 0),
+        ["lamp"] = (new Rgba(255, 204, 128), 6.4, 12, 24, 0.03), ["red"] = (new Rgba(255, 128, 96), 4.6, 9, 30, 0.02), ["glow"] = (new Rgba(120, 224, 214), 4.5, 0, 0, 0.02), ["gold"] = (new Rgba(255, 214, 140), 5.0, 0, 0, 0.03), ["ember"] = (new Rgba(255, 138, 66), 6.0, 0, 0, 0.10), ["day"] = (new Rgba(236, 240, 220), 7.0, 0, 0, 0), ["violet"] = (new Rgba(196, 150, 255), 5.0, 0, 0, 0.02), ["green"] = (new Rgba(150, 236, 140), 5.0, 0, 0, 0.02),
+    };
+
+    public ZStage(Renderer2D renderer, string file)
+    {
+        this.renderer = renderer; Name = Path.GetFileNameWithoutExtension(file);
+        string[] lines = File.ReadAllLines(file); int at = 0; double px = 0, py = 0; var mobs = new List<(string, double, double)>();
+        for (; lines[at] != "---"; at++)
+        {
+            string[] w = lines[at].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (w.Length == 0 || w[0].StartsWith("//")) continue;
+            switch (w[0])
+            {
+                case "size": (Wide, High) = (int.Parse(w[1]), int.Parse(w[2])); if (w.Length > 3) Scale = int.Parse(w[3]); break;
+                case "wall": Wall = w[1]; break;
+                case "ground": Ground = w[1]; break;
+                case "around": Outside = w[1]; break;
+                case "for": Seconds = D(w[1]); break;
+                case "alone": NoPlayer = true; break;
+                case "then": ReadThen(Root + "stage2/" + w[1]); break;
+                default: Legend[w[0][0]] = w[1..]; break;
+            }
+        }
+        var rows = new List<string>(); for (at++; at < lines.Length && lines[at] != "---"; at++) rows.Add(lines[at]);
+        Rows = [.. rows]; W = rows.Max(r => r.Length); H = rows.Count; (MidX, MidY) = (W * TS / 2.0, H * TS / 2.0 - 5);
+        World = new TextMap([.. Enumerable.Range(0, H + 2 * margin).Select(_ => new string(':', W + 2 * margin))]).ToWorld(-margin, -margin);
+        for (int y = -margin; y < H + margin; y++) for (int x = -margin; x < W + margin; x++) { char c = At(x, y); if (c == '@') (px, py) = (x + 0.5, y + 0.6); Lay(x, y, c, mobs); }
+        (double X, double Y, double R)? bubbled = null;
+        for (at++; at < lines.Length; at++)
+        {
+            string[] w = lines[at].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (w.Length == 0 || w[0].StartsWith("//")) continue;
+            if (w[0] == "you") (px, py) = (D(w[1]), D(w[2]));
+            else if (w[0] == "mob") mobs.Add((w[1], D(w[2]), D(w[3])));
+            else if (w[0] == "bubble") bubbled = (D(w[1]), D(w[2]), D(w[3]));
+            else if (w[0] == "look") (MidX, MidY) = (D(w[1]) * TS, D(w[2]) * TS);
+            else Add(w);
+        }
+        if (bubbled is { } bu) Bubble(bu.X, bu.Y, bu.R);
+        var play = new Play(World, ((int)px, (int)py)); Hands = new Hands(play.Session, Art); Hands.Session.Spawning.Quiet = true;
+        for (int i = 0; i < Bag.Hotbar; i++) Hands.Player.Bag.Put(i, ItemStack.Empty);
+        Hands.Player.StandAt(px * TS, py * TS);
+        foreach ((string kind, double x, double y) in mobs) Hands.Session.Mobs.Spawn(Creatures.Named(kind)!.Id, x * TS, y * TS);
+        Drawn = new WorldRenderer(World, renderer, Art);
+    }
+
+    void ReadThen(string file)
+    {
+        string[] lines = File.ReadAllLines(file); int at = 0;
+        for (; lines[at] != "---"; at++)
+        {
+            string[] w = lines[at].Split(' ', StringSplitOptions.RemoveEmptyEntries); if (w.Length == 0) continue;
+            switch (w[0]) { case "wall": ThenWall = w[1]; break; case "ground": ThenGround = w[1]; break; case "around": ThenOutside = w[1]; break; default: ThenLegend[w[0][0]] = w[1..]; break; }
+        }
+        ThenRows = lines[(at + 1)..];
+    }
+
+    /// <summary>Everything within so many tiles of a place is as it once was; the rest as it is.</summary>
+    public void Bubble(double cx, double cy, double r)
+    {
+        isThen ??= new bool[H + 4, W + 4];
+        for (int y = -2; y < H + 2; y++)
+            for (int x = -2; x < W + 2; x++)
+            {
+                double dx = x + 0.5 - cx, dy = (y + 0.5 - cy) * 1.12; bool then = Math.Sqrt(dx * dx + dy * dy) + 0.35 * Math.Sin(x * 1.7 + y * 2.3) < r;
+                if (then == isThen[y + 2, x + 2]) continue;
+                isThen[y + 2, x + 2] = then;
+                foreach (TileLayer layer in (ReadOnlySpan<TileLayer>)[TileLayer.Wall, TileLayer.Object, TileLayer.Floor]) if (World.GetTile(layer, x, y) != 0) World.SetTile(layer, x, y, 0);
+                if (then) LayFrom(x, y, y >= 0 && y < ThenRows.Length && x >= 0 && x < ThenRows[y].Length ? ThenRows[y][x] : '#', ThenGround, ThenWall, ThenOutside, ThenLegend, null); else Lay(x, y, At(x, y));
+            }
+        foreach (Put p in Puts) if (p.When != 0) { double dx = p.X / TS - cx, dy = (p.Y / TS - 0.4 - cy) * 1.12; p.Hidden = Math.Sqrt(dx * dx + dy * dy) < r ? p.When < 0 : p.When > 0; }
+    }
+
+    public char At(int x, int y) => y >= 0 && y < H && x >= 0 && x < Rows[y].Length ? Rows[y][x] : '#';
+
+    public void Lay(int x, int y, char c, List<(string, double, double)>? mobs = null) => LayFrom(x, y, c, Ground, Wall, Outside, Legend, mobs);
+
+    void LayFrom(int x, int y, char c, string ground, string wall, string outside, Dictionary<char, string[]> legend, List<(string, double, double)>? mobs)
+    {
+        World.SetTile(TileLayer.Ground, x, y, T(ground));
+        if (c is '#' or ' ') World.SetTile(TileLayer.Wall, x, y, T(c == ' ' && outside.Length > 0 ? outside : wall));
+        else if (legend.TryGetValue(c, out string[]? all))
+            foreach (string of in all)
+            {
+                if (of.StartsWith("mob=")) { mobs?.Add((of[4..], x + 0.5, y + 0.7)); continue; }
+                string[] p = of.Split(':'); TileKind kind = Tiles.Of(T(p[0])); World.SetTile(kind.Layer, x, y, kind.Id, p.Length > 1 ? byte.Parse(p[1]) : (byte)0);
+            }
+    }
+
+    public static (PixelCanvas Colour, PixelCanvas? Glow, int OX, int OY) Take(string stem)
+    {
+        if (Pictures.TryGetValue(stem, out var kept)) return kept;
+        string file = Directory.GetFiles(Root + "out", stem + ".*.png").SingleOrDefault() ?? throw new Exception("no picture " + stem); string[] p = Path.GetFileNameWithoutExtension(file).Split('.'); string glow = Root + "out/" + stem + "-glow.png";
+        return Pictures[stem] = (Png.Read(file), File.Exists(glow) ? Png.Read(glow) : null, int.Parse(p[1]), int.Parse(p[2]));
+    }
+
+    public Put Add(params string[] w)
+    {
+        var p = new Put(); int i = 1;
+        if (w[0] == "put" || w[0] == "flat") { p.Stem = w[1]; (p.Picture, p.Glow, p.OX, p.OY) = Take(w[1]); p.Shadow = w[0] == "flat" ? 0 : Math.Min(40, p.Picture.Width * 3 / 5); if (w[0] == "flat") p.Depth = -1; i = 2; }
+        p.X = D(w[i]) * TS; p.Y = D(w[i + 1]) * TS;
+        for (i += 2; i < w.Length; i++)
+        {
+            string[] q = w[i].Split('=');
+            switch (q[0])
+            {
+                case "light": if (Lamps.TryGetValue(q[1], out var l)) (p.Colour, p.Reach, p.Halo, p.HaloAt, p.Flicker) = l; else { double[] v = [.. q[1].Split(',').Select(D)]; p.Colour = new Rgba((byte)v[0], (byte)v[1], (byte)v[2]); p.Reach = v[3]; if (v.Length > 4) p.Strength = v[4]; } break;
+                case "reach": p.Reach = D(q[1]); break;
+                case "strong": p.Strength = D(q[1]); break;
+                case "halo": { double[] v = [.. q[1].Split(',').Select(D)]; p.Halo = (int)v[0]; if (v.Length > 1) p.HaloAt = v[1]; break; }
+                case "shadow": p.Shadow = int.Parse(q[1]); break;
+                case "up": p.H = D(q[1]); break;
+                case "over": p.Depth = D(q[1]) * TS; break;     // drawn as if its foot stood so many tiles further south (or north)
+                case "then": p.When = 1; break;
+                case "now": p.When = -1; break;
+                case "clear": p.Clear = (float)D(q[1]); break;
+                default: throw new Exception("what is " + w[i]);
+            }
+        }
+        Puts.Add(p); return p;
+    }
+
+    public void Step(int frames = 1) { for (int i = 0; i < frames; i++) Hands.PointAtScreen(1270, 710).For(1 / 60.0); }
+
+    public PixelCanvas Shot(double midX = double.NaN, double midY = double.NaN)
+    {
+        if (double.IsNaN(midX)) (midX, midY) = (MidX, MidY);
+        Scene scene = Hands.Playing.Scene; double clock = Hands.Session.Clock;
+        List<Mover> movers = [.. scene.Movers.Where(m => !(NoPlayer && m.Order == 4))]; List<MovingLight> lights = [.. NoPlayer ? [] : scene.Lights];
+        if (Carried != 1) for (int i = 0; i < lights.Count; i++) { MovingLight l = lights[i]; l.Strength *= Carried; lights[i] = l; }
+        int id = 5000;
+        foreach (Put p in Puts)
+        {
+            id++;
+            if (p.Hidden) continue;
+            if (p.Picture != null) movers.Add(new Mover { Picture = p.Picture, Glow = p.Glow, OriginX = p.OX, OriginY = p.OY, X = p.X, Y = p.Y, H = p.H, Order = 3, Id = id, ShadowWidth = p.Shadow, Depth = p.Depth == -1 ? 1 : p.Depth != 0 ? p.Y + p.Depth : 0, Clear = p.Clear });
+            if (p.Reach > 0) lights.Add(new MovingLight { X = p.X, Y = p.Y, Reach = p.Reach, Colour = p.Colour, Strength = p.Strength * (1 + p.Flicker * Math.Sin(clock * 9 + id) * 0.6 + p.Flicker * 0.4 * Math.Sin(clock * 23 + 3 * id)), HaloRadius = p.Halo, HaloHeight = p.HaloAt });
+        }
+        var view = new View(Wide, High, Scale, (int)(midX * Scale - Wide / 2.0), (int)(midY * Scale - High / 2.0));
+        Drawn.ShownAround = (scene.PlayerX, scene.PlayerY); Drawn.Temple = scene.Temple; (Drawn.Pool, Drawn.InPool) = (scene.Pool, scene.InPool); (Drawn.Waters, Drawn.Sea) = (scene.Waters, scene.Sea); Drawn.Rustling = Hands.Playing.Rustling;
+        using var canvas = new GpuCanvas(renderer, Wide, High, depth: true);
+        renderer.Begin(canvas); Drawn.Draw(view, clock, [.. movers], [.. lights], []); renderer.End();
+        return canvas.Read();
+    }
+
+    public void Save(string to) { Directory.CreateDirectory(Path.GetDirectoryName(to)!); Png.Write(to, Shot()); }
+    public void Dispose() => Drawn.Dispose();
+}
+
+public static class ZStageTests
+{
+    [GpuTest]
+    public static void All(Renderer2D renderer)
+    {
+        string[] only = (Environment.GetEnvironmentVariable("ONLY") ?? "").Split(',');
+        foreach (string file in Directory.GetFiles(ZStage.Root + "stage2", "*.txt").OrderBy(f => f))
+        {
+            if (!only.Any(o => Path.GetFileName(file).StartsWith(o))) continue;
+            try { using var stage = new ZStage(renderer, file); stage.Step((int)(stage.Seconds * 60)); stage.Save(ZStage.Root + "shots2/" + stage.Name + ".png"); }
+            catch (Exception e) { Console.WriteLine("-- " + Path.GetFileName(file) + ": " + e.Message); }
+        }
+    }
+}

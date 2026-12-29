@@ -1,0 +1,32 @@
+size 1080 780 3
+wall earth-wall
+around stone-wall
+ground loam
+g grass
+o loose-stones
+s stone-chips
+c glowcap
+m mushrooms
+f fern
+k moss-clump
+---
+                    
+     ##########     
+   ###..f.....###   
+  ##............##  
+  #.c...........f#  
+  #..............#  
+  #..............#  
+  #.f...........c#  
+  ##............##  
+   ##.k........##   
+    ###..@..m###    
+      ##...##       
+       #####        
+---
+put swallower 9.0 8.0 light=glow reach=8.5 strong=1.1 shadow=40
+put bones 4.6 6.4
+put skull 14.4 7.4
+put sack 5.4 4.6
+mob puddle-slime 5.0 8.8
+mob puddle-slime 13.6 9.2
