@@ -10,7 +10,7 @@
 // makings can multiply an item.
 namespace Game.Content;
 
-public static class Recipes
+public static partial class Recipes
 {
     public static readonly RecipeKind[] All =
     [
@@ -75,6 +75,8 @@ public static class Recipes
         // To build with, of the trees that turned to stone (decision 0182).
         new() { Id = 45, Name = "stonewood-floors", Makes = "stonewood-floor", Count = 4, Needs = [("stonewood", 2)], Station = "workbench" },
         new() { Id = 46, Name = "stonewood-walls", Makes = "stonewood-wall", Count = 2, Needs = [("stonewood", 2)], Station = "workbench" },
+        // What is swung and worn of copper and of bronze (decision 0196; Recipes.Metal.cs).
+        .. OfTheMetals(47),
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);
