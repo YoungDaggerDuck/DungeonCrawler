@@ -15,7 +15,7 @@ The plan gives the first two metals a set each: "Miner's, of copper. Guard's, of
 | A | the lamp: a cap with a lamp at the brow, a leather jacket with copper on its shoulders | the crest: a helmet with a brush of red, a breastplate over blue, a short red cape |
 | B | the candle: Knud's kind of hat, a quilted jacket | the owl: a helmet like an owl's head, scales like feathers |
 | C | the mole: a cap like a mole's head, a smith's apron | the night watch: a broad hat with a feather, a long green coat |
-| armour | 3, 5, 3 | 5, 7, 5 |
+| armour | 3, 4, 3 | 5, 7, 5 |
 | all three | one digs a quarter faster, and ore comes in larger handfuls | the first blow of a fight glances off |
 
 A lamp or a candle at the brow is light one does not have to hold: it reaches three tiles further than the explorer's own.
