@@ -8,3 +8,4 @@ Step 5 of the plan. Nothing of it is in the game; the owner has not yet seen or 
   - lodestone: black blocks with eight faces in slate, specks of iron round them that have come to them;
   - gems: crystals grown out of a cleft in deeprock, seven colours (ruby, topaz, emerald, aquamarine, sapphire, amethyst, moonstone).
 - Tried and dropped: round geodes with a pale rind (buttons), iron as nubs like copper's (shells, eyes), lodestone with a red end (a toy).
+- **At the smithy** (`tools/mockups/nextsmithy.py`, `69-next-bellows-jewellers-bench-and-the-bag.png`): no new furnace. A bellows on a tile of its own is set beside the furnace there is, whose fire goes white, and then it makes iron and steel. A jeweller's bench for the gems. In the bag: coal, iron ore, bars of iron and steel, a lodestone, the gems cut, each its own cut.
