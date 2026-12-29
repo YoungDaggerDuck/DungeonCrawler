@@ -5,6 +5,8 @@
 //   TerrainPainter.Faces.cs   a wall's front face: a few large lumps of rock
 //   TerrainPainter.Built.cs   a wall that is built, top and face
 //   TerrainPainter.Columns.cs basalt in columns: a wall drawn column by column
+//   TerrainPainter.Rock.cs    rock that is painted as one, from its top down its front: deeprock, sandstone, marble
+//   TerrainPainter.Slate.cs   slate, a stack of plates
 //   TerrainPainter.Patches.cs the walls of the Blushgrove's house, a picture to each
 //
 // A wall's picture is a tile wide and BlockHeight high, and is drawn with its first row Look.TopRise above the
@@ -22,6 +24,7 @@
 //
 // Every pixel is wholly there or wholly not, as the cut-out depth mode needs.
 
+using Engine;
 using Engine.Graphics;
 using Game.Content;
 using Game.Worlds;
@@ -72,13 +75,8 @@ public static partial class TerrainPainter
                         BuiltWall(around, tx, ty, built, faced, cell, into.Width);
                         continue;
                     }
-                    Top(around, tx, ty, wall, faced, cell, into.Width);
-                    if (faced)
-                    {
-                        Face(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
-                        Damp(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
-                    }
-                    Tidy(cell, into.Width, faced ? BlockHeight : TS, Opens(around, tx, ty), Pack(TerrainLooks.Wall(wall).Crack));
+                    OfRock(around, tx, ty, wall, faced, cell, into.Width);
+                    Joined(around, tx, ty, wall, faced, cell, into.Width);
                 }
             }
         }
@@ -87,6 +85,75 @@ public static partial class TerrainPainter
             System.Buffers.ArrayPool<ushort>.Shared.Return(tiles);
         }
     }
+
+    // A wall's cell painted as one rock or another: its own, or, near where it meets another, that one's (Joined).
+    static void OfRock(in Around a, int tx, int ty, ushort wall, bool faced, Span<uint> cell, int stride)
+    {
+        WallLook look = TerrainLooks.Wall(wall);
+        if (look.Rock != null) RockWall(a, tx, ty, look, faced, cell, stride);
+        else if (look.Slate != null)
+        {
+            SlateWall(a, tx, ty, look, faced, cell, stride);
+            if (faced && ObjectArt.InWall(wall, tx, ty) is { } shell) Pressed(shell, cell[(Look.TopRise * stride)..], stride);
+        }
+        else
+        {
+            Top(a, tx, ty, wall, faced, cell, stride);
+            if (faced)
+            {
+                Face(a, tx, ty, wall, cell[(Look.TopRise * stride)..], stride);
+                Damp(a, tx, ty, wall, cell[(Look.TopRise * stride)..], stride);
+            }
+        }
+        Tidy(cell, stride, faced ? BlockHeight : TS, Opens(a, tx, ty), Pack(look.Crack));
+    }
+
+    // A shell in the front of a wall (decision 0182), laid over it: its own pixels, and round them the edge of the stone, darker or lighter. None of it where the wall itself is not.
+    static void Pressed(PixelCanvas shell, Span<uint> face, int stride)
+    {
+        for (int v = 0; v < TS; v++)
+            for (int lx = 0; lx < TS; lx++)
+                if (shell.GetPixel(lx, v) is { A: > 0 } c && face[v * stride + lx] is not 0 and var under) face[v * stride + lx] = Pack(c.A == 255 ? c : Palette.Between(Rgba.Unpack(under), c.WithAlpha(255), c.A / 255.0));
+    }
+
+    // Where a wall meets one of another rock, and either is painted as one rock (rock of stones has its stones lie among each other: decision 0022), the line between them winds by some pixels to either side of the tiles'. What lies over the line in this
+    // wall's cell is painted as the other's.
+    static void Joined(in Around a, int tx, int ty, ushort own, bool faced, Span<uint> cell, int stride)
+    {
+        bool stones = TerrainLooks.Wall(own).OfStones;
+        ushort north = Other(a.Wall(tx, ty - 1), own, stones), south = faced ? Tiles.None : Other(a.Wall(tx, ty + 1), own, stones), west = Other(a.Wall(tx - 1, ty), own, stones), east = Other(a.Wall(tx + 1, ty), own, stones);
+        if ((north | south | west | east) == Tiles.None) return;
+        int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        Span<uint> other = stackalloc uint[BlockWidth * BlockHeight];
+        ushort painted = Tiles.None;
+        // In turn, so that a cell is painted once for each rock beside it.
+        foreach (ushort kind in (ReadOnlySpan<ushort>)[north, south, west, east])
+        {
+            if (kind == Tiles.None || kind == painted) continue;
+            painted = kind;
+            other.Clear();
+            OfRock(a, tx, ty, kind, faced, other, BlockWidth);
+            for (int v = 0; v < rows; v++)
+                for (int lx = 0; lx < TS; lx++)
+                {
+                    int wx = x0 + lx, wy = y0 + v;
+                    bool over = kind == north && v < Winds(wx, ty, 0x9C61) || kind == south && v >= TS + Winds(wx, ty + 1, 0x9C61) || kind == west && lx < Winds(wy, tx, 0x9C62) || kind == east && lx >= TS + Winds(wy, tx + 1, 0x9C62);
+                    if (over && other[v * TS + lx] != 0 && cell[v * stride + lx] != 0) cell[v * stride + lx] = other[v * TS + lx];
+                }
+        }
+    }
+
+    // The rock beside a wall that it is not to meet along the tiles' line; None if there is none.
+    static ushort Other(ushort beside, ushort own, bool stones)
+    {
+        if (beside is Tiles.None or Unknown || beside == own) return Tiles.None;
+        WallLook look = TerrainLooks.Wall(beside);
+        if (ReferenceEquals(look, TerrainLooks.Wall(own))) return Tiles.None; // the same rock, with a shell in it or crystals out of it
+        return look.Built != null || look.Columns != null || stones && look.OfStones ? Tiles.None : beside;
+    }
+
+    // How far the line between two rocks lies past the tiles' line, at a place along it: five pixels either way at the most.
+    static int Winds(int along, int line, int salt) => (int)Math.Round(9.0 * (Noise.VNoise(along / 7.0, line * 3.7, salt) - 0.5) + 3.0 * (Noise.VNoise(along / 3.0, line * 5.3, salt + 1) - 0.5));
 
     // The front of a rock that water runs down (Tiles.SpringWall, decision 0176), and of the rock beside it for some pixels: dark and wet. The water itself is the client's, and moves (Rendering/Scene.Springs.cs).
     static void Damp(in Around a, int tx, int ty, ushort wall, Span<uint> face, int stride)
@@ -147,10 +214,10 @@ public static partial class TerrainPainter
         return RockLook(a.Wall(tx, ty), own);
     }
 
-    // The look of a wall's rock, or `own` if it is no wall, or one that is built or stands in columns: no stone of rock is one of theirs.
+    // The look of a wall's rock, or `own` if it is no wall, or one whose stones do not lie among others: what is built, columns, rock that is one.
     static WallLook RockLook(ushort wall, ushort own)
     {
         WallLook look = TerrainLooks.Wall(wall is Tiles.None or Unknown ? own : wall);
-        return look.Built != null || look.Columns != null ? TerrainLooks.Wall(own) : look;
+        return look.OfStones ? look : TerrainLooks.Wall(own);
     }
 }

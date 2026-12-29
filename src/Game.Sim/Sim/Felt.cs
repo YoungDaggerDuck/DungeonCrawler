@@ -78,7 +78,7 @@ public sealed class Felt
         for (int b = 0; b < rules.Biomes.Count; b++)
         {
             if (rules.Biomes[b].Felt is not { } rule) continue;
-            if (rule.Underfoot != null && (!gated || !Underfoot(rule, x, y))) continue;
+            if (rule.Underfoot != null && (!gated || !Underfoot(rule, x, y)) || Shut(rule, x, y)) continue;
             if (rule.Over == FeltOver.Near && !counted)
             {
                 CountNear(x, y);
@@ -96,6 +96,9 @@ public sealed class Felt
 
     // True if a gated rule's gate is open at a tile: the tile's own ground is one it is felt on.
     bool Underfoot(Feeling rule, int x, int y) => rule.Underfoot![census.World.GetTile(TileLayer.Ground, x, y)];
+
+    // True where the map says what a rule is not felt in.
+    bool Shut(Feeling rule, int x, int y) => rule.Unless >= 0 && plan != null && plan.Map.At(x, y).Biome == rule.Unless;
 
     // The tiles named by the rules counted near, counted in every layer within their reach of the place (one reach for
     // every such rule of the tables, BiomeRules holds), chunk by chunk, so a chunk not in the world counts nothing.
@@ -132,7 +135,7 @@ public sealed class Felt
     public int Score(int biome, int x, int y)
     {
         if (rules.Biomes[biome].Felt is not { } rule) return 0;
-        if (rule.Underfoot != null && !Underfoot(rule, x, y)) return 0;
+        if (rule.Underfoot != null && !Underfoot(rule, x, y) || Shut(rule, x, y)) return 0;
         Gather(x, y);
         if (rule.Over != FeltOver.Near) return Score(rule);
         CountNear(x, y);

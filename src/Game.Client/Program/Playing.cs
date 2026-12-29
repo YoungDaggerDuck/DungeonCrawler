@@ -285,6 +285,7 @@ public sealed class Playing
         world.Temple = Scene.Temple;
         (world.Pool, world.InPool) = (Scene.Pool, Scene.InPool);
         (world.Waters, world.Sea) = (Scene.Waters, Scene.Sea);
+        world.Cracks = Scene.Cracks;
         // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
         world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));
     }

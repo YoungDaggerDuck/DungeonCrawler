@@ -46,7 +46,10 @@ public static class ShoreFilmTests
         void At(int x, int y, bool swept = true)
         {
             film.Cut();
-            h.Say($"/go {x} {y}").For(11.5);
+            h.Say($"/go {x} {y}").For(0.2);
+            // (Whoever is left there of an earlier scene's fight has come back with the place, and would come at the player while the lines fade.)
+            foreach (Mob m in session.Mobs.All.Where(m => !m.Kind.Critter).ToList()) session.Mobs.LetGo(m);
+            h.For(11.3);
             if (!swept) return;
             (int px, int py) = TileOf(h);
             for (int ty = py - 12; ty <= py + 12; ty++)
@@ -230,13 +233,14 @@ public static class ShoreFilmTests
         {
             At(-105, 996);
             (int x, int y) = TileOf(h);
+            for (int dx = 0; dx < 3; dx++) w.SetTile(TileLayer.Object, x + dx, y, Tiles.None);
             for (int k = 0; k < Bag.Slots; k++) h.Player.Bag.Put(k, ItemStack.Empty);
             (ushort Item, int Count)[] had = [(Items.Wood, 62), (Items.Stone, 88), (Items.Torch, 24), (Items.Pearl, 3), (Items.Driftwood, 17), (Items.CopperOre, 21), (Items.TinOre, 12), (Items.Moss, 9), (Items.Mushroom, 6)];
             h.Player.Bag.Put(0, new ItemStack(Items.SeaChest, 1));
             for (int k = 0; k < had.Length; k++) h.Player.Bag.Put(Bag.Hotbar + k, new ItemStack(had[k].Item, had[k].Count));
             film.Scene("09-a-chest-of-ones-own");
             h.For(0.6).Hold(Items.SeaChest).PointAt(x + 1.5, y + 0.4).For(0.5).Click().For(0.7);
-            Check.Equal(Tiles.SeaChest, w.GetTile(TileLayer.Object, x + 1, y), "The chest stands where it was put.");
+            Check.Equal(Tiles.SeaChest, w.GetTile(TileLayer.Object, x + 1, y), $"The chest stands where it was put, at ({x + 1}, {y}) on {Tiles.Of(w.GetTile(TileLayer.Ground, x + 1, y)).Name}, {Tiles.Of(w.GetTile(TileLayer.Wall, x + 1, y)).Name}.");
             h.RestPointer().For(0.3).Tap(Keys.E);
             Check.That(h.Until(() => session.Chests.Shown, 3), "One's own chest opens too.");
             h.For(1);

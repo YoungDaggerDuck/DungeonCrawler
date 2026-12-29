@@ -1,5 +1,6 @@
 // A mark: a picture drawn over the world after everything else, unlit and with no depth, at a place on the
-// ground. The aimed tile's corners are one; the cracks over a wall being dug are another.
+// ground. The aimed tile's corners are one; what somebody says is another. (The cracks in what is dug are none:
+// WorldRenderer.Cracks.cs.)
 
 using Engine.Graphics;
 

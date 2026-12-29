@@ -24,44 +24,20 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    public const int TorchFrames = 4;
+    /// <summary>How many moments of its fire a torch has.</summary>
+    public const int TorchFrames = 8;
 
-    /// <summary>A standing torch: a stake with an iron cup. Its flame is its glow picture.</summary>
+    /// <summary>
+    /// A torch, as the owner approved it on 28 December 2026 (decision 0186, tools/mockups/torches.py): a branch seen from high up, its head a cup one looks into, embers in it and a lively fire out of the middle of it; a leaf, a twig, and a ring of moss at its
+    /// foot. The fire is its glow, and throws no shadow; the branch does.
+    /// </summary>
     public static Picture Torch(int frame)
     {
-        Rgba[] f = Palette.Flame, w = Palette.Wood, m = Palette.Metal;
-        var pal = new Pal
-        {
-            { 'W', f[5] }, { 'Y', f[4] }, { 'y', f[3] }, { 'o', f[2] }, { 'r', f[1] },
-            { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'n', m[1] }, { 'm', m[2] }, { 'M', m[3] }, { 'G', m[4] },
-        };
-        string[][] flames =
-        [
-            ["...y...", "..yYy..", "..yWy..", ".oyWyo.", ".oYWYo.", ".royor.", "..rrr.."],
-            ["..y....", "..yY...", "..yWy..", ".oyWYo.", ".oYWyo.", ".royor.", "..rrr.."],
-            ["...y...", "...Yy..", "..yWy..", ".oYWyo.", ".oyWYo.", ".roYor.", "..rrr.."],
-            ["....y..", "...Yy..", "..yWy..", ".oyWyo.", ".oYWYo.", ".royor.", "..rrr.."],
-        ];
-        string[] stand =
-        [
-            "mGMMMmn",
-            ".mMMmn.",
-            "..mMn..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            "..bBl..",
-            ".bbBll.",
-        ];
-        string[] flame = flames[frame % TorchFrames];
-        var colour = new PixelCanvas(7, flame.Length - 1 + stand.Length);
-        Sprites.Stamp(colour, stand, pal, 0, flame.Length - 1);
-        var glow = new PixelCanvas(colour.Width, colour.Height);
-        Sprites.Stamp(colour, flame, pal, 0, 0);
-        Sprites.Stamp(glow, flame, pal, 0, 0);
-        return new Picture(colour, 3, colour.Height + 3, glow) { ShadowWidth = 9 };
+        Drawing burning = TorchDrawings.Burning[frame % TorchFrames], stick = TorchDrawings.Out;
+        PixelCanvas colour = burning.Colour();
+        // (Its shadow is of the branch alone: laid from a picture as large as this one.)
+        PixelCanvas shade = Placed(stick.Colour(), burning.Width, burning.Height, burning.OriginX - stick.OriginX, burning.OriginY - stick.OriginY);
+        return new Picture(colour, burning.OriginX, burning.OriginY, burning.Shining()) { Cast = Cast(shade, 0, ShadePlum) };
     }
 
     /// <summary>
@@ -153,6 +129,7 @@ public static partial class ObjectArt
         _ when OfFinds(kind) => FindPicture(kind, design, frame),
         _ when OfBasalt(kind) => BasaltPicture(kind, design),
         _ when OfBorderPlaces(kind) => BorderPicture(kind, design),
+        _ when OfHollows(kind) => HollowPicture(kind, design),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -202,7 +179,7 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
@@ -269,6 +246,7 @@ public static partial class ObjectArt
         _ when OfFinds(kind) => FindDesigns(kind),
         _ when OfBasalt(kind) => BasaltDesigns(kind),
         _ when OfBorderPlaces(kind) => BorderDesigns(kind),
+        _ when OfHollows(kind) => HollowDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
@@ -299,6 +277,8 @@ public static partial class ObjectArt
         : kind == Tiles.MossThicket ? ThicketAt(x, y, world.GetState(TileLayer.Object, x, y))
         : OfBasalt(kind) ? BasaltShapeAt(world, kind, x, y)
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
+        : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
+        : Loosely(kind) ? LooselyAt(world, kind, x, y)
         : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East
         : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 

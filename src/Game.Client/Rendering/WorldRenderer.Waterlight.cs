@@ -11,6 +11,10 @@ public sealed partial class WorldRenderer
     const double WaterReach = 6.0, WaterStrength = 0.62, FallReach = 2.2, FallMore = 0.5, FallStrength = 0.5;
     static readonly Rgba waterColour = new(97, 184, 194), fallColour = new(184, 240, 250);
 
+    // And the still pools in rimstone (decision 0182), each of every other tile of them.
+    const double PoolReach = 7.5, PoolStrength = 0.17;
+    static readonly Rgba poolColour = new(92, 204, 204);
+
     readonly Dictionary<(int X, int Y), LightStamp> waterStamps = [];
 
     void DropWaterStamps(Predicate<LightStamp> stale)
@@ -27,7 +31,8 @@ public sealed partial class WorldRenderer
     {
         foreach ((int x, int y, int fall) in chunk.WaterLights)
         {
-            double reach = fall > 0 ? FallReach + FallMore * Math.Min(fall, 5) : WaterReach;
+            bool pool = fall == ChunkBaker.PoolLight;
+            double reach = pool ? PoolReach : fall > 0 ? FallReach + FallMore * Math.Min(fall, 5) : WaterReach;
             if (x + reach < tx0 - LightMargin || x - reach > tx1 + LightMargin + 1 || y + reach < ty0 - LightMargin || y - reach > ty1 + LightMargin + 1) continue;
             if (!waterStamps.TryGetValue((x, y), out LightStamp? stamp) || stamp.Reach != reach)
             {
@@ -37,7 +42,7 @@ public sealed partial class WorldRenderer
                 waterStamps[(x, y)] = stamp;
                 StampsMade++;
             }
-            light.Add(stamp, fall > 0 ? fallColour : waterColour, fall > 0 ? FallStrength : WaterStrength);
+            light.Add(stamp, pool ? poolColour : fall > 0 ? fallColour : waterColour, pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
         }
     }
 }

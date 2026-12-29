@@ -95,7 +95,7 @@ public sealed class BiomeRules
         {
             if (kind.Zone.Length == 0)
             {
-                biomes.Add(OfPlaces(kind));
+                biomes.Add(OfPlaces(kind, tables));
                 continue;
             }
             int zone = zones.FindIndex(z => z.Kind.Name == kind.Zone);
@@ -137,7 +137,7 @@ public sealed class BiomeRules
                     throw Refused($"The hollows of the biome '{kind.Name}' are at least none, and from 1 tile across to no more than {Plots.Size / 4}, the smallest first.");
             }
 
-            Feeling? felt = kind.Felt is { } feltRule ? Felt(kind, feltRule) : null;
+            Feeling? felt = kind.Felt is { } feltRule ? Felt(kind, feltRule, tables) : null;
 
             biomes.Add(new BiomeRule
             {
@@ -286,7 +286,7 @@ public sealed class BiomeRules
 
     // A biome's felt line resolved: its tiles and weights, its score and rank, and, if it is gated, its grounds underfoot
     // and how far round a place it counts.
-    static Feeling Felt(BiomeKind kind, FeltRule rule)
+    static Feeling Felt(BiomeKind kind, FeltRule rule, WorldTables tables)
     {
         var feltTiles = new List<ushort>();
         var weights = new List<int>();
@@ -309,12 +309,19 @@ public sealed class BiomeRules
             foreach (string ground in rule.Underfoot)
                 underfoot[Tile(ground, TileLayer.Ground, kind.Name, "ground it is felt on")] = true;
         }
-        return new Feeling([.. feltTiles], [.. weights], rule.AtLeast, rule.Rank, rule.Over) { Underfoot = underfoot, Reach = rule.Reach };
+        int unless = -1;
+        if (rule.Unless.Length > 0)
+        {
+            for (int b = 0; b < tables.Biomes.Count; b++)
+                if (tables.Biomes[b].Name == rule.Unless && tables.Biomes[b].Zone.Length > 0) unless = b;
+            if (unless < 0) throw Refused($"The biome '{kind.Name}' is not felt where the map says '{rule.Unless}', which is no biome of the map.");
+        }
+        return new Feeling([.. feltTiles], [.. weights], rule.AtLeast, rule.Rank, rule.Over) { Underfoot = underfoot, Reach = rule.Reach, Unless = unless };
     }
 
     // A biome of places (decision 0073): no zone, so no map has it; felt only, by a line gated by its ground underfoot;
     // and nothing of generation, which never reads it.
-    static BiomeRule OfPlaces(BiomeKind kind)
+    static BiomeRule OfPlaces(BiomeKind kind, WorldTables tables)
     {
         string name = $"The biome of places '{kind.Name}'";
         if (kind.Felt is not { } rule || rule.Underfoot.Length == 0)
@@ -322,7 +329,7 @@ public sealed class BiomeRules
         if (kind.Wall.Length > 0 || kind.Ground.Length > 0 || kind.SeamWall.Length > 0 || kind.Seam != null || kind.PatchGround.Length > 0 || kind.Patch != null ||
             kind.Open != null || kind.Pits != null || kind.Loose.Length > 0 || kind.Hollows != null || kind.Share != 1 || kind.Native.Length > 0)
             throw Refused($"{name} has no rule of generation (rock, ground, seam, patch, open, pits, loose, hollows, a share, a native): no map has it.");
-        return new BiomeRule { Kind = kind, Zone = -1, Wall = Tiles.None, WallGround = Tiles.None, Ground = Tiles.None, Felt = Felt(kind, rule) };
+        return new BiomeRule { Kind = kind, Zone = -1, Wall = Tiles.None, WallGround = Tiles.None, Ground = Tiles.None, Felt = Felt(kind, rule, tables) };
     }
 
     /// <summary>The place in the tables of the biome of this name, or -1 if there is none.</summary>

@@ -177,9 +177,20 @@ public sealed class Chart
     void Finds(int x, int y)
     {
         if (s.Generation.Plan is not { } plan) return;
-        int kind = plan.StructureAt(x, y), was = inside;
+        // (A room in harder rock is a place too, decision 0182; but only the kinds one seldom comes upon are put on a map.)
+        MassHollow? room = plan.Masses?.HollowAt(x, y);
+        int kind = room?.Rule.Index ?? plan.StructureAt(x, y), was = inside;
         inside = kind;
         if (kind < 0 || kind == was) return;
+        if (room != null)
+        {
+            Laid there = room.Laid(plan);
+            var found = new ChartPlace(room.Rule.Kind.Name, there.X, there.Y, there.Width, there.Height);
+            if (room.Rule.Kind.Sites[0].Weight > 0 || places.Contains(found)) return;
+            places.Add(found);
+            Version++;
+            return;
+        }
         foreach (Laid laid in plan.PlacedIn(x, y, x, y))
         {
             string name = plan.Structures.All[laid.Kind].Kind.Name;

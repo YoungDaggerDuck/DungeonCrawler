@@ -50,6 +50,9 @@ public sealed class Laid
     /// <summary>Its places for creatures ('C'), in reading order.</summary>
     public IReadOnlyList<(int X, int Y)> Creatures { get; }
 
+    /// <summary>Where a creature its own legend names lives from the first (StructureLetter.Life), and which, by its number.</summary>
+    public IReadOnlyList<(int X, int Y, ushort Kind)> Lives { get; } = [];
+
     /// <summary>The bays round it (Clearing.cs): hollows against its edge in a few places, opened with the cave round it.</summary>
     public IReadOnlyList<Chamber> Bays { get; }
 
@@ -94,6 +97,15 @@ public sealed class Laid
                         break;
                 }
             }
+        if (rule.Kind.Legend.Any(l => l.Life.Length > 0))
+        {
+            var lives = new List<(int, int, ushort)>();
+            for (int j = 0; j < Height; j++)
+                for (int i = 0; i < Width; i++)
+                    foreach (StructureLetter own in rule.Kind.Legend)
+                        if (own.Letter == letters[j][i] && own.Life.Length > 0) lives.Add((x + i, y + j, Game.Content.Creatures.Named(own.Life)!.Id));
+            Lives = lives;
+        }
         if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
         {
             var states = new byte[128];
@@ -214,6 +226,16 @@ public sealed class Laid
         StructureForm.Ringed => Ringed.Lay(rule, random),
         _ => throw new NotSupportedException($"The form {rule.Kind.Form} is not laid yet."),
     };
+
+    // How far each tile round it lies from what it writes: worked out for one that has rock of its own round it, when first asked (Girdles.cs).
+    byte[]? girded;
+
+    /// <summary>How far a tile lies from what it writes, in thirds of a tile, for one within Girdles.Farthest of its rectangle.</summary>
+    internal int Girded(int x, int y)
+    {
+        girded ??= Girdles.Around((i, j) => writes[j * Width + i], Width, Height);
+        return girded[(y - Y + Girdles.Farthest) * (Width + 2 * Girdles.Farthest) + x - X + Girdles.Farthest];
+    }
 
     /// <summary>True if a tile is inside its rectangle.</summary>
     public bool Covers(int x, int y) => x >= X && x < X + Width && y >= Y && y < Y + Height;

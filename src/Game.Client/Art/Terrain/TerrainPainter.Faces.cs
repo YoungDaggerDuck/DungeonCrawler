@@ -48,7 +48,7 @@ public static partial class TerrainPainter
                 WallLook look = home != tx && a.IsFaced(home, ty) ? RockLook(a.Wall(home, ty), own) : ownLook;
                 if (gap)
                 {
-                    cell[v * stride + i] = Pack(look.Crack);
+                    cell[v * stride + i] = Pack(look.Filled is { } pale && GrownShut(sx, sy) is var light and >= 0 ? pale[light] : look.Crack);
                     continue;
                 }
                 if (v == 0) tone -= 1; // under the lip the face is in the lip's shade, a row deep
@@ -63,6 +63,13 @@ public static partial class TerrainPainter
                 cell[v * stride + i] = Pack(Math.Clamp(tone, 1, 4) switch { 1 => look.Shade, 2 => look.Mid, 3 => look.Light, _ => look.Glint });
             }
         }
+    }
+
+    // How light the pale stone is that a joint of a face has grown shut with, in stretches of the wall; -1 where it is open.
+    static int GrownShut(int sx, int sy)
+    {
+        double much = 0.72 * Noise.VNoise(sx / 40.0, sy / 31.0, 0x9C71) + 0.28 * Noise.VNoise(sx / 15.0, sy / 15.0, 0x9C72) - 0.46;
+        return much <= 0 ? -1 : Math.Clamp((int)Math.Round(1.5 + 1.7 * Math.Min(1, much / 0.05) + 1.8 * (Noise.VNoise(sx / 3.4, sy / 3.4, 0x9C73) - 0.5)), 1, 5);
     }
 
     /// <summary>

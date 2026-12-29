@@ -81,6 +81,12 @@ public static class ChartTests
         Check.Equal(many + 1, chart.Places.Count, "And the grove is found beside it.");
         foreach (ChartPlace place in chart.Places) Check.That(MapArt.Has(place.Name) || place.Name == "gate", $"There is a picture for the {place.Name}.");
 
+        // A rare room in the rock is a place; one of its ordinary ones is none.
+        many = chart.Places.Count;
+        h.Say("/go stone-forest").For(1).Say("/go white-marble-hall").For(1).Say("/go rimstone-pools").For(1);
+        Check.That(chart.Found("stone-forest") && chart.Found("white-marble-hall") && chart.Places.Count == many + 2, "The stone forest and the hall of marble are on it, and the pools are not.");
+        foreach (StructureKind kind in Structures.All.Where(static k => k.Sites.Any(static q => q.InMass.Length > 0 && q.Weight == 0))) Check.That(MapArt.Has(kind.Name), $"There is a picture for the {kind.Name}.");
+
         chart.Mark(10, 10, 2);
         chart.Mark(40, 10, 2);
         Check.Equal(2, chart.Marks.Count, "Two marks.");

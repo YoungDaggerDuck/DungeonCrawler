@@ -48,6 +48,9 @@ public sealed record RingPool
     /// <summary>At least so many tiles of its band between it and the band's outer edge, on every side.</summary>
     public int Inset { get; init; } = 5;
 
+    /// <summary>No tile of it deeper in its band than this, for what lies along the edge of a place (the bare stone by an oasis' walls); 0 for no bound.</summary>
+    public int NoDeeper { get; init; }
+
     /// <summary>True for a pool whose middle is among the deepest tiles of its band, within two of the deepest: the skywell's spring in the middle of its sand (decision 0108).</summary>
     public bool Middle { get; init; }
 

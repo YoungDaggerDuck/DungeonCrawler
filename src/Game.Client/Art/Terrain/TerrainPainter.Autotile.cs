@@ -33,7 +33,7 @@ public static partial class TerrainPainter
         ushort g = a.Ground(tx, ty);
         if (g == Tiles.None || Tiles.Of(g).Rank <= rank || TerrainLooks.Texture(g) == texture) return false;
         GroundLook look = TerrainLooks.Ground(g);
-        if (look.Tile == null || look.Water != null) return false;
+        if (look.Tile == null || look.Water != null || look.Over != Tiles.None && look.Over == texture) return false; // (sand does not lap over the stone it is blown over: TerrainPainter.Blown.cs)
         ground = g;
         return true;
     }

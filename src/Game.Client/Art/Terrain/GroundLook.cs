@@ -18,6 +18,12 @@ public sealed record GroundLook
     /// </summary>
     public required Rgba[] Tones { get; init; }
 
+    /// <summary>For still water in rimstone, which lies in a floor of this look (decision 0182): how it is painted over it. Null for any other ground.</summary>
+    public PanLook? Pans { get; init; }
+
+    /// <summary>For sand blown over the floor of its own rock: that floor, a ground of whole plates, which comes out of it a plate at a time (TerrainPainter.Blown.cs, decision 0185). None for any other ground.</summary>
+    public ushort Over { get; init; }
+
     /// <summary>The tone of its rim where it lies over a lower-ranking ground, and of ground at the edge of a wall's shadow.</summary>
     public required Rgba Edge { get; init; }
 

@@ -197,7 +197,13 @@ public static class TavernSavingTests
             for (int k = 0; k < 3; k++) S().Mobs.Spawn(Creatures.MossSlime, S().Player.Body.X + 50, S().Player.Body.Y + 24 * (k - 1));
             for (int k = 0; k < 600 && S().Company.With!.Act != FriendAct.Strikes; k++) S().Step();
             SaveAndPlayOn("a blow under way", S().Company.With!.Act == FriendAct.Strikes);
-            S().Fighting.Land(S().Company.With!, new Hit(999, 0, 0, S().Mobs.Spawn(Creatures.Mossback, S().Player.Body.X + 70, S().Player.Body.Y)));
+            // (Again until it lands: whoever has just been struck has a moment of safety.)
+            Mob beast = S().Mobs.Spawn(Creatures.Mossback, S().Player.Body.X + 70, S().Player.Body.Y);
+            for (int k = 0; k < 120 && S().Company.With!.Act != FriendAct.Down; k++)
+            {
+                S().Fighting.Land(S().Company.With!, new Hit(999, 0, 0, beast));
+                S().Step();
+            }
             Steps(1);
             SaveAndPlayOn("sat down, beaten", S().Company.With!.Act == FriendAct.Down);
             foreach (Mob mob in S().Mobs.All.ToArray())

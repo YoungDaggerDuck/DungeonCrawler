@@ -23,9 +23,19 @@ public sealed record WallLook
     /// <summary>The rubble at a wall's foot, painted onto the ground beside it.</summary>
     public required Rgba Rubble { get; init; }
 
+    /// <summary>For rock of stones whose joints have in stretches grown shut with the pale stone that dripping water leaves (rimstone, decision 0180): that stone's tones, dark to light.</summary>
+    public Rgba[]? Filled { get; init; }
+
     /// <summary>For a wall that is built and not rock (decision 0111): how it is painted instead.</summary>
     public BuiltLook? Built { get; init; }
 
     /// <summary>For basalt that stands in columns (decision 0172): how it is painted instead.</summary>
     public ColumnLook? Columns { get; init; }
+
+    /// <summary>For rock that is painted as one rock, from its top down its front (decision 0180): what it is like. And for slate: its stack of plates.</summary>
+    public RockSheet? Rock { get; init; }
+    public SlateLook? Slate { get; init; }
+
+    /// <summary>True for rock whose stones may lie among the next rock's (decision 0022): not what is built, nor columns, nor rock that is painted as one.</summary>
+    public bool OfStones => Built == null && Columns == null && Rock == null && Slate == null;
 }

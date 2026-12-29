@@ -40,6 +40,10 @@ public static partial class ToolArt
         Items.WoodPick => Sprites.Sprite(WoodPickRows, WoodTones()),
         Items.StonePick => Sprites.Sprite(StonePickRows, StoneTones()),
         Items.WoodBow => Sprites.Sprite(WoodBowRows, WoodTones()),
+        // Those of the metals (decision 0180; ToolArt.Picks.g.cs).
+        _ when item == Items.CopperPick => Sprites.Sprite(CopperPickRows, CopperTones()),
+        _ when item == Items.BronzePick => Sprites.Sprite(BronzePickRows, BronzeTones()),
+        _ when item == Items.IronPick => Sprites.Sprite(IronPickRows, IronTones()),
         _ when item == Items.Cutlass => ItemArt.Cutlass(),
         _ when item == Items.Harpoon => ItemArt.Harpoon(),
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),

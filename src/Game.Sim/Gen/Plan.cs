@@ -77,8 +77,10 @@ public sealed partial class Plan
     /// 203: valleys, open to the sky: one from each gate of home, others by chance, some down to the sea; structures keep off them (decision 0165).
     /// 204: what the sea has washed up on the strand and in the shallows, and what lies hidden at it (decision 0168).
     /// 205: grottos in the rock behind the beaches, a chest in each; no chest under water nor in the open sand any more, clams far rarer (decision 0169).
+    /// 220 and 221: the lands run together, and what lies where they meet (decisions 0173, 0175 and 0176; milestone 24 takes 220 to 239).
+    /// 240: harder rock in masses, in layers, with hollows in them (decisions 0180 to 0183; milestone 25 takes 240 to 259); a plot's middle held for its broad places; sandstone round an oasis (decision 0185).
     /// </summary>
-    public const int GenVersion = 221;
+    public const int GenVersion = 240;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -127,6 +129,9 @@ public sealed partial class Plan
 
     /// <summary>The valleys of its island (Vales.cs, decision 0165): walked out of the seed as tiles ask after them, and kept; none in a world with no island or no valleys.</summary>
     public Vales? Vales { get; }
+
+    /// <summary>The masses of harder rock in its land (Masses.cs, decision 0181), laid as tiles ask after them, and kept; none in a world with no island or no masses.</summary>
+    public Masses? Masses { get; }
 
     /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
     public Washed? Washed { get; }
@@ -194,6 +199,7 @@ public sealed partial class Plan
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
+        Masses = Masses.Of(this);
         Washed = Washed.Of(this);
         Grottos = Grottos.Of(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));

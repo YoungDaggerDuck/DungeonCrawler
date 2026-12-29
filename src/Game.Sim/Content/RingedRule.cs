@@ -25,13 +25,16 @@ public sealed record RingedRule
     /// <summary>Which way the row runs.</summary>
     public RingLies Lies { get; init; } = RingLies.Either;
 
+    /// <summary>For a hollow in the rock (decision 0181): the shape of its room, in place of the lobes above. Null for a place of lobes.</summary>
+    public RoomShape? Room { get; init; }
+
     /// <summary>The bands, from the outline inwards; the last, 0 deep, fills the middle.</summary>
     public required RingBand[] Bands { get; init; }
 
     /// <summary>What is strewn, in this order.</summary>
     public RingStrewn[] Strewn { get; init; } = [];
 
-    /// <summary>How many doors it has on its edge: 1 or 2, each on a side of its own.</summary>
+    /// <summary>How many doors it has on its edge: 1 or 2, each on a side of its own; none for a room in the rock.</summary>
     public int Doors { get; init; } = 1;
 
     /// <summary>A pool of water inside one of its bands (decision 0081), or none.</summary>

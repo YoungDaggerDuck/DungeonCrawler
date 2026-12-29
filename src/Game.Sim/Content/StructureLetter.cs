@@ -24,6 +24,9 @@ public sealed record StructureLetter
     /// </summary>
     public string DryObject { get; init; } = "";
 
+    /// <summary>A creature that lives there from the first, by name (decision 0181), on ground that has nothing on it: one of a kind of its own, where 'C' is the biome's native. "" for none.</summary>
+    public string Life { get; init; } = "";
+
     /// <summary>The state the object is laid with, or the ground if the letter names no object: which of a kind's pictures it is (decision 0120).</summary>
     public byte State { get; init; }
 }

@@ -12,6 +12,9 @@ public sealed record Feeling(ushort[] Tiles, int[] Weights, int AtLeast, int Ran
     /// <summary>By tile id: true for a ground it is felt on. None: it is felt on any ground.</summary>
     public bool[]? Underfoot { get; init; }
 
+    /// <summary>The biome of the map, by its place in the tables, where it is not felt; -1 for none.</summary>
+    public int Unless { get; init; } = -1;
+
     /// <summary>For a rule counted near: how many tiles round the place, across or down.</summary>
     public int Reach { get; init; }
 }

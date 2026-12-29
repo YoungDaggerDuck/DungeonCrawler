@@ -95,12 +95,19 @@ public static class ChunkBaker
                         baked.WaterLights.Add((x, y, 0));
                     // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
                     // in this one (Reach), so the list is never stale.
-                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y) && ground[at] != Tiles.SilverGrass && !Tiles.IsLagoon(ground[at]))
+                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y) && ground[at] != Tiles.SilverGrass && !Tiles.IsLagoon(ground[at]) && !Tiles.IsHall(ground[at]))
                         baked.Rays.Add((x, y));
                     // Clear water, for the light moving on it (Ripples). Its edges read the tiles round it, a change to which
                     // marks this chunk out of date (Reach).
                     if (walls[at] == Tiles.None && ground[at] != Tiles.None && TerrainLooks.Ground(ground[at]).Water?.Clear != null)
                         baked.ClearWater.Add((x, y, TerrainPainter.Edges(world, x, y)));
+                    // What stands out of a wall's front (crystals, decision 0182), where it has one, and gives light. (Whether it has is read of the tile south of it, a change to which marks this chunk out of date: Reach.)
+                    if (walls[at] != Tiles.None && ObjectArt.OnWall(walls[at]) && TerrainPainter.IsFaced(world, x, y))
+                    {
+                        baked.Lights.Add(new StandingTile(x, y, walls[at]));
+                        baked.Objects.Add(new StandingTile(x, y, walls[at]));
+                    }
+                    if (ground[at] == Tiles.RimstonePool && walls[at] == Tiles.None && ((x ^ y) & 1) == 0) baked.WaterLights.Add((x, y, PoolLight));
                     ushort obj = objects[at];
                     if (obj == Tiles.None) continue;
                     // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
@@ -116,6 +123,9 @@ public static class ChunkBaker
         }
         ListMoss(world, baked);
     }
+
+    /// <summary>What marks a light of a pool in rimstone (decision 0182) in the list of water that shines, where a fall has how many springs it is.</summary>
+    public const int PoolLight = -1;
 
     static bool Warm(World world, int x, int y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.LagoonWater;
 

@@ -305,13 +305,15 @@ public static partial class Structures
         // on the sand (decision 0103; the tile is still called greatfern).
         new()
         {
-            Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
+            // The rock about it is sandstone, under the sand as well (decision 0185): bare in patches along the walls, where the wind sweeps, and wherever one digs.
+            Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed, Girdle = new("sandstone-wall", "blown-sand", 5.0, 8.0),
             Sites = [new() { Biome = "cinderways", OneIn = 6 }],
             Legend =
             [
                 new() { Letter = 'm', Ground = "grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'n', Ground = "sky-silt" },
+                new() { Letter = 'B', Ground = "sky-sandstone" },
                 new() { Letter = 'w', Ground = "spring-water" },
                 new() { Letter = 'x', Ground = "sky-silt", Object = "greatfern" },
                 new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
@@ -341,6 +343,8 @@ public static partial class Structures
                 Bands = [new('n', 0)],
                 // The spring in the middle of the sand (Middle), a little broader than it was.
                 Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 2, Least = 32, Middle = true, Always = true },
+                // Where the wind sweeps along the rock, its own floor lies bare: patches close to the walls, never out in the open nor by the water (decision 0185).
+                Patches = [new() { Letter = 'B', On = 'n', ManyLeast = 10, ManyMost = 14, BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 1, AcrossMost = 2, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 2, Strays = 1, Least = 6, Inset = 0, NoDeeper = 4 }],
                 Strewn =
                 [
                     // In two oases of three somebody has camped (decision 0129, the owner: "AS LIVELY, INTERESTING, and less bare!"): a landing of
@@ -397,6 +401,7 @@ public static partial class Structures
         Amberhollow(),
         SilverMeadow(),
         Lagoon(),
+        .. Hollows(),
     ];
 
     /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>

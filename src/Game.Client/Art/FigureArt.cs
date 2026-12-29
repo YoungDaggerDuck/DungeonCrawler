@@ -34,35 +34,24 @@ public static class FigureArt
     // ---- The torch they carry: a stick bound with cloth, held up and away from the face, and its flame, a picture of its own, since it burns while they stand ----
 
     static readonly IReadOnlyDictionary<char, Rgba> Stick = new Pal { { 'a', "#3a2028" }, { 'b', "#6b4030" }, { 'c', "#96603c" }, { 'd', "#4a3a44" }, { 'e', "#a89a96" }, { 'f', "#7a2f2a" }, { 'g', "#c85a34" } };
-    static readonly IReadOnlyDictionary<char, Rgba> Fire = new Pal { { 'r', "#b5301c" }, { 'o', "#ec5c1e" }, { 'O', "#ff962c" }, { 'y', "#ffcc48" }, { 'Y', "#ffec9c" }, { 'W', "#fffbe2" } };
-
-    // Eight frames, a tenth of a second each: it stands, leans, parts in two, sinks and shoots up again; the last throws off a spark.
-    static readonly string[][] flames =
-    [
-        ["...r...", "...o...", "..ror..", "..oOo..", ".roOor.", ".oOyOo.", "roOyOor", "oOyYyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
-        ["....r..", "...ro..", "...oor.", "..roOo.", "..oOOor", ".roOyOo", ".oOyyOo", "roOyYOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
-        ["..r..r.", "..o..o.", ".ro.ro.", ".oorOor", ".oOoOo.", "roOyOo.", "oOyyOor", "oOyYyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
-        [".......", "..r....", "..or...", ".roo...", ".oOor..", ".oOOoor", "roOyOOo", "oOyYyOo", "oOyWyOo", ".oyWyo.", "..oyo.."],
-        [".......", ".......", "...r...", "..ror..", ".rooo.r", ".oOOooo", "roOyyOo", "oOyYyOo", "oOyWyOo", ".oyWyo.", "..oyo.."],
-        ["...r...", "..ro...", "..oor..", "..oOor.", ".roOOo.", ".oOyOo.", "roOyyOr", "oOyYyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
-        ["....r..", "....o..", "...oor.", "..roOo.", ".roOOor", ".oOyyOo", "roOyYOo", "oOyYYOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
-        ["...o...", ".......", "...r...", "..ror..", "..oOo..", ".roOor.", ".oOyOor", "oOyyyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
-    ];
+    // Its fire is that of the torch that stands, at the same eight moments (decision 0186): what one sets down is what one had in the hand.
+    static readonly Rgba[] heat = [.. TorchDrawings.Heat.Split(' ').Select(Rgba.Hex)];
 
     /// <summary>How many frames a carried flame has, and how many a second.</summary>
     public const int FlameFrames = 8, FlameRate = 10;
 
-    /// <summary>The flame of a torch in a hand: a picture 13 wide whose foot is at (6, 11). It leans so many pixels at its tip, against the way one goes.</summary>
-    public const int FlameWidth = 13, FlameHeight = 11, FlameX = 6;
+    /// <summary>The flame of a torch in a hand: a picture so wide and high, whose foot is so far from its left and at its lower edge. It leans so many pixels at its tip, against the way one goes.</summary>
+    public const int FlameWidth = 19, FlameHeight = 17, FlameX = 9;
 
     public static PixelCanvas Flame(int frame, int lean)
     {
         var picture = new PixelCanvas(FlameWidth, FlameHeight);
-        string[] rows = flames[frame % FlameFrames];
+        string[] rows = TorchDrawings.Fire[frame % FlameFrames];
         for (int j = 0; j < rows.Length; j++)
         {
-            int off = (int)Math.Round(lean * Math.Pow((10 - j) / 10.0, 1.3));
-            Sprites.Stamp(picture, [rows[j]], Fire, FlameX - 3 + off, j);
+            int off = FlameX - rows[j].Length / 2 + (int)Math.Round(lean * Math.Pow((rows.Length - 1 - j) / (rows.Length - 1.0), 1.3));
+            for (int i = 0; i < rows[j].Length; i++)
+                if (rows[j][i] != '.') picture.SetPixel(i + off, j, heat[rows[j][i] - '1']);
         }
         return picture;
     }

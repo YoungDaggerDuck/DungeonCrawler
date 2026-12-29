@@ -95,7 +95,7 @@ public static partial class CreatureArt
     /// four legs (standing and two steps), two for a rabbit (sitting, and stretched in a hop), four for a bluebird
     /// (standing, pecking, and its wings up and down in flight), ten for the turkey (six standing, four walking), one for the rest.
     /// </summary>
-    public static int Frames(ushort kind) => FigureOf(kind) switch
+    public static int Frames(ushort kind) => OfHollows(kind) ? CrawlSteps : FigureOf(kind) switch
     {
         "motewing" or "butterfly" or "rabbit" => 2,
         "fawn" or "fox" or "leaf-creature" => 3,
@@ -150,6 +150,8 @@ public static partial class CreatureArt
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         // So has a back (decision 0170).
         if (BackArt.Draws(kind)) return BackArt.Standing(kind, facing);
+        // And what crawls in the harder rock (decision 0182).
+        if (OfHollows(kind)) return Crawler(kind, facing, frame);
         if (PaletteOf(creature.Name) is not { } pal)
             throw new ArgumentException($"There is no palette for the creature '{creature.Name}'.");
         if (figure == "turkey") return Turkey(facing, frame);

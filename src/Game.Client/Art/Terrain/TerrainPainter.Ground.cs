@@ -8,6 +8,7 @@
 //   ground           its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
 //                    the rim of a ground that lies over a lower one, and in the shadow of a wall (Shadow)
 //   a pit            dark, with the cut edge of the ground showing along its north side
+//                    (but in rimstone, whose pools are laid over its floor: TerrainPainter.Pans.cs)
 //   water            by how far it lies from its bank: a wet line, shallows, its body, its deep (TerrainPainter.Water.cs)
 //
 // Grass has more to it (decision 0079, TerrainPainter.Grass.cs): clover in drifts, blotches and
@@ -169,6 +170,8 @@ public static partial class TerrainPainter
         {
             OpenTile(a, tx, ty, pixels, stride, what, whatStride);
             ShoreBank(a, tx, ty, pixels, stride);
+            PanTile(a, tx, ty, pixels, stride, what, whatStride);
+            MirrorFront(a, tx, ty, pixels, stride);
         }
         else if (wall == Unknown) Fill(pixels, stride, what, whatStride, Pack(Palette.Void), NotGround);
         else UnderWall(a, tx, ty, wall, pixels, stride, what, whatStride);
@@ -183,7 +186,9 @@ public static partial class TerrainPainter
     {
         uint under = Pack(TerrainLooks.Wall(wall).Crack);
         // The feet of columns stand up to half a step in from the edge of their tile.
-        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : FootReach;
+        // Rock that is painted as one stands back by up to four pixels and more, a piece at a time.
+        bool one = TerrainLooks.Wall(wall) is { Rock: not null } or { Slate: not null };
+        int opens = Opens(a, tx, ty), reach = TerrainLooks.Wall(wall).Columns != null ? (ColumnStep / 2 + 2) * 8 : one ? (int)(8 * AlwaysRock) + 12 : FootReach;
         for (int ly = 0; ly < TS; ly++)
         {
             what.Slice(ly * whatStride, TS).Fill(NotGround);
@@ -198,13 +203,14 @@ public static partial class TerrainPainter
 
                 ushort ground = Tiles.None;
                 int nearest = int.MaxValue;
+                bool lee = false;
                 for (int oy = -1; oy <= 1; oy++)
                 {
                     for (int ox = -1; ox <= 1; ox++)
                     {
                         if ((ox == 0 && oy == 0) || a.IsWall(tx + ox, ty + oy)) continue;
                         int d = Distance(lx, ly, ox, oy);
-                        if (d < nearest) (nearest, ground) = (d, a.Ground(tx + ox, ty + oy));
+                        if (d < nearest) (nearest, ground, lee) = (d, a.Ground(tx + ox, ty + oy), ox > 0 || oy > 0);
                     }
                 }
                 if (ground == Tiles.None)
@@ -217,6 +223,13 @@ public static partial class TerrainPainter
                 // out from it, where a rounded corner lets it show, it is in the wall's shadow.
                 GroundLook look = TerrainLooks.Ground(ground);
                 int wx = tx * TS + lx, wy = ty * TS + ly, outside = Wobble.Sway(wx, wy) - depth;
+                if (one)
+                {
+                    // As much of the floor shows here as the rock leaves free: it is the floor itself, in the rock's shade, and deep in it at its foot and on its side away from the light.
+                    Rgba floor = Rgba.Unpack(look.Plain?.At(wx, wy) ?? GroundColour(look, TerrainLooks.Texture(ground), wx, wy));
+                    pixels[at] = Pack(!lee ? Palette.Between(floor, look.Shadow, 0.40) : depth < 12 ? Palette.Between(floor, look.Shadow, 0.85) : look.DeepShadow);
+                    continue;
+                }
                 pixels[at] = Pack(outside < 4 ? look.DeepShadow : outside < 14 ? look.Shadow : look.Edge);
             }
         }
@@ -245,6 +258,8 @@ public static partial class TerrainPainter
         GroundLook? ownLook = own == Tiles.None ? null : TerrainLooks.Ground(own);
         // Among the caves' plain grounds there is no bulge: which of them a pixel is of is worked out for the whole tile (PlainRound).
         bool plainOwn = ownLook?.Plain != null;
+        // Nor between sand and the plates it is blown over: which of the two a pixel is of goes by whole plates (TerrainPainter.Blown.cs).
+        bool blown = Blown(a, tx, ty, out ushort sand, out ushort bared);
         for (int oy = -1; oy <= 1; oy++)
         {
             for (int ox = -1; ox <= 1; ox++)
@@ -254,6 +269,7 @@ public static partial class TerrainPainter
                 if (a.Wall(nx, ny) != Tiles.None) continue;
                 ushort ground = a.Ground(nx, ny);
                 if (plainOwn && ground != Tiles.None && TerrainLooks.Ground(ground).Plain != null) continue;
+                if (blown && ground != Tiles.None && (TerrainLooks.Material(ground) == bared || TerrainLooks.Ground(ground).Over == bared)) continue;
                 int other = Tiles.Of(ground).Rank;
                 if (other > rank) higher[higherCount++] = new Near(ox, oy, ground, other, TerrainLooks.Ground(ground).Fringe);
                 else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other, ground != Tiles.None && TerrainLooks.Ground(ground).Fringe);
@@ -327,9 +343,10 @@ public static partial class TerrainPainter
 
         Span<ushort> plains = stackalloc ushort[plainOwn ? Meets * Meets : 0];
         bool mixed = plainOwn && PlainRound(a, tx, ty, plains);
-        (byte, byte) patches = plainOwn ? PatchesRound(a, tx, ty) : default;
+        (byte, byte) patches = plainOwn || blown ? PatchesRound(a, tx, ty) : default;
+        PlainLook? slabs = blown ? TerrainLooks.Ground(bared).Plain : null;
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps && !mixed)
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps && !mixed && !blown)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -373,11 +390,11 @@ public static partial class TerrainPainter
                     ushort over = LappedBy(a, tx, ty, lx, ly);
                     if (over != Tiles.None)
                     {
-                        // The higher ground, its own tile running on; its outermost pixel its darkest tone, an edge.
+                        // The higher ground, its own tile running on; its outermost pixel its darkest tone, an edge. (Not an oasis' sand's: that thins out, and has no edge.)
                         GroundLook overLook = TerrainLooks.Ground(over);
                         bool rim = (lx > 0 && LappedBy(a, tx, ty, lx - 1, ly) != over) || (lx < TS - 1 && LappedBy(a, tx, ty, lx + 1, ly) != over)
                             || (ly > 0 && LappedBy(a, tx, ty, lx, ly - 1) != over) || (ly < TS - 1 && LappedBy(a, tx, ty, lx, ly + 1) != over);
-                        pixels[at] = rim ? Pack(overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
+                        pixels[at] = rim ? Pack(overLook.Over != Tiles.None ? overLook.Edge : overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
                         what[ly * whatStride + lx] = rim ? (ushort)(TerrainLooks.Material(over) | Shaded) : TerrainLooks.Material(over);
                         continue;
                     }
@@ -433,7 +450,16 @@ public static partial class TerrainPainter
                 // The ground here is this tile's own, unless a higher-ranking one beside it bulges in; a ground that
                 // ends in blades reaches further by its teeth (Teeth, TerrainPainter.Grass.cs). `towards` is the way
                 // from this pixel to the lower ground at the edge it is nearest: for the light on a blade's tip.
-                ushort basis = mixed ? plains[(ly + 1) * Meets + lx + 1] : own, material = basis;
+                ushort basis = mixed ? plains[(ly + 1) * Meets + lx + 1] : own;
+                int joint = 0;
+                if (blown && (!mixed || basis == bared))
+                {
+                    (int mx, int my, _) = slabs!.PieceAt(wx, wy);
+                    basis = Bare(a, tx, ty, bared, mx, my) ? bared : sand;
+                    // Where the stone ends at a joint that has worn away, the joint is still to be told.
+                    if (basis == bared && slabs.NextAt(wx, wy) is { } next && !Bare(a, tx, ty, bared, next.X, next.Y)) joint = -2;
+                }
+                ushort material = basis;
                 // Where both grounds end in blades (fallen petals on grass, beside grass) there is no edge of blades
                 // between them: grass does not hang over grass (review 1, S6). `grassy` says the nearest edge is such.
                 int materialRank = rank, depth = int.MaxValue, towardsX = 0, towardsY = 0, bladeShade = 0;
@@ -503,7 +529,7 @@ public static partial class TerrainPainter
                 if (dark == 0 && based && look.Plain is { } hand)
                 {
                     int laid = mixed ? Laid(plains, lx, ly) : 0;
-                    pixels[at] = PlainColour(a, hand, wx, wy, patches, laid);
+                    pixels[at] = PlainColour(a, hand, wx, wy, patches, laid + joint);
                     if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
                     if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water!.Wets) Wet(ref pixels[at], round, wx, wy);
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
@@ -669,7 +695,8 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = wall.Built != null || wall.Columns != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built, nor of columns
+                    int stones = wall.OfStones ? Hash.Below(tx, ty, 0x7B1, 3) : 0; // no rubble at the foot of what is built, nor of columns, nor of rock that is one
+                    if (wall.Slate is { } slate) SlatePlates(slate, tx, ty - 1, x, y, pixels, stride, what, whatStride, wide, high);
                     for (int s = 0; s < stones; s++)
                     {
                         int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);

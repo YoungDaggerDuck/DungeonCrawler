@@ -38,7 +38,7 @@ public static class SpawnFilmTests
             return sx >= 0 && sx < hands.Wide && sy >= 0 && sy < hands.High;
         }
 
-        // Standing still in mossdeep until a creature comes that can be walked to: none is seen to come.
+        // Standing still in mossdeep until a creature comes that can be walked to: none is seen to come. (By no longer a way than that: one that is far off for a while is let go, decision 0063.)
         Mob? came = null;
         List<(int X, int Y)>? way = null;
         int seen = 0;
@@ -56,7 +56,7 @@ public static class SpawnFilmTests
                 if (!mob.Roaming || mob.Id < seen) continue;
                 seen = mob.Id + 1;
                 Check.That(!OnScreen(mob), $"A {mob.Kind.Name} came at {Tile(mob.Body.X, mob.Body.Y)}, out of sight.");
-                way = Hands.WayTo(s.World, Tile(s.Player.Body.X, s.Player.Body.Y), (x, y) => Math.Abs(x - Tile(mob.Body.X, mob.Body.Y).X) <= 1 && Math.Abs(y - Tile(mob.Body.X, mob.Body.Y).Y) <= 1, furthest: 300);
+                way = Hands.WayTo(s.World, Tile(s.Player.Body.X, s.Player.Body.Y), (x, y) => Math.Abs(x - Tile(mob.Body.X, mob.Body.Y).X) <= 1 && Math.Abs(y - Tile(mob.Body.X, mob.Body.Y).Y) <= 1, furthest: 90);
                 if (way != null)
                 {
                     came = mob;

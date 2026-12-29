@@ -20,7 +20,7 @@ public sealed partial class Commands
     /// world for a tile to stand on, in tiles across or down; and how many tiles must be open to walk to from the
     /// ground it asks for, so that it is never a pocket sealed by rock and pits (the review of milestone 12, M2).
     /// </summary>
-    public const int GoSeeks = 32, GoLands = 24, GoRoom = 400;
+    public const int GoSeeks = 128, GoLands = 24, GoRoom = 400;
 
     void Go(string[] rest)
     {

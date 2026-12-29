@@ -49,13 +49,13 @@ public sealed class Digging
     }
 
     /// <summary>Puts every tile that has been struck and has not healed into a list, with how much of its health is left, from 0 to 1: for the client to show, each frame, which keeps the list so that nothing is made.</summary>
-    public void Hurt(List<(int X, int Y, double Left)> into)
+    public void Hurt(List<(TileLayer Layer, int X, int Y, double Left)> into)
     {
         into.Clear();
         foreach (var (place, state) in struck)
         {
             ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
-            if (tile != Tiles.None) into.Add((place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health));
+            if (tile != Tiles.None) into.Add((place.Layer, place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health));
         }
     }
 
@@ -127,9 +127,16 @@ public sealed class Digging
         }
 
         // What the sea has left goes to pieces whole, and throws out what is in it (decision 0169).
-        if (kind.Hoard.Length > 0 && !kind.Stores && Finds.Of(kind.Id) is { } find)
+        if (kind.Hoard.Length > 0 && !kind.Stores)
         {
-            s.Shore.Breaks(find, x, y);
+            if (Finds.Of(kind.Id) is { } find) s.Shore.Breaks(find, x, y);
+            else
+            {
+                // A round stone (decision 0182): what is in it is out.
+                s.World.SetTile(layer, x, y, Tiles.None);
+                s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
+                s.Shore.Spills(kind.Hoard, cx, cy);
+            }
             return Sim.Strike.Broke;
         }
 
@@ -143,6 +150,7 @@ public sealed class Digging
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
+        if (Items.Named(kind.Also) is { } also && Luck.One(s.Random, kind.AlsoOneIn)) s.Drops.Burst(also.Id, 1, dx, dy);
         if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;

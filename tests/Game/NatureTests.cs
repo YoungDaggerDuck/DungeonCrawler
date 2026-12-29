@@ -58,7 +58,8 @@ public static class NatureTests
             ["warmwater"] = 0x9866684e48aa9a3fUL,
         };
         var now = new Dictionary<string, ulong>();
-        foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
+        // (Not the hollows in the rock, which are shaped by the layer they lie in: decision 0182.)
+        foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null }))
         {
             ulong h = 14695981039346656037UL;
             for (int seed = 0; seed < 500; seed++) h = (h ^ ShapeOf(kind, Ringed.Lay(kind, new Mulberry32(seed), out _, out _))) * 1099511628211UL;

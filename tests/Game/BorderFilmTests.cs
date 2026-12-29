@@ -27,8 +27,8 @@ public static class BorderFilmTests
             // Where one can stand nearest to it.
             (int X, int Y) to = Enumerable.Range(0, 81).Select(k => (X: x + k % 9 - 4, Y: y + k / 9 - 4)).Where(t => !Body.Blocked(h.World, t.X, t.Y)).MinBy(t => (t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y));
             List<(int X, int Y)>? way = Hands.WayTo(h.World, TileOf(h), (wx, wy) => (wx, wy) == to);
-            Check.That(way != null, $"There is a way to ({x}, {y}).");
-            h.Follow(Straightened(h.World, TileOf(h), way!), secondsATile: 5);
+            if (way == null) continue; // (rock may stand between: the film goes on to the next)
+            h.Follow(Straightened(h.World, TileOf(h), way), secondsATile: 5);
         }
     }
 
@@ -74,16 +74,18 @@ public static class BorderFilmTests
         h.Session.Spawning.Quiet = true;
 
         // Where the two lands meet: moss and ash in each other, basalt that is hot still, and what grows of either.
-        h.Say("/go 4 -207").For(12);
+        h.Say("/go stillfire").For(12);
+        (int bx, int by) = TileOf(h);
         film.Scene("01-where-the-lands-meet");
         h.For(0.6);
-        Go(h, (-4, -207), (-9, -203), (-14, -207), (-17, -199), (-25, -196));
+        Go(h, (bx - 8, by), (bx - 13, by + 4), (bx - 18, by), (bx - 21, by + 8), (bx - 29, by + 11));
         h.For(0.4);
 
         // Into the silver meadow, and round the ember tree.
         film.Cut();
         h.Say("/go silverlea").For(1);
-        Laid silver = plan.PlacedIn(-60, -240, 0, -180).First(l => l.Kind == plan.Structures.IndexOf("silverlea"));
+        Laid Nearest(string place) => plan.PlacedIn(-420, -420, 420, 420).Where(l => l.Kind == plan.Structures.IndexOf(place)).MinBy(l => l.Go.X * l.Go.X + l.Go.Y * l.Go.Y)!;
+        Laid silver = Nearest("silverlea");
         (int X, int Y) tree = silver.Find(Tiles.EmberTree)!.Value;
         foreach ((int dx, int dy) in new[] { (5, 8), (-4, 9), (7, 3) }) h.Say($"/spawn white-rabbit {tree.X + dx} {tree.Y + dy}");
         h.Say($"/go {silver.X + silver.Width / 2} {silver.Y + silver.Height + 1}").For(12);
@@ -99,10 +101,11 @@ public static class BorderFilmTests
         Go(h, (tree.X + 4, tree.Y + 7), (tree.X - 3, tree.Y + 4), (tree.X, tree.Y + 9));
         film.Scene("03-and-out-again");
         h.For(0.8);
-        Go(h, (-22, -201), (-17, -203), (-10, -200), (-4, -206));
+        (int ox, int oy) = (silver.X + silver.Width, silver.Y + silver.Height / 2);
+        Go(h, (ox, oy), (ox + 5, oy - 2), (ox + 12, oy + 1), (ox + 18, oy - 5));
         h.For(1.2);
 
-        Laid lagoon = plan.PlacedIn(-120, -195, -70, -150).First(l => l.Kind == plan.Structures.IndexOf("warmwater"));
+        Laid lagoon = Nearest("warmwater");
 
         // Round the lagoon, and a look at the falls.
         film.Cut();

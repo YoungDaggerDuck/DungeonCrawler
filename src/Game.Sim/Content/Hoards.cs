@@ -31,6 +31,8 @@ public static class Hoards
                 new(2, new("ship-biscuit", 2, 3, 4), new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 3), new("red-pepper", 1, 2, 2), new("torch", 3, 6, 3), new("bullets", 4, 8, 2), new("salve", 1, 1, 2), new("night-drops", 1), new("gel", 3, 5), new("old-iron", 1, 2)),
             ],
         },
+        // A round stone out of deeprock (decision 0182): a gem of one colour or another, and now and then nothing but a few splinters of crystal.
+        new() { Name = "round-stone", Some = [new(1, new("rose-gem", 1, 2, 4), new("violet-gem", 1, 2, 4), new("aqua-gem", 1, 2, 4), new("gold-gem", 1, 2, 3), new("rose-crystal", 1, 3, 1), new("violet-crystal", 1, 3, 1), new("aqua-crystal", 1, 3, 1))] },
         // What somebody left behind at an oasis (decision 0129).
         new() { Name = "camp-chest", Sure = [new("torch", 6), new("mushroom", 3), new("bloom", 4), new("coin", 3, 8)] },
         new() { Name = "driftwood", Sure = [new("driftwood", 3, 5)] },

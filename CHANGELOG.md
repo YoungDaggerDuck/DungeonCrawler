@@ -4,6 +4,19 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 25: rock in layers, and the picks for it
+
+- Harder rock lies in the island in masses of every size, one layer inside the other: rimstone, slate, deeprock at the heart of the great ones (decisions 0180 and 0181). They are about a quarter to a third of the land; nothing is closed off by one, for the land's own rock and caves go round each. Meadows, groves and oases keep their room.
+- In them lie hollows (decision 0182): small level pools and plants in mint in rimstone; shells and prints in the stone of slate, some turned to opal, now and then a great one; crystals in one colour to a neighbourhood, geodes and beetles with a gem for a back in deeprock. Two rare rooms: the stone forest, trees turned to stone with opal leaves, and the stone garden, beds of stone flowers. About one mass in five has a way in one can see into. What is in them can be taken home and set down; plants, pearls and crystals come again.
+- Halls of white and of rose marble, one of each near home in every world, and rarely one of navy (decision 0183): nothing in them but the stone, light and polished, so that who walks there is seen in the floor. The marble can be dug, carried home and laid, and stays polished.
+- Three picks (decision 0184): copper opens rimstone and with it the ring round home and its gates; bronze slate and marble; iron deeprock. Until there are veins, ore comes by luck out of the rock: copper from stone, mossrock and basalt, tin from rimstone, iron from slate. The picks are made at the workbench until there is a furnace.
+- The rock round an oasis is sandstone (decision 0185): bare plates by its walls and wherever one digs, sand in the open, a warm shade at its edge.
+- A new torch everywhere (decision 0186): a branch seen from high up, its fire in eight pictures.
+- To build with: every rock of the layers as a wall and a floor, marble in three colours, stone wood as boards and as a timbered wall.
+- `/go` and `/find` know the hollows: `/go stone-forest`, `/go stone-garden`, `/go white-marble-hall`, `/go rose-marble-hall`, `/go rimstone-pools`, `/go slate-hollow`, `/go deeprock-hollow`.
+- The cracks in what is being dug are part of it now (the owner's asking): behind whoever stands before it, on the trunk of a tree, under the feet of who takes up a board; as dark as the rock is, with a thin lit lip so that they show in the darkest.
+- Generation is version 240: worlds of milestone 24 are refused.
+
 ### Milestone 24: lands that run together
 
 - Where Mossdeep and the Cinderways meet they run into each other (decision 0173): over 20 to 60 tiles their rock, their floors and what grows on them lie strewn in one another, by the tile, with islands of the one in the other and a patch now and then farther out. Natural places come by handfuls: many of a kind in one stretch of the world, none in another. No two oases are of a size or a shape any more, and there are fewer of them.

@@ -167,13 +167,29 @@ public static partial class TerrainPainter
     {
         int green = look.Green != null && !a.Greened.IsEmpty ? GreenAt(a, wx, wy) : 0;
         if (patches.Any == 0) return look.At(wx, wy, PlainShade.Own, lighter, green);
-        bool In(in Around a, byte line) => (patches.All & line) != 0 || (patches.Any & line) != 0 && InToothed(a, line, wx, wy);
+        bool In(in Around a, byte line)
+        {
+            if ((patches.All & line) != 0) return true;
+            if ((patches.Any & line) == 0) return false;
+            if (!look.Whole) return InToothed(a, line, wx, wy);
+            (int mx, int my, _) = look.PieceAt(wx, wy); // a plate is of it whole or not at all
+            return InPatch(a, line, mx, my) > -1.0;
+        }
         if (look.Clay is { } clay && (patches.Any & PatchOther) != 0)
         {
             if (InClay(a, clay, wx, wy)) return clay.At(wx, wy, PlainShade.Own, lighter);
             if (InClay(a, clay, wx, wy - 1)) lighter--; // the shade of a piece that lies over it
         }
+        // Where a patch of whole plates ends at a joint that has worn away, the joint is still to be told.
+        if (look.Whole && look.NextAt(wx, wy) is { } next)
+            foreach (byte line in (ReadOnlySpan<byte>)[PatchOther, PatchDarker, PatchPaler])
+                if ((patches.Any & line) != 0 && (patches.All & line) == 0 && In(a, line) != InPatch(a, line, next.X, next.Y) > -1.0)
+                {
+                    lighter -= 2;
+                    break;
+                }
         if (look.Has == PlainPatch.Pools && In(a, PatchOther)) return look.At(wx, wy, PlainShade.Darker, wet: true);
+        if (look.Has == PlainPatch.Tinted && In(a, PatchOther)) return look.At(wx, wy, PlainShade.Tinted, lighter);
         return look.At(wx, wy, In(a, PatchDarker) ? PlainShade.Darker : In(a, PatchPaler) ? PlainShade.Paler : PlainShade.Own, lighter, green);
     }
 
@@ -230,13 +246,14 @@ public static partial class TerrainPainter
             {
                 ushort kind = a.IsWall(tx + ox, ty + oy) ? Tiles.None : a.Ground(tx + ox, ty + oy);
                 if (kind != Tiles.None && TerrainLooks.Ground(kind).Plain == null) kind = Tiles.None;
+                kind = TerrainLooks.Material(kind); // (one ground in two kinds does not meet itself: a hall's marble, the rimstone a pool lies in)
                 round[(oy + 1) * 3 + ox + 1] = kind;
                 if (kind != Tiles.None && !found[..many].Contains(kind)) found[many++] = kind;
             }
         if (many < 2) return false;
-        // The higher first: it lies over the rest.
+        // The higher first: it lies over the rest. (Of two of one rank always the same one, whichever tile asks.)
         for (int i = 1; i < many; i++)
-            for (int j = i; j > 0 && Tiles.Of(found[j]).Rank > Tiles.Of(found[j - 1]).Rank; j--) (found[j], found[j - 1]) = (found[j - 1], found[j]);
+            for (int j = i; j > 0 && (Tiles.Of(found[j]).Rank, found[j]).CompareTo((Tiles.Of(found[j - 1]).Rank, found[j - 1])) > 0; j--) (found[j], found[j - 1]) = (found[j - 1], found[j]);
         Span<float> share = stackalloc float[9];
         for (int ly = 0; ly < Meets; ly++)
             for (int lx = 0; lx < Meets; lx++)

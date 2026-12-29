@@ -62,7 +62,7 @@ public sealed class LightField
     bool[] sky = [], skyWall = [];
 
     // Where that ground is the Blushgrove's (1), or the floor of its house (2): its evening is its own (decision 0137). Amberhollow's likewise (3, and 4 within the tavern; decision 0140); and the island's coast (5), whose day
-    // is the whole sky's (decision 0162). The silver meadow (6) and the warm lagoon (7) have a dim sky each (decisions 0175 and 0176). Of ground that is under none, it says which sky the day outside comes from, once AddDaylight has worked that out.
+    // is the whole sky's (decision 0162). The silver meadow (6) and the warm lagoon (7) have a dim sky each (decisions 0175 and 0176); a hall of marble one that is still (8 to 10, decision 0183); and the sand of an oasis a warm shade at its edge (11, decision 0185). Of ground that is under none, it says which sky the day outside comes from, once AddDaylight has worked that out.
     byte[] grove = [];
     byte[] depth = [], outside = [];
     int skyWidth, skyHeight;
@@ -109,6 +109,9 @@ public sealed class LightField
                 ushort stands = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Wall)[index];
                 shut[j * width + i] = chunk != null && Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 wall[j * width + i] = stands != Tiles.None;
+                // The floor of a hollow in harder rock has a faint light of its own (Glimmer.cs).
+                if (chunk != null && stands == Tiles.None && chunk.Tiles(TileLayer.Ground)[index] is var under && Glimmer.Has(under) && chunk.States(TileLayer.Ground)[index] == Tiles.OfAHollow)
+                    (floor[(j * width + i) * 3], floor[(j * width + i) * 3 + 1], floor[(j * width + i) * 3 + 2]) = Glimmer.Of(under);
                 built[j * width + i] = isBuilt[stands];
                 columns[j * width + i] = stands == Tiles.ColumnWall;
                 anyBuilt |= isBuilt[stands] || stands == Tiles.ColumnWall;
@@ -139,7 +142,7 @@ public sealed class LightField
                 ushort ground = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[index];
                 bool open = Tiles.IsSky[ground];
                 sky[j * skyWidth + i] = open;
-                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : Tiles.IsCoast(ground) ? 5 : ground == Tiles.SilverGrass ? 6 : Tiles.IsLagoon(ground) ? 7 : 0);
+                grove[j * skyWidth + i] = (byte)(ground == Tiles.SkySilt || ground == Tiles.SkySandstone ? 11 : Tiles.IsHall(ground) ? 8 + ground - Tiles.WhiteMarbleHall : ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : Tiles.IsCoast(ground) ? 5 : ground == Tiles.SilverGrass ? 6 : Tiles.IsLagoon(ground) ? 7 : 0);
                 skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }
@@ -181,7 +184,9 @@ public sealed class LightField
                         < 3 => Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2),
                         < 5 => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, amberDusk, grove[s] == 4),
                         5 => Daylight.OnCoast(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
-                        _ => Daylight.OnBorder(depth[s] / (double)Straight, grove[s] == 7),
+                        < 8 => Daylight.OnBorder(depth[s] / (double)Straight, grove[s] == 7),
+                        11 => Daylight.OnSand(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
+                        _ => Daylight.InHall(depth[s] / (double)Straight, grove[s] - 8),
                     };
                     // The tavern's own rooms, when somebody in there has put the lights out.
                     if (grove[s] == 4 && gloom > 0) (r, g, b) = (r * (float)(1 - 0.92 * gloom), g * (float)(1 - 0.90 * gloom), b * (float)(1 - 0.72 * gloom));
@@ -192,7 +197,7 @@ public sealed class LightField
                 else if (outside[s] <= most)
                 {
                     // Kept apart and laid after the bounce (Finish), so that it is not carried further than Deep tiles.
-                    (r, g, b) = grove[s] > 5 ? Daylight.OnBorder(1, grove[s] == 7) : Daylight.At(1, X0 + i, Y0 + j, clock);
+                    (r, g, b) = grove[s] > 10 ? Daylight.OnSand(1, X0 + i, Y0 + j, clock) : grove[s] > 7 ? Daylight.InHall(1, grove[s] - 8) : grove[s] > 5 ? Daylight.OnBorder(1, grove[s] == 7) : Daylight.At(1, X0 + i, Y0 + j, clock);
                     float share = OutShare[outside[s]] * k;
                     (dayOut[at * 3], dayOut[at * 3 + 1], dayOut[at * 3 + 2]) = (r * share, g * share, b * share);
                 }

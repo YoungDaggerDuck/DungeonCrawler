@@ -19,7 +19,7 @@ public static partial class ObjectArt
     public const int ThicketDesigns = 3;
 
     /// <summary>True for a kind whose picture is chosen by its tile's state (ShapeAt).</summary>
-    public static bool ByState(ushort kind) => kind is Tiles.TempleStub or Tiles.MossThicket or Tiles.SunGlass or Tiles.WhaleSkull or Tiles.WhaleRib or Tiles.WhaleBone or Tiles.Waystone || FindByState(kind) || kind is Tiles.BlackBoulder or Tiles.IsleStone || OfBasalt(kind) || OfGrove(kind) || OfTavern(kind);
+    public static bool ByState(ushort kind) => kind is Tiles.TempleStub or Tiles.MossThicket or Tiles.SunGlass or Tiles.WhaleSkull or Tiles.WhaleRib or Tiles.WhaleBone or Tiles.Waystone or Tiles.GreatFossil || Loosely(kind) || FindByState(kind) || kind is Tiles.BlackBoulder or Tiles.IsleStone || OfBasalt(kind) || OfGrove(kind) || OfTavern(kind);
 
     /// <summary>True for a kind of the temple's, whose pictures are here.</summary>
     static bool OfTemple(ushort kind) => kind is >= Tiles.TempleStub and <= Tiles.PotOfTorches && Tiles.Of(kind).Layer == TileLayer.Object;
@@ -78,15 +78,12 @@ public static partial class ObjectArt
         };
     }
 
-    /// <summary>A torch the waking stone has drunk the fire of: the stake and the iron cup, and nothing in it.</summary>
+    /// <summary>A torch the waking stone has drunk the fire of: the branch, its head burnt out.</summary>
     static Picture SpentTorch()
     {
-        Picture lit = Torch(0);
-        PixelCanvas colour = lit.Colour.Clone();
-        for (int y = 0; y < colour.Height; y++)
-            for (int x = 0; x < colour.Width; x++)
-                if (lit.Glow!.GetPacked(x, y) != 0) colour.SetPixel(x, y, Rgba.Clear);
-        return new Picture(colour, lit.OriginX, lit.OriginY) { ShadowWidth = lit.ShadowWidth };
+        Drawing cold = TorchDrawings.Out;
+        PixelCanvas colour = cold.Colour();
+        return new Picture(colour, cold.OriginX, cold.OriginY) { Cast = Cast(colour, 0, ShadePlum) };
     }
 
     // A thicket's picture: one of its designs by its place, whole or drawing back by its state.

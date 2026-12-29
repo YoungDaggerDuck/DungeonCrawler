@@ -130,6 +130,27 @@ public static class Daylight
         return (sky.R * rim, sky.G * rim, sky.B * rim);
     }
 
+    /// <summary>
+    /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
+    /// </summary>
+    public static readonly Rgba SandShade = new(98, 79, 70);
+
+    /// <summary>The day at a tile of an oasis, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnSand(double depth, int x, int y, double clock) => Day(depth, x, y, clock, SandShade);
+
+    /// <summary>
+    /// The light in a hall of marble (decision 0183): the stone itself is light through and through, evenly, a little less along its walls; a night-blue hall is as bright, and cooler. No cloud passes and nothing of it moves.
+    /// </summary>
+    static readonly (float R, float G, float B)[] Halls = [(0.965f, 0.96f, 0.97f), (0.97f, 0.94f, 0.935f), (0.87f, 0.90f, 0.995f)];
+
+    /// <summary>The light at a tile of one, so deep in as At's: white 0, rose 1, navy 2.</summary>
+    public static (float R, float G, float B) InHall(double depth, int which)
+    {
+        float rim = (float)(0.988 + 0.012 * Math.Clamp((depth - 1) / 2, 0, 1)); // (hardly any: "too much shading that we don't need", the owner said of its floor)
+        (float R, float G, float B) hall = Halls[which];
+        return (hall.R * rim, hall.G * rim, hall.B * rim);
+    }
+
     static (float R, float G, float B) Towards((float R, float G, float B) a, (float R, float G, float B) b, double t) => ((float)(a.R + (b.R - a.R) * t), (float)(a.G + (b.G - a.G) * t), (float)(a.B + (b.B - a.B) * t));
 
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>
@@ -140,7 +161,9 @@ public static class Daylight
     /// nearest ground not under the sky is corner to corner), by the clock, as numbers from 0 to 1: the rim's blue to the
     /// sun's white, times the strength and the cloud shadow passing over the place.
     /// </summary>
-    public static (float R, float G, float B) At(double depth, int x, int y, double clock)
+    public static (float R, float G, float B) At(double depth, int x, int y, double clock) => Day(depth, x, y, clock, Shade);
+
+    static (float R, float G, float B) Day(double depth, int x, int y, double clock, Rgba shade)
     {
         double t = Math.Clamp((depth - 1) / (double)(Deep - 1), 0, 1);
         // A passing cloud: none over some two fifths of the ground, then deepening to its full (art round 24: a cloud over
@@ -152,6 +175,6 @@ public static class Daylight
         double patch = Engine.Noise.VNoise((x + 0.5) / DappleTiles, (y + 0.5) / DappleTiles, 0xDA72);
         double dapple = 1 - Dapple * Math.Clamp((patch - DappleFrom) / 0.2, 0, 1);
         double k = Strength * drift * dapple / 255.0;
-        return ((float)((Shade.R + (Sun.R - Shade.R) * t) * k), (float)((Shade.G + (Sun.G - Shade.G) * t) * k), (float)((Shade.B + (Sun.B - Shade.B) * t) * k));
+        return ((float)((shade.R + (Sun.R - shade.R) * t) * k), (float)((shade.G + (Sun.G - shade.G) * t) * k), (float)((shade.B + (Sun.B - shade.B) * t) * k));
     }
 }

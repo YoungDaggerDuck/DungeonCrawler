@@ -5,9 +5,7 @@
 // The third, rimstone, is the rock beyond the first area (decision 0037): darker and bluer than slate, its
 // tones only, as every kind of rock is (decision 0022). Then the ring's (decisions 0046 and 0047): mossrock on
 // loam, an olive moss-grown rock on a dark mould; basalt on ash, a cool charcoal on a pale grey, both cool so that
-// they stay greys under a torch; and deeprock,
-// the great wall's, a dark oxblood at rimstone's own brightness. Their first looks, held to the rules; the owner
-// judges them.
+// they stay greys under a torch. Slate, deeprock, sandstone and the marbles are in TerrainLooks.Layers.cs.
 
 using Engine.Graphics;
 using Game.Content;
@@ -481,7 +479,7 @@ public static partial class TerrainLooks
         Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
         // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
         // (decision 0106); its shade, should a water below it ask, is wet sand.
-        Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
+        Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"), Over = Tiles.SandstoneGround,
         Tile = new TileLook
         {
             Style = TileStyle.Dunes, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
@@ -569,7 +567,7 @@ public static partial class TerrainLooks
             // Darker throughout than the rimstone ground, whose darkest tone is #3d5759, and teal as it is.
             Crack = Rgba.Hex("#132225"), Shade = Rgba.Hex("#1b2e31"), Mid = Rgba.Hex("#21373a"), Light = Rgba.Hex("#283f42"), Glint = Rgba.Hex("#30494c"),
             RimDark = Rgba.Hex("#25393c"), RimLight = Rgba.Hex("#2d4447"),
-            Rubble = Rgba.Hex("#5a7a7c"),
+            Rubble = Rgba.Hex("#5a7a7c"), Filled = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf"),
         },
         [Tiles.MossrockWall] = new WallLook
         {
@@ -585,15 +583,6 @@ public static partial class TerrainLooks
             Crack = Rgba.Hex("#1e2028"), Shade = Rgba.Hex("#282b34"), Mid = Rgba.Hex("#30343e"), Light = Rgba.Hex("#3a3e49"), Glint = Rgba.Hex("#464b57"),
             RimDark = Rgba.Hex("#2e313b"), RimLight = Rgba.Hex("#383c47"),
             Rubble = Rgba.Hex("#6c7383"),
-        },
-        [Tiles.DeeprockWall] = new WallLook
-        {
-            // The great wall: a dark oxblood of its own, at rimstone's own brightness, and darker throughout than
-            // the rimstone ground under it (darkest #3d5759). Round one's umber read as clay's earth walls in
-            // shadow (docs/art/log.md, round F); red toward violet is no other rock's. Not pushed toward black.
-            Crack = Rgba.Hex("#29141d"), Shade = Rgba.Hex("#361b27"), Mid = Rgba.Hex("#3f202e"), Light = Rgba.Hex("#492637"), Glint = Rgba.Hex("#562d41"),
-            RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
-            Rubble = Rgba.Hex("#7a5462"),
         },
         [Tiles.ColumnWall] = new WallLook
         {
@@ -640,6 +629,8 @@ public static partial class TerrainLooks
         [Tiles.PineFloor] = new FloorLook { Wood = Palette.Walnut, Boards = BuiltTextures.Cabin },
         // Driftwood, bleached by the sea, laid across as a walk over sand is (decision 0168).
         [Tiles.DriftFloor] = new FloorLook { Wood = Palette.Bleached, Boards = FindDrawings.Boardwalk },
+        // Of trees that turned to stone (decision 0182).
+        [Tiles.StonewoodFloor] = new FloorLook { Wood = Palette.Stonewood, Boards = BuiltTextures.Parquet },
     };
 
     static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
@@ -659,11 +650,19 @@ public static partial class TerrainLooks
         }
         // The sand under the coast's rock is the shore's sand under a roof (decision 0163): one material, a look of its own.
         materialById[Tiles.DriftSand] = Tiles.ShoreSand;
+        // The oasis' sand where the wind has carried it in under the rock round it (decision 0185): the same, with a roof over it.
+        (groundById[Tiles.BlownSand], materialById[Tiles.BlownSand]) = (groundById[Tiles.SkySilt], Tiles.SkySilt);
         // An island's black sand is the shore's (decision 0176); and a spring is the rock it is found in, all but what runs out of it.
         (groundById[Tiles.BlackIsle], materialById[Tiles.BlackIsle]) = (groundById[Tiles.BlackSand], Tiles.BlackSand);
         // What lies on a Starwell's bottom is all under one water.
         for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;
+        // The rock that lies in layers, wall and ground (TerrainLooks.Layers.cs).
+        foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
+        foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
+        foreach (var (kind, of) in LayersOfAnother) wallById[kind] = wallById[of];
+        foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
+        (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);
         wallById[Tiles.SpringWall] = wallById[Tiles.MossrockWall];
         // The temple's floor: every kind of it is of its slabs' own tones, and is painted by TerrainPainter.Slabs.cs.
         for (ushort slab = Tiles.TempleFloor; slab <= Tiles.OldPavingBroken; slab++)
@@ -672,6 +671,7 @@ public static partial class TerrainLooks
             if (Tiles.IsHouseFloor(kind)) groundById[kind] = groundById[Tiles.TempleFloor];
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
+        wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         // The Blushgrove's house (decision 0137) is a picture to a wall (TerrainPainter.Patches.cs); it is lit as every wall that is built.
         wallById[Tiles.TavernWall1] = wallById[Tiles.TavernWall2] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });

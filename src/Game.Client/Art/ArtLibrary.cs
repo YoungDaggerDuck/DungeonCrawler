@@ -65,6 +65,28 @@ public sealed class ArtLibrary
         return picture;
     }
 
+    // What a polished floor shows of a picture, in marble and in deeprock, for as long as there is the picture.
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, BothMirrors> mirrors = [];
+
+    sealed class BothMirrors
+    {
+        public Mirror? InMarble, InRock;
+        public bool MarbleMade, RockMade;
+    }
+
+    /// <summary>What a polished floor shows of a picture (Mirror.cs), made once: in marble, or in deeprock. Nothing for a picture with nothing in it.</summary>
+    public Mirror? Mirrored(PixelCanvas picture, bool marble)
+    {
+        if (!mirrors.TryGetValue(picture, out BothMirrors? both)) mirrors.Add(picture, both = new BothMirrors());
+        if (marble)
+        {
+            if (!both.MarbleMade) (both.InMarble, both.MarbleMade) = (Mirror.Of(picture, true), true);
+            return both.InMarble;
+        }
+        if (!both.RockMade) (both.InRock, both.RockMade) = (Mirror.Of(picture, false), true);
+        return both.InRock;
+    }
+
     /// <summary>
     /// A tree's picture with its crown thinned (decision 0082): every other pixel of its crown rows dropped, as a
     /// chessboard, its trunk below them whole. Each pixel is still wholly there or not. Made once and kept.
@@ -584,7 +606,18 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>The cracks over something being dug: three stages, 1 for a little hurt to 3 for nearly broken.</summary>
+    // How strongly the lit lip of a crack shows, of 255.
+    const byte Lip = 52;
+
+    /// <summary>What a pixel of something becomes where a pixel of a crack lies on it: dark in the crack, never lighter than it was; and lighter on the lip, but not where the thing itself goes into the black of what is not seen.</summary>
+    public static Rgba InCrack(Rgba own, Rgba crack)
+    {
+        if (crack.A == Lip) return Palette.Between(own, Rgba.White, Lip / 255.0 * Math.Min(1, (own.R + own.G + own.B) / 120.0)).WithAlpha(own.A);
+        Rgba deep = Palette.Between(own, crack.WithAlpha(255), crack.A / 255.0);
+        return new Rgba(Math.Min(own.R, deep.R), Math.Min(own.G, deep.G), Math.Min(own.B, deep.B), own.A);
+    }
+
+    /// <summary>The cracks in something being dug: three stages, 1 for a little hurt to 3 for nearly broken.</summary>
     public PixelCanvas Cracks(int stage)
     {
         stage = Math.Clamp(stage, 1, 3);
@@ -597,10 +630,39 @@ public sealed class ArtLibrary
                 ["................", "..d.........d...", "...d.......d....", "...dd.....dd....", "....d....dd.....", "....ddd..d......", "......dddd..dd..", ".....dd..dddd...", "....dd....d.....", "...dd.....dd....", "...d.......d....", "..dd.......dd...", "..d.........d...", "................", "................", "................"],
             ];
             picture = Sprites.Sprite(stages[stage - 1], new Pal { { 'd', Palette.Ink.WithAlpha(200) } });
+            // The far lip of a crack faces the light, which comes from the upper left: a pixel of it below the dark, so that it is a crack in the stone and no line on it, and shows in the darkest rock.
+            for (int y = Look.TS - 1; y > 0; y--)
+                for (int x = 0; x < Look.TS; x++)
+                    if (picture.GetPixel(x, y).A == 0 && picture.GetPixel(x, y - 1).A == 200) picture.SetPixel(x, y, Rgba.White.WithAlpha(Lip));
             marks["cracks" + stage] = picture;
             Painted++;
         }
         return picture;
+    }
+
+    // A picture with cracks in it, in each of the three stages, for as long as there is the picture.
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas?[]> cracked = [];
+
+    /// <summary>
+    /// The picture of something that is being dug with the cracks in it: on its own pixels and nowhere else, over the tile its foot is on (its origin is the middle of that tile's lower edge) or the middle of the tiles it stands over, each pixel wholly there
+    /// still. Made once a stage.
+    /// </summary>
+    public PixelCanvas Cracked(PixelCanvas picture, int originX, int originY, int stage, TileKind of)
+    {
+        stage = Math.Clamp(stage, 1, 3);
+        if (!cracked.TryGetValue(picture, out PixelCanvas?[]? stages)) cracked.Add(picture, stages = new PixelCanvas?[3]);
+        if (stages[stage - 1] is { } made) return made;
+        PixelCanvas cracks = Cracks(stage), hurt = new(picture.Width, picture.Height);
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+            {
+                Rgba own = picture.GetPixel(x, y);
+                int cx = x - originX + Look.TS / 2 - (of.Wide - 1) * Look.TS / 2, cy = y - originY + Look.TS + (of.Deep - 1) * Look.TS / 2;
+                if (own.A > 0 && cx >= 0 && cy >= 0 && cx < Look.TS && cy < Look.TS && cracks.GetPixel(cx, cy) is { A: > 0 } crack) own = InCrack(own, crack);
+                hurt.SetPixel(x, y, own);
+            }
+        Painted++;
+        return stages[stage - 1] = hurt;
     }
 
     /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>

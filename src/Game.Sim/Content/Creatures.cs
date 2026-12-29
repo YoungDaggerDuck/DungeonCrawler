@@ -31,6 +31,13 @@ public static class Creatures
     public const ushort Slagback = 23;
     public const ushort Emberback = 24;
     public const ushort Scorchback = 25;
+    public const ushort LampSnail = 26;
+
+    /// <summary>The gem beetles, one of each colour (Hues.cs), one number after another from this.</summary>
+    public const ushort GemBeetleFirst = 27;
+
+    /// <summary>True for a gem beetle, of whatever colour.</summary>
+    public static bool IsGemBeetle(ushort kind) => kind >= GemBeetleFirst && kind < GemBeetleFirst + Hues.Count;
 
     public static readonly CreatureKind[] All =
     [
@@ -105,6 +112,9 @@ public static class Creatures
             Blow = "maul", StrikesWithin = 2.5, RestsFrom = 0.8, RestsTo = 1.8, Drops = "stone", DropsUpTo = 5 },
         new() { Id = Emberback, Name = "emberback", Title = "Emberback", Health = 40, Armour = 4, Radius = 0.42, Speed = 51, KeepsOff = 0.95, Notices = 9, Manner = Manners.Emberback, Blow = "ember-nip", StrikesWithin = 3.6, RestsFrom = 0.6, RestsTo = 1.8, Drops = "ember" },
         new() { Id = Scorchback, Name = "scorchback", Title = "Scorchback", Health = 150, Armour = 5, Radius = 0.5, Speed = 38, KeepsOff = 2.4, Notices = 9, Steady = true, Manner = Manners.Scorchback, Blow = "scorch-ram", StrikesWithin = 6.5, RestsFrom = 0.5, RestsTo = 2.3, Drops = "ember", DropsUpTo = 4 },
+        // What lives in the harder rock (decision 0182): a snail that carries a light through the slate, slow and never in a hurry, and beetles that cut themselves a coat out of the crystals they live among, a kind to each of their colours. Both harm nobody.
+        new() { Id = LampSnail, Name = "lamp-snail", Title = "Lamp snail", Family = "critter", Health = 1, Radius = 0.25, Speed = 7, Notices = 0, Critter = true, Keeps = ["slate-ground"], Restless = 0.8 },
+        .. Hues.Names.Select((hue, k) => new CreatureKind { Id = (ushort)(GemBeetleFirst + k), Name = "gem-beetle-" + hue, Title = "Gem beetle", Family = "critter", Health = 1, Radius = 0.2, Speed = 22, Notices = 0, Critter = true, Keeps = ["deeprock-ground"], Restless = 0.55 }),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

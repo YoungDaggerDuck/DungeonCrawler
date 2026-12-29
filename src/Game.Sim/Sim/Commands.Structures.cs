@@ -35,7 +35,8 @@ public sealed partial class Commands
             long far = Nearest.Far(laid.Go.X, laid.Go.Y, px, py);
             if (best is not { } b || Nearest.Before(far, laid.Go.X, laid.Go.Y, b.Far, b.Laid.Go.X, b.Laid.Go.Y)) best = (laid, far);
         }
-        return best?.Laid;
+        // A hollow in the rock is placed with its mass (decision 0181), and only the one that is asked for is laid out.
+        return best?.Laid ?? plan.Masses?.Nearest(kind, px, py, reach)?.Laid(plan);
     }
 
     /// <summary>How many of a structure's tiles are not as it laid them, read from the world; none if not all its chunks are in it.</summary>

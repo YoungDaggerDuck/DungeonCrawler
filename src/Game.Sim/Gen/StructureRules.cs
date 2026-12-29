@@ -14,6 +14,19 @@ public sealed class StructureRules
 {
     public IReadOnlyList<StructureRule> All { get; }
 
+    /// <summary>True if any of them has rock of its own round it (Girdles.cs).</summary>
+    public bool AnyGirdle { get; }
+
+    // The rock round a kind of structure, if it has its own: a wall, the ground under it, and what lies blown over that.
+    static GirdleRule? Girded(StructureKind kind)
+    {
+        if (kind.Girdle is not { } girdle) return null;
+        if (Tiles.Named(girdle.Wall) is not { Layer: TileLayer.Wall } wall || Tiles.Named(wall.Under) is not { } under || Tiles.Named(girdle.Blown) is not { Layer: TileLayer.Ground, Edge: false } blown || girdle.Least < 0 || girdle.Most < girdle.Least || girdle.Most > Girdles.Farthest
+            || kind.PlotsAcross > 1 || kind.Sites.Any(s => s.Count > 0))
+            throw Refused($"The structure '{kind.Name}' has rock of its own round it: a wall, and a ground blown over its floor, for no more than {Girdles.Farthest} tiles, and it stands in one plot.");
+        return new GirdleRule(girdle, wall.Id, under.Id, blown.Id);
+    }
+
     /// <summary>The key places, resolved (decision 0054).</summary>
     public IReadOnlyList<KeyRule> Keys { get; }
 
@@ -36,10 +49,19 @@ public sealed class StructureRules
             if (!names.Add(kind.Name)) throw Refused($"Two structures are named '{kind.Name}'.");
             var sites = new List<(int, int, int)>();
             var inWorld = new List<(int, int, int)>();
+            int inMass = -1;
             foreach (StructureSite site in kind.Sites)
             {
                 int biome = biomes.IndexOf(site.Biome);
                 if (biome < 0) throw Refused($"The structure '{kind.Name}' stands in the biome '{site.Biome}', which there is none of.");
+                if (site.InMass.Length > 0)
+                {
+                    // A hollow in a mass of harder rock (decision 0181): placed with its mass (Masses.cs), and in no plot.
+                    if (kind.Sites.Length != 1 || kind.Ringed?.Room == null || !biomes.Biomes[biome].OfPlaces || Tiles.Named(site.InMass) is not { Layer: TileLayer.Wall } || site.Weight < 0 || site.OneIn != 0 || site.Count != 0 || site.InWorld != 0)
+                        throw Refused($"The structure '{kind.Name}' is a hollow in '{site.InMass}': a room in that rock, felt as a biome of places, and in no other place.");
+                    inMass = biome;
+                    continue;
+                }
                 if (biomes.Biomes[biome].OfPlaces) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', a biome of places, which no map has: it is felt where a place is, never where one stands.");
                 if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
                 bool first = biomes.Biomes[biome].Zone == 0;
@@ -77,9 +99,10 @@ public sealed class StructureRules
             }
             else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], InMass = inMass, Girdle = Girded(kind), ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
         }
         All = all;
+        AnyGirdle = all.Exists(r => r.Girdle != null);
 
         var keys = new List<KeyRule>();
         foreach (KeyPlace key in tables.Keys)
@@ -114,6 +137,7 @@ public sealed class StructureRules
     {
         StructureForm.Grown => kind.Grown!.Slots * kind.Grown.SlotSize,
         StructureForm.Joined => kind.Spread,
+        StructureForm.Ringed when kind.Ringed!.Room is { } room => room.Across,
         StructureForm.Ringed => (kind.Ringed!.Lobes - 1) * kind.Ringed.Step + 2 * kind.Ringed.Strays + 2 * kind.Ringed.Largest + 1 + 2,
         _ => Math.Max(kind.Rows.Length, kind.Rows[0].Length),
     };
@@ -141,6 +165,7 @@ public sealed class StructureRules
             Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
             Layer(kind, own.Letter, own.Object, TileLayer.Object, "L");
             Layer(kind, own.Letter, own.DryObject, TileLayer.Object, "");
+            if (own.Life.Length > 0 && (own.Wall.Length > 0 || own.Object.Length > 0 || Creatures.Named(own.Life) == null)) throw Refused($"The structure '{kind.Name}' has '{own.Life}' live at its letter '{own.Letter}': a creature, on ground with nothing on it.");
             if (own.DryObject.Length > 0 && (own.Object.Length == 0 || !kind.Sites.All(s => s.OnBorder) || Tiles.Named(own.Object) is not { } damp || damp.Blocks != Tiles.Named(own.DryObject)!.Blocks))
                 throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' another object toward the dry land: it stands on borders alone, and the two stop feet alike.");
         }
@@ -243,9 +268,15 @@ public sealed class StructureRules
     {
         if (kind.Ringed is not { } rule) throw Refused($"The ringed place '{kind.Name}' says how it grows (Ringed).");
         string name = $"The ringed place '{kind.Name}'";
-        if (rule.Lobes < 1 || rule.Smallest < 2 || rule.Largest < rule.Smallest || rule.Step < 0 || rule.Strays < 0)
+        if (rule.Room is { } room)
+        {
+            if (room.AcrossLeast < 2 || room.AcrossMost < room.AcrossLeast || room.DownLeast < 2 || room.DownMost < room.DownLeast || room.MoreLeast < 0 || room.MoreMost < room.MoreLeast || room.BlocksLeast < 0 || room.BlocksMost < room.BlocksLeast)
+                throw Refused($"{name} is a room with a chamber of 2 tiles or more either way of its middle, and so many smaller ones and blocks of rock, the least of each first.");
+            if (rule.Doors != 0 || rule.Bands.Length != 1) throw Refused($"{name} is a room in the rock: it has no door, and one band.");
+        }
+        else if (rule.Lobes < 1 || rule.Smallest < 2 || rule.Largest < rule.Smallest || rule.Step < 0 || rule.Strays < 0)
             throw Refused($"{name} has a lobe at least, of a radius from 2 tiles, its smallest first, set apart and strayed by 0 or more.");
-        if (rule.Doors is not (1 or 2)) throw Refused($"{name} has one door or two, not {rule.Doors}.");
+        if (rule.Room == null && rule.Doors is not (1 or 2)) throw Refused($"{name} has one door or two, not {rule.Doors}.");
         if (!Enum.IsDefined(rule.Lies)) throw Refused($"{name} lies across, down or either way.");
         if (kind.Floor.Length > 0) throw Refused($"{name} names no floor: its floor is its outermost band feet stand on.");
         if (rule.Bands.Length == 0) throw Refused($"{name} has bands.");
@@ -258,7 +289,7 @@ public sealed class StructureRules
         // The neck between two neighbouring lobes is wider than its bands are deep, however they stray.
         int deep = rule.Bands.Take(rule.Bands.Length - 1).Sum(b => b.Deep);
         long far2 = (long)(rule.Step + 2 * rule.Strays) * (rule.Step + 2 * rule.Strays) + 4L * rule.Strays * rule.Strays;
-        if (rule.Lobes > 1 && 4L * rule.Smallest * rule.Smallest - far2 < 4L * (deep + 1) * (deep + 1))
+        if (rule.Room == null && rule.Lobes > 1 && 4L * rule.Smallest * rule.Smallest - far2 < 4L * (deep + 1) * (deep + 1))
             throw Refused($"{name} has lobes that may part or pinch: their neck must be wider than its bands are deep ({deep}).");
 
         (ushort Ground, ushort Wall, ushort Object) Meant(char letter, string what)
@@ -274,6 +305,8 @@ public sealed class StructureRules
                 throw Refused($"{name} has {what} '{letter}', which means nothing: a ringed place's letters name their tiles, the same in any biome.");
             }
         }
+
+        if (rule.Room is { BlocksMost: > 0 } rocky && Meant(rocky.Rock, "blocks of").Wall == Tiles.None) throw Refused($"{name} has blocks of '{rocky.Rock}' left in it, which is no rock.");
 
         bool inside = false, sky = false, water = false;
         ushort floor = Tiles.None;
@@ -313,10 +346,10 @@ public sealed class StructureRules
                 throw Refused($"{name} has a pool of '{pool.Letter}', which is not water alone: a ground that is an edge, with nothing on it.");
             if (Tiles.IsSky[ground] != Tiles.IsSky[meant[poolBand].Ground])
                 throw Refused($"{name} has a pool of '{pool.Letter}' that is not under the same sky as the band it lies in: the sky of a place is whole.");
-            if (pool.In < 1 || pool.Of < pool.In || pool.BlobsLeast < 1 || pool.BlobsMost < pool.BlobsLeast || pool.AcrossLeast < 2 || pool.AcrossMost < pool.AcrossLeast
+            if (pool.In < 1 || pool.Of < pool.In || pool.BlobsLeast < 1 || pool.BlobsMost < pool.BlobsLeast || pool.AcrossLeast < 1 || pool.AcrossMost < pool.AcrossLeast
                 || pool.DownLeast < 1 || pool.DownMost < pool.DownLeast || pool.StepLeast < 0 || pool.StepMost < pool.StepLeast || pool.StepMost > pool.AcrossLeast
                 || pool.Strays < 0 || pool.Least < 4 || pool.Inset < 1)
-                throw Refused($"{name} has a pool in so many places of so many, of one blob or more, each 2 or more across and 1 or more down, its steps no longer than a blob is across, of 4 tiles or more, inset by 1 or more.");
+                throw Refused($"{name} has a pool in so many places of so many, of one blob or more, each 1 or more across and down, its steps no longer than a blob is across, of 4 tiles or more, inset by 1 or more.");
             poolGround = ground;
             water = true;
         }
@@ -348,6 +381,7 @@ public sealed class StructureRules
                         if (wall != Tiles.None || !Tiles.NoFooting(ground) || ground == Tiles.None || !Tiles.NoFooting(onGround) || Tiles.IsSky[ground] != Tiles.IsSky[onGround]) throw Refused($"{name} strews '{letter}' in an island, which is ground nobody stands on, out in the water and under the same sky.");
                         continue;
                     }
+                    if (kind.Legend.Any(l => l.Letter == letter && l.Life.Length > 0) && ground == onGround) continue; // a creature, on nothing
                     if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !Tiles.NoFooting(onGround) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
                         throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
                 }

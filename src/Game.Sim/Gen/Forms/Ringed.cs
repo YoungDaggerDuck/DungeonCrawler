@@ -40,46 +40,28 @@ public static class Ringed
     public const int Tries = 8;
 
     /// <summary>A ringed place's letters, from its own generator.</summary>
-    public static string[] Lay(StructureRule rule, Mulberry32 random) => Lay(rule.Kind, random, out _, out _);
+    public static string[] Lay(StructureRule rule, Mulberry32 random, Func<int, int, bool>? shut = null) => Lay(rule.Kind, random, out _, out _, shut);
 
     /// <summary>
     /// A ringed place's letters from its kind, how many tiles its searches looked at (the depth's and the guard's) and
-    /// how many times the guard flooded: figures for the test that laying one is bounded.
+    /// how many times the guard flooded: figures for the test that laying one is bounded. (`shut`: where the rock round a hollow lets none of it be, Room.cs.)
     /// </summary>
-    public static string[] Lay(StructureKind kind, Mulberry32 random, out int visited, out int floods)
+    public static string[] Lay(StructureKind kind, Mulberry32 random, out int visited, out int floods, Func<int, int, bool>? shut = null)
     {
         RingedRule rule = kind.Ringed!;
         visited = 0;
         floods = 0;
 
-        // 1. The lobes, every number drawn first.
-        int way = random.Below(2);
-        bool across = rule.Lies switch { RingLies.Across => true, RingLies.Down => false, _ => way == 0 };
-        int n = rule.Lobes;
-        var lobes = new (int Along, int Aside, int Radius)[n];
-        for (int i = 0; i < n; i++)
+        // 1. The room of a hollow in the rock (Room.cs), or the lobes, every number drawn first.
+        List<int> rocks = [];
+        int width, height;
+        bool[] inside;
+        if (rule.Room is { } room)
         {
-            int along = i * rule.Step - (n - 1) * rule.Step / 2 + random.Between(-rule.Strays, rule.Strays);
-            int aside = random.Between(-rule.Strays, rule.Strays);
-            lobes[i] = (along, aside, random.Between(rule.Smallest, rule.Largest));
+            inside = Room.Lay(room, random, shut, out width, out height, out rocks);
+            foreach (int at in rocks) inside[at] = false; // (as near one as at the edge, the place is as shallow)
         }
-        int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
-        foreach ((int along, int aside, int r) in lobes)
-        {
-            (int mx, int my) = across ? (along, aside) : (aside, along);
-            (x0, y0, x1, y1) = (Math.Min(x0, mx - r), Math.Min(y0, my - r), Math.Max(x1, mx + r), Math.Max(y1, my + r));
-        }
-        // The rectangle: the lobes' box and a ring of '?' round it.
-        int width = x1 - x0 + 3, height = y1 - y0 + 3;
-        var inside = new bool[width * height];
-        foreach ((int along, int aside, int r) in lobes)
-        {
-            (int mx, int my) = across ? (along, aside) : (aside, along);
-            int reach = (2 * r + 1) * (2 * r + 1);
-            for (int y = my - r; y <= my + r; y++)
-                for (int x = mx - r; x <= mx + r; x++)
-                    if (4 * (x - mx) * (x - mx) + 4 * (y - my) * (y - my) < reach) inside[(y - y0 + 1) * width + (x - x0 + 1)] = true;
-        }
+        else inside = Lobes(rule, random, out width, out height);
 
         // 2. Depth: the outline 1 deep, and within it the distance from the outline in thirds of a tile, by two sweeps of a
         // chamfer.
@@ -151,6 +133,7 @@ public static class Ringed
                 }
             }
         for (int at = 0; at < inside.Length; at++) letters[at] = band[at] < 0 ? Letters.Keep : bands[band[at]].Letter;
+        foreach (int at in rocks) letters[at] = rule.Room!.Rock;
 
         // What each letter is to feet: kept for the doors and the guard.
         var meaning = new Dictionary<char, Footing>();
@@ -191,6 +174,17 @@ public static class Ringed
             }
         }
 
+        // A room in the rock has none: one stands in it where it is deepest, as near its middle as may be.
+        if (go < 0)
+        {
+            int wide = width, midX = width / 2, midY = height / 2;
+            int Off(int at) => Math.Max(Math.Abs(at % wide - midX), Math.Abs(at / wide - midY));
+            for (int at = 0; at < inside.Length; at++)
+                if (inside[at] && (go < 0 || depth[at] > depth[go] || (depth[at] == depth[go] && Off(at) < Off(go)))) go = at;
+            letters[go] = Letters.Go;
+            reserved[go] = true;
+        }
+
         // 5. What is strewn (Strewing.cs): the place draws one number, its nature, and every line draws from a generator
         // of its own made from it. So the structure's generator has given exactly one number more, whatever is strewn.
         int nature = unchecked((int)random.NextUInt());
@@ -226,6 +220,39 @@ public static class Ringed
             rows[y] = new string(row);
         }
         return rows;
+    }
+
+    // The tiles of a row of round lobes, in a box with a ring of '?' round it.
+    static bool[] Lobes(RingedRule rule, Mulberry32 random, out int width, out int height)
+    {
+        int way = random.Below(2);
+        bool across = rule.Lies switch { RingLies.Across => true, RingLies.Down => false, _ => way == 0 };
+        int n = rule.Lobes;
+        var lobes = new (int Along, int Aside, int Radius)[n];
+        for (int i = 0; i < n; i++)
+        {
+            int along = i * rule.Step - (n - 1) * rule.Step / 2 + random.Between(-rule.Strays, rule.Strays);
+            int aside = random.Between(-rule.Strays, rule.Strays);
+            lobes[i] = (along, aside, random.Between(rule.Smallest, rule.Largest));
+        }
+        int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
+        foreach ((int along, int aside, int r) in lobes)
+        {
+            (int mx, int my) = across ? (along, aside) : (aside, along);
+            (x0, y0, x1, y1) = (Math.Min(x0, mx - r), Math.Min(y0, my - r), Math.Max(x1, mx + r), Math.Max(y1, my + r));
+        }
+        // The rectangle: the lobes' box and a ring of '?' round it.
+        (width, height) = (x1 - x0 + 3, y1 - y0 + 3);
+        var inside = new bool[width * height];
+        foreach ((int along, int aside, int r) in lobes)
+        {
+            (int mx, int my) = across ? (along, aside) : (aside, along);
+            int reach = (2 * r + 1) * (2 * r + 1);
+            for (int y = my - r; y <= my + r; y++)
+                for (int x = mx - r; x <= mx + r; x++)
+                    if (4 * (x - mx) * (x - mx) + 4 * (y - my) * (y - my) < reach) inside[(y - y0 + 1) * width + (x - x0 + 1)] = true;
+        }
+        return inside;
     }
 
     /// <summary>How many places for its middle a pool is given, the first that will do taken.</summary>
@@ -281,7 +308,7 @@ public static class Ringed
         {
             if (band[at] < 0 || letters[at] != pool.On) continue;
             on = band[at];
-            if (deepInBand[at] > pool.Inset + 1 && (!pool.Middle || deepInBand[at] >= deepest - 2)) middles.Add(at);
+            if (deepInBand[at] > pool.Inset + (pool.NoDeeper > 0 ? 0 : 1) && (pool.NoDeeper == 0 || deepInBand[at] <= pool.NoDeeper) && (!pool.Middle || deepInBand[at] >= deepest - 2)) middles.Add(at);
         }
         if (middles.Count == 0) return visited;
         foreach (uint pick in picks)
@@ -294,7 +321,7 @@ public static class Ringed
                 {
                     if (!shape[y * shapeWide + x]) continue;
                     int tx = mx + x, ty = my + y, at = ty * width + tx;
-                    fits = tx > 0 && ty > 0 && tx < width - 1 && ty < height - 1 && band[at] == on && letters[at] == pool.On && !reserved[at] && deepInBand[at] > pool.Inset;
+                    fits = tx > 0 && ty > 0 && tx < width - 1 && ty < height - 1 && band[at] == on && letters[at] == pool.On && !reserved[at] && deepInBand[at] > pool.Inset && (pool.NoDeeper == 0 || deepInBand[at] <= pool.NoDeeper);
                 }
             visited += shape.Length;
             if (!fits) continue;

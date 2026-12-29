@@ -408,5 +408,85 @@ def silver():
     hollowed("silver", 28, 38, ((17, 5, 9, 4.0), (20.5, 10.5, 3.2, 4.0), (13.5, 20.5, 12.2, 8.8), (8.4, 30, 3.8, 4.0), (13, 34.4, 9.6, 3.0)), lambda x, y: ("k" if y < 24 else "b", lies(x, y)), things, 9)
 
 
+# The way in through a mass of rock (milestone 25): Mossdeep's cave at the head, then rimstone, then slate, then deeprock. Rows; the pictures of shells.py are thirds of it, so that one goes on where the last ended.
+# (The first round had one great hollow to a layer, with something in the middle of each. The owner: "not every room needs a 'treasure' point in middle". So: hollows of all sizes, run together as caves do, and nothing in the middle of them.)
+SHELLS = (8.5, 40.0, 72.0)
+
+
+def shells():
+    """A tunnel somebody dug from Mossdeep into the heart of a mass of rock, and the hollows it came upon."""
+    W, H = 28, 104; m = Map(W, H, rock="k", floor="j"); f = lambda x, y, size, q: float(field(np.array(x + 60.0), np.array(y + 60.0), size, q)) - 0.5
+    rooms = ((12, 2.6, 8.0, 2.6),
+             (8.4, 16.6, 7.4, 4.8), (19.0, 24.6, 8.0, 6.0), (6.8, 30.4, 5.0, 3.8), (22.4, 14.4, 3.6, 2.4), (13.0, 22.0, 3.0, 3.0), (12.4, 28.6, 3.0, 2.2),
+             (17.8, 47.8, 8.6, 5.0), (8.4, 57.4, 7.4, 6.0), (21.6, 60.2, 5.0, 4.4), (5.6, 46.0, 3.4, 2.4), (13.0, 52.2, 3.0, 2.6), (15.2, 59.4, 3.0, 2.0),
+             (9.0, 80.2, 7.8, 5.2), (19.4, 89.8, 7.6, 6.2), (6.6, 94.4, 5.2, 4.4), (22.4, 77.6, 3.8, 2.8), (15.4, 84.6, 3.0, 2.6), (12.0, 93.2, 3.0, 2.0))
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            if any(np.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) < 1 + 2.3 * f(x, y, 3.2, 501) * 2 / min(rx, ry) for (cx, cy, rx, ry) in rooms): m.g[y][x] = "j"
+    m.smooth(3)
+    for (x0, y0, x1, y1) in ((20, 22, 22, 23), (8, 18, 9, 18), (15, 49, 16, 49), (5, 55, 6, 56), (10, 80, 12, 81), (18, 91, 19, 91)): m.box(x0, y0, x1, y1, "k")                                      # rock that stands in a hollow
+    for (x0, y0, x1, y1) in ((9, 3, 10, 13), (18, 29, 19, 44), (8, 62, 9, 76)): m.box(x0, y0, x1, y1, "j")                                                                                         # what was dug: straight, two tiles broad
+    for y in range(H):
+        for x in range(W):
+            deep = y + 3.0 * f(x, y, 5.5, 502) * 2 + 1.6 * f(x, y, 2.4, 503)
+            if deep > SHELLS[0]: m.g[y][x] = "%" if m.g[y][x] == "k" else ";"
+    near = lambda x, y: any(m.g[min(H - 1, max(0, y + j))][min(W - 1, max(0, x + i))] in "k%" for i in (-1, 0, 1) for j in (-1, 0, 1))
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            if m.g[y][x] == "j" and y < 6 and not (9 <= x <= 10):
+                a, b, c = h(x, y, 504), f(x, y, 3.0, 505) + 0.5, h(x, y, 506)
+                if near(x, y) and a < 0.16: m.t[y][x] = "g"
+                elif b > 0.56 and a < 0.36: m.t[y][x] = "ff33f"[int(c * 5)]
+    m.write("shells", "j")
+
+
+def alone(name, W, H, rooms, solid=(), dug=(), seed=0):
+    """One hollow by itself in such a layer, with a passage or two."""
+    m = Map(W, H, rock="%", floor=";"); f = lambda x, y, size, q: float(field(np.array(x + 60.0 + 31 * seed), np.array(y + 60.0), size, q)) - 0.5
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            if any(np.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) < 1 + 2.3 * f(x, y, 3.2, 501) * 2 / min(rx, ry) for (cx, cy, rx, ry) in rooms): m.g[y][x] = ";"
+    m.smooth(3)
+    for (x0, y0, x1, y1) in solid: m.box(x0, y0, x1, y1, "%")
+    for (x0, y0, x1, y1) in dug: m.box(x0, y0, x1, y1, ";")
+    m.put("R", (W // 2, H // 2)); m.write(name, "j")                                 # (a stage must have something standing in it; the mock-up takes it out)
+
+
+def stonewood(): alone("stonewood", 28, 24, ((11.0, 9.4, 9.4, 6.2), (19.4, 14.0, 7.2, 6.4), (8.4, 17.0, 5.6, 4.0)), ((15, 8, 16, 8),), ((25, 9, 27, 10), (0, 11, 3, 12)), 1)
+def stonegarden(): alone("stonegarden", 28, 24, ((17.4, 9.6, 8.6, 6.2), (8.6, 13.4, 7.0, 6.6), (19.4, 18.0, 5.4, 3.8)), ((11, 10, 12, 11),), ((12, 0, 13, 6), (24, 18, 27, 19)), 5)
+
+
+def marble():
+    """A hall to try wall and floor together in: a wall that goes in and out, a niche, corners of every kind, and rock that stands alone in the light, one tile, two, a block of six."""
+    rows = """
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%;;;;;%%%%%%%%%%%%%
+%%%%%;;;;;;;;;;;;;%%%%%%%%%%
+%%%%;;;;;;;;;;;;;;;;;%%%%%%%
+%%%;;;;;;%%;;;;;;;;;;;;;%%%%
+%%%;;;;;;%%;;;;;;;;;;;;;;%%%
+%%;;;;;;;;;;;;;;;%;;;;;;;%%%
+%%;;;;;;;;;;;;;;;;;;;;;;;;%%
+%%;;;%;;;;;;;;;;;;;;;;;;;;%%
+%%;;;;;;;;;;;;;;;;;%%%;;;;%%
+%%%;;;;;;;;;;;;;;;;%%%;;;;%%
+%%%;;;;;;;;;%;;;;;;;%;;;;%%%
+%%%%;;;;;;;;;;;;;;;;;;;;;%%%
+%%%%%;;;;;;;;;;;;;;;;;;%%%%%
+%%%%%%%;;;;;;;;;;;;;%%%%%%%%
+%%%%%%%%%%%%;;;;%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%""".split()
+    m = Map(28, 18, rock="%", floor=";")
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row): m.box(x, y, x, y, c)
+    m.put("R", (13, 13)); m.write("marble", "j")
+
+
+def blocks():
+    """A few blocks of rock on their own ground, for somebody to stand before with a pick."""
+    m = Map(14, 9, rock="%", floor=";").box(0, 0, 13, 8, ";").box(7, 3, 9, 4, "%"); m.box(10, 4, 10, 4, "%"); m.put("R", (1, 7)); m.write("blocks", "j")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast", "border", "lagoon", "silver"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast", "border", "lagoon", "silver", "shells", "stonewood", "stonegarden", "blocks", "marble"]: globals()[name]()

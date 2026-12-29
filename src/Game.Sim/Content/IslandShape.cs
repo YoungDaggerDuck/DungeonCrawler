@@ -119,4 +119,7 @@ public sealed record IslandShape
 
     /// <summary>Its valleys: ways nobody built, open to the sky (decision 0165). None: an island of caves alone.</summary>
     public ValeShape? Vales { get; init; }
+
+    /// <summary>Its masses of harder rock, in layers (decision 0181). None: an island of the lands' own rock alone.</summary>
+    public MassShape? Masses { get; init; }
 }

@@ -35,7 +35,7 @@ public sealed class Plot
     public const int DoorMargin = 8;
 
     /// <summary>How many places inside the plot a structure is given, the first that fits taken; and one half as broad as the plot or broader, which few places have room for (a meadow, between the valleys and the border of the lands).</summary>
-    public const int PlaceTries = 4, BroadTries = 12;
+    public const int PlaceTries = 12, BroadTries = 12;
 
     /// <summary>And one that stands only on the border of two lands, which goes through few plots and through no more than a part of those: most of these tries look at one tile of the map and no more.</summary>
     public const int BorderTries = 60;
@@ -214,8 +214,11 @@ public sealed class Plot
         return open;
     }
 
-    /// <summary>True for ground plots plan: a tile of a biome that opens, past the first area, not in a closing edge.</summary>
-    public static bool Ground(Plan plan, int x, int y)
+    /// <summary>True for ground plots plan: a tile of a biome that opens, past the first area, not in a closing edge, and where no mass of harder rock is (Masses.cs, decision 0181): a way, a hollow and a structure keep off those.</summary>
+    public static bool Ground(Plan plan, int x, int y) => Land(plan, x, y) && !(plan.Masses?.Reaches(x, y) ?? false);
+
+    // The same whatever masses there are: for what the world has a set number of, which is placed before them, and which they keep off.
+    static bool Land(Plan plan, int x, int y)
     {
         BiomeAt at = plan.Map.At(x, y);
         return at.Zone != 0 && !at.Closing && plan.Rules.Biomes[at.Biome].Open != null;
@@ -246,11 +249,11 @@ public sealed class Plot
     }
 
     // The biome at the plot's middle, or at the first of its quarters' middles that is ground a plot plans; -1 if none is.
-    static int BiomeOf(Plan plan, int x, int y)
+    static int BiomeOf(Plan plan, int x, int y, bool first = false)
     {
         int half = Plots.Size / 2, quarter = Plots.Size / 4;
         foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(half, half), (quarter, quarter), (half + quarter, quarter), (quarter, half + quarter), (half + quarter, half + quarter)])
-            if (Ground(plan, x + dx, y + dy)) return plan.Map.At(x + dx, y + dy).Biome;
+            if (first ? Land(plan, x + dx, y + dy) : Ground(plan, x + dx, y + dy)) return plan.Map.At(x + dx, y + dy).Biome;
         return -1;
     }
 
@@ -260,14 +263,38 @@ public sealed class Plot
     internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart, bool hard = false)
     {
         (int x0, int y0) = (px * Plots.Size, py * Plots.Size);
-        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0) != biome) return null;
+        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0, first: true) != biome) return null;
         for (int k = 1; k < rule.Kind.PlotsAcross; k++)
-            if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0) != biome) return null;
+            if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0, first: true) != biome) return null;
         return Placing(plan, rule, px, py, biome, beside, apart, hard: hard);
     }
 
+    /// <summary>
+    /// The broad place that a plot has, of these kinds, by its rolls and by who is held for: laid before anything else that stands there by chance, and as if there were no mass of harder rock (HeldPlots.cs). Nothing for a plot that has none, or no room for it.
+    /// </summary>
+    internal static Laid? Broad(Plan plan, int px, int py, IReadOnlyList<StructureRule> kinds, Func<StructureRule, bool> held)
+    {
+        (int x, int y) = (px * Plots.Size, py * Plots.Size);
+        if (!MayHold(plan, x, y) || BiomeOf(plan, x, y, first: true) is not (>= 0 and var biome)) return null;
+        List<Laid>? placed = null, great = null;
+        foreach (StructureRule rule in kinds.Where(r => r.Rolls(plan.Seed, px, py, biome) && held(r)).OrderBy(r => Hash.Below(px, py, plan.Seed ^ r.Cost, 1 << 20)).ThenBy(r => r.Index))
+            if (Placing(plan, rule, px, py, biome, placed ??= [.. plan.Landmarks.In(px, py)], StructuresApart, great ??= GreatRound(plan, px, py), offMasses: false) is { } laid) return laid;
+        return null;
+    }
+
+    // What the world has a set number of, in a plot and in those round it: everything else keeps well off it (Landmarks.Apart), so that no ground lies within the feel of a great place and of another.
+    static List<Laid> GreatRound(Plan plan, int px, int py)
+    {
+        var great = new List<Laid>();
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                foreach (Laid other in plan.Landmarks.In(px + i, py + j))
+                    if (!great.Contains(other)) great.Add(other);
+        return great;
+    }
+
     // A structure laid in a plot by its own generator, where it first fits in so many tries.
-    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null, bool hard = false)
+    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null, bool hard = false, bool offMasses = true)
     {
         int room = Plots.Size - 2 * Plots.Reach, broad = rule.Kind.PlotsAcross * Plots.Size - 2 * Plots.Reach;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, rule.Generator)));
@@ -279,11 +306,12 @@ public sealed class Plot
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
             if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
+            if (great != null && offMasses && (plan.Masses?.Touches(x, y, x + width - 1, y + height - 1, 0) ?? false)) continue; // (what is placed before the masses, with none to keep off yet, they keep off)
             if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
             var laid = new Laid(rule, letters, x, y, biome, plan.Rules.Biomes[biome], plan.Seed);
-            if (!Fits(plan, rule, laid, placed, apart, great)) continue;
+            if (!Fits(plan, rule, laid, placed, apart, great, offMasses)) continue;
             if (rule.OnBorder) laid.Lean(rule.Kind, plan.Map, plan.Seed);
             return laid;
         }
@@ -297,17 +325,14 @@ public sealed class Plot
     void PlaceStructures(Plan plan, List<Laid> placed)
     {
         placed.AddRange(plan.Landmarks.In(Px, Py));
-        // What the world has a set number of, here and in the plots round this one: everything else keeps well off it
-        // (Landmarks.Apart), so that no ground lies within the feel of a great place and of another.
-        var great = new List<Laid>();
-        for (int j = -1; j <= 1; j++)
-            for (int i = -1; i <= 1; i++)
-                foreach (Laid other in plan.Landmarks.In(Px + i, Py + j))
-                    if (!great.Contains(other)) great.Add(other);
+        List<Laid> great = GreatRound(plan, Px, Py);
+        // The broad place it has, which the masses keep off. (Not at the edge of the land round home: there a mass may not have known of it.)
+        Laid? broad = plan.Masses?.Held.Of(Px, Py);
+        if (broad != null && !plan.Masses!.Touches(broad.X, broad.Y, broad.X + broad.Width - 1, broad.Y + broad.Height - 1, 0) && broad.Doors.All(d => Clearing.Fit(d, (x, y) => Ground(plan, x, y)))) placed.Add(broad);
         var candidates = new List<(int Cost, int Order, StructureRule Rule)>();
         foreach (StructureRule rule in plan.Structures.All)
         {
-            if (!rule.Rolls(plan.Seed, Px, Py, Biome)) continue;
+            if (rule.Index == broad?.Kind || !rule.Rolls(plan.Seed, Px, Py, Biome)) continue;
             candidates.Add((Hash.Below(Px, Py, plan.Seed ^ rule.Cost, 1 << 20), candidates.Count, rule));
         }
         candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));
@@ -343,11 +368,11 @@ public sealed class Plot
 
     // True if a structure laid in the plot, every tile of its edge in a biome it stands in (EdgeStands), may stand where it is:
     // ground a plot plans where the passage to each door ends, and clear of every structure taken.
-    static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed, int apart, List<Laid>? great)
+    static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed, int apart, List<Laid>? great, bool offMasses)
     {
         int x1 = laid.X + laid.Width - 1, y1 = laid.Y + laid.Height - 1;
         foreach (Door door in laid.Doors)
-            if (!Clearing.Fit(door, (x, y) => Ground(plan, x, y))) return false;
+            if (!Clearing.Fit(door, (x, y) => great == null || !offMasses ? Land(plan, x, y) : Ground(plan, x, y))) return false;
         foreach (Laid other in placed)
             if (x1 >= other.X - apart && laid.X < other.X + other.Width + apart &&
                 y1 >= other.Y - apart && laid.Y < other.Y + other.Height + apart) return false;

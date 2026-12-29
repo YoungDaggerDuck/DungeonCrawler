@@ -61,16 +61,16 @@ public sealed partial class Scene
     static void Towards(ref double now, bool on, double takes, double passed) => now = Math.Clamp(now + (on ? passed : -passed) / takes, 0, 1);
 
     // How far under the Blushgrove's open sky the player is, from 0 to 1, and when that was. Their own small light is none there by day, where it would be a patch of lighter shade that goes along with them (its shade holds still: the owner, 24 December 2026), and no more than a glow of an evening, so that
-    // its evening is one. It is by how much of the ground about them is under that sky, and takes most of a second to come or go.
+    // its evening is one. It is by how much of the ground about them is under that sky, and takes most of a second to come or go. In a hall of marble likewise, which is light through and through (decision 0183): there it was a brighter disc on the stone.
     double underSky, underSkyAt = double.NaN;
 
     double UnderGroveSky(GameSession session, double between)
     {
         double clock = session.Clock + (between - 1) * GameSession.Tick, passed = clock - underSkyAt;
         int open = 0, tx = Num.FloorToInt(PlayerX / World.TS), ty = Num.FloorToInt(PlayerY / World.TS);
-        for (int j = -2; j <= 2 && session.Blushgrove.Here; j++)
+        for (int j = -2; j <= 2; j++)
             for (int i = -2; i <= 2; i++)
-                if (Tiles.IsSky[session.World.GetTile(TileLayer.Ground, tx + i, ty + j)]) open++;
+                if (session.World.GetTile(TileLayer.Ground, tx + i, ty + j) is var ground && (Tiles.IsHall(ground) || session.Blushgrove.Here && Tiles.IsSky[ground])) open++;
         double to = Math.Min(1, open / 12.0), most = passed / 0.8;
         underSky = passed is >= 0 and < 0.5 ? underSky + Math.Clamp(to - underSky, -most, most) : to;
         underSkyAt = clock;

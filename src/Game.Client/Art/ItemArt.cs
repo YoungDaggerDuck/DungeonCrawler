@@ -47,7 +47,7 @@ public static partial class ItemArt
     {
         Items.Earth => Earth(),
         Items.Stone => Stone(),
-        Items.Torch => ObjectArt.Torch(0).Colour,
+        Items.Torch => TorchDrawings.Held.Colour(),
         Items.Fence => ObjectArt.FenceIcon(Tiles.Fence),
         Items.PicketFence => ObjectArt.FenceIcon(Tiles.PicketFence),
         Items.WattleFence => ObjectArt.FenceIcon(Tiles.WattleFence),
@@ -105,6 +105,8 @@ public static partial class ItemArt
         _ when item == Items.SpringStone => SpringIcon(),
         _ when item == Items.Emberheart => HeartIcon(BorderDrawings.Warm),
         _ when item == Items.Moonheart => HeartIcon(BorderDrawings.Cold),
+        _ when OfLayers(item) is { } layers => layers,
+        _ when OfHollows(item) is { } hollows => hollows,
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

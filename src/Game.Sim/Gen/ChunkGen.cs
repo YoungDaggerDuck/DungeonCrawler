@@ -5,6 +5,8 @@
 // Generation is passes over a tile (decision 0045), each a file of its own, run in this order, each reading only
 // what the passes before it wrote:
 //   1  Biome    the tile's zone and biome, from the seed and the tables (BiomeMap.cs, the plan's)
+//   1b Masses   a mass of harder rock, in layers, with its hollows: a tile of one is wholly its, and passes 2 to 5 are not asked (Masses.cs, decision 0181)
+//   5b Girdles  the rock round a place that has rock of its own about it: sandstone round an oasis (Girdles.cs, decision 0185)
 //   2  Cave     the biome's rock and floor, and whether its noise leaves the tile open (Cave.cs)
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
@@ -68,7 +70,7 @@ public static class ChunkGen
     /// <summary>
     /// The nearest tile to a place, within so many tiles across or down, that generation makes open ground of a
     /// biome that feet stand on (not a pit, nor still water) with nothing on it that stops feet, and from which at least `room` such tiles of any biome can be
-    /// walked to (the tile among them): never a pocket sealed by rock and pits (the review of milestone 12, M2).
+    /// walked to (the tile among them): never a pocket sealed by rock and pits (the review of milestone 12, M2), nor a hollow in a mass of harder rock, which is no ground of the land's.
     /// Nearest by Engine.Nearest's rule. For finding a biome's ground (the console's /go, the art lab), never for
     /// deciding a tile.
     /// </summary>
@@ -81,7 +83,7 @@ public static class ChunkGen
         {
             if (open.TryGetValue(at, out bool known)) return known;
             (ushort ground, ushort wall, ushort obj) = Tile(plan, at.X, at.Y);
-            return open[at] = !Tiles.NoFooting(ground) && wall == Tiles.None && !Tiles.Of(obj).Blocks;
+            return open[at] = !Tiles.NoFooting(ground) && wall == Tiles.None && !Tiles.Of(obj).Blocks && plan.Masses?.At(at.X, at.Y) == null;
         }
         // Whether `room` open tiles can be walked to from a tile: a flood over open tiles, side by side, that stops
         // once it has that many or meets a tile already known to have them. What it learns is kept for the next.
@@ -131,11 +133,13 @@ public static class ChunkGen
     internal static Cell Before(Plan plan, int x, int y)
     {
         var cell = new Cell { Biome = plan.Map.At(x, y) };
+        if (Masses.Apply(plan, x, y, ref cell)) return cell; // a mass of harder rock is its own (decision 0181)
         Cave.Apply(plan, x, y, ref cell);
         Ways.Apply(plan, x, y, ref cell);
         Vales.Apply(plan, x, y, ref cell);
         Pits.Apply(plan, x, y, ref cell);
         Lay.Apply(plan, x, y, ref cell);
+        Girdles.Apply(plan, x, y, ref cell);
         return cell;
     }
 }

@@ -35,11 +35,11 @@ public static class Biomes
             // Felt from its earth and stone, a wall with its ground under it counting twice, and its roots.
             Felt = new() { Counts = [("earth-wall", 1), ("earth-ground", 1), ("stone-wall", 1), ("stone-ground", 1), ("roots", 2)], AtLeast = 900, Rank = 1 },
         },
-        // A band, felt from its own chunk where at least half of it is the band's rock, before any biome round it.
+        // A band, felt from its own chunk where at least half of it is the band's rock, before any biome round it; on that rock's ground, so that nobody feels it who only walks beside a mass of rimstone (decision 0181).
         new()
         {
             Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground",
-            Felt = new() { Counts = [("rimstone-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
+            Felt = new() { Counts = [("rimstone-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own, Underfoot = ["rimstone-ground"] },
         },
         // The island's lands, each to its side of it, running into one another (decision 0160). Mossdeep: wide caverns of mossrock over loam, with seams of
         // stone and patches of earth.
@@ -140,7 +140,7 @@ public static class Biomes
         new()
         {
             Name = "skywell", Title = "Skywell", Zone = "", Song = "daylight",
-            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt", "landing"] },
+            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt", "sky-sandstone", "landing"] },
         },
         // The pond is under no sky: its song is the cave's.
         new()
@@ -215,6 +215,20 @@ public static class Biomes
             Name = "warmwater", Title = "Warmwater", Zone = "",
             Felt = new() { Counts = [("black-sand", 1), ("lagoon-water", 1)], AtLeast = 12, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["black-sand"] },
         },
+        // In the masses of harder rock (decisions 0181 to 0183): where one walks on that rock's own ground, dug out or in one of its hollows; and in the rare ones among those. Their names are the owner's to give anew.
+        new()
+        {
+            // (Not in the band round home, which is a place of its own.)
+            Name = "rimstone-hollows", Title = "Rimstone Hollows", Zone = "",
+            Felt = new() { Counts = [("rimstone-wall", 1), ("rimstone-ground", 1), ("rimstone-pool", 1)], AtLeast = 60, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["rimstone-ground"], Unless = "rimstone" },
+        },
+        InRock("slate-hollows", "Slate Hollows", 4, 60, ["slate-ground"], ("slate-wall", 1), ("slate-shell-wall", 1), ("slate-opal-wall", 1), ("slate-ground", 1)),
+        InRock("deeprock-hollows", "Deeprock Hollows", 4, 60, ["deeprock-ground"], ("deeprock-wall", 1), ("deeprock-ground", 1)),
+        InRock("stone-forest", "Stone Forest", 5, 5, ["slate-ground"], ("opal-tree", 3), ("stone-trunk", 2), ("stone-length", 1)),
+        InRock("stone-garden", "Stone Garden", 5, 7, ["deeprock-ground"], [.. Hues.Names.Select(hue => ("stone-flower-" + hue, 1))]),
+        InRock("white-marble", "White Marble", 6, 14, ["sky-white-marble", "white-marble-ground"], ("sky-white-marble", 1), ("white-marble-ground", 1)),
+        InRock("rose-marble", "Rose Marble", 6, 14, ["sky-rose-marble", "rose-marble-ground"], ("sky-rose-marble", 1), ("rose-marble-ground", 1)),
+        InRock("navy-marble", "Night Marble", 6, 14, ["sky-navy-marble", "navy-marble-ground"], ("sky-navy-marble", 1), ("navy-marble-ground", 1)),
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()
         {
@@ -222,6 +236,9 @@ public static class Biomes
             Felt = new() { Counts = [("star-water", 1)], AtLeast = 6, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["star-water", "sleeping-star", "woken-star", "star-heart", "star-heart-given", "stone-ground"] },
         },
     ];
+
+    static BiomeKind InRock(string name, string title, int rank, int least, string[] on, params (string, int)[] counts) =>
+        new() { Name = name, Title = title, Zone = "", Felt = new() { Counts = counts, AtLeast = least, Rank = rank, Over = FeltOver.Near, Reach = 8, Underfoot = on } };
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);
 

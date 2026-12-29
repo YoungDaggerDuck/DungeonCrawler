@@ -575,6 +575,18 @@ Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `Wo
 Which land a place is of goes by its side of a line, and all that is planned goes by that. What a tile is *made of* near that line is told apart (`BiomeAt.Of`, `On`, `Cave`): rock, floor and caves of either land lie strewn in the other over a belt (`Gen/Meeting.cs`), from the place and the seed alone. What a border has of its own is a line in `Borders`: a rock, a ground, what lies loose, how much of the length has it. How far a tile of it leans to one land or the other is the tile's state, given by generation and read by the painter (`Basalt`). A place that stands on a border is a structure like any other whose site says so (`StructureSite.OnBorder`); a letter of it may name one thing on the damp side and another on the dry (`DryObject`).
 Shown by: `src/Game.Sim/Content/BorderKind.cs`, `Borders.cs`, `Basalt.cs`, `src/Game.Sim/Gen/Meeting.cs`, `tests/Game/StillfireTests.cs`, `BorderPlaceTests.cs`, decisions 0172, 0173, 0175 and 0176.
 
+## Rock in masses, and hollows in it
+
+A mass of harder rock is a pass of its own that comes before all others (`Gen/Masses.cs`): a tile of one is wholly its. What it is made of is a line in a table (`Content/MassKinds.cs`), how large and how many are numbers (`MassShape.cs`). What was there first is laid first, without knowing of any mass: what a world has a set number of (`Landmarks`), and the broad place of a plot (`HeldPlots.cs`). The masses keep off both, and what is placed after them keeps off the masses (`Plot.Ground`, `Masses.Touches`).
+
+A hollow is a structure like any other (`Structures.Masses.cs`), whose site says which rock it lies in (`StructureSite.InMass`). It is laid with its mass, not by a plot, and shaped by its layer before anything is laid in it (`MassHollow`, `Room`, `Masses.Shut`). So a new room is a line: its breadth, its letters, what is strewn over it.
+
+Rock round a place that is not the land's own is a line on the structure (`Girdle`, `Gen/Girdles.cs`): sandstone round an oasis.
+
+A rock's look is a hand and rows of tones (`RockSheet`, `PlainLook`), told from its place in the world and running on over its edges, so it can be dug and set down by the block. Sand that lies on its own rock says so (`GroundLook.Over`), and the two lie in each other by whole plates (`TerrainPainter.Blown.cs`). Stone that is polished is a set of grounds, and what is seen in it is drawn between the ground and the walls (`WorldRenderer.Polish.cs`).
+
+Shown by: `tests/Game/MassTests.cs`, `HollowLookTests.cs`, `LayerRockTests.cs`, `LayerFilmTests.cs`, decisions 0180 to 0185.
+
 ### The last zone of the game's world is an island and its sea
 
 A zone may be an island (`Zone.Island`, an `IslandShape` of numbers): it has no sectors and no end. `Gen/Island.cs` makes

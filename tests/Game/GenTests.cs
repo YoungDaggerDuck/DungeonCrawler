@@ -62,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x4AFAA1496B59619CUL), (-1, 0xF9AD3EF6BDCA7861UL), (1, 0x86464C64E9B30B6EUL), (2, 0xF76D984C259D2F8AUL),
-        (3, 0x8216300F45CC48E5UL), (7, 0xEB3A43DD2324D96DUL), (42, 0xA30B36B060DB1172UL), (123, 0x88634546ED518F4DUL),
-        (2026, 0xC8361E8401B340C0UL), (31337, 0x3062232F48926B94UL), (65536, 0x835C3CF0814EC971UL), (int.MaxValue, 0xEDD5821F1E89FBFBUL),
+        (0, 0x8DD1D6E4A1416FBDUL), (-1, 0x274583DCE61E040DUL), (1, 0x6D3ACD74F3BD7167UL), (2, 0x0CA691409B5F20EEUL),
+        (3, 0x6CA74463DFF00B63UL), (7, 0xFBF6BC4BBDDE9BD0UL), (42, 0x244EC78BAA512D70UL), (123, 0x5808F0F44D89D03FUL),
+        (2026, 0x146B616F068A0966UL), (31337, 0x41AEA9A9C41D96FFUL), (65536, 0xF898DE39CBF5BF5DUL), (int.MaxValue, 0x08CB210FD56FE64EUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 221;
+    const int PinnedAt = 240;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -140,7 +140,7 @@ public static class GenTests
         (Tiles.Loam, Tiles.None, Tiles.None) => 'j',
         (Tiles.Ash, Tiles.BasaltWall, Tiles.None) => 'b',
         (Tiles.Ash, Tiles.None, Tiles.None) => 'h',
-        (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None) => 'd',
+        (Tiles.DeeprockGround, Tiles.DeeprockWall, Tiles.None) => 'd',
         (Tiles.Loam, Tiles.None, Tiles.Glowcap) => 'g',
         (Tiles.Loam, Tiles.None, Tiles.Roots) => 'J',
         (Tiles.Loam, Tiles.None, Tiles.LooseStones) => 'Q',
@@ -466,6 +466,23 @@ public static class GenTests
                 {
                     if (wall != Tiles.None || !vale.Lays.Values.Any(l => l.Ground == ground) || (obj != Tiles.None && !vale.Lays.Values.Any(l => l.Object == obj)))
                         Check.That(false, $"Seed {seed}: the valley's tile ({x}, {y}) is ground of its kind with a thing of its kind on it or none ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
+                // A mass of harder rock (decision 0181): the rock of the layer it is of, on that rock's own ground, or that rock with something in it; or open, where one of its hollows or a way between two is.
+                if (plan.Map.At(x, y).Zone != 0 && plan.Masses?.At(x, y) is var (mass, deep))
+                {
+                    MassLayerRule layer = mass.Rule.Layers[plan.Masses.LayerAt(mass, deep, x, y)];
+                    bool hollow = plan.Masses.HollowsIn(x, y, x, y).Any(h => h.Laid(plan).At(x, y) != null);
+                    bool own = wall == layer.Wall || layer.Wall == Tiles.SlateWall && wall is Tiles.ShellWall or Tiles.OpalShellWall || layer.Wall == Tiles.DeeprockWall && wall is >= Tiles.CrystalWallFirst and < Tiles.CrystalWallFirst + Hues.Count;
+                    if (!hollow && (ground != layer.Ground || wall != Tiles.None && !own || wall == Tiles.None && obj != Tiles.None))
+                        Check.That(false, $"Seed {seed}: the tile ({x}, {y}) in a mass is {Tiles.Of(layer.Wall).Name} on its own ground, or a way through it ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
+                // The rock round a place that has its own (decision 0185): that rock on its ground, and open, that ground or what the wind laid over it.
+                if (plan.Map.At(x, y) is { Zone: not 0, Coast: 0 } && biome.Open != null && Girdles.At(plan, x, y) is var (girdle, _))
+                {
+                    if (wall != Tiles.None ? wall != girdle.Wall || ground != girdle.Ground : ground != Tiles.None && ground != girdle.Ground && ground != girdle.Blown)
+                        Check.That(false, $"Seed {seed}: the tile ({x}, {y}) lies in the rock round a place, and is of that ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
                 // The coast's own rock (decision 0163): near the water the land's rock is the coast's, on the beach's sand under the open sky and on that sand under a roof further in; and in the shallows it stands on
