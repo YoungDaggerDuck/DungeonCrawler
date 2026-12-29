@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import Sheet, hexc, ramp  # noqa: E402
 from look_tools import SHAPES, tool  # noqa: E402
 
-METALS = dict(copper="#7a2f38 #b4512f #ec8d4c #ffe0a8 #1d3550 #2b7180 #4fb4a4 #b6f0cc", bronze="#4d3024 #87592a #c6963f #f7e39c #2c2038 #5a2f52 #94506a #dd9a86")
+METALS = dict(copper="#7a2f38 #b4512f #ec8d4c #ffe0a8 #1d3550 #2b7180 #4fb4a4 #b6f0cc", bronze="#4d3024 #87592a #c6963f #f7e39c #2c2038 #5a2f52 #94506a #dd9a86", steel="#223050 #4c6c94 #94b6d4 #f4fbff #3c1a2c #862c3c #d2524a #ffb27c")
 
 ARMS = {
     # a leaf of a blade, broadest past its middle
@@ -105,7 +105,7 @@ ARMS = {
 
 def arm(name, metal):
     if name in ("broad", "bow", "axe"):
-        rows = SHAPES[{"broad": "sword"}.get(name, name), {"copper": 2, "bronze": 3}[metal]]
+        rows = SHAPES[{"broad": "sword"}.get(name, name), {"copper": 2, "bronze": 3, "steel": 3}[metal]]
     else: rows = ARMS[name]
     c = dict(zip("dmlwproy", ramp(*METALS[metal].split()))); c["s"] = hexc("#efe6d2"); s = Sheet(16, 16); s.rows(0, (16 - len(rows)) // 2, rows, c); return s
 

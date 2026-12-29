@@ -1,6 +1,6 @@
-# Gear of the first two metals, to be chosen from (milestone 26; the plan: "Miner's, of copper. Guard's, of bronze"): each three ways, on the explorer, from every side. As all that is worn (decision 0136) each has three stuffs and one thing to look at.
+# Gear of the first metals, to be chosen from (milestones 26 and 27; the plan: "Miner's, of copper. Guard's, of bronze. Knight's, of steel"): each three ways, on the explorer, from every side. As all that is worn (decision 0136) each has three stuffs and one thing to look at.
 #
-#   python3 -W ignore tools/mockups/metalgear.py out.png [copper|bronze] [times]
+#   python3 -W ignore tools/mockups/metalgear.py out.png [copper|bronze|steel] [times]
 #
 # Once chosen, a shape goes into explorer.py as it stands here, and is written out by export_figure.py.
 
@@ -18,7 +18,7 @@ E.TONES.update(u="#2a2a4e")
 E.DRESS.update(copper=ramp("4a1c28 7a2f38 a8462f d0693a ec8d4c fbb478 ffe0a8"), bronze=ramp("33221e 5a3b24 84592a ad7d34 cfa04a ecc872 fbeba8"), jacket=ramp("38202a 57322f 7c4a33 a0683f bf8a54 d8ae78 ecd2a6"), quilt=ramp("5a3a3a 85583c b07c44 d2a052 e9c06a f6d98e fdeec0"),
                work=ramp("28283e 3a3e58 505874 6c7690 8c98ac b0bac6 d6dcdf"), rope=ramp("6a4a34 94703e bd9850 d8ba6c ead494 f6e8bc fdf6dc"), lamp=ramp("e08a2a f6b440 ffd766 ffeb98 fff6c8 fffbe6 ffffff"), wax=ramp("a08a78 c8b49c e4d6bc f4ead6 fcf6e8 fffcf4 ffffff"),
                crest=ramp("4c1430 7c1e38 b02c3c d8423e f0664c fa9468 ffc89c"), blue=ramp("1c2450 27387a 3452a4 4a72c6 6a98de 98c0f0 cce4fc"), strap=ramp("2e1a24 4a2a2c 6c4034 8c5a40 ac7a54 c89c74 e2c4a0"), horn=ramp("5a4a48 84705e aa957a cbb898 e4d6b8 f4ead2 fffaf0"), fell=ramp("4a3a44 6e5a5c 947e78 b8a596 d6c8b6 ece2d2 fdf8ec"),
-               beak=ramp("8a3a1c b8561e e07a28 f49a3c ffba5c ffd68a fff0c4"), flame=ramp("c8401c e8642a ff8c34 ffb444 ffd45c ffe88c fff8d0"), moss=ramp("1e2c22 2e4430 446040 5f7e50 80a064 a6c27e d2e0a6"), snout=ramp("8a3a4a b4586a d87e88 f0a4a4 fcc6c0 ffe0d8 fff2ec"))
+               beak=ramp("8a3a1c b8561e e07a28 f49a3c ffba5c ffd68a fff0c4"), steel=ramp("1e2a44 34486c 557298 82a2c4 b2cee4 e0f2fa ffffff"), mail=ramp("26283a 3c4058 5a6080 7e86a4 a4acc4 ccd2e0 f0f2f8"), fur=ramp("2a1a1c 46292a 68403a 8c5c4c b07e64 d2a486 eeccb0"), cream=ramp("6a5a68 9a8890 c4b4b0 e2d6c8 f4ecdc fdf8ee ffffff"), flame=ramp("c8401c e8642a ff8c34 ffb444 ffd45c ffe88c fff8d0"), moss=ramp("1e2c22 2e4430 446040 5f7e50 80a064 a6c27e d2e0a6"), snout=ramp("8a3a4a b4586a d87e88 f0a4a4 fcc6c0 ffe0d8 fff2ec"))
 SIDES = (-1, 1)
 
 
@@ -178,8 +178,83 @@ def bronzelegs(o, way, of="strap"):
     for k in SIDES: s.group(o.foot(k), 0.4); s.limb((k * 3.15, 1.3, 5.6, 2.2), (k * 3.2, 1.2, 2.6, 2.2), "bronze", tone=0.6).box((k * 3.2, -3.4, 4.0), (4.0, 2.6, 5.0), "bronze", op=CUT, k=0.3)
 
 
-E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, owlhelm=owlhelm, watchhat=watchhat, cuirass=cuirass, scales=scales, greatcoat=greatcoat, bronzelegs=bronzelegs)
-SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("owlhelm", "scales", "bronzelegs"), ("watchhat", "greatcoat", "bronzelegs")))
+# ---- Steel: the Knight's ----
+
+@low
+def visorhelm(o, way):
+    """A knight's helmet with its visor thrown up over the brow, slits in it, and a long blue plume."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "steel", r=(7.8, 7.5, 7.0), cut=1.4)
+    for x in SIDES: s.group(h, 0.6); s.bent((x * 7.0, 0.2, 3.4, 1.5), (x * 7.3, 2.2, -0.8, 1.7), (x * 5.8, 4.6, -4.0, 0.9), "steel", tone=0.2)
+    if way != "back":
+        slits = lambda p, n, a: np.where(np.mod(p[:, 0] + 40.9, 2.6) < 0.8, -2.4, 0.0)
+        s.group(h, 0.4); s.egg((0, 5.6, 7.6), (6.6, 3.6, 2.4), "steel", tone=0.8, pitch=-34, tex=slits); s.group(h, 0.2); s.ring((0, 4.6, 5.6), 6.6, 0.6, "brass", tone=0.9, pitch=-18, narrow=0.8)
+    for x in SIDES: s.group(h, 0.2); s.egg((x * 7.5, 1.6, 5.0), (1.2, 1.7, 1.7), "brass", tone=0.8)
+    s.group(h, 0.4); s.bent((0, -1.0, 11.0, 1.5), (0, -7.0, 14.6, 2.4), (0 + o.wave(0.1, 0.8), -12.6, 8.0, 1.0), "blue", tone=0.5, tex=lambda p, n, a: np.where(np.mod(p[:, 1] * 0.8 + p[:, 2] * 0.5 + 40, 2.2) < 0.8, -0.8, 0.2))
+
+
+@low
+def bearhelm(o, way):
+    """A helmet like a bear's head: a broad muzzle over the brow, round ears, small dark eyes."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "steel", r=(8.1, 7.7, 6.9), tone=-0.5); s.group(h, 1.2); s.egg((0, 5.6, 5.4), (4.2, 4.0, 2.7), "steel", tone=0.0).egg((0, 8.4, 4.8), (3.0, 2.2, 2.1), "steel", tone=0.5)
+    for x in SIDES: s.group(h, 0.4); s.egg((x * 5.8, -0.6, 9.8), (2.6, 1.5, 2.6), "steel", tone=-0.4, yaw=x * 16); s.group(h, 0.2); s.egg((x * 5.8, 0.5, 9.9), (1.4, 0.8, 1.4), "fur", tone=0.6)
+    s.group(h, 0.4); s.ring((0, -1.0, 2.2), 8.0, 1.25, "fur", tone=0.7, narrow=0.95, pitch=-5, tex=grain(1.1, 0.9))
+    if way != "back":
+        s.group(h, 0.2); s.egg((0, 10.3, 5.6), (1.6, 0.9, 1.1), "boot", tone=-1.6)
+        for x in SIDES: E.stamp(o, h((x * 3.6 + 0.5, 6.4, 8.2)), ("u", "u"), 2.0)
+
+
+@low
+def towerhelm(o, way):
+    """A helmet like the tower of a castle: battlements round its top, a window over the brow, and a red flag that flies from it."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; h = Frame((0, 0, -1.7), None, o.head); courses = lambda p, n, a: np.where(np.mod(p[:, 2] + 0.4, 2.7) < 0.55, -0.9, np.where(np.mod(np.arctan2(p[:, 0], p[:, 1]) * 3.2 + np.floor((p[:, 2] + 0.4) / 2.7) * 0.5 + 40, 1.0) < 0.14, -0.8, 0.1))
+    s.group(h, 0.7); s.turned((0, -1.0, 0), [(1.6, 7.7), (4.0, 7.3), (9.4, 7.1), (10.4, 7.7)], "steel", tone=0.2, tex=courses, deep=0.94); s.group(h, 0.2); s.disc((0, -1.0, 10.0), 6.4, 0.5, "steel", tone=-1.6, narrow=0.94)
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8; s.group(h, 0.15); s.box((math.sin(a) * 6.7, -1.0 + math.cos(a) * 6.2, 11.6), (1.5, 1.1, 1.4), "steel", soft=0.3, tone=0.7, yaw=math.degrees(a))
+    if way != "back": s.group(h, 0.2); s.egg((0, 6.4, 6.4), (1.3, 0.9, 2.0), "boot", tone=-1.8)
+    s.group(h, 0.2); s.limb((0, -1.0, 9.6, 0.6), (0, -1.0, 18.4, 0.5), "strap", tone=1.4); m = -1 if way == "west" else 1; w = o.wave(0.1, 0.8)
+    s.group(h, 0.2); s.bent((m * 0.6, -1.0, 16.8, 1.5), (m * 3.2, -1.0, 17.0 + w, 1.35), (m * 6.0, -1.0, 16.2 - w, 0.7), "crest", tone=0.6)
+
+
+def knightplate(o, way, pack, scarf):
+    """A breastplate and shoulders of steel over a coat in two colours, cream and blue, a belt of brass."""
+    s, b = o.s, o.body; s.group(b, 2.2); halves = lambda p: np.where((p[:, 0] < 0) == (p[:, 2] > 6.0), 1, 0)
+    s.turned((0, 0, 0), [(3.6, 7.2), (6.0, 6.7), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "blue", tex=folds(6, 0.8, 9), tone=0.1); sleeves(o, "mail", "steel", "strap", tone=0.1)
+    s.group(b, 0.3); s.bent((0, 6.6, 7.4, 1.9), (0, 7.4, 5.2, 2.1), (0, 7.6, 3.0, 1.9), "cream", tone=0.5)
+    s.group(b, 0.7); s.turned((0, 0, 0), [(8.2, 6.1), (10.4, 6.1), (13.0, 5.9), (14.8, 4.8), (15.6, 3.5)], "steel", tone=0.5); s.group(b, 0.3); s.limb((0, 5.6, 14.4, 0.7), (0, 6.4, 9.0, 0.6), "steel", tone=1.4)
+    s.group(b, 0.3); s.ring((0, 0.1, 8.0), 6.2, 0.95, "brass", tone=0.5, narrow=0.95)
+    for x in SIDES: s.group(b, 0.4); s.egg((x * 6.4, 0.2, 13.4), (3.7, 4.0, 2.5), "steel", tone=0.3, roll=x * 34); s.group(b, 0.2); s.egg((x * 6.2, 0.1, 14.8), (2.9, 3.2, 1.7), "steel", tone=1.0, roll=x * 32)
+    pack(); scarf("scarf")
+
+
+def bearcoat(o, way, pack, scarf):
+    """A shirt of mail, and over the shoulders the skin of a bear."""
+    s, b = o.s, o.body; knit = lambda p, n, a: np.where((np.floor(p[:, 0] / 1.3 + 40) + np.floor(p[:, 2] / 1.1 + 40)) % 2 == 0, -0.55, 0.35)
+    s.group(b, 2.2); s.turned((0, 0, 0), [(3.8, 7.1), (6.0, 6.7), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "mail", tex=knit, tone=0.0); sleeves(o, "mail", "fur", "strap", tone=0.0)
+    s.group(b, 0.4); s.ring((0, 0.1, 7.6), 6.3, 1.1, "strap", tone=0.2, narrow=0.93); s.group(b, 0.2); s.egg((0, 6.5, 7.7), (1.6, 0.8, 1.5), "steel", tone=1.2)
+    s.group(b, 0.9); s.turned((0, 0, 0), [(10.8, 8.0), (12.6, 7.4), (15.0, 5.4), (16.6, 3.6)], "fur", tex=grain(1.2, 1.0), tone=0.5)
+    for x in SIDES: s.group(b, 0.3); s.limb((x * 2.2, 6.6, 12.6, 1.2), (x * 2.6, 7.4, 9.4, 0.9), "fur", tone=0.6)
+    pack(); scarf("scarf")
+
+
+def gatecoat(o, way, pack, scarf):
+    """A coat the colour of stone, on its breast a red shield with a gate in it; steel at the shoulders."""
+    s, b = o.s, o.body; s.group(b, 2.2); s.turned((0, 0, 0), [(3.4, 7.3), (6.0, 6.8), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "work", tex=folds(6, 0.8, 9), tone=0.6); sleeves(o, "work", "steel", "strap", tone=0.6)
+    s.group(b, 0.4); s.ring((0, 0.1, 7.2), 6.4, 0.95, "strap", tone=0.1, narrow=0.93)
+    s.group(b, 0.2); s.egg((0, 5.9, 10.6), (2.9, 1.0, 3.0), "crest", tone=0.4, pitch=-8)
+    if way != "back": E.stamp(o, b((0, 7.0, 10.4)), (".y.", "yyy", "y.y"), 1.6)
+    for x in SIDES: s.group(b, 0.4); s.egg((x * 6.2, 0.2, 13.8), (3.6, 3.9, 2.3), "steel", tone=0.5, roll=x * 34)
+    pack(); scarf("scarf")
+
+
+def steellegs(o, way, of="work"):
+    """Steel from the knee to the toe, over strong cloth."""
+    s, b = o.s, o.body; s.group(b, 1.2)
+    for k in SIDES: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.0))), 2.7), (k * 3.1, 0.2, 3.0, 2.4), of, tone=0.0).egg((k * 3.3, 1.7, 1.8), (3.0, 4.1, 2.4), "steel", tone=0.2)
+    for k in SIDES: s.group(o.foot(k), 0.4); s.limb((k * 3.15, 1.3, 5.6, 2.2), (k * 3.2, 1.2, 2.6, 2.2), "steel", tone=0.4).box((k * 3.2, -3.4, 4.0), (4.0, 2.6, 5.0), "steel", op=CUT, k=0.3); s.group(o.foot(k), 0.2); s.egg((k * 3.2, 2.7, 5.4), (1.8, 1.1, 1.6), "steel", tone=1.2)
+
+
+E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, owlhelm=owlhelm, watchhat=watchhat, cuirass=cuirass, scales=scales, greatcoat=greatcoat, bronzelegs=bronzelegs, visorhelm=visorhelm, bearhelm=bearhelm, towerhelm=towerhelm, knightplate=knightplate, bearcoat=bearcoat, gatecoat=gatecoat, steellegs=steellegs)
+SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("owlhelm", "scales", "bronzelegs"), ("watchhat", "greatcoat", "bronzelegs")), steel=(("visorhelm", "knightplate", "steellegs"), ("bearhelm", "bearcoat", "steellegs"), ("towerhelm", "gatecoat", "steellegs")))
 WAYS = (("front", {}), ("side", {}), ("west", {}), ("back", {}), ("front", dict(step=0.12, beat=0.12)), ("side", dict(step=0.0)))
 
 if __name__ == "__main__":

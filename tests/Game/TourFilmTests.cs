@@ -192,7 +192,7 @@ public static class TourFilmTests
         Check.That(film.Pictures > 12, "The caves are walked through.");
     }
 
-    // What grows gives way (decision 0192): through a meadow's flowers and grass, past its bushes, a tree struck with a pick; down a forest path; among the ferns by the warm lagoon; and over the silver meadow. build/shots/plants/film/<scene>/.
+    // What grows gives way (decision 0192): through a meadow's flowers and grass, a tree felled with a pick, which leaves nothing; down a forest path; among the ferns by the warm lagoon; and over the silver meadow. build/shots/plants/film/<scene>/.
     [GpuTest]
     public static void AmongThePlants(Renderer2D renderer)
     {
@@ -226,8 +226,12 @@ public static class TourFilmTests
         Go((230, -98), (229, -98), (229, -100), (228, -100), (230, -100), (232, -102), (233, -103), (234, -103), (233, -104), (232, -104), (232, -107), (234, -107), (232, -106));
         h.For(1.2);
         Go((230, -104));
-        h.PointAtTile(231, -104).For(0.2).Button().For(1.0).Button(false).RestPointer();
-        h.For(2.5);
+        h.PointAtTile(231, -104).For(0.2).Button();
+        for (int k = 0; k < 600 && w.GetTile(TileLayer.Object, 231, -104) != Tiles.None; k++) h.Frame();
+        h.For(0.2).Button(false).RestPointer().For(0.8);
+        Check.That(w.GetTile(TileLayer.Object, 231, -104) == Tiles.None, "A felled tree leaves nothing where it stood.");
+        Go((231, -104), (233, -104));
+        h.For(1.6);
 
         At("02-a-forest-path", "forest", 139, -156);
         Go((149, -156), (149, -153), (150, -153), (153, -153), (157, -153), (157, -155), (153, -156));

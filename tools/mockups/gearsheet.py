@@ -1,6 +1,6 @@
 # The gear of the first two metals as it is shown to the owner: on the explorer, from every side and in use, on the game's own floor in its own light.
 #
-#   python3 -W ignore tools/mockups/gearsheet.py out.png copper|bronze|arms [floor=room.png] [times=6]
+#   python3 -W ignore tools/mockups/gearsheet.py out.png copper|bronze|steel|arms [floor=room.png] [times=6]
 #
 # `floor` is a picture of an empty room from the game (one art pixel to a pixel). A figure takes the light of the place it stands on, as the game's does.
 
@@ -75,7 +75,8 @@ def titled(parts, k, gap=14, wide=None):
 
 
 SAID = dict(
-    copper=(("A   The lamp", "A cap with a lamp that shines; leather, copper on the shoulders, a rope."), ("B   The candle", "A hat with a burning candle on it; a quilted jacket, a plate on the chest."), ("C   The mole", "A cap like a mole's head; a smith's apron, claws on the shoulders.")),
+    copper=(("A   The lamp", "A cap with a lamp that shines; leather, copper on the shoulders, a rope."), ("B   The candle", "Knud's kind of hat, a candle burning on it; a quilted jacket, a plate on the chest."), ("C   The mole", "A cap like a mole's head; a smith's apron, claws on the shoulders.")),
+    steel=(("A   The visor", "A knight's helmet, its visor thrown up, a blue plume; plate over cream and blue."), ("B   The bear", "A helmet like a bear's head; mail, and a bear's skin over the shoulders."), ("C   The tower", "A helmet like a castle's tower with a flag on it; a red shield on the breast.")),
     bronze=(("A   The crest", "A helmet with a brush of red; a breastplate over blue, a short red cape."), ("B   The owl", "A helmet like an owl's head; a coat of scales like feathers, a blue sash."), ("C   The night watch", "A watchman's broad hat with a feather; a long green coat, bronze buttons.")))
 
 
@@ -91,7 +92,7 @@ def lit(im, spots):
 
 def sets(metal, room, out, k):
     """Each set: from before, from the side, from behind, walking, and using what the metal gives."""
-    parts = []; use = {"copper": ("leaf", "spear", "hammer"), "bronze": ("leaf", "sickle", "hammer")}[metal]; light = light_of(room); wide, high = 206, 53
+    parts = []; use = {"copper": ("leaf", "spear", "hammer"), "bronze": ("leaf", "sickle", "hammer"), "steel": ("broad", "hammer", "spear")}[metal]; light = light_of(room); wide, high = 206, 53
     for r, (wears, (title, says)) in enumerate(zip(G.SETS[metal], SAID[metal])):
         x0, y0 = (20, 26, 23)[r], (52, 60, 56)[r]; im = room[y0:y0 + high, x0:x0 + wide].astype(np.float32).copy(); l = light[y0:y0 + high, x0:x0 + wide]; weapon = A.arm(use[r], metal)
         them = ((18, "front", "Stand", None, None), (46, "side", dict(step=0.12, beat=0.12), None, None), (74, "west", dict(step=0.6, beat=0.6), None, None), (102, "back", "Stand", None, None), (146, "front", "Blow2", weapon, 2), (180, "side", "Blow4", weapon, 4)); shine = GLOWS.get(wears[0], {})
