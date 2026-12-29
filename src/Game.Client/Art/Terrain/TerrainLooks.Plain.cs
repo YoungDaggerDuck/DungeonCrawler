@@ -56,6 +56,12 @@ public static partial class TerrainLooks
         "#5c5f69", "#464954", "#333540",
         Things(new Pal { { 'a', Rgba.Hex("#8a7c80") }, { 'b', Rgba.Hex("#66595f") }, { 'c', Rgba.Hex("#4a4048") }, { 'd', Rgba.Hex("#565d6b") } }, ["ab..", "bc.a", ".d.b"], ["a..ab", "b..bc"], [".ab", "abc", ".d."]));
 
+    // The bank of a still pool: pale mud the water has laid in long curves, darker where it is wet, a pebble in it here and there.
+    static GroundLook Mud() => Plain(PlainHand.Sands, 0x91A0,
+        Tones("#87796c", "#948677", "#a09282", "#ac9e8d", "#bbad9b"), Tones("#786b61", "#85776b", "#918375", "#9d8f80", "#ab9d8d"), Tones("#928474", "#9f9180", "#ab9d8b", "#b7a996", "#c5b8a5"),
+        "#7a6d64", "#6a5e5c", "#4f4549",
+        Things(new Pal { { 'a', Rgba.Hex("#d2c7b6") }, { 'b', Rgba.Hex("#b0a290") }, { 'c', Rgba.Hex("#7a6d64") }, { 'd', Rgba.Hex("#6a5e5c") } }, ["ab..", "bc.a", ".d.b"], [".ab", "bbc", ".dd"], ["a..ab", "c..bc"]), bits: Tones("#c8bba7"));
+
     static Decal[] Things(Pal tones, params string[][] drawn) => [.. drawn.Select((rows, i) => new Decal($"thing-{i}", rows, tones))];
 
     /// <summary>Makes every sheet a ground is painted from (PlainLook, and the sands' dunes make their own as they are first seen): asked on a thread of its own as the window opens, so that no frame of play waits for one.</summary>
