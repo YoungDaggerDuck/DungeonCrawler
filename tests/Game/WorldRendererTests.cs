@@ -418,7 +418,7 @@ public static class WorldRendererTests
         World world = Grove(Tiles.LeafTree);
         var view = new View(12 * TS, 10 * TS, 1, 0, 0);
         using var sees = new WorldRenderer(world, renderer, art);
-        Mover[] behind = [ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, WorldRenderer.PlayerOrder)];
+        Mover[] behind = [ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, 0)];
         using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
         for (int i = 0; i < 240; i++)
         {
@@ -449,7 +449,7 @@ public static class WorldRendererTests
             var view = new View(12 * TS, 10 * TS, 1, 0, 0);
             using var sees = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0 };
             using var whole = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0, SeesThrough = false };
-            Mover behind = ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, 1);
+            Mover behind = ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, 0); // (the player themselves: what they hold is a mover of its own, 1)
             PixelCanvas alone = Render(renderer, whole, view), hidden = Render(renderer, whole, view, [behind]), through = Render(renderer, sees, view, [behind]);
             Check.Equal(1, sees.SeenThrough, $"A {Tiles.Of(tree).Name} with the player behind it is seen through.");
             // Where the figure would lie with no tree: its pixels drawn on bare grass.
@@ -485,9 +485,9 @@ public static class WorldRendererTests
             Render(renderer, sees, view, [critter]);
             Check.Equal(0, sees.SeenThrough, "Nothing is seen through for a critter.");
             // Nor the player beside the tree, or in front of it.
-            Render(renderer, sees, view, [ArtTests.Figure(art, Heading.South, 10.5 * TS, 5 * TS + 6, 1)]);
+            Render(renderer, sees, view, [ArtTests.Figure(art, Heading.South, 10.5 * TS, 5 * TS + 6, 0)]);
             Check.Equal(0, sees.SeenThrough, "Nor for the player beside the tree, clear of its crown.");
-            Render(renderer, sees, view, [ArtTests.Figure(art, Heading.North, 5.5 * TS, 7 * TS + 6, 1)]);
+            Render(renderer, sees, view, [ArtTests.Figure(art, Heading.North, 5.5 * TS, 7 * TS + 6, 0)]);
             Check.Equal(0, sees.SeenThrough, "Nor for the player in front of it.");
         }
         // It fades as they go in behind it, and is never clearer than it is to be.

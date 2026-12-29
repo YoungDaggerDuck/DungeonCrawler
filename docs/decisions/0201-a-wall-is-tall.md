@@ -1,6 +1,6 @@
 # 0201: A wall is tall: what is past its edge is in it
 
-Date: 29 December 2026. Status: built, shown to the owner (`93-mining-sideways-only-the-tip-goes-in.mp4`), his word to come. Amends 0113, 0116, 0193 and 0198 for whoever stands beside a wall.
+Date: 29 December 2026. Status: accepted (the owner, of the film: "Looks great! Let's run with this!"). Amends 0113, 0116, 0193 and 0198 for whoever stands beside a wall.
 
 ## Context
 
