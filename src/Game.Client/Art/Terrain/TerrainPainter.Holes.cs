@@ -9,8 +9,8 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainPainter
 {
-    // How far down the far side is seen, how wide a side is, in pixels, and how many steps it takes to the dark.
-    const int HoleDeep = 15, HoleSide = 4, HoleSteps = 6;
+    // How far down the far side is seen, how wide a side is, in pixels, and how many steps it takes to the dark. (Not the whole of a tile: a hole one tile deep shows some dark under it too, or it looks like a log lying there.)
+    const int HoleDeep = 11, HoleSide = 4, HoleSteps = 6;
 
     static uint HoleColour(in Around a, int tx, int ty, int lx, int ly, ushort north, bool wallNorth, int bulge, int wx, int wy)
     {
