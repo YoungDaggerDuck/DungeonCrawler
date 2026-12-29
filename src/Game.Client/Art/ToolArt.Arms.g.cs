@@ -226,7 +226,7 @@ public static partial class ToolArt
     ];
 
     // Of bronze, what a hand holds bound in red, as the cloth is under the armour.
-    static Pal BronzeArmTones() => new() { { 'd', "#4d3024" }, { 'm', "#87592a" }, { 'l', "#c6963f" }, { 'w', "#f7e39c" }, { 'p', "#3a1230" }, { 'r', "#7c1e38" }, { 'o', "#b02c3c" }, { 'y', "#f0664c" }, { 's', "#efe6d2" } };
+    static Pal BronzeArmTones() => new() { { 'd', "#4d3024" }, { 'm', "#87592a" }, { 'l', "#c6963f" }, { 'w', "#f7e39c" }, { 'p', "#5c1c38" }, { 'r', "#862238" }, { 'o', "#b83040" }, { 'y', "#f0664c" }, { 's', "#efe6d2" } };
 
     // A spear as it is thrust, from its side, pointing to the right.
     static readonly string[] SpearOutRows =

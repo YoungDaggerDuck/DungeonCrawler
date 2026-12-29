@@ -21,7 +21,7 @@ from explorer import CUT, KEEP, Frame, folds, ramp, rings  # noqa: E402
 
 SIDES = (-1, 1)
 SOFT = S.seen
-E.DRESS.update(steel=ramp("1a243c 2c3f60 48668c 7192b6 a0c0da d2e6f2 ffffff"), iron=ramp("22222e 3a3b4a 565969 777b8c 9b9fae c2c6d0 eceef2"), teal=ramp("12303c 1c4a54 286a6c 3a8f88 5cb4a2 94d8c0 d4f6e4"), wine=ramp("2c1230 4a1c40 702a50 983c5c c05a6c e08a88 f8c4b4"), pine=ramp("16282a 22403a 34604c 508464 78ab82 aed0a4 e2f0cc"), azure=ramp("1a2250 263a80 3658b0 5480d8 82acf0 b8d6fc eaf6ff"), under=ramp("1e1a2a 2c2638 3e3448 54465a 6e5c6c 8c7884 b4a0a4"), slit=ramp("1c1a2a 24233a 2e2e48 3a3a58 484868 58587a 6c6c8c"))
+E.DRESS.update(steel=ramp("1a243c 2c3f60 48668c 7192b6 a0c0da d2e6f2 ffffff"), iron=ramp("22222e 3a3b4a 565969 777b8c 9b9fae c2c6d0 eceef2"), teal=ramp("12303c 1c4a54 286a6c 3a8f88 5cb4a2 94d8c0 d4f6e4"), wine=ramp("2c1230 4a1c40 702a50 983c5c c05a6c e08a88 f8c4b4"), pine=ramp("16282a 22403a 34604c 508464 78ab82 aed0a4 e2f0cc"), azure=ramp("202c62 2a4088 3658b0 5480d8 82acf0 b8d6fc eaf6ff"), under=ramp("2a2638 342e44 42384e 54465a 6e5c6c 8c7884 b4a0a4"), slit=ramp("1c1a2a 24233a 2e2e48 3a3a58 484868 58587a 6c6c8c"))
 
 
 def hard(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None, unseen=(), whole=None):

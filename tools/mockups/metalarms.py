@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import Sheet, hexc, ramp  # noqa: E402
 from look_tools import SHAPES, tool  # noqa: E402
 
-METALS = dict(copper="#7a2f38 #b4512f #ec8d4c #ffe0a8 #1d3550 #2b7180 #4fb4a4 #b6f0cc", bronze="#4d3024 #87592a #c6963f #f7e39c #3a1230 #7c1e38 #b02c3c #f0664c", iron="#2a2a36 #565969 #9b9fae #eceef2 #2c1a26 #5f3c36 #8c5a40 #d9aa72", steel="#223050 #4c6c94 #94b6d4 #f4fbff #1a2250 #3658b0 #5480d8 #b8d6fc")          # what a hand holds is of the cloth under the armour of the same metal (plate.py)
+METALS = dict(copper="#7a2f38 #b4512f #ec8d4c #ffe0a8 #1d3550 #2b7180 #4fb4a4 #b6f0cc", bronze="#4d3024 #87592a #c6963f #f7e39c #5c1c38 #862238 #b83040 #f0664c", iron="#2a2a36 #565969 #9b9fae #eceef2 #4a2c2e #6a4438 #946044 #d9aa72", steel="#223050 #4c6c94 #94b6d4 #f4fbff #26346e #3658b0 #5480d8 #b8d6fc")          # what a hand holds is of the cloth under the armour of the same metal (plate.py)
 
 ARMS = {
     # a leaf of a blade, broadest past its middle
