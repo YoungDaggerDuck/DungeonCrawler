@@ -6,8 +6,10 @@
 // more recipes than rows shown, the wheel over the window scrolls them, and the focus scrolls to what it is on
 // (Layout.RecipeTop).
 //
-// What can be made, and whether a station is near, is asked of the session each frame (Game.Sim's Crafting):
-// nothing about it is kept here but which recipe is chosen, and the layout keeps how far the rows are scrolled.
+// It lists what can be made where the player stands (decision 0205): by hand, and at every station near; opened by E at a
+// station, what is made at that one alone, for as long as it is near. What can be made, and which stations are near, is
+// asked of the session each frame (Game.Sim's Crafting): nothing about it is kept here but which recipe is chosen and what
+// the list was last made for, and the layout keeps the list and how far its rows are scrolled.
 using Engine.Input;
 using Game.Content;
 using Game.Sim;
@@ -39,28 +41,54 @@ public sealed partial class Interface
             return Taken.None;
         }
         bool interact = input.Pressed(Keys.E) || ((open & Open.Bag) == 0 && input.Pressed(Buttons.A));
-        if (interact && (open & Open.Bag) == 0 && player.Alive && StationAimedAt(player))
+        if (interact && (open & Open.Bag) == 0 && player.Alive && StationAimedAt(player) is { } station)
         {
-            OpenCrafting();
+            OpenCrafting(Game.Sim.Crafting.StationsWith(station));
             return Taken.Interact;
         }
         return Taken.None;
     }
 
-    // True if the tile the player aims at, within reach, holds a station some recipe is made at.
-    bool StationAimedAt(Player player)
+    // The station some recipe is made at that the tile the player aims at, within reach, holds; nothing if none.
+    string? StationAimedAt(Player player)
     {
-        if (player.Target is not { } tile || session == null) return false;
-        return Game.Sim.Crafting.StationOf(session.World.GetTile(TileLayer.Object, tile.X, tile.Y)) != null;
+        if (player.Target is not { } tile || session == null) return null;
+        return Game.Sim.Crafting.StationOf(session.World.GetTile(TileLayer.Object, tile.X, tile.Y));
     }
 
-    void OpenCrafting()
+    // Opens the window, for these stations alone (a bit each, Crafting.StationsNear), or for all that are near and what is made by hand.
+    void OpenCrafting(uint stations = 0)
     {
         LeaveChest();
         Sound(UiSounds.Open);
         open |= Open.Bag | Open.Crafting;
+        (onlyAt, listedFor) = (stations, null);
         Relayout();
+        ListRecipes();
         Focus = Spot.Recipe(ChosenRecipe);
+        Layout.ShowRecipe(ChosenRecipe);
+    }
+
+    // The stations the window was opened at, if at one; and what its list was last made for: which stations it is of, and whether it has what is made by hand.
+    uint onlyAt;
+    (uint Stations, bool ByHand)? listedFor;
+    readonly int[] list = new int[Recipes.Count];
+
+    // Lists what can be made where the player stands, if that is other than it was: asked each frame while the window is open. What was chosen stays chosen while it is listed.
+    void ListRecipes()
+    {
+        if (session == null) return;
+        uint near = session.Crafting.StationsNear();
+        if ((near & onlyAt) == 0) onlyAt = 0;
+        (uint, bool) wanted = onlyAt != 0 ? (near & onlyAt, false) : (near, true);
+        if (listedFor == wanted) return;
+        listedFor = wanted;
+        int count = 0;
+        foreach (RecipeKind recipe in Recipes.All)
+            if (recipe.ByHand ? wanted.Item2 : (Game.Sim.Crafting.StationOf(recipe) & wanted.Item1) != 0) list[count++] = recipe.Id;
+        Layout.List(list.AsSpan(0, count));
+        if (!Layout.RecipeListed(ChosenRecipe)) ChosenRecipe = list[0];
+        if (Focus.Kind == SpotKind.Recipe && !Layout.RecipeListed(Focus.Index)) Focus = Spot.Recipe(ChosenRecipe);
         Layout.ShowRecipe(ChosenRecipe);
     }
 
@@ -109,7 +137,8 @@ public sealed partial class Interface
     Layout Made(int width, int height)
     {
         Layout made = Layout.For(width, height, SizeSetting, Crafting, Wide, MoreHearts);
-        (made.RecipeTop, made.PromisesShown, made.FriendShown) = (Layout.RecipeTop, Layout.PromisesShown, Layout.FriendShown);
+        if (made.Listed.Length != Layout.Listed.Length || !made.Listed.SequenceEqual(Layout.Listed)) made.List(Layout.Listed);
+        (made.RecipeTop, made.PromisesShown, made.FriendShown, made.HeartsShown) = (Layout.RecipeTop, Layout.PromisesShown, Layout.FriendShown, Layout.HeartsShown);
         return made;
     }
 }

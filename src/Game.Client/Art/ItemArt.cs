@@ -79,6 +79,8 @@ public static partial class ItemArt
         Items.KoiPearl => KoiPearl(),
         Items.CherryHeart => CherryHeart(),
         // (Its numbers are counted on from the pots', so they are no constants.)
+        _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
+        _ when OfJewels(item) is { } jewel => jewel,
         _ when Shore(item) is { } shore => shore,
         _ when item == Items.BasaltColumn => ColumnsIcon(),
         _ when item == Items.SpringStone => SpringIcon(),
@@ -86,7 +88,6 @@ public static partial class ItemArt
         _ when item == Items.Moonheart => HeartIcon(BorderDrawings.Cold),
         _ when OfLayers(item) is { } layers => layers,
         _ when OfHollows(item) is { } hollows => hollows,
-        _ when OfOres(item) is { } metal => metal,
         // Armour of plain metal (decision 0196; ItemArt.Metal.g.cs).
         _ when item == Items.CopperHelmet => CopperHelmet(),
         _ when item == Items.CopperBreastplate => CopperBreastplate(),
@@ -94,6 +95,12 @@ public static partial class ItemArt
         _ when item == Items.BronzeHelmet => BronzeHelmet(),
         _ when item == Items.BronzeBreastplate => BronzeBreastplate(),
         _ when item == Items.BronzeLeggings => BronzeLeggings(),
+        _ when item == Items.IronHelmet => IronHelmet(),
+        _ when item == Items.IronBreastplate => IronBreastplate(),
+        _ when item == Items.IronLeggings => IronLeggings(),
+        _ when item == Items.SteelHelmet => SteelHelmet(),
+        _ when item == Items.SteelBreastplate => SteelBreastplate(),
+        _ when item == Items.SteelLeggings => SteelLeggings(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

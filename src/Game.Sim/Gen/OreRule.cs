@@ -4,5 +4,5 @@ using Game.Content;
 
 namespace Game.Gen;
 
-/// <summary>Ore in one rock: `Lumps` are the small, the middling and the great, or none.</summary>
-public sealed record OreRule(OreKind Kind, ushort Rock, ushort Vein, ushort Floor, ushort[] Lumps, int VeinSalt, int LumpSalt);
+/// <summary>Ore in one rock: `Veins` are that rock with it in it, one for each kind there is of it; `Lumps` are the small, the middling and the great, or none.</summary>
+public sealed record OreRule(OreKind Kind, ushort Rock, ushort[] Veins, ushort Floor, ushort[] Lumps, int VeinSalt, int LumpSalt);

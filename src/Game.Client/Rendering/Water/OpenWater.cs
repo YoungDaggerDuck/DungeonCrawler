@@ -188,7 +188,7 @@ public sealed partial class OpenWater
                 Fathom();
                 UnderRock(false);
             }
-            if (look.Banks.Length > 0) Bank();
+            if (look.Brink > 0) Bank();
             return;
         }
         int row = step - TilesHigh - 1;
@@ -205,28 +205,21 @@ public sealed partial class OpenWater
         StockKoi();
     }
 
-    // A brook's banks: earth for a few pixels in from its shore, light along its outer edge and dark at the water, and then the water.
+    // What is seen of a brook's own tiles that is not water, where its shore rounds off their corners: the ground beside it goes on there as it is, and right at the water it is darker, where it turns down to it.
     void Bank()
     {
         banks = new uint[Wide * High];
-        for (int i = 0; i < far.Length; i++)
-        {
-            int x = Left + i % Wide, y = Top + i / Wide;
-            if (!water[i])
+        for (int y = 1; y < High - 1; y++)
+            for (int x = 1; x < Wide - 1; x++)
             {
-                banks[i] = Beside(x, y);
-                continue;
+                int i = y * Wide + x;
+                if (water[i] || Beside(Left + x, Top + y) is not (not 0 and var ground)) continue;
+                bool brink = water[i + 1] || water[i - 1] || water[i + Wide] || water[i - Wide];
+                banks[i] = !brink ? ground : new Rgba((byte)((ground & 255) * look.Brink), (byte)(((ground >> 8) & 255) * look.Brink), (byte)(((ground >> 16) & 255) * look.Brink)).Packed;
             }
-            float broad = 4.2f + 2.4f * (float)(Field(x, y, 7, 9) - 0.5), most = far[i];
-            far[i] = Math.Max(0, most - broad);
-            if (most >= broad) continue;
-            water[i] = false;
-            double tone = 2.2 + 1.8 * (Field(x, y, 5, 3) - 0.5) + (most < 1.6f ? 1.1 : most > broad - 1.4f ? -1.5 : 0);
-            banks[i] = TerrainPainter.LandingAt(world, x, y) is var stands and not 0 ? stands : look.Banks[Math.Clamp((int)Math.Round(tone), 0, look.Banks.Length - 1)].Packed;
-        }
     }
 
-    // A corner of a tile of its own that its shore rounds off: what lies beside it there, so that the bank is all there is of an edge.
+    // A corner of a tile of its own that its shore rounds off: what lies beside it there, so that it goes on up to the water.
     uint Beside(int x, int y)
     {
         int tx = Engine.Num.FloorDiv(x, TS), ty = Engine.Num.FloorDiv(y, TS);
@@ -248,14 +241,14 @@ public sealed partial class OpenWater
         Chamfer(far);
     }
 
-    // The lagoon goes on under a rock whose foot is in it: how far out it is there is told by its sand alone (decision 0176).
+    // The lagoon goes on under a rock whose foot is in it: how far out it is there is told by its sand alone (decision 0176). So does the brook where it comes out of the rock and where it goes into it (decision 0203).
     void UnderRock(bool wet)
     {
-        if (Kind != Tiles.LagoonWater) return;
-        for (int ty = TileY; ty < TileY + TilesHigh - 1; ty++)
+        if (Kind is not (Tiles.LagoonWater or Tiles.BrookWater)) return;
+        for (int ty = TileY; ty < TileY + TilesHigh; ty++)
             for (int tx = TileX; tx < TileX + TilesWide; tx++)
             {
-                if (!world.IsWall(tx, ty) || world.IsWall(tx, ty + 1) || world.GetTile(TileLayer.Ground, tx, ty + 1) != Kind) continue;
+                if (!world.IsWall(tx, ty) || !(Open(tx, ty + 1) || (Kind == Tiles.BrookWater && Open(tx, ty - 1)))) continue;
                 for (int y = (ty - TileY) * TS; y < (ty - TileY + 1) * TS; y++)
                     for (int i = y * Wide + (tx - TileX) * TS; i < y * Wide + (tx - TileX + 1) * TS; i++)
                     {
@@ -263,6 +256,7 @@ public sealed partial class OpenWater
                         if (!wet) far[i] = 0;
                     }
             }
+        bool Open(int tx, int ty) => !world.IsWall(tx, ty) && world.GetTile(TileLayer.Ground, tx, ty) == Kind;
     }
 
     void Chamfer(float[] far)

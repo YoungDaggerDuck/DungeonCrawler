@@ -198,9 +198,11 @@ by one of a few hands: a mass that has broken (`.Mass.cs`), stones among each ot
 which and in what tones. The painter then writes two pictures: the colour of the stuff alone, and beside it the `Relief`, a
 word a pixel: which way it faces, how much light comes to it. A top is painted in the language of its front, is the lighter
 of the two, and goes down in five steps to black (`.Tops.cs`). Where rock stands in the ground is `.Foot.cs`. What lies on it
-(moss, ash, turf) is a cover over both (`.Cover.cs`), and ore lies in hollows of it (`.Ore.cs`).
-A new rock is a look with one of these hands, tones of its own, darker than its own ground, and a line in `ApprovedWallTests`.
-Shown by: `tests/Game/ReliefTests.cs`, `WallCasesTests.cs`, `OreLookTests.cs`, decisions 0187, 0188 and 0190.
+(moss, ash, turf) is a cover over both (`.Cover.cs`), and ore lies in hollows of it (`.Ore.cs`). What is a thing of its own in a rock, with the piece of rock broken
+out round it, is a picture laid over the finished front, carved from solids by a mock-up script and written out (`.Carved.cs`, `OreLook.Carved`): coal, iron, lodestone, gems.
+A new rock is a look with one of these hands, tones of its own, darker than its own ground, and a line in `ApprovedWallTests`; a new ore a line of `Ores`, its walls and lumps in `Tiles.Ores.cs`, and an `OreLook`.
+A tile that is set *in* a rock, as a spring is, says in its state which, and the painter reads it as that rock (`Tiles.SpringIn`, `RockOf(wall, state)`).
+Shown by: `tests/Game/ReliefTests.cs`, `WallCasesTests.cs`, `OreLookTests.cs`, decisions 0187, 0188, 0190, 0203 and 0206.
 
 ### Nothing has an outline
 
@@ -500,13 +502,15 @@ Shown by: `src/Game.Sim/Sim/Order.cs`, `Orders.cs`, `Bag.Moves.cs`, `tests/Game/
 A recipe is a line in a table (`Recipes`), naming what it makes, what it needs and where, by string. Making
 it is an order like a move in the bag (`Order.Craft`), carried out by the session's `Crafting` at the next
 tick and shown by the preview. Whether a station is near is worked out from the tiles when asked; nothing of
-it is kept. A test plays the whole loop through the window's frame, from a new game to a pickaxe made by
-clicking.
-Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/Interface.Crafting.cs`, `tests/Game/CraftingTests.cs`, `FirstCraftTests.cs`.
+it is kept. The window lists what can be made where one stands, by hand and at every station near, or at the one it was
+opened at: the interface asks which are near each frame and tells the layout when that changes (`Layout.List`), so no recipe
+needs a thought about where it is shown. A station may be of use beside another alone (`TileKind.Beside`: a bellows and its
+furnace). A test plays the whole loop through the window's frame, from a new game to a pickaxe made by clicking.
+Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/Interface.Crafting.cs`, `tests/Game/CraftingTests.cs`, `SmithyTests.cs`, `CraftingWindowTests.cs`, `FirstCraftTests.cs`, decisions 0036, 0203 and 0205.
 
 ### What is given is a moment, and what is worn is numbers and a picture
 
-Whoever gives something says only what and from where (`Giving.Give`); that it is held up, put on, put away or taken in is one path for everything. What an item does while it is worn is numbers on its line, summed by the bag each tick, so nothing asks which hat it is. The figure is put together from parts, and what is worn is a part.
+Whoever gives something says only what and from where (`Giving.Give`); that it is held up, put on, put away or taken in is one path for everything. What an item does while it is worn is numbers on its line, summed by the bag each tick, so nothing asks which hat it is; a ring is a line of one number by its gem and its metal, asked for where that number counts (`GemRings`, `Bag.FromRings`). The figure is put together from parts, and what is worn is a part.
 Shown by: `src/Game.Sim/Sim/Giving.cs`, `src/Game.Sim/Content/Items.cs`, `WornSets.cs`, `src/Game.Client/Art/FigureParts.cs`, `FigureLook.cs`, `src/Game.Client/Ui/GiftCards.cs`, `tests/Game/WornTests.cs`, decision 0138.
 
 ### A thing cut into parts is lit at its corners
@@ -592,7 +596,8 @@ A mass of harder rock is a pass of its own that comes before all others (`Gen/Ma
 
 A hollow is a structure like any other (`Structures.Masses.cs`), whose site says which rock it lies in (`StructureSite.InMass`). It is laid with its mass, not by a plot, and shaped by its layer before anything is laid in it (`MassHollow`, `Room`, `Masses.Shut`). So a new room is a line: its breadth, its letters, what is strewn over it.
 
-Rock round a place that is not the land's own is a line on the structure (`Girdle`, `Gen/Girdles.cs`): sandstone round an oasis.
+Rock round a place that is not the land's own is a line on the structure or on the kind of valley (`Girdle`, `Gen/Girdles.cs`): sandstone round an oasis, rock under grass round a meadow and along a green valley. The line says too what is under that rock and
+what lies on what is open among it (ground open to the sky, so that the day reaches it: decision 0202).
 
 A rock's look is a hand and rows of tones (`RockSheet`, `PlainLook`), told from its place in the world and running on over its edges, so it can be dug and set down by the block. Sand that lies on its own rock says so (`GroundLook.Over`), and the two lie in each other by whole plates (`TerrainPainter.Blown.cs`). Stone that is polished is a set of grounds, and what is seen in it is drawn between the ground and the walls (`WorldRenderer.Polish.cs`).
 

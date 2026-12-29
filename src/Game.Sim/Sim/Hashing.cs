@@ -88,6 +88,8 @@ public static class Hashing
         if (p.HeldSpent) h = Mix(h, 0x59E47);
         if (p.Hearts != 0) h = Mix(h, 0x4EA27UL + (ulong)(uint)p.Hearts);
         if (p.Mending != 0) h = Mix(h, p.Mending);
+        if (p.RingMending != 0) h = Mix(h, -2 - p.RingMending);
+        if (p.Home is { } home) h = Mix(Mix(h, home.X), home.Y);
         if (p.Fed != 0) h = Mix(h, -1 - p.Fed);
         if (p.Quick != 0) h = Mix(h, -9000 - p.Quick);
         if (p.Sore != 0) h = Mix(h, p.Sore);

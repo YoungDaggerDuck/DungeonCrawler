@@ -58,6 +58,7 @@ public static class BagView
         Wear.Body => InterfacePicture.ShapeBody,
         Wear.Legs => InterfacePicture.ShapeLegs,
         Wear.Trinket => InterfacePicture.ShapeTrinket,
+        Wear.Ring => InterfacePicture.ShapeRing,
         _ => InterfacePicture.ShapeEnchantment,
     };
 

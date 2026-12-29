@@ -149,15 +149,16 @@ public static class ArmsTests
     public static void EachMetalIsStrongerThanTheOneBefore()
     {
         foreach (string kind in new[] { "sword", "dagger", "spear", "hammer", "axe" })
-            Check.That(Blows.Named("bronze-" + kind)!.Harm > Blows.Named("copper-" + kind)!.Harm, $"A {kind} of bronze does more than one of copper.");
+            foreach ((string worse, string better) in new[] { ("copper", "bronze"), ("bronze", "iron"), ("iron", "steel") })
+                Check.That(Blows.Named($"{better}-{kind}")!.Harm > Blows.Named($"{worse}-{kind}")!.Harm, $"A {kind} of {better} does more than one of {worse}.");
         Check.That(Blows.Named("copper-sword")!.Harm > Blows.Named("stone-sword")!.Harm, "And a sword of copper more than one of stone.");
-        Check.That(Shots.Named("bronze-arrow")!.Harm > Shots.Named("copper-arrow")!.Harm && Shots.Named("copper-arrow")!.Harm > Shots.Named("arrow")!.Harm, "The same for bows.");
+        Check.That(Shots.Named("steel-arrow")!.Harm > Shots.Named("iron-arrow")!.Harm && Shots.Named("iron-arrow")!.Harm > Shots.Named("bronze-arrow")!.Harm && Shots.Named("bronze-arrow")!.Harm > Shots.Named("copper-arrow")!.Harm && Shots.Named("copper-arrow")!.Harm > Shots.Named("arrow")!.Harm, "The same for bows.");
     }
 
     [Test]
     public static void EachIsDrawnInEveryWayItIsHeld()
     {
-        for (int k = 0; k < 2 * Items.ArmKinds; k++)
+        for (int k = 0; k < Items.Metals * Items.ArmKinds; k++)
         {
             ushort item = (ushort)(Items.FirstArm + k);
             string name = Items.Of(item).Name;

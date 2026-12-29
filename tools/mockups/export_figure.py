@@ -27,7 +27,7 @@ import sculpt as S  # noqa: E402
 
 L.S.SHELF = S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
 
-plate.into_the_game({m: plate.CHOSEN[m] for m in ("copper", "bronze")})
+plate.into_the_game({m: plate.CHOSEN[m] for m in plate.METALS})
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam": S.WHITE}; CODED = {n: np.array([[i, t, 0] for t in range(7)], float) for i, n in enumerate(STUFF)}
 HANDS = ("mitts", "skin", "gloves", *(m + "hand" for m in plate.METALS)); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "slit", "_mug", "_foam")                    # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines

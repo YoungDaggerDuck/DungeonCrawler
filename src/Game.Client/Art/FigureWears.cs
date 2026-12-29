@@ -24,6 +24,8 @@ public static class FigureWears
         // Armour of plain metal (decision 0196): the cloth at its neck goes with it, and neither scarf nor pack is worn over it.
         new(Items.CopperHelmet, hat: "copper"), new(Items.CopperBreastplate, body: "copper", neck: "copper", packs: false), new(Items.CopperLeggings, legs: "copper", feet: "copper"),
         new(Items.BronzeHelmet, hat: "bronze"), new(Items.BronzeBreastplate, body: "bronze", neck: "bronze", packs: false), new(Items.BronzeLeggings, legs: "bronze", feet: "bronze"),
+        new(Items.IronHelmet, hat: "iron"), new(Items.IronBreastplate, body: "iron", neck: "iron", packs: false), new(Items.IronLeggings, legs: "iron", feet: "iron"),
+        new(Items.SteelHelmet, hat: "steel"), new(Items.SteelBreastplate, body: "steel", neck: "steel", packs: false), new(Items.SteelLeggings, legs: "steel", feet: "steel"),
     ];
 
     // By the item's number, for the scene asks every frame.

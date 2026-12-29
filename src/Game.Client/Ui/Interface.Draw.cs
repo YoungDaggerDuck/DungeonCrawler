@@ -34,6 +34,7 @@ public sealed partial class Interface
         Bag bag = ShownBag();
         Player player = session.Player;
         bool bagOpen = (Open & Open.Bag) != 0;
+        art.Needle = Homeward(session);
 
         // Asleep at the tavern: the light goes, and comes back of a morning.
         if (session.Tavern.State is { You.SleepsFor: >= 0 } inn) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(inn.You.SleepsFor))));
@@ -94,6 +95,9 @@ public sealed partial class Interface
         if (bagOpen && !Paused && bag.Lifted.IsEmpty)
         {
             if (named.Kind == SpotKind.Slot && !bag[named.Index].IsEmpty) Tell(painter, lettering, layout, Game.Content.Items.Of(bag[named.Index].Item).Title, Game.Content.Items.Of(bag[named.Index].Item).Says, layout.Slots[named.Index], mouse);
+            // What a recipe makes, where there is something to say of it: its name alone stands under the recipes already.
+            else if (named.Kind == SpotKind.Recipe && layout.RecipeShown(named.Index) && Game.Content.Items.Named(Game.Content.Recipes.Of(named.Index).Makes) is { Says.Length: > 0 } makes)
+                Tell(painter, lettering, layout, makes.Title, makes.Says, layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.ChestButton) Tell(painter, lettering, layout, ChestView.Of((ChestButton)named.Index).Name, ChestView.Of((ChestButton)named.Index).Says, layout.RectOf(named), mouse);
         }
         if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot)
@@ -150,5 +154,14 @@ public sealed partial class Interface
         int S = view.S;
         int rise = session.World.IsWall(place.X, place.Y) ? Look.TopRise * S : 0;
         return new Rect(view.TileX(place.X), view.TileY(place.Y) - rise, World.TS * S, World.TS * S).Inflate(2 * S);
+    }
+
+    // Which of sixteen ways home lies from the player, as a compass shows it; within two steps of it the needle goes round.
+    static int Homeward(GameSession session)
+    {
+        (double x, double y) = session.Player.Home;
+        double dx = x - session.Player.Body.X, dy = y - session.Player.Body.Y;
+        if (dx * dx + dy * dy < 4 * World.TS * World.TS) return (int)(session.Clock * 5) & 15;
+        return ((int)Math.Round(Math.Atan2(dx, -dy) / Math.Tau * 16) + 16) & 15;
     }
 }

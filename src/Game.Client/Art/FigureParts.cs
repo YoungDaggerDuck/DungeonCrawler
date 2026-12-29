@@ -156,7 +156,11 @@ public sealed class FigureParts
             if (family != LegsOnes && seen[i] <= stuffs * Tones && !bare[(seen[i] - 1) / Tones]) field.Light[i] = (byte)(1 + (seen[i] - 1) % Tones);
         }
         field.Deep = true;
-        if (which[At(heading, pose) * kinds + from[(int)FigureLayer.Face] + Of(FigureLayer.Face, look)] is var face and not None) (field.AnchorX, field.AnchorY) = (pieces[face].Left, pieces[face].Top - up);
+        // What lies on somebody goes along with their face; under a helmet that is shut, with that.
+        int here = At(heading, pose) * kinds;
+        ushort head = which[here + from[(int)FigureLayer.Face] + Of(FigureLayer.Face, look)];
+        if (head == None && look.Hat != FigureLook.None) head = which[here + from[(int)FigureLayer.Hat] + look.Hat];
+        if (head != None) (field.AnchorX, field.AnchorY) = (pieces[head].Left, pieces[head].Top - up);
     }
 
     int At(Heading heading, FigurePose pose) => heading switch { Heading.South => 0, Heading.East => 1, Heading.West => 2, _ => 3 } * poses + (int)pose;

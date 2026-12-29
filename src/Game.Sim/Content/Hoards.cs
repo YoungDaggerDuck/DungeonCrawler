@@ -32,7 +32,7 @@ public static class Hoards
             ],
         },
         // A round stone out of deeprock (decision 0182): a gem of one colour or another, and now and then nothing but a few splinters of crystal.
-        new() { Name = "round-stone", Some = [new(1, new("rose-gem", 1, 2, 4), new("violet-gem", 1, 2, 4), new("aqua-gem", 1, 2, 4), new("gold-gem", 1, 2, 3), new("rose-crystal", 1, 3, 1), new("violet-crystal", 1, 3, 1), new("aqua-crystal", 1, 3, 1))] },
+        new() { Name = "round-stone", Some = [new(1, new("ruby", 1, 2, 4), new("amethyst", 1, 2, 4), new("aquamarine", 1, 2, 4), new("topaz", 1, 2, 3), new("rose-crystal", 1, 3, 1), new("violet-crystal", 1, 3, 1), new("aqua-crystal", 1, 3, 1))] },
         // What somebody left behind at an oasis (decision 0129).
         new() { Name = "camp-chest", Sure = [new("torch", 6), new("mushroom", 3), new("bloom", 4), new("coin", 3, 8)] },
         new() { Name = "driftwood", Sure = [new("driftwood", 3, 5)] },

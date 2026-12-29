@@ -7,7 +7,7 @@ public static partial class Structures
 {
     static StructureKind Forest() => new()
     {
-        Name = "forest", Title = "Forest path", Form = StructureForm.Stamp, Turns = false,
+        Name = "forest", Title = "Forest path", Form = StructureForm.Stamp, Turns = false, Girdle = new("turf-earth-wall", 1.6, 3.0) { Under = "sky-earth", Floor = "sky-grass", Fringe = "grass" },
         Sites = [new() { Biome = "mossdeep", InWorld = 2 }],
         Rows = ForestPlan.Rows, Things = ForestPlan.Things, Floor = "forest-path",
         Legend =
@@ -16,6 +16,8 @@ public static partial class Structures
             new() { Letter = '*', Ground = "sky-dark-grass" },
             new() { Letter = 'w', Ground = "brook-water" },
             new() { Letter = 'y', Ground = "stepping-stone" },
+            // The brook comes out of the rock (decision 0206): springs in the earth under the grass.
+            new() { Letter = 'Y', Ground = "sky-earth", Wall = "spring-wall", State = 1 },
 
             new() { Letter = 'a', Object = "deep-tree" },
             new() { Letter = 'B', Object = "birch" },
@@ -25,6 +27,7 @@ public static partial class Structures
             new() { Letter = '5', Object = "log-short-west" },
             new() { Letter = '4', Object = "log-short-east" },
             new() { Letter = 'K', Object = "boulder" },
+            new() { Letter = 'H', Object = "black-boulder" },
 
             new() { Letter = 'c', Object = "fern" }, // (it was a bush; no bush stands anywhere for now, decision 0194)
             new() { Letter = 'F', Object = "fern" },

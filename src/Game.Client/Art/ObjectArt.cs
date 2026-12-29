@@ -281,6 +281,7 @@ public static partial class ObjectArt
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
+        : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
         : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East
         : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;

@@ -28,7 +28,7 @@ public static class TenWorldsTests
         var ponds = new List<PixelCanvas>();
         var meadows = new List<PixelCanvas>();
         var shapes = new HashSet<string>();
-        int allDetails = 0;
+        int allPlain = 0, allDetails = 0;
         for (int seed = 1; ponds.Count < Worlds; seed++)
         {
             var plan = new Plan(seed);
@@ -70,7 +70,7 @@ public static class TenWorldsTests
             Repo.SaveShot($"worlds/seed-{seed:00}-pond.png", Pixels.Enlarged(pond, 3));
             meadows.Add(meadow);
             ponds.Add(pond);
-            // The grass's rare details (decision 0096): on tiles of grass with grass all round, about the owner's 25 a meadow (10 to 15, then doubled).
+            // The grass's rare details (decision 0096): on tiles of grass with grass all round. The owner chose how thickly they lie, about 25 in a meadow of some 400 such tiles (10 to 15, then doubled); since a meadow is open to its rock (decision 0202) it has twice as many of both.
             TileLook grass = TerrainLooks.Ground(Tiles.SkyGrass).Tile!;
             int details = 0, plainTiles = 0, skyGrass = 0;
             for (int y = found.Y; y < found.Y + found.Height; y++)
@@ -85,13 +85,15 @@ public static class TenWorldsTests
                     if (plain && grass.DetailAt(x, y) >= 0) details++;
                 }
             allDetails += details;
+            allPlain += plainTiles;
             Console.WriteLine($"    seed {seed}: the meadow at ({found.X}, {found.Y}), {found.Width} by {found.Height}; its pool {pool.X1 - pool.X0 + 1} by {pool.Y1 - pool.Y0 + 1}; {details} details in its grass ({plainTiles} tiles of plain grass of {skyGrass})");
         }
         Repo.SaveShot("worlds/ponds.png", Sheet(ponds, 2, 2));
         Repo.SaveShot("worlds/meadows.png", Sheet(meadows, 2, 1));
         Check.Equal(Worlds, shapes.Count, "No two of the ten worlds' ponds have the same shape.");
         Console.WriteLine($"    {allDetails / (double)Worlds:F1} details in a meadow's grass on the mean");
-        Check.That(allDetails >= Worlds * 15 && allDetails <= Worlds * 40, $"A meadow's grass holds about the owner's 25 details ({allDetails / (double)Worlds:F1} on the mean).");
+        double thick = 400.0 * allDetails / allPlain;
+        Check.That(thick is >= 15 and <= 40, $"A meadow's grass holds its details as thickly as the owner chose, about 25 to 400 plain tiles ({thick:F1}).");
     }
 
     [Test]

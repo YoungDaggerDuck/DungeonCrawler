@@ -33,7 +33,7 @@ public static partial class TerrainPainter
     // True for a tile that is water: open ground whose look is water's.
     static bool IsWater(in Around a, int tx, int ty)
     {
-        if (a.Wall(tx, ty) != Tiles.None) return a.InLagoon(tx, ty);
+        if (a.Wall(tx, ty) != Tiles.None) return a.OverWater(tx, ty);
         ushort ground = a.Ground(tx, ty);
         return ground != Tiles.None && TerrainLooks.Ground(ground).Water != null;
     }

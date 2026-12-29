@@ -58,7 +58,7 @@ public sealed partial class Scene
         ulong seen = 0;
         foreach ((int x, int y, int many) in falls)
         {
-            int look = FallLook(x, y);
+            int look = FallLook(world, x, y);
             if (art.Springs.IsPainted(many, look) || (!fallsUnpainted && art.Springs.Of(many, look) != null))
             {
                 AddFall(world, x, y, many, clock);
@@ -75,7 +75,9 @@ public sealed partial class Scene
         }
     }
 
-    static int FallLook(int tx, int ty) => Hash.Below(tx, ty, 0x5B00, SpringArt.Looks);
+    // Which of the falls one is: by its place, and by whether the open day falls on it, as it does on the brook of the forest path; the lagoon and the silver meadow have dim skies of their own.
+    static int FallLook(World world, int tx, int ty) => Hash.Below(tx, ty, 0x5B00, SpringArt.Looks)
+        + (world.GetTile(TileLayer.Ground, tx, ty + 1) is var ground && Tiles.IsSky[ground] && !Tiles.IsLagoon(ground) && ground != Tiles.SilverGrass && !Tiles.IsHall(ground) ? SpringArt.ByDay : 0);
 
     void LookForBorders(World world)
     {
@@ -104,7 +106,7 @@ public sealed partial class Scene
     {
         double x = (tx + many / 2.0) * World.TS, foot = (ty + 1) * World.TS;
         if (Math.Abs(x - PlayerX) > seenX + many * World.TS || Math.Abs(foot - PlayerY) > seenY + 3 * World.TS) return;
-        int look = FallLook(tx, ty);
+        int look = FallLook(world, tx, ty);
         if (!art.Springs.IsPainted(many, look) || art.Springs.Of(many, look) is not { } water) return;
         int frame = (int)Math.Floor(clock * SpringArt.Rate + 5 * look), k = Num.FloorMod(frame, SpringArt.Frames);
         PixelCanvas fall = water.Falls[k], foam = water.Foams[Num.FloorMod(frame + 3, SpringArt.Frames)];

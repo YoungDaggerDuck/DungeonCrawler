@@ -222,7 +222,9 @@ public static class LayoutTests
         Check.Equal(Spot.Slot(33), Navigation.Next(Spot.Slot(3), 0, -1, layout, slots), "Up from the hotbar is the bag's bottom row, in the same column.");
         Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(23), 0, -1, layout, slots), "Up again goes up a row.");
         Check.Equal(Spot.Slot(43), Navigation.Next(Spot.Slot(13), 0, -1, layout, slots), "From the bag's top row, up is the gear's row above it.");
-        Check.Equal(Spot.Slot(43), Navigation.Next(Spot.Slot(43), 0, -1, layout, slots), "From the gear, up is nowhere: it stays.");
+        Check.Equal(Spot.Slot(Bag.FirstRingSlot + 1), Navigation.Next(Spot.Slot(48), 1, 0, layout, slots), "At the end of that row is the lower of the two rings.");
+        Check.Equal(Spot.Slot(Bag.FirstRingSlot), Navigation.Next(Spot.Slot(Bag.FirstRingSlot + 1), 0, -1, layout, slots), "The other is over it (decision 0205).");
+        Check.Equal(Spot.Slot(Bag.FirstRingSlot), Navigation.Next(Spot.Slot(Bag.FirstRingSlot), 0, -1, layout, slots), "From there, up is nowhere: it stays.");
         IReadOnlyList<Spot> withSkills = layout.Focusable(Open.Bag | Open.Skills);
         Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(13), 0, -1, layout, withSkills), "With the skills shown, the bag's top row is the top.");
         Check.Equal(Spot.Slot(4), Navigation.Next(Spot.Slot(3), 1, 0, layout, slots), "Right is the next slot in the row.");

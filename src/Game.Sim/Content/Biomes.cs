@@ -135,7 +135,8 @@ public static class Biomes
         new()
         {
             Name = "grove", Title = "Petalwood", Zone = "", Song = "daylight",
-            Felt = new() { Counts = [("sky-petalfall", 1)], AtLeast = 3, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-petalfall"] },
+            // (Its first petal within reach is enough: from the rock round it one is some tiles from any, and that is the grove already, not a meadow. Decision 0202.)
+            Felt = new() { Counts = [("sky-petalfall", 1)], AtLeast = 1, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-petalfall", "sky-earth"] },
         },
         new()
         {
@@ -184,7 +185,7 @@ public static class Biomes
             Felt = new()
             {
                 Counts = [("forest-path", 1), ("brook-water", 1), ("stepping-stone", 1), ("deep-tree", 4), ("gold-tree", 4), ("waystone", 4)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8,
-                Underfoot = ["forest-path", "stepping-stone", "sky-grass", "sky-dark-grass"],
+                Underfoot = ["forest-path", "stepping-stone", "grass", "sky-grass", "sky-dark-grass", "sky-earth"],
             },
         },
         // The Blushgrove (decision 0137): all of it, from its own ground, which no other place has.

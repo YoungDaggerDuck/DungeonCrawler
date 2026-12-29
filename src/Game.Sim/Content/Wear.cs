@@ -11,9 +11,12 @@ public enum Wear
     Body,
     Legs,
 
-    /// <summary>A small thing worn for what it gives: a charm, a ring. Two may be worn.</summary>
+    /// <summary>A small thing worn for what it gives: a charm. Two may be worn.</summary>
     Trinket,
 
     /// <summary>An enchantment laid on what is worn. None exist yet.</summary>
     Enchantment,
+
+    /// <summary>A ring (decision 0205). Two may be worn.</summary>
+    Ring,
 }

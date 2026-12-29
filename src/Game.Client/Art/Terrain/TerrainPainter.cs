@@ -73,8 +73,16 @@ public static partial class TerrainPainter
         /// <summary>True if any of the tiles read is a floor of basalt columns (TerrainPainter.Columns.cs), which is told here as the ground that lies under it.</summary>
         public readonly bool HasColumns;
 
+        // Whether a spring is among them, which is told here as the rock it is set in (decision 0206).
+        readonly bool hasSprings;
+        readonly World world;
+
+        /// <summary>True for a spring with an open front: water runs down it.</summary>
+        public bool Runs(int tx, int ty) => hasSprings && world.GetTile(TileLayer.Wall, tx, ty) == Tiles.SpringWall && IsFaced(tx, ty);
+
         public Around(World world, int tx0, int ty0, int tx1, int ty1, Span<ushort> ground, Span<ushort> wall)
         {
+            this.world = world;
             x0 = tx0 - Reads;
             y0 = ty0 - Reads;
             width = tx1 - tx0 + 1 + Reads * 2;
@@ -96,7 +104,9 @@ public static partial class TerrainPainter
                         own = Basalt.Under(chunk!.States(TileLayer.Ground)[at]);
                     }
                     ground[j * width + i] = WaterUnder(own); // a landing is the water it stands in
-                    wall[j * width + i] = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
+                    ushort stands = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
+                    if (stands == Tiles.SpringWall) (stands, hasSprings) = (Tiles.RockOf(stands, chunk!.States(TileLayer.Wall)[at]), true);
+                    wall[j * width + i] = stands;
                 }
             }
         }
@@ -109,11 +119,13 @@ public static partial class TerrainPainter
 
         public bool IsWall(int tx, int ty) => wall[(ty - y0) * width + tx - x0] != Tiles.None;
 
-        /// <summary>True for a wall whose foot is in the warm lagoon (decision 0176): the water goes on under it, and has no shore there. (Of a wall two tiles south nobody asks: no shore is weighed so far.)</summary>
-        public bool InLagoon(int tx, int ty)
+        /// <summary>True for a wall whose foot is in the warm lagoon (decision 0176) or in the brook (decision 0206): the water goes on under it, and has no shore there. The brook goes in under the rock at its end too. (Of a wall two tiles off nobody asks: no shore is
+        /// told from there.)</summary>
+        public bool OverWater(int tx, int ty)
         {
-            int below = (ty + 1 - y0) * width + tx - x0;
-            return below < ground.Length && wall[below] == Tiles.None && ground[below] == Tiles.LagoonWater;
+            int at = (ty - y0) * width + tx - x0, below = at + width, above = at - width;
+            if (below < ground.Length && wall[below] == Tiles.None && ground[below] is Tiles.LagoonWater or Tiles.BrookWater) return true;
+            return above >= 0 && wall[above] == Tiles.None && ground[above] == Tiles.BrookWater;
         }
 
         /// <summary>True for a wall, of a kind that is known, whose south side is open: it shows a front face.</summary>

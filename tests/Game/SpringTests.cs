@@ -1,6 +1,7 @@
 // Springs as blocks (decision 0176; the owner, 27 December 2026: "waterfall wont work imagine player wants to mine that block etc... Although I love the look of it? Can we figure something out?"): each is one stone of a wall, which is dug and set down like any other. Water falls down its own front wherever that front is open; those side by
 // side make one broad fall, and with one of them gone the fall is so much narrower.
 
+using Engine;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
@@ -82,5 +83,54 @@ public static class SpringTests
         play.World.SetTile(TileLayer.Wall, 7, 1, Tiles.StoneWall);
         h.For(0.3);
         Check.Equal(0, Sheets(), "And with no spring there is no water.");
+    }
+
+    [Test]
+    public static void OneIsTheRockItIsSetIn()
+    {
+        // Decision 0206: its state says which, and whatever asks what rock it is has that answer.
+        ushort[] rocks = [Tiles.MossrockWall, Tiles.StoneWall, Tiles.EarthWall, Tiles.BasaltWall, Tiles.RimstoneWall, Tiles.SlateWall, Tiles.DeeprockWall, Tiles.SandstoneWall, Tiles.WhiteMarbleWall, Tiles.RoseMarbleWall, Tiles.NavyMarbleWall, Tiles.SaltstoneWall, Tiles.TurfEarthWall,
+            Tiles.TurfCobbleWall, Tiles.TurfBlockWall];
+        foreach (ushort rock in rocks) Check.Equal(rock, Tiles.RockOf(Tiles.SpringWall, Tiles.SpringIn(rock)), $"A spring in {Tiles.Of(rock).Title.ToLowerInvariant()} is that rock.");
+        Check.Equal(rocks.Length, rocks.Select(Tiles.SpringIn).Distinct().Count(), "Each rock has a state of its own.");
+        Check.Equal(Tiles.SpringIn(Tiles.StoneWall), Tiles.SpringIn(Tiles.StoneCopper), "Rock with ore in it is that rock too.");
+
+        // Set down, it takes the rock beside it; by itself in a room it is as the lagoon's are.
+        Play play = Room();
+        for (int x = 9; x < 14; x++) play.World.SetTile(TileLayer.Wall, x, 1, x == 11 ? Tiles.None : Tiles.SlateWall);
+        play.Give(Items.SpringStone, 2).Stand(11.5, 3.4).Hold(Items.SpringStone).AimAt(11.5, 1.5).Use();
+        Check.That(play.StepUntil(() => play.World.GetTile(TileLayer.Wall, 11, 1) == Tiles.SpringWall, 2), "A spring is set into a gap in slate.");
+        Check.Equal(Tiles.SlateWall, Tiles.RockOf(Tiles.SpringWall, play.World.GetState(TileLayer.Wall, 11, 1)), "It is slate there.");
+        play.Use(false).Step(0.5);
+        play.Stand(9.5, 4.5).AimAt(10.5, 4.5).Use();
+        Check.That(play.StepUntil(() => play.World.GetTile(TileLayer.Wall, 10, 4) == Tiles.SpringWall, 2) && play.World.GetState(TileLayer.Wall, 10, 4) == 0, "In the open it is mossy rock, as the lagoon's are.");
+    }
+
+    [Test]
+    public static void TheForestsBrookComesOutOfTheRockAndGoesUnderItAgain()
+    {
+        var plan = new Plan(1);
+        Laid laid = plan.Landmarks.Everywhere().First(l => l.Kind == plan.Structures.IndexOf("forest"));
+        var world = new World(1);
+        for (int cy = Num.FloorDiv(laid.Y - 2, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height + 2, Chunk.Size); cy++)
+            for (int cx = Num.FloorDiv(laid.X - 2, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width + 2, Chunk.Size); cx++) world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        List<(int X, int Y)> springs = [], brook = [];
+        for (int y = laid.Y - 1; y <= laid.Y + laid.Height; y++)
+            for (int x = laid.X - 1; x <= laid.X + laid.Width; x++)
+            {
+                if (world.GetTile(TileLayer.Wall, x, y) == Tiles.SpringWall) springs.Add((x, y));
+                if (world.GetTile(TileLayer.Ground, x, y) == Tiles.BrookWater && !world.IsWall(x, y)) brook.Add((x, y));
+            }
+        Check.That(springs.Count >= 2, $"It begins in springs ({springs.Count}).");
+        Check.That(springs.All(q => Tiles.RockOf(Tiles.SpringWall, world.GetState(TileLayer.Wall, q.X, q.Y)) == Tiles.TurfEarthWall), "They are in the earth that grass grows on, as the rock round the path is.");
+        Check.That(springs.All(q => brook.Contains((q.X, q.Y + 1))), "Each falls into the brook.");
+        // From them on it is one water, whose end lies against rock: it goes on under it.
+        var one = new HashSet<(int, int)> { (springs[0].X, springs[0].Y + 1) };
+        var edge = new Queue<(int X, int Y)>([(springs[0].X, springs[0].Y + 1)]);
+        while (edge.TryDequeue(out (int X, int Y) at))
+            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if (world.GetTile(TileLayer.Ground, at.X + dx, at.Y + dy) is Tiles.BrookWater or Tiles.SteppingStone && !world.IsWall(at.X + dx, at.Y + dy) && one.Add((at.X + dx, at.Y + dy))) edge.Enqueue((at.X + dx, at.Y + dy));
+        Check.That(brook.All(q => one.Contains(q)), $"The brook is one water ({one.Count} tiles of it hang together, {brook.Count} are of it).");
+        Check.That(brook.Count >= 30, $"And a long one ({brook.Count} tiles).");
     }
 }

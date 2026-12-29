@@ -65,6 +65,10 @@ public readonly record struct PlayerState
     public int Hearts { get; init; }
     public double Mending { get; init; }
 
+    /// <summary>How much of a heart the rings they wear have gathered, from 0 to 1; and the place their compass points to, if they have said it is home (decision 0205).</summary>
+    public double RingMending { get; init; }
+    public (double X, double Y)? Home { get; init; }
+
     /// <summary>For how much longer they are well fed (decision 0145).</summary>
     public double Fed { get; init; }
 

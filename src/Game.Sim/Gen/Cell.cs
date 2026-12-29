@@ -19,7 +19,7 @@ public struct Cell
     /// (decision 0120): which part of a picture a tile is, which of a kind's, how far it has grown. All none for the rest of the world.
     /// </summary>
     public ushort Over;
-    public byte GroundState, ObjectState, OverState;
+    public byte GroundState, ObjectState, OverState, WallState;
 
     /// <summary>
     /// Where a border has something of its own (decision 0173): the state its rock and its ground take, how green, dusted and hot they are (BiomeAt.State). Whatever

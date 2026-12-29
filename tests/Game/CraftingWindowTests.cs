@@ -59,8 +59,7 @@ public static class CraftingWindowTests
                 Rect beside = layout.Beside, panel = layout.CraftingPanel;
                 Check.That(panel.X >= beside.X && panel.Y >= beside.Y && panel.Right <= beside.Right && panel.Bottom <= beside.Bottom,
                     $"At {w} by {h}, size {setting}, it stands in the strip kept for it beside the bag ({panel} in {beside}).");
-                Check.That(layout.RecipeRows == Layout.RecipeRowCount || panel.Y == layout.PagePanel.Y,
-                    $"At {w} by {h}, with more recipes than room, it is as tall as the page and the bag together.");
+                Check.That(panel.Y == layout.PagePanel.Y, $"At {w} by {h}, it is as tall as the page and the bag together, whatever is listed.");
                 Check.That(layout.CraftingPanel.X > w / 2 + 16 * Camera.ScaleFor(w, h), $"At {w} by {h}, it is clear of the player in the middle of the window.");
                 foreach (Spot spot in layout.Focusable(Crafting))
                 {
@@ -88,7 +87,7 @@ public static class CraftingWindowTests
     public static void ClicksOnTheCraftingWindowLandOnWhatIsDrawn()
     {
         Layout layout = Layout.For(1280, 720, forCrafting: true);
-        for (int top = Layout.RecipeRowCount - layout.RecipeRows; top >= 0; top--)
+        for (int top = layout.RecipeRowCount - layout.RecipeRows; top >= 0; top--)
         {
             layout.RecipeTop = top;
             for (int i = 0; i < layout.RecipeWells.Length; i++)
@@ -120,7 +119,7 @@ public static class CraftingWindowTests
             layout.RecipeTop = -3;
             Check.Equal(0, layout.RecipeTop, $"At {w} by {h}, the rows are never scrolled above the first.");
             layout.RecipeTop = 99;
-            Check.Equal(Layout.RecipeRowCount - layout.RecipeRows, layout.RecipeTop, $"At {w} by {h}, nor past the last that fills the rows shown.");
+            Check.Equal(layout.RecipeRowCount - layout.RecipeRows, layout.RecipeTop, $"At {w} by {h}, nor past the last that fills the rows shown.");
             Check.That(layout.RecipeShown(Recipes.Count - 1), "Then the last recipe is shown.");
             Check.Equal(Math.Min(Recipes.Count - layout.RecipeTop * Layout.CraftColumns, layout.RecipeRows * Layout.CraftColumns),
                 Enumerable.Range(0, Recipes.Count).Count(layout.RecipeShown), "As many recipes are shown as the rows hold.");
@@ -136,33 +135,76 @@ public static class CraftingWindowTests
     public static void TheWheelAndTheGamepadsFocusScrollTheRecipes()
     {
         var h = new Hands(NewGame.Start(1));
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.Workbench);
         h.Tap(Keys.C);
         Layout l = h.Layout;
-        Check.That(l.RecipeRows < Layout.RecipeRowCount, "There are more rows of recipes than the window shows, so they scroll.");
-        int slot = h.Player.Slot, last = Layout.RecipeRowCount - l.RecipeRows;
+        int rows = l.RecipeRowCount, count = l.Listed.Length, end = l.Listed[^1];
+        Check.That(l.RecipeRows < rows, "At a workbench there are more rows of recipes than the window shows, so they scroll.");
+        int slot = h.Player.Slot, last = rows - l.RecipeRows;
         h.PointAtScreen(l.CraftingPanel.CenterX, l.CraftingPanel.CenterY).Turn(-1);
         Check.Equal(1, h.Layout.RecipeTop, "A notch of the wheel towards the hand, over the window, scrolls the recipes a row down.");
         Check.Equal(slot, h.Player.Slot, "And chooses no other slot of the hotbar.");
-        for (int i = 0; i < Layout.RecipeRowCount + 2; i++) h.Turn(-1);
+        for (int i = 0; i < rows + 2; i++) h.Turn(-1);
         Check.Equal(last, h.Layout.RecipeTop, "No further than the last row.");
-        h.ClickAt(h.Layout.RecipeWells[Recipes.Count - 1]).Frame();
-        Check.Equal(Recipes.Count - 1, h.Interface.ChosenRecipe, "The last recipe, scrolled into sight, is chosen with a click.");
-        for (int i = 0; i < Layout.RecipeRowCount + 2; i++) h.Turn(1);
+        h.ClickAt(h.Layout.RecipeWells[end]).Frame();
+        Check.Equal(end, h.Interface.ChosenRecipe, "The last recipe, scrolled into sight, is chosen with a click.");
+        for (int i = 0; i < rows + 2; i++) h.Turn(1);
         Check.Equal(0, h.Layout.RecipeTop, "Away from the hand, the wheel scrolls them back up.");
         h.PointAtScreen(10, 10).Turn(-1);
         Check.Equal(0, h.Layout.RecipeTop, "The wheel away from the window scrolls nothing.");
         h.Tap(Keys.C).Tap(Keys.C);
-        Check.That(h.Layout.RecipeShown(Recipes.Count - 1) && h.Interface.Focus == Spot.Recipe(Recipes.Count - 1),
+        Check.That(h.Layout.RecipeShown(end) && h.Interface.Focus == Spot.Recipe(end),
             "Opened again, the window shows the recipe chosen, and the focus is on it.");
 
         // The gamepad: the focus moved up through the rows scrolls them, and down again.
-        for (int i = 0; i < Layout.RecipeRowCount - 1; i++) h.Press(Buttons.DPadUp);
-        Check.Equal(Spot.Recipe((Recipes.Count - 1) % Layout.CraftColumns), h.Interface.Focus,
+        for (int i = 0; i < rows - 1; i++) h.Press(Buttons.DPadUp);
+        Check.Equal(Spot.Recipe(h.Layout.Listed[(count - 1) % Layout.CraftColumns]), h.Interface.Focus,
             "The d-pad goes up the recipes' column, row by row.");
         Check.That(h.Layout.RecipeTop == 0 && h.Layout.RecipeShown(h.Interface.Focus.Index), "And the rows scroll to show what the focus is on.");
-        for (int i = 0; i < Layout.RecipeRowCount - 1; i++) h.Press(Buttons.DPadDown);
-        Check.Equal(Spot.Recipe(Recipes.Count - 1), h.Interface.Focus, "Down again, to the last recipe.");
-        Check.That(h.Layout.RecipeShown(Recipes.Count - 1), "Which is scrolled into sight.");
+        for (int i = 0; i < rows - 1; i++) h.Press(Buttons.DPadDown);
+        Check.Equal(Spot.Recipe(end), h.Interface.Focus, "Down again, to the last recipe.");
+        Check.That(h.Layout.RecipeShown(end), "Which is scrolled into sight.");
+    }
+
+    [Test]
+    public static void TheWindowListsWhatCanBeMadeWhereOneStands()
+    {
+        // Decision 0205: by hand and at every station near with C; at one station alone with E.
+        var h = new Hands(NewGame.Start(1));
+        string[] Listed() => [.. h.Layout.Listed.ToArray().Select(i => Recipes.Of(i).Station).Distinct()];
+        int Count(params string[] stations) => Recipes.All.Count(r => stations.Contains(r.Station));
+        h.Tap(Keys.C);
+        Check.Equal("", string.Join(",", Listed()), "With no station near, the window lists what is made by hand and nothing else.");
+        Check.Equal(Count(""), h.Layout.Listed.Length, "All of that.");
+        Check.That(!h.Layout.RecipeListed(Recipes.Named("stone-pick")!.Id) && h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id] == default, "A stone pick has no well in it.");
+
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.Workbench);
+        h.Frame();
+        Check.Equal(",workbench", string.Join(",", Listed()), "A workbench set down near is seen at once, with the window open.");
+        h.ClickAt(h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id]).Frame();
+        h.World.SetTile(TileLayer.Object, 1, 2, Tiles.Furnace);
+        h.Frame();
+        Check.Equal(Count("", "workbench", "furnace"), h.Layout.Listed.Length, "And a furnace beside it adds its own.");
+        Check.Equal(Recipes.Named("stone-pick")!.Id, h.Interface.ChosenRecipe, "What was chosen stays chosen while it is listed.");
+
+        // E at one of them: that one's alone, and a bellows and the furnace it blows on are one hearth.
+        h.Tap(Keys.C).PointAtTile(1, 2).Frame().Tap(Keys.E);
+        Check.That(h.Interface.Crafting, "E at the furnace opens the window.");
+        Check.Equal("furnace", string.Join(",", Listed()), "With what is made at a furnace alone.");
+        Check.Equal(Recipes.Named("copper-bar")!.Id, h.Interface.ChosenRecipe, "And the first of it is chosen, for the pick is not in the list.");
+        h.World.SetTile(TileLayer.Object, 0, 2, Tiles.Bellows);
+        h.Frame();
+        Check.Equal("bellows,furnace", string.Join(",", Listed().Order()), "A bellows set beside it brings iron and steel into the same list.");
+        h.World.SetTile(TileLayer.Object, 1, 2, Tiles.None);
+        h.World.SetTile(TileLayer.Object, 0, 2, Tiles.None);
+        h.Frame();
+        Check.Equal(",workbench", string.Join(",", Listed()), "With the hearth gone, the window lists all there is here again.");
+
+        // The gamepad's focus is never left on what is not listed.
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.None);
+        h.Frame();
+        Check.That(h.Layout.RecipeListed(h.Interface.ChosenRecipe) && h.Interface.Focus.Kind == SpotKind.Recipe && h.Layout.RecipeListed(h.Interface.Focus.Index), "What is chosen and what the focus is on are always in the list.");
+        Check.That(h.Layout.Focusable(h.Interface.Open).Where(p => p.Kind == SpotKind.Recipe).All(p => h.Layout.RecipeListed(p.Index)), "And so is all the focus can go to.");
     }
 
     [Test]
@@ -325,7 +367,7 @@ public static class CraftingWindowTests
         h.World.SetTile(TileLayer.Wall, 1, 0, Tiles.EarthWall);
         h.Tap(Keys.C);
         int strikes = h.Sounds.Count;
-        foreach (Rect at in h.Layout.RecipeWells.Concat(h.Layout.MakeButtons).Append(h.Layout.CraftingPanel))
+        foreach (Rect at in h.Layout.RecipeWells.Where((_, i) => h.Layout.RecipeShown(i)).Concat(h.Layout.MakeButtons).Append(h.Layout.CraftingPanel).ToArray())
         {
             h.PointAtScreen(at.CenterX, at.CenterY).Button().Frame().Frame();
             Check.That(!h.Session.Input.UseHeld, "Held down over the crafting window, the button is no use of what is held.");
@@ -336,10 +378,29 @@ public static class CraftingWindowTests
     }
 
     [Test]
+    public static void EveryNameAndEveryStationFitsItsLines()
+    {
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
+        Layout layout = Layout.For(1280, 720, forCrafting: true);
+        foreach (RecipeKind recipe in Recipes.All)
+        {
+            Fits(CraftingView.Said(recipe), layout.RecipeName.W, Layout.NameLines);
+            Fits(CraftingView.Where(recipe, true), layout.StationLine.W, Layout.StationLines);
+        }
+
+        void Fits(string words, double wide, int lines)
+        {
+            IReadOnlyList<(string Text, double Width)> wrapped = lettering.Wrap(words, wide, layout.Scale);
+            Check.That(wrapped.Count <= lines && wrapped.All(l => l.Width <= wide), $"\"{words}\" fits its {lines} lines in the crafting window ({string.Join(" / ", wrapped.Select(l => l.Text))}).");
+        }
+    }
+
+    [Test]
     public static void TheWindowSpeaksOfOneRecipeAtATime()
     {
         var h = new Hands(NewGame.Start(1));
         int bench = Recipes.Named("workbench")!.Id, torches = Recipes.Named("torches")!.Id, pick = Recipes.Named("stone-pick")!.Id, fences = Recipes.Named("fences")!.Id;
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.Workbench);
         h.Tap(Keys.C).ClickAt(h.Layout.RecipeWells[bench]);
         Check.Equal(bench, h.Interface.ChosenRecipe, "A click chooses the workbench.");
         Check.Equal(bench, h.Interface.ShownRecipe, "And the window speaks of it.");
@@ -385,9 +446,10 @@ public static class CraftingWindowTests
         Check.That(h.WalkTo(-4.5, 0.5), "The player walks across the hall, away from it.");
         h.Tap(Keys.C);
         Check.That(crafting.CanMake(pick, h.Interface.ShownBag(), 1) == 0, "Away from it, none can be made...");
-        Check.Equal("No workbench near", CraftingView.Where(pick, crafting.StationNear(pick.Station)), "...and the window says why.");
-        h.ClickAt(h.Layout.MakeButtons[0]);
-        Check.Equal(0, h.Player.Bag.CountOf(Items.StonePick), "Make does nothing then.");
+        Check.That(!h.Layout.RecipeListed(pick.Id) && h.Interface.ChosenRecipe != pick.Id, "...and it is neither listed nor chosen any more.");
+        h.Session.Orders.Add(Order.Craft(pick.Id, 1));
+        h.For(0.1);
+        Check.Equal(0, h.Player.Bag.CountOf(Items.StonePick), "Asked for all the same, none is made.");
         Check.That(h.Interface.Notes.Lines.Any(l => l.Kind == NoteKind.CannotMake && l.Text == "Needs a workbench near."), "And the player is told why.");
         RecipeKind bench = Recipes.Named("workbench")!;
         Check.Equal("By hand", CraftingView.Where(bench, crafting.StationNear(bench.Station)), "What is made by hand is made anywhere.");

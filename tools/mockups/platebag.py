@@ -11,7 +11,7 @@ import numpy as np  # noqa: E402
 import plate as P  # noqa: E402
 
 E, L, S = P.E, P.L, P.S; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); L.S.SHELF = S.SHELF = os.path.join(ROOT, "build", "sculpt", "seen"); SLOT = 16
-IN_THE_GAME = ("copper", "bronze")
+IN_THE_GAME = P.METALS
 # A digit is a tone of the metal, dark to light; C c k the cloth under it, light to dark; B b a belt; y its buckle.
 CHEST = [".....CkkkkC.....", "..554.CkkC.433..", ".56645.CC.54432.", "5665366554424321", "5554266554324321", "4443255544323221", ".332.444332.221.", ".....355432.....", ".....444331.....", "....BbbyybBB....", "................", "................", "................", "................"]
 UNDER = dict(copper=["....CCcccckk....", "....CCcccckk....", "...CCCccccckk...", "...ccckkkkkkk..."], bronze=["....54C54C43....", "....54C54C43....", "...543C43c321...", "...332k32k211..."], iron=["....55454433....", "....55454432....", "...5543.43321...", "...3322.32211..."], steel=["....66565543....", "....66565543....", "...6654.55432...", "...4433.43221..."])

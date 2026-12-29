@@ -38,6 +38,7 @@ public static class Lay
             if (placed[i].At(x, y) is not { } letter) continue;
             (cell.Ground, cell.Wall, cell.Object) = letter;
             (cell.Over, cell.GroundState, cell.ObjectState, cell.OverState) = placed[i].DetailAt(x, y);
+            cell.WallState = placed[i].WallStateAt(x, y);
             cell.Laid = true;
         }
     }

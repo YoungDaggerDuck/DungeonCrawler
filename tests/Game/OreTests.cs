@@ -71,6 +71,60 @@ public static class OreTests
         Check.That(home.Seen > 0 && home.Lumps > 0, "There is ore at home.");
     }
 
+    // The layers of the masses round home (decision 0203): how much of each rock is ore, how much of that is seen from their hollows, and what lies on the floors of those; and of the gems how many of each there are, for whoever has nowhere else to look.
+    [Test]
+    public static void HowMuchOreTheLayersHold()
+    {
+        const int worlds = 8;
+        var rock = new SortedDictionary<string, int>();
+        var ore = new SortedDictionary<string, (int Blocks, int Seen, int Lumps)>();
+        int masses = 0, hollows = 0, fewestGems = int.MaxValue;
+        for (int seed = 1; seed <= worlds; seed++)
+        {
+            var plan = new Plan(seed);
+            var world = new World(seed);
+            int gems = 0;
+            foreach (Mass mass in plan.Masses!.In(-300, -300, 300, 300).Where(m => m.NearHome))
+            {
+                masses++;
+                hollows += plan.Masses.HollowsOf(mass).Count;
+                (int x0, int y0, int x1, int y1) = (mass.X0, mass.Y0, mass.X1, mass.Y1);
+                for (int cy = Num.FloorDiv(y0 - 1, Chunk.Size); cy <= Num.FloorDiv(y1 + 1, Chunk.Size); cy++)
+                    for (int cx = Num.FloorDiv(x0 - 1, Chunk.Size); cx <= Num.FloorDiv(x1 + 1, Chunk.Size); cx++)
+                        if (world.GetChunk(cx, cy) == null) world.AddChunk(ChunkGen.Make(plan, cx, cy));
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        if (plan.Masses.At(x, y) is not { } here || here.Mass != mass) continue;
+                        ushort wall = world.GetTile(TileLayer.Wall, x, y), obj = world.GetTile(TileLayer.Object, x, y);
+                        if (wall != Tiles.None)
+                        {
+                            string of = Tiles.Of(Tiles.RockOf(wall)).Name;
+                            rock[of] = rock.GetValueOrDefault(of) + 1;
+                            if (!Tiles.IsOre(wall)) continue;
+                            bool seen = !world.IsWall(x - 1, y) || !world.IsWall(x + 1, y) || !world.IsWall(x, y - 1) || !world.IsWall(x, y + 1);
+                            var had = ore.GetValueOrDefault(Tiles.Of(wall).Name);
+                            ore[Tiles.Of(wall).Name] = (had.Blocks + 1, had.Seen + (seen ? 1 : 0), had.Lumps);
+                            if (Tiles.OreOf(wall) == OreOf.Gem) gems++;
+                        }
+                        else if (Tiles.IsLump(obj) && !(Tiles.IsBroad[obj] && Tiles.PartOf(obj, world.GetState(TileLayer.Object, x, y)).East > 0))
+                        {
+                            string of = "lumps of " + Tiles.OreOf(obj).ToString().ToLowerInvariant();
+                            var had = ore.GetValueOrDefault(of);
+                            ore[of] = (had.Blocks, had.Seen, had.Lumps + 1);
+                        }
+                    }
+            }
+            fewestGems = Math.Min(fewestGems, gems);
+        }
+        Console.WriteLine($"    {worlds} worlds: {masses / (double)worlds:F1} masses round home with {hollows / (double)worlds:F1} hollows; rock of each layer to a world: {string.Join(", ", rock.Select(r => $"{r.Key} {r.Value / worlds}"))}");
+        foreach ((string what, (int blocks, int seen, int lumps)) in ore)
+            Console.WriteLine(lumps > 0 ? $"    {what}: {lumps / (double)worlds:F1} to a world" : $"    {what}: {blocks / (double)worlds:F1} blocks to a world, {seen / (double)worlds:F1} of them seen from a hollow or a cave; one in {rock[Tiles.Of(Tiles.RockOf(Tiles.Named(what)!.Id)).Name] / (double)blocks:F0} of its rock");
+        Check.That(ore.Keys.Count(k => k.Contains("deeprock")) == Gems.Count, "Every gem there is lies somewhere round home, over eight worlds.");
+        Check.That(fewestGems >= 12, $"In every world there are gems to be dug for round home ({fewestGems} in the poorest).");
+        foreach (string metal in new[] { "rimstone-coal-wall", "rimstone-tin-wall", "slate-iron-wall", "slate-lodestone-wall" }) Check.That(ore.ContainsKey(metal) && ore[metal].Seen > 0, $"There is {metal} in the layers, and some of it is seen before anybody digs.");
+    }
+
     // How far from where the player begins the nearest copper is that one sees without digging for it: rock with ore in it beside open ground, or a lump. In steps, over open ground alone; and as the crow flies.
     [Test]
     public static void CopperIsNearWhereOneBegins()
@@ -129,7 +183,7 @@ public static class OreTests
                 {
                     int tx = mid.X - half + x, ty = mid.Y - half + y;
                     ushort wall = world.GetTile(TileLayer.Wall, tx, ty), obj = world.GetTile(TileLayer.Object, tx, ty), ground = world.GetTile(TileLayer.Ground, tx, ty);
-                    string tone = Tiles.IsOre(wall) ? Tiles.IsTin(wall) ? "#e0f0ff" : "#ff9a4a" : wall == Tiles.StoneWall ? "#3a3650" : wall == Tiles.RimstoneWall ? "#1e3a3c" : wall != Tiles.None ? "#2c211c" : Tiles.IsLump(obj) ? "#ff3a2a"
+                    string tone = Tiles.IsOre(wall) ? Tiles.OreOf(wall) switch { OreOf.Tin => "#e0f0ff", OreOf.Coal => "#b060ff", OreOf.Iron => "#ff5038", OreOf.Lodestone => "#40a0ff", OreOf.Gem => "#ffff60", _ => "#ff9a4a" } : wall == Tiles.StoneWall ? "#3a3650" : wall == Tiles.RimstoneWall ? "#1e3a3c" : wall != Tiles.None ? "#2c211c" : Tiles.IsLump(obj) ? "#ff3a2a"
                         : Tiles.NoFooting(ground) ? "#000000" : ground == Tiles.StoneGround ? "#8a88a8" : "#8a7460";
                     map.FillRect(x * px, y * px, px, px, global::Engine.Graphics.Rgba.Hex(tone));
                 }

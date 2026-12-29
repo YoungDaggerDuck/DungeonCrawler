@@ -24,7 +24,6 @@ public static partial class ItemArt
         if (item == Items.StonewoodFloor) return BuiltIcons.Floor(Tiles.StonewoodFloor);
         if (item == Items.StonewoodWall) return BuiltIcons.Wall(Tiles.StonewoodWall);
         if (Of(item, Items.CrystalFirst) is { } crystal) return Shown((crystal switch { 0 => GemDrawings.SmallRose, 1 => GemDrawings.SmallViolet, 2 => GemDrawings.SmallAqua, _ => GemDrawings.SmallGold })[2]);
-        if (Of(item, Items.GemFirst) is { } gem) return Toned(GemRows, gem switch { 0 => Rosy, 1 => Violet, 2 => Watery, _ => Golden });
         if (Of(item, Items.StoneFlowerFirst) is { } flower) return Shown((flower switch { 0 => GemDrawings.FlowerRose, 1 => GemDrawings.FlowerViolet, 2 => GemDrawings.FlowerAqua, _ => GemDrawings.FlowerGold })[1]);
         return null;
     }

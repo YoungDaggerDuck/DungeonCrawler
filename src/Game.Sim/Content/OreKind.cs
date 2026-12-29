@@ -8,6 +8,9 @@ public sealed record OreKind
     public string Rock { get; init; } = "";
     public string Vein { get; init; } = "";
 
+    /// <summary>For one that is of several kinds (the gems, decision 0203): the others, by the names of their walls. Which of them all lies in a vein goes by its neighbourhood (Veins.Around), so whoever has found one kind finds more of it near by.</summary>
+    public string[] OrElse { get; init; } = [];
+
     /// <summary>One square of rock in so many has a vein (Veins.Across tiles a side), of so many blocks at the least and at the most.</summary>
     public int VeinOneIn { get; init; }
     public int Least { get; init; } = 4;

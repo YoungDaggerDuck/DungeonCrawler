@@ -169,7 +169,7 @@ public static class WorldRendererTests
         // ground, and the natural places' grounds, waters, turfrock and trees, which sway by the clock, are changed too.
         ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround, Tiles.Loam, Tiles.Ash,
             Tiles.Grass, Tiles.SkyGrass, Tiles.SkyPetalfall, Tiles.Silt, Tiles.SkySilt, Tiles.StillWater, Tiles.SpringWater];
-        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall, Tiles.TurfrockWall, Tiles.CastleWall, Tiles.TimberWall];
+        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall, Tiles.TurfEarthWall, Tiles.CastleWall, Tiles.TimberWall];
         ushort[] floors = [Tiles.None, Tiles.OakFloor, Tiles.PalmFloor, Tiles.CherryFloor, Tiles.PineFloor];
         ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Fence, Tiles.PicketFence, Tiles.WattleFence, Tiles.OakDoor, Tiles.CastleDoorOpen, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones,
             Tiles.Flowers, Tiles.FlowerStems, Tiles.BlossomTree, Tiles.BareTree, Tiles.Reeds, Tiles.PaleLily, Tiles.Greatfern];

@@ -12,10 +12,10 @@ namespace Game.Ui;
 public sealed partial class Layout
 {
     /// <summary>
-    /// How many hearts and droplets there are in a row, how many hearts there may be with those given for good, which go on to its right (decision 0138), one's cell and the gap between two; the notes column's
+    /// How many hearts and droplets there are in a row; how many hearts one row may hold with those beyond ten, which go on to its right (decision 0138), and how many there may be in all, in two rows (0205); one's cell and the gap between two; the notes column's
     /// width, a note's line, how many notes show, and the notice band's widest: in art pixels.
     /// </summary>
-    public const int VitalsCount = 10, HeartsMost = 12, CellWide = 9, CellHigh = 8, CellGap = 1, NotesWide = 84, NoteLine = 12, NotesShown = 5, NoticeWidest = 240;
+    public const int VitalsCount = 10, HeartsInRow = 12, HeartsMost = 2 * HeartsInRow, CellWide = 9, CellHigh = 8, CellGap = 1, NotesWide = 84, NoteLine = 12, NotesShown = 5, NoticeWidest = 240;
 
     /// <summary>The width of a row of hearts or droplets, and of both rows with the gap between them, in art pixels.</summary>
     public const int VitalsWide = VitalsCount * CellWide + (VitalsCount - 1) * CellGap, VitalsHigh = 2 * CellHigh + Gap;
@@ -26,19 +26,30 @@ public sealed partial class Layout
     /// <summary>The row of hearts, top left: each a share of the most health.</summary>
     public Rect Hearts { get; private set; }
 
+    /// <summary>How many hearts are shown, which the interface says each frame: more than one row holds go in a second under it, and all that is under the hearts moves down.</summary>
+    public int HeartsShown { get; set; } = VitalsCount;
+
+    // How far what is under the hearts has moved down, in window pixels.
+    double Lower => HeartsShown > HeartsInRow ? (CellHigh + CellGap) * Scale : 0;
+
+    /// <summary>The place of a heart: in the first row, or from the thirteenth on in the second.</summary>
+    public Rect HeartCell(int i) => Cell(i < HeartsInRow ? Hearts : new Rect(Hearts.X, Hearts.Y + (CellHigh + CellGap) * Scale, Hearts.W, Hearts.H), i % HeartsInRow);
+
     /// <summary>The row of droplets of Glow, under the hearts.</summary>
-    public Rect Droplets { get; private set; }
+    public Rect Droplets => droplets with { Y = droplets.Y + Lower };
+    Rect droplets;
 
     /// <summary>In art pixels: how broad and high the panel of whoever walks with the player is (decision 0148), and how broad and high their face in it.</summary>
     public const int FriendWide = 100, FriendHigh = 26, FriendSide = 24;
 
     /// <summary>That panel, under the droplets; their face in it; and whether it is shown now, which the interface says each frame.</summary>
-    public Rect Friend { get; private set; }
-    public Rect FriendFace { get; private set; }
+    public Rect Friend => friend with { Y = friend.Y + Lower };
+    public Rect FriendFace => friendFace with { Y = friendFace.Y + Lower };
+    Rect friend, friendFace;
     public bool FriendShown { get; set; }
 
     /// <summary>The top-left corner of the window, as far as something is shown in it: the hearts, as many as there may be, the droplets, and the panel under them while there is one.</summary>
-    public Rect Corner => new(0, 0, Hearts.X + HeartsMost * (CellWide + CellGap) * Scale, FriendShown ? Friend.Y + Friend.H : Droplets.Y + Droplets.H);
+    public Rect Corner => new(0, 0, Hearts.X + HeartsInRow * (CellWide + CellGap) * Scale, FriendShown ? Friend.Y + Friend.H : Droplets.Y + Droplets.H);
 
     /// <summary>The place of one heart or droplet in its row, from its row and its number.</summary>
     public Rect Cell(Rect row, int i) => new(row.X + i * (CellWide + CellGap) * Scale, row.Y, CellWide * Scale, CellHigh * Scale);
@@ -94,7 +105,7 @@ public sealed partial class Layout
     void PlaceHud()
     {
         Hearts = At(Edge, Edge, VitalsWide, CellHigh);
-        Droplets = At(Edge, Edge + CellHigh + Gap, VitalsWide, CellHigh);
+        droplets = At(Edge, Edge + CellHigh + Gap, VitalsWide, CellHigh);
         rowLeft = (gridW - RowWide) / 2;
         rowTop = gridH - Foot - SlotSize;
         Hotbar = At(rowLeft, rowTop, RowWide, SlotSize);
@@ -102,8 +113,8 @@ public sealed partial class Layout
         Bindings = At(gridW - Edge - BindingsWide, rowTop - Gap - Line - Gap - MaskHigh, BindingsWide, MaskHigh);
         int gift = Math.Min(GiftWidest, gridW - 2 * Edge);
         GiftCard = At((gridW - gift) / 2, rowTop - Gap - Line - Gap - GiftHigh, gift, GiftHigh);
-        Friend = At(Edge, Edge + VitalsHigh + 4, FriendWide, FriendHigh);
-        FriendFace = At(Edge + 1, Edge + VitalsHigh + 5, FriendSide, FriendSide);
+        friend = At(Edge, Edge + VitalsHigh + 4, FriendWide, FriendHigh);
+        friendFace = At(Edge + 1, Edge + VitalsHigh + 5, FriendSide, FriendSide);
         notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
         // Between the health bar and the notes, as near the middle of the window as it will go.
         int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));

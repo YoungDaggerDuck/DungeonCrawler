@@ -186,9 +186,7 @@ public static class FlowerLooksTests
         (agnete.Step, agnete.Taken) = (3, false);
         h.Tap(Keys.C).For(0.4);
         Check.That(!s.Crafting.Known(Recipes.Named("tonic")!) && s.Crafting.Known(Recipes.Named("salve")!), "Salve is written down, tonic is not.");
-        h.PointAtScreen(h.Layout.RecipeWells[4].CenterX, h.Layout.RecipeWells[4].CenterY).For(0.1);
-        for (int k = 0; k < 14; k++) h.Turn(-1).For(0.05);
-        Rect well = h.Layout.RecipeWells[Recipes.Named("tonic")!.Id];
+                Rect well = h.Layout.RecipeWells[Recipes.Named("tonic")!.Id];
         h.PointAtScreen(well.CenterX, well.CenterY).For(0.2);
         window.Save("06-she-knows-how");
     }

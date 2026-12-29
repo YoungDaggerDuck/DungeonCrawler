@@ -22,6 +22,9 @@ public sealed record ShotKind
 
     public double Harm { get; init; }
 
+    /// <summary>True for what a wand looses: it is magic, and no thing that is shot (GemRings.cs).</summary>
+    public bool Magic { get; init; }
+
     /// <summary>The speed it throws what it hits back with, in art pixels a second.</summary>
     public double Push { get; init; } = 80;
 

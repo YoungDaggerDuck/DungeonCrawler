@@ -18,11 +18,11 @@ public static partial class Structures
         // A first taste of outside: a pocket of sky about 20 tiles by 15, grass falling off into the dark round it.
         new()
         {
-            Name = "glade", Title = "Dayglade", Form = StructureForm.Ringed,
+            Name = "glade", Title = "Dayglade", Form = StructureForm.Ringed, Girdle = new("turf-earth-wall", 2.0, 4.0) { Under = "sky-earth", Floor = "sky-grass", Fringe = "grass" },
             Sites = [new() { Biome = "hollows", Count = 1 }],
             Legend =
             [
-                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'm', Ground = "sky-grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
                 new() { Letter = 'y', Ground = "sky-grass", Object = "blossom-tree" },
@@ -31,20 +31,20 @@ public static partial class Structures
                 new() { Letter = 'B', Ground = "sky-grass", Object = "birch" },
                 new() { Letter = 'N', Ground = "sky-grass", Object = "spruce" },
                 new() { Letter = 'n', Ground = "sky-grass", Object = "young-spruce" },
-                new() { Letter = 'A', Ground = "grass", Object = "amber-caps" },
+                new() { Letter = 'A', Ground = "sky-grass", Object = "amber-caps" },
                 new() { Letter = 'w', Ground = "pool-water" },
                 new() { Letter = 'l', Ground = "pool-water", Object = "lily-pads" },
                 new() { Letter = 'q', Ground = "sky-grass", Object = "reeds" },
                 new() { Letter = '5', Ground = "sky-grass", Object = "log-short-west" },
                 new() { Letter = '4', Ground = "sky-grass", Object = "log-short-east" },
-                new() { Letter = 'X', Ground = "grass", Object = "bush" },
+                new() { Letter = 'X', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'F', Ground = "sky-grass", Object = "fern" },
-                new() { Letter = 'E', Ground = "grass", Object = "fern" },
+                new() { Letter = 'E', Ground = "sky-grass", Object = "fern" },
                 new() { Letter = 'M', Ground = "sky-grass", Object = "mushrooms" },
                 new() { Letter = 's', Ground = "sky-grass", Object = "pebbles" },
                 new() { Letter = 'K', Ground = "sky-grass", Object = "leaf-clump" },
-                new() { Letter = 'H', Ground = "grass", Object = "leaf-clump" },
-                new() { Letter = 'I', Ground = "grass", Object = "flowers" },
+                new() { Letter = 'H', Ground = "sky-grass", Object = "leaf-clump" },
+                new() { Letter = 'I', Ground = "sky-grass", Object = "flowers" },
                 new() { Letter = 'x', Ground = "sky-grass", Object = "flowers-white" },
                 new() { Letter = 'p', Ground = "sky-grass", Object = "flowers-pink" },
                 new() { Letter = 'U', Ground = "sky-grass", Object = "flowers-violet" },
@@ -99,7 +99,7 @@ public static partial class Structures
         // A dark pond lit by its own lilies, never under the sky: a bank of silt, reeds on it, still water.
         new()
         {
-            Name = "pond", Title = "Hushpool", Form = StructureForm.Ringed,
+            Name = "pond", Title = "Hushpool", Form = StructureForm.Ringed, Girdle = new("turf-cobble-wall", 1.5, 3.0),
             Sites = [new() { Biome = "hollows", Count = 1 }, new() { Biome = "mossdeep", OneIn = 3 }],
             Legend =
             [
@@ -166,11 +166,11 @@ public static partial class Structures
         // A broad meadow under the sky, about 42 tiles by 26: a screen at its middle is all daylight and grass.
         new()
         {
-            Name = "meadow", Title = "Brightlea", Form = StructureForm.Ringed,
+            Name = "meadow", Title = "Brightlea", Form = StructureForm.Ringed, Girdle = new("turf-earth-wall", 2.0, 4.0) { Under = "sky-earth", Floor = "sky-grass", Fringe = "grass" },
             Sites = [new() { Biome = "mossdeep", OneIn = 4 }],
             Legend =
             [
-                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'm', Ground = "sky-grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = '*', Ground = "sky-dark-grass" },
                 new() { Letter = 'Z', Ground = "sky-earth" },
@@ -188,21 +188,21 @@ public static partial class Structures
                 new() { Letter = 'D', Ground = "sky-grass", Object = "golden-birch" },
                 new() { Letter = 'N', Ground = "sky-grass", Object = "spruce" },
                 new() { Letter = 'n', Ground = "sky-grass", Object = "young-spruce" },
-                new() { Letter = 'A', Ground = "grass", Object = "amber-caps" },
+                new() { Letter = 'A', Ground = "sky-grass", Object = "amber-caps" },
                 new() { Letter = 'w', Ground = "pool-water" },
                 new() { Letter = 'l', Ground = "pool-water", Object = "lily-pads" },
                 new() { Letter = 'q', Ground = "sky-grass", Object = "reeds" },
                 new() { Letter = '5', Ground = "sky-grass", Object = "log-short-west" },
                 new() { Letter = '4', Ground = "sky-grass", Object = "log-short-east" },
                 new() { Letter = 'T', Ground = "sky-grass", Object = "tree-stump" },
-                new() { Letter = 'X', Ground = "grass", Object = "bush" },
+                new() { Letter = 'X', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'F', Ground = "sky-grass", Object = "fern" },
-                new() { Letter = 'E', Ground = "grass", Object = "fern" },
+                new() { Letter = 'E', Ground = "sky-grass", Object = "fern" },
                 new() { Letter = 'M', Ground = "sky-grass", Object = "mushrooms" },
                 new() { Letter = 's', Ground = "sky-grass", Object = "pebbles" },
                 new() { Letter = 'K', Ground = "sky-grass", Object = "leaf-clump" },
-                new() { Letter = 'H', Ground = "grass", Object = "leaf-clump" },
-                new() { Letter = 'I', Ground = "grass", Object = "flowers" },
+                new() { Letter = 'H', Ground = "sky-grass", Object = "leaf-clump" },
+                new() { Letter = 'I', Ground = "sky-grass", Object = "flowers" },
                 new() { Letter = 'x', Ground = "sky-grass", Object = "flowers-white" },
                 new() { Letter = 'p', Ground = "sky-grass", Object = "flowers-pink" },
                 new() { Letter = 'U', Ground = "sky-grass", Object = "flowers-violet" },
@@ -271,11 +271,11 @@ public static partial class Structures
         // A grove of blossom trees under the sky: grass round it, then sky grass with flowers, then fallen petals under trees.
         new()
         {
-            Name = "grove", Title = "Petalwood", Form = StructureForm.Ringed,
+            Name = "grove", Title = "Petalwood", Form = StructureForm.Ringed, Girdle = new("turf-cobble-wall", 2.0, 4.0) { Under = "sky-earth", Floor = "sky-grass", Fringe = "grass" },
             Sites = [new() { Biome = "mossdeep", OneIn = 5 }],
             Legend =
             [
-                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'm', Ground = "sky-grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'p', Ground = "sky-petalfall" },
                 new() { Letter = 'x', Ground = "sky-grass", Object = "flowers-white" },
@@ -302,7 +302,7 @@ public static partial class Structures
         new()
         {
             // The rock about it is sandstone, under the sand as well (decision 0185): bare in patches along the walls, where the wind sweeps, and wherever one digs.
-            Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed, Girdle = new("sandstone-wall", "blown-sand", 5.0, 8.0),
+            Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed, Girdle = new("sandstone-wall", 5.0, 8.0) { Floor = "blown-sand", Bares = true },
             Sites = [new() { Biome = "cinderways", OneIn = 6 }],
             Legend =
             [

@@ -27,7 +27,7 @@ public static partial class Tiles
 
     static TileKind[] LayerKinds() =>
     [
-        new() { Id = SlateWall, Name = "slate-wall", Title = "Slate", Layer = TileLayer.Wall, Family = "stone", Under = "slate-ground", Blocks = true, Health = SlateHealth, Threshold = SlateThreshold, Drops = "slate", Also = "iron-ore", AlsoOneIn = 8 },
+        new() { Id = SlateWall, Name = "slate-wall", Title = "Slate", Layer = TileLayer.Wall, Family = "stone", Under = "slate-ground", Blocks = true, Health = SlateHealth, Threshold = SlateThreshold, Drops = "slate" },
         new() { Id = SlateGround, Name = "slate-ground", Title = "Slate", Layer = TileLayer.Ground, Family = "stone", Rank = 4 },
         new() { Id = DeeprockGround, Name = "deeprock-ground", Title = "Deeprock", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         // Soft, as rock goes: a stone pick breaks it.

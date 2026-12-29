@@ -91,8 +91,13 @@ public sealed partial class Player : Being
     public const double SoreFor = 6, MendsAfter = 1.5;
     public double Sore { get; private set; }
 
-    // How long the set worn has been mending since it last gave health back.
-    double mending;
+    // How long the set worn has been mending since it last gave health back; how much of a heart the rings worn have gathered; and how many hearts there are from them (decision 0205).
+    double mending, ringMending;
+    int heartsWorn;
+
+    /// <summary>The place a compass points to: where they said home is, or else where they began (decision 0205).</summary>
+    public (double X, double Y) Home => home ?? (startX, startY);
+    (double X, double Y)? home;
 
     /// <summary>For how much longer they are well fed (decision 0145): a heart comes back of itself now and then.</summary>
     public double Fed { get; private set; }
@@ -114,7 +119,7 @@ public sealed partial class Player : Being
     public void GiveHearts(int count)
     {
         HeartsGiven = Math.Min(MostGiven, HeartsGiven + Math.Max(0, count));
-        MaxHealth = MostHealth + HeartsGiven * PerHeart;
+        MaxHealth = MostHealth + (HeartsGiven + heartsWorn) * PerHeart;
         if (Alive) Health = MaxHealth;
     }
 
@@ -177,7 +182,7 @@ public sealed partial class Player : Being
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, HeldSpent = heldSpent,
-            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
+            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
         };
     }
@@ -194,14 +199,15 @@ public sealed partial class Player : Being
         Body.VY = state.VY;
         Resume(state.Heading, state.SafeFor, state.FlashFor);
         HeartsGiven = Math.Clamp(state.Hearts, 0, MostGiven);
-        MaxHealth = Math.Max(MaxHealth, MostHealth + HeartsGiven * PerHeart);
-        mending = state.Mending;
+        for (int i = 0; i < Bag.AllSlots; i++)
+            Bag.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
+        heartsWorn = (int)Bag.FromRings(RingGift.Hearts);
+        MaxHealth = Math.Max(MaxHealth, MostHealth + (HeartsGiven + heartsWorn) * PerHeart);
+        (mending, ringMending, home) = (state.Mending, state.RingMending, state.Home);
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
-        for (int i = 0; i < Bag.AllSlots; i++)
-            Bag.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
         Bag.Resume(state.Lifted, state.LiftedFrom);
         Armour = Bag.Armour;
         Glow = Math.Clamp(state.Glow, 0, GlowStore.Most);
@@ -282,7 +288,14 @@ public sealed partial class Player : Being
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
         Armour = Bag.Armour + (Ate(MealKind.Stout) ? Meals.Armour : 0); // what is worn now, the orders of this tick carried out
+        // Hearts there are for as long as a ring is worn: they come empty, and what was in them goes with them.
+        if ((int)Bag.FromRings(RingGift.Hearts) is var hearts && hearts != heartsWorn)
+        {
+            (MaxHealth, heartsWorn) = (MaxHealth + (hearts - heartsWorn) * PerHeart, hearts);
+            Health = Math.Min(Health, MaxHealth);
+        }
         (double sooner, double faster, _) = Bag.Gives;
+        sooner += Bag.FromRings(RingGift.Glow);
         if (Ate(MealKind.Glow)) sooner += Meals.GlowSooner;
         if (Ate(MealKind.Strides)) faster += Meals.Faster;
         Glow = Math.Min(GlowStore.Most, Glow + GlowStore.RefillPerSecond * (1 + sooner) * dt);
@@ -308,6 +321,17 @@ public sealed partial class Player : Being
             }
         }
         else mending = 0;
+        // And a ring gives a heart back every so many seconds, whatever strikes its wearer meanwhile (decision 0205).
+        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) is > 0 and var each)
+        {
+            ringMending += each * dt;
+            if (ringMending >= 1 - each * dt / 2)
+            {
+                ringMending = 0;
+                Mend(PerHeart);
+            }
+        }
+        else ringMending = 0;
         // And water, to whoever wears the moon (decision 0168), twice a second.
         if (Alive && Health < MaxHealth && s.TickNo % 30 == 0 && Bag.Shore.Water is > 0 and var water && InWater) Mend(water / 2);
         Sore = Math.Max(0, Sore - dt);
@@ -501,6 +525,17 @@ public sealed partial class Player : Being
         {
             if (heldSince != s.TickNo) return;
             s.Sounds.At(held.Plays, Body.X, Body.Y);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
+
+        // Its needle points here from now on (decision 0205), once a press.
+        if (held.Homes)
+        {
+            if (heldSince != s.TickNo) return;
+            home = (Body.X, Body.Y);
+            s.Sounds.At(Cues.CompassSet, Body.X, Body.Y);
+            s.Note(new Note(NoteKind.Told, "Home is here now"));
             Used(held.Swing, dirX, dirY);
             return;
         }

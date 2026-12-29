@@ -5,7 +5,9 @@
 #
 # What is broken in the floor round a lump is written as letters for so much dark or light over whatever floor it lies on (ObjectArt.Ores.cs).
 #
-#   python3 -W ignore tools/mockups/export_ores.py [ores] [smithy] [sheet=out.png]
+#   src/Game.Client/Art/OreItems.g.cs         and in the bag: each ore, bars of iron and of steel, seven gems
+#
+#   python3 -W ignore tools/mockups/export_ores.py [ores] [smithy] [bag] [sheet=out.png]
 
 import os
 import sys
@@ -14,6 +16,7 @@ _ASKED = sys.argv[1:]; sys.argv = [sys.argv[0], "none"]; sys.path.insert(0, os.p
 import numpy as np  # noqa: E402
 import carve as K  # noqa: E402
 import firstsmithy as FS  # noqa: E402
+import gemsmith as G  # noqa: E402
 import orerocks as W  # noqa: E402
 from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
@@ -22,6 +25,11 @@ from tavern_looks import R  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HEAD = "// Written by tools/mockups/export_ores.py from the mock-ups the owner approved (28 December 2026). Never edited by hand: change the\n// script and run it again. %s says what each is."
 SHOWN = []
+
+
+def inked(s, least=41.0):
+    """The same with nothing near black in it: in the bag a thing lies on a dark well, and a black edge there is an outline (the art lab holds it: Measures.Sprite)."""
+    rgb = np.asarray(s.rgb, float); light = rgb @ np.array([0.299, 0.587, 0.114]); low = s.on & (light < least); s.rgb[low] = np.clip(np.round(rgb[low] * (least / np.maximum(light[low], 1.0))[:, None]), 0, 255).astype(s.rgb.dtype); return s
 
 
 def fewer(s, steps=3, keep=None):
@@ -40,16 +48,29 @@ def floor_of(g):
 
 def ores():
     q, stars = {}, {}
-    for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone"), ("Earth", "earth", "copper", "Copper through home's earth")):
+    for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone"), ("Earth", "earth", "copper", "Copper through home's earth"),
+                                      ("Coal", "rimstone", "coal", "Coal through rimstone"), ("Iron", "slate", "iron", "Iron through slate"), ("Lode", "slate", "lode", "Lodestone through slate")):
         for (size, how) in enumerate(("small", "middling", "great")):
             got = [W.made(rock, metal, size, k) for k in range(W.COUNT[size])]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [W.points(s) for (s, _) in got]
-            if name in ("Stone", "Rimstone"): q[("Copper" if metal == "copper" else "Tin") + how.capitalize() + "Floor"] = ([floor_of(g) for (_, g) in got], "And what the floor does round it.")
+            if name in ("Stone", "Rimstone", "Coal", "Iron", "Lode"): q[dict(Stone="Copper", Rimstone="Tin").get(name, name) + how.capitalize() + "Floor"] = ([floor_of(g) for (_, g) in got], "And what the floor does round it.")
     text = [HEAD % "ObjectArt.Ores.cs", "", "namespace Game.Art;", "", "static class OreDrawings", "{"]
     for (n, (items, note)) in q.items(): text += many(n, items, note)
     text += ["    // Where a star may stand on each, from its foot (WorldRenderer.Ores.cs)."]
     for (n, lists) in stars.items(): text += ["    public static readonly (int X, int Y)[][] %sStars = [%s];" % (n, ", ".join("[%s]" % ", ".join("(%d, %d)" % p for p in one) for one in lists))]
     with open(os.environ.get("INTO") or os.path.join(ROOT, "src", "Game.Client", "Art", "OreDrawings.g.cs"), "w") as f: f.write("\n".join(text).rstrip() + "\n}\n")
     SHOWN.append(("ores", q))
+
+
+def bag():
+    """What lies in the bag of all this: each ore in the shapes of its lumps, bars of iron and of steel, and the seven gems, cut."""
+    import nextsmithy as N
+    STUFF.update(iron=R("2e2c34", "464652", "626472", "848995", "acb0ba", "d2d4d8", "f6f4ee"), steel=R("26324c", "3a4e70", "5a779c", "84a4c6", "b4d0e6", "e0f2fa", "ffffff"))
+    q = dict(Ores=([fewer(W.held(m)) for m in ("copper", "tin", "coal", "iron", "lode")], "Copper, tin, coal, iron and lodestone, as they were broken out of the rock."), Bars=([fewer(bar(m)) for m in ("iron", "steel")], "A bar of iron, and one of steel."),
+             Gems=([inked(fewer(N.gem(*N.CUTS[n][:3], v, *N.CUTS[n][3:]), 1)) for n, v in N.GEMS.items()], "Ruby, topaz, emerald, aquamarine, sapphire, amethyst and moonstone."))
+    text = [HEAD % "ItemArt.Ores.cs", "", "namespace Game.Art;", "", "static class OreItems", "{"]
+    for (n, (items, note)) in q.items(): text += many(n, items, note)
+    with open(os.path.join(ROOT, "src", "Game.Client", "Art", "OreItems.g.cs"), "w") as f: f.write("\n".join(text).rstrip() + "\n}\n")
+    SHOWN.append(("bag", q))
 
 
 def lit_part(s, of):
@@ -78,11 +99,15 @@ def bar(metal):
 
 
 def smithy():
-    n = 24; fire = [FS.furnace(k / n) for k in range(n)]; work = [FS.anvil(hot=1, t=k / 8) for k in range(8)]
+    import nextsmithy as N
+    n = 24; fire = [FS.furnace(k / n) for k in range(n)]; white = [N.hot(k / n) for k in range(n)]; work = [FS.anvil(hot=1, t=k / 8) for k in range(8)]
     q = dict(Furnace=([fewer(FS.furnace(lit=False))], "The furnace, cold."), FurnaceLit=([(fewer(s), lit_part(s, ("molten", "ember"))) for s in fire], "And through its fire, a turn of two seconds that ends where it began."),
+             FurnaceWhite=([(fewer(s), lit_part(s, ("molten", "ember"))) for s in white], "And with a bellows at work beside it: white."),
              Anvil=([fewer(FS.anvil())], "The anvil."), AnvilLit=([(fewer(s), lit_part(s, ("molten",))) for s in work], "With something hot on it."),
              FurnaceHeld=([fewer(smaller(lambda: FS.furnace(lit=False), 0.62))], "The furnace in the bag."), AnvilHeld=([fewer(smaller(FS.anvil, 0.74))], "The anvil in the bag."),
-             Bars=([fewer(bar(m)) for m in ("copper", "bronze")], "A bar of copper, and one of bronze."))
+             Bars=([fewer(bar(m)) for m in ("copper", "bronze")], "A bar of copper, and one of bronze."),
+             BellowsWest=([fewer(G.bellows(k / 12)) for k in range(12)], "The bellows, its spout to the west, through one breath."), BellowsEast=([fewer(G.bellows(k / 12, -1)) for k in range(12)], "And to the east."),
+             GemBench=([fewer(G.bench())], "The jeweller's bench."), BellowsHeld=([inked(fewer(smaller(lambda: G.bellows(0.1), 0.66)))], "The bellows in the bag."), GemBenchHeld=([inked(fewer(smaller(G.bench, 0.72)))], "The bench in the bag."))
     text = [HEAD % "ObjectArt.Ores.cs", "", "namespace Game.Art;", "", "static class SmithyDrawings", "{"]
     for (n, (items, note)) in q.items(): text += many(n, items, note)
     with open(os.path.join(ROOT, "src", "Game.Client", "Art", "SmithyDrawings.g.cs"), "w") as f: f.write("\n".join(text).rstrip() + "\n}\n")
@@ -106,6 +131,6 @@ def sheet(path):
 
 if __name__ == "__main__":
     asked = [a for a in _ASKED if "=" not in a]; out = dict(a.split("=") for a in _ASKED if "=" in a)
-    for (name, make) in (("ores", ores), ("smithy", smithy)):
+    for (name, make) in (("ores", ores), ("smithy", smithy), ("bag", bag)):
         if not asked or name in asked: make()
     if "sheet" in out: sheet(out["sheet"])

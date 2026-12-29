@@ -4,6 +4,17 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 27: rock under grass; coal, iron, steel, lodestone and gems
+
+- Rock that grass grows on stands in the world (decision 0202), a sort to a place: earth with stones in it round meadows, glades and the forest path, cobbles round groves and dark ponds, great blocks along green valleys. The roof is open over it, so a meadow is lit right up to its walls, where it faded into the dark all round; it still does where it opens into a cave. Dug away, it leaves bare earth under the sky.
+- The brook of the forest path comes out of the rock in falls and goes under it again at its other end, clear water by the tile as the lagoon's and the oasis's is, with no brown banks (decision 0206). A spring looks like whatever rock it is set in, so a waterfall can be built into any wall.
+- Coal in rimstone, iron and lodestone in slate, and seven gems in deeprock, in the rock's own blocks, each in a piece broken out of it (decision 0203); coal, iron and lodestone come up through the floors of the hollows too. A neighbourhood has gems of one kind. Iron comes no more by luck.
+- A bellows, set beside a furnace, makes iron and steel; its fire burns white. Picks, six weapons and plain armour of both, from head to foot (decision 0204).
+- A jeweller's bench makes twenty-eight rings, one to a gem and a metal, each one number: harm with blows, with shots or with wands, hits that count double, hearts that come back, Glow that fills sooner, more hearts. Two are worn, in slots of their own (decision 0205). With them a charm that draws what lies about, and a compass whose needle points home.
+- More than twelve hearts are shown in two rows.
+- The crafting window lists what can be made where one stands, by hand and at every station near; opened with E at one, what is made there alone. What a recipe makes says what it is good for when it is pointed at.
+- Generation is version 281: worlds of milestone 26 are refused.
+
 ### Milestone 26: copper, tin and bronze; walls with depth, and light with a direction
 
 - Ore lies in the rock's own blocks (decision 0187, the owner's choice): copper in the rock of every land, tin in rimstone, in veins that lean one way and end where they end, seen on the front of a block and on its top. And it has come up through the floors of caves in lumps of three sizes, one to four together; a great one leaves a smaller one, and so on. Copper is near where one begins in every world.

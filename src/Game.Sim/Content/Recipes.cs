@@ -64,18 +64,18 @@ public static partial class Recipes
         // Something to put it all in (decision 0169).
         new() { Id = 37, Name = "chest", Makes = "sea-chest", Needs = [("wood", 12)], Station = "workbench" },
         // Metal (decision 0189; the numbers are proposed, the owner's to judge). Ore is melted to bars in a furnace, with a little wood under it; copper is soft enough to be beaten on a workbench, bronze wants an anvil, which is of bronze itself. Each pick is of what the pick
-        // before it gets at: copper lies in every land's rock, tin in rimstone, which a copper pick breaks. (Iron is still made of its ore: the next step melts it.)
+        // before it gets at: copper lies in every land's rock, tin in rimstone, which a copper pick breaks. Iron lies in slate, which a bronze pick breaks, and melts only over coal, in a furnace with a bellows beside it (Recipes.Metal.cs).
         new() { Id = 38, Name = "furnace", Makes = "furnace", Needs = [("stone", 16), ("wood", 4)], Station = "workbench" },
         new() { Id = 39, Name = "copper-bar", Makes = "copper-bar", Needs = [("copper-ore", 2), ("wood", 1)], Station = "furnace" },
         new() { Id = 40, Name = "bronze-bar", Makes = "bronze-bar", Needs = [("copper-ore", 2), ("tin-ore", 1), ("wood", 1)], Station = "furnace" },
         new() { Id = 41, Name = "copper-pick", Makes = "copper-pick", Needs = [("copper-bar", 5), ("wood", 3)], Station = "workbench" },
         new() { Id = 42, Name = "anvil", Makes = "anvil", Needs = [("bronze-bar", 5), ("wood", 4)], Station = "workbench" },
         new() { Id = 43, Name = "bronze-pick", Makes = "bronze-pick", Needs = [("bronze-bar", 6), ("wood", 3)], Station = "anvil" },
-        new() { Id = 44, Name = "iron-pick", Makes = "iron-pick", Needs = [("iron-ore", 8), ("wood", 3)], Station = "anvil" },
+        new() { Id = 44, Name = "iron-pick", Makes = "iron-pick", Needs = [("iron-bar", 6), ("wood", 3)], Station = "anvil" },
         // To build with, of the trees that turned to stone (decision 0182).
         new() { Id = 45, Name = "stonewood-floors", Makes = "stonewood-floor", Count = 4, Needs = [("stonewood", 2)], Station = "workbench" },
         new() { Id = 46, Name = "stonewood-walls", Makes = "stonewood-wall", Count = 2, Needs = [("stonewood", 2)], Station = "workbench" },
-        // What is swung and worn of copper and of bronze (decision 0196; Recipes.Metal.cs).
+        // Iron, steel, and what is swung and worn of the metals (decisions 0196, 0203 and 0204; Recipes.Metal.cs).
         .. OfTheMetals(47),
     ];
 
