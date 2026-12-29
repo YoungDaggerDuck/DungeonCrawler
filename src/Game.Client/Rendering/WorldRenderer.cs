@@ -78,6 +78,9 @@ public sealed partial class WorldRenderer : IDisposable
         // How clearly it is seen through what stands before it (Mover.Seen).
         public double Seen;
 
+        // What of it is in the rock (Mover.InRock).
+        public RockCut InRock;
+
         // How clearly what is behind it is seen through it, from 0 for not at all (WorldRenderer.SeeThrough.cs).
         public float Clear;
 
@@ -581,7 +584,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Sunk > 0 ? Math.Clamp(mover.OriginY + 1 - mover.Sunk, 1, mover.Picture.Height) : mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen,
+                Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen, InRock = mover.InRock,
             };
             if (SeesThrough && (part.Clear = mover.Clear) > 0) SeenThrough++;
             if (mover.Broad && Lit)
@@ -633,7 +636,7 @@ public sealed partial class WorldRenderer : IDisposable
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
                 renderer.Alpha = (1 - item.Dims) * (1 - item.Clear);
-                if (item.Sh < item.Picture.Height || item.Bend != 0) DrawStanding(item.Glow, item, s);
+                if (item.Sh < item.Picture.Height || item.Bend != 0 || item.InRock.Cuts) DrawStanding(item.Glow, item, s);
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
@@ -679,10 +682,21 @@ public sealed partial class WorldRenderer : IDisposable
         LetGo((rx1 - rx0 + 1) * (ry1 - ry0 + 1));
     }
 
-    // A picture of something that stands: all of it, or as many of its rows from its top as are to be seen (what stands in water); or bent.
+    // A picture of something that stands: all of it, or as many of its rows from its top as are to be seen (what stands in water); or bent; or without what of it is in the rock.
     void DrawStanding(PixelCanvas picture, in Standing item, int s)
     {
         if (item.Bend != 0) DrawBent(picture, item, s);
+        else if (item.InRock.Cuts)
+        {
+            int from = Math.Clamp(item.InRock.From, 0, picture.Width), to = Math.Clamp(item.InRock.To, from, picture.Width);
+            Piece(0, from, Math.Clamp(item.InRock.FromRow, 0, picture.Height), item);
+            Piece(from, to, picture.Height, item);
+            Piece(to, picture.Width, Math.Clamp(item.InRock.ToRow, 0, picture.Height), item);
+            void Piece(int x0, int x1, int rows, in Standing item)
+            {
+                if (x1 > x0 && rows > 0) renderer.DrawImage(picture, x0, 0, x1 - x0, rows, item.Dx + x0 * s, item.Dy, (x1 - x0) * s, rows * s);
+            }
+        }
         else if (item.Sh >= item.Picture.Height) renderer.DrawImage(picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
         else renderer.DrawImage(picture, 0, 0, Math.Min(item.Sw, picture.Width), Math.Min(item.Sh, picture.Height), item.Dx, item.Dy, Math.Min(item.Sw, picture.Width) * s, Math.Min(item.Sh, picture.Height) * s);
     }

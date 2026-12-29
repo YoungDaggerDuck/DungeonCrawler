@@ -16,6 +16,9 @@ public enum FigurePose
     /// <summary>A pick swung over the head, toward us or away from us, in one hand: five places, from lifted to struck (decision 0193).</summary>
     Chop, Chop1, Chop2, Chop3, Chop4,
 
+    /// <summary>A pick used on rock close beside them (decision 0201): from over the shoulder until its tip meets the side of the block, and a little deeper as it bites. Toward us and away from us it is a Chop.</summary>
+    Dig, Dig1, Dig2, Dig3, Dig4,
+
     /// <summary>A hand held out, to put something down or point a wand; a rod pulled with both.</summary>
     Out, Draw,
 

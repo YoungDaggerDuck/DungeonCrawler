@@ -20,10 +20,4 @@ A tool turned once round the hand, from behind to in front, and began again: str
 - The sword keeps its swing; to the west it is right now too.
 - `StrokeTests` holds the reach in all four directions, that nothing leaps, and that west is east the other way about.
 
-## Added on 29 December: it is seen over the blocks
-
-The owner: "There is something with the pick sometimes hiding behind block when mining sideways. Think it should almost always be on top?" A block beside somebody stands as far down the screen as its tile goes, and they as far down as their feet: so whoever stood high in their tile had their pick, and
-half their arm, behind what they struck.
-
-What one uses now counts as standing 30 pixels farther down the screen than one's feet, whichever way one faces and whatever it is: past the foot of the block beside and of the one before. The part of the arm that reaches out past one's own breadth is laid once more under it, or a hand would end at the wall.
-A tool that is behind one (over a shoulder, or beyond the head seen from behind) cannot be both behind them and before a wall that is before them, so what they hide of it is cut out of its picture, once for each moment of a stroke in each outfit. Inside a slime nothing of this holds: all of it is in there.
+What of a pick is seen beside a wall is decision 0201.

@@ -12,10 +12,10 @@ namespace Game.Rendering;
 public sealed partial class Scene
 {
     /// <summary>What is seen of whoever swings something, so many seconds after they began, when it takes them so long until the next; null once it is put away.</summary>
-    static FigurePose? StrokeAt(Heading heading, ItemKind held, double lasts, double since, bool goesOn)
+    static FigurePose? StrokeAt(Heading heading, ItemKind held, double lasts, double since, bool goesOn, RoomToDig room)
     {
         BlowKind? blow = Blows.Named(held.Blow);
-        if (blow is { Stroke: BlowStroke.Chop }) return PickAt(heading, since / lasts, goesOn);
+        if (blow is { Stroke: BlowStroke.Chop }) return room != RoomToDig.Plenty && heading is (Heading.East or Heading.West) ? DigAt(since / lasts, goesOn, room == RoomToDig.Tight ? 2 : 0) : PickAt(heading, since / lasts, goesOn);
         if (blow is { Stroke: BlowStroke.Slam }) return SlamAt(heading, blow, since);
         if (blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust })
         {
@@ -86,8 +86,20 @@ public sealed partial class Scene
         return raised + lands - 1 - (int)Math.Round((lands - 1) * (up * up * (3 - 2 * up)));
     }
 
-    // How much farther down the screen than their feet what they use counts as standing, in art pixels: past the foot of a block beside them and of the one before them, however far up in its tile they stand, so that what they strike never hides what they strike it with (the owner, 29 December 2026:
-    // "There is something with the pick sometimes hiding behind block when mining sideways. Think it should almost always be on top?").
+    /// <summary>The same on rock close beside them (decision 0201): from the first of its places, where the pick is lifted, forward until its tip meets the side of the block; it goes in a little, comes loose, and is lifted.</summary>
+    static FigurePose? DigAt(double share, bool goesOn, int from)
+    {
+        const int lands = 3;
+        if (share < PickFalls) return FigurePose.Dig + from + (int)Math.Round((lands - from) * Math.Pow(share / PickFalls, 1.6));
+        if (share < PickStays) return FigurePose.Dig + lands + (share < DigBites ? 1 : 0);
+        if (!goesOn) return share < PickPutAway ? FigurePose.Dig + lands - 1 : null;
+        double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
+        return FigurePose.Dig + lands - 1 - (int)Math.Round((lands - 1 - from) * (up * up * (3 - 2 * up)));
+    }
+
+    const double DigBites = 0.30;
+
+    // How much farther down the screen than their feet what comes down before them counts as standing, in art pixels: past the foot of the block they strike.
     const double ComesOver = 30;
 
     /// <summary>Whether a pick bites just now: the one who strikes leans a pixel into it.</summary>

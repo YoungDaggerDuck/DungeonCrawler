@@ -16,7 +16,6 @@ public sealed class Wardrobe
     {
         public readonly Dictionary<(Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture> Figures = [];
         public readonly Dictionary<(Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture?> Fists = [];
-        public readonly Dictionary<(Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture?> Reaches = [];
         public readonly Dictionary<(PixelCanvas Tool, int Left, int Top, Heading Heading, FigurePose Pose, FigurePose Legs, int Up), PixelCanvas> Behind = [];
         public readonly Dictionary<(Heading Heading, FigurePose Legs, int Up), Picture> Bearers = [];
         public readonly SettleMap?[] Maps = new SettleMap?[4];
@@ -78,18 +77,6 @@ public sealed class Wardrobe
         if (!outfit.Fists.TryGetValue((heading, pose, legs, up), out Picture? picture))
         {
             outfit.Fists[(heading, pose, legs, up)] = picture = Parts.Fist(look, heading, pose, legs, up);
-            Made++;
-        }
-        return picture;
-    }
-
-    /// <summary>What of them reaches out past their own breadth as they use something, to be laid over a block close beside them; nothing if nothing does.</summary>
-    public Picture? Reach(in FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up)
-    {
-        Outfit outfit = Of(look);
-        if (!outfit.Reaches.TryGetValue((heading, pose, legs, up), out Picture? picture))
-        {
-            outfit.Reaches[(heading, pose, legs, up)] = picture = Parts.Reach(look, heading, pose, legs, up);
             Made++;
         }
         return picture;

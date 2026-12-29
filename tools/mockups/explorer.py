@@ -239,6 +239,11 @@ def reach(way, a):
 CHOP = dict(front=((-7.8, -21.5, -3.2), (-8.2, -18.5, 1.5), (-7.0, -13.0, 8.0), (-5.2, -8.4, 10.0), (-4.2, -5.6, 9.0)), back=((5.4, -19.5, 6.0), (6.8, -22.5, 3.0), (6.6, -25.0, -4.0), (5.4, -25.5, -7.0), (4.6, -24.0, -9.0))); CHOPS = 5; SWUNG = (1, 3, 5, 6, 7)
 
 
+# A pick used on rock close beside them (decision 0201): from over the shoulder forward and down until its tip meets the side of the block, and a little further as it bites; no lower, since it would hit the side before. They lean back from it all the while. At each of five places: where the hand is and
+# how near us, how far over they lean, and how much of the stroke is done.
+DIG = ((-4.0, -20.0, -6.5, -11.0, 0.0), (-1.2, -22.4, -5.0, -8.0, 0.2), (4.4, -21.4, 1.5, -6.0, 0.6), (7.0, -14.2, 3.0, -5.0, 1.0), (8.0, -13.4, 3.0, -3.0, 1.0))
+
+
 # A bow: how many of the sixteen ways are to a side of theirs, and how far behind the hand that holds it its string lies, at rest and drawn, in the units poses are told in.
 AIMS = 5; STRING, DRAWN = 5.4 / SCALE, 11.0 / SCALE
 
@@ -257,6 +262,9 @@ def poses(way):
     for n in range(CHOPS):
         if side: out.append(("Chop%d" % n, dict(out)["Blow%d" % SWUNG[n]])); continue
         u = n / (CHOPS - 1); swing = -1 + 2 * u; out.append(("Chop%d" % n, dict(hands={k: to(*CHOP[way][n])}, far=1.45, stance=1.9, nod=(-4.0 + 9.0 * u) if way != "back" else 0, beat=u * 0.5, lean=(7.0 if way == "front" else -6.0) * swing)))
+    for n, (x, y, near, roll, u) in enumerate(DIG):
+        if side: out.append(("Dig%d" % n, dict(hands={k: to(m * x, y, near), -k: to(m * (3.0 - 9.0 * u), -7.4 - 1.4 * u, 6.0)}, far=1.45, stance=1.9, nod=-3.0 + 6.0 * u, beat=u * 0.5, roll=m * roll)))
+        else: out.append(("Dig%d" % n, dict(out)["Chop%d" % n]))
     x, y, near = dict(side=(11.0, -12.0, 2.0), west=(-11.0, -12.0, 2.0), front=(-6.0, -6.0, 9.0), back=(7.0, -18.0, -8.0))[way]; out.append(("Out", dict(hands={k: to(x, y, near)}, far=1.2, roll=m * 1.5 if side else 0.0)))
     x2, y2, near2 = dict(side=(1.0, -12.0, 7.0), west=(-1.0, -12.0, 7.0), front=(3.4, -11.6, 8.0), back=(-3.0, -16.0, -6.0))[way]; out.append(("Draw", dict(hands={-k: to(x2, y2, near2), k: to(*dict(side=(11.4, -13.0, 1.0), west=(-11.4, -13.0, 1.0), front=(-4.0, -6.4, 9.0), back=(6.0, -18.6, -8.0))[way])}, far=1.35, roll=m * -2.0 if side else 0.0, stance=1.4)))
     # Shooting with a bow, any of the sixteen ways the game counts: five to a side (AIMS), from two before its own to two after it as the clock turns. The hand before them holds the bow, the other is at its string: as an arrow is laid on it (Nock), and drawn as far as it goes (Aim). Both lie on the line the arrow flies along, so that bow, arrow and hands are one thing (ToolArt.cs has the bow itself, in the same measure).

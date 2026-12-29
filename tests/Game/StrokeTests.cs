@@ -113,37 +113,108 @@ public static class StrokeTests
         }
     }
 
-    // The owner, 29 December 2026: "There is something with the pick sometimes hiding behind block when mining sideways. Think it should almost always be on top?" A block beside somebody stands as far down the screen as its tile goes, so whoever stood high in theirs had their pick behind it.
+    // Somebody in a shaft a tile broad and three long, or beside the wall of a room, with something in hand, their feet so far down in their tile.
+    static Hands BesideRock(ushort tool, int feet, bool shaft, int side)
+    {
+        World world = new TextMap(shaft ? ["#########", "#########", "#########", "####,####", "####,####", "####,####", "#########", "#########", "#########"]
+            : ["###########", "###########", "###########", "###,,,,,###", "###,,,,,###", "###,,,,,###", "###########", "###########", "###########"]).ToWorld();
+        var play = new Play(world, (4, 4));
+        // (As near to the wall as one can walk.)
+        play.Stand(shaft ? 4.5 + side * 0.24 : side > 0 ? 7.74 : 3.26, 4 + (feet - play.Player.Body.HalfH) / TS);
+        var h = new Hands(play.Session);
+        h.Session.Spawning.Quiet = true;
+        h.Player.Bag.Put(0, new ItemStack(tool, 1));
+        return h.Hold(tool).RestPointer();
+    }
+
+    // How much of a part of them is drawn, how much is in the rock and left out, and how much is drawn over a block beside them.
+    static (int Seen, int Hidden, int Over) Shown(Hands h, in Mover part)
+    {
+        (int seen, int hidden, int over) = (0, 0, 0);
+        int row = (int)(h.Player.Body.Y / TS), tile = (int)(h.Player.Body.X / TS);
+        for (int y = 0; y < part.Picture.Height; y++)
+            for (int x = 0; x < part.Picture.Width; x++)
+            {
+                if (part.Picture.GetPixel(x, y).A <= 127) continue;
+                RockCut cut = part.InRock;
+                if (cut.Cuts && (x < cut.From && y >= cut.FromRow || x >= cut.To && y >= cut.ToRow)) { hidden++; continue; }
+                seen++;
+                // (Half a pixel in from its edge: what they hold stands on the screen's own pixels, and the rock on the art's.)
+                double at = part.X - part.OriginX + x + 0.5;
+                int across = (int)Math.Floor((at + (at > h.Playing.Scene.PlayerX ? -0.5 : 0.5)) / TS);
+                double down = part.Y - part.H - part.OriginY + y;
+                if (across != tile && h.World.GetTile(TileLayer.Wall, across, row) != Tiles.None && down >= row * TS - Look.TopRise) over++;
+            }
+        return (seen, hidden, over);
+    }
+
+    // The owner, 29 December 2026, of a pick that was seen over the wall it struck: "looks like you are above them ruining depth a bit"; and: "the wall should be relatively tall so to speak? So maybe it is behind the wall, but just the tip".
     [Test]
-    public static void WhatOneUsesIsSeenOverTheBlocksRoundThem()
+    public static void NothingOneUsesIsSeenOverAWallBesideThem()
     {
         foreach (ushort tool in new[] { Items.StonePick, Items.StoneSword, Items.Arm(ArmKind.Spear, false), Items.Arm(ArmKind.Hammer, false), Items.WoodBow })
             foreach ((string name, int dx, int dy) in ways)
-                foreach (int feet in new[] { 7, 10, 13, 16 })
+                foreach (int feet in new[] { 7, 11, 16 })
                 {
-                    // In a shaft a tile broad and three long, their feet so far down in the middle one of its tiles.
-                    World world = new TextMap("ddddddddd", "ddddddddd", "ddddddddd", "dddd,dddd", "dddd,dddd", "dddd,dddd", "ddddddddd", "ddddddddd", "ddddddddd").ToWorld();
-                    var play = new Play(world, (4, 4));
-                    play.Stand(4.5, 4 + (feet - play.Player.Body.HalfH) / TS);
-                    var h = new Hands(play.Session);
-                    h.Session.Spawning.Quiet = true;
-                    h.Player.Bag.Put(0, new ItemStack(tool, 1));
-                    h.Hold(tool).PointAt(4.5 + 2 * dx, 4 + (feet - 8.0) / TS + 2 * dy).For(0.2);
-                    // (The block beside them, and the foot of the row that is before their feet.)
-                    double foot = 5 * TS;
-                    int seen = 0, arms = 0;
+                    Hands h = BesideRock(tool, feet, true, dx == 0 ? 1 : dx);
+                    int seen = 0, hidden = 0;
+                    h.PointAt(4.5 + 2 * dx, 4 + (feet - 8.0) / TS + 2 * dy).For(0.2);
                     h.AfterFrame = _ =>
                     {
                         foreach (Mover part in h.Playing.Scene.Movers)
                         {
-                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2 or 3)) continue;
-                            Check.That(part.Depth > foot, $"{Items.Of(tool).Title}, to the {name}, feet {feet} pixels down in their tile: what is in the hand, and the arm that holds it, stands at {part.Depth:0.0}, before the block beside them, which stands at {foot:0}.");
-                            if (part.Id == 1) seen++;
-                            if (part.Id == 3) arms++;
+                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2)) continue;
+                            (int shown, int left, int over) = Shown(h, part);
+                            Check.Equal(0, over, $"{Items.Of(tool).Title}, to the {name}, feet {feet} pixels down in their tile: of what is in the hand, and of the hand, nothing is seen over the wall beside them.");
+                            (seen, hidden) = (seen + shown, hidden + left);
                         }
                     };
                     h.Button().For(0.7);
-                    Check.That(seen > 8 && arms > 0, $"{Items.Of(tool).Title}, to the {name}: it is seen in use ({seen} frames), and so is the arm ({arms}).");
+                    Check.That(seen > 0, $"{Items.Of(tool).Title}, to the {name}: it is seen in use.");
+                    if (dx != 0) Check.That(hidden > 0, $"{Items.Of(tool).Title}, to the {name}: some of it is in the rock.");
+                }
+    }
+
+    // "No swinging so much down as it would hit the side? So only a small portion has to go behind wall?"
+    [Test]
+    public static void OnlyTheTipOfAPickGoesIntoTheRockBesideThem()
+    {
+        foreach (bool shaft in new[] { false, true })
+            foreach (int side in new[] { 1, -1 })
+                foreach (int feet in new[] { 7, 11, 16 })
+                {
+                    Hands h = BesideRock(Items.CopperPick, feet, shaft, side);
+                    double stands = h.Playing.Scene.PlayerX, back = 0, least = 1, most = 0;
+                    int struck = 0;
+                    // (Rock that is broken is there again at once. Rock too hard for the pick would push them away from it.)
+                    (int X, int Y) block = (side > 0 ? shaft ? 5 : 8 : shaft ? 3 : 2, 4);
+                    h.AfterFrame = Whole;
+                    h.PointAt(h.Player.Body.X / TS + 1.5 * side, 4 + (feet - 8.0) / TS).For(0.3).Button().For(0.3);
+                    void Whole(Hands _) { if (h.World.GetTile(TileLayer.Wall, block.X, block.Y) == Tiles.None) h.World.SetTile(TileLayer.Wall, block.X, block.Y, Tiles.StoneWall); }
+                    h.AfterFrame = _ =>
+                    {
+                        Whole(h);
+                        Mover figure = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0), pick = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1);
+                        back = Math.Max(back, (stands - figure.X) * side);
+                        (int seen, int hidden, int over) = Shown(h, pick);
+                        Check.Equal(0, over, "None of it is seen over the rock.");
+                        double share = seen / (double)(seen + hidden);
+                        least = Math.Min(least, share);
+                        if (shaft && share < 0.55) Console.WriteLine($"    ? {side} {feet}: {share:P0} pick {pick.X:0.00} {pick.Y - pick.H:0.0} figure {figure.X:0.00} player {h.Playing.Scene.PlayerX:0.00},{h.Playing.Scene.PlayerY:0.0} since {h.Player.SinceUse:0.000} of {h.Player.UseLasts:0.00} {h.Player.Heading} {pick.InRock}");
+                        if (hidden > 0) struck++;
+                        most = Math.Max(most, share);
+                    };
+                    h.For(1.5);
+                    h.AfterFrame = null;
+                    string who = $"{(shaft ? "In a shaft" : "In a room")}, the rock to the {(side > 0 ? "east" : "west")}, feet {feet} pixels down";
+                    Check.That(struck > 10, $"{who}: the pick goes into the rock ({struck} frames).");
+                    Check.That(least > (shaft ? 0.55 : 0.68), $"{who}: and never more of it than its tip ({least:P0} of it is seen at the least).");
+                    Check.That(most > 0.99, $"{who}: lifted, all of it is seen.");
+                    // They have stood back for it, as far as there is room.
+                    Check.That(shaft ? back is > 6 and < 8.5 : back is > 9 and < 11, $"{who}: they stand {back:0.0} pixels back from where they are.");
+                    h.Button(false).For(0.7);
+                    Check.That(Math.Abs(h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0).X - stands) < 0.01, $"{who}: done digging, they stand where they are.");
+                    Check.Equal(stands, h.Playing.Scene.PlayerX, $"{who}: and never were anywhere else.");
                 }
     }
 

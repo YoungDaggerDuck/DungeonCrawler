@@ -159,15 +159,6 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
-    /// <summary>What of them reaches out past their own breadth as they use something: it is laid once more over a block close beside them (FigureParts.Reach).</summary>
-    public Picture? Reach(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up)
-    {
-        int before = Wardrobe.Made;
-        Picture? picture = Wardrobe.Reach(look, heading, pose, legs, up);
-        Counted(before);
-        return picture;
-    }
-
     /// <summary>What is seen of a tool that is behind them, its top left so far from their feet: all of it but what they hide.</summary>
     public PixelCanvas Behind(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up, PixelCanvas tool, int left, int top)
     {

@@ -31,6 +31,9 @@ public static class FigureArt
         _ => 2 - blow,
     } + 2 * ToolArt.Ways) % ToolArt.Ways;
 
+    /// <summary>Which way a pick points at a place of a stroke on rock close beside whoever digs, to the east or to the west (FigurePose.Dig): from behind their head over it to upright before them, its tip toward the block.</summary>
+    public static int DigWay(Heading heading, int place) => heading == Heading.West ? 14 - Math.Min(place, 3) : 10 + Math.Min(place, 3);
+
     // ---- The torch they carry: a stick bound with cloth, held up and away from the face, and its flame, a picture of its own, since it burns while they stand ----
 
     static readonly IReadOnlyDictionary<char, Rgba> Stick = new Pal { { 'a', "#3a2028" }, { 'b', "#6b4030" }, { 'c', "#96603c" }, { 'd', "#4a3a44" }, { 'e', "#a89a96" }, { 'f', "#7a2f2a" }, { 'g', "#c85a34" } };

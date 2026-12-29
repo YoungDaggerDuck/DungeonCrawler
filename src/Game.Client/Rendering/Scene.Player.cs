@@ -27,9 +27,9 @@ public sealed partial class Scene
     /// <summary>
     /// What the player is seen doing so many seconds after they last used what they hold: a place of a swing, a hand held out, a bow
     /// drawn, or nothing, their hands empty. A swing is quick at first and slows as it comes down, and with the button held the next begins
-    /// where a tool's own time says. A pick goes as a pick does (PickAt); `goesOn` says that the button is held.
+    /// where a tool's own time says. A pick goes as a pick does (PickAt), and otherwise where there is little `room` for it (DigAt); `goesOn` says that the button is held.
     /// </summary>
-    public static FigurePose? UseOf(Player player, double since, bool goesOn)
+    public static FigurePose? UseOf(Player player, double since, bool goesOn, RoomToDig room = RoomToDig.Plenty)
     {
         ItemKind held = player.Held.IsEmpty ? Items.Of(Items.None) : Items.Of(player.Held.Item);
         // Held over a fire, for as long as it takes.
@@ -40,7 +40,7 @@ public sealed partial class Scene
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : FigurePose.Out;
         // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
-        return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn);
+        return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn, room);
     }
 
     // A heading's facing, and whether it is the side seen from the west: a creature's picture is mirrored for that; the player has four sides of their own.
@@ -68,6 +68,17 @@ public sealed partial class Scene
 
     void AddPlayer(GameSession session, double between)
     {
+        int first = Movers.Count;
+        double now = session.Clock + between * GameSession.Tick;
+        AddFigure(session, between, now);
+        // Whoever does nothing that wants room stands where they are again.
+        if (asideAt != now) StepAside(0, now);
+        if (aside != 0)
+            foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..]) part.X += aside;
+    }
+
+    void AddFigure(GameSession session, double between, double now)
+    {
         Player player = session.Player;
         int first = Movers.Count;
         if (AsRavens(player, between))
@@ -82,7 +93,9 @@ public sealed partial class Scene
         // over it (Player.Stride). Pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
         int step = player.Striding ? (other ? 4 : 0) + Math.Min(3, (int)(player.Stride * 4)) : -1;
         double since = player.SinceUse + between * GameSession.Tick;
-        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld);
+        // How far the rock is on either side of them, a tile and a half at the most.
+        Rock west = RockBeside(session.World, PlayerX, PlayerY, -1), east = RockBeside(session.World, PlayerX, PlayerY, 1);
+        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld, RoomOf(player.Heading, west.Far, east.Far));
         // A bow points where they aim, and so do they, both arms along it.
         bool archer = session.Angling.State == null && !player.Held.IsEmpty && ToolArt.IsBow(player.Held.Item) && player.Grilled == Items.None;
         (bool Drawn, BowString String)? bow = archer ? BowAt(since, player.UseLasts, session.Input.UseHeld) : null;
@@ -133,6 +146,7 @@ public sealed partial class Scene
             (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, whole.OriginX, whole.OriginY, PlayerX, y);
             (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
         }
+        if (use != null && holder == null && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
         int wades = holder == null && sunk == 0 ? Wades(PlayerX, y) : 0;
         y += wades / 2;
@@ -166,31 +180,31 @@ public sealed partial class Scene
             return;
         }
         BlowKind? blow = Blows.Named(Items.Of(item).Blow);
-        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust };
-        int way = bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? WayTo(player, session.Input) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4;
+        int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? WayTo(player, session.Input) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
         if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);
-        // It is seen over whatever stands beside them and before them; and so is the arm that reaches out with it. Where it is behind them, over a shoulder or beyond their head, what they hide of it is cut out of it, since a wall beside them is before them and yet must not hide it.
-        // (Inside a slime all of it is in there with them.)
-        double front = holder != null ? y + 0.4 : y + ComesOver;
+        // What comes down before their feet is seen over what it strikes, which stands farther down the screen than they do. Everything else is seen before the blocks beside them, in their own row, but for what of it is in the rock (Scene.Player.Room.cs); and where it is behind them, over a
+        // shoulder or beyond their head, what they hide of it is cut out of it, since such a block is before them and yet must not hide it. (Inside a slime all of it is in there with them.)
+        double front = holder != null ? y + 0.4 : blow != null && player.Heading == Heading.South ? y + ComesOver : (Num.FloorToInt((y - 0.01) / World.TS) + 1) * World.TS + 0.2;
         // A thrust goes out along the way it points and comes back.
         double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
-        if (holder == null)
-        {
-            if (beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - ToolArt.Middle, handY + (int)slidesY - up - ToolArt.Middle);
-            if (art.Reach(look, player.Heading, pose, legs, up) is { } arm) AddOver(arm, -0.05, 3);
-        }
-        Movers.Add(new Mover
+        if (holder == null && beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - ToolArt.Middle, handY + (int)slidesY - up - ToolArt.Middle);
+        // As a pick bites they lean a pixel into it.
+        int leans = blow is { Stroke: BlowStroke.Chop } && !digs && Bites(since / player.UseLasts) ? 1 : 0;
+        var held = new Mover
         {
             Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
             Depth = holder != null && beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
-        });
+        };
+        if (holder == null) held.InRock = InRock(player.Heading, held, west, east, leans);
+        Movers.Add(held);
         // Their fingers, closed round it.
-        if (!beyond && art.Fist(look, player.Heading, pose, legs, up) is { } fist) AddOver(fist, 0.15, 2);
+        if (!beyond && art.Fist(look, player.Heading, pose, legs, up) is { } fist) AddFingers(fist);
         if (blow is { Stroke: BlowStroke.Slam }) ThrowsUp(session, player, blow, since);
-        if (blow is { Stroke: BlowStroke.Chop } && Bites(since / player.UseLasts))
+        if (leans != 0)
             foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..])
             {
                 part.X += player.Heading == Heading.East ? 1 : player.Heading == Heading.West ? -1 : 0;
@@ -198,10 +212,12 @@ public sealed partial class Scene
             }
         return;
 
-        void AddOver(Picture part, double by, int id)
+        void AddFingers(Picture fist)
         {
-            PixelCanvas seen = holder != null ? art.Tinted(part.Colour, slime, 0.32) : part.Colour;
-            Movers.Add(new Mover { Picture = flash ? art.Flash(seen) : seen, Glow = flash ? art.Flash(seen) : null, OriginX = part.OriginX, OriginY = part.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + by, Order = WorldRenderer.PlayerOrder, Id = id });
+            PixelCanvas fingers = holder != null ? art.Tinted(fist.Colour, slime, 0.32) : fist.Colour;
+            var part = new Mover { Picture = flash ? art.Flash(fingers) : fingers, Glow = flash ? art.Flash(fingers) : null, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 };
+            if (holder == null) part.InRock = InRock(player.Heading, part, west, east, leans);
+            Movers.Add(part);
         }
 
         void Put(Picture picture, double x, double at) => Movers.Add(new Mover { Picture = picture.Colour, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = at, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });

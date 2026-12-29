@@ -52,4 +52,7 @@ public struct Mover
     /// <summary>A shadow cast in its own shape (a bird in flight, decision 0101), and where its top left lies from the mover's place on the ground, in art pixels.</summary>
     public PixelCanvas? Cast;
     public int CastX, CastY;
+
+    /// <summary>What of it is inside a block beside it, and not seen (decision 0201).</summary>
+    public RockCut InRock;
 }
