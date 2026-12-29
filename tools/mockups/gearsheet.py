@@ -102,8 +102,8 @@ def sets(metal, room, out, k):
     titled(parts, k).save(out)
 
 
-KINDS = (("Sword A", "leaf", "A leaf of a blade.", "Sweeps all before you."), ("Sword B", "broad", "Broad: your own drawing.", ""), ("Sword C", "sickle", "Bent like a sickle.", ""), ("Dagger", "dagger", "Quick and close.", "Twice as deep from behind."), ("Spear", "spear", "Far reach,", "through two at a time."),
-         ("Hammer", "hammer", "Slow and heavy. Puts a", "creature off its attack."), ("Axe", "axe", "Your drawing. Fells", "a tree twice as fast."), ("Bow", "bow", "Shoots harder and farther", "than the wooden one."))
+KINDS = (("Sword A", "leaf", "A leaf of a blade.", "Sweeps all before you."), ("Sword B", "broad", "Broad: your own drawing.", ""), ("Sword C", "sickle", "Bent like a sickle.", ""), ("Dagger", "dagger", "Quick and close.", "Twice as deep from behind."), ("Spear", "spear", "Far reach,", "through all in its line."),
+         ("Hammer", "hammer", "Slow and heavy. Puts a", "creature off its attack."), ("Axe", "axe", "Your drawing. Fells", "a tree in two strokes."), ("Bow", "bow", "Shoots harder and farther", "than the wooden one."))
 
 
 def arms(out, k=11):

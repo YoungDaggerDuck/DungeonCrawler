@@ -24,6 +24,7 @@ public static partial class SoundLibrary
         new(Cues.CoinsPaid, 3, CoinsOnWood, Stray: 0.6, Most: 2, What: "coins put down on wood"),
         new(Cues.NoteTaken, 3, Paper, Stray: 0.8, Most: 1, What: "a note taken off its pin, and the paper with it"),
         new(Cues.PanRings, 3, PanRing, Stray: 0.5, Most: 2, What: "a frying pan that has met somebody"),
+        new(Cues.Glances, 3, Glance, Stray: 0.6, Most: 1, What: "a blow that slides off a plate of bronze"),
         new(Cues.PlaysBox, 1, MusicBox, Stray: 0, Most: 1, What: "a music box, the whole of its one song"),
         new(Cues.DieRolls, 4, DieInABox, Stray: 0.6, Most: 1, What: "a die of bone thrown into a box lined with felt"),
         new(Cues.PegsSet, 4, Pegs, Stray: 1.0, Most: 2, What: "a peg or two set into their holes"),
@@ -198,6 +199,17 @@ public static partial class SoundLibrary
         Knock(t, 0, hz, 0.34, 0.7, (1, 1, 1), (2.74, 0.62, 0.7), (5.38, 0.4, 0.45), (8.9, 0.22, 0.25));
         Knock(t, 0, 130, 0.05, 0.8);
         return t.Peak(-13);
+    }
+
+    // Higher and shorter than a pan, and the edge sliding off after it.
+    static Tape Glance(Mulberry32 h)
+    {
+        var t = new Tape(0.9);
+        double hz = 880 * h.Between(0.94, 1.06);
+        Knock(t, 0, hz, 0.22, 0.5, (1, 1, 1), (2.41, 0.6, 0.6), (4.63, 0.34, 0.4));
+        Knock(t, 0, 190, 0.04, 0.6);
+        Burst(t, 0.015, 0.11, 2600, 6800, 0.16, h);
+        return t.Peak(-14);
     }
 
     // Three to a bar: combs of steel plucked one after the other, a little uneven, slower towards the end as its spring runs down.

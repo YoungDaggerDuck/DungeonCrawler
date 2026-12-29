@@ -38,39 +38,10 @@ public sealed partial class Scene
         if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
         // What is blown or unrolled is held up before them for as long as that takes (decision 0168).
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
-        if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
-        double lasts = Math.Min(SwingLasts, held.Swing);
-        if (IsPick(held)) return PickAt(player.Heading, since / lasts, goesOn);
-        if (since >= lasts) return null;
-        double left = 1 - since / lasts;
-        return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
+        if (held.Shoots.Length > 0) return since >= Loosing ? null : ToolArt.IsBow(held.Id) ? FigurePose.Draw : FigurePose.Out;
+        // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
+        return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn);
     }
-
-    static bool IsPick(ItemKind held) => held.Blow == "pick";
-
-    // A pick's stroke, as shares of the time from one to the next. What it strikes is struck as the stroke begins, so it is down at once: from over the shoulder, faster and faster, in a few frames. There it stays a moment, comes off the rock by a little, and is
-    // lifted again, so that while one digs it goes up and down and never leaps from the end of a stroke to the beginning of the next. Struck once, it is put away from there. (Until 28 December 2026 it went once round from behind to in front, and to the west it
-    // was turned the wrong way about: the owner, "something with the pickaxe swing animation looks off?")
-    const double PickFalls = 0.17, PickStays = 0.36, PickLifted = 0.94, PickPutAway = 0.66;
-
-    /// <summary>
-    /// What is seen of whoever swings a pick, so much of its time after it struck; null once it is put away. To a side it goes round the hand, from over the shoulder to before them (Blow); up and down the screen over the head, its narrow side to us (Chop; the owner, 29 December 2026: "Like overhead?").
-    /// </summary>
-    static FigurePose? PickAt(Heading heading, double share, bool goesOn)
-    {
-        (FigurePose raised, int lands) = heading is Heading.East or Heading.West ? (FigurePose.Blow1, 6) : (FigurePose.Chop, FigureArt.Chops - 1);
-        if (share < PickFalls) return raised + (int)Math.Round(lands * Math.Pow(share / PickFalls, 1.6));
-        if (share < PickStays) return raised + lands;
-        if (!goesOn) return share < PickPutAway ? raised + lands - 1 : null;
-        double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
-        return raised + lands - 1 - (int)Math.Round((lands - 1) * (up * up * (3 - 2 * up)));
-    }
-
-    // How much farther down the screen a pick counts as standing that is swung toward us, in art pixels: past the foot of the block it strikes.
-    const double PickComesOver = 30;
-
-    /// <summary>Whether a pick bites just now: the one who strikes leans a pixel into it.</summary>
-    static bool Bites(double share) => share is >= 0.12 and < PickStays;
 
     // A heading's facing, and whether it is the side seen from the west: a creature's picture is mirrored for that; the player has four sides of their own.
     static (Facing Facing, bool Mirrored) FacingOf(Heading heading) => heading switch
@@ -188,23 +159,27 @@ public sealed partial class Scene
             Movers.Add(new Mover { Picture = turned ? art.Turned(item) : thing, OriginX = thing.Width / 2, OriginY = thing.Height / 2 + 2, X = PlayerX + atX, Y = y, H = h - atY + up - sunk, Depth = behind ? y - 0.1 : y + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1 });
             return;
         }
-        int way = aimed ? (int)Math.Round((Math.Atan2(session.Input.AimY - player.Body.Y, session.Input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways
-            : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
-        if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : art.Tool(item, way, player.Heading == Heading.West && !aimed)) is not { } tool) return;
+        BlowKind? blow = Blows.Named(Items.Of(item).Blow);
+        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust };
+        int way = aimed ? WayTo(player, session.Input) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);
-        // A pick that comes down before one's feet is seen over what it strikes, which stands farther down the screen than they do.
-        bool pick = IsPick(Items.Of(item));
-        double front = (holder != null ? y + 0.4 : y) + (pick && player.Heading == Heading.South ? PickComesOver : 0);
+        // What comes down before one's feet, or is thrust there, is seen over what it strikes, which stands farther down the screen than they do.
+        bool down = blow is { Stroke: not BlowStroke.Sweep };
+        double front = (holder != null ? y + 0.4 : y) + (down && player.Heading == Heading.South ? PickComesOver : 0);
+        // A thrust goes out along the way it points and comes back.
+        double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
         Movers.Add(new Mover
         {
-            Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX, Y = y, H = h - handY + up - sunk,
+            Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
             Depth = beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         });
         // Their fingers, closed round it.
         if (!beyond && art.Fist(look, player.Heading, pose, legs, up) is { } fist) AddFingers(fist);
-        if (pick && Bites(since / Math.Min(SwingLasts, Items.Of(item).Swing)))
+        if (blow is { Stroke: BlowStroke.Slam }) ThrowsUp(session, player, blow, since);
+        if (blow is { Stroke: BlowStroke.Chop } && Bites(since / player.UseLasts))
             foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..])
             {
                 part.X += player.Heading == Heading.East ? 1 : player.Heading == Heading.West ? -1 : 0;

@@ -29,6 +29,9 @@ public sealed record ItemKind
     /// <summary>For a digging tool: the harm of one strike (engine guide §8.3). 0 for what is not one.</summary>
     public int Harm { get; init; }
 
+    /// <summary>For an axe: the harm of one strike to a tree, and to nothing else (decision 0196). 0 for what is not one.</summary>
+    public int Fells { get; init; }
+
     /// <summary>For a tool: the seconds from one strike to the next.</summary>
     public double Swing { get; init; } = 0.35;
 

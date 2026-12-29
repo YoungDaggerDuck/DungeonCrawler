@@ -156,6 +156,9 @@ public static partial class Tiles
     /// </summary>
     public const int TreeHealth = 650, TreeThreshold = 10;
 
+    /// <summary>Whether a kind is a tree, of any sort: what an axe is for (decision 0196).</summary>
+    public static bool IsTree(TileKind kind) => kind.Family == "bough" && kind.Health == TreeHealth;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },

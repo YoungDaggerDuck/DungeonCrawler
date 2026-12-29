@@ -23,8 +23,8 @@ SUN = np.array([-0.50, 0.40, 0.77])
 STROKE = dict(front=(-18, 20, 56, 90, 115), back=(-108, -62, -16, 26, 60))
 
 
-def pick(way, over):
-    """The pick as it is seen, round the hand: {(row, column): letter}."""
+def pick(way, over, head="pick"):
+    """The pick as it is seen, round the hand: {(row, column): letter}; or another thing on the same handle: a hammer, an axe (decision 0196)."""
     f = 1 if way == "front" else -1; a, b = math.radians(over), math.radians(ASIDE) * f
     ahead = np.array([math.sin(b), f * math.cos(b), 0.0]); up = np.array([0, 0, 1.0]); h = math.sin(a) * ahead + math.cos(a) * up; t = math.cos(a) * ahead - math.sin(a) * up; w = np.cross(h, t)
     N = SIDE * FINE; near = np.full((N, N), -99.0); tone = np.zeros((N, N)); what = np.zeros((N, N), int)
@@ -37,23 +37,47 @@ def pick(way, over):
                 if q > 1: continue
                 k = math.sqrt(1 - q); high = p[1] * 0.77 + p[2] * 0.64 + r * k
                 if high <= near[j, i]: continue
-                n = np.array([dx, 0.77 * k + 0.64 * dy, 0.64 * k - 0.77 * dy]); near[j, i], tone[j, i], what[j, i] = high, float(n @ SUN), of
+                n = np.array([dx, 0.77 * k + 0.64 * dy, 0.64 * k - 0.77 * dy]) if flat is None else flat; near[j, i], tone[j, i], what[j, i] = high, float(n @ SUN), of
     for s in np.arange(-3.0, LONG, 0.2): ball(h * s, 1.02 if s > -1.8 else 1.12, 2 if s > -1.6 else 3)
-    for s in np.arange(-1.0, 1.001, 0.02):
-        r = 1.75 * (1 - 0.70 * abs(s) ** 1.35)
-        ball(h * (LONG - BENDS * s * s + 0.6) + t * REACH * s, r, 1)
-        for side in (-0.35, 0.35): ball(h * (LONG - BENDS * s * s + 0.6) + t * REACH * s + w * side, r * 0.95, 1)
+    if head == "pick":
+        for s in np.arange(-1.0, 1.001, 0.02):
+            r = 1.75 * (1 - 0.70 * abs(s) ** 1.35)
+            ball(h * (LONG - BENDS * s * s + 0.6) + t * REACH * s, r, 1)
+            for side in (-0.35, 0.35): ball(h * (LONG - BENDS * s * s + 0.6) + t * REACH * s + w * side, r * 0.95, 1)
+    elif head == "hammer":                                         # a block, longest the way it strikes, each side of one tone; a band where the handle goes through it
+        half = (4.0, 2.3, 2.3)
+        for u in np.arange(-half[0], half[0] + 0.01, 0.4):
+            for v in np.arange(-half[1], half[1] + 0.01, 0.38):
+                for x in np.arange(-half[2], half[2] + 0.01, 0.38):
+                    out_ = (abs(u) / half[0], abs(v) / half[1], abs(x) / half[2])
+                    if max(out_) < 0.98: continue
+                    k = out_.index(max(out_)); side = (t * np.sign(u), h * np.sign(v), w * np.sign(x))[k]; ball(h * (LONG - 0.4 + v) + t * u + w * x, 0.42, 4 if abs(u + 0.2) < 0.85 else 1, side)
+    elif head == "axe":                                            # a blade as thin as a blade is, broadest at its edge, and a blunt back
+        for u in np.arange(-1.8, 5.61, 0.3):
+            tall = 1.3 if u < 0.6 else 1.3 + 3.1 * ((u - 0.6) / 5.0) ** 1.3; thick = 1.15 if u < 0.6 else 1.0 - 0.4 * (u - 0.6) / 5.0
+            for v in np.arange(-tall, tall + 0.01, 0.35): ball(h * (LONG - 0.6 + v - (0.10 * max(0.0, u - 0.6))) + t * u, thick, 1)
     out = {}
     for r in range(SIDE):
         for c in range(SIDE):
             cell = what[r * FINE:(r + 1) * FINE, c * FINE:(c + 1) * FINE]; some = cell > 0
             if some.sum() < FINE * FINE * 0.5: continue
-            of = max((1, 2, 3), key=lambda k: (cell == k).sum()); lit = tone[r * FINE:(r + 1) * FINE, c * FINE:(c + 1) * FINE][cell == of].mean()
+            of = max((1, 2, 3, 4), key=lambda k: (cell == k).sum()); lit = tone[r * FINE:(r + 1) * FINE, c * FINE:(c + 1) * FINE][cell == of].mean()
             if of == 1: letter = "d" if lit < 0.10 else "m" if lit < 0.46 else "l" if lit < 0.90 else "w"
             elif of == 2: letter = "p" if lit < 0.15 else "r" if lit < 0.62 else "o"
+            elif of == 4: letter = "o" if lit < 0.45 else "y"
             else: letter = "m" if lit < 0.35 else "l" if lit < 0.8 else "w"
             out[r - MIDDLE, c - MIDDLE] = letter
-    # The point that strikes is bright, as on the owner's.
+    # The point that strikes is bright, as on the owner's; of an axe all its edge.
+    if head == "hammer":
+        block = {q for q in out if what[(q[0] + MIDDLE) * FINE + FINE // 2, (q[1] + MIDDLE) * FINE + FINE // 2] in (1, 4)}
+        for q in block:
+            if out[q] == "l" and ((q[0] - 1, q[1]) not in block or (q[0], q[1] - 1) not in block and (q[0] + 1, q[1]) in block): out[q] = "w"
+        return out
+    if head == "axe":
+        for v in np.arange(-4.4, 4.41, 0.4):
+            e = h * (LONG - 1.1 + v) + t * 5.9; q = int(math.floor(DEEP * e[1] - e[2] + 0.5)), int(math.floor(e[0] + 0.5))
+            if out.get(q, "") and out[q] in "dml": out[q] = "w"
+        return out
     tip = h * (LONG - BENDS + 0.6) + t * REACH; r, c = int(math.floor(DEEP * tip[1] - tip[2] + 0.5)), int(math.floor(tip[0] + 0.5))
     for q in sorted(out, key=lambda q: (q[0] - r) ** 2 + (q[1] - c) ** 2)[:2]:
         if out[q] in "dml": out[q] = "w"

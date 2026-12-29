@@ -28,8 +28,17 @@ public sealed record BlowKind
     public double Radius { get; init; } = 0.5;
     public double Ahead { get; init; } = 0.5;
 
+    /// <summary>For a thrust: how far out it is felt, in tiles, all the way there from Ahead (decision 0196); a wall ends it. 0 for a blow that is one circle.</summary>
+    public double Reaches { get; init; }
+
+    /// <summary>How it is struck, and so how it is seen (decision 0196).</summary>
+    public BlowStroke Stroke { get; init; }
+
     /// <summary>The harm it does to what it hits, before armour and chance.</summary>
     public double Harm { get; init; }
+
+    /// <summary>How many times its harm it does to a creature that looks the other way (decision 0196). 1 for most.</summary>
+    public double Behind { get; init; } = 1;
 
     /// <summary>The speed it throws its target back with, in art pixels a second.</summary>
     public double Push { get; init; } = 100;

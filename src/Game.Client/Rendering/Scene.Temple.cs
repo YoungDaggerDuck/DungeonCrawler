@@ -36,6 +36,7 @@ public sealed partial class Scene
     {
         session.Waking.Told += (moment, x, y) => Happened(session, moment, x, y);
         session.Flight.CameDown += splash => CameDown(session, splash);
+        session.Fighting.Landed += Struck;
         AttachPool(session);
         AttachAngling(session);
         AttachHouse(session);

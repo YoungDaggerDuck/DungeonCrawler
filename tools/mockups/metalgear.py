@@ -14,11 +14,13 @@ import explorer as E  # noqa: E402
 import little_folk as L  # noqa: E402
 from explorer import CUT, KEEP, Frame, folds, grain, ramp, ribbed, rings, tilt, turn  # noqa: E402
 
-E.TONES.update(u="#2a2a4e")
+THEIRS = {**E.DRESS, **E.TONES}                                                                                                             # what the explorer has already: no colour here may take the name of one of theirs
+E.TONES.update(j="#2a2a4e")
 E.DRESS.update(copper=ramp("4a1c28 7a2f38 a8462f d0693a ec8d4c fbb478 ffe0a8"), bronze=ramp("33221e 5a3b24 84592a ad7d34 cfa04a ecc872 fbeba8"), jacket=ramp("38202a 57322f 7c4a33 a0683f bf8a54 d8ae78 ecd2a6"), quilt=ramp("5a3a3a 85583c b07c44 d2a052 e9c06a f6d98e fdeec0"),
                work=ramp("28283e 3a3e58 505874 6c7690 8c98ac b0bac6 d6dcdf"), rope=ramp("6a4a34 94703e bd9850 d8ba6c ead494 f6e8bc fdf6dc"), lamp=ramp("e08a2a f6b440 ffd766 ffeb98 fff6c8 fffbe6 ffffff"), wax=ramp("a08a78 c8b49c e4d6bc f4ead6 fcf6e8 fffcf4 ffffff"),
                crest=ramp("4c1430 7c1e38 b02c3c d8423e f0664c fa9468 ffc89c"), blue=ramp("1c2450 27387a 3452a4 4a72c6 6a98de 98c0f0 cce4fc"), strap=ramp("2e1a24 4a2a2c 6c4034 8c5a40 ac7a54 c89c74 e2c4a0"), horn=ramp("5a4a48 84705e aa957a cbb898 e4d6b8 f4ead2 fffaf0"), fell=ramp("4a3a44 6e5a5c 947e78 b8a596 d6c8b6 ece2d2 fdf8ec"),
-               beak=ramp("8a3a1c b8561e e07a28 f49a3c ffba5c ffd68a fff0c4"), steel=ramp("1e2a44 34486c 557298 82a2c4 b2cee4 e0f2fa ffffff"), mail=ramp("26283a 3c4058 5a6080 7e86a4 a4acc4 ccd2e0 f0f2f8"), fur=ramp("2a1a1c 46292a 68403a 8c5c4c b07e64 d2a486 eeccb0"), cream=ramp("6a5a68 9a8890 c4b4b0 e2d6c8 f4ecdc fdf8ee ffffff"), flame=ramp("c8401c e8642a ff8c34 ffb444 ffd45c ffe88c fff8d0"), moss=ramp("1e2c22 2e4430 446040 5f7e50 80a064 a6c27e d2e0a6"), snout=ramp("8a3a4a b4586a d87e88 f0a4a4 fcc6c0 ffe0d8 fff2ec"))
+               beak=ramp("8a3a1c b8561e e07a28 f49a3c ffba5c ffd68a fff0c4"), steel=ramp("1e2a44 34486c 557298 82a2c4 b2cee4 e0f2fa ffffff"), mail=ramp("26283a 3c4058 5a6080 7e86a4 a4acc4 ccd2e0 f0f2f8"), pelt=ramp("2a1a1c 46292a 68403a 8c5c4c b07e64 d2a486 eeccb0"), cream=ramp("6a5a68 9a8890 c4b4b0 e2d6c8 f4ecdc fdf8ee ffffff"), flame=ramp("c8401c e8642a ff8c34 ffb444 ffd45c ffe88c fff8d0"), moss=ramp("1e2c22 2e4430 446040 5f7e50 80a064 a6c27e d2e0a6"), snout=ramp("8a3a4a b4586a d87e88 f0a4a4 fcc6c0 ffe0d8 fff2ec"))
+assert all({**E.DRESS, **E.TONES}[k] is v for k, v in THEIRS.items()), "a colour here has the name of one the explorer has"
 SIDES = (-1, 1)
 
 
@@ -127,7 +129,7 @@ def owlhelm(o, way):
     for x in SIDES: s.group(h, 0.4); s.bent((x * 3.8, 2.6, 9.2, 1.6), (x * 6.2, 0.6, 10.4, 1.4), (x * 7.8, -1.0, 12.6, 0.5), "bronze", tone=0.7)
     if way == "back": return
     round_ = (".yy.", "yvwy", "yvvy", ".yy."); s.group(h, 0.3); s.egg((0, 6.4, 6.2), (6.6, 2.0, 3.0), "bronze", tone=0.9)
-    for x in SIDES: E.stamp(o, h((x * 3.2 + (0.5 if x < 0 else 0.5), 8.4, 6.9)), tuple(q.replace("v", "u") for q in round_), 2.0)
+    for x in SIDES: E.stamp(o, h((x * 3.2 + (0.5 if x < 0 else 0.5), 8.4, 6.9)), tuple(q.replace("v", "j") for q in round_), 2.0)
     s.group(h, 0.2); s.limb((0, 8.2, 6.0, 1.0), (0, 9.4, 3.6, 0.6), "beak", tone=0.6)
 
 
@@ -196,11 +198,11 @@ def visorhelm(o, way):
 def bearhelm(o, way):
     """A helmet like a bear's head: a broad muzzle over the brow, round ears, small dark eyes."""
     s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "steel", r=(8.1, 7.7, 6.9), tone=-0.5); s.group(h, 1.2); s.egg((0, 5.6, 5.4), (4.2, 4.0, 2.7), "steel", tone=0.0).egg((0, 8.4, 4.8), (3.0, 2.2, 2.1), "steel", tone=0.5)
-    for x in SIDES: s.group(h, 0.4); s.egg((x * 5.8, -0.6, 9.8), (2.6, 1.5, 2.6), "steel", tone=-0.4, yaw=x * 16); s.group(h, 0.2); s.egg((x * 5.8, 0.5, 9.9), (1.4, 0.8, 1.4), "fur", tone=0.6)
-    s.group(h, 0.4); s.ring((0, -1.0, 2.2), 8.0, 1.25, "fur", tone=0.7, narrow=0.95, pitch=-5, tex=grain(1.1, 0.9))
+    for x in SIDES: s.group(h, 0.4); s.egg((x * 5.8, -0.6, 9.8), (2.6, 1.5, 2.6), "steel", tone=-0.4, yaw=x * 16); s.group(h, 0.2); s.egg((x * 5.8, 0.5, 9.9), (1.4, 0.8, 1.4), "pelt", tone=0.6)
+    s.group(h, 0.4); s.ring((0, -1.0, 2.2), 8.0, 1.25, "pelt", tone=0.7, narrow=0.95, pitch=-5, tex=grain(1.1, 0.9))
     if way != "back":
         s.group(h, 0.2); s.egg((0, 10.3, 5.6), (1.6, 0.9, 1.1), "boot", tone=-1.6)
-        for x in SIDES: E.stamp(o, h((x * 3.6 + 0.5, 6.4, 8.2)), ("u", "u"), 2.0)
+        for x in SIDES: E.stamp(o, h((x * 3.6 + 0.5, 6.4, 8.2)), ("j", "j"), 2.0)
 
 
 @low
@@ -229,10 +231,10 @@ def knightplate(o, way, pack, scarf):
 def bearcoat(o, way, pack, scarf):
     """A shirt of mail, and over the shoulders the skin of a bear."""
     s, b = o.s, o.body; knit = lambda p, n, a: np.where((np.floor(p[:, 0] / 1.3 + 40) + np.floor(p[:, 2] / 1.1 + 40)) % 2 == 0, -0.55, 0.35)
-    s.group(b, 2.2); s.turned((0, 0, 0), [(3.8, 7.1), (6.0, 6.7), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "mail", tex=knit, tone=0.0); sleeves(o, "mail", "fur", "strap", tone=0.0)
+    s.group(b, 2.2); s.turned((0, 0, 0), [(3.8, 7.1), (6.0, 6.7), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "mail", tex=knit, tone=0.0); sleeves(o, "mail", "pelt", "strap", tone=0.0)
     s.group(b, 0.4); s.ring((0, 0.1, 7.6), 6.3, 1.1, "strap", tone=0.2, narrow=0.93); s.group(b, 0.2); s.egg((0, 6.5, 7.7), (1.6, 0.8, 1.5), "steel", tone=1.2)
-    s.group(b, 0.9); s.turned((0, 0, 0), [(10.8, 8.0), (12.6, 7.4), (15.0, 5.4), (16.6, 3.6)], "fur", tex=grain(1.2, 1.0), tone=0.5)
-    for x in SIDES: s.group(b, 0.3); s.limb((x * 2.2, 6.6, 12.6, 1.2), (x * 2.6, 7.4, 9.4, 0.9), "fur", tone=0.6)
+    s.group(b, 0.9); s.turned((0, 0, 0), [(10.8, 8.0), (12.6, 7.4), (15.0, 5.4), (16.6, 3.6)], "pelt", tex=grain(1.2, 1.0), tone=0.5)
+    for x in SIDES: s.group(b, 0.3); s.limb((x * 2.2, 6.6, 12.6, 1.2), (x * 2.6, 7.4, 9.4, 0.9), "pelt", tone=0.6)
     pack(); scarf("scarf")
 
 

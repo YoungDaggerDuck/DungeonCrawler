@@ -32,6 +32,9 @@ public static partial class ToolArt
     // And of a pan, the end of its handle.
     const int PanGrip = 13;
 
+    // And how far from its butt a spear is held, and a dagger.
+    const double SpearHand = 12.1, DaggerHand = 2.6;
+
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
@@ -47,8 +50,19 @@ public static partial class ToolArt
         _ when item == Items.Cutlass => ItemArt.Cutlass(),
         _ when item == Items.Harpoon => ItemArt.Harpoon(),
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
+        // The weapons of the metals (decision 0196; ToolArt.Arms.g.cs).
+        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[metal * Items.ArmKinds + kind], metal == 1 ? BronzeTones() : CopperTones()),
         _ => WandArt.Paint(item),
     };
+
+    // The other way about along its own handle: an axe strikes with its edge, not with its back.
+    static PixelCanvas Turnabout(PixelCanvas of)
+    {
+        var picture = new PixelCanvas(of.Height, of.Width);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++) picture.SetPixel(y, x, of.GetPixel(x, y));
+        return picture;
+    }
 
     // As an item a pan hangs from its handle; in a hand it is held by it.
     static PixelCanvas Upended(PixelCanvas of)
@@ -60,7 +74,7 @@ public static partial class ToolArt
     }
 
     /// <summary>A bow in use, seen from its side: its string to the archer, its belly away to the right.</summary>
-    static PixelCanvas BowInUse() => Sprites.Sprite(
+    static PixelCanvas BowInUse(ushort item) => Sprites.Sprite(
     [
         "lo.....",
         "srr....",
@@ -77,14 +91,23 @@ public static partial class ToolArt
         "s.pr...",
         "srr....",
         "lo.....",
-    ], WoodTones());
+    ], TonesOf(item));
+
+    /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
+    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (7, _);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
     {
-        bool bow = item == Items.WoodBow;
-        if ((bow ? BowInUse() : item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : Paint(item)) is not { } plain) return null;
-        (double handX, double handY, double points) = bow ? (5.5, 7.5, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
+        bool bow = IsBow(item);
+        int kind = Items.ArmOf(item)?.Kind ?? -1;
+        PixelCanvas? seen = bow ? BowInUse(item) : item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
+        {
+            3 => Sprites.Sprite(DaggerOutRows, TonesOf(item)), 4 => Sprites.Sprite(SpearOutRows, TonesOf(item)), 6 => Turnabout(Paint(item)!), _ => Paint(item),
+        };
+        if (seen is not { } plain) return null;
+        // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
+        (double handX, double handY, double points) = bow ? (5.5, 7.5, BowPoints) : kind == 3 ? (DaggerHand, 3.1, BowPoints) : kind == 4 ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.PiratesGun)
         {
@@ -108,18 +131,24 @@ public static partial class ToolArt
     }
 
     /// <summary>
-    /// A pick swung over the head, toward us or away from us, at one of five places from lifted to struck: its narrow side is seen (decision 0193, tools/mockups/chop.py). The pixel in the hand is its Middle, as a turned tool's is; null for what is no pick.
+    /// A pick swung over the head, toward us or away from us, at one of five places from lifted to struck: its narrow side is seen (decision 0193, tools/mockups/chop.py); a hammer and an axe the same way (decision 0196). The pixel in the hand is its Middle, as a turned tool's is.
     /// </summary>
-    public static PixelCanvas? Chopped(ushort item, bool toward, int place) => PickTones(item) is { } tones ? Sprites.Sprite((toward ? ChopsToward : ChopsAway)[place], tones) : null;
-
-    static Pal? PickTones(ushort item) => item switch
+    public static PixelCanvas? Chopped(ushort item, bool toward, int place)
     {
-        Items.WoodPick => WoodTones(),
+        string[][]? rows = IsPick(item) ? toward ? ChopsToward : ChopsAway : Items.ArmOf(item) switch { (5, _) => toward ? HammerToward : HammerAway, (6, _) => toward ? AxeToward : AxeAway, _ => null };
+        return rows == null ? null : Sprites.Sprite(rows[place], TonesOf(item));
+    }
+
+    static bool IsPick(ushort item) => item == Items.WoodPick || item == Items.StonePick || item == Items.CopperPick || item == Items.BronzePick || item == Items.IronPick;
+
+    // The colours of what a tool is made of.
+    static Pal TonesOf(ushort item) => item switch
+    {
         Items.StonePick => StoneTones(),
-        _ when item == Items.CopperPick => CopperTones(),
-        _ when item == Items.BronzePick => BronzeTones(),
+        _ when item == Items.CopperPick || Items.ArmOf(item) is (_, 0) => CopperTones(),
+        _ when item == Items.BronzePick || Items.ArmOf(item) is (_, 1) => BronzeTones(),
         _ when item == Items.IronPick => IronTones(),
-        _ => null,
+        _ => WoodTones(),
     };
 
     // A picture twice the size with its diagonal steps smoothed: a pixel's quarter takes the colour of the two beside it

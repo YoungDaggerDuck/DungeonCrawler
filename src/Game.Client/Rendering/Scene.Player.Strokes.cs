@@ -1,0 +1,117 @@
+// How what is swung is seen (decisions 0113, 0193 and 0196): the place of the arm at each moment of a stroke, by its kind (BlowStroke, a word of each blow's line in Blows.cs). A sword goes round before them; a pick and an axe go down and are lifted again for as long as one goes on;
+// a hammer is lifted first and then comes down with all its weight, and dust flies; a dagger and a spear go straight out to where one aims and back. What is in the hand is a picture turned round it (ToolArt.cs). Scene.Player.cs is the hub.
+
+using Engine.Graphics;
+using Game.Art;
+using Game.Content;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Game.Rendering;
+
+public sealed partial class Scene
+{
+    /// <summary>What is seen of whoever swings something, so many seconds after they began, when it takes them so long until the next; null once it is put away.</summary>
+    static FigurePose? StrokeAt(Heading heading, ItemKind held, double lasts, double since, bool goesOn)
+    {
+        BlowKind? blow = Blows.Named(held.Blow);
+        if (blow is { Stroke: BlowStroke.Chop }) return PickAt(heading, since / lasts, goesOn);
+        if (blow is { Stroke: BlowStroke.Slam }) return SlamAt(heading, blow, since);
+        if (blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust })
+        {
+            // From the hip, seen from the side, so that the shaft never crosses the face; from beside them, seen from before and behind.
+            bool side = heading is Heading.East or Heading.West, back = since < blow.LandsAt * 0.7 || since > blow.Lasts * 0.75;
+            return since >= blow.Lasts ? null : back ? side ? FigurePose.Blow8 : FigurePose.Bear : side ? FigurePose.Blow7 : FigurePose.Out;
+        }
+        lasts = Math.Min(SwingLasts, lasts);
+        if (since >= lasts) return null;
+        double left = 1 - since / lasts;
+        return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
+    }
+
+    // A pick's stroke, as shares of the time from one to the next. What it strikes is struck as the stroke begins, so it is down at once: from over the shoulder, faster and faster, in a few frames. There it stays a moment, comes off the rock by a little, and is
+    // lifted again, so that while one digs it goes up and down and never leaps from the end of a stroke to the beginning of the next. Struck once, it is put away from there. (Until 28 December 2026 it went once round from behind to in front, and to the west it
+    // was turned the wrong way about: the owner, "something with the pickaxe swing animation looks off?")
+    const double PickFalls = 0.17, PickStays = 0.36, PickLifted = 0.94, PickPutAway = 0.66;
+
+    /// <summary>
+    /// What is seen of whoever swings a pick, so much of its time after it struck; null once it is put away. To a side it goes round the hand, from over the shoulder to before them (Blow); up and down the screen over the head, its narrow side to us (Chop; the owner, 29 December 2026: "Like overhead?").
+    /// </summary>
+    static FigurePose? PickAt(Heading heading, double share, bool goesOn)
+    {
+        (FigurePose raised, int lands) = heading is Heading.East or Heading.West ? (FigurePose.Blow1, 6) : (FigurePose.Chop, FigureArt.Chops - 1);
+        if (share < PickFalls) return raised + (int)Math.Round(lands * Math.Pow(share / PickFalls, 1.6));
+        if (share < PickStays) return raised + lands;
+        if (!goesOn) return share < PickPutAway ? raised + lands - 1 : null;
+        double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
+        return raised + lands - 1 - (int)Math.Round((lands - 1) * (up * up * (3 - 2 * up)));
+    }
+
+    // How much farther down the screen a pick counts as standing that is swung toward us, in art pixels: past the foot of the block it strikes.
+    const double PickComesOver = 30;
+
+    /// <summary>Whether a pick bites just now: the one who strikes leans a pixel into it.</summary>
+    static bool Bites(double share) => share is >= 0.12 and < PickStays;
+
+    // A hammer's: seconds it takes to fall, and how long it lies where it fell before it is put away.
+    const double HammerFalls = 0.07, HammerLies = 0.24;
+
+    // It is lifted for as long as its blow takes to land, and falls at the end of that.
+    static FigurePose? SlamAt(Heading heading, BlowKind blow, double since)
+    {
+        (FigurePose raised, int lands) = heading is Heading.East or Heading.West ? (FigurePose.Blow, 7) : (FigurePose.Chop, FigureArt.Chops - 1);
+        double lifts = blow.LandsAt - HammerFalls;
+        if (since < lifts) return raised + (int)Math.Round((lands * 0.6) * Math.Pow(1 - since / lifts, 2));
+        if (since < blow.LandsAt) return raised + (int)Math.Round(lands * Math.Pow((since - lifts) / HammerFalls, 1.5));
+        return since < blow.LandsAt + HammerLies ? raised + lands : since < blow.Lasts ? raised + lands - 1 : null;
+    }
+
+    /// <summary>How far out of the hand's own place a dagger or a spear is, along the way it points, in art pixels: drawn back a little, then out at once, and back.</summary>
+    static double Slides(BlowKind blow, double since)
+    {
+        (double back, double far) = blow.Stroke == BlowStroke.Thrust ? (5.0, 9.0) : (1.0, 1.0);
+        if (since < blow.LandsAt * 0.7) return -back * since / (blow.LandsAt * 0.7);
+        double stays = blow.LandsAt + 0.35 * (blow.Lasts - blow.LandsAt);
+        if (since < stays) return far;
+        return far * Math.Clamp(1 - (since - stays) / (blow.Lasts - stays), 0, 1);
+    }
+
+    // Which of the sixteen ways the player aims, and which way they aimed as the thrust that is seen now began: it does not turn on the way.
+    static int WayTo(Player player, in PlayerInput input) => (int)Math.Round((Math.Atan2(input.AimY - player.Body.Y, input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways;
+
+    int thrustWay;
+    double thrustSince = double.PositiveInfinity;
+
+    int ThrustWay(Player player, in PlayerInput input)
+    {
+        if (player.SinceUse <= thrustSince) thrustWay = WayTo(player, input);
+        thrustSince = player.SinceUse;
+        return thrustWay;
+    }
+
+    // Dust flies from where a hammer comes down, once for each stroke: the client's alone.
+    double slamSince;
+
+    void ThrowsUp(GameSession session, Player player, BlowKind blow, double since)
+    {
+        bool lands = since >= blow.LandsAt && slamSince < blow.LandsAt;
+        slamSince = since;
+        if (!lands) return;
+        (double dx, double dy) = player.Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
+        double x = PlayerX + dx * blow.Ahead * World.TS * 1.2, y = PlayerY + player.Body.HalfH + dy * blow.Ahead * World.TS;
+        Temple.Dust.Burst(x, y, 16, 74, 34, 0.45, DustTones, 2, 7);
+        Temple.Dust.Burst(x, y - 2, 7, 40, 78, 0.55, RockMotes, 2, 5);
+    }
+
+    static readonly Rgba[] DeepMotes = [Rgba.Hex("#fff8dc"), Rgba.Hex("#ffe48a"), Rgba.Hex("#ff9a5a")], DazedMotes = [Rgba.Hex("#fffbe6"), Rgba.Hex("#ffe48a"), Rgba.Hex("#bfe8ff")],
+        GlanceMotes = [Rgba.Hex("#ffffff"), Rgba.Hex("#ffe48a"), Rgba.Hex("#f0b860")];
+
+    // What is seen of a blow that did more than others: sparks where a dagger went deep, and stars over whoever a hammer has put off their attack.
+    void Struck(HitLanded hit)
+    {
+        (double x, double y) = (hit.Target.Body.X, hit.Target.Body.Y);
+        if (hit.Deep) Temple.Dust.Burst(x, y - 7, 11, 84, 54, 0.32, DeepMotes, 2, 3, shines: true);
+        if (hit.Glanced) Temple.Dust.Burst(x, y - 10, 14, 110, 60, 0.35, GlanceMotes, 2, 6, shines: true);
+        if (hit.PutOff) Temple.Dust.Burst(x, y - 16, 9, 34, 92, 0.75, DazedMotes, 2, 5, shines: true);
+    }
+}

@@ -17,6 +17,11 @@ public sealed class BeastFighter(double notices)
     /// <summary>True for one who does not strike yet: they keep their eyes on them, step aside, and give ground.</summary>
     public bool Wary { get; set; }
 
+    /// <summary>From how far off they strike, how near they go for it, in tiles, and whether they strike at one that makes ready instead of stepping aside: what they hold says so (a spear, a hammer; decision 0196).</summary>
+    public double Reach { get; init; } = 1.7;
+    public double Nears { get; init; } = 1.1;
+    public bool Bold { get; init; }
+
     /// <summary>What they do this tick: which way they walk, where they point, and whether they strike.</summary>
     public (double X, double Y, double AimX, double AimY, bool Strikes) Tick(GameSession s, double dt)
     {
@@ -29,7 +34,7 @@ public sealed class BeastFighter(double notices)
             double dx = mob.Body.X - you.Body.X, dy = mob.Body.Y - you.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
             // What lies there as a stone or a puddle, and what has shut itself up, is left alone.
             if (far < least && mob.State != MobState.Idle && !mob.ShutUp) (near, least) = (mob, far);
-            if (mob.WindingUp && far < 7 * TS)
+            if (mob.WindingUp && far < 7 * TS && !(Bold && far < Reach * TS))
             {
                 warned[mob.Id] = warned.GetValueOrDefault(mob.Id) + dt;
                 BlowKind? blow = Blows.Named(mob.Kind.Blow);
@@ -53,7 +58,7 @@ public sealed class BeastFighter(double notices)
             asideFor -= dt;
             (double sx, double sy) = Clear(s, asideX, asideY);
             // (And strike as they go, if somebody is near enough for it.)
-            return (sx, sy, near?.Body.X ?? you.Body.X, near?.Body.Y ?? you.Body.Y + 9, near != null && !Wary && least < 1.7 * TS);
+            return (sx, sy, near?.Body.X ?? you.Body.X, near?.Body.Y ?? you.Body.Y + 9, near != null && !Wary && least < Reach * TS);
         }
         if (near == null) return (0, 0, you.Body.X, you.Body.Y + 9, false);
         double tx = near.Body.X - you.Body.X, ty = near.Body.Y - you.Body.Y, off = Math.Max(1, least);
@@ -64,8 +69,8 @@ public sealed class BeastFighter(double notices)
             return (bx, by, near.Body.X, near.Body.Y, false);
         }
         // They swing a little early at one that is throwing itself at them.
-        bool reach = least < (near.State == MobState.Attack ? 2.6 : 1.7) * TS;
-        (double gx, double gy) = least > 1.1 * TS ? Clear(s, tx / off, ty / off) : (0, 0);
+        bool reach = least < (near.State == MobState.Attack ? Math.Max(2.6, Reach) : Reach) * TS;
+        (double gx, double gy) = least > Nears * TS ? Clear(s, tx / off, ty / off) : Nears > 1.3 && least < (Nears - 0.35) * TS ? Clear(s, -tx / off, -ty / off) : (0, 0);
         return (gx, gy, near.Body.X, near.Body.Y, reach);
     }
 

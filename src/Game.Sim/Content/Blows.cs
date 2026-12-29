@@ -7,7 +7,7 @@ public static class Blows
     public static readonly BlowKind[] All =
     [
         new() { Name = "fist", Sound = "swing.light", Lasts = 0.2, Radius = 0.45, Ahead = 0.5, Harm = 3, Push = 60 },
-        new() { Name = "pick", Sound = "swing.light", Lasts = 0.25, Radius = 0.5, Ahead = 0.6, Harm = 6, Push = 80 },
+        new() { Name = "pick", Stroke = BlowStroke.Chop, Sound = "swing.light", Lasts = 0.25, Radius = 0.5, Ahead = 0.6, Harm = 6, Push = 80 },
         // A sword: a hit area a tile and a half across, landing a moment into the swing.
         new() { Name = "sword", Sound = "swing.blade", LandsAt = 0.08, Lasts = 0.3, Radius = 0.75, Ahead = 0.7, Harm = 14, Push = 150 },
         // A stone sword: the same swing, heavier.
@@ -16,6 +16,18 @@ public static class Blows
         new() { Name = "cutlass", Sound = "swing.blade", LandsAt = 0.05, Lasts = 0.24, Radius = 0.78, Ahead = 0.7, Harm = 17, Push = 130 },
         // A frying pan: slower than a sword; whoever it meets goes a long way, and forgets what they were about to do.
         new() { Name = "pan", Sound = "swing.blade", Lands = "pan.rings", LandsAt = 0.10, Lasts = 0.35, Radius = 0.7, Ahead = 0.65, Harm = 17, Push = 330, Breaks = true },
+        // What is made of copper and of bronze (decision 0196): each kind is a way to fight. A sword sweeps all before it; a dagger is quick and close, and twice as deep in a back; a spear reaches past the first to the next; a hammer is slow,
+        // and whoever it meets forgets what they were about to do; an axe goes deep, and fells trees (ItemKind.Fells).
+        new() { Name = "copper-sword", Sound = "swing.blade", LandsAt = 0.07, Lasts = 0.3, Radius = 0.80, Ahead = 0.75, Harm = 25, Push = 170 },
+        new() { Name = "bronze-sword", Sound = "swing.blade", LandsAt = 0.07, Lasts = 0.3, Radius = 0.82, Ahead = 0.75, Harm = 32, Push = 180 },
+        new() { Name = "copper-dagger", Sound = "swing.light", Stroke = BlowStroke.Stab, LandsAt = 0.05, Lasts = 0.2, Radius = 0.42, Ahead = 0.75, Harm = 13, Behind = 2, Push = 60 },
+        new() { Name = "bronze-dagger", Sound = "swing.light", Stroke = BlowStroke.Stab, LandsAt = 0.05, Lasts = 0.2, Radius = 0.42, Ahead = 0.75, Harm = 17, Behind = 2, Push = 60 },
+        new() { Name = "copper-spear", Sound = "swing.light", Stroke = BlowStroke.Thrust, LandsAt = 0.10, Lasts = 0.36, Radius = 0.30, Ahead = 0.5, Reaches = 2.1, Harm = 22, Push = 210 },
+        new() { Name = "bronze-spear", Sound = "swing.light", Stroke = BlowStroke.Thrust, LandsAt = 0.10, Lasts = 0.36, Radius = 0.30, Ahead = 0.5, Reaches = 2.2, Harm = 28, Push = 220 },
+        new() { Name = "copper-hammer", Sound = "swing.blade", Lands = "fists.land", Stroke = BlowStroke.Slam, LandsAt = 0.30, Lasts = 0.62, Radius = 0.95, Ahead = 0.85, Harm = 38, Push = 330, Breaks = true },
+        new() { Name = "bronze-hammer", Sound = "swing.blade", Lands = "fists.land", Stroke = BlowStroke.Slam, LandsAt = 0.30, Lasts = 0.62, Radius = 0.98, Ahead = 0.85, Harm = 48, Push = 350, Breaks = true },
+        new() { Name = "copper-axe", Sound = "swing.blade", Stroke = BlowStroke.Chop, LandsAt = 0.04, Lasts = 0.3, Radius = 0.62, Ahead = 0.7, Harm = 29, Push = 150 },
+        new() { Name = "bronze-axe", Sound = "swing.blade", Stroke = BlowStroke.Chop, LandsAt = 0.04, Lasts = 0.3, Radius = 0.64, Ahead = 0.7, Harm = 37, Push = 160 },
         // Those who can be hired at the tavern (decision 0148): Signe's sword, Dagny's pick, and both of Ulf's fists brought down on the ground, felt all round where they land.
         new() { Name = "guard-sword", Sound = "swing.blade", Radius = 0.8, Ahead = 0.75, Harm = 15, Push = 170 },
         new() { Name = "miner-pick", Sound = "swing.light", Radius = 0.7, Ahead = 0.7, Harm = 13, Push = 130 },
