@@ -219,6 +219,24 @@ public static partial class MapArt
             "..iisSiSsiSii..",
             "....iiiiiii....",
         ],
+        ["wick-den"] =
+        [
+            ".......i.......",
+            "......iyi......",
+            "......iyyi.....",
+            ".....iywoi.....",
+            ".....iowoi.....",
+            "......ioi......",
+            "....iiiiiii....",
+            "....iwwwwSi....",
+            "....iwwwwSi....",
+            "...iiwkwkSii...",
+            "..iwiwkwkSiSi..",
+            "..iSiwwwwSiSi..",
+            "...iiwwwSSii...",
+            "..iwwwwwSSSSi..",
+            "..iiiiiiiiiii..",
+        ],
         };
         foreach ((string name, string[] rows) in sites) pictures[name] = rows;
         // A clearing of the raven thieves has one of four shapes, and one picture.

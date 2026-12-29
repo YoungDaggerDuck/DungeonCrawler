@@ -36,6 +36,7 @@ public sealed class Walker
     internal ulong Mixed(ulong h)
     {
         foreach (double v in (ReadOnlySpan<double>)[X, Y, Walked]) h = Hashing.Mix(h, v);
-        return Hashing.Mix(h, (ulong)(uint)NextX << 32 | (uint)NextY << 4 | (uint)Way << 1 | (Walks ? 1u : 0u));
+        // (Where one is going is nothing while one stands, and is not saved then.)
+        return Walks ? Hashing.Mix(Hashing.Mix(h, (ulong)(uint)NextX << 32 | (uint)NextY), (uint)Way << 1 | 1u) : Hashing.Mix(h, (uint)Way << 1);
     }
 }

@@ -83,6 +83,9 @@ public sealed record SavedWorld
     /// <summary>The raven camps (decision 0216).</summary>
     public CampsKept Camps { get; init; } = CampsKept.None;
 
+    /// <summary>The light thieves, and whoever of them has come along (decision 0217).</summary>
+    public WicksKept Wicks { get; init; } = WicksKept.None;
+
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
     public HermitState? Hermit { get; init; }
 

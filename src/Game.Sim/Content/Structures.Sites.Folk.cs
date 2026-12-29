@@ -1,6 +1,7 @@
 // The sites that somebody built or lives in (milestone 29, decision 0215; Structures.cs is the hub; what nobody made is in Structures.Sites.cs):
 //
 //   hermit          his hollow: a timber house, a kettle and mushrooms behind a fence (HermitPlan.cs); one to a world
+//   wick-den        the light thieves' room, with their heap in it (WickPlan.cs)
 //   raven-camp      a clearing with an old fireplace, in four shapes (CampPlan.cs): the raven thieves settle in one or another of them, and come and go (Game.Sim's Camps)
 
 namespace Game.Content;
@@ -20,6 +21,12 @@ public static partial class Structures
                 new() { Letter = 'n', Ground = "loam", Object = "moss-clump" }, new() { Letter = 'a', Ground = "loam", Object = "amber-caps" }, new() { Letter = 'x', Ground = "loam", Object = "log-short-west" }, new() { Letter = 'y', Ground = "loam", Object = "log-short-east" },
             ],
             Rows = HermitPlan.Rows, Sets = HermitPlan.Sets,
+        },
+        new()
+        {
+            Name = "wick-den", Title = "Den of the light thieves", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 30),
+            Legend = [new() { Letter = 'c', Ground = "stone-ground", Object = "wick-candles" }, new() { Letter = 's', Ground = "stone-ground", Object = "spent-torch" }],
+            Rows = WickPlan.Rows, Sets = WickPlan.Sets,
         },
         .. CampPlan.Layouts.Select(l => new StructureKind
         {

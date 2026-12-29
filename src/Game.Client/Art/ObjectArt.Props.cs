@@ -19,11 +19,13 @@ public static partial class ObjectArt
         Tiles.HermitStove => PropDrawings.Stoves, Tiles.HermitBooks => PropDrawings.Bookcases, Tiles.HermitDesk => PropDrawings.Desks, Tiles.HermitCandles => PropDrawings.Candles, Tiles.HermitSack => PropDrawings.Sacks,
         Tiles.HermitBed => PropDrawings.Beds, Tiles.HermitRug => PropDrawings.Rugs, Tiles.Kettle => PropDrawings.Kettles,
         Tiles.RavenTent => PropDrawings.Tents, Tiles.CampFire => PropDrawings.CampFires[..^1], Tiles.CampFireOut => PropDrawings.CampFires[^1..], Tiles.CampBench => PropDrawings.CampBenches, Tiles.CampChair => PropDrawings.CampChairs, Tiles.CampSack => PropDrawings.CampSacks,
-        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
+        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.WickHeap => PropDrawings.WickHeaps, Tiles.WickCandles => PropDrawings.WickCandles, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
-    /// <summary>In how many pictures the thieves' fire burns.</summary>
-    public const int CampFireFrames = 6;
+    /// <summary>In how many pictures what burns there does: the thieves' fire, the light thieves' heap, candles.</summary>
+    public const int BurnFrames = 6;
+
+    static int PropFrames(ushort kind) => kind is Tiles.CampFire or Tiles.WickHeap or Tiles.WickCandles ? BurnFrames : 1;
 
     // How many tiles across and down a thing that lies flat is.
     static (int Wide, int High) FlatParts(ushort kind) => kind == Tiles.HermitRug ? (3, 2) : (1, 1);
@@ -31,13 +33,13 @@ public static partial class ObjectArt
     // Counted once: the drawings are made anew each time they are asked for.
     static class PropCounts
     {
-        public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => !OfProps((ushort)k) ? 0 : PropDrawingsOf((ushort)k).Length / (k == Tiles.CampFire ? CampFireFrames : 1) * Tiles.Of((ushort)k).Wide * FlatParts((ushort)k).Wide * FlatParts((ushort)k).High)];
+        public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => !OfProps((ushort)k) ? 0 : PropDrawingsOf((ushort)k).Length / PropFrames((ushort)k) * Tiles.Of((ushort)k).Wide * FlatParts((ushort)k).Wide * FlatParts((ushort)k).High)];
     }
 
     static int PropDesigns(ushort kind) => PropCounts.Of[kind];
 
     /// <summary>Which picture a tile of it shows, by its state: of a broad thing first which it is, then which piece.</summary>
-    static int PropShape(ushort kind, byte state) => Tiles.IsBroad[kind] ? (kind == Tiles.CampFire ? 0 : Math.Min(Tiles.OwnOf(state), PropDrawingsOf(kind).Length - 1)) * Tiles.Of(kind).Wide + Tiles.PartOf(kind, state).East : Math.Min(state, PropDesigns(kind) - 1);
+    static int PropShape(ushort kind, byte state) => Tiles.IsBroad[kind] ? Math.Min(Tiles.OwnOf(state), PropDrawingsOf(kind).Length / PropFrames(kind) - 1) * Tiles.Of(kind).Wide + Tiles.PartOf(kind, state).East : Math.Min(state, PropDesigns(kind) - 1);
 
     static Picture PropPicture(ushort kind, int design, int frame)
     {
@@ -55,7 +57,8 @@ public static partial class ObjectArt
                     if (design % across * TS + x < from.Width && design / across * TS + y < from.Height) piece.SetPixel(x, y, from.GetPixel(design % across * TS + x, design / across * TS + y));
             return new Picture(piece, TS / 2, TS);
         }
-        Drawing drawn = kind == Tiles.CampFire ? all[frame % all.Length] : all[design / broad % all.Length];
+        int frames = PropFrames(kind);
+        Drawing drawn = all[(design / broad * frames + frame % frames) % all.Length];
         PixelCanvas colour = drawn.Colour(), cast = Cast(colour, 7, ShadePlum);
         // A cage's floor and back lie under whoever is in it: they are its ground (Scene.Camps.cs draws who that is).
         PixelCanvas? ground = null;
@@ -77,6 +80,8 @@ public static partial class ObjectArt
         Tiles.HermitStove or Tiles.Kettle => (15, new Rgba(76, 36, 12)),
         Tiles.CampFire => (26, new Rgba(84, 38, 12)),
         Tiles.CampGate => (20, new Rgba(70, 38, 12)),
+        Tiles.WickHeap => (34, new Rgba(78, 50, 20)),
+        Tiles.WickCandles => (14, new Rgba(64, 42, 16)),
         Tiles.HermitCandles => (17, new Rgba(70, 48, 18)),
         _ => (8, new Rgba(20, 20, 20)),
     };

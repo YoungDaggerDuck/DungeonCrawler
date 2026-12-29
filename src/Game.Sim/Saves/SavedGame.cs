@@ -280,6 +280,7 @@ public static class SavedGame
         session.Sites.Resume(saved.Sites);
         session.Hermit.Resume(saved.Hermit);
         session.Camps.Resume(saved.Camps);
+        session.Wicks.Resume(saved.Wicks);
         session.Riding.Resume(saved.Riding);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks, saved.Chart.Told);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.

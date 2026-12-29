@@ -44,8 +44,13 @@ public static partial class Tiles
     /// <summary>The gate in their palisade: over three tiles, drawn from the middle one, and one walks through under it. Its lamps burn while they are about, and are out when the camp is beaten.</summary>
     public const ushort CampGate = LastMine + 21, CampGateOut = LastMine + 22;
 
+    // ---- The light thieves' (WickPlan.cs, decision 0217) ----
+
+    /// <summary>Their heap, three tiles by two: a hill of wax, and in it whatever ever had a light. And candles burned down on a stone.</summary>
+    public const ushort WickHeap = LastMine + 23, WickCandles = LastMine + 24;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = CampGateOut;
+    public const ushort LastProp = WickCandles;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -75,5 +80,8 @@ public static partial class Tiles
         new() { Id = CampCage, Name = "camp-cage", Title = "Cage", Layer = TileLayer.Object, Family = "metal", Blocks = true, Wide = 3, Deep = 2, Handy = 34 },
         new() { Id = CampGate, Name = "camp-gate", Title = "Thieves' gate", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "wood", DropCount = 4, DropsUpTo = 6, Light = new LightKind(6.5, new Rgba(255, 176, 92), Flicker: 0.06) },
         new() { Id = CampGateOut, Name = "camp-gate-out", Title = "Thieves' gate", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
+
+        new() { Id = WickHeap, Name = "wick-heap", Title = "Everything that shone", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Wide = 3, Deep = 2, Light = new LightKind(8.5, new Rgba(255, 196, 112), Flicker: 0.05), Fire = true },
+        new() { Id = WickCandles, Name = "wick-candles", Title = "Candles", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(4.2, new Rgba(255, 200, 122), Flicker: 0.07), Fire = true },
     ];
 }

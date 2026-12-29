@@ -327,6 +327,10 @@ public sealed partial class ArtLibrary
     public WildFolkPictures Wild(WildFolk who) => wild[(int)who] ??= new WildFolkPictures(who);
     readonly WildFolkPictures?[] wild = new WildFolkPictures?[Enum.GetValues<WildFolk>().Length];
 
+    /// <summary>The light thieves, in all they do (WickPictures.cs).</summary>
+    public WickPictures Wicks => wicks ??= new WickPictures();
+    WickPictures? wicks;
+
     /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];

@@ -213,7 +213,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : kind == Tiles.CampFire ? CampFireFrames : Tiles.IsBed(kind) ? 2 : 1,
+        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : OfProps(kind) ? PropFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
     };
 
 

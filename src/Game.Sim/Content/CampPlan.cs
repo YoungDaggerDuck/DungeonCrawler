@@ -94,5 +94,11 @@ public static class CampPlan
     public static (int X, int Y) ChestOf(CampLayout layout) => chests[layout.Name];
 
     /// <summary>Which layout a structure of this name is; -1 for none.</summary>
-    public static int Of(string structure) => Array.FindIndex(Layouts, l => l.Name == structure);
+    public static int Of(string structure)
+    {
+        // (A loop and no search by a rule written here: the map asks it for each of its places, each frame.)
+        for (int k = 0; k < Layouts.Length; k++)
+            if (Layouts[k].Name == structure) return k;
+        return -1;
+    }
 }

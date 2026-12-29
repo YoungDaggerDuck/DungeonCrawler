@@ -10,7 +10,7 @@ namespace Game.Sim;
 public sealed class Wayfinding(GameSession session)
 {
     /// <summary>How far to a side of where they want to be a way is looked for, in tiles.</summary>
-    public const int Half = 30;
+    public const int Half = 44;
 
     const int Wide = 2 * Half + 1;
 

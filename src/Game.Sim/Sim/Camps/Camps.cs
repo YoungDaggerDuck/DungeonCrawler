@@ -43,7 +43,12 @@ public sealed partial class Camps(GameSession session)
     public Camp? Of(int number) => number > 0 && number <= all.Count ? all[number - 1] : null;
 
     /// <summary>The camp whose clearing has its corner on a tile; nothing if that is no clearing one knows.</summary>
-    public Camp? At(int x, int y) => all.Find(c => c.X == x && c.Y == y);
+    public Camp? At(int x, int y)
+    {
+        foreach (Camp c in all)
+            if (c.X == x && c.Y == y) return c;
+        return null;
+    }
 
     double Now => s.Tavern.Hours;
 

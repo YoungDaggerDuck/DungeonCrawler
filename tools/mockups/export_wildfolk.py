@@ -1,4 +1,4 @@
-# Those one meets out in the world who are no beasts (milestone 29, decision 0215): the hermit, the four sorts of raven thieves and a light thief, each from four sides, standing, walking, at a blow, sat down and beaten; packed as the friends of the tavern are (export_friends.py).
+# Those one meets out in the world who are no beasts (milestone 29, decision 0215): the hermit, the four sorts of raven thieves, each from four sides, standing, walking, at a blow, sat down and beaten; packed as the friends of the tavern are (export_friends.py).
 # hermit.py, ravenfolk.py and oddfolk.py have them.
 #
 #   src/Game.Client/Art/WildFolkDrawings.g.cs    WildFolkPictures.cs unpacks it
@@ -21,16 +21,14 @@ import little_folk as L  # noqa: E402
 
 L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")
 import hermit as H  # noqa: E402,F401
-import oddfolk as O  # noqa: E402
 import ravenfolk as R  # noqa: E402,F401
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back")
 WALK = 6
 ACTS = ("Stand", "Shut") + tuple("Walk%d" % k for k in range(WALK)) + ("Ready", "Blow0", "Blow1", "Blow2", "Blow3", "Down", "Down1", "Sits", "Talks")
-NAMES = ("hermit", "thief", "bowman", "brute", "captain", "wick")
+NAMES = ("hermit", "thief", "bowman", "brute", "captain")
 
 L.PEOPLE["thief"], L.PEOPLE["bowman"] = L.PEOPLE["rook_thief"], L.PEOPLE["rook_bow"]; L.PEOPLE["brute"], L.PEOPLE["captain"] = L.PEOPLE["rook_brute"], L.PEOPLE["rook_captain"]
-L.PEOPLE["wick"] = lambda way="front", pose=None: O.wick(way, pose, None if pose is None or not getattr(pose, "with_torch", False) else "torch")
 
 DOWN = dict(sit=True, eyes="shut", nod=15, low=0.8, lift=-3.6, hands={-1: ("belly", (-1.0, 0.4, -1.0)), 1: ("belly", (1.0, 0.4, -1.0))})
 SITS = dict(sit=True, low=0.6, lift=-3.2, nod=4, hands={-1: ("belly", (-1.6, 1.0, -0.6)), 1: ("belly", (1.6, 1.0, -0.6))})
@@ -51,9 +49,6 @@ BLOWS = {
     # The hermit at his kettle, round and round.
     "hermit": dict(Ready=dict(hands={-1: ("give", (0.0, 0.0, 0.0))}, lean=4), Blow0=dict(hands={-1: ("give", (-2.4, 0.6, 1.0))}, lean=5, beat=0.0), Blow1=dict(hands={-1: ("give", (0.0, 3.0, 0.6))}, lean=7, beat=0.25),
                    Blow2=dict(hands={-1: ("give", (2.6, 0.8, 1.0))}, lean=6, beat=0.5), Blow3=dict(hands={-1: ("give", (0.0, -1.4, 1.4))}, lean=4, beat=0.75)),
-    # A light thief reaches for what burns, and has it.
-    "wick": dict(Ready=dict(hands={1: ("chest", (2.0, 1.0, 1.0)), -1: ("chest", (-2.0, 1.0, 1.0))}, lean=4), Blow0=dict(hands={1: ("give", (0.4, 0.6, 1.0)), -1: ("give", (-0.4, 0.6, 1.0))}, lean=6), Blow1=dict(hands={1: ("up", (-0.4, 1.6, -1.0)), -1: ("up", (0.4, 1.6, -1.0))}, lean=2, lift=1.2),
-                 Blow2=dict(hands={1: ("up", (0.0, 0.6, 0.0)), -1: ("up", (0.0, 0.6, 0.0))}, lift=2.2), Blow3=dict(hands={1: ("up", (0.0, 0.0, -1.0)), -1: ("chest", (-1.6, 1.0, 0.0))}, lift=0.4)),
 }
 
 
@@ -66,8 +61,6 @@ def one(name, way, act):
     elif act == "Talks": pose = dict(hands={-1: ("wave", (0, 0, -2.0))}, nod=-4, beat=0.3)
     else: pose = BLOWS[name][act]
     p = L.Pose(**pose)
-    # (A light thief walks off with what it has taken held up over its head: from its walk on it carries one.)
-    if name == "wick" and act in ("Blow3", "Talks"): p.with_torch = True
     return L.PEOPLE[name](way, pose=p)
 
 
@@ -113,7 +106,35 @@ def packed(pictures):
     head += bytes(which[w, a] for w in WAYS for a in ACTS); return bytes(head) + b"".join(a.tobytes() for *_, a in frames)
 
 
+LEAST = 42.0                                                                                                       # no edge of anything in the game is darker: nothing has an outline (the art lab's rule)
+
+
+def rimmed(im):
+    """The same with its edge no darker than that, in its own colour: black cloth stands off the dark, with no line round it."""
+    out = dict(im)
+    for (r, c), q in im.items():
+        light = 0.299 * q[0] + 0.587 * q[1] + 0.114 * q[2]
+        if light < LEAST and any((r + a, c + b) not in im for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1))): by = LEAST / max(light, 8.0); out[(r, c)] = tuple(int(min(255, round(v * by))) for v in q[:3])
+    return out
+
+
+def fewer(pictures, near=17.0, most=40):
+    """The same in fewer colours: one that lies near one used more often gives way to it, over all the pictures of somebody at once, so that nothing changes its colour from one to the next."""
+    often = {}
+    for im in pictures.values():
+        for t in im.values(): t = tuple(int(v) for v in t[:3]); often[t] = often.get(t, 0) + 1
+    while True:
+        kept, to = [], {}
+        for t in sorted(often, key=lambda t: -often[t]):
+            by = [((t[0] - k[0]) * 0.8) ** 2 + (t[1] - k[1]) ** 2 + ((t[2] - k[2]) * 0.7) ** 2 for k in kept]; i = int(np.argmin(by)) if by else -1
+            if by and by[i] < near ** 2: to[t] = kept[i]
+            else: kept.append(t); to[t] = t
+        if len(kept) <= most: return {k: {p: to[tuple(int(v) for v in t[:3])] for p, t in im.items()} for k, im in pictures.items()}
+        near += 1.0
+
+
 def write(all_):
+    all_ = {n: q if n == "hermit" else fewer({k: rimmed(im) for k, im in q.items()}) for n, q in all_.items()}                    # (the hermit is as the owner saw him)
     lines = ["// Those one meets out in the world who are no beasts (decision 0215), packed: of each their colours, their pictures from four sides, and which picture is which (WildFolkPictures.cs unpacks them). Written by tools/mockups/export_wildfolk.py from hermit.py, ravenfolk.py and oddfolk.py. Never edited by hand.", "",
              "using Game.Content;", "", "namespace Game.Art;", "", "static class WildFolkDrawings", "{", "    /// <summary>Somebody's pictures, deflated and written in letters.</summary>", "    public static ReadOnlySpan<byte> Of(WildFolk who) => who switch", "    {"]
     for n, q in all_.items(): z = zlib.compressobj(9, zlib.DEFLATED, -15); text = base64.b64encode(z.compress(packed(q)) + z.flush()).decode(); lines.append('        WildFolk.%s => "%s"u8,' % (n.capitalize(), text))

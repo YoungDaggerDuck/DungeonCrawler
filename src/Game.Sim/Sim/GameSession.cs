@@ -117,6 +117,9 @@ public sealed class GameSession
     /// <summary>The raven thieves and their camps (decision 0216).</summary>
     public Camps Camps { get; }
 
+    /// <summary>The light thieves, and whoever of them has come along (decision 0217).</summary>
+    public Wicks Wicks { get; }
+
     /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
     public Wayfinding Wayfinding { get; }
 
@@ -212,6 +215,7 @@ public sealed class GameSession
         Wayfinding = new Wayfinding(this);
         Hermit = new Hermit(this);
         Camps = new Camps(this);
+        Wicks = new Wicks(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -261,6 +265,7 @@ public sealed class GameSession
         Riding.Step(input, dt); // or rides in a cart
         Sites.Step(input, dt);  // or sits in warm water; and what else there is at a site
         Hermit.Step(dt);     // and the hermit goes about his day
+        Wicks.Step(dt);      // and the light thieves about theirs
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
@@ -327,6 +332,7 @@ public sealed class GameSession
         h = Sites.Mixed(h);
         h = Hermit.Mixed(h);
         h = Camps.Mixed(h);
+        h = Wicks.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
