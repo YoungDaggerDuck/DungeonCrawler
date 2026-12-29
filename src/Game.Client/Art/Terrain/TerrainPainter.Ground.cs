@@ -39,7 +39,6 @@ public static partial class TerrainPainter
 
     // Widths, in eighths of a pixel.
     const int EdgeWidth = 10;    // the darker rim of a ground lying over a lower one, and of ground at a pit
-    const int LipHeight = 48;    // how far down a pit's north side the cut ground shows
 
     // A tile beside the one being painted: where, its ground and rank, and whether that ground ends in blades (GroundLook.Fringe).
     readonly record struct Near(int Ox, int Oy, ushort Kind, int Rank, bool Fringe = false);
@@ -491,7 +490,7 @@ public static partial class TerrainPainter
 
                 if (material == Tiles.None)
                 {
-                    pixels[at] = PitColour(north, a.IsWall(tx, ty - 1), ly, bulge, wx, wy);
+                    pixels[at] = HoleColour(a, tx, ty, lx, ly, north, a.IsWall(tx, ty - 1), bulge, wx, wy);
                     what[ly * whatStride + lx] = NotGround;
                     continue;
                 }
@@ -659,19 +658,7 @@ public static partial class TerrainPainter
         return Pack(look.Tones[Math.Clamp(tone, 0, look.Tones.Length - 1)]);
     }
 
-    // A pit: dark, with the cut edge of the ground north of it showing down its north side.
-    static uint PitColour(ushort north, bool wallNorth, int ly, int bulge, int wx, int wy)
-    {
-        if (north == Tiles.None) return Pack(Palette.Void);
-        GroundLook look = TerrainLooks.Ground(north);
-        // How far below the ground's curving edge this pixel is. Under a wall's face the edge is the tile's own.
-        int below = (2 * ly + 1) * 4 - (wallNorth ? 0 : bulge);
-        if (below >= LipHeight) return Pack(Palette.Void);
-        if (below < 14) return Pack(Palette.Between(look.Edge, Palette.Void, 0.30));
-        if (below < 34) return Pack(Palette.Between(look.Edge, Palette.Void, 0.58));
-        return Pack(Hash.Below(wx, wy, 0x917, 100) < 50 ? Palette.Between(look.Edge, Palette.Void, 0.78) : Palette.Void);
-    }
-
+    // A hole in the ground: rock that goes down (TerrainPainter.Holes.cs).
     // ---- Small details ----
 
     // Cracks and stones on plain ground, and what came off a wall of slate and lies at its foot. A detail belongs to a tile
