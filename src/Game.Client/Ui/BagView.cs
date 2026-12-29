@@ -15,6 +15,9 @@ public static class BagView
     /// <summary>The tabs' words, in the order of the layout's tabs.</summary>
     public static readonly string[] TabWords = ["Gear", "Skills"];
 
+    /// <summary>What the button beside them says, and what it does (decision 0208).</summary>
+    public const string PutAwayWords = "Put away", PutAwaySays = "Q: into chests near that hold the same";
+
     public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Bag bag, Player player, int held, Spot hover, bool skills)
     {
         int s = layout.Scale;
@@ -26,6 +29,12 @@ public static class BagView
             bool shown = (t == 1) == skills;
             PauseView.Button(painter, tab, s, lit: shown || hover == new Spot(SpotKind.Tab, t));
             lettering.Write(painter, TabWords[t], tab.CenterX - lettering.Measure(TabWords[t], s) / 2, tab.Bottom - 3 * s, s, shown ? InterfaceArt.Letters : InterfaceArt.Dim);
+        }
+        if (layout.ChestsNear)
+        {
+            bool lit = hover.Kind == SpotKind.PutAway;
+            PauseView.Button(painter, layout.PutAway, s, lit);
+            lettering.Write(painter, PutAwayWords, layout.PutAway.CenterX - lettering.Measure(PutAwayWords, s) / 2, layout.PutAway.Bottom - 3 * s, s, lit ? InterfaceArt.Letters : InterfaceArt.Answer);
         }
         if (skills)
         {

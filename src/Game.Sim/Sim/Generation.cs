@@ -86,6 +86,15 @@ public sealed class Generation
         foreach ((int gx, int gy) in GrottosAbout(cx, cy, Around)) Plan!.Grottos!.In(gx, gy);
     }
 
+    /// <summary>Makes the chunks next to a place, as a tick does where the player stands: before somebody is set down there who wants to know first what is there now.</summary>
+    internal void EnsureAt(double x, double y)
+    {
+        (int cx, int cy) = Keeping.ChunkOf(x, y);
+        for (int j = cy - AtOnce; j <= cy + AtOnce; j++)
+            for (int i = cx - AtOnce; i <= cx + AtOnce; i++)
+                if (s.World.GetChunk(i, j) == null) Make(i, j);
+    }
+
     // The squares of the shore within so many chunks of one that have yet to be looked at.
     IEnumerable<(int X, int Y)> GrottosAbout(int cx, int cy, int chunks)
     {

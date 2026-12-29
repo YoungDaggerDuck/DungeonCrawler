@@ -112,6 +112,9 @@ public sealed record TileKind
     /// </summary>
     public bool Stores { get; init; }
 
+    /// <summary>For a chest: how many slots it has, by whole rows of ten (decision 0207).</summary>
+    public int Room { get; init; } = 30;
+
     /// <summary>
     /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
     /// 0066). "" for nothing. What it leaves comes back to what was taken if the growth table says so.

@@ -24,6 +24,8 @@ public readonly record struct Spot(SpotKind Kind, int Index = -1)
 
     public static Spot ChestButton(int button) => new(SpotKind.ChestButton, button);
 
+    public static Spot Logo(int logo) => new(SpotKind.Logo, logo);
+
     public static Spot TradeButton(int button) => new(SpotKind.TradeButton, button);
 
     public static Spot TitleButton(int button) => new(SpotKind.TitleButton, button);

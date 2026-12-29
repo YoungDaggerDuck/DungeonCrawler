@@ -166,7 +166,10 @@ public static class Cues
     public const string HarpoonHome = "harpoon.home";
     public const string GunEmpty = "gun.empty";
 
-    public static IEnumerable<string> Names => [RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
+    // A bed of one's own (decision 0209): somebody lies down, and the night is over; and what lay where they fell, taken up again (decision 0210).
+    public const string LiesDown = "lies.down", Slumbers = "slumbers", PackTaken = "pack.taken";
+
+    public static IEnumerable<string> Names => [LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Melts, Beaten, Blown, Jewelled, CompassSet, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

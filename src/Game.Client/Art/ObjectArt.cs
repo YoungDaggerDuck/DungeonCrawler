@@ -129,6 +129,8 @@ public static partial class ObjectArt
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
         _ when OfFinds(kind) => FindPicture(kind, design, frame),
+        _ when Tiles.IsHomeChest(kind) => HomeChestPicture(kind, design),
+        _ when Tiles.IsBed(kind) => BedPicture(kind, design, frame),
         _ when OfBasalt(kind) => BasaltPicture(kind, design),
         _ when OfBorderPlaces(kind) => BorderPicture(kind, design),
         _ when OfHollows(kind) => HollowPicture(kind, design),
@@ -208,7 +210,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : 1,
+        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
     };
 
 
@@ -245,6 +247,8 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
         _ when OfFinds(kind) => FindDesigns(kind),
+        _ when Tiles.IsHomeChest(kind) => HomeChestDesigns,
+        _ when Tiles.IsBed(kind) => 2 * Tiles.Of(kind).Wide,
         _ when OfBasalt(kind) => BasaltDesigns(kind),
         _ when OfBorderPlaces(kind) => BorderDesigns(kind),
         _ when OfHollows(kind) => HollowDesigns(kind),
@@ -284,7 +288,7 @@ public static partial class ObjectArt
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
         : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East
-        : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
+        : Tiles.IsHomeChest(kind) ? HomeChestAt(world, kind, x, y) : Tiles.IsBed(kind) ? BedAt(world, kind, x, y) : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by

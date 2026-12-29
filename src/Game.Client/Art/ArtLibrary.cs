@@ -371,13 +371,17 @@ public sealed partial class ArtLibrary
     public PixelCanvas Compass(int way) => compasses[way & 15] ??= CompassArt.Pointing(way & 15);
     readonly PixelCanvas?[] compasses = new PixelCanvas?[16];
 
-    readonly PixelCanvas?[] chestPictures = new PixelCanvas?[6];
+    readonly Dictionary<(ushort Chest, int Which), PixelCanvas> chestPictures = [];
+    readonly PixelCanvas?[] logos = new PixelCanvas?[Logos.All.Length + 1];
 
-    /// <summary>The window of a chest, the captain's or any other (ChestPanelArt.cs): so broad and high, its lid so deep, which never change.</summary>
-    public PixelCanvas ChestPanel(bool captain, int wide, int high, int lid) => chestPictures[captain ? 3 : 0] ??= ChestPanelArt.Panel(captain, wide, high, lid);
+    /// <summary>The window of a chest, of its own wood and metal (ChestPanelArt.cs): so broad and high, its lid so deep, which never change.</summary>
+    public PixelCanvas ChestPanel(ushort chest, int wide, int high, int lid) => chestPictures.TryGetValue((chest, 0), out PixelCanvas? kept) ? kept : chestPictures[(chest, 0)] = ChestPanelArt.Panel(chest, wide, high, lid);
 
     /// <summary>And one of its slots, under the pointer or not.</summary>
-    public PixelCanvas ChestWell(bool captain, bool lit) => chestPictures[(captain ? 3 : 0) + (lit ? 2 : 1)] ??= ChestPanelArt.Well(captain, lit);
+    public PixelCanvas ChestWell(ushort chest, bool lit) => chestPictures.TryGetValue((chest, lit ? 2 : 1), out PixelCanvas? kept) ? kept : chestPictures[(chest, lit ? 2 : 1)] = ChestPanelArt.Well(chest, lit);
+
+    /// <summary>A logo one may have laid into a chest's lid (decision 0207), by its number from 1.</summary>
+    public PixelCanvas Logo(int logo) => logos[logo] ??= ObjectArt.PaintLogo(logo);
 
     /// <summary>One of the interface's own pictures: a slot's well, the held slot, the gamepad's focus, the pointer.</summary>
     public PixelCanvas Interface(InterfacePicture which)
@@ -523,6 +527,10 @@ public sealed partial class ArtLibrary
         }
     }
     Picture? asleep;
+
+    /// <summary>What the player leaves where they fall (decision 0210).</summary>
+    public Picture Pack => pack ??= ObjectArt.PaintPack();
+    Picture? pack;
 
     /// <summary>A ring of light as broad as whoever sits on a stool: a seat that is free, and can be taken.</summary>
     public Picture SeatRing => seatRing ??= Ringed();

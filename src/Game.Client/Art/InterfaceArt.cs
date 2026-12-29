@@ -57,6 +57,7 @@ public static class InterfaceArt
         InterfacePicture.ShapeTrinket => Shape(["....####....", "...#....#...", "...#....#...", "....#..#....", ".....##.....", "....####....", "...######...", "....####...."]),
         InterfacePicture.ShapeRing => Shape(["....####....", "...######...", "....####....", "...#....#...", "..#......#..", "..#......#..", "..#......#..", "..#......#..", "...#....#...", "....####....", "............", "............"]),
         InterfacePicture.ShapeEnchantment => Shape([".....##.....", "....####....", "...##..##...", "..##....##..", "..##....##..", "...##..##...", "....####....", ".....##....."]),
+        InterfacePicture.FromChest => LittleChest(),
         _ => throw new ArgumentOutOfRangeException(nameof(which)),
     };
 
@@ -134,6 +135,21 @@ public static class InterfaceArt
     }
 
     // A faint shape of what an empty gear slot takes: a step lighter than the slot's inside, no more.
+    /// <summary>How broad and high the little chest is that says where something comes from.</summary>
+    public const int FromChestWide = 8, FromChestHigh = 6;
+
+    static readonly string[] littleChest = [".llllll.", "lmmmmmml", "mmmmmmmm", "iiibbiii", "dddbbddd", "dddddddd"];
+
+    static PixelCanvas LittleChest()
+    {
+        var picture = new PixelCanvas(FromChestWide, FromChestHigh);
+        for (int y = 0; y < FromChestHigh; y++)
+            for (int x = 0; x < FromChestWide; x++)
+                if (littleChest[y][x] is not '.' and var c)
+                    picture.SetPixel(x, y, Rgba.Hex(c switch { 'l' => "#c9955d", 'm' => "#a16b41", 'i' => "#8c91a2", 'b' => "#f0bc4c", _ => "#6b402d" }));
+        return picture;
+    }
+
     static PixelCanvas Shape(string[] rows)
     {
         var picture = new PixelCanvas(rows[0].Length, rows.Length);

@@ -100,6 +100,10 @@ public sealed class GameSession
     /// <summary>The chests that stand in the world, and what lies in them (decision 0169).</summary>
     public Chests Chests { get; }
 
+    /// <summary>Sleeping in a bed of one's own, and where one wakes (decision 0209); and what is left where the player fell (decision 0210).</summary>
+    public Rest Rest { get; }
+    public Packs Packs { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
@@ -183,6 +187,8 @@ public sealed class GameSession
         Bowls = new Bowls(this);
         Shore = new Shore(this);
         Chests = new Chests(this);
+        Rest = new Rest(this);
+        Packs = new Packs(this);
         Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -225,6 +231,7 @@ public sealed class GameSession
         Wild.Step(input);    // and E on whatever stands there for them
         Shore.Step(dt);      // gulls in the air, and what the sea brings
         Chests.Step();       // lids that go up and down, and a chest that was walked away from
+        Rest.Step(dt);       // and a player who lies in a bed
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -284,6 +291,8 @@ public sealed class GameSession
         h = Herbal.Mixed(h);
         h = Shore.Mixed(h);
         h = Chests.Mixed(h);
+        h = Rest.Mixed(h);
+        h = Packs.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

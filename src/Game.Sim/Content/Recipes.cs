@@ -62,7 +62,7 @@ public static partial class Recipes
         // Of iron while there is no lead; of ore, once something melts it (the owner: "these can be crafted from som ores in the future too").
         new() { Id = 36, Name = "bullets", Makes = "bullets", Count = 8, Needs = [("old-iron", 1)], Station = "workbench" },
         // Something to put it all in (decision 0169).
-        new() { Id = 37, Name = "chest", Makes = "sea-chest", Needs = [("wood", 12)], Station = "workbench" },
+        new() { Id = 37, Name = "chest", Makes = "oak-chest", Needs = [("wood", 12)], Station = "workbench" },
         // Metal (decision 0189; the numbers are proposed, the owner's to judge). Ore is melted to bars in a furnace, with a little wood under it; copper is soft enough to be beaten on a workbench, bronze wants an anvil, which is of bronze itself. Each pick is of what the pick
         // before it gets at: copper lies in every land's rock, tin in rimstone, which a copper pick breaks. Iron lies in slate, which a bronze pick breaks, and melts only over coal, in a furnace with a bellows beside it (Recipes.Metal.cs).
         new() { Id = 38, Name = "furnace", Makes = "furnace", Needs = [("stone", 16), ("wood", 4)], Station = "workbench" },
@@ -77,6 +77,10 @@ public static partial class Recipes
         new() { Id = 46, Name = "stonewood-walls", Makes = "stonewood-wall", Count = 2, Needs = [("stonewood", 2)], Station = "workbench" },
         // Iron, steel, and what is swung and worn of the metals (decisions 0196, 0203 and 0204; Recipes.Metal.cs).
         .. OfTheMetals(47),
+        // The other chests for a home (decision 0207; HomeChests.cs).
+        .. HomeChests.All.Skip(1).Select((c, k) => new RecipeKind { Id = 47 + OfTheMetals(0).Length + k, Name = c.Name + "-chest", Makes = c.Name + "-chest", Needs = c.Bars is { } bars ? [c.Of, bars] : [c.Of], Station = c.Station }),
+        // And its beds (decision 0209; Beds.cs).
+        .. Beds.All.Select((b, k) => new RecipeKind { Id = 46 + OfTheMetals(0).Length + HomeChests.All.Length + k, Name = b.Name, Makes = b.Name, Needs = b.Needs, Station = b.Station }),
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

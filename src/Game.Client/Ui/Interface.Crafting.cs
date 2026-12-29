@@ -139,6 +139,9 @@ public sealed partial class Interface
         Layout made = Layout.For(width, height, SizeSetting, Crafting, Wide, MoreHearts);
         if (made.Listed.Length != Layout.Listed.Length || !made.Listed.SequenceEqual(Layout.Listed)) made.List(Layout.Listed);
         (made.RecipeTop, made.PromisesShown, made.FriendShown, made.HeartsShown) = (Layout.RecipeTop, Layout.PromisesShown, Layout.FriendShown, Layout.HeartsShown);
+        made.ChestRoom = Layout.ChestRoom;
+        made.ChestTop = Layout.ChestTop;
+        (made.TakesLogo, made.PicksLogo) = (Layout.TakesLogo, Layout.PicksLogo);
         return made;
     }
 }

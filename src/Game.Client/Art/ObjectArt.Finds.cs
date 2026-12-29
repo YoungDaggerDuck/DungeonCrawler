@@ -14,7 +14,7 @@ public static partial class ObjectArt
     static bool OfFinds(ushort kind) => kind is >= Tiles.SeaChest and <= Tiles.FloatLampBlue or Tiles.CampChest;
 
     /// <summary>True for what shows its tile's state: how far a chest is open, how often a cross has been dug at.</summary>
-    static bool FindByState(ushort kind) => Tiles.IsChest[kind] || kind == Tiles.BuriedCross;
+    static bool FindByState(ushort kind) => Tiles.IsChest[kind] || Tiles.IsBed(kind) || kind == Tiles.BuriedCross;
 
     // Counted once: this is asked for each thing near the view in every frame.
     static readonly int chestDesigns = FindDrawings.Chest.Length, digs = FindDrawings.Cross.Length, drifts = FindDrawings.Drift.Length, clamSteps = FindDrawings.ClamOpen.Length;

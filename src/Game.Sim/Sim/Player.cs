@@ -97,6 +97,9 @@ public sealed partial class Player : Being
 
     /// <summary>The place a compass points to: where they said home is, or else where they began (decision 0205).</summary>
     public (double X, double Y) Home => home ?? (startX, startY);
+
+    /// <summary>Home is where they stand, from now on.</summary>
+    internal void HomeIsHere() => home = (Body.X, Body.Y);
     (double X, double Y)? home;
 
     /// <summary>For how much longer they are well fed (decision 0145): a heart comes back of itself now and then.</summary>
@@ -282,6 +285,7 @@ public sealed partial class Player : Being
         Sore = 0;
         s.Angling.LetGo();
         MealFor = 0;
+        s.Packs.Leaves();
     }
 
     public void Step(in PlayerInput input, double dt)
@@ -356,8 +360,8 @@ public sealed partial class Player : Being
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
-            // Whoever fell to the Stranger is carried to a bed (decision 0149); anybody else wakes where they began.
-            (double wakesX, double wakesY) = s.Tavern.WakesUpstairs() ?? (startX, startY);
+            // Whoever fell to the Stranger is carried to a bed (decision 0149); anybody else wakes in the bed they last slept in (decision 0209), or where they began.
+            (double wakesX, double wakesY) = s.Tavern.WakesUpstairs() ?? s.Rest.WakesInBed() ?? (startX, startY);
             StandAt(wakesX, wakesY);
             (Health, DeadFor, SafeFor, Heading) = (MaxHealth, 0, SafeOnWaking, Heading.South);
             s.Sounds.At(Cues.Wake, Body.X, Body.Y);
@@ -379,7 +383,7 @@ public sealed partial class Player : Being
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
         // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, talks with somebody, or has a line in the water.
-        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds;
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
         // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
         if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
@@ -397,7 +401,7 @@ public sealed partial class Player : Being
         SinceUse += dt;
         // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
         if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
-        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens)
+        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !s.Rest.Holds)
         {
             bool had = !Held.IsEmpty;
             Use(input, tx, ty);
@@ -533,7 +537,7 @@ public sealed partial class Player : Being
         if (held.Homes)
         {
             if (heldSince != s.TickNo) return;
-            home = (Body.X, Body.Y);
+            HomeIsHere();
             s.Sounds.At(Cues.CompassSet, Body.X, Body.Y);
             s.Note(new Note(NoteKind.Told, "Home is here now"));
             Used(held.Swing, dirX, dirY);

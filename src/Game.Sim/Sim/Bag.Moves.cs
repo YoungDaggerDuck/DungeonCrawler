@@ -84,7 +84,7 @@ public sealed partial class Bag
         }
         if (AtChest)
         {
-            slots[slot] = moving.With(PutIn(moving));
+            slots[slot] = moving.With(Chest.PutIn(chest!, moving));
             return;
         }
         Wear wear = Items.Of(moving.Item).Wear;

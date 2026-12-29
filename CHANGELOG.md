@@ -4,6 +4,14 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 28: keeping things
+
+- Chests for a home (decision 0207): nine kinds, two tiles broad, one of each wood and one bound in each metal, which hold 40, 50, 60 and 80 things where the rest hold 30. In a chest's own window, which is of its own wood and metal, one of twenty-nine logos can be chosen for its lid.
+- Q, or a button by the bag, puts what the bag's rows hold into the chests nearby that hold some of the same already; and what is made takes what the bag has too little of out of them. Things are seen to fly, and lids go up for them (decision 0208).
+- Six beds: moss, straw, patchwork, logs, iron, and a bedroll to take along (decision 0209). E at one, and one gets up with every heart, by day of an evening and by night of a morning, and wakes there from then on. The blanket is raised over whoever lies in it, and they breathe.
+- Whoever falls leaves what was in the three rows of their bag where they fell, in a rucksack with a lantern, for as long as it takes them to come back for it; the map shows where (decision 0210). The hotbar and what they wear stay with them.
+- The light goes as one falls, and comes back where one wakes.
+
 ### Milestone 27: rock under grass; coal, iron, steel, lodestone and gems
 
 - Rock that grass grows on stands in the world (decision 0202), a sort to a place: earth with stones in it round meadows, glades and the forest path, cobbles round groves and dark ponds, great blocks along green valleys. The roof is open over it, so a meadow is lit right up to its walls, where it faded into the dark all round; it still does where it opens into a cave. Dug away, it leaves bare earth under the sky.

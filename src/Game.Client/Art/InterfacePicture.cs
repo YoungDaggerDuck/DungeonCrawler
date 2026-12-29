@@ -33,5 +33,8 @@ public enum InterfacePicture
     ShapeLegs,
     ShapeTrinket,
     ShapeRing,
+
+    /// <summary>A little chest, beside what a making takes out of the chests nearby (decision 0208).</summary>
+    FromChest,
     ShapeEnchantment,
 }

@@ -782,6 +782,11 @@ anybody may ask it for the nearest without a world being made. The system that o
 **What holds things is the bag numbered on** (decision 0169). A chest's slots follow the bag's own, and can be reached for as long as it is open; so a click on one, a half stack, a drag, shift, the gamepad and the preview are what they are for the bag, with no second set of orders. What is in it is kept beside the world, by its tile (`Chests`), since a chunk has no room for it; what takes the tile away lets it fall out. Another
 thing that stores (a barrel, a shelf) is a tile that says so. Shown by: `src/Game.Sim/Sim/Chests/Chests.cs`, `Sim/Bag.Chest.cs`, `src/Game.Client/Ui/Interface.Chest.cs`, `tests/Game/ChestTests.cs`, `ChestWindowTests.cs`.
 
+**What stands over several tiles is one thing** (decisions 0207 and 0209). Its kind says how many (`Wide`, `Deep`); each of its tiles has in its state which part it is and, over that, something of the thing's own (a logo, a lid, somebody in a bed). `Building` sets all of it down or none; whatever takes one part takes them all; its front row alone is drawn, a piece to a tile. A shelf, a table or a stove goes the same way.
+Shown by: `src/Game.Sim/Content/Tiles.Furniture.cs`, `src/Game.Client/Art/ObjectArt.Home.cs`, `tests/Game/HomeChestTests.cs`, `BedTests.cs`.
+
+**What is seen of something already done is told, and nothing waits for it** (decisions 0208 to 0210). Things put away are in their chest at once; that they fly there, one after another, is an event (`Tossed`) the client shows for as long as it likes. So are the letters of sleep and the light of a morning (`Rest.Told`). Shown by: `src/Game.Sim/Sim/Chests/Toss.cs`, `src/Game.Client/Rendering/Scene.Tosses.cs`, `Scene.Rest.cs`.
+
 **What costs too much to find at once is looked for ahead** (decision 0169). Where a grotto fits takes hundreds of tiles asked. The looking is an object that remembers how far it has come (`GrottoLook`) and does one small piece when asked (`Grottos.Further`); generation asks it a piece a tick for the squares the player is coming to, and whoever needs the answer first asks for all the pieces that are left. Both ways end in the same answer, which a test plays.
 Shown by: `src/Game.Sim/Gen/Grottos.cs`, `GrottoLook.cs`, `Generation.cs`, `tests/Game/GrottoTests.cs`.
 

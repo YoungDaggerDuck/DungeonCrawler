@@ -101,6 +101,11 @@ public sealed partial class Scene
         (bool Drawn, BowString String)? bow = archer ? BowAt(since, player.UseLasts, session.Input.UseHeld) : null;
         if (archer) use = bow is { } b ? (b.Drawn ? FigurePose.Aim : FigurePose.Nock) + PlaceOf(WayTo(player, session.Input), player.Heading) : null;
         FigureLook look = LookOf(player);
+        if (AddAsleep(session, between))
+        {
+            ShakeOffPlayer(session, look, seen: false);
+            return;
+        }
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
         bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
         bool seated = session.Tavern.State is { You.Seat: >= 0 };

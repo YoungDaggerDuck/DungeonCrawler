@@ -35,7 +35,7 @@ public sealed partial class Bag
     readonly ItemStack[] slots = new ItemStack[AllSlots];
 
     /// <summary>What lies in a slot, or, while a chest is open, in one of the chest's (Bag.Chest.cs).</summary>
-    public ItemStack this[int slot] => slot < AllSlots ? slots[slot] : chest is { } open ? open[slot - FirstChest] : ItemStack.Empty;
+    public ItemStack this[int slot] => slot < AllSlots ? slots[slot] : slot < FirstChest + ChestRoom ? chest![slot - FirstChest] : ItemStack.Empty;
 
     /// <summary>The stack lifted out of a slot, held over the bag until it is put down; empty if none.</summary>
     public ItemStack Lifted { get; private set; } = ItemStack.Empty;
@@ -317,6 +317,14 @@ public sealed partial class Bag
         (copy.Lifted, copy.LiftedFrom, copy.chest) = (Lifted, LiftedFrom, (ItemStack[]?)chest?.Clone());
         return copy;
     }
+
+    // In a copy alone: what makings foreseen in it will take out of the chests nearby, which are not copied with it (decision 0208).
+    Dictionary<ushort, int>? owes;
+
+    /// <summary>How many of an item makings foreseen in this copy will take out of the chests nearby; none in a bag that is somebody's.</summary>
+    internal int Owed(ushort item) => owes?.GetValueOrDefault(item) ?? 0;
+
+    internal void Owe(ushort item, int count) => (owes ??= [])[item] = Owed(item) + count;
 
     /// <summary>True if two bags hold the same in every slot and lift the same.</summary>
     public bool SameAs(Bag other) => slots.AsSpan().SequenceEqual(other.slots) && chest.AsSpan().SequenceEqual(other.chest) && Lifted == other.Lifted && LiftedFrom == other.LiftedFrom;

@@ -521,12 +521,12 @@ public sealed partial class WorldRenderer : IDisposable
         PetalsDrawn = 0;
         Bent = 0;
         SeenThrough = 0;
-        // The player's feet, for what is seen through while they stand behind it (WorldRenderer.SeeThrough.cs).
+        // The player's feet, for what is seen through while they stand behind it (WorldRenderer.SeeThrough.cs); in a bed, or on a bench, they are before what they lie or sit on.
         bool figure = false;
         double figureX = 0, figureY = 0;
         if (SeesThrough)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder && mover.Id == 0) (figure, figureX, figureY) = (true, mover.X, mover.Y);
+                if (mover.Order == PlayerOrder && mover.Id == 0) (figure, figureX, figureY) = (true, mover.X, Math.Max(mover.Y, mover.Depth));
         foreach (Stander stander in standers)
         {
             (StandingTile obj, int number) = (stander.Tile, stander.Number);
@@ -974,6 +974,7 @@ public sealed partial class WorldRenderer : IDisposable
         int frames = ObjectArt.Frames(kind);
         if (frames <= 1) return 0;
         if (Tiles.IsClam(kind)) return ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
+        if (Tiles.IsBed(kind)) return ObjectArt.BreathAt(clock);
         return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
     }
 

@@ -62,15 +62,19 @@ public sealed partial class Layout
         if (chest)
         {
             for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
-                if (Slots[i].Contains(x, y)) return Spot.Slot(i);
+                if (SlotShown(i) && Slots[i].Contains(x, y)) return Spot.Slot(i);
             for (int i = 0; i < ChestButtons.Length; i++)
                 if (ChestButtons[i].Contains(x, y)) return Spot.ChestButton(i);
+            if (takesLogo && ChestLogo.Contains(x, y)) return new Spot(SpotKind.ChestLogo);
+            for (int i = 0; picksLogo && i < LogoWells.Length; i++)
+                if (LogoWells[i].Contains(x, y)) return Spot.Logo(i);
             // Between the two windows is the world, with the player and the chest in it.
             return ChestPanel.Contains(x, y) || BagPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
         }
         if (bag)
             for (int t = 0; t < Tabs.Length; t++)
                 if (Tabs[t].Contains(x, y)) return new Spot(SpotKind.Tab, t);
+        if (bag && ChestsNear && PutAway.Contains(x, y)) return new Spot(SpotKind.PutAway);
         // The page, the inventory and the gap between them are the interface's, so a click there throws nothing.
         if (bag ? BagPanel.Contains(x, y) || PagePanel.Contains(x, y) || (x >= BagPanel.X && x < BagPanel.Right && y >= PagePanel.Bottom && y < BagPanel.Y)
             : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
@@ -92,9 +96,12 @@ public sealed partial class Layout
     // What the focus can be on, made once for the layout: it is asked for every frame. The two with recipes in them are made again when other recipes are listed.
     Spot[]? chestFocus, boardFocus, tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
 
+    // The button that puts things away, while there are chests to put them in.
+    Spot[] PutAwayFocus => chestsNear ? [new Spot(SpotKind.PutAway)] : [];
+
     // The crafting window's recipes and buttons, after the bag's slots in its focus list.
     IEnumerable<Spot> CraftingFocus() =>
-        [.. listed.Take(listedCount).Select(Spot.Recipe), .. Enumerable.Range(0, MakeButtons.Length).Select(Spot.MakeButton)];
+        [.. PutAwayFocus, .. listed.Take(listedCount).Select(Spot.Recipe), .. Enumerable.Range(0, MakeButtons.Length).Select(Spot.MakeButton)];
 
     /// <summary>What the gamepad's focus can be on with these open, in the order of the layout.</summary>
     public IReadOnlyList<Spot> Focusable(Open open)
@@ -104,13 +111,17 @@ public sealed partial class Layout
         if ((open & Open.Trade) != 0) return tradeFocus ??= [.. Enumerable.Range(0, WareWells.Length).Select(Spot.Ware), .. Enumerable.Range(0, TradeButtons.Length).Select(Spot.TradeButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         if ((open & Open.Talk) != 0) return talkFocus ??= [.. Enumerable.Range(0, TalkChoices.Length).Select(Spot.TalkChoice)];
         if ((open & Open.Chest) != 0)
-            return chestFocus ??= [.. Enumerable.Range(Bag.FirstChest, Bag.ChestSlots).Select(Spot.Slot), .. Enumerable.Range(0, ChestButtons.Length).Select(Spot.ChestButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
+            return chestFocus ??=
+            [
+                .. picksLogo ? Enumerable.Range(0, LogoWells.Length).Select(Spot.Logo) : Enumerable.Range(Bag.FirstChest, chestRoom).Select(Spot.Slot), .. takesLogo ? [new Spot(SpotKind.ChestLogo)] : Array.Empty<Spot>(),
+                .. Enumerable.Range(0, ChestButtons.Length).Select(Spot.ChestButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot),
+            ];
         if ((open & Open.Crafting) != 0)
             return (open & Open.Skills) != 0
                 ? craftingBagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. CraftingFocus()]
                 : craftingGearFocus ??= [.. Enumerable.Range(0, Bag.AllSlots).Select(Spot.Slot), .. CraftingFocus()];
-        if ((open & Open.Skills) != 0) return bagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
-        if ((open & Open.Bag) != 0) return gearFocus ??= [.. Enumerable.Range(0, Bag.AllSlots).Select(Spot.Slot)];
+        if ((open & Open.Skills) != 0) return bagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. PutAwayFocus];
+        if ((open & Open.Bag) != 0) return gearFocus ??= [.. Enumerable.Range(0, Bag.AllSlots).Select(Spot.Slot), .. PutAwayFocus];
         return [];
     }
 
@@ -123,12 +134,15 @@ public sealed partial class Layout
         SpotKind.Recipe => RecipeWells[spot.Index],
         SpotKind.MakeButton => MakeButtons[spot.Index],
         SpotKind.Tab => Tabs[spot.Index],
+        SpotKind.PutAway => PutAway,
         SpotKind.TalkChoice => TalkChoices[spot.Index],
         SpotKind.Ware => WareWells[spot.Index],
         SpotKind.TradeButton => TradeButtons[spot.Index],
         SpotKind.Note => NotePapers[spot.Index],
         SpotKind.NoteButton => NoteButton,
         SpotKind.ChestButton => ChestButtons[spot.Index],
+        SpotKind.ChestLogo => ChestLogo,
+        SpotKind.Logo => LogoWells[spot.Index],
         _ => default,
     };
 
@@ -206,11 +220,15 @@ public sealed partial class Layout
                 yield return ("chest panel", ChestPanel, null);
                 yield return ("chest name", ChestName, "chest panel");
                 for (int i = 0; i < ChestButtons.Length; i++) yield return ($"chest button {i}", ChestButtons[i], "chest panel");
-                for (int i = Bag.FirstChest; i < Bag.PastChest; i++) yield return ($"slot {i}", Slots[i], "chest panel");
+                if (takesLogo) yield return ("chest logo", ChestLogo, "chest panel");
+                for (int i = 0; picksLogo && i < LogoWells.Length; i++) yield return ($"logo {i}", LogoWells[i], "chest panel");
+                for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
+                    if (SlotShown(i)) yield return ($"slot {i}", Slots[i], "chest panel");
                 yield break;
             }
             yield return ("page panel", PagePanel, null);
             for (int t = 0; t < Tabs.Length; t++) yield return ($"tab {t}", Tabs[t], "page panel");
+            if (ChestsNear) yield return ("put away", PutAway, "page panel");
             if ((open & Open.Skills) != 0)
                 for (int k = 0; k < SkillRows.Length; k++) yield return ($"skill {k}", SkillRows[k], "page panel");
             else
