@@ -253,3 +253,10 @@ With pictures: 77 (the small things); the gems of 68; a frame of 72 where the ex
 - "This is great! I think for the armors I generally like c the most." So the third helmet of each metal. Copper and bronze are in the game (`87-copper-and-bronze-armour-in-the-game.mp4`), iron and steel wait for their ores; the older six sets are out of it (they were whole at 1fe186d). Swords: the leaf (A) for copper and bronze, the broad one and the hook are out; he has not said a word of them.
 - "For the rings. I like them, but perspective is weird. Seems like ring I facing away (top further away than bottom - you can see inside - but gem is facing the player?) Let's give these another round! And they should be cut gemstones in the ring - not wild like amethyst": drawn anew, band and stone seen from one spot, every stone cut and held by two claws (`85-rings-and-what-they-give.png`, second round).
 - 11:11: "Can leg piece icons be more front view? Iterate on that": the leggings in the bag are drawn straight from the front (`86-armour-in-the-bag.png`).
+
+## 29 December, 11:30 to 12:36: a wall is tall
+
+- 11:30, of digging to a side: "There is something with the pick sometimes hiding behind block when mining sideways. Think it should amost always be on top?"; 11:58, of the pick drawn over the rock: "pickaxe above walls now looks like you are above them ruining depth a bit.. What are some other alternativs?"; 12:11, of
+  four ways (`91`, `92`): "the wall should be relatively tall so to speak? So maybe it is behind the wall, but just the tip". So decision 0201 (`93-mining-sideways-only-the-tip-goes-in.mp4`); 12:36: "Looks great! Let's run with this!"
+- The same morning, of coal, iron and lodestone on the floor for the step after (`90`): "This is good!" (`docs/work/m27-ores/`).
+- 12:37: "there were also these grass covered walls that looked amazing of different sorts! We have to remember those as well": they stand in the world from milestone 27 on (decision 0202).
