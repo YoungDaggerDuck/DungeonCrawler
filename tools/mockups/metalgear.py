@@ -132,12 +132,13 @@ def owlhelm(o, way):
 
 
 @low
-def ramhelm(o, way):
-    """A cap of bronze, and the horns of a ram grown close round the ears."""
-    s, h = o.s, o.head; under(o); s.part = "hat"; dome(o, "bronze", r=(7.6, 7.3, 6.7)); s.group(h, 0.3); s.ring((0, -1.0, 2.5), 7.6, 0.95, "strap", tone=0.6, narrow=0.95, pitch=-6)
-    if way != "back": s.group(h, 0.4); s.bent((0, 6.4, 7.0, 1.2), (0, 7.6, 3.6, 1.2), (0, 7.8, 1.4, 0.9), "bronze", tone=1.1)
-    ringed = rings(1.3, 1.0, 0.5)
-    for x in SIDES: s.group(h, 0.4); s.bent((x * 5.4, -0.4, 6.6, 1.9), (x * 9.4, -3.4, 6.4, 2.4), (x * 9.8, -2.6, 1.2, 2.2), "horn", tone=0.0, tex=ringed); s.group(h, 0.3); s.bent((x * 9.8, -2.6, 1.2, 2.1), (x * 9.8, 0.6, -2.4, 1.8), (x * 9.6, 4.0, -0.6, 0.7), "horn", tone=0.4, tex=ringed)
+def watchhat(o, way):
+    """The broad hat of a night watchman, of bronze, a band of green about it and a white feather in that."""
+    s, h = o.s, o.head; under(o); s.part = "hat"; s.group(h, 1.0); s.disc((0, -1.0, 3.4), 10.6, 0.9, "bronze", hang=1.9, pitch=-7 if way != "back" else 7, tone=0.1); s.group(h, 0.8); s.egg((0, -1.2, 4.6), (6.4, 6.0, 5.4), "bronze", tone=0.4)
+    s.group(h, 0.3); s.ring((0, -1.2, 4.8), 6.4, 1.05, "moss", tone=0.4, pitch=-5)
+    x = {"front": -5.6, "back": 5.6}.get(way, 0.0); y = {"front": 1.0, "back": -2.0}.get(way, 4.4)
+    s.group(h, 0.3); s.bent((x, y, 5.0, 0.9), (x * 1.35, y - 1.6, 9.4, 1.5), (x * 1.1 + o.wave(0.1, 0.6), y - 5.6, 13.0, 0.5), "fell", tone=1.3)
+    s.group(h, 0.2); s.egg((x, y + 0.6, 5.0), (1.2, 1.2, 1.2), "bronze", tone=1.6)
 
 
 def cuirass(o, way, pack, scarf):
@@ -161,14 +162,13 @@ def scales(o, way, pack, scarf):
     pack(); scarf("blue")
 
 
-def warden(o, way, pack, scarf):
-    """A green coat under a harness of leather, a round boss of bronze where the straps cross, wool at the neck."""
-    s, b = o.s, o.body; s.group(b, 2.2); s.turned((0, 0, 0), [(4.2, 7.1), (6.0, 6.8), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "moss", tex=folds(5, 0.7, 9), tone=0.1); sleeves(o, "moss", "bronze", "strap", tone=0.1)
-    s.group(b, 0.4); s.ring((0, 0.1, 7.4), 6.3, 1.0, "strap", tone=0.3, narrow=0.93)
-    for x in SIDES: s.group(b, 0.2); s.bent((x * 4.6, 3.0, 14.6, 0.9), (x * 1.6, 6.0, 11.4, 0.9), (x * -4.0, 4.8, 7.8, 0.9), "strap", tone=0.5)
-    s.group(b, 0.3); s.egg((0, 5.6, 11.2), (2.5, 1.3, 2.4), "bronze", tone=0.6, pitch=-8); s.group(b, 0.2); s.egg((0, 6.7, 11.4), (1.0, 0.7, 1.0), "bronze", tone=1.8)
-    for x in SIDES: s.group(b, 0.4); s.egg((x * 5.9, 0.1, 14.1), (3.4, 3.6, 2.0), "bronze", tone=0.5, roll=x * 32)
-    s.group(b, 0.7); s.ring((0, -0.4, 14.6), 5.0, 1.9, "fell", tone=0.1, narrow=0.95, tex=grain(1.2, 0.8)); pack(); scarf("scarf")
+def greatcoat(o, way, pack, scarf):
+    """A watchman's long green coat with a cape of its own over the shoulders, two rows of bronze buttons and a broad buckle."""
+    s, b = o.s, o.body; s.group(b, 2.2); s.turned((0, 0, 0), [(2.6, 7.6), (5.0, 7.0), (9.0, 5.9), (13.6, 4.9), (16.2, 3.0)], "moss", tex=folds(6, 0.8, 9), tone=0.0); sleeves(o, "moss", "bronze", "strap", tone=0.1)
+    s.group(b, 0.4); s.ring((0, 0.1, 8.0), 6.2, 1.05, "strap", tone=0.2, narrow=0.93); s.box((0, 6.4, 8.1), (1.7, 0.7, 1.5), "bronze", soft=0.3, tone=1.4)
+    s.group(b, 0.6); s.turned((0, 0, 0), [(11.6, 7.4), (13.2, 6.7), (15.4, 4.8), (16.6, 3.2)], "moss", tex=folds(7, 0.6, 9), tone=0.7)
+    if way != "back": o.marks += [("at", b((x, 7.6, z)), None, None, "#ffe08a", None, None) for x in (-2.0, 2.0) for z in (4.4, 6.4)]
+    pack(); scarf("scarf")
 
 
 def bronzelegs(o, way, of="strap"):
@@ -178,8 +178,8 @@ def bronzelegs(o, way, of="strap"):
     for k in SIDES: s.group(o.foot(k), 0.4); s.limb((k * 3.15, 1.3, 5.6, 2.2), (k * 3.2, 1.2, 2.6, 2.2), "bronze", tone=0.6).box((k * 3.2, -3.4, 4.0), (4.0, 2.6, 5.0), "bronze", op=CUT, k=0.3)
 
 
-E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, owlhelm=owlhelm, ramhelm=ramhelm, cuirass=cuirass, scales=scales, warden=warden, bronzelegs=bronzelegs)
-SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("owlhelm", "scales", "bronzelegs"), ("ramhelm", "warden", "bronzelegs")))
+E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, owlhelm=owlhelm, watchhat=watchhat, cuirass=cuirass, scales=scales, greatcoat=greatcoat, bronzelegs=bronzelegs)
+SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("owlhelm", "scales", "bronzelegs"), ("watchhat", "greatcoat", "bronzelegs")))
 WAYS = (("front", {}), ("side", {}), ("west", {}), ("back", {}), ("front", dict(step=0.12, beat=0.12)), ("side", dict(step=0.0)))
 
 if __name__ == "__main__":

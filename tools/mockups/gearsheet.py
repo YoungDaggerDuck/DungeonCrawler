@@ -59,8 +59,6 @@ SHINES = {tuple(int(v) for v in c) for n in ("lamp", "flame") for c in np.asarra
 
 def put(im, light, fig, x, y, warm=(1.0, 0.95, 0.88), glow=None):
     k = light[min(y, light.shape[0] - 1), min(x, light.shape[1] - 1)]
-    if glow:                                                                                                 # what shines on them lights the floor round it
-        Y, X = np.mgrid[0:im.shape[0], 0:im.shape[1]]; d = np.sqrt((X - x - glow[0]) ** 2 + ((Y - y - glow[1]) * 1.15) ** 2) / glow[2]; im *= (1 + np.floor(np.clip(1 - d, 0, 1) * 5) / 5 * 0.42 * np.array((1.0, 0.86, 0.58)).reshape(3, 1, 1)).transpose(1, 2, 0) if False else (1 + (np.floor(np.clip(1 - d, 0, 1) * 5) / 5 * 0.42)[..., None] * np.array((1.0, 0.86, 0.58), np.float32))
     for dy in range(-2, 3):                                                                                  # what is under them
         for dx in range(-6, 7):
             if (dx / 6.4) ** 2 + (dy / 2.4) ** 2 <= 1 and 0 <= y - 1 + dy < im.shape[0] and 0 <= x + dx < im.shape[1]: im[y - 1 + dy, x + dx] = im[y - 1 + dy, x + dx] * 0.70
@@ -78,18 +76,27 @@ def titled(parts, k, gap=14, wide=None):
 
 SAID = dict(
     copper=(("A   The lamp", "A cap with a lamp that shines; leather, copper on the shoulders, a rope."), ("B   The candle", "A hat with a burning candle on it; a quilted jacket, a plate on the chest."), ("C   The mole", "A cap like a mole's head; a smith's apron, claws on the shoulders.")),
-    bronze=(("A   The crest", "A helmet with a brush of red; a breastplate over blue, a short red cape."), ("B   The owl", "A helmet like an owl's head; a coat of scales like feathers, a blue sash."), ("C   The ram", "A cap with a ram's horns; a green coat under a harness, wool at the neck.")))
+    bronze=(("A   The crest", "A helmet with a brush of red; a breastplate over blue, a short red cape."), ("B   The owl", "A helmet like an owl's head; a coat of scales like feathers, a blue sash."), ("C   The night watch", "A watchman's broad hat with a feather; a long green coat, bronze buttons.")))
 
 
 GLOWS = dict(lampcap=dict(front=(0, -20, 26), side=(5, -20, 26), west=(-5, -20, 26)), candlehat={w: (0, -33, 24) for w in ("front", "side", "west", "back")})
 
 
+def lit(im, spots):
+    """What shines on them lights the floor round it, in flat steps; where two are near each other the stronger holds."""
+    Y, X = np.mgrid[0:im.shape[0], 0:im.shape[1]]; most = np.zeros(im.shape[:2], np.float32)
+    for (x, y, r) in spots: most = np.maximum(most, np.clip(1 - np.sqrt((X - x) ** 2 + ((Y - y) * 1.15) ** 2) / r, 0, 1))
+    im *= 1 + (np.floor(most * 5) / 5 * 0.30)[..., None] * np.array((1.0, 0.86, 0.58), np.float32)
+
+
 def sets(metal, room, out, k):
     """Each set: from before, from the side, from behind, walking, and using what the metal gives."""
-    parts = []; use = {"copper": ("leaf", "spear", "hammer"), "bronze": ("leaf", "sickle", "hammer")}[metal]; light = light_of(room); wide, high = 214, 56
+    parts = []; use = {"copper": ("leaf", "spear", "hammer"), "bronze": ("leaf", "sickle", "hammer")}[metal]; light = light_of(room); wide, high = 206, 53
     for r, (wears, (title, says)) in enumerate(zip(G.SETS[metal], SAID[metal])):
         x0, y0 = (20, 26, 23)[r], (52, 60, 56)[r]; im = room[y0:y0 + high, x0:x0 + wide].astype(np.float32).copy(); l = light[y0:y0 + high, x0:x0 + wide]; weapon = A.arm(use[r], metal)
-        for (x, way, pose, held, at) in ((18, "front", "Stand", None, None), (46, "side", dict(step=0.12, beat=0.12), None, None), (74, "west", dict(step=0.6, beat=0.6), None, None), (102, "back", "Stand", None, None), (146, "front", "Blow2", weapon, 2), (180, "side", "Blow4", weapon, 4)): put(im, l, figure(way, pose, wears, held, at), x, high - 9, glow=GLOWS.get(wears[0], {}).get(way))
+        them = ((18, "front", "Stand", None, None), (46, "side", dict(step=0.12, beat=0.12), None, None), (74, "west", dict(step=0.6, beat=0.6), None, None), (102, "back", "Stand", None, None), (146, "front", "Blow2", weapon, 2), (180, "side", "Blow4", weapon, 4)); shine = GLOWS.get(wears[0], {})
+        lit(im, [(x + shine[way][0], high - 9 + shine[way][1], shine[way][2]) for (x, way, *_) in them if way in shine])
+        for (x, way, pose, held, at) in them: put(im, l, figure(way, pose, wears, held, at), x, high - 9, glow=shine.get(way))
         parts.append((title, says, im))
     titled(parts, k).save(out)
 
