@@ -350,6 +350,7 @@ public static partial class Tiles
         .. LayerKinds(), .. HollowKinds(),
         .. OreKinds(),
         .. TurfKinds(),
+        .. FurnitureKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

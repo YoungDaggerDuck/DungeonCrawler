@@ -14,19 +14,22 @@ namespace Game.Sim;
 
 public sealed partial class Bag
 {
-    /// <summary>How many slots a chest has: three rows of the bag's ten; the number of the first; and one past the last.</summary>
-    public const int ChestSlots = 30, FirstChest = AllSlots, PastChest = AllSlots + ChestSlots;
+    /// <summary>How many slots a chest of wood has, three rows of the bag's ten, which is what its window shows at once; how many any chest may have; the number of the first; and one past the last there may be.</summary>
+    public const int ChestSlots = 30, MostChest = 80, FirstChest = AllSlots, PastChest = AllSlots + MostChest;
 
     ItemStack[]? chest;
 
     /// <summary>True while a chest is open, and its slots can be reached.</summary>
     public bool AtChest => chest != null;
 
+    /// <summary>How many slots the chest that is open has; none while none is.</summary>
+    public int ChestRoom => chest?.Length ?? 0;
+
     /// <summary>True for a number that is a chest's slot, whether or not one is open.</summary>
     public static bool IsChest(int slot) => slot is >= FirstChest and < PastChest;
 
     /// <summary>True for a slot that can be reached now: any of the bag's, and an open chest's.</summary>
-    public bool Has(int slot) => IsSlot(slot) || (AtChest && IsChest(slot));
+    public bool Has(int slot) => IsSlot(slot) || slot >= FirstChest && slot < FirstChest + ChestRoom;
 
     internal void Reach(ItemStack[] of) => chest = of;
 

@@ -40,6 +40,9 @@ public enum SpotKind
     /// <summary>A button of the window of a chest, by its place (ChestButton).</summary>
     ChestButton,
 
+    /// <summary>The well beside a chest's name that shows the logo on its lid; and one of the logos it can have, by its number, 0 for none.</summary>
+    ChestLogo, Logo,
+
     /// <summary>A button of the title menu: Continue, New world, Quit (TitleMenu.Buttons).</summary>
     TitleButton,
 

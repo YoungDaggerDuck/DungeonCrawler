@@ -37,4 +37,7 @@ public enum OrderKind
 
     /// <summary>With a chest open (Bag.Chest.cs): everything out of it, everything in, only what it has some of, it put in order; and it shut (Chests.Shut).</summary>
     TakeAll, PutAll, PutAlike, SortChest, ShutChest,
+
+    /// <summary>A logo laid into the lid of the chest that is open, or taken out of it again.</summary>
+    Logo,
 }

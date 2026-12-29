@@ -62,9 +62,12 @@ public sealed partial class Layout
         if (chest)
         {
             for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
-                if (Slots[i].Contains(x, y)) return Spot.Slot(i);
+                if (SlotShown(i) && Slots[i].Contains(x, y)) return Spot.Slot(i);
             for (int i = 0; i < ChestButtons.Length; i++)
                 if (ChestButtons[i].Contains(x, y)) return Spot.ChestButton(i);
+            if (takesLogo && ChestLogo.Contains(x, y)) return new Spot(SpotKind.ChestLogo);
+            for (int i = 0; picksLogo && i < LogoWells.Length; i++)
+                if (LogoWells[i].Contains(x, y)) return Spot.Logo(i);
             // Between the two windows is the world, with the player and the chest in it.
             return ChestPanel.Contains(x, y) || BagPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
         }
@@ -104,7 +107,11 @@ public sealed partial class Layout
         if ((open & Open.Trade) != 0) return tradeFocus ??= [.. Enumerable.Range(0, WareWells.Length).Select(Spot.Ware), .. Enumerable.Range(0, TradeButtons.Length).Select(Spot.TradeButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         if ((open & Open.Talk) != 0) return talkFocus ??= [.. Enumerable.Range(0, TalkChoices.Length).Select(Spot.TalkChoice)];
         if ((open & Open.Chest) != 0)
-            return chestFocus ??= [.. Enumerable.Range(Bag.FirstChest, Bag.ChestSlots).Select(Spot.Slot), .. Enumerable.Range(0, ChestButtons.Length).Select(Spot.ChestButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
+            return chestFocus ??=
+            [
+                .. picksLogo ? Enumerable.Range(0, LogoWells.Length).Select(Spot.Logo) : Enumerable.Range(Bag.FirstChest, chestRoom).Select(Spot.Slot), .. takesLogo ? [new Spot(SpotKind.ChestLogo)] : Array.Empty<Spot>(),
+                .. Enumerable.Range(0, ChestButtons.Length).Select(Spot.ChestButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot),
+            ];
         if ((open & Open.Crafting) != 0)
             return (open & Open.Skills) != 0
                 ? craftingBagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. CraftingFocus()]
@@ -129,6 +136,8 @@ public sealed partial class Layout
         SpotKind.Note => NotePapers[spot.Index],
         SpotKind.NoteButton => NoteButton,
         SpotKind.ChestButton => ChestButtons[spot.Index],
+        SpotKind.ChestLogo => ChestLogo,
+        SpotKind.Logo => LogoWells[spot.Index],
         _ => default,
     };
 
@@ -206,7 +215,10 @@ public sealed partial class Layout
                 yield return ("chest panel", ChestPanel, null);
                 yield return ("chest name", ChestName, "chest panel");
                 for (int i = 0; i < ChestButtons.Length; i++) yield return ($"chest button {i}", ChestButtons[i], "chest panel");
-                for (int i = Bag.FirstChest; i < Bag.PastChest; i++) yield return ($"slot {i}", Slots[i], "chest panel");
+                if (takesLogo) yield return ("chest logo", ChestLogo, "chest panel");
+                for (int i = 0; picksLogo && i < LogoWells.Length; i++) yield return ($"logo {i}", LogoWells[i], "chest panel");
+                for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
+                    if (SlotShown(i)) yield return ($"slot {i}", Slots[i], "chest panel");
                 yield break;
             }
             yield return ("page panel", PagePanel, null);

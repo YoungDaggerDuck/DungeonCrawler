@@ -141,6 +141,7 @@ public sealed partial class Interface
     {
         if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide, MoreHearts)) Layout = Made(width, height);
         if (Crafting) ListRecipes();
+        if (AtChest) Layout.ChestRoom = session!.Player.Bag.ChestRoom;
         if (session != null) Layout.HeartsShown = VitalsView.HeartsFor(session.Player.MaxHealth);
         Layout.PromisesShown = GatherPledges();
         Layout.FriendShown = session?.Company.With != null;

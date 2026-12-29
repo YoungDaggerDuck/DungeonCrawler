@@ -64,7 +64,7 @@ public sealed partial class Interface
         if (!Chat.IsOpen && !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
-        if (AtChest) ChestView.Draw(painter, lettering, art, layout, bag, chestKind, player.Slot, PadLast ? Spot.World : Hover, PadLast ? Focus : Spot.World, ChestFor, ChestIsNew, Clock);
+        if (AtChest) ChestView.Draw(painter, lettering, art, layout, bag, chestKind, session.Chests.Logo, player.Slot, PadLast ? Spot.World : Hover, PadLast ? Focus : Spot.World, ChestFor, ChestIsNew, Clock);
         else if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
         else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
@@ -94,13 +94,15 @@ public sealed partial class Interface
         Spot named = PadLast ? Focus : Hover;
         if (bagOpen && !Paused && bag.Lifted.IsEmpty)
         {
-            if (named.Kind == SpotKind.Slot && !bag[named.Index].IsEmpty) Tell(painter, lettering, layout, Game.Content.Items.Of(bag[named.Index].Item).Title, Game.Content.Items.Of(bag[named.Index].Item).Says, layout.Slots[named.Index], mouse);
+            if (named.Kind == SpotKind.Slot && layout.SlotShown(named.Index) && !bag[named.Index].IsEmpty) Tell(painter, lettering, layout, Game.Content.Items.Of(bag[named.Index].Item).Title, Game.Content.Items.Of(bag[named.Index].Item).Says, layout.Slots[named.Index], mouse);
             // What a recipe makes, where there is something to say of it: its name alone stands under the recipes already.
             else if (named.Kind == SpotKind.Recipe && layout.RecipeShown(named.Index) && Game.Content.Items.Named(Game.Content.Recipes.Of(named.Index).Makes) is { Says.Length: > 0 } makes)
                 Tell(painter, lettering, layout, makes.Title, makes.Says, layout.RectOf(named), mouse);
+            else if (named.Kind == SpotKind.ChestLogo) Tell(painter, lettering, layout, "Logo", layout.PicksLogo ? "Back to what is in it" : "Choose one for its lid", layout.RectOf(named), mouse);
+            else if (named.Kind == SpotKind.Logo) Tell(painter, lettering, layout, Game.Content.Logos.TitleOf(named.Index), "", layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.ChestButton) Tell(painter, lettering, layout, ChestView.Of((ChestButton)named.Index).Name, ChestView.Of((ChestButton)named.Index).Says, layout.RectOf(named), mouse);
         }
-        if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot)
+        if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot && layout.SlotShown(Focus.Index))
         {
             Rect slot = layout.Slots[Focus.Index];
             painter.DrawImage(art.Interface(InterfacePicture.Focus), slot.X - 2 * s, slot.Y - 2 * s, InterfaceArt.FocusSide * s, InterfaceArt.FocusSide * s);

@@ -1,6 +1,8 @@
 // Chests (decision 0169; the owner, 27 December 2026: "chests should open like chests - like in terraria etc. ensure good ui"): what stands in the world and holds things. E at one, or a click on it, opens it: its lid goes up, and as long as it is open its thirty slots can be reached with the bag's (Bag.Chest.cs), so that things
 // are taken and put as in the bag itself; E again, or walking off, shuts it. Which kinds of tile are chests is the table's to say (TileKind.Stores), and where they stand is generation's, or whoever set one down's.
 //
+// One made for a home stands over two tiles (decision 0207): it is the west one, and what is said of a chest's tile here is said of that. Its owner may choose a logo for its lid while it is open.
+//
 // One nobody has opened says so by its state (Tiles.Sealed): what is in it is drawn from its hoard as its lid goes up for the first time, slower than it ever will again, and it shines until it has been emptied. After that it is a chest to keep things in, here or, taken up with a pick once it is empty and set down again, at home.
 //
 // What lies in them is kept here, by the tile, and not in the world's chunks: a chest with nothing in it is a tile and no more. It is saved and hashed. Whatever takes a chest away, nothing in it is lost: it falls out.
@@ -55,9 +57,15 @@ public sealed class Chests
     public Chest? In(int x, int y) => all.GetValueOrDefault((x, y));
 
     /// <summary>True if there is anything in the chest on a tile, or may be: then no blow takes it up.</summary>
-    public bool Holds(int x, int y) => (s.World.GetState(TileLayer.Object, x, y) & Tiles.Sealed) != 0 || all.TryGetValue((x, y), out Chest? chest) && !chest.IsEmpty;
+    public bool Holds(int x, int y) => Tiles.IsSealed(s.World.GetTile(TileLayer.Object, x, y), s.World.GetState(TileLayer.Object, x, y)) || all.TryGetValue((x, y), out Chest? chest) && !chest.IsEmpty;
 
-    static (double X, double Y) FootOf(int x, int y) => ((x + 0.5) * TS, (y + 1) * TS - 1);
+    // The middle of its foot: of both its tiles, for one that stands over two.
+    (double X, double Y) FootOf(int x, int y) => ((x + Tiles.Of(s.World.GetTile(TileLayer.Object, x, y)).Wide / 2.0) * TS, (y + 1) * TS - 1);
+
+    /// <summary>How far up the lid of the chest on a tile is, from 0, shut, to Tiles.LidOpen; and which logo is laid into it, 0 for none. (One for a home keeps the first in its east tile's state and the second in its west one's.)</summary>
+    public static int LidAt(World world, int x, int y) =>
+        Tiles.IsHomeChest(world.GetTile(TileLayer.Object, x, y)) ? Tiles.OwnOf(world.GetState(TileLayer.Object, x + 1, y)) : Tiles.LidOf(world.GetState(TileLayer.Object, x, y));
+    public static int LogoAt(World world, int x, int y) => Tiles.IsHomeChest(world.GetTile(TileLayer.Object, x, y)) ? Tiles.OwnOf(world.GetState(TileLayer.Object, x, y)) : 0;
 
     // ---- using one ----
 
@@ -68,9 +76,11 @@ public sealed class Chests
         for (int y = py - 3; y <= py + 3; y++)
             for (int x = px - 3; x <= px + 3; x++)
             {
-                if (!Tiles.IsChest[s.World.GetTile(TileLayer.Object, x, y)] || look.Pointed && Items.Of(s.Player.Held.Item).Blow == "pick" && !Holds(x, y)) continue;
+                ushort tile = s.World.GetTile(TileLayer.Object, x, y);
+                if (!Tiles.IsChest[tile] || Tiles.IsBroad[tile] && Tiles.PartOf(tile, s.World.GetState(TileLayer.Object, x, y)).East > 0) continue;
+                if (look.Pointed && Items.Of(s.Player.Held.Item).Blow == "pick" && !Holds(x, y)) continue;
                 (double fx, double fy) = FootOf(x, y);
-                look.Offer(WildThing.Chest, Wild.Pack(x, y), fx, fy, 26, 26, Reach);
+                look.Offer(WildThing.Chest, Wild.Pack(x, y), fx, fy, Tiles.IsBroad[tile] ? 32 : 26, 26, Reach);
             }
     }
 
@@ -83,9 +93,8 @@ public sealed class Chests
         Shut();
         if (this_) return true;
         shutting.Remove((x, y));
-        byte state = s.World.GetState(TileLayer.Object, x, y);
-        bool first = (state & Tiles.Sealed) != 0;
-        if (!all.TryGetValue((x, y), out Chest? chest)) all[(x, y)] = chest = new Chest();
+        bool first = Tiles.IsSealed(tile, s.World.GetState(TileLayer.Object, x, y));
+        if (!all.TryGetValue((x, y), out Chest? chest)) all[(x, y)] = chest = new Chest(Tiles.Of(tile).Room);
         if (first)
         {
             chest.Shines = true;
@@ -95,7 +104,7 @@ public sealed class Chests
             s.Shore.Found(x, y);
         }
         open = (x, y, s.TickNo, first);
-        Lid(x, y, tile, Math.Max(1, Tiles.LidOf(state)), chest.Shines);
+        Lid(x, y, tile, Math.Max(1, LidAt(s.World, x, y)), chest.Shines);
         if (!first) s.Player.Bag.Reach(chest.Slots);
         (double fx, double fy) = FootOf(x, y);
         s.Sounds.At(first ? Cues.ChestCreaks : Cues.LidUp, fx, fy);
@@ -134,7 +143,7 @@ public sealed class Chests
             (int x, int y) = shutting[k];
             if (s.World.ChunkAt(x, y) == null) continue; // (Its chunk is put away: it waits.)
             ushort tile = s.World.GetTile(TileLayer.Object, x, y);
-            int lid = Tiles.IsChest[tile] ? Tiles.LidOf(s.World.GetState(TileLayer.Object, x, y)) : 0;
+            int lid = Tiles.IsChest[tile] ? LidAt(s.World, x, y) : 0;
             if (lid == 0) shutting.RemoveAt(k);
             else if (s.TickNo % LidStep == 0) Lid(x, y, tile, lid - 1, In(x, y)?.Shines ?? false);
         }
@@ -159,14 +168,30 @@ public sealed class Chests
         // What was in it when it was found is all out: nothing shines in it any more, now or ever again.
         if (has.Shines && has.IsEmpty) has.Shines = false;
         int up = (int)Math.Min(Tiles.LidOpen, 1 + since / (o.First ? FirstStep : LidStep));
-        Lid(o.X, o.Y, chest, Math.Max(up, Tiles.LidOf(s.World.GetState(TileLayer.Object, o.X, o.Y))), has.Shines);
+        Lid(o.X, o.Y, chest, Math.Max(up, LidAt(s.World, o.X, o.Y)), has.Shines);
     }
 
-    // A chest's lid so far up, and what is in it seen or not. Shut it is as any other, whatever it holds.
+    // A chest's lid so far up, and what is in it seen or not. Shut, it is as any other, whatever it holds.
     void Lid(int x, int y, ushort tile, int up, bool shines)
     {
-        byte state = (byte)(up == 0 ? 0 : up | (shines ? 0 : Tiles.Plain));
-        if (s.World.GetState(TileLayer.Object, x, y) != state) s.World.SetTile(TileLayer.Object, x, y, tile, state);
+        bool home = Tiles.IsHomeChest(tile);
+        byte state = home ? Tiles.PartState(tile, 1, 0, up) : up == 0 ? (byte)0 : (byte)(up | (shines ? 0 : Tiles.Plain));
+        int at = home ? x + 1 : x;
+        if (s.World.GetState(TileLayer.Object, at, y) != state) s.World.SetTile(TileLayer.Object, at, y, tile, state);
+    }
+
+    /// <summary>The logo of the chest that is open, by its number, or 0; and whether that chest is one that can have any.</summary>
+    public int Logo => open is { } o ? LogoAt(s.World, o.X, o.Y) : 0;
+    public bool TakesLogo => open is { } o && Tiles.IsHomeChest(s.World.GetTile(TileLayer.Object, o.X, o.Y));
+
+    /// <summary>Lays a logo into the lid of the chest that is open, or takes the one it has out of it (0).</summary>
+    public void Mark(int logo)
+    {
+        if (open is not { } o || !Shown || !TakesLogo || logo < 0 || logo > Logos.All.Length || logo == Logo) return;
+        ushort tile = s.World.GetTile(TileLayer.Object, o.X, o.Y);
+        s.World.SetTile(TileLayer.Object, o.X, o.Y, tile, Tiles.PartState(tile, 0, 0, logo));
+        (double fx, double fy) = FootOf(o.X, o.Y);
+        s.Sounds.At(Cues.Jewelled, fx, fy, 0.5);
     }
 
     // Whatever has taken a chest away, what was in it falls out where it stood.
@@ -186,7 +211,7 @@ public sealed class Chests
         shutting.AddRange(kept.Shutting);
         open = kept.Open;
         if (open is not { } o) return;
-        if (!all.TryGetValue((o.X, o.Y), out Chest? has)) all[(o.X, o.Y)] = has = new Chest();
+        if (!all.TryGetValue((o.X, o.Y), out Chest? has)) all[(o.X, o.Y)] = has = new Chest(Tiles.Of(s.World.GetTile(TileLayer.Object, o.X, o.Y)).Room);
         if (!o.First || s.TickNo - o.Since >= FoundAfter) s.Player.Bag.Reach(has.Slots);
     }
 

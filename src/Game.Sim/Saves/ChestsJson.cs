@@ -22,6 +22,7 @@ static class ChestsJson
             w.WriteNumber("x", x);
             w.WriteNumber("y", y);
             if (chest.Shines) w.WriteBoolean("shines", true);
+            if (chest.Slots.Length != Bag.ChestSlots) w.WriteNumber("room", chest.Slots.Length);
             w.WriteStartArray("slots");
             for (int i = 0; i < chest.Slots.Length; i++)
             {
@@ -63,8 +64,8 @@ static class ChestsJson
         var all = new Dictionary<(int, int), Chest>();
         foreach (JsonFields g in f.List("all"))
         {
-            g.OnlyKnown("x", "y", "shines", "slots");
-            var chest = new Chest { Shines = g.Flag("shines", false) };
+            g.OnlyKnown("x", "y", "shines", "room", "slots");
+            var chest = new Chest(g.Has("room") ? g.Whole("room", Bag.ChestSlots) : Bag.ChestSlots) { Shines = g.Flag("shines", false) };
             foreach (JsonFields s in g.List("slots"))
             {
                 s.OnlyKnown("slot", "item", "count");

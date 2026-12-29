@@ -35,7 +35,7 @@ public sealed partial class Bag
     readonly ItemStack[] slots = new ItemStack[AllSlots];
 
     /// <summary>What lies in a slot, or, while a chest is open, in one of the chest's (Bag.Chest.cs).</summary>
-    public ItemStack this[int slot] => slot < AllSlots ? slots[slot] : chest is { } open ? open[slot - FirstChest] : ItemStack.Empty;
+    public ItemStack this[int slot] => slot < AllSlots ? slots[slot] : slot < FirstChest + ChestRoom ? chest![slot - FirstChest] : ItemStack.Empty;
 
     /// <summary>The stack lifted out of a slot, held over the bag until it is put down; empty if none.</summary>
     public ItemStack Lifted { get; private set; } = ItemStack.Empty;

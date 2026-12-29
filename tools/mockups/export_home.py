@@ -1,0 +1,32 @@
+# Writes what a home is furnished with (chests.py, logos.py; decision 0207) into src/Game.Client/Art/HomeDrawings.g.cs: each chest shut, its lid on the way up and up, and as it lies in the bag; and the logos one may have laid into a lid. ObjectArt.Home.cs says which is which.
+#
+#   python3 -W ignore tools/mockups/export_home.py
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np  # noqa: E402
+import chests as C  # noqa: E402
+from export_temple import many  # noqa: E402
+from logos import LOGOS, ORDER, TONES  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def inked(s, least=41.0):
+    """Nothing near black in it: in the bag it lies on a dark well."""
+    rgb = np.asarray(s.rgb, float); light = rgb @ np.array([0.299, 0.587, 0.114]); low = s.on & (light < least); s.rgb[low] = np.clip(np.round(rgb[low] * (least / np.maximum(light[low], 1.0))[:, None]), 0, 255); return s
+
+
+used = sorted({c for n in ORDER for r in LOGOS[n] for c in r} - {"."}); rows = [C.logo_rows(q) for q in (0.0, *C.TURNS[:2])]
+text = ["// Written by tools/mockups/export_home.py from chests.py and logos.py. Never edited by hand: change those and run it again. ObjectArt.Home.cs says what each is.", "", "namespace Game.Art;", "", "static class HomeDrawings", "{"]
+text += many("Chests", [C.chest(turn=q, **kind) for kind in C.KINDS.values() for q in (0.0, *C.TURNS)], "The chests in the order of HomeChests, five pictures each: shut, and its lid a quarter, half, three quarters and all the way up.")
+text += many("ChestsHeld", [inked(C.chest(small=True, **kind)) for kind in C.KINDS.values()], "The same in the bag.")
+hexes = lambda r: "[%s]" % ", ".join('"#%02x%02x%02x"' % tuple(int(q) for q in c) for c in r)
+text += ["    /// <summary>The wood of each, and what it is bound with, dark to light: its window is of the same.</summary>", "    public static readonly string[][] Woods = [%s];" % ", ".join(hexes(k["tones"]) for k in C.KINDS.values()), "    public static readonly string[][] Bands = [%s];" % ", ".join(hexes(k.get("bands", C.IRON)) for k in C.KINDS.values()), ""]
+text += ["    /// <summary>The logos, in the order of Content's Logos, and what they are called there; a letter is a tone, a dot nothing.</summary>", "    public static readonly string[] LogoNames = [%s];" % ", ".join('"%s"' % n for n in ORDER), "    public static readonly string[][] Logos =", "    ["]
+text += ["        [%s]," % ", ".join('"%s"' % r for r in LOGOS[n]) for n in ORDER] + ["    ];", '    public const string LogoLetters = "%s";' % "".join(used), "    public static readonly string[] LogoTones = [%s];" % ", ".join('"%s"' % TONES[c] for c in used), ""]
+text += ["    /// <summary>Where a logo is seen on a lid that is shut, a quarter up and half: how many rows up from its foot the first of them is, and for that row and each under it which of the twelve rows a logo has room in is seen there, -1 for none.</summary>",
+         "    public static readonly int[] LogoUp = [%s];" % ", ".join(str(r[0]) for r in rows), "    public static readonly int[][] LogoRows = [%s];" % ", ".join("[%s]" % ", ".join(map(str, r[1])) for r in rows)]
+open(os.path.join(ROOT, "src", "Game.Client", "Art", "HomeDrawings.g.cs"), "w", newline="\n").write("\n".join(text + ["}"]) + "\n")

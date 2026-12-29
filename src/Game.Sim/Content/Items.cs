@@ -136,6 +136,9 @@ public static partial class Items
     /// <summary>What is made at the jeweller's bench (decision 0205; Items.Rings.cs): the rings, each gem's in every metal, one after another; a charm; a compass.</summary>
     public static readonly ushort FirstRing = (ushort)(SteelPick + 1), LodeCharm = (ushort)(FirstRing + Gems.Count * Metals), Compass = (ushort)(LodeCharm + 1);
 
+    /// <summary>The first of the chests for a home (HomeChests.cs; decision 0207).</summary>
+    public static readonly ushort OakChest = (ushort)(Compass + 1);
+
     /// <summary>Whether an item is ore, of any metal.</summary>
     public static bool IsOre(ushort item) => item == CopperOre || item == TinOre || item == SilverOre || item == IronOre;
 
@@ -255,7 +258,7 @@ public static partial class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>

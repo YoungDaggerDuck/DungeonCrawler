@@ -95,6 +95,7 @@ public sealed partial class Interface
             if (Paused) EndPause();
             else if (MapOpen) ShutMap();
             else if (Chat.IsOpen) ShutChat();
+            else if (AtChest && Layout.PicksLogo) PickLogo(false);
             else if ((Open & Open.Bag) != 0) ShutBag();
             else if (Talks || Trading || Reads) EndTalk();
             else BeginPause();
@@ -104,6 +105,7 @@ public sealed partial class Interface
             if (Paused) EndPause();
             else if (MapOpen) ShutMap();
             else if (Chat.IsOpen) ShutChat();
+            else if (AtChest && Layout.PicksLogo) PickLogo(false);
             else if ((Open & Open.Bag) != 0) ShutBag();
             else if (Talks || Trading || Reads) EndTalk();
         }
@@ -224,6 +226,9 @@ public sealed partial class Interface
         // The wheel over the crafting window scrolls its recipes, a row a notch.
         if (Crafting && Layout.CraftingPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
             Layout.RecipeTop -= input.WheelNotches;
+        // And over a chest that has more rows than are seen, those (decision 0207).
+        if (AtChest && Layout.ChestPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
+            Layout.ChestTop -= input.WheelNotches;
         return taken;
     }
 
@@ -231,6 +236,8 @@ public sealed partial class Interface
     {
         bool bagOpen = (Open & Open.Bag) != 0;
         if (Hover.Kind == SpotKind.ChestButton) ChestPress(Hover.Index);
+        else if (Hover.Kind == SpotKind.ChestLogo) PickLogo(!Layout.PicksLogo);
+        else if (Hover.Kind == SpotKind.Logo) ChooseLogo(Hover.Index);
         if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.MakeButton || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
             Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
@@ -259,12 +266,15 @@ public sealed partial class Interface
         MoveFocus(input);
         // A recipe the focus moves to is scrolled into the rows shown; the wheel may scroll it out of them again.
         if (Focus != was && Focus.Kind == SpotKind.Recipe) Layout.ShowRecipe(Focus.Index);
+        if (Focus != was && Focus.Kind == SpotKind.Slot) Layout.ShowSlot(Focus.Index);
         if (Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
         {
             CraftingPad(input);
             return Taken.Pad;
         }
         if (Focus.Kind == SpotKind.ChestButton && input.Pressed(Buttons.A)) ChestPress(Focus.Index);
+        else if (Focus.Kind == SpotKind.ChestLogo && input.Pressed(Buttons.A)) PickLogo(!Layout.PicksLogo);
+        else if (Focus.Kind == SpotKind.Logo && input.Pressed(Buttons.A)) ChooseLogo(Focus.Index);
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
         if (input.Pressed(Buttons.A) || input.Pressed(Buttons.X) || input.Pressed(Buttons.Y)) Sound(UiSounds.Click);
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));

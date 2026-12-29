@@ -1,5 +1,6 @@
 // The window of a chest, as the interface works it (Interface.cs is the hub; decision 0169). It is open for as long as the session says that the player can reach into a chest (Game.Sim's Chests.Shown), and the bag's own window with it: it comes as a lid goes up, whether E or a click opened it, and goes as the lid goes down. E, Escape, Tab and the gamepad's B shut both; walking
-// off does too. What is done with its slots is what is done with the bag's, by the same clicks and the same orders (Interface.Input.cs), since they are numbered on from them; shift and a click, or the gamepad's Y, sends a stack across. Its buttons are orders for the whole of it, and R takes everything out.
+// off does too. What is done with its slots is what is done with the bag's, by the same clicks and the same orders (Interface.Input.cs), since they are numbered on from them; shift and a click, or the gamepad's Y, sends a stack across. Its buttons are orders for the whole of it, and R takes everything out. A click on the logo beside its name
+// (decision 0207) puts the logos where its things are, and one on any of those lays it into the lid; Escape, or the gamepad's B, leaves it as it was.
 
 using Engine.Input;
 using Game.Content;
@@ -41,6 +42,9 @@ public sealed partial class Interface
             open = open & ~Open.Crafting | Open.Bag;
             Focus = Spot.Slot(Bag.FirstChest);
             Relayout();
+            Layout.ChestRoom = session.Player.Bag.ChestRoom;
+            Layout.ChestTop = 0;
+            (Layout.TakesLogo, Layout.PicksLogo) = (chests.TakesLogo, false);
         }
         else if (!chests.Shown && atChest)
         {
@@ -58,9 +62,24 @@ public sealed partial class Interface
         session!.Orders.Add(Order.ShutChest());
     }
 
+    // The logos brought out, or put away again; and one of them chosen. The gamepad's focus goes to the one the lid has, and back to their well.
+    void PickLogo(bool picks)
+    {
+        Sound(UiSounds.Click);
+        Layout.PicksLogo = picks;
+        Focus = picks ? Spot.Logo(session!.Chests.Logo) : new Spot(SpotKind.ChestLogo);
+    }
+
+    void ChooseLogo(int logo)
+    {
+        session!.Orders.Add(Order.Logo(logo));
+        PickLogo(false);
+    }
+
     void ChestPress(int button)
     {
         Sound(UiSounds.Click);
+        Layout.PicksLogo = false; // (so that one sees what comes of it)
         session!.Orders.Add((ChestButton)button switch
         {
             ChestButton.TakeAll => Order.TakeAll(),
@@ -87,6 +106,6 @@ public sealed partial class Interface
         if (!input.Pressed(Buttons.LeftShoulder) && !input.Pressed(Buttons.RightShoulder)) return;
         bool inBag = Focus.Kind == SpotKind.Slot && !Bag.IsChest(Focus.Index);
         if (inBag) slotLeft = Focus;
-        Focus = inBag ? Spot.Slot(Bag.FirstChest) : slotLeft;
+        Focus = !inBag ? slotLeft : Layout.PicksLogo ? Spot.Logo(session!.Chests.Logo) : Spot.Slot(Bag.FirstChest);
     }
 }
