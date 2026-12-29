@@ -1,7 +1,7 @@
 // What comes of whoever comes to a site (milestone 29, decision 0213; the owner, 29 December 2026: "More stuff that sort of not only looks like someone has been there but feels alive - can be interacted with"). One system for all of them, in a file for each thing they do; what is done for good is
 // tiles, what comes back of itself is the growth table's, and only what is under way is kept here, saved and hashed.
 //
-//   Sites.Bath.cs      sitting in warm water, which gives hearts back
+//   Sites.Bath.cs      sitting in warm water, which gives hearts back; and what one throws into it, which does more
 //   Sites.Dust.cs      a great glowcap shaken: its dust is light, for a while
 //   Sites.Poppies.cs   flowers that spit fire at whatever has brushed them, and set each other off
 //   Sites.Bees.cs      honey out of a hive, and what comes of taking too much
@@ -60,13 +60,14 @@ public sealed partial class Sites(GameSession session)
         Tiles.Kettle => s.Hermit.UsesKettle(x, y),
         Tiles.CampBell => s.Camps.RingsBell(x, y),
         Tiles.CampCage => s.Camps.OpensCage(x, y),
-        _ => Tiles.IsWarm(s.World.GetTile(TileLayer.Ground, x, y)) && StepIn(x, y),
+        _ => Tiles.IsWarm(s.World.GetTile(TileLayer.Ground, x, y)) && UsesSpring(x, y),
     };
 
     /// <summary>One tick, after everybody has moved.</summary>
     public void Step(in PlayerInput input, double dt)
     {
         StepBath(input, dt);
+        StepSteeps(dt);
         StepPoppies();
         StepBees(dt);
     }
@@ -84,13 +85,15 @@ public sealed partial class Sites(GameSession session)
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     /// <summary>What is under way, for a save.</summary>
-    public SitesKept Keep() => new(bath, [.. fuses], stirred);
+    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps] };
 
     internal void Resume(SitesKept kept)
     {
         (bath, stirred) = (kept.Bath, kept.Stirred);
         fuses.Clear();
         fuses.AddRange(kept.Fuses);
+        steeps.Clear();
+        steeps.AddRange(kept.Steeps);
     }
 
     internal ulong Mixed(ulong h)
@@ -98,6 +101,7 @@ public sealed partial class Sites(GameSession session)
         if (bath is { } b)
             foreach (double v in (ReadOnlySpan<double>)[b.X, b.Y, b.FromX, b.FromY, b.For, b.OutFor]) h = Hashing.Mix(h, v);
         foreach ((int x, int y, long at) in fuses) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)x << 32) | (uint)y), (ulong)at);
+        foreach (SiteSteep steep in steeps) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)steep.X << 32 | (uint)steep.Y) ^ (ulong)steep.What << 60), steep.Left);
         return stirred > 0 ? Hashing.Mix(h, stirred) : h;
     }
 }

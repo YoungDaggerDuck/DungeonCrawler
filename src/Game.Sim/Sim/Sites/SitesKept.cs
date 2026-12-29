@@ -4,7 +4,10 @@ namespace Game.Sim;
 
 public sealed record SitesKept(SiteBath? Bath, IReadOnlyList<(int X, int Y, long At)> Fuses, double Stirred)
 {
+    /// <summary>What has been thrown into the springs.</summary>
+    public IReadOnlyList<SiteSteep> Steeps { get; init; } = [];
+
     public static readonly SitesKept None = new(null, [], 0);
 
-    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0;
+    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0;
 }

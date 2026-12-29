@@ -9,6 +9,10 @@ public enum SiteMoment
     StepsOut,
     Mends,
 
+    /// <summary>Something is thrown into a spring (the number is what); and what was in it goes over into whoever sits there (the number is which MealKind).</summary>
+    Steeps,
+    Soaks,
+
     /// <summary>A great glowcap is shaken, and its dust comes down.</summary>
     DustFalls,
 

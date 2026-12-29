@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using Engine.Platform;
+using Game.Content;
 using Game.Sim;
 
 namespace Game.Saves;
@@ -34,6 +35,20 @@ static class SitesJson
             }
             w.WriteEndArray();
         }
+        if (kept.Steeps.Count > 0)
+        {
+            w.WriteStartArray("steeps");
+            foreach (SiteSteep steep in kept.Steeps)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", steep.X);
+                w.WriteNumber("y", steep.Y);
+                w.WriteString("what", steep.What.ToString());
+                ThingsJson.Number(w, "left", steep.Left);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
         w.WriteEndObject();
     }
 
@@ -41,7 +56,7 @@ static class SitesJson
 
     public static SitesKept Read(JsonFields f)
     {
-        f.OnlyKnown("stirred", "bath", "fuses");
+        f.OnlyKnown("stirred", "bath", "fuses", "steeps");
         SiteBath? bath = null;
         if (f.Has("bath"))
         {
@@ -57,6 +72,13 @@ static class SitesJson
                 g.OnlyKnown("x", "y", "at");
                 fuses.Add((g.Whole("x", 0), g.Whole("y", 0), g.Long("at", 0)));
             }
-        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0);
+        var steeps = new List<SiteSteep>();
+        if (f.Has("steeps"))
+            foreach (JsonFields g in f.List("steeps"))
+            {
+                g.OnlyKnown("x", "y", "what", "left");
+                if (Enum.TryParse(g.Text("what", ""), out MealKind what) && what != MealKind.None) steeps.Add(new SiteSteep(g.Whole("x", 0), g.Whole("y", 0), what, Math.Max(0, g.Number("left", 0))));
+            }
+        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps };
     }
 }

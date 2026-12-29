@@ -95,7 +95,8 @@ public static partial class Structures
                 new() { Letter = 'K', Wall = "basalt-wall" }, new() { Letter = 'Y', Ground = "hot-sand", Wall = "spring-wall", State = Tiles.SpringInBasalt },
                 new() { Letter = 'z', Ground = "hot-sand", Object = "black-boulder" }, new() { Letter = 'B', Ground = "hot-spring", Object = "black-boulder" },
                 new() { Letter = 'F', Ground = "hot-sand", Object = "gold-fern" }, new() { Letter = 'v', Ground = "ash", Object = "gold-fern" },
-                new() { Letter = 'n', Ground = "ash", Object = "column-stub" }, new() { Letter = 'u', Ground = "ash", Object = "ember-stub" }, new() { Letter = 'N', Ground = "ash", Object = "column-stand" }, new() { Letter = 'E', Ground = "ash", Object = "ember-stand" }, new() { Letter = 'q', Ground = "hot-sand", Object = "ember-stub" },
+                new() { Letter = 'n', Ground = "ash", Object = "column-stub" }, new() { Letter = 'u', Ground = "ash", Object = "ember-stub" }, new() { Letter = 'N', Ground = "ash", Object = "column-stand" }, new() { Letter = '2', Ground = "ash", Object = "column-stand", State = 1 },
+                new() { Letter = 'E', Ground = "ash", Object = "ember-stand" }, new() { Letter = '1', Ground = "ash", Object = "ember-stand", State = 1 }, new() { Letter = 'q', Ground = "hot-sand", Object = "ember-stub" },
             ],
             Ringed = new()
             {
@@ -111,8 +112,9 @@ public static partial class Structures
                     new() { Letter = 'Y', Rows = ["Y"], On = 's', OneIn = 1, Most = 1, Where = RingWhere.Outcrop, Else = true },
                     new() { Letter = 'B', On = 'w', Least = 1, Most = 2, Apart = 3, Near = "sK", Within = 1 },
                     new() { Letter = 'z', On = 's', Least = 2, Most = 4, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, Near = "wK", Within = 2 },
-                    new() { Letter = 'E', On = 'a', Least = 3, Most = 5, Apart = 5 }, new() { Letter = 'N', On = 'a', Least = 1, Most = 3, Apart = 3 },
-                    new() { Letter = 'u', On = 'a', Least = 3, Most = 5, Apart = 2, Near = "EN", Within = 2 }, new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Apart = 2 },
+                    // (A stand is two tiles.)
+                    .. Enumerable.Range(0, 4).Select(_ => new RingStrewn { Letter = 'E', Rows = ["E1"], On = 'a', OneIn = 1, Most = 1, Off = "E1", Clear = 3 }), .. Enumerable.Range(0, 2).Select(_ => new RingStrewn { Letter = 'N', Rows = ["N2"], On = 'a', OneIn = 1, Most = 1, Off = "E1N2", Clear = 2 }),
+                    new() { Letter = 'u', On = 'a', Least = 3, Most = 5, Apart = 2, Near = "E1N2", Within = 2 }, new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Apart = 2 },
                     new() { Letter = 'q', On = 's', Least = 3, Most = 4, Apart = 4, Near = "w", Within = 2, Off = "zY", Clear = 1 },
                     new() { Letter = 'F', On = 's', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 4, Off = "z", Clear = 1 },
                     new() { Letter = 'v', On = 'a', Least = 2, Most = 3, Apart = 4 },
@@ -154,7 +156,8 @@ public static partial class Structures
             Legend =
             [
                 new() { Letter = 'a', Ground = "ash" }, new() { Letter = 'p', Ground = "ash", Object = "fire-poppy" }, .. ChestOf('1', '2', "ember", "ash"),
-                new() { Letter = 'n', Ground = "ash", Object = "column-stub" }, new() { Letter = 'u', Ground = "ash", Object = "ember-stub" }, new() { Letter = 'N', Ground = "ash", Object = "column-stand" }, new() { Letter = 'E', Ground = "ash", Object = "ember-stand" }, new() { Letter = 'v', Ground = "ash", Object = "gold-fern" },
+                new() { Letter = 'n', Ground = "ash", Object = "column-stub" }, new() { Letter = 'u', Ground = "ash", Object = "ember-stub" }, new() { Letter = 'N', Ground = "ash", Object = "column-stand" }, new() { Letter = '4', Ground = "ash", Object = "column-stand", State = 1 },
+                new() { Letter = 'E', Ground = "ash", Object = "ember-stand" }, new() { Letter = '3', Ground = "ash", Object = "ember-stand", State = 1 }, new() { Letter = 'v', Ground = "ash", Object = "gold-fern" },
             ],
             Ringed = new()
             {
@@ -166,8 +169,9 @@ public static partial class Structures
                     new() { Letter = '1', Rows = ["12"], On = 'a', OneIn = 1, Most = 1, Where = RingWhere.Heart },
                     new() { Letter = 'p', On = 'a', OneIn = 1, Most = 13, Near = "12", Within = 2 },
                     new() { Letter = 'p', On = 'a', Least = 5, Most = 7, GroupLeast = 4, GroupMost = 9, Spread = 2, GroupsApart = 5, From = 2, Off = "12", Clear = 3 },
-                    new() { Letter = 'E', On = 'a', Least = 1, Most = 3, Apart = 5, To = 2, Off = "p12", Clear = 1 }, new() { Letter = 'N', On = 'a', Least = 2, Most = 3, Apart = 3, To = 2, Off = "p12", Clear = 1 },
-                    new() { Letter = 'u', On = 'a', Least = 2, Most = 4, Apart = 2, Near = "EN", Within = 2, Off = "p12", Clear = 1 }, new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Apart = 2, Near = "EN", Within = 2, Off = "p12", Clear = 1 },
+                    // (A stand is two tiles.)
+                    .. Enumerable.Range(0, 2).Select(_ => new RingStrewn { Letter = 'E', Rows = ["E3"], On = 'a', OneIn = 1, Most = 1, To = 3, Off = "p12E3", Clear = 1 }), .. Enumerable.Range(0, 2).Select(_ => new RingStrewn { Letter = 'N', Rows = ["N4"], On = 'a', OneIn = 1, Most = 1, To = 3, Off = "p12E3N4", Clear = 1 }),
+                    new() { Letter = 'u', On = 'a', Least = 2, Most = 4, Apart = 2, Near = "E3N4", Within = 2, Off = "p12", Clear = 1 }, new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Apart = 2, Near = "E3N4", Within = 2, Off = "p12", Clear = 1 },
                     new() { Letter = 'v', On = 'a', Least = 2, Most = 4, Apart = 4, Off = "p", Clear = 1 },
                 ],
             },
@@ -216,7 +220,7 @@ public static partial class Structures
                 new() { Letter = 'l', Ground = moss ? "loam" : "ash" }, new() { Letter = 's', Ground = moss ? "silt" : "hot-sand" }, new() { Letter = 'w', Ground = "still-water" }, new() { Letter = 'i', Ground = moss ? "silt" : "hot-sand", CutOff = true },
                 .. ChestOf('1', '2', chest, moss ? "silt" : "hot-sand").Select(static l => l with { CutOff = true }), new() { Letter = 'n', Ground = moss ? "silt" : "hot-sand", Object = moss ? "glowcap" : "amber-caps", CutOff = true }, new() { Letter = 'q', Ground = moss ? "silt" : "hot-sand", Object = moss ? "reeds" : "gold-fern" },
                 new() { Letter = 'y', Ground = moss ? "silt" : "hot-sand", Object = moss ? "pale-lily" : "column-stub" }, new() { Letter = 'z', Ground = moss ? "silt" : "hot-sand", Object = "black-boulder" }, new() { Letter = 'F', Ground = moss ? "loam" : "ash", Object = moss ? "fern" : "gold-fern" },
-                new() { Letter = 'c', Ground = moss ? "loam" : "ash", Object = moss ? "glowcap" : "ember-stand" }, new() { Letter = 'p', Ground = moss ? "silt" : "hot-sand", Object = moss ? "moss-clump" : "amber-caps" },
+                new() { Letter = 'c', Ground = moss ? "loam" : "ash", Object = moss ? "glowcap" : "ember-stub" }, new() { Letter = 'p', Ground = moss ? "silt" : "hot-sand", Object = moss ? "moss-clump" : "amber-caps" },
             ],
             Ringed = new()
             {

@@ -51,6 +51,15 @@ public sealed partial class Scene
                 case SiteMoment.HoneyTaken: dust.Burst(x, y - 8, 7, 22, 30, 0.6, HoneyDrops, 2, 3); break;
                 case SiteMoment.BeesGo: dust.Burst(x, y - 10, 14, 60, 60, 0.8, BeeTones, 1, 6); break;
                 case SiteMoment.Mends: dust.Burst(x, y, 5, 14, 40, 0.8, CapDust, 2, 5, shines: true); break;
+                case SiteMoment.Steeps:
+                    dust.Burst(x, y - 2, 14, 40, 60, 0.5, SplashTones, 2, 4);
+                    foreach (OpenWater pool in Waters) if (pool.Wet(x, y)) pool.Surface?.Press(x, y, 2.6, 5);
+                    break;
+                case SiteMoment.Soaks:
+                    Rgba[] tones = SteepTones((MealKind)number);
+                    for (int k = 0; k < 26; k++) Sparkle(x, y - 10, 20, 18, tones, 1.4);
+                    bursts.Add((x, y - 8, now, 5, 0.9, tones[0]));
+                    break;
                 case SiteMoment.StepsIn or SiteMoment.StepsOut: dust.Burst(x, y - 2, 12, 34, 44, 0.45, SplashTones, 2, 4); break;
                 case SiteMoment.PickComes: dust.Burst(x, y - 8, 14, 46, 60, 0.6, OreBits, 2, 4); break;
                 case SiteMoment.Rings:
@@ -59,6 +68,39 @@ public sealed partial class Scene
                     break;
             }
         };
+    }
+
+    // The three lights of what is in a spring: for the sparks over it, and what is seen as it goes over into somebody.
+    static Rgba[] SteepTones(MealKind what) => what switch
+    {
+        MealKind.Mends => steepTones[0], MealKind.Sight => steepTones[1], MealKind.Glow => steepTones[2], MealKind.Stout => steepTones[3], MealKind.Digs => steepTones[4], MealKind.Blows => steepTones[5], MealKind.Strides => steepTones[6], _ => steepTones[7],
+    };
+
+    static readonly Rgba[][] steepTones =
+    [
+        [Rgba.Hex("#ff9eb0"), Rgba.Hex("#ffd6cc"), Rgba.Hex("#ec6a90")], [Rgba.Hex("#8cf0a0"), Rgba.Hex("#dcfcc0"), Rgba.Hex("#3cc890")], [Rgba.Hex("#c49cff"), Rgba.Hex("#ecd4ff"), Rgba.Hex("#8a5cd6")], [Rgba.Hex("#e4b46a"), Rgba.Hex("#f6e2ae"), Rgba.Hex("#aa763c")],
+        [Rgba.Hex("#ccd8e0"), Rgba.Hex("#ffffff"), Rgba.Hex("#8c9cb0")], [Rgba.Hex("#ff9a46"), Rgba.Hex("#ffe0a0"), Rgba.Hex("#e25e2c")], [Rgba.Hex("#d0f06a"), Rgba.Hex("#f4fcb8"), Rgba.Hex("#8ec242")], [Rgba.Hex("#ffd860"), Rgba.Hex("#fff6c0"), Rgba.Hex("#e4a434")],
+    ];
+
+    // What is in a spring near, told to its water; and a spark of it that goes up off it here and there.
+    void SteepsIn(GameSession session, OpenWater water, double clock)
+    {
+        water.Steeped = null;
+        IReadOnlyList<SiteSteep> steeps = session.Sites.Steeps;
+        for (int k = 0; k < steeps.Count; k++)
+        {
+            SiteSteep steep = steeps[k];
+            if (!water.Holds(steep.X, steep.Y)) continue;
+            double gone = Sites.SteepsFor - steep.Left;
+            water.Steeped = ((steep.X + 0.5) * World.TS, (steep.Y + 0.5) * World.TS, steep.What, gone, Math.Clamp(steep.Left / 12, 0, 1));
+            Rgba[] tones = SteepTones(steep.What);
+            if (gone > 1 && fishChance.Below(5) == 0)
+            {
+                double x = water.Left + fishChance.Between(0.0, 1.0) * water.Wide, y = water.Top + fishChance.Between(0.0, 1.0) * water.High;
+                if (water.Wet(x, y)) Sparkle(x, y - 2, 3, 2, tones, 1.6);
+            }
+            Lights.Add(new MovingLight { X = water.Left + water.Wide / 2.0, Y = water.Top + water.High / 2.0, Reach = 7.5, Colour = tones[0], Strength = 0.55 * Math.Clamp(gone / 4, 0, 1) * Math.Clamp(steep.Left / 12, 0, 1) });
+        }
     }
 
     static readonly Rgba[] SplashTones = [Rgba.Hex("#eefcf8"), Rgba.Hex("#bae8e2"), Rgba.Hex("#89f6fa")];

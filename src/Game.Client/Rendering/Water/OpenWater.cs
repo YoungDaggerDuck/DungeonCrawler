@@ -6,6 +6,7 @@
 //   OpenWater.Koi.cs     the koi of a pond that has them
 //   OpenWater.Shade.cs   what somebody fishes for
 //   OpenWater.Things.cs  what stands in it and lies in it, and what comes up from below: the warm lagoon's
+//   OpenWater.Steep.cs   the colour of what is thrown into a hot spring
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
 // Its surface is a real one (WaterSurface). Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. A clear one is painted from its bottom up (LivingLook.Tints); any other keeps the picture the
@@ -321,6 +322,7 @@ public sealed partial class OpenWater
                 if (floor[i].W > 0) see = MathF.Max(see, 0.62f);
                 var bed = new Vector3(floor[i].X, floor[i].Y, floor[i].Z);
                 Vector3 seen = bed * see * (new Vector3(0.35f) + tone * (0.65f * 1.35f / 255)) + tone * (1 - see);
+                Remember(i, bed, see, depth);
                 if (TerrainPainter.LandingShades(world, Left + x, Top + y)) seen *= new Vector3(0.52f, 0.56f, 0.66f);
                 floor[i] = new Vector4(seen, 0);
                 if (evening == null) continue;

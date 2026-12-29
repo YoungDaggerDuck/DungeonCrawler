@@ -44,7 +44,7 @@ public static partial class TerrainLooks
         [Tiles.BlackSand] = BlackSand(),
         [Tiles.LagoonWater] = LagoonWater(),
         // And at the sites (TerrainLooks.Sites.cs).
-        [Tiles.HotSpring] = LagoonWater() is var warm && warm.Water is { } deep ? warm with { Water = deep with { Living = deep.Living! with { Bottom = Tiles.HotSand } } } : warm,
+        [Tiles.HotSpring] = LagoonWater() is var warm && warm.Water is { } deep ? warm with { Water = deep with { Living = deep.Living! with { Bottom = Tiles.HotSand, Tints = Tones("#dcfbe6", "#b4f3dc", "#84e6d2", "#58d0c8", "#38b0b8", "#2690a2", "#1d768c"), Edge = Rgba.Hex("#f6ecd2"), EdgeWithin = Rgba.Hex("#d6f2de"), EdgeBroad = 2.6f, EdgeFar = 5.2f } } } : warm,
         [Tiles.HotSand] = BlackSand(PlainPatch.None),
         [Tiles.BlindWater] = BlindWater(),
         // Natural places (decisions 0071 and 0072). Their first looks, held to the rules; the art lab's round makes them

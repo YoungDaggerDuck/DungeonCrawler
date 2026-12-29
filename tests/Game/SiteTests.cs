@@ -54,6 +54,39 @@ public static class SiteTests
         }
     }
 
+    // A thing over several tiles laid by one of them alone is seen cut off at that tile's edge: the owner saw it at the hot spring, 30 December 2026.
+    [Test]
+    public static void WhatIsBroadIsNeverLaidInHalves()
+    {
+        var plan = new Plan(1);
+        int broad = 0;
+        foreach (StructureRule rule in plan.Structures.All)
+        {
+            var parts = rule.Kind.Legend.Where(l => l.Object.Length > 0 && Tiles.Named(l.Object) is { } t && Tiles.IsBroad[t.Id]).ToDictionary(l => l.Letter, l => (Tile: Tiles.Named(l.Object)!, Part: Tiles.PartOf(Tiles.Named(l.Object)!.Id, l.State)));
+            if (parts.Count == 0) continue;
+            for (int k = 1; k <= 60; k++)
+            {
+                string[] rows = Laid.LettersOf(rule, new Mulberry32(k * 7919));
+                for (int y = 0; y < rows.Length; y++)
+                    for (int x = 0; x < rows[y].Length; x++)
+                    {
+                        if (!parts.TryGetValue(rows[y][x], out var part)) continue;
+                        broad++;
+                        // Where its first tile lies, and from there every other of it.
+                        (int east, int north) = part.Part;
+                        for (int n = 0; n < part.Tile.Deep; n++)
+                            for (int e = 0; e < part.Tile.Wide; e++)
+                            {
+                                int tx = x - east + e, ty = y + north - n;
+                                bool there = ty >= 0 && ty < rows.Length && tx >= 0 && tx < rows[ty].Length && parts.TryGetValue(rows[ty][tx], out var other) && other.Tile == part.Tile && other.Part == (e, n);
+                                Check.That(there, $"A {rule.Kind.Name} lays its {part.Tile.Name} whole ('{rows[y][x]}' at {x}, {y}, lay {k}).");
+                            }
+                    }
+            }
+        }
+        Check.That(broad > 500, $"and there were some to look at ({broad})");
+    }
+
     [Test]
     public static void OneOfEachStandsNearHomeInEveryWorld()
     {
@@ -101,6 +134,39 @@ public static class SiteTests
         E(p, 0.3);
         saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
         Check.Equal(p.Session.Sites.Keep().Bath, saved.Sites.Bath, "On the way in it is saved as it is.");
+    }
+
+    // The owner, 30 December 2026: places are to be interactive, with something to find out. What one throws in colours the spring, and goes over into whoever sits in it.
+    [Test]
+    public static void WhatIsThrownIntoASpringGoesOverIntoWhoeverSitsInIt()
+    {
+        Play p = Field();
+        for (int y = 8; y <= 12; y++)
+            for (int x = 14; x <= 20; x++) p.World.SetTile(TileLayer.Ground, x, y, Tiles.HotSpring);
+        p.Stand(13.2, 10.5);
+        p.Player.Bag.Put(0, new ItemStack(Items.Ember, 2));
+        p.Player.Bag.Put(1, new ItemStack(Items.Torch, 1));
+        p.Session.Input = p.Session.Input with { Slot = 0 };
+        p.Step(0.1);
+        E(p, 0.2);
+        Check.That(!p.Session.Sites.Bathes, "With an ember in hand E does not get in,");
+        Check.Equal(1, p.Player.Bag.CountInSlots(Items.Ember), "but throws it in.");
+        Check.Equal(MealKind.Blows, p.Session.Sites.SteepAt(18, 11), "All of the spring has it.");
+        E(p, 1.5);
+        Check.That(p.Session.Sites.Bathes && p.Player.Bag.CountInSlots(Items.Ember) == 1, "The second time they get in, with the other ember still in hand.");
+        Check.That(!p.Player.Ate(MealKind.Blows), "It takes a while,");
+        p.Step(3.4);
+        Check.That(p.Player.Ate(MealKind.Blows) && p.Player.MealFor > Brews.LastsLong - 5, "and then it is in them, for as long as a strong brew.");
+        SavedWorld saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
+        Check.Equal(p.Session.Sites.Keep().Steeps[0], saved.Sites.Steeps[0], "What is in a spring is saved.");
+        p.Walk(-1, 0).Step(0.1);
+        p.Walk(0, 0).Step(1.6);
+        p.Session.Input = p.Session.Input with { Slot = 1 };
+        p.Step(0.1);
+        E(p, 1.0);
+        Check.That(p.Session.Sites.Bathes, "With something that has no savour in hand they simply get in.");
+        p.Step(Sites.SteepsFor);
+        Check.Equal(MealKind.None, p.Session.Sites.SteepAt(18, 11), "In the end the water is clear again.");
     }
 
     [Test]

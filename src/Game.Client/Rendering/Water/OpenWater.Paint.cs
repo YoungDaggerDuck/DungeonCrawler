@@ -30,6 +30,7 @@ public sealed partial class OpenWater
             Array.Copy(burns, y * Wide + ax, shownBurns, y * Wide + ax, bx - ax);
         }
         float t = (float)clock;
+        Steep(t);
         Swim(t);
         DrawShades();
         if (look.Surf) Swell(clock);

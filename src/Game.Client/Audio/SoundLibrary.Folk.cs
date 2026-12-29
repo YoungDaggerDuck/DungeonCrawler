@@ -26,6 +26,7 @@ public static partial class SoundLibrary
         new(Cues.FireDies, 1, FireDiesDown, Stray: 0.3, Most: 1, What: "a fire goes out"),
         new(Cues.CageOpens, 1, CageOpens, Stray: 0.3, Most: 1, What: "a bolt drawn, and a door of bars"),
         new(Cues.CageTramples, 3, CageTramples, Stray: 0.6, Most: 3, What: "a beast runs into somebody"),
+        new(Cues.BathSoaks, 2, BathSoaks, Stray: 0.3, Most: 1, What: "what is in the water goes over into whoever sits in it"),
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
@@ -88,6 +89,15 @@ public static partial class SoundLibrary
         var t = new Tape(0.25);
         for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, (320 + 40 * h.Below(4)) * (1 + 0.22 * n), 0.024, 0.6 - 0.1 * n);
         return t.Peak(-21);
+    }
+
+    static Tape BathSoaks(Mulberry32 h)
+    {
+        var t = new Tape(2.0);
+        double[] notes = [392.0, 493.9, 587.3, 784.0];
+        for (int n = 0; n < notes.Length; n++) Ting(t, 0.13 * n, notes[n], 1.0, 0.34);
+        for (int k = 0; k < 7; k++) Bubble(t, 0.05 + h.Between(0.0, 0.9), h.Between(300.0, 620.0), 0.14, h);
+        return t.Peak(-19);
     }
 
     // Stone dragged over stone: a grinding, low and rough, that catches now and then.

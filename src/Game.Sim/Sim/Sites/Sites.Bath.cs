@@ -1,5 +1,8 @@
-// A bath (Sites.cs is the hub; the owner's choice of 29 December 2026: "A bath gives hearts back. You may have company"). E beside a hot spring, and the player goes in and sits down in it up to the shoulders; hearts come back one after another, and Glow with them; a key that walks, or E, and they get out
-// again where they went in. Nothing that lies in it, or comes by, does anything to somebody who bathes: it is that kind of place.
+// A bath (Sites.cs is the hub; the owner's choice of 29 December 2026: "A bath gives hearts back"). E beside a hot spring, and the player goes in and sits down in it up to the shoulders; hearts come back one after another, and Glow with them; a key that walks, or E, and they get out
+// again where they went in.
+//
+// And a spring is a kettle as large as a room (30 December 2026). With something in hand that has a savour, the hermit's own (Brews.Savour), E throws one of it in: from where it falls the water takes the colour of it, all of it, and whoever sits in it for a while carries that away with them, for as long as a strong brew does. What does what is
+// for them to find out, or to have learnt at his kettle.
 
 using Engine;
 using Game.Content;
@@ -12,7 +15,47 @@ public sealed partial class Sites
     /// <summary>How fast one wades in and out, in art pixels a second; how often a heart comes back, in seconds, and how much Glow with it; and from how far off one can get in.</summary>
     public const double WadesAt = 58, HeartEvery = 0.6, GlowEach = 8, BathReach = 26;
 
+    /// <summary>For how long a spring keeps what is thrown into it, and how long one has to sit in it to carry it away, in seconds; and how far a spring reaches from where that fell, in tiles.</summary>
+    public const double SteepsFor = 300, SoaksAfter = 3.5;
+    public const int SteepsWithin = 16;
+
     SiteBath? bath;
+    readonly List<SiteSteep> steeps = [];
+
+    /// <summary>What the springs have in them.</summary>
+    public IReadOnlyList<SiteSteep> Steeps => steeps;
+
+    /// <summary>What is in the spring a tile is of; None for clear water.</summary>
+    public MealKind SteepAt(int x, int y)
+    {
+        foreach (SiteSteep steep in steeps)
+            if (Math.Abs(steep.X - x) <= SteepsWithin && Math.Abs(steep.Y - y) <= SteepsWithin) return steep.What;
+        return MealKind.None;
+    }
+
+    // E at a spring: something with a savour goes in first, if the water is not of that colour already; else whoever it is.
+    bool UsesSpring(int x, int y)
+    {
+        ushort held = s.Player.Held.Item;
+        MealKind savour = held == Items.None ? MealKind.None : Brews.Savour(held);
+        if (savour == MealKind.None || savour == SteepAt(x, y) || !Sits(x, y)) return StepIn(x, y);
+        s.Player.Bag.Take(s.Player.Slot, 1);
+        for (int k = steeps.Count - 1; k >= 0; k--)
+            if (Math.Abs(steeps[k].X - x) <= SteepsWithin && Math.Abs(steeps[k].Y - y) <= SteepsWithin) steeps.RemoveAt(k);
+        steeps.Add(new SiteSteep(x, y, savour, SteepsFor));
+        s.Sounds.At(Cues.KettlePlop, (x + 0.5) * TS, (y + 0.5) * TS);
+        Tell(SiteMoment.Steeps, (x + 0.5) * TS, (y + 0.5) * TS, held);
+        return true;
+    }
+
+    void StepSteeps(double dt)
+    {
+        for (int k = steeps.Count - 1; k >= 0; k--)
+        {
+            steeps[k] = steeps[k] with { Left = steeps[k].Left - dt };
+            if (steeps[k].Left <= 0) steeps.RemoveAt(k);
+        }
+    }
 
     /// <summary>The bath the player is in, or on the way into or out of; nothing for most of the time.</summary>
     public SiteBath? Bath => bath;
@@ -85,6 +128,14 @@ public sealed partial class Sites
             Tell(SiteMoment.StepsOut, b.X, b.Y);
             return;
         }
+        // What is in the water goes over into whoever has sat in it for a while.
+        if (now - takes >= SoaksAfter && b.For - takes < SoaksAfter && SteepAt(Num.FloorToInt(b.X / TS), Num.FloorToInt((b.Y + player.Body.HalfH) / TS)) is not MealKind.None and var what)
+        {
+            player.Drinks(what, Brews.LastsLong);
+            s.Sounds.At(Cues.BathSoaks, player.Body.X, player.Body.Y);
+            s.Note(new Note(NoteKind.Told, Soaked(what)));
+            Tell(SiteMoment.Soaks, b.X, b.Y, (int)what);
+        }
         if (Math.Floor((now - takes) / HeartEvery) <= Math.Floor(Math.Max(0, b.For - takes) / HeartEvery)) return;
         player.Glow = Math.Min(GlowStore.Most, player.Glow + GlowEach);
         if (player.Health >= player.MaxHealth) return;
@@ -92,4 +143,17 @@ public sealed partial class Sites
         s.Sounds.At(Cues.HeartFills, player.Body.X, player.Body.Y);
         Tell(SiteMoment.Mends, b.X, b.Y - 12);
     }
+
+    static string Soaked(MealKind what) => what switch
+    {
+        MealKind.Mends => "It goes right through you. You will mend for a while",
+        MealKind.Sight => "Your skin shines. You will see further for a while",
+        MealKind.Glow => "It smells of flowers. Your Glow will come back faster",
+        MealKind.Stout => "You feel like a tree. Things will hurt less",
+        MealKind.Digs => "Heavy hands. You will dig harder for a while",
+        MealKind.Blows => "It burns, and it is wonderful. You will hit harder",
+        MealKind.Strides => "Your feet tingle. You will be quicker for a while",
+        MealKind.Luck => "It is like bathing in gold. You feel lucky",
+        _ => "",
+    };
 }

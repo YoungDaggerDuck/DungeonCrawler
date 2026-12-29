@@ -106,8 +106,15 @@ public static class SiteFilmTests
             h.For(0.6);
             h.WalkTo(v.Beside(wx, wy).X, v.Beside(wx, wy).Y);
             h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
-            h.Tap(Keys.E).For(5.5);
-            h.Down(Keys.S).For(0.3).Up(walking).For(1.2);
+            // An ember into it, and then in; and flowers after that, from the water's edge.
+            h.Player.Bag.Put(7, new ItemStack(Items.Ember, 2));
+            h.Player.Bag.Put(8, new ItemStack(Items.Bloom, 2));
+            h.Hold(Items.Ember).For(0.5);
+            h.Tap(Keys.E).For(3.0);
+            h.Tap(Keys.E).For(5.6);
+            h.Down(Keys.S).For(0.3).Up(walking).For(1.0);
+            h.Hold(Items.Bloom).For(0.4);
+            h.Tap(Keys.E).For(4.0);
         }
         if (v.Rolls("03"))
         {
