@@ -115,3 +115,17 @@ And chests that lie about by themselves, one kind to a land, each opening in its
 9 it gets up (33) · 10 they spit sparks when brushed: lead a beast through them · 11 mind his mound while he sleeps · 12 light the forge again, and the old smith works one more time, on something of yours ·
 13 one of the lumps is not a lump · 14 something down there has a light too · 15 follow one bee home · 16 whoever sits there marks something on the map · 17 stand in the middle: another gift each day ·
 18 plant a seed there and see what it becomes by morning · 19 pull up his nets: something else in them every morning · 20 light the one that is out, and the miner gets up, nods, and walks into the rock: dig where he went
+
+## The owner on camps (29 December, 18:09)
+
+> For eg camps. Maybe they come with either tents, campfires, benches, etc. whatever makes sense as for the type of enemies. If you slay them but don't remove their camp, they / it their type may reappear after some in game days.
+> If you remove camp, maybe new camps can appear on the world where certain criteria are met.. to keep the work alive and not turn stale over time! This also makes sure they are not one offs eg if they drop items the player wants to farm!
+
+**A camp lives** (told him so):
+
+- Each kind of enemy has a camp of its own, and its camp has a *heart*: the thieves' fire, the beetles' nest, the slimes' pool, the light thieves' heap, the weaver's webs. Later lands bring theirs.
+- Slain, but its heart stands: after two to four days one comes back and looks, the day after the others; the fire burns again, and its chest holds something again (its one special thing is given once, then what can be had again and again).
+- Its heart and what stands round it taken away: nobody comes back there. The world keeps so many camps of each kind to a land; when there are fewer, a new one is founded after some days where it suits them: open floor enough, their own land, well away
+  from the player's home, lights and beds, out of sight, near what they like (water, ore, a way the player has dug).
+- Left alone it grows by the days: a fire and one tent; two tents, benches, a second and a third; a cage and somebody or something in it; a palisade, a bell, the captain and the better chest. More to fear and more to gain.
+- What the simulation needs: a list of camps (place, kind, how far grown, the day of the last change), saved and hashed; a camp laid onto open floor at runtime tile by tile through the world's one door, never on what the player built; a purse of its own for those who live there.
