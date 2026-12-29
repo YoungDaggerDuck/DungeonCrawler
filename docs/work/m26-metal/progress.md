@@ -194,3 +194,16 @@ Berry bushes and that similar bush are outdated visually. Remove for now."
 01:04: "Amazing! If you have time continue with what is after that as well! Include in summary if that is the case of course"
 
 01:05: "But don’t rush anything! Take your time! Quality is better"
+
+### Done of it by the morning of 29 December
+
+- The four fixes (0193 amended, 0194) and more mixing of rock and floor are on `m26-metal`, which is pull request 30 (draft): every test passed on Linux and on Windows, and both builds are its artifacts.
+- **The explorer in three sizes** (0195): `m26-figure` has the second, whole and tested.
+- **What is worn and swung of copper and bronze** (0196): `m26-gear`, on top of both, has all of it in the game, to be tried on: six sets of three pieces, sixteen weapons, what a whole set gives, the bag's pictures, recipes, tests.
+- Sent to him: 60 and 61 (sizes), 62 and 63 (lumps, three ways), 64 (mixing), 65 and 66 (the sets, three ways each), 67 (weapons), 68 to 71 (the next step), 72 (film of the four fixes), 73 (film: the six sets worn), 74 (film: how each weapon fights, and what a whole set gives), 75 (all of it in the bag).
+
+### Once he has chosen
+
+1. **Size.** The second: merge `m26-figure`. Another: its numbers are in decision 0195; the figure with all the gear is written out at every size already (`EXPLORER="size=…" INTO=… python3 -W ignore tools/mockups/export_figure.py` takes two minutes, the sculptures are kept under `build/sculpt/seen`), then `FigureArt`'s frame, `Lab.cs`'s bounds and `tests/Golden/figures.txt` go with it.
+2. **Lumps**: `LUMPS=clear|boulder|heap python3 -W ignore tools/mockups/export_ores.py ores`.
+3. **Sets and sword**: take the ones he did not choose out of `metalgear.py` (`HATS`, `E.LAYERS`, `E.SETS`), `FigureWears.cs`, `Items.cs` and `Items.Metal.cs` (their numbers close up), `Recipes.Metal.cs`, `ItemArt.cs`, `gearbag.py`, `export_arms.py` and `ToolArt.cs` (the kinds count in the order of `Items.Arm`), `ArmsTests`; write the figure out again; merge into `m26-metal`; every test; film it from ore to sword.
