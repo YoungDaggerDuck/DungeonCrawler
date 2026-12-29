@@ -378,6 +378,24 @@ public static class CraftingWindowTests
     }
 
     [Test]
+    public static void EveryNameAndEveryStationFitsItsLines()
+    {
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
+        Layout layout = Layout.For(1280, 720, forCrafting: true);
+        foreach (RecipeKind recipe in Recipes.All)
+        {
+            Fits(CraftingView.Said(recipe), layout.RecipeName.W, Layout.NameLines);
+            Fits(CraftingView.Where(recipe, true), layout.StationLine.W, Layout.StationLines);
+        }
+
+        void Fits(string words, double wide, int lines)
+        {
+            IReadOnlyList<(string Text, double Width)> wrapped = lettering.Wrap(words, wide, layout.Scale);
+            Check.That(wrapped.Count <= lines && wrapped.All(l => l.Width <= wide), $"\"{words}\" fits its {lines} lines in the crafting window ({string.Join(" / ", wrapped.Select(l => l.Text))}).");
+        }
+    }
+
+    [Test]
     public static void TheWindowSpeaksOfOneRecipeAtATime()
     {
         var h = new Hands(NewGame.Start(1));

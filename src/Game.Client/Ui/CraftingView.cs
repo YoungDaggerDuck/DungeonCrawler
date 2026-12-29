@@ -52,7 +52,9 @@ public static class CraftingView
         // The recipe the window speaks of: its name, what it needs and where it is made, all of the one recipe.
         RecipeKind recipe = Recipes.Of(Shown(chosen, hover, focus, padLast));
         Rect name = layout.RecipeName;
-        lettering.Write(painter, Said(recipe), name.X, name.Bottom - 2 * s, s, InterfaceArt.Answer);
+        IReadOnlyList<(string Text, double Width)> named = lettering.Wrap(Said(recipe), name.W, s);
+        for (int i = 0; i < named.Count && i < Layout.NameLines; i++)
+            lettering.Write(painter, named[i].Text, name.X, name.Bottom - (named.Count - 1 - i) * Layout.Line * s - 2 * s, s, InterfaceArt.Answer);
 
         // What it needs.
         for (int i = 0; i < recipe.Needs.Length && i < layout.Ingredients.Length; i++)

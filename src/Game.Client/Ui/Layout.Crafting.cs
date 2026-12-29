@@ -7,8 +7,8 @@
 // From the top: the recipes, a well each, three to a row, in the order of the table (Game.Content's Recipes), those
 // alone that can be made where the player stands (List, said by the interface; decision 0205), as many rows as there is
 // room for, with a bar beside them that shows which rows are shown when there are more (RecipeTop, moved by the
-// interface: the wheel, or the gamepad's focus); the name of the recipe the window speaks of; what it needs, a well
-// each, with how many it takes; where it is made, on up to two lines; and the two buttons, "Make" and "Make 5", side by
+// interface: the wheel, or the gamepad's focus); the name of the recipe the window speaks of, on up to two lines; what it
+// needs, a well each, with how many it takes; where it is made, on up to two lines; and the two buttons, "Make" and "Make 5", side by
 // side.
 //
 // It is placed in every layout, but a layout made for the crafting window (ForCrafting) is one whose scale
@@ -21,8 +21,8 @@ namespace Game.Ui;
 
 public sealed partial class Layout
 {
-    /// <summary>Recipes and ingredients to a row, at most; the most ingredients a recipe may need; lines for where it is made; the bar's width.</summary>
-    public const int CraftColumns = 3, MostNeeds = 3, StationLines = 2, BarWide = 2;
+    /// <summary>Recipes and ingredients to a row, at most; the most ingredients a recipe may need; lines for its name, and for where it is made; the bar's width.</summary>
+    public const int CraftColumns = 3, MostNeeds = 3, NameLines = 2, StationLines = 2, BarWide = 2;
 
     /// <summary>The crafting panel's width (three recipes to a row and the bar beside them), and the gap between it and the bag's, in art pixels.</summary>
     public const int CraftWide = CraftColumns * SlotSize + CraftColumns * Gap + BarWide + 2 * Pad, CraftGap = Gap;
@@ -103,7 +103,7 @@ public sealed partial class Layout
     /// <summary>The part of the bar that stands for the rows shown.</summary>
     public Rect RecipeBarShown => new(RecipeBar.X, RecipeBar.Y + RecipeBar.H * recipeTop / RecipeRowCount, RecipeBar.W, RecipeBar.H * RecipeRows / RecipeRowCount);
 
-    /// <summary>The line naming the recipe the window speaks of (CraftingView.Shown).</summary>
+    /// <summary>The lines naming the recipe the window speaks of (CraftingView.Shown): a name of one line stands on the lower.</summary>
     public Rect RecipeName { get; private set; }
 
     /// <summary>A well for each thing that recipe needs, at most MostNeeds (RecipeTests holds every recipe to it).</summary>
@@ -120,7 +120,7 @@ public sealed partial class Layout
 
     // What the window holds under the recipes, in art pixels: a gap, the name, the wells of what is needed, a
     // gap, where it is made, a gap and the buttons.
-    const int UnderRecipes = 3 + Line + SlotSize + 2 + StationLines * Line + 2 + ButtonHigh;
+    const int UnderRecipes = 1 + NameLines * Line + SlotSize + 2 + StationLines * Line + 2 + ButtonHigh;
 
     void PlaceCrafting()
     {
@@ -138,9 +138,9 @@ public sealed partial class Layout
         RecipeBar = At(x + CraftColumns * (SlotSize + Gap), recipesTop, BarWide, rowsHigh);
         RecipeTop = recipeTop;
         // What is under the recipes stands at the panel's foot, the buttons' foot level with the hotbar's.
-        int y = bottom - Pad - UnderRecipes + 3;
-        RecipeName = At(x, y, inner, Line);
-        y += Line;
+        int y = bottom - Pad - UnderRecipes + 1;
+        RecipeName = At(x, y, inner, NameLines * Line);
+        y += NameLines * Line;
         for (int i = 0; i < MostNeeds; i++) Ingredients[i] = At(x + i * (SlotSize + Gap), y, SlotSize, SlotSize);
         y += SlotSize + 2;
         StationLine = At(x, y, inner, StationLines * Line);
