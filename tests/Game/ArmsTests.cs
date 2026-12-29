@@ -1,5 +1,5 @@
-// What is made of copper and of bronze (milestone 26, decision 0196): each kind of weapon is a way to fight, and each whole set gives something of its own. A sword strikes all before it; a dagger goes twice as deep in a back; a spear reaches through all who stand in line, and not
-// through a wall; a hammer puts them off their attack; an axe fells trees and digs nothing; the miner's set digs faster and finds more ore; the first blow of a fight glances off the guard's.
+// What is made of copper and of bronze (milestone 26, decision 0196): each kind of weapon is a way to fight. A sword strikes all before it; a dagger goes twice as deep in a back; a spear reaches through all who stand in line, and not
+// through a wall; a hammer puts them off their attack; an axe fells trees and digs nothing. And armour of plain metal, the baseline of all armour, better whole and better in bronze.
 
 using Engine.Graphics;
 using Engine.Testing;
@@ -168,7 +168,7 @@ public static class ArmsTests
                 int seen = turned.Pixels.ToArray().Count(p => p >> 24 != 0);
                 Check.That(seen > 30, $"The {name} is seen whichever way it points ({way}: {seen} pixels).");
             }
-            bool over = Items.ArmOf(item) is (5 or 6, _);
+            bool over = Items.ArmOf(item) is (ArmKind.Hammer or ArmKind.Axe, _);
             for (int place = 0; place < 5; place++) Check.Equal(over, ToolArt.Chopped(item, true, place) != null && ToolArt.Chopped(item, false, place) != null, $"The {name} is {(over ? "" : "not ")}swung over the head.");
         }
     }
@@ -182,51 +182,45 @@ public static class ArmsTests
         return play;
     }
 
+    // Plain metal is the baseline: the next one is always the better, and a whole set a little more than its pieces.
     [Test]
-    public static void TheMinersSetDigsFasterAndFindsMoreOre()
+    public static void ArmourOfPlainMetalIsWorthMoreWholeAndMoreInBronze()
     {
-        int Strokes(bool set, out int ore)
+        double Worn(params ushort[] pieces)
         {
-            Play play = Broad().Give(Items.CopperPick).Hold(Items.CopperPick);
-            if (set) Wearing(play, Items.LampCap, Items.LampJacket, Items.CopperBoots);
-            Check.Equal(set, play.Player.Bag.WornSet?.Name == "miner", "All three pieces make the miner's set.");
-            int strokes = 0;
-            play.World.SetTile(TileLayer.Wall, 10, 7, Tiles.DeeprockWall);
-            play.PointAt(10, 7).Use();
-            play.Session.Sounds.Heard += sound => { if (sound.Name == "swing.light") strokes++; };
-            play.Step(7);
-            play.Use(false).Step(0.5);
-            // And a block of ore, the same luck for both.
-            ushort vein = Tiles.Named("stone-copper-wall")!.Id;
-            play = Broad(7);
-            if (set) Wearing(play, Items.LampCap, Items.LampJacket, Items.CopperBoots);
-            play.World.SetTile(TileLayer.Wall, 10, 7, vein);
-            while (play.World.GetTile(TileLayer.Wall, 10, 7) == vein) play.Session.Digging.Strike(10, 7, 240);
-            ore = play.Session.Drops.All.Where(d => d.Item == Items.CopperOre).Sum(d => d.Count);
-            return strokes;
+            Play play = Wearing(Broad(), pieces);
+            play.Ticks(2);
+            return play.Player.Armour;
         }
-        int plain = Strokes(false, out int few), worn = Strokes(true, out int many);
-        Check.Near(1.25, worn / (double)plain, 0.07, $"With the miner's set one digs a quarter faster ({plain} strokes in seven seconds, {worn} with it).");
-        Check.Equal(few + 1, many, "And a block of ore gives one piece more.");
+        ushort[] copper = [Items.CopperHelmet, Items.CopperBreastplate, Items.CopperLeggings], bronze = [Items.BronzeHelmet, Items.BronzeBreastplate, Items.BronzeLeggings];
+        foreach ((string name, ushort[] set) in new[] { ("copper", copper), ("bronze", bronze) })
+        {
+            Play play = Wearing(Broad(), set);
+            Check.Equal(name, play.Player.Bag.WornSet?.Name ?? "", $"All three pieces of {name} make a set.");
+            double apart = set.Sum(piece => (double)Items.Of(piece).Armour), whole = Worn(set);
+            Check.That(whole == apart + play.Player.Bag.WornSet!.Armour && whole > apart, $"Worn whole {name} gives more than its pieces ({whole} and {apart}).");
+            Check.Equal(apart - Items.Of(set[0]).Armour, Worn(set[1], set[2]), $"Two pieces of {name} give what they give, and no more.");
+        }
+        Check.Equal(3.0 + 7 + 5, Worn(Items.CopperHelmet, Items.BronzeBreastplate, Items.BronzeLeggings), "Of two metals it is no set.");
+        double moss = Worn(Items.MossHood, Items.MossTunic, Items.MossLeggings);
+        Check.That(Worn(copper) > moss && Worn(bronze) > Worn(copper), "Copper is better than moss, and bronze better than copper.");
     }
 
+    // From head to foot: of somebody in a whole set nothing is seen of their own coat, trousers, boots, scarf or pack, whichever way they look and whatever they do.
     [Test]
-    public static void TheFirstBlowGlancesOffTheGuard()
+    public static void PlainMetalCoversWhoeverWearsItFromHeadToFoot()
     {
-        Play play = Wearing(Broad(), Items.OwlHelmet, Items.FeatherMail, Items.BronzeGreaves);
-        play.Ticks(2);
-        Check.Equal("guard", play.Player.Bag.WornSet?.Name ?? "", "All three pieces make the guard's set.");
-        Mob mob = Stands(play, 9.5, 7.5);
-        double had = play.Player.Health;
-        int glanced = 0;
-        play.Session.Fighting.Landed += hit => glanced += hit.Glanced ? 1 : 0;
-        bool Hits() => play.Session.Fighting.Land(play.Player, new Hit(20, 0, 0, mob));
-        Check.That(Hits() && play.Player.Health == had && glanced == 1, "The first blow does no harm.");
-        play.Session.Mobs.LetGo(mob);
-        play.Step(0.8);
-        Check.That(Hits() && play.Player.Health < had && glanced == 1, "The second does.");
-        play.Step(Player.SoreFor + 0.2);
-        had = play.Player.Health;
-        Check.That(Hits() && play.Player.Health == had && glanced == 2, "Once nothing has struck them for a while, the next glances off again.");
+        var figure = new FigureParts();
+        foreach ((ushort head, ushort body, ushort legs) in new[] { (Items.CopperHelmet, Items.CopperBreastplate, Items.CopperLeggings), (Items.BronzeHelmet, Items.BronzeBreastplate, Items.BronzeLeggings) })
+        {
+            FigureLook look = FigureLook.Wearing(head, body, legs), own = FigureLook.Player;
+            string name = Items.Of(body).Name;
+            Check.That(look.Hat != own.Hat && look.Body != own.Body && look.Neck != own.Neck && look.Legs != own.Legs && look.Feet != own.Feet && look.Pack == FigureLook.None, $"In {name} and what goes with it nothing of their own is left to see but their face and their hair.");
+            foreach (Heading way in new[] { Heading.South, Heading.East, Heading.West, Heading.North })
+            {
+                int Seen(FigureLook of) => figure.Whole(of, way, FigurePose.Stand, FigurePose.Stand).Colour.Pixels.ToArray().Count(p => p >> 24 != 0);
+                Check.That(Seen(look) > 0.8 * Seen(own), $"And they are as large as before ({way}).");
+            }
+        }
     }
 }

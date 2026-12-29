@@ -145,16 +145,6 @@ public sealed class Fighting(GameSession s)
         if (!target.Alive || target.Airborne || target.SafeFor > 0) return false;
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
 
-        // The first blow of a fight glances off whoever wears the guard's set whole (WornSet.Glances): they feel it come, and no more.
-        if (target is Player { Sore: <= 0, Bag.WornSet.Glances: true } && hit is { Slight: false, By: not null })
-        {
-            target.SafeFor = PlayerSafeFor;
-            target.WasHit(hit);
-            s.Sounds.At(Cues.Glances, target.Body.X, target.Body.Y);
-            Landed?.Invoke(new HitLanded(target, hit.By, 0, false, Glanced: true));
-            return true;
-        }
-
         double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
         target.Health = Math.Max(0, target.Health - harm);

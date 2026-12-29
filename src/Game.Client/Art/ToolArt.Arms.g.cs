@@ -4,7 +4,7 @@ namespace Game.Art;
 
 public static partial class ToolArt
 {
-    // The eight kinds in copper, and then in bronze, in the order Items.Arm counts them.
+    // The six kinds in copper, and then in bronze, in the order ArmKind has them.
     static readonly string[][] ArmRows =
     [
         [   // leaf, of copper
@@ -21,42 +21,6 @@ public static partial class ToolArt
             "........mrr.....",
             "......orrpyy....",
             "......o...oyy...",
-            "............orr.",
-            ".............plw",
-            "..............ml",
-        ],
-        [   // broad, of copper
-            "................",
-            ".lwww...........",
-            ".mllww..........",
-            ".mlllww.........",
-            ".mmlllww........",
-            "..mmlllww..o....",
-            "...mmlllww.ro...",
-            "....mmlllwwrr...",
-            ".....mmlllwpr...",
-            "......mmllrr....",
-            ".......mmprr....",
-            ".....orrpppyy...",
-            "......orr..orr..",
-            "............plw.",
-            ".............ml.",
-            "................",
-        ],
-        [   // sickle, of copper
-            "..lwwwww........",
-            ".mllllwww.......",
-            ".mm..mlllww.....",
-            "........mllw....",
-            ".........mllw...",
-            ".........mllw...",
-            "........mmllw...",
-            ".......mmllw....",
-            "......mmllw.o...",
-            ".......mmllrr...",
-            ".........rrp....",
-            "........orpyy...",
-            "........o..oyy..",
             "............orr.",
             ".............plw",
             "..............ml",
@@ -169,42 +133,6 @@ public static partial class ToolArt
             ".............plw",
             "..............ml",
         ],
-        [   // broad, of bronze
-            "................",
-            ".lwwww..........",
-            ".mlwwww.........",
-            ".mmlllww........",
-            ".mmllllww.......",
-            ".mmlllllww..o...",
-            "..mmlllllww.ro..",
-            "...mmlllllwwrr..",
-            "....mmlllllrrr..",
-            ".....mmlllrpr...",
-            "......mmlpmr....",
-            ".......mrppyy...",
-            ".....orrrr.orr..",
-            "......orr...plw.",
-            ".............ml.",
-            "................",
-        ],
-        [   // sickle, of bronze
-            "..lwwwww........",
-            ".mllllwww.......",
-            ".mm..mlllww.....",
-            "........mllw....",
-            ".........mllw...",
-            ".........mllw...",
-            "........mmllw...",
-            ".......mmllw....",
-            "......mmllw.o...",
-            ".......mmllrr...",
-            ".........rrp....",
-            "........orpyy...",
-            "........o..oyy..",
-            "............orr.",
-            ".............plw",
-            "..............ml",
-        ],
         [   // dagger, of bronze
             "................",
             "................",
@@ -296,6 +224,9 @@ public static partial class ToolArt
             "................",
         ],
     ];
+
+    // Of bronze, what a hand holds bound in red, as the cloth is under the armour.
+    static Pal BronzeArmTones() => new() { { 'd', "#4d3024" }, { 'm', "#87592a" }, { 'l', "#c6963f" }, { 'w', "#f7e39c" }, { 'p', "#3a1230" }, { 'r', "#7c1e38" }, { 'o', "#b02c3c" }, { 'y', "#f0664c" }, { 's', "#efe6d2" } };
 
     // A spear as it is thrust, from its side, pointing to the right.
     static readonly string[] SpearOutRows =

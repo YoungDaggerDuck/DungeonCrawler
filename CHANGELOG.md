@@ -22,6 +22,8 @@ What each change added, newest first. Kept up to date with each change.
 - Shooting with a bow (decision 0198): the bow points where one aims, any of sixteen ways, an arrow is laid on and drawn, the string stretching and the wood hardly giving, and flies from it; and one faces what one is at until it is done, so one can back off and shoot.
 - Moss goes on where loam meets the lagoon's black sand; it ended there along the edge of a tile.
 - Generation is version 260: worlds of milestone 25 are refused.
+- Armour of plain metal, the baseline of all armour (decision 0196): copper and bronze, a helmet, a breastplate and leggings each, from head to foot, a little better worn whole. It is made at the workbench and at the anvil, and lined with moss.
+- Six weapons of each metal, each a way to fight: a sword, a dagger that goes twice as deep in a back, a spear that reaches two tiles, a hammer that puts a creature off its attack, an axe that fells trees, a bow.
 
 ### Milestone 25: rock in layers, and the picks for it
 

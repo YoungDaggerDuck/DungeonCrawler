@@ -114,22 +114,22 @@ public static partial class Items
     // Bars, and what melts and beats them (decision 0189; Items.Ores.cs).
     public static readonly ushort CopperBar = (ushort)(CaptainsChest + 41), BronzeBar = (ushort)(CaptainsChest + 42), Furnace = (ushort)(CaptainsChest + 43), Anvil = (ushort)(CaptainsChest + 44);
 
-    // What is worn of copper and of bronze (decision 0196; Items.Metal.cs).
-    public static readonly ushort LampCap = (ushort)(CaptainsChest + 45), CandleHat = (ushort)(CaptainsChest + 46), MoleCap = (ushort)(CaptainsChest + 47), LampJacket = (ushort)(CaptainsChest + 48), QuiltedJacket = (ushort)(CaptainsChest + 49), DiggersApron = (ushort)(CaptainsChest + 50), CopperBoots = (ushort)(CaptainsChest + 51),
-        CrestedHelmet = (ushort)(CaptainsChest + 52), OwlHelmet = (ushort)(CaptainsChest + 53), WatchHat = (ushort)(CaptainsChest + 54), Breastplate = (ushort)(CaptainsChest + 55), FeatherMail = (ushort)(CaptainsChest + 56), WatchCoat = (ushort)(CaptainsChest + 57), BronzeGreaves = (ushort)(CaptainsChest + 58);
+    // Armour of copper and of bronze (decision 0196; Items.Metal.cs).
+    public static readonly ushort CopperHelmet = (ushort)(CaptainsChest + 45), CopperBreastplate = (ushort)(CaptainsChest + 46), CopperLeggings = (ushort)(CaptainsChest + 47),
+        BronzeHelmet = (ushort)(CaptainsChest + 48), BronzeBreastplate = (ushort)(CaptainsChest + 49), BronzeLeggings = (ushort)(CaptainsChest + 50);
 
-    /// <summary>And what is swung of them, each kind in copper and then in bronze: three swords to choose from, a dagger, a spear, a hammer, an axe and a bow.</summary>
-    public static readonly ushort FirstArm = (ushort)(CaptainsChest + 59);
-    public const int ArmKinds = 8;
+    /// <summary>And what is swung of them: each kind (ArmKind) in copper, and then in bronze.</summary>
+    public static readonly ushort FirstArm = (ushort)(CaptainsChest + 51);
+    public const int ArmKinds = 6;
 
     /// <summary>Whether an item is ore, of any metal.</summary>
     public static bool IsOre(ushort item) => item == CopperOre || item == TinOre || item == SilverOre || item == IronOre;
 
-    /// <summary>A weapon of a metal: which of the eight kinds, and whether of bronze.</summary>
-    public static ushort Arm(int kind, bool bronze) => (ushort)(FirstArm + kind + (bronze ? ArmKinds : 0));
+    /// <summary>A weapon of a metal.</summary>
+    public static ushort Arm(ArmKind kind, bool bronze) => (ushort)(FirstArm + (int)kind + (bronze ? ArmKinds : 0));
 
-    /// <summary>Which of the eight kinds an item is, and of which metal (0 for copper, 1 for bronze); null for what is none.</summary>
-    public static (int Kind, int Metal)? ArmOf(ushort item) => item >= FirstArm && item < FirstArm + 2 * ArmKinds ? ((item - FirstArm) % ArmKinds, (item - FirstArm) / ArmKinds) : null;
+    /// <summary>Which kind of weapon an item is, and of which metal (0 for copper, 1 for bronze); null for what is none.</summary>
+    public static (ArmKind Kind, int Metal)? ArmOf(ushort item) => item >= FirstArm && item < FirstArm + 2 * ArmKinds ? ((ArmKind)((item - FirstArm) % ArmKinds), (item - FirstArm) / ArmKinds) : null;
 
     public static readonly ItemKind[] All =
     [

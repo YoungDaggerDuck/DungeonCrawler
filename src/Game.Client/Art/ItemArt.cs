@@ -87,21 +87,13 @@ public static partial class ItemArt
         _ when OfLayers(item) is { } layers => layers,
         _ when OfHollows(item) is { } hollows => hollows,
         _ when OfOres(item) is { } metal => metal,
-        // What is worn of copper and of bronze (decision 0196; ItemArt.Metal.g.cs).
-        _ when item == Items.LampCap => LampCap(),
-        _ when item == Items.CandleHat => CandleHat(),
-        _ when item == Items.MoleCap => MoleCap(),
-        _ when item == Items.LampJacket => LampJacket(),
-        _ when item == Items.QuiltedJacket => QuiltedJacket(),
-        _ when item == Items.DiggersApron => DiggersApron(),
-        _ when item == Items.CopperBoots => CopperBoots(),
-        _ when item == Items.CrestedHelmet => CrestedHelmet(),
-        _ when item == Items.OwlHelmet => OwlHelmet(),
-        _ when item == Items.WatchHat => WatchHat(),
-        _ when item == Items.Breastplate => Breastplate(),
-        _ when item == Items.FeatherMail => FeatherMail(),
-        _ when item == Items.WatchCoat => WatchCoat(),
-        _ when item == Items.BronzeGreaves => BronzeGreaves(),
+        // Armour of plain metal (decision 0196; ItemArt.Metal.g.cs).
+        _ when item == Items.CopperHelmet => CopperHelmet(),
+        _ when item == Items.CopperBreastplate => CopperBreastplate(),
+        _ when item == Items.CopperLeggings => CopperLeggings(),
+        _ when item == Items.BronzeHelmet => BronzeHelmet(),
+        _ when item == Items.BronzeBreastplate => BronzeBreastplate(),
+        _ when item == Items.BronzeLeggings => BronzeLeggings(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

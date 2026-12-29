@@ -570,8 +570,7 @@ public sealed partial class Player : Being
         int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
         swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
-        double digs = blow is { Name: "pick" } && Bag.WornSet is { DigsFaster: > 0 and var faster } ? faster : 0;
-        Used(held.Swing / (1 + Bag.Shore.Swings + digs), dirX, dirY);
+        Used(held.Swing / (1 + Bag.Shore.Swings), dirX, dirY);
     }
 
     /// <summary>How long something is held over a fire until it is done, in seconds.</summary>

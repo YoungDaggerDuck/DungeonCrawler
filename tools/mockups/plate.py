@@ -25,29 +25,36 @@ E.DRESS.update(steel=ramp("1a243c 2c3f60 48668c 7192b6 a0c0da d2e6f2 ffffff"), i
 
 
 def hard(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None, unseen=(), whole=None):
-    """As sculpt._seen, but a plate (a stuff with a # in its name) keeps to itself: no light runs from it into the next, and it has an edge of light where it begins and one of shade where it ends."""
-    W, H, FOOT, MID = canvas or (S.W, S.H, S.FOOT, S.W // 2)
-    R = np.array(s.rounds, np.float32).reshape(-1); n = len(s.rounds); out = np.zeros(W * H * fine * fine * 11, np.float32); S.C.hide(np.array(list(unseen) or [0], np.int32), len(unseen)); S.C.look(R, n, W, H, fine, MID, FOOT, S.DEEP, S.SUN.astype(np.float32), out)
-    q = out.reshape(H * fine, W * fine, 11); hit = q[..., 0] > 0; who = q[..., 1].astype(int); p = q[..., 2:5].astype(float); N = q[..., 5:8].astype(float); open_, sun, along = q[..., 8], q[..., 9], q[..., 10]
-    light = base + sunny * np.maximum(0, N @ S.SUN) * sun + sky * (0.5 + 0.5 * N[..., 2]) * (0.35 + 0.65 * open_) + 0.6 * np.maximum(0, N[..., 1]) - close * (1 - open_) * np.clip(0.4 + p[..., 2] / 16, 0.4, 1)
-    names = sorted({w[0] for w in s.what}); metal = np.array(["#" in k for k in names] + [False]); of = np.full(hit.shape, -1); depth = np.where(hit, p[..., 1] + p[..., 2] * S.DEEP, -99.0); close_to = np.zeros(hit.shape)
+    """
+    As sculpt._seen, but a plate (a stuff with a # in its name, and after it the plate's own; what comes after a / says which layer a part of it is of) keeps to itself: no light runs from it into the next, it has an edge of light where it begins and one of shade where it ends, and none of light where something nearer us hangs over it. What
+    is beside it is told from the whole of somebody, though only a layer of them is drawn (unseen), so that it looks the same in the game, put together, as it does here.
+    """
+    W, H, FOOT, MID = canvas or (S.W, S.H, S.FOOT, S.W // 2); R = np.array(s.rounds, np.float32).reshape(-1); n = len(s.rounds); names = sorted({w[0] for w in s.what}); plates = ["#" + k.split("#")[1].split("/")[0] if "#" in k else k for k in names]; ids = sorted(set(plates)); same_as = np.array([ids.index(k) for k in plates] + [-1]); metal = np.array(["#" in k for k in names] + [False])
+    stuff_of = np.array([names.index(w[0]) for w in s.what] or [0]); cell = lambda a: a.reshape(H, fine, W, fine).transpose(0, 2, 1, 3).reshape(H, W, fine * fine); up = lambda a, dy, dx, fill: np.pad(a, 1, constant_values=fill)[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
+    def looked(hidden):
+        out = np.zeros(W * H * fine * fine * 11, np.float32); S.C.hide(np.array(list(hidden) or [0], np.int32), len(hidden)); S.C.look(R, n, W, H, fine, MID, FOOT, S.DEEP, S.SUN.astype(np.float32), out); q = out.reshape(H * fine, W * fine, 11); hit = q[..., 0] > 0; who = q[..., 1].astype(int); p = q[..., 2:5].astype(float)
+        of = np.where(hit, stuff_of[np.clip(who, 0, len(stuff_of) - 1)], -1); depth = np.where(hit, p[..., 1] + p[..., 2] * S.DEEP, -99.0); O, D = cell(of), cell(depth); count = np.stack([(O == k).sum(-1) for k in range(len(names))], -1); on = count.sum(-1) >= fine * fine * 0.5; best = np.where(on, count.argmax(-1), -1)
+        same = O == best[..., None]; many = np.maximum(1, same.sum(-1)); far = (D * same).sum(-1) / many; far[~on] = -99; return q, hit, who, p, on, best, same, many, far
+    q, hit, who, p, on, best, same, many, far = looked(unseen); N = q[..., 5:8].astype(float); open_, sun, along = q[..., 8], q[..., 9], q[..., 10]
+    light = base + sunny * np.maximum(0, N @ S.SUN) * sun + sky * (0.5 + 0.5 * N[..., 2]) * (0.35 + 0.65 * open_) + 0.6 * np.maximum(0, N[..., 1]) - close * (1 - open_) * np.clip(0.4 + p[..., 2] / 16, 0.4, 1); close_to = np.zeros(hit.shape)
     for i, (stuff, tone, tex, frame) in enumerate(s.what):
         m = hit & (who == i)
         if not m.any(): continue
-        of[m] = names.index(stuff)
         if stuff.startswith("face"): light[m] = np.maximum(2.9, 4.15 + (light[m] - 3.6) * 0.62)
         light[m] += tone
         if tex: close_to[m] += tex(frame.back(p[m]), frame.back(p[m] + N[m]) - frame.back(p[m]), along[m])
-    cell = lambda a: a.reshape(H, fine, W, fine).transpose(0, 2, 1, 3).reshape(H, W, fine * fine); O, Lg, D, T = cell(of), cell(light), cell(depth), cell(close_to); count = np.stack([(O == k).sum(-1) for k in range(len(names))], -1); on = count.sum(-1) >= fine * fine * 0.5; best = np.where(on, count.argmax(-1), -1)
-    same = O == best[..., None]; many = np.maximum(1, same.sum(-1)); tone, far, own = ((a * same).sum(-1) / many for a in (Lg, D, T)); far[~on] = -99; up = lambda a, dy, dx, fill: np.pad(a, 1, constant_values=fill)[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]; plate = metal[best] & on
+    tone, own = ((cell(a) * same).sum(-1) / many for a in (light, close_to)); plate = metal[best] & on
     total, weight = tone * 3, np.full(tone.shape, 3.0)
     for dy, dx, k in ((1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 0.5), (1, -1, 0.5), (-1, 1, 0.5), (-1, -1, 0.5)): ok = k * ((up(best, dy, dx, -1) == best) & (np.abs(up(far, dy, dx, -99) - far) < 1.6)); total += ok * up(tone, dy, dx, 0.0); weight += ok
     tone = np.where(plate, np.maximum(2.1, 3.1 + (total / weight - 3.4) * 1.2), total / weight) + own; there = on if whole is None else on | whole
     for dy, dx, k in ((1, 0, 1.0), (0, 1, 1.0), (0, -1, 0.35)): tone -= edge * k * (on & ~plate & ~up(there, dy, dx, False))
     for dy, dx in ((1, 0), (0, 1), (0, -1), (-1, 0)): tone -= 0.6 * (on & ~plate & up(on, dy, dx, False) & (up(far, dy, dx, -99) - far > 2.0))
-    other = lambda dy, dx: plate & (up(best, dy, dx, -1) != best); nearer = lambda dy, dx: up(on, dy, dx, False) & (up(far, dy, dx, -99) > far + 0.6)
-    tone += 0.95 * (other(-1, 0) & ~nearer(-1, 0)) - 0.8 * (other(-1, 0) & nearer(-1, 0)) - 1.05 * other(1, 0) + 0.35 * (other(0, -1) & ~nearer(0, -1)) - 0.75 * other(0, 1)
-    idx = np.clip(np.round(tone), 0, 6).astype(int)
+    def rims(on_, best_, far_):
+        id_ = same_as[best_]; other = lambda dy, dx: up(id_, dy, dx, -1) != id_; nearer = lambda dy, dx: up(on_, dy, dx, False) & (up(far_, dy, dx, -99) > far_ + 0.6)
+        return 0.95 * (other(-1, 0) & ~nearer(-1, 0)) - 0.8 * (other(-1, 0) & nearer(-1, 0)) - 1.05 * other(1, 0) + 0.35 * (other(0, -1) & ~nearer(0, -1)) - 0.75 * other(0, 1)
+    rim = rims(on, best, far)
+    if len(unseen): _, _, _, _, on_, best_, _, _, far_ = looked(()); rim = np.where(same_as[best_] == same_as[best], rims(on_, best_, far_), rim)
+    idx = np.clip(np.round(tone + rim * plate), 0, 6).astype(int)
     for _ in range(2):                                                                                                               # no pixel alone in its tone, but on a plate
         for y in range(1, H - 1):
             for x in range(1, W - 1):
@@ -70,7 +77,7 @@ def seen(s, dress, *a, places=None, canvas=None, unseen=(), whole=None, **k):
     im, far = hard(s, dress, *a, canvas=canvas, unseen=unseen, whole=whole, **k); os.makedirs(os.path.dirname(path), exist_ok=True); part = "%s.%d.npz" % (path[:-4], os.getpid()); np.savez_compressed(part, on=np.array(list(im) or np.zeros((0, 2)), np.int16), tones=np.array(list(im.values()) or np.zeros((0, 3)), np.uint8), far=far.astype(np.float32)); os.replace(part, path); return im, far
 
 
-L.seen = seen
+S.seen = L.seen = seen
 
 
 # ---- what every one of them has -----------------------------------------------------------------------------------------------------------------------------------------
@@ -79,14 +86,14 @@ def arms(o, m, sleeve, thick=2.7):
     """An arm: cloth or mail to the elbow, and from there a gauntlet, one piece with the hand."""
     s, b = o.s, o.body
     for x in SIDES: o.sleeve(x, (x * 4.0, -0.4, 14.0, thick), (x * 8.2, 0.2, 10.8, thick), (x * 8.0, 3.4, 7.4, thick - 0.5), sleeve, True, tone=0.2)
-    for x in SIDES: w = o.wrist(x); s.group(b, 0.9); s.at(w).limb((x * 8.2, 2.2, 8.7, 2.5), (x * 7.9, 3.8, 6.6, 2.2), m + "#arm%d" % x, tone=0.5).egg((x * 7.5, 4.9, 5.0), (2.3, 2.2, 2.1), m + "#arm%d" % x, tone=0.1)
+    for x in SIDES: w = o.wrist(x); s.group(b, 0.9); s.at(w).limb((x * 8.2, 2.2, 8.7, 2.5), (x * 7.9, 3.8, 6.6, 2.2), m + "#arm%d" % x, tone=0.5).egg((x * 7.5, 4.9, 5.0), (2.3, 2.2, 2.1), m + "hand#arm%d" % x, tone=0.1)
 
 
 def legs(o, m, cloth):
     """A leg: cloth above, and from the knee down metal, one piece with the shoe."""
     s, b = o.s, o.body; s.group(b, 1.2)
     for k in SIDES: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.9, -0.2, 7.2))), 2.8), (k * 3.2, 0.2, 3.6, 2.4), cloth, tone=0.2)
-    for k in SIDES: s.group(o.foot(k), 0.8); s.limb((k * 3.3, 1.4, 5.4, 2.4), (k * 3.3, 1.2, 3.0, 2.3), m + "#leg%d" % k, tone=1.9).egg((k * 3.4, 1.9, 1.5), (2.9, 3.9, 2.1), m + "#leg%d" % k, tone=1.1)
+    for k in SIDES: s.group(o.foot(k), 0.8); s.limb((k * 3.3, 1.4, 5.4, 2.4), (k * 3.3, 1.2, 3.0, 2.3), m + "#leg%d" % k, tone=1.9).egg((k * 3.4, 1.9, 1.5), (2.9, 3.9, 2.1), m + "#leg%d/shoe" % k, tone=1.1)
 
 
 def trunk(o, cloth): o.s.group(o.body, 2.0); o.s.turned((0, 0, 0), [(4.6, 6.4), (6.2, 6.2), (10.0, 5.4), (14.0, 4.8), (16.2, 3.0)], cloth, tone=0.0)
@@ -98,7 +105,12 @@ def chest(o, m, low=8.6, tone=1.5, r=6.0, keel=True):
     if keel: s.group(b, 0.2); s.limb((0, 5.4, 13.4, 0.9), (0, 5.9, low + 0.8, 0.8), m + "#keel", tone=1.6)
 
 
-def collar(o, of, tone=0.4): o.s.part = "neck"; o.s.group(o.body, 0.4); o.s.ring((0, 0.7, 15.8), 4.9, 1.7, of, tone=tone, narrow=0.95); o.s.part = "body"
+CLOAKED = [False]                                                                                                                    # under a cloak nothing is seen of a neck
+
+
+def collar(o, of, tone=0.4):
+    if CLOAKED[0]: return
+    o.s.part = "neck"; o.s.group(o.body, 0.4); o.s.ring((0, 0.7, 15.8), 4.9, 1.7, of, tone=tone, narrow=0.95); o.s.part = "body"
 
 
 def belt(o, of="strap", buckle=None, z=7.6):
@@ -130,6 +142,8 @@ def skirt(o, m, low=4.4, wide=6.9, tone=0.4):
 # ---- helmets ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 def low(f): f.low = True; return f
+def masked(f): f.mask = True; return f                                                                                              # something before the face
+def closed(f): f.closed = True; return f                                                                                            # nothing of a face is seen
 
 
 def dome(o, m, z=3.4, r=(7.9, 7.6, 7.0), brow=2.0, tone=0.2):
@@ -156,6 +170,7 @@ def helm_bronze(o, way):
     s, h = o.s, o.head; G.under(o); s.part = "hat"; dome(o, "bronze"); cheeks(o, "bronze"); rim(o, "bronze", thick=1.0); s.group(h, 0.3); s.bent((0, 6.4, 7.6, 1.2), (0, 0.0, 13.2, 1.7), (0, -8.6, 6.4, 1.1), "crest", tone=0.5)
 
 
+@masked
 @low
 def helm_iron(o, way):
     """A bar down over the nose, a hood of mail under it to the shoulders."""
@@ -164,6 +179,7 @@ def helm_iron(o, way):
     dome(o, "iron"); rim(o, "iron", thick=1.2); s.group(h, 0.2); s.bent((0, 6.6, 3.6, 1.1), (0, 8.2, 0.6, 1.1), (0, 8.4, -2.2, 0.9), "iron#nose", tone=0.8); s.group(h, 0.2); s.bent((0, 6.2, 5.0, 0.8), (0, 0.0, 10.9, 1.1), (0, -8.0, 5.0, 0.8), "iron#ridge", tone=0.8)
 
 
+@closed
 @low
 def helm_steel(o, way):
     """Closed: a slit for the eyes, a pointed visor with holes to breathe through, a plume."""
@@ -180,9 +196,6 @@ def helm_steel(o, way):
 
 
 # ---- others to choose from ----
-
-def masked(f): f.mask = True; return f
-
 
 def darkness(o):
     """The dark inside a closed helmet, over all of the face, cheeks and nose too."""
@@ -202,7 +215,7 @@ def helm_copper_c(o, way):
     s, h = o.s, o.head; G.under(o); s.part = "hat"; dome(o, "copper"); cheeks(o, "copper", down=-3.0, broad=1.9); rim(o, "copper", thick=1.0); s.group(h, 0.2); s.bent((0, 6.4, 6.6, 1.0), (0, 0.0, 12.8, 1.5), (0, -8.4, 5.6, 1.0), "copper#comb", tone=1.0)
 
 
-@masked
+@closed
 @low
 def helm_bronze_b(o, way):
     """All of one piece: the eyes and a slit down over the mouth are open, no more."""
@@ -212,14 +225,24 @@ def helm_bronze_b(o, way):
     if way != "back": s.group(h, 0.2); s.bent((-6.4, 5.0, 1.0, 0.8), (0, 8.0, 1.8, 0.9), (6.4, 5.0, 1.0, 0.8), "bronze#brow", tone=1.2); s.group(h, 0.1); s.limb((0, 8.0, 1.4, 0.95), (0, 8.4, -3.2, 0.9), "bronze#nose", tone=1.0)
 
 
+def horns(o, m, out, up, thick, from_=6.2, back=-0.6):
+    """A horn to each side, out and then up. From a side the nearer one would be seen from its tip and look like an ear, so there it stands up straighter."""
+    s, h = o.s, o.head; near = max(SIDES, key=lambda x: h((x * 8.0, 0, 5.0))[1]) if o.way in ("side", "west") else 0
+    for x in SIDES:
+        s.group(h, 0.3); a = (x * 6.4, back, from_, thick)
+        if x == near: s.bent(a, (x * 8.8, back - 2.2, from_ + 3.0, thick * 0.9), (x * 8.2, back - 3.6, up + 1.2, 0.6), "horn", tone=1.1)
+        else: s.bent(a, (x * (out - 0.4), back + 0.3, from_ + (up - from_) * 0.22, thick * 0.84), (x * out, back + 0.9, up, 0.5), "horn", tone=0.9)
+        s.group(h, 0.1); s.egg((x * 6.9, back + 0.2, from_ - 0.2), (1.5, thick + 0.1, thick + 0.1), m + "#boss", tone=0.8)
+
+
 @low
 def helm_bronze_c(o, way):
     """Two horns."""
     s, h = o.s, o.head; G.under(o); s.part = "hat"; dome(o, "bronze"); rim(o, "bronze", thick=1.3); s.group(h, 0.2); s.bent((0, 6.4, 5.4, 0.8), (0, 0.0, 11.0, 1.1), (0, -8.2, 5.2, 0.8), "bronze#ridge", tone=1.0)
-    for x in SIDES: s.group(h, 0.3); s.bent((x * 6.4, -0.6, 6.4, 1.9), (x * 10.4, -0.4, 8.0, 1.6), (x * 10.8, 0.2, 13.6, 0.5), "horn", tone=0.9); s.group(h, 0.1); s.egg((x * 6.8, -0.4, 6.2), (1.5, 2.0, 2.0), "bronze#boss", tone=0.8)
+    horns(o, "bronze", out=10.0, up=12.4, thick=2.2)
 
 
-@masked
+@closed
 @low
 def helm_iron_b(o, way):
     """A pot over the whole head, flat on top, a slit across and a bar down it."""
@@ -235,8 +258,7 @@ def helm_iron_b(o, way):
 @low
 def helm_iron_c(o, way):
     """Rings round the eyes, a bar between them, horns."""
-    s, h = o.s, o.head; helm_iron(o, way)
-    for x in SIDES: s.group(h, 0.3); s.bent((x * 6.6, -0.6, 5.6, 1.9), (x * 10.6, -0.2, 6.6, 1.6), (x * 11.2, 0.6, 12.4, 0.5), "horn", tone=0.9); s.group(h, 0.1); s.egg((x * 7.0, -0.4, 5.4), (1.4, 1.9, 1.9), "iron#boss", tone=0.6)
+    helm_iron(o, way); horns(o, "iron", out=12.6, up=11.4, thick=2.3, from_=5.4)
 
 
 @low
@@ -247,13 +269,16 @@ def helm_steel_b(o, way):
     rim(o, "steel", thick=1.0); m = 1 if way in ("front", "back") else 0; s.group(h, 0.3); s.bent((0, -1.4, 9.8, 1.4), (m * 2.4, -5.0, 15.0, 2.3), (m * 5.6 + o.wave(0.1, 0.8), -10.8, 9.6, 1.0), "azure", tone=0.6)
 
 
-@masked
+@closed
 @low
 def helm_steel_c(o, way):
     """Closed as well, a low wing of steel over each ear, no plume."""
     s, h = o.s, o.head; HELM_PLUME[0] = False; helm_steel(o, way); HELM_PLUME[0] = True; s.group(h, 0.2); s.bent((0, 6.6, 6.0, 0.9), (0, 0.0, 12.4, 1.4), (0, -8.2, 5.6, 0.9), "steel#comb", tone=1.0)
+    near = max(SIDES, key=lambda x: h((x * 8.0, 0, 5.0))[1])
     for x in SIDES:
-        for n, (up, back, r) in enumerate(((11.6, -4.6, 1.5), (9.0, -6.4, 1.3))): s.group(h, 0.1); s.bent((x * 7.6, 0.6, 2.6 - n, r), (x * 9.2, -1.6, 6.6 - n, r), (x * 9.8, back, up, 0.5), "steel#wing%d" % n, tone=0.8)
+        if way in ("side", "west") and x != near: continue                                                                            # from a side the far one would only be a crumb behind the comb
+        s.group(h, 0.5); s.egg((x * 7.9, 0.4, 3.0), (1.3, 2.0, 2.0), "steel#wing", tone=1.0)
+        for up, back, r in ((12.6, -3.0, 1.5), (9.4, -6.4, 1.4)): s.bent((x * 7.9, 0.2, 3.2, r), (x * 8.8, back * 0.4, 3.2 + (up - 3.2) * 0.55, r), (x * 9.4, back, up, 0.5), "steel#wing", tone=1.0)
 
 
 HELM_PLUME = [True]
@@ -263,22 +288,24 @@ HELM_PLUME = [True]
 
 def body_copper(o, way, pack, scarf): trunk(o, "teal"); arms(o, "copper", "teal"); belt(o); chest(o, "copper", keel=False); collar(o, "teal"); shoulders(o, "copper", r=(3.3, 3.7, 2.4), x=6.8)
 def body_bronze(o, way, pack, scarf): trunk(o, "crest"); arms(o, "bronze", "crest"); kilt(o, "crest"); strips(o, "bronze"); belt(o); chest(o, "bronze", keel=False, tone=1.2); collar(o, "crest"); shoulders(o, "bronze", x=7.4)
-def body_iron(o, way, pack, scarf): trunk(o, "under"); arms(o, "iron", "mail"); skirt(o, "iron"); belt(o, buckle="brass"); chest(o, "iron", tone=1.6); shoulders(o, "iron", r=(3.9, 4.2, 2.8), x=7.6)
+def body_iron(o, way, pack, scarf): trunk(o, "under"); arms(o, "iron", "mail"); skirt(o, "iron"); belt(o, buckle="brass"); chest(o, "iron", tone=1.6); collar(o, "mail", 0.0); shoulders(o, "iron", r=(3.9, 4.2, 2.8), x=7.6)
 def body_steel(o, way, pack, scarf): trunk(o, "azure"); arms(o, "steel", "azure"); skirt(o, "steel"); belt(o, buckle="brass"); chest(o, "steel"); collar(o, "azure"); shoulders(o, "steel", r=(4.2, 4.4, 3.0), x=7.7, second=True)
 
 
+E.DRESS.update({m + "hand": E.DRESS[m] for m in ("copper", "bronze", "iron", "steel")})                                              # a gauntlet is laid once more over what it holds (FigureParts.Fist), so its metal goes by a name of its own
 CLOTH = dict(copper="teal", bronze="crest", iron="under", steel="azure"); METALS = ("copper", "bronze", "iron", "steel")
 E.MORE.update({n: f for n, f in list(globals().items()) if n.startswith("helm_")})
 for m_ in METALS: E.MORE.update({"helm_" + m_: globals()["helm_" + m_], "body_" + m_: globals()["body_" + m_], "legs_" + m_: (lambda m: lambda o, way: legs(o, m, CLOTH[m]))(m_)})
 
 
 SEEN_WHOLE = E.explorer
-MASKS = ("helm_iron", "helm_steel")                                                                                                  # what is before their face: nothing of an eye is set past its edge
 
 
 def explorer(way="front", pose=None, head="bare", **k):
-    o, dress = SEEN_WHOLE(way, pose, head=head, **k)
-    if head in MASKS or getattr(E.MORE.get(head), "mask", False): o.turned = False
+    """As explorer.py's; but no eye is set past the edge of what is before a face, and in a closed helmet neither face nor hair is there at all, only the dark and the eyes in it."""
+    CLOAKED[0] = k.get("back") == "ravens"; o, dress = SEEN_WHOLE(way, pose, head=head, **k); f = E.MORE.get(head); CLOAKED[0] = False
+    if getattr(f, "mask", False) or getattr(f, "closed", False): o.turned = False
+    if getattr(f, "closed", False): keep = [n for n, r in enumerate(o.s.rounds) if o.s.parts[int(r[1])] not in ("face", "hair")]; o.s.rounds, o.s.what = [o.s.rounds[n] for n in keep], [o.s.what[n] for n in keep]
     return o, dress
 
 
@@ -301,26 +328,31 @@ def plain(rows, out, k=10, cell=32, high=40, ground=((116, 104, 116), (122, 110,
     Image.fromarray(d).resize((d.shape[1] * k, d.shape[0] * k), 0).save(out); print(out, d.shape)
 
 
-SAID = (("copper", "Copper", "Round cap, breastplate, gauntlets, shoes. Green cloth shows between."), ("bronze", "Bronze", "Cheeks covered, a red brush, strips of metal over the thighs."), ("iron", "Iron", "A bar before the nose, mail round the neck, a skirt of plates."), ("steel", "Steel", "Closed all round: only the eyes are seen. A blue plume."))
+CHOSEN = dict(copper="helm_copper_c", bronze="helm_bronze_c", iron="helm_iron_c", steel="helm_steel_c")                             # the owner, 29 December 2026: "for the armors I generally like c the most"
+SAID = (("copper", "Copper", "A comb over the top, flaps over the ears. Green cloth shows between."), ("bronze", "Bronze", "Two horns, red cloth, strips of metal over the thighs."), ("iron", "Iron", "Horns, a bar before the nose, mail round the neck, a skirt of plates."), ("steel", "Steel", "Closed all round: only the eyes are seen. A wing of steel to each side."))
 ARMS = dict(copper="leaf", bronze="leaf", iron="broad", steel="broad")
-
-
-def cloths():
-    """The grips of the weapons are of the cloth under the armour of their metal."""
-    import metalarms as A
-    A.METALS.update(bronze=A.METALS["bronze"][:32] + "#3a1230 #7c1e38 #b02c3c #f0664c", iron="#2a2a36 #565969 #9b9fae #eceef2 #2c1a26 #5f3c36 #8c5a40 #d9aa72", steel=A.METALS["steel"][:32] + "#1a2250 #3658b0 #5480d8 #b8d6fc")
 
 
 def shown(rows, room, out, k=7, at=(18, 58), wide=182, high=50):
     """Each from before, the side, behind, walking, and striking, on the game's own floor in its own light."""
     import gearsheet as W
     import metalarms as A
-    cloths(); parts = []; light = W.light_of(room)
+    parts = []; light = W.light_of(room)
     for r, (wears, title, says, arm) in enumerate(rows):
         x0, y0 = at[0] + (r * 23) % 60, at[1]; im = room[y0:y0 + high, x0:x0 + wide].astype(np.float32).copy(); l = light[y0:y0 + high, x0:x0 + wide]; weapon = A.arm(*arm)
         for (x, way, pose, held, n) in ((15, "front", "Stand", None, None), (41, "side", dict(step=0.12, beat=0.12), None, None), (67, "back", "Stand", None, None), (93, "west", dict(step=0.6, beat=0.6), None, None), (128, "front", "Blow2", weapon, 2), (160, "side", "Blow4", weapon, 4)): W.put(im, l, W.figure(way, pose, wears, held, n), x, high - 7)
         parts.append((title, says, im))
     W.titled(parts, k).save(out)
+
+
+def into_the_game(chosen):
+    """Adds the metals the game has to the explorer's layers (export_figure.py): each by its metal's name in every layer it has something in. chosen: which helmet of each."""
+    E.FORMS = (*E.FORMS, "helmet"); E.LAYERS["hair"] = tuple("%s %s" % (q, f) for q in E.STYLES for f in E.FORMS)                      # hair as it lies pressed under a helmet
+    if any(getattr(E.MORE[f], "closed", False) for f in chosen.values()): E.LAYERS["face"] += ("hidden",); E.FORMS = (*E.FORMS, "hidden"); E.LAYERS["hair"] = tuple("%s %s" % (q, f) for q in E.STYLES for f in E.FORMS)
+    for m, helm in chosen.items():
+        E.UNDER[m] = ("hidden", "hidden") if getattr(E.MORE[helm], "closed", False) else ("shaded", "helmet")
+        for layer in ("hat", "body", "neck", "legs", "feet"): E.LAYERS[layer] += (m,)
+        E.SETS["head"][helm] = dict(face=E.UNDER[m][0], hair="own " + E.UNDER[m][1], hat=m); E.SETS["body"]["body_" + m] = dict(body=m, neck=m); E.SETS["legs"]["legs_" + m] = dict(feet=m, legs=m); E.SETS["under"]["body_" + m] = dict(body=m, cloak="ravens")
 
 
 def others(room, out, k=7, at=(18, 58), high=46):
@@ -341,5 +373,5 @@ if __name__ == "__main__":
     from PIL import Image
     S.SHELF = L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen"); more = dict(q.split("=") for q in sys.argv[2:]); k = int(more.get("times", 7))
     if "floor" in more and "others" in more: others(np.asarray(Image.open(more["floor"]).convert("RGB")), sys.argv[1], k)
-    elif "floor" in more: shown([(("helm_" + m, "body_" + m, "legs_" + m), title, says, (ARMS[m], m)) for m, title, says in SAID], np.asarray(Image.open(more["floor"]).convert("RGB")), sys.argv[1], k)
+    elif "floor" in more: shown([((CHOSEN[m], "body_" + m, "legs_" + m), title, says, (ARMS[m], m)) for m, title, says in SAID], np.asarray(Image.open(more["floor"]).convert("RGB")), sys.argv[1], k)
     else: WAYS = WAYS[:int(more.get("ways", 6))]; plain([("helm_" + m, "body_" + m, "legs_" + m) for m in more.get("of", ",".join(METALS)).split(",")], sys.argv[1], k)

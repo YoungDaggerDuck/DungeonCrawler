@@ -13,4 +13,4 @@ public readonly record struct Hit(double Harm, double PushX, double PushY, Being
 
 /// <summary>Raised once for every hit that lands. The number that floats up, the sound and the loot of what dies all listen to it.</summary>
 /// <param name="Deep">It went deep, in a back; it put off the blow the target was making ready; it glanced off and did no harm: the client shows each (decision 0196).</param>
-public readonly record struct HitLanded(Being Target, Being? By, double Harm, bool Killed, bool Deep = false, bool PutOff = false, bool Glanced = false);
+public readonly record struct HitLanded(Being Target, Being? By, double Harm, bool Killed, bool Deep = false, bool PutOff = false);

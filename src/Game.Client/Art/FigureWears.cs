@@ -21,11 +21,9 @@ public static class FigureWears
         new(Items.MossLeggings, legs: "leaves", feet: "woolboots"),
         new(Items.Waders, legs: "waders", feet: "waders"),
         new(Items.RavenCloak, cloak: "ravens"),
-        // Of copper and of bronze (decision 0196): the cape that goes with the breastplate hangs where a pack would.
-        new(Items.LampCap, hat: "lampcap"), new(Items.CandleHat, hat: "candlehat", brim: true), new(Items.MoleCap, hat: "molecap"),
-        new(Items.LampJacket, body: "lampjacket"), new(Items.QuiltedJacket, body: "quilted"), new(Items.DiggersApron, body: "digger"), new(Items.CopperBoots, legs: "copperlegs", feet: "copperboots"),
-        new(Items.CrestedHelmet, hat: "crested"), new(Items.OwlHelmet, hat: "owlhelm"), new(Items.WatchHat, hat: "watchhat", brim: true),
-        new(Items.Breastplate, body: "cuirass", neck: "redcape", packs: false), new(Items.FeatherMail, body: "scales", neck: "bluescarf"), new(Items.WatchCoat, body: "greatcoat"), new(Items.BronzeGreaves, legs: "bronzelegs", feet: "bronzeboots"),
+        // Armour of plain metal (decision 0196): the cloth at its neck goes with it, and neither scarf nor pack is worn over it.
+        new(Items.CopperHelmet, hat: "copper"), new(Items.CopperBreastplate, body: "copper", neck: "copper", packs: false), new(Items.CopperLeggings, legs: "copper", feet: "copper"),
+        new(Items.BronzeHelmet, hat: "bronze"), new(Items.BronzeBreastplate, body: "bronze", neck: "bronze", packs: false), new(Items.BronzeLeggings, legs: "bronze", feet: "bronze"),
     ];
 
     // By the item's number, for the scene asks every frame.

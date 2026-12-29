@@ -247,3 +247,9 @@ With pictures: 77 (the small things); the gems of 68; a frame of 72 where the ex
   A whole set of plain metal gives a little more armour and nothing else (asked, not answered); what is special is kept for the unique ones.
 - "For rings it is mostly the stats. I want them to be a tad more useful.. buff magical damage, melee, ranged, mana regen, hp regen, etc.": one number a ring, stronger by the metal of the band (`tools/mockups/jewels.py`, `85-rings-and-what-they-give.png`): ruby melee, emerald ranged, amethyst magic (10, 15, 20, 25 %), topaz hits that count double (8 to 20 %), aquamarine a heart every 20 to 10 s, sapphire Glow 25 to 70 % faster, moonstone 1 to 3 hearts.
   Worked out from the game's own numbers (fourteen creatures, seven weapons): +10 % saves some 5 to 11 % of the blows, +20 % some 14 to 20 %, +25 % some 17 to 23 %. Asked: whether rings get two slots of their own.
+
+## 29 December, 10:58 to 11:20: chosen, and in the game
+
+- "This is great! I think for the armors I generally like c the most." So the third helmet of each metal. Copper and bronze are in the game (`87-copper-and-bronze-armour-in-the-game.mp4`), iron and steel wait for their ores; the older six sets are out of it (they were whole at 1fe186d). Swords: the leaf (A) for copper and bronze, the broad one and the hook are out; he has not said a word of them.
+- "For the rings. I like them, but perspective is weird. Seems like ring I facing away (top further away than bottom - you can see inside - but gem is facing the player?) Let's give these another round! And they should be cut gemstones in the ring - not wild like amethyst": drawn anew, band and stone seen from one spot, every stone cut and held by two claws (`85-rings-and-what-they-give.png`, second round).
+- 11:11: "Can leg piece icons be more front view? Iterate on that": the leggings in the bag are drawn straight from the front (`86-armour-in-the-bag.png`).

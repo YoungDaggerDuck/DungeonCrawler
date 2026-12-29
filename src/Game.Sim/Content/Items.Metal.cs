@@ -1,4 +1,5 @@
-// What is worn and swung of copper and of bronze (milestone 26, decision 0196; Items.cs is the hub, and has their numbers): the miner's set and the guard's, each three pieces, and six kinds of weapon, as they are tried on for the owner to choose.
+// What is worn and swung of copper and of bronze (milestone 26, decision 0196; Items.cs is the hub, and has their numbers): armour of plain metal, which is the baseline of all armour, three pieces to a metal and a little more for all three (WornSets.cs); and six kinds of weapon, each a way to fight.
+// What does something of its own is kept for armour that is found or won.
 
 namespace Game.Content;
 
@@ -6,33 +7,26 @@ public static partial class Items
 {
     static ItemKind[] OfTheMetals() =>
     [
-        new() { Id = LampCap, Name = "lamp-cap", Title = "Lamp cap", Stack = 1, Set = "miner", Wear = Wear.Head, Armour = 3, Light = 3, Worth = 90, Says = "3 armour, and its lamp shines for you" },
-        new() { Id = CandleHat, Name = "candle-hat", Title = "Candle hat", Stack = 1, Set = "miner", Wear = Wear.Head, Armour = 3, Light = 3, Worth = 90, Says = "3 armour, and a candle that never burns down" },
-        new() { Id = MoleCap, Name = "mole-cap", Title = "Mole cap", Stack = 1, Set = "miner", Wear = Wear.Head, Armour = 3, Worth = 90, Says = "3 armour" },
-        new() { Id = LampJacket, Name = "miners-jacket", Title = "Miner's jacket", Stack = 1, Set = "miner", Wear = Wear.Body, Armour = 4, Worth = 120, Says = "4 armour" },
-        new() { Id = QuiltedJacket, Name = "quilted-jacket", Title = "Quilted jacket", Stack = 1, Set = "miner", Wear = Wear.Body, Armour = 4, Worth = 120, Says = "4 armour" },
-        new() { Id = DiggersApron, Name = "diggers-apron", Title = "Digger's apron", Stack = 1, Set = "miner", Wear = Wear.Body, Armour = 4, Worth = 120, Says = "4 armour" },
-        new() { Id = CopperBoots, Name = "copper-boots", Title = "Copper-shod boots", Plural = "Copper-shod boots", Stack = 1, Set = "miner", Wear = Wear.Legs, Armour = 3, Worth = 100, Says = "3 armour" },
-        new() { Id = CrestedHelmet, Name = "crested-helmet", Title = "Crested helmet", Stack = 1, Set = "guard", Wear = Wear.Head, Armour = 5, Worth = 200, Says = "5 armour" },
-        new() { Id = OwlHelmet, Name = "owl-helmet", Title = "Owl helmet", Stack = 1, Set = "guard", Wear = Wear.Head, Armour = 5, Worth = 200, Says = "5 armour" },
-        new() { Id = WatchHat, Name = "watch-hat", Title = "Watchman's hat", Stack = 1, Set = "guard", Wear = Wear.Head, Armour = 5, Worth = 200, Says = "5 armour" },
-        new() { Id = Breastplate, Name = "breastplate", Title = "Breastplate", Stack = 1, Set = "guard", Wear = Wear.Body, Armour = 7, Worth = 280, Says = "7 armour" },
-        new() { Id = FeatherMail, Name = "feather-mail", Title = "Feather mail", Plural = "Feather mail", Stack = 1, Set = "guard", Wear = Wear.Body, Armour = 7, Worth = 280, Says = "7 armour" },
-        new() { Id = WatchCoat, Name = "watch-coat", Title = "Watchman's coat", Stack = 1, Set = "guard", Wear = Wear.Body, Armour = 7, Worth = 280, Says = "7 armour" },
-        new() { Id = BronzeGreaves, Name = "bronze-greaves", Title = "Bronze greaves", Plural = "Bronze greaves", Stack = 1, Set = "guard", Wear = Wear.Legs, Armour = 5, Worth = 220, Says = "5 armour" },
+        .. ArmourOf("copper", "Copper", CopperHelmet, (3, 4, 3), worth: 90), .. ArmourOf("bronze", "Bronze", BronzeHelmet, (5, 7, 5), worth: 200),
         .. ArmsOf("copper", "Copper", bronze: false, worth: 90), .. ArmsOf("bronze", "Bronze", bronze: true, worth: 210),
     ];
 
-    // The eight of one metal, in the order Arm counts them.
+    // The three of one metal: over the head, over the chest and the arms, over the legs and the feet.
+    static ItemKind[] ArmourOf(string metal, string title, ushort first, (int Head, int Body, int Legs) armour, int worth) =>
+    [
+        new() { Id = first, Name = metal + "-helmet", Title = title + " helmet", Stack = 1, Set = metal, Wear = Wear.Head, Armour = armour.Head, Worth = worth, Says = armour.Head + " armour" },
+        new() { Id = (ushort)(first + 1), Name = metal + "-breastplate", Title = title + " breastplate", Stack = 1, Set = metal, Wear = Wear.Body, Armour = armour.Body, Worth = worth * 4 / 3, Says = armour.Body + " armour" },
+        new() { Id = (ushort)(first + 2), Name = metal + "-leggings", Title = title + " leggings", Plural = title + " leggings", Stack = 1, Set = metal, Wear = Wear.Legs, Armour = armour.Legs, Worth = worth, Says = armour.Legs + " armour" },
+    ];
+
+    // The six weapons of one metal, in the order ArmKind has them.
     static ItemKind[] ArmsOf(string metal, string title, bool bronze, int worth) =>
     [
-        new() { Id = Arm(0, bronze), Name = metal + "-sword", Title = title + " sword", Stack = 1, Swing = 0.55, Blow = metal + "-sword", Worth = worth, Says = "Sweeps all before you" },
-        new() { Id = Arm(1, bronze), Name = metal + "-broadsword", Title = title + " broadsword", Stack = 1, Swing = 0.55, Blow = metal + "-sword", Worth = worth, Says = "Sweeps all before you" },
-        new() { Id = Arm(2, bronze), Name = metal + "-hook-sword", Title = title + " hook sword", Stack = 1, Swing = 0.55, Blow = metal + "-sword", Worth = worth, Says = "Sweeps all before you" },
-        new() { Id = Arm(3, bronze), Name = metal + "-dagger", Title = title + " dagger", Stack = 1, Swing = 0.28, Blow = metal + "-dagger", Worth = worth / 2, Says = "Quick, and twice as deep in a back" },
-        new() { Id = Arm(4, bronze), Name = metal + "-spear", Title = title + " spear", Stack = 1, Swing = 0.62, Blow = metal + "-spear", Worth = worth, Says = "Reaches two tiles, and all who stand in line" },
-        new() { Id = Arm(5, bronze), Name = metal + "-hammer", Title = title + " hammer", Stack = 1, Swing = 0.95, Blow = metal + "-hammer", Worth = worth + 20, Says = "Slow. Whoever it meets forgets their attack" },
-        new() { Id = Arm(6, bronze), Name = metal + "-axe", Title = title + " axe", Stack = 1, Swing = 0.6, Fells = bronze ? 700 : 345, Blow = metal + "-axe", Worth = worth, Says = bronze ? "Fells a tree in one stroke" : "Fells a tree in two strokes" },
-        new() { Id = Arm(7, bronze), Name = metal + "-bow", Title = title + " bow", Stack = 1, Swing = 0.34, Shoots = metal + "-arrow", Worth = worth, Says = "Farther and harder than a wooden one" },
+        new() { Id = Arm(ArmKind.Sword, bronze), Name = metal + "-sword", Title = title + " sword", Stack = 1, Swing = 0.55, Blow = metal + "-sword", Worth = worth, Says = "Sweeps all before you" },
+        new() { Id = Arm(ArmKind.Dagger, bronze), Name = metal + "-dagger", Title = title + " dagger", Stack = 1, Swing = 0.28, Blow = metal + "-dagger", Worth = worth / 2, Says = "Quick, and twice as deep in a back" },
+        new() { Id = Arm(ArmKind.Spear, bronze), Name = metal + "-spear", Title = title + " spear", Stack = 1, Swing = 0.62, Blow = metal + "-spear", Worth = worth, Says = "Reaches two tiles, and all who stand in line" },
+        new() { Id = Arm(ArmKind.Hammer, bronze), Name = metal + "-hammer", Title = title + " hammer", Stack = 1, Swing = 0.95, Blow = metal + "-hammer", Worth = worth + 20, Says = "Slow. Whoever it meets forgets their attack" },
+        new() { Id = Arm(ArmKind.Axe, bronze), Name = metal + "-axe", Title = title + " axe", Stack = 1, Swing = 0.6, Fells = bronze ? 700 : 345, Blow = metal + "-axe", Worth = worth, Says = bronze ? "Fells a tree in one stroke" : "Fells a tree in two strokes" },
+        new() { Id = Arm(ArmKind.Bow, bronze), Name = metal + "-bow", Title = title + " bow", Stack = 1, Swing = 0.34, Shoots = metal + "-arrow", Worth = worth, Says = "Farther and harder than a wooden one" },
     ];
 }

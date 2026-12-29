@@ -7,9 +7,9 @@ public static class WornSets
     public static readonly WornSet[] All =
     [
         new("blossom", "The Blossom set", "Every ten seconds a heart comes back, and petals follow your steps", 3, 10, 10, true),
-        // The two of the first metals (decision 0196).
-        new("miner", "The Miner's set", "You dig a quarter faster, and ore comes in larger handfuls", 3) { DigsFaster = 0.25, Ore = 1 },
-        new("guard", "The Guard's set", "The first blow of a fight glances off you", 3) { Glances = true },
+        // Plain metal (decision 0196): a little more armour, and nothing else. What is special is kept for armour that is found or won.
+        new("copper", "Copper from head to foot", "2 more armour", 3) { Armour = 2 },
+        new("bronze", "Bronze from head to foot", "3 more armour", 3) { Armour = 3 },
     ];
 
     /// <summary>The set of this name, or nothing if there is none.</summary>

@@ -3,7 +3,7 @@
 #   python3 -W ignore tools/mockups/jewels.py out.png [times=12]
 #
 # Sixteen pixels a side, each looked at exactly once: x to the right, y up, z toward us, the light from the upper left. A cut stone is a few planes, each one flat tone (as the rocks and crystals of orerocks.py are); a band is a ring of metal
-# marched to and laid in flat steps. In a stone the light goes through: the sides toward it and those right across from it are the lit ones.
+# marched to and laid in flat steps. In a stone the light goes through: low on the side away from it there is a spot where it comes out.
 
 import math
 import os
@@ -92,29 +92,10 @@ def frame(d, up=(0, 1, 0)):
     d = unit(d); u = unit(np.cross(up, d)); return u, np.cross(d, u), d
 
 
-def through(n):
-    """The light in a side of a stone: bright toward the light, and again right across from it, where it comes out."""
-    q = n[0] * SUN[0] + n[1] * SUN[1]; L = math.hypot(n[0], n[1]); c = q / max(L * math.hypot(SUN[0], SUN[1]), 1e-6); return 2.6 + 2.6 * max(c, 0) ** 1.2 + 1.5 * max(-c, 0) ** 1.5 - 1.3 * (1 - abs(c))
-
-
-def cut(outline, d=(-0.10, 0.26, 1.0), table=3.5, slope=0.9, low=1.6, top=5.0):
-    """The sides of a cut stone: `outline` is (angle, how far out) of each side of its girdle, `table` how high its flat top lies; from the one to the other runs a side for each."""
-    u, v, d = frame(d); S = [(d, table, top)]
-    for (a, r) in outline:
-        s = math.cos(a) * u + math.sin(a) * v; S.append((s, r, through(s) - 0.6)); n = unit(s + slope * d); S.append((n, float(n @ (s * r + d * low)), through(n))); n = unit(s - 0.9 * d); S.append((n, float(n @ (s * r)), 1.0))
-    return S
-
-
 def even(k, r, turn=0.0): return [(turn + 2 * P * i / k, r) for i in range(k)]
-def oval(w, h, c=0.80): return [(0, w), (P / 2, h), (P, w), (-P / 2, h)] + [(a, math.hypot(w, h) * c) for a in (P / 4, 3 * P / 4, -P / 4, -3 * P / 4)]
-
-
-def point(to, r, long, sides=4, turn=P / 4, tip=1.4, dim=0.0):
-    """A crystal as it grew, with a point to it."""
-    u, v, d = frame(to, up=(0.1, 0.2, 1)); S = []
-    for i in range(sides):
-        a = turn + 2 * P * i / sides; s = math.cos(a) * u + math.sin(a) * v; S.append((s, r, through(s) - 0.5 - dim)); n = unit(s + d / tip); S.append((n, float(n @ (d * long)), through(n) + 0.9 - dim))
-    S.append((-d, 0.5, 1)); return S
+def cushion(w, h, c): return [(0, w), (P / 2, h), (P, w), (-P / 2, h)] + [(x, math.hypot(w, h) * c) for x in (math.atan2(h, w), P - math.atan2(h, w), -math.atan2(h, w), math.atan2(h, w) - P)]
+def oval(a, b, n=10): return [(x, 1 / math.hypot(math.cos(x) / a, math.sin(x) / b)) for x in [2 * P * (i + 0.5) / n for i in range(n)]]
+def drop(w, h): return [(P / 2 - 0.62, h * 0.74), (P / 2 + 0.62, h * 0.74), (-0.1, w), (P + 0.1, w), (-P / 4 - 0.1, w), (-3 * P / 4 + 0.1, w), (-P / 2, w * 0.98)]
 
 
 def eight(w, h, z, tones):
@@ -124,20 +105,33 @@ def eight(w, h, z, tones):
     return S
 
 
-# ---- the metal ----------------------------------------------------------------------------------------------------------------------------------------------------------
+# ---- a ring -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-AXIS, MIDDLE, OUT = unit(0.12, 0.85, 1.0), np.array((0.0, -2.3, 0.0)), 4.9          # a ring lies there, seen from on high: its outside before, its stone at its far side
-EAST = unit(np.cross((0, 1.0, 0), AXIS)); NORTH = np.cross(AXIS, EAST)
+# It stands, its hole toward us, and is looked at from a little above, stone and band from one and the same spot (the owner, 29 December 2026, of the first ones: "perspective is weird ... top further away than bottom ... but gem is facing the player"): so of its head the outside is seen and of its foot the inside,
+# lit; and of the stone the flat top from above, and under that its sides. The band is drawn a pixel at a time, light from the upper left.
+BAND = ("...554433...", "..55444332..", ".554....332.", "553......332", "54........42", "44........42", "434......541", ".3355665542.", "..23333221..", "...112111...")
+TWISTED = ("...524252...", "..52442432..", ".425....523.", "254......352", "52........25", "25........52", "524......253", ".2536256352.", "..35241532..", "...214131...")
+HIGH = 36 * D          # from how high it is looked at
 
 
-def round_it(q): return np.arctan2(np.tensordot(NORTH, q, 1), np.tensordot(EAST, q, 1))          # 0 to the right, a quarter turn where the stone sits
-
-
-def band(wide=1.5, thick=0.85, shape=None):
-    def f(p):
-        q = p - MIDDLE[:, None, None]; h = np.tensordot(AXIS, q, 1); r = np.sqrt(np.maximum((q * q).sum(0) - h * h, 1e-9)); w, t = (wide, thick) if shape is None else shape(round_it(q))
-        x, y = np.abs(r - OUT) - t + 0.45, np.abs(h) - w + 0.45; return np.minimum(np.maximum(x, y), 0) + np.hypot(np.maximum(x, 0), np.maximum(y, 0)) - 0.45
-    return f
+def ring(gem, metal, outline, rows=BAND, steps=1, step=0.8, table=2.0, slope=0.9, low=0.35, under=0.95, top=4.4, sheen=((-1.2, 2.0),), y=4.7, crown=3.0, much=1.9):
+    """
+    `outline` is (angle, how far out) of each side of the stone, seen on its top; `steps` how many rings of sides lie between its edge and its flat top; `sheen` where light lies across that. The light comes from the left: a side is the lighter the more it looks there (crown, much), and low on the other side,
+    where it comes out again, there is a spot of it. The stone's foot is seen between two claws, which come up from the band and over its edge.
+    """
+    c, q = math.cos(HIGH), math.sin(HIGH); out, back, right = unit(0, c, q), unit(0, q, -c), unit(1, 0, 0); s = Icon(); w = s.stuff(METALS[metal])
+    for r, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".": s.Z[6 + r, 2 + x] = 0.0; s.T[6 + r, 2 + x] = int(ch); s.W[6 + r, 2 + x] = w
+    s.last = 1; S = [(out, table, top)]
+    for (a, r) in outline:
+        e, lit = math.cos(a) * right + math.sin(a) * back, -math.cos(a); S.append((e, r, crown + much * lit - 0.8)); n = unit(e - under * out); S.append((n, float(n @ (e * r)), 1.5 + 0.9 * lit + (2.2 if 0.2 < math.cos(a) < 0.9 and math.sin(a) < 0 else 0.0)))
+        for k in range(steps): n = unit(e + slope * (1 + 0.8 * k) * out); S.append((n, float(n @ (e * (r - k * step) + out * (low + k * (table - low) / steps))), crown + much * lit + 0.5 * k))
+    stone = s.planes(GEMS[gem], np.array((0.0, y, 6.0)), S)
+    for (a, b) in sheen: k = s.X + (s.Y - y) * 0.9; s.T = np.where(stone & (s.S == 1) & (k > a) & (k < b), 6.0, s.T)
+    ends = {r: (np.nonzero(stone[r])[0].min(), np.nonzero(stone[r])[0].max()) for r in range(N) if stone[r].any()}; most = max(b - a for a, b in ends.values()); edge = max(r for r, (a, b) in ends.items() if b - a >= most - 1)
+    for r in range(edge, max(ends) + 1): a, b = ends[r]; s.dot(METALS[metal], a, r, 6 if r == edge else 5); s.dot(METALS[metal], b, r, 3 if r == edge else 2)
+    return s
 
 
 def torus(at, axis, R, t):
@@ -150,35 +144,14 @@ def ball(at, r):
     c, r = np.array(at, F)[:, None, None], np.array(r, F)[:, None, None]; return lambda p: (np.sqrt((((p - c) / r) ** 2).sum(0)) - 1) * float(r.min())
 
 
-def twisted(x, y, z):
-    q = np.stack([x, y, z]) - MIDDLE[:, None, None]; return 1.3 * np.sign(np.sin(7 * round_it(q) + 1.6 * np.tensordot(AXIS, q, 1))) - 0.2
-
-
-def broad(a): return 1.5 + 0.9 * np.exp(-((a - P / 2) / 0.9) ** 2), 0.8 + 0 * a
-def leaves(a): return 1.15 + 0.4 * np.abs(np.sin(3.5 * (a - P / 2))) * (np.abs(a + P / 2) > 0.7), 0.8 + 0 * a
-
-
-def ring(gem, metal, stones, shift=None, **b):
-    s = Icon(); s.march(METALS[metal], band(**b), base=0.9, sun=4.4, shift=shift); s.shades = len(stones) > 1
-    for at, sides in stones: s.planes(GEMS[gem], at, sides)
-    return s
-
-
-def moonstone():
-    """A round stone, not cut: the light lies in it as a new moon does."""
-    s = Icon(); s.march(METALS["tin"], band(wide=1.35, thick=0.8), base=0.9, sun=4.4)
-    moon = lambda x, y, z: np.where(np.hypot(x - 1.5, y - 2.7) > 3.35, 3.4, np.where(np.hypot(x + 1.0, y - 4.3) > 3.5, -0.9, 0.0)); s.march(GEMS["moon"], ball((0.0, 3.5, 3.0), (3.7, 3.7, 4.4)), base=2.6, sun=0.4, z0=9.5, shift=moon); return s
-
-
-AT = (0.0, 3.5, 3.0)
 RINGS = dict(
-    ruby=lambda: ring("ruby", "copper", [(AT, cut(even(6, 3.7, P / 6)))]),
-    topaz=lambda: ring("topaz", "bronze", [(AT, cut(even(4, 3.1, P / 4), table=3.2))], shape=broad),
-    emerald=lambda: ring("emerald", "bronze", [(AT, cut(oval(2.9, 3.6)))], shape=leaves),
-    aqua=lambda: ring("aqua", "tin", [((0.0, 3.2, 3.0), cut([(30 * D, 2.55), (150 * D, 2.55), (-14 * D, 3.1), (194 * D, 3.1), (-52 * D, 3.3), (232 * D, 3.3), (-90 * D, 3.2)], table=3.4))]),
-    sapphire=lambda: ring("sapphire", "steel", [((0.0, 3.4, 3.0), cut(oval(4.3, 2.9, 0.72), table=3.4))], shift=twisted),
-    amethyst=lambda: ring("amethyst", "steel", [((-2.3, 1.6, 2.4), point((-0.46, 1.0, 0.30), 1.45, 4.9)), ((2.3, 1.6, 2.4), point((0.46, 1.0, 0.30), 1.45, 4.5)), ((0.0, 1.2, 3.4), point((0.02, 1.0, 0.36), 1.7, 7.6))], wide=1.35),
-    moon=moonstone)
+    ruby=lambda m="copper": ring("ruby", m, cushion(4.7, 4.0, 0.76)),
+    emerald=lambda m="bronze": ring("emerald", m, cushion(4.8, 3.5, 0.90), steps=2, table=2.2, step=0.9, sheen=((-3.4, -1.4),)),
+    amethyst=lambda m="steel": ring("amethyst", m, even(6, 4.2, P / 6)),
+    topaz=lambda m="bronze": ring("topaz", m, even(8, 4.3, P / 8), table=2.3, sheen=((-1.6, 1.4),)),
+    aqua=lambda m="tin": ring("aqua", m, drop(4.0, 4.8), table=1.9),
+    sapphire=lambda m="steel": ring("sapphire", m, oval(4.9, 3.8), rows=TWISTED),
+    moon=lambda m="tin": ring("moon", m, even(10, 4.2), table=2.6, slope=0.7, top=5.0, crown=3.2, much=2.2))
 
 LODE = ramp("#23263c #30344f #434966 #5b6388 #7a83ac #a2accf #d0d9f0 #f4f8ff")
 CORD = ramp("#2c1a1c #4c2e28 #75492f #9c6a40 #c4925c #e6bc84")
@@ -221,7 +194,7 @@ def page(out, k=11):
         d.text((left + c + 26, y + 30), title, font=f, fill=(244, 236, 220)); d.text((left + c + 26, y + 84), one, font=b, fill=tone); d.text((left + c + 26, y + 126), two, font=t, fill=(178, 170, 188))
     y = top + len(GIVES) * (c + g) + 16; d.text((left, y), "The better the band, the more it gives", font=b, fill=(244, 236, 220)); w = (W - 2 * left - 3 * g) // 4
     for i, (metal, much) in enumerate(BANDS):
-        x = left + i * (w + g); d.rounded_rectangle((x, y + 52, x + w - 1, y + 52 + c - 1), 10, fill=(62, 58, 84)); q = Image.fromarray(ring("ruby", metal, [(AT, cut(even(6, 3.7, P / 6)))]).picture()).resize((N * k, N * k), 0); im.paste(q, (x + (w - N * k) // 2, y + 60), q); d.text((x + w // 2, y + 52 + c + 24), "%s  %s" % (metal.capitalize(), much), font=t, fill=(214, 206, 216), anchor="mm")
+        x = left + i * (w + g); d.rounded_rectangle((x, y + 52, x + w - 1, y + 52 + c - 1), 10, fill=(62, 58, 84)); q = Image.fromarray(RINGS["ruby"](metal).picture()).resize((N * k, N * k), 0); im.paste(q, (x + (w - N * k) // 2, y + 60), q); d.text((x + w // 2, y + 52 + c + 24), "%s  %s" % (metal.capitalize(), much), font=t, fill=(214, 206, 216), anchor="mm")
     im.save(out); print(out, im.size)
 
 

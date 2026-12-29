@@ -1,4 +1,5 @@
-# Gear of the first metals, to be chosen from (milestones 26 and 27; the plan: "Miner's, of copper. Guard's, of bronze. Knight's, of steel"): each three ways, on the explorer, from every side. As all that is worn (decision 0136) each has three stuffs and one thing to look at.
+# Gear with a head of its own: a lamp, a candle, a mole; a crest, an owl, the night watch; a visor, a bear, a tower. It was drawn for the metals, and the owner keeps it for what is unique ("why the animal heads hahah.. it's fucking great for unique armors and boss drops etc. leather armors, etc. but metal should just be the basic
+# baseline", 29 December 2026): plain metal is plate.py. None of it is in the game; into_the_game puts it into the explorer's layers as it was. As all that is worn (decision 0136) each has three stuffs and one thing to look at.
 #
 #   python3 -W ignore tools/mockups/metalgear.py out.png [copper|bronze|steel] [times]
 #
@@ -258,13 +259,16 @@ def steellegs(o, way, of="work"):
 E.MORE.update(lampcap=lampcap, candlehat=candlehat, molecap=molecap, lampjacket=lampjacket, quilted=quilted, digger=digger, copperlegs=copperlegs, crested=crested, owlhelm=owlhelm, watchhat=watchhat, cuirass=cuirass, scales=scales, greatcoat=greatcoat, bronzelegs=bronzelegs, visorhelm=visorhelm, bearhelm=bearhelm, towerhelm=towerhelm, knightplate=knightplate, bearcoat=bearcoat, gatecoat=gatecoat, steellegs=steellegs)
 
 
-# In the game's layers (export_figure.py): the hair lies in a form of its own under all of these, and a face sits as low as under a hat.
-HATS = ("lampcap", "candlehat", "molecap", "crested", "owlhelm", "watchhat"); E.FORMS = (*E.FORMS, "helmet"); E.LAYERS["hair"] = tuple("%s %s" % (q, f) for q in E.STYLES for f in E.FORMS)
-E.LAYERS["hat"] += HATS; E.UNDER.update({h: ("shaded", "helmet") for h in HATS}); E.SETS["head"].update({h: dict(face="shaded", hair="own helmet", hat=h) for h in HATS})
-E.LAYERS["body"] += ("lampjacket", "quilted", "digger", "cuirass", "scales", "greatcoat"); E.LAYERS["neck"] += ("redcape", "bluescarf")
-E.SETS["body"].update({b: dict(body=b, neck="scarf", pack="pack") for b in ("lampjacket", "quilted", "digger", "greatcoat")}); E.SETS["body"].update(cuirass=dict(body="cuirass", neck="redcape"), scales=dict(body="scales", neck="bluescarf", pack="pack"))
-E.LAYERS["legs"] += ("copperlegs", "bronzelegs"); E.LAYERS["feet"] += ("copperboots", "bronzeboots"); E.SETS["legs"].update(copperlegs=dict(feet="copperboots", legs="copperlegs"), bronzelegs=dict(feet="bronzeboots", legs="bronzelegs"))
-E.SETS["under"].update({b: dict(body=b, cloak="ravens") for b in ("lampjacket", "quilted", "digger", "cuirass", "scales", "greatcoat")})
+def into_the_game():
+    """Adds all of these to the explorer's layers (export_figure.py): the hair lies in a form of its own under them, and a face sits as low as under a hat."""
+    global HATS
+    HATS = ("lampcap", "candlehat", "molecap", "crested", "owlhelm", "watchhat"); E.FORMS = (*E.FORMS, "helmet"); E.LAYERS["hair"] = tuple("%s %s" % (q, f) for q in E.STYLES for f in E.FORMS)
+    E.LAYERS["hat"] += HATS; E.UNDER.update({h: ("shaded", "helmet") for h in HATS}); E.SETS["head"].update({h: dict(face="shaded", hair="own helmet", hat=h) for h in HATS})
+    E.LAYERS["body"] += ("lampjacket", "quilted", "digger", "cuirass", "scales", "greatcoat"); E.LAYERS["neck"] += ("redcape", "bluescarf")
+    E.SETS["body"].update({b: dict(body=b, neck="scarf", pack="pack") for b in ("lampjacket", "quilted", "digger", "greatcoat")}); E.SETS["body"].update(cuirass=dict(body="cuirass", neck="redcape"), scales=dict(body="scales", neck="bluescarf", pack="pack"))
+    E.LAYERS["legs"] += ("copperlegs", "bronzelegs"); E.LAYERS["feet"] += ("copperboots", "bronzeboots"); E.SETS["legs"].update(copperlegs=dict(feet="copperboots", legs="copperlegs"), bronzelegs=dict(feet="bronzeboots", legs="bronzelegs"))
+    E.SETS["under"].update({b: dict(body=b, cloak="ravens") for b in ("lampjacket", "quilted", "digger", "cuirass", "scales", "greatcoat")})
+
 
 SETS = dict(copper=(("lampcap", "lampjacket", "copperlegs"), ("candlehat", "quilted", "copperlegs"), ("molecap", "digger", "copperlegs")), bronze=(("crested", "cuirass", "bronzelegs"), ("owlhelm", "scales", "bronzelegs"), ("watchhat", "greatcoat", "bronzelegs")), steel=(("visorhelm", "knightplate", "steellegs"), ("bearhelm", "bearcoat", "steellegs"), ("towerhelm", "gatecoat", "steellegs")))
 WAYS = (("front", {}), ("side", {}), ("west", {}), ("back", {}), ("front", dict(step=0.12, beat=0.12)), ("side", dict(step=0.0)))

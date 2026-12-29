@@ -142,15 +142,13 @@ public sealed partial class Scene
         Temple.Dust.Burst(x, y - 2, 7, 40, 78, 0.55, RockMotes, 2, 5);
     }
 
-    static readonly Rgba[] DeepMotes = [Rgba.Hex("#fff8dc"), Rgba.Hex("#ffe48a"), Rgba.Hex("#ff9a5a")], DazedMotes = [Rgba.Hex("#fffbe6"), Rgba.Hex("#ffe48a"), Rgba.Hex("#bfe8ff")],
-        GlanceMotes = [Rgba.Hex("#ffffff"), Rgba.Hex("#ffe48a"), Rgba.Hex("#f0b860")];
+    static readonly Rgba[] DeepMotes = [Rgba.Hex("#fff8dc"), Rgba.Hex("#ffe48a"), Rgba.Hex("#ff9a5a")], DazedMotes = [Rgba.Hex("#fffbe6"), Rgba.Hex("#ffe48a"), Rgba.Hex("#bfe8ff")];
 
     // What is seen of a blow that did more than others: sparks where a dagger went deep, and stars over whoever a hammer has put off their attack.
     void Struck(HitLanded hit)
     {
         (double x, double y) = (hit.Target.Body.X, hit.Target.Body.Y);
         if (hit.Deep) Temple.Dust.Burst(x, y - 7, 11, 84, 54, 0.32, DeepMotes, 2, 3, shines: true);
-        if (hit.Glanced) Temple.Dust.Burst(x, y - 10, 14, 110, 60, 0.35, GlanceMotes, 2, 6, shines: true);
         if (hit.PutOff) Temple.Dust.Burst(x, y - 16, 9, 34, 92, 0.75, DazedMotes, 2, 5, shines: true);
     }
 }
