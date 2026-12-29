@@ -286,7 +286,9 @@ Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tool
 ### What stands is lit from the side its light is on, and what grows bends
 
 In a cave a thing has a lit side by where the light comes from (`Art/LitSides.cs`) and throws one soft shade away from it
-(`Art/ThrownShade.cs`), both kept by kind and by way. What grows has a `Pliant`: how far each row of its picture goes aside
+(`Art/ThrownShade.cs`), both kept by kind and by way. Under the open sky a tree's shade is no picture of its own: it is
+less light in the ground's picture, a plain round a kind (`ObjectArt.CrownShade`, `TerrainPainter.Trees.cs`, decision 0194), so
+neighbours' run together and it lies the same on grass and on a path. What grows has a `Pliant`: how far each row of its picture goes aside
 when its top does. The wind (`Rendering/Breeze.cs`) is by the place and the clock; whoever walks through a plant pushes it, and
 it is a spring until it is still (`Life/Rustling.cs`). A new plant is a line in `ObjectArt.Pliant.cs` and never a second picture;
 its foot is the bottom row of its tile of itself (`ObjectArt.Foot.cs`).
