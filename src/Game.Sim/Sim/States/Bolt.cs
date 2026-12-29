@@ -41,7 +41,7 @@ public static class Bolt
         }
 
         mob.Wander.For -= dt;
-        if (mob.Wander.For <= 0 && (mob.Wander.X != 0 || mob.Wander.Y != 0)) (mob.Wander, mob.Rest, mob.Struck) = ((0, 0, 0), Breath + BreathMore * Math.Min(mob.Struck, TiresUntil) + s.Random.Between(0.0, 0.2), mob.Struck + 1);
+        if (mob.Wander.For <= 0 && (mob.Wander.X != 0 || mob.Wander.Y != 0)) (mob.Wander, mob.Rest, mob.Struck) = ((0, 0, 0), Breath + BreathMore * Math.Min(mob.Struck, TiresUntil) + s.Random.Between(0.0, 0.2), Math.Min(9, mob.Struck + 1));
         if (mob.Wander is { X: 0, Y: 0 } && mob.Rest <= 0)
         {
             mob.Wander = Way(mob, s, ax / Math.Max(1e-6, far), ay / Math.Max(1e-6, far), kind.FleeFor);

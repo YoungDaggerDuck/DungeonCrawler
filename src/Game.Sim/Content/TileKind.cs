@@ -140,6 +140,9 @@ public sealed record TileKind
     /// <summary>For ground whose state says how green it is, from 0 to Tiles.MostGreens, which generation tells by how near the moss it lies (decision 0175): silver grass.</summary>
     public bool Greens { get; init; }
 
+    /// <summary>For an object that is used where it stands, with E or with a click on it (decision 0213): from how far off, in art pixels, from the middle of its foot. What comes of it is Game.Sim's Sites. 0 for what is not.</summary>
+    public double Handy { get; init; }
+
     /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
     public bool Fire { get; init; }
 

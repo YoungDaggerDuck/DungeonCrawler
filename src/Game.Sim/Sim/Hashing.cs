@@ -29,6 +29,7 @@ public static class Hashing
         h = Mix(h, mob.Strike.X);
         h = Mix(h, mob.Strike.Y);
         h = Mix(h, (ulong)(uint)mob.FarFor);
+        if (mob.Lived > 0) h = Mix(h, mob.Lived);
         if (mob.Held > 0) h = Mix(h, mob.Held);
         if (mob.Kind.Manner.Thinks)
         {

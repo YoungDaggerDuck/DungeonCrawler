@@ -226,6 +226,8 @@ public static class Biomes
         InRock("slate-hollows", "Slate Hollows", 4, 60, ["slate-ground"], ("slate-wall", 1), ("slate-shell-wall", 1), ("slate-opal-wall", 1), ("slate-ground", 1)),
         InRock("deeprock-hollows", "Deeprock Hollows", 4, 60, ["deeprock-ground"], ("deeprock-wall", 1), ("deeprock-ground", 1)),
         InRock("stone-forest", "Stone Forest", 5, 5, ["slate-ground"], ("opal-tree", 3), ("stone-trunk", 2), ("stone-length", 1)),
+        InRock("mother-lode", "The Mother Lode", 5, 9, ["slate-ground"], ("iron-lump-slate-small", 1), ("iron-lump-slate-middling", 1), ("iron-lump-slate-great", 2)),
+        InRock("blind-lake", "The Blind Lake", 6, 20, ["slate-ground"], ("blind-water", 1)),
         InRock("stone-garden", "Stone Garden", 5, 7, ["deeprock-ground"], [.. Hues.Names.Select(hue => ("stone-flower-" + hue, 1))]),
         InRock("white-marble", "White Marble", 6, 14, ["sky-white-marble", "white-marble-ground"], ("sky-white-marble", 1), ("white-marble-ground", 1)),
         InRock("rose-marble", "Rose Marble", 6, 14, ["sky-rose-marble", "rose-marble-ground"], ("sky-rose-marble", 1), ("rose-marble-ground", 1)),

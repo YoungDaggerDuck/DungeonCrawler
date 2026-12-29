@@ -289,7 +289,7 @@ public sealed class Plot
         for (int j = -1; j <= 1; j++)
             for (int i = -1; i <= 1; i++)
                 foreach (Laid other in plan.Landmarks.In(px + i, py + j))
-                    if (!great.Contains(other)) great.Add(other);
+                    if (!other.Small && !great.Contains(other)) great.Add(other);
         return great;
     }
 
@@ -374,10 +374,12 @@ public sealed class Plot
         foreach (Door door in laid.Doors)
             if (!Clearing.Fit(door, (x, y) => great == null || !offMasses ? Land(plan, x, y) : Ground(plan, x, y))) return false;
         foreach (Laid other in placed)
-            if (x1 >= other.X - apart && laid.X < other.X + other.Width + apart &&
-                y1 >= other.Y - apart && laid.Y < other.Y + other.Height + apart) return false;
+        {
+            int off = laid.Small || other.Small ? Math.Min(apart, StructuresApart) : apart;
+            if (x1 >= other.X - off && laid.X < other.X + other.Width + off && y1 >= other.Y - off && laid.Y < other.Y + other.Height + off) return false;
+        }
         if (great != null)
-            foreach (Laid other in great)
+            foreach (Laid other in laid.Small ? [] : great)
                 if (x1 >= other.X - Landmarks.Apart && laid.X < other.X + other.Width + Landmarks.Apart &&
                     y1 >= other.Y - Landmarks.Apart && laid.Y < other.Y + other.Height + Landmarks.Apart) return false;
         // And it keeps off a key place's way out, as far as its edge can wander, and a tile more.

@@ -1,0 +1,62 @@
+// What the sites have under way, in a save (decision 0213): `sites` in world.json, left out while it is nothing.
+
+using System.Text.Json;
+using Engine.Platform;
+using Game.Sim;
+
+namespace Game.Saves;
+
+static class SitesJson
+{
+    public static void Write(Utf8JsonWriter w, Sites sites)
+    {
+        SitesKept kept = sites.Keep();
+        if (kept.IsNone) return;
+        w.WriteStartObject("sites");
+        if (kept.Stirred > 0) ThingsJson.Number(w, "stirred", kept.Stirred);
+        if (kept.Bath is { } bath)
+        {
+            w.WriteStartObject("bath");
+            double[] numbers = [bath.X, bath.Y, bath.FromX, bath.FromY, bath.For, bath.OutFor];
+            for (int k = 0; k < numbers.Length; k++) ThingsJson.Number(w, bathNumbers[k], numbers[k]);
+            w.WriteEndObject();
+        }
+        if (kept.Fuses.Count > 0)
+        {
+            w.WriteStartArray("fuses");
+            foreach ((int x, int y, long at) in kept.Fuses)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", x);
+                w.WriteNumber("y", y);
+                w.WriteNumber("at", at);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
+        w.WriteEndObject();
+    }
+
+    static readonly string[] bathNumbers = ["x", "y", "fromX", "fromY", "for", "outFor"];
+
+    public static SitesKept Read(JsonFields f)
+    {
+        f.OnlyKnown("stirred", "bath", "fuses");
+        SiteBath? bath = null;
+        if (f.Has("bath"))
+        {
+            JsonFields b = f.Object("bath");
+            b.OnlyKnown(bathNumbers);
+            double N(int k) => b.Number(bathNumbers[k], 0);
+            bath = new SiteBath(N(0), N(1), N(2), N(3), Math.Max(0, N(4)), N(5));
+        }
+        var fuses = new List<(int, int, long)>();
+        if (f.Has("fuses"))
+            foreach (JsonFields g in f.List("fuses"))
+            {
+                g.OnlyKnown("x", "y", "at");
+                fuses.Add((g.Whole("x", 0), g.Whole("y", 0), g.Long("at", 0)));
+            }
+        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0);
+    }
+}

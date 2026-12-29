@@ -26,6 +26,17 @@ public sealed class Laid
     // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
     readonly bool[] outside;
 
+    /// <summary>True for one with crystals in it that lies in no mass of harder rock: which colour they are its middle says.</summary>
+    public bool Crystal { get; private set; }
+
+    int hue = -1;
+
+    /// <summary>Which of the four colours that is (Hues.cs).</summary>
+    public int HueOf(Plan plan) => hue >= 0 ? hue : hue = Masses.HueAt(plan, Middle.X, Middle.Y);
+
+    /// <summary>True for a small place, which nothing keeps far off (StructureKind.Small).</summary>
+    public bool Small { get; }
+
     /// <summary>Its kind, by its place in the table of structures.</summary>
     public int Kind { get; }
 
@@ -59,6 +70,10 @@ public sealed class Laid
     /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome; its bays placed with a salt (the seed's); and for one on a border, the map, which says how near it lies to either land, tile by tile.</summary>
     public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome, int salt = 0)
     {
+        Small = rule.Kind.Small;
+        foreach (StructureLetter letter in rule.Kind.Legend)
+            if (letter.CutOff) cut.Add(letter.Letter);
+        Crystal = rule.InMass < 0 && rule.Kind.Legend.Any(static l => l.Object.StartsWith("crystal-", StringComparison.Ordinal));
         Kind = rule.Index;
         Biome = biomeIndex;
         (X, Y, Width, Height) = (x, y, letters[0].Length, letters.Count);
@@ -274,6 +289,11 @@ public sealed class Laid
     public bool Shuts(int x, int y) => Covers(x, y) && !outside[(y - Y) * Width + (x - X)];
 
     /// <summary>What it lays at a tile of the world: its three layers, or nothing outside it and where it says '?'.</summary>
+    /// <summary>True for a tile that its letter says nobody walks to from the door: an island.</summary>
+    public bool CutOff(int x, int y) => Covers(x, y) && cut.Contains(Rows[y - Y][x - X]);
+
+    readonly HashSet<char> cut = [];
+
     public (ushort Ground, ushort Wall, ushort Object)? At(int x, int y)
     {
         if (!Covers(x, y)) return null;

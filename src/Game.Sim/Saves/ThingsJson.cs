@@ -79,8 +79,9 @@ public static class ThingsJson
             Number(w, "x", mob.Hop.X);
             Number(w, "y", mob.Hop.Y);
             w.WriteEndObject();
-            w.WriteNumber("grip", mob.Grip);
         }
+        if (mob.Kind.Hops != null || mob.Grip != 0) w.WriteNumber("grip", mob.Grip);
+        if (mob.Lived > 0) Number(w, "lived", mob.Lived);
         w.WriteEndObject();
     }
 
@@ -90,7 +91,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "mind", "hop", "grip");
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "mind", "hop", "grip", "lived");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -132,6 +133,7 @@ public static class ThingsJson
             hop.OnlyKnown("for", "x", "y");
             mob.Hop = (hop.Number("for", -1), hop.Number("x", 0), hop.Number("y", 0));
         }
+        if (f.Has("lived")) mob.Lived = Math.Max(0, f.Number("lived", 0));
         if (f.Has("grip")) mob.Grip = Math.Max(0, f.Whole("grip", 0));
         return mob;
     }

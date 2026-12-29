@@ -108,6 +108,7 @@ public sealed class Digging
             s.Sounds.At(TileSounds.Of(kind).Dig, cx, cy);
             return Sim.Strike.Nothing;
         }
+        if (Sites.Rings(kind.Id)) s.Sites.Ring(kind.Id, x, y);
         if (kind.Id == Tiles.BuriedCross) return s.Shore.DigsAt(x, y) ? Sim.Strike.Broke : Sim.Strike.Hurt;
         // Hands do nothing to a floor, and it does not ring: a house is lived in.
         if (layer == TileLayer.Floor && harm <= kind.Threshold) return Sim.Strike.Nothing;

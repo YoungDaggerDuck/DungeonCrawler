@@ -115,6 +115,9 @@ public sealed class Mob : Being
     /// <summary>Seconds it is held where it stands yet (decision 0124): it cannot walk or hop, though it may still strike what is beside it.</summary>
     public double Held { get; internal set; }
 
+    /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>
+    public double Lived { get; internal set; }
+
     /// <summary>
     /// True while what it shoots is out (decision 0114): it sees nothing, stands, and is hurt twice as much. Worked out from the
     /// shots each tick.

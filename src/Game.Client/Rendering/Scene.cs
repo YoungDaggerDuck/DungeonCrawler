@@ -89,6 +89,11 @@ public sealed partial class Scene(ArtLibrary art)
                 AddSlime(mob, session, between);
                 continue;
             }
+            if (mob.Kind.Id == Creatures.Bees)
+            {
+                AddSwarm(mob, between);
+                continue;
+            }
             if (mob.Kind.Bolts.Length > 0)
             {
                 AddLegged(mob, session, between);
@@ -162,6 +167,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddBowls(session, session.Clock);
         AddFinds(session, between, showPlayer);
         AddChests(session, between);
+        AddSites(session, between);
         AddTosses(session, between);
         AddPacks(session, between);
 

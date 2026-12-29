@@ -80,6 +80,9 @@ public sealed record SavedWorld
     /// <summary>What the player's trinkets have under way (decision 0211).</summary>
     public TrinketsKept Trinkets { get; init; } = TrinketsKept.None;
 
+    /// <summary>What the sites have under way (decision 0213).</summary>
+    public SitesKept Sites { get; init; } = SitesKept.None;
+
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
 

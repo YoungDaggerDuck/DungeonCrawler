@@ -32,4 +32,7 @@ public enum WildThing
 
     /// <summary>A chest with legs that is up and running, to be taken hold of (Bolt.cs, decision 0212), by the creature's number.</summary>
     Legs,
+
+    /// <summary>Something that stands at a site, or warm water there (Sites.cs, decision 0213): its tile, in one number.</summary>
+    Site,
 }

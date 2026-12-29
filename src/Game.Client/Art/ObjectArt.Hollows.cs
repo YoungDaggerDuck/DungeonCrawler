@@ -19,7 +19,7 @@ public static partial class ObjectArt
     static bool OfHollows(ushort kind) => kind is >= Tiles.Dripstone and < Tiles.StoneFlowerFirst + Hues.Count && kind is not (Tiles.ShellWall or Tiles.OpalShellWall or Tiles.StonewoodFloor or Tiles.StonewoodWall);
 
     /// <summary>True for a wall that something stands out of, before its front: crystals.</summary>
-    public static bool OnWall(ushort wall) => Tiles.OfHues(wall, Tiles.CrystalWallFirst);
+    public static bool OnWall(ushort wall) => Tiles.OfHues(wall, Tiles.CrystalWallFirst) || Tiles.OfHues(wall, Tiles.GeodeWallFirst);
 
     // The pictures of a kind; those of one of four colours by its colour. (Read when first asked for: tables kept in files of their own are made in no set order.)
     static Drawing[] HollowDrawings(ushort kind) => kind switch

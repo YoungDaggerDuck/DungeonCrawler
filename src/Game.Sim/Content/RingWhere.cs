@@ -15,4 +15,7 @@ public enum RingWhere
     Outcrop,
     DryOutcrop,
     Island,
+
+    /// <summary>In the heart of what it lies on, as far from anything else as may be (decision 0213): the one thing one has come for.</summary>
+    Heart,
 }

@@ -54,6 +54,14 @@ public sealed record StructureKind
     /// <summary>The state of its ground, tile by tile (decision 0137): rows as many and as long as Rows, '.' for 0, a digit, and past nine a letter from 'a'. None for most.</summary>
     public string[] GroundStates { get; init; } = [];
 
+    /// <summary>
+    /// True for a small place (decision 0213): there are a set number of them near home, as of the great ones, but nothing has to keep off them by more than off any other structure, and they keep no further off anything.
+    /// </summary>
+    public bool Small { get; init; }
+
+    /// <summary>For a hollow in harder rock: what most of the rock along its walls is, by a wall's name (decision 0213): iron, all round a mother lode. "" for the layer's own.</summary>
+    public string Lined { get; init; } = "";
+
     /// <summary>For one that has rock of its own round it (decision 0185): what that is, and how far it goes. Null for one that lies in the land's.</summary>
     public Girdle? Girdle { get; init; }
 

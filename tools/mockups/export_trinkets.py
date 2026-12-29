@@ -21,7 +21,8 @@ def trimmed(s):
     rgb[low] = rgb[low] * (LEAST / np.maximum(light[low], 1.0))[:, None]; o.rgb[:] = np.clip(np.round(rgb), 0, 255).astype(int); return o
 
 
-text = ["// Written by tools/mockups/export_trinkets.py from trinkets.py. Never edited by hand: change that and run it again. ItemArt.Found.cs says what each is.", "", "namespace Game.Art;", "", "static class TrinketDrawings", "{"]
-text += many("Held", [trimmed(f()) for _, _, f in K.GAME], "In the order of Content's Items.Found.cs.")
-while text[-1] == "": text.pop()
-open(os.path.join(ROOT, "src", "Game.Client", "Art", "TrinketDrawings.g.cs"), "w", newline="\n").write("\n".join(text + ["}"]) + "\n"); print(len(K.GAME), "of them")
+if __name__ == "__main__":
+    text = ["// Written by tools/mockups/export_trinkets.py from trinkets.py. Never edited by hand: change that and run it again. ItemArt.Found.cs says what each is.", "", "namespace Game.Art;", "", "static class TrinketDrawings", "{"]
+    text += many("Held", [trimmed(f()) for _, _, f in K.GAME], "In the order of Content's Items.Found.cs.")
+    while text[-1] == "": text.pop()
+    open(os.path.join(ROOT, "src", "Game.Client", "Art", "TrinketDrawings.g.cs"), "w", newline="\n").write("\n".join(text + ["}"]) + "\n"); print(len(K.GAME), "of them")

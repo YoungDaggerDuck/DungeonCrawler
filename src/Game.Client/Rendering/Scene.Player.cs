@@ -107,7 +107,7 @@ public sealed partial class Scene
             return;
         }
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
-        bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
+        bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 } || session.Sites.Bathes;
         bool seated = session.Tavern.State is { You.Seat: >= 0 };
         if ((rests || seated) && player.Walking) step = (int)(session.Clock * 11) & 7;
         // Going the other way than they look, as one does who backs off and shoots: their steps go backwards.
@@ -255,9 +255,9 @@ public sealed partial class Scene
     bool AddResting(GameSession session, FigureLook look, FigurePose legs)
     {
         Player player = session.Player;
-        GroveState st = session.Blushgrove.State!;
+        GroveState? st = session.Blushgrove.Holds ? session.Blushgrove.State : null;
         double y = PlayerY + player.Body.HalfH, clock = session.Clock;
-        bool wet = session.World.GetTile(TileLayer.Ground, Num.FloorToInt(PlayerX / World.TS), Num.FloorToInt(y / World.TS)) == Tiles.GroveSpring;
+        bool wet = session.World.GetTile(TileLayer.Ground, Num.FloorToInt(PlayerX / World.TS), Num.FloorToInt(y / World.TS)) is Tiles.GroveSpring or Tiles.HotSpring;
         if (player.Walking)
         {
             if (!wet) return false;
@@ -267,7 +267,7 @@ public sealed partial class Scene
             Movers.Add(new Mover { Picture = art.Wading(wades.Colour, wades.OriginY, deep), OriginX = wades.OriginX, OriginY = wades.OriginY - deep, X = PlayerX, Y = y, Order = WorldRenderer.PlayerOrder });
             return true;
         }
-        if (st.Sits == 1)
+        if (st == null || st.Sits == 1)
         {
             const int deep = 9;
             Picture bathes = art.Figure(FigureLook.Bathing, Heading.South, FigurePose.Shut);

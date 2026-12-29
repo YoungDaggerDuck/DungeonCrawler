@@ -5,6 +5,8 @@
 // walks along it. A world is begun where it is, unnamed: the first frame settles on the biome felt there. A place
 // where nothing is felt and no map says (a world made by hand) is named nothing. It keeps no list and makes nothing a
 // frame: a title is the table's own string. The song played follows the same biome, settled the same way (Biome).
+// A site (decision 0213) is no biome and has no song: its name shows once, as the map takes it in, and while the player is
+// in it the rock or the land it is made of is not named over it.
 
 using Engine;
 using Game.Sim;
@@ -18,7 +20,7 @@ public sealed class PlaceName
     public const double Hold = 1, Shows = 3, Fades = 0.5;
 
     bool settled;
-    int named, coming = -2;
+    int named, coming = -2, places;
     double held, left;
 
     /// <summary>The name showing, or fading: the felt biome's title.</summary>
@@ -44,9 +46,12 @@ public sealed class PlaceName
         int felt = session.Felt.At(Num.FloorToInt(player.Body.X / World.TS), Num.FloorToInt(player.Body.Y / World.TS));
         if (!settled)
         {
-            (settled, named) = (true, felt);
+            (settled, named, places) = (true, felt, session.Chart.Places.Count);
             return;
         }
+        bool inSite = session.Generation.Plan is { } plan && session.Chart.Inside is >= 0 and var kind && plan.Structures.All[kind].Kind.Small;
+        if (session.Chart.Places.Count > places && inSite) (Text, left) = (session.Generation.Plan!.Structures.All[session.Chart.Inside].Kind.Title, Shows + Fades);
+        places = session.Chart.Places.Count;
         if (felt == named)
         {
             (coming, held) = (-2, 0);
@@ -56,7 +61,7 @@ public sealed class PlaceName
         held += seconds;
         if (held < Hold) return;
         (named, coming, held) = (felt, -2, 0);
-        if (felt < 0) return;
+        if (felt < 0 || inSite) return;
         Text = session.Rules.Biomes[felt].Kind.Title;
         left = Shows + Fades;
     }

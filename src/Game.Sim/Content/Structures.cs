@@ -398,6 +398,8 @@ public static partial class Structures
         SilverMeadow(),
         Lagoon(),
         .. Hollows(),
+        .. WildSites(),
+        .. SiteHollows(),
     ];
 
     /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>

@@ -40,6 +40,9 @@ public static partial class Items
     /// <summary>What opens a strongbox (decision 0212).</summary>
     public static ushort RavenKey => (ushort)(FirstTrinket + TrinketKinds + 2);
 
+    /// <summary>What comes from the sites (decision 0213), in the order it is drawn in (tools/mockups/sites.py, HELD): honey out of a hive.</summary>
+    public static ushort Honey => (ushort)(RavenKey + 1);
+
     /// <summary>True for one of them.</summary>
     public static bool IsTrinket(ushort item) => item >= FirstTrinket && item < FirstTrinket + TrinketKinds;
 
@@ -69,11 +72,12 @@ public static partial class Items
         Worn(ThornCollar, "thorn-collar", "Thorn collar", "Whoever hits you up close takes 15 damage", worth: 400) with { Trick = Trick.Thorns },
         Worn(SlimeButton, "slime-button", "Slime button", "Your arrows and bullets bounce off walls once", worth: 400) with { Trick = Trick.Bounces },
         Worn(GreyFeather, "grey-feather", "Grey feather", "Once a day, a hit that would kill you leaves you with 2 hearts", worth: 400) with { Trick = Trick.Feather },
-        // It is worn on the face, where a helmet would be: whoever goes among them has less on.
-        new() { Id = RavenMask, Name = "raven-mask", Title = "Raven mask", Stack = 1, Wear = Wear.Trinket, Trick = Trick.Masks, Worth = 400, Says = "The raven thieves take you for one of theirs, until you hit or rob them. 3 armour" },
+        new() { Id = RavenMask, Name = "raven-mask", Title = "Raven mask", Stack = 1, Wear = Wear.Trinket, Trick = Trick.Masks, Worth = 400, Says = "The raven thieves take you for one of theirs, until you hit or rob them" },
         new() { Id = HomewardBell, Name = "homeward-bell", Title = "Homeward bell", Stack = 1, Swing = 0.8, Trick = Trick.Homeward, Worth = 500, Says = "Ring it, stand still for 3 seconds, and you are home in your bed" },
         new() { Id = FireflyJar, Name = "firefly-jar", Title = "Firefly jar", Stack = 9, Swing = 0.6, Trick = Trick.Leads, Worth = 80, Says = "Open it: the firefly leads you to the nearest chest you have not opened. Once" },
         new() { Id = RavenKey, Name = "raven-key", Title = "Raven key", Stack = 9, Worth = 40, Says = "Opens a strongbox, once" },
+        // And what the sites give (decision 0213).
+        new() { Id = Honey, Name = "honey", Title = "Honeycomb", Stack = 20, Swing = 0.6, Drinks = 40, Feeds = 60, Worth = 24, Says = "Four hearts, and more by themselves for a minute" },
     ];
 
     static ItemKind Worn(ushort id, string name, string title, string says, string plural = "", int worth = 250) =>

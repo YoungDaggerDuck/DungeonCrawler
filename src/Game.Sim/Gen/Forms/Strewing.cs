@@ -92,8 +92,8 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
 
     void Lay(RingStrewn strewn, Mulberry32 random)
     {
-        // A line is strewn on a band's bare tiles, or on the bare water of the place's pool, which lies in a band.
-        RingPool? pool = rule.Pool is { } p && p.Letter == strewn.On ? p : null;
+        // A line is strewn on a band's bare tiles, or on the bare water of the place's pool, or on a patch of another ground, which lie in a band.
+        RingPool? pool = rule.Pool is { } p && p.Letter == strewn.On ? p : Array.Find(rule.Patches, q => q.Letter == strewn.On);
         int on = Array.FindIndex(bands, b => b.Letter == (pool?.On ?? strewn.On));
         char ground = pool?.Letter ?? bands[on].Letter;
         string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
@@ -133,6 +133,24 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
             if (eligible[at]) tiles.Add(at);
         }
         Visited += inside.Length;
+        // In the heart of its ground: those tiles alone that lie furthest from the edge of it, and from what stands on it.
+        if (strewn.Where == RingWhere.Heart && tiles.Count > 0)
+        {
+            int Deep(int at)
+            {
+                for (int far = 1; ; far++)
+                    for (int j = -far; j <= far; j++)
+                        for (int i = -far; i <= far; i++)
+                        {
+                            if (Math.Max(Math.Abs(i), Math.Abs(j)) != far || i * i + j * j > far * far + far) continue;
+                            int x = at % width + i, y = at / width + j;
+                            if (x < 0 || y < 0 || x >= width || y >= height || letters[y * width + x] != ground) return far;
+                        }
+            }
+            int most = tiles.Max(Deep) - (stampWide * stampHigh > 1 ? 1 : 0); // (a thing of several tiles needs that many of them)
+            foreach (int at in tiles) eligible[at] = Deep(at) >= most;
+            tiles.RemoveAll(at => !eligible[at]);
+        }
 
         // A tile of a landing: the first row has ground feet stand on to its north; the rows after it have water, or the landing, on every side.
         bool Out(int tile, int first, int row)

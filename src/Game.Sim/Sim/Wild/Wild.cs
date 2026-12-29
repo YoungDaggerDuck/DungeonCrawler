@@ -53,12 +53,13 @@ public sealed class Wild(GameSession session)
         s.Chests.Offers(ref look);
         s.Rest.Offers(ref look);
         s.Packs.Offers(ref look);
+        s.Sites.Offers(ref look);
         s.Errands.Offers(ref look);
         if (s.Errands.Waiting is { } w) look.Offer(WildThing.Folk, (int)w.Who, w.X, w.Y, 18, 34, 30);
     }
 
     // Whether the player can use anything at all: not from inside a slime, over a talk, with a line out or while something is being given to them.
-    bool Can => s.Player.Alive && s.Player.SwallowedBy == 0 && s.Giving.Now == null && s.Angling.State == null && !s.Tavern.Holds && !s.Rest.Holds;
+    bool Can => s.Player.Alive && s.Player.SwallowedBy == 0 && s.Giving.Now == null && s.Angling.State == null && !s.Tavern.Holds && !s.Rest.Holds && !s.Sites.Holds;
 
     /// <summary>One tick: what is nearest, and E on it.</summary>
     public void Step(in PlayerInput input)
@@ -98,6 +99,7 @@ public sealed class Wild(GameSession session)
             WildThing.Bed => s.Rest.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             WildThing.Pack => s.Packs.Use(use.Index),
             WildThing.Legs => s.Chests.Catches(use.Index),
+            WildThing.Site => s.Sites.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             _ => false,
         };
     }

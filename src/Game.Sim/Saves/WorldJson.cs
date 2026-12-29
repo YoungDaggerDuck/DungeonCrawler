@@ -89,6 +89,7 @@ public static class WorldJson
             ChestsJson.Write(w, s.Chests);
             RestJson.Write(w, s.Rest, s.Packs);
             TrinketsJson.Write(w, s.Trinkets);
+            SitesJson.Write(w, s.Sites);
             // The places on the player's map and their own marks (decision 0155); the tiles are in map.bin.
             ChartJson.Write(w, s.Chart);
             // The openings' stirs of fresh luck: not what decides what comes next (the random state is), but what
@@ -126,7 +127,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "sites", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -178,6 +179,7 @@ public static class WorldJson
             Chests = f.Has("chests") ? ChestsJson.Read(f.Object("chests")) : ChestsKept.None,
             Rest = f.Has("rest") ? RestJson.Read(f.Object("rest")) : RestKept.None, Packs = f.Has("packs") ? RestJson.ReadPacks(f) : [],
             Trinkets = f.Has("trinkets") ? TrinketsJson.Read(f.Object("trinkets")) : TrinketsKept.None,
+            Sites = f.Has("sites") ? SitesJson.Read(f.Object("sites")) : SitesKept.None,
             Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Tavern = f.Has("tavern") ? TavernJson.Read(f.Object("tavern")) : null, Dare = f.Has("dare") ? DareJson.Read(f.Object("dare")) : null, Friend = f.Has("friend") ? FriendJson.Read(f.Object("friend")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,
         };
     }

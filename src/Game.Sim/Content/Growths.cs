@@ -10,6 +10,10 @@ public static class Growths
     [
         // What a place gives back (decision 0066): roots cut grow back from their stump, and stones are found again
         // where stones were taken.
+        // At the sites (decision 0213): a day until the great glowcap has dust again, and a hive honey; half a minute until a fire poppy is ripe.
+        new() { Tile = "great-glowcap-dark", Becomes = "great-glowcap", After = 20 * 60, Within = 22 * 60 },
+        new() { Tile = "hive-empty", Becomes = "hive", After = 20 * 60, Within = 26 * 60 },
+        new() { Tile = "fire-poppy-shut", Becomes = "fire-poppy", After = 28, Within = 55 },
         new() { Tile = "root-stump", Becomes = "roots", After = 6 * 60, Within = 12 * 60 },
         new() { Tile = "stone-chips", Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },
         // The plant (decision 0067): moss planted on soft ground is a sprout, then a clump, then a glowcap, which is ripe.

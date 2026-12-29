@@ -43,6 +43,10 @@ public static partial class TerrainLooks
         [Tiles.SilverGrass] = SilverGrass(),
         [Tiles.BlackSand] = BlackSand(),
         [Tiles.LagoonWater] = LagoonWater(),
+        // And at the sites (TerrainLooks.Sites.cs).
+        [Tiles.HotSpring] = LagoonWater() is var warm && warm.Water is { } deep ? warm with { Water = deep with { Living = deep.Living! with { Bottom = Tiles.HotSand } } } : warm,
+        [Tiles.HotSand] = BlackSand(PlainPatch.None),
+        [Tiles.BlindWater] = BlindWater(),
         // Natural places (decisions 0071 and 0072). Their first looks, held to the rules; the art lab's round makes them
         // good, and the owner judges them. A ground open to the sky has the look of the ground it is the open-air kind
         // of (SkyOf below): one material, so no line is drawn between them and their grain runs on across.

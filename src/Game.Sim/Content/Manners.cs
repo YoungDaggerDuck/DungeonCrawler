@@ -28,6 +28,7 @@ public static class Manners
     public static readonly MannerKind Cinderback = new() { From = 1.6, To = 3.0, Rounds = 0.75, Looks = 0.15, Comes = 1.35, Weaves = 0.2, BacksFrom = 1.5, BacksTo = 3.1, FirstFrom = 0.2, FirstTo = 0.8, Again = 1, AgainChance = 0.55, Dodges = 0.12, Springs = 0.3, Answers = 0.5, Wild = 0.5, Yields = 0.3, Bristles = 1.5 };
 
     /// <summary>As the stoneback; and it bursts open in flames.</summary>
+    public static readonly MannerKind Oreback = Stoneback with { ShutsAfter = 4, ShutsFor = 1.4 };
     public static readonly MannerKind Slagback = Stoneback with { ShutsFor = 1.35, Opens = "slag-burst" };
 
     /// <summary>A pack that has lost its fear: two dart in at once, from two sides, and leave little fires behind them. Struck, one still runs.</summary>

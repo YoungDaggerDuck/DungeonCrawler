@@ -255,6 +255,24 @@ public static class Fishes
             Grade = FishGrade.Legend, From = 22, Until = 3, Strength = 1.6, Weight = 1.3, Rests = (0.8, 1.3), Fights = (0.7, 1.2), Leaps = true, Nibbles = 3, Dives = 1, Worth = 1700, Meal = MealKind.Feast, Minutes = 20, Heals = 100,
             Hint = "Water with stars in it, when you need one", Says = "Make one. Go on, nobody is listening",
         },
+
+        // The blind lake, deep in the slate (decision 0213). Nothing in it has ever seen anything.
+        new("glass-eel", "Glass eel", "Glass eels", FishWater.Blind, 170, 40, 75)
+        {
+            Broad = 0.20,
+            Strength = 0.9, Weight = 0.8, Rests = (1.1, 1.8), Fights = (0.7, 1.2), Worth = 42, Meal = MealKind.Strides, Minutes = 7, Heals = 20,
+            Hint = "Black water, deep in blue rock", Says = "You can read a letter through it",
+        },
+        new("lamp-carp", "Lamp carp", "Lamp carps", FishWater.Blind, 34, 28, 52)
+        {
+            Grade = FishGrade.Rare, Strength = 1.2, Weight = 1.3, Rests = (1.0, 1.7), Fights = (0.9, 1.5), Nibbles = 3, Worth = 190, Meal = MealKind.Sight, Minutes = 14, Heals = 40,
+            Hint = "Black water, deep in blue rock. It brings a light", Says = "It carries a lamp and cannot see. It is for the others",
+        },
+        new("pale-sturgeon", "Pale sturgeon", "Pale sturgeons", FishWater.Blind, 8, 130, 240)
+        {
+            Grade = FishGrade.VeryRare, Unlit = true, Strength = 1.15, Weight = 2.0, Rests = (1.2, 2.0), Fights = (1.2, 2.0), Nibbles = 1, Dives = 1, Worth = 520, Meal = MealKind.Digs, Minutes = 25, Heals = 60,
+            Hint = "Black water, deep in blue rock, with every flame put out", Says = "It was old when the roof came down",
+        },
     ];
 
     public static ReadOnlySpan<FishKind> All => all;
@@ -285,6 +303,7 @@ public static class Fishes
         Tiles.SpringWater => FishWater.Spring,
         Tiles.SeaWater or Tiles.SeaShallows or Tiles.SeaShelf or Tiles.SeaDeep => FishWater.Sea,
         Tiles.BrookWater => FishWater.Brook,
+        Tiles.BlindWater => FishWater.Blind,
         _ => Tiles.IsStarWater(ground) ? FishWater.Star : FishWater.None,
     };
 

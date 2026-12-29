@@ -10,7 +10,10 @@ public sealed record AmbientRule
     public required string Sound { get; init; }
 
     /// <summary>The family of the tiles that give it (TileKind.Family): the ground's, or what stands on it.</summary>
-    public required string Family { get; init; }
+    public string Family { get; init; } = "";
+
+    /// <summary>Instead of a family: how the names of the tiles that give it begin (TileKind.Name), for what no family has to itself (decision 0213).</summary>
+    public string Tile { get; init; } = "";
 
     /// <summary>True if only ground open to the sky gives it (TileKind.Sky): a fringe of grass in the dark has no wind.</summary>
     public bool Sky { get; init; }

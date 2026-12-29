@@ -189,6 +189,25 @@ def horned(pose=None, bite=0.0, low=0.0):
 FANG = ramp("3a2232 6e4440 9c6e54 c89e78 e8cfa2 f8ecca fffbea"); EMBERS = ramp("3a1016 7c1e18 bc3c18 ee7420 ffac40 ffdc84 fff8dc"); CINDERS = ramp("ffe08c ffa836 ee6a20 8e2a1e 2b2430 3d3646 5a5268"); BLACK = ramp("100e17 1c1925 2c2836 413c4e 5f596f 8f8aa0 d2cfdd"); BURNT = ramp("1a0e14 36151a 5e221d 8c361f ba5422 e4862f ffc06a"); LAVA = ramp("8a2016 c43a16 ee6a1c ff9a30 ffc858 ffe898 fffbe0"); COAL = ramp("15141d 23222e 353442 4c4b5d 6a6a7e 9697a9 d0d2de"); EMBER_HEAD = ramp("170b11 2e1117 50191b 7c2a1e ac4722 da742c ffb260")
 
 
+SLATE = ramp("1b2234 2a344c 3d4b68 566684 7486a0 9cb0c2 d2e2ec"); ORE = ramp("3c1a1c 62292a 95472f c07048 d6a084 e8cfc0 fbf2ec")
+
+
+def oreback(pose=None, bite=0.0, lies=0.0):
+    """The stone that walks as it is in the slate (decision 0213): blue stone, and iron out of its back in broken lumps. Asleep it is a great lump of ore like those it lies among."""
+    s = Sculpt(); s.far = {}; f, up, fwd = posture(bite, tip=4.0); f = Frame(f.at - np.array((0, 0, 2.3 * lies)), f.A); s.motion = moving(pose, 0.8)
+    if lies < 1: stubs(s, pose, s.motion.get("body", STILL), up, thick=2.1, knee=(6.4, 8.2, 6.9), foot=(7.0, 9.4, 7.7), fan=(1.4, -0.1, -0.7), high=3.0 - 1.6 * lies, reach=3.3, along=2.4 * fwd)
+    s.part = "body"
+    if lies < 1: s.group(f, k=1.0); s.egg((0, 1.4, 3.2), (6.4, 6.0, 2.4), "dark", tone=-0.6)
+    s.group(f, k=0.30); s.egg((0, -1.2, 4.6), (7.6, 7.0, 4.9), "stone"); s.box((-1.0, -1.6, 6.0), (4.6, 5.0, 3.7), "stone", soft=0.8, yaw=16, pitch=5, roll=4); s.box((-4.4, 1.0, 4.9), (3.6, 4.6, 2.9), "stone", soft=0.6, yaw=-24, roll=24, tone=0.4); s.box((4.6, -0.6, 4.8), (3.2, 4.8, 2.9), "stone", soft=0.6, yaw=24, roll=-26, tone=-0.35); s.box((0.8, 4.4, 5.0), (4.8, 2.0, 2.2), "stone", soft=0.5, pitch=26, yaw=-7, tone=0.1)
+    # the iron: broken pieces that lean outward, the largest on the crown of it, small ones round that
+    for (x, y, z), (a, b, c), yw, pt, rl, t in (((0.6, -2.4, 10.2), (2.5, 2.2, 3.2), 24, -10, 8, 0.25), ((-4.3, -1.6, 8.9), (1.9, 1.9, 2.7), -20, 2, -30, 0.45), ((4.6, -3.0, 8.3), (1.8, 2.0, 2.7), 40, -8, 34, -0.15), ((-1.6, 2.6, 8.8), (1.5, 1.3, 2.0), -12, 34, -10, -0.7), ((0.6, -6.8, 7.7), (2.1, 1.6, 2.3), 12, -36, 4, 0.0), ((3.6, 2.6, 7.6), (1.2, 1.1, 1.5), 10, 28, 24, 0.2)):
+        s.group(f, k=0.02); s.box((x, y, z), (a, b, c), "cap", soft=0.12, yaw=yw, pitch=pt, roll=rl, tone=t)
+    s.part = "head"
+    if lies < 1: s.group(f, k=0.6); s.egg((0, 6.4 - 2.6 * lies, 3.4), (4.6, 3.0, 2.4), "dark", tone=-0.4 - 1.6 * lies)
+    if lies == 0: s.egg((0, 9.0, 2.9), (3.1, 2.5, 1.9), "dark", tone=0.35)
+    s.jaws = ("tusks" if lies == 0 else ""), up, fwd, f((0, 10.6, 1.9)); s.eyes = [f((side * 2.4, 8.8 - 3.2 * lies, 4.5 - 0.4 * lies)) for side in (-1, 1)] if lies < 1 else []; return s, dict(stone=SLATE, horn=SLATE, dark=DARK, moss=ORE, cap=ORE, stalk=ORE, leaf=ORE, leg=SLATE, fang=FANG)
+
+
 def cinder(made):
     """Its cousin of the cinderways: the same beast, black, with cinders on its back that glow where they part, and what grew there on fire."""
     s, dress = made; s.what = [("face_cinders" if of == "moss" else of, tone * (1.0 if of != "moss" else 0.6) + (0.0 if of != "moss" else -0.15), (lambda p, n, along, tex=tex: 2.05 * tex(p, n, along)) if of == "moss" and tex else tex, fr) for of, tone, tex, fr in s.what]      # (lit evenly: what glows does not wait for the sun)
@@ -323,14 +342,14 @@ def picture(im, big=1, back=(0, 0, 0, 0)):
 # ------------------------------------------------------------------------------------------------------------ shown among the game's own things
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); STAGES = os.path.join(ROOT, "build", "shots", "stages"); RISE = 8
-MADE = [beetle, boulder, plated, horned]; NAMES = ("beetle", "walking stone", "plated", "horned"); _kept = {}
+MADE = [beetle, boulder, plated, horned, oreback]; NAMES = ("beetle", "walking stone", "plated", "horned", "oreback"); _kept = {}
 
 
 def pose(which, what, burnt=False):
     """One of them doing something: "stand", "breath", 0 to 5 a step of its walk, -1 to 1 rearing up to biting (a float), "stone" and "looks" for the walking stone, ("low", 0 to 5) for the horned one as it charges. And the same one standing, for what is a motion of that."""
     kin = lambda m: cinder(m) if burnt else m; rest = None
     if what == "stand": m = MADE[which](None, 0.0)
-    elif what in ("stone", "looks") and not isinstance(what, float): m = boulder(None, 0.0, 1.0 if what == "stone" else 0.5)
+    elif what in ("stone", "looks") and not isinstance(what, float): m = (oreback if which == 4 else boulder)(None, 0.0, 1.0 if what == "stone" else 0.5)
     elif isinstance(what, tuple): m, rest = horned(what[1], 0.3, 1.0), horned(None, 0.3, 1.0)
     elif isinstance(what, float): m = MADE[which](None, what)
     else: m, rest = MADE[which](what, 0.0), MADE[which](None, 0.0)

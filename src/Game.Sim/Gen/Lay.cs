@@ -20,18 +20,18 @@ public static class Lay
             cell.Ground = cell.Floor;
             cell.Object = Tiles.Torch;
         }
-        LayFrom(plan.Placed, x, y, ref cell);
+        LayFrom(plan, plan.Placed, x, y, ref cell);
         // A plot's structures lie inside it by Plots.Reach, so only the tile's own plot can hold one over it; and no
         // tile of a band is asked, a structure standing with its whole edge in ground that opens.
         if (cell.Biome.Zone != 0 && plan.Rules.Biomes[cell.Biome.Biome].Open != null)
-            LayFrom(plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed, x, y, ref cell);
+            LayFrom(plan, plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed, x, y, ref cell);
         if (!StartRoom.Covers(x, y)) return;
         cell.Laid = true;
         if (StartRoom.At(x, y) is { } written) (cell.Ground, cell.Wall, cell.Object) = written;
     }
 
     // Lays what any of a list of structures writes at a tile.
-    static void LayFrom(IReadOnlyList<Laid> placed, int x, int y, ref Cell cell)
+    static void LayFrom(Plan plan, IReadOnlyList<Laid> placed, int x, int y, ref Cell cell)
     {
         for (int i = 0; i < placed.Count; i++)
         {
@@ -39,6 +39,8 @@ public static class Lay
             (cell.Ground, cell.Wall, cell.Object) = letter;
             (cell.Over, cell.GroundState, cell.ObjectState, cell.OverState) = placed[i].DetailAt(x, y);
             cell.WallState = placed[i].WallStateAt(x, y);
+            // A geode is of one colour, which is its middle's (decision 0213).
+            if (placed[i].Crystal) (cell.Wall, cell.Object) = (Masses.InColour(cell.Wall, placed[i].HueOf(plan)), Masses.InColour(cell.Object, placed[i].HueOf(plan)));
             cell.Laid = true;
         }
     }

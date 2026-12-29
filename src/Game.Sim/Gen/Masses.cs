@@ -636,12 +636,27 @@ public sealed class Masses
     // A wall of slate with a shell in it, one of deeprock with crystals out of it, or the plain rock.
     static ushort InTheRock(Plan plan, IReadOnlyList<MassHollow> hollows, ushort wall, int layer, int x, int y)
     {
+        if (Lined(plan, hollows, layer, x, y) is var lining and not Tiles.None) return lining;
         if (wall is not (Tiles.SlateWall or Tiles.DeeprockWall)) return wall;
         uint roll = Hash.Bits(x, y, plan.Seed ^ Parts.MassFinds);
         bool hidden = roll % HiddenOneIn == 0;
         if (!hidden && (roll % ShownOneIn != 0 || !FacesAHollow(plan, hollows, layer, x, y))) return wall;
         if (wall == Tiles.DeeprockWall) return (ushort)(Tiles.CrystalWallFirst + HueAt(plan, x, y));
         return roll / 4096 % OpalOneIn == 0 ? Tiles.OpalShellWall : Tiles.ShellWall;
+    }
+
+    // The rock along the walls of a hollow that has some of its own there (decision 0213): two tiles deep, and four of five of them.
+    static ushort Lined(Plan plan, IReadOnlyList<MassHollow> hollows, int layer, int x, int y)
+    {
+        for (int k = 0; k < hollows.Count; k++)
+        {
+            MassHollow hollow = hollows[k];
+            if (hollow.Rule.Lined == Tiles.None || hollow.Layer != layer || !hollow.Near(x, y) || Hash.Below(x, y, plan.Seed ^ Parts.MassFinds, 5) == 0) continue;
+            for (int j = -2; j <= 2; j++)
+                for (int i = -2; i <= 2; i++)
+                    if (i * i + j * j <= 5 && hollow.Laid(plan).At(x + i, y + j) is { Wall: Tiles.None }) return hollow.Rule.Lined;
+        }
+        return Tiles.None;
     }
 
     static bool FacesAHollow(Plan plan, IReadOnlyList<MassHollow> hollows, int layer, int x, int y)
@@ -675,6 +690,13 @@ public sealed class Masses
         if (thing is < Tiles.CrystalFirst or >= Tiles.StoneFlowerFirst + Hues.Count) return thing;
         int of = thing - (thing - Tiles.CrystalFirst) % Hues.Count, hue = Tiles.OfHues(thing, Tiles.GeodeFirst) && Hash.Below(x, y, plan.Seed ^ Parts.MassFinds, 3) == 0 ? Hash.Below(y, x, plan.Seed ^ Parts.MassFinds, Hues.Count) : HueAt(plan, x, y);
         return (ushort)(of + hue);
+    }
+
+    /// <summary>The same tile in one of the four colours; what is not of crystal stays as it is.</summary>
+    internal static ushort InColour(ushort tile, int hue)
+    {
+        if (tile >= Tiles.GeodeWallFirst && tile < Tiles.GeodeWallFirst + Hues.Count) return (ushort)(Tiles.GeodeWallFirst + hue);
+        return tile is < Tiles.CrystalFirst or >= Tiles.StoneFlowerFirst + Hues.Count ? tile : (ushort)(tile - (tile - Tiles.CrystalFirst) % Hues.Count + hue);
     }
 
     /// <summary>The same for a creature that wears it.</summary>

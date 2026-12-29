@@ -7,12 +7,12 @@ using Game.Content;
 
 namespace Game.Art;
 
-public static class MapArt
+public static partial class MapArt
 {
     static readonly (char, string)[] tones = [('i', "#4c3428"), ('I', "#8a6a4c"), ('w', "#fbf3da"), ('r', "#b8402c"), ('R', "#ea7a54"), ('o', "#d98f28"), ('y', "#f6d267"), ('g', "#5f8f3e"), ('G', "#94bf57"), ('d', "#3c6b3f"), ('b', "#4c8290"), ('B', "#a9d2cc"), ('p', "#cf6a8e"), ('P', "#f6b6c6"), ('s', "#8f897f"), ('S', "#cfc7b8"), ('t', "#7a5036"), ('T', "#b07f50"), ('v', "#5a4f94"), ('V', "#a99ad0"), ('k', "#2f2430"),
         ('n', "#26304f"), ('N', "#3d4f86"), ('M', "#5468a6"), ('m', "#9aa3c9"), ('q', "#a5506f")];
 
-    static readonly IReadOnlyDictionary<string, string[]> rows = new Dictionary<string, string[]>
+    static readonly IReadOnlyDictionary<string, string[]> rows = WithTheSites(new Dictionary<string, string[]>
     {
         ["start"] =
         [
@@ -414,7 +414,7 @@ public static class MapArt
             "...ioi...",
             "....i....",
         ],
-    };
+    });
 
     /// <summary>The rose of the winds, by the name its picture is asked for.</summary>
     public const string Rose = "rose";

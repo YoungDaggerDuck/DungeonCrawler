@@ -1,0 +1,199 @@
+// The sites (milestone 29, decision 0213; Content's Structures.Sites.cs, Game.Sim's Sites): each is whole whatever it is grown from, stands near home in every world, and answers whoever comes: a bath gives hearts back, a great glowcap light, a poppy fire, a hive honey, and bees.
+
+using Engine;
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Saves;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class SiteTests
+{
+    const int TS = World.TS;
+
+    static readonly string[] open = [.. Enumerable.Repeat(new string('.', 40), 24)];
+
+    static Play Field() => new(new TextMap(open));
+
+    static void E(Play p, double then = 0.1)
+    {
+        p.Session.Input = p.Session.Input with { InteractPressed = true };
+        p.Session.Step();
+        p.Session.Input = p.Session.Input with { InteractPressed = false };
+        p.Step(then);
+    }
+
+    [Test]
+    public static void EachIsWholeWhateverItIsGrownFrom()
+    {
+        // What every one of a kind has, however it is grown: the letters of the thing one comes for, and how many tiles of it at the least.
+        (string Name, string Letters, int Least)[] has =
+        [
+            ("geode", "AB", 14), ("hot-spring", "w", 30), ("hot-spring", "Y", 1), ("glowcap-hollow", "Q", 1), ("glowcap-hollow", "q", 12), ("poppy-field", "12", 2), ("poppy-field", "p", 18), ("bees", "H", 3), ("bees", "vxpUJV", 12),
+            ("chest-isle", "12", 2), ("chest-isle", "w", 50), ("chest-isle-ash", "12", 2), ("chest-isle-ash", "w", 50), ("mother-lode", "M", 1), ("mother-lode", "iI56", 10), ("blind-lake", "w", 55),
+        ];
+        var plan = new Plan(1);
+        foreach (string name in has.Select(h => h.Name).Distinct())
+        {
+            StructureRule rule = plan.Structures.All[plan.Structures.IndexOf(name)];
+            var lacks = new Dictionary<string, int>();
+            const int lays = 300;
+            (int wide, int high) = (0, 0);
+            for (int k = 1; k <= lays; k++)
+            {
+                string[] rows = Laid.LettersOf(rule, new Mulberry32(k * 7919));
+                (wide, high) = (Math.Max(wide, rows[0].Length), Math.Max(high, rows.Length));
+                foreach ((_, string letters, int least) in has.Where(h => h.Name == name))
+                    if (rows.Sum(r => r.Count(letters.Contains)) < least) lacks[letters] = lacks.GetValueOrDefault(letters) + 1;
+            }
+            Console.WriteLine($"  {name}: {wide} by {high} tiles at the most{string.Concat(lacks.Select(l => $", {l.Value} of {lays} without enough of '{l.Key}'"))}");
+            Check.That(lacks.Count == 0, $"Every {name} has all that makes it one ({string.Join(", ", lacks.Select(l => $"'{l.Key}' {l.Value} times too few"))}).");
+        }
+    }
+
+    [Test]
+    public static void OneOfEachStandsNearHomeInEveryWorld()
+    {
+        double least = double.MaxValue, spent = 0;
+        int worlds = 12;
+        for (int seed = 1; seed <= worlds; seed++)
+        {
+            var plan = new Plan(seed);
+            long before = System.Diagnostics.Stopwatch.GetTimestamp();
+            _ = plan.Landmarks.Everywhere();
+            spent += System.Diagnostics.Stopwatch.GetElapsedTime(before).TotalMilliseconds;
+            foreach (string name in SiteLookTests.All)
+            {
+                Laid laid = SiteLookTests.In(plan, name);
+                double far = Math.Sqrt((double)laid.Middle.X * laid.Middle.X + (double)laid.Middle.Y * laid.Middle.Y);
+                least = Math.Min(least, far);
+                Check.That(far < 640, $"Seed {seed}: a {name} is {far:0} tiles from home.");
+            }
+        }
+        Console.WriteLine($"  the sites of {worlds} worlds: one of each near home, the nearest of all {least:0} tiles off; choosing what a world has a set number of takes {spent / worlds:0} ms");
+    }
+
+    [Test]
+    public static void ABathGivesHeartsBackAndLetsOneOut()
+    {
+        Play p = Field();
+        for (int y = 8; y <= 12; y++)
+            for (int x = 14; x <= 20; x++) p.World.SetTile(TileLayer.Ground, x, y, Tiles.HotSpring);
+        p.Stand(13.2, 10.5);
+        p.Player.Health -= 60;
+        double hurt = p.Player.Health;
+        p.Step(0.1);
+        Check.That(p.Session.Wild.Chosen.Thing == WildThing.Site, "Beside warm water E gets in.");
+        E(p, 1.5);
+        Check.That(p.Session.Sites.Bathes && p.World.GetTile(TileLayer.Ground, (int)(p.Player.Body.X / TS), (int)(p.Player.Body.Y / TS)) == Tiles.HotSpring, "They sit in it.");
+        p.Step(3.2);
+        Check.That(p.Player.Health >= hurt + 40, $"Hearts come back ({hurt:0} to {p.Player.Health:0}).");
+        p.Walk(-1, 0).Step(0.1);
+        p.Walk(0, 0).Step(1.6);
+        Check.That(!p.Session.Sites.Bathes && Math.Abs(p.Player.Body.X / TS - 13.2) < 0.3, "A key that walks gets them out again where they got in.");
+        SavedWorld saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
+        Check.That(saved.Sites.IsNone, "And then nothing is under way.");
+        E(p, 0.3);
+        saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
+        Check.Equal(p.Session.Sites.Keep().Bath, saved.Sites.Bath, "On the way in it is saved as it is.");
+    }
+
+    [Test]
+    public static void AGreatGlowcapsDustIsLightAndComesAgainAfterADay()
+    {
+        Play p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.GreatGlowcap);
+        p.Stand(15.5, 11.6);
+        p.Player.Glow = 5;
+        p.Step(0.1);
+        E(p);
+        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.GreatGlowcapDark && p.Player.Glow > GlowStore.Most - 1 && p.Player.Ate(MealKind.Sight), "Shaken it is dark, their Glow is full, and they shine.");
+        E(p);
+        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.GreatGlowcapDark, "Dark, it has no more to give.");
+        p.Step(23 * 60);
+        Check.Equal(Tiles.GreatGlowcap, p.World.GetTile(TileLayer.Object, 15, 10), "After a day it has dust again.");
+    }
+
+    [Test]
+    public static void PoppiesSpitBehindWhoeverRunsAndSetEachOtherOff()
+    {
+        Play p = Field();
+        for (int x = 14; x <= 24; x += 1) p.World.SetTile(TileLayer.Object, x, 10, Tiles.FirePoppy);
+        p.Stand(11.5, 10.6);
+        double whole = p.Player.Health;
+        p.Walk(1, 0).Step(3.6);
+        p.Walk(0, 0).Step(1.2);
+        int shut = Enumerable.Range(14, 11).Count(x => p.World.GetTile(TileLayer.Object, x, 10) == Tiles.FirePoppyShut);
+        Check.That(shut == 11, $"One brushed sets off the next, and so on ({shut} of 11).");
+        Check.That(p.Sounds.Contains(Cues.PoppySwells) && p.Sounds.Contains(Cues.PoppySpits), "They swell, and spit.");
+
+        // One alone, and somebody runs past it with a beast behind.
+        p = Field();
+        p.World.SetTile(TileLayer.Object, 16, 10, Tiles.FirePoppy);
+        p.Stand(13.5, 10.6);
+        Mob beast = p.Spawn(Creatures.Mossback, 10.5, 10.6);
+        beast.Health = 999;
+        p.Walk(1, 0).Step(2.2);
+        Check.That(p.Player.Health >= whole - 0.01 || p.Player.Health > whole - 12, "Whoever keeps running is past before it spits.");
+        p.Walk(0, 0);
+        p.Step(60);
+        Check.Equal(Tiles.FirePoppy, p.World.GetTile(TileLayer.Object, 16, 10), "And after a while it is ripe again.");
+
+        p = Field();
+        p.World.SetTile(TileLayer.Object, 16, 10, Tiles.FirePoppy);
+        p.Stand(30, 20);
+        Mob near = p.Spawn(Creatures.Mossback, 17.2, 10.6);
+        double had = near.Health;
+        Mob goes = p.Spawn(Creatures.Mossback, 15.2, 10.6);
+        p.Stand(19.5, 10.6);
+        Check.That(p.StepUntil(() => p.World.GetTile(TileLayer.Object, 16, 10) == Tiles.FirePoppyShut, 6) && (near.Health < had || goes.Health < had), "Beasts set them off too, and are burnt.");
+    }
+
+    [Test]
+    public static void HoneyIsTakenAndBeesComeOfTakingMore()
+    {
+        Play p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
+        p.World.SetTile(TileLayer.Object, 19, 10, Tiles.Hive);
+        p.Stand(15.5, 11.6).Step(0.1);
+        E(p, 1);
+        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.HiveEmpty && p.Player.Bag.CountInSlots(Items.Honey) + p.Session.Drops.All.Where(d => d.Item == Items.Honey).Sum(d => d.Count) >= 2, "The honey of one is theirs.");
+        Check.That(p.Session.Mobs.All.Count == 0 && p.Session.Sites.Stirred, "The bees let it pass, and remember.");
+        p.Stand(19.5, 11.6).Step(0.1);
+        E(p, 0.2);
+        Mob bees = p.Session.Mobs.All.Single(m => m.Kind.Id == Creatures.Bees);
+        double whole = p.Player.Health;
+        p.Step(3);
+        Check.That(p.Player.Health < whole, "Take from another, and they come and sting.");
+        Check.That(p.StepUntil(() => !p.Session.Mobs.All.Contains(bees), 12), "After a while they have had enough.");
+
+        // Water saves whoever gets to it.
+        p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
+        p.World.SetTile(TileLayer.Object, 17, 10, Tiles.Hive);
+        for (int x = 20; x < 30; x++)
+            for (int y = 6; y < 16; y++) p.World.SetTile(TileLayer.Ground, x, y, Tiles.SeaShallows);
+        p.Stand(15.5, 11.6).Step(0.1);
+        E(p);
+        p.Stand(17.5, 11.6).Step(0.1);
+        E(p);
+        p.Walk(1, 0).Step(2.2);
+        Check.That(p.Session.Mobs.All.All(m => m.Kind.Id != Creatures.Bees), "They lose whoever is in the water.");
+    }
+
+    [Test]
+    public static void CrystalRingsWhenItIsStruck()
+    {
+        Play p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.CrystalFirst);
+        p.World.SetTile(TileLayer.Object, 17, 10, Tiles.CrystalSeedFirst);
+        int told = 0;
+        p.Session.Sites.Told += (moment, _, _, _) => told += moment == SiteMoment.Rings ? 1 : 0;
+        p.Give(Items.StonePick).Hold(Items.StonePick).Stand(15.5, 11.6).PointAt(15, 10).Use().Step(0.4);
+        p.Use(false).Stand(17.5, 11.6).PointAt(17, 10).Use().Step(0.4);
+        Check.That(told >= 2 && p.Sounds.Contains(Cues.CrystalLow) && p.Sounds.Contains(Cues.CrystalHigh), "A large one low, a young one high.");
+    }
+}

@@ -51,6 +51,10 @@ public sealed class Chart
 
     /// <summary>The places found, the first found first; and the player's own marks, in tiles.</summary>
     public IReadOnlyList<ChartPlace> Places => places;
+
+    /// <summary>The kind of structure or hollow the player stood in at the last look round, by its place in the tables; -1 for none.</summary>
+    public int Inside => inside;
+
     public IReadOnlyList<(int X, int Y)> Marks => marks;
 
     /// <summary>What a map shows on a tile: a kind of wall, of thing or of ground; Tiles.None where nothing has been seen.</summary>

@@ -91,7 +91,7 @@ public static class SoundTests
     {
         // A line of the ambience starts at most once a wait, so if its longest take, played at the slowest its pitch
         // strays to, is no longer than its most voices times its shortest wait, a new one never cuts the last short.
-        int voices = 0;
+        int voices = 0, ofSites = 0;
         foreach (AmbientRule rule in Ambience.All)
         {
             Sound sound = Library.Value.Named(rule.Sound)!;
@@ -99,11 +99,14 @@ public static class SoundTests
             Check.That(sound.Most > 0 && longest <= sound.Most * rule.Shortest,
                 $"\"{rule.Sound}\" lasts {longest:F2} s at its slowest, within {sound.Most} times its shortest wait of {rule.Shortest} s.");
             Check.That(rule.Shortest > 0 && rule.Longest >= rule.Shortest && rule.Full > 0, $"\"{rule.Sound}\" waits {rule.Shortest} to {rule.Longest} s and is full at {rule.Full} tiles.");
-            Check.That(TileSounds.ByFamily.ContainsKey(rule.Family), $"\"{rule.Sound}\" is given by a family of tiles there is ('{rule.Family}').");
-            voices += sound.Most;
+            Check.That(rule.Tile.Length > 0 ? Tiles.All.ToArray().Any(k => k.Name.StartsWith(rule.Tile, StringComparison.Ordinal)) : TileSounds.ByFamily.ContainsKey(rule.Family), $"\"{rule.Sound}\" is given by tiles there are ('{rule.Family}{rule.Tile}').");
+            // (The sites' lie apart, decision 0213: of theirs only the one that takes the most counts.)
+            if (rule.Tile.Length > 0) ofSites = Math.Max(ofSites, sound.Most);
+            else voices += sound.Most;
         }
         // (Seven for the natural places, decision 0075, and two for the sea's wash, decision 0162.)
-        Check.That(voices <= 12, $"The ambience holds at most 12 of the mixer's {Mixer.MostVoices} voices ({voices}).");
+        voices += ofSites;
+        Check.That(voices <= 14, $"The ambience holds at most 14 of the mixer's {Mixer.MostVoices} voices ({voices}).");
     }
 
     // Plays a scripted run: digging, placing, a fight, walking. With a soundscape it is heard; without, it is not.

@@ -290,6 +290,10 @@ public sealed partial class ArtLibrary
     /// <summary>The Stranger risen, and his ravens (StrangerPictures.cs); his feathers, in the turn they fly; and small ones that come down.</summary>
     public StrangerPictures Stranger => stranger ??= new StrangerPictures();
     StrangerPictures? stranger;
+    /// <summary>A bee, four pixels of it, flying to the east or the west, its wings up or down (decision 0213).</summary>
+    public PixelCanvas Bee(bool east, int beat) => bees[(east ? 0 : 2) + (beat & 1)] ??= BeeArt.Of(east, beat & 1);
+    readonly PixelCanvas?[] bees = new PixelCanvas?[4];
+
     public PixelCanvas Quill(int turn) => quills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1);
     readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns];
     public PixelCanvas SmallQuill(int turn) => smallQuills[turn & 3] ??= QuillArt.Small(turn & 3);

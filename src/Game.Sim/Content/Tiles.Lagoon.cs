@@ -19,6 +19,9 @@ public static partial class Tiles
         NavyMarbleWall => 13, SaltstoneWall => 14, _ => 0,
     };
 
+    /// <summary>The state of a spring set in basalt: SpringIn(BasaltWall), for a table that is made before anything can be asked.</summary>
+    public const byte SpringInBasalt = 6;
+
     /// <summary>The rock a wall is, as RockOf has it; of a spring, the one it is set in, by its state.</summary>
     public static ushort RockOf(ushort wall, byte state) => wall != SpringWall ? RockOf(wall) : state switch
     {

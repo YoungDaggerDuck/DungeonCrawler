@@ -1,0 +1,82 @@
+// What comes of whoever comes to a site (milestone 29, decision 0213; the owner, 29 December 2026: "More stuff that sort of not only looks like someone has been there but feels alive - can be interacted with"). One system for all of them, in a file for each thing they do; what is done for good is
+// tiles, what comes back of itself is the growth table's, and only what is under way is kept here, saved and hashed.
+//
+//   Sites.Bath.cs      sitting in warm water, which gives hearts back
+//   Sites.Dust.cs      a great glowcap shaken: its dust is light, for a while
+//   Sites.Poppies.cs   flowers that spit fire at whatever has brushed them, and set each other off
+//   Sites.Bees.cs      honey out of a hive, and what comes of taking too much
+//   Sites.Rings.cs     what is of crystal rings when it is struck
+//
+// What is used is used with E or with a click on the thing itself (Wild.cs): a tile that says it is Handy, as far off as it says.
+
+using Engine;
+using Game.Content;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed partial class Sites(GameSession session)
+{
+    const int TS = World.TS;
+
+    readonly GameSession s = session;
+
+    /// <summary>What there is to be seen and heard of it: what, where in art pixels, and a number that goes with it.</summary>
+    public event Action<SiteMoment, double, double, int>? Told;
+
+    /// <summary>True while the player goes nowhere of their own: they sit in the water, or are on their way in or out.</summary>
+    public bool Holds => Bathes;
+
+    /// <summary>What can be used from where the player is.</summary>
+    internal void Offers(ref Wild.Search look)
+    {
+        if (Holds) return;
+        OffersBath(ref look);
+        int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS);
+        for (int y = py - 3; y <= py + 3; y++)
+            for (int x = px - 3; x <= px + 3; x++)
+            {
+                ushort tile = s.World.GetTile(TileLayer.Object, x, y);
+                double off = Tiles.Handy[tile];
+                if (off <= 0) continue;
+                (double wide, double high) = tile == Tiles.GreatGlowcap ? (44.0, 40.0) : (22.0, 24.0);
+                look.Offer(WildThing.Site, Wild.Pack(x, y), (x + 0.5) * TS, (y + 1) * TS - 1, wide, high, off);
+            }
+    }
+
+    /// <summary>Uses what stands on a tile. It says whether anything came of it.</summary>
+    internal bool Use(int x, int y) => s.World.GetTile(TileLayer.Object, x, y) switch
+    {
+        Tiles.GreatGlowcap => Shake(x, y),
+        Tiles.Hive => TakeHoney(x, y),
+        _ => Tiles.IsWarm(s.World.GetTile(TileLayer.Ground, x, y)) && StepIn(x, y),
+    };
+
+    /// <summary>One tick, after everybody has moved.</summary>
+    public void Step(in PlayerInput input, double dt)
+    {
+        StepBath(input, dt);
+        StepPoppies();
+        StepBees(dt);
+    }
+
+    void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
+
+    /// <summary>What is under way, for a save.</summary>
+    public SitesKept Keep() => new(bath, [.. fuses], stirred);
+
+    internal void Resume(SitesKept kept)
+    {
+        (bath, stirred) = (kept.Bath, kept.Stirred);
+        fuses.Clear();
+        fuses.AddRange(kept.Fuses);
+    }
+
+    internal ulong Mixed(ulong h)
+    {
+        if (bath is { } b)
+            foreach (double v in (ReadOnlySpan<double>)[b.X, b.Y, b.FromX, b.FromY, b.For, b.OutFor]) h = Hashing.Mix(h, v);
+        foreach ((int x, int y, long at) in fuses) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)x << 32) | (uint)y), (ulong)at);
+        return stirred > 0 ? Hashing.Mix(h, stirred) : h;
+    }
+}

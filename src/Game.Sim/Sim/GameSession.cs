@@ -102,6 +102,9 @@ public sealed class GameSession
 
     /// <summary>Sleeping in a bed of one's own, and where one wakes (decision 0209); and what is left where the player fell (decision 0210).</summary>
     public Rest Rest { get; }
+
+    /// <summary>What comes of whoever comes to a site (decision 0213).</summary>
+    public Sites Sites { get; }
     public Packs Packs { get; }
 
     /// <summary>What the player wears and carries out of the lands' chests does, beside its numbers (decision 0211).</summary>
@@ -191,6 +194,7 @@ public sealed class GameSession
         Shore = new Shore(this);
         Chests = new Chests(this);
         Rest = new Rest(this);
+        Sites = new Sites(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -236,6 +240,7 @@ public sealed class GameSession
         Shore.Step(dt);      // gulls in the air, and what the sea brings
         Chests.Step();       // lids that go up and down, and a chest that was walked away from
         Rest.Step(dt);       // and a player who lies in a bed
+        Sites.Step(input, dt);  // or sits in warm water; and what else there is at a site
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
@@ -299,6 +304,7 @@ public sealed class GameSession
         h = Rest.Mixed(h);
         h = Packs.Mixed(h);
         h = Trinkets.Mixed(h);
+        h = Sites.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

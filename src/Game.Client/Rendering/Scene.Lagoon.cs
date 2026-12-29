@@ -32,7 +32,7 @@ public sealed partial class Scene
         for (int w = 0; w < Waters.Count; w++)
         {
             OpenWater water = Waters[w];
-            if (water.Kind != Tiles.LagoonWater || !water.Ready) continue;
+            if (!Tiles.IsWarm(water.Kind) || !water.Ready) continue;
             if (!bathers.TryGetValue(water, out Bather[]? here))
             {
                 if (bathers.Count > 8) bathers.Clear();

@@ -65,7 +65,7 @@ public sealed partial class Soundscape
             AmbientRule rule = Ambience.All[i];
             lineSound[i] = bank.Named(rule.Sound);
             lineGives[i] = new bool[Tiles.Count];
-            for (int id = 0; id < Tiles.Count; id++) lineGives[i][id] = id != Tiles.None && Tiles.Of((ushort)id).Family == rule.Family;
+            for (int id = 0; id < Tiles.Count; id++) lineGives[i][id] = id != Tiles.None && Tiles.Of((ushort)id) is var kind && (rule.Tile.Length > 0 ? kind.Name.StartsWith(rule.Tile, StringComparison.Ordinal) : kind.Family == rule.Family);
             waits[i] = random.Between(rule.Shortest, rule.Longest);
         }
     }

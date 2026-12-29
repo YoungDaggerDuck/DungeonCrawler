@@ -39,6 +39,9 @@ public static class Creatures
     /// <summary>A chest with legs (decision 0212).</summary>
     public const ushort LeggedChest = GemBeetleFirst + 4;
 
+    /// <summary>What lives at the sites (decision 0213): bees out of a hive, all of them together, and a lump of iron that is none.</summary>
+    public const ushort Bees = LeggedChest + 1, Oreback = LeggedChest + 2;
+
     /// <summary>True for a gem beetle, of whatever colour.</summary>
     public static bool IsGemBeetle(ushort kind) => kind >= GemBeetleFirst && kind < GemBeetleFirst + Hues.Count;
 
@@ -120,6 +123,11 @@ public static class Creatures
         .. Hues.Names.Select((hue, k) => new CreatureKind { Id = (ushort)(GemBeetleFirst + k), Name = "gem-beetle-" + hue, Title = "Gem beetle", Family = "critter", Health = 1, Radius = 0.2, Speed = 22, Notices = 0, Critter = true, Keeps = ["deeprock-ground"], Restless = 0.55 }),
         // It lies about as a chest does, and is none until it is caught (decision 0212): three tiles off it is up and away, faster than anybody walks, and soon out of breath.
         new() { Id = LeggedChest, Name = "legged-chest", Title = "Chest with legs", Plural = "Chests with legs", Family = "chest", Health = 10_000, Radius = 0.42, Speed = 60, FleeSpeed = 106, FleeFor = 1.1, Notices = 4, Hides = true, Rises = 0.4, Wakes = Cues.ChestStirs, Bolts = "restless" },
+        // Bees go straight at whoever has robbed them, sting and sting, and are gone after ten seconds or at the edge of water (Sites.Bees.cs). One can beat them off.
+        new() { Id = Bees, Name = "bees", Title = "Bees", Plural = "Bees", Family = "bees", Health = 26, Radius = 0.42, Speed = 80, KeepsOff = 0.15, Notices = 16, Flies = true, Blow = "sting", StrikesWithin = 0.75, RestsFrom = 0.25, RestsTo = 0.6 },
+        // The stoneback's kin of the slate: it lies among the iron and is taken for it (decision 0213). Heavier, harder, and full of ore.
+        new() { Id = Oreback, Name = "oreback", Title = "Oreback", Call = "breath.oreback", Health = 190, Armour = 9, Radius = 0.5, Speed = 34, KeepsOff = 1.1, Manner = Manners.Oreback, Notices = 2.4, Hides = true, Rises = 0.55, Wakes = "back.wakes", Steady = true,
+            Blow = "maul", StrikesWithin = 2.5, RestsFrom = 0.7, RestsTo = 1.6, Drops = "iron-ore", DropsUpTo = 14 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

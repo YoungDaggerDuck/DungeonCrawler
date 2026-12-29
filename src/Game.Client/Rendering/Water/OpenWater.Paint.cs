@@ -98,6 +98,7 @@ public sealed partial class OpenWater
                 int near = Math.Min(3, (int)(out_ / 3));                                                     // at its very shore what is under it is hardly moved
                 int u = Math.Clamp(x + aside[i] * near / 3, ax, bx - 1), v = Math.Clamp(y + along[i] * near / 3, ay, by - 1), from = v * Wide + u;
                 Vector4 c = water[from] ? under[from] : under[i];
+                float lamp = look.Lamp ? c.W : 0;                                                            // (what shines of what lives in it: OpenWater.Lamp.cs)
                 // The opening overhead: a pale patch or two that lies still while the waves break its edges.
                 int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
                 float day = look.Overhead ? SkyAt(sx, sy) : 0;
@@ -144,6 +145,7 @@ public sealed partial class OpenWater
                     else if (lap < look.EdgeFar && look.EdgeWithin is { } within) c = Vector4.Lerp(c, Wide4(within), 0.28f);
                 }
                 if (stone != null) Stirred(ref c, i, x, y, t);
+                if (lamp > 0) self = MathF.Max(self, lamp);
                 if (look.Shines > 0) self = MathF.Max(self, Math.Clamp(look.Shines - out_ * 0.010f, look.ShinesDeep, look.Shines));
                 c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
                 low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;

@@ -94,7 +94,7 @@ public static class ChunkBaker
                         baked.Falls.Add((x, y, run));
                         baked.WaterLights.Add((x, y + 1, run));
                     }
-                    if (ground[at] == Tiles.LagoonWater && walls[at] == Tiles.None && Num.FloorMod(x, 5) == 2 && Num.FloorMod(y + 2 * (Num.FloorDiv(x, 5) & 1), 4) == 1 && Warm(world, x - 1, y) && Warm(world, x + 1, y) && Warm(world, x, y - 1) && Warm(world, x, y + 1))
+                    if (Tiles.IsWarm(ground[at]) && walls[at] == Tiles.None && Num.FloorMod(x, 5) == 2 && Num.FloorMod(y + 2 * (Num.FloorDiv(x, 5) & 1), 4) == 1 && Warm(world, x - 1, y) && Warm(world, x + 1, y) && Warm(world, x, y - 1) && Warm(world, x, y + 1))
                         baked.WaterLights.Add((x, y, 0));
                     // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
                     // in this one (Reach), so the list is never stale.
@@ -135,7 +135,7 @@ public static class ChunkBaker
     /// <summary>What marks a light of a pool in rimstone (decision 0182) in the list of water that shines, where a fall has how many springs it is.</summary>
     public const int PoolLight = -1;
 
-    static bool Warm(World world, int x, int y) => world.GetTile(TileLayer.Ground, x, y) == Tiles.LagoonWater;
+    static bool Warm(World world, int x, int y) => Tiles.IsWarm(world.GetTile(TileLayer.Ground, x, y));
 
     /// <summary>The most springs side by side whose water is one fall: a longer row of them is several.</summary>
     public const int LongestFall = 6;
