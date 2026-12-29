@@ -15,6 +15,7 @@ What each change added, newest first. Kept up to date with each change.
 - A pick comes down, stays a moment and is lifted again (decision 0193): to a side round the hand, up and down the screen over the head in one hand, its narrow side to us. To the west every tool pointed the wrong way.
 - A tree has one plain round of shade under it, in three flat steps, with no flecks and no jagged patch; a felled tree leaves nothing, and gives a stick more wood; no bushes are laid for now (decision 0194).
 - Rock of stone and floors of earth, and the other way about, lie in each other more: a third more often in every land.
+- Moss goes on where loam meets the lagoon's black sand; it ended there along the edge of a tile.
 - Generation is version 260: worlds of milestone 25 are refused.
 
 ### Milestone 25: rock in layers, and the picks for it
