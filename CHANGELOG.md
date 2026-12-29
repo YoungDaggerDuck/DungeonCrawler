@@ -17,7 +17,7 @@ What each change added, newest first. Kept up to date with each change.
 - Rock of stone and floors of earth, and the other way about, lie in each other more: a third more often in every land.
 - The explorer is slimmer and smaller, the second of three sizes (decision 0195).
 - A hole in the ground has a far side one sees going down into the dark; the edge of sand is soft where it had teeth, the mud of a pool lies as the other grounds do, and slates lie loose in slate (decision 0197).
-- Ore on the floor of a cave is made of rocks: boulders as the beach has them, the land's own and of metal, broken up through the floor, in fourteen shapes to a land (decision 0200).
+- Ore on the floor of a cave is a low cluster of a few stones that lean on each other, some of them metal, as the beach's boulders are, in the land's own rock (decision 0200).
 - What one stands behind is seen through, a tree with its trunk, a crag, a pillar, whatever is taller than one is, where every other pixel of a tree's crown was dropped (decision 0199).
 - Shooting with a bow (decision 0198): the bow points where one aims, any of sixteen ways, an arrow is laid on and drawn, the string stretching and the wood hardly giving, and flies from it; and one faces what one is at until it is done, so one can back off and shoot.
 - Moss goes on where loam meets the lagoon's black sand; it ended there along the edge of a tile.

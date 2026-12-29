@@ -42,7 +42,7 @@ def ores():
     q, stars = {}, {}
     for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone"), ("Earth", "earth", "copper", "Copper through home's earth")):
         for (size, how) in enumerate(("small", "middling", "great")):
-            got = [W.made(rock, metal, size, k) for k in range(len(W.SIZES[size]))]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [W.points(s) for (s, _) in got]
+            got = [W.made(rock, metal, size, k) for k in range(W.COUNT[size])]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [W.points(s) for (s, _) in got]
             if name in ("Stone", "Rimstone"): q[("Copper" if metal == "copper" else "Tin") + how.capitalize() + "Floor"] = ([floor_of(g) for (_, g) in got], "And what the floor does round it.")
     text = [HEAD % "ObjectArt.Ores.cs", "", "namespace Game.Art;", "", "static class OreDrawings", "{"]
     for (n, (items, note)) in q.items(): text += many(n, items, note)

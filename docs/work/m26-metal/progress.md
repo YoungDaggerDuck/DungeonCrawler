@@ -236,6 +236,6 @@ With pictures: 77 (the small things); the gems of 68; a frame of 72 where the ex
 
 - **Bow** (0198; "New bow animation good! ... Have string stretch more and wood only a tiny bit", 09:22): done, `80-the-bow-and-the-trees.mp4`.
 - **See-through trees** (0199; 09:40: "Also transparent trunk - just whole tree - looks better"): done, the whole of whatever is taller than the player, not trees alone.
-- **Lumps of ore** (0200, proposed): made anew as rocks (`orerocks.py`), shown in `81-ore-on-the-floor-as-rocks.png`; waits for his word. In this branch.
+- **Lumps of ore** (0200, proposed): made anew as rocks (`orerocks.py`), then smaller, lower and calmer at his word (10:21), shown in `81-ore-on-the-floor-as-rocks.png`; waits for his word. In this branch.
 - **Crystals in deeprock**: drawn anew (`82-gems-in-deeprock.png`), only drawn: they come with the next step (`docs/work/m27-ores`).
 - Then jewelry and armour, as he said: "let me know once we are there".

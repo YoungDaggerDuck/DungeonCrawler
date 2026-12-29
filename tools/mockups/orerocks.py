@@ -1,206 +1,198 @@
 #!/usr/bin/env python3
 """
-Ore that has come up through the floor of a cave, as rocks (the owner, 29 December 2026: "Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach! Catch a nice 3d look and exciting to find them!"). Before these they were rounds of
-metal among splinters (orelumps.py, lumps.py), and read as eggs in a nest.
+Ore that has come up through the floor of a cave, as rocks (the owner, 29 December 2026: "Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach! Catch a nice 3d look and exciting to find them!"; and of the first of these: "maybe both nubbins and
+crystals are a bit over the top? Can we tune down a little? Still really focus on look, nudged in, semi 3d.. but we can do so much better! And a tad smaller?", "Colors are maybe fine.. mostly how they look, size").
 
-Every piece is a boulder as the beach has them and as the owner drew his own (garden.stone, look_rock.py): a broad top that lies in the light, a pale ridge where it turns over, a dark front, cut by planes, no two alike. So is the metal: copper in boulders of its own, tin in blocks grown
-through each other. Rock and metal are carved as one thing (solid.py): where metal comes out of rock there is a dark seam; what is set in the front of a rock is rounded below too, so that rock is seen under it. Round its foot pieces of the floor itself have been broken loose and pushed up.
-
-In every land the rock is the land's: moss on its tops, a stand of columns in basalt.
+Low clusters of three to five stones that lean on each other, some of them metal. Every stone is a boulder as the beach has them: a broad top in the light, a pale ridge where it turns over, dark sides. But it is cut by a few planes and looked at exactly, a pixel at a time, so that every side is one flat
+tone and every edge a line: at this size a stone carved round and then drawn small is a blur. Copper grows in stones of its own, tin in blocks; in basalt the rock is columns, in the moss land moss lies on the tops. Plates of the floor itself are pushed up here and there at the foot.
 
     python3 -W ignore tools/mockups/orerocks.py out.png [land,metal]
 """
 
-import os
 import sys
 
-_A = sys.argv[1:]; sys.argv = [sys.argv[0], "none"]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
-from ores import F, field  # noqa: E402
-from solid import seen  # noqa: E402
+import numpy as np
+from PIL import Image
+
+F = np.float64
+def R(*h): return np.array([[int(q[i:i + 2], 16) for i in (1, 3, 5)] for q in " ".join(h).split()], F)
+def unit(v): v = np.array(v, F); return v / np.linalg.norm(v)
+SUN = unit((-0.50, 0.30, 0.82)); SKY = unit((0.10, 0.80, 0.50))
+RAMP = dict(
+    stone=R("#2b2637 #3d364f #514967 #6a6182 #8b82a2 #a89fbd #c9c1d9 #e6e0ef"),
+    earth=R("#37262c #51393a #6d4c45 #8a6354 #ac806b #c9a489 #e2c6a9 #f6e6cf"),
+    moss=R("#262c22 #364030 #48533e #606c4f #808c67 #9fab81 #c2cba4 #e2e8c8"),
+    basalt=R("#262833 #333644 #444857 #5a5f6f #7a808e #979da8 #b8bdc6 #dadde2"),
+    rimstone=R("#163331 #234a46 #326059 #467a6f #649e8f #88bba8 #b2d6c3 #dbf1e3"),
+    copper=R("#5a2216 #82301b #ab4522 #cf632f #ea8443 #f8a963 #fdcf95 #fff0d2"),
+    tin=R("#28325a #3a4c7e #5270a6 #7398c8 #9bbce2 #bfd9f0 #e0f0fb #ffffff"),
+    slab=None)
 
 
-def R(*h): return np.array([[int(q[i:i + 2], 16) for i in (1, 3, 5)] for q in h], F)
-
-# a rock of each land as a boulder of it: dark sides, a front, a top that lies in the light; and the light on its ridge
-ROCK = dict(
-    stone=(R("#2f2a3c", "#3b354b", "#4a425e", "#5e5574", "#7a7191", "#968eae", "#b4acc9", "#d4cde3"), R("#8a7f9f", "#a79dbb", "#c4bbd4", "#ded7ea", "#f4f0fa")),
-    earth=(R("#37262c", "#4b3437", "#634540", "#7f594e", "#9d7462", "#bb957c", "#d6b79b", "#eed9bf"), R("#a87c66", "#c69a7e", "#deb898", "#f1d5b6", "#fdefda")),
-    moss=(R("#282e24", "#333a2d", "#414a38", "#566148", "#6f7b5b", "#8d9874", "#b0b995", "#d3d9b8"), R("#87926c", "#a4ae86", "#c0c9a1", "#dbe1bf", "#f1f4dc")),
-    basalt=(R("#262833", "#2f313d", "#393c4a", "#4b4f5e", "#646977", "#838894", "#a7acb6", "#cdd1d8"), R("#7c818e", "#9a9fab", "#b9bec7", "#d6dade", "#f0f2f4")),
-    rimstone=(R("#143130", "#1e4340", "#2b5953", "#3c7269", "#558f82", "#78ae9d", "#a4cfba", "#d2eedb"), R("#6fa796", "#90c2ae", "#b2dac5", "#d3eedc", "#f0fbf1")))
-METAL = dict(
-    copper=(R("#552014", "#702a19", "#983b20", "#c4582b", "#e47c3e", "#f6a35d", "#fcc98b", "#ffeac4"), R("#ee9450", "#f9b473", "#fdd29b", "#ffe9c6", "#ffffff")),
-    tin=(R("#1f264a", "#2c3a6a", "#425a94", "#5f80b6", "#84a9d9", "#acceef", "#daeefc", "#ffffff"), R("#9fc6ec", "#c2e1f8", "#dff2fe", "#f7fdff", "#ffffff")))
-GREEN = R("#134239", "#165447", "#22755f", "#3a9a78", "#66be94", "#a2dfb8")
-MOSS = R("#22381a", "#2f4d20", "#416628", "#588231", "#76a03e", "#9bbf55", "#c3dc7e")
+MOSS = R("#26401b #355521 #486f29 #608b33 #7fa93f #a3c65a #c9e083")
 
 
-class Piece:
-    """A boulder as garden.stone is: a broad top, sides, and where they turn over. `at` its foot's middle (across, down to its south edge, up), `lean` tips it over to a side (across, down)."""
-    def __init__(p, what, at, seed, r, high, lean=(0.0, 0.0), k=16.0, flat=1.0, ry=None, under=False):
-        rng = np.random.default_rng(900 + seed); p.what, p.seed, p.r, p.high, p.under = what, seed, r, high, under; p.ry = ry or r * (0.70 + 0.12 * rng.random()); P = []; tilt = 0.16 * (rng.random() - 0.5)
-        P.append((np.array([tilt - 0.12, 0.16 + 0.12 * rng.random(), 1.0]), (0.70 + 0.08 * rng.random()) * flat)); n = 6 + int(rng.random() * 2); a0 = rng.random() * 6.28
-        for j in range(n):
-            a = a0 + 6.2832 * (j + 0.34 * (rng.random() - 0.5)) / n; P.append((np.array([np.cos(a), np.sin(a), 0.10 + 0.16 * rng.random()]), 0.90 + 0.10 * rng.random()))
-            b = a + 0.5 * (rng.random() - 0.5); P.append((np.array([0.86 * np.cos(b), 0.86 * np.sin(b), 0.50 + 0.22 * rng.random()]), 0.90 + 0.08 * rng.random()))
-        if under:                                                                                             # what is set in a rock is rounded below too
-            for j in range(5): a = a0 + 0.6 + 1.2566 * j; P.append((np.array([0.80 * np.cos(a), 0.80 * np.sin(a), -0.62]), 0.52 + 0.08 * rng.random()))
-            P.append((np.array([0.0, 0.0, -1.0]), 0.10))
-        p.N = np.array([q / np.linalg.norm(q) for q, _ in P]).astype(F); p.D = np.array([d for _, d in P]).astype(F); p.at = np.array(at, F); p.k = k
-        lx, ly = lean; M = np.array([[1, 0, -lx], [0, 1, -ly], [lx, ly, 1]], float); q, _ = np.linalg.qr(M.T); q *= np.sign(np.diag(q)); p.M = q.T.astype(F)
-    def local(p, x, y, z): q = np.stack([x - p.at[0], y - p.at[1] + p.ry, z - p.at[2]]); return p.M @ q
-    def planes(p, x, y, z): q = p.local(x, y, z); return p.N @ np.stack([q[0] / p.r, q[1] / p.ry, q[2] / p.high]) - p.D[:, None]
-    def f(p, x, y, z): d = p.planes(x, y, z); return np.log(np.exp(np.clip(p.k * d, -40, 40)).sum(0)) / p.k * min(p.r, p.ry, p.high) * 0.80
-    def tone(p, x, y, z, low=0.9):
-        """How much lighter or darker, and whether it is on the ridge."""
-        d = p.planes(x, y, z); o = np.sort(d, 0)[::-1]; first = d.argmax(0); second = np.argsort(d, 0)[-2]; m = min(p.r, p.high); edge = (o[0] - o[1]) < 0.55 / m; seed = p.seed
-        t = 0.55 * (field(x + 60 + 7 * seed, (y - z) + 60, 3.4, 50 + seed % 20) - 0.5) - low * np.clip(1 - z / 2.2, 0, 1); other = np.where(first == 0, second, first); n_ = p.N @ p.M
-        rid = ((o[0] - o[1]) < 0.80 / m) & ((first == 0) | (second == 0)) & (n_[other][:, 1] > 0.05 - 0.35 * (n_[other][:, 0] < 0)); t = np.where(rid, 0.1 if p.r < 4 else 0.42, t); t = np.where((first == 0) & ~rid, t + 0.35, t); t = np.where(edge & ~rid & (p.r > 7), t + 0.30, t)
-        return t, rid
+class Rock:
+    """A boulder as the beach has them, of flat sides: a broad top, a narrow slope round it, and its sides."""
+    def __init__(c, stuff, at, r, high, seed=0, n=6, lean=(0, 0), slope=0.0, ry=None, top=0.74, under=False, turn=None, sharp=0.0, form=None):
+        rng = np.random.default_rng(700 + seed); c.stuff = stuff; c.at = np.array(at, F); ry = ry or r * 0.80; S = np.array([r, ry, high]); N_, D_ = [], []
+        plain = form is not None; N_.append(np.array([-0.10 + 0.20 * (rng.random() - 0.5), 0.14 + 0.14 * rng.random(), 1.0]) if not plain else np.array([0.10 * (rng.random() - 0.5), 0.06, 1.0])); D_.append(top); a0 = rng.random() * 6.28 if turn is None else turn; c.tops = 1
+        if r > 3.3 and not plain:                                                                             # its top broken in two, the lower part away from the light
+            v = 1 if rng.random() < 0.75 else -1; a = (0.15 + 0.9 * rng.random()) * v if v > 0 else np.pi - 0.6 * rng.random(); t = 0.40 + 0.16 * rng.random(); N_.append(np.array([t * np.cos(a), t * np.sin(a) * 0.7, 1.0])); D_.append(top + t * (0.04 + 0.16 * rng.random())); c.tops = 2
+        for k in range(n):
+            a = a0 + 2 * np.pi * (k + (0.62 if not plain else 0.0) * (rng.random() - 0.5)) / n; N_.append(np.array([np.cos(a), np.sin(a), 0.12 + 0.20 * rng.random() + sharp if not plain else 0.0])); D_.append(0.80 + 0.26 * rng.random() if not plain else 0.88)
+        if slope:
+            m = n if r > 4 else 4
+            for k in range(m): a = a0 + 0.5 + 2 * np.pi * (k + 0.4 * (rng.random() - 0.5)) / m; N_.append(np.array([0.80 * np.cos(a), 0.80 * np.sin(a), 0.62])); D_.append((0.88 + 0.08 * rng.random()) + (1 - slope) * 0.3)
+        if under:
+            for k in range(4): a = a0 + 0.8 + 1.571 * k; N_.append(np.array([0.8 * np.cos(a), 0.8 * np.sin(a), -0.6])); D_.append(0.55)
+        N_ = np.array(N_) / S; L = np.linalg.norm(N_, axis=1); c.N, c.D = N_ / L[:, None], np.array(D_) / L
+        lx, ly = lean
+        if lx or ly: M = np.array([[1, 0, -lx], [0, 1, -ly], [lx, ly, 1]], F); q, _ = np.linalg.qr(M.T); q *= np.sign(np.diag(q)); c.N = c.N @ q.T
+        c.mid = np.array([0.0, -ry, 0.0]); c.r = r; c.of = None; c.seed = seed
+    def enter(c, X, Y):
+        b = c.at + c.mid; e = c.N @ np.array([0, 1.0, 1.0]); o = c.N[:, 0][:, None] * (X - b[0]) + c.N[:, 1][:, None] * (Y - b[1]) - c.N[:, 2][:, None] * b[2] - c.D[:, None]; hi, lo = np.full(X.shape, 1e9), np.full(X.shape, -1e9); a = np.zeros(X.shape, int); ok = np.ones(X.shape, bool)
+        for k in range(len(c.D)):
+            if abs(e[k]) < 1e-9: ok &= o[k] <= 0; continue
+            z = -o[k] / e[k]
+            if e[k] > 0: m = z < hi; hi = np.where(m, z, hi); a = np.where(m, k, a)
+            else: lo = np.maximum(lo, z)
+        return ok & (hi > lo + 1e-6), hi, a
 
 
-class Cube(Piece):
-    """A block as tin grows: a flat top, four sides, its upper edges broken a little."""
-    def __init__(p, what, at, seed, r, high, lean=(0.0, 0.0), k=22.0, yaw=None, under=False):
-        rng = np.random.default_rng(700 + seed); p.what, p.seed, p.r, p.high, p.ry, p.k, p.at = what, seed, r, high, r, k, np.array(at, F); a = rng.random() * 1.57 if yaw is None else yaw; P = [((0.0, 0.0, 1.0), 1.0)]
-        for j in range(4):
-            c, s_ = np.cos(a + j * np.pi / 2), np.sin(a + j * np.pi / 2); P.append(((c, s_, 0.0), 0.84 + 0.10 * rng.random())); P.append(((0.72 * c, 0.72 * s_, 0.70), 1.18 + 0.08 * rng.random()))
-        if under: P.append(((0.0, 0.0, -1.0), 0.12)); P += [((0.7 * np.cos(a + j * np.pi / 2), 0.7 * np.sin(a + j * np.pi / 2), -0.7), 0.62) for j in range(4)]
-        p.N = np.array([np.array(q) / np.linalg.norm(q) for q, _ in P]).astype(F); p.D = np.array([d / np.linalg.norm(q) for q, d in P]).astype(F)
-        lx, ly = lean; M = np.array([[1, 0, -lx], [0, 1, -ly], [lx, ly, 1]], float); q, _ = np.linalg.qr(M.T); q *= np.sign(np.diag(q)); p.M = q.T.astype(F)
-    def tone(p, x, y, z, low=0.9):
-        """As metal has it: a streak of light across its top, and its sides lighter toward the foot, where the floor shines back."""
-        t, rid = super().tone(x, y, z, low); q = p.local(x, y, z); top = p.planes(x, y, z).argmax(0) == 0; a = (q[0] + 0.7 * q[1]) / p.r
-        return np.where(rid, t, np.where(top, t - 0.35 + 1.15 * (np.abs(a - 0.10) < 0.17) + 0.6 * (np.abs(a + 0.42) < 0.07), t + (0.7 - 1.5 * np.clip(q[2] / p.high, 0, 1)) * (p.r > 2.4))), rid
+def spots(seed, x, y, size):
+    """A number for every place, the same over a few pixels: what is lighter here and darker there."""
+    def h(i, j): v = (i * 374761393 + j * 668265263 + seed * 2147483647) & 0xffffffff; v = ((v ^ (v >> 13)) * 1274126177) & 0xffffffff; return ((v ^ (v >> 16)) & 0xffff) / 65535.0
+    u, v = x / size + 0.37 * y / size + 40, y / (size * 0.8) + 40; i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64); a, b = u - i, v - j; a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b
 
 
-class Column(Piece):
-    """A column of basalt broken off: six sides and a flat top."""
-    def __init__(p, what, at, seed, r, high, lean=(0.0, 0.0), k=22.0):
-        rng = np.random.default_rng(600 + seed); p.what, p.seed, p.r, p.high, p.ry, p.k, p.at = what, seed, r, high, r * 0.86, k, np.array(at, F); a = 0.52 + 0.3 * (rng.random() - 0.5); P = [((0.10 * (rng.random() - 0.5), 0.10, 1.0), 1.0)]
-        for j in range(6):
-            c, s_ = np.cos(a + j * np.pi / 3), np.sin(a + j * np.pi / 3); P.append(((c, s_, 0.0), 0.88 + 0.08 * rng.random())); P.append(((0.80 * c, 0.80 * s_, 0.60), 1.24 + 0.05 * rng.random()))
-        p.N = np.array([np.array(q) / np.linalg.norm(q) for q, _ in P]).astype(F); p.D = np.array([d / np.linalg.norm(q) for q, d in P]).astype(F)
-        lx, ly = lean; M = np.array([[1, 0, -lx], [0, 1, -ly], [lx, ly, 1]], float); q, _ = np.linalg.qr(M.T); q *= np.sign(np.diag(q)); p.M = q.T.astype(F)
+def details(things, who, side, ridge, tops, H, w, half, back):
+    """Worn places on a stone's top, a crack that runs in from its edge; pits in copper and a glint on it; a streak across a block of tin."""
+    y, x = np.mgrid[0:H, 0:w]; T = np.zeros(who.shape); top = (who >= 0) & (side < tops)
+    for q, c in enumerate(things):
+        m = who == q
+        if c.stuff == "slab" or not m.any(): continue
+        n = spots(300 + c.seed + q, x - half, y - back, 3.3 if c.stuff != "copper" else 2.6); t = m & top & ~ridge
+        if c.stuff == "tin":
+            ys, xs = np.nonzero(t)
+            if len(ys): a = (x - xs.mean()) + 1.1 * (y - ys.mean()); T = np.where(t & (np.abs(a - 0.6) < 0.8), T + 1.0, np.where(t & (a > 2.6), T - 0.6, T))
+            continue
+        T = np.where(t & (n > 0.74), T + 0.60, np.where(t & (n < 0.24), T - 0.80, T)); T = np.where(m & ~top & (n < 0.20), T - 0.7, T)
+        if c.r > 4.2 and c.stuff != "copper":                                                                  # a crack, from the lit edge of the top inward
+            rng = np.random.default_rng(1100 + c.seed + q); ys, xs = np.nonzero(m & ridge)
+            if len(ys) > 3:
+                k = int(rng.integers(1, len(ys) - 1)); a, b = xs[k] + 0.5, ys[k] + 0.5; dx, dy = 0.75 * (1 if a < xs.mean() else -1) * rng.random(), -0.85; L = int(2 + 0.7 * c.r)
+                for j in range(L):
+                    u, v = int(a), int(b)
+                    if 0 <= v < H and 0 <= u < w and m[v, u] and side[v, u] < tops[v, u]: T[v, u] -= 1.3
+                    if 0 <= v < H and 0 < u + 1 < w and m[v, u + 1] and T[v, u + 1] > -0.5 and side[v, u + 1] < tops[v, u + 1]: T[v, u + 1] += 0.5
+                    a += dx; b += dy; dx += 0.9 * (rng.random() - 0.5)
+    return T
 
 
-def slab_ramp(c):
-    b = np.array(c, F); k = np.array([0.34, 0.48, 0.64, 0.80, 0.95, 1.10, 1.26, 1.42], F)[:, None]; cool = np.array([0.94, 0.95, 1.06], F); return np.clip(b * k * np.where(k < 0.9, cool, 1.0), 0, 255).astype(F)
+class Sheet:
+    pass
 
 
-SLAB = {k: slab_ramp(c) for k, c in dict(stone=(108, 105, 134), earth=(166, 106, 88), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110)).items()}
-
-
-def _edge(r): return np.concatenate([r[:1], r[:1], r], 0)
-
-
-def carved(pieces, land, metal, gap=0.55, moss=0.0, base=1.35, sun=3.6, fill=1.55, close=0.8, shade=0.45, green=0.0, seed=0, extra=None, ground=None):
-    """The picture of some pieces as one thing: rock of the land, metal in it. Where metal comes out of rock there is a dark seam."""
-    rocks = [p for p in pieces if p.what == "rock"]; metals = [p for p in pieces if p.what == "metal"]; slabs = [p for p in pieces if p.what == "slab"]
-    def least(L, x, y, z):
-        D, K = np.full(x.shape, 99.0, F), np.zeros(x.shape, int)
-        for k, p in enumerate(L): d = p.f(x, y, z); m = d < D; D[m] = d[m]; K[m] = k
-        return D, K
-    def rock(x, y, z, m=None): d = least(rocks + slabs, x, y, z)[0]; return np.maximum(d, gap - (least(metals, x, y, z)[0] if m is None else m))
-    def f(x, y, z): m = least(metals, x, y, z)[0]; return np.maximum(np.minimum(m, rock(x, y, z, m)), -z)
-    B = [ROCK[land][0], _edge(ROCK[land][1])[1:], METAL[metal][0], _edge(METAL[metal][1])[1:], GREEN, MOSS, SLAB[land]]
-    def dress(x, y, z, nn):
-        m, km = least(metals, x, y, z); r_, kr = least(rocks + slabs, x, y, z); on = m <= np.maximum(r_, gap - m) + 1e-3; t = np.zeros(x.shape, F); kd = np.zeros(x.shape, int)
-        for k, p in enumerate(rocks + slabs):
-            w = ~on & (kr == k)
-            if w.any(): a, b = p.tone(x[w], y[w], z[w]); t[w] = a if p.what == "rock" else np.where(b, 0.9, 0.35 * (p.seed % 3 - 1) + 0.1) + 0.5 * (nn[w][:, 2] > 0.6); kd[w] = np.where(b, 1, 0) if p.what == "rock" else 6
-        for k, p in enumerate(metals):
-            w = on & (km == k)
-            if w.any(): a, b = p.tone(x[w], y[w], z[w] + 3.0); t[w] = a + 0.15; kd[w] = np.where(b, 3, 2)
-        seam = ~on & (m < gap + 0.45); t = np.where(seam, -2.0, t); kd = np.where(seam, 0, kd)
-        if green: q = on & (r_ < 0.9) & (nn[:, 2] < 0.55) & (field(x + 50, (y - z) + 40, 2.6, 95 + seed) > 1 - green); t = np.where(q, -0.4, t); kd = np.where(q, 4, kd)
-        if moss: q = nn[:, 2] + 1.0 * (field(x + 30 + 5 * seed, (y - z) + 70, 3.4, 90 + seed % 20) - 0.5); w = ~on & (q > 1.25 - moss); kd = np.where(w, 5, kd); t = np.where(w, -0.4 + 1.5 * (field(x + 10 + 3 * seed, (y - z) * 1.2 + 30, 1.9, 20 + seed % 20) - 0.5), t)
-        return t, kd
-    w = int(max(abs(p.at[0]) + p.r * 1.25 for p in pieces) * 2) + 8; back = int(max(2 * p.ry - p.at[1] for p in pieces)) + 6; front = int(max(p.at[1] for p in pieces)) + 4; high = int(max(p.at[2] + p.high * 1.25 for p in pieces)) + 3
-    return seen(f, w + w % 2, back, max(front, 3), high, B, dress, fine=4, base=base, sun=sun, fill=fill, close=close, shade=shade, stride=0.6, steps=120)
+def drawn(things, land, half=20, back=26, front=6, base=0.95, sun=3.35, sky=1.25):
+    """Rocks that stand and lie on the ground, as one picture: a sheet with its foot at (ox, oy)."""
+    w, H = 2 * half, back + front; r, xs = np.mgrid[0:H, 0:w].astype(F); X, Y = (xs + 0.5 - half).ravel(), (r + 0.5 - back).ravel(); n = len(X); Z = np.zeros(n); who = np.full(n, -1); side = np.full(n, -1); T = np.zeros(n)
+    for q, c in enumerate(things):
+        ok, hi, a = c.enter(X, Y); m = ok & (hi > Z + 1e-6); Z = np.where(m, hi, Z); who = np.where(m, q, who); side = np.where(m, a, side)
+        t = base + sun * np.maximum(c.N @ SUN, 0) + sky * np.maximum(c.N @ SKY, 0) + (0.55 if c.stuff == 'slab' else 0 if c.stuff in ('copper', 'tin') else -0.60); T = np.where(m, t[a], T)
+    G = lambda v: v.reshape(H, w); Z, who, side, T = G(Z), G(who), G(side), G(T); P = lambda v, f: np.pad(v, 1, constant_values=f); W, Q, TT, ZZ = P(who, -1), P(side, -1), P(T, 0), P(Z, 0.0); on = who >= 0; tops = np.array([c.tops for c in things] + [0])[who]; ridge = np.zeros(on.shape, bool); shade = np.zeros(on.shape)
+    for dy, dx in ((1, 0), (0, 1), (0, -1)):                                                                  # a line of light where the top turns over to a side that is darker
+        a, b, t = W[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx], Q[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx], TT[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx]; ridge |= on & np.isin(side, (0, 1)) & (side < tops) & (a == who) & (b >= tops) & (t < T - 0.30)
+    for dy, dx, k in ((0, -1, 0.9), (-1, 0, 0.7), (0, 1, 0.9), (1, 0, 1.0)):                                  # a seam where one stands before another
+        a, z = W[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx], ZZ[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx]; shade = np.where(on & (a >= 0) & (a != who) & (z > Z + 0.7), np.maximum(shade, k), shade)
+    # no pixel that sticks out alone
+    for _ in range(2):
+        W2 = np.pad(on, 1); n4 = W2[:-2, 1:-1].astype(int) + W2[2:, 1:-1] + W2[1:-1, :-2] + W2[1:-1, 2:]; gone = on & (n4 <= 1); on = on & ~gone; who = np.where(gone, -1, who)
+    low = np.clip(1 - Z / 1.6, 0, 1)                                                                          # and at the foot
+    plate = np.array([c.stuff == "slab" for c in things] + [False])[who]; T = T + details(things, who, side, ridge, tops, H, w, half, back) + 1.15 * ridge - np.where(plate, 0.9, 1.7) * shade - np.where(plate, 0.0, 0.7) * low; K = np.round(T).astype(int)
+    for _ in range(2):                                                                                        # no lone pixels
+        PK, PW = np.pad(K, 1, constant_values=-99), np.pad(who, 1, constant_values=-1); N4 = [(PK[1 + b:H + 1 + b, 1 + a:w + 1 + a], PW[1 + b:H + 1 + b, 1 + a:w + 1 + a] == who) for b, a in ((0, 1), (1, 0), (0, -1), (-1, 0))]
+        same = sum((k == K) & o for k, o in N4); near = np.stack([np.where(o, k, -99) for k, o in N4]); best = near.max(0); lone = on & (same == 0) & (best > -99) & ~ridge; K = np.where(lone, best, K)
+    rgb = np.zeros((H, w, 3))
+    for q, c in enumerate(things):
+        m = who == q
+        if m.any(): ramp = RAMP[c.stuff] if RAMP.get(c.stuff) is not None else slab_of(land); rgb[m] = ramp[np.clip(K[m], 0, len(ramp) - 1)]
+    if land == "moss":
+        green = np.array([c.stuff == "moss" and c.r > 1.9 for c in things] + [False])[who] & on; n = spots(77 + len(things), xs - half, r - back, 3.0) + 0.5 * (spots(78, xs - half, r - back, 1.7) - 0.5); cap = green & (side < tops) & (n > 0.40); hang = green & np.pad(cap, ((1, 0), (0, 0)))[:-1] & ~cap; cap |= hang & (spots(79, xs - half, r - back, 1.4) > 0.35)
+        t = np.clip(np.round(2.6 + 3.4 * (n - 0.45) + 1.2 * ridge - 1.4 * (cap & ~(side < tops)) - 0.8 * (cap & ~np.pad(cap, ((0, 1), (0, 0)))[1:])), 0, 6).astype(int); rgb[cap] = MOSS[t[cap]]
+    s = Sheet(); s.on, s.rgb, s.ox, s.oy, s.cast = on, rgb, half, back, None; s.kind = np.array([2 if c.stuff in ("copper", "tin") else 0 for c in things] + [0])[who]; s.value = T; return s
 
 
 FLOOR = dict(stone=(108, 107, 139), earth=(184, 116, 95), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110))
+def slab_of(land):
+    b = np.array(dict(stone=(108, 105, 134), earth=(166, 106, 88), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110))[land], F); k = np.array([0.42, 0.56, 0.70, 0.84, 0.96, 1.10, 1.24, 1.38])[:, None]; cool = np.array([0.94, 0.95, 1.06]); return np.clip(b * k * np.where(k < 0.9, cool, 1.0), 0, 255)
 
 
-def lay(rows, out, S=7, gap=10, extra=None):
-    """Things on their floors in rows, with the shade they throw."""
-    P = [[(s, land, *np.nonzero(s.on)) for (s, land) in row] for row in rows]; Hs = [max(int(ys.max() - ys.min()) for _, _, ys, _ in r) + gap + 6 for r in P]; Wd = max(sum(int(xs.max() - xs.min()) + 1 + gap for _, _, _, xs in r) for r in P) + gap; o = np.zeros((sum(Hs), Wd, 3), F); y0 = 0
-    for r, h_ in zip(P, Hs):
-        x = gap; o[y0:y0 + h_] = FLOOR[r[0][1]]; base = y0 + h_ - 7
+def lay(rows, out, S=8, gap=9):
+    P_ = [[(s, land, *np.nonzero(s.on)) for (s, land) in row] for row in rows]; Hs = [max(int(ys.max() - ys.min()) for _, _, ys, _ in r) + gap + 5 for r in P_]; Wd = max(sum(int(xs.max() - xs.min()) + 1 + gap for _, _, _, xs in r) for r in P_) + gap; o = np.zeros((sum(Hs), Wd, 3), F); y0 = 0
+    for r, h_ in zip(P_, Hs):
+        x = gap; o[y0:y0 + h_] = FLOOR[r[0][1]]; b0 = y0 + h_ - 6
         for (s, land, ys, xs) in r:
-            fx, fy = x - int(xs.min()), base - int(ys.max())
-            c = s.cast; m = np.zeros(o.shape[:2], bool)
-            if c is not None:
-                cy, cx = np.nonzero(c); cy, cx = cy + fy + (s.oy - getattr(s, 'castoy', s.oy)), cx + fx
-            foot = s.on & (np.arange(s.on.shape[0])[:, None] > ys.max() - 9)
-            for q in range(1, 6): a, b = np.nonzero(foot); a, b = a + fy + (q + 1) // 2, b + fx + q; ok = (a < o.shape[0]) & (b < o.shape[1]) & (a >= 0); m[a[ok], b[ok]] = True
-            o[m] *= 0.62
-            a, b = ys + fy, xs + fx; o[a, b] = s.rgb[ys, xs]; x += int(xs.max() - xs.min()) + 1 + gap
+            fx, fy = x - int(xs.min()), b0 - int(ys.max()); foot = s.on & (np.arange(s.on.shape[0])[:, None] > ys.max() - 7); m = np.zeros(o.shape[:2], bool)
+            for q in range(1, 5): a, b = np.nonzero(foot); a, b = a + fy + (q + 1) // 2, b + fx + q; ok = (a < o.shape[0]) & (b < o.shape[1]) & (a >= 0); m[a[ok], b[ok]] = True
+            o[m] *= 0.68; o[ys + fy, xs + fx] = s.rgb[ys, xs]; x += int(xs.max() - xs.min()) + 1 + gap
         y0 += h_
     Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).resize((o.shape[1] * S, o.shape[0] * S), 0).save(out); return o.shape
 
 
-P = Piece
-def M(x, y, z, sd, r, h, lean=(0, 0), k=16.0, under=False): return P("metal", (x, y, z), sd, r, h, lean, k, under=under)
-def I(x, y, z, sd, r, h, lean=(0, 0)): return P("metal", (x, y, z), sd, r, h, lean, 16.0, under=True)
-def S(x, y, z, sd, r, h, lean=(0, 0), k=16.0): return P("rock", (x, y, z), sd, r, h, lean, k)
-small = [
-    [M(0.2, -0.8, 0, 22, 4.4, 6.4), S(-3.2, -2.6, 0, 40, 3.6, 5.4, (-0.2, 0)), S(3.4, 0.4, 0, 7, 2.3, 2.6)],
-    [S(0, -0.8, 0, 40, 5.6, 6.6), I(1.6, 0.6, 1.0, 31, 2.9, 4.0), I(-2.4, 0.4, 0.4, 13, 1.9, 2.6), I(-0.8, -3.0, 5.0, 22, 1.8, 2.4)],
-    [M(-1.4, -0.2, 0, 31, 3.6, 5.2), M(2.6, 0.2, 0, 40, 2.6, 3.4), S(1.4, -3.6, 0, 16, 4.2, 7.0)],
-    [M(0.4, -1.4, 0, 16, 3.4, 7.6, (0.12, 0)), S(-3.4, 0.0, 0, 7, 2.9, 3.6, (-0.25, 0)), S(3.6, -0.4, 0, 40, 2.8, 4.2, (0.25, 0)), M(-0.6, 1.0, 0, 13, 1.6, 2.0)],
-]
-tile = [
-    [M(0, -1.6, 0, 22, 6.6, 10.0), S(-5.8, -0.2, 0, 40, 4.0, 4.6, (-0.2, 0.1)), S(5.6, 0.6, 0, 14, 3.6, 4.0, (0.2, 0.1)), S(3.6, -7.0, 0, 16, 5.0, 10.0, (0.18, -0.1))],
-    [S(0, -0.8, 0, 22, 8.8, 11.2), I(-4.4, 0.9, 1.0, 40, 3.2, 4.6), I(0.4, 0.8, 3.6, 31, 3.7, 5.2), I(4.8, -1.6, 6.8, 22, 2.9, 4.2), I(4.4, 0.9, 0.6, 13, 1.9, 2.6), S(-7.4, 0.8, 0, 7, 2.6, 2.8)],
-    [M(0, -2.2, 0, 31, 5.4, 12.0), S(-5.6, -0.6, 0, 25, 5.2, 7.6, (-0.34, 0.0)), S(5.6, -1.0, 0, 7, 5.0, 8.4, (0.34, 0.0)), M(0.8, 0.8, 0, 13, 2.6, 3.4)],
-    [M(-2.8, -1.4, 0, 40, 5.2, 8.0), M(3.2, -3.2, 0, 31, 4.6, 11.0), M(4.6, 0.6, 0, 22, 3.0, 4.4), S(-6.0, -4.6, 0, 16, 4.0, 7.0, (-0.2, 0)), S(0.6, 1.0, 0, 7, 2.6, 3.0)],
-    [S(0, -0.6, 0, 40, 8.4, 7.4), M(-0.6, -2.6, 2.6, 22, 5.6, 8.0), I(4.6, 0.6, 1.0, 31, 2.4, 3.4), I(-5.0, 0.6, 1.4, 13, 2.0, 2.8)],
-    [S(-4.2, -1.4, 0, 16, 5.0, 8.6, (-0.12, 0)), M(1.8, -0.6, 0, 40, 5.4, 7.0), I(-3.6, 0.8, 1.8, 22, 2.6, 3.8), S(6.6, 0.4, 0, 14, 2.8, 3.2, (0.2, 0)), M(5.0, -4.0, 0, 31, 3.4, 8.4, (0.15, 0))],
-]
-great = [
-    [S(-2.6, -1.6, 0, 22, 12.8, 18.0), I(-9.6, 0.9, 1.6, 40, 4.4, 6.2), I(-3.4, 1.0, 5.6, 31, 5.6, 7.6), I(3.4, -0.6, 10.8, 22, 4.8, 6.6), I(5.4, 0.9, 1.8, 13, 3.2, 4.6), S(11.6, 0.2, 0, 7, 5.8, 7.4), I(10.2, 1.4, 1.4, 16, 2.4, 3.4), S(-14.0, 0.6, 0, 14, 3.4, 3.8, (-0.2, 0))],
-    [M(0.4, -3.4, 0, 31, 8.4, 20.0), S(-9.4, -1.6, 0, 25, 8.2, 13.0, (-0.32, 0.0)), S(9.6, -2.0, 0, 7, 7.8, 14.6, (0.30, 0.0)), M(-2.6, 0.8, 0, 40, 4.2, 6.2), M(4.4, 1.0, 0, 22, 3.6, 4.6)],
-    [M(-3.6, -2.2, 0, 22, 10.2, 16.0), M(8.0, -1.4, 0, 40, 6.6, 9.6), S(-12.6, 0.0, 0, 31, 5.4, 6.0, (-0.2, 0.1)), S(3.0, 1.6, 0, 7, 4.4, 5.0), S(6.4, -10.4, 0, 16, 7.6, 15.0, (0.16, -0.1))],
-    [S(1.6, -1.4, 0, 40, 13.0, 12.6), M(1.0, -5.0, 5.4, 22, 8.4, 13.0), I(-7.8, 0.8, 1.4, 31, 4.6, 6.4), I(9.4, 0.6, 2.4, 13, 4.0, 5.6), S(-13.0, -0.6, 0, 16, 4.6, 8.0, (-0.25, 0)), I(2.0, 1.4, 1.0, 40, 2.8, 3.8)],
-]
-
-
-def slabs(R_, ry, y0, n, seed, r=(2.2, 3.4), lean=0.34):
-    """Pieces of the floor broken loose and pushed up round its foot."""
-    rng = np.random.default_rng(500 + seed); o = []
+def slabs(Rx, Ry, y0, n, seed, r=(2.0, 3.0), lean=0.34):
+    """Plates of the floor itself, broken loose and pushed up on their inner side, here and there round its foot; never a ring of them."""
+    rng = np.random.default_rng(500 + seed); o = []; w = np.pi * 1.12 / n
     for k in range(n):
-        a = np.pi * (-0.08 + 1.16 * (k + 0.5 + 0.35 * (rng.random() - 0.5)) / n); o.append(P("slab", (R_ * np.cos(a), y0 + ry * np.sin(a), -0.5), int(rng.integers(3, 90)), r[0] + (r[1] - r[0]) * rng.random(), 2.3 + 0.8 * rng.random(), (lean * np.cos(a), lean * np.sin(a) * 0.8), 18.0))
+        a = np.pi * -0.06 + w * (k + 0.25 + 0.5 * rng.random()); q = r[0] + (r[1] - r[0]) * rng.random(); o.append(Rock("slab", (Rx * np.cos(a), y0 + Ry * np.sin(a) + 0.5 * q, -0.7), q, 1.7 + 0.5 * rng.random(), int(rng.integers(3, 90)), 5, (lean * np.cos(a), 0.7 * lean * np.sin(a)), ry=q * 0.72, top=0.92, form="plate"))
     return o
 
 
-ROUND = ((5.6, 3.4, -1.2, 4, (2.0, 2.8)), (8.8, 5.2, -2.4, 5, (2.8, 4.0)), (15.4, 7.6, -3.6, 7, (3.8, 5.6)))
 
 
-def of_land(q, land, metal, seed):
-    """The same things in another land's own shapes: columns in basalt, tin in blocks grown through each other."""
-    o = []
-    for i, p in enumerate(q):
-        lean = (float(p.M[2][0] / p.M[2][2]), float(p.M[2][1] / p.M[2][2])); at = p.at
-        if p.what == "metal" and metal == "tin":
-            rng = np.random.default_rng(40 + p.seed + 7 * seed + i); v = 1 if rng.random() < 0.5 else -1; tip = (lean[0] + 0.30 * (rng.random() - 0.5), lean[1] + 0.26 * (rng.random() - 0.3)); o.append(Cube("metal", (at[0], at[1] - 0.10 * p.r, at[2]), p.seed + seed, p.r * 0.84, p.high * 0.86, tip, yaw=0.35 + 0.9 * rng.random(), under=p.under))
-            if p.r > 4.4: o.append(Cube("metal", (at[0] + v * 0.78 * p.r, at[1] + 0.10 * p.r, at[2]), p.seed + seed + 5, p.r * 0.46, p.high * 0.46, (tip[0] + 0.3 * v, tip[1]), yaw=0.2 + 1.0 * rng.random(), under=p.under))
-        elif p.what == "rock" and land == "basalt" and p.r > 6:                                                  # (a stand of columns, as its walls are)
-            rng = np.random.default_rng(90 + p.seed); c = 4.4; n = 0
-            for j in range(-3, 4):
-                for u in range(-3, 4):
-                    x, y = (u + 0.5 * (j % 2)) * c * 1.76, -p.ry + j * c * 1.40; far = np.hypot(x / p.r, (y + p.ry) / p.ry)
-                    if far < 0.86: o.append(Column("rock", (at[0] + x, at[1] + y + c * 0.86, at[2]), int(rng.integers(3, 90)), c, p.high * (1.06 - 0.42 * far + 0.16 * (rng.random() - 0.5)), (lean[0] * 0.5, lean[1] * 0.5)))
-        elif p.what == "rock" and land == "basalt": o.append(Column("rock", tuple(at), p.seed, p.r * 0.92, p.high * 1.02, (lean[0] * 0.6, lean[1] * 0.6)))
-        else: o.append(p)
-    return o
+def comp(land, metal, size, k):
+    """What a lump is put together from: low clusters of a few stones that lean on each other, some of them metal."""
+    B, g, m = Rock, land, metal
+    def q(at, r_, high, seed, n=6, slope=0.0, **b):
+        if metal != "tin": return B(m, at, r_, high, seed, n, slope=slope, **b)
+        rng = np.random.default_rng(60 + seed + 7 * k); return B(m, at, r_ * 0.98, high * 0.92, seed + k, 4, (0.34 * (rng.random() - 0.5), 0.26 * (rng.random() - 0.35)), ry=r_ * 0.94, top=0.94, turn=0.3 + 0.95 * rng.random(), form="block")
+    def r(at, r_, high, seed, n=6, slope=0.0, **b):
+        if land != "basalt": return B(g, at, r_, high, seed, n, slope=slope, **b)
+        if r_ < 4.4: return B(g, at, r_ * 0.92, high * 1.04, seed, 6, (0.10 * (seed % 3 - 1), 0.0), top=0.96, turn=0.52, form="column")
+        c = 3.3 if r_ < 7 else 3.8; rng = np.random.default_rng(80 + seed); o = []                             # (a great one is a stand of them, as its walls are)
+        for j, row in enumerate((-1.0, 0.0, 1.0)):
+            for u in (-1.5, -0.5, 0.5, 1.5) if j % 2 == 0 else (-1.0, 0.0, 1.0):
+                x, y = u * c * 1.78, row * c * 1.36; far = np.hypot(x / r_, (y + 0.4) / (r_ * 0.8))
+                if far < 0.86: o.append(B(g, (at[0] + x, at[1] - r_ * 0.8 + y + c * 0.86, at[2]), c, high * (1.08 - 0.40 * far - 0.10 * j + 0.14 * (rng.random() - 0.5)), seed + 3 * len(o), 6, top=0.96, turn=0.52, form="column"))
+        return o
+    small = [
+        [r((-2.2, -1.8, 0), 3.0, 4.4, 40), q((1.2, -0.2, 0), 2.9, 3.8, 1, 5), r((4.2, 0.8, 0), 1.5, 1.5, 7, 5)],
+        [r((-0.4, -0.8, 0), 4.2, 4.8, 2, slope=0.6), q((1.6, 0.8, 0), 2.3, 3.0, 3, 5)],
+        [r((0.8, -2.6, 0), 3.4, 5.0, 16), q((-1.6, 0.2, 0), 2.5, 3.2, 5, 5), q((2.2, 0.6, 0), 1.9, 2.3, 4, 5)],
+        [q((1.8, -0.8, 0), 2.8, 4.0, 0, 5), r((-2.2, 0.2, 0), 2.6, 3.2, 3), r((0.6, 1.2, 0), 1.3, 1.2, 5, 5)]]
+    tile = [
+        [r((-3.0, -2.0, 0), 4.6, 6.6, 19, slope=0.6), q((2.6, -0.4, 0), 4.2, 5.4, 4), q((-1.8, 1.0, 0), 2.0, 2.4, 1, 5), r((6.6, 1.2, 0), 1.7, 1.7, 7, 5)],
+        [r((3.6, -4.0, 0), 4.0, 6.2, 13, slope=0.6), q((0.0, -1.4, 0), 4.4, 5.8, 5), r((-4.4, 0.4, 0), 3.0, 3.6, 3), r((4.6, 1.0, 0), 2.2, 2.4, 5, 5)],
+        [r((0.0, -1.6, 0), 6.0, 7.2, 0, slope=0.7), q((-2.6, 0.8, 0), 2.5, 3.4, 0, 5), q((2.6, 0.4, 0), 2.9, 4.4, 3, 5)],
+        [r((-4.6, -0.8, 0), 3.4, 4.8, 5), q((0.2, -1.0, 0), 3.8, 5.0, 2), r((4.8, -0.6, 0), 3.1, 4.0, 0), q((2.6, 1.2, 0), 1.8, 2.1, 4, 5)],
+        [r((0.8, -4.2, 0), 5.0, 7.2, 20, slope=0.7), q((-2.6, -0.6, 0), 3.5, 4.6, 3), q((3.0, -0.2, 0), 2.8, 3.6, 5, 5), r((0.2, 1.2, 0), 1.6, 1.6, 1, 5)],
+        [q((-3.2, -1.2, 0), 3.6, 5.2, 1), r((2.4, -1.6, 0), 4.8, 6.4, 9, slope=0.6), q((3.4, 1.0, 0), 2.2, 2.6, 2, 5), r((-1.2, 1.2, 0), 1.8, 1.8, 6, 5)]]
+    great = [
+        [r((-3.0, -2.6, 0), 8.0, 10.4, 16, 6, slope=0.7), q((-6.4, 0.8, 0), 3.2, 4.4, 1), q((0.6, 0.6, 0), 4.2, 6.0, 5), q((7.6, -0.4, 0), 3.9, 5.2, 2), r((11.4, 1.0, 0), 2.4, 2.4, 3, 5)],
+        [r((-6.8, -2.0, 0), 5.8, 9.0, 8, slope=0.7), q((1.0, -2.0, 0), 6.0, 8.4, 4), r((8.4, -1.4, 0), 4.8, 6.8, 23, slope=0.6), q((-2.6, 1.2, 0), 2.7, 3.2, 3, 5), r((5.2, 1.6, 0), 2.4, 2.4, 0, 5)],
+        [r((4.8, -5.6, 0), 6.2, 9.8, 4, slope=0.7), q((-2.8, -1.6, 0), 6.2, 8.4, 5), q((6.4, -0.2, 0), 3.9, 5.2, 1), r((-9.2, 0.0, 0), 3.8, 4.6, 4), r((1.6, 1.6, 0), 2.6, 2.7, 2, 5)],
+        [r((1.0, -3.0, 0), 9.0, 9.4, 18, 6, slope=0.7), q((-5.4, 0.4, 0), 3.8, 5.0, 4), q((1.2, 1.0, 0), 3.1, 4.0, 0), q((6.8, -0.2, 0), 3.4, 4.6, 2), r((-9.6, -1.4, 0), 3.2, 4.8, 1)]]
+    return [c for part in (small, tile, great)[size][k] for c in (part if isinstance(part, list) else [part])]
 
 
+COUNT = (4, 6, 4)
+RING = ((4.4, 2.2, -0.8, 2, (2.0, 2.6)), (6.6, 3.2, -1.6, 3, (2.6, 3.4)), (11.6, 4.8, -2.6, 4, (3.4, 4.6)))
+TAD = 0.92
 def one(land, metal, size, k):
-    q = (small, tile, great)[size][k]; R_, ry, y0, n, r = ROUND[size]; return carved(of_land(q, land, metal, k) + slabs(R_, ry, y0, n, 10 * size + k, r), land, metal, seed=10 * size + k, moss=0.55 if land == "moss" else 0, green=0.30 if metal == "copper" else 0)
+    Rx, Ry, y0, n, r = RING[size]; L = comp(land, metal, size, k) + slabs(Rx, Ry, y0, n, 10 * size + k, r)
+    for c in L: c.at, c.mid, c.D = c.at * TAD, c.mid * TAD, c.D * TAD
+    return drawn(L, land)
 
 
 LANDS = (("stone", "copper"), ("earth", "copper"), ("moss", "copper"), ("basalt", "copper"), ("rimstone", "tin"))
@@ -208,7 +200,7 @@ LANDS = (("stone", "copper"), ("earth", "copper"), ("moss", "copper"), ("basalt"
 
 def points(s, most=3):
     """Where a star may stand on it, from its foot: the lightest places of its metal, a few pixels apart."""
-    ys, xs = np.nonzero(s.on & np.isin(s.kind, (2, 3))); v = s.value[ys, xs] + 0.9 * (s.kind[ys, xs] == 3); o = []
+    ys, xs = np.nonzero(s.on & (s.kind == 2)); v = s.value[ys, xs]; o = []
     for i in np.argsort(-v, kind="stable"):
         x, y = int(xs[i]) - s.ox, int(ys[i]) - s.oy
         if all(abs(x - a) + abs(y - b) > 6 for a, b in o): o.append((x, y))
@@ -217,31 +209,27 @@ def points(s, most=3):
 
 
 def floor_round(size, k):
-    """What the floor does round it: darker right at its foot, where it takes the light; a few splits that run out from it, each with its light side; crumbs. How much lighter or darker, by the pixel from its foot."""
-    R_, ry, y0, _, r = ROUND[size]; rng = np.random.default_rng(9100 + 10 * size + k); M = {}; a, b = R_ + r[1] * 0.8, ry + r[1] * 0.66
+    """What the floor does round it: a little darker right at its foot; a split or two that run out from it, each with its light side; a crumb. How much lighter or darker, by the pixel from its foot."""
+    Rx, Ry, y0, _, r = RING[size]; rng = np.random.default_rng(9100 + 10 * size + k); M = {}; a, b = (Rx + r[1] * 0.5) * TAD, (Ry + r[1] * 0.6) * TAD
     for y in range(int(y0 - b) - 3, int(y0 + b) + 4):
         for x in range(-int(a) - 3, int(a) + 4):
             d = np.hypot((x + 0.5) / a, (y + 0.5 - y0) / b)
-            if d < 1.0: M[(x, y)] = 0.70
-            elif d < 1.0 + 1.6 / a: M[(x, y)] = 0.86
-    n = (3, 4, 6)[size]
+            if d < 1.0: M[(x, y)] = 0.80
+            elif d < 1.0 + 1.5 / a: M[(x, y)] = 0.90
+    n = (1, 2, 3)[size]
     for i in range(n):
-        th = np.pi * (-0.10 + 1.20 * (i + 0.5 + 0.5 * (rng.random() - 0.5)) / n); x, y = a * 1.02 * np.cos(th), y0 + b * 1.02 * np.sin(th); L = int((3, 5, 7)[size] * (0.8 + 0.7 * rng.random())); w = th + 0.5 * (rng.random() - 0.5)
+        th = np.pi * (-0.05 + 1.10 * (i + 0.5 + 0.6 * (rng.random() - 0.5)) / n); x, y = a * 1.02 * np.cos(th), y0 + b * 1.02 * np.sin(th); L = int((3, 4, 5)[size] * (0.8 + 0.6 * rng.random())); w = th + 0.5 * (rng.random() - 0.5)
         for j in range(L):
-            p_ = (int(np.floor(x)), int(np.floor(y))); M[p_] = 0.60 if j < L - 1 else 0.76; q_ = (p_[0], p_[1] + 1) if abs(np.cos(w)) > 0.75 else (p_[0] + 1, p_[1]); M.setdefault(q_, 1.12); x += np.cos(w); y += 0.9 * np.sin(w); w += 0.5 * (rng.random() - 0.5)
-    for i in range((2, 4, 6)[size]):
-        th = np.pi * (-0.1 + 1.2 * rng.random()); d = 1.22 + 0.34 * rng.random(); x, y = int(a * d * np.cos(th)), int(y0 + b * d * np.sin(th)); wide = 2 if rng.random() < 0.6 else 1
-        for j in range(wide): M[(x + j, y)] = 1.30 if j == 0 else 1.16; M[(x + j, y + 1)] = 0.64
+            p_ = (int(np.floor(x)), int(np.floor(y))); M[p_] = 0.70 if j < L - 1 else 0.82; q_ = (p_[0], p_[1] + 1) if abs(np.cos(w)) > 0.75 else (p_[0] + 1, p_[1]); M.setdefault(q_, 1.10); x += np.cos(w); y += 0.9 * np.sin(w); w += 0.5 * (rng.random() - 0.5)
+    for i in range((1, 2, 3)[size]):
+        th = np.pi * (-0.1 + 1.2 * rng.random()); d = 1.22 + 0.30 * rng.random(); x, y = int(a * d * np.cos(th)), int(y0 + b * d * np.sin(th)); wide = 2 if rng.random() < 0.5 else 1
+        for j in range(wide): M[(x + j, y)] = 1.26 if j == 0 else 1.14; M[(x + j, y + 1)] = 0.70
     return M
 
 
 def made(land, metal, size, k): return one(land, metal, size, k), floor_round(size, k)
 
 
-SIZES = (small, tile, great)
-
-
 if __name__ == "__main__":
-    if len(_A) > 1:
-        land, metal = _A[1].split(","); a = [(one(land, metal, size, k), land) for size in (0, 1) for k in range(len(SIZES[size]))]; b = [(one(land, metal, 2, k), land) for k in range(len(great))]; lay([a[:5], a[5:], b], _A[0], S=6, gap=8)
-    else: lay([[(one(land, metal, size, k), land) for size in range(3) for k in range(len(SIZES[size]))] for (land, metal) in LANDS], _A[0], S=3, gap=7)
+    land, metal = (sys.argv[2] if len(sys.argv) > 2 else "stone,copper").split(","); a = [(one(land, metal, size, k), land) for size in (0, 1) for k in range(COUNT[size])]; b = [(one(land, metal, 2, k), land) for k in range(COUNT[2])]
+    print(lay([a[:5], a[5:], b], sys.argv[1], S=8))
