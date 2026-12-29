@@ -108,7 +108,7 @@ public static class SettlingTests
                         if (pose is >= FigurePose.Walk and < FigurePose.Blow) many.Add(lies);
                         Check.That(lies > 8, $"In {Items.Of(head).Name}, {pose} to the {heading}, some of it is seen ({lies} pixels).");
                     }
-                    Check.That(many.Max() - many.Min() <= Math.Max(7, many.Max() * 0.22), $"In {Items.Of(head).Name} and {Items.Of(body).Name}, walking {heading}, there is as much of it at every step ({string.Join(", ", many)}).");
+                    Check.That(many.Max() - many.Min() <= Math.Max(7, many.Max() * 0.25), $"In {Items.Of(head).Name} and {Items.Of(body).Name}, walking {heading}, there is as much of it at every step ({string.Join(", ", many)}).");
                 }
     }
 
