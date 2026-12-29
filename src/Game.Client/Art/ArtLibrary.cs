@@ -159,6 +159,24 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
+    /// <summary>What of them reaches out past their own breadth as they use something: it is laid once more over a block close beside them (FigureParts.Reach).</summary>
+    public Picture? Reach(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up)
+    {
+        int before = Wardrobe.Made;
+        Picture? picture = Wardrobe.Reach(look, heading, pose, legs, up);
+        Counted(before);
+        return picture;
+    }
+
+    /// <summary>What is seen of a tool that is behind them, its top left so far from their feet: all of it but what they hide.</summary>
+    public PixelCanvas Behind(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up, PixelCanvas tool, int left, int top)
+    {
+        int before = Wardrobe.Made;
+        PixelCanvas picture = Wardrobe.Behind(look, heading, pose, legs, up, tool, left, top);
+        Counted(before);
+        return picture;
+    }
+
     /// <summary>The player with a torch held up, standing or walking, and what the flame's light does to them (FigureArt.Bearing).</summary>
     public Picture Bearing(FigureLook look, Heading heading, FigurePose legs = FigurePose.Bear, int up = 0)
     {

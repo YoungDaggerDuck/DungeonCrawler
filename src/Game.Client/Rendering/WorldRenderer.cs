@@ -523,7 +523,7 @@ public sealed partial class WorldRenderer : IDisposable
         double figureX = 0, figureY = 0;
         if (SeesThrough)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder) (figure, figureX, figureY) = (true, mover.X, mover.Y);
+                if (mover.Order == PlayerOrder && mover.Id == 0) (figure, figureX, figureY) = (true, mover.X, mover.Y);
         foreach (Stander stander in standers)
         {
             (StandingTile obj, int number) = (stander.Tile, stander.Number);

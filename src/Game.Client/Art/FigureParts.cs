@@ -142,6 +142,30 @@ public sealed class FigureParts
         return any ? Cut(seen, look) : null;
     }
 
+    // How broad they stand, to either side of the middle of their feet, and how low over their feet what counts as reaching out begins: over what the top of a block before them hides.
+    const int Half = 3, Low = 7;
+
+    /// <summary>
+    /// What of them reaches out past their own breadth as they use something: a sleeve, a hand, the edge of a cloak; to the side they face, or to both seen from before and behind. The scene lays it once more over a block close beside them, under what they hold, so that no arm ends at a wall. Null if
+    /// nothing does.
+    /// </summary>
+    public Picture? Reach(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up = 0)
+    {
+        Span<ushort> seen = stackalloc ushort[Field];
+        Span<byte> near = stackalloc byte[Field], part = stackalloc byte[Field];
+        Lay(seen, near, part, look, heading, pose, legs, up);
+        bool any = false;
+        for (int i = 0; i < seen.Length; i++)
+        {
+            if (seen[i] == 0) continue;
+            int dx = i % Wide - FeetX, dy = i / Wide - FeetY + up, mark = part[i] - 1, family = mark < Families ? mark : familyOf[mark - Families];
+            bool out_ = dx >= Half && heading != Heading.West || dx < -Half && heading != Heading.East;
+            if (out_ && dy < -Low && family is (BodyOnes or CloakOnes)) any = true;
+            else seen[i] = 0;
+        }
+        return any ? Cut(seen, look) : null;
+    }
+
     /// <summary>Tells what settling needs to know of them (SettleField.cs): how light each pixel is, whose it is and how near it lies. Nothing lies on legs, which shake it off, on a face, on hands, or on what shines; and what lies on them goes where their head goes.</summary>
     public void Fill(SettleField field, in FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up = 0)
     {

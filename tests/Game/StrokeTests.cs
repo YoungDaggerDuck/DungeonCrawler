@@ -112,4 +112,65 @@ public static class StrokeTests
             Check.That(Math.Abs(most[0] - most[1]) <= 1.5 && Math.Abs(least[0] - least[1]) <= 1.5, $"{Items.Of(tool).Title}: a swing to the west is that to the east the other way about ({least[0]:0.0} to {most[0]:0.0}, and {least[1]:0.0} to {most[1]:0.0}).");
         }
     }
+
+    // The owner, 29 December 2026: "There is something with the pick sometimes hiding behind block when mining sideways. Think it should almost always be on top?" A block beside somebody stands as far down the screen as its tile goes, so whoever stood high in theirs had their pick behind it.
+    [Test]
+    public static void WhatOneUsesIsSeenOverTheBlocksRoundThem()
+    {
+        foreach (ushort tool in new[] { Items.StonePick, Items.StoneSword, Items.Arm(ArmKind.Spear, false), Items.Arm(ArmKind.Hammer, false), Items.WoodBow })
+            foreach ((string name, int dx, int dy) in ways)
+                foreach (int feet in new[] { 7, 10, 13, 16 })
+                {
+                    // In a shaft a tile broad and three long, their feet so far down in the middle one of its tiles.
+                    World world = new TextMap("ddddddddd", "ddddddddd", "ddddddddd", "dddd,dddd", "dddd,dddd", "dddd,dddd", "ddddddddd", "ddddddddd", "ddddddddd").ToWorld();
+                    var play = new Play(world, (4, 4));
+                    play.Stand(4.5, 4 + (feet - play.Player.Body.HalfH) / TS);
+                    var h = new Hands(play.Session);
+                    h.Session.Spawning.Quiet = true;
+                    h.Player.Bag.Put(0, new ItemStack(tool, 1));
+                    h.Hold(tool).PointAt(4.5 + 2 * dx, 4 + (feet - 8.0) / TS + 2 * dy).For(0.2);
+                    // (The block beside them, and the foot of the row that is before their feet.)
+                    double foot = 5 * TS;
+                    int seen = 0, arms = 0;
+                    h.AfterFrame = _ =>
+                    {
+                        foreach (Mover part in h.Playing.Scene.Movers)
+                        {
+                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2 or 3)) continue;
+                            Check.That(part.Depth > foot, $"{Items.Of(tool).Title}, to the {name}, feet {feet} pixels down in their tile: what is in the hand, and the arm that holds it, stands at {part.Depth:0.0}, before the block beside them, which stands at {foot:0}.");
+                            if (part.Id == 1) seen++;
+                            if (part.Id == 3) arms++;
+                        }
+                    };
+                    h.Button().For(0.7);
+                    Check.That(seen > 8 && arms > 0, $"{Items.Of(tool).Title}, to the {name}: it is seen in use ({seen} frames), and so is the arm ({arms}).");
+                }
+    }
+
+    // What is over a shoulder or beyond their head is behind them, though a wall beside them, which is before them, must not hide it: what they hide of it is cut out of it, and nothing else.
+    [Test]
+    public static void OfAToolBehindThemOnlyWhatTheyHideIsMissing()
+    {
+        var art = new ArtLibrary();
+        int hidden = 0;
+        foreach (Heading heading in new[] { Heading.East, Heading.West })
+        {
+            const FigurePose pose = FigurePose.Blow1;
+            (int handX, int handY, bool beyond) = art.Figures.Hand(heading, pose);
+            Check.That(beyond, "A pick that is lifted over the shoulder is behind them.");
+            PixelCanvas tool = art.Tool(Items.StonePick, FigureArt.Way(heading, 1), heading == Heading.West)!;
+            int left = handX - ToolArt.Middle, top = handY - ToolArt.Middle;
+            Picture figure = art.Figure(FigureLook.Player, heading, pose);
+            PixelCanvas seen = art.Behind(FigureLook.Player, heading, pose, pose, 0, tool, left, top);
+            for (int y = 0; y < tool.Height; y++)
+                for (int x = 0; x < tool.Width; x++)
+                {
+                    bool under = figure.Colour.GetPacked(x + left + figure.OriginX, y + top + figure.OriginY) != 0;
+                    if (under && tool.GetPacked(x, y) != 0) hidden++;
+                    Check.Equal(under ? 0u : tool.GetPacked(x, y), seen.GetPacked(x, y), $"Facing {heading}, the pick at {x}, {y} is there unless they are before it.");
+                }
+            Check.That(ReferenceEquals(seen, art.Behind(FigureLook.Player, heading, pose, pose, 0, tool, left, top)), "It is made once.");
+        }
+        Check.That(hidden > 4, $"They hide some of it ({hidden} pixels).");
+    }
 }

@@ -172,18 +172,23 @@ public sealed partial class Scene
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);
-        // What comes down before one's feet, or is thrust there, is seen over what it strikes, which stands farther down the screen than they do.
-        bool down = blow is { Stroke: not BlowStroke.Sweep };
-        double front = (holder != null ? y + 0.4 : y) + (down && player.Heading == Heading.South ? PickComesOver : 0);
+        // It is seen over whatever stands beside them and before them; and so is the arm that reaches out with it. Where it is behind them, over a shoulder or beyond their head, what they hide of it is cut out of it, since a wall beside them is before them and yet must not hide it.
+        // (Inside a slime all of it is in there with them.)
+        double front = holder != null ? y + 0.4 : y + ComesOver;
         // A thrust goes out along the way it points and comes back.
         double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
+        if (holder == null)
+        {
+            if (beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - ToolArt.Middle, handY + (int)slidesY - up - ToolArt.Middle);
+            if (art.Reach(look, player.Heading, pose, legs, up) is { } arm) AddOver(arm, -0.05, 3);
+        }
         Movers.Add(new Mover
         {
             Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
-            Depth = beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
+            Depth = holder != null && beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         });
         // Their fingers, closed round it.
-        if (!beyond && art.Fist(look, player.Heading, pose, legs, up) is { } fist) AddFingers(fist);
+        if (!beyond && art.Fist(look, player.Heading, pose, legs, up) is { } fist) AddOver(fist, 0.15, 2);
         if (blow is { Stroke: BlowStroke.Slam }) ThrowsUp(session, player, blow, since);
         if (blow is { Stroke: BlowStroke.Chop } && Bites(since / player.UseLasts))
             foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..])
@@ -193,10 +198,10 @@ public sealed partial class Scene
             }
         return;
 
-        void AddFingers(Picture fist)
+        void AddOver(Picture part, double by, int id)
         {
-            PixelCanvas fingers = holder != null ? art.Tinted(fist.Colour, slime, 0.32) : fist.Colour;
-            Movers.Add(new Mover { Picture = flash ? art.Flash(fingers) : fingers, Glow = flash ? art.Flash(fingers) : null, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 });
+            PixelCanvas seen = holder != null ? art.Tinted(part.Colour, slime, 0.32) : part.Colour;
+            Movers.Add(new Mover { Picture = flash ? art.Flash(seen) : seen, Glow = flash ? art.Flash(seen) : null, OriginX = part.OriginX, OriginY = part.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + by, Order = WorldRenderer.PlayerOrder, Id = id });
         }
 
         void Put(Picture picture, double x, double at) => Movers.Add(new Mover { Picture = picture.Colour, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = at, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });

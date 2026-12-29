@@ -110,6 +110,18 @@ public static class BowTests
         }
     }
 
+    // Whether what is in the hand is this picture: the picture itself, or, where it is behind them, all of it but what they hide (ArtLibrary.Behind).
+    static bool IsSeen(Mover held, PixelCanvas whole, Mover figure)
+    {
+        if (ReferenceEquals(held.Picture, whole)) return true;
+        if (held.Picture.Width != whole.Width || held.Picture.Height != whole.Height) return false;
+        int left = (int)Math.Round(held.X - held.OriginX - figure.X + figure.OriginX), top = (int)Math.Round(held.Y - held.H - held.OriginY - figure.Y + figure.H + figure.OriginY);
+        for (int y = 0; y < whole.Height; y++)
+            for (int x = 0; x < whole.Width; x++)
+                if (held.Picture.GetPacked(x, y) != (figure.Picture.GetPacked(x + left, y + top) != 0 ? 0 : whole.GetPacked(x, y))) return false;
+        return true;
+    }
+
     [Test]
     public static void TheBowPointsWhereOneAims()
     {
@@ -135,7 +147,7 @@ public static class BowTests
                 Check.That(bow != null, $"Way {way}, frame {frame}: the bow is in their hands as long as the button is held.");
                 BowString? state = null;
                 foreach (BowString is_ in Enum.GetValues<BowString>())
-                    if (ReferenceEquals(bow!.Value.Picture, art.Bow(Items.WoodBow, way, is_))) state = is_;
+                    if (IsSeen(bow!.Value, art.Bow(Items.WoodBow, way, is_), hands.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0))) state = is_;
                 Check.That(state != null, $"Way {way}, frame {frame}: it points that way.");
                 if (seen.Count == 0 || seen[^1] != state!.Value) seen.Add(state!.Value);
                 // The first arrow, while it is still at the bow.

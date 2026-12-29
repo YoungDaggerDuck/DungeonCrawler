@@ -12,7 +12,7 @@ What each change added, newest first. Kept up to date with each change.
 - Light has a direction (decision 0190): a torch carried past a wall lights the sides of the stones that look to it. What stands in a cave is lit from that side too and throws a soft shade away from it. Torches are much smaller.
 - What one walks through stands on the very bottom of its tile, so whoever has their feet lower is always in front (decision 0191).
 - Grass, ferns, flowers and bushes give way to whoever walks through them and swing back; a tree shakes when it is struck; and a light wind with gusts goes over everything that lies open to the sky (decision 0192).
-- A pick comes down, stays a moment and is lifted again (decision 0193): to a side round the hand, up and down the screen over the head in one hand, its narrow side to us. To the west every tool pointed the wrong way.
+- A pick comes down, stays a moment and is lifted again (decision 0193): to a side round the hand, up and down the screen over the head in one hand, its narrow side to us. To the west every tool pointed the wrong way. What one uses, and the arm that holds it, is seen over the blocks beside and before one, however far up in a tile one stands.
 - A tree has one plain round of shade under it, in three flat steps, with no flecks and no jagged patch; a felled tree leaves nothing, and gives a stick more wood; no bushes are laid for now (decision 0194).
 - Rock of stone and floors of earth, and the other way about, lie in each other more: a third more often in every land.
 - The explorer is slimmer and smaller, the second of three sizes (decision 0195).

@@ -86,8 +86,9 @@ public sealed partial class Scene
         return raised + lands - 1 - (int)Math.Round((lands - 1) * (up * up * (3 - 2 * up)));
     }
 
-    // How much farther down the screen a pick counts as standing that is swung toward us, in art pixels: past the foot of the block it strikes.
-    const double PickComesOver = 30;
+    // How much farther down the screen than their feet what they use counts as standing, in art pixels: past the foot of a block beside them and of the one before them, however far up in its tile they stand, so that what they strike never hides what they strike it with (the owner, 29 December 2026:
+    // "There is something with the pick sometimes hiding behind block when mining sideways. Think it should almost always be on top?").
+    const double ComesOver = 30;
 
     /// <summary>Whether a pick bites just now: the one who strikes leans a pixel into it.</summary>
     static bool Bites(double share) => share is >= 0.12 and < PickStays;
