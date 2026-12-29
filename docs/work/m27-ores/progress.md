@@ -1,0 +1,10 @@
+# Milestone 27: coal, iron, steel, lodestone and gems
+
+Step 5 of the plan. Nothing of it is in the game; the owner has not yet seen or chosen anything (29 December 2026, 02:13).
+
+- **What ore looks like in its rock** was tried in the game's own painter and light: `TerrainPainter.OreTrial.cs.txt` (goes into `src/Game.Client/Art/Terrain/`, with `walls.patch`) and `ZNextTests.cs.txt` (into `tests/Game/`), which paints the page he was sent, `68-next-coal-iron-lodestone-gems.png`.
+  - coal: a black seam in rimstone that runs on from block to block and thins out where it ends, broken in blocks with a light side;
+  - iron: whole plates in the stack of slate are iron, rust with bare grey streaks; a plate belongs to the block its middle lies in, so it ends where a plate ends;
+  - lodestone: black blocks with eight faces in slate, specks of iron round them that have come to them;
+  - gems: crystals grown out of a cleft in deeprock, seven colours (ruby, topaz, emerald, aquamarine, sapphire, amethyst, moonstone).
+- Tried and dropped: round geodes with a pale rind (buttons), iron as nubs like copper's (shells, eyes), lodestone with a red end (a toy).

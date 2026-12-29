@@ -1,0 +1,72 @@
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Art.Terrain;
+using Game.Content;
+using Game.Gen;
+using Game.Rendering;
+using Game.Worlds;
+namespace Tests.Game;
+public static class ZNextTests
+{
+    const int TS = World.TS;
+    static readonly string[] room =
+    [
+        "RRRRRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRRRRR",
+        "RRROOORRRRROOORRRR",
+        "RRRFFFFFFFFFFFFRRR",
+        "RRFFFFFFFFFFFFFFRR",
+        "RRFFFFFFFFFFFFFFRR",
+        "RRFFFFFROORFFFFFRR",
+        "RRFFFFFFFFFFFFFFRR",
+        "RRFFFFFFFFFFFFFFRR",
+        "RRRRRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRRRRR",
+    ];
+    static Rgba[] Row(string s) => [.. s.Split(' ').Select(Rgba.Hex)];
+    static OreLook Of(string tones, string? green = null) => new() { Tones = Row(tones), Green = green == null ? null : Rgba.Hex(green) };
+    static readonly Dictionary<string, OreTry> looks = new()
+    {
+        ["coal"] = new(Of("#15161f #1f212e #2b2f42 #434a66 #7885ad #f0f6ff"), "seam"),
+        ["iron-a"] = new(Of("#23141a #3d1f1e #5f2e25 #82422e #ac7150 #ead4c2", "#949dac"), "beds"),
+        ["iron-b"] = new(Of("#23262f #3c4250 #5c6577 #828d9f #b4becb #f6faff", "#a8522c"), "rust"),
+        ["lode"] = new(Of("#15151f #1f2030 #2c2e46 #444868 #7079a8 #c9d2f6", "#2a2a3a"), "lode"),
+        ["ruby"] = new(Of("#3a0f22 #7a1a34 #b82a48 #e4526a #ff93a0 #fff0f0", "#cbb7b4"), "geode"),
+        ["topaz"] = new(Of("#4a2a10 #8a5218 #c98526 #f0b440 #ffdc80 #fffbe8", "#cbb7b4"), "geode"),
+        ["emerald"] = new(Of("#0e3526 #1a6a44 #2ea062 #5ccf86 #a6f0b4 #f2fff2", "#cbb7b4"), "geode"),
+        ["aquamarine"] = new(Of("#0f3a48 #1c7084 #35a8b4 #6fd8d4 #b4f6ea #f4fffd", "#cbb7b4"), "geode"),
+        ["sapphire"] = new(Of("#141f5a #24419e #3d6fd8 #76a4f4 #b8d6ff #f6faff", "#cbb7b4"), "geode"),
+        ["amethyst"] = new(Of("#2c1650 #55288c #8449c4 #b27fe8 #dcb8ff #fbf4ff", "#cbb7b4"), "geode"),
+        ["moonstone"] = new(Of("#4a4a66 #7c7ea0 #aab0cc #d2daec #f0f6ff #ffffff", "#cbb7b4"), "geode"),
+    };
+    static readonly string[] gems = ["ruby", "topaz", "emerald", "aquamarine", "sapphire", "amethyst", "moonstone", "ruby"];
+    [GpuTest]
+    public static void ShowsTheNextOres(Renderer2D renderer)
+    {
+        int wide = room[0].Length * TS, high = room.Length * TS;
+        using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
+        foreach ((string name, ushort rock, ushort floor) in new[] { ("coal", Tiles.RimstoneWall, Tiles.RimstoneGround), ("iron-a", Tiles.SlateWall, Tiles.SlateGround), ("lode", Tiles.SlateWall, Tiles.SlateGround), ("crystals", Tiles.DeeprockWall, Tiles.DeeprockGround) })
+        {
+            World world = new TextMap([.. room.Select(r => new string(',', r.Length))]).ToWorld();
+            var where = new Dictionary<(int, int), OreTry>();
+            int k = 0;
+            for (int y = 0; y < room.Length; y++) for (int x = 0; x < room[y].Length; x++)
+            {
+                world.SetTile(TileLayer.Ground, x, y, floor);
+                world.SetTile(TileLayer.Wall, x, y, room[y][x] is 'R' or 'O' ? rock : Tiles.None);
+                if (room[y][x] == 'O') where[(x, y)] = name is "gems" ? looks[gems[k++]] : name is "crystals" ? (k < 7 ? looks[gems[k++]] with { Hand = "crystal" } : null!) : looks[name];
+            }
+            world.SetTile(TileLayer.Object, 5, 4, Tiles.Torch); world.SetTile(TileLayer.Object, 12, 4, Tiles.Torch); world.SetTile(TileLayer.Object, 8, 8, Tiles.Torch);
+            TerrainPainter.OreTrial = (x, y, _) => where.GetValueOrDefault((x, y));
+            try
+            {
+                using var drawn = new WorldRenderer(world, renderer, new ArtLibrary());
+                renderer.Begin(canvas); drawn.Draw(new View(wide, high, 1, 0, 0), 3.2, []); renderer.End();
+                Repo.SaveShot($"znext/{name}.png", canvas.Read());
+            }
+            finally { TerrainPainter.OreTrial = null; }
+        }
+    }
+}

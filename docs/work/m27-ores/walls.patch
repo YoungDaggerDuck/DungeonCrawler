@@ -1,0 +1,13 @@
+diff --git a/src/Game.Client/Art/Terrain/TerrainPainter.Walls.cs b/src/Game.Client/Art/Terrain/TerrainPainter.Walls.cs
+index 40ef50d..96cfcf2 100644
+--- a/src/Game.Client/Art/Terrain/TerrainPainter.Walls.cs
++++ b/src/Game.Client/Art/Terrain/TerrainPainter.Walls.cs
+@@ -122,6 +122,8 @@ public static partial class TerrainPainter
+             WornTop(a, tx, ty, wall, faced, cell, form, stride);
+             if (Tiles.IsOre(wall)) OreInTop(a, tx, ty, wall, faced, cell, form, stride);
+         }
++        if (faced && OreTrial != null && look.Slate != null) Beds(tx, ty, wall, cell, stride);
++        if (faced && OreTrial?.Invoke(tx, ty, wall) is { } trial) LayTrial(trial, tx, ty, wall, cell, form, stride);
+         Tidy(cell, form, stride, faced ? BlockHeight : TS, Opens(a, tx, ty), Pack(look.Crack));
+     }
+ 

@@ -1,0 +1,220 @@
+// A trial for the owner to choose from (milestone 27: coal, iron, lodestone, gems), and nothing of the game's: what an ore would look like in a rock, laid over it as it is painted. TerrainPainter.Ore.cs lays the ores there are.
+
+using Engine;
+using Engine.Graphics;
+using Game.Worlds;
+
+namespace Game.Art.Terrain;
+
+public sealed record OreTry(OreLook Look, string Hand);
+
+public static partial class TerrainPainter
+{
+    public static Func<int, int, ushort, OreTry?>? OreTrial { get; set; }
+
+    // Gems: crystals that have grown out of a cleft in the rock, long ones and short ones leaning away from each other. `Lit` is the letter of each place from their foot.
+    static void Crystals(OreLook ore, int tx, int ty, Span<uint> cell, Span<uint> form, int stride)
+    {
+        double Of(int k) => Hash.Hash2(tx, ty, 0x7F00 + k);
+        int groups = Of(0) < 0.6 ? 2 : 1;
+        for (int g = 0; g < groups; g++)
+        {
+            double size = g == 0 ? 1 : 0.62, footX = g == 0 ? 6.5 + 3 * Of(1) : Of(1) < 0.5 ? 13.0 : 2.8, footY = g == 0 ? 15.2 - 2.0 * Of(2) : 9.0 + 6 * Of(3);
+            int many = g == 0 ? 5 : 3;
+            for (int v = 0; v < FrontHigh; v++)
+                for (int lx = 0; lx < TS; lx++)
+                {
+                    int at = (v + BandHigh) * stride + lx;
+                    if (cell[at] == 0) continue;
+                    char c = '.';
+                    double hem = 9;
+                    for (int k = 0; k < many; k++)
+                    {
+                        // The one in the middle stands before the others.
+                        double lean = k == 0 ? 0.24 * (Of(10 + g) - 0.5) : (k % 2 == 1 ? -1 : 1) * (0.42 + 0.36 * ((k + 1) / 2 - 1) + 0.16 * Of(20 + 8 * g + k)), length = size * (k == 0 ? 11.5 + 2 * Of(30 + g) : (k <= 2 ? 8.6 : 5.6) + 2.4 * Of(40 + 8 * g + k)), half = size * (k == 0 ? 2.3 : 1.75);
+                        double x = lx + 0.5 - footX - (k == 0 ? 0 : (k % 2 == 1 ? -1 : 1) * 1.1 * size), y = footY - (v + 0.5), along = x * Math.Sin(lean) + y * Math.Cos(lean), across = x * Math.Cos(lean) - y * Math.Sin(lean), tip = 2.6 * size + 0.6;
+                        double wide = along > length - tip ? half * (length - along) / tip : half, off = Math.Max(Math.Abs(across) - wide, Math.Max(-along, along - length));
+                        hem = Math.Min(hem, off);
+                        if (off > 0) continue;
+                        double w = across / half;
+                        c = along > length - tip ? (w < 0.05 ? '5' : '3') : w < -0.35 ? '4' : w < 0.35 ? '3' : '2';
+                        if (along < 1.6) c = '1';
+                        if (Math.Abs(across) > wide - 0.55 && across > 0) c = '1';
+                        break;
+                    }
+                    if (c == '.' && hem < 1.0) c = v + 0.5 > footY - 0.6 ? '_' : 'k';
+                    if (c != '.') LayLetter(c, ore, lx - (int)footX, ref cell[at], ref form[at]);
+                }
+        }
+    }
+
+    // Lodestone: black blocks with eight faces grown through each other, one face of each in the light and its edges bright; and specks of iron that have come to them.
+    static void Lodes(OreLook ore, int tx, int ty, Span<uint> cell, Span<uint> form, int stride)
+    {
+        double Of(int k) => Hash.Hash2(tx, ty, 0x7F80 + k);
+        Span<(double X, double Y, double R)> all = [(6.6 + 2.8 * Of(1), 8.6 + 2.0 * Of(2), 4.7), (Of(3) < 0.5 ? 3.0 : 13.0, 11.5 + 2 * Of(4), 3.0), (Of(3) < 0.5 ? 11.8 : 4.2, 4.6 + 2 * Of(5), 2.5)];
+        for (int v = 0; v < FrontHigh; v++)
+            for (int lx = 0; lx < TS; lx++)
+            {
+                int at = (v + BandHigh) * stride + lx;
+                if (cell[at] == 0) continue;
+                char c = '.';
+                double hem = 9;
+                foreach ((double X, double Y, double R) in all)
+                {
+                    double x = lx + 0.5 - X, y = v + 0.5 - Y, off = Math.Abs(x) + Math.Abs(y) - R;
+                    hem = Math.Min(hem, off);
+                    if (off > 0) continue;
+                    c = off > -1.05 && y < 0 ? (x < 0 ? '5' : '4') : Math.Abs(y) < 0.5 && x < 0 ? '4' : y < 0 ? (x < 0 ? '3' : '2') : x < 0 ? '1' : '0';
+                    break;
+                }
+                if (c == '.' && hem < 1.0) c = v + 0.5 > 9 && hem > 0.4 ? '_' : 'k';
+                if (c == '.' && hem is > 1.4 and < 2.8 && Hash.Hash2(tx * TS + lx, ty * TS + v, 0x7F90) > 0.86) c = 'i';
+                if (c != '.') LayLetter(c, ore, 0, ref cell[at], ref form[at]);
+            }
+    }
+
+    // Iron: some of the plates in a stack of slate are iron: rust, and grey where it is bare. The plates keep their shape and their light; only what they are made of is another thing.
+    static void Beds(int tx, int ty, ushort wall, Span<uint> cell, int stride)
+    {
+        for (int lx = 0; lx < TS; lx++)
+            for (int v = 0; v < FrontHigh; v++)
+            {
+                int at = (v + BandHigh) * stride + lx, x = tx * TS + lx;
+                if (cell[at] == 0) continue;
+                int bed = SlateLook.BedAt(x, v - Look.FrontRise, ty);
+                (int piece, double from, double to) = SlateLook.PieceAt(x, bed);
+                // A plate is of the block its middle lies in, and is iron whole or not at all: so it ends where a plate ends.
+                if (OreTrial!(Num.FloorDiv((int)Math.Floor(x + (to - from) / 2), TS), ty, wall) is not { Hand: "beds", Look: var ore }) continue;
+                if (Num.FloorMod(bed + (int)(5 * Hash.Hash2(ty, 3, 0x7FA5)), 5) == 2 || Hash.Hash2(piece, bed + 97 * ty, 0x7FA1) < 0.14) continue;
+                Rgba c = Rgba.Unpack(cell[at]);
+                double light = 0.30 * c.R + 0.59 * c.G + 0.11 * c.B;
+                int k = light < 24 ? 0 : light < 40 ? 1 : light < 58 ? 2 : light < 80 ? 3 : light < 112 ? 4 : 5;
+                // Bare metal in it, in short streaks along the bed.
+                bool bare = k is 2 or 3 && Hash.Hash2(Num.FloorDiv(x + 3 * v, 5), bed * 7 + v, 0x7FA3) > 0.74;
+                cell[at] = Pack(bare ? ore.Green!.Value : ore.Tones[k]);
+            }
+    }
+
+    static void LayTrial(OreTry trial, int tx, int ty, ushort wall, Span<uint> cell, Span<uint> form, int stride)
+    {
+        double Of(int k) => Hash.Hash2(tx, ty, 0x7E00 + k);
+        if (trial.Hand == "seam")
+        {
+            Seam(trial.Look, tx, ty, cell, form, stride, OreTrial!(tx - 1, ty, wall) != null, OreTrial!(tx + 1, ty, wall) != null);
+            return;
+        }
+        if (trial.Hand is "geode" or "crystal") Crystals(trial.Look, tx, ty, cell, form, stride);
+        if (trial.Hand == "lode") Lodes(trial.Look, tx, ty, cell, form, stride);
+        Span<bool> taken = stackalloc bool[TS * FrontHigh];
+        taken.Clear();
+        (string[][] set, (int Which, double Chance)[] tries) = trial.Hand switch
+        {
+            _ => (flatPieces, new (int, double)[] {((int)(4 * Of(2)), 1), (4 + (int)(3 * Of(3)), 0.95), (4 + (int)(3 * Of(4)), 0.55), (7 + (int)(2 * Of(5)), 0.7) }),
+        };
+        for (int t = 0; t < tries.Length && (trial.Hand is "lens" or "rust"); t++)
+        {
+            if (Hash.Hash2(tx * 16 + t, ty, 0x7E40) > tries[t].Chance) continue;
+            string[] art = set[tries[t].Which];
+            bool turned = trial.Hand is not ("lode" or "geode" or "crystal") && Hash.Hash2(tx * 16 + t, ty, 0x7E41) < 0.5;
+            int wide = art[0].Length, high = art.Length, bestX = -1, bestY = 0;
+            double most = double.NegativeInfinity;
+            for (int e = 0; e < 40; e++)
+            {
+                int x = (int)((TS - wide + 1) * Hash.Hash2(tx * 16 + t, ty * 64 + e, 0x7E42)), y = 1 + (int)((FrontHigh - 2 - high) * Hash.Hash2(tx * 16 + t, ty * 64 + e, 0x7E43));
+                double score = t == 0 ? -0.5 * Math.Abs(x + wide / 2.0 - TS / 2.0) - 0.4 * Math.Abs(y + high / 2.0 - FrontHigh / 2.0) : Hash.Hash2(e, t, 0x7E44);
+                for (int v = -1; v <= high; v++)
+                    for (int u = -1; u <= wide; u++)
+                        if ((uint)(x + u) < TS && (uint)(y + v) < FrontHigh && taken[(y + v) * TS + x + u]) score -= 99;
+                if (score > most) (most, bestX, bestY) = (score, x, y);
+            }
+            if (bestX < 0 || most < -50) continue;
+            for (int v = 0; v < high; v++)
+                for (int u = 0; u < wide; u++)
+                {
+                    char c = art[v][turned ? wide - 1 - u : u];
+                    if (turned) c = c == '<' ? '>' : c == '>' ? '<' : c;
+                    int x = bestX + u, y = bestY + v, at = (y + BandHigh) * stride + x;
+                    if (c == '.' || (uint)x >= TS || (uint)y >= FrontHigh || cell[at] == 0) continue;
+                    taken[y * TS + x] = true;
+                    LayLetter(c, trial.Look, u - wide / 2, ref cell[at], ref form[at], trial.Hand == "rust");
+                }
+        }
+        // And on its top, flat pieces level with the stone.
+        for (int k = 0; k < 3; k++)
+        {
+            double wide = 1.4 + 1.2 * Hash.Hash2(tx * 16 + k, ty, 0x7E60), high = 0.9 + 0.5 * Hash.Hash2(tx * 16 + k, ty, 0x7E61), x = 2 + 12 * Hash.Hash2(tx * 16 + k, ty, 0x7E62), y = 1.4 + 2.6 * Hash.Hash2(tx * 16 + k, ty, 0x7E63);
+            if (Hash.Hash2(tx * 16 + k, ty, 0x7E64) > 0.75) continue;
+            for (int v = 0; v < BandHigh; v++)
+                for (int lx = 0; lx < TS; lx++)
+                {
+                    double dx = (lx + 0.5 - x) / wide, dy = (v + 0.5 - y) / high;
+                    int at = v * stride + lx;
+                    if (dx * dx + dy * dy > 1 || cell[at] == 0) continue;
+                    (cell[at], form[at]) = (Pack(trial.Look.Tones[dy < -0.35 ? 1 : dx < -0.2 ? 3 : 2]), Relief.Drawn(0, 0, front: false, steps: true));
+                }
+        }
+    }
+
+    static void LayLetter(char c, OreLook ore, int fromMiddle, ref uint pixel, ref uint form, bool rusts = false)
+    {
+        Rgba under = Rgba.Unpack(pixel);
+        if (c == 'i')
+        {
+            pixel = Pack(new Rgba(150, 156, 178));
+            return;
+        }
+        // Iron stains the stone round it.
+        if (rusts && c is '<' or '>' or '_' or 'k' && rusts)
+        {
+            Rgba rust = ore.Green!.Value;
+            pixel = Pack(c == 'k' ? Palette.Between(By(0.40), rust, 0.30) : Palette.Between(By(c == '_' ? 1.10 : 0.72), rust, 0.50));
+            return;
+        }
+        Rgba By(double k) => new((byte)Math.Clamp(under.R * k, 0, 255), (byte)Math.Clamp(under.G * k, 0, 255), (byte)Math.Clamp(under.B * k, 0, 255));
+        if (c is 'k' or '<' or '>' or '_' or 's')
+        {
+            pixel = Pack(By(c switch { 'k' => 0.42, '<' => 0.72, '>' => 0.80, 's' => 0.95, _ => 1.22 }));
+            return;
+        }
+        Rgba own = c == 'g' ? ore.Green ?? ore.Tones[2] : ore.Tones[c switch { '0' => 0, '1' => 1, '2' => 2, '3' => 3, '4' => rusts ? 3 : 4, _ => 5 }];
+        (pixel, form) = (Pack(own), Relief.Drawn(Math.Clamp(-0.08 * fromMiddle, -0.24, 0.24), c == '1' ? 0.05 : c == '4' ? 0.30 : 0.15, front: true, steps: true));
+    }
+
+    // Coal: a black seam that runs through the rock from block to block and thins out where it ends, broken in blocks that shine on one side.
+    static void Seam(OreLook ore, int tx, int ty, Span<uint> cell, Span<uint> form, int stride, bool west, bool east)
+    {
+        for (int seam = 0; seam < 2; seam++)
+            for (int lx = 0; lx < TS; lx++)
+            {
+                float x = tx * TS + lx, ends = Math.Min(1, Math.Min(west ? 1 : (lx + 1) / 7f, east ? 1 : (TS - lx) / 7f));
+                float middle = (seam == 0 ? 6.2f : 13.4f) + 2.0f * Waver(x / 15f + 40 * seam, ty * 3.0f + seam, 0x7E50), thick = ((seam == 0 ? 3.1f : 1.7f) + 0.9f * Waver(x / 6f + 11, ty * 5.0f + seam, 0x7E51)) * ends;
+                if (seam == 1 && Waver(x / 19f, ty * 2.0f + 9, 0x7E52) < 0.05f) continue;
+                int from = (int)MathF.Round(middle - thick), to = (int)MathF.Round(middle + thick);
+                if (to - from < 1) continue;
+                for (int v = Math.Max(0, from - 1); v <= Math.Min(FrontHigh - 1, to + 1); v++)
+                {
+                    int at = (v + BandHigh) * stride + lx;
+                    if (cell[at] == 0) continue;
+                    if (v < from) { LayLetter('k', ore, 0, ref cell[at], ref form[at]); continue; }
+                    if (v > to) { LayLetter('_', ore, 0, ref cell[at], ref form[at]); continue; }
+                    // Which of its blocks: the nearest of points strewn on a lattice of five by four.
+                    float near = 99, next = 99; int own = 0; float ox = 0, oy = 0;
+                    for (int j = -1; j <= 1; j++)
+                        for (int i = -1; i <= 1; i++)
+                        {
+                            int cx = (int)MathF.Floor(x / 5f) + i, cy = (int)MathF.Floor(v / 4f) + j;
+                            float px = (cx + 0.15f + 0.7f * Of(cx, cy + 40 * ty, 0x7E70)) * 5f, py = (cy + 0.15f + 0.7f * Of(cx, cy + 40 * ty, 0x7E71)) * 4f, d = Math.Abs(x + 0.5f - px) + 1.15f * Math.Abs(v + 0.5f - py);
+                            if (d < near) (next, near, own, ox, oy) = (near, d, cx * 31 + cy + 40 * ty, x + 0.5f - px, v + 0.5f - py);
+                            else if (d < next) next = d;
+                        }
+                    double shade = Hash.Hash2(own, 5, 0x7E72);
+                    bool edge = next - near < 0.9f;
+                    char c = edge ? (ox + oy < -0.4f ? '4' : '0') : v == from ? '1' : shade > 0.80 && ox + oy < 0 ? '3' : shade > 0.4 ? '2' : '1';
+                    if (c == '4' && shade < 0.45) c = '3';
+                    if (c == '4' && shade > 0.93) c = '5';
+                    LayLetter(c, ore, 0, ref cell[at], ref form[at]);
+                }
+            }
+    }
+}
