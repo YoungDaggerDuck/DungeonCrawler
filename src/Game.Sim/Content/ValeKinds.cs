@@ -17,7 +17,7 @@ public static class ValeKinds
             Name = "vale",
             Legend =
             [
-                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'm', Ground = "sky-grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = '*', Ground = "sky-dark-grass" },
                 new() { Letter = 'Z', Ground = "sky-earth" },
@@ -39,12 +39,13 @@ public static class ValeKinds
                 new() { Letter = 'q', Ground = "sky-grass", Object = "reeds" },
                 new() { Letter = 'x', Ground = "sky-grass", Object = "flowers-white" },
                 new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
-                new() { Letter = 'X', Ground = "grass", Object = "bush" },
-                new() { Letter = 'E', Ground = "grass", Object = "fern" },
-                new() { Letter = 'H', Ground = "grass", Object = "leaf-clump" },
+                new() { Letter = 'X', Ground = "sky-grass", Object = "bush" },
+                new() { Letter = 'E', Ground = "sky-grass", Object = "fern" },
+                new() { Letter = 'H', Ground = "sky-grass", Object = "leaf-clump" },
             ],
             Bands = [new('m', 2), new('a', 0)],
             Way = 'Z', WayShare = 0.46,
+            Girdle = new("turf-block-wall", 1.6, 3.0) { Under = "sky-earth", Floor = "sky-grass", Fringe = "grass" },
             // A pond in one stretch in three that is broad enough for it: four tiles of grass round it at the least.
             Pool = new() { Letter = 'w', On = 'a', In = 1, Of = 3, BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 4 },
             Patches = [new() { Letter = '*', On = 'a', ManyLeast = 1, ManyMost = 4, BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 1, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Least = 6, Inset = 1 }],

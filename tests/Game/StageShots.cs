@@ -199,6 +199,6 @@ public static class StageShots
         Stage(art, "cinderways", Tiles.BasaltWall, Tiles.Ash, (0, 2, Tiles.LooseStones), (7, 2, Tiles.BasaltWall));
         Stage(art, "barrow", Tiles.StoneWall, Tiles.StoneGround, (1, 2, Tiles.Torch), (6, 2, Tiles.Torch), (0, 2, Tiles.StoneWall), (7, 2, Tiles.StoneWall));
         Stage(art, "rimstone", Tiles.RimstoneWall, Tiles.RimstoneGround, (0, 2, Tiles.RimstoneWall), (0, 3, Tiles.RimstoneWall), (0, 4, Tiles.RimstoneWall), (0, 5, Tiles.RimstoneWall), (0, 6, Tiles.RimstoneWall), (6, 2, Tiles.LooseStones));
-        Stage(art, "den", Tiles.TurfrockWall, Tiles.Grass, (0, 2, Tiles.TurfrockWall), (7, 2, Tiles.TurfrockWall), (1, 2, Tiles.Glowcap), (6, 2, Tiles.Glowcap));
+        Stage(art, "den", Tiles.TurfEarthWall, Tiles.Grass, (0, 2, Tiles.TurfEarthWall), (7, 2, Tiles.TurfEarthWall), (1, 2, Tiles.Glowcap), (6, 2, Tiles.Glowcap));
     }
 }

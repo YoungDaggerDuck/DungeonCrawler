@@ -592,7 +592,8 @@ A mass of harder rock is a pass of its own that comes before all others (`Gen/Ma
 
 A hollow is a structure like any other (`Structures.Masses.cs`), whose site says which rock it lies in (`StructureSite.InMass`). It is laid with its mass, not by a plot, and shaped by its layer before anything is laid in it (`MassHollow`, `Room`, `Masses.Shut`). So a new room is a line: its breadth, its letters, what is strewn over it.
 
-Rock round a place that is not the land's own is a line on the structure (`Girdle`, `Gen/Girdles.cs`): sandstone round an oasis.
+Rock round a place that is not the land's own is a line on the structure or on the kind of valley (`Girdle`, `Gen/Girdles.cs`): sandstone round an oasis, rock under grass round a meadow and along a green valley. The line says too what is under that rock and
+what lies on what is open among it (ground open to the sky, so that the day reaches it: decision 0202).
 
 A rock's look is a hand and rows of tones (`RockSheet`, `PlainLook`), told from its place in the world and running on over its edges, so it can be dug and set down by the block. Sand that lies on its own rock says so (`GroundLook.Over`), and the two lie in each other by whole plates (`TerrainPainter.Blown.cs`). Stone that is polished is a set of grounds, and what is seen in it is drawn between the ground and the walls (`WorldRenderer.Polish.cs`).
 

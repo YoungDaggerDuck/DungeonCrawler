@@ -10,6 +10,9 @@ public sealed record ValeRule(ValeKind Kind, RingedRule Ringed, ushort[] Grounds
     /// <summary>How many tiles past the edge of its sky it goes: its bands but the last, which is the ground under the sky.</summary>
     public int Rim { get; } = Deep.Sum();
 
+    /// <summary>The rock along it, resolved, for one that has its own (Girdles.cs); null for one in the land's.</summary>
+    public GirdleRule? Girdle { get; init; }
+
     /// <summary>The ground under its sky.</summary>
     public ushort Sky => Grounds[^1];
 

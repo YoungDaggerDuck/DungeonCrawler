@@ -1,8 +1,8 @@
-// A pass of generation (ChunkGen.cs): the rock round a place, where that is not the land's own (Content's Girdle, decision 0185): sandstone round an oasis. It comes after what is laid, and changes no tile that is; nor does it open or shut any: rock stays rock and
-// ground stays ground, each of the other kind.
+// A pass of generation (ChunkGen.cs): the rock round a place, where that is not the land's own (Content's Girdle, decisions 0185 and 0202): sandstone round an oasis, rock under grass round a meadow, a grove or a pond and along a green valley. It
+// comes after what is laid, and changes no tile that is; nor does it open or shut any: rock stays rock and ground stays ground, each of the other kind, or only the rock where its line names no ground.
 //
 // How far a tile lies from what a structure writes is worked out once for each that has such rock, over its rectangle and as far round it as the rock goes, in thirds of a tile. A structure lies inside its plot by Plots.Reach, so that rock ends no farther than that
-// past the plot's edge if it goes no farther than twice that from the structure (StructureRules says so).
+// past the plot's edge if it goes no farther than twice that from the structure (StructureRules says so). How far one lies from a valley the valleys tell (Vales.Past). A structure's rock comes before a valley's.
 
 using Engine;
 using Game.Content;
@@ -17,32 +17,53 @@ public static class Girdles
     const int Straight = 3, Corner = 4;
 
     /// <summary>The rock round a place that a tile lies in, and how far it lies from that place, in tiles; none for a tile in no such rock.</summary>
-    public static (GirdleRule Rule, double Far)? At(Plan plan, int x, int y)
+    public static (GirdleRule Rule, double Far)? At(Plan plan, int x, int y) => At(plan, plan.Map.At(x, y), x, y);
+
+    static (GirdleRule Rule, double Far)? At(Plan plan, in BiomeAt biome, int x, int y)
     {
-        if (!plan.Structures.AnyGirdle) return null;
-        for (int py = Plots.Of(y - Plots.Reach); py <= Plots.Of(y + Plots.Reach); py++)
-            for (int px = Plots.Of(x - Plots.Reach); px <= Plots.Of(x + Plots.Reach); px++)
+        if (plan.Structures.AnyGirdle)
+        {
+            if (biome.Zone == 0)
             {
-                IReadOnlyList<Laid> placed = plan.Plots.At(px, py).Placed;
-                for (int i = 0; i < placed.Count; i++)
-                {
-                    if (plan.Structures.All[placed[i].Kind].Girdle is not { } girdle || !placed[i].Near(x, y, Farthest)) continue;
-                    double far = placed[i].Girded(x, y) / (double)Straight, reach = girdle.Kind.Least + (girdle.Kind.Most - girdle.Kind.Least) * Noise.VNoise(x / 7.0, y / 7.0, plan.Seed ^ Parts.Girdles);
-                    if (far <= reach) return (girdle, far);
-                }
+                if (Of(plan, plan.Placed, x, y) is { } near) return near;
             }
+            else
+                for (int py = Plots.Of(y - Plots.Reach); py <= Plots.Of(y + Plots.Reach); py++)
+                    for (int px = Plots.Of(x - Plots.Reach); px <= Plots.Of(x + Plots.Reach); px++)
+                        if (Of(plan, plan.Plots.At(px, py).Placed, x, y) is { } near) return near;
+        }
+        if (biome.Zone == 0 || plan.Vales is not { } vales || plan.Rules.Biomes[biome.Biome].Vale is not { Girdle: { } along } vale) return null;
+        return vales.Past(vale, x, y) is { } past && past <= Reach(plan, along, x, y) ? (along, past) : null;
+    }
+
+    // The same of a list of structures: the first whose rock goes as far as the tile.
+    static (GirdleRule Rule, double Far)? Of(Plan plan, IReadOnlyList<Laid> placed, int x, int y)
+    {
+        for (int i = 0; i < placed.Count; i++)
+        {
+            if (plan.Structures.All[placed[i].Kind].Girdle is not { } girdle || !placed[i].Near(x, y, Farthest)) continue;
+            double far = placed[i].Girded(x, y) / (double)Straight;
+            if (far <= Reach(plan, girdle, x, y)) return (girdle, far);
+        }
         return null;
     }
 
-    /// <summary>Gives a tile of the cave near a structure that has rock of its own round it that rock.</summary>
+    // How far such rock goes at a place: from its least to its most, by a soft field.
+    static double Reach(Plan plan, GirdleRule girdle, int x, int y) => girdle.Kind.Least + (girdle.Kind.Most - girdle.Kind.Least) * Noise.VNoise(x / 7.0, y / 7.0, plan.Seed ^ Parts.Girdles);
+
+    /// <summary>How far in from its outer edge what is open lies under the fringe of such rock (Girdle.Fringe), in tiles.</summary>
+    const double FringeDeep = 1.5;
+
+    /// <summary>Gives a tile of the cave near a place that has rock of its own round it that rock.</summary>
     public static void Apply(Plan plan, int x, int y, ref Cell cell)
     {
-        if (cell.Laid || cell.Vale || cell.Biome.Zone == 0 || cell.Biome.Coast != 0 || plan.Rules.Biomes[cell.Biome.Biome].Open == null || At(plan, x, y) is not var (girdle, far)) return;
-        if (cell.Wall != Tiles.None) (cell.Wall, cell.Ground) = (girdle.Wall, girdle.Ground);
-        else if (cell.Ground != Tiles.None && !Tiles.NoFooting(cell.Ground))
+        if (cell.Laid || cell.Vale || cell.Biome.Coast != 0 || plan.Rules.Biomes[cell.Biome.Biome].Open == null || At(plan, cell.Biome, x, y) is not var (girdle, far)) return;
+        if (cell.Wall != Tiles.None) (cell.Wall, cell.Ground) = (girdle.Wall, girdle.Under);
+        else if (girdle.Floor != Tiles.None && cell.Ground != Tiles.None && !Tiles.NoFooting(cell.Ground))
         {
-            // Along its walls, and here and there, the stone lies bare; else the wind has laid sand over it.
-            cell.Ground = cell.Floor = far < 1.7 || Noise.VNoise(x / 4.0, y / 4.0, plan.Seed ^ Parts.GirdleFloors) > 0.56 ? girdle.Ground : girdle.Blown;
+            // Along its walls, and here and there, the stone may lie bare; else what the place has round it, the wind's sand or its grass, which thins out under the roof.
+            bool bare = girdle.Kind.Bares && (far < 1.7 || Noise.VNoise(x / 4.0, y / 4.0, plan.Seed ^ Parts.GirdleFloors) > 0.56);
+            cell.Ground = cell.Floor = bare ? girdle.Under : far > Reach(plan, girdle, x, y) - FringeDeep ? girdle.Fringe : girdle.Floor;
             cell.GroundState = 0;
         }
     }

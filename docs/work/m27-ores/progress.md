@@ -1,6 +1,6 @@
 # Milestone 27: coal, iron, steel, lodestone and gems
 
-Step 5 of the plan. Nothing of it is in the game yet.
+Step 5 of the plan, and before it the grass-covered walls (decision 0202, in the game since 29 December).
 
 ## Where it stands (29 December, 11:30)
 
@@ -34,3 +34,9 @@ Rings by the metal of their band, copper, bronze, iron, steel: ruby melee harm, 
   In the game's own room it is filmed with `smithy.patch`, `nextdraw.py.txt` (writes `NextDrawings.g.cs`) and `ZBellowsTests.cs.txt`: `78-next-the-bellows-at-work.mp4`. There they show in the place of the anvil and the cold furnace, which a trial can do without.
 - Steel was drawn as a Knight's set at first, three ways (`metalgear.py`: the visor, the bear, the tower). That is over: metal is plain (0196), and those are for what is unique.
 - **What gems and lodestone are made into** (`nextsmithy.py made`, `71-next-rings-a-charm-and-a-compass.png`): a ring for each gem, one thing each (ruby: what is felled gives health; topaz: every fifth stroke of a pick counts twice; emerald: larger handfuls; aquamarine: water does not slow, and mends; sapphire: Glow comes back faster; amethyst: ore shines through the rock near by; moonstone: the own light reaches farther), a lodestone charm that draws what lies about, a compass that points home or to a mark. That is over too: see the table.
+
+## 29 December, 12:36 to 13:20: rock under grass
+
+- 12:36, of the pick beside a wall: "Looks great! Let's run with this! What's next?" (to a message that asked too whether the step before may be merged and whether rings get slots of their own: taken for a yes to both, and told so; pull request 29 is merged, `fd75004`).
+- 12:37: "there were also these grass covered walls that looked amazing of different sorts! We have to remember those as well". So they came first: laid by a line of the tables (0202). In the first try they stood in the dark, for a meadow ended in three tiles of grass where no day comes; so the roof is open over them.
+- Sent: `94-meadow-before-and-now.png`, `95-valley-before-and-now.png`, `96-grove-pond-and-forest-path.png`. Told: the edge of a meadow is light now where it had faded; the Blushgrove and the tavern keep their rock.

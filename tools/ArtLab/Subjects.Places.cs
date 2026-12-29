@@ -53,32 +53,25 @@ public static partial class Subjects
         return screens;
     }
 
-    /// <summary>The three edges a meadow may have (the plan's §1): the tables of each, the game's own first.</summary>
+    /// <summary>How a meadow ends (decision 0202), and how it did before: the tables of each, the game's own first.</summary>
     public static (string Name, WorldTables Tables)[] Edges()
     {
         StructureKind meadow = Game.Content.Structures.All.First(k => k.Name == "meadow");
-        RingedRule ringed = meadow.Ringed!;
-        // Without its fringe of grass a meadow has none of what is strewn there.
-        RingStrewn[] inTheSky = [.. ringed.Strewn.Where(l => l.On != ringed.Bands[0].Letter)];
-        WorldTables With(StructureKind changed) => WorldTables.Game with { Structures = [.. Game.Content.Structures.All.Select(k => k.Name == "meadow" ? changed : k)] };
+        // Its rim of grass under the rock's roof, where no day came, and the land's own rock beyond it.
+        char rim = meadow.Ringed!.Bands[0].Letter;
+        StructureKind before = meadow with { Girdle = null, Legend = [.. meadow.Legend.Select(l => l.Letter == rim || meadow.Ringed.Strewn.Any(s => s.On == rim && s.Letter == l.Letter) ? l with { Ground = "grass" } : l)] };
         return
         [
-            ("a fringe of grass, the game's: day falls off over three tiles of grass, the rock beyond unlit", WorldTables.Game),
-            ("black tops: the sky runs to the rock, the same rule without its first band, three tiles less round",
-                With(meadow with { Ringed = ringed with { Smallest = ringed.Smallest - 3, Largest = ringed.Largest - 3, Bands = [.. ringed.Bands.Skip(1)], Strewn = inTheSky } })),
-            ("turfed rock: a band of rock with turf on its top round the sky, two tiles less round",
-                With(meadow with
-                {
-                    Legend = [.. meadow.Legend, new StructureLetter { Letter = '9', Wall = "turfrock-wall" }],
-                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('9', 1), .. ringed.Bands.Skip(1)], Strewn = inTheSky },
-                })),
+            ("rock under grass: the roof is open over it too, and the day reaches right up to it", WorldTables.Game),
+            ("as it was until decision 0202: a fringe of grass, day falling off over three tiles of it, the rock beyond unlit",
+                WorldTables.Game with { Structures = [.. Game.Content.Structures.All.Select(k => k.Name == "meadow" ? before : k)] }),
         ];
     }
 
     /// <summary>
     /// The owner's question, how a place under the sky ends (step 16): first the owner's two pictures where they end, a
     /// screen of the game's size from each (the first runs its grass into the dark, the second has rock close round), and
-    /// the study whole; then a meadow's north edge and its middle, each of the three ways, lit as the game lights them;
+    /// the study whole; then a meadow's north edge and its middle, as it is and as it was, lit as the game lights them;
     /// then the owner's edges and the study's as the lab measures them, and the two references of places out of doors (02
     /// and 05), as the art lab's parts hold them.
     /// </summary>

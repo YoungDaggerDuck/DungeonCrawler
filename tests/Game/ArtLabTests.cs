@@ -526,19 +526,18 @@ public static class ArtLabTests
     }
 
     [Test]
-    public static void TheEdgeSheetShowsThreeEdgesBesideTheReferences()
+    public static void TheEdgeSheetShowsAMeadowsEdgeBesideTheReferences()
     {
         // The plan's §1, the owner's question: the owner's two pictures where they end and the study, at a screen's size;
-        // the meadow's north edge and its middle three ways; the edges as the lab measures them; and the two references.
+        // the meadow's north edge and its middle, as it is and as it was; the edges as the lab measures them; and the two references.
         List<(string Name, PixelCanvas Picture)> screens = Subjects.PlaceEdges();
-        Check.Equal(3 + 3 * 2 + 3 + 2, screens.Count, "The owner's two and the study whole; three edges, each an edge and a middle; the owner's two edges and the study's; and two references.");
+        Check.Equal(3 + 2 * 2 + 3 + 2, screens.Count, "The owner's two and the study whole; two edges, each an edge and a middle; the owner's two edges and the study's; and two references.");
         Check.That(screens.Take(3).All(s => s.Picture.Width == 480 && s.Picture.Height >= 270), "The owner's two pictures and the study open the sheet, each a screen of the game's size.");
-        Check.That(screens.Skip(3).Take(6).All(s => s.Picture.Width == 480 && s.Picture.Height >= 270), "Ours are screens of the same size beside them.");
+        Check.That(screens.Skip(3).Take(4).All(s => s.Picture.Width == 480 && s.Picture.Height >= 270), "Ours are screens of the same size beside them.");
         Check.That(screens.Count(s => s.Name.Contains("reference", StringComparison.Ordinal)) == 2, "The references 02 and 05 are beside them.");
 
-        // The three are three, not one picture thrice: by the fringe, the rock beside the place is unlit; with black tops
-        // it is lit; turfed, its top is of the leaf's greens and stands off the sky grass beside it.
-        double[] rockLight = new double[3];
+        // The rock beside the place stands in the day (decision 0202), where by the fringe it had been unlit; and its top is of the leaf's greens and stands off the sky grass beside it.
+        double[] rockLight = new double[2];
         (string Name, WorldTables Tables)[] edges = Subjects.Edges();
         for (int e = 0; e < edges.Length; e++)
         {
@@ -578,12 +577,10 @@ public static class ArtLabTests
             rockLight[e] = count == 0 ? 0 : sum / count;
             Console.WriteLine($"    {edges[e].Name.Split(':')[0]}: the floor at the foot of the rock beside the place, {rockLight[e]:F2} of full ({count} faces)");
         }
-        Check.That(rockLight[0] < 0.12, $"By the fringe, the rock beside the place stands unlit ({rockLight[0]:F2}).");
-        // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds. It goes by the place's own outline: 0.18 at the meadow nearest the middle of seed 1 until generation 203,
-        // 0.14 at the one that is nearest since.)
-        Check.That(rockLight[1] > 0.10 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
+        Check.That(rockLight[0] > 0.3, $"The day reaches the rock beside the place ({rockLight[0]:F2}).");
+        Check.That(rockLight[1] < 0.12, $"By the fringe of grass there was, it stood unlit ({rockLight[1]:F2}).");
         // (The turf lies on the rock as a cover of its own, decision 0188: deeper and bluer than the grass of the floor, so that one sees which is above.)
-        Rgba[] turf = TerrainLooks.Wall(Tiles.TurfrockWall).Cover!.Tones;
+        Rgba[] turf = TerrainLooks.Wall(Tiles.TurfEarthWall).Cover!.Tones;
         (float red, float green, float blue) = TerrainLooks.BodyOf(Tiles.SkyGrass);
         foreach (Rgba tone in turf) Check.That(tone.G > tone.R && tone.G > tone.B, $"The turf's top is of the leaf's greens ({tone}).");
         foreach (Rgba tone in turf[1..3])

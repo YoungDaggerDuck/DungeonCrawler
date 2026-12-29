@@ -58,7 +58,7 @@ public static partial class Tiles
     public const ushort Grass = 26;
     public const ushort SkyGrass = 27;
     public const ushort SkyPetalfall = 28;
-    public const ushort TurfrockWall = 29;
+    public const ushort TurfEarthWall = 29;
     public const ushort Flowers = 30;
     public const ushort FlowerStems = 31;
     public const ushort BlossomTree = 32;
@@ -213,9 +213,8 @@ public static partial class Tiles
         new() { Id = Grass, Name = "grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8 },
         new() { Id = SkyGrass, Name = "sky-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
         new() { Id = SkyPetalfall, Name = "sky-petalfall", Title = "Petalfall", Layer = TileLayer.Ground, Family = "grass", Rank = 9, Sky = true },
-        // Rock with turf on its top: laid only by the turfed edge of a place, which is the owner's to choose
-        // (decision 0070). As soft as mossrock.
-        new() { Id = TurfrockWall, Name = "turfrock-wall", Title = "Turfrock", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
+        // Earth with stones in it, under grass (decision 0202; the other two that grass grows on are in Tiles.Turf.cs). It is dug as earth is.
+        new() { Id = TurfEarthWall, Name = "turf-earth-wall", Title = "Earth under grass", Layer = TileLayer.Wall, Family = "earth", Under = "earth-ground", Blocks = true, Health = 150, Threshold = 1, Drops = "earth", Also = "stone", AlsoOneIn = 4 },
         // A cluster of blooms on the grass, picked at a stroke for one or two blooms; and the stems picking leaves, which
         // flower again in some minutes (Growths.cs) unless they are cleared at a stroke.
         new() { Id = Flowers, Name = "flowers", Title = "Flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems" },
@@ -350,6 +349,7 @@ public static partial class Tiles
         .. SilverKinds(),
         .. LayerKinds(), .. HollowKinds(),
         .. OreKinds(),
+        .. TurfKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

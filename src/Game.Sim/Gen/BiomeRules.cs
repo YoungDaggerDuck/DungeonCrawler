@@ -281,8 +281,11 @@ public sealed class BiomeRules
         foreach (RingStrewn strewn in kind.Strewn)
             foreach (char letter in strewn.Rows.Length > 0 ? string.Concat(strewn.Rows) : strewn.Letter.ToString())
                 if (letter != Letters.Keep && !lays.ContainsKey(letter)) throw Refused($"The valley '{kind.Name}' strews the letter '{letter}', which is none of its legend.");
+        GirdleRule? rock = null;
+        if (kind.Girdle is { } girdle && ((rock = GirdleRule.Of(girdle)) == null || kind.Bands.Sum(b => b.Deep) + girdle.Most > Vales.TellsTo))
+            throw Refused($"The valley '{kind.Name}' has rock of its own along it: a wall, and a ground blown over its floor or none, and its rim and that together no more than {Vales.TellsTo} tiles.");
         var ringed = new RingedRule { Bands = kind.Bands, Strewn = kind.Strewn, Pool = kind.Pool, Patches = kind.Patches };
-        return made[biome.Vale] = new ValeRule(kind, ringed, [.. kind.Bands.Select(b => lays[b.Letter].Ground)], [.. kind.Bands.Select(b => b.Deep)], way, lays);
+        return made[biome.Vale] = new ValeRule(kind, ringed, [.. kind.Bands.Select(b => lays[b.Letter].Ground)], [.. kind.Bands.Select(b => b.Deep)], way, lays) { Girdle = rock };
     }
 
     // A biome's felt line resolved: its tiles and weights, its score and rank, and, if it is gated, its grounds underfoot

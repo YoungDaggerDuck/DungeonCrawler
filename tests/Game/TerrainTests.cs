@@ -88,7 +88,7 @@ public static class TerrainTests
         var facesBefore = new PixelCanvas(48 * TerrainPainter.BlockWidth, 48 * TerrainPainter.BlockHeight);
         var random = new Mulberry32(5);
         ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.Grass, Tiles.SkyGrass, Tiles.SkyPetalfall, Tiles.Silt, Tiles.StillWater, Tiles.SpringWater];
-        ushort[] walls = [Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.TurfrockWall];
+        ushort[] walls = [Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.TurfEarthWall];
         ushort[] things = [Tiles.None, Tiles.Flowers, Tiles.FlowerStems, Tiles.Roots];
         for (int round = 0; round < 24; round++)
         {

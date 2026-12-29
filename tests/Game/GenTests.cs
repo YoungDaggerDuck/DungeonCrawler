@@ -62,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x1DFB81ECE84B4CDAUL), (-1, 0x01AFE8FD3BBE9FCFUL), (1, 0x0DA8A673ED5E06D3UL), (2, 0xE76965577DFF8FC0UL),
-        (3, 0x94039BAD8A8DE4B9UL), (7, 0xD02BAFF00CCC6DE5UL), (42, 0xF566577F2E56E819UL), (123, 0xAB6AE9E4DCE709F1UL),
-        (2026, 0x4B95EB822DA81F69UL), (31337, 0x8B4B6420120C4181UL), (65536, 0xE157285DCEEDB5F2UL), (int.MaxValue, 0x0ADA9E64347B012BUL),
+        (0, 0x3E20E6D9F60CB2ADUL), (-1, 0x7DA7F59891442EC9UL), (1, 0x49A3C79BB7704246UL), (2, 0x9ED8D2DCD44552EEUL),
+        (3, 0x84BF56608FF14EC9UL), (7, 0xB103A1286F209F81UL), (42, 0xA879BBCE6C853B9EUL), (123, 0x3DAB3A58F1D6D29CUL),
+        (2026, 0x5812E30F30990F64UL), (31337, 0xFAC1EADFD29523FEUL), (65536, 0x66744F1BF6465C4DUL), (int.MaxValue, 0x43AEBA2690E0DEB4UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 260;
+    const int PinnedAt = 280;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; milestone 26: 260 to 279; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181, 0187), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; milestone 26: 260 to 279; milestone 27: 280 to 299; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181, 0187, 0202), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -499,10 +499,10 @@ public static class GenTests
                         Check.That(false, $"Seed {seed}: the tile ({x}, {y}) in a mass is {Tiles.Of(layer.Wall).Name} on its own ground, or a way through it ({Tiles.Of(wall).Name} / {Tiles.Of(obj).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
-                // The rock round a place that has its own (decision 0185): that rock on its ground, and open, that ground or what the wind laid over it.
-                if (plan.Map.At(x, y) is { Zone: not 0, Coast: 0 } && biome.Open != null && Girdles.At(plan, x, y) is var (girdle, _))
+                // The rock round a place that has its own (decisions 0185 and 0202): that rock on its ground; and open, if its line says what lies there, that ground or what lies over it.
+                if (plan.Map.At(x, y).Coast == 0 && biome.Open != null && Girdles.At(plan, x, y) is var (girdle, _) && (wall != Tiles.None || girdle.Floor != Tiles.None))
                 {
-                    if (wall != Tiles.None ? wall != girdle.Wall || ground != girdle.Ground : ground != Tiles.None && ground != girdle.Ground && ground != girdle.Blown)
+                    if (wall != Tiles.None ? wall != girdle.Wall || ground != girdle.Under : ground != Tiles.None && ground != girdle.Under && ground != girdle.Floor && ground != girdle.Fringe)
                         Check.That(false, $"Seed {seed}: the tile ({x}, {y}) lies in the rock round a place, and is of that ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }

@@ -4,6 +4,11 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 27: rock under grass; coal, iron, steel, lodestone and gems
+
+- Rock that grass grows on stands in the world (decision 0202), a sort to a place: earth with stones in it round meadows, glades and the forest path, cobbles round groves and dark ponds, great blocks along green valleys. The roof is open over it, so a meadow is lit right up to its walls, where it faded into the dark all round; it still does where it opens into a cave. Dug away, it leaves bare earth under the sky.
+- Generation is version 280: worlds of milestone 26 are refused.
+
 ### Milestone 26: copper, tin and bronze; walls with depth, and light with a direction
 
 - Ore lies in the rock's own blocks (decision 0187, the owner's choice): copper in the rock of every land, tin in rimstone, in veins that lean one way and end where they end, seen on the front of a block and on its top. And it has come up through the floors of caves in lumps of three sizes, one to four together; a great one leaves a smaller one, and so on. Copper is near where one begins in every world.

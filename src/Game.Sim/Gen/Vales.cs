@@ -27,6 +27,9 @@ public sealed class Vales
     public const double EdgeWanders = 0.8;
     const double Reaches = 6;
 
+    /// <summary>How far from its sky, once its edge has wandered as it does, a valley can still be told of a tile whatever that edge does there.</summary>
+    public const double TellsTo = Reaches - EdgeWanders * Ways.MostWander;
+
     /// <summary>Within this many tiles of its middle line a valley's way may be worn bare, and within so many nothing is strewn: the way down it is clear.</summary>
     public const double WayHalf = 0.78, WayClear = 1.6;
 
@@ -297,6 +300,15 @@ public sealed class Vales
         if (at.Deep <= -kind.Rim - EdgeWanders * Ways.MostWander) return null;
         double deep = at.Deep + EdgeWanders * Ways.Wander(plan, x, y);
         return deep <= -kind.Rim ? null : (deep, at.Mid);
+    }
+
+    /// <summary>How far past the edge of a valley of a land's kind a tile lies, in tiles, once that edge has wandered as it does there: over 0 outside it; and nothing for a tile inside one, or one no valley is near.</summary>
+    public double? Past(ValeRule kind, int x, int y)
+    {
+        double deep = At(x, y).Deep;
+        if (deep <= -Reaches) return null;
+        double past = -kind.Rim - deep - EdgeWanders * Ways.Wander(plan, x, y);
+        return past >= 0 ? past : null;
     }
 
     /// <summary>

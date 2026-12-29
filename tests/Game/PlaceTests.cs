@@ -126,7 +126,7 @@ public static class PlaceTests
         Name = "walled-pool", Title = "Walled pool", Form = StructureForm.Ringed,
         Legend =
         [
-            new() { Letter = '9', Wall = "turfrock-wall" }, new() { Letter = 'n', Ground = "silt" },
+            new() { Letter = '9', Wall = "turf-earth-wall" }, new() { Letter = 'n', Ground = "silt" },
             new() { Letter = 'w', Ground = "still-water" }, new() { Letter = 'l', Ground = "still-water", Object = "pale-lily" },
         ],
         Ringed = new()
@@ -551,7 +551,7 @@ public static class PlaceTests
         Refused("A band of a letter that means nothing", With(well with { Bands = [new('m', 2), new('z', 0)] }), "means nothing");
         Refused("A band of a letter relative to a biome", With(well with { Bands = [new('m', 2), new('G', 0)] }), "a letter it cannot be");
         Refused("A band that lays an object", With(well with { Bands = [new('m', 2), new('x', 0)] }), "lays an object");
-        Refused("A wall inside a band that is not", skywell with { Legend = [.. skywell.Legend, new() { Letter = '9', Wall = "turfrock-wall" }], Ringed = well with { Bands = [new('m', 2), new('9', 1), new('w', 0)] } }, "outer shell only");
+        Refused("A wall inside a band that is not", skywell with { Legend = [.. skywell.Legend, new() { Letter = '9', Wall = "turf-earth-wall" }], Ringed = well with { Bands = [new('m', 2), new('9', 1), new('w', 0)] } }, "outer shell only");
         Refused("Water inside the walls, where the doors lead", With(well with { Bands = [new('w', 2), new('m', 0)], Strewn = [] }), "feet do not stand on");
         Refused("A floor named", skywell with { Floor = "grass" }, "names no floor");
         Refused("An island inside water", With(well with { Bands = [new('m', 1), new('a', 1), new('w', 1), new('a', 0)], Strewn = [] }), "an island no door reaches");

@@ -591,10 +591,19 @@ public static partial class TerrainLooks
         {
             Own = Row("#7d6258 #8a6d61 #987a6b"), Top = Row("#9a8a7a #a3917f #ab9986"), Rim = Row("#a48d78 #c9b295 #e4d2b0 #f3e8cc"), Groove = (0.450f, 0.396f, 0.414f),
         }, "#bfa27a") with { Mass = MassLook.Coast },
-        // Rock that stands in a meadow, with turf on its top that hangs over: earth with stones in it. The owner, 28 December 2026, of this and two more: "FUCKING LOVE all 3".
-        [Tiles.TurfrockWall] = CarvedOf(new StuffLook { Own = Row("#6d4132 #774938 #825140"), Other = Row("#77717f #878191 #9891a3"), Groove = (0.450f, 0.414f, 0.396f) }, "#8a6a4a") with
+        // Rock that grass grows on, which hangs over its brim in blades (decision 0202): earth with stones in it, lavender cobbles as in the pond's bank and the rocks of the meadow, and great blocks of a brown grey. The owner, 28 December
+        // 2026: "FUCKING LOVE all 3".
+        [Tiles.TurfEarthWall] = CarvedOf(new StuffLook { Own = Row("#6d4132 #774938 #825140"), Other = Row("#77717f #878191 #9891a3"), Groove = (0.450f, 0.414f, 0.396f) }, "#8a6a4a") with
         {
             Mass = MassLook.TurfEarth, Cover = CoverLook.Turf,
+        },
+        [Tiles.TurfCobbleWall] = CarvedOf(new StuffLook { Own = Row("#645f78 #706a87 #7c7693"), Groove = (0.450f, 0.414f, 0.396f) }, "#8b85a2") with
+        {
+            Cobbles = CobbleLook.Turf, Cover = CoverLook.Turf,
+        },
+        [Tiles.TurfBlockWall] = CarvedOf(new StuffLook { Own = Row("#55503f #605b48 #6c6752"), Groove = (0.450f, 0.414f, 0.396f) }, "#7d7660") with
+        {
+            Mass = MassLook.TurfBlocks, Cover = CoverLook.TurfOnLedges,
         },
     };
 

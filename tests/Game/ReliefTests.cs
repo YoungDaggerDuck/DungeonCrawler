@@ -44,7 +44,7 @@ public static class ReliefTests
         ("rimstone", Tiles.RimstoneWall, Tiles.RimstoneTin, Tiles.RimstoneGround), ("basalt", Tiles.BasaltWall, Tiles.BasaltCopper, Tiles.Ash), ("saltstone", Tiles.SaltstoneWall, Tiles.SaltstoneWall, Tiles.DriftSand),
         ("slate", Tiles.SlateWall, Tiles.SlateWall, Tiles.SlateGround), ("deeprock", Tiles.DeeprockWall, Tiles.DeeprockWall, Tiles.DeeprockGround),
         ("columns", Tiles.ColumnWall, Tiles.ColumnWall, Tiles.Ash), ("sandstone", Tiles.SandstoneWall, Tiles.SandstoneWall, Tiles.SandstoneGround), ("white-marble", Tiles.WhiteMarbleWall, Tiles.WhiteMarbleWall, Tiles.WhiteMarble),
-        ("rose-marble", Tiles.RoseMarbleWall, Tiles.RoseMarbleWall, Tiles.RoseMarble), ("turfrock", Tiles.TurfrockWall, Tiles.TurfrockWall, Tiles.SkyGrass),
+        ("rose-marble", Tiles.RoseMarbleWall, Tiles.RoseMarbleWall, Tiles.RoseMarble), ("turf-earth", Tiles.TurfEarthWall, Tiles.TurfEarthWall, Tiles.SkyGrass), ("turf-cobbles", Tiles.TurfCobbleWall, Tiles.TurfCobbleWall, Tiles.SkyGrass), ("turf-blocks", Tiles.TurfBlockWall, Tiles.TurfBlockWall, Tiles.SkyGrass),
         ("navy-marble", Tiles.NavyMarbleWall, Tiles.NavyMarbleWall, Tiles.NavyMarble), ("slate-shells", Tiles.SlateWall, Tiles.ShellWall, Tiles.SlateGround), ("slate-opal", Tiles.SlateWall, Tiles.OpalShellWall, Tiles.SlateGround),
         ("deeprock-crystals", Tiles.DeeprockWall, Tiles.CrystalWallFirst, Tiles.DeeprockGround), ("deeprock-crystals-2", Tiles.DeeprockWall, Tiles.CrystalWallFirst + 2, Tiles.DeeprockGround),
         ("castle", Tiles.CastleWall, Tiles.CastleWall, Tiles.StoneGround), ("timber", Tiles.TimberWall, Tiles.TimberWall, Tiles.EarthGround), ("stonewood", Tiles.StonewoodWall, Tiles.StonewoodWall, Tiles.SlateGround),

@@ -150,7 +150,7 @@ the inside of the rock. The stress scene
 does. Grass, water and trees are kinds of their own (`grass`, `water`, `tree`), measured under the day
 (`Subjects.Outdoors`) against stretches of grass and water from references 02 and 05 and trees cut from reference 09,
 so their targets move no other kind's. `places.png` holds each place of the first seed from 1 that has all five, and
-`place-edges.png` the three ways a place under the sky may end (a fringe of grass, black tops, turfed rock), each a
+`place-edges.png` how a place under the sky ends (rock under grass, decision 0202, and as it was before, a fringe of grass), each a
 meadow's north edge and its middle, beside references 02 and 05. The lab has no window, so it lights these screens
 itself with the game's own light field (`Subjects.LitScreen`: the day on sky ground, the stamps of the lights near, each
 pixel multiplied by the light shown there); rays and halos are left to the film.

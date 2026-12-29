@@ -7,7 +7,7 @@ public static partial class Structures
 {
     static StructureKind Forest() => new()
     {
-        Name = "forest", Title = "Forest path", Form = StructureForm.Stamp, Turns = false,
+        Name = "forest", Title = "Forest path", Form = StructureForm.Stamp, Turns = false, Girdle = new("turf-earth-wall", 1.6, 3.0) { Under = "sky-earth", Floor = "sky-grass", Fringe = "grass" },
         Sites = [new() { Biome = "mossdeep", InWorld = 2 }],
         Rows = ForestPlan.Rows, Things = ForestPlan.Things, Floor = "forest-path",
         Legend =

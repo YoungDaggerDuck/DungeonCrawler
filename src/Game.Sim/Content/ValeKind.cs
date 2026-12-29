@@ -18,6 +18,9 @@ public sealed record ValeKind
     public char Way { get; init; } = '\0';
     public double WayShare { get; init; } = 0.55;
 
+    /// <summary>The rock along it, where that is not the land's own (decision 0202); null for the land's.</summary>
+    public Girdle? Girdle { get; init; }
+
     /// <summary>A pool in a stretch of it that is broad enough, patches of another ground, and what is strewn, in this order: each as a ringed place's (RingedRule).</summary>
     public RingPool? Pool { get; init; }
     public RingPool[] Patches { get; init; } = [];

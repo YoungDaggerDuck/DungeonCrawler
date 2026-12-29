@@ -74,7 +74,8 @@ public sealed class Laid
         (ushort Ground, ushort Wall, ushort Object)? Means(char letter)
         {
             ref (bool Known, (ushort, ushort, ushort)? Layers) kept = ref means[letter];
-            if (!kept.Known) kept = (true, Letters.Lay(letter, biome, rule.Kind.Legend, rule.Floor));
+            // (Its own rock letter is the rock it has round it, for one that has that: decision 0202.)
+            if (!kept.Known) kept = (true, letter == Letters.Wall && rule.Girdle is { } round ? (round.Under, round.Wall, Tiles.None) : Letters.Lay(letter, biome, rule.Kind.Legend, rule.Floor));
             return kept.Layers;
         }
         for (int j = 0; j < Height; j++)

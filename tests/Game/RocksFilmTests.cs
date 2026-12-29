@@ -19,7 +19,7 @@ public static class RocksFilmTests
     [
         (Tiles.StoneWall, Tiles.StoneCopper, Tiles.StoneGround), (Tiles.EarthWall, Tiles.StoneCopper, Tiles.EarthGround), (Tiles.MossrockWall, Tiles.MossrockCopper, Tiles.Loam), (Tiles.BasaltWall, Tiles.BasaltCopper, Tiles.Ash),
         (Tiles.RimstoneWall, Tiles.RimstoneTin, Tiles.RimstoneGround), (Tiles.SlateWall, Tiles.SlateWall, Tiles.SlateGround), (Tiles.DeeprockWall, Tiles.DeeprockWall, Tiles.DeeprockGround), (Tiles.WhiteMarbleWall, Tiles.WhiteMarbleWall, Tiles.WhiteMarble),
-        (Tiles.RoseMarbleWall, Tiles.RoseMarbleWall, Tiles.RoseMarble), (Tiles.SandstoneWall, Tiles.SandstoneWall, Tiles.SandstoneGround), (Tiles.TurfrockWall, Tiles.TurfrockWall, Tiles.SkyGrass),
+        (Tiles.RoseMarbleWall, Tiles.RoseMarbleWall, Tiles.RoseMarble), (Tiles.SandstoneWall, Tiles.SandstoneWall, Tiles.SandstoneGround), (Tiles.TurfEarthWall, Tiles.TurfEarthWall, Tiles.SkyGrass),
     ];
 
     // One stretch: R its rock, O the same with ore in it where it has any, a dot floor; and the way through it, a digit for each place in turn.
