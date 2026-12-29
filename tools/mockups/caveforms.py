@@ -313,7 +313,7 @@ def coil(seed=0, r=8.0, tones=SHELL, turns=2.3, tilt=0.5, ribs=13, opal=0.0, sun
     s = seen(f, int(2 * r + 8) // 2 * 2, int(2 * r + 6), 3, int(r * (0.9 + st)) + 6, [tones, *OPAL], dress, fine=4, base=1.25, sun=3.3, fill=1.5, close=0.9, shade=0.45, stride=0.75, steps=110); s.glow = shining(s, (1, 2, 3), 2); return s
 
 
-LEAF_STONE = ramp("#1b2333", "#283347", "#38465c", "#4d5f76", "#697e93", "#8da2b1", "#b6c8cf", "#dfeae6")          # slate itself
+LEAF_STONE = ramp("#111a33", "#1a2a4e", "#263d6a", "#365691", "#4a72b4", "#6f97d2", "#9dc0ea", "#d6eaf8")          # slate itself, as its walls have been since the evening of 28 December
 
 
 def slab(seed=0, wide=9.0, thick=3.6, high=15, lean=0.30, yaw=0.45, tones=LEAF_STONE):
@@ -326,6 +326,38 @@ def slab(seed=0, wide=9.0, thick=3.6, high=15, lean=0.30, yaw=0.45, tones=LEAF_S
     def dress(x, y, z, n):
         u, v, w = local(x, y, z); front = v > thick / 2 - 0.3; side = ~front & (np.abs(u) > wide / 2 * (1 - 0.08 * w / high) - 0.3); lay = np.mod((v / thick + 0.5) * 3, 1.0) < 0.5; g = field(u * 0.8 + 40 + 9 * seed, w * 0.55 + 40, 3.6, 482); return np.where(front, 0.55 + 1.3 * (g - 0.5) - 0.9 * (np.abs(g - 0.5) < 0.03), np.where(side, np.where(lay, -0.7, 0.9), 0.8)) - 0.7 * np.clip(1 - z / 2, 0, 1)
     w_ = int(wide * cy_ + thick + 2 * abs(sl) * high * abs(sy)) + 8; return seen(f, w_ + w_ % 2, int(wide * abs(sy) + thick + high * abs(sl)) + 8, 3, high + 4, tones, dress, fine=4, base=1.35, sun=3.6, fill=2.1, close=0.9, shade=0.5, stride=0.8)
+
+
+SLATES = ramp("#0e1530", "#18264a", "#243a66", "#34548e", "#4a72b4", "#6690cc", "#8fb6e6", "#cfe6f8")
+
+
+def slates(seed=0, plates=3, rx=7.0, ry=3.6, lean=0.0):
+    """Leaves of slate as they have come to lie on one another, each smaller than the one under it: its light on top and along the edge to the upper left, a dark side before it, and the dark between. As a wall of slate is (slatewall.py), so that they are of the same rock."""
+    rng = np.random.default_rng(seed); W, T = 20, 24; s = Sheet(W, T, W // 2, 0); up = 0
+    def within(P, x, y):
+        c = False
+        for i in range(len(P)):
+            (x0, y0), (x1, y1) = P[i], P[i - 1]
+            if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0: c = not c
+        return c
+    for k in range(plates):
+        t = k / max(1, plates - 1); q = 1 - 0.42 * t + 0.10 * (rng.random() - 0.5); n = int(rng.integers(5, 8)); a = np.sort((np.arange(n) + rng.random(n) * 0.7) / n * 2 * np.pi + rng.random() * 6.28); r = 0.82 + 0.30 * rng.random(n)
+        P = np.stack([np.cos(a) * rx * q * r, np.sin(a) * ry * q * r], 1); thick = int(rng.choice([2, 3, 3])) if k else 3; ox = W / 2 + (rng.random() - 0.5) * 2.2 * (k > 0) + lean * k; oy = T - 4 - ry * 0.8 - up - thick; tone = 4 + int(rng.integers(0, 2))
+        on = np.array([[within(P, x + 0.5 - ox, y + 0.5 - oy) for x in range(W)] for y in range(T)])
+        for x in range(W):
+            ys = np.nonzero(on[:, x])[0]
+            if not len(ys): continue
+            for y in range(ys[-1] + 1, min(T, ys[-1] + 1 + thick)): s.rgb[y, x] = SLATES[0 if y == ys[-1] + thick else 2 if x + 0.5 < ox + rx * q * 0.15 else 1]; s.on[y, x] = True
+            s.rgb[ys, x] = SLATES[tone]; s.on[ys, x] = True; s.rgb[ys[0], x] = SLATES[tone + 1 if x < ox + 1 else tone]
+        for y in range(T):
+            xs = np.nonzero(on[y])[0]
+            if len(xs) and xs[0] < ox - 1: s.rgb[y, xs[0]] = SLATES[min(7, tone + 2)]
+        if q * rx > 5 and rng.random() < 0.7:                                      # a line worn into it
+            y = int(oy + rng.integers(-1, 2))
+            for x in range(int(ox - 1), int(ox + rx * q * 0.6)):
+                if 0 <= y < T and 0 <= x < W and on[y, x]: s.rgb[y, x] = SLATES[tone - 1]
+        up += thick
+    s.oy = int(np.nonzero(s.on)[0].max()) + 3; return s
 
 
 INK = ramp("#1a2c48", "#1f3d5a", "#28566f", "#3b7a8c", "#62a3a8", "#9fcec5", "#e0f3e2")                          # the leaves of a fern that everybody took for a print in the stone
