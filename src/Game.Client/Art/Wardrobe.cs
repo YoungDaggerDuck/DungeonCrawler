@@ -16,6 +16,7 @@ public sealed class Wardrobe
     {
         public readonly Dictionary<(Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture> Figures = [];
         public readonly Dictionary<(Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture?> Fists = [];
+        public readonly Dictionary<(PixelCanvas Tool, int Left, int Top, Heading Heading, FigurePose Pose, FigurePose Legs, int Up), PixelCanvas> Behind = [];
         public readonly Dictionary<(Heading Heading, FigurePose Legs, int Up), Picture> Bearers = [];
         public readonly SettleMap?[] Maps = new SettleMap?[4];
         public long Worn;
@@ -76,6 +77,23 @@ public sealed class Wardrobe
         if (!outfit.Fists.TryGetValue((heading, pose, legs, up), out Picture? picture))
         {
             outfit.Fists[(heading, pose, legs, up)] = picture = Parts.Fist(look, heading, pose, legs, up);
+            Made++;
+        }
+        return picture;
+    }
+
+    /// <summary>What is seen of a tool that is behind them: all of it but what they hide. Its top left lies so far from their feet, over 0 to the east and down.</summary>
+    public PixelCanvas Behind(in FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up, PixelCanvas tool, int left, int top)
+    {
+        Picture figure = Figure(look, heading, pose, legs, up);
+        Outfit outfit = Of(look);
+        if (!outfit.Behind.TryGetValue((tool, left, top, heading, pose, legs, up), out PixelCanvas? picture))
+        {
+            picture = tool.Clone();
+            for (int y = 0; y < tool.Height; y++)
+                for (int x = 0; x < tool.Width; x++)
+                    if (figure.Colour.GetPacked(x + left + figure.OriginX, y + top + figure.OriginY) != 0) picture.SetPixel(x, y, Rgba.Clear);
+            outfit.Behind[(tool, left, top, heading, pose, legs, up)] = picture;
             Made++;
         }
         return picture;

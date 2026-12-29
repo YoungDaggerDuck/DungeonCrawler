@@ -1,0 +1,10 @@
+# writes the next ores' lumps over OreDrawings.g.cs for a picture: iron for copper in stone, lodestone for copper in earth, coal for tin in rimstone
+import sys; sys.path.insert(0,'/tmp/probe/iron'); sys.path.insert(1,'/home/claude/dungeoncrawler/tools/mockups')
+import new as N
+sys.modules['orerocks']=N
+AS={("stone","copper"):("slate","iron"),("earth","copper"):("slate","lode"),("rimstone","tin"):("rimstone","coal")}
+_made=N.made
+N.made=lambda land,metal,size,k: _made(*AS.get((land,metal),(land,metal)),size,k)
+sys.argv=['x','ores']
+src=open('/home/claude/dungeoncrawler/tools/mockups/export_ores.py').read()
+exec(compile(src,'/home/claude/dungeoncrawler/tools/mockups/export_ores.py','exec'))

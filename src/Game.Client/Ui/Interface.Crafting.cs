@@ -51,8 +51,7 @@ public sealed partial class Interface
     bool StationAimedAt(Player player)
     {
         if (player.Target is not { } tile || session == null) return false;
-        ushort obj = session.World.GetTile(TileLayer.Object, tile.X, tile.Y);
-        return obj != Tiles.None && Recipes.All.Any(r => r.Station == Tiles.Of(obj).Name);
+        return Game.Sim.Crafting.StationOf(session.World.GetTile(TileLayer.Object, tile.X, tile.Y)) != null;
     }
 
     void OpenCrafting()

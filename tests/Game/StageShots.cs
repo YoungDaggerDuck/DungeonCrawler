@@ -59,12 +59,15 @@ public static class StageShots
         var art = new ArtLibrary();
         foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1), ("amber", Tiles.AmberCaps, 4), ("mushrooms", Tiles.Mushrooms, 3), ("bush", Tiles.Bush, 3), ("tallgrass", Tiles.TallGrass, 3), ("fanleaf", Tiles.Fanleaf, 2), ("bloodthorn", Tiles.MagentaFlowers, 3), ("dewbud", Tiles.PeachFlowers, 3), ("lotus", Tiles.BlueSpikes, 3), ("veilorchid", Tiles.PinkFlowers, 3), ("nightshade", Tiles.VioletFlowers, 3), ("starbloom", Tiles.WhiteFlowers, 3), ("sunburst", Tiles.Flowers, 3),
             ("broadleaf", Tiles.LeafTree, 3), ("birch", Tiles.Birch, 2), ("bare-tree", Tiles.BareTree, 4), ("tree-stump", Tiles.TreeStump, 4), ("spruce", Tiles.Spruce, 2), ("log-west", Tiles.LogShortWest, 3), ("log-east", Tiles.LogShortEast, 3),
-            ("sea-rock", Tiles.SeaRock, 8), ("strand-boulder", Tiles.StrandBoulder, 8), ("lily-pads", Tiles.LilyPads, 6), ("reeds", Tiles.Reeds, 3), ("pampas", Tiles.Pampas, 3), ("sedge", Tiles.Sedge, 3) })
+            ("sea-rock", Tiles.SeaRock, 8), ("strand-boulder", Tiles.StrandBoulder, 8), ("lily-pads", Tiles.LilyPads, 6), ("reeds", Tiles.Reeds, 3), ("pampas", Tiles.Pampas, 3), ("sedge", Tiles.Sedge, 3), ("furnace", Tiles.Furnace, 1), ("furnace-lit", Tiles.FurnaceLit, 1), ("anvil", Tiles.Anvil, 1), ("loose-stones", Tiles.LooseStones, 3),
+            ("lump-small", Tiles.LumpFirst, 3), ("lump-small-earth", (ushort)(Tiles.LumpFirst + 4), 3), ("lump-middle", (ushort)(Tiles.LumpFirst + Tiles.LumpRocks), 3), ("lump-middle-earth", (ushort)(Tiles.LumpFirst + Tiles.LumpRocks + 4), 3) })
             for (int i = 0; i < designs; i++)
             {
                 Picture picture = art.Object(kind, ObjectArt.PictureAt(kind, i * 3, i * 7, 0));
                 Repo.SaveShot($"sprites/{name}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
                 if (picture.Glow is { } glow) Repo.SaveShot($"sprites/{name}-{i}-glow.{picture.OriginX}.{picture.OriginY}.png", glow);
+                if (picture.Ground is { } ground) Repo.SaveShot($"sprites/{name}-{i}-ground.{picture.OriginX}.{picture.OriginY}.png", ground);
+                if (picture.Cast is { } cast) Repo.SaveShot($"sprites/{name}-{i}-cast.{picture.OriginX}.{picture.OriginY}.png", cast);
             }
         // The owner's lanternflower, which has no place of its own yet (decision 0091).
         for (int i = 0; i < ObjectArt.LanternflowerDesigns; i++)
@@ -163,11 +166,6 @@ public static class StageShots
                     int left = x * World.TS + World.TS / 2 - p.OriginX, top = (y + 1) * World.TS - p.OriginY + Look.TopRise;
                     if (p.Ground is { } under) picture.DrawImage(under, left, top);
                     if (p.Cast is { } cast) picture.DrawImage(cast, left, top);
-                    else if (p.Dappled)
-                    {
-                        PixelCanvas shade = art.Shade(p.ShadowWidth, p.ShadowHigh, Hash.Below(x, y, 0x5AF, 3));
-                        picture.DrawImage(shade, x * World.TS + World.TS / 2 - shade.Width / 2 + shade.Width / 8, (y + 1) * World.TS - (p.OriginY - p.Height + shade.Height / 2 - 2) + Look.TopRise);
-                    }
                     Repo.SaveShot($"stages/{name}/thing-{n}.{x}.{y}.{p.OriginX}.{p.OriginY}.png", p.Colour);
                     if (p.Glow is { } glow) Repo.SaveShot($"stages/{name}/glow-{n}.{x}.{y}.{p.OriginX}.{p.OriginY}.png", glow);
                     n++;

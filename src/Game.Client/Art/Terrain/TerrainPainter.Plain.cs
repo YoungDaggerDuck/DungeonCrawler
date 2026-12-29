@@ -301,10 +301,11 @@ public static partial class TerrainPainter
     {
         Span<float> amounts = stackalloc float[MossArt.Window * MossArt.Window];
         Span<uint> moss = stackalloc uint[TS * TS];
+        Span<ushort> grounds = stackalloc ushort[9];
         for (int ty = ty0; ty <= ty1; ty++)
             for (int tx = tx0; tx <= tx1; tx++)
             {
-                if (a.IsWall(tx, ty) || PlainMossRound(a, tx, ty) is var ground && ground == Tiles.None) continue;
+                if (a.IsWall(tx, ty) || PlainMossRound(a, tx, ty, grounds) is var kinds && kinds == 0) continue;
                 bool any = false;
                 for (int k = 0; k < amounts.Length; k++)
                 {
@@ -313,32 +314,37 @@ public static partial class TerrainPainter
                     any |= there;
                 }
                 if (!any || !MossArt.PaintOnGround(moss, tx, ty, amounts)) continue;
+                // Where two such grounds meet, the rim of the one over the other is no shade, and nothing of it shows through the moss.
+                bool shades = kinds == 1 || a.IsWall(tx, ty - 1) || a.IsWall(tx - 1, ty) || a.IsWall(tx - 1, ty - 1);
                 int at = (ty - ty0) * TS * stride + (tx - tx0) * TS, whatAt = (ty - ty0) * TS * whatStride + (tx - tx0) * TS;
                 for (int ly = 0; ly < TS; ly++)
                     for (int lx = 0; lx < TS; lx++)
                     {
                         uint over = moss[ly * TS + lx];
                         ushort kind = what[whatAt + ly * whatStride + lx];
-                        if (over == 0 || kind == NotGround || (kind & ~Shaded) != ground) continue;
+                        if (over == 0 || kind == NotGround || !grounds[..kinds].Contains((ushort)(kind & ~Shaded))) continue;
                         ref uint pixel = ref pixels[at + ly * stride + lx];
                         Rgba c = Rgba.Unpack(over), under = Rgba.Unpack(pixel);
                         // In a wall's shade moss lies as dark as the ground there does.
-                        if (c.A == 255) pixel = (kind & Shaded) != 0 ? Pack(Palette.Between(c, under, 0.55)) : over;
+                        if (c.A == 255) pixel = shades && (kind & Shaded) != 0 ? Pack(Palette.Between(c, under, 0.55)) : over;
                         else pixel = Pack(Palette.Between(under, new Rgba(0, 0, 0), c.A / 255.0));
                     }
             }
     }
 
-    // The ground with moss in it that a tile or one beside it is of, or None.
-    static ushort PlainMossRound(in Around a, int tx, int ty)
+    // The grounds with moss in them that a tile and those beside it are of: how many, each once. Two may meet, as loam and the lagoon's black sand do, and the moss goes on over both.
+    static int PlainMossRound(in Around a, int tx, int ty, Span<ushort> grounds)
     {
+        int kinds = 0;
         for (int oy = -1; oy <= 1; oy++)
             for (int ox = -1; ox <= 1; ox++)
             {
                 if (a.IsWall(tx + ox, ty + oy)) continue;
                 ushort ground = a.Ground(tx + ox, ty + oy);
-                if (ground != Tiles.None && TerrainLooks.Ground(ground).Plain is { Has: PlainPatch.Moss }) return TerrainLooks.Material(ground);
+                if (ground == Tiles.None || TerrainLooks.Ground(ground).Plain is not { Has: PlainPatch.Moss }) continue;
+                ground = TerrainLooks.Material(ground);
+                if (!grounds[..kinds].Contains(ground)) grounds[kinds++] = ground;
             }
-        return Tiles.None;
+        return kinds;
     }
 }

@@ -5,8 +5,8 @@
 //   - Its top is its own tile's square, drawn TopRise art pixels up the screen from where the wall stands. So
 //     the tops of all walls are one plane, half a tile up, and a wall hides TopRise pixels of whatever is
 //     north of it.
-//   - A wall with open ground south of it shows a front face, a tile high, on its own tile. The face covers
-//     the near half of the wall's own top, so above a face a band of top TopRise high shows.
+//   - A wall with open ground south of it shows a front face on its own tile, a tile high, or for natural rock
+//     FrontRise more. The face covers the near half of the wall's own top, so above a face the far half shows, less that.
 // A block alone is therefore a tile and a half tall on the screen (docs/art/walls.md has the measurements).
 
 using Game.Worlds;
@@ -25,16 +25,21 @@ public static class Look
     public const int BlockHigh = TS + TopRise;
 
     /// <summary>
-    /// Whether the crowns of trees sway by the clock (decision 0076). The owner may rather they stood still: this one
-    /// line. A renderer is made with it (WorldRenderer.CrownsSway).
+    /// How far over its own tile the front of natural rock goes up (decision 0190; the owner, 28 December 2026: "I also suggest we generally make walls a tiny bit taller than they are here! And then the area you can see on top slightly smaller"). So its front is a tile and this high, and of its top this much
+    /// less is seen over it; as high in all as every block is, so nothing more is hidden behind it. What is built, and basalt in columns, have fronts a tile high.
     /// </summary>
-    public const bool CrownsSway = true;
+    public const int FrontRise = 2;
+
+    /// <summary>How far before its own tile a stone at the foot of rock may lie, in art pixels down the screen.</summary>
+    public const int FootOver = 3;
 
     /// <summary>
-    /// Whether a tree's crown thins while the player stands behind it (decision 0082), so that they are seen through
-    /// it. The owner may rather it did not: this one line. A renderer is made with it (WorldRenderer.CrownsThin).
+    /// Whether what the player stands behind, a tree most of all, is seen through while they do (decision 0199). A renderer is made with it (WorldRenderer.SeesThrough).
     /// </summary>
-    public const bool CrownsThin = true;
+    public const bool SeesThrough = true;
+
+    /// <summary>How much is left of what is seen through.</summary>
+    public const float SeenThrough = 0.42f;
 
     /// <summary>
     /// Whether the day under an opening's rim dims towards a deep green, as the owner's study of light does (decision
@@ -49,9 +54,6 @@ public static class Look
     /// </summary>
     public const Terrain.TileStyle GrassStyle = Terrain.TileStyle.Drawn;
 
-    /// <summary>Whether a tree's shadow is its dappled shade (decision 0085), or the plain oval every other thing has. One line.</summary>
-    public const bool DappledShade = true;
-
     /// <summary>Whether motes of light drift in the rays of the day (decision 0085). One line.</summary>
     public const bool Motes = true;
 
@@ -60,4 +62,12 @@ public static class Look
     /// and its light in the simulation stay, so nothing generated moves.)
     /// </summary>
     public const bool AmberCaps = true;
+
+    /// <summary>How much wind there is over what grows under the open sky (decision 0192, Rendering/Breeze.cs): 0 and every tree and flower stands still. One line.</summary>
+    public const float Wind = 1;
+
+    /// <summary>
+    /// Whether a torch that is chosen in the hotbar is held up and lights the way (Scene.Player.cs, AddBearer), as the flame of the Blushgrove is. Off until the owner has said so: today only a torch that is set down gives light (28 December 2026).
+    /// </summary>
+    public const bool TorchInHand = false;
 }

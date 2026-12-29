@@ -53,8 +53,7 @@ public static partial class ObjectArt
     {
         Drawing drawing = amberTrees[design];
         PixelCanvas colour = drawing.Colour();
-        var tree = new Picture(colour, drawing.OriginX, drawing.OriginY + AmberFoot) { Back = AmberFoot, Dappled = false };
-        return tree with { Cast = CrownShade(tree, 21, 9, design) };
+        return new Picture(colour, drawing.OriginX, drawing.OriginY + AmberFoot) { Back = AmberFoot };
     }
 
     /// <summary>How far north of its tile's south edge an amber tree has its foot, and a lamp on a post, in pixels.</summary>

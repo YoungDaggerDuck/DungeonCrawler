@@ -23,7 +23,7 @@ public sealed class TavernMap
         var open = new bool[Wide * High];
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++) open[y * Wide + x] = AmberhollowPlan.Rows[y][x] is 'a' or 'A' or 'x' or 'e' or '@' or '+';
-        foreach ((string tile, (int X, int Y, int State)[] at) in AmberhollowPlan.Sets)
+        foreach ((string tile, (int X, int Y, int State)[] at) in Structures.AmberhollowSets)
         {
             TileKind kind = Array.Find(Tiles.All, k => k.Name == tile) ?? throw new InvalidOperationException($"Amberhollow lays a tile {tile}, and there is none.");
             if (!kind.Blocks && !kind.Low) continue;

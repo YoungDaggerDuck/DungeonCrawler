@@ -1,4 +1,4 @@
-# The torch that stands, as the owner approved it on 28 December 2026 (torches.py, `high`: "I like before [the branch] more, just improve fire and show more top down (higher angle)"), written out for the game (decision 0186):
+# The torch that stands, half as tall since the evening of 28 December 2026 (torches.py, `small`: "torches way smaller actually"). It is the one the owner approved that morning (`high`: "I like before [the branch] more, just improve fire and show more top down (higher angle)"), written out for the game (decision 0186):
 #
 #   src/Game.Client/Art/TorchDrawings.g.cs    the torch at eight moments of its fire; the same with its fire out; its stick alone, for the shadow; the fire alone, as rows of digits, which is what the explorer carries in the hand; and what the bag shows
 #
@@ -20,8 +20,8 @@ COLD = dict(u=hexc("#2c2028"), v=hexc("#3b2c34"), w=hexc("#4c3a40"))
 
 def stick(cold):
     """The branch with no fire on it: its head as it is when that is out, or left empty, for the shadow, which fire does not throw."""
-    fx, fy = T.HIGH_FOOT; s = Sheet(25, 40, 12, 32)
-    for j, row in enumerate(T.HIGH):
+    fx, fy = T.SMALL_FOOT; s = Sheet(17, 24, 8, 18)
+    for j, row in enumerate(T.SMALL):
         for i, c in enumerate(row):
             if c != ".": s.put(i - fx, j - fy, COLD[c] if c in COLD else T.INK[c])
     return s
@@ -42,9 +42,9 @@ def held():
 
 def main():
     out = [HEAD, "", "namespace Game.Art;", "", "static class TorchDrawings", "{"]
-    out += many("Burning", [T.high(k) for k in range(8)], "The torch at eight moments of its fire."); out += drawing("Out", stick(True), note="With its fire out."); out += drawing("Held", held(), note="As the bag shows it.")
+    out += many("Burning", [T.small(k) for k in range(8)], "The torch at eight moments of its fire."); out += drawing("Out", stick(True), note="With its fire out."); out += drawing("Held", held(), note="As the bag shows it.")
     out += ["    /// <summary>Its fire alone at the same moments, the hottest 5; its foot is the middle of the last row.</summary>", "    public static readonly string[][] Fire =", "    ["]
-    for k in range(8): out += ["        ["] + [f'            "{"".join("." if v == 0 else str(int(v)) for v in row)}",' for row in T.blaze(k)] + ["        ],"]
+    for k in range(8): out += ["        ["] + [f'            "{"".join("." if v == 0 else str(int(v)) for v in row)}",' for row in T.small_blaze(k)] + ["        ],"]
     heat = " ".join("#%02x%02x%02x" % tuple(int(v) for v in c) for c in T.HEAT[1:]); out += ["    ];", "", "    /// <summary>The colours of those, from 1.</summary>", f'    public const string Heat = "{heat}";']
     with open(os.path.join(ROOT, "src", "Game.Client", "Art", "TorchDrawings.g.cs"), "w") as f: f.write("\n".join(out).rstrip() + "\n}\n")
 

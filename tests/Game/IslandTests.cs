@@ -103,7 +103,7 @@ public static class IslandTests
                             if (cell.Wall != Tiles.None)
                             {
                                 rock++;
-                                if ((cell.Wall != zone.CoastWall && cell.Wall != biome.SeamWall) || cell.Ground != sand)
+                                if ((cell.Wall != zone.CoastWall && Tiles.RockOf(cell.Wall) != biome.SeamWall) || cell.Ground != sand)
                                     Check.Fail($"Seed {seed}: the rock at ({x}, {y}) is the coast's, or a seam in it, on its sand ({Tiles.Of(cell.Wall).Name} on {Tiles.Of(cell.Ground).Name}).");
                             }
                             else if (cell.Ground != Tiles.None)

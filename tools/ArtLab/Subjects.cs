@@ -134,28 +134,28 @@ public static partial class Subjects
         PixelCanvas picture = Overview.Paint(world, art, 1, 1, 12, 4);
         return new Subject(name, "terrain", "wall-and-floor", picture)
         {
-            // The owner wants the whole band above a face seen, half a tile deep, where the references show
-            // four or five rows of it (decision 0023): how many rows show is shown and not scored.
+            // Six rows of top are seen over every front, by the owner's word (decision 0188), where the references show
+            // four or five: how many rows show is shown and not scored.
             Ours = true, Lit = Under(picture, TorchLight), Unscored = ["lip-rows"],
             Marks = new Dictionary<string, int[]>
             {
-                ["top"] = [0, Look.TopRise - 1], ["face"] = [Look.TopRise + 2, Look.TopRise + 14], ["floor"] = [Look.BlockHigh + 4, Look.BlockHigh + 22],
+                ["top"] = [0, TerrainPainter.BandHigh - 1], ["face"] = [TerrainPainter.BandHigh + 2, TerrainPainter.BandHigh + 16], ["floor"] = [Look.BlockHigh + 4, Look.BlockHigh + 22],
             },
         };
     }
 
     // One wall of a kind alone on open ground: its own picture, its top over its face. Where its rounded
-    // outline is clear nothing is measured, as nothing of a reference block's surroundings is. The owner
-    // wants the top of a block alone seen whole, where the references' have some dark in it (decision 0023):
-    // so how dark its top is, is shown and not scored, and a rule holds it at none.
+    // outline is clear nothing is measured, as nothing of a reference block's surroundings is. A block alone has no more
+    // than a dark seam in its top, where the references' have more (decision 0188): so how dark its top is, is shown and
+    // not scored, and a rule holds it to that. Nor how much of it is top: he wanted fronts taller and less of the top.
     static Subject Block(string name, char wall)
     {
         World world = Map(".....", ".....", ".." + wall + "..", ".....", ".....");
         PixelCanvas picture = TerrainPainter.BlockAlone(world, 2, 2);
         return new Subject(name, "terrain", "block", picture)
         {
-            Ours = true, Lit = Under(picture, TorchLight), Unscored = ["top-dark"],
-            Marks = new Dictionary<string, int[]> { ["face"] = [Look.TopRise, Look.BlockHigh - 1] },
+            Ours = true, Lit = Under(picture, TorchLight), Unscored = ["top-dark", "top-share"],
+            Marks = new Dictionary<string, int[]> { ["face"] = [TerrainPainter.BandHigh, Look.BlockHigh - 1] },
         };
     }
 
@@ -171,7 +171,8 @@ public static partial class Subjects
         Subject Rim(string name, int x, int y, int width, int height)
         {
             PixelCanvas picture = Part(room, x, y + Look.TopRise, width, height);
-            return new Subject(name, "terrain", "rim", picture) { Ours = true, Lit = Under(picture, TorchLight) };
+            // (How long its edge runs straight is shown and not scored: that of the owner's own choice goes in and out by whole slabs, decision 0188.)
+            return new Subject(name, "terrain", "rim", picture) { Ours = true, Lit = Under(picture, TorchLight), Unscored = ["edge-run"] };
         }
         yield return Rim("rim-clay-west", 2 * TS + 2, 4 * TS, TS, 5 * TS);
         yield return Rim("rim-clay-south", 4 * TS + 4, 11 * TS - Look.TopRise, 120, 16);
@@ -191,8 +192,9 @@ public static partial class Subjects
             // (The caves' plain grounds are the owner's choice of three rounds, calmer than what the references show: decision 0174. So how busy they are is shown and not scored.)
             Surface("floor-clay", "floor", Floor('.'), "grain", "specks", "details"),
             Surface("floor-slate", "floor", Floor(','), "lit-colour", "grain", "specks", "details"),
-            Surface("face-clay", "face", Faces('e')),
-            Surface("face-slate", "face", Faces('#'), "lit-colour"),
+            // (Nor how busy a front is: the owner chose the calmer of what he was shown, decision 0188.)
+            Surface("face-clay", "face", Faces('e'), "grain", "specks", "details"),
+            Surface("face-slate", "face", Faces('#'), "lit-colour", "grain", "specks", "details"),
             WallAndFloor("wall-and-floor-clay", 'e', art),
             Block("block-clay", 'e'),
             Block("block-slate", '#'),
@@ -240,7 +242,7 @@ public static partial class Subjects
         // The other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
         foreach ((string name, ushort kind) in new[] { ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
-                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
+                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design).Colour) { Ours = true }));
         foreach ((string side, Heading heading) in new[] { ("front", Heading.South), ("side", Heading.East), ("back", Heading.North) })
             subjects.Add(new Subject($"figure-{side}", "creatures", "sprite", art.Figure(FigureLook.Player, heading).Colour) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });

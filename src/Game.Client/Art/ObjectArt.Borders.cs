@@ -59,7 +59,7 @@ public static partial class ObjectArt
             {
                 Picture tree = kind == Tiles.SilverTree ? DrawnLeafTree(number) : DrawnBirch(number, false);
                 PixelCanvas colour = Silvered(tree.Colour, silverLeaves, true);
-                return tree with { Colour = colour, Ground = tree.Ground == null ? null : Silvered(tree.Ground, silverGrass, false), Dappled = false, ShadowWidth = 0, Cast = Cast(colour, 0, SilverShade) };
+                return tree with { Colour = colour, ShadowWidth = 0 };
             }
             case Tiles.BlackBoulder:
             {

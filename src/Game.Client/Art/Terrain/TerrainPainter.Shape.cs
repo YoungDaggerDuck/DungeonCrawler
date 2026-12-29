@@ -11,8 +11,6 @@
 //   ShoulderDepth   and for the band of top above a face: from its far edge and its two far corners
 //   Sideways        whether the edge nearest a pixel runs north to south
 //   NearOpen, Edges, Far   how far a place on a top is from the edge it shows, up to two tiles away: what of a top is seen
-//   StoneOfRow      the stone a place belongs to, of the row of stones along an edge
-//   NotchOutside, NotchInside   how far a stone's edge draws in at its ends
 //
 // Everything is in whole numbers: distances in eighths of a pixel, places in half pixels (TerrainPainter.cs).
 
@@ -39,12 +37,10 @@ public static partial class TerrainPainter
     public const int CornerReach = CornerRadius + 1;
 
     /// <summary>
-    /// How far in from the edge it shows a wall's top is seen, in eighths of a pixel: half a tile, from open
-    /// ground or from the top line of a face alike. Above a face the face hides the near half of the top, and
-    /// what is left is the band half a tile deep; every other edge of a top shows as much (decision 0023).
-    /// Beyond it the top fades into black.
+    /// How far in from the edge it shows a wall's top is seen, in eighths of a pixel: six pixels, from open ground or from the top line of a front alike, and of every rock of the game
+    /// (decision 0190; the owner, 28 December 2026: "Should match across different blocks! Middle between these and the new dirt/rock"). Beyond it the top fades into black.
     /// </summary>
-    const int Seen = TS / 2 * 8;
+    const int Seen = 6 * 8;
 
     /// <summary>The radius the rows of stones of a top are rounded with at an outer corner, in pixels.</summary>
     const int RowCorner = TS / 2;
@@ -89,9 +85,9 @@ public static partial class TerrainPainter
         if ((opens & (East | North)) == (East | North)) depth = Math.Min(depth, Arc(e, n, r));
         if ((opens & (West | South)) == (West | South)) depth = Math.Min(depth, Arc(w, s, r));
         if ((opens & (East | South)) == (East | South)) depth = Math.Min(depth, Arc(e, s, r));
-        // Beside a wall with a face: open from half way down the tile, and round the corner where its band begins.
-        if ((opens & HalfWest) != 0) depth = Math.Min(depth, ly >= TS / 2 ? w * 4 : Root[w * w + (TS - 1 - 2 * ly) * (TS - 1 - 2 * ly)]);
-        if ((opens & HalfEast) != 0) depth = Math.Min(depth, ly >= TS / 2 ? e * 4 : Root[e * e + (TS - 1 - 2 * ly) * (TS - 1 - 2 * ly)]);
+        // Beside a wall with a front: open from where that begins, and round the corner where its band begins.
+        if ((opens & HalfWest) != 0) depth = Math.Min(depth, ly >= BandHigh ? w * 4 : Root[w * w + (2 * BandHigh - 1 - 2 * ly) * (2 * BandHigh - 1 - 2 * ly)]);
+        if ((opens & HalfEast) != 0) depth = Math.Min(depth, ly >= BandHigh ? e * 4 : Root[e * e + (2 * BandHigh - 1 - 2 * ly) * (2 * BandHigh - 1 - 2 * ly)]);
         // An inner corner, where only the tile across the corner is open: the rock turns round that corner.
         if ((opens & (NorthWest | West | North)) == NorthWest) depth = Math.Min(depth, Root[w * w + n * n]);
         if ((opens & (NorthEast | East | North)) == NorthEast) depth = Math.Min(depth, Root[e * e + n * n]);
@@ -167,7 +163,7 @@ public static partial class TerrainPainter
 
     // The edges Far measures to, from the bits NearOpen gives: each a rectangle, west, north, east and south,
     // in half pixels from the wall's corner, four numbers to an edge. How many numbers it wrote is given back.
-    // An open tile is open all over; a wall with a face is open, to the tops round it, in its near half.
+    // An open tile is open all over; a wall with a face is open, to the tops round it, from where its front begins (BandHigh).
     static int Edges(int open, int faced, Span<int> edges)
     {
         int n = 0;
@@ -177,7 +173,7 @@ public static partial class TerrainPainter
             {
                 int top;
                 if (Has(open, i, j)) top = 32 * j;
-                else if (Has(faced, i, j)) top = 32 * j + 16;
+                else if (Has(faced, i, j)) top = 32 * j + 2 * BandHigh;
                 else continue;
                 edges[n++] = 32 * i;
                 edges[n++] = top;
@@ -223,37 +219,4 @@ public static partial class TerrainPainter
         for (int i = 0; i < roots.Length; i++) roots[i] = (short)Math.Round(Math.Sqrt(i) * 4);
         return roots;
     }
-
-    /// <summary>
-    /// The stone a place belongs to, of the stones that lie in a row along an edge of the rock. `t` is how far
-    /// along the edge the place is, in pixels. A stone is from StoneSize − 2 to StoneSize + 2 pixels long.
-    /// </summary>
-    /// <param name="fromEnd">How many pixels the place is from the nearer end of its stone: 0 at an end.</param>
-    /// <param name="last">True for the last pixel of a stone: the line between it and the next.</param>
-    /// <param name="middle">The stone's middle, along the edge.</param>
-    /// <param name="bits">Chance of the stone's own, the same all over it.</param>
-    static void StoneOfRow(int t, int salt, out int fromEnd, out bool last, out int middle, out uint bits)
-    {
-        int stone = Num.FloorDiv(t, StoneSize);
-        int from = stone * StoneSize + Hash.Below(stone, salt, 0x570E, 3);
-        if (t < from) from = --stone * StoneSize + Hash.Below(stone, salt, 0x570E, 3);
-        int to = (stone + 1) * StoneSize + Hash.Below(stone + 1, salt, 0x570E, 3); // the next stone's first pixel
-        fromEnd = Math.Min(t - from, to - 1 - t);
-        last = t == to - 1;
-        middle = (from + to) / 2;
-        bits = (Hash.Bits(stone, salt, 0x570F) >> 16) & 0xFFFF;
-    }
-
-    // A stone is a level stretch, and at each of its ends its edge draws in. On the side of the open ground
-    // that is by NotchReach: a pixel there, and two where the outline's sway is already standing back. So an
-    // outline is level for a few pixels, steps in for two where one stone ends and the next begins, and is
-    // level again: the references' edges step every three pixels or so, and have a bump every six or seven.
-    // On the side of the dark it is a pixel, and each stone reaches a little further into the dark or a
-    // little less, by its own chance, so that a row is cobbles of different sizes (docs/art/walls.md).
-    static int NotchOutside(int fromEnd) => fromEnd == 0 ? NotchReach : 0;
-
-    static int NotchInside(int fromEnd, uint bits) => (fromEnd == 0 ? 9 : 0) + (int)((bits >> 2) & 3) * 3;
-
-    /// <summary>How far an outline draws in at the end of a stone, in eighths of a pixel.</summary>
-    const int NotchReach = 6;
 }

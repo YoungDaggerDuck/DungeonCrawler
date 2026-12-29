@@ -7,8 +7,9 @@ namespace Game.Art.Terrain;
 
 public sealed record ColumnLook
 {
-    /// <summary>Its sides and heads as they stand.</summary>
+    /// <summary>Its heads as they stand; and what its sides are made of, as light finds it (decision 0190).</summary>
     public required Rgba[] Stone { get; init; }
+    public required StuffLook Stuff { get; init; }
 
     public required Rgba[] Moss { get; init; }
 

@@ -3,7 +3,7 @@
 // They stand on one lattice laid over the whole world, a column to each eight pixels across and down, every other row of them half a step lower: four to a tile. So a wall's columns stand in the pattern of the floor at their foot, tiles meet with no
 // seam, and rock that is dug out leaves the floor it stood on. A column belongs to the tile its middle is in.
 //
-// The wall is a block as every wall of the game is (decision 0021): a tile high on its own tile, its top half a tile up the screen, dug out tile by tile. What is its own is that it is drawn column by column, the farthest first, each to a height of its
+// The wall is a block as every wall of the game is (decision 0021), its front Look.FrontRise higher than its tile (decision 0190), dug out tile by tile. What is its own is that it is drawn column by column, the farthest first, each to a height of its
 // own: the front ones from the ground up, their three sides seen, one toward the light and one turned from it; of the others the heads alone. It is seen farther in than other rock is, a tile from every edge, and then goes dark (ColumnsSeen): that is
 // what makes a mass of them stand. Beside other rock it is seen no farther in than that is, so that the two go dark together.
 //
@@ -24,8 +24,10 @@ public static partial class TerrainPainter
     /// <summary>A column to so many pixels across and down.</summary>
     const int ColumnStep = 8;
 
-    /// <summary>How far in from an edge a wall of columns is seen whole, and over how many pixels it then goes dark, in eighths of a pixel. (Together no more than the two tiles a painter reads can tell, less a face: 24 pixels.)</summary>
-    const int ColumnsSeen = 15 * 8, ColumnsFade = 9 * 8;
+    // It goes dark by whole columns, never along a line through them (the owner, 28 December 2026: "the darkness between should almost follow that 6-edged shape a little bit and not straight line"): how much is seen of a column by how far
+    // in its head's middle lies, in eighths of a pixel. The front ones are seen whole. And how far in what lies between them is not quite black yet.
+    static readonly (int UpTo, int Share)[] columnsSeen = [(5 * 8, 256), (7 * 8 + 4, 150), (10 * 8, 80), (12 * 8, 34)];
+    const int ColumnsDark = 9 * 8;
 
     // Within so far of an edge what lies between two heads is the ground beside: a mass of them ends in the shape of its columns.
     const int ColumnsOutline = 3 * 8;
@@ -73,11 +75,11 @@ public static partial class TerrainPainter
     // ---- The wall ----
 
     /// <summary>
-    /// One wall's picture: rows 0 to 15 where a wall stands south of it, all of BlockHeight where it has a face. `glow`, if there is one, takes the pixels that shine, in a cell laid out as `cell` is.
+    /// One wall's picture: rows 0 to 15 where a wall stands south of it, all of Look.BlockHigh where it has a face. `glow`, if there is one, takes the pixels that shine, in a cell laid out as `cell` is.
     /// </summary>
-    static void ColumnWall(World world, in Around a, int tx, int ty, ushort own, ColumnLook look, bool faced, Span<uint> cell, Span<uint> glow, int stride)
+    static void ColumnWall(World world, in Around a, int tx, int ty, ushort own, ColumnLook look, bool faced, Span<uint> cell, Span<uint> form, Span<uint> glow, int stride)
     {
-        int rows = faced ? BlockHeight : TS;
+        int rows = faced ? Look.BlockHigh : TS;
         uint dark = Pack(Palette.Void);
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..ColumnEdges(a, tx, ty, edgeSpace)];
@@ -91,34 +93,16 @@ public static partial class TerrainPainter
         for (int j = 2 * ty - 2; j <= 2 * ty + 3; j++)
             for (int half = 0; half < 2; half++)
                 for (int i = 2 * tx - 1; i <= 2 * tx + 2; i++)
-                    if ((i & 1) == half && a.Wall(i >> 1, j >> 1) == own) Column(world, a, i, j, own, look, tx * TS, ty * TS - Look.TopRise, rows, cell, glow, stride);
+                    if ((i & 1) == half && a.Wall(i >> 1, j >> 1) == own) Column(world, a, i, j, own, look, edges, tx * TS, ty * TS - Look.TopRise, rows, cell, form, glow, stride);
 
-        // Beside rock of another kind it is seen no farther in than that is.
-        bool west = Other(a, tx - 1, ty, own), east = Other(a, tx + 1, ty, own), north = Other(a, tx, ty - 1, own), south = Other(a, tx, ty + 1, own);
+        // What no column that is seen covers is the dark between them, and behind them; at the very edge it is the ground beside.
         for (int v = 0; v < rows; v++)
-        {
             for (int lx = 0; lx < BlockWidth; lx++)
             {
-                ref uint pixel = ref cell[v * stride + lx];
-                int far = Far(2 * lx + 1, 2 * (v - Look.TopRise) + 1, edges, out _, out _), seen = ColumnsSeen;
-                if (west) seen = Math.Min(seen, Seen + (ColumnsSeen - Seen) * lx / (TS - 1));
-                if (east) seen = Math.Min(seen, Seen + (ColumnsSeen - Seen) * (TS - 1 - lx) / (TS - 1));
-                if (north) seen = Math.Min(seen, Seen + (ColumnsSeen - Seen) * v / (TS - 1));
-                if (south) seen = Math.Min(seen, Seen + (ColumnsSeen - Seen) * Math.Max(0, TS - 1 - v) / (TS - 1));
-                if (far <= seen)
-                {
-                    if (pixel == 0 && far > ColumnsOutline) pixel = Pack(look.Stone[0]); // between two heads: what is down there
-                    continue;
-                }
-                int step = (far - seen) * 6 / ColumnsFade + 1;
-                pixel = step >= 6 || pixel == 0 ? dark : Dimmed(pixel, 256 * (6 - step) / 6) | 0xFF000000;
-                if (step > 0 && !glow.IsEmpty) glow[v * stride + lx] = 0;
+                int at = v * stride + lx, far = Far(2 * lx + 1, 2 * (v - Look.TopRise) + 1, edges, out _, out _);
+                if (cell[at] == 0) cell[at] = far <= ColumnsOutline ? 0 : far < ColumnsDark ? Pack(Palette.Gloom[^1]) : dark;
             }
-        }
     }
-
-    // True for a wall that is rock of another kind.
-    static bool Other(in Around a, int tx, int ty, ushort own) => a.Wall(tx, ty) is var wall && wall != Tiles.None && wall != own;
 
     // The edges a wall of columns is seen from, as Far takes them, in half pixels from the wall's own tile: each open tile within two, and the face that stands north of it.
     static int ColumnEdges(in Around a, int tx, int ty, Span<int> edges)
@@ -130,7 +114,7 @@ public static partial class TerrainPainter
                 if (a.IsWall(tx + i, ty + j)) continue;
                 bool face = j > -2 && a.IsWall(tx + i, ty + j - 1);
                 edges[n++] = 32 * i;
-                edges[n++] = 32 * (face ? j - 1 : j);
+                edges[n++] = face ? 32 * (j - 1) - 2 * Look.FrontRise : 32 * j;
                 edges[n++] = 32 * i + 32;
                 edges[n++] = 32 * j + 32;
             }
@@ -138,61 +122,98 @@ public static partial class TerrainPainter
     }
 
     // One column of a wall, laid into a cell whose first pixel is (x0, y0) of the world. i and j are its place in the lattice.
-    static void Column(World world, in Around a, int i, int j, ushort own, ColumnLook look, int x0, int y0, int rows, Span<uint> cell, Span<uint> glow, int stride)
+    static void Column(World world, in Around a, int i, int j, ushort own, ColumnLook look, ReadOnlySpan<int> edges, int x0, int y0, int rows, Span<uint> cell, Span<uint> form, Span<uint> glow, int stride)
     {
         int x = i * ColumnStep + ColumnStep / 2, y = j * ColumnStep + ((i & 1) != 0 ? ColumnStep / 2 : 0), tx = i >> 1, ty = j >> 1;
         bool front = !a.IsWall(tx, (y + 11) >> 4);
         float high = Own(i, j, 0xC01A), its = Own(i, j, 0xC01B) - 0.5f;
-        int up = front ? 11 + (int)MathF.Round(4 * high * MathF.Sqrt(high)) : 8 + (int)MathF.Round(4 * high);
-        // No head stands over the band of a wall's top that is seen: a wall is as high as every wall is.
-        if (a.Wall(tx, ty - 1) != own) up = Math.Min(up, y - ty * TS + ColumnStep / 2);
+        int up = Look.FrontRise + (front ? 11 + (int)MathF.Round(4 * high * MathF.Sqrt(high)) : 8 + (int)MathF.Round(4 * high));
+        // No head stands over the band of a wall's top that is seen: a wall is as high as every wall is. Some are lower there, so that the row of them is not a line.
+        if (a.Wall(tx, ty - 1) != own) up = Math.Min(up, y - ty * TS + ColumnStep / 2 - (int)(2 * Own(i, j, 0xC01D)));
         int cx = x - x0, foot0 = y - y0, top0 = foot0 - up;
         if (top0 - 4 >= rows || foot0 + 4 < 0) return;
+
+        // How much of it is seen: the front ones whole, those behind less and less, a whole column at a time.
+        int seen = 256;
+        if (!front)
+        {
+            int far = Far(2 * cx + 1, 2 * (top0 - Look.TopRise) + 1, edges, out _, out _);
+            seen = 0;
+            foreach ((int upTo, int part) in columnsSeen)
+                if (far < upTo)
+                {
+                    seen = part;
+                    break;
+                }
+        }
+        uint Shown(uint colour) => seen == 256 ? colour : Dimmed(colour, seen) | 0xFF000000;
 
         byte state = world.GetState(TileLayer.Wall, tx, ty);
         float share = GreenShare(state), hot = 0;
         bool green = IsGreen(i, j, share, 0xC01C);
         if (front && Basalt.Heat(state) > 0) hot = HotInWall(i, j, state);
 
-        // Its sides, from its head to the ground: the front, a narrow one toward the light and a narrow one turned from it.
+        // Its sides, from its head to the ground: the front, and one to either side that turns away. It is jointed across every so often, and each piece between two joints is of a tone of its own.
+        StuffLook stuff = look.Stuff;
+        float phase = 7 * Own(i, j, 0xC023);
         for (int dx = -5; dx < 5; dx++)
         {
             int px = cx + dx;
             if ((uint)px >= BlockWidth) continue;
-            float u = dx + 0.5f, out_ = MathF.Abs(u), slant = out_ < 2.4f ? 4 : 4 - (out_ - 2.4f) * 1.55f, plane = u < -2.4f ? 1.95f : u < 2.4f ? 1.5f : 0.45f;
+            float u = dx + 0.5f, out_ = MathF.Abs(u), slant = out_ < 2.4f ? 4 : 4 - (out_ - 2.4f) * 1.55f;
             int top = (int)MathF.Round(top0 + slant), foot = (int)MathF.Round(foot0 + slant);
             float hang = green ? 1 + 4 * Own(x + dx, j, 0xC020) * (0.4f + share) : 0, burns = hot > GlowsInWall && out_ > 3.2f ? 10 * hot * (0.55f + 0.45f * Own(i, 5, 0xC021)) : 0;
             for (int py = Math.Max(0, top); py < Math.Min(rows, foot); py++)
             {
-                int down = py - top, left = foot - py;
-                float tone = plane + 0.9f * its + (down < 1 ? 0.7f : 0) - 0.075f * down;
-                if (down > 3 && MathF.Abs((down + 5 * (its + 0.5f)) % 7 - 3.5f) > 3) tone -= 0.9f; // jointed across, every so often
-                uint colour, shines = 0;
-                if (down < hang) colour = Pack(ToneOf(look.Moss, 2.8f - 0.45f * down - (u > 2.4f ? 1 : 0), 6));
-                else if (left < burns) colour = shines = Pack(ToneOf(look.Glow, 3.4f * hot + 1 - 0.34f * left, 4));
+                int down = py - top, left = foot - py, at = py * stride + px;
+                uint shines = 0;
+                if (seen == 0) cell[at] = Pack(Palette.Void);
+                else if (down < hang)
+                {
+                    cell[at] = Shown(Pack(ToneOf(look.Moss, 2.8f - 0.45f * down - (u > 2.4f ? 1 : 0), 6)));
+                    form[at] = Relief.Drawn(u < -2.4f ? -0.3 : u > 2.4f ? 0.3 : 0, 0, steps: true);
+                }
+                else if (left < burns) (cell[at], form[at]) = (shines = Pack(ToneOf(look.Glow, 3.4f * hot + 1 - 0.34f * left, 4)), Relief.FlatFront);
                 else
                 {
-                    Rgba stone = ToneOf(look.Stone, tone, 7);
-                    colour = Pack(hot > GlowsInWall && left < 7 * hot ? Warmed(stone, hot) : stone);
+                    float piece = (down + phase) / JointEvery;
+                    int which = (int)MathF.Floor(piece);
+                    float under = (piece - which) * JointEvery, east = u < -2.4f ? -1.15f : u < 2.4f ? 0.12f * its : 1.15f, south = 0.02f, much = down < 1 ? 0.70f : down < 2 ? 0.86f : 1, shade = 1;
+                    if (down > 2 && under < 1) (south, shade) = (0.9f, 0.74f);
+                    else if (down > 2 && under < 2) south = -0.85f;
+                    if (out_ > 4) shade *= 0.74f;
+                    if (left < 3) (south, shade) = (0.35f, shade * (left < 2 ? 0.84f : 0.92f));
+                    Rgba tone = stuff.Own[Math.Clamp((int)(3 * (0.5f + 0.7f * its + 0.5f * (Own(i * 8 + which, j, 0xC024) - 0.5f))), 0, 2)];
+                    if (hot > GlowsInWall && left < 7 * hot) tone = Warmed(tone, hot);
+                    float n = MathF.Sqrt(east * east + south * south + 1);
+                    cell[at] = Shown(Pack(Raw(tone)));
+                    form[at] = Relief.Hewn(east / n, 1 / n, (0.30f - south) / n, much, shade);
                 }
-                cell[py * stride + px] = colour;
-                if (!glow.IsEmpty) glow[py * stride + px] = shines;
+                if (!glow.IsEmpty) glow[at] = shines;
             }
         }
 
-        // Its head.
-        float body = 3.3f + 1.7f * its;
+        // Its head, which lies flat: lit along the edge that looks up the screen and to the left, darker along the other.
+        float body = 3.6f + 1.5f * its;
         foreach (HeadPixel p in standingHead)
         {
-            int px = cx + p.X, py = top0 + p.Y;
+            int px = cx + p.X, py = top0 + p.Y, at = py * stride + px;
             if ((uint)px >= BlockWidth || (uint)py >= (uint)rows) continue;
-            Rgba colour = green
-                ? ToneOf(look.Moss, 2.6f + 0.9f * its + (p.Edge > 0 ? 1.2f : p.Edge < 0 ? -1.1f : 0) + 3.2f * (Mottle(x + p.X, y - up + p.Y) - 0.5f), 6)
-                : ToneOf(look.Stone, body + (p.Edge > 0 ? 1.2f : p.Edge < 0 ? -1 : 0), 7);
-            cell[py * stride + px] = Pack(colour);
-            if (!glow.IsEmpty) glow[py * stride + px] = 0;
+            if (seen == 0) cell[at] = Pack(Palette.Void);
+            else
+            {
+                bool brim = Six(p.X, p.Y + 1, 4.15) >= 0;
+                cell[at] = Shown(Pack(green
+                    ? ToneOf(look.Moss, 2.6f + 0.9f * its + (p.Edge > 0 ? 1.2f : p.Edge < 0 ? -1.1f : 0) + 3.2f * (Mottle(x + p.X, y - up + p.Y) - 0.5f), 6)
+                    : ToneOf(look.Stone, body + (brim ? 1.5f : p.Edge > 0 ? 0.9f : p.Edge < 0 ? -0.7f : 0), 7)));
+                form[at] = Relief.Drawn(p.X < -2 ? -0.22 : p.X > 2 ? 0.22 : 0, brim ? 0.18 : p.Y < -2 ? -0.18 : 0, front: false);
+            }
+            if (!glow.IsEmpty) glow[at] = 0;
         }
     }
+
+    // How many pixels a piece of a column is long, between two joints.
+    const float JointEvery = 8.5f;
 
     // A soft field over some three pixels, for the lumps of moss.
     static float Mottle(int wx, int wy) => (float)Noise.VNoise(wx / 2.8, wy / 2.8, 0xC022);
@@ -333,12 +354,12 @@ public static partial class TerrainPainter
         }
     }
 
-    // A pixel of the floor as the walls beside it shade it: the shadow every ground has (Shadow), and darker yet where it lies under a wall's own edge.
+    // A pixel of the floor as what is built beside it shades it: the shadow every ground has (Shadow). (Before natural rock: FootShade.)
     static uint InShade(in Around a, uint colour, int wx, int wy)
     {
         int tx = Num.FloorDiv(wx, TS), ty = Num.FloorDiv(wy, TS);
-        if (a.IsWall(tx, ty)) return Dimmed(colour, 150) | 0xFF000000;
-        int walls = (Stands(a, tx, ty - 1) ? North : 0) | (Stands(a, tx - 1, ty) ? West : 0) | (Stands(a, tx + 1, ty) ? East : 0) | (Stands(a, tx - 1, ty - 1) ? NorthWest : 0) | (Stands(a, tx + 1, ty - 1) ? NorthEast : 0);
+        if (a.IsWall(tx, ty)) return colour;
+        int walls = (Shades(a, tx, ty - 1) ? North : 0) | (Shades(a, tx - 1, ty) ? West : 0) | (Shades(a, tx + 1, ty) ? East : 0) | (Shades(a, tx - 1, ty - 1) ? NorthWest : 0) | (Shades(a, tx + 1, ty - 1) ? NorthEast : 0);
         int shade = walls == 0 ? 0 : Shadow(wx - tx * TS, wy - ty * TS, walls, wx, wy);
         return shade == 0 ? colour : Dimmed(colour, shade == 1 ? 215 : 179) | 0xFF000000;
     }

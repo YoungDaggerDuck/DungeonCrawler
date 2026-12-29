@@ -130,27 +130,39 @@ public static class ArtTests
             }
         Check.That(trees.All(n => Math.Abs(n - 40_000.0 / trees.Length) < 0.03 * 40_000), $"Each design of tree is a third of a field ({string.Join(", ", trees)}).");
 
-        // Loose stones at a wall's foot lie in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
-        World world = new TextMap("eee", "e^e", "^^^").ToWorld();
-        world.SetTile(TileLayer.Object, 1, 1, Tiles.LooseStones);
-        var ground = new PixelCanvas(3 * Look.TS, 3 * Look.TS);
-        TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
+        // Loose stones at the foot of natural rock lie in its shade as the floor does: there is as much less light on each pixel of them as on the floor it lies on (decision 0190). Before a wall that is built each
+        // stays of its own ramp, a step or two down.
         Picture stones = new ArtLibrary().Object(Tiles.LooseStones, ObjectArt.PictureAt(Tiles.LooseStones, 1, 1, 0));
         (int sx, int sy) = ObjectArt.FlatSpot(stones);
-        Rgba[][] ramps = TerrainPainter.FlatRamps;
-        int stepped = 0;
+        PixelCanvas Ground(ushort wall, bool lies)
+        {
+            World world = new TextMap("^^^", "^^^", "^^^").ToWorld();
+            for (int x = 0; x < 3 && wall != Tiles.None; x++) world.SetTile(TileLayer.Wall, x, 0, wall);
+            if (lies) world.SetTile(TileLayer.Object, 1, 1, Tiles.LooseStones);
+            var ground = new PixelCanvas(3 * Look.TS, 3 * Look.TS);
+            TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
+            return ground;
+        }
+        PixelCanvas open = Ground(Tiles.None, false), floor = Ground(Tiles.EarthWall, false), natural = Ground(Tiles.EarthWall, true), built = Ground(Tiles.CastleWall, true);
+        int shaded = 0, stepped = 0;
         for (int v = 0; v < stones.Height; v++)
             for (int u = 0; u < stones.Width; u++)
             {
                 Rgba c = stones.Colour.GetPixel(u, v);
                 if (c.A == 0) continue;
-                Rgba painted = ground.GetPixel(Look.TS + sx + u, Look.TS + sy + v);
-                Rgba[] ramp = ramps.First(r => r.Contains(c));
+                (int x, int y) = (Look.TS + sx + u, Look.TS + sy + v);
+                Rgba before = open.GetPixel(x, y), under = floor.GetPixel(x, y), painted = natural.GetPixel(x, y);
+                foreach ((byte own, byte lit, byte less, byte now) in new[] { (c.R, before.R, under.R, painted.R), (c.G, before.G, under.G, painted.G), (c.B, before.B, under.B, painted.B) })
+                    Check.That(Math.Abs(now - own * (double)less / lit) <= 3, $"A pixel of the stones at the rock's foot has as much light left on it as the floor has there ({c} painted {painted}, the floor {before} painted {under}).");
+                if (painted != c) shaded++;
+
+                painted = built.GetPixel(x, y);
+                Rgba[] ramp = TerrainPainter.FlatRamps.First(r => r.Contains(c));
                 int i = Array.IndexOf(ramp, c), at = Array.IndexOf(ramp, painted);
-                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the stones in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
+                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the stones in a built wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
                 if (at < i) stepped++;
             }
-        Check.That(stepped > 0, $"Some of the stones at the wall's foot are in its shadow ({stepped} pixels).");
+        Check.That(shaded > 0 && stepped > 0, $"Some of the stones at a wall's foot are in its shade ({shaded} pixels before rock, {stepped} before what is built).");
     }
 
     [Test]

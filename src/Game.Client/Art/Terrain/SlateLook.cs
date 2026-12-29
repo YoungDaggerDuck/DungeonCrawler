@@ -14,7 +14,7 @@ public sealed class SlateLook
     static readonly int[] begins = [0, 5, 8, 14, 18, 21, 26, 30, 37, 40, 44, 50, 53, 58, 62, 65, 71];
 
     // How much they lean, how far the foot of a wall stands out before its head, and how long a piece of a bed's edge is, in pixels.
-    const double Dip = 1 / 19.0, Out = 3.2, Long = 18.0;
+    const double Dip = 1 / 19.0, Out = 3.2, Long = 25.0;
 
     static int Beds => begins.Length - 1;
 
@@ -29,7 +29,7 @@ public sealed class SlateLook
     public uint Tone(int stone, double tone) => tones[stone][Math.Clamp((int)Math.Round(tone), 0, 8)];
 
     /// <summary>Which of its four stones a piece is, by a number of its own.</summary>
-    public static int StoneOf(double q) => q < 0.60 ? 0 : q < 0.80 ? 1 : q < 0.955 ? 2 : 3;
+    public static int StoneOf(double q) => q < 0.64 ? 0 : q < 0.81 ? 1 : q < 0.96 ? 2 : 3;
 
     // Where the beds of a row of tiles lie: each row's its own, so that no two walls one behind the other have a ledge at one height.
     static double Row(int ty) => 397.0 * Hash.Hash2(ty, 5, 0x51A7);
@@ -60,6 +60,14 @@ public sealed class SlateLook
     {
         double uneven = (Edge(bed, x - 1) + Edge(bed, x) + Edge(bed, x + 1)) / 3;
         return (int)Math.Clamp(Math.Round(Out * Math.Clamp(down / 16.0, 0, 1) + uneven), 0, 6);
+    }
+
+    /// <summary>How far under its line, in pixels, the head of a front lies at a place along it, from -2 to 2: the plates on top of a wall end one here and one there, and lean as all the beds do.</summary>
+    public static int HeadAt(int x, int ty)
+    {
+        int own = (int)(1000 * Hash.Hash2(ty, 9, 0x51A9));
+        (int piece, double from, double to) = PieceAt(x, own, 0x5151, 15);
+        return (int)Math.Round(Pick(Hash.Hash2(piece, own, 0x5152), [-2, -1, 0, 0, 1, 2]) - 0.7 * (from / Math.Max(from + to, 1) - 0.5));
     }
 
     static double Edge(int bed, int x)

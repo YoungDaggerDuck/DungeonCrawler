@@ -134,7 +134,7 @@ public static class PlaceCostTests
         using var canvas = new GpuCanvas(renderer, 480, 270, depth: true);
         (int mx, int my) = meadow.Middle;
         int north = (meadow.Y - 4) * TS, south = (meadow.Y + meadow.Height + 4) * TS - 270, west = (meadow.X - 4) * TS, east = (meadow.X + meadow.Width + 4) * TS - 480;
-        int frames = 0, standing = 0, light = 0, motes = 0, rays = 0, shades = 0;
+        int frames = 0, standing = 0, light = 0, motes = 0, rays = 0;
         double clock = 0;
         void Down(bool count) { for (int y = north; y <= south; y += 2) Frame(mx * TS - 240, y, count); }
         void Across(bool count) { for (int x = west; x <= east; x += 2) Frame(x, my * TS - 135, count); }
@@ -147,7 +147,7 @@ public static class PlaceCostTests
             frames++;
             standing = Math.Max(standing, worldRenderer.StandingDrawn);
             light = Math.Max(light, worldRenderer.HalosDrawn + worldRenderer.MotesDrawn);
-            (motes, rays, shades) = (Math.Max(motes, worldRenderer.MotesDrawn), Math.Max(rays, worldRenderer.RaysDrawn), Math.Max(shades, worldRenderer.ShadesDrawn));
+            (motes, rays) = (Math.Max(motes, worldRenderer.MotesDrawn), Math.Max(rays, worldRenderer.RaysDrawn));
         }
         // Once across and down to see it all and count, once down again to have its chunks baked, and once more to measure:
         // a screen's chunks and the ring round them are kept, so walking down a meadow again bakes nothing.
@@ -158,7 +158,7 @@ public static class PlaceCostTests
         long before = GC.GetAllocatedBytesForCurrentThread();
         Down(count: false);
         long made = GC.GetAllocatedBytesForCurrentThread() - before;
-        Console.WriteLine($"    walking a meadow ({meadow.Width} by {meadow.Height}, seed {plan.Seed}), {frames} frames: at most {standing} standing things a frame, {shades} shades, " +
+        Console.WriteLine($"    walking a meadow ({meadow.Width} by {meadow.Height}, seed {plan.Seed}), {frames} frames: at most {standing} standing things a frame, " +
             $"{rays} rays, {light} quads of light ({motes} motes); {painted} pictures painted; {made} bytes made; the atlas started over {renderer.Images.Restarts - restarts} times");
         Check.That(standing <= 220, $"A frame in a meadow draws 220 standing things at most ({standing}).");
         // (The plan guessed 60, counting a ray to three rim tiles and none of the cave's own lights. Rays stand on one rim

@@ -21,17 +21,19 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import explorer as E  # noqa: E402
+import plate  # noqa: E402      (armour of plain metal)
 import little_folk as L  # noqa: E402
 import sculpt as S  # noqa: E402
 
 L.S.SHELF = S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
 
+plate.into_the_game({m: plate.CHOSEN[m] for m in ("copper", "bronze")})
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam": S.WHITE}; CODED = {n: np.array([[i, t, 0] for t in range(7)], float) for i, n in enumerate(STUFF)}
-HANDS = ("mitts", "skin", "gloves"); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "_mug", "_foam")                    # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines
+HANDS = ("mitts", "skin", "gloves", *(m + "hand" for m in plate.METALS)); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "slit", "_mug", "_foam")                    # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines
 SHOD = ("boot", "straw", "ribbon", "hide", "fur")                                                                                    # legs and feet are sculpted as one: what of them is on the feet
 FAMILIES = ("legs", "body", "head", "back", "under"); GONE = 65535; BLUSH = "#f59a82"; LEVEL = 20                                                        # what is told of how near a pixel is: twice it, from so far behind
-LEGS_OF = lambda n: "Stance" if n.startswith("Blow") or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
+LEGS_OF = lambda n: "Stance" if n.startswith(("Blow", "Chop", "Dig", "Nock", "Aim")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
 HOME = {}                                                                                                                            # the set each piece was sculpted in: the first that has it
 for family in FAMILIES:
     for name_, wears in E.SETS[family].items():
@@ -46,7 +48,7 @@ def level(far, r, c): return int(np.clip(round((far[r + S.FOOT, c + S.W // 2] + 
 
 def layers_of(o):
     """Which layer each round of a sculpture is of."""
-    return [("feet" if w[0] in SHOD else "legs") if o.s.parts[int(r[1])] == "legs" else o.s.parts[int(r[1])] for r, w in zip(o.s.rounds, o.s.what)]
+    return [("feet" if w[0] in SHOD or w[0].endswith("/shoe") else "legs") if o.s.parts[int(r[1])] == "legs" else o.s.parts[int(r[1])] for r, w in zip(o.s.rounds, o.s.what)]
 
 
 def rounds_seen(o, unseen, fine=4):
@@ -71,7 +73,7 @@ def look(job):
             wears = {q: k for q, k in wears.items() if family != "under" or q != "cloak"}; p = wearing(way, pose, family, which); others = p.s.apart("body" if family == "under" else family, E.FAMILY); im = p.draw(CODED, unseen=others, whole=whole); far = p.far; of = layers_of(p); hits = rounds_seen(p, others); piece = {}
             for (r, c), v in im.items():
                 v = tuple(int(q) for q in v); here = [int(k) for k in hits[r + S.FOOT, c + S.W // 2] if k >= 0]; stuff = STUFF[v[0]] if v[2] == 0 and v[0] < len(STUFF) else None
-                votes = collections.Counter(of[k] for k in here if stuff is None or p.s.what[k][0] == stuff) or collections.Counter(of[k] for k in here); layer = votes.most_common(1)[0][0] if votes else "face"
+                votes = collections.Counter(of[k] for k in here if stuff is None or p.s.what[k][0].split("#")[0] == stuff) or collections.Counter(of[k] for k in here); layer = votes.most_common(1)[0][0] if votes else "face"
                 piece[r, c] = (v, level(far, r, c), layer if layer in wears else next(iter(wears)))
             if piece: sets[family, which] = piece
             for layer, kind in wears.items():                                                                                        # what of a piece lies behind the others of the set it was sculpted in
@@ -141,7 +143,7 @@ def write(raw):
              "// from their sculpture (tools/mockups/explorer.py), as the owner approved it on 24 December 2026. Never edited by hand: change the sculpture and run the script again.", "", "namespace Game.Art;", "", "public static class FigureDrawings", "{", "    /// <summary>What there is of each layer, by its name, in the order of FigureLayer; of hair every style in each of its forms.</summary>", "    public static readonly string[][] Names =", "    [", *names, "    ];", "",
              "    /// <summary>What of them is only a colour, by name: the first of each is their own.</summary>", *("    public static readonly string[] %s = [%s];" % (n, ", ".join('"%s"' % q for q in some)) for n, some in (("Skins", E.SKINS), ("Hairs", E.HAIRS), ("Eyes", E.EYES))), "",
              "    /// <summary>All of it, deflated and written in letters.</summary>", '    public static ReadOnlySpan<byte> Packed => "%s"u8;' % text, "}", ""]
-    open(os.path.join(ROOT, "src/Game.Client/Art/FigureDrawings.g.cs"), "w", newline="\n").write("\n".join(lines)); return len(text)
+    open(os.environ.get("INTO", os.path.join(ROOT, "src/Game.Client/Art/FigureDrawings.g.cs")), "w", newline="\n").write("\n".join(lines)); return len(text)
 
 
 if __name__ == "__main__":

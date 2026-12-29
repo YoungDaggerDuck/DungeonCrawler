@@ -37,7 +37,8 @@ public static class ChunkBaker
             int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
             baked.SetGlows(AnyEmbers(world, x0, y0));
             TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.GroundGlow : null);
-            TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.WallGlow : null);
+            TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.WallGlow : null, baked.WallRelief);
+            baked.SeeWhatShows(dx0, dy0, dx1, last);
             if (last < dy1)
             {
                 baked.MarkPaintedDownTo(last);
@@ -73,6 +74,7 @@ public static class ChunkBaker
         baked.Embers.Clear();
         baked.WaterLights.Clear();
         baked.Falls.Clear();
+        baked.Stars.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
         if (chunk != null)
         {
@@ -83,6 +85,7 @@ public static class ChunkBaker
                 {
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
+                    if (Tiles.IsOre(walls[at])) TerrainPainter.OreStars(world, x, y, baked.Stars); // (whether it has a face is read of the tile south of it, as above)
                     // Basalt that is still hot (decision 0172): whether a wall of it has a face is read of the tile south of it, a change to which marks this chunk out of date (Reach).
                     if ((walls[at] == Tiles.ColumnWall || ground[at] == Tiles.ColumnGround) && TerrainPainter.Embers(world, x, y) is var hot and > 0) baked.Embers.Add((x, y, walls[at] != Tiles.None, hot));
                     // Water that comes out of a rock (decision 0176), and warm water that shines: every few tiles of it, where it lies a tile off its shore.

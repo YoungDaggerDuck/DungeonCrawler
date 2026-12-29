@@ -2,7 +2,7 @@
 
 namespace Game.Art;
 
-public sealed class FigureWear(ushort item, string hat = "", string body = "", string neck = "", string legs = "", string feet = "", string cloak = "", bool brim = false)
+public sealed class FigureWear(ushort item, string hat = "", string body = "", string neck = "", string legs = "", string feet = "", string cloak = "", bool brim = false, bool packs = true)
 {
     public ushort Item { get; } = item;
 
@@ -16,6 +16,6 @@ public sealed class FigureWear(ushort item, string hat = "", string body = "", s
     /// <summary>A look with this put on. A cloak is told from one up, since nobody has one of their own.</summary>
     public FigureLook On(in FigureLook look) => look with
     {
-        Hat = hat ?? look.Hat, Body = body ?? look.Body, Neck = neck ?? look.Neck, Legs = legs ?? look.Legs, Feet = feet ?? look.Feet, Cloak = cloak is { } over ? (byte)(over + 1) : look.Cloak,
+        Hat = hat ?? look.Hat, Body = body ?? look.Body, Neck = neck ?? look.Neck, Legs = legs ?? look.Legs, Feet = feet ?? look.Feet, Pack = packs ? look.Pack : FigureLook.None, Cloak = cloak is { } over ? (byte)(over + 1) : look.Cloak,
     };
 }

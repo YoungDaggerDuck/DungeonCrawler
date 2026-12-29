@@ -8,6 +8,9 @@ public static class Shots
     [
         // Fifteen tiles a second for 0.8 s: a range of twelve tiles.
         new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
+        // From a bow of copper, and of bronze (decision 0196).
+        new() { Name = "copper-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 17, Life = 0.8, Radius = 2.5, Harm = 14, Push = 100 },
+        new() { Name = "bronze-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 19, Life = 0.8, Radius = 2.5, Harm = 19, Push = 110 },
         // Rune's, truer than the player's; and what comes out of Villads' staff when it is a star, or three small ones (decision 0148).
         new() { Name = "hunter-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 18, Life = 0.8, Radius = 3, Harm = 24, Push = 110 },
         new() { Name = "stray-star", Sound = "star.flies", Lands = "shot.lands", Speed = 11, Life = 1.1, Radius = 4, Harm = 23, Push = 170, Bounces = 1 },

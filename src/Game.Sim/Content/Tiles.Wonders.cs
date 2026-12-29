@@ -117,8 +117,8 @@ public static partial class Tiles
         new() { Id = ForestPath, Name = "forest-path", Title = "Trodden earth", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 6 },
         new() { Id = BrookWater, Name = "brook-water", Title = "Brook", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = 3 },
         new() { Id = SteppingStone, Name = "stepping-stone", Title = "Stepping stone", Layer = TileLayer.Ground, Family = "stone", Sky = true, Rank = 3 },
-        new() { Id = DeepTree, Name = "deep-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
-        new() { Id = GoldTree, Name = "gold-tree", Title = "Golden tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = DeepTree, Name = "deep-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
+        new() { Id = GoldTree, Name = "gold-tree", Title = "Golden tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
         new() { Id = Waystone, Name = "waystone", Title = "Waystone", Layer = TileLayer.Object, Family = "stone", Blocks = true },
     ];
 

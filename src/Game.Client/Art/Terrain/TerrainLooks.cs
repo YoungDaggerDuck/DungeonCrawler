@@ -18,6 +18,7 @@ public static partial class TerrainLooks
     public static readonly ColumnLook Columns = new()
     {
         Stone = [.. new[] { "#2c2a35", "#383644", "#474556", "#5a586b", "#706e83", "#8b89a0", "#aba9be", "#cbc9da" }.Select(Rgba.Hex)],
+        Stuff = new StuffLook { Own = Row("#45435a #4f4d62 #5a586d"), Groove = (0.450f, 0.450f, 0.495f) },
         Moss = [.. new[] { "#23382c", "#2d4c30", "#3b6436", "#517d3e", "#709b49", "#98bd5c", "#c4dc80" }.Select(Rgba.Hex)],
         Glow = [.. new[] { "#6e2019", "#a8321c", "#dc541c", "#fa8226", "#ffb440", "#ffe48c" }.Select(Rgba.Hex)],
         Paving = [.. new[] { "#403e4c", "#494756", "#535161", "#5e5c6d", "#6b697c", "#7c7a8e" }.Select(Rgba.Hex)],
@@ -136,14 +137,8 @@ public static partial class TerrainLooks
                 },
             },
         },
-        [Tiles.Silt] = new GroundLook
-        {
-            // A pale wet bank, fine, with ripple marks and a few pebbles.
-            Tones = [Rgba.Hex("#8a7c70"), Rgba.Hex("#958779"), Rgba.Hex("#a09282"), Rgba.Hex("#ab9d8c")],
-            Edge = Rgba.Hex("#7a6d64"), Shadow = Rgba.Hex("#6a5e5c"), DeepShadow = Rgba.Hex("#4f4549"),
-            Grain = 110, Patches = 100, PatchShift = 4, DecalTiles = 220,
-            Decals = SiltDecals(),
-        },
+        // A pale wet bank (TerrainLooks.Plain.cs).
+        [Tiles.Silt] = Mud(),
         // Grass, as the owner drew it (decision 0079, docs/art/style.md): the warm rich green of their second picture, clover
         // in drifts of clumps from their first, small dark blotches, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
@@ -310,7 +305,7 @@ public static partial class TerrainLooks
         Edge = DarkGrassRamp[0], Shadow = Rgba.Hex("#4c6e24"), DeepShadow = Rgba.Hex("#2f4c1e"),
         Tile = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A59, Lies = 0, Designs = 4, Ramp = DarkGrassRamp, Rows = DarkGrassRows },
         Patches = 0,
-        Fringe = true,
+        Fringe = true, Skirt = GrassSkirt,
     };
 
     // The meadow's bare earth (decision 0095): the game's earth, its tile made from the grass's own marks; the grass and
@@ -474,9 +469,13 @@ public static partial class TerrainLooks
         ['e'] = Rgba.Hex("#e8b84f"), ['f'] = Rgba.Hex("#c4833a"), ['g'] = Rgba.Hex("#9aa0a2"), ['h'] = Rgba.Hex("#c8ccc8"), ['i'] = Rgba.Hex("#6e7476"),
     };
 
+    // What sand keeps of itself in the shade of rock: that of ObjectArt.SandShade laid over it as deep as a palm's.
+    static (float, float, float) OnSand => (0.70f, 0.64f, 0.61f);
+
     static GroundLook OasisSand() => new()
     {
         Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
+        Sunless = OnSand,
         // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
         // (decision 0106); its shade, should a water below it ask, is wet sand.
         Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"), Over = Tiles.SandstoneGround,
@@ -538,9 +537,12 @@ public static partial class TerrainLooks
         // A tile of grass repeated (decision 0088): tufts of leaves with a speck of shade at their foot, on the body.
         Tile = GrassTile(),
         Patches = 0,
-        Fringe = true,
+        Fringe = true, Skirt = GrassSkirt,
         Decals = decals, DecalTiles = decalTiles,
     };
+
+    // The grass's own greens, for the blades of it that stand up over the foot of a wall.
+    static Rgba[] GrassSkirt => [DarkGrassRamp[0], DarkGrassRamp[2], GrassRamp[2], GrassRamp[^1]];
 
     // The grounds open to the sky that are another's open-air kind, and whose look is that one's (decision 0072).
     // Grass under the sky is grass with less bare earth showing through (GroundLook.Bare), and in nothing else unlike it.
@@ -550,39 +552,32 @@ public static partial class TerrainLooks
     {
         [Tiles.EarthWall] = new WallLook
         {
-            Crack = Rgba.Hex("#4a2c22"), Shade = Rgba.Hex("#653f28"), Mid = Palette.Ochre[3], Light = Rgba.Hex("#83552e"), Glint = Rgba.Hex("#966636"),
-            RimDark = Palette.Ochre[2], RimLight = Rgba.Hex("#83552e"),
-            Rubble = Palette.Ochre[4],
+            Crack = Rgba.Hex("#40261d"), Shade = Rgba.Hex("#533421"), Mid = Rgba.Hex("#613d23"), Light = Rgba.Hex("#714928"), Glint = Rgba.Hex("#875c31"),
+            RimDark = Rgba.Hex("#744c35"), RimLight = Rgba.Hex("#9c6a40"),
+            Rubble = Palette.Ochre[4], Mass = MassLook.Dirt, Stuff = new StuffLook { Own = Row("#6d4132 #774938 #825140"), Top = Row("#7c4a39 #885340 #945c49"), Other = Row("#5d4a40 #67534a #735f54"), Groove = (0.504f, 0.450f, 0.414f) },
         },
         [Tiles.StoneWall] = new WallLook
         {
             // Darker throughout than the slate it stands on, whose darkest tone is #5b5a75: a wall of slate
             // on a floor of slate must not be the floor's colour anywhere.
-            Crack = Rgba.Hex("#282439"), Shade = Rgba.Hex("#3d3854"), Mid = Rgba.Hex("#46415f"), Light = Rgba.Hex("#504b6c"), Glint = Rgba.Hex("#5d587e"),
-            RimDark = Rgba.Hex("#423d5b"), RimLight = Rgba.Hex("#565177"),
-            Rubble = Palette.Stone[3],
+            Crack = Rgba.Hex("#221f31"), Shade = Rgba.Hex("#322e45"), Mid = Rgba.Hex("#3b3750"), Light = Rgba.Hex("#45405d"), Glint = Rgba.Hex("#544f71"),
+            RimDark = Rgba.Hex("#565072"), RimLight = Rgba.Hex("#6b658f"),
+            Rubble = Palette.Stone[3], Mass = MassLook.Stone, Stuff = new StuffLook { Own = Row("#4c4868 #56526f #615c79"), Top = Row("#555174 #605c7c #6d6788"), Groove = (0.450f, 0.441f, 0.504f) },
         },
-        [Tiles.RimstoneWall] = new WallLook
+        // What dripping water has left, teal, and pale where it is youngest (DripLook.cs).
+        [Tiles.RimstoneWall] = CarvedOf(new StuffLook
         {
-            // Darker throughout than the rimstone ground, whose darkest tone is #3d5759, and teal as it is.
-            Crack = Rgba.Hex("#132225"), Shade = Rgba.Hex("#1b2e31"), Mid = Rgba.Hex("#21373a"), Light = Rgba.Hex("#283f42"), Glint = Rgba.Hex("#30494c"),
-            RimDark = Rgba.Hex("#25393c"), RimLight = Rgba.Hex("#2d4447"),
-            Rubble = Rgba.Hex("#5a7a7c"), Filled = Row("#2c4e58 #41706f #669488 #97b99f #c4d8b6 #e6eecf"),
+            Own = Row("#2e5656 #41706e #5c9389"), Top = Row("#345a5c #3d6567 #466f6f"), Pale = Row("#8cc7b3 #b9e2c9 #e2f5e0"), Groove = (0.396f, 0.441f, 0.486f),
+        }, "#5a7a7c") with { Drips = DripLook.Rimstone },
+        // Mossdeep's: broad blocks of a grey that leans to olive, under cushions of moss.
+        [Tiles.MossrockWall] = CarvedOf(new StuffLook { Own = Row("#3d463a #475241 #525e4a"), Top = Row("#445040 #4d5a47 #576550"), Groove = (0.396f, 0.423f, 0.378f) }, "#6a7350") with
+        {
+            Mass = MassLook.Mossy, Cover = CoverLook.Moss,
         },
-        [Tiles.MossrockWall] = new WallLook
+        // The ash land's dark rock: a cool charcoal, sharp and broken, with ash on every ledge.
+        [Tiles.BasaltWall] = CarvedOf(new StuffLook { Own = Row("#363944 #3f434f #494d5a"), Top = Row("#3c404b #454955 #4f5360"), Groove = (0.396f, 0.396f, 0.450f) }, "#6c7383") with
         {
-            // Darker throughout than the loam it stands on, whose darkest tone is #50553a, and olive as it is.
-            Crack = Rgba.Hex("#1c2219"), Shade = Rgba.Hex("#29311f"), Mid = Rgba.Hex("#313a25"), Light = Rgba.Hex("#3a442b"), Glint = Rgba.Hex("#465233"),
-            RimDark = Rgba.Hex("#2f3824"), RimLight = Rgba.Hex("#3b452d"),
-            Rubble = Rgba.Hex("#6a7350"),
-        },
-        [Tiles.BasaltWall] = new WallLook
-        {
-            // A cool charcoal, darker throughout than the ash it stands on (darkest #6c7586), and a grey under a
-            // torch, as the ash is (round G).
-            Crack = Rgba.Hex("#1e2028"), Shade = Rgba.Hex("#282b34"), Mid = Rgba.Hex("#30343e"), Light = Rgba.Hex("#3a3e49"), Glint = Rgba.Hex("#464b57"),
-            RimDark = Rgba.Hex("#2e313b"), RimLight = Rgba.Hex("#383c47"),
-            Rubble = Rgba.Hex("#6c7383"),
+            Mass = MassLook.Dark, Cover = CoverLook.Ash,
         },
         [Tiles.ColumnWall] = new WallLook
         {
@@ -591,23 +586,29 @@ public static partial class TerrainLooks
             RimDark = Rgba.Hex("#3a3846"), RimLight = Rgba.Hex("#464455"),
             Rubble = Rgba.Hex("#706e83"), Columns = Columns,
         },
-        [Tiles.SaltstoneWall] = new WallLook
+        // The coast's own rock (decisions 0163 and 0164): the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea; its worn edges bleached to cream.
+        [Tiles.SaltstoneWall] = CarvedOf(new StuffLook
         {
-            // The coast's own rock (decisions 0163 and 0164): a warm sandstone, the lightest rock there is, so that it reads as rock in the whole sky's day beside sand and sea; the brown of the rock in
-            // the coast the owner chose, a little paler and less red than clay's earth; darker throughout than the sand it stands on (whose darkest tone is #a47a55).
-            Crack = Rgba.Hex("#4c3324"), Shade = Rgba.Hex("#684a31"), Mid = Rgba.Hex("#7c5a3a"), Light = Rgba.Hex("#8e6a44"), Glint = Rgba.Hex("#a27b50"),
-            RimDark = Rgba.Hex("#775637"), RimLight = Rgba.Hex("#98744b"),
-            Rubble = Rgba.Hex("#bfa27a"),
-        },
-        [Tiles.TurfrockWall] = new WallLook
+            Own = Row("#7d6258 #8a6d61 #987a6b"), Top = Row("#9a8a7a #a3917f #ab9986"), Rim = Row("#a48d78 #c9b295 #e4d2b0 #f3e8cc"), Groove = (0.450f, 0.396f, 0.414f),
+        }, "#bfa27a") with { Mass = MassLook.Coast },
+        // Rock that stands in a meadow, with turf on its top that hangs over: earth with stones in it. The owner, 28 December 2026, of this and two more: "FUCKING LOVE all 3".
+        [Tiles.TurfrockWall] = CarvedOf(new StuffLook { Own = Row("#6d4132 #774938 #825140"), Other = Row("#77717f #878191 #9891a3"), Groove = (0.450f, 0.414f, 0.396f) }, "#8a6a4a") with
         {
-            // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
-            // than the grass and the loam beside it. Laid only by the turfed edge of a place, the owner's to choose.
-            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#2b3522"), Light = Rgba.Hex("#2f3a25"), Glint = Rgba.Hex("#343f28"),
-            RimDark = Rgba.Hex("#24452c"), RimLight = Rgba.Hex("#2d5834"),
-            Rubble = Rgba.Hex("#5f7a48"),
+            Mass = MassLook.TurfEarth, Cover = CoverLook.Turf,
         },
     };
+
+    // Natural rock whose front is carved: its tones by name, for a map and for what it leaves on the floor, are those of its stuff as one sees it in plain light.
+    static WallLook CarvedOf(StuffLook stuff, string rubble)
+    {
+        static Rgba Times(Rgba c, float k) => new((byte)Math.Min(255, c.R * k + 0.5f), (byte)Math.Min(255, c.G * k + 0.5f), (byte)Math.Min(255, c.B * k + 0.5f));
+        Rgba[] top = stuff.Top.Length > 0 ? stuff.Top : stuff.Own;
+        return new WallLook
+        {
+            Crack = Times(stuff.Own[0], 0.45f), Shade = Times(stuff.Own[0], 0.74f), Mid = Times(stuff.Own[1], 0.84f), Light = stuff.Own[1], Glint = Times(stuff.Own[2], 1.14f),
+            RimDark = top[0], RimLight = Times(top[2], 1.06f), Rubble = Rgba.Hex(rubble), Stuff = stuff,
+        };
+    }
 
 // The walls that are built (decision 0111). Their tones by a rock's names are for the map and for the floor under them.
     static WallLook BuiltOf(BuiltLook built)
@@ -660,7 +661,7 @@ public static partial class TerrainLooks
         // The rock that lies in layers, wall and ground (TerrainLooks.Layers.cs).
         foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
-        foreach (var (kind, of) in LayersOfAnother) wallById[kind] = wallById[of];
+        foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);
         wallById[Tiles.SpringWall] = wallById[Tiles.MossrockWall];
@@ -680,7 +681,17 @@ public static partial class TerrainLooks
         for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];
         // Grass strewn with fallen petals is the grass itself under them (review 1, S6).
         textureById[Tiles.SkyPetalfall] = Tiles.Grass;
+        for (ushort kind = 0; kind < Tiles.Count; kind++) bodies[kind] = MeanOf(floorById[kind]?.Wood[1..^1] ?? groundById[kind]?.Tile?.Ramp ?? groundById[kind]?.Tones);
     }
+
+    // What ground and floors are of on the mean, from 0 to 1.
+    static readonly (float R, float G, float B)[] bodies = new (float, float, float)[Tiles.Count];
+
+    static (float R, float G, float B) MeanOf(Rgba[]? tones) => tones is not { Length: > 0 } ? (0.5f, 0.5f, 0.5f)
+        : (tones.Sum(c => c.R) / 255f / tones.Length, tones.Sum(c => c.G) / 255f / tones.Length, tones.Sum(c => c.B) / 255f / tones.Length);
+
+    /// <summary>The colour a ground, or a floor laid over it, is of on the mean, from 0 to 1: light asks it how much of a flame's light such a place can show (LightField.Knee).</summary>
+    public static (float R, float G, float B) BodyOf(ushort kind) => bodies[kind];
 
     /// <summary>
     /// The material a ground's body is textured as: its own, but for a ground that is another with its own details over
@@ -722,20 +733,6 @@ public static partial class TerrainLooks
             new Decal("glint-short", ["gG"], pal),
             new Decal("glints", ["gGg...", "....gg"], pal),
             new Decal("glint-long", ["ggGGg"], pal),
-        ];
-    }
-
-    // Ripple marks and pebbles on a bank of silt.
-    static Decal[] SiltDecals()
-    {
-        var pal = new Pal { { 'd', Rgba.Hex("#8a7c70") }, { 'D', Rgba.Hex("#7a6d64") }, { 'l', Rgba.Hex("#c2b59a") }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] } };
-        return
-        [
-            new Decal("ripples", ["dDDd....", "...dDDd.", "........", ".dDDd..."], pal),
-            new Decal("ripple", ["dDDDd"], pal),
-            new Decal("pebble", [".S.", "sSd"], pal),
-            new Decal("pebbles", ["S...", "sd.S", "...s"], pal),
-            new Decal("pale", ["ll.", ".ll"], pal),
         ];
     }
 

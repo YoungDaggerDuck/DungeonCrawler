@@ -16,6 +16,8 @@ public static class WornTests
         ("nothing", 0, 0, 0, false), ("the hat", Items.BlossomHat, 0, 0, false), ("hat and robe", Items.BlossomHat, Items.BlossomRobe, 0, false), ("the Blossom set", Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals, false),
         ("the moss set", Items.MossHood, Items.MossTunic, Items.MossLeggings, false), ("the crown and a robe", Items.GlowcapCrown, Items.BlossomRobe, Items.MossLeggings, false), ("a tunic alone", 0, Items.MossTunic, 0, false),
         ("the cloak of ravens", 0, 0, 0, true), ("and with the moss set", Items.MossHood, Items.MossTunic, Items.MossLeggings, true), ("and with the Blossom set", Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals, true),
+        ("copper", Items.CopperHelmet, Items.CopperBreastplate, Items.CopperLeggings, false), ("bronze", Items.BronzeHelmet, Items.BronzeBreastplate, Items.BronzeLeggings, false), ("a helmet of copper and their own coat", Items.CopperHelmet, 0, 0, false), ("bronze under a straw hat", Items.BlossomHat, Items.BronzeBreastplate, 0, false),
+        ("the tunic and leggings of bronze", 0, Items.MossTunic, Items.BronzeLeggings, false), ("bronze under the cloak", Items.BronzeHelmet, Items.BronzeBreastplate, Items.BronzeLeggings, true),
     ];
 
     [Test]

@@ -127,11 +127,15 @@ public sealed class FigureParts
         Span<byte> near = stackalloc byte[Field], part = stackalloc byte[Field];
         Lay(seen, near, part, look, heading, pose, legs, up);
         (int handX, int handY, _) = Hand(heading, pose);
+        (double X, double Y)? atString = ToolArt.StringHand(heading, pose);
         bool any = false;
         for (int i = 0; i < seen.Length; i++)
         {
             double dx = i % Wide - FeetX - handX, dy = i / Wide - FeetY - handY + up;
-            bool own = seen[i] != 0 && seen[i] <= stuffs * Tones && ofHand[(seen[i] - 1) / Tones] && dx * dx + dy * dy <= 8.5;
+            bool near_ = dx * dx + dy * dy <= 8.5;
+            // With a bow the other one too, at its string.
+            if (!near_ && atString is { } at) near_ = (dx - at.X) * (dx - at.X) + (dy - at.Y) * (dy - at.Y) <= 8.5;
+            bool own = near_ && seen[i] != 0 && seen[i] <= stuffs * Tones && ofHand[(seen[i] - 1) / Tones];
             if (own) any = true;
             else seen[i] = 0;
         }

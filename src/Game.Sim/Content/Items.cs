@@ -111,6 +111,26 @@ public static partial class Items
         StoneShell = (ushort)(CaptainsChest + 21), OpalShell = (ushort)(CaptainsChest + 22), StonePrint = (ushort)(CaptainsChest + 23), GreatFossil = (ushort)(CaptainsChest + 24), Stonewood = (ushort)(CaptainsChest + 25), Opal = (ushort)(CaptainsChest + 26),
         StonewoodFloor = (ushort)(CaptainsChest + 27), StonewoodWall = (ushort)(CaptainsChest + 28), CrystalFirst = (ushort)(CaptainsChest + 29), GemFirst = (ushort)(CaptainsChest + 33), StoneFlowerFirst = (ushort)(CaptainsChest + 37);
 
+    // Bars, and what melts and beats them (decision 0189; Items.Ores.cs).
+    public static readonly ushort CopperBar = (ushort)(CaptainsChest + 41), BronzeBar = (ushort)(CaptainsChest + 42), Furnace = (ushort)(CaptainsChest + 43), Anvil = (ushort)(CaptainsChest + 44);
+
+    // Armour of copper and of bronze (decision 0196; Items.Metal.cs).
+    public static readonly ushort CopperHelmet = (ushort)(CaptainsChest + 45), CopperBreastplate = (ushort)(CaptainsChest + 46), CopperLeggings = (ushort)(CaptainsChest + 47),
+        BronzeHelmet = (ushort)(CaptainsChest + 48), BronzeBreastplate = (ushort)(CaptainsChest + 49), BronzeLeggings = (ushort)(CaptainsChest + 50);
+
+    /// <summary>And what is swung of them: each kind (ArmKind) in copper, and then in bronze.</summary>
+    public static readonly ushort FirstArm = (ushort)(CaptainsChest + 51);
+    public const int ArmKinds = 6;
+
+    /// <summary>Whether an item is ore, of any metal.</summary>
+    public static bool IsOre(ushort item) => item == CopperOre || item == TinOre || item == SilverOre || item == IronOre;
+
+    /// <summary>A weapon of a metal.</summary>
+    public static ushort Arm(ArmKind kind, bool bronze) => (ushort)(FirstArm + (int)kind + (bronze ? ArmKinds : 0));
+
+    /// <summary>Which kind of weapon an item is, and of which metal (0 for copper, 1 for bronze); null for what is none.</summary>
+    public static (ArmKind Kind, int Metal)? ArmOf(ushort item) => item >= FirstArm && item < FirstArm + 2 * ArmKinds ? ((ArmKind)((item - FirstArm) % ArmKinds), (item - FirstArm) / ArmKinds) : null;
+
     public static readonly ItemKind[] All =
     [
         // An empty hand: enough to take up a torch, nothing to a wall worth the name, and a weak blow.
@@ -218,7 +238,7 @@ public static partial class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>
@@ -249,7 +269,7 @@ public static partial class Items
         new() { Id = LampAmber, Name = "float-lamp-amber", Title = "Amber float lamp", Places = "float-lamp-amber", Worth = 60 },
         new() { Id = LampBlue, Name = "float-lamp-blue", Title = "Blue float lamp", Places = "float-lamp-blue", Worth = 60 },
         new() { Id = DriftFloor, Name = "drift-floor", Title = "Beach boards", Plural = "Beach boards", Places = "drift-floor", Worth = 4 },
-        // And what else the chests hold (the owner: "maybe a few ores, some good, etc."). Nothing melts ore yet; whoever trades buys it.
+        // And what else the chests hold (the owner: "maybe a few ores, some good, etc."); copper and tin are dug out of the rock too (Ores.cs).
         new() { Id = CopperOre, Name = "copper-ore", Title = "Copper ore", Plural = "Copper ore", Worth = 15 },
         new() { Id = TinOre, Name = "tin-ore", Title = "Tin ore", Plural = "Tin ore", Worth = 20 },
         new() { Id = SilverOre, Name = "silver-ore", Title = "Silver ore", Plural = "Silver ore", Worth = 80 },

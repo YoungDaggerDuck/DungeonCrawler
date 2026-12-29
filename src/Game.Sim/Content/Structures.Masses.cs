@@ -30,6 +30,9 @@ public static partial class Structures
         [
             new() { Letter = 'w', Ground = "rimstone-pool" }, new() { Letter = 'D', Ground = "rimstone-ground", Object = "dripstone" }, new() { Letter = 'N', Ground = "rimstone-ground", Object = "cave-pearls" },
             new() { Letter = 'l', Ground = "rimstone-ground", Object = "dewleaf" }, new() { Letter = 'c', Ground = "rimstone-ground", Object = "cupleaf" }, new() { Letter = 'K', Ground = "rimstone-ground", Object = "coral-cup" }, new() { Letter = 'F', Ground = "rimstone-pool", Object = "floating-dewleaf" },
+            // Tin that has come up through its floor (decision 0187): small, middling, and a great lump over two tiles.
+            new() { Letter = 'n', Ground = "rimstone-ground", Object = "tin-lump-rimstone-small" }, new() { Letter = 'M', Ground = "rimstone-ground", Object = "tin-lump-rimstone-middling" },
+            new() { Letter = '1', Ground = "rimstone-ground", Object = "tin-lump-rimstone-great", State = 0 }, new() { Letter = '2', Ground = "rimstone-ground", Object = "tin-lump-rimstone-great", State = 1 },
         ];
         RingPool Water(int least, int most) => new() { Letter = 'w', On = 'a', BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 1, AcrossMost = 2, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 1, Strays = 2, Least = 6, Inset = 1, ManyLeast = least, ManyMost = most };
         RingStrewn floats = new() { Letter = 'F', On = 'w', OneIn = 9, Most = 3, Apart = 3 };
@@ -52,10 +55,11 @@ public static partial class Structures
         return
         [
             Hollow("rimstone-nook", "Rimstone nook", "rimstone-hollows", "rimstone-wall", 5, rim, new() { AcrossLeast = 3, AcrossMost = 4, DownLeast = 2, DownMost = 3, MoreLeast = 0, MoreMost = 1, BlocksMost = 0 },
-                [Some('D', 1, 3, from: 1, to: 2), Some('N', 0, 2, 3, from: 2), Some('l', 1, 2, 3, from: 2), Some('c', 0, 2, 3, from: 2), Some('K', 0, 1, from: 2)],
+                [Some('M', 0, 1, from: 1), Some('n', 0, 2, 2, from: 1, off: "M"), Some('D', 1, 3, from: 1, to: 2), Some('N', 0, 2, 3, from: 2), Some('l', 1, 2, 3, from: 2), Some('c', 0, 2, 3, from: 2), Some('K', 0, 1, from: 2)],
                 pool: Water(1, 1) with { In = 1, Of = 2 }),
             Hollow("rimstone-pools", "Rimstone pools", "rimstone-hollows", "rimstone-wall", 6, rim, new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 3, BlocksMost = 2 },
                 [
+                    new() { Letter = '1', Rows = ["12"], On = 'a', OneIn = 1, Most = 1, From = 2, In = 1, Of = 3 }, Some('M', 0, 2, 5, from: 1, off: "12", clear: 1), Some('n', 1, 2, 2, from: 1, off: "M12", clear: 1),
                     new() { Letter = 'D', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 1, GroupsApart = 5, To = 2 },
                     Some('N', 2, 4, 4, from: 2),
                     Some('l', 3, 5, 3, from: 2, off: "l", clear: 1, near: "w", within: 3), Some('c', 3, 5, 3, from: 2, near: "w", within: 4), Some('K', 2, 3, 5, from: 2, near: "w", within: 4),

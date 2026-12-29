@@ -62,6 +62,17 @@ public sealed class Growth
         Set++;
     }
 
+    /// <summary>The time of a timed tile begins again from this tick, as if it had only now become what it is: a furnace that something more is melted in. Nothing for a tile with no line.</summary>
+    public void Again(TileLayer layer, int x, int y)
+    {
+        if (s.World.ChunkAt(x, y) is not { } chunk || s.GrowthRules.For(s.World.GetTile(layer, x, y)) is not { } line || line.Layer != layer) return;
+        int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
+        chunk.DropTimer(index, layer);
+        uint lot = s.Random.NextUInt();
+        chunk.SetTimer(new TileTimer((byte)index, layer, s.TickNo + line.Ticks(lot), lot));
+        Set++;
+    }
+
     /// <summary>
     /// The tick a tile's time began, if it is timed: when it came through the one door, or when the tile before it in a
     /// chain came due. Worked out from its timer (its due tick less what its lot gives), so nothing more is kept.

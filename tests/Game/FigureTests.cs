@@ -126,7 +126,7 @@ public static class FigureTests
                     foreach ((ushort body, ushort legs) in new[] { (Items.None, Items.None), (Items.BlossomRobe, Items.BlossomSandals), (Items.MossTunic, Items.MossLeggings) })
                     {
                         Picture whole = parts.Whole(FigureLook.Wearing(head, body, legs), heading, pose, pose);
-                        Check.That(whole.Width is > 14 and < 40 && whole.Height is > 28 and < 50, $"In {Items.Of(head).Name} and {Items.Of(body).Name}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
+                        Check.That(whole.Width is > 11 and < 40 && whole.Height is > 23 and < 50, $"In {Items.Of(head).Name} and {Items.Of(body).Name}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
                         Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 4, "Its feet are at its foot, under its middle.");
                     }
         // Drinking, the mug is before the face; from behind nothing of a face is seen; and drawn back over the head, the hand is behind the hair.
@@ -159,9 +159,10 @@ public static class FigureTests
                 Heading way = ways[j];
                 int x = (int)pose * cell + cell / 2, y = j * high + high - 8;
                 bool blow = pose is >= FigurePose.Blow and <= FigurePose.Blow8;
-                ushort item = blow ? j == 1 ? Items.StonePick : Items.StoneSword : pose == FigurePose.Draw ? Items.WoodBow : pose == FigurePose.Out ? Items.BloomWand : Items.None;
+                bool shoots = pose is >= FigurePose.Nock and <= FigurePose.Aim4;
+                ushort item = blow ? j == 1 ? Items.StonePick : Items.StoneSword : shoots ? Items.WoodBow : pose == FigurePose.Out ? Items.BloomWand : Items.None;
                 (int hx, int hy, bool beyond) = art.Figures.Hand(way, pose);
-                PixelCanvas? tool = item == Items.None ? null : art.Tool(item, blow ? FigureArt.Way(way, pose - FigurePose.Blow) : way switch { Heading.South => 4, Heading.North => 12, Heading.West => 8, _ => 0 }, blow && way == Heading.West);
+                PixelCanvas? tool = item == Items.None ? null : shoots ? art.Bow(item, ToolArt.BowWay(way, (pose - FigurePose.Nock) % ToolArt.BowPlaces), pose < FigurePose.Aim ? BowString.Nocked : BowString.Drawn) : art.Tool(item, blow ? FigureArt.Way(way, pose - FigurePose.Blow) : way switch { Heading.South => 4, Heading.North => 12, Heading.West => 8, _ => 0 }, blow && way == Heading.West);
                 Picture whole = art.Figure(FigureLook.Player, way, pose);
                 if (tool != null && beyond) Show(tool, x + hx - ToolArt.Middle, y + hy - ToolArt.Middle);
                 Show(whole.Colour, x - whole.OriginX, y - whole.OriginY);

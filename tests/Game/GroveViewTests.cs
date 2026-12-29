@@ -147,7 +147,7 @@ public static class GroveViewTests
         h.PointAtScreen(1180, 90).For(12);
         // The grass in the tree's shade, to the right of its trunk and to the left, by the pixels of the window; and where they stand meanwhile, out of the shade and in it, close beside that grass: they bring no light of their own into it.
         (int X0, int Y0, int X1, int Y1)[] grass = [(652, 366, 736, 400), (500, 384, 548, 400)];
-        (int X, int Y)[] stands = [(592, 470), (640, 416), (700, 428), (562, 424), (524, 426)];
+        (int X, int Y)[] stands = [(592, 470), (640, 416), (700, 442), (562, 424), (524, 442)]; // (before the stone lanterns, not behind one, or it is seen through)
         void Holds(string when)
         {
             var least = new Dictionary<(int, int), int>();

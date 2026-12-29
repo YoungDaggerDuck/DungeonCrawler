@@ -54,6 +54,9 @@ public static class Blending
                 uint g = Rgba.Mul255((s >> 8) & 0xFF, (d >> 8) & 0xFF);
                 uint b = Rgba.Mul255((s >> 16) & 0xFF, (d >> 16) & 0xFF);
                 return r | (g << 8) | (b << 16) | (da << 24);
+            case BlendMode.Overlight:
+                static uint Twice(uint s, uint d) => Math.Min(255, (2 * s * d + 127) / 255);
+                return Twice(s & 0xFF, d & 0xFF) | (Twice((s >> 8) & 0xFF, (d >> 8) & 0xFF) << 8) | (Twice((s >> 16) & 0xFF, (d >> 16) & 0xFF) << 16) | (da << 24);
             default:
                 return s;
         }

@@ -19,8 +19,11 @@ public struct Mover
     /// <summary>True for a part of something broad (the old cherry's crown): it is lit where each of its corners is, not where its foot is, so that no step shows between two parts.</summary>
     public bool Broad;
 
-    /// <summary>How clearly it is seen through whatever stands before it, from 0 to 1: the player behind something too broad to thin (the old cherry).</summary>
+    /// <summary>How clearly it is seen through whatever stands before it, from 0 to 1: the player behind something too broad to be seen through itself (the old cherry).</summary>
     public double Seen;
+
+    /// <summary>How clearly what is behind it is seen through it, from 0 for not at all: something great that the player stands behind (decision 0199).</summary>
+    public float Clear;
 
     /// <summary>The pixel of the picture that sits on the mover's place: the middle of its feet.</summary>
     public int OriginX, OriginY;
@@ -49,4 +52,7 @@ public struct Mover
     /// <summary>A shadow cast in its own shape (a bird in flight, decision 0101), and where its top left lies from the mover's place on the ground, in art pixels.</summary>
     public PixelCanvas? Cast;
     public int CastX, CastY;
+
+    /// <summary>What of it is inside a block beside it, and not seen (decision 0201).</summary>
+    public RockCut InRock;
 }

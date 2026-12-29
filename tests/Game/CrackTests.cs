@@ -70,6 +70,8 @@ public static class CrackTests
         {
             Hands h = Room(out (int X, int Y) at);
             using var world = new WorldRenderer(h.World, renderer, new ArtLibrary());
+            // (What they stand behind is seen through, so that all of it looks otherwise while they are there: where they themselves are is told with nothing seen through.)
+            using var whole = new WorldRenderer(h.World, renderer, new ArtLibrary()) { SeesThrough = false };
             TileKind kind = Tiles.Of(obj);
             for (int north = 0; north < kind.Deep && obj != 0; north++)
                 for (int east = 0; east < kind.Wide; east++) h.World.SetTile(TileLayer.Object, at.X + tx + east, at.Y + ty - north, obj, Tiles.IsBroad[obj] ? Tiles.PartState(obj, east, north) : (byte)0);
@@ -96,6 +98,7 @@ public static class CrackTests
             PixelCanvas after = Drawn(renderer, canvas, world, h, player: true), nobody = Drawn(renderer, canvas, world, h, player: false);
             h.Playing.Scene.Cracks.Clear();
             PixelCanvas before = Drawn(renderer, canvas, world, h, player: true), without = Drawn(renderer, canvas, world, h, player: false);
+            PixelCanvas them = Drawn(renderer, canvas, whole, h, player: true), gone = Drawn(renderer, canvas, whole, h, player: false);
             int cracked = 0, seen = 0, over = 0, astray = 0;
             View view = h.View;
             Rect tile = new(view.TileX(at.X + tx), view.TileY(at.Y + ty - kind.Deep + 1) - Look.TopRise * view.S, kind.Wide * TS * view.S, (kind.Deep * TS + Look.TopRise) * view.S);
@@ -109,7 +112,7 @@ public static class CrackTests
                     }
                     if (after.GetPacked(px, py) == before.GetPacked(px, py)) continue;
                     seen++;
-                    if (before.GetPacked(px, py) != without.GetPacked(px, py)) over++; // where their figure is
+                    if (them.GetPacked(px, py) != gone.GetPacked(px, py)) over++; // where their figure is
                 }
             int s = view.S, cx = (int)view.TileX(at.X + tx) + 8 * s, cy = (int)view.TileY(at.Y + ty) + 8 * s;
             var close = new PixelCanvas(80 * s, 80 * s);

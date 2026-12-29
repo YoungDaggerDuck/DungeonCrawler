@@ -49,7 +49,7 @@ public static class TakingTests
     }
 
     [Test]
-    public static void ATreeIsFelledWithAPickAndLeavesItsStump()
+    public static void ATreeIsFelledWithAPickAndLeavesNothing()
     {
         foreach (ushort tree in Trees)
         {
@@ -59,25 +59,24 @@ public static class TakingTests
             int stone = Strokes(tree, Items.StonePick), wood = Strokes(tree, Items.WoodPick);
             Check.That(stone is >= 4 and <= 6 && wood is >= 14 and <= 20, $"A stone pick fells a {name} in about five strokes and a wooden one in about seventeen ({stone} and {wood}).");
 
-            // Played: the player holds a stone pick on it until it falls. The wood falls at their feet, the stump stands.
+            // Played: the player holds a stone pick on it until it falls. The wood falls, and nothing is left where it stood (the owner, 29 December 2026: "Remove trunk after felling tree").
             Play play = Before(tree, Items.StonePick).Use();
             Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) != tree, 10), $"Held on a {name}, a stone pick fells it.");
-            Check.Equal(Tiles.TreeStump, ObjectAt(play, 4, 1), $"A felled {name} leaves its stump.");
-            play.Use(false);
-            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(woodOf) > 0 && play.Session.Drops.All.Count == 0, 4), $"The wood a {name} gave fell at the feller's feet and is taken up.");
+            Check.Equal(Tiles.None, ObjectAt(play, 4, 1), $"A felled {name} leaves no stump.");
+            play.Use(false).Walk(1, 0);
+            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(woodOf) > 0 && play.Session.Drops.All.Count == 0, 6), $"The wood a {name} gave lies where it stood and is taken up as one walks there.");
             int got = play.Player.Bag.CountOf(woodOf);
             TileKind kind = Tiles.Of(tree);
             Check.That(got >= kind.DropCount && got <= kind.DropsUpTo, $"A {name} gives {kind.DropCount} to {kind.DropsUpTo} wood ({got}).");
 
-            // The stump stops feet, and a body walking into it is never inside it.
-            play.Walk(1, 0).Step(2);
-            Check.That(play.Player.Body.X + play.Player.Body.HalfW <= 4 * TS + 0.001, $"Feet stop at the stump ({play.Player.Body.X:0.0}).");
+            play.Walk(1, 0);
+            Check.That(play.StepUntil(() => play.Player.Body.X > 4.4 * TS, 6), $"Feet walk where the {name} was.");
             play.Walk(0, 0);
         }
     }
 
     [Test]
-    public static void AStumpIsDugForItsWoodAndIsGoneAndAYoungTreeLeavesNone()
+    public static void AStumpThatStandsInAPlaceIsDugForItsWoodAndIsGone()
     {
         TileKind stump = Tiles.Of(Tiles.TreeStump);
         Check.That(stump.Blocks && stump.Low, "A stump stops feet and lets a shot over.");
@@ -149,7 +148,7 @@ public static class TakingTests
             strokes++;
         }
         Check.Equal((int)Math.Ceiling(Tiles.TreeHealth / (double)(harm - Tiles.TreeThreshold)), strokes, "It takes a whole tree's strokes: it simply healed.");
-        Check.Equal(Tiles.TreeStump, again.World.GetTile(TileLayer.Object, x, y), "And leaves its stump.");
+        Check.Equal(Tiles.None, again.World.GetTile(TileLayer.Object, x, y), "And is gone.");
     }
 
     // What a natural place strews that cannot be taken yet (decision 0086): each waits for the step that repaints it.

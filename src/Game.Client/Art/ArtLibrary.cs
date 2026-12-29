@@ -20,11 +20,12 @@ using Game.Sim;
 
 namespace Game.Art;
 
-public sealed class ArtLibrary
+public sealed partial class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(int Frame, int Lean), PixelCanvas> carried = [];
     readonly Dictionary<(ushort Item, int Way, bool Mirrored), PixelCanvas?> tools = [];
+    readonly Dictionary<(ushort Item, bool Toward, int Place), PixelCanvas?> chops = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
@@ -32,25 +33,22 @@ public sealed class ArtLibrary
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, SlimePose Pose, SlimeMood Mood, int Tick), Picture> slimes = [];
     readonly Dictionary<(ushort Kind, SlimePose Pose, int Tick), Picture> fronts = [];
     readonly Dictionary<(string What, ushort Kind, int Number), Picture> strewn = [];
-    readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
+    readonly Dictionary<(int Metal, int Way), PixelCanvas> arrows = [];
+    readonly Dictionary<(ushort Item, int Way, BowString String), PixelCanvas> bows = [];
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> targetMarks = [];
     readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
-    readonly Dictionary<(int Width, int Height, int Stir), PixelCanvas> shades = [];
     readonly Dictionary<(int Wide, int High, Rgba Colour), PixelCanvas> pools = [];
     PixelCanvas? mote;
     readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
     readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
-    readonly Dictionary<(ushort Kind, int Frame), PixelCanvas> thinned = [];
     readonly Dictionary<(ushort Ground, byte State), PixelCanvas?> slabLights = [];
     readonly Dictionary<(int, int, int), Picture> stones = [];
-    readonly Dictionary<PixelCanvas, PixelCanvas> thinnedOf = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
-
     public int Painted { get; private set; }
 
     /// <summary>An object, by the number of its picture: its design, mirroring and frame (ObjectArt.PictureAt).</summary>
@@ -85,26 +83,6 @@ public sealed class ArtLibrary
         }
         if (!both.RockMade) (both.InRock, both.RockMade) = (Mirror.Of(picture, false), true);
         return both.InRock;
-    }
-
-    /// <summary>
-    /// A tree's picture with its crown thinned (decision 0082): every other pixel of its crown rows dropped, as a
-    /// chessboard, its trunk below them whole. Each pixel is still wholly there or not. Made once and kept.
-    /// </summary>
-    public PixelCanvas Thinned(ushort kind, int frame)
-    {
-        frame %= ObjectArt.Pictures(kind);
-        if (!thinned.TryGetValue((kind, frame), out PixelCanvas? picture))
-        {
-            Picture whole = Object(kind, frame);
-            picture = new PixelCanvas(whole.Width, whole.Height);
-            for (int y = 0; y < whole.Height; y++)
-                for (int x = 0; x < whole.Width; x++)
-                    if (y >= whole.Thins || ((x + y) & 1) == 0) picture.SetPixel(x, y, whole.Colour.GetPixel(x, y));
-            thinned[(kind, frame)] = picture;
-            Painted++;
-        }
-        return picture;
     }
 
     /// <summary>What can shine in a tile of the temple's floor, white, for the renderer to tint (TerrainPainter.SlabLight); nothing for any other ground.</summary>
@@ -144,21 +122,6 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>A picture that stands before the player, thinned as a crown is (decision 0082): every other pixel dropped but for its lowest rows.</summary>
-    public PixelCanvas Thinned(PixelCanvas whole, int keepRows)
-    {
-        if (!thinnedOf.TryGetValue(whole, out PixelCanvas? picture))
-        {
-            picture = whole.Clone();
-            for (int y = 0; y < whole.Height - keepRows; y++)
-                for (int x = 0; x < whole.Width; x++)
-                    if (((x + y) & 1) != 0) picture.SetPixel(x, y, Rgba.Clear);
-            thinnedOf[whole] = picture;
-            Painted++;
-        }
-        return picture;
-    }
-
     // The player in what they wear, made when they are first wanted (Wardrobe.cs).
     Wardrobe Wardrobe => wardrobe ??= new Wardrobe();
     Wardrobe? wardrobe;
@@ -172,7 +135,6 @@ public sealed class ArtLibrary
         Wardrobe.LetGo = false;
         flashes.Clear();
         tinted.Clear();
-        thinnedOf.Clear();
         wading.Clear();
     }
 
@@ -193,6 +155,15 @@ public sealed class ArtLibrary
     {
         int before = Wardrobe.Made;
         Picture? picture = Wardrobe.Fist(look, heading, pose, legs ?? pose, up);
+        Counted(before);
+        return picture;
+    }
+
+    /// <summary>What is seen of a tool that is behind them, its top left so far from their feet: all of it but what they hide.</summary>
+    public PixelCanvas Behind(FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up, PixelCanvas tool, int left, int top)
+    {
+        int before = Wardrobe.Made;
+        PixelCanvas picture = Wardrobe.Behind(look, heading, pose, legs, up, tool, left, top);
         Counted(before);
         return picture;
     }
@@ -258,8 +229,30 @@ public sealed class ArtLibrary
     {
         if (!tools.TryGetValue((item, way, mirrored), out PixelCanvas? picture))
         {
-            picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, way) is { } plain ? Sprites.Mirrored(plain) : null;
+            picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, (3 * ToolArt.Ways / 2 - way) % ToolArt.Ways) is { } plain ? Sprites.Mirrored(plain) : null;
             tools[(item, way, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A bow in use, pointing a way, its string as it is just then (ToolArt.Bow).</summary>
+    public PixelCanvas Bow(ushort item, int way, BowString is_)
+    {
+        if (!bows.TryGetValue((item, way, is_), out PixelCanvas? picture))
+        {
+            bows[(item, way, is_)] = picture = ToolArt.Bow(item, way, is_);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A pick over the head, at one of its five places (ToolArt.Chopped), or null for what is no pick.</summary>
+    public PixelCanvas? Chop(ushort item, bool toward, int place)
+    {
+        if (!chops.TryGetValue((item, toward, place), out PixelCanvas? picture))
+        {
+            chops[(item, toward, place)] = picture = ToolArt.Chopped(item, toward, place);
             Painted++;
         }
         return picture;
@@ -568,13 +561,13 @@ public sealed class ArtLibrary
 
     static Picture Plain(PixelCanvas canvas) => new(canvas, canvas.Width / 2, canvas.Height);
 
-    /// <summary>An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north.</summary>
-    public PixelCanvas Arrow(int octant)
+    /// <summary>An arrow in flight, for one of sixteen ways: 0 is east, 4 south, 8 west, 12 north. Its head is of copper (0), of bronze (1), or of iron or stone.</summary>
+    public PixelCanvas Arrow(int way, int metal = -1)
     {
-        octant &= 7;
-        if (arrows[octant] is not { } picture)
+        way &= ToolArt.Ways - 1;
+        if (!arrows.TryGetValue((metal, way), out PixelCanvas? picture))
         {
-            arrows[octant] = picture = ItemArt.Arrow(octant);
+            arrows[(metal, way)] = picture = ToolArt.Arrow(metal, way);
             Painted++;
         }
         return picture;
@@ -699,47 +692,6 @@ public sealed class ArtLibrary
 
     /// <summary>The deep green of a tree's shade on the ground (decision 0085).</summary>
     public static readonly Rgba ShadeGreen = Rgba.Hex("#123a1c");
-
-    /// <summary>
-    /// How strong a tree's shade is at its middle and at its edge, as alphas (art round 25: deeper than round 24's 150 and
-    /// 95, so that the shade under trees, not shade over bare grass, makes the meadow's pools of light).
-    /// </summary>
-    public const byte ShadeDeep = 158, ShadeLight = 102;
-
-    /// <summary>The size of a cell of a tree's shade that may be a fleck of sun, and one cell in so many is.</summary>
-    public const int FleckWide = 3, FleckHigh = 2, FleckOneIn = 6;
-
-    /// <summary>
-    /// The dappled shade under a tree (decision 0085): so wide and high, in a deep green at two strengths with a
-    /// checked edge between them, its outline lumpy as a crown's is, and one cell in six of it a hole where the sun
-    /// comes through. `stir` is which of its stirrings it is: the holes of one differ from another's, so that drawn by
-    /// the crown's sway the shade stirs as the crown does.
-    /// </summary>
-    public PixelCanvas Shade(int width, int height, int stir)
-    {
-        if (!shades.TryGetValue((width, height, stir), out PixelCanvas? picture))
-        {
-            picture = new PixelCanvas(width, height);
-            double cx = width / 2.0, cy = height / 2.0;
-            for (int y = 0; y < height; y++)
-                for (int x = 0; x < width; x++)
-                {
-                    // Lumps along its edge: the outline moves in and out by a lattice, some five pixels to a lump.
-                    double dx = (x + 0.5 - cx) / cx, dy = (y + 0.5 - cy) / cy;
-                    double d = dx * dx + dy * dy + (Noise.Lattice(x, y * 2, 2, 0x5AD + width) - 128) / 700.0;
-                    if (d > 1) continue;
-                    // A fleck of sun: a whole cell left open, by a hash of the cell and the stirring; never at the very middle.
-                    int fx = x / FleckWide, fy = y / FleckHigh;
-                    if (d > 0.08 && Hash.Below(fx + stir * 31, fy + stir * 17, 0x5AE + width, FleckOneIn) == 0) continue;
-                    double level = d < 0.4 ? 2 : d < 0.55 ? 1.5 : 1;
-                    int step = level == 1.5 ? ((x + y) % 2 == 0 ? 2 : 1) : (int)level;
-                    picture.SetPixel(x, y, ShadeGreen.WithAlpha(step == 2 ? ShadeDeep : ShadeLight));
-                }
-            shades[(width, height, stir)] = picture;
-            Painted++;
-        }
-        return picture;
-    }
 
     /// <summary>
     /// A pool of light on the ground where a ray lands (decision 0085): a soft oval in the sun's colour, to be added

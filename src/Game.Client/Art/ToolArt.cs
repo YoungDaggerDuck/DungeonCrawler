@@ -1,6 +1,6 @@
 // The tools, as the owner drew them (decision 0113): a square of sixteen each, its head to the upper left and its grip to the
 // lower right, in a slot and in the hand alike. The rows are the owner's own shapes, written out by a script
-// (ToolArt.g.cs); a material is another eight colours in the same places. A bow in use is seen from its side, drawn here.
+// (ToolArt.g.cs); a material is another eight colours in the same places. A bow in use is seen from its side (ToolArt.Bows.cs).
 //
 // In a hand a tool is turned round it through a swing (Turned), sixteen ways, as the side-view sandboxes turn theirs (the
 // owner: "like terraria!"). It is turned from a copy four times the size, its corners rounded first, so that its edges stay
@@ -32,6 +32,9 @@ public static partial class ToolArt
     // And of a pan, the end of its handle.
     const int PanGrip = 13;
 
+    // And how far from its butt a spear is held, and a dagger.
+    const double SpearHand = 12.1, DaggerHand = 2.6;
+
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
@@ -47,8 +50,19 @@ public static partial class ToolArt
         _ when item == Items.Cutlass => ItemArt.Cutlass(),
         _ when item == Items.Harpoon => ItemArt.Harpoon(),
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
+        // The weapons of the metals (decision 0196; ToolArt.Arms.g.cs).
+        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[metal * Items.ArmKinds + (int)kind], TonesOf(item)),
         _ => WandArt.Paint(item),
     };
+
+    // The other way about along its own handle: an axe strikes with its edge, not with its back.
+    static PixelCanvas Turnabout(PixelCanvas of)
+    {
+        var picture = new PixelCanvas(of.Height, of.Width);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++) picture.SetPixel(y, x, of.GetPixel(x, y));
+        return picture;
+    }
 
     // As an item a pan hangs from its handle; in a hand it is held by it.
     static PixelCanvas Upended(PixelCanvas of)
@@ -59,32 +73,21 @@ public static partial class ToolArt
         return picture;
     }
 
-    /// <summary>A bow in use, seen from its side: its string to the archer, its belly away to the right.</summary>
-    static PixelCanvas BowInUse() => Sprites.Sprite(
-    [
-        "lo.....",
-        "srr....",
-        "s.pr...",
-        "s..pr..",
-        "s..prr.",
-        "s...prr",
-        "s....yy",
-        "s....yy",
-        "s....yo",
-        "s...prr",
-        "s..prr.",
-        "s..pr..",
-        "s.pr...",
-        "srr....",
-        "lo.....",
-    ], WoodTones());
+    /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
+    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
     {
-        bool bow = item == Items.WoodBow;
-        if ((bow ? BowInUse() : item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : Paint(item)) is not { } plain) return null;
-        (double handX, double handY, double points) = bow ? (5.5, 7.5, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
+        if (IsBow(item)) return Bow(item, way, BowString.Rests);
+        ArmKind? kind = Items.ArmOf(item)?.Kind;
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
+        {
+            ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, TonesOf(item)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, TonesOf(item)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
+        };
+        if (seen is not { } plain) return null;
+        // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
+        (double handX, double handY, double points) = kind == ArmKind.Dagger ? (DaggerHand, 3.1, BowPoints) : kind == ArmKind.Spear ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.PiratesGun)
         {
@@ -92,20 +95,48 @@ public static partial class ToolArt
             (handX, handY, points) = (GunX + 0.5, GunY + 0.5, GunPoints);
             if (way is <= Ways / 4 or >= 3 * Ways / 4) (plain, handX, points) = (Sprites.Mirrored(plain), plain.Width - handX, Ways / 2 - points);
         }
+        return Round(plain, handX, handY, points, way);
+    }
+
+    // A picture turned round the pixel of it that is in the hand, from the way it points as it is drawn to another: from a copy four times the size, its corners rounded first.
+    static PixelCanvas Round(PixelCanvas plain, double handX, double handY, double points, int way, int side = Side)
+    {
         PixelCanvas fine = Doubled(Doubled(plain));
         double turn = (way - points) * 2 * Math.PI / Ways, cos = Math.Cos(turn), sin = Math.Sin(turn);
-        var picture = new PixelCanvas(Side, Side);
-        for (int y = 0; y < Side; y++)
-            for (int x = 0; x < Side; x++)
+        var picture = new PixelCanvas(side, side);
+        for (int y = 0; y < side; y++)
+            for (int x = 0; x < side; x++)
             {
                 // Where this pixel was before the turn.
-                double u = x - Middle, v = y - Middle;
+                double u = x - side / 2, v = y - side / 2;
                 int fx = (int)Math.Floor((handX + u * cos + v * sin) * 4), fy = (int)Math.Floor((handY - u * sin + v * cos) * 4);
                 if (fx < 0 || fy < 0 || fx >= fine.Width || fy >= fine.Height || fine.GetPacked(fx, fy) == 0) continue;
                 picture.SetPixel(x, y, fine.GetPixel(fx, fy));
             }
         return picture;
     }
+
+    /// <summary>
+    /// A pick swung over the head, toward us or away from us, at one of five places from lifted to struck: its narrow side is seen (decision 0193, tools/mockups/chop.py); a hammer and an axe the same way (decision 0196). The pixel in the hand is its Middle, as a turned tool's is.
+    /// </summary>
+    public static PixelCanvas? Chopped(ushort item, bool toward, int place)
+    {
+        string[][]? rows = IsPick(item) ? toward ? ChopsToward : ChopsAway : Items.ArmOf(item) switch { (ArmKind.Hammer, _) => toward ? HammerToward : HammerAway, (ArmKind.Axe, _) => toward ? AxeToward : AxeAway, _ => null };
+        return rows == null ? null : Sprites.Sprite(rows[place], TonesOf(item));
+    }
+
+    static bool IsPick(ushort item) => item == Items.WoodPick || item == Items.StonePick || item == Items.CopperPick || item == Items.BronzePick || item == Items.IronPick;
+
+    // The colours of what a tool is made of.
+    static Pal TonesOf(ushort item) => item switch
+    {
+        Items.StonePick => StoneTones(),
+        _ when item == Items.CopperPick || Items.ArmOf(item) is (_, 0) => CopperTones(),
+        _ when item == Items.BronzePick => BronzeTones(),
+        _ when Items.ArmOf(item) is (_, 1) => BronzeArmTones(),
+        _ when item == Items.IronPick => IronTones(),
+        _ => WoodTones(),
+    };
 
     // A picture twice the size with its diagonal steps smoothed: a pixel's quarter takes the colour of the two beside it
     // where those agree and the two across from them do not.

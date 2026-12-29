@@ -8,6 +8,8 @@
 //   A wall takes nothing. Its top is dark, and the rim of its top and its front face are lit from the floor
 //   beside them (LightField.cs), so a wall never shows light from a room it does not border.
 //
+// The same is worked out finely, four points to a tile each way, with the way the light comes from: LightStamp.Fine.cs. That is what is seen (Lamplight.cs, decision 0190); what is here is how light a tile is in all, from which light comes back into shadows.
+//
 // A still source's stamp is kept and dropped when a tile changes inside its square. A moving source's stamp
 // is made afresh each frame from its exact place, so its light glides and does not jump from tile to tile.
 // LightField.cs adds stamps up into the frame's light.
@@ -18,7 +20,7 @@ using Game.Worlds;
 
 namespace Game.Rendering;
 
-public sealed class LightStamp
+public sealed partial class LightStamp
 {
     /// <summary>The stamp's square, in tiles: its corner and its side.</summary>
     public int X0 { get; private set; }
@@ -35,7 +37,8 @@ public sealed class LightStamp
     bool[] walls = [], stops = [];
 
     /// <summary>Works the stamp out for a source at a place, in tiles (a tile's middle is at .5), with a reach in tiles.</summary>
-    public void Make(World world, double sourceX, double sourceY, double reach)
+    /// <param name="soft">True for what is no flame but glows all over, a patch of water or of ember: its light is worked out from its middle alone.</param>
+    public void Make(World world, double sourceX, double sourceY, double reach, bool soft = false)
     {
         Reach = reach;
         int r = (int)Math.Ceiling(reach);
@@ -85,6 +88,7 @@ public sealed class LightStamp
                 Share[j * Size + i] = (float)(f * clear / 4.0);
             }
         }
+        MakeFine(lx * World.TS, ly * World.TS, reach * World.TS, soft);
     }
 
     // Walks the grid along a line from the source to a point inside the tile (tx, ty). True if no wall is

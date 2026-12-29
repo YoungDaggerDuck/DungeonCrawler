@@ -14,13 +14,13 @@ namespace Game.Art;
 public static class FigureArt
 {
     /// <summary>The room a figure takes standing, hood and all, and the middle of its feet in it: what is not to be covered, and what a crown thins before. A picture of it is cut to what is on it and says itself where its feet are.</summary>
-    public const int FrameWidth = 24, FrameHeight = 38, FeetX = 12, FeetY = 35;
+    public const int FrameWidth = 22, FrameHeight = 34, FeetX = 11, FeetY = 31;
 
     /// <summary>How broad the shadow at its feet is.</summary>
-    public const int Shadow = 14;
+    public const int Shadow = 12;
 
-    /// <summary>The steps of a walk, and the places of a swing, 0 its beginning.</summary>
-    public const int Steps = 8, Blows = 9;
+    /// <summary>The steps of a walk; the places of a swing, 0 its beginning; and those of a pick that goes over the head (FigurePose.Chop).</summary>
+    public const int Steps = 8, Blows = 9, Chops = 5;
 
     /// <summary>Which way a tool points at a place of a swing (ToolArt.Ways: 0 to the right, then as the clock turns), whoever swings it facing a way. As explorer.py's `pointing`.</summary>
     public static int Way(Heading heading, int blow) => (heading switch
@@ -30,6 +30,9 @@ public static class FigureArt
         Heading.South => 10 - blow,
         _ => 2 - blow,
     } + 2 * ToolArt.Ways) % ToolArt.Ways;
+
+    /// <summary>Which way a pick points at a place of a stroke on rock close beside whoever digs, to the east or to the west (FigurePose.Dig): from behind their head over it to upright before them, its tip toward the block.</summary>
+    public static int DigWay(Heading heading, int place) => heading == Heading.West ? 14 - Math.Min(place, 3) : 10 + Math.Min(place, 3);
 
     // ---- The torch they carry: a stick bound with cloth, held up and away from the face, and its flame, a picture of its own, since it burns while they stand ----
 
@@ -41,7 +44,7 @@ public static class FigureArt
     public const int FlameFrames = 8, FlameRate = 10;
 
     /// <summary>The flame of a torch in a hand: a picture so wide and high, whose foot is so far from its left and at its lower edge. It leans so many pixels at its tip, against the way one goes.</summary>
-    public const int FlameWidth = 19, FlameHeight = 17, FlameX = 9;
+    public const int FlameWidth = 13, FlameHeight = 12, FlameX = 6;
 
     public static PixelCanvas Flame(int frame, int lean)
     {

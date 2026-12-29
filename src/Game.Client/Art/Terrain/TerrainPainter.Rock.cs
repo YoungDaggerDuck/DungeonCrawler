@@ -3,7 +3,7 @@
 // The tiles say where there is wall; the rock says where exactly it ends. What the rock is like is told by the place on the screen and by nothing else, so what runs over a top runs on over its edge and down its front. Then:
 //
 //   the outline   stands back from the tiles' open sides by up to four pixels, a piece of the rock at a time, each a little more or a little less than the next; its corners are worn round
-//   the edge      between top and front lies some pixels higher or lower for each piece, aslant, lower where a crack comes down over it and where the wall ends; and beside the top of the wall at a room's side it turns down in a curve
+//   the edge      between top and front (Look.FrontRise over the tile's own line, decision 0190) lies some pixels higher or lower for each piece, aslant, lower where a crack comes down over it and where the wall ends; and beside the top of the wall at a room's side it turns down in a curve
 //   the light     is all that tells top from front: a top is a tone or so lighter; a line of light lies along its front edge and along the sides that look to the light, shade along the others and at the foot
 //   the dark      begins half a tile in from every edge a top shows, as for any rock (decision 0023)
 //
@@ -25,7 +25,7 @@ public static partial class TerrainPainter
 
     // How much of that brush, laid on each pixel across a wall's cell, falls on the tile before it, on it and on the one after; and down it, on each of the half tiles from the one over it to the one under it.
     static readonly float[] rockAcross = [.. from x in Enumerable.Range(0, TS) from c in Enumerable.Range(-1, 3) select (float)(Under((TS * (c + 1) - x - 0.5) / RockBrush) - Under((TS * c - x - 0.5) / RockBrush))];
-    static readonly float[] rockDown = [.. from v in Enumerable.Range(0, BlockHeight) from k in Enumerable.Range(-1, 5) select (float)(Under((TS / 2 * (k + 1) - v - 0.5) / RockBrush) - Under((TS / 2 * k - v - 0.5) / RockBrush))];
+    static readonly float[] rockDown = [.. from v in Enumerable.Range(0, Look.BlockHigh) from k in Enumerable.Range(-1, 5) select (float)(Under((TS / 2 * (k + 1) - v - 0.5) / RockBrush) - Under((TS / 2 * k - v - 0.5) / RockBrush))];
 
     const byte Clear = 0, IsTop = 1, IsFront = 2, IsLap = 3; // (a lap: a top that hangs over the front beside it)
 
@@ -68,10 +68,10 @@ public static partial class TerrainPainter
     }
 
     // A wall of rock that is one: its top, and its front if it has one. Or its front alone, which reads the tiles beside it and no farther (TerrainPainter.Polish.cs).
-    static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, int stride, bool frontAlone = false)
+    static void RockWall(in Around a, int tx, int ty, WallLook wall, bool faced, Span<uint> cell, Span<uint> form, int stride, bool frontAlone = false)
     {
         RockSheet look = wall.Rock!;
-        int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        int rows = faced ? Look.BlockHigh : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         uint dark = Pack(Palette.Void);
         int open = 0, faces = 0;
         if (!frontAlone) NearOpen(a, tx, ty, out open, out faces);
@@ -82,13 +82,15 @@ public static partial class TerrainPainter
         }
         Span<int> edgeSpace = stackalloc int[4 * 25];
         ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
-        Span<byte> parts = stackalloc byte[TS * BlockHeight];
+        Span<byte> parts = stackalloc byte[TS * Look.BlockHigh];
         int standing = Standing(a, tx, ty);
         // Beside the front, the tops of the walls at a room's sides.
         bool west = faced && a.IsWall(tx - 1, ty) && !a.IsFaced(tx - 1, ty), east = faced && a.IsWall(tx + 1, ty) && !a.IsFaced(tx + 1, ty);
         RockParts(a, tx, ty, look, faced, west, east, standing, parts);
 
         double top = look.Top, front = look.Front;
+        bool marble = look.Hand is RockHand.Shards, thin = OneBroad(a, tx, ty);
+        var corner = RockCorner.Of(a, tx, ty);
         for (int v = 0; v < rows; v++)
         {
             Span<uint> row = cell.Slice(v * stride, BlockWidth);
@@ -98,93 +100,121 @@ public static partial class TerrainPainter
                 if (part == Clear) continue; // clear: what is behind shows
                 ref readonly RockSheet.Told told = ref look.At(x0 + lx, y0 + v);
                 bool isTop = part != IsFront;
+                float seen = 1;
                 if (isTop && part != IsLap)
                 {
                     if (frontAlone) continue;
-                    int lit = SeenOf(edges, lx, v, x0 + lx, y0 + v);
-                    if (lit <= 0)
+                    seen = SeenOf(edges, lx, v, x0 + lx, y0 + v, thin);
+                    if (seen <= 0)
                     {
-                        row[lx] = Darkening(-lit, wall, dark);
+                        row[lx] = dark;
                         continue;
                     }
                 }
-                double t = told.Tone + (isTop ? top : front - 0.03 * Math.Max(0, v - Look.TopRise));
+                // The flat at the corner of a wall that stands free (TerrainPainter.Corners.cs).
+                float down = v - BandHigh + 0.5f, flat = 0;
+                bool edge = false, last = false;
+                if (!isTop && corner.Any)
+                {
+                    float from = corner.From(x0 + lx + 0.5f, out int side), broad = corner.Flat(down, side);
+                    if (from < broad) flat = side;
+                    edge = MathF.Abs(from - broad) < 0.5f && corner.Catches(down, side);
+                    last = from - corner.Chipped(down, side, marble) < 1;
+                }
+                // (On a front the faces of marble differ by the way they lie and hardly by their tone, and the lines between them are not as light as its edge is, or one takes them for the top. And a flat at a corner is one face.)
+                double own = !marble || isTop ? told.Tone : flat != 0 ? 0 : told.Tone >= 1 ? 0.6 * told.Tone : 0.55 * told.Tone, t = own + (isTop ? top : front - (marble ? 0 : 0.024) * Math.Max(0, v - BandHigh)) + (flat > 0 ? -0.35 : flat < 0 ? 0.3 : 0);
+                if (edge) t = Math.Max(t, front + 0.4) + 0.8;
+                if (last) t -= 0.9; // (its very end is a line darker, or pale rock ran together with a pale floor)
                 bool Stands(ReadOnlySpan<byte> parts, int dx, int dy) => StandsAt(parts, rows, standing, lx + dx, v + dy);
                 bool openWest = !Stands(parts, -1, 0), openEast = !Stands(parts, 1, 0);
+                (double rimEast, double rimSouth) = (0, 0);
                 if (isTop)
                 {
-                    if (v + 1 < rows && parts[(v + 1) * TS + lx] == IsFront) t = Math.Max(t, 4.2) + 0.95; // the edge over the front
-                    if (openWest || !Stands(parts, 0, -1)) t = Math.Max(t, 4.3) + 1.15;
+                    bool openNorth = !Stands(parts, 0, -1);
+                    if (v + 1 < rows && parts[(v + 1) * TS + lx] == IsFront) t = Math.Max(t, top) + 1.0; // the edge over the front, which is the lightest there is of it
+                    else if (openWest || openEast || openNorth)
+                    {
+                        // Its outermost pixel falls off toward the floor, hardly a tone darker than the top is, or it were a line drawn round it; within it a line of light, on the sides that look to it. So a pale top never runs together with a pale floor.
+                        t = top - 0.75;
+                        (rimEast, rimSouth) = (openEast ? 0.22 : openWest ? -0.22 : 0, openNorth ? -0.15 : 0);
+                    }
+                    else if (!Stands(parts, -2, 0) || !Stands(parts, 0, -2)) t = Math.Max(t, top) + 0.7;
                 }
                 else
                 {
                     if (v > 0 && parts[(v - 1) * TS + lx] is IsTop or IsLap) t += 0.60;
                     else if (v > 1 && parts[(v - 2) * TS + lx] is IsTop or IsLap) t += 0.20;
-                    if (openWest) t += 0.55;
+                    if (openWest && flat == 0) t += 0.55;
                 }
-                if (openEast) t -= 0.8;
-                else if (!Stands(parts, 2, 0)) t -= 0.35;
+                if (!isTop && flat == 0) t -= openEast ? 0.35 : !Stands(parts, 2, 0) ? 0.15 : 0;
                 if (!isTop)
                 {
                     if (!Stands(parts, 0, 1)) t -= 1.2;
                     // In the shade of a top beside it.
                     for (int d = 1; d <= 3; d++)
                     {
-                        double k = d == 1 ? 0.8 : d == 2 ? 0.6 : 0.3;
+                        double k = d == 1 ? 0.55 : d == 2 ? 0.35 : 0.15;
                         if (lx - d < 0 ? west : parts[v * TS + lx - d] == IsLap) t -= k;
                         else if (lx + d >= TS ? east : parts[v * TS + lx + d] == IsLap) t -= 0.6 * k;
                     }
                 }
-                row[lx] = look.Tone(told.Stone, t);
+                row[lx] = look.Tone(marble && flat != 0 ? look.At(flat > 0 ? x0 + TS - 3 : x0 + 2, y0 + BandHigh + 10).Stone : told.Stone, t);
+                if (seen < 1) row[lx] = Pack(Dimmed(Rgba.Unpack(row[lx]), seen));
+                double turns = CornerTurns * flat;
+                // It keeps the light it is painted with, and takes a little of the side the light is on (decision 0190); a top less, which lies flat; and marble's smooth faces less too, or by a torch close by one goes from light to dark in upright stripes.
+                if (!form.IsEmpty) form[v * stride + lx] = Relief.Drawn((flat != 0 ? 0 : told.East * (isTop ? 0.004 : marble ? 0.005 : 0.01)) + turns + rimEast, told.South * (isTop ? 0.004 : 0.006) + rimSouth, 1, 1, !isTop);
             }
         }
     }
 
-    // How much of a top is seen yet at a place of it, in eighths of a pixel, from the edge it shows to where the dark begins: that breaks off by the length of a stone, as it does with rock of stones (TerrainPainter.Tops.cs). Under 0 past it.
-    static int SeenOf(ReadOnlySpan<int> edges, int lx, int v, int wx, int wy)
-    {
-        int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
-        if (far >= Seen + Halo + Palette.Gloom.Length * FadeStep) return Seen - far;
-        bool sideways = Math.Abs(towardX) > Math.Abs(towardY);
-        Stone(sideways ? wy : wx, sideways ? 0x51DE : 0xA10F, Rows - 1, out int fromEnd, out _, out _, out uint bits);
-        return Seen - NotchInside(fromEnd, bits) - far;
-    }
+    // How much of its own light a place of a top has (TerrainPainter.Tops.cs, Shown).
+    static float SeenOf(ReadOnlySpan<int> edges, int lx, int v, int wx, int wy, bool thin) => Shown(Far(2 * lx + 1, 2 * v + 1, edges, out _, out _) / 8f + 0.7f * Waver(wx / 6.0f, wy / 6.0f, 0x71D1), thin);
 
     // Which pixels of a wall's cell are its top, which its front, and which neither, for the outline stands back.
     static void RockParts(in Around a, int tx, int ty, RockSheet look, bool faced, bool west, bool east, int standing, Span<byte> parts)
     {
-        int rows = faced ? BlockHeight : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        int rows = faced ? Look.BlockHigh : TS, x0 = tx * TS, y0 = ty * TS - Look.TopRise;
+        var corner = RockCorner.Of(a, tx, ty);
         parts.Clear();
+        bool thin = faced && !a.IsWall(tx, ty - 1);
         // (A wall a tile broad stands back half as far on either side, or little were left of it.)
         double broad = !a.IsWall(tx - 1, ty) && !a.IsWall(tx + 1, ty) || !a.IsWall(tx, ty - 1) && !faced && !a.IsWall(tx, ty + 1) ? 0.5 : 1;
         // How far down the front begins, for each pixel along it: told by the piece that lies at the tile's line.
         Span<int> begins = stackalloc int[TS];
         if (faced)
         {
-            bool openWest = !a.IsWall(tx - 1, ty), openEast = !a.IsWall(tx + 1, ty);
             for (int lx = 0; lx < TS; lx++)
             {
-                ref readonly RockSheet.Told at = ref look.At(x0 + lx, ty * TS);
-                double k = at.Between(91.7, -2.4, 3.2) + at.Between(47.3, -0.275, 0.275) * Math.Clamp(at.Along, -9, 9);
-                if (at.Crack || look.At(x0 + lx, ty * TS - 1).Crack) k += 1.3;
-                int end = Math.Min(openWest ? lx : TS, openEast ? TS - 1 - lx : TS);
-                if (end < 3) k += (2.6 - end) * 0.9;
-                begins[lx] = Math.Clamp((int)Math.Round(k + 0.9 * Uneven(look, x0 + lx, ty * TS)), -3, 6);
+                // On the mean of five places, so that where one piece ends and the next begins the edge goes over a few pixels, and never jumps.
+                double k = 0;
+                for (int d = -2; d <= 2; d++) k += LineOf(look, x0 + lx + d, ty) / 5;
+                // (At an end that stands free the top does not hang down over the front: its line rises along the flat there.)
+                float from = corner.From(x0 + lx + 0.5f, out int side);
+                begins[lx] = Math.Clamp((int)Math.Round(k * Math.Clamp((from - 2) / 6, 0, 1) - corner.Up(from, side)), 1 - BandHigh, 4);
             }
         }
+        Span<int> ends = stackalloc int[TS];
+        if (faced) FootAt(a, tx, ty, ends);
         for (int v = 0; v < rows; v++)
             for (int lx = 0; lx < TS; lx++)
             {
+                if (faced && v >= rows + ends[lx]) continue; // past its foot
                 double inside = InRock(standing, lx, v);
                 ref readonly RockSheet.Told told = ref look.At(x0 + lx, y0 + v);
-                if (inside < AlwaysRock)
+                if (faced && v - BandHigh >= begins[lx])
+                {
+                    float from = corner.From(x0 + lx + 0.5f, out int end);
+                    if (from < corner.Chipped(v - BandHigh + 0.5f, end, look.Hand is RockHand.Shards)) continue;
+                }
+                else if (inside < AlwaysRock)
                 {
                     double back = told.Between(23.9, StandsLeast, StandsMost) - Lean(told, x0 + lx, y0 + v) - Uneven(look, x0 + lx, y0 + v);
                     if (back > 0) back *= broad;
+                    if (thin) back = Math.Min(back, 0.8); // (so little of its top is seen that it stands back by hardly a pixel)
                     if (faced && v >= rows - 4 && StandsAt([], 0, standing, lx - 4, v) && StandsAt([], 0, standing, lx + 4, v)) back *= AtTheFoot;
                     if (inside <= back) continue;
                 }
-                int down = v - Look.TopRise;
+                int down = v - BandHigh;
                 if (!faced || down < begins[lx])
                 {
                     parts[v * TS + lx] = IsTop;
@@ -192,9 +222,18 @@ public static partial class TerrainPainter
                 }
                 // Beside the top of a wall at the room's side, that hangs over the front a little and turns down in a curve.
                 double side = Math.Min(west ? lx + 1 : 99, east ? TS - lx : 99), round = told.Between(17.3, 3.5, 6.0), below = down - begins[lx] + 0.5;
-                bool lap = side <= told.Between(61.7, 0, 2.6) || side < round && below < round && (round - side) * (round - side) + (round - below) * (round - below) > round * round;
+                bool lap = side <= Broken(v, 7 * ty + 2 * tx + (west && lx < TS / 2 ? 0 : 1), 0x71A9, 4.5f, 3.6f) || side < round && below < round && (round - side) * (round - side) + (round - below) * (round - below) > round * round;
                 parts[v * TS + lx] = lap ? IsLap : IsFront;
             }
+    }
+
+    // How far under the wall's line the top of a front lies at a place along it, by the piece that lies there; lower where a crack comes down over it. Marble was cut, and its edge is a line that is hardly uneven.
+    static double LineOf(RockSheet look, int wx, int ty)
+    {
+        if (look.Hand is RockHand.Shards) return 1.5 * Waver(wx / 9.0f, ty * 3.7f, 0x71AE);
+        int wy = ty * TS - Look.FrontRise;
+        ref readonly RockSheet.Told at = ref look.At(wx, wy);
+        return at.Between(91.7, -1.6, 2.4) + at.Between(47.3, -0.2, 0.2) * Math.Clamp(at.Along, -9, 9) + (at.Crack || look.At(wx, wy - 1).Crack ? 1.3 : 0) + 0.9 * Uneven(look, wx, wy);
     }
 
     // An edge leans a little, each piece's its own way.

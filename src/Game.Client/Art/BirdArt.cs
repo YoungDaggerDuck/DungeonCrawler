@@ -24,7 +24,7 @@ public static partial class BirdArt
     public const int FlySide = 6, FlyFront = 13, FlyBack = 20, Glide = 6, Frames = 27;
 
     /// <summary>A shadow's tone on the grass: the meadow's deep green, a little over a third of the way.</summary>
-    static readonly Rgba ShadowTone = new(18, 52, 30, 92);
+    static readonly Rgba ShadowTone = new(18, 52, 30, 54);
 
     static Frame[] FramesOf(int kind) => kind switch { 0 => BluebirdFrames, 1 => RobinFrames, 2 => GoldfinchFrames, _ => CardinalFrames };
 

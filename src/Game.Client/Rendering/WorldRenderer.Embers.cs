@@ -27,7 +27,7 @@ public sealed partial class WorldRenderer
             {
                 stamp = new LightStamp();
                 // What glows in a wall's front lights the ground at its foot.
-                stamp.Make(world, x + 0.5, wall ? y + 1.25 : y + 0.5, EmberReach);
+                stamp.Make(world, x + 0.5, wall ? y + 1.25 : y + 0.5, EmberReach, soft: true);
                 stamps[(x, y, true)] = stamp;
                 StampsMade++;
             }

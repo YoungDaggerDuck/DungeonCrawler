@@ -39,7 +39,10 @@ public static partial class TerrainPainter
     }
 
     // How far an edge reaches into the lower tile at a place along the line between two tiles: the least and a tooth.
-    static int Reach(int along, int line, ushort ground) => LapLeast + Hash.Below(along, line, 0x1A9 + ground, LapTooth + 1);
+    // (Grass ends in blades, each a pixel's own; sand has none, and is blown out over what lies lower in soft tongues.)
+    static int Reach(int along, int line, ushort ground) => TerrainLooks.Ground(ground).Tile!.Style == TileStyle.Dunes
+        ? (int)(LapLeast - 1.4f + (LapTooth + 2.8f) * Value(along / 7f, line * 1.7f, 0x1A9 + (int)TerrainLooks.Material(ground)))
+        : LapLeast + Hash.Below(along, line, 0x1A9 + ground, LapTooth + 1);
 
     /// <summary>
     /// The ground of higher rank, drawn as a tile, that laps over the pixel (lx, ly) of the open tile (tx, ty), or

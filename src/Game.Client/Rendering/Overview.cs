@@ -83,13 +83,7 @@ public static class Overview
                     continue;
                 }
                 if (p.ShadowWidth <= 0) continue;
-                if (p.Dappled)
-                {
-                    // A tree's dappled shade, where the renderer lays it (decision 0085).
-                    PixelCanvas shade = art.Shade(p.ShadowWidth, p.ShadowHigh, Hash.Below(obj.X, obj.Y, 0x5AF, 3));
-                    picture.DrawImage(shade, obj.X * TS + TS / 2 - shade.Width / 2 + shade.Width / 8 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shade.Height / 2 - 2) - originY);
-                    continue;
-                }
+                if (ObjectArt.CrownShade(obj.Kind).Across > 0) continue; // a tree's is in the ground's picture
                 PixelCanvas shadow = art.Shadow(p);
                 picture.DrawImage(shadow, obj.X * TS + TS / 2 - shadow.Width / 2 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shadow.Height / 2) - originY);
             }
@@ -107,11 +101,12 @@ public static class Overview
         foreach (BakedChunk chunk in chunks)
         {
             // Each row of a chunk's walls is one piece on the row's base line, drawn TopRise up from its tiles.
+            PixelCanvas walls = chunk.WallsInPlainLight();
             for (int row = 0; row < Chunk.Size; row++)
             {
                 int ty = chunk.Cy * Chunk.Size + row;
                 if ((chunk.WallRows & (1 << row)) == 0 || ty < ty0 || ty > ty1) continue;
-                standing.Add(((ty + 1) * TS, standing.Count, chunk.Walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
+                standing.Add(((ty + 1) * TS, standing.Count, walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
                     chunk.Cx * BakedChunk.Pixels - originX, ty * TS - Look.TopRise - originY));
             }
         }

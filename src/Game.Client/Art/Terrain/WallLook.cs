@@ -1,6 +1,5 @@
 // What a kind of wall looks like, as data: the tones of its front face, the tones of the stones its top
-// shows, and the rubble it leaves on the floor at its foot. The shapes are the same for every kind (the lumps
-// of a face, the stones of a top), so that where two kinds meet their stones can lie among each other.
+// shows, the rubble it leaves on the floor at its foot, and what its front is built of (decision 0190).
 // TerrainLooks.cs is the table; TerrainPainter.Walls.cs paints from it.
 
 using Engine.Graphics;
@@ -16,15 +15,15 @@ public sealed record WallLook
     public required Rgba Light { get; init; }
     public required Rgba Glint { get; init; }
 
-    /// <summary>The stones a wall's top shows, half a tile in from each edge it shows: the darker tone, and the light one.</summary>
+    /// <summary>
+    /// The stones a wall's top shows: the darker tone, and the light one. For rock of stones the light one is well lighter than the face, or nobody can tell what is a wall's top and what its front (the owner, 28 December 2026: "still a
+    /// little difficult to tell top of wall apart from side"), and yet no lighter than the darkest tone of the floor. (Decision 0188.)
+    /// </summary>
     public required Rgba RimDark { get; init; }
     public required Rgba RimLight { get; init; }
 
     /// <summary>The rubble at a wall's foot, painted onto the ground beside it.</summary>
     public required Rgba Rubble { get; init; }
-
-    /// <summary>For rock of stones whose joints have in stretches grown shut with the pale stone that dripping water leaves (rimstone, decision 0180): that stone's tones, dark to light.</summary>
-    public Rgba[]? Filled { get; init; }
 
     /// <summary>For a wall that is built and not rock (decision 0111): how it is painted instead.</summary>
     public BuiltLook? Built { get; init; }
@@ -36,6 +35,22 @@ public sealed record WallLook
     public RockSheet? Rock { get; init; }
     public SlateLook? Slate { get; init; }
 
-    /// <summary>True for rock whose stones may lie among the next rock's (decision 0022): not what is built, nor columns, nor rock that is painted as one.</summary>
-    public bool OfStones => Built == null && Columns == null && Rock == null && Slate == null;
+    /// <summary>For natural rock of blocks or of stones (decision 0190): what it is made of, as light finds it. The tones above are of the rock as one sees it in plain light: for a map, for the rubble it leaves, for what lies beside it.</summary>
+    public StuffLook? Stuff { get; init; }
+
+    /// <summary>For rock that is one mass and has broken (decision 0190: stone, and dirt): how its front is built.</summary>
+    public MassLook? Mass { get; init; }
+
+    /// <summary>For rock that dripping water has left (rimstone), and for rock that is boulders in rows: how its front is built.</summary>
+    public DripLook? Drips { get; init; }
+    public CobbleLook? Cobbles { get; init; }
+
+    /// <summary>What grows on it or lies on it: moss, ash, turf.</summary>
+    public CoverLook? Cover { get; init; }
+
+    /// <summary>What its front is carved from (TerrainPainter.Carving.cs), or null for rock that is painted otherwise. Walls side by side whose rock is carved from one look have one front.</summary>
+    public object? Carved => Mass ?? Drips ?? (object?)Cobbles;
+
+    /// <summary>True for natural rock, whose front goes up Look.FrontRise over its tile and stands in the ground (decision 0190): all but what is built.</summary>
+    public bool Natural => Built == null;
 }

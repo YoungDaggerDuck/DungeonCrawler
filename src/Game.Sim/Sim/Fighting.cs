@@ -84,13 +84,20 @@ public sealed class Fighting(GameSession s)
         double length = Math.Sqrt(dirX * dirX + dirY * dirY);
         if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
         (dirX, dirY) = (dirX / length, dirY / length);
-        double ahead = blow.Round ? 0 : blow.Ahead * World.TS;
-        double cx = striker.Body.X + dirX * ahead, cy = striker.Body.Y + dirY * ahead, radius = blow.Radius * World.TS;
+        double ahead = blow.Round ? 0 : blow.Ahead * World.TS, radius = blow.Radius * World.TS;
+        // A thrust is felt all the way out (decision 0196), as far as the first wall.
+        double far = blow.Reaches > blow.Ahead ? Open(striker.Body.X, striker.Body.Y, dirX, dirY, ahead, blow.Reaches * World.TS) : ahead;
+        double cx = striker.Body.X + dirX * ahead, cy = striker.Body.Y + dirY * ahead, ex = striker.Body.X + dirX * far, ey = striker.Body.Y + dirY * far;
 
         int hits = 0;
-        foreach (Being target in Near(cx - radius, cy - radius, cx + radius, cy + radius).ToArray())
+        foreach (Being target in Near(Math.Min(cx, ex) - radius, Math.Min(cy, ey) - radius, Math.Max(cx, ex) + radius, Math.Max(cy, ey) + radius).ToArray())
         {
             if (target == striker || !Sides.Hostile(striker.Side, target.Side)) continue;
+            if (far > ahead)
+            {
+                double along = Math.Clamp((target.Body.X - striker.Body.X) * dirX + (target.Body.Y - striker.Body.Y) * dirY, ahead, far);
+                (cx, cy) = (striker.Body.X + dirX * along, striker.Body.Y + dirY * along);
+            }
             double tx = target.Body.X - cx, ty = target.Body.Y - cy, reach = radius + target.HurtRadius;
             if (tx * tx + ty * ty > reach * reach) continue;
             // In front of the striker: what is behind them is not hit, however wide the reach. A blow that hits all round
@@ -100,6 +107,9 @@ public sealed class Fighting(GameSession s)
             if (!about && sx * dirX + sy * dirY <= 0) continue;
             // The player's blows harm more as their melee goes up a level (decision 0035).
             double harm = blow.Harm * (striker is Player player ? player.Times(Skill.Melee) : 1);
+            // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.
+            bool deep = blow.Behind > 1 && target is Mob { Heading: var looks } && Seen(looks, dirX, dirY) > 0.5;
+            if (deep) harm *= blow.Behind;
             // All round is away from the middle of it.
             (double pushX, double pushY) = (dirX, dirY);
             if (blow.Round)
@@ -107,10 +117,21 @@ public sealed class Fighting(GameSession s)
                 double away = Math.Sqrt(tx * tx + ty * ty);
                 if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
             }
-            if (Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks))) hits++;
+            if (Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep))) hits++;
         }
         return hits;
     }
+
+    // How far a thrust goes, from so far out to so far at the most, before there is a wall, in art pixels.
+    double Open(double x, double y, double dirX, double dirY, double from, double most)
+    {
+        for (double at = from; at < most; at += World.TS / 4.0)
+            if (s.World.IsWall(Num.FloorToInt((x + dirX * at) / World.TS), Num.FloorToInt((y + dirY * at) / World.TS))) return at;
+        return most;
+    }
+
+    // How much of a way is the way somebody looks: 1 for the same, −1 for the other way.
+    static double Seen(Heading looks, double dirX, double dirY) => looks switch { Heading.East => dirX, Heading.West => -dirX, Heading.South => dirY, _ => -dirY };
 
     /// <summary>
     /// What a hit does (engine guide §8.5), for blows, shots and bursts alike. It gives back whether the hit landed.
@@ -139,11 +160,12 @@ public sealed class Fighting(GameSession s)
         target.FlashFor = FlashFor;
         if (!hit.Slight) target.SafeFor = target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor;
         target.LastHitBy = hit.By;
+        bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };
         target.WasHit(hit);
         if (target is Mob struck) Ploys.WasStruck(struck, s, hit);
 
         s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
-        Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));
+        Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive, hit.Deep, putOff));
         if (!target.Alive && target is Mob gone) s.Herbal.Fell(gone);
         // The queen of the slimes sheds two small ones with each quarter of her that goes (decision 0158).
         if (target is Mob { Alive: true } whole && Creatures.Named(whole.Kind.Sheds) is { } small)

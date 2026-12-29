@@ -71,6 +71,9 @@ public sealed class Playing
     /// <summary>The leaves falling from the birds' trees (decision 0102).</summary>
     public Leaves Leaves { get; }
 
+    /// <summary>The plants that somebody walks through, or strikes (decision 0192).</summary>
+    public Rustling Rustling { get; } = new();
+
     /// <summary>What lives at the shore of itself: its gulls and its crabs (decision 0168).</summary>
     public Gulls Gulls { get; }
     public Crabs Crabs { get; }
@@ -235,6 +238,9 @@ public sealed class Playing
         Scene.Build(Session, Ticker.Between, showTarget: Interface.Open == Open.None);
         foreach ((string name, double x, double y, double loudness, double rate) in CollectionsMarshal.AsSpan(Scene.Said)) Sound?.At(name, x, y, loudness, rate);
         // The birds by the game's clock between its ticks, so they stop while it is paused (decision 0101).
+        Rustling.Frame(Session, Session.Clock + Ticker.Between * GameSession.Tick);
+        // Softly, for it is under every step in a meadow, and each a little higher or lower than the last.
+        foreach ((int x, int y, float hard) in CollectionsMarshal.AsSpan(Rustling.Rustled)) Sound?.At(Cues.LeavesRustle, (x + 0.5) * World.TS, (y + 1) * World.TS, 0.2 * hard, 0.9 + 0.3 * Hash.Hash2(x, y, 0x7B23));
         Birds.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
         Birds.AddTo(Scene.Movers);
         Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);
@@ -286,6 +292,7 @@ public sealed class Playing
         (world.Pool, world.InPool) = (Scene.Pool, Scene.InPool);
         (world.Waters, world.Sea) = (Scene.Waters, Scene.Sea);
         world.Cracks = Scene.Cracks;
+        world.Rustling = Rustling;
         // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
         world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));
     }

@@ -27,8 +27,8 @@ public static partial class Tiles
         new() { Id = CutEmberheart, Name = "cut-emberheart", Title = "Emberheart leaves", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = CutMoonheart, Name = "cut-moonheart", Title = "Moonheart leaves", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // The meadows' trees, ferns and bushes with ash on their leaves: each is felled, or cut, as its green one is.
-        new() { Id = SilverTree, Name = "silver-tree", Title = "Silver tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
-        new() { Id = SilverBirch, Name = "silver-birch", Title = "Silver birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5, Leaves = "tree-stump" },
+        new() { Id = SilverTree, Name = "silver-tree", Title = "Silver tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
+        new() { Id = SilverBirch, Name = "silver-birch", Title = "Silver birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
         new() { Id = SilverFern, Name = "silver-fern", Title = "Silver fern", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-silver-fern" },
         new() { Id = CutSilverFern, Name = "cut-silver-fern", Title = "Cut fern", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = SilverBush, Name = "silver-bush", Title = "Silver bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 100, Threshold = TreeThreshold, Drops = "wood", Leaves = "cut-silver-bush" },

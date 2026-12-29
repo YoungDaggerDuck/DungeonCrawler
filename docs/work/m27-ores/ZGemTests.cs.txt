@@ -1,0 +1,66 @@
+using System.Reflection;
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Gen;
+using Game.Rendering;
+using Game.Sim;
+using Game.Worlds;
+namespace Tests.Game;
+public static class ZGemTests
+{
+    static Dictionary<(string, int), Picture> Read(string path)
+    {
+        var all = new Dictionary<(string, int), Picture>(); string[] lines = File.ReadAllLines(path);
+        for (int i = 0; i < lines.Length;)
+        {
+            string[] h = lines[i++].Split(' '); int w = int.Parse(h[2]), high = int.Parse(h[3]); var c = new PixelCanvas(w, high);
+            for (int y = 0; y < high; y++) { string[] row = lines[i++].Split(' '); for (int x = 0; x < w; x++) if (row[x] != "-") c.SetPixel(x, y, Rgba.Hex("#" + row[x])); }
+            all[(h[0], int.Parse(h[1]))] = new Picture(c, int.Parse(h[4]), int.Parse(h[5]) + 16);
+        }
+        return all;
+    }
+
+    // Gems in the walls of a cave of deeprock, in the game's own light. PLAN: rows of the cave; a letter in a wall names what is in it (gem by letter, how by the row below).
+    [GpuTest]
+    public static void InDeeprock(Renderer2D renderer)
+    {
+        string dir = Environment.GetEnvironmentVariable("GEMS") ?? "/tmp/probe/gems";
+        string[] plan = File.ReadAllLines(Path.Combine(dir, "plan.txt"));
+        Dictionary<(string, int), Picture> pictures = Read(Path.Combine(dir, "pictures.txt"));
+        ushort[] kinds = [.. Enumerable.Range(1, Tiles.Count - 1).Select(k => (ushort)k).Where(k => Tiles.Of(k) is { Layer: TileLayer.Object, Flat: false, Joins: false, Light: null, Wide: 1, Deep: 1, Unseen: false } t && t.Piece < 0 && !Tiles.IsDoor(k) && !ObjectArt.ByState(k) && !t.Fire && t.Name.Length > 0)];
+        string[] map = [.. plan.TakeWhile(r => r.Length > 0)];
+        World world = new TextMap([.. map.Select(r => string.Concat(r.Select(c => c is '.' or '*' or '@' ? ',' : 'd')))]).ToWorld();
+        for (int y = 0; y < map.Length; y++) for (int x = 0; x < map[y].Length; x++) if (map[y][x] is '.' or '*' or '@') world.SetTile(TileLayer.Ground, x, y, Tiles.DeeprockGround);
+        (int X, int Y) at = (5, 5); var used = new Dictionary<(string, int), ushort>();
+        for (int y = 0; y < map.Length; y++) for (int x = 0; x < map[y].Length; x++) { if (map[y][x] == '*') world.SetTile(TileLayer.Object, x, y, Tiles.Torch); if (map[y][x] == '@') at = (x, y); }
+        foreach (string line in plan.Skip(map.Length + 1))
+        {
+            string[] q = line.Split(' '); if (q.Length < 4) continue;
+            int x = int.Parse(q[0]), y = int.Parse(q[1]); (string, int) key = (q[2], int.Parse(q[3]));
+            if (!used.TryGetValue(key, out ushort kind)) used[key] = kind = kinds[used.Count];
+            world.SetTile(TileLayer.Object, x, y + 1, kind);
+        }
+        var play = new Play(world, at);
+        using var film = new Film(renderer, play.Session, false, ["zgems"]) { Step = 1 };
+        Hands h = film.Hands; h.Session.Spawning.Quiet = true; film.Cut();
+        ArtLibrary art = Find<ArtLibrary>(h.Playing.Scene);
+        var objects = (Dictionary<(ushort, int), Picture>)typeof(ArtLibrary).GetField("objects", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(art)!;
+        foreach (((string, int) key, ushort kind) in used) for (int f = 0; f < ObjectArt.Pictures(kind); f++) objects[(kind, f)] = pictures[key];
+        for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
+        h.PointAtScreen(1270, 710).For(8);
+        using var alone = new WorldRenderer(h.World, renderer, art);
+        using var canvas = new GpuCanvas(renderer, 1280, 720, depth: true);
+        for (int i = 0; i < 3; i++) { h.Frame(); renderer.Begin(canvas); h.Playing.DrawWorld(alone, h.Session.Clock); renderer.End(); }
+        Repo.SaveShot("zgems/room.png", canvas.Read());
+    }
+
+    static T Find<T>(object from) where T : class
+    {
+        foreach (FieldInfo f in from.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)) if (f.GetValue(from) is T t) return t;
+        foreach (PropertyInfo p in from.GetType().GetProperties(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)) if (typeof(T).IsAssignableFrom(p.PropertyType) && p.GetValue(from) is T t) return t;
+        throw new InvalidOperationException("no " + typeof(T).Name);
+    }
+}

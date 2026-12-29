@@ -125,6 +125,33 @@ public static class PlainGroundTests
 
     /// <summary>What a chunk of each costs to paint, printed to be read (a machine's time is never a test).</summary>
     [Test]
+    public static void MossGoesOnWhereTwoGroundsWithMossInThemMeet()
+    {
+        // Loam to the west, the lagoon's black sand to the east. A patch is told by its place alone, so where one lies over both it is as green as it is in loam alone; the tiles where they meet were once left bare, cut along the tiles' edge.
+        const int wide = 8, high = 160, seam = 4;
+        PixelCanvas both = Painted(Laid(wide, high, (x, _) => x < seam ? Tiles.Loam : Tiles.BlackSand), wide, high), loam = Painted(Laid(wide, high, (_, _) => Tiles.Loam), wide, high);
+        HashSet<uint> moss = [.. Palette.SoftMoss.Select(tone => tone.Packed)];
+        double Green(PixelCanvas painted, int tx, int ty)
+        {
+            int green = 0;
+            for (int y = 0; y < TS; y++)
+                for (int x = 0; x < TS; x++)
+                    if (moss.Contains(painted.GetPacked(tx * TS + x, ty * TS + y))) green++;
+            return green / (double)(TS * TS);
+        }
+        int over = 0;
+        for (int ty = 0; ty < high; ty++)
+            for (int tx = seam - 1; tx <= seam; tx++)
+            {
+                double alone = Green(loam, tx, ty), here = Green(both, tx, ty);
+                if (alone > 0.7) over++;
+                Check.That(here > alone - 0.08, $"At ({tx}, {ty}), where loam and black sand meet, there is as much moss as there would be in loam alone: {here:P0} of the tile, and not {alone:P0}.");
+            }
+        Check.That(over >= 6, $"Patches lie over the line ({over} tiles beside it are green).");
+        Repo.SaveShot("grounds/moss-over-the-line.png", Pixels.Enlarged(both, 3));
+    }
+
+    [Test]
     public static void WhatTheyCost()
     {
         const int size = Chunk.Size;

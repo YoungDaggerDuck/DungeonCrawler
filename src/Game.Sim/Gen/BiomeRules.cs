@@ -164,6 +164,7 @@ public sealed class BiomeRules
         for (int a = 0; a < biomes.Count; a++)
             for (int b = 0; b < biomes.Count; b++) between[a, b] = -1;
         for (int i = 0; i < Borders.Count; i++) (between[Borders[i].Damp, Borders[i].Dry], between[Borders[i].Dry, Borders[i].Damp]) = (i, i);
+        Ores = Resolved(tables.Ores, salts);
         Salts = salts;
     }
 
@@ -297,6 +298,13 @@ public sealed class BiomeRules
             if (weight < 1) throw Refused($"The biome '{kind.Name}' is felt from '{name}' with a weight of at least 1, not {weight}.");
             feltTiles.Add(counted.Id);
             weights.Add(weight);
+            // Rock with ore in it is that rock to whoever stands by it (decision 0187).
+            for (ushort vein = Tiles.StoneCopper; vein <= Tiles.RimstoneTin; vein++)
+                if (Tiles.RockOf(vein) == counted.Id)
+                {
+                    feltTiles.Add(vein);
+                    weights.Add(weight);
+                }
         }
         if (feltTiles.Count == 0) throw Refused($"The biome '{kind.Name}' is felt from at least one tile.");
         if (rule.AtLeast < 1) throw Refused($"The biome '{kind.Name}' is felt at a score of at least 1, not {rule.AtLeast}.");
@@ -330,6 +338,39 @@ public sealed class BiomeRules
             kind.Open != null || kind.Pits != null || kind.Loose.Length > 0 || kind.Hollows != null || kind.Share != 1 || kind.Native.Length > 0)
             throw Refused($"{name} has no rule of generation (rock, ground, seam, patch, open, pits, loose, hollows, a share, a native): no map has it.");
         return new BiomeRule { Kind = kind, Zone = -1, Wall = Tiles.None, WallGround = Tiles.None, Ground = Tiles.None, Felt = Felt(kind, rule, tables) };
+    }
+
+    /// <summary>The ores of the tables, in their order (decision 0187); and by tile, the one that lies in a wall and the one whose lumps come up through a floor.</summary>
+    public IReadOnlyList<OreRule> Ores { get; }
+    public OreRule? OreIn(ushort wall) => oreIn[wall];
+    public OreRule? OreUnder(ushort ground) => oreUnder[ground];
+    readonly OreRule?[] oreIn = new OreRule?[Tiles.Count], oreUnder = new OreRule?[Tiles.Count];
+
+    OreRule[] Resolved(IReadOnlyList<OreKind> kinds, List<(string, int, int)> salts)
+    {
+        var ores = new OreRule[kinds.Count];
+        for (int k = 0; k < ores.Length; k++)
+        {
+            OreKind kind = kinds[k];
+            string who = $"The ore in '{(kind.Rock.Length > 0 ? kind.Rock : kind.Floor)}'", name = kind.Rock.Length > 0 ? kind.Rock : kind.Floor;
+            ushort Named(string name, TileLayer layer, string what) => Tiles.Named(name) is { } tile && tile.Layer == layer && tile.Id != Tiles.None ? tile.Id : throw Refused($"{who} names '{name}' as {what}, which is none.");
+            bool inRock = kind.Rock.Length > 0;
+            if (inRock != kind.Vein.Length > 0 || inRock != kind.VeinOneIn > 0 || !inRock && kind.Floor.Length == 0) throw Refused($"{who} names a rock, that rock with ore in it and how often it runs together, or none of them and a floor.");
+            ushort rock = inRock ? Named(kind.Rock, TileLayer.Wall, "its rock") : Tiles.None, vein = inRock ? Named(kind.Vein, TileLayer.Wall, "that rock with ore in it") : Tiles.None;
+            if (inRock && Tiles.RockOf(vein) != rock) throw Refused($"{who} is the wall '{kind.Vein}', which is ore in another rock.");
+            if (kind.Least < 1 || kind.Most < kind.Least || kind.Most > Veins.Longest) throw Refused($"{who} runs in one square in so many, in veins of 1 to {Veins.Longest} blocks, the least first.");
+            if (kind.Floor.Length > 0 != kind.Lump.Length > 0 || kind.Floor.Length > 0 != kind.LumpsOneIn > 0) throw Refused($"{who} names the floor its lumps come up through, the lumps and how often together, or none of them.");
+            ushort floor = kind.Floor.Length > 0 ? Named(kind.Floor, TileLayer.Ground, "the floor of its lumps") : Tiles.None;
+            ushort[] lumps = floor == Tiles.None ? [] : [.. new[] { "small", "middling", "great" }.Select(size => Named($"{kind.Lump}-{size}", TileLayer.Object, "a lump"))];
+            (string Role, int Salt) runs = ($"ores.{name}.veins", Hash.Text($"ores.{name}.veins")), lies = ($"ores.{name}.lumps", Hash.Text($"ores.{name}.lumps"));
+            salts.Add((runs.Role, runs.Salt, 1));
+            salts.Add((lies.Role, lies.Salt, 1));
+            ores[k] = new OreRule(kind, rock, vein, floor, lumps, runs.Salt, lies.Salt);
+            if (inRock && oreIn[rock] != null || floor != Tiles.None && oreUnder[floor] != null) throw Refused($"{who} is not the only one there, or not the only one under its floor.");
+            if (inRock) oreIn[rock] = ores[k];
+            if (floor != Tiles.None) oreUnder[floor] = ores[k];
+        }
+        return ores;
     }
 
     /// <summary>The place in the tables of the biome of this name, or -1 if there is none.</summary>

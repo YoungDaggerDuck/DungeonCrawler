@@ -67,12 +67,12 @@ public sealed partial class Bag
         }
     }
 
-    /// <summary>The armour of everything worn.</summary>
+    /// <summary>The armour of everything worn, and what a set gives that is worn whole.</summary>
     public int Armour
     {
         get
         {
-            int armour = 0;
+            int armour = WornSet?.Armour ?? 0;
             for (int i = FirstGear; i < AllSlots; i++)
                 if (!slots[i].IsEmpty) armour += Items.Of(slots[i].Item).Armour;
             return armour;

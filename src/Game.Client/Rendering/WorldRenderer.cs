@@ -77,6 +77,19 @@ public sealed partial class WorldRenderer : IDisposable
 
         // How clearly it is seen through what stands before it (Mover.Seen).
         public double Seen;
+
+        // What of it is in the rock (Mover.InRock).
+        public RockCut InRock;
+
+        // How clearly what is behind it is seen through it, from 0 for not at all (WorldRenderer.SeeThrough.cs).
+        public float Clear;
+
+        // How much of the light on it comes from a side (WorldRenderer.Sides.cs): over 0 from the east, under 0 from the west.
+        public float Side;
+
+        // How it bends, if it does, and how far its top is bent just now, in art pixels (WorldRenderer.Bending.cs).
+        public Pliant? Ply;
+        public float Bend;
     }
 
     // Something that stands and can be seen this frame: its tile, which of its pictures it shows, and where the picture's corner goes on the screen.
@@ -103,10 +116,10 @@ public sealed partial class WorldRenderer : IDisposable
     /// bounce, which carries the light on any floor three steps (a torch's round a corner, from tiles that may lie past
     /// the view), so that the light of every tile that shows is the same whichever view shows it. The day round an
     /// opening needs none of it: the sky is read Daylight.Deep tiles past the field, and that day is laid after the bounce
-    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4. The fifth is
-    /// for a wall built two deep or more, whose top takes light from two tiles off (LightField.LightBuilt, decision 0111).
+    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4. The other two
+    /// are for a wall's top, which takes the light of the floor up to two tiles off (LightField.LightTops, LightBuilt; decisions 0111 and 0190).
     /// </summary>
-    public const int LightMargin = 5;
+    public const int LightMargin = 6;
 
     readonly World world;
     readonly Renderer2D renderer;
@@ -171,14 +184,14 @@ public sealed partial class WorldRenderer : IDisposable
     /// <summary>Motes of light drawn in the last frame (decision 0085): two a ray at the most.</summary>
     public int MotesDrawn => motes.Count;
 
-    /// <summary>Trees' dappled shades drawn in the last frame, each in place of the oval shadow it would have had.</summary>
-    public int ShadesDrawn { get; private set; }
-
     /// <summary>Whether motes drift in the rays; from Look.Motes, and a test may turn them off.</summary>
     public bool Motes { get; init; } = Look.Motes;
 
     /// <summary>Rows of walls drawn in the last frame: one piece for each row of a chunk's tiles that holds a wall.</summary>
     public int WallRowsDrawn { get; private set; }
+
+    /// <summary>Tiles of wall that were lit pixel by pixel in the last frame (ReliefLight.cs).</summary>
+    public int WallTilesLit => relief.Tiles;
 
     /// <summary>How many baked chunks are kept.</summary>
     public int ChunksKept => baked.Count;
@@ -319,11 +332,13 @@ public sealed partial class WorldRenderer : IDisposable
         {
             foreach (StandingTile obj in chunk.Objects)
             {
-                int number = ObjectFrame(obj, clock, CrownsSway);
+                int number = ObjectFrame(obj, clock);
                 Picture picture = art.Object(obj.Kind, number);
                 (int left, int up, int right, int down) = picture.Reaches();
                 // A tree's petals fall a little past its crown and its foot.
                 if (ObjectArt.Sheds(obj.Kind) > 0) (left, right, down) = (left + 8, right + 8, down + 16);
+                // And in a cave its shade may lie any way from it.
+                if ((picture.Cast != null || picture.ShadowWidth > 0) && HasSides(obj.Kind)) (left, up, right, down) = (Math.Max(left, ThrownShade.Farthest), Math.Max(up, ThrownShade.Farthest), Math.Max(right, ThrownShade.Farthest), Math.Max(down, ThrownShade.Farthest));
                 int x = view.TileX(obj.X) + TS / 2 * s, y = view.TileY(obj.Y + 1);
                 if (x + right * s <= 0 || y + down * s <= 0 || x - left * s >= view.Width || y - up * s >= view.Height) continue;
                 standers.Add(new Stander { Tile = obj, Number = number, Picture = picture, Dx = x - picture.OriginX * s, Dy = y - picture.OriginY * s });
@@ -337,7 +352,8 @@ public sealed partial class WorldRenderer : IDisposable
         int s = view.S, x = view.MoverX(mover.X), y = view.MoverY(mover.Y - mover.H);
         int left = x - mover.OriginX * s, top = y - mover.OriginY * s;
         int wide = Math.Max(mover.Picture.Width, mover.Glow?.Width ?? 0), high = Math.Max(mover.Picture.Height, mover.Glow?.Height ?? 0);
-        return left < view.Width && top < view.Height && left + wide * s > 0 && top + high * s > 0;
+        int shade = mover.ShadowWidth > 0 ? ThrownShade.Farthest * s : 0; // (in a cave its shade may lie any way from it: ThrownShade.cs)
+        return Math.Min(left, x - shade) < view.Width && Math.Min(top, y - shade) < view.Height && Math.Max(left + wide * s, x + shade) > 0 && Math.Max(top + high * s, y + shade) > 0;
     }
 
     /// <summary>
@@ -378,7 +394,7 @@ public sealed partial class WorldRenderer : IDisposable
         halos.Clear();
         motes.Clear();
         RaysDrawn = 0;
-        ShadesDrawn = 0;
+        ShadesThrown = 0;
         if (Lit)
         {
             WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
@@ -424,33 +440,40 @@ public sealed partial class WorldRenderer : IDisposable
         foreach (Stander stander in standers)
         {
             (StandingTile obj, Picture picture) = (stander.Tile, stander.Picture);
+            // In a cave a thing throws its shade away from the light (WorldRenderer.Sides.cs); in the day's light it has the one it is painted with, and between the two some of each.
+            float cave = picture.Cast != null || picture.ShadowWidth > 0 ? CaveOn(obj.X + 0.5, obj.Y + 0.8) : 0;
+            if (cave > 0 && HasSides(obj.Kind))
+            {
+                (int half, int high) = art.BodyOf(picture.Colour);
+                bool lamp = Tiles.Of(obj.Kind).Light != null;
+                ThrowShade(view, obj.X * TS + TS / 2, (obj.Y + 1) * TS, half, high, lamp ? 0.6f * cave : cave, contact: true);
+                if (cave >= 1) continue;
+                renderer.Alpha = 1 - cave;
+            }
             if (picture.Cast is { } cast)
             {
                 renderer.DrawImage(cast, stander.Dx, stander.Dy, cast.Width * s, cast.Height * s);
+                renderer.Alpha = 1;
                 continue;
             }
             if (picture.ShadowWidth <= 0) continue;
-            if (picture.Dappled && Look.DappledShade)
+            if (ObjectArt.CrownShade(obj.Kind).Across > 0) // a tree's is in the ground's picture (TerrainPainter.Trees.cs)
             {
-                // A tree's dappled shade (decision 0085): to the lower right of its foot, away from the light, one of
-                // three stirrings by the crown's sway and the tree's place.
-                int stir = (stander.Number + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
-                PixelCanvas shade = art.Shade(picture.ShadowWidth, picture.ShadowHigh, stir);
-                renderer.DrawImage(shade, view.TileX(obj.X) + (TS / 2 - shade.Width / 2 + shade.Width / 8) * s,
-                    view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shade.Height / 2 - 2) * s, shade.Width * s, shade.Height * s);
-                ShadesDrawn++;
+                renderer.Alpha = 1;
                 continue;
             }
             PixelCanvas shadow = art.Shadow(picture);
             // Under its foot: the middle of the tile across, and where its picture ends down the screen.
             renderer.DrawImage(shadow, view.TileX(obj.X) + (TS / 2 - shadow.Width / 2) * s,
                 view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shadow.Height / 2) * s, shadow.Width * s, shadow.Height * s);
+            renderer.Alpha = 1;
         }
         foreach (Mover mover in movers)
         {
             if (mover.Cast is { } cast)
                 renderer.DrawImage(cast, view.MoverX(mover.X) + mover.CastX * s, view.MoverY(mover.Y) + mover.CastY * s, cast.Width * s, cast.Height * s);
             if (mover.ShadowWidth <= 0) continue;
+            if (CaveOn(mover.X / TS, mover.Y / TS) is > 0 and var cave) ThrowShade(view, mover.X, mover.Y + 2, Math.Clamp(mover.ShadowWidth * 3 / 8, 1, ThrownShade.MostHalf), HighOf(mover), WalkersShade * cave, contact: false);
             PixelCanvas shadow = art.Shadow(mover.ShadowWidth);
             // Centred by a whole number of art pixels, so that the shadow sits on the art-pixel grid at every scale.
             renderer.DrawImage(shadow, view.MoverX(mover.X) - shadow.Width / 2 * s, view.MoverY(mover.Y) - shadow.Height / 2 * s, shadow.Width * s, shadow.Height * s);
@@ -481,11 +504,12 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
         DrawCracksOnWalls(view, south, span);
+        DrawOreStars(view, clock); // (WorldRenderer.Ores.cs)
 
         // Pass 4, the light: one picture, made as the screen shows the world, multiplied over all of the above.
+        LayLight(view);
         if (Lit)
         {
-            LayLight(view);
             DrawPoolLight(view);
             DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
@@ -495,30 +519,19 @@ public sealed partial class WorldRenderer : IDisposable
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
         standing.Clear();
         PetalsDrawn = 0;
-        CrownsThinned = 0;
-        // The player's figure, for the crowns that thin while it stands behind them (decision 0082): its feet and its box.
+        Bent = 0;
+        SeenThrough = 0;
+        // The player's feet, for what is seen through while they stand behind it (WorldRenderer.SeeThrough.cs).
         bool figure = false;
         double figureX = 0, figureY = 0;
-        int figureWide = 0, figureHigh = 0;
-        if (CrownsThin)
+        if (SeesThrough)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, FigureArt.FrameWidth, FigureArt.FrameHeight);
+                if (mover.Order == PlayerOrder && mover.Id == 0) (figure, figureX, figureY) = (true, mover.X, mover.Y);
         foreach (Stander stander in standers)
         {
             (StandingTile obj, int number) = (stander.Tile, stander.Number);
             Picture picture = Temple is { Cold: > 0 } && Temple.Turned(obj.X, obj.Y, obj.Kind) > 0.5 ? art.Cold(obj.Kind, number) : stander.Picture;
             PixelCanvas colour = picture.Colour;
-            if (figure && picture.Thins > 0)
-            {
-                // Behind the tree's base line, and the figure's box over the crown's: seen through a crown thinned.
-                double left = obj.X * TS + TS / 2 - picture.OriginX, top = (obj.Y + 1) * TS - picture.OriginY;
-                if (figureY < (obj.Y + 1) * TS && figureX + figureWide / 2.0 > left && figureX - figureWide / 2.0 < left + picture.Width
-                    && figureY > top && figureY - figureHigh < top + picture.Thins)
-                {
-                    colour = art.Thinned(obj.Kind, number);
-                    CrownsThinned++;
-                }
-            }
             if (CrackedAt(obj.X, obj.Y) is > 0 and var hurt) colour = art.Cracked(colour, picture.OriginX, picture.OriginY, hurt, Tiles.Of(obj.Kind));
             var stands = new Standing
             {
@@ -526,7 +539,14 @@ public sealed partial class WorldRenderer : IDisposable
                 Dx = stander.Dx, Dy = stander.Dy, BaseY = (obj.Y + 1) * TS - picture.Back,
                 Light = LightOn(obj.X + picture.LitAcross, obj.Y + picture.LitAt),
                 Dims = picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
+                Ply = picture.Ply, Bend = picture.Ply is { } ply ? BendOf(obj, ply, clock) : 0,
             };
+            if (figure && (obj.Y + 1) * TS > figureY && HidesThem(obj.Kind, picture) && (stands.Clear = ClearFor(obj, picture, figureX, figureY)) > 0) SeenThrough++;
+            if (Lit && Tiles.Of(obj.Kind).Light == null && HasSides(obj.Kind))
+            {
+                stands.Side = SideOn(obj.X + 0.5, obj.Y + 0.8, CaveOn(obj.X + 0.5, obj.Y + 0.8), out float behind);
+                if (stands.Side != 0 || behind < 1) stands.Light = Share(stands.Light, behind);
+            }
             if (Tiles.IsBroad[obj.Kind] && Lit)
             {
                 // A part of a thing over several tiles is lit from its own west side to its east, as the parts beside it are, so that no line of light runs between them.
@@ -536,8 +556,8 @@ public sealed partial class WorldRenderer : IDisposable
             standing.Add(stands);
             // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
             // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
-            // held still (CrownsSway) sheds none.
-            for (int p = 0; CrownsSway && p < ObjectArt.Sheds(obj.Kind); p++)
+            // that stands in no wind (Wind) sheds none.
+            for (int p = 0; Wind > 0 && p < ObjectArt.Sheds(obj.Kind); p++)
             {
                 (double across, double lands, double height, bool shown) = ObjectArt.PetalAt(obj.X, obj.Y, p, clock);
                 if (!shown) continue;
@@ -564,8 +584,9 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Sunk > 0 ? Math.Clamp(mover.OriginY + 1 - mover.Sunk, 1, mover.Picture.Height) : mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen,
+                Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen, InRock = mover.InRock,
             };
+            if (SeesThrough && (part.Clear = mover.Clear) > 0) SeenThrough++;
             if (mover.Broad && Lit)
             {
                 double x0 = (mover.X - mover.OriginX) / TS, y0 = (mover.Y - mover.OriginY) / TS, x1 = x0 + mover.Picture.Width / (double)TS, y1 = y0 + mover.Picture.Height / (double)TS;
@@ -586,13 +607,14 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Cut;
         foreach (Standing item in standing)
         {
+            if (item.Clear > 0) continue;
             renderer.Z = (south - item.BaseY) / span;
-            renderer.Tint = item.Light;
-            renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
-            DrawStanding(item.Picture, item, s);
+            DrawLit(item, s);
         }
-        (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
+        if (Lit) DrawSides(south, span, s);
+        DrawLumpStars(view, clock, south, span);
+        DrawSeenThrough(south, span, s);
 
         // What is seen through what stands before it: once more over all of it, thinly. Where nothing hides it that changes nothing.
         renderer.Depth = DepthMode.Off;
@@ -613,11 +635,12 @@ public sealed partial class WorldRenderer : IDisposable
             {
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
-                renderer.Alpha = 1 - item.Dims;
-                if (item.Sh < item.Picture.Height) DrawStanding(item.Glow, item, s);
+                renderer.Alpha = (1 - item.Dims) * (1 - item.Clear);
+                if (item.Sh < item.Picture.Height || item.Bend != 0 || item.InRock.Cuts) DrawStanding(item.Glow, item, s);
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
+            DrawFurnaceSparks(view, clock, south, span);
 
             // Pass 7, halos: the glow in the air round each light.
             renderer.Depth = DepthMode.Off;
@@ -659,11 +682,32 @@ public sealed partial class WorldRenderer : IDisposable
         LetGo((rx1 - rx0 + 1) * (ry1 - ry0 + 1));
     }
 
-    // A picture of something that stands: all of it, or as many of its rows from its top as are to be seen (what stands in water).
+    // A picture of something that stands: all of it, or as many of its rows from its top as are to be seen (what stands in water); or bent; or without what of it is in the rock.
     void DrawStanding(PixelCanvas picture, in Standing item, int s)
     {
-        if (item.Sh >= item.Picture.Height) renderer.DrawImage(picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+        if (item.Bend != 0) DrawBent(picture, item, s);
+        else if (item.InRock.Cuts)
+        {
+            int from = Math.Clamp(item.InRock.From, 0, picture.Width), to = Math.Clamp(item.InRock.To, from, picture.Width);
+            Piece(0, from, Math.Clamp(item.InRock.FromRow, 0, picture.Height), item);
+            Piece(from, to, picture.Height, item);
+            Piece(to, picture.Width, Math.Clamp(item.InRock.ToRow, 0, picture.Height), item);
+            void Piece(int x0, int x1, int rows, in Standing item)
+            {
+                if (x1 > x0 && rows > 0) renderer.DrawImage(picture, x0, 0, x1 - x0, rows, item.Dx + x0 * s, item.Dy, (x1 - x0) * s, rows * s);
+            }
+        }
+        else if (item.Sh >= item.Picture.Height) renderer.DrawImage(picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
         else renderer.DrawImage(picture, 0, 0, Math.Min(item.Sw, picture.Width), Math.Min(item.Sh, picture.Height), item.Dx, item.Dy, Math.Min(item.Sw, picture.Width) * s, Math.Min(item.Sh, picture.Height) * s);
+    }
+
+    // Its picture in the light it stands in, but for that of a side, which is laid on it afterwards (WorldRenderer.Sides.cs).
+    void DrawLit(in Standing item, int s)
+    {
+        renderer.Tint = item.Side == 0 ? item.Light : Share(item.Light, 1 - Math.Abs(item.Side));
+        renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
+        DrawStanding(item.Picture, item, s);
+        (renderer.Tint, renderer.Corners) = (Rgba.White, null);
     }
 
     // The light on what stands at a place, in tiles. One whose foot lies past all the light worked out, and which reaches into the view all the same, has that of the nearest place there is.
@@ -739,7 +783,7 @@ public sealed partial class WorldRenderer : IDisposable
                     double turned = Temple?.Turned(source.X, source.Y, source.Kind) ?? 0;
                     light.Add(stamp, turned > 0 ? Rgba.Lerp(kind.Colour, ColdArt.Light, (int)(256 * turned)) : kind.Colour, strength);
 
-                    Picture picture = art.Object(source.Kind, ObjectFrame(source, clock, CrownsSway));
+                    Picture picture = art.Object(source.Kind, ObjectFrame(source, clock));
                     if (picture.GlowCentre is { } centre)
                     {
                         // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
@@ -852,26 +896,17 @@ public sealed partial class WorldRenderer : IDisposable
     /// </summary>
     public const int MotesARay = 2, MostMotes = 52;
 
-    /// <summary>How many stirrings a tree's dappled shade has.</summary>
-    public const int ShadeStirs = 3;
-
     /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour (ObjectArt.Halo's for a flame).</summary>
     public const int HaloRadius = ObjectArt.FlameHaloRadius;
     public static readonly Rgba HaloColour = ObjectArt.FlameHaloColour;
 
-    // Keeps the grain: the light picture, four pixels to a tile, is drawn smoothed into a canvas of one dot to
-    // an art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling
-    // and Multiply, so light and shade step in whole art pixels, like everything they fall on.
+    readonly ReliefLight relief = new();
+
+    // The light on the ground and on the walls, multiplied over them. It keeps the grain: the picture of the field's points, four to a tile each way, is drawn smoothed into a canvas of one dot to an art pixel, the size of the view; over it, dot for dot, the light on the walls (ReliefLight.cs). That canvas is then drawn over the world at x S with
+    // point sampling and Overlight (by a flame there is more light than a floor is painted for, LightField.Most: the pictures say half of it), so light and shade step in whole art pixels, like everything they fall on. Where there is no light at all (Lit is off) the ground is as it is painted, and the walls are in plain light: what they are painted with is not what they look like (Relief.Gain).
     void LayLight(in View view)
     {
         int s = view.S;
-        if (!lightPictures.TryGetValue((light.FineWidth, light.FineHeight), out PixelCanvas? lightPicture))
-        {
-            if (lightPictures.Count >= 8) lightPictures.Clear();
-            lightPictures[(light.FineWidth, light.FineHeight)] = lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
-        }
-        light.PaintPicture(lightPicture);
-
         int artLeft = Num.FloorDiv(view.CamX, s), artTop = Num.FloorDiv(view.CamY, s);
         int artWide = (view.Width + s - 1) / s + 1, artHigh = (view.Height + s - 1) / s + 1;
         if (lightCanvas == null || lightCanvas.Width != artWide || lightCanvas.Height != artHigh)
@@ -879,17 +914,30 @@ public sealed partial class WorldRenderer : IDisposable
             lightCanvas?.Dispose();
             lightCanvas = new GpuCanvas(renderer, artWide, artHigh);
         }
+        PixelCanvas walls = relief.Paint(Lit ? light : null, seen, artLeft, artTop, artWide, artHigh);
 
         renderer.PushTarget(lightCanvas);
         lightCanvas.ResetState();
         renderer.Blend = BlendMode.Copy;
-        renderer.Smooth = true;
-        // A pixel of the picture is a quarter of a tile, so its middle falls on the tile's quarter point, and
-        // the blend runs from one quarter point to the next.
-        renderer.DrawImage(lightPicture, light.X0 * TS - artLeft, light.Y0 * TS - artTop, light.Width * TS, light.Height * TS);
+        if (Lit)
+        {
+            if (!lightPictures.TryGetValue((light.FineWidth, light.FineHeight), out PixelCanvas? lightPicture))
+            {
+                if (lightPictures.Count >= 8) lightPictures.Clear();
+                lightPictures[(light.FineWidth, light.FineHeight)] = lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
+            }
+            light.PaintPicture(lightPicture);
+            // A dot of the picture is four pixels of the world, so its middle falls on the point, and the blend runs from one point to the next.
+            renderer.Smooth = true;
+            renderer.DrawImage(lightPicture, light.X0 * TS - artLeft, light.Y0 * TS - artTop, light.Width * TS, light.Height * TS);
+            renderer.Smooth = false;
+        }
+        else renderer.FillRect(0, 0, artWide, artHigh, Rgba.White);
+        renderer.Blend = BlendMode.SourceOver;
+        renderer.DrawImage(walls, 0, 0, artWide, artHigh);
         renderer.PopTarget();
 
-        renderer.Blend = BlendMode.Multiply;
+        renderer.Blend = Lit ? BlendMode.Overlight : BlendMode.Multiply;
         renderer.DrawImage(lightCanvas, artLeft * s - view.CamX, artTop * s - view.CamY, artWide * s, artHigh * s);
         renderer.Blend = BlendMode.SourceOver;
     }
@@ -911,25 +959,19 @@ public sealed partial class WorldRenderer : IDisposable
     }
 
     /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, or one its state chose, found as its chunk was baked; any other's as below.</summary>
-    public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
-        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + ObjectArt.FindFrame(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
+    public static int ObjectFrame(in StandingTile tile, double clock) =>
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + ObjectArt.FindFrame(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
     /// clock and its place, so nothing is stored (engine guide §5.10).
     /// </summary>
-    public static int ObjectFrame(ushort kind, int x, int y, double clock, bool sway = true)
+    public static int ObjectFrame(ushort kind, int x, int y, double clock)
     {
         int frames = ObjectArt.Frames(kind), frame;
         if (frames <= 1) frame = 0;
-        else if (ObjectArt.Sways(kind))
-        {
-            // A crown: left, middle, right, middle, a step every SwayStep seconds, each tree out of step with the next.
-            int step = (int)((Math.Floor(clock / SwayStep) + Hash.Below(x, y, 0xC404, 4)) % 4);
-            frame = sway ? (step == 3 ? 1 : step) : 1;
-        }
         else if (Tiles.IsClam(kind)) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
-        else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        else frame = (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
         return ObjectArt.PictureAt(kind, x, y, frame);
     }
 
@@ -938,24 +980,6 @@ public sealed partial class WorldRenderer : IDisposable
 
     /// <summary>Petals in the air drawn in the last frame: three a blossom tree in view at the most.</summary>
     public int PetalsDrawn { get; private set; }
-
-    /// <summary>Seconds a crown that sways holds each of its frames (decision 0076).</summary>
-    public const double SwayStep = 0.9;
-
-    /// <summary>
-    /// Whether the crowns of trees sway by the clock (decision 0076): the game's setting (Look.CrownsSway), which a
-    /// renderer may be made with otherwise. Held still, a crown shows its middle frame and sheds no petals in the air.
-    /// </summary>
-    public bool CrownsSway { get; init; } = Look.CrownsSway;
-
-    /// <summary>
-    /// Whether a tree's crown thins while the player's figure stands behind it (decision 0082): the game's setting
-    /// (Look.CrownsThin), which a test may turn off. Only the player: a critter behind a crown is hidden still.
-    /// </summary>
-    public bool CrownsThin { get; init; } = Look.CrownsThin;
-
-    /// <summary>How many crowns the last frame drew thinned.</summary>
-    public int CrownsThinned { get; private set; }
 
     /// <summary>The order of the player's figure among what moves (Mover.Order).</summary>
     public const int PlayerOrder = 4;

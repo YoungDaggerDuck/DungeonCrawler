@@ -3,6 +3,14 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 30: walls with depth (2026-12-28, pinned)
+
+Every rock built one way (decision 0188): fronts eighteen rows high, six rows of top over each, the top always the lighter, black within by steps, and shapes of its own to each rock: upright stones, earth, dripstone, ledges with moss or ash on them, the coast's cream edges, turf. Chosen by the owner over an evening of
+pictures (`docs/work/m26-metal/progress.md` has all of his words), and lit since by a light that knows where it comes from (decision 0190), which no picture of a wall shows: `build/shots/walls/` has each by torchlight.
+
+The `terrain` group falls from 0.99 to 0.96. The references' walls were what the old flat ones had been matched to. Where the new ones differ on purpose it is shown and not scored: how busy a front is (he chose the calmer), how straight the edge of a top runs, how much of a block is top (he wanted fronts taller), and the dark seam in a small top. A front may
+repeat a little more from tile to tile than a floor, for its blocks are about a tile broad.
+
 ## Round 29: the caves' plain grounds (2026-12-27, pinned)
 
 Earth, stone, rimstone, loam and ash drawn anew as the owner chose them of three rounds of mock-ups (decision 0174, `tools/mockups/grounds.py`, `docs/shots/m24/grounds-now-and-new.png`): each with a character of its own and one thing it says, in half steps

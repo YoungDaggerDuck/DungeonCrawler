@@ -39,7 +39,6 @@ public static partial class Structures
                 new() { Letter = 'M', On = 'a', Least = 3, Most = 3, GroupLeast = 5, GroupMost = 7, Spread = 2, GroupsApart = 7, Near = "TQ", Within = 8, Off = "TQE", Clear = 2 },
                 new() { Letter = 'M', On = 'a', Least = 4, Most = 5, GroupLeast = 4, GroupMost = 6, Spread = 2, GroupsApart = 6, Off = "TQE", Clear = 2 },
                 new() { Letter = 'F', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 3, Spread = 1, GroupsApart = 5, Off = "TQE", Clear = 1 },
-                new() { Letter = 'c', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 2, Spread = 2, Apart = 2, GroupsApart = 5, From = 1, To = 4, Off = "TQE", Clear = 2 },
             ],
         },
     };

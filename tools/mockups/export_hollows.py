@@ -97,7 +97,7 @@ def fallen(k):
 
 
 def slate():
-    slabs = ((0, 9, 3.6, 15, 0.30, 0.45), (2, 11, 3.6, 11, 0.30, 0.30), (3, 8, 4.0, 17, 0.25, 0.60), (5, 7, 3.4, 9, 0.35, 0.50), (7, 10, 3.6, 13, 0.30, 0.40), (8, 9, 3.6, 14, 0.30, 0.50))
+    slabs = ((32, 3, 6.8, 3.5, 0), (41, 2, 7.2, 3.8, 0), (33, 3, 7.2, 3.7, 0.2), (34, 2, 6.6, 3.6, 0), (42, 3, 7.0, 3.6, 0), (45, 4, 7.2, 3.6, -0.2))
     floor = [shell(7.8, "bronze", k, 0.14) for k in (102, 106, 114, 118)] + [shell(7.2, "bronze", k, 0.24) for k in (107, 112)] + [shell(7.6, "chalk", k, 0.16) for k in (106, 111, 120)]
     opal = [shell(7.6, "bronze", k, 0.12, 1.0) for k in (102, 106, 117)] + [shell(7.2, "chalk", k, 0.14, 1.3) for k in (100, 107, 110)]
     great = [shell(16.5, "bronze", s, c, 0.72, False, turns=2.7, grow=2.1, ribs=26) for (s, c) in ((5, 0.24), (11, 0.16))]
@@ -108,7 +108,7 @@ def slate():
     own = lambda L: [(a, g) if g is not None else a for (a, g, _) in L]; edge = lambda L: [e for (_, _, e) in L]
     q = dict(Shells=(own(floor), "Shells in the floor: bronze and chalk."), ShellsIn=(edge(floor), "What the stone's edge does round each."), Opals=(own(opal), "Those that turned to opal."), OpalsIn=(edge(opal), ""), Great=(own(great), "The great ones, over two tiles by two."), GreatIn=(edge(great), ""),
              InWall=(own(wall), "Shells in the front of a wall."), InWallIn=(edge(wall), ""), OpalWall=(own(wopal), "And opal ones."), OpalWallIn=(edge(wopal), ""), Prints=([pressed(n, f) for (n, f) in (("fern", 0), ("fish", 0), ("three", 0), ("coil", 0), ("leaf", 0), ("fern2", 1), ("fish", 1), ("leaf", 1))], "Prints of what lived there."),
-             Slabs=([pair(C.slab(*s)) for s in slabs], "Leaves of slate that lean."), Curlfern=([pair(C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6))) for i in range(6)], "The fern that is rolled up like the shells."), CurlStub=([pair(C.curlfern(i, 0.34, 2)) for i in (1, 4)], "What is left of it."),
+             Slabs=([pair(C.slates(*s)) for s in slabs], "Leaves of slate that lie on one another."), Curlfern=([pair(C.curlfern(i, 0.85 + 0.3 * h(i, 1, 933), 3 + (h(i, 2, 933) > 0.6))) for i in range(6)], "The fern that is rolled up like the shells."), CurlStub=([pair(C.curlfern(i, 0.34, 2)) for i in (1, 4)], "What is left of it."),
              Trees=([pair(t) for t in trees], "Trees of stone, with leaves of opal."), Fallen=([fallen(k) for k in range(3)], "What came down from them."), Trunks=([pair(t) for t in trunks], "Those that broke off."), Stumps=([pair(t) for t in stumps], "What is left of one that was felled."), Lengths=([pair(t) for t in drums], "And those that lie, in lengths."),
              Snail=([pair(C.lampsnail(k)) for k in (0, 1)] + [tiny(SNAIL_FRONT, snail_tones(), "oefg", 5, 10), tiny(SNAIL_BACK, snail_tones(), "oefg", 5, 10)], "The lamp snail: two steps, looking east; toward us; and away."))
     return "SlateDrawings", q

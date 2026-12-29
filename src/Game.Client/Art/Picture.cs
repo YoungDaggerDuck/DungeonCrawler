@@ -18,18 +18,6 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     public int ShadowHeight { get; init; }
 
     /// <summary>
-    /// For a tree whose crown thins when the player stands behind it (decision 0082): how many rows of the picture, from
-    /// its top, are crown. 0 for a thing that never thins.
-    /// </summary>
-    public int Thins { get; init; }
-
-    /// <summary>
-    /// True for a tree, whose shadow is the dappled shade of its crown (decision 0085): lumpy at its edge, with flecks of
-    /// sun in it that stir as the crown sways, lying to the lower right of its foot.
-    /// </summary>
-    public bool Dappled { get; init; }
-
-    /// <summary>
     /// What lies on the ground under it (decision 0091): earth broken open round its foot, a pebble, a chip. The same size
     /// and corner as its picture, drawn with the ground under everything that stands, before any shadow.
     /// </summary>
@@ -46,6 +34,9 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
 
     /// <summary>How far north of its tile's south edge a thing's base line is, in art pixels: a door swung back against a wall.</summary>
     public int Back { get; init; }
+
+    /// <summary>How it bends in the wind and as somebody walks through it, or null for what stands still (decision 0192).</summary>
+    public Pliant? Ply { get; init; }
 
     /// <summary>
     /// Where down its tile it takes its light from: its middle, or over 1 for a thing that is seen as a wall's face is and is lit,

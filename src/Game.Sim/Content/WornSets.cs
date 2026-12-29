@@ -7,6 +7,9 @@ public static class WornSets
     public static readonly WornSet[] All =
     [
         new("blossom", "The Blossom set", "Every ten seconds a heart comes back, and petals follow your steps", 3, 10, 10, true),
+        // Plain metal (decision 0196): a little more armour, and nothing else. What is special is kept for armour that is found or won.
+        new("copper", "Copper from head to foot", "2 more armour", 3) { Armour = 2 },
+        new("bronze", "Bronze from head to foot", "3 more armour", 3) { Armour = 3 },
     ];
 
     /// <summary>The set of this name, or nothing if there is none.</summary>

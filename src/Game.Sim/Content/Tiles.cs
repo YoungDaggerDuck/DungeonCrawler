@@ -156,13 +156,16 @@ public static partial class Tiles
     /// </summary>
     public const int TreeHealth = 650, TreeThreshold = 10;
 
+    /// <summary>Whether a kind is a tree, of any sort: what an axe is for (decision 0196).</summary>
+    public static bool IsTree(TileKind kind) => kind.Family == "bough" && kind.Health == TreeHealth;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },
         new() { Id = EarthGround, Name = "earth-ground", Title = "Earth", Layer = TileLayer.Ground, Family = "earth", Rank = 1 },
         new() { Id = StoneGround, Name = "stone-ground", Title = "Stone", Layer = TileLayer.Ground, Family = "stone", Rank = 2 },
         new() { Id = EarthWall, Name = "earth-wall", Title = "Earth wall", Layer = TileLayer.Wall, Family = "earth", Under = "earth-ground", Blocks = true, Health = 150, Threshold = 1, Drops = "earth" },
-        new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Under = "stone-ground", Blocks = true, Health = 445, Threshold = 81, Drops = "stone", Also = "copper-ore", AlsoOneIn = 8 },
+        new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Under = "stone-ground", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
         new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06), Fire = true },
         // Fences join each other and walls (decision 0110). This is the ranch's, of boards with crosses.
         new() { Id = Fence, Name = "fence", Title = "Ranch fence", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Joins = true, Health = 40, Drops = "fence" },
@@ -177,14 +180,14 @@ public static partial class Tiles
         new() { Id = Workbench, Name = "workbench", Title = "Workbench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 60, Drops = "workbench" },
         new() { Id = RimstoneGround, Name = "rimstone-ground", Title = "Rimstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
         // Harder than a stone pick can strike: a copper one breaks it (decision 0180). It is the band round home, and the outermost layer of every mass of rock.
-        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true, Health = RimstoneHealth, Threshold = RimstoneThreshold, Drops = "rimstone", Also = "tin-ore", AlsoOneIn = 8 },
+        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true, Health = RimstoneHealth, Threshold = RimstoneThreshold, Drops = "rimstone" },
         new() { Id = Loam, Name = "loam", Title = "Loam", Layer = TileLayer.Ground, Family = "earth", Rank = 4 },
         new() { Id = Ash, Name = "ash", Title = "Ash", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
         // A soft rock furred with moss: a stone pick breaks it in a few strikes.
-        new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone", Also = "copper-ore", AlsoOneIn = 10 },
+        new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
         // Hard dark rock: a stone pick breaks it, slowly (twenty strikes, where stone takes eight); a wooden pick
         // rings off it.
-        new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone", Also = "copper-ore", AlsoOneIn = 10 },
+        new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
         // The heart of a great mass of rock: an iron pick breaks it (decision 0180). (Tiles.Layers.cs has the ground under it, and the rest of the rock that lies in layers.)
         new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "deeprock-ground", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Drops = "deeprock" },
         // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for one or
@@ -221,18 +224,18 @@ public static partial class Tiles
         // the gatherer's feet. A tree gathered is bare, stops feet all the same, and blooms again in some minutes
         // (Growths.cs, decision 0076). A bare tree is felled as any tree is (decision 0086).
         new() { Id = BlossomTree, Name = "blossom-tree", Title = "Blossom tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 60, Drops = "blossom", DropsUpTo = 3, Leaves = "bare-tree" },
-        new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "cherry-wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "cherry-wood", DropCount = 5, DropsUpTo = 7 },
         // Tall reeds on a bank, which a figure walks through; and the pale lily on still water, a pond's own light.
         // Neither can be taken (health 0): a stray swing never puts out a pond's light.
         new() { Id = Reeds, Name = "reeds", Title = "Reeds", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-reeds" },
         new() { Id = PaleLily, Name = "pale-lily", Title = "Pale lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Light = new LightKind(4, new Rgba(150, 215, 200)) },
         // The skywell's tree, the owner's palms. Felled as a tree is, for palm wood (decision 0109).
-        new() { Id = Greatfern, Name = "greatfern", Title = "Palm", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "palm-wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = Greatfern, Name = "greatfern", Title = "Palm", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "palm-wood", DropCount = 5, DropsUpTo = 7 },
         // What stands in a meadow (review 1 of milestone 16; milestone 17): a tree in leaf, a low bush (shots fly over
         // it), a boulder, and clumps of tall grass a figure walks through. What grows is in the grass and can be taken
-        // away (decision 0086): a tree is felled with a pick, slowly, gives wood and leaves its stump. (The bush, the
+        // away (decision 0086): a tree is felled with a pick, slowly, gives wood and is gone, stump and all (the owner, 29 December 2026; decision 0194). (The bush, the
         // boulder and tall grass get theirs when they are repainted, step 8.)
-        new() { Id = LeafTree, Name = "leaf-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = LeafTree, Name = "leaf-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
         // A bush is cut with a pick for a stick of wood and leaves a cut bush, which stops feet as it did and is a bush
         // again in some minutes (Growths.cs); the cut bush struck again is gone. A boulder is broken with a stone pick
         // for its stone, for good; it stops feet and a shot flies over it. Tall grass is pulled by hand and leaves its
@@ -245,10 +248,10 @@ public static partial class Tiles
         // The meadow's other trees (decision 0078; the owner's pictures): a birch on a white trunk, alone or in twos and
         // threes; a stand of birches turned gold, a kind of its own so that a stand agrees; a spruce, dark, in tiers; and
         // the young of the broad tree and of the spruce, which stand beside the old. Each is felled as a tree is; a
-        // young one is slighter, gives less and leaves no stump.
-        new() { Id = Birch, Name = "birch", Title = "Birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5, Leaves = "tree-stump" },
-        new() { Id = GoldenBirch, Name = "golden-birch", Title = "Golden birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5, Leaves = "tree-stump" },
-        new() { Id = Spruce, Name = "spruce", Title = "Spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        // young one is slighter, gives less.
+        new() { Id = Birch, Name = "birch", Title = "Birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
+        new() { Id = GoldenBirch, Name = "golden-birch", Title = "Golden birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
+        new() { Id = Spruce, Name = "spruce", Title = "Spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 5, DropsUpTo = 7 },
         new() { Id = YoungTree, Name = "young-tree", Title = "Young tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropsUpTo = 2 },
         new() { Id = YoungSpruce, Name = "young-spruce", Title = "Young spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 200, Threshold = TreeThreshold, Drops = "pine-wood", DropsUpTo = 2 },
         // What a felled tree leaves: it stops feet, a shot flies over it, and a pick takes it for its wood, for good.
@@ -346,6 +349,7 @@ public static partial class Tiles
         .. LagoonKinds(),
         .. SilverKinds(),
         .. LayerKinds(), .. HollowKinds(),
+        .. OreKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
@@ -365,6 +369,10 @@ public static partial class Tiles
 
     /// <summary>By id: true for what burns with fire, which moss draws back from (TileKind.Fire, decision 0121).</summary>
     public static readonly bool[] IsFire = [.. All.Select(k => k.Fire)];
+
+    /// <summary>By id: what a station is while something is made at it, and what one at work is at rest; None for all else (TileKind.Works).</summary>
+    public static readonly IReadOnlyList<ushort> AtWorkOf = [.. All.Select(k => k.Works.Length > 0 ? byName[k.Works].Id : None)];
+    public static readonly IReadOnlyList<ushort> AtRestOf = [.. All.Select(k => All.FirstOrDefault(r => r.Works == k.Name)?.Id ?? None)];
 
     /// <summary>By id: true for a chest, which holds things (TileKind.Stores).</summary>
     public static readonly bool[] IsChest = [.. All.Select(k => k.Stores)];

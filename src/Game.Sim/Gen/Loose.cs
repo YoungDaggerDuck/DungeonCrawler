@@ -52,7 +52,7 @@ public static class Loose
             if (rule.East != Tiles.None || (rule.Ground != Tiles.None && cell.Ground != rule.Ground)) continue;
             bool where = rule.Where switch
             {
-                LooseWhere.Beside => west.Wall == rule.Beside || east.Wall == rule.Beside || north == rule.Beside || south == rule.Beside,
+                LooseWhere.Beside => Tiles.RockOf(west.Wall) == rule.Beside || Tiles.RockOf(east.Wall) == rule.Beside || Tiles.RockOf(north) == rule.Beside || Tiles.RockOf(south) == rule.Beside, // (rock with ore in it is that rock)
                 LooseWhere.AwayFromWalls => west.Wall == Tiles.None && east.Wall == Tiles.None && north == Tiles.None && south == Tiles.None,
                 _ => true,
             };

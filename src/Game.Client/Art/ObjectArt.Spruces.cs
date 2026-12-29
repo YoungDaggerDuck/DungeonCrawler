@@ -5,7 +5,7 @@
 //
 // A spruce's designs come from a design number: how many tiers, how broad at the foot, how tall, which way it leans.
 // The young spruce has three, one of them squat and round as the short conifers of the study of light and foliage are.
-// A spruce sways as every tree does: its upper tiers a pixel left, in the middle, a pixel right. Never mirrored.
+// The wind bends it as it does every tree (ObjectArt.Pliant.cs). Never mirrored.
 
 using Engine;
 using Engine.Graphics;
@@ -23,10 +23,10 @@ public static partial class ObjectArt
     /// <summary>
     /// Paints a spruce's tiers into a picture, from its tip down to the row its lowest boughs hang to: so many tiers, the
     /// lowest so wide at its hem (half of it), `round` for tiers that are rounded lumps and not skirts, in a ramp of six
-    /// (Needle, or a lighter one for the young). The upper tiers are moved `sway` across. Gives back each pixel's tier,
+    /// (Needle, or a lighter one for the young). Gives back each pixel's tier,
     /// −1 where there is none, for tests.
     /// </summary>
-    public static int[] PaintSpruce(PixelCanvas into, int cx, int tip, int hem, int tiers, int half, int sway, bool round, int salt, Rgba[]? ramp = null)
+    public static int[] PaintSpruce(PixelCanvas into, int cx, int tip, int hem, int tiers, int half, bool round, int salt, Rgba[]? ramp = null)
     {
         Rgba[] n = ramp ?? Palette.Needle;
         int width = into.Width, height = into.Height, total = hem - tip;
@@ -39,7 +39,7 @@ public static partial class ObjectArt
             // The outline is rounded, not a straight cone: the tiers broaden fast below the tip and slowly near the foot.
             double f = (k + 1) / (double)tiers, wide = 2.5 + (half - 2.5) * (0.3 * f + 0.7 * Math.Sqrt(f));
             // No tier sits square on the one under it: each is a pixel off to one side or the other, by the design.
-            int mid = cx + (k < tiers / 2 ? sway : 0) + Hash.Below(k, 7, salt + 2, 3) - 1;
+            int mid = cx + Hash.Below(k, 7, salt + 2, 3) - 1;
             for (int y = top; y <= bottom + 4; y++)
             {
                 double down = Math.Min(1.0, (y - top) / (double)high);
@@ -94,10 +94,10 @@ public static partial class ObjectArt
     }
 
     /// <summary>
-    /// A spruce (decision 0078), one of SpruceDesigns, in one of SwayFrames: two tall, five tiers and nearly the
+    /// A spruce (decision 0078), one of SpruceDesigns: two tall, five tiers and nearly the
     /// picture's height, and two of middle size. It stands and stops feet.
     /// </summary>
-    public static Picture Spruce(int design, int frame)
+    public static Picture Spruce(int design)
     {
         design %= SpruceDesigns;
         var colour = new PixelCanvas(SpruceWidth, SpruceHeight);
@@ -106,15 +106,15 @@ public static partial class ObjectArt
         int tiers = tall ? 8 + design : 6, half = tall ? 20 + design : 14 + (design - 2) * 2, tip = tall ? 3 + design * 5 : 32 - (design - 2) * 4;
         PaintTrunk(colour, foot, bottom, bottom - 9, 0, 5, 9, Palette.Bark, salt, flared: 4, root: 3);
         PaintFootGrass(colour, foot - 7, foot + 7, bottom, salt + 7);
-        PaintSpruce(colour, foot, tip, bottom - 7, tiers, half, frame - 1, false, salt);
-        return new Picture(colour, foot, SpruceHeight + 2) { ShadowWidth = tall ? 36 : 26, ShadowHeight = tall ? 13 : 10, ShadowTone = Shade, Dappled = true, Thins = bottom - 4 };
+        PaintSpruce(colour, foot, tip, bottom - 7, tiers, half, false, salt);
+        return new Picture(colour, foot, SpruceHeight + 2) { ShadowWidth = tall ? 36 : 26, ShadowHeight = tall ? 13 : 10, ShadowTone = Shade };
     }
 
     /// <summary>
-    /// A young spruce, one of YoungSpruceDesigns, in one of SwayFrames: three or four tiers; the third design squat and
+    /// A young spruce, one of YoungSpruceDesigns: three or four tiers; the third design squat and
     /// round. It stands and stops feet.
     /// </summary>
-    public static Picture YoungSpruce(int design, int frame)
+    public static Picture YoungSpruce(int design)
     {
         design %= YoungSpruceDesigns;
         var colour = new PixelCanvas(YoungSpruceWidth, YoungSpruceHeight);
@@ -124,7 +124,7 @@ public static partial class ObjectArt
         PaintFootGrass(colour, foot - 5, foot + 5, bottom, salt + 7);
         // The young are a step lighter than the old: a brighter, bushier green, as the owner's are.
         Rgba[] young = [.. Palette.Needle[1..], Palette.Canopy[5]];
-        PaintSpruce(colour, foot, squat ? 15 : 4 + design * 4, bottom - 4, squat ? 3 : 5 - design, squat ? 13 : 11 + design, frame - 1, squat, salt, young);
-        return new Picture(colour, foot, YoungSpruceHeight + 2) { ShadowWidth = 20, ShadowHeight = 8, ShadowTone = Shade, Dappled = true };
+        PaintSpruce(colour, foot, squat ? 15 : 4 + design * 4, bottom - 4, squat ? 3 : 5 - design, squat ? 13 : 11 + design, squat, salt, young);
+        return new Picture(colour, foot, YoungSpruceHeight + 2) { ShadowWidth = 20, ShadowHeight = 8, ShadowTone = Shade };
     }
 }

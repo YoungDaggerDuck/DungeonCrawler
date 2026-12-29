@@ -53,6 +53,9 @@ public static class Growths
         new() { Tile = "cut-curlfern", Becomes = "curlfern", After = 6 * 60, Within = 10 * 60 },
         new() { Tile = "pearl-nest", Becomes = "cave-pearls", After = 30 * 60, Within = 50 * 60 },
         .. Hues.Names.Select(hue => new GrowthRule { Tile = "crystal-seed-" + hue, Becomes = "crystal-small-" + hue, After = 10 * 60, Within = 18 * 60, On = Tiles.RockGrounds }),
+        // A furnace burns out, and what lay on the anvil is taken away, some seconds after the last thing was made there (decision 0189).
+        new() { Tile = "furnace-lit", Becomes = "furnace", After = 6, Within = 6 },
+        new() { Tile = "anvil-lit", Becomes = "anvil", After = 2.4, Within = 2.4 },
         // A clam makes another pearl (decision 0168), the violet one taking its time.
         new() { Tile = "coral-clam-bare", Becomes = "coral-clam", After = 14 * 60, Within = 24 * 60 },
         new() { Tile = "violet-clam-bare", Becomes = "violet-clam", After = 40 * 60, Within = 60 * 60 },

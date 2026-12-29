@@ -582,12 +582,11 @@ public static class ArtLabTests
         // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds. It goes by the place's own outline: 0.18 at the meadow nearest the middle of seed 1 until generation 203,
         // 0.14 at the one that is nearest since.)
         Check.That(rockLight[1] > 0.10 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
-        WallLook turf = TerrainLooks.Wall(Tiles.TurfrockWall);
-        GroundLook grass = TerrainLooks.Ground(Tiles.SkyGrass);
-        foreach (Rgba tone in new[] { turf.Mid, turf.Light, turf.Glint })
-        {
-            Check.That(tone.G > tone.R && tone.G > tone.B, $"The turf's top is of the leaf's greens ({tone}).");
-            Check.That(grass.Tones.All(t => Math.Abs(t.R - tone.R) + Math.Abs(t.G - tone.G) + Math.Abs(t.B - tone.B) > 60), $"The turf's top stands off the sky grass beside it ({tone}).");
-        }
+        // (The turf lies on the rock as a cover of its own, decision 0188: deeper and bluer than the grass of the floor, so that one sees which is above.)
+        Rgba[] turf = TerrainLooks.Wall(Tiles.TurfrockWall).Cover!.Tones;
+        (float red, float green, float blue) = TerrainLooks.BodyOf(Tiles.SkyGrass);
+        foreach (Rgba tone in turf) Check.That(tone.G > tone.R && tone.G > tone.B, $"The turf's top is of the leaf's greens ({tone}).");
+        foreach (Rgba tone in turf[1..3])
+            Check.That(Math.Abs(255 * red - tone.R) + Math.Abs(255 * green - tone.G) + Math.Abs(255 * blue - tone.B) > 60, $"What most of the turf's top is stands off the sky grass beside it ({tone}).");
     }
 }

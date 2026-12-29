@@ -288,7 +288,7 @@ public sealed partial class Player : Being
         Glow = Math.Min(GlowStore.Most, Glow + GlowStore.RefillPerSecond * (1 + sooner) * dt);
         StepHits(dt);
         // A set worn whole gives health back, a little at a time; what is not needed is not saved up.
-        if (Bag.WornSet is { } set && Alive && Health < MaxHealth)
+        if (Bag.WornSet is { Mends: > 0 } set && Alive && Health < MaxHealth)
         {
             mending += dt;
             if (mending >= set.MendsEvery - dt / 2)
@@ -371,6 +371,8 @@ public sealed partial class Player : Being
         // never 22 by the last bit of a sum.
         Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
         SinceUse += dt;
+        // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
+        if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
         if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens)
         {
             bool had = !Held.IsEmpty;
@@ -387,6 +389,12 @@ public sealed partial class Player : Being
         }
     }
 
+    /// <summary>For how long after it is begun something is being done, at the least, in seconds.</summary>
+    const double AtItFor = 0.3;
+
+    // Whether they are at something: until the next of it could follow, or a moment longer.
+    bool Busy => Wait > 0 || SinceUse < AtItFor;
+
     /// <summary>True while they stand in water to the shins, with no boards under them: the sea's shallows, or a Starwell's.</summary>
     public bool InWater
     {
@@ -402,7 +410,8 @@ public sealed partial class Player : Being
     void Walks(in PlayerInput input, double mx, double my, double length, double faster, double dt)
     {
         Walking = length > 0.1;
-        if (Walking) Heading = Towards(mx, my, Heading);
+        // What they are at they face until it is done, whichever way they walk meanwhile (decision 0198): one can back off and shoot.
+        if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
         double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0));
@@ -557,7 +566,9 @@ public sealed partial class Player : Being
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
         if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
-        swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
+        // An axe is a tool to a tree and to nothing else (decision 0196).
+        int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
+        swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         Used(held.Swing / (1 + Bag.Shore.Swings), dirX, dirY);
     }
@@ -582,6 +593,9 @@ public sealed partial class Player : Being
         Used(GrillTime, dirX, dirY);
         Grilled = done.Id;
     }
+
+    /// <summary>The seconds from their last use to when they can use what they hold again: the client's strokes keep to it. It decides nothing.</summary>
+    public double UseLasts { get; private set; } = 0.35;
 
     /// <summary>What they hold over a fire, or did last, if they have done nothing else since: the client shows it there for as long as it takes. It decides nothing.</summary>
     public ushort Grilled { get; private set; }
@@ -631,7 +645,7 @@ public sealed partial class Player : Being
 
     void Used(double wait, double towardsX, double towardsY)
     {
-        Wait = wait;
+        (Wait, UseLasts) = (wait, wait);
         SinceUse = 0;
         Grilled = Items.None;
         if (towardsX != 0 || towardsY != 0) Heading = Towards(towardsX, towardsY, Heading);

@@ -99,6 +99,7 @@ public sealed partial class Renderer2D : IPainter, IDisposable
             Factors(Factor.One, Factor.Zero, Factor.One, Factor.Zero),                                                   // Copy
             Factors(Factor.Zero, Factor.InverseSourceAlpha, Factor.Zero, Factor.InverseSourceAlpha),                     // DestinationOut
             Factors(Factor.DestinationColor, Factor.Zero, Factor.Zero, Factor.One),                                      // Multiply
+            Factors(Factor.DestinationColor, Factor.SourceColor, Factor.Zero, Factor.One),                               // Overlight
         ];
 
         static BlendState Factors(Factor colourSource, Factor colourDestination, Factor alphaSource, Factor alphaDestination) => new()

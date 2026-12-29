@@ -76,8 +76,6 @@ public static partial class Structures
                     new() { Letter = 'B', On = 'a', Least = 1, Most = 1, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, From = 1, To = 5, Off = "uw", Clear = 2, Side = -1 },
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 0, Most = 1, From = 2, Off = "uBNnYyw", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 1, Most = 1, Off = "uBNnYy54w", Clear = 2 },
-                    new() { Letter = 'c', On = 'a', Least = 3, Most = 4, Apart = 2, From = 1, To = 2, Off = "uBNnYy", Clear = 2 },
-                    new() { Letter = 'X', On = 'm', Least = 2, Most = 2, Apart = 3 },
                     new() { Letter = 'F', On = 'a', OneIn = 6, Most = 5, Apart = 2, Near = "uBNnYy54", Within = 2 },
                     new() { Letter = 'E', On = 'm', OneIn = 14, Apart = 2 },
                     new() { Letter = 'M', On = 'a', OneIn = 9, Most = 4, Near = "uBN54", Within = 2 },
@@ -250,7 +248,6 @@ public static partial class Structures
                     // What grows low is back, drawn again (decision 0127, the owner, 23 December: "lively, interesting, and less bare! Not
                     // overcrowded"): in groups of two kinds or three, with open grass between. Bushes by ones and twos towards the rim,
                     // ferns in the shade of trees and logs, tall grass out in the open, reeds at the pond.
-                    new() { Letter = 'c', On = 'a', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 2, Spread = 3, Apart = 2, GroupsApart = 6, From = 1, To = 3, Off = "uB54Tw", Clear = 2 },
                     new() { Letter = 'F', On = 'a', OneIn = 5, Most = 10, Apart = 2, Near = "uB54T", Within = 2, Off = "w", Clear = 1 },
                     new() { Letter = 'i', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "uBw", Clear = 1 },
                     new() { Letter = 'M', On = 'a', OneIn = 8, Most = 3, Near = "54T", Within = 1 },
@@ -296,7 +293,6 @@ public static partial class Structures
                     new() { Letter = 'q', On = 'a', Least = 5, Most = 7, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
                     new() { Letter = 'x', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "q", Clear = 2 },
                     new() { Letter = 'F', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 6 },
-                    new() { Letter = 'c', On = 'a', Least = 2, Most = 3, Apart = 6 },
                 ],
             },
         },

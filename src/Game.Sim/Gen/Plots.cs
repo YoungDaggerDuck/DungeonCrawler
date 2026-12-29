@@ -51,10 +51,18 @@ public sealed class Plots
     public static (int Px0, int Py0, int Px1, int Py1) Touching(int x0, int y0, int x1, int y1) =>
         (Of(x0 - Reach), Of(y0 - Reach), Of(x1 + Reach), Of(y1 + Reach));
 
-    /// <summary>The plots a chunk's making may ask, its apron included.</summary>
+    /// <summary>
+    /// The plots a chunk's making may ask, its apron included. The lumps on its floor are looked for by whole squares of their own (Lumps.cs), which read a little past their edges, so it is the plots
+    /// all those squares may ask: at most two across and two down still, since two squares and what they read are no broader than a plot.
+    /// </summary>
     public static (int Px0, int Py0, int Px1, int Py1) For(int cx, int cy)
     {
-        int x0 = cx * Chunk.Size - ChunkGen.Apron, y0 = cy * Chunk.Size - ChunkGen.Apron;
-        return Touching(x0, y0, x0 + Chunk.Size - 1 + 2 * ChunkGen.Apron, y0 + Chunk.Size - 1 + 2 * ChunkGen.Apron);
+        static (int, int) Read(int from)
+        {
+            int first = from * Chunk.Size - ChunkGen.Apron, last = first + Chunk.Size - 1 + 2 * ChunkGen.Apron;
+            return (Num.FloorDiv(first, Lumps.Across) * Lumps.Across - Lumps.Past, (Num.FloorDiv(last, Lumps.Across) + 1) * Lumps.Across - 1 + Lumps.Past);
+        }
+        ((int x0, int x1), (int y0, int y1)) = (Read(cx), Read(cy));
+        return Touching(x0, y0, x1, y1);
     }
 }

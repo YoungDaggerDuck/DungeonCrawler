@@ -181,28 +181,26 @@ Shown by: `src/Game.Client/Art/Terrain/PlainLook.cs`, `TerrainPainter.Plain.cs`,
 
 ### A wall is a block
 
-The ground's picture (`PaintGround`) is floor alone, with the walls' shadows on it, and runs on under the
-walls. A wall's picture (`PaintWalls`) is a tile wide and `Look.BlockHigh` high: its top, drawn `Look.TopRise`
-up the screen from where the wall stands, and under that its face if open ground is south of it
-(`TerrainPainter.IsFaced`). A top is dark with a lit rim where it meets open ground. Whatever must know where
-a wall is drawn asks `Look` for the rise and `View.TileAt` for the tile under a pointer; nothing works either
-out again.
+The ground's picture (`PaintGround`) is floor alone, with less light on it before the rock's fronts, and runs on under the
+walls. A wall's picture (`PaintWalls`) is a tile wide and `BlockHeight` high: six rows of its top (`TerrainPainter.BandHigh`)
+over a front of eighteen (`FrontHigh`), if open ground is south of it (`TerrainPainter.IsFaced`), and up to `Look.FootOver`
+rows of what lies at its foot. Every rock has the same. A top is drawn `Look.TopRise` up the screen from its tile.
+Whatever must know where a wall is drawn asks `Look` for the rise and `View.TileAt` for the tile under a pointer;
+nothing works either out again.
 Shown by: `src/Game.Client/Art/Look.cs`, `Art/Terrain/TerrainPainter.Walls.cs`, `Rendering/View.cs`,
-`docs/art/walls.md`, decision 0021.
+`tests/Game/ApprovedWallTests.cs`, decisions 0021 and 0188.
 
-### Rock has one shape, and is made of stones
+### Rock is carved first, then painted, and lit last
 
-Every edge of rock is made from three things in `TerrainPainter.Shape.cs`: `Depth` (how far inside the mass a
-pixel is, with outer corners rounded), `Wobble.Sway` (how far the outline stands back, in long curves) and the
-row of stones along the edge (`StoneOfRow`), at whose ends the outline draws in. A top, a face and the ground
-under a wall all ask them at the same places, so their edges agree. Nothing is roughened pixel by pixel, and
-`Tidy` takes away a pixel left standing alone. Every kind of wall is laid on the same lumps and stones, and a
-stone is of the kind of wall its middle is in: a `WallLook` is tones only. A wall is darker than the ground of
-its own rock, in every tone. What of a top is seen is one rule: half a tile in from the edge the tops show,
-open ground or the top line of a face (`Far`, `Seen`), measured within two tiles; beyond it the black fades in
-through `Palette.Gloom` (`Darkening`).
-Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Shape.cs`, `.Tops.cs`, `.Faces.cs`,
-`tests/Game/TerrainTests.cs`, `tests/Game/WallCasesTests.cs`, decisions 0022 and 0023.
+For a front it is worked out how far out the rock stands at each pixel and which way it faces (`TerrainPainter.Carving.cs`),
+by one of a few hands: a mass that has broken (`.Mass.cs`), stones among each other (`.Cobbles.cs`), rock that drips
+(`.Drips.cs`), a stack of plates (`.Slate.cs`), columns (`.Columns.cs`), one sheet of rock (`.Rock.cs`). A `WallLook` says
+which and in what tones. The painter then writes two pictures: the colour of the stuff alone, and beside it the `Relief`, a
+word a pixel: which way it faces, how much light comes to it. A top is painted in the language of its front, is the lighter
+of the two, and goes down in five steps to black (`.Tops.cs`). Where rock stands in the ground is `.Foot.cs`. What lies on it
+(moss, ash, turf) is a cover over both (`.Cover.cs`), and ore lies in hollows of it (`.Ore.cs`).
+A new rock is a look with one of these hands, tones of its own, darker than its own ground, and a line in `ApprovedWallTests`.
+Shown by: `tests/Game/ReliefTests.cs`, `WallCasesTests.cs`, `OreLookTests.cs`, decisions 0187, 0188 and 0190.
 
 ### Nothing has an outline
 
@@ -285,6 +283,18 @@ exported as code (rows of letters and a palette, a picture's and a ground's) and
 Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tools/mockups/export_foliage.py`,
 `MeadowArtTests.TheSmallThingsAreTheOnesTheOwnerChose`.
 
+### What stands is lit from the side its light is on, and what grows bends
+
+In a cave a thing has a lit side by where the light comes from (`Art/LitSides.cs`) and throws one soft shade away from it
+(`Art/ThrownShade.cs`), both kept by kind and by way. Under the open sky a tree's shade is no picture of its own: it is
+less light in the ground's picture, a plain round a kind (`ObjectArt.CrownShade`, `TerrainPainter.Trees.cs`, decision 0194), so
+neighbours' run together and it lies the same on grass and on a path. What grows has a `Pliant`: how far each row of its picture goes aside
+when its top does. The wind (`Rendering/Breeze.cs`) is by the place and the clock; whoever walks through a plant pushes it, and
+it is a spring until it is still (`Life/Rustling.cs`). A new plant is a line in `ObjectArt.Pliant.cs` and never a second picture;
+its foot is the bottom row of its tile of itself (`ObjectArt.Foot.cs`).
+Shown by: `src/Game.Client/Rendering/WorldRenderer.Bending.cs`, `tests/Game/RustlingTests.cs`, `PlantFeetTests.cs`, decisions
+0190, 0191 and 0192.
+
 ### What the player is seen doing is read, never told
 
 The figure's picture is chosen each frame from what the session already holds (`Scene.Player.cs`): how far through a stride the
@@ -335,9 +345,10 @@ Shown by: `src/Game.Client/Rendering/MossCover.cs`, `src/Game.Client/Art/Terrain
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
 four values to a tile from which the ground and everything standing on it are lit alike. A wall takes the light
-of the floor beside it, so none passes through (decision 0014). Ground and walls take one picture of light,
-composed as the screen shows the world: where a wall's top or face is drawn, the picture has that wall's
-light and not the light of the floor behind it (`LightField.Compose`, decision 0021). Nothing about light is
+of the floor beside it, so none passes through (decision 0014), and each point of the grid also says where its light comes
+from: a front takes the light at its foot, a top that of the brightest floor within a tile and a half (`LightField.Points.cs`),
+and `ReliefLight` puts light and relief together for the walls that can be seen, eight pixels at a time (decision 0190).
+Nothing about light is
 stored except a still source's stamp, which is dropped when a tile changes inside its square. What glows has
 a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
 no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
@@ -513,14 +524,14 @@ Shown by: `tests/Support/Film.cs`, `tests/Game/GroveFilmTests.cs`, `tools/film.s
 An object that lies on the floor and blocks nothing (`TileKind.Flat`: loose stones, chips, lily pads, sherds) is painted into the
 ground's picture, unless `ObjectArt.Stands` says its picture stands (mushrooms, roots, moss, stubs: decision 0134),
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
-is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
-its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way. A kind
+is drawn over it, and a change repaints it with the ground. Before natural rock it has as
+much less light on it as the floor there (`TerrainPainter.Foot.cs`); in the shadow of what is built its pixels step down
+their own ramp (`StepDown`). A kind
 strewn in fields has several designs (`ObjectArt.Designs`; none is mirrored since decision 0087): which a tile shows is a function of
 its place (`ObjectArt.PictureAt`, by the half of the list its square of a chessboard takes, as `DetailOf` chooses a
 detail), so two side by side never match and nothing is stored. What stands asks the same, through
-`WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place: a flame's, or a crown that sways (three
-frames over the same trunk, `ObjectArt.Sways`), which a renderer may hold still (`WorldRenderer.CrownsSway`, from
-`Look.CrownsSway`). A frame is another picture of the atlas, so nothing is painted again.
+`WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place, a flame's. A frame is another picture of the atlas, so
+nothing is painted again; a crown in the wind needs none (decision 0192).
 Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`),
 `ObjectArt.Trees.cs`, `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRenderer.cs` (`ObjectFrame`), decision 0076.
 

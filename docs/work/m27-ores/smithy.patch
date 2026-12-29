@@ -1,0 +1,37 @@
+diff --git a/src/Game.Client/Art/ObjectArt.Ores.cs b/src/Game.Client/Art/ObjectArt.Ores.cs
+index ce9c225..bc3f0f8 100644
+--- a/src/Game.Client/Art/ObjectArt.Ores.cs
++++ b/src/Game.Client/Art/ObjectArt.Ores.cs
+@@ -52,7 +52,9 @@ public static partial class ObjectArt
+ 
+     static int OreDesigns(ushort kind) => Lumps.Designs[kind];
+ 
+-    static int OreFrames(ushort kind) => kind == Tiles.FurnaceLit ? Lumps.Fires : kind == Tiles.AnvilLit ? Lumps.Works : 1;
++    public static bool Blown;
++
++    static int OreFrames(ushort kind) => kind == Tiles.FurnaceLit ? 2 * Lumps.Fires : kind == Tiles.AnvilLit ? Lumps.Works : kind == Tiles.Anvil ? NextDrawings.Bellows.Length : 1;
+ 
+     /// <summary>The number of the picture of a great lump at one of its two tiles: its design by the place of its west tile, and which half this is.</summary>
+     static int GreatLumpAt(World world, ushort kind, int x, int y)
+@@ -78,7 +80,7 @@ public static partial class ObjectArt
+     {
+         if (!Tiles.IsLump(kind))
+         {
+-            Drawing drawn = kind switch { Tiles.Furnace => SmithyDrawings.Furnace[0], Tiles.FurnaceLit => SmithyDrawings.FurnaceLit[frame], Tiles.Anvil => SmithyDrawings.Anvil[0], _ => SmithyDrawings.AnvilLit[frame] };
++            Drawing drawn = kind switch { Tiles.Furnace => NextDrawings.Bench[0], Tiles.FurnaceLit => frame < Lumps.Fires ? SmithyDrawings.FurnaceLit[frame] : NextDrawings.White[frame - Lumps.Fires], Tiles.Anvil => NextDrawings.Bellows[frame], _ => SmithyDrawings.AnvilLit[frame] };
+             PixelCanvas stands = drawn.Colour();
+             return new Picture(stands, drawn.OriginX, drawn.OriginY, drawn.Shining()) { Cast = Cast(stands, 0, ShadePlum) };
+         }
+diff --git a/src/Game.Client/Rendering/WorldRenderer.cs b/src/Game.Client/Rendering/WorldRenderer.cs
+index 13bc682..2c4d38f 100644
+--- a/src/Game.Client/Rendering/WorldRenderer.cs
++++ b/src/Game.Client/Rendering/WorldRenderer.cs
+@@ -955,6 +955,8 @@ public sealed partial class WorldRenderer : IDisposable
+     {
+         int frames = ObjectArt.Frames(kind), frame;
+         if (frames <= 1) frame = 0;
++        else if (kind == Tiles.FurnaceLit) frame = (int)(Math.Floor(clock * ObjectArt.SmithyRate) % (frames / 2)) + (ObjectArt.Blown ? frames / 2 : 0);
++        else if (kind == Tiles.Anvil) frame = ObjectArt.Blown ? (int)(Math.Floor(clock * ObjectArt.SmithyRate) % frames) : 0;
+         else if (Tiles.IsClam(kind)) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
+         else frame = (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+         return ObjectArt.PictureAt(kind, x, y, frame);

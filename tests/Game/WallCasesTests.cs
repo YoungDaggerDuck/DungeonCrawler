@@ -64,36 +64,30 @@ public static class WallCasesTests
         PixelCanvas shown = canvas.Read();
         Repo.SaveShot("walls/cases-lit.png", shown);
 
-        // A block alone, (3, 2): its picture is from half a tile above its tile to its tile's foot.
-        int bx = 3 * TS, by = 2 * TS;
-        double face = Mean(shown, view, bx + 4, by + 4, 8, 8);
-        // Its top is lit from the side the torch is on: the brighter of its two sides is looked at.
-        double top = Math.Max(Mean(shown, view, bx + 1, by - Look.TopRise + 3, 2, 3), Mean(shown, view, bx + TS - 3, by - Look.TopRise + 3, 2, 3));
-        double front = Mean(shown, view, bx + 4, by - 1, 8, 1);
+        // A block alone, (3, 2): its picture is from half a tile above its tile to its tile's foot, six rows of top and then its front.
+        int bx = 3 * TS, by = 2 * TS, line = by - Look.FrontRise;
+        double face = Mean(shown, view, bx + 4, by + 4, 8, 8), top = Mean(shown, view, bx + 4, line - 5, 8, 3), front = Enumerable.Range(-3, 5).Max(y => Mean(shown, view, bx + 4, line + y, 8, 1));
         double darkest = double.MaxValue;
-        for (int y = 1; y < Look.TopRise - 1; y++)
-            for (int x = 3; x < TS - 3; x++)
-                darkest = Math.Min(darkest, Mean(shown, view, bx + x, by - Look.TopRise + y, 1, 1));
-        Check.That(face > 25, $"A block alone under a torch shows a lit face ({face:0}).");
-        Check.That(top > face * 0.6, $"Above the face it shows its top, a lit surface ({top:0} against the face's {face:0}),");
+        for (int y = 1; y < 5; y++)
+            for (int x = 3; x < TS - 3; x++) darkest = Math.Min(darkest, Mean(shown, view, bx + x, line - 6 + y, 1, 1));
+        Check.That(face > 25, $"A block alone under a torch shows a lit front ({face:0}).");
+        Check.That(top > face * 1.12, $"Over it it shows its top, a lit surface and lighter than the front, or one could not tell the one from the other ({top:0} against the front's {face:0}),");
         Check.That(front > top * 0.8, $"bright along its front edge ({front:0}),");
-        Check.That(darkest > top / 3, $"and plain, with nothing dark in it ({darkest:0}).");
+        Check.That(darkest > top / 2.5, $"and with nothing dark in it ({darkest:0}).");
         double corner = Mean(shown, view, bx, by - Look.TopRise, 1, 1), floorBeside = Mean(shown, view, bx - 3, by - Look.TopRise, 2, 1);
         Check.That(Math.Abs(corner - floorBeside) < floorBeside / 3 + 4, $"Its shoulders are round: at the corner of its top the floor behind it shows ({corner:0} against the floor's {floorBeside:0}).");
 
         // A thick block, (5..6, 4..5): the middle of its top is where its four walls meet.
-        double thickFace = Mean(shown, view, 5 * TS + 4, 5 * TS + 4, 24, 8);
-        double thickMiddle = Mean(shown, view, 6 * TS - 4, 5 * TS - Look.TopRise - 8, 8, 6);
-        double thickRim = Mean(shown, view, 5 * TS + 4, 4 * TS - Look.TopRise + 2, 24, 1);
-        Check.That(thickFace > 25, $"A thick block shows a lit face along its south side ({thickFace:0}).");
-        Check.That(thickRim > 15, $"Its top has a lit rim along its far edge ({thickRim:0}).");
-        Check.That(thickMiddle < 12, $"The middle of its top, more than half a tile from every edge, is dark, however lit the room ({thickMiddle:0}).");
+        double thickFace = Mean(shown, view, 5 * TS + 4, 5 * TS + 4, 24, 8), thickMiddle = Mean(shown, view, 6 * TS - 4, 5 * TS - Look.TopRise - 5, 8, 2), thickRim = Mean(shown, view, 5 * TS + 6, 4 * TS - Look.TopRise + 2, 20, 2);
+        Check.That(thickFace > 25, $"A thick block shows a lit front along its south side ({thickFace:0}).");
+        Check.That(thickRim > 25, $"Its top is lit along its far edge ({thickRim:0}).");
+        Check.That(thickMiddle < 12, $"The middle of its top is black, however lit the room ({thickMiddle:0}).");
 
         // A thin wall running north to south, (2, 6..8): the top of (2, 7) is drawn half a tile up.
         int ty = 7 * TS - Look.TopRise + 5;
-        double east = Mean(shown, view, 2 * TS + 13, ty, 2, 6), inside = Mean(shown, view, 2 * TS + 9, ty, 2, 6);
-        Check.That(east > 20, $"A thin wall's top is lit along the side the torch is on ({east:0}).");
-        Check.That(inside > east / 3, $"It is seen half a tile in from that side, which is all the way to its middle ({inside:0} against {east:0}).");
+        double east = Mean(shown, view, 2 * TS + 11, ty, 3, 6), west = Mean(shown, view, 2 * TS + 2, ty, 3, 6), seam = Mean(shown, view, 2 * TS + 7, ty, 2, 6);
+        Check.That(east > 20 && west > east * 0.6, $"A thin wall's top is lit on both its sides, though the torch is on one ({east:0} and {west:0}).");
+        Check.That(seam > east / 3 && seam < east, $"Down its middle there is a dark seam and no black ({seam:0} against {east:0}).");
 
         // A tunnel running east to west, one tile high: row 2, with (12, 3) south of it.
         double far = Mean(shown, view, 12 * TS + 4, 2 * TS + 2, 8, 4);
@@ -101,7 +95,7 @@ public static class WallCasesTests
         double beyond = Mean(shown, view, 12 * TS + 4, 3 * TS + 4, 8, 3);
         double north = Mean(shown, view, 12 * TS + 4, 1 * TS + 4, 8, 8);
         Check.That(far > 20, $"In a tunnel running east to west the far half of the floor shows, lit ({far:0}).");
-        Check.That(north > 15, $"The wall north of it shows its face ({north:0}).");
+        Check.That(north > 12, $"The wall north of it shows its face ({north:0}).");
         Check.That(near > 15, $"The near half of the floor is behind the top of the wall south of it, seen half a tile in and lit from the tunnel ({near:0}),");
         Check.That(beyond < 6, $"and past that the top is dark ({beyond:0}).");
 

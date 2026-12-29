@@ -1,0 +1,46 @@
+import sys; _OUT = sys.argv[1] if len(sys.argv) > 1 else None; sys.path.insert(0, '/tmp/probe/gems'); sys.argv = [sys.argv[0], "/tmp/probe/gems/none.png"]
+from facets import *
+import try2 as T2
+from try2 import SET, few
+
+
+from try2 import C, geode
+def hole(x, z, a, b, s, d=4.2):
+    """A piece broken out along the rock's own cracks: a few flat sides of unlike length, broader than it is high; never into the block's top."""
+    rng = np.random.default_rng(1500 + s); N_, D_ = [], []; a0 = rng.random() * 6.28; n = 6
+    for k in range(n): q = a0 + 2 * np.pi * (k + 0.5 * (rng.random() - 0.5)) / n; v = np.array([np.cos(q) / a, 0.0, np.sin(q) / b]); L = np.linalg.norm(v); N_.append(v / L + np.array([0, -0.45 + 0.3 * rng.random(), 0])); D_.append((0.80 + 0.34 * rng.random()) / L)
+    N_.append(np.array([0.2 * (rng.random() - 0.5), -1.0, 0.25])); D_.append(d); N_.append(np.array([0.0, 0.3, 1.0])); D_.append(17.0 - z); N_ = np.array(N_); L = np.linalg.norm(N_, axis=1); return Solid("rock", (x, 0.2, z), N_ / L[:, None], np.array(D_) / L)
+# One cluster to a block at the most: a large crystal and one or two less, drawn for the size they have.
+def seam(x, z, a=5.0, b=4.0, s=1): return cut((x, 0.2, z), (a, 3.6, b), s, 10, 0.34)
+def grown(gem, x, zb, k):
+    """A few crystals that come out of a crack in the front of a block, up and toward whoever stands before it: their feet are in the rock, their shapes are their own."""
+    v = 1 if k % 2 == 0 else -1; q = lambda *a, **b: C(gem, *a, **b); at = lambda dx, dz=0.0, dy=-1.7: (x + dx * v, dy - 1.1, zb + dz - 1.3)
+    if gem == "ruby": T_ = [q(at(-0.8, -0.6), (-0.22 * v, 0.62, 0.86), 2.5, 9.0, 6, "flat", 0.52, low=True), q(at(2.2, -0.4), (0.55 * v, 0.62, 0.70), 1.8, 7.2, 6, "flat", 0.2, low=True)]
+    elif gem == "topaz": T_ = [q(at(0.2, -1.2), (0.16 * v, 0.42, 1.0), 2.3, 12.6, 4, "chisel", 0.60, 1.2), q(at(-1.8, -0.6), (-0.56 * v, 0.50, 0.85), 1.5, 8.4, 4, "chisel", 0.60, 1.2)]
+    elif gem == "emerald": T_ = [q(at(-1.2, -0.6), (0.42 * v, 0.42, 1.0), 1.7, 12.4, 6, "flat", 0.2), q(at(1.6, -0.4, -1.4), (0.50 * v, 0.46, 0.94), 1.4, 7.8, 6, "flat", 0.4), q(at(0.6, 0.0, -2.0), (-0.52 * v, 0.50, 1.0), 1.3, 8.6, 6, "flat", 0.0)]
+    elif gem == "aqua": T_ = [q(at(-2.0 + 1.5 * j, -1.0, -1.8 + 0.4 * (j % 2)), ((-0.42 + 0.27 * j) * v, 0.36, 1.0), (1.1, 1.4, 1.25, 1.0)[j], (8.6, 12.2, 10.0, 7.2)[j], 6, "point", 0.3 * j, 1.1, vary=0.3, seed=j) for j in range(4)]
+    elif gem == "sapphire": T_ = [q(at(-0.4, -1.4), (0.24 * v, 0.36, 1.0), 2.2, 13.6, 6, "double", 0.2, 2.6), q(at(-0.6, -0.8), (-0.62 * v, 0.44, 0.80), 1.5, 9.0, 6, "double", 0.2, 2.2)]
+    elif gem == "amethyst": T_ = [q(at((-2.4, -1.0, 0.8, 2.4, 0.0)[j], (-0.2, -0.8, -0.8, -0.2, 0.2)[j], (-1.6, -1.8, -1.6, -1.4, -0.6)[j]), ((-0.80, -0.26, 0.24, 0.80, 0.0)[j] * v, 0.55, (0.70, 1.0, 1.0, 0.7, 0.8)[j]), (1.4, 1.7, 1.6, 1.3, 1.5)[j], (6.4, 9.0, 8.2, 6.0, 5.8)[j], 6, "point", 0.4 * j, 1.2) for j in range(5)]
+    else: T_ = [octa(gem, (x - 0.6 * v, -0.4, zb + 2.6), 3.2, 0.62, (0.16 * v, 0.24, 1)), octa(gem, (x + 2.8 * v, -0.3, zb + 1.2), 1.8, 0.30, (-0.25 * v, 0.3, 1))]
+    return T_ + [chip((x + 1.4 * v, -0.5, zb - 0.2), 1.3, 4 + k), chip((x - 2.4 * v, -0.5, zb + 0.2), 1.1, 9 + k)], [seam(x + 0.3, zb + 2.3, s=30 + k)]
+MID = {g: [grown(g, (-1.2, 1.4, -0.6, 0.8, -1.0, 1.0, 0.4)[n], (3.4, 4.2, 3.6, 4.0, 3.2, 3.8, 4.0)[n], n), grown(g, (2.0, -1.8, 1.6, -1.4, 1.8, -1.2, -1.6)[n], (7.2, 6.6, 7.4, 6.8, 7.0, 7.6, 7.0)[n], n + 1)] for n, g in enumerate(SET)}
+
+
+# Calmer (the owner, 29 December 2026: "maybe ... a bit over the top? Can we tune down a little? Still really focus on look, nudged in, semi 3d ... And a tad smaller?"): one middling cluster to a block at the most, set low in its hollow; a few small ones, each in its crack; one that just looks over the edge.
+PLACES = [[(-3.8, 9.6, 0.95), (3.4, 5.0, 0.62)], [(2.6, 11.0, 0.72), (-2.4, 18.0, 0.70, 3.0)], [(-4.4, 4.8, 0.66), (3.6, 9.2, 0.98), (5.2, 18.0, 0.60, 2.6)], [(0.6, 6.4, 0.80)]]
+ALL = {}
+for n, g in enumerate(SET):
+    L = [few(g, 200 + 10 * n + k, PLACES[(k + n) % 4]) for k in range(4)]
+    L += MID[g]
+    ALL[g] = L
+
+
+def written(path):
+    with open(path, "w") as f:
+        for g in ALL:
+            for k, (a, b) in enumerate(ALL[g]):
+                rgb, who, oy = drawn(a, b); m = who >= 2; ys, xs = np.nonzero(m); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max(); f.write("%s %d %d %d %d %d\n" % (g, k, x1 - x0 + 1, y1 - y0 + 1, 16 - x0, oy - y0))
+                for y in range(y0, y1 + 1): f.write(" ".join("%02x%02x%02x" % tuple(int(v) for v in np.clip(rgb[y, x], 0, 255)) if m[y, x] else "-" for x in range(x0, x1 + 1)) + "\n")
+
+
+show([drawn(*ALL[g][k]) for k in range(6) for g in ALL], _OUT, S=5, per=7); written("/tmp/probe/gems/pictures.txt")
