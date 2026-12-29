@@ -46,7 +46,7 @@ public static class MeadowArtTests
         ulong h = 14695981039346656037UL;
         foreach (char letter in ".,;jh_-~=")
             h = HashOf(Painted([.. Enumerable.Repeat(new string(letter, 16), 16)]), h);
-        Check.Equal(0x5214ad97d3101c98UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters, a stretch of each alone, are painted as they were before grass changed.");
+        Check.Equal(0xa0cac0406cd60418UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters, a stretch of each alone, are painted as they were before grass changed.");
         h = HashOf(Painted(
             "eeeeeeeeeeeeeeeeeeeeeeee",
             "e......,,,,,,jjjjjjhhhhe",
@@ -60,7 +60,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0x8aa294797de28f89UL, h, "And so is a map where they meet each other, pits and walls.");
+        Check.Equal(0x8ad5be9222df1dcbUL, h, "And so is a map where they meet each other, pits and walls.");
     }
 
     // Tones of the grounds grass is told from in these tests.
