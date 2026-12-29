@@ -331,9 +331,9 @@ public sealed partial class ArtLibrary
     public GulpPictures Gulp => gulp ??= new GulpPictures();
     GulpPictures? gulp;
 
-    /// <summary>The light thieves, in all they do (WickPictures.cs).</summary>
-    public WickPictures Wicks => wicks ??= new WickPictures();
-    WickPictures? wicks;
+    /// <summary>The watchers, from every side (WatcherPictures.cs).</summary>
+    public WatcherPictures Watcher => watcher ??= new WatcherPictures();
+    WatcherPictures? watcher;
 
     /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);

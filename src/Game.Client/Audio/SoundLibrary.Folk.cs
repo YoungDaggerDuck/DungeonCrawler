@@ -26,11 +26,10 @@ public static partial class SoundLibrary
         new(Cues.FireDies, 1, FireDiesDown, Stray: 0.3, Most: 1, What: "a fire goes out"),
         new(Cues.CageOpens, 1, CageOpens, Stray: 0.3, Most: 1, What: "a bolt drawn, and a door of bars"),
         new(Cues.CageTramples, 3, CageTramples, Stray: 0.6, Most: 3, What: "a beast runs into somebody"),
-        new(Cues.WickSqueaks, 5, WickSqueaks, Stray: 1.4, Most: 2, What: "a light thief squeaks: two or three small notes"),
-        new(Cues.WickTakes, 3, WickTakes, Stray: 0.8, Most: 2, What: "it lifts a torch out of the ground"),
-        new(Cues.WickSets, 3, WickSets, Stray: 0.8, Most: 2, What: "and sets it into the wax of the heap"),
-        new(Cues.WickCheers, 2, WickCheers, Stray: 0.4, Most: 1, What: "all of them are glad at once"),
-        new(Cues.WickGoesOut, 2, WickGoesOut, Stray: 0.5, Most: 1, What: "a candle goes out"),
+        new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
+        new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
+        new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.WatchersWake, 1, WatchersWake, Stray: 0.2, Most: 1, What: "the chest is open, and all of them know it"),
         new(Cues.GulpWakes, 2, GulpWakes, Stray: 0.4, Most: 1, What: "a very large slime is struck, and wakes"),
         new(Cues.GulpBulges, 3, GulpBulges, Stray: 0.6, Most: 1, What: "it swells, for it is about to spit"),
         new(Cues.GulpSpits, 3, GulpSpits, Stray: 0.7, Most: 2, What: "and spits"),
@@ -89,6 +88,54 @@ public static partial class SoundLibrary
         var t = new Tape(0.25);
         for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, (320 + 40 * h.Below(4)) * (1 + 0.22 * n), 0.024, 0.6 - 0.1 * n);
         return t.Peak(-21);
+    }
+
+    // Stone dragged over stone: a grinding, low and rough, that catches now and then.
+    static void Grinds(Tape t, double at, double lasts, double loud, Mulberry32 h)
+    {
+        int many = (int)(lasts / 0.012);
+        for (int k = 0; k < many; k++)
+        {
+            double u = k / (double)many, swell = Math.Sin(Math.PI * Math.Pow(u, 0.6));
+            Knock(t, at + 0.012 * k + h.Between(0.0, 0.004), h.Between(88.0, 210.0), 0.020, loud * swell * h.Between(0.25, 0.75));
+        }
+        Swish(t, at, lasts, 420, 300, loud * 0.34, h);
+    }
+
+    static Tape WatcherScrapes(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        Grinds(t, 0.0, h.Between(0.30, 0.38), 0.7, h);
+        Knock(t, 0.36, 104 * h.Between(0.94, 1.06), 0.06, 0.5);
+        return t.Peak(-21);
+    }
+
+    static Tape WatcherStops(Mulberry32 h)
+    {
+        var t = new Tape(0.45);
+        Knock(t, 0.0, 132 * h.Between(0.94, 1.06), 0.07, 0.9);
+        Knock(t, 0.05, 196 * h.Between(0.94, 1.06), 0.04, 0.4);
+        Grains(t, 0.04, 0.16, 5, 1800, 3200, 0.12, h);
+        return t.Peak(-19);
+    }
+
+    static Tape WatcherStrikes(Mulberry32 h)
+    {
+        var t = new Tape(0.9);
+        Swish(t, 0.0, 0.10, 700, 1500, 0.4, h);
+        Knock(t, 0.08, 62, 0.20, 1.0);
+        Knock(t, 0.09, 148, 0.08, 0.7);
+        Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
+        return t.Peak(-13);
+    }
+
+    static Tape WatchersWake(Mulberry32 h)
+    {
+        var t = new Tape(2.4);
+        Hum(t, 0.0, 2.0, 58, 0.5, h);
+        Hum(t, 0.1, 1.8, 87, 0.26, h);
+        for (int k = 0; k < 6; k++) Grinds(t, 0.30 + 0.17 * k, 0.24, 0.34, h);
+        return t.Peak(-16);
     }
 
     // Something large and wet moves in itself: low bubbles, that go up or down.
@@ -171,56 +218,6 @@ public static partial class SoundLibrary
         for (int n = 0; n < 12; n++) Knock(t, 0.06 * n, 96 + 6 * n, 0.07, 0.26 + 0.02 * n);
         Bubble(t, 0.95, 150 * h.Between(0.92, 1.08), 0.6, h);
         Swish(t, 1.05, 0.7, 420, 240, 0.12, h);
-        return t.Peak(-24);
-    }
-
-    // A voice as small as a finger: notes that slide up.
-    static void Peep(Tape t, double at, double hz, double loud, Mulberry32 h)
-    {
-        for (int n = 0; n < 5; n++) Knock(t, at + 0.013 * n, hz * (1 + 0.075 * n) * h.Between(0.99, 1.01), 0.020, loud * (0.7 + 0.15 * n - 0.03 * n * n), (1, 1, 1), (2.0, 0.35, 0.8), (3.0, 0.12, 0.6));
-    }
-
-    static Tape WickSqueaks(Mulberry32 h)
-    {
-        var t = new Tape(0.5);
-        double hz = h.Between(980.0, 1240.0);
-        int many = 2 + h.Below(2);
-        for (int k = 0; k < many; k++) Peep(t, 0.105 * k, hz * (1 + 0.16 * k - 0.05 * k * k), 0.7 - 0.08 * k, h);
-        return t.Peak(-22);
-    }
-
-    static Tape WickTakes(Mulberry32 h)
-    {
-        var t = new Tape(0.6);
-        Knock(t, 0.0, 240 * h.Between(0.94, 1.06), 0.05, 0.6, Wooden);
-        Swish(t, 0.03, 0.22, 700, 1700, 0.34, h);
-        Peep(t, 0.24, 1180 * h.Between(0.96, 1.04), 0.4, h);
-        return t.Peak(-21);
-    }
-
-    static Tape WickSets(Mulberry32 h)
-    {
-        var t = new Tape(0.9);
-        Knock(t, 0.0, 170 * h.Between(0.94, 1.06), 0.08, 0.7);
-        Knock(t, 0.05, 330, 0.05, 0.3);
-        foreach (double n in (ReadOnlySpan<double>)[0, 4, 7]) Ting(t, 0.10 + 0.012 * n, 880 * Math.Pow(2, n / 12), 0.35, 0.22);
-        return t.Peak(-21);
-    }
-
-    static Tape WickCheers(Mulberry32 h)
-    {
-        var t = new Tape(1.7);
-        double[] of = [0, 4, 7, 9, 12, 7, 12, 16, 14, 12, 16, 19];
-        for (int k = 0; k < of.Length; k++) Peep(t, 0.03 + 0.095 * k + h.Between(0.0, 0.03), 784 * Math.Pow(2, of[k] / 12), 0.5, h);
-        for (int k = 0; k < 4; k++) Ting(t, 0.25 + 0.22 * k, 1568 * Math.Pow(2, of[k] / 12), 0.6, 0.16);
-        return t.Peak(-18);
-    }
-
-    static Tape WickGoesOut(Mulberry32 h)
-    {
-        var t = new Tape(0.9);
-        Swish(t, 0.0, 0.10, 900, 2200, 0.5, h);
-        Swish(t, 0.08, 0.6, 2600, 700, 0.3, h);
         return t.Peak(-24);
     }
 

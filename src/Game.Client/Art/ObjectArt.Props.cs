@@ -19,13 +19,13 @@ public static partial class ObjectArt
         Tiles.HermitStove => PropDrawings.Stoves, Tiles.HermitBooks => PropDrawings.Bookcases, Tiles.HermitDesk => PropDrawings.Desks, Tiles.HermitCandles => PropDrawings.Candles, Tiles.HermitSack => PropDrawings.Sacks,
         Tiles.HermitBed => PropDrawings.Beds, Tiles.HermitRug => PropDrawings.Rugs, Tiles.Kettle => PropDrawings.Kettles,
         Tiles.RavenTent => PropDrawings.Tents, Tiles.CampFire => PropDrawings.CampFires[..^1], Tiles.CampFireOut => PropDrawings.CampFires[^1..], Tiles.CampBench => PropDrawings.CampBenches, Tiles.CampChair => PropDrawings.CampChairs, Tiles.CampSack => PropDrawings.CampSacks,
-        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.WickHeap => PropDrawings.WickHeaps, Tiles.WickCandles => PropDrawings.WickCandles, Tiles.Gulp or Tiles.GulpSide => PropDrawings.CageBacks, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
+        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide => PropDrawings.CageBacks, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
-    /// <summary>In how many pictures what burns there does: the thieves' fire, the light thieves' heap, candles.</summary>
+    /// <summary>In how many pictures what burns there does: the thieves' fire.</summary>
     public const int BurnFrames = 6;
 
-    static int PropFrames(ushort kind) => kind is Tiles.CampFire or Tiles.WickHeap or Tiles.WickCandles ? BurnFrames : 1;
+    static int PropFrames(ushort kind) => kind is Tiles.CampFire ? BurnFrames : 1;
 
     // How many tiles across and down a thing that lies flat is.
     static (int Wide, int High) FlatParts(ushort kind) => kind == Tiles.HermitRug ? (3, 2) : (1, 1);
@@ -81,8 +81,6 @@ public static partial class ObjectArt
         Tiles.HermitStove or Tiles.Kettle => (15, new Rgba(76, 36, 12)),
         Tiles.CampFire => (26, new Rgba(84, 38, 12)),
         Tiles.CampGate => (20, new Rgba(70, 38, 12)),
-        Tiles.WickHeap => (34, new Rgba(78, 50, 20)),
-        Tiles.WickCandles => (14, new Rgba(64, 42, 16)),
         Tiles.HermitCandles => (17, new Rgba(70, 48, 18)),
         _ => (8, new Rgba(20, 20, 20)),
     };

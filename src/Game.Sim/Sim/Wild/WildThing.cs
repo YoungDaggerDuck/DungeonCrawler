@@ -38,7 +38,4 @@ public enum WildThing
 
     /// <summary>The hermit, for a word (Hermit.cs, decision 0215).</summary>
     Hermit,
-
-    /// <summary>The light thieves' heap, or one of the three things they have set out before it (Wicks.Gifts.cs, decision 0217): the den's place in their list times four, and which.</summary>
-    Wicks,
 }

@@ -40,7 +40,7 @@ public sealed partial class Scene
                     for (int k = 0; k < 40; k++)
                     {
                         (double sin, double cos) = Math.SinCos(k * Math.Tau / 40);
-                        dust.Burst(x + cos * 44, y + 2 + sin * 22, 1, 34, 40, 0.5, k % 3 == 0 ? GulpTones : WickSmoke, 1, 4);
+                        dust.Burst(x + cos * 44, y + 2 + sin * 22, 1, 34, 40, 0.5, k % 3 == 0 ? GulpTones : FloorSmoke, 1, 4);
                     }
                     bursts.Add((x, y, now, 6, 0.5, GulpLight));
                     (gulpShakes, gulpShakesBy) = (now, 2.6);
@@ -62,6 +62,7 @@ public sealed partial class Scene
         };
     }
 
+    static readonly Rgba[] FloorSmoke = [Rgba.Hex("#8c8288"), Rgba.Hex("#b4aab0"), Rgba.Hex("#6c646c")];
     static readonly Rgba[] BoneBits = [Rgba.Hex("#efe6d0"), Rgba.Hex("#b6a8a0"), Rgba.Hex("#8e7e84")];
 
     void AddGulp(GameSession session, double between)

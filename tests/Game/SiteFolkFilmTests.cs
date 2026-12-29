@@ -72,50 +72,6 @@ public static class SiteFolkFilmTests
             h.Tap(Keys.E).For(3.2);
             h.RestPointer();
         }
-        if (v.Rolls("13"))
-        {
-            // The light thieves: a torch set up, and what becomes of it; the den; a gem for them; and the one that would like to come along.
-            Laid den = SiteLookTests.In(s.Generation.Plan!, "wick-den");
-            film.Cut();
-            h.Say($"/go {den.X + 10} {den.Y + 8}").For(1.2);
-            h.Player.StandAt((den.X + 17.5) * TS, (den.Y + 8.7) * TS);
-            h.For(9);
-            WickDen d = s.Wicks.Dens.First(k => k.X == den.X && k.Y == den.Y);
-            int hx = d.X + WickPlan.Heap.X + 1, hy = d.Y + WickPlan.Heap.Y + 1;
-            // Two torches on the way in, some way off; and one stands farther off still, and looks back.
-            List<(int X, int Y)> way = Outwards(s, hx, hy, d, 27);
-            (int X, int Y) lit = way[^12], from = way[^5];
-            foreach ((int x, int y) in new[] { lit, way[^19] }) s.World.SetTile(TileLayer.Object, x, y, Tiles.Torch);
-            v.Stand(from.X + 0.5, from.Y + 0.5);
-            d.Next = 0.2;
-            h.Until(() => d.Folk.Exists(w => w.Act == WickAct.Out && Math.Abs(w.Self.X / TS - lit.X) + Math.Abs(w.Self.Y / TS - lit.Y) < 11), 60);
-            film.Scene("13-light-thieves");
-            h.Until(() => d.Folk.Exists(w => w.Torch), 40);
-            h.For(0.7);
-            d.Next = 60;
-            h.Follow(Way(s, d.X + 11, d.Y + 8), secondsATile: 1.2);
-            h.For(1.4);
-            ushort ruby = Items.Named("ruby")!.Id;
-            h.Player.Bag.Put(0, new ItemStack(ruby, 1));
-            h.Hold(ruby).For(2.2);
-            h.WalkTo(d.X + 10.5, d.Y + 7.0, 4);
-            h.For(1.0);
-            h.PointAt(d.X + WickPlan.Foot.X / TS, d.Y + WickPlan.Foot.Y / TS - 0.5).For(0.2).Click();
-            h.RestPointer().For(1.0);
-            h.WalkTo(d.X + 10.4, d.Y + 10.2, 5);
-            h.Until(() => d.Folk.Count(w => w.Act == WickAct.Shows) == 3, 12);
-            h.WalkTo(d.X + 6.9, d.Y + 9.2, 5);
-            h.For(1.6);
-            h.WalkTo(d.X + 9.3, d.Y + 9.7, 5);
-            h.For(1.8);
-            h.WalkTo(d.X + 11.0, d.Y + 9.1, 5);
-            h.For(1.6);
-            h.Tap(Keys.E).For(1.4);
-            h.Follow(Way(s, d.X + 17, d.Y + 8), secondsATile: 1.2);
-            h.Follow(Way(s, lit.X, lit.Y), secondsATile: 1.2);
-            h.For(1.2);
-        }
-        film.Cut();
         if (v.Rolls("14"))
         {
             // The slime that ate a chest: come upon asleep, struck, fought by what can be seen, and what is left of it.
@@ -145,26 +101,6 @@ public static class SiteFolkFilmTests
             h.Tap(Keys.E).For(3.0);
         }
         film.Cut();
-    }
-
-    // The way out of a den and on: from its heap to wherever feet get to so many tiles off, the longest way there is.
-    static List<(int X, int Y)> Outwards(GameSession s, int hx, int hy, WickDen d, int far)
-    {
-        List<(int X, int Y)> best = [];
-        for (int y = hy - far; y <= hy + far; y++)
-            for (int x = hx - far; x <= hx + far; x++)
-            {
-                if (Math.Max(Math.Abs(x - hx), Math.Abs(y - hy)) != far || !Wayfinding.Open(s.World, x, y)) continue;
-                var way = new List<(int X, int Y)>();
-                (int a, int b) = (d.X + 17, d.Y + 8);
-                while ((a, b) != (x, y) && way.Count < 90 && s.Wayfinding.Next(a, b, x, y, out (int X, int Y) to))
-                {
-                    (a, b) = to;
-                    way.Add(to);
-                }
-                if ((a, b) == (x, y) && way.Count > best.Count) best = way;
-            }
-        return best.Count >= 20 ? best : throw new InvalidOperationException("There is no way out of the den.");
     }
 
     // Puts on all the armour of a metal, and its sword into the hand.

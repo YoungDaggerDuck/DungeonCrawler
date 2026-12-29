@@ -1,6 +1,6 @@
 # 0217: The light thieves
 
-Date: 29 December 2026. Status: the owner chose them (18:32, picture 120); built. What they want and give is proposed.
+**Status:** withdrawn, 30 December 2026. The owner, having seen them in the film: "Not a big fan of the light oeople. Remove this thing." Nothing of them is in the game any more; what follows is what they were.
 
 ## Context
 

@@ -400,6 +400,7 @@ public static partial class Structures
         .. Hollows(),
         .. WildSites(),
         .. FolkSites(),
+        .. HallSites(),
         OldMine(),
         .. SiteHollows(),
     ];

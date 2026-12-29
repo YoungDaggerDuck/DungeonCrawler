@@ -29,6 +29,8 @@ public static class FoundChests
         new("raven", "oak", "raven-chest") { Looks = "cave" },
         // What a slime had for supper (decision 0218).
         new("gulp", "mossy", "gulp-chest") { Looks = "mossy" },
+        // What the watchers stand round (decision 0219).
+        new("watchers", "deep", "watchers-chest") { Looks = "deep" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;
