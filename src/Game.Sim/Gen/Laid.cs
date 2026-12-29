@@ -122,16 +122,18 @@ public sealed class Laid
                         if (own.Letter == letters[j][i] && own.Life.Length > 0) lives.Add((x + i, y + j, Game.Content.Creatures.Named(own.Life)!.Id));
             Lives = lives;
         }
-        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
+        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0 || l.Over.Length > 0))
         {
             var states = new byte[128];
-            foreach (StructureLetter own in rule.Kind.Legend) states[own.Letter] = own.State;
+            var overs = new ushort[128];
+            foreach (StructureLetter own in rule.Kind.Legend) (states[own.Letter], overs[own.Letter]) = (own.State, own.Over.Length > 0 ? Tiles.Named(own.Over)!.Id : Tiles.None);
             (over, groundState, objState, overState) = (new ushort[Width * Height], new byte[Width * Height], new byte[Width * Height], new byte[Width * Height]);
             for (int j = 0; j < Height; j++)
                 for (int i = 0; i < Width; i++)
                 {
                     int at = j * Width + i;
                     if (!writes[at]) continue;
+                    over[at] = overs[letters[j][i]];
                     if (StateOf(letters[j][i]) is var state and > 0)
                     {
                         if (wall[at] != Tiles.None) (wallState ??= new byte[Width * Height])[at] = state;
@@ -244,6 +246,7 @@ public sealed class Laid
         StructureForm.Grown => Grown.Lay(rule, random),
         StructureForm.Joined => Joined.Lay(rule, random),
         StructureForm.Ringed => Ringed.Lay(rule, random),
+        StructureForm.Mined => Mined.Lay(rule, random),
         _ => throw new NotSupportedException($"The form {rule.Kind.Form} is not laid yet."),
     };
 

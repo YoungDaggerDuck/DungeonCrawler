@@ -291,6 +291,10 @@ public sealed partial class ArtLibrary
     public StrangerPictures Stranger => stranger ??= new StrangerPictures();
     StrangerPictures? stranger;
     /// <summary>A bee, four pixels of it, flying to the east or the west, its wings up or down (decision 0213).</summary>
+    /// <summary>A mine cart on its way, by which way it stands (ObjectArt.Mine.cs).</summary>
+    public Picture Cart(int yaw) => carts[yaw & 7] ??= ObjectArt.CartAt(yaw);
+    readonly Picture?[] carts = new Picture?[8];
+
     public PixelCanvas Bee(bool east, int beat) => bees[(east ? 0 : 2) + (beat & 1)] ??= BeeArt.Of(east, beat & 1);
     readonly PixelCanvas?[] bees = new PixelCanvas?[4];
 

@@ -52,6 +52,7 @@ public sealed partial class Scene
                 case SiteMoment.BeesGo: dust.Burst(x, y - 10, 14, 60, 60, 0.8, BeeTones, 1, 6); break;
                 case SiteMoment.Mends: dust.Burst(x, y, 5, 14, 40, 0.8, CapDust, 2, 5, shines: true); break;
                 case SiteMoment.StepsIn or SiteMoment.StepsOut: dust.Burst(x, y - 2, 12, 34, 44, 0.45, SplashTones, 2, 4); break;
+                case SiteMoment.PickComes: dust.Burst(x, y - 8, 14, 46, 60, 0.6, OreBits, 2, 4); break;
                 case SiteMoment.Rings:
                     if (rung.Count > 5) rung.RemoveAt(0);
                     rung.Add((x, y, now, HueOf((ushort)number)));

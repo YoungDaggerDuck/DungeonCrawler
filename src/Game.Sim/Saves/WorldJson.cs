@@ -90,6 +90,7 @@ public static class WorldJson
             RestJson.Write(w, s.Rest, s.Packs);
             TrinketsJson.Write(w, s.Trinkets);
             SitesJson.Write(w, s.Sites);
+            RidingJson.Write(w, s.Riding);
             // The places on the player's map and their own marks (decision 0155); the tiles are in map.bin.
             ChartJson.Write(w, s.Chart);
             // The openings' stirs of fresh luck: not what decides what comes next (the random state is), but what
@@ -180,6 +181,7 @@ public static class WorldJson
             Rest = f.Has("rest") ? RestJson.Read(f.Object("rest")) : RestKept.None, Packs = f.Has("packs") ? RestJson.ReadPacks(f) : [],
             Trinkets = f.Has("trinkets") ? TrinketsJson.Read(f.Object("trinkets")) : TrinketsKept.None,
             Sites = f.Has("sites") ? SitesJson.Read(f.Object("sites")) : SitesKept.None,
+            Riding = f.Has("ride") ? RidingJson.Read(f.Object("ride")) : RidingKept.None,
             Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Tavern = f.Has("tavern") ? TavernJson.Read(f.Object("tavern")) : null, Dare = f.Has("dare") ? DareJson.Read(f.Object("dare")) : null, Friend = f.Has("friend") ? FriendJson.Read(f.Object("friend")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,
         };
     }

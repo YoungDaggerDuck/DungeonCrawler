@@ -231,7 +231,7 @@ public static class BackTests
     [Test]
     public static void EveryOneOfThemIsThereFromFourSidesInAllItDoes()
     {
-        Check.Equal(8, Kinds.Length, "Four beasts, and the same four of the Cinderways.");
+        Check.Equal(9, Kinds.Length, "Four beasts, the same four of the Cinderways, and the one that sleeps in the mother lode (decision 0213).");
         var art = new ArtLibrary();
         foreach (ushort kind in Kinds)
         {
@@ -269,7 +269,7 @@ public static class BackTests
     public static void EachComesWhereItBelongs()
     {
         var lines = Spawns.All.Where(l => Creatures.Named(l.Creature) is { } kind && BackArt.Draws(kind.Id)).ToList();
-        foreach (ushort kind in Kinds)
+        foreach (ushort kind in Kinds.Where(k => k != Creatures.Oreback)) // (that one is laid, and comes nowhere of itself)
         {
             // (The mossback comes in the hollows of the first area too.)
             SpawnRule line = lines.Single(l => l.Creature == Creatures.Of(kind).Name && l.Biome != "hollows");

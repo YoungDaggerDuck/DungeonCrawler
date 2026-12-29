@@ -63,7 +63,7 @@ public static partial class SoundLibrary
     {
         var t = new Tape(1.9);
         Hum(t, 0.0, 1.8, 176 * h.Between(0.95, 1.06), 0.5, h);
-        return t.Peak(-27);
+        return t.Peak(-24.5);
     }
 
     static Tape RingCrystal(Mulberry32 h)
@@ -75,7 +75,7 @@ public static partial class SoundLibrary
             double hz = Levels.NoteHz(crystalKeys[Math.Min(key + k * 2, crystalKeys.Length - 1)]);
             Knock(t, 0.02 + 0.34 * k + h.Between(0.0, 0.08), hz, 0.72 - 0.14 * k, 0.7 - 0.2 * k, (1, 1, 1), (2.01, 0.16, 0.6), (3.93, 0.08, 0.35));
         }
-        return t.Peak(-29);
+        return t.Peak(-24.5);
     }
 
     static Tape GlugSpring(Mulberry32 h)
@@ -85,7 +85,7 @@ public static partial class SoundLibrary
         for (int k = 0; k < 2 + h.Below(4); k++, at += h.Between(0.07, 0.26))
             for (int n = 0; n < 5; n++) Knock(t, at + 0.011 * n, (230 + 60 * k % 3) * h.Between(0.95, 1.05) * (1 + 0.16 * n), 0.020, 0.5 - 0.05 * n);
         Swish(t, 0.0, 0.9, 420, 760, 0.05, h);
-        return t.Peak(-25);
+        return t.Peak(-24.5);
     }
 
     // The drop, and then the room: the same thing again, fainter and duller each time.
@@ -106,7 +106,7 @@ public static partial class SoundLibrary
     {
         var t = new Tape(0.9);
         Grains(t, 0.0, 0.75, 16, 1500, 6200, 0.4, h);
-        return t.Peak(-31);
+        return t.Peak(-24.5);
     }
 
     static Tape DustFalls(Mulberry32 h)

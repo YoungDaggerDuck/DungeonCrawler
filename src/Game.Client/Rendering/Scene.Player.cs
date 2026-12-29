@@ -151,7 +151,14 @@ public sealed partial class Scene
             (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, whole.OriginX, whole.OriginY, PlayerX, y);
             (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
         }
-        if (use != null && holder == null && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
+        // In a cart they stand in it to the waist, wherever it is (Scene.Riding.cs, decision 0214).
+        bool rides = session.Riding.Now is { Ridden: true };
+        if (rides)
+        {
+            (_, y, h) = Rider(session.Riding.Now!, between);
+            (figure, sunk) = (art.Wading(figure, whole.OriginY, RiderDeep), RiderDeep);
+        }
+        if (use != null && holder == null && !rides && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
         int wades = holder == null && sunk == 0 ? Wades(PlayerX, y) : 0;
         y += wades / 2;
@@ -162,7 +169,7 @@ public sealed partial class Scene
             X = PlayerX, Y = y, H = h, Sunk = wades,
             Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
         });
-        SettleOnPlayer(session, look, player.Heading, pose, legs, up, shows: !flash && holder == null && sunk == 0);
+        SettleOnPlayer(session, look, player.Heading, pose, legs, up, shows: !flash && holder == null && sunk == 0 && !rides);
         if (use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)
         {

@@ -136,6 +136,7 @@ public static partial class ObjectArt
         _ when OfHollows(kind) => HollowPicture(kind, design),
         _ when OfOres(kind) => OrePicture(kind, design, frame),
         _ when OfSites(kind) => SitePicture(kind, design, frame),
+        _ when OfMine(kind) => MinePicture(kind, design),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -185,7 +186,7 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
@@ -255,6 +256,7 @@ public static partial class ObjectArt
         _ when OfHollows(kind) => HollowDesigns(kind),
         _ when OfOres(kind) => OreDesigns(kind),
         _ when OfSites(kind) => SiteDesigns(kind),
+        _ when OfMine(kind) => MineDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,

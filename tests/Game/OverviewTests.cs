@@ -58,6 +58,8 @@ public static class OverviewTests
                 for (int j = -round; j <= round; j++)
                     for (int i = -round; i <= round; i++)
                     {
+                        // (What is laid there has its own letters, a mass its own rock, a valley its own ground.)
+                        if (!StartRoom.Covers(x + i, y + j) && (plan.StructureAt(x + i, y + j) >= 0 || plan.Masses!.At(x + i, y + j) != null || GenTests.InAVale(plan, x + i, y + j))) continue;
                         all++;
                         if (colours.Contains(map.GetPacked(x + r + i, y + r + j))) own++;
                     }

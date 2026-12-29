@@ -59,7 +59,7 @@ public sealed class Wild(GameSession session)
     }
 
     // Whether the player can use anything at all: not from inside a slime, over a talk, with a line out or while something is being given to them.
-    bool Can => s.Player.Alive && s.Player.SwallowedBy == 0 && s.Giving.Now == null && s.Angling.State == null && !s.Tavern.Holds && !s.Rest.Holds && !s.Sites.Holds;
+    bool Can => s.Player.Alive && s.Player.SwallowedBy == 0 && s.Giving.Now == null && s.Angling.State == null && !s.Tavern.Holds && !s.Rest.Holds && !s.Sites.Holds && !s.Riding.Holds;
 
     /// <summary>One tick: what is nearest, and E on it.</summary>
     public void Step(in PlayerInput input)

@@ -201,6 +201,30 @@ public static class SiteFilmTests
             h.WalkTo(v.Beside(water[0].X, water[0].Y).X, v.Beside(water[0].X, water[0].Y).Y);
             h.For(1.6);
         }
+        if (v.Rolls("10"))
+        {
+            v.In("old-mine");
+            h.Player.Health = h.Player.MaxHealth;
+            (int cx, int cy) = v.Of("xy")[0];
+            film.Scene("10-old-mine");
+            h.For(0.6);
+            h.WalkTo(v.Beside(cx, cy).X, v.Beside(cx, cy).Y);
+            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
+            h.Tap(Keys.E);
+            Check.That(s.Riding.Holds, "They are in the cart.");
+            Check.That(h.Until(() => s.Riding.Now is { Stands: true, Speed: 0 }, 25), "It takes them to the end of its rails.");
+            h.For(0.4).Tap(Keys.E).For(0.6);
+            (int fx, int fy) = v.Of("XY")[0];
+            h.WalkTo(v.Beside(fx, fy).X, v.Beside(fx, fy).Y);
+            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
+            h.Tap(Keys.E).For(1.8);
+            if (v.Of("u") is [(int ux, int uy), ..])
+            {
+                h.WalkTo(v.Beside(ux, uy).X, v.Beside(ux, uy).Y);
+                h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
+                h.Tap(Keys.E).For(3.2);
+            }
+        }
         film.Cut();
     }
 }

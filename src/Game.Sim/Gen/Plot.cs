@@ -260,13 +260,20 @@ public sealed class Plot
     /// <summary>
     /// A structure laid where it first fits in the plot at a place, beside what stands there already, if the plot is of a biome; nothing if it is not, or has no room (Landmarks.cs).
     /// </summary>
-    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart, bool hard = false)
+    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside, int apart, int harder = 0)
     {
         (int x0, int y0) = (px * Plots.Size, py * Plots.Size);
-        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0, first: true) != biome) return null;
+        // (A small one knows of the masses, which lie by then, and of the broad place its plot is held for: Landmarks.cs.)
+        bool small = rule.Kind.Small;
+        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0, first: !small) != biome) return null;
+        if (small)
+        {
+            if (plan.Masses?.Held.Of(px, py) is { } broad) beside.Add(broad);
+            return Placing(plan, rule, px, py, biome, beside, apart, GreatRound(plan, px, py), harder);
+        }
         for (int k = 1; k < rule.Kind.PlotsAcross; k++)
             if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0, first: true) != biome) return null;
-        return Placing(plan, rule, px, py, biome, beside, apart, hard: hard);
+        return Placing(plan, rule, px, py, biome, beside, apart, harder: harder);
     }
 
     /// <summary>
@@ -278,7 +285,7 @@ public sealed class Plot
         if (!MayHold(plan, x, y) || BiomeOf(plan, x, y, first: true) is not (>= 0 and var biome)) return null;
         List<Laid>? placed = null, great = null;
         foreach (StructureRule rule in kinds.Where(r => r.Rolls(plan.Seed, px, py, biome) && held(r)).OrderBy(r => Hash.Below(px, py, plan.Seed ^ r.Cost, 1 << 20)).ThenBy(r => r.Index))
-            if (Placing(plan, rule, px, py, biome, placed ??= [.. plan.Landmarks.In(px, py)], StructuresApart, great ??= GreatRound(plan, px, py), offMasses: false) is { } laid) return laid;
+            if (Placing(plan, rule, px, py, biome, placed ??= [.. plan.Landmarks.GreatIn(px, py)], StructuresApart, great ??= GreatRound(plan, px, py), offMasses: false) is { } laid) return laid;
         return null;
     }
 
@@ -288,20 +295,20 @@ public sealed class Plot
         var great = new List<Laid>();
         for (int j = -1; j <= 1; j++)
             for (int i = -1; i <= 1; i++)
-                foreach (Laid other in plan.Landmarks.In(px + i, py + j))
-                    if (!other.Small && !great.Contains(other)) great.Add(other);
+                foreach (Laid other in plan.Landmarks.GreatIn(px + i, py + j))
+                    if (!great.Contains(other)) great.Add(other);
         return great;
     }
 
     // A structure laid in a plot by its own generator, where it first fits in so many tries.
-    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null, bool hard = false, bool offMasses = true)
+    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed, int apart = StructuresApart, List<Laid>? great = null, int harder = 0, bool offMasses = true)
     {
         int room = Plots.Size - 2 * Plots.Reach, broad = rule.Kind.PlotsAcross * Plots.Size - 2 * Plots.Reach;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, rule.Generator)));
         string[] letters = Laid.LettersOf(rule, random);
         int width = letters[0].Length, height = letters.Length;
         // (None is larger than a plot holds: StructureRules refuses one.)
-        for (int t = 0, tries = (rule.OnBorder ? BorderTries : hard ? GreatTries : Math.Max(width, height) >= Plots.Size / 2 ? BroadTries : PlaceTries) * rule.Kind.PlotsAcross; t < tries; t++)
+        for (int t = 0, tries = (rule.OnBorder ? BorderTries : harder > 1 && rule.Kind.Small ? 4 * GreatTries : harder > 0 ? GreatTries : Math.Max(width, height) >= Plots.Size / 2 ? BroadTries : PlaceTries) * rule.Kind.PlotsAcross; t < tries; t++)
         {
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
             if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other

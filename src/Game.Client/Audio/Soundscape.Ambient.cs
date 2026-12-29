@@ -107,7 +107,7 @@ public sealed partial class Soundscape
             if (random.Next() >= share) continue;
             if (Placed(nearX[i] - ear.X, nearY[i] - ear.Y) is not { } near) continue;
             double pan = Placed((drawnX[i] + 0.5) * World.TS - ear.X, (drawnY[i] + 0.5) * World.TS - ear.Y) is { } from ? from.Pan : near.Pan;
-            double gain = near.Gain * share * AmbientLevel;
+            double gain = near.Gain * share * AmbientLevel * rule.Level;
             if (gain < AmbientFloor) continue;
             started[i]++;
             (lastGain[i], lastPan[i]) = (gain, pan);

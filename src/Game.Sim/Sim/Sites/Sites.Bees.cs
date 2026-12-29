@@ -30,6 +30,13 @@ public sealed partial class Sites
         return true;
     }
 
+    /// <summary>A hive that had honey in it has been struck to pieces: its bees come out at once.</summary>
+    internal void HiveBroken(int x, int y)
+    {
+        Rise((x + 0.5) * TS, (y + 1) * TS - 8);
+        stirred = RemembersFor;
+    }
+
     void Rise(double x, double y)
     {
         Mob bees = s.Mobs.Spawn(Creatures.Bees, x, y, roaming: true);

@@ -79,6 +79,7 @@ public static partial class TerrainPainter
             else ColumnFloors(world, around, pixels[first..], default, into.Width, tx0, ty0, tx1, ty1);
             Landings(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
+            RailTiles(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Patches(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);

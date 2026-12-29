@@ -706,7 +706,8 @@ public static class SpawningTests
         Off("grove", "motewing");
         Off("pond", "mudhop");
         Go(s, "/go cinderways");
-        Watch(s, 20 * 60, mob => Came(mob, "Cinderways"));
+        // (One of its backs is as rare as one in a few hundred tries, and no more than one about: longer, until all have come.)
+        for (int k = 0; k < 6 && !new[] { "slagback", "emberback", "scorchback" }.All(b => seen.ContainsKey(b + " in cinderways")); k++) Watch(s, 40 * 60, mob => Came(mob, "Cinderways"));
         Console.WriteLine($"  spawning: the game's lines, rolls of 1: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");
         foreach (string line in new[] { "mossback in hollows", "mossback in mossdeep", "stoneback in mossdeep", "plateback in mossdeep", "hornback in mossdeep", "cinderback in cinderways", "slagback in cinderways", "emberback in cinderways", "scorchback in cinderways" })
             Check.That(seen.GetValueOrDefault(line) > 0, $"Each line brought its creature where it says: a {line}.");

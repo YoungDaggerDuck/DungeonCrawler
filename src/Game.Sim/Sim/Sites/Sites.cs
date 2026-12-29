@@ -39,7 +39,9 @@ public sealed partial class Sites(GameSession session)
                 ushort tile = s.World.GetTile(TileLayer.Object, x, y);
                 double off = Tiles.Handy[tile];
                 if (off <= 0) continue;
-                (double wide, double high) = tile == Tiles.GreatGlowcap ? (44.0, 40.0) : (22.0, 24.0);
+                // (A click with a pick on what a pick breaks is the pick's: it takes up a cart, fells a great glowcap, breaks a hive.)
+                if (look.Pointed && Tiles.Of(tile).Health > 0 && Items.Of(s.Player.Held.Item).Blow == "pick") continue;
+                (double wide, double high) = tile switch { Tiles.GreatGlowcap => (44.0, 40.0), Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), _ => (22.0, 24.0) };
                 look.Offer(WildThing.Site, Wild.Pack(x, y), (x + 0.5) * TS, (y + 1) * TS - 1, wide, high, off);
             }
     }
@@ -49,6 +51,9 @@ public sealed partial class Sites(GameSession session)
     {
         Tiles.GreatGlowcap => Shake(x, y),
         Tiles.Hive => TakeHoney(x, y),
+        Tiles.MineCart => s.Riding.Boards(x, y),
+        Tiles.MineCartFull => s.Riding.Tips(x, y),
+        Tiles.StuckPick => PullsPick(x, y),
         _ => Tiles.IsWarm(s.World.GetTile(TileLayer.Ground, x, y)) && StepIn(x, y),
     };
 
@@ -58,6 +63,16 @@ public sealed partial class Sites(GameSession session)
         StepBath(input, dt);
         StepPoppies();
         StepBees(dt);
+    }
+
+    // A pick somebody drove into a stone: it comes out, and the stone comes apart.
+    bool PullsPick(int x, int y)
+    {
+        s.World.SetTile(TileLayer.Object, x, y, Tiles.LooseStones);
+        s.Sounds.At(Cues.PickComes, (x + 0.5) * TS, (y + 1) * TS);
+        Tell(SiteMoment.PickComes, (x + 0.5) * TS, (y + 1) * TS);
+        s.Giving.Give(Items.CopperPick, (x + 0.5) * TS, (y + 0.6) * TS);
+        return true;
     }
 
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);

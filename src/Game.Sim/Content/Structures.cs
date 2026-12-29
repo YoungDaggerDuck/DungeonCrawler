@@ -399,6 +399,7 @@ public static partial class Structures
         Lagoon(),
         .. Hollows(),
         .. WildSites(),
+        OldMine(),
         .. SiteHollows(),
     ];
 

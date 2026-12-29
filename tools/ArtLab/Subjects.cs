@@ -288,7 +288,7 @@ public static partial class Subjects
                     var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true, Licensed = creature.Id == Creatures.Turkey };
                     // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
                     // So is a back of stone, with or without fire in it (decision 0170, the owner's): it is grey because it is a stone, as no beast of the references is.
-                    subjects.Add(creature.Figure.Length > 0 || creature.Critter || BackArt.Of(creature.Id) is BackStuff.Glowcaps or BackStuff.Fire ? Shown(subject) : subject);
+                    subjects.Add(creature.Figure.Length > 0 || creature.Critter || creature.Id is Creatures.Bees or Creatures.LeggedChest or Creatures.Oreback || BackArt.Of(creature.Id) is BackStuff.Glowcaps or BackStuff.Fire ? Shown(subject) : subject);
                 }
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });

@@ -22,6 +22,7 @@ def trimmed(s):
 
 
 if __name__ == "__main__":
+    K.SLOT = 18
     text = ["// Written by tools/mockups/export_trinkets.py from trinkets.py. Never edited by hand: change that and run it again. ItemArt.Found.cs says what each is.", "", "namespace Game.Art;", "", "static class TrinketDrawings", "{"]
     text += many("Held", [trimmed(f()) for _, _, f in K.GAME], "In the order of Content's Items.Found.cs.")
     while text[-1] == "": text.pop()

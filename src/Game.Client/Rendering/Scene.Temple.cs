@@ -47,6 +47,7 @@ public sealed partial class Scene
         AttachShore(session);
         AttachChests(session);
         AttachSites(session);
+        AttachRiding(session);
         AttachTosses(session);
         AttachRest(session);
         AttachTavern(session);

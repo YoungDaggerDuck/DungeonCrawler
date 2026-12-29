@@ -294,7 +294,8 @@ public static class MannerTests
             foreach (string with in new[] { "sword", "pistol", "pan" })
             {
                 Play play = Broad(5);
-                Mob mob = play.Spawn(kind, 23, 15.5);
+                // (One that sleeps until somebody stands beside it has somebody beside it.)
+                Mob mob = play.Spawn(kind, Creatures.Of(kind).Notices < 3 ? 21.9 : 23, 15.5);
                 Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
                 BlowKind blow = Blows.Named(mob.Kind.Blow)!;
                 play.Ticks(2);

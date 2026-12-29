@@ -22,6 +22,9 @@ public sealed record AmbientRule
     public required double Shortest { get; init; }
     public required double Longest { get; init; }
 
+    /// <summary>How loud it is beside the others, from 0 to 1.</summary>
+    public double Level { get; init; } = 1;
+
     /// <summary>How many tiles within hearing give it every time and at its full strength; fewer, seldomer and fainter.</summary>
     public required int Full { get; init; }
 }

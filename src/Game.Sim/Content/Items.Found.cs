@@ -43,6 +43,10 @@ public static partial class Items
     /// <summary>What comes from the sites (decision 0213), in the order it is drawn in (tools/mockups/sites.py, HELD): honey out of a hive.</summary>
     public static ushort Honey => (ushort)(RavenKey + 1);
 
+    /// <summary>Out of an old mine (decision 0214): a length of rail, and a cart to stand on it.</summary>
+    public static ushort RailItem => (ushort)(RavenKey + 2);
+    public static ushort CartItem => (ushort)(RavenKey + 3);
+
     /// <summary>True for one of them.</summary>
     public static bool IsTrinket(ushort item) => item >= FirstTrinket && item < FirstTrinket + TrinketKinds;
 
@@ -78,6 +82,8 @@ public static partial class Items
         new() { Id = RavenKey, Name = "raven-key", Title = "Raven key", Stack = 9, Worth = 40, Says = "Opens a strongbox, once" },
         // And what the sites give (decision 0213).
         new() { Id = Honey, Name = "honey", Title = "Honeycomb", Stack = 20, Swing = 0.6, Drinks = 40, Feeds = 60, Worth = 24, Says = "Four hearts, and more by themselves for a minute" },
+        new() { Id = RailItem, Name = "rail", Title = "Rail", Stack = 99, Places = "rail", Worth = 5, Says = "Lay it tile by tile: it joins by itself" },
+        new() { Id = CartItem, Name = "mine-cart", Title = "Mine cart", Stack = 1, Places = "mine-cart", Worth = 120, Says = "Set it on rails and get in" },
     ];
 
     static ItemKind Worn(ushort id, string name, string title, string says, string plural = "", int worth = 250) =>

@@ -45,7 +45,7 @@ public static class FeltTests
             {
                 if (!plan.Rules.Biomes[b].Stands) continue; // a band of rock, or the sea past its shallows: no one stands there
                 // Where a place lies over the middle, great or small, or a mass of harder rock is near it, the nearest of its other middles that has none.
-                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).SelectMany(m => Round(m, b, plan)).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10) && plan.PlacedIn(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9).Count == 0 && !plan.Masses!.Touches(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9, 0))];
+                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).SelectMany(m => Round(m, b, plan)).Where(m => plan.PlacedIn(m.X - 12, m.Y - 12, m.X + 12, m.Y + 12).Count() == 0 && !new[] { (0, 0), (-16, 0), (16, 0), (0, -16), (0, 16) }.Any(o => GenTests.InAVale(plan, m.X + o.Item1, m.Y + o.Item2))).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10) && plan.PlacedIn(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9).Count == 0 && !plan.Masses!.Touches(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9, 0))];
                 if (free.Count == 0) continue;
                 asked++;
                 (int x, int y) = free[0];
@@ -275,6 +275,11 @@ public static class FeltTests
         List<Laid> places = [.. plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => FeltAs.ContainsKey(plan.Structures.All[l.Kind].Kind.Name))];
         var wanted = new HashSet<(int, int)>();
         var ofPlaces = new HashSet<(int, int)>();
+        // (The sites, decision 0213, are no biomes of their own: a clearing with hives in it is a meadow to whoever stands there, a geode the deep rock. Nothing is asked about them, nor round them.)
+        var bySites = new HashSet<(int, int)>();
+        foreach (Laid l in plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => l.Small))
+            for (int y = l.Y - 9; y < l.Y + l.Height + 9; y++)
+                for (int x = l.X - 9; x < l.X + l.Width + 9; x++) bySites.Add((x, y));
         foreach (Laid l in places)
         {
             for (int y = l.Y - 8; y < l.Y + l.Height + 8; y += 8)
@@ -317,7 +322,7 @@ public static class FeltTests
                     else
                     {
                         // (A valley is the ground of a place without being one that was laid: open grass under the sky is felt as a meadow wherever it lies, and sand as a skywell. Decision 0165; ValeTests holds how.)
-                        if (GenTests.InAVale(plan, x, y)) continue;
+                        if (GenTests.InAVale(plan, x, y) || bySites.Contains((x, y))) continue;
                         // (So is a mass of harder rock, which is felt from its rock wherever one stands on its ground: decision 0182.)
                         if (plan.Masses!.At(x, y) != null) continue;
                         // (Round some places lies rock of their own, with their grass before it, open to the sky as they are: who stands there is at that place already and may feel it. Another is felt there only where two lie side by side, or where a

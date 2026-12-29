@@ -59,7 +59,8 @@ public static class NatureTests
         };
         var now = new Dictionary<string, ulong>();
         // (Not the hollows in the rock, which are shaped by the layer they lie in: decision 0182.)
-        foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null }))
+        // (Nor the sites, decision 0213, which are looked at by what they must have: SiteTests.)
+        foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null } && !k.Small))
         {
             ulong h = 14695981039346656037UL;
             for (int seed = 0; seed < 500; seed++) h = (h ^ ShapeOf(kind, Ringed.Lay(kind, new Mulberry32(seed), out _, out _))) * 1099511628211UL;

@@ -29,7 +29,19 @@ wide = lambda x, y, z, d=1.2: np.abs(y) - d
 cap = lambda x, y, z, a, b, r, d=1.4: np.maximum(rod(x, 0 * y, z, (a[0], 0, a[1]), (b[0], 0, b[1]), r), np.abs(y) - d)
 
 
-def out(v, high=20): return v.picture(w=24, back=4, front=4, high=high)
+SLOT = 0                                                                                                                    # the most pixels each way, or none said: a slot of the bag holds eighteen (export_trinkets.py)
+
+
+def out(v, high=20):
+    s = v.picture(w=24, back=4, front=4, high=high); k = 1.0
+    while SLOT:
+        ys, xs = np.nonzero(s.on); most = max(xs.max() - xs.min() + 1, ys.max() - ys.min() + 1)
+        if most <= SLOT: break
+        # The same thing, looked at from a little farther off.
+        k *= min(0.97, SLOT / most); w = Thing()
+        for f, tones, g in v.parts: w.add(lambda x, y, z, f=f: f(x / k, y / k, z / k) * k, tones, None if g is None else (lambda x, y, z, n, g=g: g(x / k, y / k, z / k, n)))
+        w.more = v.more; s = w.picture(w=24, back=4, front=4, high=high)
+    return s
 
 
 def boots():
@@ -112,7 +124,7 @@ def echo():
 
 def collar():
     v = Thing(); v.add(lambda x, y, z: np.maximum(np.abs(np.hypot(x / 1.1, (z - 8.6)) - 5.4) - 1.5, np.abs(y) - 1.6), HIDE, flat(0.4))
-    for a in np.radians((20, 65, 115, 160, 205, 335, 250, 290)): c, s_ = np.cos(a), np.sin(a); v.add(lambda x, y, z, c=c, s_=s_: np.maximum(np.maximum(np.abs(-(x * 1.0) * s_ + (z - 8.6) * c) - 1.6 * np.clip(1 - ((x * c + (z - 8.6) * s_) - 6.6) / 3.4, 0, 1), np.abs(y - 0.6) - 1.0), 6.0 - (x * c + (z - 8.6) * s_)), IRON, flat(1.2))
+    for a in np.radians((20, 65, 115, 160, 205, 335, 250, 290)): c, s_ = np.cos(a), np.sin(a); v.add(lambda x, y, z, c=c, s_=s_: np.maximum(np.maximum(np.abs(-(x * 1.0) * s_ + (z - 8.6) * c) - 1.6 * np.clip(1 - ((x * c + (z - 8.6) * s_) - 6.6) / 3.4, 0, 1), np.abs(y - 0.6) - 1.0), np.maximum(6.0 - (x * c + (z - 8.6) * s_), (x * c + (z - 8.6) * s_) - 9.7)), IRON, flat(1.2))
     v.add(lambda x, y, z: box(x, y, z, -1.8, 1.8, 0.4, 2.4, 1.2, 4.6, 0.4), BRASS, flat(0.8)); return out(v)
 
 

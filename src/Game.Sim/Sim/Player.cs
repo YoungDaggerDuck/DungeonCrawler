@@ -389,7 +389,7 @@ public sealed partial class Player : Being
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
         // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, talks with somebody, or has a line in the water.
-        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds || s.Sites.Holds;
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds || s.Sites.Holds || s.Riding.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
         // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
         goingRest = Math.Max(0, goingRest - dt);
@@ -728,6 +728,13 @@ public sealed partial class Player : Being
         Walking = Math.Abs(dx) + Math.Abs(dy) > 1e-6;
         if (Walking) LookTo(dx, dy);
         (Body.X, Body.Y, Body.VX, Body.VY) = (x, y, 0, 0);
+    }
+
+    /// <summary>Takes them along in a cart, to a place and facing the way it goes (Riding.cs, decision 0214), but for what they are at just then.</summary>
+    internal void Rides(double x, double y, double dx, double dy)
+    {
+        (Body.X, Body.Y, Body.VX, Body.VY, Walking) = (x, y, 0, 0, false);
+        if (!Busy) LookTo(dx, dy);
     }
 
     // The heading nearest a direction. Where it is as much one as another, the heading held is kept if it

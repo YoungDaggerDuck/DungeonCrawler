@@ -11,7 +11,7 @@ from oneskin import Body, Puffs, bars, gill, region, shine, spots, step, strewn
 from sculpt import ramp
 
 F.R.update(
-    clear=ramp("5c86a8 84aeca aed2e4 d2ecf4 ecfafc fcffff ffffff"), inside=ramp("9c3450 c84e64 ec7a80 ffaea2 ffd8c8 fff2ea ffffff"), blackness=ramp("121a34 1e2a4e 2e3e6c 46588a 6a7eac 9cb0d2 dae6f4"), cold=ramp("2a6c9c 3e98c6 66c4e6 a0e6f8 d2f8ff f4ffff ffffff"),
+    clear=ramp("5c86a8 84aeca aed2e4 d2ecf4 ecfafc fcffff ffffff"), inside=ramp("9c3450 c84e64 ec7a80 ffaea2 ffd8c8 fff2ea ffffff"), blackness=ramp("26324f 2e3e64 3a507e 4c6296 6a7eac 9cb0d2 dae6f4"), cold=ramp("2a6c9c 3e98c6 66c4e6 a0e6f8 d2f8ff f4ffff ffffff"),
     bone=ramp("6a6478 8e889a b2acb8 d2ccd2 e8e4e6 f7f4f4 ffffff"), plate=ramp("4a4860 68667e 8c8a9e b2b0be d2d2da eeeef0 ffffff"),
 )
 

@@ -464,7 +464,7 @@ static class SiteDrawings
 
     public static Drawing[] HivesEmpty => [HivesEmpty0];
 
-    // In the bag: honey.
+    // In the bag: honey, rail, mine cart.
     public static readonly Drawing Held0 = new(8, 15,
     [
         "...aaaa..aaaa...",
@@ -484,5 +484,37 @@ static class SiteDrawings
         "............c...",
     ], "ab86a10 bfff0a8 cffc648 de8981c e8c4c0c f5e300a", "");
 
-    public static Drawing[] Held => [Held0];
+    public static readonly Drawing Held1 = new(8, 11,
+    [
+        "..ab...ab...ab..",
+        "cccccccccccccccc",
+        "deeeeeeeeeeeeeee",
+        "ffffffffffffffff",
+        "..ga...ga...ga..",
+        "..ga...ga...ga..",
+        "..ga...ga...ga..",
+        "cccccccccccccccc",
+        "deeeeeeeeeeeeeee",
+        "ffffffffffffffff",
+        "..hg...hg...hg..",
+    ], "a8c6440 bb88a58 cc8ac9a da78678 e6a4a48 f34232b g5a3c2a h39231e", "");
+
+    public static readonly Drawing Held2 = new(8, 13,
+    [
+        ".aaaaaaaaaaaaaa.",
+        "abccccccccccccba",
+        "abdddddddddddeba",
+        "abddddddddddeeba",
+        "abaaaaaaaaaaaaba",
+        "fbbbbbbbbbbbbbbf",
+        ".fghgcbggbcghgf.",
+        ".figgcbggbcggif.",
+        "..fccccffccccf..",
+        "..cjjc.ff.cjjc..",
+        ".cjkkjc..cjkkjc.",
+        ".cjkkjc..cjkkjc.",
+        "..cjjc....cjjc..",
+    ], "a8d91a6 b5f6378 c454860 d362329 e38241f f2b2d3e g7b5538 ha07648 i573a2a j4a4e62 kb4b8c8", "");
+
+    public static Drawing[] Held => [Held0, Held1, Held2];
 }

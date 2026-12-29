@@ -58,7 +58,7 @@ public static class SiteTests
     public static void OneOfEachStandsNearHomeInEveryWorld()
     {
         double least = double.MaxValue, spent = 0;
-        int worlds = 12;
+        int worlds = 40;
         for (int seed = 1; seed <= worlds; seed++)
         {
             var plan = new Plan(seed);
@@ -67,6 +67,8 @@ public static class SiteTests
             spent += System.Diagnostics.Stopwatch.GetElapsedTime(before).TotalMilliseconds;
             foreach (string name in SiteLookTests.All)
             {
+                int kind = plan.Structures.IndexOf(name);
+                Check.That(plan.Structures.All[kind].InMass >= 0 || plan.Landmarks.Everywhere().Any(l => l.Kind == kind), $"Seed {seed}: there is a {name} near home.");
                 Laid laid = SiteLookTests.In(plan, name);
                 double far = Math.Sqrt((double)laid.Middle.X * laid.Middle.X + (double)laid.Middle.Y * laid.Middle.Y);
                 least = Math.Min(least, far);
@@ -169,6 +171,15 @@ public static class SiteTests
         p.Step(3);
         Check.That(p.Player.Health < whole, "Take from another, and they come and sting.");
         Check.That(p.StepUntil(() => !p.Session.Mobs.All.Contains(bees), 12), "After a while they have had enough.");
+
+        // One that is struck to pieces gives its honey too, and its bees at once; a great glowcap is felled as a tree is.
+        p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
+        p.World.SetTile(TileLayer.Object, 25, 10, Tiles.GreatGlowcap);
+        p.Give(Items.StonePick).Hold(Items.StonePick).Stand(15.5, 11.6).PointAt(15, 10).Use().Step(1.2).Use(false).Step(0.1);
+        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.None && p.Session.Mobs.All.Any(m => m.Kind.Id == Creatures.Bees), "A hive broken lets its bees out.");
+        p.Stand(25.5, 11.6).PointAt(25, 10).Use().StepUntil(() => p.World.GetTile(TileLayer.Object, 25, 10) == Tiles.None, 8);
+        Check.Equal(Tiles.None, p.World.GetTile(TileLayer.Object, 25, 10), "A great glowcap is felled with a pick, and not shaken by it.");
 
         // Water saves whoever gets to it.
         p = Field();

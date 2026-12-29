@@ -23,4 +23,7 @@ public enum SiteMoment
 
     /// <summary>Something of crystal has been struck, and rings.</summary>
     Rings,
+
+    /// <summary>A pick comes out of the stone it was driven into (decision 0214).</summary>
+    PickComes,
 }

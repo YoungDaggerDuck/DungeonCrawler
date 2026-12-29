@@ -5,6 +5,7 @@
 //   Joined  pieces joined at their doors (milestone 13's barrow)
 //   Ringed  a natural place: round lobes in a row, bands from the outline inwards, things strewn (milestone 16's
 //           ponds and meadows, decision 0070; Gen/Forms/Ringed.cs)
+//   Mined   a line of rails and the galleries dug along it (decision 0214; Gen/Forms/Mined.cs)
 
 namespace Game.Content;
 
@@ -14,4 +15,5 @@ public enum StructureForm
     Grown,
     Joined,
     Ringed,
+    Mined,
 }

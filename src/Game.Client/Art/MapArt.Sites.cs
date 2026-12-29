@@ -143,6 +143,21 @@ public static partial class MapArt
                 "..iibbBBBbbii..",
                 "....iiiiiii....",
             ],
+            ["old-mine"] =
+            [
+                "....iiiiiii....",
+                "..iiooRToRoii..",
+                ".ioToRooToRooi.",
+                "iiiiiiiiiiiiiii",
+                "iSssssssssssssi",
+                ".itTttTttTtTti.",
+                ".ittTttTtTttti.",
+                "..itttttttttti.",
+                "..iiiiiiiiiii..",
+                "..isi.....isi..",
+                ".isSsi...isSsi.",
+                "..isi.....isi..",
+            ],
         };
         foreach ((string name, string[] rows) in sites) pictures[name] = rows;
         return pictures;

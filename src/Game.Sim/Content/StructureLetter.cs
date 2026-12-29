@@ -19,6 +19,9 @@ public sealed record StructureLetter
     /// <summary>The object: a tile's name or "L"; "" for none.</summary>
     public string Object { get; init; } = "";
 
+    /// <summary>What lies over the ground there and under what stands (TileLayer.Floor), by a tile's name: a rail (decision 0214). "" for nothing.</summary>
+    public string Over { get; init; } = "";
+
     /// <summary>
     /// For a place on a border (StructureSite.OnBorder): the object the letter lays instead where the tile lies nearer the dry land than the damp one, by a tile's name: ferns toward the moss and gold ones toward the ash. "" for the same all over.
     /// </summary>

@@ -92,6 +92,18 @@ def honey():
     return by_rows(HONEYCOMB, COMB)
 
 
+TRACK = dict(a="#2a1a16", b="#5a3c2a", c="#8c6440", d="#b88a58", r="#33222a", s="#6a4a48", t="#c8ac9a", u="#a78678")
+RAIL_HELD = ("...cd...cd...cd..", ".tttttttttttttttt", ".usssssssssssssss", ".rrrrrrrrrrrrrrrr", "...bc...bc...bc..", "...bc...bc...bc..", "...bc...bc...bc..", ".tttttttttttttttt", ".usssssssssssssss", ".rrrrrrrrrrrrrrrr", "...ab...ab...ab..")
+WAGON = dict(d="#1f1418", e="#38241f", a="#573a2a", b="#7b5538", c="#a07648", h="#2b2d3e", i="#8d91a6", j="#5f6378", k="#454860", w="#4a4e62", v="#b4b8c8", z="#23202c")
+CART_HELD = (".iiiiiiiiiiiiii.", "ijkkkkkkkkkkkkji", "ijdddddddddddeji", "ijddddddddddeeji", "ijiiiiiiiiiiiiji", "hjjjjjjjjjjjjjjh", ".hbcbkjbbjkbcbh.", ".habbkjbbjkbbah.", "..hkkkkhhkkkkh..", "..kwwk.hh.kwwk..", ".kwvvwk..kwvvwk.", ".kwvvwk..kwvvwk.", "..kwwk....kwwk..")
+
+
+def rail_held(): return by_rows(RAIL_HELD, TRACK)
+
+
+def cart_held(): return by_rows(CART_HELD, WAGON)
+
+
 # What export_sites.py writes out, in this order: a name, its pictures, and what they are.
 WRITTEN = [
     ("GreatGlowcaps", lambda: [great_glowcap(0), great_glowcap(1)], "A great glowcap, two of them."),
@@ -99,9 +111,9 @@ WRITTEN = [
     ("FirePoppies", lambda: [fire_poppy(k) for k in range(4)], "Fire poppies, open."), ("FirePoppiesShut", lambda: [fire_poppy(k, False) for k in range(4)], "And shut."),
     ("Hives", lambda: [skep(0)], "A hive."), ("HivesEmpty", lambda: [skep(1)], "One whose honey is taken."),
 ]
-HELD = [("honey", honey)]
+HELD = [("honey", honey), ("rail", rail_held), ("mine cart", cart_held)]
 
-THINGS = dict(great=lambda: [great_glowcap(0), great_glowcap(1), great_glowcap(0, False), great_glowcap(1, False)], poppy=lambda: [fire_poppy(k) for k in range(4)] + [fire_poppy(k, False) for k in range(4)], skep=lambda: [skep(0), skep(1)], honey=lambda: [honey()])
+THINGS = dict(great=lambda: [great_glowcap(0), great_glowcap(1), great_glowcap(0, False), great_glowcap(1, False)], poppy=lambda: [fire_poppy(k) for k in range(4)] + [fire_poppy(k, False) for k in range(4)], skep=lambda: [skep(0), skep(1)], held=lambda: [honey(), rail_held(), cart_held()], honey=lambda: [honey()])
 
 if __name__ == "__main__":
     from PIL import Image

@@ -13,6 +13,8 @@ public static class Growths
         // At the sites (decision 0213): a day until the great glowcap has dust again, and a hive honey; half a minute until a fire poppy is ripe.
         new() { Tile = "great-glowcap-dark", Becomes = "great-glowcap", After = 20 * 60, Within = 22 * 60 },
         new() { Tile = "hive-empty", Becomes = "hive", After = 20 * 60, Within = 26 * 60 },
+        new() { Tile = "mine-prop-lit", Becomes = "mine-prop", After = 110, Within = 170 },
+        new() { Tile = "mine-beam-lit", Becomes = "mine-beam", After = 110, Within = 170 },
         new() { Tile = "fire-poppy-shut", Becomes = "fire-poppy", After = 28, Within = 55 },
         new() { Tile = "root-stump", Becomes = "roots", After = 6 * 60, Within = 12 * 60 },
         new() { Tile = "stone-chips", Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },

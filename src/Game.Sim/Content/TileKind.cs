@@ -143,6 +143,9 @@ public sealed record TileKind
     /// <summary>For an object that is used where it stands, with E or with a click on it (decision 0213): from how far off, in art pixels, from the middle of its foot. What comes of it is Game.Sim's Sites. 0 for what is not.</summary>
     public double Handy { get; init; }
 
+    /// <summary>What it has to stand on, by the name of a floor (TileLayer.Floor): a cart on a rail (decision 0214). "" for whatever stands anywhere.</summary>
+    public string Upon { get; init; } = "";
+
     /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
     public bool Fire { get; init; }
 

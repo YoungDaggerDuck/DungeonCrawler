@@ -82,6 +82,7 @@ public sealed record SavedWorld
 
     /// <summary>What the sites have under way (decision 0213).</summary>
     public SitesKept Sites { get; init; } = SitesKept.None;
+    public RidingKept Riding { get; init; } = RidingKept.None;
 
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];

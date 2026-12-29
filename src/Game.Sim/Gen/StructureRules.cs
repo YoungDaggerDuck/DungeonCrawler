@@ -86,6 +86,8 @@ public sealed class StructureRules
             if (kind.Form == StructureForm.Stamp) Stamp(kind);
             if (kind.Form == StructureForm.Grown) Grown(kind);
             if (kind.Form == StructureForm.Joined) Joined(kind);
+            if (kind.Form == StructureForm.Mined && (kind.Mine is not { StepLeast: >= 7, AcrossLeast: >= 2, DownLeast: >= 2, Draws: >= 1 } mine || mine.AcrossMost < mine.AcrossLeast || mine.DownMost < mine.DownLeast || mine.StepMost < mine.StepLeast))
+                throw Refused($"The mine '{kind.Name}' says how its line runs (Mine), over a grid of two crossings each way at the least, seven tiles apart at the least.");
             // A ringed place's floor is its outermost band feet stand on: its doors and the place to stand lie on it.
             if (kind.Form == StructureForm.Ringed) floor = Ringed(kind);
             // One that stands in plots fits inside a plot by Plots.Reach (Plot.cs), however its form lays it.
@@ -138,6 +140,7 @@ public sealed class StructureRules
     {
         StructureForm.Grown => kind.Grown!.Slots * kind.Grown.SlotSize,
         StructureForm.Joined => kind.Spread,
+        StructureForm.Mined => Mined.Across(kind.Mine!),
         StructureForm.Ringed when kind.Ringed!.Room is { } room => room.Across,
         StructureForm.Ringed => (kind.Ringed!.Lobes - 1) * kind.Ringed.Step + 2 * kind.Ringed.Strays + 2 * kind.Ringed.Largest + 1 + 2,
         _ => Math.Max(kind.Rows.Length, kind.Rows[0].Length),
@@ -166,6 +169,7 @@ public sealed class StructureRules
             Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
             Layer(kind, own.Letter, own.Object, TileLayer.Object, "L");
             Layer(kind, own.Letter, own.DryObject, TileLayer.Object, "");
+            Layer(kind, own.Letter, own.Over, TileLayer.Floor, "");
             if (own.Life.Length > 0 && (own.Wall.Length > 0 || own.Object.Length > 0 || Creatures.Named(own.Life) == null)) throw Refused($"The structure '{kind.Name}' has '{own.Life}' live at its letter '{own.Letter}': a creature, on ground with nothing on it.");
             if (own.DryObject.Length > 0 && (own.Object.Length == 0 || !kind.Sites.All(s => s.OnBorder) || Tiles.Named(own.Object) is not { } damp || damp.Blocks != Tiles.Named(own.DryObject)!.Blocks))
                 throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' another object toward the dry land: it stands on borders alone, and the two stop feet alike.");

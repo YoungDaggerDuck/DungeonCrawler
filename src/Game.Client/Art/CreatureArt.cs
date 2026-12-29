@@ -14,6 +14,7 @@
 
 using Engine.Graphics;
 using Game.Content;
+using Game.Sim;
 
 namespace Game.Art;
 
@@ -150,6 +151,9 @@ public static partial class CreatureArt
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         // So has a back (decision 0170).
         if (BackArt.Draws(kind)) return BackArt.Standing(kind, facing);
+        // A chest with legs (decision 0212), and all the bees of a hive in one (decision 0213), which the scene draws one by one.
+        if (kind == Creatures.LeggedChest) return LeggedArt.Standing(facing switch { Facing.Front => Heading.South, Facing.Side => Heading.East, _ => Heading.North });
+        if (kind == Creatures.Bees) return BeeArt.Swarm();
         // And what crawls in the harder rock (decision 0182).
         if (OfHollows(kind)) return Crawler(kind, facing, frame);
         if (PaletteOf(creature.Name) is not { } pal)

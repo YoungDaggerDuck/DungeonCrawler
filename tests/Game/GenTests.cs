@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x37DF0B24BB1E8F0AUL), (-1, 0xAD908409C2CBF6A8UL), (1, 0x18CBAB6103EF7BA0UL), (2, 0x3519B81758FBE2FFUL),
-        (3, 0x6B0712E276D3974EUL), (7, 0x2F0DC32EE813A742UL), (42, 0xE41D8C809A4B61F6UL), (123, 0x1DBB5921C9110A40UL),
-        (2026, 0x81B60345ACA6A445UL), (31337, 0x1089D907BD6DAE71UL), (65536, 0x58F9ABB4656E3B32UL), (int.MaxValue, 0xB52C145D09E27287UL),
+        (0, 0x32EC0EB15F082574UL), (-1, 0xA318618E08D9F876UL), (1, 0xCBB026F3D9030A2DUL), (2, 0x1BAFC7F5C61DF94AUL),
+        (3, 0x2807ABD117FA0328UL), (7, 0x617D99CE09CA2311UL), (42, 0xFB2D6C4B4D374FC0UL), (123, 0xFEDBEC429D4E4AE0UL),
+        (2026, 0xCB40420CCE726A22UL), (31337, 0x87ADB89A796DD0CAUL), (65536, 0xEEF0480E092948E0UL), (int.MaxValue, 0x3A7EFE87FE117A98UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 301;
+    const int PinnedAt = 302;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -351,6 +351,10 @@ public static class GenTests
         Check.That(Whole(1).Hash() != Whole(2).Hash(), "Another seed is another world.");
     }
 
+    // Rock with ore in it all along the walls of a room (decision 0213: the mother lode), which is no vein.
+    static bool LinesAHollow(Plan plan, int x, int y, ushort wall) =>
+        plan.Masses!.In(x, y, x, y).Any(m => plan.Masses.HollowsOf(m).Any(h => h.Rule.Lined == wall && h.Laid(plan) is var room && x >= room.X - 4 && y >= room.Y - 4 && x < room.X + room.Width + 4 && y < room.Y + room.Height + 4));
+
     [Test]
     public static void EveryGoldenWorldKeepsTheRulesAWorldMustKeep()
     {
@@ -472,7 +476,7 @@ public static class GenTests
                 // Ore (decision 0187): a wall with ore in it is rock where a vein of that rock's ore runs, and is that rock to every rule here; and a lump on a floor is one of the plan's, bare floor beside it.
                 if (Tiles.IsOre(wall))
                 {
-                    if (Veins.At(plan, Tiles.RockOf(wall), x, y) != wall) Check.That(false, $"Seed {seed}: the ore at ({x}, {y}) ({Tiles.Of(wall).Name}) lies in a vein of it.");
+                    if (Veins.At(plan, Tiles.RockOf(wall), x, y) != wall && !LinesAHollow(plan, x, y, wall)) Check.That(false, $"Seed {seed}: the ore at ({x}, {y}) ({Tiles.Of(wall).Name}) lies in a vein of it.");
                     wall = Tiles.RockOf(wall);
                 }
                 if (Tiles.IsLump(obj) && plan.Masses?.At(x, y) == null) // (those in a hollow of harder rock are the hollow's own)
