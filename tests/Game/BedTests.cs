@@ -58,7 +58,7 @@ public static class BedTests
             Check.That(recipe.Station == kind.Station && recipe.Needs.SequenceEqual(kind.Needs), $"{kind.Title} is made of what its line says.");
             Check.That(Tiles.IsBed(tile) && Tiles.Of(tile) is { Blocks: true, Low: true, Deep: 2 } && Tiles.Of(tile).Wide == kind.Wide, $"{kind.Title} lies over two tiles down the screen.");
             Check.That(ItemArt.Paint(item) is { Width: <= 18, Height: <= 18 }, $"{kind.Title} has a picture in the bag.");
-            Check.Equal(kind.Wide, ObjectArt.Pictures(tile), $"{kind.Title} is drawn in as many pieces as it is tiles broad.");
+            Check.Equal(4 * kind.Wide, ObjectArt.Pictures(tile), $"{kind.Title} is drawn in as many pieces as it is tiles broad, with nobody in it and with somebody, at either end of a breath.");
 
             Play p = Room();
             p.Give(item, 2).Give(Items.WoodPick).Hold(item).Stand(12.5, 9.4).PointAt(12, 8).Use();
@@ -89,9 +89,10 @@ public static class BedTests
             Check.That(hours - day * 24 is > Tavern.WakesAt and < Rest.Evening, "A world begins by day.");
             E(p);
             Check.That(p.Session.Rest.Holds, "They lie in it.");
+            Check.Equal(1, Tiles.OwnOf(p.World.GetState(TileLayer.Object, 14, 8)), "Its blanket lies over them.");
             (double x, double y) = (p.Player.Body.X, p.Player.Body.Y);
             p.Session.Input = p.Session.Input with { MoveX = 1 };
-            p.Step(Tavern.FallsAsleep - 0.2);
+            p.Step(Rest.FallsAsleep - 0.2);
             Check.That(p.Player.Health < 60, "They are not asleep yet.");
             p.Step(0.4);
             Check.That(p.Player.Health == p.Player.MaxHealth && p.Player.Glow > GlowStore.Most - 1, "Asleep, they have all their hearts and their Glow.");
@@ -99,6 +100,7 @@ public static class BedTests
             Check.That(Told(p, "It is evening") && Told(p, "You wake here from now on"), "They are told both.");
             p.Session.Input = p.Session.Input with { MoveX = 0 };
             Check.That(p.StepUntil(() => !p.Session.Rest.Holds, 3), "And they get up,");
+            Check.Equal(0, Tiles.OwnOf(p.World.GetState(TileLayer.Object, 14, 8)), "and the blanket lies flat again,");
             Check.That(p.Player.Body.X == x && p.Player.Body.Y == y, "where they stood: nobody walks about in bed.");
 
             // By night it is the next morning, and what they were told of the bed is not said again.
@@ -162,13 +164,16 @@ public static class BedTests
         Check.That(p.Player.Home == (x, y), "A compass points there from now on.");
         p.Stand(30.5, 3.5).Step(0.2);
         Falls(p);
-        Check.That(p.StepUntil(() => p.Player.Alive, 6) && p.Player.Body.X == x && p.Player.Body.Y == y, "Now they wake beside it.");
+        Check.That(p.StepUntil(() => p.Player.Alive, 6) && p.Player.Body.X == x && p.Player.Body.Y == y, "Now they wake there:");
+        Check.That(p.Session.Rest.Holds && Tiles.OwnOf(p.World.GetState(TileLayer.Object, 14, 8)) == 1, "in their bed,");
+        double slept = p.Session.Rest.Slept;
+        Check.That(p.StepUntil(() => !p.Session.Rest.Holds, 2) && p.Session.Rest.Slept == slept && p.Player.Body.X == x, "out of which they get up, and it is no other time of day for that.");
 
         // Something set down where they stood: the nearest place that is free.
         p.Stand(30.5, 3.5).Step(0.2);
         p.World.SetTile(TileLayer.Wall, 13, 8, Tiles.StoneWall);
         Falls(p);
-        Check.That(p.StepUntil(() => p.Player.Alive, 6), "They wake,");
+        Check.That(p.StepUntil(() => p.Player.Alive, 6) && p.StepUntil(() => !p.Session.Rest.Holds, 2), "They wake, and get up,");
         double far = Math.Max(Math.Abs(p.Player.Body.X - x), Math.Abs(p.Player.Body.Y - y));
         (int tx, int ty) = ((int)Math.Floor(p.Player.Body.X / World.TS), (int)Math.Floor(p.Player.Body.Y / World.TS));
         Check.That(far is > 1 and < 3 * World.TS && p.World.GetTile(TileLayer.Wall, tx, ty) == Tiles.None && p.World.GetTile(TileLayer.Object, tx, ty) == Tiles.None, "beside it still, and not in the wall that is there now.");
@@ -180,11 +185,12 @@ public static class BedTests
         p.StepUntil(() => !p.Session.Rest.Holds, 5);
         p.Stand(3.5, 3.5).Step(0.2);
         Falls(p);
-        Check.That(p.StepUntil(() => p.Player.Alive, 6) && Math.Abs(p.Player.Body.X - 23.4 * World.TS) < 1, "It is the last bed they slept in where they wake.");
+        Check.That(p.StepUntil(() => p.Player.Alive, 6) && p.StepUntil(() => !p.Session.Rest.Holds, 2) && Math.Abs(p.Player.Body.X - 23.4 * World.TS) < 1, "It is the last bed they slept in where they wake.");
         SetGone(p.World, Tiles.Bedroll, 24, 12);
         p.Notes.Clear();
         Falls(p);
         Check.That(p.StepUntil(() => p.Player.Alive, 6) && Math.Abs(p.Player.Body.X - startX) < 1 && Math.Abs(p.Player.Body.Y - startY) < 1, "With that gone, they wake where they began,");
+        Check.That(!p.Session.Rest.Holds, "on their feet,");
         Check.That(Told(p, "Your bed is gone") && p.Session.Rest.Wakes == null, "and are told why.");
     }
 

@@ -974,6 +974,7 @@ public sealed partial class WorldRenderer : IDisposable
         int frames = ObjectArt.Frames(kind);
         if (frames <= 1) return 0;
         if (Tiles.IsClam(kind)) return ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
+        if (Tiles.IsBed(kind)) return ObjectArt.BreathAt(clock);
         return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
     }
 

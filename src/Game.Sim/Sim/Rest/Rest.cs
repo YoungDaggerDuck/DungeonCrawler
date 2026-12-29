@@ -14,6 +14,9 @@ public sealed class Rest(GameSession session)
     /// <summary>From how far off the middle of its foot a bed is lain down in, and how near something may be that is after the player before they do not, in art pixels.</summary>
     public const double Reach = 40, Wakeful = 13 * TS;
 
+    /// <summary>How long somebody lies there before the light goes, and how long until they get up, in seconds.</summary>
+    public const double FallsAsleep = 2.4, GetsUp = FallsAsleep + (Tavern.GetsUp - Tavern.FallsAsleep);
+
     /// <summary>When it is evening, in hours of the day: whoever lies down by day gets up then. (By night they do of a morning: Tavern.WakesAt.)</summary>
     public const double Evening = 19.5;
 
@@ -63,11 +66,20 @@ public sealed class Rest(GameSession session)
             return true;
         }
         (Bed, SleepsFor) = ((x, y), 0);
+        Lays(true);
         s.Chests.Shut();
         (double fx, double fy) = FootOf(x, y);
         s.Sounds.At(Cues.LiesDown, fx, fy);
         Told?.Invoke(RestMoment.LiesDown, fx, fy);
         return true;
+    }
+
+    // A bed with somebody in it says so in its tiles: what they lie under is seen to lie over them.
+    void Lays(bool somebody)
+    {
+        if (!IsBed(s.World, Bed.X, Bed.Y)) return;
+        ushort bed = s.World.GetTile(TileLayer.Object, Bed.X, Bed.Y);
+        for (int east = 0; east < Tiles.Of(bed).Wide; east++) s.World.SetTile(TileLayer.Object, Bed.X + east, Bed.Y, bed, Tiles.PartState(bed, east, 0, somebody ? 1 : 0));
     }
 
     bool Hunted()
@@ -86,18 +98,20 @@ public sealed class Rest(GameSession session)
         if (!Holds) return;
         if (!s.Player.Alive)
         {
+            Lays(false);
             (Bed, SleepsFor) = ((0, 0), -1);
             return;
         }
         double before = SleepsFor;
         SleepsFor += dt;
-        if (s.Player.Sore > 0 || !IsBed(s.World, Bed.X, Bed.Y) || SleepsFor >= Tavern.GetsUp)
+        if (s.Player.Sore > 0 || !IsBed(s.World, Bed.X, Bed.Y) || SleepsFor >= GetsUp)
         {
+            Lays(false);
             (Bed, SleepsFor) = ((0, 0), -1);
             s.Sounds.At(Cues.GetsUp, s.Player.Body.X, s.Player.Body.Y);
             Told?.Invoke(RestMoment.GetsUp, s.Player.Body.X, s.Player.Body.Y);
         }
-        else if (before < Tavern.FallsAsleep && SleepsFor >= Tavern.FallsAsleep) Sleeps();
+        else if (before < FallsAsleep && SleepsFor >= FallsAsleep) Sleeps();
     }
 
     // The night is over at once, or the day.
@@ -119,7 +133,9 @@ public sealed class Rest(GameSession session)
         if (first) s.Note(new Note(NoteKind.Told, "You wake here from now on"));
     }
 
-    /// <summary>Where the player wakes after they fell, beside the bed they last slept in; nothing if they never slept in one, or it is not there any more.</summary>
+    /// <summary>
+    /// Where the player wakes after they fell: in the bed they last slept in, where they are seen to lie as the light comes back, and then get up beside it. Nothing if they never slept in one, or it is not there any more.
+    /// </summary>
     internal (double X, double Y)? WakesInBed()
     {
         if (Wakes is not { } w) return null;
@@ -133,8 +149,11 @@ public sealed class Rest(GameSession session)
             s.Note(new Note(NoteKind.Told, "Your bed is gone"));
             return null;
         }
-        if (Open(tx, ty)) return (w.StandX, w.StandY);
-        return Nearest.Tile(tx, ty, 4, Open) is { } at ? ((at.X + 0.5) * TS, (at.Y + 0.5) * TS) : null;
+        (double X, double Y)? stands = Open(tx, ty) ? (w.StandX, w.StandY) : Nearest.Tile(tx, ty, 4, Open) is { } at ? ((at.X + 0.5) * TS, (at.Y + 0.5) * TS) : null;
+        if (stands == null) return null;
+        (Bed, SleepsFor) = ((w.X, w.Y), FallsAsleep + 0.1);
+        Lays(true);
+        return stands;
     }
 
     bool Open(int x, int y) => (Collision.At(s.World, x, y) & Layers.Feet) == 0;

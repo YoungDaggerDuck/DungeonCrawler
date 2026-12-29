@@ -13,7 +13,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Tests.Game;
 
-public static class HomeFilmTests
+public static partial class HomeFilmTests
 {
     const int First = Bag.FirstChest;
 

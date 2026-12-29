@@ -45,9 +45,21 @@ public static partial class ObjectArt
         return new Picture(Crop(chest, from, across), west ? left - Look.TS / 2 : Look.TS / 2, foot) { Ground = Crop(ground, from, across), Cast = Crop(cast, from, west ? across : cast.Width - left) };
     }
 
-    static Picture BedPicture(ushort kind, int design)
+    // A bed's pictures: with nobody in it, and with somebody, each half of it in turn, and of each a frame for either end of a breath.
+    static int BedAt(World world, ushort kind, int x, int y)
     {
-        Drawing drawn = HomeDrawings.Beds[kind - Tiles.MossBed];
+        byte state = world.GetState(TileLayer.Object, x, y);
+        return (Tiles.OwnOf(state) > 0 ? Tiles.Of(kind).Wide : 0) + Tiles.PartOf(kind, state).East;
+    }
+
+    /// <summary>Which end of a breath it is, for a bed with somebody in it: they breathe slowly, in and out again in three seconds.</summary>
+    public static int BreathAt(double clock) => clock % 3 < 1.4 ? 1 : 0;
+
+    static Picture BedPicture(ushort kind, int design, int breath)
+    {
+        int broad = Tiles.Of(kind).Wide;
+        Drawing drawn = design < broad ? HomeDrawings.Beds[kind - Tiles.MossBed] : HomeDrawings.BedsSlept[2 * (kind - Tiles.MossBed) + breath];
+        design %= broad;
         PixelCanvas bed = drawn.Colour(), cast = Cast(bed, 7, ShadePlum);
         if (Tiles.Of(kind).Wide == 1) return new Picture(bed, drawn.OriginX, drawn.OriginY) { Cast = cast };
         bool west = design == 0;
@@ -56,7 +68,7 @@ public static partial class ObjectArt
     }
 
     /// <summary>How far up from the foot of a bed the chin is of whoever lies in it, in art pixels: over the edge of what they lie under.</summary>
-    public static int PillowOf(ushort bed) => bed == Tiles.Bedroll ? 23 : bed == Tiles.StrawBed ? 28 : 29;
+    public static int PillowOf(ushort bed) => bed == Tiles.Bedroll ? 28 : 31;
 
     /// <summary>What the player leaves where they fall (decision 0210): a rucksack, and a lantern on a stick that burns.</summary>
     public static Picture PaintPack()

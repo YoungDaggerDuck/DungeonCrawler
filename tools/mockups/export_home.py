@@ -26,6 +26,7 @@ text = ["// Written by tools/mockups/export_home.py from chests.py, logos.py, be
 text += many("Chests", [C.chest(turn=q, **kind) for kind in C.KINDS.values() for q in (0.0, *C.TURNS)], "The chests in the order of HomeChests, five pictures each: shut, and its lid a quarter, half, three quarters and all the way up.")
 text += many("ChestsHeld", [inked(C.chest(small=True, **kind)) for kind in C.KINDS.values()], "The same in the bag.")
 text += many("Beds", [f() for f in B.BEDS.values()], "The beds in the order of Beds: the middle of its foot is where its two tiles meet, but for the last, which is a tile broad.")
+text += many("BedsSlept", [f(who) for f in B.BEDS.values() for who in (1, 2)], "The same with somebody in them, two of each: as they have breathed out, and in.")
 text += many("BedsHeld", [inked(f()) for f in B.HELD.values()], "The same in the bag.")
 fell = H.pack(); text += many("Packs", [(fell, fell.glow)], "What one leaves where one falls, and the light in its lantern.")
 hexes = lambda r: "[%s]" % ", ".join('"#%02x%02x%02x"' % tuple(int(q) for q in c) for c in r)

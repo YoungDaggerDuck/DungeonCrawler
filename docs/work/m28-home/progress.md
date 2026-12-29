@@ -12,7 +12,7 @@
 
 Temporary tests used for the pictures are kept as text: `ZHomeTests.cs.txt` (beds, with pictures from `home.py export`).
 
-## 29 December, 17:30: beds, sleep, and what falling costs
+## 29 December, 16:50: beds, sleep, and what falling costs
 
 - `tools/mockups/beds.py`: the six beds drawn as the chests are (exact shapes, dark woods, light from the upper left), and small enough for the bag. `export_home.py` writes them, and the rucksack (`home.pack`).
 - `Content/Beds.cs` (a line each), tiles after the steel chest (two tiles by two, the bedroll one by two), items after the chests, recipes.
@@ -21,3 +21,12 @@ Temporary tests used for the pictures are kept as text: `ZHomeTests.cs.txt` (bed
 - Client: `Scene.Rest.cs` (the head on the pillow, letters of sleep, the rucksack's lantern), `SoundLibrary.Home.cs` (three sounds), the screen dark as at the tavern. Whoever lies in a bed is before it: nothing they are before is seen through.
 - `BedTests` (6), `PackTests` (5); all of Tavern, Chest, Saving, Chart, Sound, Layers: 119 passed, 0 failed.
 - Next: he sees the beds (111) and the rucksack (112), the film, then the records 0207 to 0210 and the notes.
+
+## 29 December, 17:20: his rounds on the beds, and waking seen
+
+- His words at 16:56 to 17:08: the iron bed's blanket too short, the log and the leaf bed once more, the bedroll wider, all as long and as wide as the patchwork; the light along the left edge that the patchwork has; "Amazing! When in bed, raise the blanket a bit more realistic!"
+- `beds.py`: one `cover` for all (same place, length, width; a light column on its left, shade on its right); the log bed of upright logs with a pattern woven into its blanket; the leaf bed with crossed withies and one great leaf whose tip hangs over the foot; the iron foot lower, the blanket down behind its bars. With `who` 1 or 2 somebody lies under it, breathed out or in, and the pattern bends with the cloth.
+- A bed with somebody in it says so in its tiles' own bits; two frames by the clock are a breath (`ObjectArt.BreathAt`).
+- Whoever falls wakes lying in their bed and gets up; the light goes as they fall and comes back there (`Interface.Fallen`). The rucksack is seen to come down.
+- `HomeFilmTests.Falls.cs`: the film of it, `112-going-to-bed-and-falling.mp4`. Sent with `111-the-six-beds.png`.
+- Next: the records 0207 to 0210, the notes, the whole suite, the pull request.

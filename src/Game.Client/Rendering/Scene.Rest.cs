@@ -50,16 +50,25 @@ public sealed partial class Scene
         return true;
     }
 
+    // The last one that was left while somebody looked on, and since when it lies there: it is seen to come down.
+    (int Id, double Since) left = (0, 0);
+    int packsSeen;
+
+    // How high over the ground something is that was let fall so many seconds ago: down, and up again a little.
+    static double Falling(double t) => t < 0.28 ? 15 * (1 - t / 0.28 * (t / 0.28)) : t < 0.46 ? 3.4 * Math.Sin(Math.PI * (t - 0.28) / 0.18) : 0;
+
     void AddPacks(GameSession session, double between)
     {
         double clock = session.Clock + (between - 1) * GameSession.Tick;
+        if (session.Packs.All.Count > packsSeen && !session.Player.Alive) left = (session.Packs.All[^1].Id, clock);
+        packsSeen = session.Packs.All.Count;
         foreach (Pack pack in session.Packs.All)
         {
             if (Math.Abs(pack.X - PlayerX) > Rings.Ready * World.TS || Math.Abs(pack.Y - PlayerY) > Rings.Ready * World.TS) continue;
             Picture look = art.Pack;
             Movers.Add(new Mover
             {
-                Picture = look.Colour, Glow = look.Glow, OriginX = look.OriginX, OriginY = look.OriginY, X = pack.X, Y = pack.Y, Order = 1, Id = 3_400_000 + pack.Id, Cast = look.Cast, CastX = -look.OriginX, CastY = -look.OriginY,
+                Picture = look.Colour, Glow = look.Glow, OriginX = look.OriginX, OriginY = look.OriginY, X = pack.X, Y = pack.Y, H = pack.Id == left.Id ? Falling(clock - left.Since) : 0, Order = 1, Id = 3_400_000 + pack.Id, Cast = look.Cast, CastX = -look.OriginX, CastY = -look.OriginY,
             });
             (double lx, double ly) = (pack.X + 11, pack.Y - 6);
             Lights.Add(new MovingLight { X = lx, Y = ly, Reach = 6.4, Colour = LanternLight, Strength = 0.92 + 0.04 * Math.Sin(clock * 9 + pack.Id) * Math.Sin(clock * 3.1), HaloRadius = 15, HaloHeight = 12 });

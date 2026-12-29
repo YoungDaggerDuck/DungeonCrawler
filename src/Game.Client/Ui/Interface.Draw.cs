@@ -37,8 +37,9 @@ public sealed partial class Interface
         art.Needle = Homeward(session);
 
         // Asleep, at the tavern or at home: the light goes, and comes back of a morning.
-        double sleeps = session.Rest.Holds ? session.Rest.SleepsFor : session.Tavern.State?.You.SleepsFor ?? -1;
-        if (sleeps >= 0) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(sleeps))));
+        double sleeps = session.Rest.Holds ? session.Rest.SleepsFor - (Rest.FallsAsleep - Tavern.FallsAsleep) : session.Tavern.State?.You.SleepsFor ?? -1;
+        double dark = Math.Max(sleeps >= 0 ? Dark(sleeps) : 0, Fallen(session.Player));
+        if (dark > 0) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * dark)));
 
         // Behind the map nothing else of the interface is shown (Interface.Map.cs), but the pause menu over it.
         if (MapOpen)
@@ -135,6 +136,11 @@ public sealed partial class Interface
     }
 
     static double Dark(double asleep) => Math.Clamp(Math.Min((asleep - 0.5) / (Tavern.FallsAsleep - 0.7), (Tavern.GetsUp - 0.1 - asleep) / 1.0), 0, 1);
+
+    // Whoever fell: the light goes before they are somewhere else, and comes back there.
+    static double Fallen(Player player) => player.Alive
+        ? Math.Clamp((player.SafeFor - (Player.SafeOnWaking - 0.7)) / 0.6, 0, 1)
+        : Math.Clamp((player.DeadFor - (Player.WakesAfter - 0.8)) / 0.7, 0, 1);
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesHidden => Layout.NotesWait(Open);
