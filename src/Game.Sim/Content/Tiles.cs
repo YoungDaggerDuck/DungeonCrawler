@@ -221,18 +221,18 @@ public static partial class Tiles
         // the gatherer's feet. A tree gathered is bare, stops feet all the same, and blooms again in some minutes
         // (Growths.cs, decision 0076). A bare tree is felled as any tree is (decision 0086).
         new() { Id = BlossomTree, Name = "blossom-tree", Title = "Blossom tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 60, Drops = "blossom", DropsUpTo = 3, Leaves = "bare-tree" },
-        new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "cherry-wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "cherry-wood", DropCount = 5, DropsUpTo = 7 },
         // Tall reeds on a bank, which a figure walks through; and the pale lily on still water, a pond's own light.
         // Neither can be taken (health 0): a stray swing never puts out a pond's light.
         new() { Id = Reeds, Name = "reeds", Title = "Reeds", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-reeds" },
         new() { Id = PaleLily, Name = "pale-lily", Title = "Pale lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Light = new LightKind(4, new Rgba(150, 215, 200)) },
         // The skywell's tree, the owner's palms. Felled as a tree is, for palm wood (decision 0109).
-        new() { Id = Greatfern, Name = "greatfern", Title = "Palm", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "palm-wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = Greatfern, Name = "greatfern", Title = "Palm", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "palm-wood", DropCount = 5, DropsUpTo = 7 },
         // What stands in a meadow (review 1 of milestone 16; milestone 17): a tree in leaf, a low bush (shots fly over
         // it), a boulder, and clumps of tall grass a figure walks through. What grows is in the grass and can be taken
-        // away (decision 0086): a tree is felled with a pick, slowly, gives wood and leaves its stump. (The bush, the
+        // away (decision 0086): a tree is felled with a pick, slowly, gives wood and is gone, stump and all (the owner, 29 December 2026; decision 0194). (The bush, the
         // boulder and tall grass get theirs when they are repainted, step 8.)
-        new() { Id = LeafTree, Name = "leaf-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = LeafTree, Name = "leaf-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
         // A bush is cut with a pick for a stick of wood and leaves a cut bush, which stops feet as it did and is a bush
         // again in some minutes (Growths.cs); the cut bush struck again is gone. A boulder is broken with a stone pick
         // for its stone, for good; it stops feet and a shot flies over it. Tall grass is pulled by hand and leaves its
@@ -245,10 +245,10 @@ public static partial class Tiles
         // The meadow's other trees (decision 0078; the owner's pictures): a birch on a white trunk, alone or in twos and
         // threes; a stand of birches turned gold, a kind of its own so that a stand agrees; a spruce, dark, in tiers; and
         // the young of the broad tree and of the spruce, which stand beside the old. Each is felled as a tree is; a
-        // young one is slighter, gives less and leaves no stump.
-        new() { Id = Birch, Name = "birch", Title = "Birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5, Leaves = "tree-stump" },
-        new() { Id = GoldenBirch, Name = "golden-birch", Title = "Golden birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5, Leaves = "tree-stump" },
-        new() { Id = Spruce, Name = "spruce", Title = "Spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        // young one is slighter, gives less.
+        new() { Id = Birch, Name = "birch", Title = "Birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
+        new() { Id = GoldenBirch, Name = "golden-birch", Title = "Golden birch", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
+        new() { Id = Spruce, Name = "spruce", Title = "Spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 5, DropsUpTo = 7 },
         new() { Id = YoungTree, Name = "young-tree", Title = "Young tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropsUpTo = 2 },
         new() { Id = YoungSpruce, Name = "young-spruce", Title = "Young spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 200, Threshold = TreeThreshold, Drops = "pine-wood", DropsUpTo = 2 },
         // What a felled tree leaves: it stops feet, a shot flies over it, and a pick takes it for its wood, for good.

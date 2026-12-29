@@ -28,21 +28,25 @@ public static class StrokeTests
         return h.Hold(tool).RestPointer().For(0.3);
     }
 
-    // Where the far end of what is swung is seen, in art pixels from the feet of whoever swings it, over 0 to the east and down; null while nothing is in their hand.
-    static (double X, double Y)? End(Hands h)
+    // Where the far end of what is swung is seen, in art pixels from the feet of whoever swings it, over 0 to the east and down, and where the middle of it is; null while nothing is in their hand.
+    static (double X, double Y, double MiddleX, double MiddleY)? End(Hands h)
     {
         foreach (Mover part in h.Playing.Scene.Movers)
         {
             if (part.Order != WorldRenderer.PlayerOrder || part.Id != 1 || part.OriginX != ToolArt.Middle) continue;
             (int X, int Y) far = default;
-            int most = -1;
+            int most = -1, n = 0;
+            double sumX = 0, sumY = 0;
             for (int y = 0; y < part.Picture.Height; y++)
                 for (int x = 0; x < part.Picture.Width; x++)
                 {
                     int dx = x - ToolArt.Middle, dy = y - ToolArt.Middle, d = dx * dx + dy * dy;
-                    if (part.Picture.GetPixel(x, y).A > 127 && d > most) (most, far) = (d, (dx, dy));
+                    if (part.Picture.GetPixel(x, y).A <= 127) continue;
+                    if (d > most) (most, far) = (d, (dx, dy));
+                    (sumX, sumY, n) = (sumX + dx, sumY + dy, n + 1);
                 }
-            return (part.X - h.Playing.Scene.PlayerX + far.X, far.Y - part.H);
+            double handX = part.X - h.Playing.Scene.PlayerX;
+            return (handX + far.X, far.Y - part.H, handX + sumX / Math.Max(1, n), sumY / Math.Max(1, n) - part.H);
         }
         return null;
     }
@@ -57,7 +61,7 @@ public static class StrokeTests
             Hands h = InARoom(Items.CopperPick);
             h.PointAtTile(4 + 2 * dx, 4 + 2 * dy).For(0.3).Button();
             double lasts = Items.Of(Items.CopperPick).Swing, leap = 0, lifts = 0, before = 0, down = 0, all = 0;
-            (double X, double Y)? was = null;
+            (double X, double Y)? was = null; // the middle of it
             h.AfterFrame = _ =>
             {
                 if (End(h) is not { } end) return;
@@ -66,11 +70,11 @@ public static class StrokeTests
                 double toward = end.X * dx + (end.Y + 11) * dy;
                 if (was is { } from)
                 {
-                    double moved = Math.Sqrt((end.X - from.X) * (end.X - from.X) + (end.Y - from.Y) * (end.Y - from.Y));
+                    double moved = Math.Sqrt((end.MiddleX - from.X) * (end.MiddleX - from.X) + (end.MiddleY - from.Y) * (end.MiddleY - from.Y));
                     if (toward >= before) leap = Math.Max(leap, moved);
                     else lifts = Math.Max(lifts, moved);
                 }
-                (was, before) = (end, toward);
+                (was, before) = ((end.MiddleX, end.MiddleY), toward);
                 if (toward > 12) down++;
                 reach[way] = Math.Max(reach[way], toward);
             };

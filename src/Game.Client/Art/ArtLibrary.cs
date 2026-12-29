@@ -25,6 +25,7 @@ public sealed partial class ArtLibrary
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(int Frame, int Lean), PixelCanvas> carried = [];
     readonly Dictionary<(ushort Item, int Way, bool Mirrored), PixelCanvas?> tools = [];
+    readonly Dictionary<(ushort Item, bool Toward, int Place), PixelCanvas?> chops = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
@@ -37,7 +38,6 @@ public sealed partial class ArtLibrary
     readonly Dictionary<int, PixelCanvas> targetMarks = [];
     readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
-    readonly Dictionary<(int Width, int Height, int Stir), PixelCanvas> shades = [];
     readonly Dictionary<(int Wide, int High, Rgba Colour), PixelCanvas> pools = [];
     PixelCanvas? mote;
     readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
@@ -260,6 +260,17 @@ public sealed partial class ArtLibrary
         {
             picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, (3 * ToolArt.Ways / 2 - way) % ToolArt.Ways) is { } plain ? Sprites.Mirrored(plain) : null;
             tools[(item, way, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A pick over the head, at one of its five places (ToolArt.Chopped), or null for what is no pick.</summary>
+    public PixelCanvas? Chop(ushort item, bool toward, int place)
+    {
+        if (!chops.TryGetValue((item, toward, place), out PixelCanvas? picture))
+        {
+            chops[(item, toward, place)] = picture = ToolArt.Chopped(item, toward, place);
             Painted++;
         }
         return picture;
@@ -699,47 +710,6 @@ public sealed partial class ArtLibrary
 
     /// <summary>The deep green of a tree's shade on the ground (decision 0085).</summary>
     public static readonly Rgba ShadeGreen = Rgba.Hex("#123a1c");
-
-    /// <summary>
-    /// How strong a tree's shade is at its middle and at its edge, as alphas (art round 25: deeper than round 24's 150 and
-    /// 95, so that the shade under trees, not shade over bare grass, makes the meadow's pools of light).
-    /// </summary>
-    public const byte ShadeDeep = 158, ShadeLight = 102;
-
-    /// <summary>The size of a cell of a tree's shade that may be a fleck of sun, and one cell in so many is.</summary>
-    public const int FleckWide = 3, FleckHigh = 2, FleckOneIn = 6;
-
-    /// <summary>
-    /// The dappled shade under a tree (decision 0085): so wide and high, in a deep green at two strengths with a
-    /// checked edge between them, its outline lumpy as a crown's is, and one cell in six of it a hole where the sun
-    /// comes through. `stir` is which of its stirrings it is: the holes of one differ from another's, so that drawn by
-    /// how far the wind has the crown the shade stirs as the crown does.
-    /// </summary>
-    public PixelCanvas Shade(int width, int height, int stir)
-    {
-        if (!shades.TryGetValue((width, height, stir), out PixelCanvas? picture))
-        {
-            picture = new PixelCanvas(width, height);
-            double cx = width / 2.0, cy = height / 2.0;
-            for (int y = 0; y < height; y++)
-                for (int x = 0; x < width; x++)
-                {
-                    // Lumps along its edge: the outline moves in and out by a lattice, some five pixels to a lump.
-                    double dx = (x + 0.5 - cx) / cx, dy = (y + 0.5 - cy) / cy;
-                    double d = dx * dx + dy * dy + (Noise.Lattice(x, y * 2, 2, 0x5AD + width) - 128) / 700.0;
-                    if (d > 1) continue;
-                    // A fleck of sun: a whole cell left open, by a hash of the cell and the stirring; never at the very middle.
-                    int fx = x / FleckWide, fy = y / FleckHigh;
-                    if (d > 0.08 && Hash.Below(fx + stir * 31, fy + stir * 17, 0x5AE + width, FleckOneIn) == 0) continue;
-                    double level = d < 0.4 ? 2 : d < 0.55 ? 1.5 : 1;
-                    int step = level == 1.5 ? ((x + y) % 2 == 0 ? 2 : 1) : (int)level;
-                    picture.SetPixel(x, y, ShadeGreen.WithAlpha(step == 2 ? ShadeDeep : ShadeLight));
-                }
-            shades[(width, height, stir)] = picture;
-            Painted++;
-        }
-        return picture;
-    }
 
     /// <summary>
     /// A pool of light on the ground where a ray lands (decision 0085): a soft oval in the sun's colour, to be added

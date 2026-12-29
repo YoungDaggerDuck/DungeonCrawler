@@ -24,7 +24,7 @@ public static partial class Structures
             // ---- what grows and lies there ----
             new() { Letter = 'K', Object = "shore-rock" },
             new() { Letter = 'p', Object = "greatfern" },
-            new() { Letter = 'c', Object = "bush" },
+            new() { Letter = 'c', Object = "fern" }, // (it was a bush; no bush stands anywhere for now, decision 0194)
             new() { Letter = 'F', Object = "fern" },
             new() { Letter = 'D', Object = "dwarf-palm" },
             new() { Letter = 'i', Object = "tall-grass" },

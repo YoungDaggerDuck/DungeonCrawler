@@ -24,12 +24,6 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     public int Thins { get; init; }
 
     /// <summary>
-    /// True for a tree, whose shadow is the dappled shade of its crown (decision 0085): lumpy at its edge, with flecks of
-    /// sun in it that stir as the crown sways, lying to the lower right of its foot.
-    /// </summary>
-    public bool Dappled { get; init; }
-
-    /// <summary>
     /// What lies on the ground under it (decision 0091): earth broken open round its foot, a pebble, a chip. The same size
     /// and corner as its picture, drawn with the ground under everything that stands, before any shadow.
     /// </summary>

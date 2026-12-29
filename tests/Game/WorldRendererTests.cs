@@ -428,7 +428,6 @@ public static class WorldRendererTests
             renderer.End();
         }
         Check.Equal(1, thins.CrownsThinned, "The crown is drawn thinned.");
-        Check.Equal(1, thins.ShadesDrawn, "And its dappled shade lies under it.");
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 240; i++)
         {

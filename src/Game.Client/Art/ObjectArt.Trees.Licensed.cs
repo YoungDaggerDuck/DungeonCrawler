@@ -42,15 +42,16 @@ public static partial class ObjectArt
     public static Picture DrawnPalm(int design)
     {
         Picture palm = Drawn(PalmDesignsTable[design % PalmDesigns], 24, 7);
-        return palm with { Dappled = false, ShadowTone = SandShade, Cast = FrondShade(palm.OriginX, palm.OriginY, design % PalmDesigns) };
+        return palm with { ShadowTone = SandShade, Cast = FrondShade(palm.OriginX, palm.OriginY, design % PalmDesigns) };
     }
 
     /// <summary>The shade a palm leaves on the skywell's sand (decision 0107): a warm brown, never the grass's green.</summary>
     public static readonly Rgba SandShade = Rgba.Hex("#6b4a2a");
 
-    // The picture of a drawn tree: its foot the middle of its trunk's lowest row, its crown the rows that hold leaves, its
-    // patch of grass its ground.
-    static Picture Drawn(DrawnTree tree, int shadowWide, int shadowHigh)
+    // The picture of a drawn tree: its foot the middle of its trunk's lowest row, its crown the rows that hold leaves. What lies on the ground
+    // round it is drawn only where it is something that lies there (a cherry's petals): the patch of dark leaves they were drawn with was
+    // seen as a shadow with jagged edges, and is gone (decision 0194).
+    static Picture Drawn(DrawnTree tree, int shadowWide, int shadowHigh, bool lies = false)
     {
         int height = tree.Rows.Length, width = tree.Rows[0].Length;
         var colours = new Dictionary<char, Rgba>();
@@ -80,7 +81,7 @@ public static partial class ObjectArt
         int foot = first < 0 ? width / 2 : (first + last + 1) / 2;
         return new Picture(canvas, foot, (low < 0 ? height - 1 : low) + 3)
         {
-            ShadowWidth = shadowWide, ShadowHeight = shadowHigh, ShadowTone = Shade, Dappled = true, Thins = crown, Ground = ground,
+            ShadowWidth = shadowWide, ShadowHeight = shadowHigh, ShadowTone = Shade, Thins = crown, Ground = lies ? ground : null,
         };
     }
 }

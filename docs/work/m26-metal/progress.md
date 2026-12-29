@@ -172,3 +172,25 @@ So the order is: these three, then plants that shake and move in the wind, then 
 - What one walks through stands on the bottom row of its tile (0191).
 - Plants that give way and swing back, wind in grass, flowers and trees (0192). A leap in the wind after hours of play was found by its test and is gone.
 - The full run at dd5fd2d (1,109 tests) found ten to mend, all mended: four of the golden worlds (pinned anew at version 260, with letters for ore and lumps), the coast's rock with copper in its seams, the grounds by a wall, what lies in a wall's shade, the console's names; and two that were faults: a lump could stand on the end of a way (they keep off the line of every way now), and a chunk planned plots in its own turn to look for lumps (`Plots.For` asks for them ahead).
+
+## 29 December, 00:56: after film 59 (digging, and walks among plants)
+
+"Very good progress! 3 minor things:
+
+Can picking/hacking up and down not be more that direction pickaxes instead of sideways pickaxe? Like overhead?
+
+Some weird shadows with sharp pixels etc. under trees? They should go?
+
+Remove trunk after felling tree
+
+Berry bushes and that similar bush are outdated visually. Remove for now."
+
+00:58: "Doesn’t have to be both hands - likely just one? I just wanted narrow side and that angle you know?"
+
+00:58, with a crop of film 59 (the forest path): "And for tree shade see reference for what u don’t like": under each tree the jagged dark-green patch, and south-east of it the dark shade with flecks of sun and checked edges, on the grass and on the path.
+
+01:03: "Great! I am going to bed now! Please fix the agreed, suggest the new character designs, then proceed with the next task! Have a summary and progress status and questions/decisions/options ready for me by 07.00 in the morning"
+
+01:04: "Amazing! If you have time continue with what is after that as well! Include in summary if that is the case of course"
+
+01:05: "But don’t rush anything! Take your time! Quality is better"

@@ -168,7 +168,7 @@ public static partial class TavernTalk
              "I am good at one thing. I can carry a full mug through a crowd. Ask Liv.", "If you ever need courage, dance first. Whatever comes after is easier."]),
         new(Folk.Hjalmar, "Hjalmar. I see to the trees. They see to me.",
             ["Hm. You smell of pine. Good.", "*Sit down. A tree would.", "Did you plant something today? One should."],
-            ["Take a tree and a stump is left. Say thank you to it. It costs nothing.", "There is an old one under pink leaves, twisted as a rope. It sleeps. It could be woken, if all its lamps were lit.", "Birches talk. Oaks remember. Palms only gossip.",
+            ["Take a tree and a bare place is left. Say thank you to it. It costs nothing.", "There is an old one under pink leaves, twisted as a rope. It sleeps. It could be woken, if all its lamps were lit.", "Birches talk. Oaks remember. Palms only gossip.",
              "~I hugged a tree once and it was Ulf.", "There is a path through a wood where water crosses it. Walk it slowly. It was not made for hurry."]),
         new(Folk.Nanna, "This is Fru Hansen. She lays when she likes somebody. Hold her.",
             ["*Look, Fru Hansen, it is the nice one.", "An egg for you! No, wait. It is a stone. She gets confused.", "Come here, let me button that."],

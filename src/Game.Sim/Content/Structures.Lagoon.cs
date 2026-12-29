@@ -55,7 +55,6 @@ public static partial class Structures
                 new() { Letter = 'q', On = 's', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Where = RingWhere.AtWater, Off = "z", Clear = 1 },
                 new() { Letter = 'l', On = 'w', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Where = RingWhere.OffShore, Off = "Yi", Clear = 2 },
                 new() { Letter = 'F', On = 's', Least = 6, Most = 8, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 5, Off = "wz", Clear = 1 },
-                new() { Letter = 'c', On = 's', Least = 2, Most = 3, Apart = 6, Off = "wz", Clear = 1 },
                 new() { Letter = 'A', On = 's', Least = 3, Most = 4, Apart = 6, Off = "wFc", Clear = 1 },
             ],
         },

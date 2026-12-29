@@ -84,6 +84,7 @@ public static partial class TerrainPainter
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FootShade(around, tx0, ty0, tx1, ty1, pixels[first..], into.Width);
+            TreeShade(world, pixels[first..], into.Width, tx0, ty0, tx1, ty1);
         }
         finally
         {

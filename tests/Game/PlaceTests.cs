@@ -692,8 +692,8 @@ public static class PlaceTests
     [Test]
     public static void AReachNeverStepsOnWaterNorThroughWhatIsNotTaken()
     {
-        // A bank beyond still water, a lily on it: not reached even digging. (A tree that leaves a bare tree is not dug
-        // through either: Reach.LeavesWhatBlocks.)
+        // A bank beyond still water, a lily on it: not reached even digging. (A tree is not dug
+        // through either: Reach.StandsForTheSearch.)
         // Deeprock round it, which nothing digs.
         World world = new TextMap(
             "dddddddddd",
@@ -704,10 +704,10 @@ public static class PlaceTests
         Check.That(dug.Reached((2, 1)), "The near bank is reached.");
         Check.That(!dug.Reached((7, 1)) && !dug.Reached((8, 1)), "The bank beyond the water is not, even digging: water is never stepped on, a lily or none.");
         Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.LilyPads), "A lily and lily pads are not taken (decision 0086): they lie on water no feet reach.");
-        // A tree is felled now (decision 0086), but it leaves a stump that stops feet: the search counts on no way
+        // A tree is felled (decision 0086) and leaves nothing (0194), but the search counts on no way
         // through one, so every place is proven walked with every tree standing.
         foreach (ushort tree in new[] { Tiles.Greatfern, Tiles.BareTree, Tiles.LeafTree, Tiles.Birch, Tiles.GoldenBirch, Tiles.Spruce, Tiles.BlossomTree })
-            Check.That(Reach.Breaks(tree) && Reach.LeavesWhatBlocks(tree), $"A {Tiles.Of(tree).Name} is felled and leaves what blocks: the search digs no way through it.");
+            Check.That(Reach.Breaks(tree) && Reach.StandsForTheSearch(tree), $"A {Tiles.Of(tree).Name} can be felled, and the search digs no way through it.");
     }
 
     [Test]

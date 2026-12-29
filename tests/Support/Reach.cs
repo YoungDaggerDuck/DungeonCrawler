@@ -89,14 +89,16 @@ public sealed class Reach
         if (wall != Tiles.None) return Breaks(wall) ? Dug : Never;
         if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y))) return Never; // a pit, or water
         ushort thing = world.GetTile(TileLayer.Object, x, y);
-        return thing != Tiles.None && Breaks(thing) && !LeavesWhatBlocks(thing) ? Dug : Never;
+        return thing != Tiles.None && Breaks(thing) && !StandsForTheSearch(thing) ? Dug : Never;
     }
 
     /// <summary>True if a stone pick, the best a player has before the gates, breaks a wall or a thing (Digging.Strike).</summary>
     public static bool Breaks(ushort tile) => Tiles.Of(tile).Health > 0 && Items.Of(Items.StonePick).Harm > Tiles.Of(tile).Threshold;
 
-    /// <summary>True for a thing that, broken, leaves a thing that blocks in its place (TileKind.Leaves): it opens no way.</summary>
-    public static bool LeavesWhatBlocks(ushort tile) => Tiles.Named(Tiles.Of(tile).Leaves) is { Blocks: true };
+    /// <summary>
+    /// True for a thing the search never counts on taking out of the way: one that, broken, leaves a thing that blocks in its place (TileKind.Leaves), which opens no way; and a tree, which leaves nothing (decision 0194): every place is to be walked with all its trees standing.
+    /// </summary>
+    public static bool StandsForTheSearch(ushort tile) => Tiles.Of(tile).Family == "bough" || Tiles.Named(Tiles.Of(tile).Leaves) is { Blocks: true };
 
     bool Inside(int x, int y) => x >= x0 && y >= y0 && x < x0 + wide && y < y0 + high;
 

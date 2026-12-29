@@ -19,8 +19,8 @@ public static class FigureArt
     /// <summary>How broad the shadow at its feet is.</summary>
     public const int Shadow = 14;
 
-    /// <summary>The steps of a walk; the places of a swing, 0 its beginning; and those before it, for a pick, which is lifted higher (FigurePose.Lift).</summary>
-    public const int Steps = 8, Blows = 9, Lifts = 2;
+    /// <summary>The steps of a walk; the places of a swing, 0 its beginning; and those of a pick that goes over the head (FigurePose.Chop).</summary>
+    public const int Steps = 8, Blows = 9, Chops = 5;
 
     /// <summary>Which way a tool points at a place of a swing (ToolArt.Ways: 0 to the right, then as the clock turns), whoever swings it facing a way. As explorer.py's `pointing`.</summary>
     public static int Way(Heading heading, int blow) => (heading switch

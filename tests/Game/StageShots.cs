@@ -166,11 +166,6 @@ public static class StageShots
                     int left = x * World.TS + World.TS / 2 - p.OriginX, top = (y + 1) * World.TS - p.OriginY + Look.TopRise;
                     if (p.Ground is { } under) picture.DrawImage(under, left, top);
                     if (p.Cast is { } cast) picture.DrawImage(cast, left, top);
-                    else if (p.Dappled)
-                    {
-                        PixelCanvas shade = art.Shade(p.ShadowWidth, p.ShadowHigh, Hash.Below(x, y, 0x5AF, 3));
-                        picture.DrawImage(shade, x * World.TS + World.TS / 2 - shade.Width / 2 + shade.Width / 8, (y + 1) * World.TS - (p.OriginY - p.Height + shade.Height / 2 - 2) + Look.TopRise);
-                    }
                     Repo.SaveShot($"stages/{name}/thing-{n}.{x}.{y}.{p.OriginX}.{p.OriginY}.png", p.Colour);
                     if (p.Glow is { } glow) Repo.SaveShot($"stages/{name}/glow-{n}.{x}.{y}.{p.OriginX}.{p.OriginY}.png", glow);
                     n++;

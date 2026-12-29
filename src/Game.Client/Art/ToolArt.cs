@@ -107,6 +107,21 @@ public static partial class ToolArt
         return picture;
     }
 
+    /// <summary>
+    /// A pick swung over the head, toward us or away from us, at one of five places from lifted to struck: its narrow side is seen (decision 0193, tools/mockups/chop.py). The pixel in the hand is its Middle, as a turned tool's is; null for what is no pick.
+    /// </summary>
+    public static PixelCanvas? Chopped(ushort item, bool toward, int place) => PickTones(item) is { } tones ? Sprites.Sprite((toward ? ChopsToward : ChopsAway)[place], tones) : null;
+
+    static Pal? PickTones(ushort item) => item switch
+    {
+        Items.WoodPick => WoodTones(),
+        Items.StonePick => StoneTones(),
+        _ when item == Items.CopperPick => CopperTones(),
+        _ when item == Items.BronzePick => BronzeTones(),
+        _ when item == Items.IronPick => IronTones(),
+        _ => null,
+    };
+
     // A picture twice the size with its diagonal steps smoothed: a pixel's quarter takes the colour of the two beside it
     // where those agree and the two across from them do not.
     static PixelCanvas Doubled(PixelCanvas of)

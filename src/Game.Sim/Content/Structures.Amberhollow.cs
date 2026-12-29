@@ -6,11 +6,14 @@ namespace Game.Content;
 
 public static partial class Structures
 {
+    /// <summary>What is laid there tile by tile. (Its bushes are left out: no bush stands anywhere for now, decision 0194.)</summary>
+    public static (string Tile, (int X, int Y, int State)[] At)[] AmberhollowSets => [.. AmberhollowPlan.Sets.Where(set => set.Tile != "tavern-bush")];
+
     static StructureKind Amberhollow() => new()
     {
         Name = "amberhollow", Title = "Amberhollow", Form = StructureForm.Stamp, Turns = false, PlotsAcross = 2,
         Sites = [new() { Biome = "mossdeep", InWorld = 1, ByTheGate = true }],
-        Rows = AmberhollowPlan.Rows, GroundStates = AmberhollowPlan.Leaves, Sets = AmberhollowPlan.Sets, Floor = "tavern-grass",
+        Rows = AmberhollowPlan.Rows, GroundStates = AmberhollowPlan.Leaves, Sets = AmberhollowSets, Floor = "tavern-grass",
         Legend =
         [
             new() { Letter = 'a', Ground = "tavern-grass" },

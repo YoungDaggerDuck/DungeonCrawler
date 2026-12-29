@@ -178,9 +178,6 @@ public sealed partial class WorldRenderer : IDisposable
     /// <summary>Motes of light drawn in the last frame (decision 0085): two a ray at the most.</summary>
     public int MotesDrawn => motes.Count;
 
-    /// <summary>Trees' dappled shades drawn in the last frame, each in place of the oval shadow it would have had.</summary>
-    public int ShadesDrawn { get; private set; }
-
     /// <summary>Whether motes drift in the rays; from Look.Motes, and a test may turn them off.</summary>
     public bool Motes { get; init; } = Look.Motes;
 
@@ -391,7 +388,6 @@ public sealed partial class WorldRenderer : IDisposable
         halos.Clear();
         motes.Clear();
         RaysDrawn = 0;
-        ShadesDrawn = 0;
         ShadesThrown = 0;
         if (Lit)
         {
@@ -455,15 +451,9 @@ public sealed partial class WorldRenderer : IDisposable
                 continue;
             }
             if (picture.ShadowWidth <= 0) continue;
-            if (picture.Dappled && Look.DappledShade)
+            if (ObjectArt.CrownShade(obj.Kind).Across > 0) // a tree's is in the ground's picture (TerrainPainter.Trees.cs)
             {
-                // A tree's dappled shade (decision 0085): to the lower right of its foot, away from the light, one of
-                // three stirrings by how far the wind has its crown just now and the tree's place.
-                int stir = ((picture.Ply is { } ply ? Math.Abs(ply.Aside(0, BendOf(obj, ply, clock))) : 0) + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
-                PixelCanvas shade = art.Shade(picture.ShadowWidth, picture.ShadowHigh, stir);
-                renderer.DrawImage(shade, view.TileX(obj.X) + (TS / 2 - shade.Width / 2 + shade.Width / 8) * s,
-                    view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shade.Height / 2 - 2) * s, shade.Width * s, shade.Height * s);
-                ShadesDrawn++;
+                renderer.Alpha = 1;
                 continue;
             }
             PixelCanvas shadow = art.Shadow(picture);
@@ -890,9 +880,6 @@ public sealed partial class WorldRenderer : IDisposable
     /// does (26 at the most, PlaceCostTests).
     /// </summary>
     public const int MotesARay = 2, MostMotes = 52;
-
-    /// <summary>How many stirrings a tree's dappled shade has.</summary>
-    public const int ShadeStirs = 3;
 
     /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour (ObjectArt.Halo's for a flame).</summary>
     public const int HaloRadius = ObjectArt.FlameHaloRadius;

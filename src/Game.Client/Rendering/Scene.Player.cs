@@ -40,7 +40,7 @@ public sealed partial class Scene
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
         double lasts = Math.Min(SwingLasts, held.Swing);
-        if (IsPick(held)) return PickAt(player.Heading, since / lasts, goesOn) is not PutAway and var at ? FigurePose.Blow + at : null;
+        if (IsPick(held)) return PickAt(player.Heading, since / lasts, goesOn);
         if (since >= lasts) return null;
         double left = 1 - since / lasts;
         return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
@@ -53,18 +53,17 @@ public sealed partial class Scene
     // was turned the wrong way about: the owner, "something with the pickaxe swing animation looks off?")
     const double PickFalls = 0.17, PickStays = 0.36, PickLifted = 0.94, PickPutAway = 0.66;
 
-    const int PutAway = int.MinValue;
-
-    /// <summary>At which place of a swing a pick is, so much of its time after it struck, whoever swings it facing a way: under 0 it is lifted higher than a swing begins (FigurePose.Lift); PutAway once it is.</summary>
-    static int PickAt(Heading heading, double share, bool goesOn)
+    /// <summary>
+    /// What is seen of whoever swings a pick, so much of its time after it struck; null once it is put away. To a side it goes round the hand, from over the shoulder to before them (Blow); up and down the screen over the head, its narrow side to us (Chop; the owner, 29 December 2026: "Like overhead?").
+    /// </summary>
+    static FigurePose? PickAt(Heading heading, double share, bool goesOn)
     {
-        // Where it is lifted to, over the shoulder, and where it lands, before the one who strikes, whichever way that is (FigureArt.Way).
-        (int raised, int lands) = heading is Heading.East or Heading.West ? (1, 7) : (-1, 6);
-        if (share < PickFalls) return raised + (int)Math.Round((lands - raised) * Math.Pow(share / PickFalls, 1.6));
-        if (share < PickStays) return lands;
-        if (!goesOn) return share < PickPutAway ? lands - 1 : PutAway;
+        (FigurePose raised, int lands) = heading is Heading.East or Heading.West ? (FigurePose.Blow1, 6) : (FigurePose.Chop, FigureArt.Chops - 1);
+        if (share < PickFalls) return raised + (int)Math.Round(lands * Math.Pow(share / PickFalls, 1.6));
+        if (share < PickStays) return raised + lands;
+        if (!goesOn) return share < PickPutAway ? raised + lands - 1 : null;
         double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
-        return lands - 1 + (int)Math.Round((raised - lands + 1) * (up * up * (3 - 2 * up)));
+        return raised + lands - 1 - (int)Math.Round((lands - 1) * (up * up * (3 - 2 * up)));
     }
 
     // How much farther down the screen a pick counts as standing that is swung toward us, in art pixels: past the foot of the block it strikes.
@@ -190,8 +189,8 @@ public sealed partial class Scene
             return;
         }
         int way = aimed ? (int)Math.Round((Math.Atan2(session.Input.AimY - player.Body.Y, session.Input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways
-            : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, -FigureArt.Lifts, FigureArt.Blows - 1));
-        if (art.Tool(item, way, player.Heading == Heading.West && !aimed) is not { } tool) return;
+            : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : art.Tool(item, way, player.Heading == Heading.West && !aimed)) is not { } tool) return;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);

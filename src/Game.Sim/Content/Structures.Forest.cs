@@ -26,7 +26,7 @@ public static partial class Structures
             new() { Letter = '4', Object = "log-short-east" },
             new() { Letter = 'K', Object = "boulder" },
 
-            new() { Letter = 'c', Object = "bush" },
+            new() { Letter = 'c', Object = "fern" }, // (it was a bush; no bush stands anywhere for now, decision 0194)
             new() { Letter = 'F', Object = "fern" },
             new() { Letter = 'i', Object = "tall-grass" },
             new() { Letter = 'q', Object = "reeds" },

@@ -60,7 +60,6 @@ public static class ValeKinds
                 new() { Letter = 'z', On = 'a', OneIn = 130, Most = 4, Apart = 5, Off = "uyB54Tw", Clear = 2 },
                 new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
                 // What grows low: bushes along the rim, ferns in the shade of trees and logs, tall grass in the open, mushrooms at a log, reeds at a pond.
-                new() { Letter = 'c', On = 'a', OneIn = 22, Most = 9, GroupLeast = 1, GroupMost = 2, Spread = 2, Apart = 2, GroupsApart = 5, From = 1, To = 2, Off = "uB54Tw", Clear = 1 },
                 new() { Letter = 'F', On = 'a', OneIn = 5, Most = 10, Apart = 2, Near = "uB54T", Within = 2, Off = "w", Clear = 1 },
                 new() { Letter = 'i', On = 'a', OneIn = 60, Most = 8, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 5, Off = "uBw", Clear = 1 },
                 new() { Letter = '0', On = 'a', OneIn = 150, Most = 3, GroupLeast = 2, GroupMost = 3, Spread = 2, GroupsApart = 6, Off = "uBwi", Clear = 1 },
@@ -72,7 +71,6 @@ public static class ValeKinds
                 new() { Letter = 'x', On = 'a', OneIn = 75, Most = 6, GroupLeast = 3, GroupMost = 5, GroupsApart = 4 },
                 new() { Letter = 'v', On = 'a', OneIn = 75, Most = 6, GroupLeast = 3, GroupMost = 5, GroupsApart = 4, Off = "x", Clear = 2 },
                 // And under the rock at its rim, in the dim: a bush, a fern, fallen leaves.
-                new() { Letter = 'X', On = 'm', OneIn = 30, Apart = 2 },
                 new() { Letter = 'E', On = 'm', OneIn = 24, Apart = 2 },
                 new() { Letter = 'H', On = 'm', OneIn = 40, Apart = 2 },
             ],

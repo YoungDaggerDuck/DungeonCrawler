@@ -17,33 +17,13 @@ public static partial class ObjectArt
     /// <summary>A tree in bloom, one of TreeDesigns. It stands and stops feet.</summary>
     public static Picture BlossomTree(int design)
     {
-        Picture tree = Drawn(BlossomDesignsTable[design % TreeDesigns], 40, 12);
-        return tree with { Dappled = false, Cast = CrownShade(tree, 23, 10, design) };
+        return Drawn(BlossomDesignsTable[design % TreeDesigns], 40, 12, lies: true);
     }
 
     /// <summary>A tree whose blossoms were gathered (decision 0076): the same trunk, its boughs bare, a few buds. It stops feet.</summary>
     public static Picture BareTree(int design)
     {
-        Picture tree = Drawn(BareDesignsTable[design % TreeDesigns], 26, 9);
-        return tree with { Dappled = false, Cast = CrownShade(tree, 13, 5, design) };
-    }
-
-    // The shade of a cherry's crown: a flat round of leaves about its foot, its edge their tips, deeper in its middle, with a few spots of day in it. Over the tree's own box.
-    static PixelCanvas CrownShade(Picture tree, int across, int down, int design)
-    {
-        var shade = new PixelCanvas(tree.Width, tree.Height);
-        double cx = tree.OriginX + 1, cy = tree.OriginY - 4;
-        for (int y = 0; y < tree.Height; y++)
-            for (int x = 0; x < tree.Width; x++)
-            {
-                double u = (x + 0.5 - cx) / across, v = (y + 0.5 - cy) / down, far = Math.Sqrt(u * u + v * v);
-                // The tips of leaves: clumps of three pixels by two that reach out or fall short.
-                double tip = (Hash.Below((x + 90) / 3, (y + 90) / 2, 0x5AD0 + design, 100) - 50) * 0.0036;
-                if (far > 0.90 + tip) continue;
-                bool day = far > 0.35 && Hash.Below((x + 91) / 3, (y + 90) / 2, 0x5AD9 + design, 100) < 7;
-                if (!day) shade.SetPixel(x, y, ArtLibrary.ShadeGreen.WithAlpha(far < 0.58 + tip ? CastDeep : CastLight));
-            }
-        return shade;
+        return Drawn(BareDesignsTable[design % TreeDesigns], 26, 9, lies: true);
     }
 
     /// <summary>How many petals a kind sheds into the air at once (decision 0076): a blossom tree three, else none.</summary>

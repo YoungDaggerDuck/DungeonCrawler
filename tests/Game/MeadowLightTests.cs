@@ -90,47 +90,55 @@ public static class MeadowLightTests
         Check.That(rim.G > rim.B && rim.G > rim.R && Brightness(rim.R, rim.G, rim.B) < 0.5 * Brightness(open.R, open.G, open.B), "A tile under the rim is lit green, under half as bright as the open.");
     }
 
+    // The owner, 29 December 2026, of the flecked shade with its checked edge and the patch of dark leaves round a tree's foot: "Some weird shadows with sharp pixels etc. under trees? They should go" (decision 0194).
     [Test]
-    public static void ATreesShadeIsDappled()
+    public static void ATreesShadeIsOnePlainRound()
     {
-        // Every tree's shadow is its dappled shade: a deep green at two strengths, lumpy at its edge, with flecks of sun
-        // in it, a tenth to a quarter of its cells; and the flecks of two stirrings differ, so the shade stirs.
-        var art = new ArtLibrary();
-        int allCells = 0, allHoles = 0;
-        foreach (ushort tree in new[] { Tiles.LeafTree, Tiles.Birch, Tiles.GoldenBirch, Tiles.Spruce, Tiles.YoungTree, Tiles.YoungSpruce })
+        const int TS = Look.TS, across = 9, down = 7;
+        PixelCanvas Painted(params (int X, int Y, ushort Tree)[] trees)
         {
-            Picture picture = art.Object(tree, 1);
-            Check.That(picture.Dappled && picture.ShadowWidth > 0, $"A {Tiles.Of(tree).Name} casts a dappled shade.");
-            PixelCanvas[] stirs = [.. Enumerable.Range(0, WorldRenderer.ShadeStirs).Select(i => art.Shade(picture.ShadowWidth, picture.ShadowHigh, i))];
-            PixelCanvas shade = stirs[0];
-            int cells = 0, holes = 0, strong = 0, weak = 0;
-            double cx = shade.Width / 2.0, cy = shade.Height / 2.0;
-            for (int fy = 0; fy * ArtLibrary.FleckHigh + 1 < shade.Height; fy++)
-                for (int fx = 0; fx * ArtLibrary.FleckWide + 2 < shade.Width; fx++)
-                {
-                    // A cell well inside the shade: its middle within seven tenths of the way out.
-                    double dx = (fx * ArtLibrary.FleckWide + 1.5 - cx) / cx, dy = (fy * ArtLibrary.FleckHigh + 1 - cy) / cy;
-                    if (dx * dx + dy * dy > 0.5) continue;
-                    cells++;
-                    if (shade.GetPixel(fx * ArtLibrary.FleckWide + 1, fy * ArtLibrary.FleckHigh).A == 0) holes++;
-                }
-            for (int at = 0; at < shade.Width * shade.Height; at++)
-            {
-                Rgba c = shade.GetPixel(at % shade.Width, at / shade.Width);
-                if (c.A == 0) continue;
-                Check.That(c.G > c.R && c.G > c.B, $"The shade is a deep green, and nothing else ({c}).");
-                if (c.A > (ArtLibrary.ShadeDeep + ArtLibrary.ShadeLight) / 2) strong++;
-                else weak++;
-            }
-            Console.WriteLine($"    the shade of a {Tiles.Of(tree).Name}: {shade.Width} by {shade.Height}, {100.0 * holes / cells:F0} % of its cells flecks of sun");
-            // (A small shade has few cells, so its share is rough: every shade has a fleck, and all of them together are held.)
-            Check.That(holes > 0, $"The shade of a {Tiles.Of(tree).Name} has a fleck of sun in it.");
-            (allCells, allHoles) = (allCells + cells, allHoles + holes);
-            Check.That(strong > 0 && weak > 0, "It is deeper at its middle than at its edge.");
-            Check.That(!stirs[0].Pixels.SequenceEqual(stirs[1].Pixels) && !stirs[1].Pixels.SequenceEqual(stirs[2].Pixels), "The flecks of one stirring are not another's.");
+            World world = new TextMap([.. Enumerable.Repeat(new string('^', across), down)]).ToWorld();
+            foreach ((int x, int y, ushort tree) in trees) world.SetTile(TileLayer.Object, x, y, tree);
+            var ground = new PixelCanvas(across * TS, down * TS);
+            TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, across - 1, down - 1);
+            return ground;
         }
-        Check.That(allHoles * 100 >= allCells * 8 && allHoles * 100 <= allCells * 25, $"Of the cells of the trees' shades, 8 to 25 in a hundred are flecks of sun ({allHoles} of {allCells}).");
-        Check.That(!art.Object(Tiles.Boulder, 0).Dappled && !art.Object(Tiles.Bush, 0).Dappled, "A boulder's shadow and a bush's are plain.");
+        PixelCanvas bare = Painted();
+        double Left(PixelCanvas of, int x, int y) => (of.GetPixel(x, y).R + of.GetPixel(x, y).G) / (double)(bare.GetPixel(x, y).R + bare.GetPixel(x, y).G);
+        var art = new ArtLibrary();
+        foreach (ushort tree in new[] { Tiles.LeafTree, Tiles.DeepTree, Tiles.Birch, Tiles.GoldenBirch, Tiles.GoldTree, Tiles.Spruce, Tiles.YoungTree, Tiles.YoungSpruce, Tiles.BlossomTree })
+        {
+            string name = Tiles.Of(tree).Name;
+            (int wide, int high) = ObjectArt.CrownShade(tree);
+            PixelCanvas one = Painted((4, 3, tree));
+            double inner = Left(one, 4 * TS + 10, 4 * TS - 4);
+            Check.That(inner is > 0.6 and < 0.9, $"Under a {name} the grass has less light on it ({inner:0.00} of what it had).");
+            for (int y = 0; y < down * TS; y++)
+            {
+                // Along each row the shade begins once, is whole, and ends: no hole in it, no fleck, no checked edge.
+                int turns = 0, darkest = 0;
+                double was = 1;
+                for (int x = 0; x < across * TS; x++)
+                {
+                    double now = Left(one, x, y);
+                    if (Math.Abs(now - was) > 0.045) turns++;
+                    if (now < inner + 0.02) darkest++;
+                    was = now;
+                    Check.That(now <= 1.001 && now > inner - 0.03, $"Nowhere is it darker than in its middle ({x}, {y}: {now:0.00}).");
+                    double u = (x + 0.5 - (4 * TS + 10.5)) / wide, v = (y + 0.5 - (4 * TS - 3.5)) / high;
+                    if (u * u + v * v < 0.66) Check.That(now < inner + 0.03, $"All of a {name}'s shade is there ({x}, {y}: {now:0.00}).");
+                    if (u * u + v * v > 1.02) Check.Equal(bare.GetPacked(x, y), one.GetPacked(x, y), $"Beyond the shade of a {name} the grass is as it was.");
+                }
+                Check.That(turns <= 6, $"In the row {y} the shade of a {name} goes from light to dark and back once ({turns} steps).");
+            }
+            if (tree != Tiles.BlossomTree) Check.That(art.Object(tree, 0).Ground == null, $"A {name} brings no patch of its own.");
+        }
+        // Two that stand close have one shade, and where the two meet it is no darker.
+        PixelCanvas both = Painted((3, 3, Tiles.LeafTree), (5, 3, Tiles.LeafTree));
+        double least = 1;
+        for (int y = 0; y < down * TS; y++)
+            for (int x = 0; x < across * TS; x++) least = Math.Min(least, Left(both, x, y));
+        Check.That(least > Left(both, 3 * TS + 6, 4 * TS - 4) - 0.03, $"Nowhere is the shade of two trees darker than that of one ({least:0.00}).");
     }
 
     [Test]

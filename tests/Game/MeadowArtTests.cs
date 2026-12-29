@@ -243,9 +243,8 @@ public static class MeadowArtTests
     public static void TheBroadleafAndTheBirchAreThePicturesTheOwnerChose()
     {
         // Decision 0103 (amending 0090): the owner's own regular tree, birch (and a golden birch) and four palms, from their
-        // pictures: about three tiles across and four high, each standing on its trunk's foot, its patch of grass its
-        // ground, never mirrored, each design its own, and the crown the rows that hold leaves,
-        // which thin when the player is behind.
+        // pictures: about three tiles across and four high, each standing on its trunk's foot, never mirrored, each design
+        // its own, and the crown the rows that hold leaves, which thin when the player is behind.
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in new[]
             { (Tiles.LeafTree, 1, 40, 52, 50, 62), (Tiles.Birch, 1, 40, 52, 52, 64), (Tiles.GoldenBirch, 1, 40, 52, 52, 64), (Tiles.Greatfern, 4, 44, 56, 60, 72) })
         {
@@ -259,8 +258,7 @@ public static class MeadowArtTests
                 Console.WriteLine($"    {name} {design + 1}: {wide} by {high}, its crown {tree.Thins} rows");
                 Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
                 Check.That(Enumerable.Range(-2, 5).Any(d => tree.Colour.GetPixel(tree.OriginX + d, tree.OriginY - 3).A > 0), $"The {name} stands on its trunk's foot.");
-                if (kind != Tiles.Greatfern)
-                    Check.That(tree.Ground is { } under && under.Pixels.ToArray().Count(p => p != 0) > 200, $"The {name} has its patch of grass under it.");
+                Check.That(tree.Ground == null, $"The {name} brings no patch of leaves of its own (decision 0194).");
                 Check.That(tree.Thins > high / 2 && tree.Thins < tree.Height - 8, $"Its crown is its upper rows, over a trunk ({tree.Thins} of {tree.Height}).");
                 Check.That(tree.Colour.Pixels.ToArray().All(p => p == 0 || p >> 24 == 255), "Every pixel of it is wholly there or not.");
                 for (int other = design + 1; other < designs; other++)

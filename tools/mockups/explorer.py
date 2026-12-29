@@ -45,7 +45,7 @@ TONES = dict(w="#fffaf4", p="#ffd6d8", d="#cf5a7c", y="#ffd45c", s="#e2ecff", b=
 SKINS = dict(fair=SKIN, rosy=ROSY, tan=TAN, brown=BROWN, dark=ramp("24141c 3f2426 5e3730 7c4d3e 9c6a52 c08e6e e2ba94")); HAIRS = dict(chestnut=CHESTNUT, ginger=GINGER, blond=BLOND, raven=RAVEN, silver=STONEHAIR, white=WHITE); EYES = {n: IRIS[n] for n in ("brown", *(n for n in IRIS if n != "brown"))}
 
 
-# How they are built (decision 0194; the owner, 28 December 2026: "redo character a tad slimmer and smaller"). They were sculpted at a size of 0.84, as broad as the bundle they are; every number below is still of that. size: how large they are made; big: their head, of that; wide, deep and thin: how broad
+# How they are built (decision 0195; the owner, 28 December 2026: "redo character a tad slimmer and smaller"). They were sculpted at a size of 0.84, as broad as the bundle they are; every number below is still of that. size: how large they are made; big: their head, of that; wide, deep and thin: how broad
 # their body is, how thick from front to back, and how thick an arm or a leg; arms: how much higher their hands hang; goggles: how much higher those sit on their hair, but from behind. EXPLORER="size=0.84,wide=1" tries another.
 BUILD = dict(size=0.84, big=1.02, wide=1.0, deep=1.0, thin=1.0, arms=0.0, goggles=0.0)
 BUILD.update({k: float(v) for k, v in (q.split("=") for q in os.environ.get("EXPLORER", "").split(",") if q)})
@@ -81,6 +81,10 @@ class Explorer(L.One):
     def wrist(self, m): f = super().wrist(m); f.at = f.at + self.body.A @ np.array([0, 0, BUILD["arms"] * self.body.big]); return f
 
 
+# What is not worn in the game yet, by name: a function each, of somebody, their side, and the pack and the scarf to put on or leave (metalgear.py draws what is to be chosen from). A hat that hangs low says so (`low`).
+MORE = {}
+
+
 def stamp(o, at, rows, near=1.6):
     """Sets a small picture where a place of the world is seen, if nothing is before it."""
     for j, row in enumerate(rows): [o.marks.append(("at", np.asarray(at) + np.array([i - len(row) // 2, near, near * DEEP - (j - len(rows) // 2)]), None, None, TONES[c], None, None)) for i, c in enumerate(row) if c != "."]
@@ -100,6 +104,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(b, 1.0)
         for k in sides: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.2))), 3.0), (k * 3.2, 0.2, 3.2, 2.9), "rubber", tone=0.2, tex=rings(7, 0.7, 0.3)).egg((k * 3.4, 1.8, 2.1), (3.2, 4.3, 2.6), "rubber", tone=0.7)
         for k in sides: s.group(o.foot(k), 0.2); s.egg((k * 3.4, 1.9, 0.2), (3.4, 4.6, 0.9), "boot", tone=0.8)
+    elif legs in MORE: MORE[legs](o, way)
     else:                                                                                                                            # leaf-green, tucked into boots with wool at the top
         s.group(b, 1.2)
         for k in sides: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.0))), 2.8), (k * 3.1, 0.2, 3.0, 2.5), "leaf", tone=0.4).egg((k * 3.3, 1.6, 1.8), (3.0, 4.0, 2.4), "hide", tone=0.5)
@@ -128,6 +133,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
     elif body == "skin":                                                                                                             # nothing on, for the hot spring
         s.group(b, 2.0); s.turned((0, 0, 0), [(4.4, 5.0), (10.0, 4.6), (14.0, 4.4), (16.2, 2.6)], "skin", tone=0.2)
         for x in sides: o.sleeve(x, (x * 3.8, -0.4, 13.8, 2.4), (x * 6.6, 0.4, 10.8, 2.2), (x * 6.4, 2.6, 7.4, 2.0), "skin", True, tone=0.2)
+    elif body in MORE: MORE[body](o, way, (lambda: None) if over else pack, (lambda of: None) if over else scarf)
     else:                                                                                                                            # leaves over leaves, a hide laced across the chest, wool at the hands
         s.group(b, 2.0); s.turned((0, 0, 0), [(5.4, 6.8), (7.0, 6.6), (10.0, 5.7), (14.0, 4.8), (16.2, 3.0)], "leaf", tex=folds(6, 0.7, 70), tone=0.2)
         for x in sides: o.sleeve(x, (x * 4.0, -0.4, 14.0, 3.0), (x * 8.2, 0.2, 10.8, 3.2), (x * 8.0, 3.4, 7.4, 2.5), "leaf", True, tone=0.1)
@@ -205,14 +211,15 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(h_, 0.3); s.ring((0, 5.1, -1.3), 5.8, 1.15, "fur", tone=0.7, pitch=-83, narrow=1.0).box((0, 6.0, -9.4), (9.0, 9.0, 5.0), "fur", op=CUT, k=0.6)
         s.group(h_, 0.4); s.bent((0, -1.0, 8.4, 1.1), (0.4 + o.wave(0, 0.3), -1.2, 11.2, 0.9), (0.2 + o.wave(0, 0.6), -1.4, 13.0, 0.8), "sprig", tone=-0.8)
         for x, long, up, wide in ((1, 7.4, 3.6, 2.5), (-1, 5.0, 2.0, 1.9)): c = Frame(at=(0.2 + o.wave(0, 0.6), -1.4, 12.8), axes=turn(0, 0, x * (58 if x > 0 else 66) + o.wave(0.1, 5.0)), within=h_); s.group(c, 0.3); s.egg((0, 0.2, long * 0.56), (wide, 0.95, long * 0.56), "sprig", tone=0.9 if x > 0 else 0.5, tex=lambda p, n, a: np.where(np.abs(p[:, 0]) < 0.45, -0.9, 0))
+    if head in MORE: MORE[head](o, way)
     explorers_face(o)
-    if head in ("blossom", "hood", "fisher", "tricorn"): o.up = 0                                                                                             # a hat hangs lower than hair: their eyes sit under it, not in its shade
+    if head in ("blossom", "hood", "fisher", "tricorn") or getattr(MORE.get(head), "low", False): o.up = 0                                                                                             # a hat hangs lower than hair: their eyes sit under it, not in its shade
     return o, DRESS
 
 
 # ---- What they are seen doing ----
 
-WAYS = ("front", "side", "west", "back"); STEPS, BLOWS, LIFTS = 8, 9, 2                                                            # LIFTS: places before the first of a swing, for a pick, which is lifted higher
+WAYS = ("front", "side", "west", "back"); STEPS, BLOWS = 8, 9
 
 
 def pointing(way, k):
@@ -223,10 +230,13 @@ def pointing(way, k):
 def reach(way, a):
     """Where the hand is, seen from their feet, when what is in it points that way, and how near us: round their shoulder, further off over the head than before the feet."""
     c, d = math.cos(a * math.pi / 8), math.sin(a * math.pi / 8)
-    if way == "front" and a in (11, 12): return {11: (-8.6, -20.5, -1.0), 12: (-5.6, -24.0, -3.0)}[a]                                 # a pick over the head: the hand goes up beside it
     if way in ("side", "west"): m = 1 if way == "side" else -1; return (m * 1.4 + c * 9.0, -13.4 + d * (11.0 if d < 0 else 6.4), 1.0 + 3.0 * d if c * m > 0.1 else -6.5)
     if way == "front": return (-2.4 + c * 10.0, -11.0 + d * (8.0 if d < 0 else 7.4), 4.0 + 5.0 * d)
     return (2.4 + c * 9.6, -14.0 + d * (11.5 if d < 0 else 6.0), -4.0 + 3.0 * d)
+
+
+# A pick swung toward us or away from us goes over the head (chop.py has the pick itself; decision 0193): where the hand is at each of five places, from lifted to struck, and how near us. Dug to a side it goes round the hand as anything swung does: there these are places of a swing.
+CHOP = dict(front=((-7.8, -21.5, -3.2), (-8.2, -18.5, 1.5), (-7.0, -13.0, 8.0), (-5.2, -8.4, 10.0), (-4.2, -5.6, 9.0)), back=((5.4, -19.5, 6.0), (6.8, -22.5, 3.0), (6.6, -25.0, -4.0), (5.4, -25.5, -7.0), (4.6, -24.0, -9.0))); CHOPS = 5; SWUNG = (1, 3, 5, 6, 7)
 
 
 def hand(way): """The hand that uses: their right one from before and behind; from the side the one away from us, which is before them as they are seen and never crosses their face."""; return 1 if way == "side" else -1
@@ -236,10 +246,13 @@ def poses(way):
     """Everything they do, seen from one side: (name, what they do)."""
     m, k = (-1 if way == "west" else 1), hand(way); side = way in ("side", "west"); out = [("Stand", {}), ("Shut", dict(eyes="shut"))]; to = lambda x, y, near: ("seen", (x * SCALE, y * SCALE, near * SCALE))
     out += [("Walk%d" % n, dict(step=1 - n / STEPS, beat=n / STEPS)) for n in range(STEPS)]
-    for n in range(-LIFTS, BLOWS):                                                                                                   # drawn back, thrown forward, and the weight goes with it
+    for n in range(BLOWS):                                                                                                   # drawn back, thrown forward, and the weight goes with it
         u = n / (BLOWS - 1); x, y, near = reach(way, pointing(way, n)); swing = -1 + 2 * u; other = dict(hands={}) if not side else dict(hands={-k: to(m * (3.0 - 9.0 * u), -7.4 - 1.4 * u, 6.0)})
         other["hands"][k] = to(x, y, near); lean = dict(roll=m * 6.0 * swing) if side else dict(lean=(5.0 if way == "front" else -5.0) * swing, roll=3.0 * swing * (1 if way == "front" else -1))
-        out.append(("Blow%d" % n if n >= 0 else "Lift%d" % (n + LIFTS), dict(other, far=1.45, stance=1.9, nod=(-3.0 + 6.0 * u) if way != "back" else 0, beat=max(0.0, u * 0.5), **lean)))
+        out.append(("Blow%d" % n, dict(other, far=1.45, stance=1.9, nod=(-3.0 + 6.0 * u) if way != "back" else 0, beat=u * 0.5, **lean)))
+    for n in range(CHOPS):
+        if side: out.append(("Chop%d" % n, dict(out)["Blow%d" % SWUNG[n]])); continue
+        u = n / (CHOPS - 1); swing = -1 + 2 * u; out.append(("Chop%d" % n, dict(hands={k: to(*CHOP[way][n])}, far=1.45, stance=1.9, nod=(-4.0 + 9.0 * u) if way != "back" else 0, beat=u * 0.5, lean=(7.0 if way == "front" else -6.0) * swing)))
     x, y, near = dict(side=(11.0, -12.0, 2.0), west=(-11.0, -12.0, 2.0), front=(-6.0, -6.0, 9.0), back=(7.0, -18.0, -8.0))[way]; out.append(("Out", dict(hands={k: to(x, y, near)}, far=1.2, roll=m * 1.5 if side else 0.0)))
     x2, y2, near2 = dict(side=(1.0, -12.0, 7.0), west=(-1.0, -12.0, 7.0), front=(3.4, -11.6, 8.0), back=(-3.0, -16.0, -6.0))[way]; out.append(("Draw", dict(hands={-k: to(x2, y2, near2), k: to(*dict(side=(11.4, -13.0, 1.0), west=(-11.4, -13.0, 1.0), front=(-4.0, -6.4, 9.0), back=(6.0, -18.6, -8.0))[way])}, far=1.35, roll=m * -2.0 if side else 0.0, stance=1.4)))
     # A torch is held close (the owner, 28 December 2026, of an arm stretched out with it: "it puts the arm far out of the tile and often messes up in front of and behind walls"): the hand before the shoulder, the flame beside the head.

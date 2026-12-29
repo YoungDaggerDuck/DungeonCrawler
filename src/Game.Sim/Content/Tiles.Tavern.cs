@@ -39,7 +39,7 @@ public static partial class Tiles
         GroveObject(TavernCandle, "tavern-candle", "The Sleepy Mole", "wood", light: new LightKind(3.8, new Rgba(255, 192, 112), Flicker: 0.06)),
         GroveObject(TavernBright, "tavern-bright", "Candles", "stone", light: new LightKind(5.2, new Rgba(255, 192, 112), Flicker: 0.05)),
         GroveObject(TavernSide, "tavern-side", "The Sleepy Mole", "wood") with { Unseen = true },
-        new() { Id = AmberTree, Name = "amber-tree", Title = "Amber tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = AmberTree, Name = "amber-tree", Title = "Amber tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
         new() { Id = TavernBush, Name = "tavern-bush", Title = "Bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 100, Threshold = TreeThreshold, Drops = "wood" },
         GroveObject(TavernHearth, "tavern-hearth", "The great hearth", "stone", light: new LightKind(11, new Rgba(255, 178, 100), Flicker: 0.07), fire: true) with { Unseen = true },
         GroveObject(TavernMole, "tavern-mole", "The Sleepy Mole", "wood") with { Unseen = true },

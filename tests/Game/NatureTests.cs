@@ -587,9 +587,10 @@ public static class NatureTests
             "A meadow has a log, three boulders and more, and pebbles.");
         // What grows low is back, drawn again (decision 0127, the owner's: "less bare! Not overcrowded"): bushes, ferns and tall grass, some of each in
         // every meadow, and mushrooms and reeds in most. The older kinds are not strewn; and it has its patches of darker grass and of bare earth.
-        Check.That("cFi".All(c => counts.GetValueOrDefault(c) > 3 * Lays), "A meadow has bushes, ferns and tall grass, three and more of each on the mean.");
-        Check.That("cFiMq".Sum(c => counts.GetValueOrDefault(c)) < 45 * Lays, "And is not overcrowded.");
-        Check.That(!"XEK6780A".Any(c => counts.GetValueOrDefault(c) > 0), "A meadow strews none of the older undergrowth.");
+        // (No bush stands anywhere for now: the owner, 29 December 2026, decision 0194.)
+        Check.That("Fi".All(c => counts.GetValueOrDefault(c) > 3 * Lays), "A meadow has ferns and tall grass, three and more of each on the mean.");
+        Check.That("FiMq".Sum(c => counts.GetValueOrDefault(c)) < 45 * Lays, "And is not overcrowded.");
+        Check.That(!"cXEK6780A".Any(c => counts.GetValueOrDefault(c) > 0), "A meadow strews none of the older undergrowth, and no bush.");
         Console.WriteLine($"    darker grass {Mean("*")} tiles and bare earth {Mean("Z")} on the mean");
         Check.That(counts.GetValueOrDefault('*') > 20 * Lays && counts.GetValueOrDefault('Z') > 5 * Lays, "A meadow has patches of darker grass and of bare earth.");
     }
