@@ -53,6 +53,9 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
     public static Order SortChest() => new(OrderKind.SortChest);
     public static Order ShutChest() => new(OrderKind.ShutChest);
 
+    /// <summary>What the rows of the bag hold put into the chests nearby that hold some of the same already (decision 0208).</summary>
+    public static Order PutAway() => new(OrderKind.PutAway);
+
     /// <summary>A logo laid into the lid of the chest that is open (decision 0207), by its number (Game.Content's Logos), or 0 for none.</summary>
     public static Order Logo(int logo) => new(OrderKind.Logo, logo);
 

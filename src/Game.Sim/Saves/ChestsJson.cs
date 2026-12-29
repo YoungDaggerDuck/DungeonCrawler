@@ -1,5 +1,5 @@
 // What lies in the world's chests, in a save (decision 0169): `chests` in world.json, left out while there is nothing in any. Each that has something in it by its tile, with its slots as the player's are written, and whether what it was found with is still in it; the one that is open, since when, and whether for the first time; and those whose lids
-// are going down. A stack of an item that is not known any more is let go, and noted.
+// are going down, or that stand open by themselves from a tick until another (`fed`, decision 0208). A stack of an item that is not known any more is let go, and noted.
 
 using System.Text.Json;
 using Engine.Platform;
@@ -13,7 +13,7 @@ static class ChestsJson
     public static void Write(Utf8JsonWriter w, Chests chests)
     {
         ChestsKept kept = chests.Keep();
-        if (kept.All.Count == 0 && kept.Open == null && kept.Shutting.Count == 0) return;
+        if (kept.All.Count == 0 && kept.Open == null && kept.Shutting.Count == 0 && kept.Fed.Count == 0) return;
         w.WriteStartObject("chests");
         w.WriteStartArray("all");
         foreach (((int x, int y), Chest chest) in kept.All)
@@ -55,12 +55,26 @@ static class ChestsJson
             w.WriteEndObject();
         }
         w.WriteEndArray();
+        if (kept.Fed.Count > 0)
+        {
+            w.WriteStartArray("fed");
+            foreach ((int x, int y, long from, long until) in kept.Fed)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", x);
+                w.WriteNumber("y", y);
+                w.WriteNumber("from", from);
+                w.WriteNumber("until", until);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
         w.WriteEndObject();
     }
 
     public static ChestsKept Read(JsonFields f)
     {
-        f.OnlyKnown("all", "open", "shutting");
+        f.OnlyKnown("all", "open", "shutting", "fed");
         var all = new Dictionary<(int, int), Chest>();
         foreach (JsonFields g in f.List("all"))
         {
@@ -95,6 +109,13 @@ static class ChestsJson
             g.OnlyKnown("x", "y");
             shutting.Add((g.Whole("x", 0), g.Whole("y", 0)));
         }
-        return new ChestsKept([.. all.Select(c => (c.Key, c.Value))], open, shutting);
+        var fed = new List<(int, int, long, long)>();
+        if (f.Has("fed"))
+            foreach (JsonFields g in f.List("fed"))
+            {
+                g.OnlyKnown("x", "y", "from", "until");
+                fed.Add((g.Whole("x", 0), g.Whole("y", 0), g.Long("from", 0), g.Long("until", 0)));
+            }
+        return new ChestsKept([.. all.Select(c => (c.Key, c.Value))], open, shutting, fed);
     }
 }

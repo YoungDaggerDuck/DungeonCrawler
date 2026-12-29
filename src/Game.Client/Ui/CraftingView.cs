@@ -64,7 +64,10 @@ public static class CraftingView
             ItemKind need = Items.Named(recipe.Needs[i].Item)!;
             SlotView.Icon(painter, art, layout, need.Id, at);
             string count = Figures.Of(recipe.Needs[i].Count);
-            Rgba colour = bag.CountInSlots(need.Id) >= recipe.Needs[i].Count ? Enough : InterfaceArt.Warning;
+            bool carried = bag.CountInSlots(need.Id) >= recipe.Needs[i].Count, there = carried || crafting.Has(bag, need.Id) >= recipe.Needs[i].Count;
+            Rgba colour = there ? Enough : InterfaceArt.Warning;
+            // (A little chest where some of it comes out of those nearby: decision 0208.)
+            if (there && !carried) painter.DrawImage(art.Interface(InterfacePicture.FromChest), at.X + 2 * s, at.Y + 2 * s, InterfaceArt.FromChestWide * s, InterfaceArt.FromChestHigh * s);
             lettering.Write(painter, count, at.Right - 2 * s - lettering.Measure(count, s), at.Bottom - 2 * s, s, colour);
         }
 

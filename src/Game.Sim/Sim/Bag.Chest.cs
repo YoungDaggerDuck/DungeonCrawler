@@ -50,7 +50,7 @@ public sealed partial class Bag
     {
         if (chest == null) return;
         for (int i = Hotbar; i < Slots; i++)
-            if (!slots[i].IsEmpty && (!alike || InChest(slots[i].Item))) slots[i] = slots[i].With(PutIn(slots[i]));
+            if (!slots[i].IsEmpty && (!alike || Chest.Holds(chest, slots[i].Item))) slots[i] = slots[i].With(Chest.PutIn(chest, slots[i]));
     }
 
     /// <summary>The chest put in order: each kind of thing together, in as few slots as hold it, in the order of the table of items, from the first slot on.</summary>
@@ -64,34 +64,5 @@ public sealed partial class Bag
         Array.Fill(chest, ItemStack.Empty);
         foreach ((ushort item, int count) in all)
             for (int left = count, most = Items.Of(item).Stack; left > 0; left -= most) chest[at++] = new ItemStack(item, Math.Min(left, most));
-    }
-
-    bool InChest(ushort item)
-    {
-        foreach (ItemStack stack in chest!)
-            if (!stack.IsEmpty && stack.Item == item) return true;
-        return false;
-    }
-
-    // Puts a stack into the chest: onto stacks of its kind first, then into the first empty slots. It gives back how many found no room.
-    int PutIn(ItemStack stack)
-    {
-        int left = stack.Count, most = stack.Most;
-        for (int i = 0; i < chest!.Length && left > 0; i++)
-        {
-            if (chest[i].IsEmpty || chest[i].Item != stack.Item) continue;
-            int fits = Math.Min(left, most - chest[i].Count);
-            if (fits <= 0) continue;
-            chest[i] = stack.With(chest[i].Count + fits);
-            left -= fits;
-        }
-        for (int i = 0; i < chest.Length && left > 0; i++)
-        {
-            if (!chest[i].IsEmpty) continue;
-            int fits = Math.Min(left, most);
-            chest[i] = stack.With(fits);
-            left -= fits;
-        }
-        return left;
     }
 }

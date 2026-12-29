@@ -20,4 +20,38 @@ public sealed class Chest(int room = Bag.ChestSlots)
             return true;
         }
     }
+
+    /// <summary>True if there is some of an item in it.</summary>
+    public bool Holds(ushort item) => Holds(Slots, item);
+
+    /// <summary>Puts a stack into it: onto stacks of its kind first, then into the first empty slots. It gives back how many found no room.</summary>
+    public int PutIn(ItemStack stack) => PutIn(Slots, stack);
+
+    internal static bool Holds(ItemStack[] slots, ushort item)
+    {
+        foreach (ItemStack stack in slots)
+            if (!stack.IsEmpty && stack.Item == item) return true;
+        return false;
+    }
+
+    internal static int PutIn(ItemStack[] slots, ItemStack stack)
+    {
+        int left = stack.Count, most = stack.Most;
+        for (int i = 0; i < slots.Length && left > 0; i++)
+        {
+            if (slots[i].IsEmpty || slots[i].Item != stack.Item) continue;
+            int fits = Math.Min(left, most - slots[i].Count);
+            if (fits <= 0) continue;
+            slots[i] = stack.With(slots[i].Count + fits);
+            left -= fits;
+        }
+        for (int i = 0; i < slots.Length && left > 0; i++)
+        {
+            if (!slots[i].IsEmpty) continue;
+            int fits = Math.Min(left, most);
+            slots[i] = stack.With(fits);
+            left -= fits;
+        }
+        return left;
+    }
 }

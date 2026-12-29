@@ -22,6 +22,9 @@ public enum SpotKind
     /// <summary>A tab of the page above the bag: 0 the gear, 1 the skills. A click shows that page.</summary>
     Tab,
 
+    /// <summary>The button beside the tabs that puts what the bag holds into the chests nearby (decision 0208).</summary>
+    PutAway,
+
     /// <summary>A recipe's well in the crafting window, by its place in the table (Game.Content's Recipes).</summary>
     Recipe,
 

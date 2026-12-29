@@ -94,6 +94,9 @@ public sealed class Orders(GameSession s)
             case OrderKind.Logo:
                 s.Chests.Mark(order.Slot);
                 break;
+            case OrderKind.PutAway:
+                s.Chests.PutAway();
+                break;
             case OrderKind.Say when order.Slot < 0:
                 s.Tavern.Part();
                 break;

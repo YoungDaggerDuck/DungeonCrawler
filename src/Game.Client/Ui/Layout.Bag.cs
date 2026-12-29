@@ -28,6 +28,21 @@ public sealed partial class Layout
     public Rect[] Tabs { get; } = new Rect[2];
     public Rect Page { get; private set; }
 
+    /// <summary>The button beside the tabs that puts what the bag holds into the chests nearby (decision 0208), and whether there are any: only then is it there. Said by the interface.</summary>
+    public Rect PutAway { get; private set; }
+    public bool ChestsNear
+    {
+        get => chestsNear;
+        set
+        {
+            if (value == chestsNear) return;
+            chestsNear = value;
+            bagFocus = gearFocus = craftingBagFocus = craftingGearFocus = null;
+        }
+    }
+    bool chestsNear;
+    const int PutAwayWide = 54;
+
     /// <summary>Skills to a row on the skills page: two rows hold the five there are, and a sixth.</summary>
     public const int SkillColumns = 3;
 
@@ -57,6 +72,7 @@ public sealed partial class Layout
         int pageHigh = Pad + TabHigh + Gap + PageHigh + Pad, pageTop = top - Gap - pageHigh;
         PagePanel = At(left, pageTop, wide, pageHigh);
         for (int t = 0; t < Tabs.Length; t++) Tabs[t] = At(rowLeft + t * (TabWide + Gap), pageTop + Pad, TabWide, TabHigh);
+        PutAway = At(rowLeft + RowWide - SlotSize - Gap - PutAwayWide, pageTop + Pad, PutAwayWide, TabHigh);
         int contentTop = pageTop + Pad + TabHigh + Gap;
         Page = At(rowLeft, contentTop, RowWide, PageHigh);
         // The gear in a row at the page's foot; the rings at its right end, the first over the second, beside the tabs.

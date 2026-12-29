@@ -155,6 +155,9 @@ public sealed partial class Interface
         }
         (traded, readBefore) = (false, false);
 
+        // What the bag holds put away into the chests nearby, wherever one stands (decision 0208).
+        if (input.Pressed(Keys.Q) && player.Alive) PutAway();
+
         // The crafting window, a chest's, and the bag.
         if (AtChest) taken |= ChestKeys(input);
         taken |= CraftingKeys(input, player);
@@ -240,6 +243,7 @@ public sealed partial class Interface
         else if (Hover.Kind == SpotKind.Logo) ChooseLogo(Hover.Index);
         if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.MakeButton || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
             Sound(UiSounds.Click);
+        if (Hover.Kind == SpotKind.PutAway) PutAway();
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
         else if (Hover.Kind == SpotKind.Slot)
         {
@@ -248,6 +252,12 @@ public sealed partial class Interface
         }
         else if (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw());
         else if (Hover.Kind is SpotKind.Recipe or SpotKind.MakeButton) CraftingClick(Hover);
+    }
+
+    void PutAway()
+    {
+        Sound(UiSounds.Click);
+        session!.Orders.Add(Order.PutAway());
     }
 
     void RightPress(Bag bag)
@@ -273,6 +283,7 @@ public sealed partial class Interface
             return Taken.Pad;
         }
         if (Focus.Kind == SpotKind.ChestButton && input.Pressed(Buttons.A)) ChestPress(Focus.Index);
+        else if (Focus.Kind == SpotKind.PutAway && input.Pressed(Buttons.A)) PutAway();
         else if (Focus.Kind == SpotKind.ChestLogo && input.Pressed(Buttons.A)) PickLogo(!Layout.PicksLogo);
         else if (Focus.Kind == SpotKind.Logo && input.Pressed(Buttons.A)) ChooseLogo(Focus.Index);
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;

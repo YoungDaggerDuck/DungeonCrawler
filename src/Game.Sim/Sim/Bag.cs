@@ -318,6 +318,14 @@ public sealed partial class Bag
         return copy;
     }
 
+    // In a copy alone: what makings foreseen in it will take out of the chests nearby, which are not copied with it (decision 0208).
+    Dictionary<ushort, int>? owes;
+
+    /// <summary>How many of an item makings foreseen in this copy will take out of the chests nearby; none in a bag that is somebody's.</summary>
+    internal int Owed(ushort item) => owes?.GetValueOrDefault(item) ?? 0;
+
+    internal void Owe(ushort item, int count) => (owes ??= [])[item] = Owed(item) + count;
+
     /// <summary>True if two bags hold the same in every slot and lift the same.</summary>
     public bool SameAs(Bag other) => slots.AsSpan().SequenceEqual(other.slots) && chest.AsSpan().SequenceEqual(other.chest) && Lifted == other.Lifted && LiftedFrom == other.LiftedFrom;
 

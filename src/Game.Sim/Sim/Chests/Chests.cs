@@ -5,6 +5,8 @@
 //
 // One nobody has opened says so by its state (Tiles.Sealed): what is in it is drawn from its hoard as its lid goes up for the first time, slower than it ever will again, and it shines until it has been emptied. After that it is a chest to keep things in, here or, taken up with a pick once it is empty and set down again, at home.
 //
+// What is done with those nearby, without a lid being lifted, is in Chests.Nearby.cs.
+//
 // What lies in them is kept here, by the tile, and not in the world's chunks: a chest with nothing in it is a tile and no more. It is saved and hashed. Whatever takes a chest away, nothing in it is lost: it falls out.
 
 using Engine;
@@ -13,7 +15,7 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public sealed class Chests
+public sealed partial class Chests
 {
     const int TS = World.TS;
 
@@ -138,6 +140,7 @@ public sealed class Chests
     /// <summary>One tick: lids go up and down, and a chest the player has walked away from shuts.</summary>
     public void Step()
     {
+        StepFed();
         for (int k = shutting.Count - 1; k >= 0; k--)
         {
             (int x, int y) = shutting[k];
@@ -209,6 +212,7 @@ public sealed class Chests
     {
         foreach (((int, int) at, Chest chest) in kept.All) all[at] = chest;
         shutting.AddRange(kept.Shutting);
+        fed.AddRange(kept.Fed);
         open = kept.Open;
         if (open is not { } o) return;
         if (!all.TryGetValue((o.X, o.Y), out Chest? has)) all[(o.X, o.Y)] = has = new Chest(Tiles.Of(s.World.GetTile(TileLayer.Object, o.X, o.Y)).Room);
@@ -216,7 +220,7 @@ public sealed class Chests
     }
 
     /// <summary>What a save holds of them, in the order of their tiles.</summary>
-    public ChestsKept Keep() => new([.. all.OrderBy(c => c.Key.Y).ThenBy(c => c.Key.X).Select(c => (c.Key, c.Value))], open, [.. shutting]);
+    public ChestsKept Keep() => new([.. all.OrderBy(c => c.Key.Y).ThenBy(c => c.Key.X).Select(c => (c.Key, c.Value))], open, [.. shutting], [.. fed]);
 
     internal ulong Mixed(ulong h)
     {
@@ -230,6 +234,7 @@ public sealed class Chests
         }
         h = Hashing.Mix(h, sum);
         foreach ((int x, int y) in shutting) h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)x), (ulong)(uint)y);
+        foreach ((int x, int y, long from, long until) in fed) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)x), (ulong)(uint)y), (ulong)from), (ulong)until);
         return open is { } o ? Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)o.X), (ulong)(uint)o.Y), (ulong)o.Since * 2 + (o.First ? 1UL : 0)) : h;
     }
 }

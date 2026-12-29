@@ -98,6 +98,7 @@ public sealed partial class Interface
             // What a recipe makes, where there is something to say of it: its name alone stands under the recipes already.
             else if (named.Kind == SpotKind.Recipe && layout.RecipeShown(named.Index) && Game.Content.Items.Named(Game.Content.Recipes.Of(named.Index).Makes) is { Says.Length: > 0 } makes)
                 Tell(painter, lettering, layout, makes.Title, makes.Says, layout.RectOf(named), mouse);
+            else if (named.Kind == SpotKind.PutAway) Tell(painter, lettering, layout, BagView.PutAwayWords, BagView.PutAwaySays, layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.ChestLogo) Tell(painter, lettering, layout, "Logo", layout.PicksLogo ? "Back to what is in it" : "Choose one for its lid", layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.Logo) Tell(painter, lettering, layout, Game.Content.Logos.TitleOf(named.Index), "", layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.ChestButton) Tell(painter, lettering, layout, ChestView.Of((ChestButton)named.Index).Name, ChestView.Of((ChestButton)named.Index).Says, layout.RectOf(named), mouse);
