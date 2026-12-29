@@ -137,6 +137,7 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OrePicture(kind, design, frame),
         _ when OfSites(kind) => SitePicture(kind, design, frame),
         _ when OfMine(kind) => MinePicture(kind, design),
+        _ when OfProps(kind) => PropPicture(kind, design),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -186,7 +187,7 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : OfProps(kind) ? PropHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
@@ -257,6 +258,7 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OreDesigns(kind),
         _ when OfSites(kind) => SiteDesigns(kind),
         _ when OfMine(kind) => MineDesigns(kind),
+        _ when OfProps(kind) => PropDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
@@ -289,6 +291,7 @@ public static partial class ObjectArt
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
+        : PropByState(kind) ? PropShape(kind, world.GetState(TileLayer.Object, x, y))
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
         : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East

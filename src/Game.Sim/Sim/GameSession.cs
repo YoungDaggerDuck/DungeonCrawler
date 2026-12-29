@@ -111,6 +111,12 @@ public sealed class GameSession
 
     public Packs Packs { get; }
 
+    /// <summary>The hermit, his kettle and his secrets (decision 0215).</summary>
+    public Hermit Hermit { get; }
+
+    /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
+    public Wayfinding Wayfinding { get; }
+
     /// <summary>What the player wears and carries out of the lands' chests does, beside its numbers (decision 0211).</summary>
     public Trinkets Trinkets { get; }
 
@@ -200,6 +206,8 @@ public sealed class GameSession
         Rest = new Rest(this);
         Sites = new Sites(this);
         Riding = new Riding(this);
+        Wayfinding = new Wayfinding(this);
+        Hermit = new Hermit(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -247,6 +255,7 @@ public sealed class GameSession
         Rest.Step(dt);       // and a player who lies in a bed
         Riding.Step(input, dt); // or rides in a cart
         Sites.Step(input, dt);  // or sits in warm water; and what else there is at a site
+        Hermit.Step(dt);     // and the hermit goes about his day
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
@@ -311,6 +320,7 @@ public sealed class GameSession
         h = Packs.Mixed(h);
         h = Trinkets.Mixed(h);
         h = Sites.Mixed(h);
+        h = Hermit.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

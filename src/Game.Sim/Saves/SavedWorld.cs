@@ -80,6 +80,9 @@ public sealed record SavedWorld
     /// <summary>What the player's trinkets have under way (decision 0211).</summary>
     public TrinketsKept Trinkets { get; init; } = TrinketsKept.None;
 
+    /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
+    public HermitState? Hermit { get; init; }
+
     /// <summary>What the sites have under way (decision 0213).</summary>
     public SitesKept Sites { get; init; } = SitesKept.None;
     public RidingKept Riding { get; init; } = RidingKept.None;
@@ -100,7 +103,7 @@ public sealed record SavedWorld
     public IReadOnlyList<Given> Given { get; init; } = [];
 
     /// <summary>The places on the player's map, and the marks they have set on it (decision 0155).</summary>
-    public (List<ChartPlace> Places, List<(int X, int Y)> Marks) Chart { get; init; } = ([], []);
+    public (List<ChartPlace> Places, List<(int X, int Y)> Marks, List<ChartPlace> Told) Chart { get; init; } = ([], [], []);
 
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
     public IReadOnlyList<Stir> Stirs { get; init; } = [];

@@ -63,6 +63,8 @@ public sealed class MapView
 
         // Their own marks; what they promised; and themselves over all of it.
         foreach (Pack pack in session.Packs.All) Pin(art.MapPicture("pack"), pack.X / World.TS, pack.Y / World.TS, true);
+        // Places somebody has told of: a question over each until it has been found.
+        for (int k = 0; k < chart.Told.Count; k++) Pin(art.MapPicture("told"), chart.Told[k].Middle.X + 0.5, chart.Told[k].Middle.Y + 0.5, true);
         for (int k = 0; k < chart.Marks.Count; k++) Pin(art.MapPicture("mark"), chart.Marks[k].X + 0.5, chart.Marks[k].Y + 0.5, false);
         // The crosses that letters out of the sea have told of (decision 0168); one that lies past the paper waits at its edge, on the side where it is.
         for (int k = 0; k < session.Shore.Crosses.Count; k++) Cross(session.Shore.Crosses[k].X + 0.5, session.Shore.Crosses[k].Y + 0.5);

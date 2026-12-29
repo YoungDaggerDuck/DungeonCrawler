@@ -35,4 +35,7 @@ public enum WildThing
 
     /// <summary>Something that stands at a site, or warm water there (Sites.cs, decision 0213): its tile, in one number.</summary>
     Site,
+
+    /// <summary>The hermit, for a word (Hermit.cs, decision 0215).</summary>
+    Hermit,
 }

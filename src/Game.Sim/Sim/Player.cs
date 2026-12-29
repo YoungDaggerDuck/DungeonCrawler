@@ -116,6 +116,9 @@ public sealed partial class Player : Being
     /// <summary>They carry more light than they have, for so long: what a meal that does that would do, or a great glowcap's dust (decision 0213). It takes the place of a meal that does something else.</summary>
     internal void Shines(double seconds) => (Meal, MealFor) = (MealKind.Sight, Math.Max(seconds, Ate(MealKind.Sight) ? MealFor : 0));
 
+    /// <summary>They have drunk something that does what a meal does, for so long: out of a kettle (decision 0215). It takes the place of what they ate last.</summary>
+    internal void Drinks(MealKind what, double seconds) => (Meal, MealFor) = (what, seconds);
+
     public bool Ate(MealKind what) => MealFor > 0 && Meals.Does(Meal, what);
 
     /// <summary>They have eaten well: for so many seconds at least.</summary>

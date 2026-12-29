@@ -323,6 +323,10 @@ public sealed partial class ArtLibrary
     }
     readonly Dictionary<(ushort, int), Picture> colds = [];
 
+    /// <summary>One of those out in the world who are no beasts (WildFolkPictures.cs).</summary>
+    public WildFolkPictures Wild(WildFolk who) => wild[(int)who] ??= new WildFolkPictures(who);
+    readonly WildFolkPictures?[] wild = new WildFolkPictures?[Enum.GetValues<WildFolk>().Length];
+
     /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];

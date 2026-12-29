@@ -158,6 +158,35 @@ public static partial class MapArt
                 ".isSsi...isSsi.",
                 "..isi.....isi..",
             ],
+        ["hermit"] =
+        [
+            "......ii.......",
+            "....iiRwii.....",
+            "...iRwRRRRi....",
+            "..iRRRRwRRri...",
+            ".iRwRRRRRRrri..",
+            ".irRRRwRRrrri..",
+            ".iirrrrrrrrii..",
+            "...iwiwwiwi....",
+            "...iwwwwwwi..o.",
+            "...iwwwwwwi.oyo",
+            "....iwwwwi..iyi",
+            ".....iiii....i.",
+        ],
+        ["told"] =
+        [
+            "...iiii...",
+            "..iRRRRi..",
+            ".iRRiiRRi.",
+            ".iRi..iRi.",
+            "..i..iRRi.",
+            "....iRRi..",
+            "....iRi...",
+            "....iRi...",
+            ".....i....",
+            "....iRi...",
+            ".....i....",
+        ],
         };
         foreach ((string name, string[] rows) in sites) pictures[name] = rows;
         return pictures;

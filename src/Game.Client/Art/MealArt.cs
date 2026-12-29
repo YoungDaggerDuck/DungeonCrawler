@@ -24,6 +24,8 @@ public sealed class MealArt
         MealKind.Blows => [".......GG", "......GGg", ".....GGg.", "w...GGg..", ".w.GGg...", "..wWg....", ".wW.w...."],
         MealKind.Strides => ["..wwww...", "..wWWw...", "..wWww...", "o.wWwwww.", ".owWWWWww", "oo.wwwwww", "..d.d..dd"],
         MealKind.Feast => ["....y....", "....Y....", "..yYYYy..", "yYYYYYYYy", "..YYYYY..", "..YyoyY..", ".yo...oy."],
+        MealKind.Luck => ["...yyyy..", "..yYYyyo.", ".yYyooyyo", ".yYyoyyyo", ".yYyyyyyo", "..yyyyoo.", "...oooo.."],
+        MealKind.Sprouts => ["..rrrrr..", ".rrRrrrr.", "rrrrrrRrr", "rRrrrrrrr", "...wWw...", "...wWw...", "..wwwww.."],
         _ => [".rr...rr.", "rRrr.rrrr", "rRrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "...rrr...", "....r...."],
     }, tones);
 

@@ -32,6 +32,7 @@ public sealed class Chart
     readonly Dictionary<(int X, int Y), Sheet> sheets = [];
     readonly List<ChartPlace> places = [];
     readonly List<(int X, int Y)> marks = [];
+    readonly List<ChartPlace> told = [];
     readonly byte[] steps = new byte[Wide * High];
     readonly int[] queue = new int[Wide * High];
     (int X, int Y) stood = (int.MinValue, 0);
@@ -51,6 +52,20 @@ public sealed class Chart
 
     /// <summary>The places found, the first found first; and the player's own marks, in tiles.</summary>
     public IReadOnlyList<ChartPlace> Places => places;
+
+    /// <summary>The places they have only been told of, by the hermit (decision 0215): each until they have found it.</summary>
+    public IReadOnlyList<ChartPlace> Told => told;
+
+    /// <summary>True for a place they have found or been told of.</summary>
+    public bool Knows(ChartPlace place) => places.Contains(place) || told.Contains(place);
+
+    /// <summary>Somebody tells them of a place: it goes on to their map as one they have still to find.</summary>
+    public void Tell(ChartPlace place)
+    {
+        if (Knows(place)) return;
+        told.Add(place);
+        Version++;
+    }
 
     /// <summary>The kind of structure or hollow the player stood in at the last look round, by its place in the tables; -1 for none.</summary>
     public int Inside => inside;
@@ -192,6 +207,7 @@ public sealed class Chart
             var found = new ChartPlace(room.Rule.Kind.Name, there.X, there.Y, there.Width, there.Height);
             if (room.Rule.Kind.Sites[0].Weight > 0 || places.Contains(found)) return;
             places.Add(found);
+            told.Remove(found);
             Version++;
             return;
         }
@@ -201,6 +217,7 @@ public sealed class Chart
             var place = new ChartPlace(name, laid.X, laid.Y, laid.Width, laid.Height);
             if (places.Contains(place)) continue;
             places.Add(place);
+            told.Remove(place);
             Version++;
         }
     }
@@ -230,9 +247,10 @@ public sealed class Chart
         Version++;
     }
 
-    public void Restore(IEnumerable<ChartPlace> found, IEnumerable<(int X, int Y)> marked)
+    public void Restore(IEnumerable<ChartPlace> found, IEnumerable<(int X, int Y)> marked, IEnumerable<ChartPlace> toldOf)
     {
         places.AddRange(found);
+        told.AddRange(toldOf);
         marks.AddRange(marked);
         Version++;
     }

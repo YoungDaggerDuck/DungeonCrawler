@@ -169,6 +169,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddChests(session, between);
         AddSites(session, between);
         AddRiding(session, between);
+        AddHermit(session, between);
         AddTosses(session, between);
         AddPacks(session, between);
 

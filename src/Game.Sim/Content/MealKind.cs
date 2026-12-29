@@ -26,4 +26,7 @@ public enum MealKind
 
     /// <summary>What is rare bites oftener.</summary>
     Luck,
+
+    /// <summary>Mushrooms come up behind them as they walk (out of the hermit's kettle, decision 0215).</summary>
+    Sprouts,
 }

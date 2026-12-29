@@ -54,6 +54,7 @@ public sealed partial class Sites(GameSession session)
         Tiles.MineCart => s.Riding.Boards(x, y),
         Tiles.MineCartFull => s.Riding.Tips(x, y),
         Tiles.StuckPick => PullsPick(x, y),
+        Tiles.Kettle => s.Hermit.UsesKettle(x, y),
         _ => Tiles.IsWarm(s.World.GetTile(TileLayer.Ground, x, y)) && StepIn(x, y),
     };
 

@@ -23,6 +23,7 @@ public static class Ambience
         new() { Sound = "ring.crystal", Tile = "crystal-", Shortest = 2.6, Longest = 7, Full = 12, Level = 0.6 },
         new() { Sound = "glug.spring", Tile = "hot-spring", Shortest = 0.8, Longest = 1.9, Full = 20 },
         new() { Sound = "drip.lake", Tile = "blind-water", Shortest = 1.8, Longest = 5, Full = 40 },
+        new() { Sound = "kettle.simmers", Tile = "kettle", Shortest = 1.1, Longest = 2.6, Full = 1, Level = 0.55 },
         new() { Sound = "smoulder.poppy", Tile = "fire-poppy", Shortest = 1.2, Longest = 3.4, Full = 12, Level = 0.5 },
     ];
 

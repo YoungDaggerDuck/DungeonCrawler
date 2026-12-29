@@ -18,7 +18,7 @@ public static class SiteFilmTests
     static readonly Keys[] walking = [Keys.W, Keys.A, Keys.S, Keys.D];
 
     // Somebody in one site of a world.
-    sealed class Visit
+    internal sealed class Visit
     {
         public GameSession Session { get; }
         public Film Film { get; }
