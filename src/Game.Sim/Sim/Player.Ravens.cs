@@ -30,7 +30,7 @@ public sealed partial class Player
         if (!IsRavens)
         {
             if (ravensRest > 0) ravensRest = Math.Max(0, ravensRest - dt);
-            if (!input.Dashes || ravensRest > 0 || Glow < RavensGlow || !Bag.Ravens || SwallowedBy != 0 || LandsAt(wayX, wayY) is not { } there) return false;
+            if (!input.Dashes || ravensRest > 0 || Glow < RavensGlow || !Bag.Ravens || SwallowedBy != 0 || LandsAt(wayX, wayY, RavensFar, RavensLeast) is not { } there) return false;
             (RavensSince, RavensFrom, RavensTo) = (0, (Body.X, Body.Y), there);
             Glow -= RavensGlow;
             Airborne = true;
@@ -47,20 +47,20 @@ public sealed partial class Player
         return true;
     }
 
-    // The furthest place that way at which one can stand, before any wall; nothing if there is none far enough off to be worth it.
-    (double X, double Y)? LandsAt(double wayX, double wayY)
+    // The furthest place that way at which one can stand, so far off at the most and before any wall; nothing if there is none far enough off to be worth it.
+    (double X, double Y)? LandsAt(double wayX, double wayY, double most, double least)
     {
         double length = Math.Sqrt(wayX * wayX + wayY * wayY);
         if (length < 0.1) return null;
         (double dx, double dy) = (wayX / length, wayY / length);
-        double far = RavensFar;
+        double far = most;
         // Both sides of the body keep clear of what cannot be gone over.
         for (int side = -1; side <= 1; side++)
         {
             double ox = -dy * side * (Body.HalfW - 0.5), oy = dx * side * (Body.HalfH - 0.5);
-            if (Collision.FirstTile(s.World, Body.X + ox, Body.Y + oy, Body.X + ox + dx * RavensFar, Body.Y + oy + dy * RavensFar, Layers.Terrain) is { } wall) far = Math.Min(far, wall.T * RavensFar - 3);
+            if (Collision.FirstTile(s.World, Body.X + ox, Body.Y + oy, Body.X + ox + dx * most, Body.Y + oy + dy * most, Layers.Terrain) is { } wall) far = Math.Min(far, wall.T * most - 3);
         }
-        for (; far >= RavensLeast; far -= 2)
+        for (; far >= least; far -= 2)
             if (!Body.Overlaps(s.World, Body.X + dx * far, Body.Y + dy * far)) return (Body.X + dx * far, Body.Y + dy * far);
         return null;
     }

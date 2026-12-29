@@ -88,6 +88,10 @@ public readonly record struct PlayerState
     public (double X, double Y) RavensTo { get; init; }
     public double RavensRest { get; init; }
 
+    /// <summary>How they are on their way, if it is not by their own feet, and how long until they may throw the hook again (decision 0211).</summary>
+    public Going Going { get; init; }
+    public double GoingRest { get; init; }
+
     /// <summary>The number of the creature that has them inside it (decision 0114), or 0.</summary>
     public int SwallowedBy { get; init; }
 }

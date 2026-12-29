@@ -187,6 +187,7 @@ public sealed partial class Player : Being
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, HeldSpent = heldSpent,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
+            Going = Going, GoingRest = goingRest,
         };
     }
 
@@ -207,6 +208,7 @@ public sealed partial class Player : Being
         heartsWorn = (int)Bag.FromRings(RingGift.Hearts);
         MaxHealth = Math.Max(MaxHealth, MostHealth + (HeartsGiven + heartsWorn) * PerHeart);
         (mending, ringMending, home) = (state.Mending, state.RingMending, state.Home);
+        (Going, goingRest) = (state.Going, state.GoingRest);
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
@@ -219,7 +221,7 @@ public sealed partial class Player : Being
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
-        Airborne = IsRavens;
+        Airborne = IsRavens || Going.Kind == GoingKind.Hauled;
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -282,6 +284,7 @@ public sealed partial class Player : Being
         // Killed: whatever it was doing stops.
         (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, heldSpent, SwallowedBy) = (0, false, false, null, null, null, false, false, 0);
         Deaths++;
+        (Going, Airborne) = (default, false);
         Sore = 0;
         s.Angling.LetGo();
         MealFor = 0;
@@ -326,7 +329,7 @@ public sealed partial class Player : Being
         }
         else mending = 0;
         // And a ring gives a heart back every so many seconds, whatever strikes its wearer meanwhile (decision 0205).
-        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) is > 0 and var each)
+        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) + Bag.Of(static k => k.HeartEvery > 0 ? 1 / k.HeartEvery : 0) + Warmth is > 0 and var each)
         {
             ringMending += each * dt;
             if (ringMending >= 1 - each * dt / 2)
@@ -386,13 +389,22 @@ public sealed partial class Player : Being
         bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
         // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
-        if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
+        goingRest = Math.Max(0, goingRest - dt);
+        // On a hook nothing else moves them (Player.Hook.cs).
+        if (IsGoing && SwallowedBy != 0) (Going, Airborne) = (default, false);
+        if (IsGoing)
+        {
+            Goes(dt);
+            (Walking, Striding) = (false, false);
+        }
+        else if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
         else (Walking, Striding) = (false, false);
 
         // What is aimed at, if it is within reach.
         int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
         double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
-        Target = ax * ax + ay * ay <= Reach * Reach ? (tx, ty) : null;
+        double reaches = Reaches;
+        Target = ax * ax + ay * ay <= reaches * reaches ? (tx, ty) : null;
         if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
 
         // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
@@ -401,7 +413,7 @@ public sealed partial class Player : Being
         SinceUse += dt;
         // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
         if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
-        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !s.Rest.Holds)
+        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !IsGoing && !s.Rest.Holds)
         {
             bool had = !Held.IsEmpty;
             Use(input, tx, ty);
@@ -416,6 +428,12 @@ public sealed partial class Player : Being
             else swing = begun with { In = left };
         }
     }
+
+    /// <summary>How far from the middle of the body the middle of a tile may be and still be worked on now, in art pixels: Reach, and what long tongs add to it (decision 0211).</summary>
+    public double Reaches => Reach + Bag.Of(static k => k.Reaches) * World.TS;
+
+    // How much of a heart a second a warm stone gives, beside a fire.
+    double Warmth => Bag.Of(static k => k.WarmsEvery > 0 ? 1 / k.WarmsEvery : 0) is > 0 and var warms && s.Trinkets.ByFire ? warms : 0;
 
     /// <summary>For how long after it is begun something is being done, at the least, in seconds.</summary>
     const double AtItFor = 0.3;
@@ -524,6 +542,12 @@ public sealed partial class Player : Being
             Used(held.Swing, dirX, dirY);
             return;
         }
+        // What has a trick and is not worn (decision 0211), once a press.
+        if (held.Trick != Trick.None && held.Wear == Wear.None)
+        {
+            if (heldSince == s.TickNo && SwallowedBy == 0 && s.Trinkets.Use(held.Trick, input.AimX, input.AimY)) Used(held.Swing, dirX, dirY);
+            return;
+        }
         // It plays, once a press.
         if (held.Plays.Length > 0)
         {
@@ -609,7 +633,8 @@ public sealed partial class Player : Being
         int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
         swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
-        Used(held.Swing / (1 + Bag.Shore.Swings), dirX, dirY);
+        // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
+        Used(held.Swing / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) : 0)), dirX, dirY);
     }
 
     /// <summary>How long something is held over a fire until it is done, in seconds.</summary>

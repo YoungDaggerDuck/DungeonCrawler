@@ -93,7 +93,8 @@ public sealed partial class Scene
             for (int tx = x0; tx <= x1; tx++)
             {
                 ushort tile = session.World.GetTile(TileLayer.Object, tx, ty);
-                if (Tiles.IsSealed(tile, session.World.GetState(TileLayer.Object, tx, ty))) Glint(tx, ty, clock);
+                if (Tiles.IsHomeChest(tile)) AddSealed(session, tx, ty, clock);
+                else if (Tiles.IsSealed(tile, session.World.GetState(TileLayer.Object, tx, ty))) Glint(tx, ty, clock);
                 if (tile is not (Tiles.CoralClam or Tiles.VioletClam)) continue;
                 double open = Finds.Openness(clock, tx, ty), much = Math.Clamp((open - 0.45) / 0.5, 0, 1);
                 if (much <= 0) continue;

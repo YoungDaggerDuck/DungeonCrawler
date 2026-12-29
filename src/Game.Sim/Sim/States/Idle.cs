@@ -33,7 +33,7 @@ public static class Idle
                 s.Sounds.At(kind.Wakes, mob.Body.X, mob.Body.Y);
                 mob.Face(s.Player.Body.X - mob.Body.X, s.Player.Body.Y - mob.Body.Y);
             }
-            return MobState.Chase;
+            return kind.Bolts.Length > 0 ? MobState.Bolt : MobState.Chase;
         }
 
         // One that hides lies where it is and draws nothing (decision 0114).

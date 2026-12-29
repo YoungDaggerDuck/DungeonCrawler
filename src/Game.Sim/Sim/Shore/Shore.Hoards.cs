@@ -18,12 +18,14 @@ public sealed partial class Shore
     ushort? Deals(Hoard hoard)
     {
         if (hoard.Treasures.Length == 0) return null;
+        // (Chance is asked only of a hoard that has not always one.)
+        if (hoard.TreasuresIn < 100 && s.Random.Below(100) >= hoard.TreasuresIn) return null;
         string[] left = [.. hoard.First.Where(t => !dealt.Contains(t))];
         if (left.Length == 0) left = [.. hoard.Treasures.Where(t => !dealt.Contains(t))];
         if (left.Length == 0)
         {
-            // They have had them all: a chart, which is used up, or a pearl of the violet clam.
-            return s.Random.Below(2) == 0 ? Items.SeaChart : Items.MoonPearl;
+            // They have had them all: what the hoard says instead (of the shore, a chart, which is used up, or a pearl of the violet clam).
+            return hoard.Else.Length == 0 ? null : Items.Named(hoard.Else[s.Random.Below(hoard.Else.Length)])!.Id;
         }
         string one = left[s.Random.Below(left.Length)];
         dealt.Add(one);
@@ -59,6 +61,16 @@ public sealed partial class Shore
         }
         foreach (HoardLine line in hoard.Sure) all.Add((Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up)));
         return all;
+    }
+
+    /// <summary>One thing more of what a hoard may hold, for whoever has a lucky tooth (decision 0211): a line of one of its groups; nothing if it has none.</summary>
+    internal (ushort Item, int Count)? OneMore(Hoard hoard)
+    {
+        if (hoard.Some.Length == 0) return null;
+        HoardShare share = hoard.Some[s.Random.Below(hoard.Some.Length)];
+        int at = s.Random.Below(share.Of.Sum(l => l.Weight)), k = 0;
+        while ((at -= share.Of[k].Weight) >= 0) k++;
+        return (Items.Named(share.Of[k].Item)!.Id, Luck.Count(s.Random, share.Of[k].Least, share.Of[k].Up));
     }
 
     // Thrown out of what it was in, each thing a way of its own: all round from a place that is free; out of what stands there, to the side whoever struck it is on, so that they need not go round it for what fell behind. Coins fly in handfuls.

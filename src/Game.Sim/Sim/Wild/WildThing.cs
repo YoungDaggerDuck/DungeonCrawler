@@ -29,4 +29,7 @@ public enum WildThing
 
     /// <summary>What the player left where they fell (Packs.cs, decision 0210), by its own number.</summary>
     Pack,
+
+    /// <summary>A chest with legs that is up and running, to be taken hold of (Bolt.cs, decision 0212), by the creature's number.</summary>
+    Legs,
 }

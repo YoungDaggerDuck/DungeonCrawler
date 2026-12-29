@@ -97,6 +97,7 @@ public sealed class Wild(GameSession session)
             WildThing.Chest => s.Chests.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             WildThing.Bed => s.Rest.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             WildThing.Pack => s.Packs.Use(use.Index),
+            WildThing.Legs => s.Chests.Catches(use.Index),
             _ => false,
         };
     }

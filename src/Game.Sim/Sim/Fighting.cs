@@ -106,7 +106,7 @@ public sealed class Fighting(GameSession s)
             bool about = blow.Round || sx * sx + sy * sy < near * near;
             if (!about && sx * dirX + sy * dirY <= 0) continue;
             // The player's blows harm more as their melee goes up a level (decision 0035).
-            double harm = blow.Harm * (striker is Player player ? player.Times(Skill.Melee) * (1 + player.Bag.FromRings(RingGift.Melee)) : 1);
+            double harm = blow.Harm * (striker is Player player ? player.Times(Skill.Melee) * (1 + player.Bag.FromRings(RingGift.Melee) + player.Bag.Of(static k => k.Melee)) : 1);
             // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.
             bool deep = blow.Behind > 1 && target is Mob { Heading: var looks } && Seen(looks, dirX, dirY) > 0.5;
             if (deep) harm *= blow.Behind;
@@ -144,11 +144,20 @@ public sealed class Fighting(GameSession s)
     {
         if (!target.Alive || target.Airborne || target.SafeFor > 0) return false;
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
+        // One in so many goes past whoever wears a dragonfly (decision 0211). Chance is asked only then, here as below.
+        if (target is Player { Bag.Misses: > 0 and var misses } quick && !hit.Slight && s.Random.Below(misses) == 0)
+        {
+            quick.SafeFor = Math.Max(quick.SafeFor, PlayerSafeFor / 2);
+            s.Trinkets.Tell(TrinketMoment.Misses, quick.Body.X, quick.Body.Y);
+            return false;
+        }
 
         double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
         // One hit in so many counts double for whoever wears a topaz (decision 0205). Chance is asked only then.
         bool twice = hit.By is Player { Bag: var rings } && rings.FromRings(RingGift.Twice) is > 0 and var share && s.Random.Between(0.0, 1.0) < share;
+        // And one in every five does for whoever wears an echo stone.
+        if (hit.By is Player echoing && s.Trinkets.Echoes(echoing, target.Body.X, target.Body.Y)) twice = true;
         if (twice) harm *= 2;
         target.Health = Math.Max(0, target.Health - harm);
         // Chance is asked only where something is worn that asks for it, so that nobody else's luck turns on it.
@@ -158,14 +167,19 @@ public sealed class Fighting(GameSession s)
             s.Sounds.At(Cues.MoleEats, spared.Body.X, spared.Body.Y);
             s.Note(new Note(NoteKind.Spared, "The mole ate that one"));
         }
-        target.Body.VX += hit.PushX;
-        target.Body.VY += hit.PushY;
+        if (!target.Alive && target is Player held) s.Trinkets.HoldsUp(held);
+        if (target is not Player { Bag.Firm: true })
+        {
+            target.Body.VX += hit.PushX;
+            target.Body.VY += hit.PushY;
+        }
         target.FlashFor = FlashFor;
-        if (!hit.Slight) target.SafeFor = target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor;
+        if (!hit.Slight) target.SafeFor = Math.Max(target.SafeFor, target is Player safe ? PlayerSafeFor * (1 + safe.Bag.Of(static k => k.SafeLonger)) : target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor);
         target.LastHitBy = hit.By;
         bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };
         target.WasHit(hit);
         if (target is Mob struck) Ploys.WasStruck(struck, s, hit);
+        if (target is Player { Alive: true } stung) s.Trinkets.Struck(stung, hit.By);
 
         s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive, hit.Deep || twice, putOff));

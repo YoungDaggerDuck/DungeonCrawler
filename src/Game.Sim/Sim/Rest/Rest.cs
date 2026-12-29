@@ -160,6 +160,13 @@ public sealed class Rest(GameSession session)
 
     // ---- what is kept ----
 
+    /// <summary>Goes on to a time, in hours since the first day, as if somebody had slept until then (the console's /time).</summary>
+    internal void Skips(double until)
+    {
+        double hours = s.Tavern.Hours;
+        if (until > hours) Slept += Calendar.PlayedAt(until) - Calendar.PlayedAt(hours);
+    }
+
     internal void Resume(RestKept kept) => (Bed, SleepsFor, Slept, Wakes) = (kept.Bed, kept.SleepsFor, kept.Slept, kept.Wakes);
 
     /// <summary>What a save holds of it.</summary>

@@ -62,17 +62,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xA981173A33FDB068UL), (-1, 0x86D9DBE54A3A2619UL), (1, 0xE7FF346B8717D501UL), (2, 0xE12B1947EC7824AAUL),
-        (3, 0x8C4A0371FEAB9A93UL), (7, 0xDFCACA1C6EED6B0FUL), (42, 0xD634776DC4434042UL), (123, 0xC863B4FBE8D7A78BUL),
-        (2026, 0x14A346E8F5CA15C1UL), (31337, 0x620105584845650CUL), (65536, 0x5AA35969A14F1CAFUL), (int.MaxValue, 0xE337F46B01105550UL),
+        (0, 0xBE4A49563B56C08AUL), (-1, 0x4D4C005DB08CDFF4UL), (1, 0x825B6F25A7222E7EUL), (2, 0x59EECEB2DA47D332UL),
+        (3, 0x75928637041B9246UL), (7, 0xC04C614D1A0B6E66UL), (42, 0x141ACD28747FA4A6UL), (123, 0xDA38176E5CBF8352UL),
+        (2026, 0xD0E825679D087598UL), (31337, 0x0E5A2BDFB2E69752UL), (65536, 0xD5B355A75DD3EB4DUL), (int.MaxValue, 0xCE1D7EB33CAE9E8AUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 281;
+    const int PinnedAt = 300;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; milestone 26: 260 to 279; milestone 27: 280 to 299; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181, 0187, 0202), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; milestone 23: 200 to 219; milestone 24: 220 to 239; milestone 25: 240 to 259; milestone 26: 260 to 279; milestone 27: 280 to 299; milestone 29: 300 to 319; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140, 0160, 0173, 0181, 0187, 0202), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -533,6 +533,13 @@ public static class GenTests
                     int root = Tiles.RootOf(obj, world.GetState(TileLayer.Object, x, y), x);
                     (int sx, int sy) = Washed.SquareOf(root, y);
                     Check.That(plan.Washed!.In(sx, sy, FindLies.Sand) is { } a && (a.X, a.Y) == (root, y) || plan.Washed.In(sx, sy, FindLies.Shallows) is { } b && (b.X, b.Y) == (root, y), $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is a find where the plan has one.");
+                    continue;
+                }
+                // Nor does a chest somebody left in the caves (decision 0212).
+                if (Tiles.IsHomeChest(obj))
+                {
+                    int west = x - Tiles.PartOf(obj, world.GetState(TileLayer.Object, x, y)).East;
+                    Check.That(plan.Caches!.In(Num.FloorDiv(west, Caches.Across), Num.FloorDiv(y, Caches.Across)) is { Runs: false } c && (c.X, c.Y) == (west, y), $"Seed {seed}: the chest at ({x}, {y}) lies where the plan has one.");
                     continue;
                 }
                 ushort[] beside = [.. new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(d => Tiles.RockOf(world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2)))];

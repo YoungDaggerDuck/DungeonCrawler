@@ -111,7 +111,7 @@ public sealed class FightStage
         h.Button(false).RestPointer();
     }
 
-    void Alone()
+    public void Alone()
     {
         foreach (Mob mob in session.Mobs.All.ToList()) session.Mobs.LetGo(mob);
     }

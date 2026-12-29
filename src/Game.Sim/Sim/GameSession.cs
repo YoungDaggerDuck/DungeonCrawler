@@ -104,6 +104,9 @@ public sealed class GameSession
     public Rest Rest { get; }
     public Packs Packs { get; }
 
+    /// <summary>What the player wears and carries out of the lands' chests does, beside its numbers (decision 0211).</summary>
+    public Trinkets Trinkets { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
@@ -189,6 +192,7 @@ public sealed class GameSession
         Chests = new Chests(this);
         Rest = new Rest(this);
         Packs = new Packs(this);
+        Trinkets = new Trinkets(this);
         Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -232,6 +236,7 @@ public sealed class GameSession
         Shore.Step(dt);      // gulls in the air, and what the sea brings
         Chests.Step();       // lids that go up and down, and a chest that was walked away from
         Rest.Step(dt);       // and a player who lies in a bed
+        Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -293,6 +298,7 @@ public sealed class GameSession
         h = Chests.Mixed(h);
         h = Rest.Mixed(h);
         h = Packs.Mixed(h);
+        h = Trinkets.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

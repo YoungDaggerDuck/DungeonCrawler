@@ -77,6 +77,9 @@ public sealed record SavedWorld
     public RestKept Rest { get; init; } = RestKept.None;
     public IReadOnlyList<Pack> Packs { get; init; } = [];
 
+    /// <summary>What the player's trinkets have under way (decision 0211).</summary>
+    public TrinketsKept Trinkets { get; init; } = TrinketsKept.None;
+
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
 

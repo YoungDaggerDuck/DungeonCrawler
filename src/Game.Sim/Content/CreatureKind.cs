@@ -90,6 +90,13 @@ public sealed record CreatureKind
     public double RestsTo { get; init; } = 3;
 
     /// <summary>
+    /// The chest of the lands it is, by its line of FoundChests (decision 0212): a chest with legs. It stands there as any chest does until somebody comes near; then it is up and off, by bursts, with a stop for breath after each, and strikes nobody. Taken hold of, or hit so many times, it gives up, sits
+    /// down and is a chest from then on. "" for what is no chest.
+    /// </summary>
+    public string Bolts { get; init; } = "";
+    public int GivesUpAfter { get; init; } = 3;
+
+    /// <summary>
     /// A critter (decision 0074): harmless. It never notices, chases or strikes, and nothing strikes it: its side is
     /// hostile to none. It only wanders, keeping to its grounds.
     /// </summary>

@@ -36,6 +36,9 @@ public static class Creatures
     /// <summary>The gem beetles, one of each colour (Hues.cs), one number after another from this.</summary>
     public const ushort GemBeetleFirst = 27;
 
+    /// <summary>A chest with legs (decision 0212).</summary>
+    public const ushort LeggedChest = GemBeetleFirst + 4;
+
     /// <summary>True for a gem beetle, of whatever colour.</summary>
     public static bool IsGemBeetle(ushort kind) => kind >= GemBeetleFirst && kind < GemBeetleFirst + Hues.Count;
 
@@ -115,6 +118,8 @@ public static class Creatures
         // What lives in the harder rock (decision 0182): a snail that carries a light through the slate, slow and never in a hurry, and beetles that cut themselves a coat out of the crystals they live among, a kind to each of their colours. Both harm nobody.
         new() { Id = LampSnail, Name = "lamp-snail", Title = "Lamp snail", Family = "critter", Health = 1, Radius = 0.25, Speed = 7, Notices = 0, Critter = true, Keeps = ["slate-ground"], Restless = 0.8 },
         .. Hues.Names.Select((hue, k) => new CreatureKind { Id = (ushort)(GemBeetleFirst + k), Name = "gem-beetle-" + hue, Title = "Gem beetle", Family = "critter", Health = 1, Radius = 0.2, Speed = 22, Notices = 0, Critter = true, Keeps = ["deeprock-ground"], Restless = 0.55 }),
+        // It lies about as a chest does, and is none until it is caught (decision 0212): three tiles off it is up and away, faster than anybody walks, and soon out of breath.
+        new() { Id = LeggedChest, Name = "legged-chest", Title = "Chest with legs", Plural = "Chests with legs", Family = "chest", Health = 10_000, Radius = 0.42, Speed = 60, FleeSpeed = 106, FleeFor = 1.1, Notices = 4, Hides = true, Rises = 0.4, Wakes = Cues.ChestStirs, Bolts = "restless" },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

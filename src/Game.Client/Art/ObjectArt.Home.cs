@@ -20,19 +20,23 @@ public static partial class ObjectArt
     // Right under a chest it is dark, on whatever it stands: a line along its front, between its feet and a little past them.
     static readonly Rgba footDark = Rgba.Hex("#1c1430").WithAlpha(96);
 
-    static int HomeChestDesigns => 2 * chestLooks;
+    // And, after all of those, as one of the lands looks that nobody has opened, by its line of FoundChests (decision 0212).
+    static int HomeChestDesigns => 2 * (chestLooks + FoundChests.All.Length);
 
     /// <summary>Which picture a chest for a home shows at one of its two tiles: by the logo its west tile's state says, and how far the lid is up that its east one's does.</summary>
     static int HomeChestAt(World world, ushort kind, int x, int y)
     {
-        int east = Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, lid = Math.Min(Chests.LidAt(world, x - east, y), Tiles.LidOpen), logo = Math.Min(Chests.LogoAt(world, x - east, y), logos - 1), shown = HomeDrawings.LogoUp.Length;
+        int east = Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East;
+        if (Chests.SealAt(world, x - east, y) is >= 0 and var line && line < FoundChests.All.Length) return 2 * (chestLooks + line) + east;
+        int lid = Math.Min(Chests.LidAt(world, x - east, y), Tiles.LidOpen), logo = Math.Min(Chests.LogoAt(world, x - east, y), logos - 1), shown = HomeDrawings.LogoUp.Length;
         return 2 * (lid < shown ? lid * logos + logo : shown * logos + lid - shown) + east;
     }
 
     static Picture HomeChestPicture(ushort kind, int design)
     {
         int look = design / 2, shown = HomeDrawings.LogoUp.Length, lid = look < shown * logos ? look / logos : look - shown * logos + shown, logo = look < shown * logos ? look % logos : 0;
-        Drawing drawn = HomeDrawings.Chests[(kind - Tiles.OakChest) * (Tiles.LidOpen + 1) + lid];
+        Drawing drawn = look >= chestLooks ? HomeDrawings.ChestsSealed[look - chestLooks] : HomeDrawings.Chests[(kind - Tiles.OakChest) * (Tiles.LidOpen + 1) + lid];
+        if (look >= chestLooks) logo = 0;
         const int beside = 2, below = 2;
         int left = drawn.OriginX + beside, foot = drawn.OriginY, wide = drawn.Width + 2 * beside, high = drawn.Height + below;
         PixelCanvas chest = Placed(drawn.Colour(), wide, high, beside, 0), ground = new(wide, high);
@@ -40,9 +44,10 @@ public static partial class ObjectArt
         for (int y = foot - 3; y <= foot; y++)
             for (int x = beside + (y == foot ? 1 : 0); x < wide - beside + (y == foot - 1 ? 1 : 0); x++) ground.SetPixel(x, y, footDark);
         PixelCanvas cast = Cast(chest, 7, ShadePlum);
+        PixelCanvas? shines = drawn.Shining() is { } own ? Placed(own, wide, high, beside, 0) : null;
         bool west = design % 2 == 0;
         int from = west ? 0 : left, across = west ? left : wide - left;
-        return new Picture(Crop(chest, from, across), west ? left - Look.TS / 2 : Look.TS / 2, foot) { Ground = Crop(ground, from, across), Cast = Crop(cast, from, west ? across : cast.Width - left) };
+        return new Picture(Crop(chest, from, across), west ? left - Look.TS / 2 : Look.TS / 2, foot, shines == null ? null : Crop(shines, from, across)) { Ground = Crop(ground, from, across), Cast = Crop(cast, from, west ? across : cast.Width - left) };
     }
 
     // A bed's pictures: with nobody in it, and with somebody, each half of it in turn, and of each a frame for either end of a breath.

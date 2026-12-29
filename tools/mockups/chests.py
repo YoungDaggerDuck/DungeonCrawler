@@ -44,12 +44,12 @@ SUN_, FILL_ = np.array([-0.6, -0.32, 1.0]) / np.linalg.norm([0.6, 0.32, 1.0]), n
 STAVE = np.pi / 6                                                                                                    # how much of its round lid each of its boards is
 
 
-def chest(tones=OAK, bands=IRON, lock=BRASS, lining=None, held="nails", shut="ring", rim=None, iron=False, turn=0.0, logo=None, small=False):
+def chest(tones=OAK, bands=IRON, lock=BRASS, lining=None, held="nails", shut="ring", rim=None, iron=False, turn=0.0, logo=None, small=False, over=None, way=0, size=None):
     """
     `turn` from 0, shut, to 1, its lid all the way up. `held`: how what binds it holds: with nails, as cord wound round, as leather sewn on, or with rivets. `shut`: what shuts it: a ring of a lock, a peg through a loop, a shell, a buckle, a stone. `rim`: of what the edge of its lid is, if not of what binds it.
-    `iron`: of plates and not of boards.
+    `iron`: of plates and not of boards. `over`: what has grown over it or runs through it (found.py): a ramp, and a function that says where it is and in which tone, from its lid or its front, how far across and how far round or up. `way`: which way it looks, in quarter turns from us round by the east (found.py: the one that runs). `size`: its measures, if they are not those of every chest.
     """
-    wd, yb, yf, zt, tall = HELD if small else (WD, YB, YF, ZT, TALL); bx, bw, lr, STV = (1.1, 0.8, 1.75, np.pi / 4) if small else (1.9, 1.45, 3.0, STAVE); ym, D = (yb + yf) / 2, (yf - yb) / 2; L = 2 * D + 0.9; a = 1.72 * turn; ca, sa = np.cos(a), np.sin(a); opened = turn > 0.02; metal_rim = rim is None
+    wd, yb, yf, zt, tall = HELD if small else size or (WD, YB, YF, ZT, TALL); bx, bw, lr, STV = (1.1, 0.8, 1.75, np.pi / 4) if small else (1.9, 1.45, 3.0, STAVE); ym, D = (yb + yf) / 2, (yf - yb) / 2; L = 2 * D + 0.9; a = 1.72 * turn; ca, sa = np.cos(a), np.sin(a); opened = turn > 0.02; metal_rim = rim is None
     def slab(q, half, r): d = [np.abs(v) - w + r for v, w in zip(q, half)]; return np.sqrt(sum(np.maximum(v, 0) ** 2 for v in d)) + np.minimum(np.maximum(np.maximum(d[0], d[1]), d[2]), 0) - r
     low = 0.0 if small else 0.4
     def body(x, y, z): k = 1 - 0.055 * (1 - np.clip(z / zt, 0, 1)); return slab((x / k, (y - ym) / k, z - zt / 2 - low), (wd, D, zt / 2 - low), 0.4 if small else 1.0)
@@ -68,7 +68,10 @@ def chest(tones=OAK, bands=IRON, lock=BRASS, lining=None, held="nails", shut="ri
         bb, lb = np.maximum(np.maximum(b - out, -0.2 - z), ax), np.maximum(l - out, ax); rm = np.maximum(l - (0.3 if small else 0.45), np.abs(v - (0.5 if small else 0.75)) - (0.55 if small else 0.85)); fr = 1.1 if small else 1.5; foot = np.sqrt((np.abs(x) - wd + fr) ** 2 + (np.abs(y - ym) - D + fr) ** 2 + (z - fr) ** 2) - (1.2 if small else 2.2)
         if opened: hb, hl = -room(x, y, z), -barrel(x, u, v, 1.5); b, bb, l, lb, rm = np.maximum(b, hb), np.maximum(bb, hb), np.maximum(l, hl), np.maximum(lb, hl), np.maximum(rm, hl)
         return np.minimum(b, l), np.minimum(np.minimum(bb, lb), foot), rm, catch(x, u, v), u, v
-    def shade(n): return 3.5 * np.maximum(n @ SUN_, 0) + 1.55 * np.maximum(n @ FILL_, 0)
+    cw, sw = [(1, 0), (0, 1), (-1, 0), (0, -1)][way]                                                                     # what is seen, turned back into its own places: about the middle of its foot
+    def own(x, y): Y = y - ym; return x * cw - Y * sw, x * sw + Y * cw + ym
+    sun, fill = [np.array([v[0] * cw - v[1] * sw, v[0] * sw + v[1] * cw, v[2]]) for v in (SUN_, FILL_)]
+    def shade(n): return 3.5 * np.maximum(n @ sun, 0) + 1.55 * np.maximum(n @ fill, 0)
     def dress(x, y, z, n):
         wooden, bound, rm, lk, u, v = parts(x, y, z); near = np.minimum(np.minimum(wooden, bound), np.minimum(rm, lk)) + 0.05; k = np.where(lk < near, 2, np.where(bound < near, 1, np.where(rm < near, 4, 0))); t = np.zeros(x.shape); w = k == 0
         lid = (barrel(x, u, v, 0) < 0.9) & (v > -0.2); arc = np.arctan2(v / tall, (u - L / 2) / (L / 2)); on = w & lid & (np.abs(x) < wd + 0.3)
@@ -93,13 +96,16 @@ def chest(tones=OAK, bands=IRON, lock=BRASS, lining=None, held="nails", shut="ri
             inn = (room(x, y, z) < 0.45) & (z < zt - 0.3) & (k == 0); under = (barrel(x, u, v, 1.5) < 0.45) & (v > 0.1) & (k == 0) & (n[:, 1] > -0.2) & (np.abs(x) < wd - 0.8)
             t = np.where(inn, -2.0 + 0.22 * z - 0.05 * np.abs(x), np.where(under, -1.3 + 0.10 * u, t))
             if lining is not None: k, t = np.where(under | inn, 6, k), np.where(under, -0.5 + 0.12 * u, np.where(inn, -0.9 + 0.12 * z, t))
+        if over is not None: q, much = over[1](lid, x, arc, z); q = q & np.isin(k, (0, 1, 4)) & (lid | (n[:, 1] > 0.5) | (n[:, 2] > 0.7)); k, t = np.where(q, 7, k), np.where(q, much, t)
         return t, k
-    s = seen(lambda x, y, z: np.minimum.reduce(parts(x, y, z)[:4]), 34, 24, 6, 28, [tones, bands, lock, WALNUT, bands if rim is None else rim, GEM, lining if lining is not None else tones], dress, fine=4, base=0.95, sun=3.5, fill=1.55, close=1.2, shade=0.45)
+    f, d_ = lambda x, y, z: np.minimum.reduce(parts(x, y, z)[:4]), dress
+    if way: f, d_ = lambda x, y, z: np.minimum.reduce(parts(*own(x, y), z)[:4]), lambda x, y, z, n: dress(*own(x, y), z, np.stack([n[:, 0] * cw - n[:, 1] * sw, n[:, 0] * sw + n[:, 1] * cw, n[:, 2]], -1))
+    s = seen(f, 34, 24, 6 + 8 * (way % 2), 28, [tones, bands, lock, WALNUT, bands if rim is None else rim, GEM, lining if lining is not None else tones, tones if over is None else over[0]], d_, fine=4, base=0.95, sun=3.5, fill=1.55, close=1.2, shade=0.45)
     on = s.on; gap = ~on & (np.cumsum(on, 1) > 0) & (np.cumsum(on[:, ::-1], 1)[:, ::-1] > 0) & (np.cumsum(on, 0) > 0) & (np.cumsum(on[::-1], 0)[::-1] > 0); s.rgb[gap] = np.array(tones[1]); s.kind[gap] = 0; s.on |= gap
     def nail(side, r, at=11):
         c, q = s.ox + (at if side > 0 else -at - 1), int(np.floor(s.oy + r))
         if 1 <= q < s.on.shape[0] - 1 and all(s.on[b, c] and s.kind[b, c] in (1, 0) for b in (q, q + 1)): r_ = bands if s.kind[q, c] == 1 else tones; s.rgb[q, c], s.rgb[q + 1, c] = np.array(r_[6 if side < 0 else 5]), np.array(r_[2 if side < 0 else 1])
-    if held in ("nails", "rivets") and not small:
+    if held in ("nails", "rivets") and not small and not way:
         for side in (-1, 1):
             nail(side, yf - 4.9)
             for th in (0.62, 1.12, 1.62, 2.12):

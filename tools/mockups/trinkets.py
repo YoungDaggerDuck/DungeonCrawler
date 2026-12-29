@@ -201,12 +201,91 @@ def coin():
     v.add(lambda x, y, z: np.maximum(bird(x, z), np.abs(y - 1.6) - 0.8), RAVEN, flat(0.2)); v.add(lambda x, y, z: np.maximum(np.hypot(x - 2.0, z - 11.4) - 0.6, np.abs(y - 2.4) - 0.6), GOLD, flat(3.0)); return out(v)
 
 
+def shield():
+    """A round shield of boards, its rim of iron and its boss of brass."""
+    v = Thing(); v.add(lambda x, y, z: np.maximum(np.hypot(x, z - 9) - 7.0, np.abs(y) - 0.7) - 0.2, TIMBER, lambda x, y, z, n: np.where(np.mod(x + 61.8, 3.6) < 0.8, -1.2, 0.9 + 0.5 * (np.floor((x + 61.8) / 3.6) % 2)))
+    v.add(lambda x, y, z: np.maximum(np.abs(np.hypot(x, z - 9) - 7.4) - 0.8, np.abs(y - 0.2) - 0.9), IRON, lambda x, y, z, n: np.where(np.mod(np.arctan2(z - 9, x) * 8 / np.pi + 40.0, 2) < 0.5, 2.6, 0.9)); v.add(lambda x, y, z: pad(x, y, z, (0, 1.0, 9), (2.5, 1.9, 2.5), 2.1), BRASS, flat(0.9)); return out(v)
+
+
+def tusk():
+    """A boar's tusk, capped with brass, on a red cord."""
+    v = Thing()
+    for k in range(24): t = k / 23; g = 0.15 + 2.35 * t; v.add(lambda x, y, z, p=(6.0 * np.cos(g) - 0.4, 0, 3.4 + 9.6 * np.sin(g) * (1 - 0.28 * t)), r=2.5 * (1 - 0.86 * t) + 0.35: ball(x, y, z, p, r), BONE, flat(0.4))
+    v.add(lambda x, y, z: np.maximum(np.hypot((x - 5.6) * 0.96, y) - 2.9, np.abs(z - 3.2) - 1.9), BRASS, lambda x, y, z, n: np.where(np.abs(z - 3.2) < 0.6, -1.0, 0.6)); v.add(lambda x, y, z: cap(x, y, z, (5.6, 1.2), (8.6, 0.8), 0.7), BLOOD, flat(1.2)); v.add(lambda x, y, z: cap(x, y, z, (8.6, 0.8), (9.2, 4.6), 0.7), BLOOD, flat(0.8)); return out(v)
+
+
+def quiver():
+    """A quiver with three arrows in it."""
+    v = Thing()
+    for k, (a, b, t) in enumerate(((-0.6, 14.6, LINEN), (2.4, 15.8, BLOOD), (5.4, 13.6, LINEN))):
+        v.add(lambda x, y, z, a=a, b=b: cap(x, y + 0.8, z, (a - 1.4, 7), (a + 1.0, b), 0.55), STRAW, flat(1.0))
+        for e in (-1, 1): v.add(lambda x, y, z, a=a, b=b, e=e: np.maximum(np.maximum(np.abs((x - a - 0.9 - 1.0 * e) * 0.95 - (z - b) * 0.28) - 0.75, np.abs(y + 0.4) - 0.6), np.abs(z - b - 0.4 * np.abs(e)) - 1.9), t, flat(1.6 if e < 0 else 0.3))
+    v.add(lambda x, y, z: np.maximum(rod(x, 0 * y, z, (-4.4, 0, 3.0), (0.8, 0, 9.2), 3.2), np.abs(y - 0.4) - 2.2), HIDE, lambda x, y, z, n: np.where(np.abs(x * 0.64 + z * 0.77 + 0.2) < 0.8, 2.0, np.where(np.abs(x * 0.64 + z * 0.77 - 8.4) < 0.9, 2.2, 0.4))); v.add(lambda x, y, z: cap(x, y - 2.4, z, (-6.2, 7.0), (-0.6, 3.4), 0.65), BRASS, flat(0.8)); return out(v)
+
+
+def whetstone():
+    """A stone to sharpen a pick on, worn hollow, and what flies off it."""
+    v = Thing(); u = lambda x, z: x * 0.94 + (z - 7) * 0.34; w = lambda x, z: -(x) * 0.34 + (z - 7) * 0.94
+    v.add(lambda x, y, z: np.maximum(np.maximum(np.abs(u(x, z)) - 8.0, np.abs(w(x, z)) - 3.3 + 0.7 * np.exp(-(u(x, z) / 3.4) ** 2) * (w(x, z) > 0)), np.abs(y) - 2.2) - 0.3, SLATE_, lambda x, y, z, n: np.where(w(x, z) > 1.8, 2.0, np.where(np.abs(w(x, z) + 1.4) < 0.5, -0.9, 0.5)))
+    v.add(lambda x, y, z: np.maximum(np.maximum(np.abs(u(x, z) + 5.4) - 1.9, np.abs(w(x, z)) - 3.9), np.abs(y) - 2.8), HIDE, lambda x, y, z, n: np.where(np.mod(w(x, z) + 60.0, 2.0) < 0.6, -0.9, 0.7))
+    for a, b, r in ((1.6, 13.4, 1.0), (4.6, 15.6, 1.2), (7.4, 13.2, 0.8)): v.add(lambda x, y, z, a=a, b=b, r=r: np.maximum(np.minimum(np.abs(x - a) + 2.6 * np.abs(z - b), np.abs(z - b) + 2.6 * np.abs(x - a)) - 1.7 * r, np.abs(y) - 0.8), FLAME, flat(2.2))
+    return out(v)
+
+
+def locket():
+    """A heart of red glass in gold, on a chain."""
+    H = lambda x, z, k: np.minimum(np.minimum(np.hypot(x + 3.1 * k, z - 8.8) - 3.3 * k, np.hypot(x - 3.1 * k, z - 8.8) - 3.3 * k), np.maximum(np.abs(x) * 0.74 + (8.8 - z) * 0.68 - 4.7 * k, z - 9.0)); v = Thing()
+    v.add(lambda x, y, z: np.maximum(H(x, z, 1.24), np.abs(y) - 0.8), GOLD, flat(0.9)); v.add(lambda x, y, z: np.maximum(H(x, z, 0.80), np.abs(y - 1.0) - 0.6), BLOOD, lambda x, y, z, n: np.where(np.hypot(x + 2.4, z - 9.8) < 1.1, 3.4, 1.2 - 0.12 * (9 - z)))
+    for e in (-1, 1):
+        for k in range(5): v.add(lambda x, y, z, e=e, k=k: ball(x, y, z, (e * (0.6 + 1.7 * k), 0, 12.6 + 1.25 * k - 0.05 * k * k), 0.72), GOLD, flat(0.4 + 1.1 * (k % 2)))
+    return out(v)
+
+
+def tongs():
+    """Tongs with long arms, to reach what is further off."""
+    v = Thing()
+    for e in (-1, 1):
+        v.add(lambda x, y, z, e=e: cap(x, y - 0.5 * e, z, (e * 4.6, 1.6), (-e * 3.0, 13.0), 1.05), IRON, flat(1.0)); v.add(lambda x, y, z, e=e: cap(x, y - 0.5 * e, z, (e * 4.8, 1.2), (e * 3.0, 5.2), 1.7, 1.7), TIMBER, flat(0.7))
+        v.add(lambda x, y, z, e=e: cap(x, y - 0.5 * e, z, (-e * 3.0, 13.0), (-e * 4.2, 15.6), 1.05), IRON, flat(1.4)); v.add(lambda x, y, z, e=e: cap(x, y - 0.5 * e, z, (-e * 4.2, 15.6), (-e * 1.4, 18.0), 1.0), IRON, flat(1.8))
+    v.add(lambda x, y, z: np.maximum(np.hypot(x, z - 8.2) - 1.7, np.abs(y - 1.2) - 1.0), BRASS, flat(1.0)); return out(v)
+
+
+def egg():
+    """An egg of somebody large, speckled, with a crack across it."""
+    v = Thing(); r = lambda z: 6.4 * np.sqrt(np.clip(1 - ((z - 7.8) / np.where(z > 7.8, 9.0, 6.8)) ** 2, 0, 1)); spot = lambda x, z: np.min([np.hypot(x - a, z - b) - q for a, b, q in ((-3.6, 5.2, 0.9), (2.4, 3.8, 1.0), (3.9, 7.4, 0.7), (-0.6, 6.8, 0.6))], 0)
+    crack = lambda x, z: np.abs(z - 11.2 - 2.2 * (np.abs(np.mod(x + 61.0, 4.0) - 2.0) - 1.0)) < 0.62
+    v.add(lambda x, y, z: np.maximum(np.hypot(x, y * 1.7) - r(z), np.maximum(z - 16.8, 1.0 - z)), SKY, lambda x, y, z, n: np.where(crack(x, z), -4.2, np.where(spot(x, z) < 0, -1.8, 1.4))); return out(v)
+
+
+def key():
+    """The key to a strongbox: iron, its bow a raven's head, a red thread through its eye."""
+    v = Thing(); v.add(lambda x, y, z: np.maximum(np.minimum(np.hypot(x, z - 14.4) - 3.9, np.maximum(np.abs((z - 14.0) + 0.42 * (x - 4.2)) - 1.25 + 0.16 * np.clip(x - 3.0, 0, 9), np.abs(x - 5.0) - 3.4)), np.abs(y) - 1.0), IRON, lambda x, y, z, n: np.where(z > 15.4, 1.7, 0.7))
+    v.add(lambda x, y, z: np.maximum(np.hypot(x - 1.0, z - 15.0) - 1.1, np.abs(y - 1.0) - 0.7), EMBER, flat(2.0)); v.add(lambda x, y, z: cap(x, y, z, (-0.4, 11.0), (-0.4, 1.4), 1.15), IRON, flat(0.9))
+    for u, w in ((2.0, 3.6), (4.6, 2.7)): v.add(lambda x, y, z, u=u, w=w: np.maximum(np.maximum(np.abs(x - 0.4 - w / 2) - w / 2, np.abs(z - u) - 0.95), np.abs(y) - 1.0), IRON, flat(1.3))
+    v.add(lambda x, y, z: cap(x, y, z, (-3.4, 13.0), (-6.8, 9.4), 0.75), BLOOD, flat(1.0)); v.add(lambda x, y, z: cap(x, y, z, (-6.8, 9.4), (-6.2, 6.0), 0.75), BLOOD, flat(0.6)); return out(v)
+
+
+# As the owner wants them (29 December 2026, 18:37: "Some should also just give e.g., move speed and defense, etc. Think more terraria accessories ... in that case explain better!"): what each does, said outright, with its numbers.
+PLAIN = [
+    ("Fox paws", "You walk 15% faster.", paws), ("Round shield", "4 armour, and no hit pushes you back.", shield), ("Beetle shell", "6 armour.", beetle), ("Snail shell", "10 armour, but you walk 10% slower.", shell_),
+    ("Boar's tusk", "Your swords and axes hit 15% harder.", tusk), ("Quiver", "Your bows and guns hit 15% harder.", quiver), ("Violet candle", "Your wands hit 15% harder.", stub), ("Cutpurse knife", "Everything you beat drops coins.", cutpurse),
+    ("Whetstone", "You dig 25% faster.", whetstone), ("Long tongs", "You reach 2 tiles further to dig and build.", tongs), ("Heart locket", "One heart comes back every 8 seconds.", locket), ("Warm stone", "Beside any fire, a heart comes back every 3 seconds.", warmstone),
+    ("Speckled egg", "After a hit you cannot be hurt for twice as long.", egg), ("Dragonfly", "One hit in eight misses you.", dragonfly), ("Frog's tongue", "What lies on the ground flies to you from 8 tiles.", tongue), ("Lucky tooth", "Every chest has one more thing in it.", tooth)]
+TRICKS = [
+    ("Grasshopper leg", "Tap a direction twice and you dash that way.", leg), ("Skipping boots", "Keep running and you can run over water. Stop, and you fall in.", boots), ("Magpie's hook", "Throw it at a wall and it pulls you there, over holes and water.", hook), ("Mole mitts", "Your pick breaks two blocks at once: the one you hit and the one behind it.", mitts),
+    ("Homeward bell", "Ring it, stand still for 3 seconds, and you are home in your bed.", bell), ("Firefly jar", "Open it: the firefly leads you to the nearest chest you have not opened.", jar), ("Lamplighter's glove", "Sets your torches down for you as you walk through the dark.", lamplighter), ("Canary", "Sings when ore or gems are hidden in the rock close to you.", canary),
+    ("Echo stone", "Every fifth hit does double damage.", echo), ("Thorn collar", "Whoever hits you up close takes 15 damage.", collar), ("Slime button", "Your arrows and bullets bounce off walls once.", button), ("Bottled gale", "Open it and everything around you is blown away. Again after 10 seconds.", gale),
+    ("Grey feather", "Once a day, a hit that would kill you leaves you with 2 hearts.", feather), ("Raven mask", "The raven thieves take you for one of theirs, until you hit or rob them.", mask)]
 ALL = [  # what it is called, what it does, how it is drawn: five sorts of six
     ("Skipping boots", "Run across water. Stop, and you are in it.", boots), ("Magpie's hook", "Throw it at rock and it pulls you there.", hook), ("Grasshopper leg", "Leap a hole, a fence or a beast.", leg), ("Mole mitts", "Every stroke digs two blocks deep.", mitts), ("Moth wings", "Walk on air for two seconds.", wings), ("Homeward bell", "Ring it and wake in your own bed.", bell),
     ("Firefly jar", "Flies ahead to a chest you have not opened.", jar), ("Bat's ear", "Hollow places behind rock light up.", ear), ("Canary", "Sings when ore or gems are close.", canary), ("Glass eye", "Shows false walls and buried things.", eye), ("Lamplighter's glove", "Sets your torches down as you walk.", lamplighter), ("Lucky tooth", "Every chest holds one thing more.", tooth),
     ("Dark candle", "The darker round you, the harder you hit.", stub), ("Echo stone", "Every fifth blow lands twice.", echo), ("Thorn collar", "What bites you is bitten.", collar), ("Ember heels", "Your dash leaves fire behind you.", heels), ("Slime button", "Your shots bounce once.", button), ("Frog's tongue", "Pulls loot and small beasts to you.", tongue),
     ("Snail shell", "Stand still, and it closes over you.", shell_), ("Beetle back", "The first blow from behind does nothing.", beetle), ("Puffball", "Hit you, and all round you fall asleep.", puff), ("Grey feather", "Once a day, you do not fall.", feather), ("Warm stone", "Hearts come back beside any fire.", warmstone), ("Dragonfly glass", "Shots slow down close to you.", dragonfly),
     ("Raven mask", "Thieves take you for one of theirs.", mask), ("Cutpurse knife", "Take what a sleeper has on him.", cutpurse), ("Fox paws", "No sleeper hears you.", paws), ("Old music box", "Beasts stop and listen.", musicbox), ("Bottled gale", "Blows everything away from you.", gale), ("Rook's coin", "Traders ask less, and show more.", coin)]
+
+# What is in the game, in the order of Content's Items.Found.cs (the owner, 29 December 2026, 18:45: "Out with grasshopper leg ... Skipping boots too OP. Mole mitts too op ... Bottled gale out"): the plain ones, those with a trick, and what is used from the hand.
+OUT_ = {"Grasshopper leg", "Skipping boots", "Mole mitts", "Bottled gale"}; HAND = ("Homeward bell", "Firefly jar")
+GAME = [a for a in PLAIN] + [a for a in TRICKS if a[0] not in OUT_ and a[0] not in HAND] + [a for a in TRICKS if a[0] in HAND] + [("Raven key", "", key)]
 
 if __name__ == "__main__":
     from PIL import Image

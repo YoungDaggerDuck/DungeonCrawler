@@ -13,7 +13,7 @@ static class ChestsJson
     public static void Write(Utf8JsonWriter w, Chests chests)
     {
         ChestsKept kept = chests.Keep();
-        if (kept.All.Count == 0 && kept.Open == null && kept.Shutting.Count == 0 && kept.Fed.Count == 0) return;
+        if (kept.All.Count == 0 && kept.Open == null && kept.Shutting.Count == 0 && kept.Fed.Count == 0 && kept.Opened.Count == 0) return;
         w.WriteStartObject("chests");
         w.WriteStartArray("all");
         foreach (((int x, int y), Chest chest) in kept.All)
@@ -45,6 +45,19 @@ static class ChestsJson
             w.WriteEndObject();
         }
         w.WriteEndArray();
+        // Those of the lands and the shore that have been opened (decision 0212).
+        if (kept.Opened.Count > 0)
+        {
+            w.WriteStartArray("opened");
+            foreach ((int x, int y) in kept.Opened)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", x);
+                w.WriteNumber("y", y);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
         if (kept.Fed.Count > 0)
         {
             w.WriteStartArray("fed");
@@ -98,7 +111,7 @@ static class ChestsJson
 
     public static ChestsKept Read(JsonFields f)
     {
-        f.OnlyKnown("all", "open", "shutting", "fed");
+        f.OnlyKnown("all", "open", "shutting", "fed", "opened");
         var all = new Dictionary<(int, int), Chest>();
         foreach (JsonFields g in f.List("all"))
         {
@@ -127,6 +140,13 @@ static class ChestsJson
                 g.OnlyKnown("x", "y", "from", "until");
                 fed.Add((g.Whole("x", 0), g.Whole("y", 0), g.Long("from", 0), g.Long("until", 0)));
             }
-        return new ChestsKept([.. all.Select(c => (c.Key, c.Value))], open, shutting, fed);
+        var opened = new List<(int, int)>();
+        if (f.Has("opened"))
+            foreach (JsonFields g in f.List("opened"))
+            {
+                g.OnlyKnown("x", "y");
+                opened.Add((g.Whole("x", 0), g.Whole("y", 0)));
+            }
+        return new ChestsKept([.. all.Select(c => (c.Key, c.Value))], open, shutting, fed, opened);
     }
 }

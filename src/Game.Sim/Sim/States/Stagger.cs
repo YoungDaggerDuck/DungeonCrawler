@@ -10,5 +10,5 @@ public static class Stagger
     public const double Lasts = 0.3;
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt) =>
-        mob.StateTime >= Lasts ? MobState.Chase : MobState.Stagger;
+        kind.Bolts.Length > 0 ? MobState.Bolt : mob.StateTime >= Lasts ? MobState.Chase : MobState.Stagger;
 }

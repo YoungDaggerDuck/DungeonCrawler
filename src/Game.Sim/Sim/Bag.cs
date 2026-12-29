@@ -1,7 +1,7 @@
 // The bag: everything the player carries, in forty slots of one kind of item each. The first row of ten is the
 // hotbar, whose slots the player holds from (Player.Slot); the three rows above it are the rest of the bag,
 // which the interface shows when it is opened. After the forty come the gear slots (decision 0034): head,
-// body, legs, two trinkets, four enchantments and two rings, each taking only what is worn there (ItemKind.Wear), one
+// body, legs, four trinkets, two enchantments and two rings, each taking only what is worn there (ItemKind.Wear), one
 // at a time. What is worn there is the player's armour. A stack lifted out of a slot by the pointer or the gamepad is
 // the bag's too, and so the session's: it is saved and hashed, and it is put back when the bag is closed.
 //
@@ -21,7 +21,7 @@ public sealed partial class Bag
     public const int Slots = 40, Hotbar = 10, Columns = 10;
 
     /// <summary>The gear slots, after the carrying ones: what each takes, in order.</summary>
-    public static readonly Wear[] GearWear = [Wear.Head, Wear.Body, Wear.Legs, Wear.Trinket, Wear.Trinket, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment, Wear.Ring, Wear.Ring];
+    public static readonly Wear[] GearWear = [Wear.Head, Wear.Body, Wear.Legs, Wear.Trinket, Wear.Trinket, Wear.Trinket, Wear.Trinket, Wear.Enchantment, Wear.Enchantment, Wear.Ring, Wear.Ring];
 
     /// <summary>The first gear slot, how many there are, and every slot there is, carrying and gear.</summary>
     public const int FirstGear = Slots, GearSlots = 11, AllSlots = Slots + GearSlots;
@@ -82,7 +82,9 @@ public sealed partial class Bag
         }
     }
 
-    /// <summary>How much sooner Glow fills, how much faster its wearer walks and from how many tiles off drops come to them, from all that is worn: the most any one piece gives.</summary>
+    /// <summary>
+    /// How much sooner Glow fills and from how many tiles off drops come to them, from all that is worn: the most any one piece gives. And how much faster its wearer walks: all of it together (decision 0211).
+    /// </summary>
     public (double Glow, double Walks, double Draws) Gives
     {
         get
@@ -92,11 +94,49 @@ public sealed partial class Bag
             {
                 if (slots[i].IsEmpty) continue;
                 ItemKind kind = Items.Of(slots[i].Item);
-                (glow, walks, draws) = (Math.Max(glow, kind.GlowSooner), Math.Max(walks, kind.WalksFaster), Math.Max(draws, kind.Draws));
+                (glow, draws) = (Math.Max(glow, kind.GlowSooner), Math.Max(draws, kind.Draws));
             }
+            walks = Of(static k => k.WalksFaster);
             return (glow, walks, draws);
         }
     }
+
+    /// <summary>A number of what is worn, all of it together, each kind of thing once however many of it there are (decision 0211): how much harder a blade hits, how much faster its wearer digs.</summary>
+    public double Of(Func<ItemKind, double> number)
+    {
+        double all = 0;
+        for (int i = FirstGear; i < AllSlots; i++)
+        {
+            if (slots[i].IsEmpty) continue;
+            bool again = false;
+            for (int j = FirstGear; j < i && !again; j++) again = !slots[j].IsEmpty && slots[j].Item == slots[i].Item;
+            if (!again) all += number(Items.Of(slots[i].Item));
+        }
+        return all;
+    }
+
+    /// <summary>True while something with this trick is worn (Trick.cs).</summary>
+    public bool Has(Trick trick)
+    {
+        for (int i = FirstGear; i < AllSlots; i++)
+            if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Trick == trick) return true;
+        return false;
+    }
+
+    /// <summary>One hit in how many misses whoever wears this (ItemKind.Misses): the least of what is worn; 0 for never.</summary>
+    public int Misses
+    {
+        get
+        {
+            int least = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Misses is > 0 and var misses && (least == 0 || misses < least)) least = misses;
+            return least;
+        }
+    }
+
+    /// <summary>True while something is worn that lets no hit push its wearer (ItemKind.Firm).</summary>
+    public bool Firm => Worn(static k => k.Firm);
 
     /// <summary>How much of a gift the rings worn give (GemRings.cs), both together: a share, or so many hearts; of what gives a heart back every so many seconds, how much of one a second.</summary>
     public double FromRings(RingGift gift)

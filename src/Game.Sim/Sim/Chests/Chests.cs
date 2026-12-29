@@ -5,7 +5,7 @@
 //
 // One nobody has opened says so by its state (Tiles.Sealed): what is in it is drawn from its hoard as its lid goes up for the first time, slower than it ever will again, and it shines until it has been emptied. After that it is a chest to keep things in, here or, taken up with a pick once it is empty and set down again, at home.
 //
-// What is done with those nearby, without a lid being lifted, is in Chests.Nearby.cs.
+// What is done with those nearby, without a lid being lifted, is in Chests.Nearby.cs; those one finds out in the lands, what keeps some of them shut, and which have been opened, in Chests.Found.cs.
 //
 // What lies in them is kept here, by the tile, and not in the world's chunks: a chest with nothing in it is a tile and no more. It is saved and hashed. Whatever takes a chest away, nothing in it is lost: it falls out.
 
@@ -59,14 +59,14 @@ public sealed partial class Chests
     public Chest? In(int x, int y) => all.GetValueOrDefault((x, y));
 
     /// <summary>True if there is anything in the chest on a tile, or may be: then no blow takes it up.</summary>
-    public bool Holds(int x, int y) => Tiles.IsSealed(s.World.GetTile(TileLayer.Object, x, y), s.World.GetState(TileLayer.Object, x, y)) || all.TryGetValue((x, y), out Chest? chest) && !chest.IsEmpty;
+    public bool Holds(int x, int y) => IsUnopened(s.World, x, y) || all.TryGetValue((x, y), out Chest? chest) && !chest.IsEmpty;
 
     // The middle of its foot: of both its tiles, for one that stands over two.
     (double X, double Y) FootOf(int x, int y) => ((x + Tiles.Of(s.World.GetTile(TileLayer.Object, x, y)).Wide / 2.0) * TS, (y + 1) * TS - 1);
 
     /// <summary>How far up the lid of the chest on a tile is, from 0, shut, to Tiles.LidOpen; and which logo is laid into it, 0 for none. (One for a home keeps the first in its east tile's state and the second in its west one's.)</summary>
     public static int LidAt(World world, int x, int y) =>
-        Tiles.IsHomeChest(world.GetTile(TileLayer.Object, x, y)) ? Tiles.OwnOf(world.GetState(TileLayer.Object, x + 1, y)) : Tiles.LidOf(world.GetState(TileLayer.Object, x, y));
+        Tiles.IsHomeChest(world.GetTile(TileLayer.Object, x, y)) ? Tiles.OwnOf(world.GetState(TileLayer.Object, x + 1, y)) is var own and < Tiles.FirstSeal ? own : 0 : Tiles.LidOf(world.GetState(TileLayer.Object, x, y));
     public static int LogoAt(World world, int x, int y) => Tiles.IsHomeChest(world.GetTile(TileLayer.Object, x, y)) ? Tiles.OwnOf(world.GetState(TileLayer.Object, x, y)) : 0;
 
     // ---- using one ----
@@ -74,6 +74,7 @@ public sealed partial class Chests
     /// <summary>The chests about the player that E or a click would open, or shut. A click with a pick on one that is empty is the pick's.</summary>
     internal void Offers(ref Wild.Search look)
     {
+        OffersLegs(ref look);
         int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS);
         for (int y = py - 3; y <= py + 3; y++)
             for (int x = px - 3; x <= px + 3; x++)
@@ -95,15 +96,18 @@ public sealed partial class Chests
         Shut();
         if (this_) return true;
         shutting.Remove((x, y));
-        bool first = Tiles.IsSealed(tile, s.World.GetState(TileLayer.Object, x, y));
+        bool first = IsUnopened(s.World, x, y);
+        // What keeps it shut (Chests.Found.cs): most have nothing that does.
+        if (first && !Unlocks(x, y)) return true;
         if (!all.TryGetValue((x, y), out Chest? chest)) all[(x, y)] = chest = new Chest(Tiles.Of(tile).Room);
         if (first)
         {
             chest.Shines = true;
             int at = 0;
-            foreach ((ushort item, int count) in s.Shore.Draws(Hoards.Named(Tiles.Of(tile).Hoard)!))
+            foreach ((ushort item, int count) in Drawn(HoardOf(x, y)))
                 for (int left = count, most = Items.Of(item).Stack; left > 0 && at < chest.Slots.Length; left -= most) chest.Slots[at++] = new ItemStack(item, Math.Min(left, most));
             s.Shore.Found(x, y);
+            opened.Add((x, y));
         }
         open = (x, y, s.TickNo, first);
         Lid(x, y, tile, Math.Max(1, LidAt(s.World, x, y)), chest.Shines);
@@ -141,6 +145,7 @@ public sealed partial class Chests
     public void Step()
     {
         StepFed();
+        StepMoons();
         for (int k = shutting.Count - 1; k >= 0; k--)
         {
             (int x, int y) = shutting[k];
@@ -213,6 +218,7 @@ public sealed partial class Chests
         foreach (((int, int) at, Chest chest) in kept.All) all[at] = chest;
         shutting.AddRange(kept.Shutting);
         fed.AddRange(kept.Fed);
+        opened.UnionWith(kept.Opened);
         open = kept.Open;
         if (open is not { } o) return;
         if (!all.TryGetValue((o.X, o.Y), out Chest? has)) all[(o.X, o.Y)] = has = new Chest(Tiles.Of(s.World.GetTile(TileLayer.Object, o.X, o.Y)).Room);
@@ -220,7 +226,7 @@ public sealed partial class Chests
     }
 
     /// <summary>What a save holds of them, in the order of their tiles.</summary>
-    public ChestsKept Keep() => new([.. all.OrderBy(c => c.Key.Y).ThenBy(c => c.Key.X).Select(c => (c.Key, c.Value))], open, [.. shutting], [.. fed]);
+    public ChestsKept Keep() => new([.. all.OrderBy(c => c.Key.Y).ThenBy(c => c.Key.X).Select(c => (c.Key, c.Value))], open, [.. shutting], [.. fed], [.. opened.OrderBy(o => o.Y).ThenBy(o => o.X)]);
 
     internal ulong Mixed(ulong h)
     {
@@ -232,6 +238,7 @@ public sealed partial class Chests
             foreach (ItemStack stack in chest.Slots) one = Hashing.Mix(one, ((ulong)stack.Item << 32) | (uint)stack.Count);
             sum += one * 0x9E3779B97F4A7C15UL;
         }
+        foreach ((int x, int y) in opened) sum += Hashing.Mix(Hashing.Mix(0x0BE4UL, (ulong)(uint)x), (ulong)(uint)y) * 0x9E3779B97F4A7C15UL;
         h = Hashing.Mix(h, sum);
         foreach ((int x, int y) in shutting) h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)x), (ulong)(uint)y);
         foreach ((int x, int y, long from, long until) in fed) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)x), (ulong)(uint)y), (ulong)from), (ulong)until);

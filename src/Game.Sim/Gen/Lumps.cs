@@ -92,8 +92,10 @@ public sealed class Lumps(Plan plan)
         return true;
     }
 
-    // Whether the line some way runs along comes near a lump so many tiles wide: a passage's of the first area or of a plot, or a gate's way out.
-    bool OnAWay(int x, int y, int wide)
+    bool OnAWay(int x, int y, int wide) => NearAWay(plan, x, y, wide, OffAWay);
+
+    /// <summary>Whether the line some way runs along comes nearer than so many tiles to a thing so many tiles wide: a passage's of the first area or of a plot, or a gate's way out.</summary>
+    internal static bool NearAWay(Plan plan, int x, int y, int wide, double off)
     {
         foreach (Passage way in plan.Passages)
             if (Near(way)) return true;
@@ -109,7 +111,7 @@ public sealed class Lumps(Plan plan)
         bool Near(Passage way)
         {
             for (int i = 0; i < wide; i++)
-                if (Ways.FromSegment(x + i, y, way.X0, way.Y0, way.BendX, way.BendY) < OffAWay || Ways.FromSegment(x + i, y, way.BendX, way.BendY, way.X1, way.Y1) < OffAWay) return true;
+                if (Ways.FromSegment(x + i, y, way.X0, way.Y0, way.BendX, way.BendY) < off || Ways.FromSegment(x + i, y, way.BendX, way.BendY, way.X1, way.Y1) < off) return true;
             return false;
         }
     }

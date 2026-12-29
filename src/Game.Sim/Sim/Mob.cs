@@ -25,6 +25,9 @@ public enum MobState
 
     /// <summary>It has the player inside it (decision 0114).</summary>
     Hold,
+
+    /// <summary>It is a chest, and runs from whoever would open it (decision 0212).</summary>
+    Bolt,
 }
 
 public sealed class Mob : Being
@@ -106,7 +109,7 @@ public sealed class Mob : Being
     /// <summary>Seconds into its hop, or under 0 while it stands: what it is drawn by.</summary>
     public double HopFor => Hop.For;
 
-    /// <summary>Hold's own: how many blows more open it.</summary>
+    /// <summary>Hold's own: how many blows more open it; and Bolt's: how many it has had.</summary>
     internal int Grip;
 
     /// <summary>Seconds it is held where it stands yet (decision 0124): it cannot walk or hop, though it may still strike what is beside it.</summary>

@@ -137,6 +137,25 @@ public sealed record ItemKind
     /// <summary>Worn, how much health it gives back now and then once nothing has struck its wearer for a while (Player.SoreFor); 0 for none.</summary>
     public double Mends { get; init; }
 
+    /// <summary>
+    /// What a thing out of the lands' chests gives its wearer in plain numbers (decision 0211): how much harder their blades, what they shoot and their wands hit, and how much faster they dig, as shares; how many tiles further they reach to dig
+    /// and build; a heart back every so many seconds, always or beside a fire; how much longer they are safe after a hit, as a share; one hit in so many that misses them; that no hit pushes them; and how many things more a chest has in it for them.
+    /// </summary>
+    public double Melee { get; init; }
+    public double Ranged { get; init; }
+    public double Magic { get; init; }
+    public double DigsFaster { get; init; }
+    public double Reaches { get; init; }
+    public double HeartEvery { get; init; }
+    public double WarmsEvery { get; init; }
+    public double SafeLonger { get; init; }
+    public int Misses { get; init; }
+    public bool Firm { get; init; }
+    public int MoreInChests { get; init; }
+
+    /// <summary>And what it does beside them, if it has a trick: worn, or, for what is not, used from the hand.</summary>
+    public Trick Trick { get; init; }
+
     /// <summary>What whoever trades gives for ten of them, in coins (decision 0146); 0 for what nobody buys.</summary>
     public int Worth { get; init; }
 

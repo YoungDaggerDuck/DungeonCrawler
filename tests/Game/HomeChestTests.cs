@@ -49,7 +49,8 @@ public static class HomeChestTests
             HomeChest kind = HomeChests.All[k];
             ushort item = (ushort)(Items.OakChest + k), tile = (ushort)(Tiles.OakChest + k);
             Check.That(Items.Of(item).Name == kind.Name + "-chest" && Items.Of(item).Places == Tiles.Of(tile).Name && Tiles.Of(tile).Drops == Items.Of(item).Name, $"{kind.Title}: the item sets down its tile, and the tile gives the item back.");
-            RecipeKind recipe = Recipes.All.Single(r => r.Makes == Items.Of(item).Name);
+            if (kind.Found) Check.That(Recipes.All.All(r => r.Makes != Items.Of(item).Name), $"Nobody makes a {kind.Title.ToLowerInvariant()}: it is found (decision 0212).");
+            else if (Recipes.All.Single(r => r.Makes == Items.Of(item).Name) is var recipe)
             Check.That(recipe.Station == kind.Station && recipe.Needs.Contains(kind.Of) && (kind.Bars is not { } bars || recipe.Needs.Contains(bars)), $"{kind.Title} is made of what its line says.");
             Check.That(Tiles.IsChest[tile] && Tiles.IsHomeChest(tile) && Tiles.Of(tile).Room == kind.Room && kind.Room % Bag.Columns == 0 && kind.Room <= Bag.MostChest, $"{kind.Title} holds {kind.Room} things, whole rows of them.");
             Check.That(ItemArt.Paint(item) is { Width: <= 18, Height: <= 18 }, $"{kind.Title} has a picture in the bag.");

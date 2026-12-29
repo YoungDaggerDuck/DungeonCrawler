@@ -2,7 +2,8 @@
 
 namespace Game.Sim;
 
-public sealed record ChestsKept(IReadOnlyList<((int X, int Y) At, Chest Chest)> All, (int X, int Y, long Since, bool First)? Open, IReadOnlyList<(int X, int Y)> Shutting, IReadOnlyList<(int X, int Y, long From, long Until)> Fed)
+public sealed record ChestsKept(IReadOnlyList<((int X, int Y) At, Chest Chest)> All, (int X, int Y, long Since, bool First)? Open, IReadOnlyList<(int X, int Y)> Shutting, IReadOnlyList<(int X, int Y, long From, long Until)> Fed,
+    IReadOnlyList<(int X, int Y)> Opened)
 {
-    public static readonly ChestsKept None = new([], null, [], []);
+    public static readonly ChestsKept None = new([], null, [], [], []);
 }

@@ -276,6 +276,7 @@ public static class SavedGame
         session.Shore.Resume(saved.Shore);
         session.Rest.Resume(saved.Rest);
         session.Packs.Resume(saved.Packs);
+        session.Trinkets.Resume(saved.Trinkets);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
         Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);

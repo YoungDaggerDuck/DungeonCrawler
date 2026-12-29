@@ -129,3 +129,30 @@ And chests that lie about by themselves, one kind to a land, each opening in its
   from the player's home, lights and beds, out of sight, near what they like (water, ore, a way the player has dug).
 - Left alone it grows by the days: a fire and one tent; two tents, benches, a second and a third; a cage and somebody or something in it; a palisade, a bell, the captain and the better chest. More to fear and more to gain.
 - What the simulation needs: a list of camps (place, kind, how far grown, the day of the last change), saved and hashed; a camp laid onto open floor at runtime tile by tile through the world's one door, never on what the player built; a purse of its own for those who live there.
+
+## The owner's choice (29 December, 18:32 and 18:37)
+
+> I like some of these! Suggest the "best ones" from the old and this new batch, and we can proceed with those for a start! Love a lot of what we are creating here!
+
+> Replace somebody knocks bac kwit hdrowned room. I dont understand the watchers (more than you have torches? you can have as many as you like?) But let's make that work sure! Also have fire poppies, hot spring, The bees and the mother lode and the blind lake!
+> Dont think we need this many chest mechanics! But sure some can require keys, some open at night etc. But dont feel like every chest should be a puzzle! Most are just fine, and some rarer ones can be!
+> Love the video btw!
+> Accessories. These are nice effects! Some should also just give e.g., move speed and defense, etc. Think more terraria accessories. Fine we can easily be creative etc. and have some nice mechanics, but in that case explain better!
+
+**Seventeen places for a start:** raven camp (that lives), light thieves, slime that ate a chest, house of yesterday, five fires, watchers, old shell, drowned room; geode, glowcap hollow, old mine, hermit, fire poppies, hot spring, bees, mother lode, blind lake.
+The night market waits for day and night (step 21), the hold and the larder until camps work; the rest is kept.
+
+- **The watchers** (told him so): they move only when one is not looking. One looks where one points; whoever is before one is stone, whoever is behind comes nearer. Torches have nothing to do with it.
+- **Chests**: most just open (oak everywhere, mossy in Mossdeep, ember in the Cinderways, deep in the harder rock, golden one in fifty). Three rare ones have a catch: strongbox (the captain's key), moon chest (by night), chest with legs (catch it).
+- **Accessories**: sixteen plain ones with a number, fourteen with a trick, each said outright (`tools/mockups/trinkets.py`, `PLAIN` and `TRICKS`). Four worn at once.
+- For later (step 8): two accessories made into one at a bench of the smith's.
+
+> (18:45) Out with grasshopper leg - the strange cape already has that! Homeward bell is amazing - though not accessorie just item (but this is good, also for chests). Skipping boots too OP. Mole mitts too op. Firefly jar is good, but should be one-time use (otherwise too op). Bottled gale out.
+
+So: sixteen plain ones, eight with a trick (magpie's hook, lamplighter's glove, canary, echo stone, thorn collar, slime button, grey feather, raven mask), and two plain things to use, the homeward bell and the firefly jar, which is used up.
+
+> (18:48) Not smoke pot. Yes roll-out bridge. (maybe useful in some structures where chest is surrounded by water? Lets have that! Otherwise pretty good!
+> I feel like we have a lot on our plate now! But once you have created, iterated on, perfected, and really polished every "site", then you can work on those items and accessories as well! Once they are done, pause and give me a summary of everything to evluate so we can approve etc.
+
+**Order of the work** (told him so): 1 every site, built and polished (the seventeen, and a chest on a small island in the water); 2 the items and the accessories (seventeen items: the list in `docs/ideas.md` without the smoke pot); 3 then stop, and one summary of
+everything with pictures, films and a build, for him to approve piece by piece.

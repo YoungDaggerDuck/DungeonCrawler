@@ -169,7 +169,17 @@ public static class Cues
     // A bed of one's own (decision 0209): somebody lies down, and the night is over; and what lay where they fell, taken up again (decision 0210).
     public const string LiesDown = "lies.down", Slumbers = "slumbers", PackTaken = "pack.taken";
 
-    public static IEnumerable<string> Names => [LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
+    // What the player's trinkets do (decision 0211): a hit that counts twice, one that goes past, the feather, a thorn; the hook thrown, biting and falling short; the canary; the bell that rings one home, broken off, and home; and the firefly.
+    public const string HitEchoes = "hit.echoes", HitMisses = "hit.misses", FeatherHolds = "feather.holds", ThornStings = "thorn.stings", HookThrown = "hook.thrown", HookBites = "hook.bites", HookSlips = "hook.slips", CanarySings = "canary.sings",
+        HomeBell = "home.bell", BellBreaks = "bell.breaks", HomeAgain = "home.again", FlyLetOut = "fly.let.out", FlyFinds = "fly.finds", FlyLeaves = "fly.leaves";
+
+    // A chest of the lands that is locked (decision 0212): it holds, or its key turns; and the moon on the lid of one lights up as it is night.
+    public const string LockHolds = "lock.holds", LockOpens = "lock.opens", MoonLights = "moon.lights";
+
+    /// <summary>And the one with legs: it gets up, it is off, it has been caught and sits down.</summary>
+    public const string ChestStirs = "chest.stirs", ChestRuns = "chest.runs", ChestSits = "chest.sits";
+
+    public static IEnumerable<string> Names => [ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Melts, Beaten, Blown, Jewelled, CompassSet, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

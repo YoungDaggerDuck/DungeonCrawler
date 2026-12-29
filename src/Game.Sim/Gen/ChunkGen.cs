@@ -15,8 +15,9 @@
 //   7  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
 //   8  Veins    ore in what is natural rock (Veins.cs, decision 0187); in a mass of harder rock it is told with the mass
 //   9  Lumps    groups of lumps of ore that have come up through the floor (Lumps.cs)
+//   9b Caches   a chest with its back to the rock, where one has to look for it (Caches.cs, decision 0212)
 //   10 Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first nine read nothing past their tile: Cell runs them. (Grottos, Washed and Lumps look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
+// The first nine read nothing past their tile: Cell runs them. (Grottos, Washed, Lumps and Caches look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
 // first nine over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
@@ -130,6 +131,7 @@ public static class ChunkGen
         Washed.Apply(plan, x, y, ref cell);
         Veins.Apply(plan, x, y, ref cell);
         Lumps.Apply(plan, x, y, ref cell);
+        Caches.Apply(plan, x, y, ref cell);
         return cell;
     }
 

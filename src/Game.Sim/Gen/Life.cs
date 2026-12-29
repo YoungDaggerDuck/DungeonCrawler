@@ -47,6 +47,11 @@ public static class Life
                     int i = Chunk.Index(x - chunk.TileX, y - chunk.TileY);
                     if (ground[i] != 0 && wall[i] == 0 && obj[i] == 0 && held.Add(i)) here.Add(new Spawn(Masses.Living(plan, kind, x, y), x, y));
                 }
+        // And a chest with legs, where one stands (decision 0212): it is there before anybody looks.
+        if (plan.Caches is { } caches)
+            for (int sy = Num.FloorDiv(chunk.TileY, Caches.Across); sy <= Num.FloorDiv(chunk.TileY + Chunk.Size - 1, Caches.Across); sy++)
+                for (int sx = Num.FloorDiv(chunk.TileX, Caches.Across); sx <= Num.FloorDiv(chunk.TileX + Chunk.Size - 1, Caches.Across); sx++)
+                    if (caches.In(sx, sy) is { Runs: true } runs && Num.FloorDiv(runs.X, Chunk.Size) == chunk.Cx && Num.FloorDiv(runs.Y, Chunk.Size) == chunk.Cy) here.Add(new Spawn(Creatures.LeggedChest, runs.X, runs.Y));
         return here;
     }
 }

@@ -278,6 +278,16 @@ public static class ThingsJson
             Number(w, "mealFor", p.MealFor);
         }
         if (p.RavensRest != 0) Number(w, "ravensRest", p.RavensRest);
+        // On a hook (decision 0211).
+        if (p.GoingRest != 0) Number(w, "goingRest", p.GoingRest);
+        if (p.Going is { Kind: not GoingKind.None } going)
+        {
+            w.WriteStartObject("going");
+            w.WriteString("kind", going.Kind.ToString().ToLowerInvariant());
+            double[] numbers = [going.Since, going.Lasts, going.FromX, going.FromY, going.ToX, going.ToY, going.AtX, going.AtY];
+            for (int k = 0; k < numbers.Length; k++) Number(w, goingNumbers[k], numbers[k]);
+            w.WriteEndObject();
+        }
         if (p.RavensSince is { } ravens)
         {
             Number(w, "ravensSince", ravens);
@@ -295,7 +305,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
+        f.OnlyKnown("going", "goingRest", "sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -386,10 +396,20 @@ public static class ThingsJson
             Hearts = f.Has("hearts") ? Math.Clamp(f.Whole("hearts", 0), 0, Player.MostGiven) : 0, Mending = f.Has("mending") ? Math.Max(0, f.Number("mending", 0)) : 0,
             RingMending = f.Has("ringMending") ? Math.Clamp(f.Number("ringMending", 0), 0, 1) : 0, Home = f.Has("homeX") && f.Has("homeY") ? (f.Number("homeX", wake.X), f.Number("homeY", wake.Y)) : null, Fed = f.Has("fed") ? Math.Max(0, f.Number("fed", 0)) : 0, Quick = f.Has("quick") ? Math.Max(0, f.Number("quick", 0)) : 0,
             Meal = f.Has("meal") ? WakingJson.Named(f, "meal", MealKind.None) : MealKind.None, MealFor = f.Has("mealFor") ? Math.Max(0, f.Number("mealFor", 0)) : 0, Sore = f.Has("sore") ? Math.Clamp(f.Number("sore", 0), 0, Player.SoreFor) : 0,
+            GoingRest = f.Has("goingRest") ? Math.Clamp(f.Number("goingRest", 0), 0, 10) : 0, Going = f.Has("going") ? ReadGoing(f.Object("going")) : default,
             RavensRest = f.Has("ravensRest") ? Math.Clamp(f.Number("ravensRest", 0), 0, 10) : 0, RavensSince = f.Has("ravensSince") ? Math.Max(0, f.Number("ravensSince", 0)) : null,
             RavensFrom = (f.Has("ravensFromX") ? f.Number("ravensFromX", wake.X) : 0, f.Has("ravensFromY") ? f.Number("ravensFromY", wake.Y) : 0), RavensTo = (f.Has("ravensToX") ? f.Number("ravensToX", wake.X) : 0, f.Has("ravensToY") ? f.Number("ravensToY", wake.Y) : 0),
         };
         return (state, wake);
+    }
+
+    static readonly string[] goingNumbers = ["since", "lasts", "fromX", "fromY", "toX", "toY", "atX", "atY"];
+
+    static Going ReadGoing(JsonFields f)
+    {
+        f.OnlyKnown(["kind", .. goingNumbers]);
+        double N(int k) => f.Number(goingNumbers[k], 0);
+        return new Going(WakingJson.Named(f, "kind", GoingKind.None), Math.Max(0, N(0)), Math.Clamp(N(1), 0, 5), N(2), N(3), N(4), N(5), N(6), N(7));
     }
 
     // ---- What stands in a chunk put away ----

@@ -40,6 +40,12 @@ public static class FightTests
                 Check.Equal("", creature.Blow, $"The critter '{creature.Name}' strikes with nothing.");
                 continue;
             }
+            // A chest with legs strikes nobody either (decision 0212).
+            if (creature.Bolts.Length > 0)
+            {
+                Check.That(creature.Blow == "" && creature.Shoots == "" && FoundChests.Of(creature.Bolts) >= 0, $"'{creature.Name}' runs, and is a chest of the table once it is caught.");
+                continue;
+            }
             // One that shoots has a shot for a blow (decision 0114).
             Check.That(Blows.Named(creature.Blow) != null || Shots.Named(creature.Shoots) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
             if (creature.Drops.Length > 0) Check.That(Items.Named(creature.Drops) != null, $"The creature '{creature.Name}' leaves '{creature.Drops}', which is an item.");

@@ -178,9 +178,10 @@ def watcher(k=0, awake=False):
     return s_
 
 
-def old_lantern():
-    """The lantern of yesterday: a cage of gold on a short stand of stone, a small steady flame in it, warmer than any other."""
+def old_lantern(taken=False):
+    """The lantern of yesterday: a cage of gold on a short stand of stone, a small steady flame in it, warmer than any other; and the stand alone once somebody carries it."""
     v = Thing(); v.add(lambda x, y, z: box(x, y, z, -5.4, 5.4, -10, -0.8, 0, 7.0, 0.8), STONE, lambda x, y, z, n: np.where(n[..., 2] > 0.7, 0.3, -0.2)); v.add(lambda x, y, z: box(x, y, z, -6.4, 6.4, -11, 0.2, 6.2, 8.4, 0.6), STONE, lambda x, y, z, n: 0.3)
+    if taken: v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 5.4) - 3.6, np.abs(z - 8.2) - 0.5), STONE, lambda x, y, z, n: -1.4); return v.picture(w=18, back=14, front=3, high=31)
     v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 5.4) - 4.4, np.abs(z - 9.4) - 0.9), GOLD, lambda x, y, z, n: 0.0); v.add(lambda x, y, z: pad(x, y, z, (0, -5.4, 14.6), (3.4, 3.2, 4.6), 2.2), FLAME, lambda x, y, z, n: 0.4 + 1.4 * np.exp(-((x / 1.5) ** 2 + ((z - 13.6) / 2.6) ** 2)))
     for a in np.radians((35, 145, 215, 325)): v.add(lambda x, y, z, a=a: rod(x, y, z, (4.0 * np.cos(a), -5.4 + 3.6 * np.sin(a), 9.6), (3.4 * np.cos(a), -5.4 + 3.0 * np.sin(a), 19.2), 0.6), GOLD, lambda x, y, z, n: 0.2)
     v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 5.4) - 4.8 + 0.62 * np.clip(z - 19.0, 0, 9), np.maximum(18.8 - z, z - 25)), GOLD, lambda x, y, z, n: 0.0); v.add(lambda x, y, z: np.maximum(np.abs(np.hypot(x, z - 27.2) - 2.2) - 0.6, np.abs(y + 5.4) - 0.7), GOLD, lambda x, y, z, n: 0.5)
@@ -416,11 +417,12 @@ def tok():
     s.on[:] = on; s.rgb[:] = np.where((r < 11)[..., None], np.array([255, 236, 176]), np.where((r < 18)[..., None], np.array([240, 196, 116]), np.array([190, 138, 84]))); s.ramps = []; s.kind = np.zeros((40, 40), int); s.tone = np.zeros((40, 40), int); s.lit = on; s.cast = None; s.glow = None; return s
 
 
-def hand_lamp():
-    """A pedlar's lamp set down on the ground, still burning."""
-    v = Thing(); v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 4) - 3.8, np.abs(z - 0.9) - 0.9), BLACK_IRON, lambda x, y, z, n: 0.6); v.add(lambda x, y, z: pad(x, y, z, (0, -4, 5.6), (2.9, 2.8, 4.0), 2.2), FLAME, lambda x, y, z, n: 1.2)
-    for a in np.radians((45, 135, 225, 315)): v.add(lambda x, y, z, a=a: rod(x, y, z, (3.3 * np.cos(a), -4 + 3.1 * np.sin(a), 1), (2.8 * np.cos(a), -4 + 2.6 * np.sin(a), 10), 0.55), BLACK_IRON, lambda x, y, z, n: 0.8)
-    v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 4) - 3.9 + 0.7 * np.clip(z - 9.6, 0, 9), np.maximum(9.4 - z, z - 13.6)), BLACK_IRON, lambda x, y, z, n: 0.6); v.add(lambda x, y, z: np.maximum(np.abs(np.hypot(x, z - 15.4) - 1.9) - 0.5, np.abs(y + 4) - 0.6), BLACK_IRON, lambda x, y, z, n: 1.0)
+def hand_lamp(iron=None):
+    """A pedlar's lamp set down on the ground, still burning; in gold it is the lantern of yesterday, carried."""
+    iron = BLACK_IRON if iron is None else iron
+    v = Thing(); v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 4) - 3.8, np.abs(z - 0.9) - 0.9), iron, lambda x, y, z, n: 0.6); v.add(lambda x, y, z: pad(x, y, z, (0, -4, 5.6), (2.9, 2.8, 4.0), 2.2), FLAME, lambda x, y, z, n: 1.2)
+    for a in np.radians((45, 135, 225, 315)): v.add(lambda x, y, z, a=a: rod(x, y, z, (3.3 * np.cos(a), -4 + 3.1 * np.sin(a), 1), (2.8 * np.cos(a), -4 + 2.6 * np.sin(a), 10), 0.55), iron, lambda x, y, z, n: 0.8)
+    v.add(lambda x, y, z: np.maximum(np.hypot(x, y + 4) - 3.9 + 0.7 * np.clip(z - 9.6, 0, 9), np.maximum(9.4 - z, z - 13.6)), iron, lambda x, y, z, n: 0.6); v.add(lambda x, y, z: np.maximum(np.abs(np.hypot(x, z - 15.4) - 1.9) - 0.5, np.abs(y + 4) - 0.6), iron, lambda x, y, z, n: 1.0)
     return v.picture(w=14, back=10, front=3, high=19)
 
 
@@ -499,7 +501,7 @@ def mossy_chest():
 
 
 THINGS = dict(raven_tent=raven_tent, stakes=stakes, stakes2=lambda: stakes(1), stakes3=lambda: stakes(2), cage=cage, cage_front=cage_front, cage_open=lambda: cage_front(True), strongbox=strongbox, strongbox_open=lambda: strongbox(True), banner=banner, bell=bell_post, bell_cut=lambda: bell_post(True), loot=loot,
-              brazier=brazier, brazier_out=lambda: brazier(False), sealed=sealed_chest, sealed3=lambda: sealed_chest(3), watcher=watcher, watcher2=lambda: watcher(1), watcher_awake=lambda: watcher(1, True), lantern=old_lantern, well=swap_well,
+              brazier=brazier, brazier_out=lambda: brazier(False), sealed=sealed_chest, sealed3=lambda: sealed_chest(3), watcher=watcher, watcher2=lambda: watcher(1), watcher_awake=lambda: watcher(1, True), lantern=old_lantern, plinth=lambda: old_lantern(True), gold_lamp=lambda: hand_lamp(GOLD), well=swap_well,
               door_blue=lone_door, door_fire=lambda: lone_door(EMBER), idol=idol, idol_taken=lambda: idol(True), plug=plug, bundle=bundle, bundle2=lambda: bundle(1), bundle3=lambda: bundle(2), bundle4=lambda: bundle(3),
               swallower=swallower, old_shell=old_shell, rubble=rubble, rubble2=lambda: rubble(1), heap=light_heap, web=web, web2=lambda: web(1),
               pole=lamp_pole, pole2=lambda: lamp_pole(1), pole3=lambda: lamp_pole(2), pole4=lambda: lamp_pole(3), garland=garland, garland2=lambda: garland(80, 2), dice=dice_crate, bones=bones, skull=lambda: bones(1), rosette=rosette, dust=dust, tok=tok, hand_lamp=hand_lamp, risen=risen_sword, boot=boot, mole=small_mole,

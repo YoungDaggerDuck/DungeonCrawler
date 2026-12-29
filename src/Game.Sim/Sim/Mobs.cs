@@ -80,6 +80,7 @@ public sealed class Mobs(GameSession s)
                 MobState.Attack => Attack.Step(mob, mob.Kind, s, dt),
                 MobState.Stagger => Stagger.Step(mob, mob.Kind, s, dt),
                 MobState.Hold => Hold.Step(mob, mob.Kind, s, dt),
+                MobState.Bolt => Bolt.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
             // Something a state did may have changed the state already: a blow can come back as a hit.

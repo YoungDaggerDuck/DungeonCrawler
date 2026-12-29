@@ -89,6 +89,11 @@ public sealed partial class Scene(ArtLibrary art)
                 AddSlime(mob, session, between);
                 continue;
             }
+            if (mob.Kind.Bolts.Length > 0)
+            {
+                AddLegged(mob, session, between);
+                continue;
+            }
             if (BackArt.Draws(mob.Kind.Id))
             {
                 AddBack(mob, session, between);

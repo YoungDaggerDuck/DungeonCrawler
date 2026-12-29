@@ -97,6 +97,12 @@ public static class Hashing
         if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
         if (p.RavensSince is { } ravens)
             foreach (double v in (ReadOnlySpan<double>)[ravens, p.RavensFrom.X, p.RavensFrom.Y, p.RavensTo.X, p.RavensTo.Y]) h = Mix(h, v);
+        if (p.GoingRest != 0) h = Mix(h, -70000 - p.GoingRest);
+        if (p.Going is { Kind: not GoingKind.None } g)
+        {
+            h = Mix(h, 0x601UL + (ulong)g.Kind);
+            foreach (double v in (ReadOnlySpan<double>)[g.Since, g.Lasts, g.FromX, g.FromY, g.ToX, g.ToY, g.AtX, g.AtY]) h = Mix(h, v);
+        }
         if (p.SwallowedBy != 0) h = Mix(h, 0x5A110UL + (ulong)(uint)p.SwallowedBy);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);

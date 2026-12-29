@@ -118,6 +118,9 @@ public static class Parts
     /// <summary>The groups of lumps of ore (Lumps.cs, decision 0187): where in its square one lies, and what it is made of. (Which squares have one, and all of the veins, is told by salts of the ores' own names: BiomeRules.)</summary>
     public static readonly int Lumps = Hash.Text("lumps");
 
+    /// <summary>The chests that lie about (Caches.cs, decision 0212): which squares have one, where in the square, and which it is.</summary>
+    public static readonly int CacheSquares = Hash.Text("caches.squares"), CacheWhere = Hash.Text("caches.where"), CacheKind = Hash.Text("caches.kind");
+
     /// <summary>How far the rock round an oasis goes, and what of its floor lies bare (Girdles.cs, decision 0185).</summary>
     public static readonly int Girdles = Hash.Text("girdles"), GirdleFloors = Hash.Text("girdles.floors");
 
@@ -134,6 +137,7 @@ public static class Parts
          ("vale gates", ValeGates, 1), ("vale squares", ValeSquares, 1), ("vale begins x", ValeBeginsX, 1), ("vale begins y", ValeBeginsY, 1), ("vale way", ValeWay, 1), ("vale length", ValeLength, 1),
          ("vale to sea", ValeToSea, 1), ("vale turns", ValeTurns, 1), ("vale broad", ValeBroad, 1), ("vale worn", ValeWorn, 1), ("vale strewn", ValeStrewn, 1),
          ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1),
+         ("cache squares", CacheSquares, 1), ("cache where", CacheWhere, 1), ("cache kind", CacheKind, 1),
          ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1),
          ("meeting broad", MeetingBroad, 1), ("meeting lobes", MeetingLobes, 2), ("meeting rock", MeetingRock, 2), ("meeting floor", MeetingFloor, 1),
          ("leans", Leans, 1),

@@ -7,16 +7,28 @@ public static partial class Tiles
     /// <summary>The chests for a home: of oak, palm, cherry, pine and driftwood; and bound in copper, bronze, iron and steel.</summary>
     public const ushort OakChest = TurfBlockWall + 1, SteelChest = OakChest + 8;
 
+    /// <summary>And those of the lands, which nobody makes (decision 0212): mossy, ember, deep, golden, the strongbox, the moon's, and the one with legs.</summary>
+    public const ushort MossyChest = SteelChest + 1, RestlessChest = SteelChest + 7;
+
     /// <summary>The beds, in the order of Beds.</summary>
-    public const ushort MossBed = SteelChest + 1, StrawBed = MossBed + 1, PatchworkBed = MossBed + 2, LogBed = MossBed + 3, IronBed = MossBed + 4, Bedroll = MossBed + 5;
+    public const ushort MossBed = RestlessChest + 1, StrawBed = MossBed + 1, PatchworkBed = MossBed + 2, LogBed = MossBed + 3, IronBed = MossBed + 4, Bedroll = MossBed + 5;
 
     /// <summary>True for a bed of one's own.</summary>
     public static bool IsBed(ushort tile) => tile is >= MossBed and <= Bedroll;
 
-    /// <summary>True for a chest one makes for a home, into whose lid a logo can be laid.</summary>
-    public static bool IsHomeChest(ushort tile) => tile is >= OakChest and <= SteelChest;
+    /// <summary>True for a chest for a home, made or found, into whose lid a logo can be laid.</summary>
+    public static bool IsHomeChest(ushort tile) => tile is >= OakChest and <= RestlessChest;
 
-    /// <summary>True for a chest nobody has opened yet, by its state: never one that was made.</summary>
+    /// <summary>
+    /// What the east tile of such a chest says over its part: how far its lid is up, from 0 to LidOpen; or, for one nobody has opened, from FirstSeal on, which line of FoundChests it is.
+    /// </summary>
+    public const int FirstSeal = 8;
+
+    /// <summary>The state of the east tile of a chest of the lands that nobody has opened, by its line of FoundChests; and which line a state says, -1 for none.</summary>
+    public static byte SealedState(ushort chest, int line) => PartState(chest, 1, 0, FirstSeal + line);
+    public static int SealOf(byte state) => OwnOf(state) >= FirstSeal ? OwnOf(state) - FirstSeal : -1;
+
+    /// <summary>True for a chest of the shore nobody has opened yet, by its state. (Of one of the lands it is the east tile that says so: SealOf, Chests.SealAt.)</summary>
     public static bool IsSealed(ushort tile, byte state) => IsChest[tile] && !IsHomeChest(tile) && (state & Sealed) != 0;
 
     static TileKind[] FurnitureKinds() =>

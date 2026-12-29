@@ -81,6 +81,7 @@ public static partial class ItemArt
         // (Its numbers are counted on from the pots', so they are no constants.)
         _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
         _ when OfJewels(item) is { } jewel => jewel,
+        _ when OfTheLands(item) is { } found => found,
         _ when item >= Items.OakChest && item < Items.OakChest + HomeChests.All.Length => HomeDrawings.ChestsHeld[item - Items.OakChest].Colour(),
         _ when item >= Items.MossBed && item < Items.MossBed + Beds.All.Length => HomeDrawings.BedsHeld[item - Items.MossBed].Colour(),
         _ when Shore(item) is { } shore => shore,

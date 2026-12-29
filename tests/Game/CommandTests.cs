@@ -107,7 +107,7 @@ public static class CommandTests
     {
         Play play = Room();
         play.Step(83.5);
-        Check.Equal("Played 1:23 (5,011 ticks).", play.Command("/time").Text, "It says how long the world has been played, and the ticks, counting the tick that carried it out.");
+        Check.Equal("Played 1:23 (5,011 ticks). It is 11:05 on day 1.", play.Command("/time").Text, "It says how long the world has been played, and the ticks, counting the tick that carried it out.");
 
         play.Walk(1, 0);
         Check.Equal("2 seconds pass.", play.Command("/time pass 2s").Text, "Time asked to pass says so.");
@@ -199,10 +199,10 @@ public static class CommandTests
     {
         var plan = new Plan(1);
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
-        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray, /give moon-pearl, /give moon-pendant, /give moonheart, /give moonstone, /give moss-bed", Completed("/give mo"),
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray, /give moon-pearl, /give moon-pendant, /give moonheart, /give moonstone, /give mossy-chest, /give moon-chest, /give moss-bed", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find moonheart, /find mossrock-copper-wall, /find moss-bed, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find moonstone, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find moonheart, /find mossrock-copper-wall, /find mossy-chest, /find moon-chest, /find moss-bed, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find moonstone, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
         Check.Equal("/go strand, /go starwell, /go stone-forest, /go stone-garden, /go stillfire, /go start", Completed("/go st"), "And the start, after the biomes, the places and the border that begin as it does.");

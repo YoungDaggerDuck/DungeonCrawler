@@ -29,6 +29,9 @@ public sealed class Shot
 
     public int BouncesLeft;
 
+    /// <summary>How often it may still come off a wall beside that, and off nothing else (Trick.Bounces).</summary>
+    public int OffWalls;
+
     /// <summary>How many times it has turned.</summary>
     public int Bounced;
 
@@ -77,6 +80,8 @@ public sealed class Flight(GameSession s)
         {
             Id = NextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
             DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
+            // Off a wall, once, for whoever wears a slime's button (decision 0211): what flies straight and does not come back.
+            OffWalls = owner is Player { Bag: var worn } && kind.Leaps == 0 && !kind.Returns && !kind.Magic && worn.Has(Trick.Bounces) ? 1 : 0,
         };
         if (kind.Leaps > 0) shot.LeapLasts = Math.Max(0.12, (kind.Aimed ? Math.Min(far, kind.Leap * World.TS) : kind.Leap * World.TS) / (kind.Speed * World.TS));
         all.Add(shot);
@@ -202,7 +207,8 @@ public sealed class Flight(GameSession s)
     }
 
     // How much more a player's shot harms: by their skill, and by the rings they wear, of which one is for what is shot and another for what a wand does (decision 0205).
-    static double Times(Player? player, ShotKind kind) => player == null ? 1 : player.Times(Skill.Ranged) * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged));
+    static double Times(Player? player, ShotKind kind) => player == null ? 1 : player.Times(Skill.Ranged)
+        * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged) + (kind.Magic ? player.Bag.Of(static k => k.Magic) : player.Bag.Of(static k => k.Ranged)));
 
     // Everything hostile round the place it comes down is hit once: pushed away from it, and held if it holds.
     void ComeDown(Shot shot, bool last)
@@ -289,7 +295,9 @@ public sealed class Flight(GameSession s)
                     TurnBack(shot);
                     return false;
                 }
-                if (shot.BouncesLeft <= 0) return true;
+                if (shot.BouncesLeft <= 0 && shot.OffWalls <= 0) return true;
+                // (It has flown for some of its life: come off the wall it has at least half of it again.)
+                if (shot.BouncesLeft <= 0) (shot.OffWalls, shot.BouncesLeft, shot.Life) = (shot.OffWalls - 1, 1, Math.Max(shot.Life, shot.Kind.Life / 2));
             }
 
             // A bounce mirrors the direction in the surface met, and the shot flies the rest of its step.
