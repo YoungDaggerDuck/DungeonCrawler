@@ -128,14 +128,14 @@ public static class TerrainTests
     [Test]
     public static void WhereTwoGroundsMeetTheHigherReachesIntoTheLowerAndNeverTheOtherWay()
     {
-        // Earth to the west, silt to the east: silt ranks higher. (Where two of the caves' plain grounds meet, the line runs to either side of the tiles' edge: PlainGroundTests.)
-        World world = new TextMap(Enumerable.Repeat("........________", 16).ToArray()).ToWorld();
+        // Earth to the west, grass to the east: grass ranks higher. (Where two of the caves' plain grounds meet, the line runs to either side of the tiles' edge: PlainGroundTests.)
+        World world = new TextMap(Enumerable.Repeat("........\"\"\"\"\"\"\"\"", 16).ToArray()).ToWorld();
         var ground = new PixelCanvas(16 * TS, 16 * TS);
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 15, 15);
-        HashSet<uint> earth = ColoursOf(TerrainLooks.Ground(Tiles.EarthGround)), silt = ColoursOf(TerrainLooks.Ground(Tiles.Silt));
-        Check.That(!earth.Overlaps(silt), "The two grounds share no colour, so a pixel can be told for one or the other.");
+        HashSet<uint> earth = ColoursOf(TerrainLooks.Ground(Tiles.EarthGround)), grass = [.. TerrainLooks.Ground(Tiles.Grass).Tile!.Ramp.Select(tone => tone.Packed)];
+        Check.That(!earth.Overlaps(grass), "The two grounds share no colour, so a pixel can be told for one or the other.");
 
-        int border = 8 * TS, reached = 0, furthest = 0;
+        int border = 8 * TS, reached = 0, furthest = 0, most = TerrainPainter.LapLeast + TerrainPainter.LapTooth;
         var edgeColumns = new HashSet<int>();
         for (int y = 0; y < ground.Height; y++)
         {
@@ -143,8 +143,8 @@ public static class TerrainTests
             for (int x = 0; x < ground.Width; x++)
             {
                 uint pixel = ground.GetPacked(x, y);
-                if (x >= border) Check.That(silt.Contains(pixel), $"At ({x}, {y}), inside the silt's own tiles, the ground is silt: the lower ground never reaches in.");
-                else if (silt.Contains(pixel))
+                if (x >= border) Check.That(!earth.Contains(pixel), $"At ({x}, {y}), inside the grass's own tiles, there is no earth: the lower ground never reaches in.");
+                else if (grass.Contains(pixel))
                 {
                     reached++;
                     furthest = Math.Max(furthest, border - x);
@@ -153,9 +153,9 @@ public static class TerrainTests
             }
             edgeColumns.Add(first);
         }
-        Check.That(reached > 16 * TS / 2, $"The silt reaches into the earth beside it ({reached} pixels).");
-        Check.That(furthest <= Wobble.Reach, $"It reaches no further than {Wobble.Reach} pixels, but it reached {furthest}.");
-        Check.That(edgeColumns.Count >= 3, $"The join is a curve and not the tiles' edge: down the border it lies in {edgeColumns.Count} different columns.");
+        Check.That(reached > 16 * TS / 2, $"The grass reaches into the earth beside it ({reached} pixels).");
+        Check.That(furthest <= most, $"It reaches no further than {most} pixels, but it reached {furthest}.");
+        Check.That(edgeColumns.Count >= 3, $"The join is a row of blades and not the tiles' edge: down the border it lies in {edgeColumns.Count} different columns.");
         Repo.SaveShot("look/two-grounds.png", Pixels.Enlarged(ground, 4));
     }
 
