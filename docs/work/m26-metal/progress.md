@@ -231,3 +231,11 @@ Sent in order, pictures 60 to 79, with nine choices on one page (`79-what-to-cho
 With pictures: 77 (the small things); the gems of 68; a frame of 72 where the explorer stands behind a birch whose crown is dots; way 1 of the lumps ("as now, darker stones"); film 74 at the bow, the body turned to the west and the bow to the east; size 2. And: "Then we go to the jewelry and armors after - let me know once we are there".
 
 - 1 and 2 are in (0195 and 0197 accepted).
+
+## 29 December, 09:22 to 10:20: the six points
+
+- **Bow** (0198; "New bow animation good! ... Have string stretch more and wood only a tiny bit", 09:22): done, `80-the-bow-and-the-trees.mp4`.
+- **See-through trees** (0199; 09:40: "Also transparent trunk - just whole tree - looks better"): done, the whole of whatever is taller than the player, not trees alone.
+- **Lumps of ore** (0200, proposed): made anew as rocks (`orerocks.py`), shown in `81-ore-on-the-floor-as-rocks.png`; waits for his word. In this branch.
+- **Crystals in deeprock**: drawn anew (`82-gems-in-deeprock.png`), only drawn: they come with the next step (`docs/work/m27-ores`).
+- Then jewelry and armour, as he said: "let me know once we are there".

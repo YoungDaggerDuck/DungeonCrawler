@@ -1,4 +1,4 @@
-# What the first metal needs (milestone 26, decisions 0187 to 0189), written out of the mock-ups the owner approved on 28 December 2026 (orelumps.py: "i like this version best, but maybe some more stone in there", "Love it!"; firstsmithy.py: "Love the direction and new drawing"):
+# What the first metal needs (milestone 26, decisions 0187 to 0189), written out of the mock-ups the owner approved on 28 December 2026 (orerocks.py, made anew on 29 December: "Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach!"; firstsmithy.py: "Love the direction and new drawing"):
 #
 #   src/Game.Client/Art/OreDrawings.g.cs      lumps of copper that have come up through the floor of stone, of loam, of ash and of earth, and of tin through rimstone's, in three sizes; what the floor round each does; where a star may stand on it
 #   src/Game.Client/Art/SmithyDrawings.g.cs   the furnace, cold and through its fire, which comes round; the anvil, and with something hot on it; bars, and the two of them as they are carried
@@ -14,13 +14,11 @@ _ASKED = sys.argv[1:]; sys.argv = [sys.argv[0], "none"]; sys.path.insert(0, os.p
 import numpy as np  # noqa: E402
 import carve as K  # noqa: E402
 import firstsmithy as FS  # noqa: E402
-import orelumps as U  # noqa: E402
-import lumps as V  # noqa: E402
+import orerocks as W  # noqa: E402
 from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 from tavern_looks import R  # noqa: E402
 
-WAY = os.environ.get("LUMPS", "")                                                                            # (a try: lumps.py's clear, boulder or heap)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HEAD = "// Written by tools/mockups/export_ores.py from the mock-ups the owner approved (28 December 2026). Never edited by hand: change the\n// script and run it again. %s says what each is."
 SHOWN = []
@@ -43,8 +41,8 @@ def floor_of(g):
 def ores():
     q, stars = {}, {}
     for (name, rock, metal, what) in (("Stone", "stone", "copper", "Copper through stone"), ("Moss", "moss", "copper", "Copper through loam"), ("Basalt", "basalt", "copper", "Copper through ash"), ("Rimstone", "rimstone", "tin", "Tin through rimstone"), ("Earth", "earth", "copper", "Copper through home's earth")):
-        for (size, n, how) in ((0, len(U.SMALLS), "small"), (1, len(U.TILES), "middling"), (2, len(U.GREATS), "great")):
-            got = [(V.made(rock, metal, size, k, WAY) if WAY else U.made(rock, metal, size, k)) for k in range(n)]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [FS.points(s, 3) for (s, _) in got]
+        for (size, how) in enumerate(("small", "middling", "great")):
+            got = [W.made(rock, metal, size, k) for k in range(len(W.SIZES[size]))]; key = name + how.capitalize(); q[key] = ([fewer(s) for (s, _) in got], "%s, %s." % (what, how)); stars[key] = [W.points(s) for (s, _) in got]
             if name in ("Stone", "Rimstone"): q[("Copper" if metal == "copper" else "Tin") + how.capitalize() + "Floor"] = ([floor_of(g) for (_, g) in got], "And what the floor does round it.")
     text = [HEAD % "ObjectArt.Ores.cs", "", "namespace Game.Art;", "", "static class OreDrawings", "{"]
     for (n, (items, note)) in q.items(): text += many(n, items, note)
