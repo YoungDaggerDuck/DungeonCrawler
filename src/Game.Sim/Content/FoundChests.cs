@@ -31,6 +31,8 @@ public static class FoundChests
         new("gulp", "mossy", "gulp-chest") { Looks = "mossy" },
         // What the watchers stand round (decision 0219).
         new("watchers", "deep", "watchers-chest") { Looks = "deep" },
+        // From the bottom of the blind lake, by a line (decision 0221).
+        new("lake", "deep", "lake-chest") { Looks = "deep" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;

@@ -17,7 +17,7 @@ public static partial class TerrainLooks
             {
                 Tints = Tones("#2c4f7c", "#23406a", "#1b3258", "#152747", "#101d38", "#0c162c", "#090f20"), Bottom = Tiles.SlateGround, Deepest = 40, Deepens = 1, Show = 0.10f, Seen = 0.16f, Calm = 0.94f,
                 Edge = Rgba.Hex("#4a719c"), EdgeWithin = Rgba.Hex("#2f5480"), Glint = Rgba.Hex("#5f8fc0"), Bright = Rgba.Hex("#b8dcf8"), Sky = Rgba.Hex("#1a3052"), Overhead = false, Mirrors = 0.34f,
-                Shines = 0.10f, ShinesDeep = 0.05f, Breaks = Rgba.Hex("#7fb0dc"), Lamp = true,
+                Shines = 0.10f, ShinesDeep = 0.05f, Breaks = Rgba.Hex("#7fb0dc"), Lights = true,
             },
         },
     };

@@ -53,6 +53,10 @@ public static partial class Items
     /// <summary>A palisade to set up oneself (Tiles.Palisade; tools/mockups/palisade.py).</summary>
     public static ushort Palisade => (ushort)(RavenKey + 5);
 
+    /// <summary>Light weed, to set wherever one likes: it shines when somebody goes by (Tiles.LightWeed; tools/mockups/lake.py); and what hangs on a line that has hold of a chest, which is never in a bag.</summary>
+    public static ushort LightWeed => (ushort)(RavenKey + 6);
+    public static ushort Sunken => (ushort)(RavenKey + 7);
+
     /// <summary>True for one of them.</summary>
     public static bool IsTrinket(ushort item) => item >= FirstTrinket && item < FirstTrinket + TrinketKinds;
 
@@ -92,6 +96,8 @@ public static partial class Items
         new() { Id = CartItem, Name = "mine-cart", Title = "Mine cart", Stack = 1, Places = "mine-cart", Worth = 120, Says = "Set it on rails and get in" },
         new() { Id = RavenFeather, Name = "raven-feather", Title = "Raven feather", Stack = 99, Worth = 6, Says = "Out of a thief's mask" },
         new() { Id = Palisade, Name = "palisade", Title = "Palisade", Places = "palisade", Worth = 6, Says = "Joins by itself, and nothing shoots over it" },
+        new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Places = "light-weed", Worth = 8, Says = "Set it down: it lights up when somebody goes by" },
+        new() { Id = Sunken, Name = "sunken", Title = "Something heavy", Stack = 1, Worth = 1 },
     ];
 
     static ItemKind Worn(ushort id, string name, string title, string says, string plural = "", int worth = 250) =>

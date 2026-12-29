@@ -13,6 +13,9 @@ public enum SiteMoment
     Steeps,
     Soaks,
 
+    /// <summary>A chest from the bottom of the lake stands on its shore.</summary>
+    ChestHauled,
+
     /// <summary>A great glowcap is shaken, and its dust comes down.</summary>
     DustFalls,
 

@@ -36,6 +36,7 @@ public sealed partial class OpenWater
         if (look.Surf) Swell(clock);
         foreach (ref readonly Mover m in movers) Pass(m);
         surface.Shape(ax, ay, bx, by, t, 0, 0, 0);
+        DrawLights(surface, t);
         Lay(surface, t);
     }
 
@@ -99,7 +100,7 @@ public sealed partial class OpenWater
                 int near = Math.Min(3, (int)(out_ / 3));                                                     // at its very shore what is under it is hardly moved
                 int u = Math.Clamp(x + aside[i] * near / 3, ax, bx - 1), v = Math.Clamp(y + along[i] * near / 3, ay, by - 1), from = v * Wide + u;
                 Vector4 c = water[from] ? under[from] : under[i];
-                float lamp = look.Lamp ? c.W : 0;                                                            // (what shines of what lives in it: OpenWater.Lamp.cs)
+                float lamp = look.Lights ? c.W : 0;                                                          // (what shines of what is in it: OpenWater.Lights.cs)
                 // The opening overhead: a pale patch or two that lies still while the waves break its edges.
                 int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
                 float day = look.Overhead ? SkyAt(sx, sy) : 0;

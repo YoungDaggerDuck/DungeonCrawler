@@ -19,7 +19,7 @@ public sealed partial class Angling
     public FishWater WaterAt(double x, double y)
     {
         int tx = Num.FloorToInt(x / TS), ty = Num.FloorToInt(y / TS);
-        return s.World.IsWall(tx, ty) || s.World.GetTile(TileLayer.Object, tx, ty) != Tiles.None ? FishWater.None : Fishes.WaterOf(s.World.GetTile(TileLayer.Ground, tx, ty));
+        return s.World.IsWall(tx, ty) || s.World.GetTile(TileLayer.Object, tx, ty) is not (Tiles.None or Tiles.SunkenChest) ? FishWater.None : Fishes.WaterOf(s.World.GetTile(TileLayer.Ground, tx, ty));
     }
 
     /// <summary>True where a float can lie: water, and water round it.</summary>

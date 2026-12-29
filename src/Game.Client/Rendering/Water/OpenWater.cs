@@ -5,6 +5,7 @@
 //   OpenWater.Fish.cs    the fish in it
 //   OpenWater.Koi.cs     the koi of a pond that has them
 //   OpenWater.Shade.cs   what somebody fishes for
+//   OpenWater.Lights.cs  the blind lake, whose water shines where it is stirred
 //   OpenWater.Things.cs  what stands in it and lies in it, and what comes up from below: the warm lagoon's
 //   OpenWater.Steep.cs   the colour of what is thrown into a hot spring
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
@@ -204,6 +205,7 @@ public sealed partial class OpenWater
         Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows };
         Stock();
         StockKoi();
+        StockLights();
     }
 
     // What is seen of a brook's own tiles that is not water, where its shore rounds off their corners: the ground beside it goes on there as it is, and right at the water it is darker, where it turns down to it.

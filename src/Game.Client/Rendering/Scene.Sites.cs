@@ -55,6 +55,7 @@ public sealed partial class Scene
                     dust.Burst(x, y - 2, 14, 40, 60, 0.5, SplashTones, 2, 4);
                     foreach (OpenWater pool in Waters) if (pool.Wet(x, y)) pool.Surface?.Press(x, y, 2.6, 5);
                     break;
+                case SiteMoment.ChestHauled: Hauled(session, x, y); break;
                 case SiteMoment.Soaks:
                     Rgba[] tones = SteepTones((MealKind)number);
                     for (int k = 0; k < 26; k++) Sparkle(x, y - 10, 20, 18, tones, 1.4);
@@ -114,7 +115,7 @@ public sealed partial class Scene
         AddRung(session, clock);
         AddSwelling(clock);
         AddHives(session, clock);
-        AddBlindLake(session, clock);
+        AddLake(session, clock);
         for (int k = bursts.Count - 1; k >= 0; k--)
         {
             (double x, double y, double since, double reach, double lasts, Rgba tone) = bursts[k];
@@ -142,35 +143,6 @@ public sealed partial class Scene
         }
     }
 
-    bool fireNear;
-    double fireLooked = double.NegativeInfinity;
-
-    // What lives in the blind lake is told who stands at its shore, whether they have fire about them, and where their line is; and its light lies over the water in a soft round.
-    void AddBlindLake(GameSession session, double clock)
-    {
-        for (int w = 0; w < Waters.Count; w++)
-        {
-            OpenWater water = Waters[w];
-            if (water.Kind != Tiles.BlindWater || !water.Ready) continue;
-            if (clock - fireLooked is < 0 or > 0.5) (fireNear, fireLooked) = (FireAbout(session, 7), clock);
-            bool near = session.Player.Alive && PlayerX > water.Left - 130 && PlayerY > water.Top - 130 && PlayerX < water.Left + water.Wide + 130 && PlayerY < water.Top + water.High + 130;
-            water.Visited = near ? (PlayerX, PlayerY, fireNear) : null;
-            water.Called = session.Angling.State is { } line && line.Act != AngleAct.Lands && water.Holds(Num.FloorToInt(line.X / World.TS), Num.FloorToInt(line.Y / World.TS)) ? (line.X, line.Y) : null;
-            if (water.Lamp is { } lamp) Shines_(lamp.X, lamp.Y, 3.4, LakeLight, 0.55 * lamp.Bright);
-        }
-    }
-
-    static readonly Rgba LakeLight = new(90, 190, 236);
-
-    // Whether anything burns within so many tiles of the player.
-    static bool FireAbout(GameSession session, int within)
-    {
-        int tx = Num.FloorToInt(session.Player.Body.X / World.TS), ty = Num.FloorToInt(session.Player.Body.Y / World.TS);
-        for (int y = ty - within; y <= ty + within; y++)
-            for (int x = tx - within; x <= tx + within; x++)
-                if (Tiles.Of(session.World.GetTile(TileLayer.Object, x, y)).Fire) return true;
-        return false;
-    }
 
     // Every crystal the light goes through flares up as it passes.
     void AddRung(GameSession session, double clock)

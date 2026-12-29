@@ -7,7 +7,7 @@
 //   poppy-field     flowers that spit fire, in drifts, and a chest in the midst of them
 //   bees            a clearing under the sky, flowers, and hives
 //   mother-lode     in the slate, by digging: iron all round and out of the floor, and one lump of it that breathes
-//   blind-lake      in the slate too: black water, and what lives in it
+//   blind-lake      in the slate too: black water that shines where it is stirred, and what lies in it
 //   chest-isle      a pond with an island in it too far to jump to, and a chest on that
 
 using Engine;
@@ -261,9 +261,13 @@ public static partial class Structures
             [
                 new() { Letter = 'w', Ground = "blind-water" }, new() { Letter = 'y', Ground = "slate-ground", Object = "pale-lily" }, new() { Letter = 'c', Ground = "slate-ground", Object = "curlfern" }, new() { Letter = 'l', Ground = "slate-ground", Object = "slate-leaf" },
                 new() { Letter = 'p', Ground = "slate-ground", Object = "stone-print" }, new() { Letter = 'n', Ground = "slate-ground", Life = "lamp-snail" },
+                new() { Letter = 'q', Ground = "slate-ground", Object = "light-weed" }, new() { Letter = 'D', Ground = "blind-water", Object = "sunken-chest" },
             ],
             new() { AcrossLeast = 9, AcrossMost = 11, DownLeast = 7, DownMost = 8, MoreLeast = 1, MoreMost = 2, BlocksMost = 0 },
             [
+                // Its weed first, in drifts along the water and thinner away from it; and the chest well out in it.
+                new() { Letter = 'q', On = 'a', Least = 5, Most = 7, GroupLeast = 4, GroupMost = 9, Spread = 2, GroupsApart = 3, Near = "w", Within = 1 }, new() { Letter = 'q', On = 'a', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 4, Near = "q", Within = 4 },
+                new() { Letter = 'D', On = 'w', Least = 1, Most = 1, Where = RingWhere.OffShore },
                 Some('y', 3, 5, 5, off: "w", clear: 1), Some('c', 3, 6, 3, to: 2), Some('l', 2, 4, 5, to: 2), Some('p', 3, 5, 4), Some('n', 1, 2, 8, near: "w", within: 3),
             ], rareOneIn: 4,
             pool: new() { Letter = 'w', On = 'a', BlobsLeast = 4, BlobsMost = 5, AcrossLeast = 3, AcrossMost = 4, DownLeast = 2, DownMost = 3, StepLeast = 1, StepMost = 2, Strays = 2, Inset = 1, Least = 64, Middle = true, Always = true }),

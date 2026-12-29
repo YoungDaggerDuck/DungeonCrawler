@@ -139,7 +139,7 @@ public static class SiteFolkFilmTests
     }
 
     // The way from where the player stands to a tile, as whoever walks out there finds it.
-    static List<(int X, int Y)> Way(GameSession s, int tx, int ty)
+    internal static List<(int X, int Y)> Way(GameSession s, int tx, int ty)
     {
         var way = new List<(int X, int Y)>();
         (int x, int y) = ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor((s.Player.Body.Y + s.Player.Body.HalfH) / TS));

@@ -109,6 +109,13 @@ public sealed partial class Angling
     // It is in the hand.
     void Take(AnglingState st)
     {
+        // A whole chest: it stands on the shore then.
+        if (st.Thing == Items.Sunken)
+        {
+            s.Sites.HaulsUp(st.ToX, st.ToY, st.BankX, st.BankY);
+            s.Player.Train(Skill.Fishing, Skills.FishExperience * 4);
+            return;
+        }
         Player player = s.Player;
         if (st.Fish is { } fish)
         {

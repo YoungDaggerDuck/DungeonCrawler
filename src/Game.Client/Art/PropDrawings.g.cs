@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -6122,7 +6122,143 @@ static class PropDrawings
 
     public static Drawing[] WatcherEyes => [WatcherEyes0, WatcherEyes1, WatcherEyes2, WatcherEyes3, WatcherEyes4, WatcherEyes5, WatcherEyes6, WatcherEyes7, WatcherEyes8];
 
-    // In the bag: raven-feather, a palisade.
+    // Light weed, as it is in the dark.
+    public static readonly Drawing LightWeeds0 = new(7, 9,
+    [
+        ".......ab.......",
+        ".......bc.......",
+        ".......d........",
+        "bacc...d.babccc.",
+        "cbbabc.d.cbcc.ab",
+        "..cbdc.eccdd..bc",
+        "....dcceced.....",
+        ".....ecede......",
+        ".....edede......",
+        "...eeededeee....",
+        "......d.d.......",
+    ], "a66b4ac b418890 c2f6276 d23465e e1a3148", "");
+
+    public static readonly Drawing LightWeeds1 = new(8, 8,
+    [
+        "......ab.ba......",
+        "......ca.accba...",
+        "..cabacddcddac...",
+        "ab.ca.c.dcd..aaa.",
+        "ca..ddc.ccd.ca.ba",
+        ".....dc.deecc..ac",
+        "......ddde.c.....",
+        "......edded......",
+        "....eeeddedee....",
+        ".......dd.d......",
+    ], "a418890 b66b4ac c2f6276 d23465e e1a3148", "");
+
+    public static readonly Drawing LightWeeds2 = new(7, 9,
+    [
+        ".......ab......",
+        ".......bc......",
+        ".......d.......",
+        "...bab.d..bab..",
+        "baccbc.d.cbbcab",
+        "cb.ddccd.cd..bc",
+        "....dececcd....",
+        ".....edede.....",
+        ".....edede.....",
+        "...eeededeee...",
+        "......d.d......",
+    ], "a66b4ac b418890 c2f6276 d23465e e1a3148", "");
+
+    public static readonly Drawing LightWeeds3 = new(8, 7,
+    [
+        "......ab.bacba...",
+        "....abca.acdac...",
+        "....cacd.cd......",
+        "abccd.cd.cd..aaa.",
+        "ca..ddcecce.c..ba",
+        ".....eddde.c...ac",
+        "......eddedd.....",
+        "....eeeddedee....",
+        ".......dd.d......",
+    ], "a418890 b66b4ac c2f6276 d23465e e1a3148", "");
+
+    public static readonly Drawing LightWeeds4 = new(7, 9,
+    [
+        "......ab.......",
+        "......ca.......",
+        ".......d..aba..",
+        "..caba.d.caacba",
+        "abccac.d.cdd.ac",
+        "ca..dccdccd....",
+        "....dececed....",
+        ".....edede.....",
+        ".....edede.....",
+        "...eeededeee...",
+        "......d.d......",
+    ], "a418890 b66b4ac c2f6276 d23465e e1a3148", "");
+
+    public static Drawing[] LightWeeds => [LightWeeds0, LightWeeds1, LightWeeds2, LightWeeds3, LightWeeds4];
+
+    // What of it shines when somebody goes by.
+    public static readonly Drawing LightWeedsLit0 = new(7, 9,
+    [
+        ".......ab.......",
+        ".......bc.......",
+        ".......c........",
+        "bacc...d.cabccc.",
+        "cbbacc.d.cbcc.ab",
+        "..cbdc.ddddd..bc",
+        "....ddd.d.d.....",
+        "......d.d.......",
+    ], "ac4fff2 b66e4dc c30b4bc d1f7f92", "");
+
+    public static readonly Drawing LightWeedsLit1 = new(8, 8,
+    [
+        "......ab.ba......",
+        "......ca.accba...",
+        "..cabccddcccac...",
+        "ab.ca.c.ddd..ccc.",
+        "ca..ddd.ddd.cc.ba",
+        ".....dd.d.ddd..ac",
+        "...........d.....",
+    ], "a66e4dc bc4fff2 c30b4bc d1f7f92", "");
+
+    public static readonly Drawing LightWeedsLit2 = new(7, 9,
+    [
+        ".......ab......",
+        ".......bc......",
+        ".......c.......",
+        "...bac.d..cab..",
+        "baccbc.d.ccbcab",
+        "cb.ddddd.dd..bc",
+        "....ddd.ddd....",
+        "......d.d......",
+    ], "ac4fff2 b66e4dc c30b4bc d1f7f92", "");
+
+    public static readonly Drawing LightWeedsLit3 = new(8, 7,
+    [
+        "......ab.bacba...",
+        "....abca.accac...",
+        "....cacd.cd......",
+        "abccc.dd.dd..ccc.",
+        "ca..ddddddd.c..ba",
+        ".....dd....d...ac",
+        "...........d.....",
+    ], "a66e4dc bc4fff2 c30b4bc d1f7f92", "");
+
+    public static readonly Drawing LightWeedsLit4 = new(7, 9,
+    [
+        "......ab.......",
+        "......ca.......",
+        ".......c..cba..",
+        "..cabc.d.ccacba",
+        "abccac.d.ddc.ac",
+        "ca..ddddddd....",
+        "....ddd.ddd....",
+        "......d........",
+    ], "a66e4dc bc4fff2 c30b4bc d1f7f92", "");
+
+    public static Drawing[] LightWeedsLit => [LightWeedsLit0, LightWeedsLit1, LightWeedsLit2, LightWeedsLit3, LightWeedsLit4];
+
+    // In the bag: raven-feather, a palisade, light weed, something heavy.
     public static readonly Drawing Held0 = new(6, 14,
     [
         "...........aa",
@@ -6161,5 +6297,33 @@ static class PropDrawings
         "..gggj.jjjr.kkkq..",
     ], "ae9c994 ba87d52 c7f5a3c dcda570 ef8e5bc f775438 g553a2b h5c4b3e i88694a j3a2621 k40332c lb09068 mebd3a3 nc39d68 od2b68c p9b7549 q322623 r362326", "");
 
-    public static Drawing[] Held => [Held0, Held1];
+    public static readonly Drawing Held2 = new(8, 10,
+    [
+        "......ab.ba......",
+        "......ca.accba...",
+        "..cabccddcccac...",
+        "ab.ca.c.ddd..ccc.",
+        "ca..ddd.ddd.cc.ba",
+        ".....dd.deddd..ac",
+        "......fffe.d.....",
+        "......effef......",
+        "....eeeffefee....",
+        ".......ff.f......",
+    ], "a66e4dc bc4fff2 c30b4bc d1f7f92 e1a3148 f23465e", "");
+
+    public static readonly Drawing Held3 = new(5, 10,
+    [
+        "..aaaaaa..",
+        ".aaaaaaaa.",
+        "aaa....aaa",
+        "aa......aa",
+        "bb......bb",
+        "bb......bb",
+        "bb......bb",
+        "bbb....bbb",
+        ".bbbbbbbb.",
+        "..bbbbbb..",
+    ], "a96a2b2 b5e687c", "");
+
+    public static Drawing[] Held => [Held0, Held1, Held2, Held3];
 }

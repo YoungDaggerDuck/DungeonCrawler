@@ -69,8 +69,8 @@ public sealed record LivingLook
     /// <summary>One koi to so many tiles of it (OpenWater.Koi.cs, decision 0137). 0 for none.</summary>
     public int KoiOneTo { get; init; }
 
-    /// <summary>True for the blind lake: something with a light lives in it (OpenWater.Lamp.cs, decision 0213).</summary>
-    public bool Lamp { get; init; }
+    /// <summary>True for the blind lake: it shines where it is stirred (OpenWater.Lights.cs, decision 0221).</summary>
+    public bool Lights { get; init; }
 
     /// <summary>Its tones of an evening, as many as Tints, for a water that has one (the Blushgrove's). Nothing for one that has not.</summary>
     public Rgba[]? DuskTints { get; init; }

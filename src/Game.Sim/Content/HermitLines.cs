@@ -14,7 +14,7 @@ public static class HermitLines
     {
         ["geode"] = "A room of crystal, shut on every side. Nobody has been in. Dig.", ["hot-spring"] = "Warm water, under the ash. Put something in it first. It is only a large kettle.", ["glowcap-hollow"] = "The tallest of us stands there. Be polite to it.",
         ["poppy-field"] = "Flowers that spit fire. Walk as if you owed them money.", ["bees"] = "Bees. Take a little honey. They can count.", ["mother-lode"] = "All the iron comes from there. It breathes, you know.",
-        ["blind-lake"] = "A lake that has never seen a light. Do not surprise it.", ["chest-isle"] = "A chest on an island. I cannot swim, so I never asked.", ["old-mine"] = "Rails. They left in a hurry, and left the good things.",
+        ["blind-lake"] = "Black water, in the slate. Touch it. And bring your rod: something lies in it.", ["chest-isle"] = "A chest on an island. I cannot swim, so I never asked.", ["old-mine"] = "Rails. They left in a hurry, and left the good things.",
         ["raven-camp"] = "People with beaks. They have things in your size.", ["watchers"] = "A hall with a chest. Do not turn your back in there.",
         ["five-fires"] = "Five fires, all of them out. Somebody should. Not me.", ["old-shell"] = "A hill that snores. It likes mushrooms. Everybody does.", ["drowned-room"] = "A room full of water, and a plug. I never dared.",
         ["yesterday"] = "A house that is not there. Look again with the lantern.", ["gulp"] = "Something ate a chest. It has slept ever since.",

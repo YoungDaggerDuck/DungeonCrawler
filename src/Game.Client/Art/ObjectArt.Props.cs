@@ -19,7 +19,7 @@ public static partial class ObjectArt
         Tiles.HermitStove => PropDrawings.Stoves, Tiles.HermitBooks => PropDrawings.Bookcases, Tiles.HermitDesk => PropDrawings.Desks, Tiles.HermitCandles => PropDrawings.Candles, Tiles.HermitSack => PropDrawings.Sacks,
         Tiles.HermitBed => PropDrawings.Beds, Tiles.HermitRug => PropDrawings.Rugs, Tiles.Kettle => PropDrawings.Kettles,
         Tiles.RavenTent => PropDrawings.Tents, Tiles.CampFire => PropDrawings.CampFires[..^1], Tiles.CampFireOut => PropDrawings.CampFires[^1..], Tiles.CampBench => PropDrawings.CampBenches, Tiles.CampChair => PropDrawings.CampChairs, Tiles.CampSack => PropDrawings.CampSacks,
-        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide => PropDrawings.CageBacks, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
+        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
     /// <summary>In how many pictures what burns there does: the thieves' fire.</summary>
@@ -68,7 +68,8 @@ public static partial class ObjectArt
             Drawing back = PropDrawings.CageBacks[0];
             ground = Placed(back.Colour(), colour.Width, colour.Height, drawn.OriginX - back.OriginX, drawn.OriginY - back.OriginY);
         }
-        PixelCanvas? shines = drawn.Shining();
+        // (What shines of light weed is a picture of its own, and how much of it is seen changes: Scene.Lake.cs.)
+        PixelCanvas? shines = kind == Tiles.LightWeed ? PropDrawings.LightWeedsLit[design % all.Length] is var lit ? Placed(lit.Colour(), colour.Width, colour.Height, drawn.OriginX - lit.OriginX, drawn.OriginY - lit.OriginY) : null : drawn.Shining();
         // (A fence's shadow is in the ground's own picture: TerrainPainter.Fences.cs. A gate has none: it stands between two of them, and nearly all of it is over one's head.)
         if (broad == 1) return new Picture(colour, drawn.OriginX, drawn.OriginY, shines) { Cast = kind is Tiles.Palisade or Tiles.CampGate or Tiles.CampGateOut ? null : cast };
         int part = design % broad, west = drawn.OriginX - broad * TS / 2 + part * TS, left = part == 0 ? 0 : west, right = part == broad - 1 ? colour.Width : west + TS;

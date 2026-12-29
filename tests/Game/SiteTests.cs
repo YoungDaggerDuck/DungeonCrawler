@@ -33,7 +33,7 @@ public static class SiteTests
         (string Name, string Letters, int Least)[] has =
         [
             ("geode", "AB", 14), ("hot-spring", "w", 30), ("hot-spring", "Y", 1), ("glowcap-hollow", "Q", 1), ("glowcap-hollow", "q", 12), ("poppy-field", "12", 2), ("poppy-field", "p", 18), ("bees", "H", 3), ("bees", "vxpUJV", 12),
-            ("chest-isle", "12", 2), ("chest-isle", "w", 50), ("chest-isle-ash", "12", 2), ("chest-isle-ash", "w", 50), ("mother-lode", "M", 1), ("mother-lode", "iI56", 10), ("blind-lake", "w", 55),
+            ("chest-isle", "12", 2), ("chest-isle", "w", 50), ("chest-isle-ash", "12", 2), ("chest-isle-ash", "w", 50), ("mother-lode", "M", 1), ("mother-lode", "iI56", 10), ("blind-lake", "w", 55), ("blind-lake", "D", 1), ("blind-lake", "q", 12),
         ];
         var plan = new Plan(1);
         foreach (string name in has.Select(h => h.Name).Distinct())
@@ -134,6 +134,53 @@ public static class SiteTests
         E(p, 0.3);
         saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
         Check.Equal(p.Session.Sites.Keep().Bath, saved.Sites.Bath, "On the way in it is saved as it is.");
+    }
+
+    // On the bottom of the blind lake lies a chest, and a line brings it up (decision 0221): wherever the lake is and whatever it is grown from, an old rod reaches it from somewhere on the shore.
+    [Test]
+    public static void AChestIsPulledUpOutOfTheBlindLake()
+    {
+        foreach (int seed in (int[])[1, 3, 5, 8])
+        {
+            GameSession s = NewGame.Start(seed);
+            s.Spawning.Quiet = true;
+            Laid laid = SiteLookTests.In(s.Generation.Plan!, "blind-lake");
+            s.Player.StandAt((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
+            for (int k = 0; k < 60; k++) s.Step();
+            (int X, int Y) lay = (0, 0);
+            int many = 0;
+            for (int y = 0; y < laid.Rows.Count; y++)
+                for (int x = 0; x < laid.Rows[y].Length; x++)
+                    if (s.World.GetTile(TileLayer.Object, laid.X + x, laid.Y + y) == Tiles.SunkenChest) (lay, many) = ((laid.X + x, laid.Y + y), many + 1);
+            Check.Equal(1, many, $"Seed {seed}: one chest lies in the lake ({laid.Rows.Sum(r => r.Count(c => c == 'D'))} in its letters).");
+            // From the shore, wherever feet stand and an old rod reaches it.
+            double toX = (lay.X + 1) * TS, toY = (lay.Y + 0.5) * TS;
+            s.Player.Bag.Put(0, new ItemStack(Items.OldRod, 1));
+            s.Input = new PlayerInput { Slot = 0 };
+            (double X, double Y)? bank = null;
+            for (int y = lay.Y - 6; y <= lay.Y + 6 && bank == null; y++)
+                for (int x = lay.X - 6; x <= lay.X + 6 && bank == null; x++)
+                    if (Wayfinding.Open(s.World, x, y) && Math.Sqrt(((x + 0.5) * TS - toX) * ((x + 0.5) * TS - toX) + ((y + 0.5) * TS - toY) * ((y + 0.5) * TS - toY)) < 5 * TS) bank = ((x + 0.5) * TS, (y + 0.4) * TS);
+            Check.That(bank != null, $"Seed {seed}: an old rod reaches it from the shore.");
+            s.Player.StandAt(bank!.Value.X, bank.Value.Y);
+            s.Step();
+            s.Input = new PlayerInput { Slot = 0, AimX = toX, AimY = toY, UsePressed = true, UseHeld = true };
+            s.Step();
+            for (int k = 0; k < 60 * 30 && s.Angling.State != null; k++)
+            {
+                s.Input = new PlayerInput { Slot = 0, AimX = toX, AimY = toY, UseHeld = s.Angling.State.Act == AngleAct.Fights };
+                s.Step();
+            }
+            int chests = 0;
+            for (int y = lay.Y - 14; y <= lay.Y + 14; y++)
+                for (int x = lay.X - 14; x <= lay.X + 14; x++)
+                {
+                    Check.That(s.World.GetTile(TileLayer.Object, x, y) != Tiles.SunkenChest, $"Seed {seed}: it lies there no more.");
+                    if (Tiles.IsHomeChest(s.World.GetTile(TileLayer.Object, x, y)) && Tiles.SealOf(s.World.GetState(TileLayer.Object, x, y)) == FoundChests.Of("lake")) chests++;
+                }
+            Check.Equal(1, chests, $"Seed {seed}: it stands on the shore, and nobody has opened it.");
+            Check.That(!s.World.IsWall((int)(s.Player.Body.X / TS), (int)(s.Player.Body.Y / TS)), "Whoever pulled it in stands where they stood.");
+        }
     }
 
     // The owner, 30 December 2026: places are to be interactive, with something to find out. What one throws in colours the spring, and goes over into whoever sits in it.

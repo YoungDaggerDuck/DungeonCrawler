@@ -6,6 +6,7 @@
 //   Sites.Poppies.cs   flowers that spit fire at whatever has brushed them, and set each other off
 //   Sites.Bees.cs      honey out of a hive, and what comes of taking too much
 //   Sites.Rings.cs     what is of crystal rings when it is struck
+//   Sites.Lake.cs      a chest on the bottom of the blind lake, and how it comes up
 //
 // What is used is used with E or with a click on the thing itself (Wild.cs): a tile that says it is Handy, as far off as it says.
 

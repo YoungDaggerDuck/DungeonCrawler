@@ -49,8 +49,13 @@ public static partial class Tiles
     /// <summary>The middle of it, whose state says how much of its supper it has spat out; and the rest of the floor it lies on. Neither is drawn: the client draws the slime.</summary>
     public const ushort Gulp = LastMine + 23, GulpSide = LastMine + 24;
 
+    // ---- The blind lake (decision 0221) ----
+
+    /// <summary>Weed that is dim until somebody goes by, along its shores; and a chest on its bottom, which nobody sees but by the light over it, and nobody gets at but with a line (Game.Sim's Angling).</summary>
+    public const ushort LightWeed = LastMine + 25, SunkenChest = LastMine + 26;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = GulpSide;
+    public const ushort LastProp = SunkenChest;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -84,5 +89,7 @@ public static partial class Tiles
 
         new() { Id = Gulp, Name = "gulp", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
         new() { Id = GulpSide, Name = "gulp-side", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
+        new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "light-weed" },
+        new() { Id = SunkenChest, Name = "sunken-chest", Title = "Something on the bottom", Layer = TileLayer.Object, Family = "wood", Unseen = true },
     ];
 }

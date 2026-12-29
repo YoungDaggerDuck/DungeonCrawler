@@ -111,6 +111,14 @@ public sealed partial class Angling(GameSession session)
                     Strike(st);
                     break;
                 }
+                // Or on a chest that lies on the bottom.
+                if (s.Sites.SunkenAt(st.X, st.Y) != null)
+                {
+                    (st.Fish, st.Thing, st.Count) = (null, Items.Sunken, 1);
+                    Strike(st);
+                    Note("Something heavy. Pull!");
+                    break;
+                }
                 Comes(st, rod, false);
                 break;
             case AngleAct.Waits:
@@ -264,6 +272,7 @@ public sealed partial class Angling(GameSession session)
         else
         {
             // Some thing: it hangs there, and comes.
+            if (st.Thing == Items.Sunken) weight = 2.4;
             st.Tight = Near(st.Tight, pulls ? 0.5 : 0, 1.5 * dt);
             st.Far += pulls ? -Pulls / weight * dt : 0;
         }

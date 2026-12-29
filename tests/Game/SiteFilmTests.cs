@@ -188,8 +188,18 @@ public static class SiteFilmTests
             film.Scene("07-blind-lake");
             h.For(0.5);
             h.WalkTo(x, y);
-            h.For(9);
-            h.Hold(Items.Torch).PointAt(h.Player.Body.X / TS - 1, h.Player.Body.Y / TS).Button().For(0.1).Button(false).For(3.5);
+            h.For(2.4);
+            // Along the water, through the weed, to where one can reach what lies in it.
+            (int dx, int dy) = v.Of("D")[0];
+            (int X, int Y) bank = v.Of("aq").Where(t => !Body.Blocked(s.World, t.X, t.Y)).OrderBy(t => Math.Abs(Math.Sqrt((t.X - dx - 0.5) * (t.X - dx - 0.5) + (t.Y - dy) * (t.Y - dy)) - 4.0) + (t.Y < dy ? 2 : 0)).First();
+            h.Follow(SiteFolkFilmTests.Way(s, bank.X, bank.Y), secondsATile: 0.42);
+            h.For(1.2);
+            h.Player.Bag.Put(8, new ItemStack(Items.OldRod, 1));
+            h.Hold(Items.OldRod).PointAt(dx + 1, dy + 0.6).For(0.6);
+            h.Click();
+            h.Until(() => s.Angling.State is { Act: AngleAct.Fights } or null, 4);
+            h.Button().Until(() => s.Angling.State is null, 24);
+            h.Button(false).For(2.4);
             h.RestPointer();
         }
         if (v.Rolls("08"))
