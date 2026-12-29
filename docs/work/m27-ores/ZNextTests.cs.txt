@@ -29,7 +29,7 @@ public static class ZNextTests
     static OreLook Of(string tones, string? green = null) => new() { Tones = Row(tones), Green = green == null ? null : Rgba.Hex(green) };
     static readonly Dictionary<string, OreTry> looks = new()
     {
-        ["coal"] = new(Of("#15161f #1f212e #2b2f42 #434a66 #7885ad #f0f6ff"), "seam"),
+        ["coal"] = new(Of("#12131b #1c1e2b #2a2e41 #3d4562 #5f6c96 #b9caf2"), "seam"),
         ["iron-a"] = new(Of("#23141a #3d1f1e #5f2e25 #82422e #ac7150 #ead4c2", "#949dac"), "beds"),
         ["iron-b"] = new(Of("#23262f #3c4250 #5c6577 #828d9f #b4becb #f6faff", "#a8522c"), "rust"),
         ["lode"] = new(Of("#15151f #1f2030 #2c2e46 #444868 #7079a8 #c9d2f6", "#2a2a3a"), "lode"),
@@ -47,7 +47,7 @@ public static class ZNextTests
     {
         int wide = room[0].Length * TS, high = room.Length * TS;
         using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
-        foreach ((string name, ushort rock, ushort floor) in new[] { ("coal", Tiles.RimstoneWall, Tiles.RimstoneGround), ("iron-a", Tiles.SlateWall, Tiles.SlateGround), ("lode", Tiles.SlateWall, Tiles.SlateGround), ("crystals", Tiles.DeeprockWall, Tiles.DeeprockGround) })
+        foreach ((string name, ushort rock, ushort floor) in new[] { ("copper", Tiles.StoneWall, Tiles.StoneGround), ("coal", Tiles.RimstoneWall, Tiles.RimstoneGround), ("iron-a", Tiles.SlateWall, Tiles.SlateGround), ("lode", Tiles.SlateWall, Tiles.SlateGround), ("crystals", Tiles.DeeprockWall, Tiles.DeeprockGround) })
         {
             World world = new TextMap([.. room.Select(r => new string(',', r.Length))]).ToWorld();
             var where = new Dictionary<(int, int), OreTry>();
@@ -56,7 +56,8 @@ public static class ZNextTests
             {
                 world.SetTile(TileLayer.Ground, x, y, floor);
                 world.SetTile(TileLayer.Wall, x, y, room[y][x] is 'R' or 'O' ? rock : Tiles.None);
-                if (room[y][x] == 'O') where[(x, y)] = name is "gems" ? looks[gems[k++]] : name is "crystals" ? (k < 7 ? looks[gems[k++]] with { Hand = "crystal" } : null!) : looks[name];
+                if (room[y][x] == 'O' && name == "copper") world.SetTile(TileLayer.Wall, x, y, Tiles.Named("stone-copper-wall")!.Id);
+                else if (room[y][x] == 'O') where[(x, y)] = name is "gems" ? looks[gems[k++]] : name is "crystals" ? (k < 7 ? looks[gems[k++]] with { Hand = "crystal" } : null!) : looks[name];
             }
             world.SetTile(TileLayer.Object, 5, 4, Tiles.Torch); world.SetTile(TileLayer.Object, 12, 4, Tiles.Torch); world.SetTile(TileLayer.Object, 8, 8, Tiles.Torch);
             TerrainPainter.OreTrial = (x, y, _) => where.GetValueOrDefault((x, y));
