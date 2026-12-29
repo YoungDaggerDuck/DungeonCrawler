@@ -66,3 +66,52 @@ are alike; the hermit's house and the cold forge are small stamps set into such 
 
 **Order of work**: the things as tiles and the plain places (geode, glowcap hollow, lonely tree, weeping wall, nest, poppies, lode, lake, circle, garden, candles) → ten worlds → what one does there → mine, kiln, forge, shell →
 the people (hermit, bees, camp, landing) → sounds, map pins, films, tests, records.
+
+## The owner on the first sheet (29 December, 17:50)
+
+> These are very good! Of course still need a lot of polish! I want some more that are also leaning into - enemy camps - more chests around these with eg accessories and other stuff (think of terraria many accessories and
+> natural chests). More stuff that sort of not only looks like someone has been there but feels alive - can be interacted with. I want you to ultrathink these and come up with unique mechanics, engaging content and ideas - that
+> make for a game you WANT TO explore. Not just to find another random camp but there is randomness and magic to it! Some perhaps also a tad larger etc! And are we adding larger world stuff later? Because let's not forget that!
+
+Told him: larger world stuff is steps 11 to 15 (four lands and the volcano), 17 and 18 (the first great bosses' places) and stage 2 (the islands).
+
+## What makes one want to explore: five dials, rolled for each place
+
+1. **The sign**, what one notices first: light through a crack, smoke, a tapping in the rock, music, tracks, things that fly one way, a torch flame that leans, a scrap of a map. *The same sign never promises the same thing.*
+2. **The place**: some forty kinds. No name on the screen when one comes in: one finds out.
+3. **What is going on** as one arrives: asleep, at dice, a quarrel, a feast, packing up, somebody else was here first, beasts have moved in, somebody shelters here, it is golden (one in fifty).
+4. **The catch**: how its chest opens, or what is asked (take or leave, sneak or fight, wake or let sleep).
+5. **Where it leads**: a key, half a map, a name, somebody who turns up at the tavern afterwards. There is always one more question mark on the map.
+
+A place is plain four times of five, so that one learns it; the fifth time it is not.
+
+## The new places
+
+| | Place | Size | What is new in it |
+|---|---|---|---|
+| 21 | Raven camp | small | thieves (the Unkindness, brought forward from step 25). Fight; or lift the key off the sleeping captain's belt; or open the cage and stand back: the beast in it is angry with them, not with you; or put on one of their masks and sit down at their dice |
+| 22 | Raven hold | large | stakes, lamps, a bell. Cut the bell's rope first, or they all come. Somebody from the tavern sits in the cage. Three chests, the captain's own accessory |
+| 23 | The light thieves | small | little ones who love light. A torch of yours is gone, a light bobs off down the tunnel; at its end a heap of everything that ever shone. Bring them something brighter and take what you like |
+| 24 | The slime that ate a chest | small | one sees it hang in there, with a sword and a boot |
+| 25 | The larder | middling | bundles on threads. Cut one down: a chest, a beast, a pedlar who thanks you, or her |
+| 26 | The five fires | middling | light one, or all five: each brings worse things and a better chest. One's own choice how hard |
+| 27 | The house of yesterday | large | an old lantern: in its light the ruin is as it was, walls, table, people, and doors that are rubble now. Carry it through |
+| 28 | The pool with a room in it | small | the water mirrors a room that is not there, with a chest in it. Step in |
+| 29 | The watchers | middling | stone figures that move only where it is dark. Torches hold them |
+| 30 | The door with nothing behind it | small | two doors somewhere in the world that are one door |
+| 31 | The well that swaps | small | throw something in, something else comes up |
+| 32 | The night market | large | an empty clearing by day; on some evenings lamps, stalls, odd traders, a snail race one can bet on |
+| 33 | The old shell gets up | event | feed it glowcaps; it walks off through the rock and leaves a tunnel behind it. Follow |
+| 34 | Take it and run | long | a golden mole on a stone; the way out comes down behind you |
+| 35 | The drowned room | middling | pull the plug: the water goes down ring by ring, and what lay under it is dry |
+| 36 | Somebody knocks back | in the rock | strike a wall and hear three knocks. Dig toward them |
+
+And chests that lie about by themselves, one kind to a land, each opening in its own way; a chest with legs that runs.
+
+## What answers in each of the first twenty
+
+1 the crystals ring when struck, each a note, and hum before one finds them · 2 whoever bathes there lets the others be, beasts too · 3 its dust makes *you* glow for some minutes · 4 get into the cart and ride ·
+5 give him three things for the kettle and drink what comes of it · 6 sit down, and now and then somebody sits down beside you · 7 there may be a room behind the fall: walk through it · 8 an egg kept by a fire hatches at home ·
+9 it gets up (33) · 10 they spit sparks when brushed: lead a beast through them · 11 mind his mound while he sleeps · 12 light the forge again, and the old smith works one more time, on something of yours ·
+13 one of the lumps is not a lump · 14 something down there has a light too · 15 follow one bee home · 16 whoever sits there marks something on the map · 17 stand in the middle: another gift each day ·
+18 plant a seed there and see what it becomes by morning · 19 pull up his nets: something else in them every morning · 20 light the one that is out, and the miner gets up, nods, and walks into the rock: dig where he went
