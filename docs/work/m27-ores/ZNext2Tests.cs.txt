@@ -1,0 +1,63 @@
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Gen;
+using Game.Rendering;
+using Game.Sim;
+using Game.Worlds;
+namespace Tests.Game;
+public static class ZNext2Tests
+{
+    // All lumps of each land in a cave of its rock, every design once, in the game's own light.
+    [GpuTest]
+    public static void InEveryLand(Renderer2D renderer)
+    {
+        (string Name, string As, ushort Wall, ushort Ground, string Metal)[] lands = [("coal", "rimstone", Tiles.RimstoneWall, Tiles.RimstoneGround, "tin"), ("iron", "stone", Tiles.SlateWall, Tiles.SlateGround, "copper"), ("lodestone", "earth", Tiles.SlateWall, Tiles.SlateGround, "copper")];
+        string[] map =
+        [
+            "##########################", "##########################", "#######..........#########", "####...............#######", "###..................#####", "##....................####", "##.....................###", "##.....................###", "##.....................###", "##....................####",
+            "###...................####", "####.................#####", "######.............#######", "##########################", "##########################",
+        ];
+        string only = Environment.GetEnvironmentVariable("LAND") ?? "";
+        foreach ((string name, string kindOf, ushort wall, ushort ground, string metal) in lands)
+        {
+            if (only.Length > 0 && !only.Split(',').Contains(name)) continue;
+            World world = new TextMap([.. map.Select(r => r.Replace('.', ','))]).ToWorld();
+            for (int y = 0; y < map.Length; y++) for (int x = 0; x < map[y].Length; x++) { world.SetTile(TileLayer.Ground, x, y, ground); if (map[y][x] == '#') world.SetTile(TileLayer.Wall, x, y, wall); }
+            ushort Kind(string size) => Tiles.Named($"{metal}-lump-{kindOf}{size}")!.Id;
+            ushort great = Kind("-great"), tile = Kind("-middling"), small = Kind("-small");
+            var used = new HashSet<(int, int)>();
+            bool Free(int x, int y) => map[y][x] == '.' && !used.Contains((x, y));
+            void Put(ushort kind, int design, int wide, double wx, double wy)
+            {
+                (int X, int Y)? best = null; double least = 1e9;
+                for (int y = 3; y < 12; y++) for (int x = 3; x < 22; x++)
+                {
+                    if (!Enumerable.Range(-1, wide + 2).All(d => Free(x + d, y)) || !Enumerable.Range(0, wide).All(d => Free(x + d, y - 1) && Free(x + d, y + 1))) continue;
+                    for (int e = 0; e < wide; e++) world.SetTile(TileLayer.Object, x + e, y, kind, wide > 1 ? Tiles.PartState(kind, e, 0) : (byte)0);
+                    int got = wide > 1 ? ObjectArt.ShapeAt(world, kind, x, y) / 2 : ObjectArt.PictureAt(kind, x, y, 0);
+                    for (int e = 0; e < wide; e++) world.SetTile(TileLayer.Object, x + e, y, Tiles.None);
+                    double far = Math.Abs(x - wx) + 1.4 * Math.Abs(y - wy);
+                    if (got == design && far < least) (best, least) = ((x, y), far);
+                }
+                if (best is not { } at) { Console.WriteLine($"    no place for {design} of {kind}"); return; }
+                for (int e = 0; e < wide; e++) { world.SetTile(TileLayer.Object, at.X + e, at.Y, kind, wide > 1 ? Tiles.PartState(kind, e, 0) : (byte)0); used.Add((at.X + e, at.Y)); }
+            }
+            (double, double)[] greats = [(5, 5.5), (15.5, 5), (7.5, 10), (16.5, 10)], tiles = [(10, 4), (12.5, 7), (3.5, 8.2), (20, 7.6), (12, 11), (9, 7)], smalls = [(8, 3), (18.5, 8), (5, 7), (14, 9)];
+            for (int i = 0; i < greats.Length; i++) Put(great, i, 2, greats[i].Item1, greats[i].Item2);
+            for (int i = 0; i < tiles.Length; i++) Put(tile, i, 1, tiles[i].Item1, tiles[i].Item2);
+            for (int i = 0; i < smalls.Length; i++) Put(small, i, 1, smalls[i].Item1, smalls[i].Item2);
+            foreach ((int x, int y) in new[] { (12, 5), (7, 7), (17, 7), (11, 9), (20, 5), (4, 10) }) for (int r = 0; r < 3; r++) if (Free(x + r, y)) { world.SetTile(TileLayer.Object, x + r, y, Tiles.Torch); used.Add((x + r, y)); break; }
+            var play = new Play(world, (13, 8));
+            (int X, int Y) stand = (13, 8); double near = 1e9;
+            for (int y = 5; y < 11; y++) for (int x = 9; x < 17; x++) if (Free(x, y) && Free(x, y - 1) && Free(x, y + 1) && Math.Abs(x - 12.5) + 2 * Math.Abs(y - 7.2) < near) (stand, near) = ((x, y), Math.Abs(x - 12.5) + 2 * Math.Abs(y - 7.2));
+            play.Stand(stand.X + 0.5, stand.Y + 0.5);
+            using var film = new Film(renderer, play.Session, false, ["znext2", name]) { Step = 1 };
+            Hands h = film.Hands; h.Session.Spawning.Quiet = true; film.Cut();
+            for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
+            h.PointAtScreen(1270, 710).For(8); film.Scene("01"); h.For(0.05); film.Cut();
+        }
+    }
+}

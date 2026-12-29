@@ -12,7 +12,7 @@ Step 5 of the plan. Nothing of it is in the game yet.
 | rings, seven, each one number | `jewels.py`, picture 85 | the numbers: "I like them"; the look a second round, sent at 11:05 |
 | charm and compass | `jewels.py` (`charm`, `compass`) | not shown since they were drawn anew |
 | coal, iron and lodestone in the wall | the trial below, picture 68 | none yet; he saw them in the morning |
-| coal, iron and lodestone on the floor | `lumpsnext2.py.txt`: as 0200 has it, coal in black blocks, iron grey with rust running down, lodestone in eight faces, slate as leaves on edge | not shown |
+| coal, iron and lodestone on the floor | `lumpsnext2.py.txt` (`orerocks.py` with three rows of tones more, and `Octa`), written over the copper and tin by `lumpstrial.py.txt` for `ZNext2Tests.cs.txt`; picture 90 | of the first tries, slate as leaves on edge and rust as specks: "not even close to as good as our other ores" (11:30). Drawn again in the approved shapes: the same clusters, slate as boulders, each side of a piece of metal one flat tone, iron in blocks as tin is, bare on top and rust down its sides, lodestone in eight faces with one bright edge |
 | bellows beside the furnace, jeweller's bench | `nextsmithy.py`, pictures 69 and 78 | none yet |
 
 Rings by the metal of their band, copper, bronze, iron, steel: ruby melee harm, emerald ranged, amethyst magic, each 10, 15, 20, 25 %; topaz 8, 12, 16, 20 % of what lands counts double; aquamarine a heart every 20, 16, 12, 10 s, in a fight too; sapphire Glow 25, 40, 55, 70 % sooner; moonstone 1, 1, 2, 3 hearts. Asked, not answered: two slots of their own for rings, beside the two for charms.
