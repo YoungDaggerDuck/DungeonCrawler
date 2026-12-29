@@ -14,8 +14,8 @@ from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt", "props"); os.makedirs(SHELF, exist_ok=True)
-FROM = ("nook",)
-BESIDE = {"nook": ("stoves.py",)}                                                    # what else a script draws with
+FROM = ("nook", "campkit", "tents", "palisade")
+BESIDE = {"nook": ("stoves.py",), "campkit": ("newplaces.py", "tavern_yard.py", "stoves.py"), "tents": ("newplaces.py", "stoves.py", "smallplaces.py", "solid.py"), "palisade": ("newplaces.py", "stoves.py", "tents.py", "solid.py")}                                                    # what else a script draws with
 
 
 def lit(s):
@@ -42,5 +42,8 @@ if __name__ == "__main__":
     text = ["// Written by tools/mockups/export_props.py from " + ", ".join(f + ".py" for f in FROM) + ". Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.", "", "namespace Game.Art;", "", "static class PropDrawings", "{"]; n = 0
     for f in FROM:
         for name, things, note in of(f): text += many(name, [lit(s) for s in things], note); n += 1
+    # And what comes from there in the bag: each script's HELD, one after another.
+    held = [(n, f) for m in FROM for n, f in getattr(importlib.import_module(m), "HELD", [])]; from export_trinkets import trimmed
+    text += many("Held", [trimmed(f()) for _, f in held], "In the bag: " + ", ".join(n for n, _ in held) + ".")
     while text[-1] == "": text.pop()
     open(os.path.join(ROOT, "src", "Game.Client", "Art", "PropDrawings.g.cs"), "w", newline="\n").write("\n".join(text + ["}"]) + "\n"); print(n, "kinds of things")

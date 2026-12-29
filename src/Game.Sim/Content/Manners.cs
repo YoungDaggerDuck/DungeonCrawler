@@ -56,4 +56,20 @@ public static class Manners
 
     /// <summary>It would rather not be near you. It keeps well off, spits its skull, and makes off until it has it back.</summary>
     public static readonly MannerKind BoneSlime = new() { From = 3.8, To = 5.4, Rounds = 0.7, Looks = 0.2, Comes = 1, FirstFrom = 0.3, FirstTo = 1.0, Dodges = 0.3, Springs = 0.7, FleesBlind = true, Yields = 1 };
+
+    // ---- the raven thieves (decision 0216)
+
+    /// <summary>They work together. They ring you in, well apart, and look for your back; one darts in, sticks you, has a hand in your pocket, turns tail and is off with what it found.</summary>
+    public static readonly MannerKind RavenThief = new() { From = 2.2, To = 3.6, Rounds = 1.0, MindFrom = 0.6, MindTo = 1.5, Looks = 0.2, Comes = 1.35, Weaves = 0.35, BacksFrom = 2.7, BacksTo = 3.9, Backs = 1.2, TurnsTail = true,
+        FirstFrom = 0.3, FirstTo = 1.3, AtOnce = 1, Apart = 2.2, Dodges = 0.3, Springs = 0.5, Answers = 0.2, Spreads = 1, Feints = 0.2, FromBehind = true };
+
+    /// <summary>It would rather have somebody between you and it. It keeps well off, stands still to shoot, and gives ground as soon as you come.</summary>
+    public static readonly MannerKind RavenBowman = new() { From = 4.4, To = 6.6, Rounds = 0.6, Looks = 0.3, Comes = 1, FirstFrom = 0.4, FirstTo = 1.2, AtOnce = 1, Apart = 2.6, Dodges = 0.2, Springs = 0.6, Yields = 1.1 };
+
+    /// <summary>Slow, and sure. It walks up to you, lifts its club over its head, and wherever it comes down you should not be. Nothing puts it off.</summary>
+    public static readonly MannerKind RavenBrute = new() { From = 1.6, To = 2.2, Rounds = 0.3, Looks = 0.15, Comes = 1.3, FirstFrom = 0.4, FirstTo = 0.9, AtOnce = 1, Yields = 0, Bristles = 1.2, Wild = 0.35 };
+
+    /// <summary>It fences. It circles with its point toward you, comes in with a cut, and often with two more on the heels of it; swing at it, and as likely as not it is not there any more.</summary>
+    public static readonly MannerKind RavenCaptain = new() { From = 2.0, To = 3.2, Rounds = 0.9, MindFrom = 0.5, MindTo = 1.3, Looks = 0.3, Comes = 1.3, Weaves = 0.2, BacksFrom = 1.9, BacksTo = 2.9, FirstFrom = 0.5, FirstTo = 1.1,
+        AtOnce = 1, Again = 2, AgainChance = 0.6, Dodges = 0.45, Springs = 0.5, Answers = 0.5, Wild = 0.35 };
 }

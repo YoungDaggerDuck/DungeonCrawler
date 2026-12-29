@@ -35,7 +35,7 @@ public static partial class ObjectArt
     static Picture HomeChestPicture(ushort kind, int design)
     {
         int look = design / 2, shown = HomeDrawings.LogoUp.Length, lid = look < shown * logos ? look / logos : look - shown * logos + shown, logo = look < shown * logos ? look % logos : 0;
-        Drawing drawn = look >= chestLooks ? HomeDrawings.ChestsSealed[look - chestLooks] : HomeDrawings.Chests[(kind - Tiles.OakChest) * (Tiles.LidOpen + 1) + lid];
+        Drawing drawn = look >= chestLooks ? HomeDrawings.ChestsSealed[FoundChests.LookOf(look - chestLooks)] : HomeDrawings.Chests[(kind - Tiles.OakChest) * (Tiles.LidOpen + 1) + lid];
         if (look >= chestLooks) logo = 0;
         const int beside = 2, below = 2;
         int left = drawn.OriginX + beside, foot = drawn.OriginY, wide = drawn.Width + 2 * beside, high = drawn.Height + below;

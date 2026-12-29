@@ -81,6 +81,8 @@ public static partial class Recipes
         .. HomeChests.All.Where(c => !c.Found).Skip(1).Select((c, k) => new RecipeKind { Id = 47 + OfTheMetals(0).Length + k, Name = c.Name + "-chest", Makes = c.Name + "-chest", Needs = c.Bars is { } bars ? [c.Of, bars] : [c.Of], Station = c.Station }),
         // And its beds (decision 0209; Beds.cs).
         .. Beds.All.Select((b, k) => new RecipeKind { Id = 46 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + k, Name = b.Name, Makes = b.Name, Needs = b.Needs, Station = b.Station }),
+        // A palisade as the raven thieves build it (decision 0216).
+        new() { Id = 46 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "palisades", Makes = "palisade", Count = 2, Needs = [("wood", 3)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

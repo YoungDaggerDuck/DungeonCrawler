@@ -128,13 +128,15 @@ public sealed class Digging
         }
 
         // What the sea has left goes to pieces whole, and throws out what is in it (decision 0169).
+        if (Tiles.IsOfACamp(kind.Id)) s.Camps.Touched(x, y);
         if (kind.Hoard.Length > 0 && !kind.Stores)
         {
             if (Finds.Of(kind.Id) is { } find) s.Shore.Breaks(find, x, y);
             else
             {
                 // A round stone (decision 0182): what is in it is out.
-                s.World.SetTile(layer, x, y, Tiles.None);
+                if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id]) TakeAll(kind, x, y);
+                else s.World.SetTile(layer, x, y, Tiles.None);
                 s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
                 s.Shore.Spills(kind.Hoard, cx, cy);
             }

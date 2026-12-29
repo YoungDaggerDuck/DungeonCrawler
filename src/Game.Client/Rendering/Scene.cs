@@ -104,6 +104,11 @@ public sealed partial class Scene(ArtLibrary art)
                 AddBack(mob, session, between);
                 continue;
             }
+            if (Creatures.IsRook(mob.Kind.Id))
+            {
+                AddRook(mob, session, between);
+                continue;
+            }
             // A dying creature flickers out.
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
             // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
@@ -170,6 +175,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddSites(session, between);
         AddRiding(session, between);
         AddHermit(session, between);
+        AddCamps(session, between);
         AddTosses(session, between);
         AddPacks(session, between);
 

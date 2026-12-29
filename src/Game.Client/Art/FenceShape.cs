@@ -20,7 +20,7 @@ public readonly record struct FenceShape
     /// <summary>True for a tile of a straight run that has no post.</summary>
     public bool Bare { get; init; }
 
-    /// <summary>True on an odd tile across the screen: the boards and the weave run on over two tiles.</summary>
+    /// <summary>True on an odd tile across the screen: the boards and the weave run on over two tiles. Of a palisade, on every second tile whichever way it runs.</summary>
     public bool Odd { get; init; }
 
     /// <summary>How many tiles off the next post west and east is: one or two. Asked only of a kind with crosses.</summary>
@@ -59,7 +59,7 @@ public readonly record struct FenceShape
         bool across = east && west && !north && !south && Is(world, kind, x - 1, y) && Is(world, kind, x + 1, y);
         bool down = north && south && !east && !west && Is(world, kind, x, y - 1) && Is(world, kind, x, y + 1);
         bool bare = kind == Tiles.Fence ? (across && (x & 1) != 0) || (down && Num.FloorMod(y, 3) != 0) : across || down;
-        return new() { North = north, East = east, South = south, West = west, Bare = bare, Odd = (east || west) && (x & 1) != 0, WestSpan = 1, EastSpan = 1 };
+        return new() { North = north, East = east, South = south, West = west, Bare = bare, Odd = kind == Tiles.Palisade ? ((x + y) & 1) != 0 : (east || west) && (x & 1) != 0, WestSpan = 1, EastSpan = 1 };
     }
 
     static bool Is(World world, ushort kind, int x, int y) => world.GetTile(TileLayer.Object, x, y) == kind && !world.IsWall(x, y);

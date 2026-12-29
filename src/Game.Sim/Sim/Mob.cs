@@ -136,6 +136,17 @@ public sealed class Mob : Being
     /// </summary>
     public bool Roaming { get; internal set; }
 
+    /// <summary>
+    /// For one of the raven thieves (decision 0216): the number of its camp, 0 for any other creature; which of its places is its own (CampPlan's posts); whether it sleeps; and how many of the player's coins it has on it.
+    /// </summary>
+    public int Camp { get; internal set; }
+    public int Post { get; internal set; }
+    public bool Asleep { get; internal set; }
+    public int Purse { get; internal set; }
+
+    /// <summary>Turns it to look one way.</summary>
+    internal void LooksTo(SpotWay way) => Heading = way switch { SpotWay.East => Heading.East, SpotWay.North => Heading.North, SpotWay.West => Heading.West, _ => Heading.South };
+
     /// <summary>Ticks running a roaming creature has been far from the player; at Spawning.LetGoAfter it is let go.</summary>
     public int FarFor { get; internal set; }
 

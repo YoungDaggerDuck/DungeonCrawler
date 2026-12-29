@@ -80,6 +80,9 @@ public sealed record SavedWorld
     /// <summary>What the player's trinkets have under way (decision 0211).</summary>
     public TrinketsKept Trinkets { get; init; } = TrinketsKept.None;
 
+    /// <summary>The raven camps (decision 0216).</summary>
+    public CampsKept Camps { get; init; } = CampsKept.None;
+
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
     public HermitState? Hermit { get; init; }
 

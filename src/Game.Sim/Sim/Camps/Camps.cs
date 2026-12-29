@@ -1,0 +1,291 @@
+// The raven thieves (milestone 29, decision 0216; the owner, 29 December 2026: "to keep the work alive and not turn stale over time! This also makes sure they are not one offs eg if they drop items the player wants to farm!"). There are clearings in the world with an old fireplace in them, more than there are camps. In some of them
+// thieves live. A camp grows by the day (CampPlan.cs). Whoever is beaten there is gone; if the last of them is, the fire goes out, and after two days one comes back to look, and after three all are there again, with something new in the chest. But with every tent of it down the camp is no more, and a day later another settles in
+// a clearing far from the player.
+//
+//   Camps.Lays.cs      what stands in a camp, set up as it grows, while nobody is near
+//   Camps.Folk.cs      its people while nobody disturbs them: by the fire, on watch, asleep; how they wake, call each other and ring
+//   Camps.Cage.cs      whoever is in the cage, and what comes of letting them out
+//
+// Its people are creatures (Mob.Camp says of which camp, Mob.Post which place is theirs) while the player is near, and only a bit each while not: they are let go as the player leaves, and stand at their places again as they come back.
+
+using Engine;
+using Game.Content;
+using Game.Gen;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed partial class Camps(GameSession session)
+{
+    const int TS = World.TS;
+
+    /// <summary>How long the fire burns on once the last of them has fallen, in seconds; and how far from the player a new camp settles at the least, in tiles.</summary>
+    public const double FireLasts = 14;
+    public const int FarOff = 70;
+
+    readonly GameSession s = session;
+    readonly List<Camp> all = [];
+
+    // The hours at which another camp settles somewhere.
+    readonly List<double> settles = [];
+    bool begun;
+    (int Cx, int Cy)? looked;
+
+    /// <summary>What there is to be seen and heard: what, where in art pixels, and a number that goes with it.</summary>
+    public event Action<CampMoment, double, double, int>? Told;
+
+    /// <summary>The clearings that are known, lived in or not.</summary>
+    public IReadOnlyList<Camp> All => all;
+
+    /// <summary>Whether somebody of the tavern sits in one of their cages, and so is nowhere else.</summary>
+    public bool Holds(Folk who) => who == Captive && all.Exists(c => c.Captive == 1);
+
+    public Camp? Of(int number) => number > 0 && number <= all.Count ? all[number - 1] : null;
+
+    /// <summary>The camp whose clearing has its corner on a tile; nothing if that is no clearing one knows.</summary>
+    public Camp? At(int x, int y) => all.Find(c => c.X == x && c.Y == y);
+
+    double Now => s.Tavern.Hours;
+
+    /// <summary>One tick, before the creatures move.</summary>
+    public void Step(double dt)
+    {
+        if (s.Generation.Plan is not { } plan) return;
+        if (!begun) Begins(plan);
+        (int, int) chunk = Keeping.ChunkOf(s.Player.Body.X, s.Player.Body.Y);
+        if (looked != chunk)
+        {
+            looked = chunk;
+            Finds(plan);
+        }
+        if (s.TickNo % 60 == 0) Settle();
+        for (int k = 0; k < all.Count; k++)
+        {
+            Camp c = all[k];
+            if (!c.Here)
+            {
+                if (Rings.Within(s.Player.Body, c.X, c.Y, c.Layout.Wide, c.Layout.High, Rings.Ready) && Made(c)) Arrives(c);
+                continue;
+            }
+            if (!Rings.Within(s.Player.Body, c.X, c.Y, c.Layout.Wide, c.Layout.High, Rings.Leaves)) Leaves(c);
+            else StepHere(c, dt);
+        }
+        StepFreed(dt);
+    }
+
+    // The clearings on home's land, as a world begins: in some of them a camp has been for a while, the oldest farthest from home.
+    void Begins(Plan plan)
+    {
+        begun = true;
+        foreach (Laid laid in plan.Landmarks.Everywhere()) Knows(plan, laid, true);
+        if (all.Count == 0) return;
+        var some = all.OrderBy(c => Hash.Bits(c.X, c.Y, 0xCA3B)).Take(CampPlan.NearHome).OrderBy(c => Math.Abs((long)c.X) + Math.Abs((long)c.Y)).ToList();
+        ReadOnlySpan<double> ages = [0.2, 1.4, 3.2, 6.5];
+        for (int k = 0; k < some.Count; k++) some[k].Since = Calendar.Begins - 24 * ages[Math.Min(k, ages.Length - 1)];
+    }
+
+    Camp? Knows(Plan plan, Laid laid, bool nearHome)
+    {
+        int shape = CampPlan.Of(plan.Structures.All[laid.Kind].Kind.Name);
+        if (shape < 0 || At(laid.X, laid.Y) != null) return null;
+        var camp = new Camp { Number = all.Count + 1, X = laid.X, Y = laid.Y, Shape = shape, NearHome = nearHome, Seen = Now };
+        all.Add(camp);
+        return camp;
+    }
+
+    // Clearings farther out, as somebody comes near one: in two of three somebody lives.
+    void Finds(Plan plan)
+    {
+        int x = Num.FloorToInt(s.Player.Body.X / TS), y = Num.FloorToInt(s.Player.Body.Y / TS);
+        foreach (Laid laid in plan.PlacedIn(x - Rings.Ready, y - Rings.Ready, x + Rings.Ready, y + Rings.Ready))
+            if (Knows(plan, laid, false) is { } camp && Hash.Hash2(camp.X, camp.Y, 0xCA3C) < 0.67) camp.Since = Now - 24 * (0.3 + 9 * Hash.Hash2(camp.X, camp.Y, 0xCA3D));
+    }
+
+    bool Made(Camp c) => s.World.ChunkAt(c.X, c.Y) != null && s.World.ChunkAt(c.X + c.Layout.Wide - 1, c.Y + c.Layout.High - 1) != null && s.World.ChunkAt(c.X + c.Layout.Wide - 1, c.Y) != null && s.World.ChunkAt(c.X, c.Y + c.Layout.High - 1) != null;
+
+    // The player comes near: what has become of the camp since somebody was here last is so now, before anything of it can be seen.
+    void Arrives(Camp c)
+    {
+        (c.Here, c.Alarm, c.Rings, c.Lured, c.Angry, c.Dims) = (true, 0, 0, 0, false, 0);
+        double away = Now - c.Seen;
+        c.Seen = Now;
+        if (c.Since is not { } since)
+        {
+            Burns(c, false);
+            return;
+        }
+        double days = (Now - since) / 24;
+        int stage = days < CampPlan.Second ? 1 : days < CampPlan.Third ? 2 : CampPlan.Stages, everybody = Everybody(c, stage);
+        bool back = false;
+        if (c.Beaten is { } beaten)
+        {
+            double still = (Now - beaten) / 24;
+            if (still < CampPlan.Still)
+            {
+                c.Alive = 0;
+                Burns(c, false);
+                return;
+            }
+            if (still < CampPlan.Still + CampPlan.Back)
+            {
+                // One of them has come back to look, and has lit the fire.
+                c.Alive = 1;
+                Burns(c, true);
+                Stand(c);
+                return;
+            }
+            (c.Beaten, back) = (null, true);
+        }
+        bool grows = stage > c.Stage;
+        // (Whoever was missing is made up for once they have been left alone for a day.)
+        if (grows || back || away >= 24) c.Alive = everybody;
+        if (grows || back || away >= 24) Furnish(c, stage, back);
+        Burns(c, true);
+        if (!Standing(c))
+        {
+            // Nothing of it could be set up, because somebody has built there: they go elsewhere.
+            Ends(c);
+            return;
+        }
+        Stand(c);
+    }
+
+    static int Everybody(Camp c, int stage)
+    {
+        int bits = 0;
+        for (int k = 0; k < c.Layout.Posts.Length; k++)
+            if (c.Layout.Posts[k].Stage <= stage) bits |= 1 << k;
+        return bits;
+    }
+
+    // And leaves: its people are let go, and are only counted from here on.
+    void Leaves(Camp c)
+    {
+        // (Who of them is alive it knows already, to a few ticks: with a jump they may be gone before this.)
+        c.Here = false;
+        c.Seen = Now;
+        for (int k = s.Mobs.All.Count - 1; k >= 0; k--)
+            if (s.Mobs.All[k].Camp == c.Number) s.Mobs.LetGo(s.Mobs.All[k]);
+        if (freed?.Camp == c.Number) freed = null;
+    }
+
+    void StepHere(Camp c, double dt)
+    {
+        if (c.Rings > 0)
+        {
+            c.Rings = c.Rings - dt < dt / 2 ? 0 : c.Rings - dt;
+            if (c.Rings == 0 || s.TickNo % 9 == 0) Swings(c);
+        }
+        c.Lured = Math.Max(0, c.Lured - dt);
+        if (c.Dims > 0)
+        {
+            c.Dims = c.Dims - dt < dt / 2 ? 0 : c.Dims - dt;
+            if (c.Dims == 0 && c.Beaten != null) Burns(c, false, told: true);
+        }
+        if (!c.Lived) return;
+        bool after = false;
+        IReadOnlyList<Mob> mobs = s.Mobs.All;
+        for (int k = 0; k < mobs.Count; k++)
+            if (mobs[k].Camp == c.Number && mobs[k].Alive && mobs[k].State is not (MobState.Idle or MobState.Dying)) after = true;
+        c.Alarm = after ? c.Alarm + dt : 0;
+        if (s.TickNo % 6 != 0) return;
+        if (c.Alive != 0)
+        {
+            c.Alive = Living(c);
+            if (c.Alive == 0)
+            {
+                (c.Beaten, c.Dims) = (Now, FireLasts);
+                Tell(CampMoment.Beaten, c);
+                if (Standing(c)) s.Note(new Note(NoteKind.Told, "Quiet now. While a tent stands, they will be back"));
+            }
+        }
+        if (s.TickNo % 30 == 0 && c.Stage > 0 && !Standing(c))
+        {
+            Ends(c);
+            Tell(CampMoment.TornDown, c);
+            s.Note(new Note(NoteKind.Told, "That camp is gone. They will settle somewhere else"));
+        }
+    }
+
+    // The bell goes to and fro while it is rung, and hangs still again: which of its three pictures it is, is its tile's state.
+    void Swings(Camp c)
+    {
+        int x = c.X + c.Layout.Bell.X, y = c.Y + c.Layout.Bell.Y;
+        if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.CampBell) s.World.SetTile(TileLayer.Object, x, y, Tiles.CampBell, (byte)(c.Rings > 0 ? 1 + s.TickNo / 9 % 2 : 0));
+    }
+
+    int Living(Camp c)
+    {
+        int bits = 0;
+        IReadOnlyList<Mob> mobs = s.Mobs.All;
+        for (int k = 0; k < mobs.Count; k++)
+            if (mobs[k].Camp == c.Number && mobs[k].Alive) bits |= 1 << mobs[k].Post;
+        return bits;
+    }
+
+    // A camp that is no more: whoever is left of it goes their own way.
+    void Ends(Camp c)
+    {
+        (c.Since, c.Beaten, c.Left, c.Stage, c.Alive, c.Captive) = (null, null, Now, 0, 0, 0);
+        if (c.NearHome) settles.Add(Now + 24 * CampPlan.Settles);
+        for (int k = 0; k < s.Mobs.All.Count; k++)
+            if (s.Mobs.All[k].Camp == c.Number) (s.Mobs.All[k].Camp, s.Mobs.All[k].Roaming) = (0, true);
+    }
+
+    // Another camp settles: in the empty clearing on home's land that is farthest from the player.
+    void Settle()
+    {
+        for (int k = settles.Count - 1; k >= 0; k--)
+        {
+            if (settles[k] > Now) continue;
+            Camp? best = null;
+            double most = FarOff;
+            foreach (Camp c in all)
+            {
+                if (!c.NearHome || c.Lived || c.Here) continue;
+                double far = Math.Max(Math.Abs(s.Player.Body.X / TS - c.X), Math.Abs(s.Player.Body.Y / TS - c.Y));
+                // (Where they have just been driven out they go back to last.)
+                if (far > FarOff && !(c.Left is { } left && Now - left < 24 * CampPlan.Shuns)) far += 1e6;
+                if (far > most) (most, best) = (far, c);
+            }
+            if (best == null) continue;
+            settles.RemoveAt(k);
+            (best.Since, best.Stage, best.Alive) = (Now, 0, 0);
+        }
+    }
+
+    void Tell(CampMoment moment, Camp c, int number = 0) => Told?.Invoke(moment, (c.X + c.Layout.Wide / 2.0) * TS, (c.Y + c.Layout.High / 2.0) * TS, number);
+
+    void Tell(CampMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
+
+    /// <summary>What is saved of it: every clearing known, when others settle, and whoever has just been let out.</summary>
+    public CampsKept Keep() => new(begun, [.. all], [.. settles], freed, seized);
+
+    internal void Resume(CampsKept kept)
+    {
+        begun = kept.Begun;
+        all.Clear();
+        all.AddRange(kept.All);
+        settles.Clear();
+        settles.AddRange(kept.Settles);
+        (freed, seized) = (kept.Freed, kept.Seized);
+    }
+
+    internal ulong Mixed(ulong h)
+    {
+        foreach (Camp c in all)
+        {
+            h = Hashing.Mix(h, ((ulong)(uint)c.X << 32) | (uint)c.Y);
+            foreach (double v in (ReadOnlySpan<double>)[c.Since ?? -1e9, c.Beaten ?? -1e9, c.Left ?? -1e9, c.Seen, c.Alarm, c.Rings, c.Lured, c.Dims]) h = Hashing.Mix(h, v);
+            h = Hashing.Mix(h, (ulong)(uint)c.Alive << 16 | (uint)(c.Stage | c.Captive << 4 | (c.Here ? 64 : 0) | (c.Angry ? 128 : 0) | (c.NearHome ? 256 : 0)));
+        }
+        foreach (double at in settles) h = Hashing.Mix(h, at);
+        if (freed is { } f)
+        {
+            h = f.Self.Mixed(h);
+            foreach (double v in (ReadOnlySpan<double>)[f.For, f.DX, f.DY]) h = Hashing.Mix(h, v);
+            h = Hashing.Mix(h, (uint)(f.Camp | f.What << 12 | f.Met << 16 | (f.Leaves ? 1 << 24 : 0)));
+        }
+        return seized > 0 ? Hashing.Mix(h, (ulong)seized) : h;
+    }
+}

@@ -147,6 +147,12 @@ public static partial class CreatureArt
         CreatureKind creature = Creatures.Of(kind);
         string figure = FigureOf(kind);
         if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
+        // The raven thieves are people (decision 0216): this is one standing, as WildFolkPictures has them.
+        if (Creatures.IsRook(kind))
+        {
+            FolkPictures.Look look = new WildFolkPictures(WildFolk.Thief + (kind - Creatures.RavenThief)).Of(facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East }, WildPose.Stand);
+            return new Picture(look.Colour, look.OriginX, look.OriginY) { ShadowWidth = 16 };
+        }
         // A slime has poses, not frames, and is painted by SlimeArt (decision 0114); this is one standing.
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         // So has a back (decision 0170).

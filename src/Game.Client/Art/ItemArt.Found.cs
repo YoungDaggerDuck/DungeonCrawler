@@ -8,5 +8,5 @@ namespace Game.Art;
 public static partial class ItemArt
 {
     static PixelCanvas? OfTheLands(ushort item) =>
-        item >= Items.FirstTrinket && item <= Items.RavenKey ? TrinketDrawings.Held[item - Items.FirstTrinket].Colour() : item >= Items.Honey && item < Items.Honey + SiteDrawings.Held.Length ? SiteDrawings.Held[item - Items.Honey].Colour() : null;
+        item >= Items.FirstTrinket && item <= Items.RavenKey ? TrinketDrawings.Held[item - Items.FirstTrinket].Colour() : item >= Items.Honey && item < Items.Honey + SiteDrawings.Held.Length ? SiteDrawings.Held[item - Items.Honey].Colour() : item >= Items.RavenFeather && item < Items.RavenFeather + PropDrawings.Held.Length ? PropDrawings.Held[item - Items.RavenFeather].Colour() : null;
 }

@@ -72,11 +72,12 @@ public sealed class Keeping
         far.Clear();
     }
 
-    // A chunk leaves the world, and what stands in it goes with it; a roaming creature is let go instead (decision 0063),
+    // A chunk leaves the world, and what stands in it goes with it; a roaming creature is let go instead (decision 0063), and so is a raven thief, whose camp knows of them (decision 0216),
     // so that what is kept is what was made there and what the player left.
     void Away(Chunk chunk)
     {
         List<Mob> mobs = s.Mobs.TakeIn(chunk.Cx, chunk.Cy);
+        mobs.RemoveAll(static mob => mob.Camp > 0);
         int roaming = mobs.RemoveAll(static mob => mob.Roaming);
         if (roaming > 0) s.Spawning.LetGoWithChunk(roaming);
         List<Drop> drops = s.Drops.TakeIn(chunk.Cx, chunk.Cy);

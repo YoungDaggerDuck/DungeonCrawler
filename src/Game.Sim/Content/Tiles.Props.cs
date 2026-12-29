@@ -18,8 +18,37 @@ public static partial class Tiles
     /// <summary>The kettle one puts three things in: its state says what it looks like (Brews).</summary>
     public const ushort Kettle = LastMine + 8;
 
+    // ---- A raven camp's (CampPlan.cs, decision 0216) ----
+
+    /// <summary>A thieves' tent, two tiles by two: its state says which of all tents it is (Tents.cs). With all of them gone, so is the camp.</summary>
+    public const ushort RavenTent = LastMine + 9;
+
+    /// <summary>Their fire in its ring of stones, two tiles broad: burning, and gone out.</summary>
+    public const ushort CampFire = LastMine + 10, CampFireOut = LastMine + 11;
+
+    /// <summary>A log to sit on, somebody's good chair, a sack, and their cloth on a pole.</summary>
+    public const ushort CampBench = LastMine + 12, CampChair = LastMine + 13, CampSack = LastMine + 14, RavenBanner = LastMine + 16;
+
+    /// <summary>A palisade: logs with their points up, that joins its neighbours and the rock as every fence does (TileKind.Joins), and that no shot flies over. It can be taken home.</summary>
+    public const ushort Palisade = LastMine + 15;
+
+    /// <summary>The bell that wakes all of them.</summary>
+    public const ushort CampBell = LastMine + 17;
+
+    /// <summary>What they have carried together, and a crate with a game on it: both are struck open.</summary>
+    public const ushort CampLoot = LastMine + 18, CampDice = LastMine + 19;
+
+    /// <summary>A cage, three tiles by two: shut (0) or open (1), and who is in it is the camp's to say (Game.Sim's Camps).</summary>
+    public const ushort CampCage = LastMine + 20;
+
+    /// <summary>The gate in their palisade: over three tiles, drawn from the middle one, and one walks through under it. Its lamps burn while they are about, and are out when the camp is beaten.</summary>
+    public const ushort CampGate = LastMine + 21, CampGateOut = LastMine + 22;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = Kettle;
+    public const ushort LastProp = CampGateOut;
+
+    /// <summary>True for what belongs to the raven thieves.</summary>
+    public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
 
     static TileKind[] PropKinds() =>
     [
@@ -28,8 +57,23 @@ public static partial class Tiles
         new() { Id = HermitDesk, Name = "hermit-desk", Title = "Desk", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Light = new LightKind(3.8, new Rgba(255, 206, 132), Flicker: 0.05) },
         new() { Id = HermitCandles, Name = "hermit-candles", Title = "Candles", Layer = TileLayer.Object, Family = "metal", Blocks = true, Light = new LightKind(6.4, new Rgba(255, 206, 132), Flicker: 0.05) },
         new() { Id = HermitSack, Name = "hermit-sack", Title = "Sack", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true },
-        new() { Id = HermitBed, Name = "hermit-bed", Title = "His bed", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Deep = 3 },
+        new() { Id = HermitBed, Name = "hermit-bed", Title = "His bed", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Deep = 2 },
         new() { Id = HermitRug, Name = "hermit-rug", Title = "Rug", Layer = TileLayer.Object, Family = "leaf", Flat = true },
         new() { Id = Kettle, Name = "kettle", Title = "Kettle", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Light = new LightKind(4.6, new Rgba(255, 150, 78), Flicker: 0.1), Fire = true, Handy = 30 },
+
+        new() { Id = RavenTent, Name = "raven-tent", Title = "Thieves' tent", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Wide = 2, Deep = 2, Health = 70, Drops = "raven-feather", DropsUpTo = 3 },
+        new() { Id = CampFire, Name = "camp-fire", Title = "Thieves' fire", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Wide = 2, Health = 80, Threshold = 10, Drops = "stone", DropCount = 3, DropsUpTo = 5, Light = new LightKind(10, new Rgba(255, 158, 76), Flicker: 0.08), Fire = true },
+        new() { Id = CampFireOut, Name = "camp-fire-out", Title = "Cold fireplace", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Wide = 2, Health = 80, Threshold = 10, Drops = "stone", DropCount = 3, DropsUpTo = 5 },
+        new() { Id = CampBench, Name = "camp-bench", Title = "Log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 40, Drops = "wood", DropCount = 2, DropsUpTo = 3 },
+        new() { Id = CampChair, Name = "camp-chair", Title = "Somebody's chair", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 30, Drops = "wood" },
+        new() { Id = CampSack, Name = "camp-sack", Title = "Sack", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 20, Hoard = "camp-sack" },
+        new() { Id = Palisade, Name = "palisade", Title = "Palisade", Layer = TileLayer.Object, Family = "wood", Blocks = true, Joins = true, Health = 60, Drops = "palisade" },
+        new() { Id = RavenBanner, Name = "raven-banner", Title = "Thieves' banner", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 30, Drops = "raven-feather" },
+        new() { Id = CampBell, Name = "camp-bell", Title = "Alarm bell", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Health = 60, Drops = "wood", Handy = 28 },
+        new() { Id = CampLoot, Name = "camp-loot", Title = "Loot", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Wide = 2, Health = 24, Hoard = "camp-loot" },
+        new() { Id = CampDice, Name = "camp-dice", Title = "Crate with dice on it", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 24, Hoard = "camp-dice" },
+        new() { Id = CampCage, Name = "camp-cage", Title = "Cage", Layer = TileLayer.Object, Family = "metal", Blocks = true, Wide = 3, Deep = 2, Handy = 34 },
+        new() { Id = CampGate, Name = "camp-gate", Title = "Thieves' gate", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "wood", DropCount = 4, DropsUpTo = 6, Light = new LightKind(6.5, new Rgba(255, 176, 92), Flicker: 0.06) },
+        new() { Id = CampGateOut, Name = "camp-gate-out", Title = "Thieves' gate", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
     ];
 }

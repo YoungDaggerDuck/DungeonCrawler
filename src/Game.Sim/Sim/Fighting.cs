@@ -154,6 +154,7 @@ public sealed class Fighting(GameSession s)
 
         double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
+        if (target is Mob { Camp: > 0 } thief) s.Camps.Angers(thief.Camp);
         // One hit in so many counts double for whoever wears a topaz (decision 0205). Chance is asked only then.
         bool twice = hit.By is Player { Bag: var rings } && rings.FromRings(RingGift.Twice) is > 0 and var share && s.Random.Between(0.0, 1.0) < share;
         // And one in every five does for whoever wears an echo stone.

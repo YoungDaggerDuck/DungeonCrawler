@@ -46,6 +46,7 @@ public static class Charge
                 return MobState.Attack;
             }
             (mob.Strike.Landed, mob.Met) = (true, met);
+            if (met && kind.Snatches > 0) s.Camps.Snatches(mob);
             Ploys.Decides(mob, kind, s);
             (mob.Body.VX, mob.Body.VY) = (0, 0);
             // Whatever is left of the run is over with it.

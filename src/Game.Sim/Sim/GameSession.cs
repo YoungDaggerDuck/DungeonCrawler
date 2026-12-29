@@ -114,6 +114,9 @@ public sealed class GameSession
     /// <summary>The hermit, his kettle and his secrets (decision 0215).</summary>
     public Hermit Hermit { get; }
 
+    /// <summary>The raven thieves and their camps (decision 0216).</summary>
+    public Camps Camps { get; }
+
     /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
     public Wayfinding Wayfinding { get; }
 
@@ -208,6 +211,7 @@ public sealed class GameSession
         Riding = new Riding(this);
         Wayfinding = new Wayfinding(this);
         Hermit = new Hermit(this);
+        Camps = new Camps(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -238,6 +242,7 @@ public sealed class GameSession
         Chart.Step();        // what the player sees from where they stand goes on to their map
         Doors.Step(input);   // what the player walks up to opens before they reach it
         Player.Step(input, dt);
+        Camps.Step(dt);      // who is at home in the clearings, before any of them does anything
         Mobs.Step(dt);
         Company.Step(dt);    // whoever walks with the player, if anybody does
         Waking.Step(dt);     // the stone in the temple, if it is awake
@@ -321,6 +326,7 @@ public sealed class GameSession
         h = Trinkets.Mixed(h);
         h = Sites.Mixed(h);
         h = Hermit.Mixed(h);
+        h = Camps.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

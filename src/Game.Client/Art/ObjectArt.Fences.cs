@@ -36,6 +36,8 @@ public static partial class ObjectArt
     /// <summary>A fence in one of its shapes.</summary>
     public static Picture FencePicture(ushort kind, int shape)
     {
+        // A palisade is drawn whole for each of the sides it can join, and once more for tiles at odd places.
+        if (kind == Tiles.Palisade) return PropPicture(kind, (shape & 15) + (FenceShape.Of(shape).Odd ? 16 : 0), 0);
         FenceParts parts = PartsOf(kind);
         var picture = new PixelCanvas(Look.TS, FenceOver + Look.TS);
         FenceShape s = FenceShape.Of(shape);

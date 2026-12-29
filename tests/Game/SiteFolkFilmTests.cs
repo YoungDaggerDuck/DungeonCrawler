@@ -46,6 +46,79 @@ public static class SiteFolkFilmTests
             h.WalkTo(st.X + 9.5, st.Y + 4.6);
             h.For(1.6);
         }
+        if (v.Rolls("12"))
+        {
+            // A strong camp of the raven thieves, by day: the guard before the gate, the bell, all of them; the cage; and what the captain's key opens.
+            h.Say("/time 14").For(0.2);
+            Camp c = s.Camps.All.First(k => k.Shape == 0);
+            (c.Since, c.Stage) = (s.Tavern.Hours - 24 * 7, 0);
+            Dressed(h, "bronze");
+            film.Cut();
+            h.Say($"/go {c.X + 9} {c.Y + 14}").For(1.6);
+            v.Stand(c.X + 9.6, c.Y + 21.5);
+            h.For(9);
+            film.Scene("12-raven-camp");
+            h.For(1.2);
+            h.WalkTo(c.X + 9.0, c.Y + 16.4, 6);
+            Fights(h, () => s.Mobs.All.Any(m => m.Camp == c.Number && m.Alive), 55);
+            h.For(1.2);
+            double cage = c.X + c.Layout.Cage.X + 1.5;
+            h.Follow(Way(s, (int)cage, c.Y + c.Layout.Cage.Y + 1), secondsATile: 1.2);
+            h.Tap(Keys.E).For(5.5);
+            (int chestX, int chestY) = CampPlan.ChestOf(c.Layout);
+            h.Follow(Way(s, c.X + chestX, c.Y + chestY + 1), secondsATile: 1.2);
+            h.PointAtTile(c.X + chestX, c.Y + chestY).For(0.2);
+            h.Tap(Keys.E).For(3.2);
+            h.RestPointer();
+        }
         film.Cut();
+    }
+
+    // Puts on all the armour of a metal, and its sword into the hand.
+    static void Dressed(Hands h, string metal)
+    {
+        foreach (string piece in new[] { "helmet", "breastplate", "leggings" })
+            if (Items.Named($"{metal}-{piece}") is { } worn) h.Player.Bag.Put(Bag.FirstGear + Array.IndexOf(Bag.GearWear, worn.Wear), new ItemStack(worn.Id, 1));
+        ushort sword = Items.Named($"{metal}-sword")!.Id;
+        h.Player.Bag.Add(sword, 1);
+        h.Hold(sword).For(0.3);
+        h.Player.Health = h.Player.MaxHealth;
+    }
+
+    // Fights with the stick and the button, by what can be seen, for as long as there is anybody to fight.
+    static void Fights(Hands h, Func<bool> any, double atMost)
+    {
+        var who = new BeastFighter(0.22);
+        GameSession s = h.Session;
+        for (double t = 0; t < atMost && any(); t += 1 / 60.0)
+        {
+            (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
+            if (x == 0 && y == 0 && !strikes && s.Mobs.All.Where(m => m.Camp > 0 && m.Alive).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
+            {
+                double half = s.Player.Body.HalfH;
+                if (s.Wayfinding.Next((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor((s.Player.Body.Y + half) / TS), (int)Math.Floor(next.Body.X / TS), (int)Math.Floor((next.Body.Y + next.Body.HalfH) / TS), out (int X, int Y) to))
+                    (x, y) = ((to.X + 0.5) * TS - s.Player.Body.X, (to.Y + 0.5) * TS - s.Player.Body.Y);
+                double n = Math.Max(1, Math.Sqrt(x * x + y * y));
+                (x, y, ax, ay) = (x / n, y / n, next.Body.X, next.Body.Y);
+            }
+            h.LeftStick(x, y);
+            h.PointAt(ax / TS, ay / TS);
+            h.Button(strikes);
+            h.Frame();
+        }
+        h.LeftStick(0, 0).Button(false).RestPointer();
+    }
+
+    // The way from where the player stands to a tile, as whoever walks out there finds it.
+    static List<(int X, int Y)> Way(GameSession s, int tx, int ty)
+    {
+        var way = new List<(int X, int Y)>();
+        (int x, int y) = ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor((s.Player.Body.Y + s.Player.Body.HalfH) / TS));
+        while ((x, y) != (tx, ty) && way.Count < 80 && s.Wayfinding.Next(x, y, tx, ty, out (int X, int Y) to))
+        {
+            (x, y) = to;
+            way.Add(to);
+        }
+        return way;
     }
 }

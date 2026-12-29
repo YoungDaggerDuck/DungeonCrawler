@@ -5,7 +5,11 @@
 namespace Game.Content;
 
 /// <summary>`Name` is the line's own; `Chest` the look of it (HomeChests); `Hoard` what is in it; `Lock` what keeps it shut.</summary>
-public sealed record FoundChest(string Name, string Chest, string Hoard, ChestLock Lock = ChestLock.None);
+public sealed record FoundChest(string Name, string Chest, string Hoard, ChestLock Lock = ChestLock.None)
+{
+    /// <summary>The line it looks like, by name, if it has no look of its own; "" for one that has.</summary>
+    public string Looks { get; init; } = "";
+}
 
 public static class FoundChests
 {
@@ -21,9 +25,14 @@ public static class FoundChests
         new("moon-day", "moon", "moon-chest", ChestLock.Night),
         new("moon-night", "moon", "moon-chest"),
         new("restless", "restless", "restless-chest"),
+        // What stands in a raven camp that has been there a while (decision 0216): any oak chest, to look at.
+        new("raven", "oak", "raven-chest") { Looks = "cave" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;
+
+    /// <summary>Which line's look a line has: its own, or another's.</summary>
+    public static int LookOf(int line) => All[line].Looks is { Length: > 0 } other ? Of(other) : line;
 
     /// <summary>Which line has this name; -1 for none.</summary>
     public static int Of(string name) => Array.FindIndex(All, c => c.Name == name);

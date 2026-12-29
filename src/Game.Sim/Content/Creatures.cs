@@ -42,6 +42,12 @@ public static class Creatures
     /// <summary>What lives at the sites (decision 0213): bees out of a hive, all of them together, and a lump of iron that is none.</summary>
     public const ushort Bees = LeggedChest + 1, Oreback = LeggedChest + 2;
 
+    /// <summary>The raven thieves (decision 0216), who live in camps: a thief, one with a bow, a brute, and their captain.</summary>
+    public const ushort RavenThief = Oreback + 1, RavenBowman = Oreback + 2, RavenBrute = Oreback + 3, RavenCaptain = Oreback + 4;
+
+    /// <summary>True for one of the raven thieves.</summary>
+    public static bool IsRook(ushort kind) => kind is >= RavenThief and <= RavenCaptain;
+
     /// <summary>True for a gem beetle, of whatever colour.</summary>
     public static bool IsGemBeetle(ushort kind) => kind >= GemBeetleFirst && kind < GemBeetleFirst + Hues.Count;
 
@@ -128,6 +134,16 @@ public static class Creatures
         // The stoneback's kin of the slate: it lies among the iron and is taken for it (decision 0213). Heavier, harder, and full of ore.
         new() { Id = Oreback, Name = "oreback", Title = "Oreback", Call = "breath.oreback", Health = 190, Armour = 9, Radius = 0.5, Speed = 34, KeepsOff = 1.1, Manner = Manners.Oreback, Notices = 2.4, Hides = true, Rises = 0.55, Wakes = "back.wakes", Steady = true,
             Blow = "maul", StrikesWithin = 2.5, RestsFrom = 0.7, RestsTo = 1.6, Drops = "iron-ore", DropsUpTo = 14 },
+
+        // The raven thieves (decision 0216; tools/mockups/ravenfolk.py). They come of their camps alone (Game.Sim's Camps), never of themselves.
+        new() { Id = RavenThief, Name = "raven-thief", Title = "Raven thief", Plural = "Raven thieves", Family = "rook", Health = 42, Armour = 1, Radius = 0.36, Speed = 58, Notices = 7.5, KeepsOff = 0.85, Manner = Manners.RavenThief,
+            Blow = "rook-stab", StrikesWithin = 2.7, RestsFrom = 0.8, RestsTo = 1.9, Snatches = 5, Drops = "coin", DropsUpTo = 4, Also = "raven-feather", AlsoOneIn = 2 },
+        new() { Id = RavenBowman, Name = "raven-bowman", Title = "Raven bowman", Plural = "Raven bowmen", Family = "rook", Health = 34, Radius = 0.36, Speed = 52, Notices = 9, KeepsOff = 2.6, Manner = Manners.RavenBowman,
+            Shoots = "rook-bolt", ShootsWithin = 8, RestsFrom = 1.0, RestsTo = 2.0, Drops = "coin", DropsUpTo = 3, Also = "raven-feather", AlsoOneIn = 2 },
+        new() { Id = RavenBrute, Name = "raven-brute", Title = "Raven brute", Family = "rook", Health = 130, Armour = 3, Radius = 0.5, Speed = 36, Notices = 7, KeepsOff = 1.2, Manner = Manners.RavenBrute, Steady = true,
+            Blow = "rook-club", StrikesWithin = 2.0, RestsFrom = 1.1, RestsTo = 2.0, Drops = "coin", DropsUpTo = 8, Also = "raven-feather" },
+        new() { Id = RavenCaptain, Name = "raven-captain", Title = "Raven captain", Family = "rook", Health = 170, Armour = 4, Radius = 0.4, Speed = 56, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,
+            Blow = "rook-cut", StrikesWithin = 3.6, RestsFrom = 0.7, RestsTo = 1.5, Drops = "raven-key", Also = "raven-mask", AlsoOneIn = 5 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

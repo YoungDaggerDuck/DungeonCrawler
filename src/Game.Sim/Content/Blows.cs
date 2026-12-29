@@ -58,6 +58,10 @@ public static class Blows
         new() { Name = "slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.42, Leaps = 0.48, LeadsTo = 0.8, LandsAt = 0.02, Lasts = 0.6, Radius = 0.95, Round = true, Harm = 12, Push = 190 },
         new() { Name = "small-slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.32, Leaps = 0.36, LeadsTo = 0.8, LandsAt = 0.02, Lasts = 0.45, Radius = 0.55, Round = true, Harm = 6, Push = 120 },
         // Bees (decision 0213): quick, small, and one after another.
+        // The raven thieves' (decision 0216): a dart in and a stab, a club that comes down, a cut in passing.
+        new() { Name = "rook-stab", Sound = "swing.light", Windup = 0.42, SetFor = 0.22, LeadsTo = 0.8, Runs = 0.28, RunsAt = 215, Past = 0.5, Lasts = 0.26, Radius = 0.45, Ahead = 0.45, Harm = 11, Push = 110 },
+        new() { Name = "rook-club", Sound = "swing.blade", Warns = "rook.heaves", Lands = "fists.land", Windup = 0.85, LandsAt = 0.14, Lasts = 0.6, Radius = 1.05, Ahead = 1.05, Harm = 26, Push = 300, Stroke = BlowStroke.Slam },
+        new() { Name = "rook-cut", Sound = "swing.blade", Warns = "rook.draws", Windup = 0.48, SetFor = 0.24, LeadsTo = 0.9, Runs = 0.32, RunsAt = 250, Past = 1.0, Lasts = 0.3, Radius = 0.6, Ahead = 0.5, Harm = 17, Push = 170 },
         new() { Name = "sting", Sound = "bees.sting", Windup = 0.10, LandsAt = 0.02, Lasts = 0.14, Radius = 0.5, Ahead = 0.2, Harm = 5, Push = 20 },
         // The queen of the petal slimes (decision 0158): a long leap, and a wide place that it is felt in.
         new() { Name = "queen-slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.62, Leaps = 0.66, LandsAt = 0.02, Lasts = 0.8, Radius = 1.75, Round = true, Harm = 24, Push = 300 },

@@ -72,10 +72,11 @@ public sealed class Mobs(GameSession s)
             Mob mob = all[i];
             if (!s.Keeping.IsActive(mob.Body.X, mob.Body.Y)) continue;
             mob.BeginTick(dt);
-            if (mob.Kind.Shoots.Length > 0) mob.Blind = s.Flight.IsOut(mob);
+            if (mob.Kind.Shoots.Length > 0 && Shots.Named(mob.Kind.Shoots) is { Returns: true }) mob.Blind = s.Flight.IsOut(mob);
             MobState next = mob.State switch
             {
                 MobState.Idle => Idle.Step(mob, mob.Kind, s, dt),
+                MobState.Chase when mob.Camp > 0 && s.Camps.Runs(mob, dt) => MobState.Chase, // to the bell
                 MobState.Chase => Chase.Step(mob, mob.Kind, s, dt),
                 MobState.Attack => Attack.Step(mob, mob.Kind, s, dt),
                 MobState.Stagger => Stagger.Step(mob, mob.Kind, s, dt),
@@ -111,7 +112,7 @@ public sealed class Mobs(GameSession s)
     /// <summary>True if a creature can see the player, or whoever walks with them (decision 0148): alive, within the distance it notices at, with nothing solid between.</summary>
     public static bool Sees(Mob mob, GameSession s)
     {
-        if (!s.Player.Alive) return false;
+        if (!s.Player.Alive || mob.Camp > 0 && !s.Camps.Minds(mob)) return false;
         s.Company.QuarryOf(mob, out bool sees);
         return sees;
     }

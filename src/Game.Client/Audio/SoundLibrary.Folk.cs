@@ -16,6 +16,16 @@ public static partial class SoundLibrary
         new(Cues.KettleDone, 2, KettleDone, Stray: 0.3, Most: 1, What: "it is done: one large bubble, and three notes over it"),
         new(Cues.HermitMarks, 2, HermitMarks, Stray: 0.3, Most: 1, What: "a pen on a map: two strokes, and a tap"),
         new(Cues.Sprouts, 4, MushroomSprouts, Stray: 1.6, Most: 4, What: "a mushroom comes up"),
+        new(Cues.RookCaws, 3, RookCaws, Stray: 1.0, Most: 2, What: "one of the raven thieves has seen somebody: a caw, out of a mask"),
+        new("hurt.rook", 4, HurtRook, Stray: 1.0, Most: 3, What: "a raven thief is struck: a grunt behind a beak"),
+        new("die.rook", 3, DieRook, Stray: 0.8, Most: 2, What: "and falls, cloak and all"),
+        new("rook.heaves", 2, RookHeaves, Stray: 0.4, Most: 1, What: "a brute lifts its club"),
+        new("rook.draws", 2, RookDraws, Stray: 0.5, Most: 1, What: "a captain draws back for a cut: steel along steel"),
+        new("bolt.loosed", 3, BoltLoosed, Stray: 0.7, Most: 2, What: "a crossbow: a click, a string, and it is gone"),
+        new(Cues.CampBell, 2, CampBell, Stray: 0.2, Most: 1, What: "the alarm bell of a camp, struck fast"),
+        new(Cues.FireDies, 1, FireDiesDown, Stray: 0.3, Most: 1, What: "a fire goes out"),
+        new(Cues.CageOpens, 1, CageOpens, Stray: 0.3, Most: 1, What: "a bolt drawn, and a door of bars"),
+        new(Cues.CageTramples, 3, CageTramples, Stray: 0.6, Most: 3, What: "a beast runs into somebody"),
         new("kettle.simmers", 5, KettleSimmers, Stray: 1.2, Most: 1, What: "a kettle over its embers (heard of itself)"),
     ];
 
@@ -66,6 +76,107 @@ public static partial class SoundLibrary
         var t = new Tape(0.25);
         for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, (320 + 40 * h.Below(4)) * (1 + 0.22 * n), 0.024, 0.6 - 0.1 * n);
         return t.Peak(-21);
+    }
+
+    // A caw: a rough voice that opens, is held and falls, twice.
+    static Tape RookCaws(Mulberry32 h)
+    {
+        var t = new Tape(0.95);
+        double hz = 430 * h.Between(0.92, 1.08);
+        for (int k = 0; k < 2; k++)
+        {
+            double at = 0.34 * k;
+            for (int n = 0; n < 9; n++) Knock(t, at + 0.024 * n, hz * (1.12 - 0.035 * n) * (n % 2 == 0 ? 1 : 0.94), 0.030, 0.62 - 0.03 * n, (1, 1, 1), (2.02, 0.7, 0.8), (3.05, 0.6, 0.6), (4.6, 0.3, 0.5));
+            Swish(t, at, 0.24, 1500, 900, 0.34, h);
+        }
+        return t.Peak(-16.5);
+    }
+
+    static Tape HurtRook(Mulberry32 h)
+    {
+        var t = new Tape(0.28);
+        double hz = 235 * h.Between(0.9, 1.12);
+        for (int n = 0; n < 5; n++) Knock(t, 0.018 * n, hz * (1 - 0.05 * n), 0.034, 0.6 - 0.07 * n, (1, 1, 1), (2.0, 0.55, 0.7), (3.1, 0.3, 0.5));
+        Swish(t, 0.0, 0.1, 900, 420, 0.4, h);
+        return t.Peak(-17);
+    }
+
+    static Tape DieRook(Mulberry32 h)
+    {
+        var t = new Tape(0.75);
+        double hz = 260 * h.Between(0.92, 1.08);
+        for (int n = 0; n < 9; n++) Knock(t, 0.022 * n, hz * (1 - 0.055 * n), 0.036, 0.55 - 0.04 * n, (1, 1, 1), (2.0, 0.5, 0.7));
+        Swish(t, 0.16, 0.34, 700, 240, 0.6, h);
+        Knock(t, 0.36, 92, 0.09, 0.9);
+        return t.Peak(-16.5);
+    }
+
+    static Tape RookHeaves(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Groan(t, 0.0, 0.55, 96, 150, 0.6, h);
+        Swish(t, 0.2, 0.5, 260, 620, 0.35, h);
+        return t.Peak(-18);
+    }
+
+    static Tape RookDraws(Mulberry32 h)
+    {
+        var t = new Tape(0.55);
+        Swish(t, 0.0, 0.3, 2400, 5200, 0.3, h);
+        Ting(t, 0.24, 2360 * h.Between(0.98, 1.02), 0.22, 0.24);
+        Ting(t, 0.25, 3540, 0.16, 0.12);
+        return t.Peak(-20);
+    }
+
+    static Tape BoltLoosed(Mulberry32 h)
+    {
+        var t = new Tape(0.35);
+        Knock(t, 0.0, 1450, 0.012, 0.6, Wooden);
+        Knock(t, 0.014, 210 * h.Between(0.95, 1.05), 0.06, 0.8, (1, 1, 1), (2.0, 0.4, 0.5), (3.0, 0.3, 0.4));
+        Swish(t, 0.02, 0.2, 2600, 1300, 0.3, h);
+        return t.Peak(-17);
+    }
+
+    static Tape CampBell(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        for (int k = 0; k < 6; k++)
+        {
+            double at = 0.27 * k + h.Between(0.0, 0.02), much = 0.62 * (k % 2 == 0 ? 1 : 0.84);
+            Ting(t, at, 784, 0.55, much);
+            Ting(t, at, 784 * 2.41, 0.32, much * 0.42);
+            Ting(t, at, 784 * 3.9, 0.16, much * 0.22);
+            Knock(t, at, 392, 0.05, much * 0.4);
+        }
+        return t.Peak(-15);
+    }
+
+    static Tape FireDiesDown(Mulberry32 h)
+    {
+        var t = new Tape(1.8);
+        Swish(t, 0.0, 1.5, 3800, 900, 0.5, h);
+        for (int k = 0; k < 9; k++) Knock(t, 0.05 + 0.15 * k + h.Between(0.0, 0.08), h.Between(700.0, 1900.0), 0.012, 0.3 - 0.025 * k, Wooden);
+        return t.Peak(-20);
+    }
+
+    static Tape CageOpens(Mulberry32 h)
+    {
+        var t = new Tape(1.3);
+        Knock(t, 0.0, 820, 0.05, 0.7, (1, 1, 1), (2.76, 0.6, 0.6), (5.4, 0.3, 0.4));
+        Swish(t, 0.05, 0.16, 1900, 2600, 0.3, h);
+        Knock(t, 0.2, 610, 0.07, 0.8, (1, 1, 1), (2.76, 0.6, 0.6), (5.4, 0.3, 0.4));
+        Groan(t, 0.32, 0.6, 520, 390, 0.3, h);
+        Knock(t, 0.96, 240, 0.12, 0.8, (1, 1, 1), (2.76, 0.5, 0.6), (5.4, 0.3, 0.4));
+        return t.Peak(-17);
+    }
+
+    static Tape CageTramples(Mulberry32 h)
+    {
+        var t = new Tape(0.5);
+        Knock(t, 0.0, 78 * h.Between(0.95, 1.05), 0.12, 1.0);
+        Knock(t, 0.01, 190, 0.05, 0.6);
+        Swish(t, 0.0, 0.2, 1200, 300, 0.6, h);
+        return t.Peak(-15.5);
     }
 
     static Tape KettleSimmers(Mulberry32 h)

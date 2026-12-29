@@ -53,7 +53,7 @@ public sealed class MapView
             (int px, int py) = place.Middle;
             (double x, double y) = Where(px + 0.5, py + 0.5);
             if (!Inside(x, y, 8)) continue;
-            Stand(art.MapPicture(place.Name), px + 0.5, py + 0.5, 0.5);
+            Stand(art.MapPicture(MapArt.AsSeen(session, place)), px + 0.5, py + 0.5, 0.5);
             if (pointer is var (mx, my) && Math.Abs(mx - x) + Math.Abs(my - y) is var far && far < nearest) (nearest, pointed) = (far, place);
         }
         if (zoom >= NamedFrom)
@@ -132,7 +132,7 @@ public sealed class MapView
             (int px, int py) = place.Middle;
             (double x, double y) = Where(px + 0.5, py + 0.5);
             if (!Inside(x, y, 8)) return;
-            string title = MapArt.TitleOf(place.Name);
+            string title = MapArt.TitleOf(MapArt.AsSeen(session, place));
             double w = lettering.Measure(title, s), left = Math.Clamp(Snap(x - w / 2), paper.X + 7 * s, paper.Right - w - 7 * s), foot = Snap(y) + 16 * s;
             painter.FillRect(left - 2 * s, foot - 7 * s, w + 4 * s, 9 * s, ribbon.WithAlpha(215));
             lettering.Write(painter, title, left, foot, s, MapInks.Ink, ringed: false);

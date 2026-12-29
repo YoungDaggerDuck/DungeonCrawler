@@ -121,12 +121,12 @@ public static partial class ObjectArt
     {
         Tiles.Torch => Torch(frame),
         Tiles.SpentTorch => SpentTorch(),
-        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FencePicture(kind, design),
         _ when IsPlant(kind) => PlantPicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
         _ when OfHouse(kind) => HousePicture(kind, design),
-        _ when OfCamp(kind) => CampPicture(kind, frame),
+        _ when OfCamp(kind) => CampPicture(kind, design, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
         _ when OfFinds(kind) => FindPicture(kind, design, frame),
         _ when Tiles.IsHomeChest(kind) => HomeChestPicture(kind, design),
@@ -137,7 +137,7 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OrePicture(kind, design, frame),
         _ when OfSites(kind) => SitePicture(kind, design, frame),
         _ when OfMine(kind) => MinePicture(kind, design),
-        _ when OfProps(kind) => PropPicture(kind, design),
+        _ when OfProps(kind) => PropPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -213,7 +213,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
+        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : kind == Tiles.CampFire ? CampFireFrames : Tiles.IsBed(kind) ? 2 : 1,
     };
 
 
@@ -243,7 +243,7 @@ public static partial class ObjectArt
         Tiles.SeaRock => SeaRockDesigns,
         Tiles.SeaCragWest or Tiles.SeaCragEast => CragDesigns,
         Tiles.StrandBoulder => StrandBoulderDesigns,
-        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FenceShape.Count, // by its neighbours, never by its place
         _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
@@ -264,6 +264,7 @@ public static partial class ObjectArt
         Tiles.DeepTree => DeepTrees,
         Tiles.GoldTree => GoldTrees,
         Tiles.Waystone => waystones,
+        Tiles.Tent => TravellersTents,
         _ => 1,
     };
 

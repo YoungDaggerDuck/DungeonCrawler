@@ -126,4 +126,11 @@ public sealed record CreatureKind
     /// <summary>The item it leaves when it dies, by name, and how many at most. "" for nothing.</summary>
     public string Drops { get; init; } = "";
     public int DropsUpTo { get; init; } = 1;
+
+    /// <summary>What else it leaves, by name, one time in so many (decision 0216). "" for nothing.</summary>
+    public string Also { get; init; } = "";
+    public int AlsoOneIn { get; init; } = 1;
+
+    /// <summary>For one of light fingers (decision 0216): how many coins at most it takes from the player with a blow; it has them on it until it falls.</summary>
+    public int Snatches { get; init; }
 }

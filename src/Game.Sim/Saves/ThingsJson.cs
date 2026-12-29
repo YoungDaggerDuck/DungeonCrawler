@@ -82,6 +82,14 @@ public static class ThingsJson
         }
         if (mob.Kind.Hops != null || mob.Grip != 0) w.WriteNumber("grip", mob.Grip);
         if (mob.Lived > 0) Number(w, "lived", mob.Lived);
+        if (mob.Camp > 0)
+        {
+            // Which of the raven thieves it is (decision 0216).
+            w.WriteNumber("camp", mob.Camp);
+            w.WriteNumber("post", mob.Post);
+            if (mob.Asleep) w.WriteBoolean("asleep", true);
+            if (mob.Purse > 0) w.WriteNumber("purse", mob.Purse);
+        }
         w.WriteEndObject();
     }
 
@@ -91,7 +99,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "mind", "hop", "grip", "lived");
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -117,6 +125,7 @@ public static class ThingsJson
         mob.Strike = (strike.Number("x", 0), strike.Number("y", 0), strike.Flag("lunged", false), strike.Flag("landed", false));
         mob.Roaming = f.Flag("roaming", false);
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
+        if (f.Has("camp")) (mob.Camp, mob.Post, mob.Asleep, mob.Purse) = (Math.Max(0, f.Whole("camp", 0)), Math.Clamp(f.Whole("post", 0), 0, 31), f.Flag("asleep", false), Math.Max(0, f.Whole("purse", 0)));
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         if (f.Has("mind"))
         {

@@ -29,7 +29,7 @@ public static class HermitPlan
     public static readonly (string Tile, (int X, int Y, int State)[] At)[] Sets =
     [
         ("hermit-stove", [(6, 2, 0)]), ("hermit-books", [(7, 2, 0), (8, 2, 1)]), ("hermit-candles", [(9, 2, 0)]), ("hermit-desk", [(10, 2, 0), (11, 2, 1)]),
-        ("hermit-bed", [(12, 4, 0), (13, 4, 1), (12, 3, 2), (13, 3, 3), (12, 2, 4), (13, 2, 5)]), ("hermit-rug", [(8, 3, 0), (9, 3, 1), (10, 3, 2), (8, 4, 3), (9, 4, 4), (10, 4, 5)]), ("hermit-sack", [(6, 5, 0)]),
+        ("hermit-bed", [(12, 3, 0), (13, 3, 1), (12, 2, 2), (13, 2, 3)]), ("hermit-rug", [(8, 3, 0), (9, 3, 1), (10, 3, 2), (8, 4, 3), (9, 4, 4), (10, 4, 5)]), ("hermit-sack", [(6, 5, 0)]),
     ];
 
     /// <summary>Where his kettle stands, and where the door is, in tiles from the corner.</summary>

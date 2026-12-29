@@ -18,6 +18,8 @@ public static class Shots
         new() { Name = "stray-star", Sound = "star.flies", Lands = "shot.lands", Speed = 11, Life = 1.1, Radius = 4, Harm = 23, Push = 170, Bounces = 1 },
         new() { Name = "small-star", Sound = "star.flies", Lands = "shot.lands", Speed = 11, Life = 0.9, Radius = 3.5, Harm = 12, Push = 90 },
         // The bone slime's own skull (decision 0114): eight tiles out at most, and back.
+        // The raven bowman's, out of a crossbow (decision 0216).
+        new() { Name = "rook-bolt", Sound = "bolt.loosed", Lands = "shot.lands", Speed = 12, Life = 0.85, Radius = 2, Harm = 10, Push = 90 },
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },
         // A harpoon on its line (decision 0168): eight tiles out at most, and back to the hand that threw it, with whatever it has hit.
         // A pirate's gun: five small balls in a fan, which do not get far.

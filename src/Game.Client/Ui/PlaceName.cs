@@ -9,6 +9,7 @@
 // in it the rock or the land it is made of is not named over it.
 
 using Engine;
+using Game.Art;
 using Game.Sim;
 using Game.Worlds;
 
@@ -50,7 +51,7 @@ public sealed class PlaceName
             return;
         }
         bool inSite = session.Generation.Plan is { } plan && session.Chart.Inside is >= 0 and var kind && plan.Structures.All[kind].Kind.Small;
-        if (session.Chart.Places.Count > places && inSite) (Text, left) = (session.Generation.Plan!.Structures.All[session.Chart.Inside].Kind.Title, Shows + Fades);
+        if (session.Chart.Places.Count > places && inSite) (Text, left) = (MapArt.TitleOf(MapArt.AsSeen(session, session.Chart.Places[^1])), Shows + Fades);
         places = session.Chart.Places.Count;
         if (felt == named)
         {

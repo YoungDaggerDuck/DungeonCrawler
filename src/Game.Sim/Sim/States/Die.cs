@@ -17,6 +17,9 @@ public static class Die
             int count = Luck.Count(s.Random, 1, Math.Max(1, kind.DropsUpTo));
             for (int i = 0; i < count; i++) s.Drops.Burst(item.Id, 1, mob.Body.X, mob.Body.Y);
         }
+        // What else it had about it (decision 0216): one time in so many; and whatever it had taken.
+        if (mob.StateTime == 0 && Items.Named(kind.Also) is { } also && Luck.One(s.Random, kind.AlsoOneIn)) s.Drops.Burst(also.Id, 1, mob.Body.X, mob.Body.Y);
+        if (mob.StateTime == 0 && mob.Purse > 0) s.Drops.Burst(Items.Coin, mob.Purse, mob.Body.X, mob.Body.Y);
         if (mob.StateTime == 0 && Creatures.Named(kind.Splits) is { } half) Split(mob, half, kind.SplitsInto, s);
         return MobState.Dying;
     }

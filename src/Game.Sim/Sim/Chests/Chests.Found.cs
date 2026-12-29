@@ -35,6 +35,15 @@ public sealed partial class Chests
         world.SetTile(TileLayer.Object, x + 1, y, chest, Tiles.SealedState(chest, line));
     }
 
+    /// <summary>A chest somebody else has put away, empty or never opened, by its west tile (a raven camp's, decision 0216): nothing is remembered of it.</summary>
+    internal void Clears(int x, int y)
+    {
+        all.Remove((x, y));
+        opened.Remove((x, y));
+        for (int k = 0; k < 2; k++)
+            if (Tiles.IsHomeChest(s.World.GetTile(TileLayer.Object, x + k, y))) s.World.SetTile(TileLayer.Object, x + k, y, Tiles.None);
+    }
+
     /// <summary>True for one that has been opened, by its tile.</summary>
     public bool WasOpened(int x, int y) => opened.Contains((x, y));
 

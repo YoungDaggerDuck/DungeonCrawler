@@ -23,8 +23,11 @@ public static class Idle
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        if (!kind.Critter && (Mobs.Sees(mob, s) || kind.Manner.Calls && Called(mob, s)))
+        // One of the raven thieves may be asleep (decision 0216).
+        if (mob.Camp > 0 && s.Camps.Sleeps(mob)) return MobState.Idle;
+        if (!kind.Critter && (Mobs.Sees(mob, s) || (mob.Camp > 0 ? s.Camps.Called(mob) : kind.Manner.Calls && Called(mob, s))))
         {
+            if (mob.Camp > 0) s.Camps.Notices(mob);
             Ploys.Notices(mob, s);
             // One that has been lying there gets up first (decision 0170): it is held where it is until it stands.
             if (kind.Hides && kind.Rises > 0)
@@ -34,6 +37,13 @@ public static class Idle
                 mob.Face(s.Player.Body.X - mob.Body.X, s.Player.Body.Y - mob.Body.Y);
             }
             return kind.Bolts.Length > 0 ? MobState.Bolt : MobState.Chase;
+        }
+
+        // One with a camp has a place in it.
+        if (mob.Camp > 0)
+        {
+            s.Camps.Idles(mob, dt);
+            return MobState.Idle;
         }
 
         // One that hides lies where it is and draws nothing (decision 0114).

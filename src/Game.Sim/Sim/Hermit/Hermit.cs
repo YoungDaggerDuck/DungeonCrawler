@@ -134,7 +134,8 @@ public sealed partial class Hermit(GameSession session)
         {
             string name = plan.Structures.All[laid.Kind].Kind.Name;
             var place = new ChartPlace(name, laid.X, laid.Y, laid.Width, laid.Height);
-            if (HermitLines.Of(name) == null || s.Chart.Knows(place)) continue;
+            if (CampPlan.Of(name) >= 0 ? s.Camps.At(laid.X, laid.Y) is not { Lived: true } : HermitLines.Of(name) == null) continue;
+            if (s.Chart.Knows(place)) continue;
             long dx = place.Middle.X - st.X, dy = place.Middle.Y - st.Y, far = dx * dx + dy * dy;
             if (far < least) (least, best) = (far, place);
         }

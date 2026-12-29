@@ -47,6 +47,12 @@ public static partial class Items
     public static ushort RailItem => (ushort)(RavenKey + 2);
     public static ushort CartItem => (ushort)(RavenKey + 3);
 
+    /// <summary>Out of a raven camp (decision 0216), in the order of campkit.py's HELD: a feather out of a thief's mask.</summary>
+    public static ushort RavenFeather => (ushort)(RavenKey + 4);
+
+    /// <summary>A palisade to set up oneself (Tiles.Palisade; tools/mockups/palisade.py).</summary>
+    public static ushort Palisade => (ushort)(RavenKey + 5);
+
     /// <summary>True for one of them.</summary>
     public static bool IsTrinket(ushort item) => item >= FirstTrinket && item < FirstTrinket + TrinketKinds;
 
@@ -84,6 +90,8 @@ public static partial class Items
         new() { Id = Honey, Name = "honey", Title = "Honeycomb", Stack = 20, Swing = 0.6, Drinks = 40, Feeds = 60, Worth = 24, Says = "Four hearts, and more by themselves for a minute" },
         new() { Id = RailItem, Name = "rail", Title = "Rail", Stack = 99, Places = "rail", Worth = 5, Says = "Lay it tile by tile: it joins by itself" },
         new() { Id = CartItem, Name = "mine-cart", Title = "Mine cart", Stack = 1, Places = "mine-cart", Worth = 120, Says = "Set it on rails and get in" },
+        new() { Id = RavenFeather, Name = "raven-feather", Title = "Raven feather", Stack = 99, Worth = 6, Says = "Out of a thief's mask" },
+        new() { Id = Palisade, Name = "palisade", Title = "Palisade", Places = "palisade", Worth = 6, Says = "Joins by itself, and nothing shoots over it" },
     ];
 
     static ItemKind Worn(ushort id, string name, string title, string says, string plural = "", int worth = 250) =>

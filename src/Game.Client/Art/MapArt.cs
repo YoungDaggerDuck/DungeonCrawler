@@ -421,7 +421,7 @@ public static partial class MapArt
 
     // What each kind of place is called, as Structures.cs has it; and where they began.
     static readonly IReadOnlyDictionary<string, string> titles = Structures.All.ToDictionary(static k => k.Name, static k => k.Title);
-    public static string TitleOf(string name) => titles.TryGetValue(name, out string? title) ? title : "Where you began";
+    public static string TitleOf(string name) => name == EmptyCamp ? "Empty clearing" : titles.TryGetValue(name, out string? title) ? title : "Where you began";
 
     /// <summary>What there are pictures of.</summary>
     public static IEnumerable<string> Names => rows.Keys;

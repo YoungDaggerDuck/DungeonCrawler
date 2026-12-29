@@ -24,7 +24,7 @@ public static class HermitLines
     };
 
     /// <summary>What he says of a kind of place; nothing for one he does not speak of.</summary>
-    public static string? Of(string structure) => secrets.GetValueOrDefault(structure);
+    public static string? Of(string structure) => secrets.GetValueOrDefault(CampPlan.Of(structure) >= 0 ? "raven-camp" : structure);
 
     public static readonly string[] Besides =
     [

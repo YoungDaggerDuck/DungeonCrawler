@@ -52,6 +52,11 @@ public static class Hoards
         new() { Name = "camp-chest", Sure = [new("torch", 6), new("mushroom", 3), new("bloom", 4), new("coin", 3, 8)] },
         // In an old mine (decision 0214): a crate somebody packed and never came back for, and a cart full of what they came for.
         new() { Name = "mine-crate", Sure = [new("wood", 1, 2)], Some = [new(2, new("torch", 3, 6, 4), new("rail", 5, 9, 4), new("coal", 2, 4, 3), new("cheese", 1, 2, 2), new("salve", 1, 1, 2), new("coin", 3, 9, 3), new("old-iron", 1, 2, 2), new("copper-ore", 2, 4, 3))] },
+        // Of the raven thieves (decision 0216): the chest of a camp that has stood a while; what they have carried together; a crate with a game on it; somebody's sack.
+        new() { Name = "raven-chest", Sure = [new("coin", 10, 22), new("raven-feather", 1, 3)], Some = [new(1, new("copper-bar", 3, 6, 3), new("bronze-bar", 2, 4, 3), new("iron-ore", 4, 8, 2), new("pearl", 1, 2, 2)), provisions, tools], Treasures = [.. plain, "cutpurse-knife", "magpies-hook"], First = ["cutpurse-knife"], TreasuresIn = 60, Else = again },
+        new() { Name = "camp-loot", Sure = [new("coin", 8, 18)], Some = [new(2, new("pearl", 1, 2, 3), new("copper-bar", 2, 4, 3), new("bronze-bar", 1, 3, 2), new("silver-ore", 2, 4, 2), new("topaz", 1, 1, 1), new("ruby", 1, 1, 1), new("lantern", 1, 1, 1))] },
+        new() { Name = "camp-dice", Sure = [new("coin", 3, 8)], Some = [new(1, new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 3), new("bullets", 4, 8, 2))] },
+        new() { Name = "camp-sack", Some = [new(1, new("cheese", 1, 2, 3), new("mushroom", 2, 4, 3), new("torch", 3, 6, 3), new("red-pepper", 1, 2, 2), new("ship-biscuit", 2, 3, 2))] },
         new() { Name = "mine-cart", Sure = [new("iron-ore", 9, 15), new("coal", 4, 8)] },
         new() { Name = "driftwood", Sure = [new("driftwood", 3, 5)] },
         new() { Name = "great-shell", Sure = [new("shell-horn", 1)] },

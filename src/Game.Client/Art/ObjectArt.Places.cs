@@ -10,12 +10,15 @@ public static partial class ObjectArt
 {
     static bool OfCamp(ushort kind) => kind is >= Tiles.Tent and <= Tiles.Campfire;
 
-    static Picture CampPicture(ushort kind, int frame)
+    // The travellers' cloths, each pitched each of the three ways (Content's Tents.cs): by the place it stands at.
+    const int TravellersTents = Tents.OfTravellers * Tents.Shapes;
+
+    static Picture CampPicture(ushort kind, int design, int frame)
     {
         if (Tiles.Of(kind).Unseen) return new Picture(new PixelCanvas(1, 1), 0, 1);
         Drawing drawing = kind switch
         {
-            Tiles.Tent => PlaceDrawings.Tent,
+            Tiles.Tent => PropDrawings.Tents[Tents.Of(Tents.Cloths.Length - Tents.OfTravellers, 0) + design % TravellersTents],
             _ => PlaceDrawings.Campfire[frame % PlaceDrawings.Campfire.Length],
         };
         PixelCanvas colour = drawing.Colour();

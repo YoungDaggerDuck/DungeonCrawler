@@ -58,6 +58,16 @@ public static partial class TerrainPainter
     // The shadow of a fence whose tile's corner lies at (x, y) of this one, into this one's pixels.
     static void Throw(ushort kind, FenceShape shape, int x, int y, Span<bool> dark)
     {
+        if (kind == Tiles.Palisade)
+        {
+            // Three logs to a tile, side by side, closed to the ground and up to their points.
+            Throw(new Bulk(5, 11, 5, 11, 0, 19), x, y, dark);
+            if (shape.West) Throw(new Bulk(0, 8, 6, 11, 0, 16), x, y, dark);
+            if (shape.East) Throw(new Bulk(8, TS, 6, 11, 0, 16), x, y, dark);
+            if (shape.North) Throw(new Bulk(5, 11, 0, 8, 0, 16), x, y, dark);
+            if (shape.South) Throw(new Bulk(5, 11, 8, TS, 0, 16), x, y, dark);
+            return;
+        }
         // A picket and a wattle are closed to the ground; the ranch's boards let the light through between them.
         bool open = kind == Tiles.Fence;
         int high = open ? 12 : 10;
