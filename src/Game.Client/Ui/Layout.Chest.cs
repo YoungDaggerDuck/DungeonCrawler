@@ -38,15 +38,16 @@ public sealed partial class Layout
     static (int Left, int Top) ChestAt(int width, int height, int scale, int moreHearts)
     {
         int top = Math.Max(ChestLeast, (int)Math.Floor((height / 2.0 - FigureUp * Camera.ScaleFor(width, height)) / scale) - ChestOver - ChestHigh);
-        int left = (width / scale - RowWide) / 2 - Pad, hearts = Edge + (VitalsCount + moreHearts) * (CellWide + CellGap) - CellGap;
-        return (top < Edge + VitalsHigh + Gap ? Math.Max(left, hearts + Gap) : left, top);
+        int left = (width / scale - RowWide) / 2 - Pad, hearts = Edge + (VitalsCount + Math.Min(moreHearts, HeartsInRow - VitalsCount)) * (CellWide + CellGap) - CellGap;
+        int second = moreHearts > HeartsInRow - VitalsCount ? CellHigh + CellGap : 0;
+        return (top < Edge + VitalsHigh + second + Gap ? Math.Max(left, hearts + Gap) : left, top);
     }
 
     /// <summary>How many hearts the player has beyond ten (decision 0138), which a chest's window keeps clear of: said as the layout is made.</summary>
     public int MoreHearts { get; }
 
-    /// <summary>The hearts beyond ten, to the right of the row; of no breadth where there are none.</summary>
-    Rect MoreHeartsAt => new(Hearts.Right + CellGap * Scale, Hearts.Y, Math.Max(0, MoreHearts * (CellWide + CellGap) - CellGap) * Scale, Hearts.H);
+    /// <summary>The hearts beyond ten that go on to the right of the row; of no breadth where there are none.</summary>
+    Rect MoreHeartsAt => new(Hearts.Right + CellGap * Scale, Hearts.Y, Math.Max(0, Math.Min(MoreHearts, HeartsInRow - VitalsCount) * (CellWide + CellGap) - CellGap) * Scale, Hearts.H);
 
     /// <summary>The window; its name on the lid; and its buttons, as ChestButton names them.</summary>
     public Rect ChestPanel { get; private set; }

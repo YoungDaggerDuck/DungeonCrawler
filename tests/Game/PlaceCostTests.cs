@@ -164,8 +164,8 @@ public static class PlaceCostTests
         // (The plan guessed 60, counting a ray to three rim tiles and none of the cave's own lights. Rays stand on one rim
         // tile in two since decision 0085, up to 20 along a rim that runs straight across with the side margins, a few more
         // where it turns in the view (22 in the meadow nearest the start of seed 1 since generation 200), and the glowcaps of
-        // the cave past the rim have halos of their own: 98 quads in all at that meadow, 110 at the one that is nearest since generation 203, which has more glowcaps round it.)
-        Check.That(rays <= 26 && motes <= WorldRenderer.MostMotes, $"Rays stand on a rim tile in two, 26 at most, and motes are two a ray at most ({rays}, {motes}).");
+        // the cave past the rim have halos of their own: 98 quads in all at that meadow, 110 at the one that is nearest since generation 203, which has more glowcaps round it; 27 rays since its rim is its rock, decision 0202.)
+        Check.That(rays <= 28 && motes <= WorldRenderer.MostMotes, $"Rays stand on a rim tile in two, 28 at most, and motes are two a ray at most ({rays}, {motes}).");
         Check.That(light <= 130, $"So a frame draws 130 quads of light at most: rays and their pools, halos and motes ({light}).");
         Check.That(rays > 0 && motes > 0, $"The walk passes under the rim, where rays fall and motes drift ({rays}, {motes}).");
         Check.Equal(painted, art.Painted, "Walked again, no picture is painted a second time.");

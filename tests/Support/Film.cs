@@ -26,7 +26,6 @@ public sealed class Film : IDisposable
     static readonly string[]? only = Environment.GetEnvironmentVariable("SANDBOX_SCENES")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
 
     readonly string folder;
-    readonly bool pointer;
     readonly WindowShots window;
     readonly Mixer? mixer;
     readonly List<float> heard = [];
@@ -47,13 +46,16 @@ public sealed class Film : IDisposable
 
     public Hands Hands { get; }
 
+    /// <summary>Whether the pointer is seen in it: a film may show it for a scene with a window open, and leave it out of the others.</summary>
+    public bool Pointer { get; set; }
+
     /// <summary>Begins a film of a session in a folder of build/shots, named by its parts.</summary>
     public Film(Renderer2D renderer, GameSession session, params string[] name) : this(renderer, session, true, name) { }
 
     /// <summary>The same, and whether the pointer is seen in it.</summary>
     public Film(Renderer2D renderer, GameSession session, bool pointer, string[] name)
     {
-        this.pointer = pointer;
+        Pointer = pointer;
         folder = Repo.PathOf(["build", "shots", .. name]);
         if (Directory.Exists(folder) && only == null) Directory.Delete(folder, true);
         var art = new ArtLibrary();
@@ -99,7 +101,7 @@ public sealed class Film : IDisposable
     {
         if (rolls && frame % Step == 0)
         {
-            window.Save($"{scene}{frame / Step:0000}", pointer);
+            window.Save($"{scene}{frame / Step:0000}", Pointer);
             Pictures++;
         }
         if (rolls) frame++;

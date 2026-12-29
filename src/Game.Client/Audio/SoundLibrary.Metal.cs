@@ -22,6 +22,9 @@ public static partial class SoundLibrary
         new("break.metal", 2, BreakMetal, Stray: 0.6, Most: 2, What: "an anvil knocked loose: a deep ring and a thud"),
         new("place.metal", 2, PlaceMetal, Stray: 0.6, Most: 2, What: "an anvil set down: a heavy thud, and a short ring"),
         new("metal.melts", 2, Melts, Stray: 0.4, Most: 2, What: "ore melting: the fire draws breath, the metal bubbles, and runs hissing into its mould"),
+        new("bellows.blown", 2, Blown, Stray: 0.4, Most: 2, What: "iron or steel at the bellows: two long breaths, the fire roaring up at each, and the metal running white"),
+        new("stone.set", 2, StoneSet, Stray: 0.4, Most: 2, What: "something made at the jeweller's bench: a file, three small taps, and a stone that rings as it is held"),
+        new("compass.set", 2, CompassSet, Stray: 0.3, Most: 1, What: "a needle told where home is: a lid's click, and a small shiver of steel"),
         new("anvil.beaten", 2, Beaten, Stray: 0.3, Most: 2, What: "something beaten on the anvil: three blows, each with a ring, the last the longest"),
     ];
 
@@ -92,6 +95,48 @@ public static partial class SoundLibrary
         Grains(t, 1.1, 0.95, 46, 2500, 8000, 0.12, h);
         Knock(t, 1.85, 900, 0.14, 0.16, Bronze);
         return t.Peak(-12);
+    }
+
+    static Tape Blown(Mulberry32 h)
+    {
+        var t = new Tape(2.4);
+        for (int k = 0; k < 2; k++)
+        {
+            // The board comes down: leather and air; the fire answers, deep and loud; the board goes up again.
+            double at = 0.05 + 0.78 * k;
+            Knock(t, at, 95, 0.05, 0.4, (1, 1, 1), (1.7, 0.4, 0.5));
+            Swish(t, at, 0.46, 320, 1500, 0.55, h);
+            Swish(t, at + 0.10, 0.60, 110, 420, 0.70, h);
+            Swish(t, at + 0.46, 0.26, 1300, 500, 0.14, h);
+        }
+        for (int k = 0; k < 6; k++) Knock(t, 0.5 + 0.2 * k + h.Between(0, 0.09), h.Between(140, 260), 0.04, h.Between(0.2, 0.36), (1, 1, 1), (1.5, 0.4, 0.6));
+        Swish(t, 1.5, 0.7, 3000, 6400, 0.18, h);
+        Grains(t, 1.45, 0.75, 44, 3000, 9000, 0.11, h);
+        return t.Peak(-11);
+    }
+
+    static Tape StoneSet(Mulberry32 h)
+    {
+        var t = new Tape(1.9);
+        for (int k = 0; k < 3; k++) Swish(t, 0.02 + 0.17 * k, 0.12, 2600, 4800, 0.16, h);
+        double[] at = [0.62, 0.80, 0.95];
+        for (int k = 0; k < at.Length; k++)
+        {
+            Knock(t, at[k], 2300 * h.Between(0.98, 1.02), 0.03, 0.4, Bronze);
+            Burst(t, at[k], 0.003, 3000, 12000, 0.25, h);
+        }
+        // The stone, held: glass, high and clear.
+        foreach ((double hz, double gain) in new[] { (1568.0, 0.5), (2349.0, 0.34), (3136.0, 0.22) }) Knock(t, 1.15, hz * h.Between(0.998, 1.002), 0.34, gain);
+        return t.Peak(-12);
+    }
+
+    static Tape CompassSet(Mulberry32 h)
+    {
+        var t = new Tape(1.0);
+        Burst(t, 0, 0.004, 1800, 9000, 0.6, h);
+        Knock(t, 0, 420, 0.018, 0.5, Bronze);
+        for (int k = 0; k < 5; k++) Knock(t, 0.10 + 0.07 * k, 2637 * (k % 2 == 0 ? 1 : 0.985), 0.09, 0.30 / (1 + 0.5 * k));
+        return t.Peak(-14);
     }
 
     static Tape Beaten(Mulberry32 h)

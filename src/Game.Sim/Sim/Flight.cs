@@ -201,13 +201,16 @@ public sealed class Flight(GameSession s)
         return last;
     }
 
+    // How much more a player's shot harms: by their skill, and by the rings they wear, of which one is for what is shot and another for what a wand does (decision 0205).
+    static double Times(Player? player, ShotKind kind) => player == null ? 1 : player.Times(Skill.Ranged) * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged));
+
     // Everything hostile round the place it comes down is hit once: pushed away from it, and held if it holds.
     void ComeDown(Shot shot, bool last)
     {
         ShotKind kind = shot.Kind;
         double reach = kind.Burst * World.TS;
         var player = shot.Owner as Player;
-        double harm = kind.Harm * (player?.Times(Skill.Ranged) ?? 1);
+        double harm = kind.Harm * Times(player, kind);
         foreach (Being target in s.Fighting.Near(shot.X - reach, shot.Y - reach, shot.X + reach, shot.Y + reach).ToArray())
         {
             if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side)) continue;
@@ -261,7 +264,7 @@ public sealed class Flight(GameSession s)
                 shot.Struck.Add(met);
                 // The player's shots harm more as their ranged skill goes up, and teach it when they land (decision 0035).
                 Player? player = shot.Owner as Player;
-                double harm = shot.Kind.Harm * (player?.Times(Skill.Ranged) ?? 1);
+                double harm = shot.Kind.Harm * Times(player, shot.Kind);
                 if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1)))
                     player?.Train(Skill.Ranged, Skills.RangedExperience);
                 if (shot.Kind.Reels)

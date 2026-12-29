@@ -87,7 +87,7 @@ public sealed partial class Shore
                 if (!Sides.Hostile(s.Player.Side, target.Side)) continue;
                 double dx = target.Body.X - g.X, dy = target.Body.Y - g.Y;
                 if (Math.Sqrt(dx * dx + dy * dy) > reach + target.HurtRadius) continue;
-                if (s.Fighting.Land(target, new Hit(GullHarm * s.Player.Times(Skill.Ranged), g.Way * GullPush, GullPush * 0.3, s.Player))) s.Player.Train(Skill.Ranged, Skills.RangedExperience);
+                if (s.Fighting.Land(target, new Hit(GullHarm * s.Player.Times(Skill.Ranged) * (1 + s.Player.Bag.FromRings(RingGift.Ranged)), g.Way * GullPush, GullPush * 0.3, s.Player))) s.Player.Train(Skill.Ranged, Skills.RangedExperience);
             }
             s.Sounds.At(Cues.GullStrikes, g.X, g.Y);
             Told?.Invoke(ShoreMoment.GullStrikes, g.X, g.Y, Tiles.None);

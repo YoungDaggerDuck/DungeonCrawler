@@ -80,13 +80,14 @@ public static class FirstCraftFilmTests
         var h = new Hands(NewGame.Start(1), art);
         using var window = new WindowShots(renderer, art, h, Folder);
         int mostBatches = 0;
+        renderer.Images.StartOver();
         FirstCraftTests.PlayTheFirstLoop(h, name =>
         {
             window.Save(name);
             if (h.Interface.Crafting) mostBatches = Math.Max(mostBatches, window.InterfaceBatches);
         });
         Check.Equal(6, window.Saved.Count, "A frame was saved for each moment of the loop.");
-        // (Some more where other tests have filled the atlas's pages before, and the pictures of one window lie on several.)
+        // (The atlas is empty as it begins: where other tests have filled its pages before, the pictures of one window lie on several, and it takes half as many again.)
         Check.That(mostBatches is > 0 and <= 34, $"The bag and the crafting window beside it are drawn in few batches ({mostBatches}).");
     }
 
@@ -128,7 +129,8 @@ public static class FirstCraftFilmTests
             var h = new Hands(NewGame.Start(1), art, wide: w, high: hi);
             using var window = new WindowShots(renderer, art, h, Folder);
             h.For(0.3).Say("/give wood 9").Say("/give stone 4").For(0.3);
-            h.Tap(Keys.C).PointAtScreen(h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id].CenterX, h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id].CenterY).For(0.2);
+            h.World.SetTile(TileLayer.Object, (int)Math.Floor(h.Player.Body.X / World.TS) + 2, (int)Math.Floor(h.Player.Body.Y / World.TS), Tiles.Workbench);
+            h.Tap(Keys.C).Frame().PointAtScreen(h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id].CenterX, h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id].CenterY).For(0.2);
             window.Save($"07-the-crafting-window-{name}");
             Check.Equal(Layout.For(w, hi, forCrafting: true).Scale, h.Layout.Scale, $"At {name} the crafting window is drawn at the scale made for it.");
             Check.That(h.Layout.CraftingFits, $"At {name} it fits.");

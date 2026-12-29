@@ -64,9 +64,9 @@ public static partial class ToolArt
     ];
 
     // What an arrow is of: its feathers and its shaft, and the head by the bow it is shot with.
-    static Pal ArrowTones(int metal) => new() { { 'f', "#efe6d2" }, { 'w', "#c4935a" }, { 'h', metal switch { 0 => "#ec8d4c", 1 => "#f0cf72", _ => "#dcdde8" } } };
+    static Pal ArrowTones(int metal) => new() { { 'f', "#efe6d2" }, { 'w', "#c4935a" }, { 'h', metal switch { 0 => "#ec8d4c", 1 => "#f0cf72", 2 => "#aab0c2", 3 => "#d4f0ff", _ => "#dcdde8" } } };
 
-    static int MetalOf(ushort bow) => Items.ArmOf(bow)?.Metal ?? -1;
+    static int MetalOf(ushort bow) => Items.ArmOf(bow) is (_, var metal) ? (int)metal : -1;
 
     /// <summary>A bow in a hand, pointing a way, with its string as it is just then. The pixel in the hand is the picture's Middle.</summary>
     public static PixelCanvas Bow(ushort item, int way, BowString is_)

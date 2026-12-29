@@ -89,7 +89,7 @@ public static partial class Tiles
             new() { Id = (ushort)(SmallCrystalFirst + k), Name = "crystal-small-" + hue, Title = title + " crystal", Layer = TileLayer.Object, Family = "stone", Health = StoneHealth / 2, Threshold = StoneThreshold, Drops = item, DropsUpTo = 2, Light = new LightKind(3.0, light) },
             new() { Id = (ushort)(CrystalSeedFirst + k), Name = "crystal-seed-" + hue, Title = "Young crystal", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = item, Light = new LightKind(1.4, Hues.Dimmed(k, 4)) },
             new() { Id = (ushort)(CrystalWallFirst + k), Name = "deeprock-crystal-wall-" + hue, Title = "Deeprock with crystals", Layer = TileLayer.Wall, Family = "stone", Under = "deeprock-ground", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Drops = "deeprock", Also = item, AlsoOneIn = 1, Light = new LightKind(3.4, light) },
-            new() { Id = (ushort)(GeodeFirst + k), Name = "geode-" + hue, Title = "Geode", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = StoneHealth, Threshold = StoneThreshold, Drops = hue + "-gem", DropsUpTo = 2, Light = new LightKind(2.2, Hues.Dimmed(k, 6)) },
+            new() { Id = (ushort)(GeodeFirst + k), Name = "geode-" + hue, Title = "Geode", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = StoneHealth, Threshold = StoneThreshold, Drops = Gems.InHue(k), DropsUpTo = 2, Light = new LightKind(2.2, Hues.Dimmed(k, 6)) },
             new() { Id = (ushort)(StoneFlowerFirst + k), Name = "stone-flower-" + hue, Title = title + " stone flower", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone-flower-" + hue, Light = new LightKind(1.9, Hues.Dimmed(k, 5)) },
         ];
     }

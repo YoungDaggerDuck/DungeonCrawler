@@ -106,18 +106,33 @@ public static partial class TerrainPainter
     {
         const int stride = BlockWidth;
         WallLook look = TerrainLooks.Wall(wall);
-        if (look.Rock != null) RockWall(a, tx, ty, look, faced, cell, form, stride);
+        if (look.Rock != null)
+        {
+            RockWall(a, tx, ty, look, faced, cell, form, stride);
+            if (Tiles.IsOre(wall))
+            {
+                if (faced) CarvedInFront(tx, ty, TerrainLooks.Ore(wall), cell, form, stride);
+                OreInTop(a, tx, ty, wall, faced, cell, form, stride);
+            }
+            if (faced) Damp(a, tx, ty, cell[(Look.TopRise * stride)..], stride);
+        }
         else if (look.Slate != null)
         {
             SlateWall(a, tx, ty, look, faced, cell, form, stride);
+            if (Tiles.IsOre(wall))
+            {
+                if (faced) CarvedInFront(tx, ty, TerrainLooks.Ore(wall), cell, form, stride);
+                OreInTop(a, tx, ty, wall, faced, cell, form, stride);
+            }
             if (faced && ObjectArt.InWall(wall, tx, ty) is { } shell) Pressed(shell, cell[(Look.TopRise * stride)..], stride);
+            if (faced) Damp(a, tx, ty, cell[(Look.TopRise * stride)..], stride);
         }
         else
         {
             if (faced)
             {
                 Front(a, tx, ty, wall, look, cell, form, stride);
-                Damp(a, tx, ty, wall, cell[(Look.TopRise * stride)..], stride);
+                Damp(a, tx, ty, cell[(Look.TopRise * stride)..], stride);
             }
             WornTop(a, tx, ty, wall, faced, cell, form, stride);
             if (Tiles.IsOre(wall)) OreInTop(a, tx, ty, wall, faced, cell, form, stride);
@@ -174,10 +189,10 @@ public static partial class TerrainPainter
     static int Winds(int along, int line, int salt) => (int)Math.Round(9.0 * (Noise.VNoise(along / 7.0, line * 3.7, salt) - 0.5) + 3.0 * (Noise.VNoise(along / 3.0, line * 5.3, salt + 1) - 0.5));
 
     // The front of a rock that water runs down (Tiles.SpringWall, decision 0176), and of the rock beside it for some pixels: dark and wet. The water itself is the client's, and moves (Rendering/Scene.Springs.cs).
-    static void Damp(in Around a, int tx, int ty, ushort wall, Span<uint> face, int stride)
+    static void Damp(in Around a, int tx, int ty, Span<uint> face, int stride)
     {
         const double reach = 7, most = 0.42;
-        bool own = wall == Tiles.SpringWall, west = a.Wall(tx - 1, ty) == Tiles.SpringWall && a.IsFaced(tx - 1, ty), east = a.Wall(tx + 1, ty) == Tiles.SpringWall && a.IsFaced(tx + 1, ty);
+        bool own = a.Runs(tx, ty), west = a.Runs(tx - 1, ty), east = a.Runs(tx + 1, ty);
         if (!own && !west && !east) return;
         for (int lx = 0; lx < TS; lx++)
         {

@@ -182,7 +182,7 @@ public sealed partial class Scene(ArtLibrary art)
             }
             if (AddStar(session, shot, between) || AddShoreShot(session, shot, between)) continue;
             int way = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * ToolArt.Ways / (2 * Math.PI));
-            PixelCanvas arrow = art.Arrow(way, shot.Kind.Name switch { "copper-arrow" => 0, "bronze-arrow" => 1, _ => -1 });
+            PixelCanvas arrow = art.Arrow(way, shot.Kind.Name switch { "copper-arrow" => 0, "bronze-arrow" => 1, "iron-arrow" => 2, "steel-arrow" => 3, _ => -1 });
             (double asideX, double asideUp) = shot.Owner == player ? FromTheBow(player, shot, between, way) : (0, 0);
             Movers.Add(new Mover
             {

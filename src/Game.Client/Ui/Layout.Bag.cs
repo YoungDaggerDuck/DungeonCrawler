@@ -3,8 +3,8 @@
 // hotbar's, wherever they are drawn; 10 to 39 are the rows above, the top row first.
 //
 // Above the inventory is the page (decision 0034): two tabs, gear and skills, and under them either the gear
-// slots (40 to 48: head, body, legs, two trinkets, then a gap and four enchantments) or the skills, three to a
-// row. Beside the inventory, to its right, is room left for the crafting window (Beside).
+// slots (40 to 50: head, body, legs, two trinkets and four enchantments in a row, and at its end two rings one over the
+// other, decision 0205) or the skills, three to a row. Beside the inventory, to its right, is room left for the crafting window (Beside).
 
 using Engine;
 using Game.Content;
@@ -14,8 +14,8 @@ namespace Game.Ui;
 
 public sealed partial class Layout
 {
-    /// <summary>The panels' padding, the gap between the bag's rows and the hotbar's, a tab's width and height, the page's content height, and the gap before the enchantments, in art pixels.</summary>
-    public const int Pad = 4, RowsGap = 6, TabWide = 40, TabHigh = 11, PageHigh = 26, EnchantGap = 4;
+    /// <summary>The panels' padding, the gap between the bag's rows and the hotbar's, a tab's width and height, and the page's content height, in art pixels: as much as leaves two slots one over the other beside the tabs.</summary>
+    public const int Pad = 4, RowsGap = 6, TabWide = 40, TabHigh = 11, PageHigh = 2 * SlotSize + Gap - TabHigh - Gap;
 
     /// <summary>The inventory's panel, round the hotbar's row and the rows above it.</summary>
     public Rect BagPanel { get; private set; }
@@ -59,12 +59,10 @@ public sealed partial class Layout
         for (int t = 0; t < Tabs.Length; t++) Tabs[t] = At(rowLeft + t * (TabWide + Gap), pageTop + Pad, TabWide, TabHigh);
         int contentTop = pageTop + Pad + TabHigh + Gap;
         Page = At(rowLeft, contentTop, RowWide, PageHigh);
-        int slotTop = contentTop + (PageHigh - SlotSize) / 2;
+        // The gear in a row at the page's foot; the rings at its right end, the first over the second, beside the tabs.
+        int slotTop = contentTop + PageHigh - SlotSize, ring = Bag.FirstRingSlot - Bag.FirstGear;
         for (int g = 0; g < Bag.GearSlots; g++)
-        {
-            int x = rowLeft + g * (SlotSize + Gap) + (Bag.GearWear[g] == Wear.Enchantment ? EnchantGap : 0);
-            Slots[Bag.FirstGear + g] = At(x, slotTop, SlotSize, SlotSize);
-        }
+            Slots[Bag.FirstGear + g] = At(rowLeft + Math.Min(g, ring) * (SlotSize + Gap), g == ring ? slotTop - SlotSize - Gap : slotTop, SlotSize, SlotSize);
         int cellWide = (RowWide - (SkillColumns - 1) * Gap) / SkillColumns, cellHigh = PageHigh / 2;
         for (int k = 0; k < SkillRows.Length; k++)
             SkillRows[k] = At(rowLeft + k % SkillColumns * (cellWide + Gap), contentTop + k / SkillColumns * cellHigh, cellWide, cellHigh);

@@ -960,19 +960,21 @@ public sealed partial class WorldRenderer : IDisposable
 
     /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, or one its state chose, found as its chunk was baked; any other's as below.</summary>
     public static int ObjectFrame(in StandingTile tile, double clock) =>
-        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + ObjectArt.FindFrame(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock);
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + FrameAt(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
     /// clock and its place, so nothing is stored (engine guide §5.10).
     /// </summary>
-    public static int ObjectFrame(ushort kind, int x, int y, double clock)
+    public static int ObjectFrame(ushort kind, int x, int y, double clock) => ObjectArt.PictureAt(kind, x, y, FrameAt(kind, x, y, clock));
+
+    // Which of its frames an object shows just now.
+    static int FrameAt(ushort kind, int x, int y, double clock)
     {
-        int frames = ObjectArt.Frames(kind), frame;
-        if (frames <= 1) frame = 0;
-        else if (Tiles.IsClam(kind)) frame = ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
-        else frame = (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
-        return ObjectArt.PictureAt(kind, x, y, frame);
+        int frames = ObjectArt.Frames(kind);
+        if (frames <= 1) return 0;
+        if (Tiles.IsClam(kind)) return ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
+        return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
     }
 
     /// <summary>Halos drawn in the last frame: the glow in the air round each light.</summary>

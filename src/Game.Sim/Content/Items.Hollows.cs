@@ -21,7 +21,6 @@ public static partial class Items
         new() { Id = StonewoodFloor, Name = "stonewood-floor", Title = "Stonewood floor", Plural = "Stonewood floor", Places = "stonewood-floor", Worth = 7 },
         new() { Id = StonewoodWall, Name = "stonewood-wall", Title = "Stonewood wall", Places = "stonewood-wall", Worth = 9 },
         .. Hues.Names.Select((hue, k) => new ItemKind { Id = (ushort)(CrystalFirst + k), Name = hue + "-crystal", Title = Hues.Titles[k] + " crystal", Places = "crystal-seed-" + hue, Worth = 22, Says = "Set on rock, it grows" }),
-        .. Hues.Names.Select((hue, k) => new ItemKind { Id = (ushort)(GemFirst + k), Name = hue + "-gem", Title = Hues.Titles[k] + " gem", Worth = 180, Says = "Out of a round stone. Somebody who makes rings would know what to do with it" }),
         .. Hues.Names.Select((hue, k) => new ItemKind { Id = (ushort)(StoneFlowerFirst + k), Name = "stone-flower-" + hue, Title = Hues.Titles[k] + " stone flower", Places = "stone-flower-" + hue, Worth = 26, Says = "It opened once, and stayed so" }),
     ];
 }

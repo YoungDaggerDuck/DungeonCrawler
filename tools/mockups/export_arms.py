@@ -18,11 +18,12 @@ def rows(kind, bronze):
     return ["." * 16] * above + r + ["." * 16] * (16 - above - len(r))
 
 
+TONES = "    static Pal %sArmTones() => new() { %s, { 's', \"#efe6d2\" } };"
 out = ["// Written by tools/mockups/export_arms.py from tools/mockups/metalarms.py and chop.py: the weapons of copper and of bronze (decision 0196), in the letters of the owner's own tools. Never edited by hand. ToolArt.cs is the hub.", "", "namespace Game.Art;", "",
        "public static partial class ToolArt", "{", "    // The six kinds in copper, and then in bronze, in the order ArmKind has them.", "    static readonly string[][] ArmRows =", "    ["]
 for bronze in (False, True):
     for k in KINDS: out += ["        [   // %s, of %s" % (k, "bronze" if bronze else "copper")] + ['            "%s",' % r for r in rows(k, bronze)] + ["        ],"]
-out += ["    ];", "", "    // Of bronze, what a hand holds bound in red, as the cloth is under the armour.", "    static Pal BronzeArmTones() => new() { %s, { 's', \"#efe6d2\" } };" % ", ".join("{ '%s', \"%s\" }" % (k, c) for k, c in zip("dmlwproy", METALS["bronze"].split())), "", "    // A spear as it is thrust, from its side, pointing to the right.", "    static readonly string[] SpearOutRows =", "    ["] + ['        "%s",' % r for r in SPEAR_OUT] + ["    ];", "", "    // And a dagger.", "    static readonly string[] DaggerOutRows =", "    ["] + ['        "%s",' % r for r in DAGGER_OUT] + ["    ];", ""]
+out += ["    ];", "", "    // What a hand holds is bound in the colour of the cloth under the armour: red of bronze, brown leather of iron, blue of steel. (Copper's are the owner's own, as its pick has them. Iron and steel have the shapes of bronze.)", *[TONES % (m.capitalize(), ", ".join("{ '%s', \"%s\" }" % (k, c) for k, c in zip("dmlwproy", METALS[m].split()))) for m in ("bronze", "iron", "steel")], "", "    // A spear as it is thrust, from its side, pointing to the right.", "    static readonly string[] SpearOutRows =", "    ["] + ['        "%s",' % r for r in SPEAR_OUT] + ["    ];", "", "    // And a dagger.", "    static readonly string[] DaggerOutRows =", "    ["] + ['        "%s",' % r for r in DAGGER_OUT] + ["    ];", ""]
 for head in ("hammer", "axe"):
     for way, name in (("front", "Toward"), ("back", "Away")):
         out += ["    static readonly string[][] %s%s =" % (head.capitalize(), name), "    ["]

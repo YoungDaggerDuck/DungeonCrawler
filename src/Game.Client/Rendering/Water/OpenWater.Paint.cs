@@ -140,8 +140,8 @@ public sealed partial class OpenWater
                 if (look.Edge is { } clear)
                 {
                     float lap = out_ - 1 + 0.8f * MathF.Sin((Left + x) / 5f + t * 1.3f) + 0.7f * MathF.Sin((Top + y) / 4.3f - t * 1.1f);
-                    if (lap < 1.5f) c = Wide4(clear);
-                    else if (lap < 3.2f && look.EdgeWithin is { } within) c = Vector4.Lerp(c, Wide4(within), 0.28f);
+                    if (lap < look.EdgeBroad) c = Wide4(clear);
+                    else if (lap < look.EdgeFar && look.EdgeWithin is { } within) c = Vector4.Lerp(c, Wide4(within), 0.28f);
                 }
                 if (stone != null) Stirred(ref c, i, x, y, t);
                 if (look.Shines > 0) self = MathF.Max(self, Math.Clamp(look.Shines - out_ * 0.010f, look.ShinesDeep, look.Shines));

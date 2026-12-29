@@ -93,7 +93,7 @@ public static class FirstCraftTests
         Check.Equal(Spot.Recipe(Id("fences")), h.Interface.Focus, "The d-pad moves the focus to the fences.");
         h.Press(Buttons.A);
         Check.Equal(Id("fences"), h.Interface.ChosenRecipe, "A chooses them.");
-        for (int i = 0; i < Layout.RecipeRowCount && h.Interface.Focus.Kind == SpotKind.Recipe; i++) h.Press(Buttons.DPadDown);
+        for (int i = 0; i < h.Layout.RecipeRowCount && h.Interface.Focus.Kind == SpotKind.Recipe; i++) h.Press(Buttons.DPadDown);
         Check.Equal(Spot.MakeButton(0), h.Interface.Focus, "Down past the recipes is the Make button.");
         Check.Equal(Id("fences"), h.Interface.ChosenRecipe, "Moving the focus chose nothing else.");
         moment?.Invoke("06-the-gamepad-at-the-workbench");

@@ -7,7 +7,7 @@ namespace Game.Content;
 public static partial class Tiles
 {
     /// <summary>Cobbles under grass, and blocks; earth under grass is TurfEarthWall (Tiles.cs).</summary>
-    public const ushort TurfCobbleWall = AnvilLit + 1, TurfBlockWall = AnvilLit + 2;
+    public const ushort TurfCobbleWall = GemBench + 1, TurfBlockWall = GemBench + 2;
 
     /// <summary>True for rock that grass grows on: round a place under the sky its own ground is open to the sky (Girdle.Under).</summary>
     public static bool IsTurfed(ushort wall) => wall is TurfEarthWall or TurfCobbleWall or TurfBlockWall;

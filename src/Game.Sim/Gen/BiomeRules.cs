@@ -302,7 +302,7 @@ public sealed class BiomeRules
             feltTiles.Add(counted.Id);
             weights.Add(weight);
             // Rock with ore in it is that rock to whoever stands by it (decision 0187).
-            for (ushort vein = Tiles.StoneCopper; vein <= Tiles.RimstoneTin; vein++)
+            for (ushort vein = Tiles.StoneCopper; vein < Tiles.LumpFirst; vein++)
                 if (Tiles.RockOf(vein) == counted.Id)
                 {
                     feltTiles.Add(vein);
@@ -343,11 +343,12 @@ public sealed class BiomeRules
         return new BiomeRule { Kind = kind, Zone = -1, Wall = Tiles.None, WallGround = Tiles.None, Ground = Tiles.None, Felt = Felt(kind, rule, tables) };
     }
 
-    /// <summary>The ores of the tables, in their order (decision 0187); and by tile, the one that lies in a wall and the one whose lumps come up through a floor.</summary>
+    /// <summary>The ores of the tables, in their order (decision 0187); and by tile, those that lie in a rock and the one whose lumps come up through a floor.</summary>
     public IReadOnlyList<OreRule> Ores { get; }
-    public OreRule? OreIn(ushort wall) => oreIn[wall];
+    public ReadOnlySpan<OreRule> OresIn(ushort rock) => oresIn[rock];
     public OreRule? OreUnder(ushort ground) => oreUnder[ground];
-    readonly OreRule?[] oreIn = new OreRule?[Tiles.Count], oreUnder = new OreRule?[Tiles.Count];
+    readonly OreRule[]?[] oresIn = new OreRule[]?[Tiles.Count];
+    readonly OreRule?[] oreUnder = new OreRule?[Tiles.Count];
 
     OreRule[] Resolved(IReadOnlyList<OreKind> kinds, List<(string, int, int)> salts)
     {
@@ -356,11 +357,14 @@ public sealed class BiomeRules
         {
             OreKind kind = kinds[k];
             string who = $"The ore in '{(kind.Rock.Length > 0 ? kind.Rock : kind.Floor)}'", name = kind.Rock.Length > 0 ? kind.Rock : kind.Floor;
+            // (The first ore of a rock draws with the rock's own name, as it did when each had one alone; any other with its own.)
+            if (kind.Rock.Length > 0 && kinds.Take(k).Any(other => other.Rock == kind.Rock)) name = kind.Vein;
             ushort Named(string name, TileLayer layer, string what) => Tiles.Named(name) is { } tile && tile.Layer == layer && tile.Id != Tiles.None ? tile.Id : throw Refused($"{who} names '{name}' as {what}, which is none.");
             bool inRock = kind.Rock.Length > 0;
             if (inRock != kind.Vein.Length > 0 || inRock != kind.VeinOneIn > 0 || !inRock && kind.Floor.Length == 0) throw Refused($"{who} names a rock, that rock with ore in it and how often it runs together, or none of them and a floor.");
-            ushort rock = inRock ? Named(kind.Rock, TileLayer.Wall, "its rock") : Tiles.None, vein = inRock ? Named(kind.Vein, TileLayer.Wall, "that rock with ore in it") : Tiles.None;
-            if (inRock && Tiles.RockOf(vein) != rock) throw Refused($"{who} is the wall '{kind.Vein}', which is ore in another rock.");
+            ushort rock = inRock ? Named(kind.Rock, TileLayer.Wall, "its rock") : Tiles.None;
+            ushort[] veins = inRock ? [.. kind.OrElse.Prepend(kind.Vein).Select(wall => Named(wall, TileLayer.Wall, "that rock with ore in it"))] : [];
+            if (inRock && Array.Find(veins, vein => Tiles.RockOf(vein) != rock) is var stray and not Tiles.None) throw Refused($"{who} is the wall '{Tiles.Of(stray).Name}', which is ore in another rock.");
             if (kind.Least < 1 || kind.Most < kind.Least || kind.Most > Veins.Longest) throw Refused($"{who} runs in one square in so many, in veins of 1 to {Veins.Longest} blocks, the least first.");
             if (kind.Floor.Length > 0 != kind.Lump.Length > 0 || kind.Floor.Length > 0 != kind.LumpsOneIn > 0) throw Refused($"{who} names the floor its lumps come up through, the lumps and how often together, or none of them.");
             ushort floor = kind.Floor.Length > 0 ? Named(kind.Floor, TileLayer.Ground, "the floor of its lumps") : Tiles.None;
@@ -368,9 +372,9 @@ public sealed class BiomeRules
             (string Role, int Salt) runs = ($"ores.{name}.veins", Hash.Text($"ores.{name}.veins")), lies = ($"ores.{name}.lumps", Hash.Text($"ores.{name}.lumps"));
             salts.Add((runs.Role, runs.Salt, 1));
             salts.Add((lies.Role, lies.Salt, 1));
-            ores[k] = new OreRule(kind, rock, vein, floor, lumps, runs.Salt, lies.Salt);
-            if (inRock && oreIn[rock] != null || floor != Tiles.None && oreUnder[floor] != null) throw Refused($"{who} is not the only one there, or not the only one under its floor.");
-            if (inRock) oreIn[rock] = ores[k];
+            ores[k] = new OreRule(kind, rock, veins, floor, lumps, runs.Salt, lies.Salt);
+            if (floor != Tiles.None && oreUnder[floor] != null) throw Refused($"{who} is not the only one under its floor.");
+            if (inRock) oresIn[rock] = [.. oresIn[rock] ?? [], ores[k]];
             if (floor != Tiles.None) oreUnder[floor] = ores[k];
         }
         return ores;

@@ -56,6 +56,7 @@ public static class Growths
         // A furnace burns out, and what lay on the anvil is taken away, some seconds after the last thing was made there (decision 0189).
         new() { Tile = "furnace-lit", Becomes = "furnace", After = 6, Within = 6 },
         new() { Tile = "anvil-lit", Becomes = "anvil", After = 2.4, Within = 2.4 },
+        new() { Tile = "bellows-at-work", Becomes = "bellows", After = 6, Within = 6 },
         // A clam makes another pearl (decision 0168), the violet one taking its time.
         new() { Tile = "coral-clam-bare", Becomes = "coral-clam", After = 14 * 60, Within = 24 * 60 },
         new() { Tile = "violet-clam-bare", Becomes = "violet-clam", After = 40 * 60, Within = 60 * 60 },

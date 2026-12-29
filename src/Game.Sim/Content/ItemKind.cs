@@ -131,6 +131,9 @@ public sealed record ItemKind
     /// <summary>The name of the item that goes into it for each shot (Shoots), one a time; with none left it only clicks (decision 0168). Empty for what needs none.</summary>
     public string Loads { get; init; } = "";
 
+    /// <summary>True for what has a needle that points home, and whose use makes home the place where one stands (decision 0205).</summary>
+    public bool Homes { get; init; }
+
     /// <summary>Worn, how much health it gives back now and then once nothing has struck its wearer for a while (Player.SoreFor); 0 for none.</summary>
     public double Mends { get; init; }
 

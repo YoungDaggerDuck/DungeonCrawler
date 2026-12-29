@@ -42,7 +42,7 @@ public static class CraftingView
             if (layout.RecipeShown(i) && crafting.CanMake(Recipes.Of(i), bag, 1) == 0) Veil(painter, layout.RecipeWells[i], s);
 
         // The bar beside the rows, when some are not shown: its trough, and the part shown.
-        if (layout.RecipeRows < Layout.RecipeRowCount)
+        if (layout.RecipeRows < layout.RecipeRowCount)
         {
             Rect bar = layout.RecipeBar, lit = layout.RecipeBarShown;
             painter.FillRect(bar.X, bar.Y, bar.W, bar.H, Palette.Stone[1]);

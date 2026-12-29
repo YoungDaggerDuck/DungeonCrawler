@@ -40,3 +40,10 @@ Rings by the metal of their band, copper, bronze, iron, steel: ruby melee harm, 
 - 12:36, of the pick beside a wall: "Looks great! Let's run with this! What's next?" (to a message that asked too whether the step before may be merged and whether rings get slots of their own: taken for a yes to both, and told so; pull request 29 is merged, `fd75004`).
 - 12:37: "there were also these grass covered walls that looked amazing of different sorts! We have to remember those as well". So they came first: laid by a line of the tables (0202). In the first try they stood in the dark, for a meadow ended in three tiles of grass where no day comes; so the roof is open over them.
 - Sent: `94-meadow-before-and-now.png`, `95-valley-before-and-now.png`, `96-grove-pond-and-forest-path.png`. Told: the edge of a meadow is light now where it had faded; the Blushgrove and the tavern keep their rock.
+
+## 29 December, 13:51 to 15:20: the brook, the ores in the world, iron and steel, rings
+
+- 13:51, to pictures 94 to 96: "Very nice! For forest path use one of our newly established waterfall things here and make the water better ad more tile-based matching other waters we have created recently:". So 0202 is approved, and the brook was made anew (0206); sent as 97 and 98.
+- The ores carved, laid in the world and measured (0203); sent as 99 and 100, with "They aren't in the worlds yet": they are since 14:20.
+- Iron and steel worn, swung and made (0204), rings, charm, compass and the bench (0205). The film of it all is `SteelFilmTests`, played in world 18, where coal, iron and a gem can each be walked up to.
+- Not told yet, and to be told with the film: moonstone gives 1, 2, 3 and 4 hearts, not 1, 1, 2, 3, so that every metal counts; the ring with a lit stone is worn in a ring's slot now; the crafting window lists only what can be made where one stands.

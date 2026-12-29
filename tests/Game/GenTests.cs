@@ -62,13 +62,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x3E20E6D9F60CB2ADUL), (-1, 0x7DA7F59891442EC9UL), (1, 0x49A3C79BB7704246UL), (2, 0x9ED8D2DCD44552EEUL),
-        (3, 0x84BF56608FF14EC9UL), (7, 0xB103A1286F209F81UL), (42, 0xA879BBCE6C853B9EUL), (123, 0x3DAB3A58F1D6D29CUL),
-        (2026, 0x5812E30F30990F64UL), (31337, 0xFAC1EADFD29523FEUL), (65536, 0x66744F1BF6465C4DUL), (int.MaxValue, 0x43AEBA2690E0DEB4UL),
+        (0, 0xA981173A33FDB068UL), (-1, 0x86D9DBE54A3A2619UL), (1, 0xE7FF346B8717D501UL), (2, 0xE12B1947EC7824AAUL),
+        (3, 0x8C4A0371FEAB9A93UL), (7, 0xDFCACA1C6EED6B0FUL), (42, 0xD634776DC4434042UL), (123, 0xC863B4FBE8D7A78BUL),
+        (2026, 0x14A346E8F5CA15C1UL), (31337, 0x620105584845650CUL), (65536, 0x5AA35969A14F1CAFUL), (int.MaxValue, 0xE337F46B01105550UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 280;
+    const int PinnedAt = 281;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -472,7 +472,7 @@ public static class GenTests
                 // Ore (decision 0187): a wall with ore in it is rock where a vein of that rock's ore runs, and is that rock to every rule here; and a lump on a floor is one of the plan's, bare floor beside it.
                 if (Tiles.IsOre(wall))
                 {
-                    if (plan.Rules.OreIn(Tiles.RockOf(wall)) is not { } ore || ore.Vein != wall || !Veins.Runs(ore, plan.Seed, x, y)) Check.That(false, $"Seed {seed}: the ore at ({x}, {y}) ({Tiles.Of(wall).Name}) lies in a vein of it.");
+                    if (Veins.At(plan, Tiles.RockOf(wall), x, y) != wall) Check.That(false, $"Seed {seed}: the ore at ({x}, {y}) ({Tiles.Of(wall).Name}) lies in a vein of it.");
                     wall = Tiles.RockOf(wall);
                 }
                 if (Tiles.IsLump(obj) && plan.Masses?.At(x, y) == null) // (those in a hollow of harder rock are the hollow's own)

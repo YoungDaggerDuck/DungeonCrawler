@@ -15,7 +15,7 @@ public static partial class ObjectArt
     /// <summary>How fast the furnace's fire goes, and what glows on the anvil: pictures a second. The furnace's come round in two seconds.</summary>
     public const double SmithyRate = 12;
 
-    static bool OfOres(ushort kind) => Tiles.IsLump(kind) || kind is Tiles.Furnace or Tiles.FurnaceLit or Tiles.Anvil or Tiles.AnvilLit;
+    static bool OfOres(ushort kind) => Tiles.IsLump(kind) || kind is >= Tiles.Furnace and <= Tiles.GemBench;
 
     static bool IsGreatLump(ushort kind) => Tiles.IsLump(kind) && Tiles.LumpSize(kind) == 2;
 
@@ -25,13 +25,19 @@ public static partial class ObjectArt
         (1, 0) => OreDrawings.MossSmall, (1, 1) => OreDrawings.MossMiddling, (1, _) => OreDrawings.MossGreat,
         (2, 0) => OreDrawings.BasaltSmall, (2, 1) => OreDrawings.BasaltMiddling, (2, _) => OreDrawings.BasaltGreat,
         (3, 0) => OreDrawings.RimstoneSmall, (3, 1) => OreDrawings.RimstoneMiddling, (3, _) => OreDrawings.RimstoneGreat,
+        (5, 0) => OreDrawings.CoalSmall, (5, 1) => OreDrawings.CoalMiddling, (5, _) => OreDrawings.CoalGreat,
+        (6, 0) => OreDrawings.IronSmall, (6, 1) => OreDrawings.IronMiddling, (6, _) => OreDrawings.IronGreat,
+        (7, 0) => OreDrawings.LodeSmall, (7, 1) => OreDrawings.LodeMiddling, (7, _) => OreDrawings.LodeGreat,
         (_, 0) => OreDrawings.EarthSmall, (_, 1) => OreDrawings.EarthMiddling, _ => OreDrawings.EarthGreat,
     };
 
-    static Drawing[] LumpFloors(ushort kind) => (Tiles.IsTin(kind), Tiles.LumpSize(kind)) switch
+    static Drawing[] LumpFloors(ushort kind) => (Tiles.OreOf(kind), Tiles.LumpSize(kind)) switch
     {
-        (false, 0) => OreDrawings.CopperSmallFloor, (false, 1) => OreDrawings.CopperMiddlingFloor, (false, _) => OreDrawings.CopperGreatFloor,
-        (true, 0) => OreDrawings.TinSmallFloor, (true, 1) => OreDrawings.TinMiddlingFloor, _ => OreDrawings.TinGreatFloor,
+        (OreOf.Tin, 0) => OreDrawings.TinSmallFloor, (OreOf.Tin, 1) => OreDrawings.TinMiddlingFloor, (OreOf.Tin, _) => OreDrawings.TinGreatFloor,
+        (OreOf.Coal, 0) => OreDrawings.CoalSmallFloor, (OreOf.Coal, 1) => OreDrawings.CoalMiddlingFloor, (OreOf.Coal, _) => OreDrawings.CoalGreatFloor,
+        (OreOf.Iron, 0) => OreDrawings.IronSmallFloor, (OreOf.Iron, 1) => OreDrawings.IronMiddlingFloor, (OreOf.Iron, _) => OreDrawings.IronGreatFloor,
+        (OreOf.Lodestone, 0) => OreDrawings.LodeSmallFloor, (OreOf.Lodestone, 1) => OreDrawings.LodeMiddlingFloor, (OreOf.Lodestone, _) => OreDrawings.LodeGreatFloor,
+        (_, 0) => OreDrawings.CopperSmallFloor, (_, 1) => OreDrawings.CopperMiddlingFloor, _ => OreDrawings.CopperGreatFloor,
     };
 
     static (int X, int Y)[][] LumpStars(ushort kind) => (Tiles.LumpRock(kind), Tiles.LumpSize(kind)) switch
@@ -40,19 +46,33 @@ public static partial class ObjectArt
         (1, 0) => OreDrawings.MossSmallStars, (1, 1) => OreDrawings.MossMiddlingStars, (1, _) => OreDrawings.MossGreatStars,
         (2, 0) => OreDrawings.BasaltSmallStars, (2, 1) => OreDrawings.BasaltMiddlingStars, (2, _) => OreDrawings.BasaltGreatStars,
         (3, 0) => OreDrawings.RimstoneSmallStars, (3, 1) => OreDrawings.RimstoneMiddlingStars, (3, _) => OreDrawings.RimstoneGreatStars,
+        (5, 0) => OreDrawings.CoalSmallStars, (5, 1) => OreDrawings.CoalMiddlingStars, (5, _) => OreDrawings.CoalGreatStars,
+        (6, 0) => OreDrawings.IronSmallStars, (6, 1) => OreDrawings.IronMiddlingStars, (6, _) => OreDrawings.IronGreatStars,
+        (7, 0) => OreDrawings.LodeSmallStars, (7, 1) => OreDrawings.LodeMiddlingStars, (7, _) => OreDrawings.LodeGreatStars,
         (_, 0) => OreDrawings.EarthSmallStars, (_, 1) => OreDrawings.EarthMiddlingStars, _ => OreDrawings.EarthGreatStars,
     };
 
     // Counted once: how many designs a lump of each kind has; for a great one its two halves apart.
     static class Lumps
     {
-        public static readonly int[] Designs = [.. Enumerable.Range(0, Tiles.Count).Select(k => Tiles.IsLump((ushort)k) ? LumpDrawings((ushort)k).Length * (IsGreatLump((ushort)k) ? 2 : 1) : OfOres((ushort)k) ? 1 : 0)];
-        public static readonly int Fires = SmithyDrawings.FurnaceLit.Length, Works = SmithyDrawings.AnvilLit.Length;
+        public static readonly int[] Designs = [.. Enumerable.Range(0, Tiles.Count).Select(k => Tiles.IsLump((ushort)k) ? LumpDrawings((ushort)k).Length * (IsGreatLump((ushort)k) ? 2 : 1) : k is Tiles.Bellows or Tiles.BellowsAtWork or Tiles.FurnaceLit ? 2 : OfOres((ushort)k) ? 1 : 0)];
+        public static readonly int Fires = SmithyDrawings.FurnaceLit.Length, Works = SmithyDrawings.AnvilLit.Length, Breaths = SmithyDrawings.BellowsWest.Length;
     }
 
     static int OreDesigns(ushort kind) => Lumps.Designs[kind];
 
-    static int OreFrames(ushort kind) => kind == Tiles.FurnaceLit ? Lumps.Fires : kind == Tiles.AnvilLit ? Lumps.Works : 1;
+    static int OreFrames(ushort kind) => kind == Tiles.FurnaceLit ? Lumps.Fires : kind == Tiles.AnvilLit ? Lumps.Works : kind == Tiles.BellowsAtWork ? Lumps.Breaths : 1;
+
+    /// <summary>Whether a station is one whose picture goes by what stands beside it (decision 0203): a bellows turns its spout to its furnace, and a furnace that is blown burns white.</summary>
+    static bool BySmithy(ushort kind) => kind is Tiles.Bellows or Tiles.BellowsAtWork or Tiles.FurnaceLit;
+
+    static int SmithyShapeAt(World world, ushort kind, int x, int y)
+    {
+        ushort At(int dx, int dy) => world.GetTile(TileLayer.Object, x + dx, y + dy);
+        if (kind == Tiles.FurnaceLit) return At(-1, 0) == Tiles.BellowsAtWork || At(1, 0) == Tiles.BellowsAtWork || At(0, -1) == Tiles.BellowsAtWork || At(0, 1) == Tiles.BellowsAtWork ? 1 : 0;
+        static bool Burns(ushort tile) => tile is Tiles.Furnace or Tiles.FurnaceLit;
+        return Burns(At(1, 0)) && !Burns(At(-1, 0)) ? 1 : 0;
+    }
 
     /// <summary>The number of the picture of a great lump at one of its two tiles: its design by the place of its west tile, and which half this is.</summary>
     static int GreatLumpAt(World world, ushort kind, int x, int y)
@@ -72,13 +92,17 @@ public static partial class ObjectArt
     }
 
     // A shadow in the dark of the floor a lump stands on.
-    static Rgba LumpShade(ushort kind) => Tiles.LumpRock(kind) switch { 0 => ShadePlum, 1 => Rgba.Hex("#141a10"), 2 => Rgba.Hex("#15151d"), 3 => RimShade, _ => Rgba.Hex("#24121c") };
+    static Rgba LumpShade(ushort kind) => Tiles.LumpRock(kind) switch { 0 => ShadePlum, 1 => Rgba.Hex("#141a10"), 2 => Rgba.Hex("#15151d"), 3 or 5 => RimShade, 6 or 7 => Rgba.Hex("#131829"), _ => Rgba.Hex("#24121c") };
 
     static Picture OrePicture(ushort kind, int design, int frame)
     {
         if (!Tiles.IsLump(kind))
         {
-            Drawing drawn = kind switch { Tiles.Furnace => SmithyDrawings.Furnace[0], Tiles.FurnaceLit => SmithyDrawings.FurnaceLit[frame], Tiles.Anvil => SmithyDrawings.Anvil[0], _ => SmithyDrawings.AnvilLit[frame] };
+            Drawing drawn = kind switch
+            {
+                Tiles.Furnace => SmithyDrawings.Furnace[0], Tiles.FurnaceLit => (design == 1 ? SmithyDrawings.FurnaceWhite : SmithyDrawings.FurnaceLit)[frame], Tiles.Anvil => SmithyDrawings.Anvil[0], Tiles.AnvilLit => SmithyDrawings.AnvilLit[frame],
+                Tiles.GemBench => SmithyDrawings.GemBench[0], _ => (design == 1 ? SmithyDrawings.BellowsEast : SmithyDrawings.BellowsWest)[frame],
+            };
             PixelCanvas stands = drawn.Colour();
             return new Picture(stands, drawn.OriginX, drawn.OriginY, drawn.Shining()) { Cast = Cast(stands, 0, ShadePlum) };
         }

@@ -84,7 +84,7 @@ public static class FirstLoopTests
         Check.Equal(Tiles.RimstoneWall, rim.World.GetTile(TileLayer.Wall, 4, 3), "A stone pick does nothing to rimstone.");
         Check.That(rim.Notes.Any(n => n.Kind == NoteKind.TooHard && n.Text == "Too hard for the stone pick."), "And the player is told it is too hard.");
         // The next pick opens it (decision 0184), and nothing but a pick of metal does.
-        Check.Equal("copper-pick, bronze-pick, iron-pick", string.Join(", ", Items.All.Where(i => i.Harm > Tiles.Of(Tiles.RimstoneWall).Threshold).Select(i => i.Name)), "Of all there is, three picks break rimstone: the first area stays closed until one has the first of them.");
+        Check.Equal("copper-pick, bronze-pick, iron-pick, steel-pick", string.Join(", ", Items.All.Where(i => i.Harm > Tiles.Of(Tiles.RimstoneWall).Threshold).Select(i => i.Name)), "Of all there is, four picks break rimstone: the first area stays closed until one has the first of them.");
         var copper = new Play(Cave).Give(Items.CopperPick).Hold(Items.CopperPick).Stand(3.5, 3.5).PointAt(4, 3).Use();
         Check.That(copper.StepUntil(() => !copper.World.IsWall(4, 3), 6), "A copper pick breaks rimstone.");
     }

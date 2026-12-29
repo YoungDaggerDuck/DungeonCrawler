@@ -13,6 +13,9 @@ public static class Veins
     /// <summary>How many tiles a square is across, and the most blocks a vein may have.</summary>
     public const int Across = 10, Longest = 12;
 
+    /// <summary>How many of those squares across a neighbourhood is, which has one kind of an ore that there are several of (OreKind.OrElse).</summary>
+    public const int Around = 2;
+
     /// <summary>Puts ore into a tile of natural rock where a vein runs through it: never into what a structure has laid.</summary>
     public static void Apply(Plan plan, int x, int y, ref Cell cell)
     {
@@ -22,20 +25,29 @@ public static class Veins
     /// <summary>The same for a tile of a mass of harder rock, all of which is laid (Masses.cs).</summary>
     public static void Lay(Plan plan, int x, int y, ref Cell cell)
     {
-        if (cell.Wall != Tiles.None && plan.Rules.OreIn(cell.Wall) is { } ore && Runs(ore, plan.Seed, x, y)) cell.Wall = ore.Vein;
+        if (cell.Wall != Tiles.None && At(plan, cell.Wall, x, y) is var vein and not Tiles.None) cell.Wall = vein;
     }
 
-    /// <summary>Whether a vein of an ore runs through a tile, if the tile is of its rock.</summary>
-    public static bool Runs(OreRule ore, int seed, int x, int y)
+    /// <summary>What a vein makes of a tile, if the tile is of a rock: that rock with ore in it; Tiles.None where none runs. Of several ores of one rock the first of the table that runs there.</summary>
+    public static ushort At(Plan plan, ushort rock, int x, int y)
+    {
+        foreach (OreRule ore in plan.Rules.OresIn(rock))
+            if (Runs(ore, plan.Seed, x, y) is { } square)
+                return ore.Veins.Length == 1 ? ore.Veins[0] : ore.Veins[Hash.Below(Num.FloorDiv(square.X, Around), Num.FloorDiv(square.Y, Around), plan.Seed ^ ore.VeinSalt ^ 0x6E7, ore.Veins.Length)];
+        return Tiles.None;
+    }
+
+    // The square whose vein of an ore runs through a tile, if one does.
+    static (int X, int Y)? Runs(OreRule ore, int seed, int x, int y)
     {
         int salt = seed ^ ore.VeinSalt, sy = Num.FloorDiv(y, Across), moved = x + Hash.Below(sy, 0, salt ^ 0x31, Across), sx = Num.FloorDiv(moved, Across);
-        if (Hash.Below(sx, sy, salt, ore.Kind.VeinOneIn) != 0) return false;
+        if (Hash.Below(sx, sy, salt, ore.Kind.VeinOneIn) != 0) return null;
         int px = moved - sx * Across, py = y - sy * Across;
         Span<(int X, int Y)> blocks = stackalloc (int, int)[Longest];
         int count = Grown(ore, new Mulberry32(Hash.Bits(sx, sy, salt ^ 0x5E1)), blocks);
         for (int i = 0; i < count; i++)
-            if (blocks[i].X == px && blocks[i].Y == py) return true;
-        return false;
+            if (blocks[i].X == px && blocks[i].Y == py) return (sx, sy);
+        return null;
     }
 
     // The blocks of a square's vein, by their places in it. It leans east, south, south-east or north-east; each block goes on from one of the last three, mostly the way it leans.

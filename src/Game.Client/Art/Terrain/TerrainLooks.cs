@@ -154,12 +154,7 @@ public static partial class TerrainLooks
         // The hidden beach (decision 0130): the same sand, with more of the sea's in it, and the sea, whose waves run up it (Rendering/Water/OpenWater.Surf.cs).
         [Tiles.BeachSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
         [Tiles.ForestPath] = TroddenEarth(),
-        [Tiles.BrookWater] = new GroundLook
-        {
-            Tones = [Rgba.Hex("#13354a"), Rgba.Hex("#1a4659"), Rgba.Hex("#245c66"), Rgba.Hex("#35706c")],
-            Edge = Rgba.Hex("#3a2a26"), Shadow = Rgba.Hex("#13354a"), DeepShadow = Rgba.Hex("#0f283d"), Grain = 0, Patches = 0,
-            Water = new WaterLook { Line = Rgba.Hex("#543c30"), Shallow = Rgba.Hex("#35706c"), Deep = Rgba.Hex("#13354a"), DeepFrom = 10, Round = true, RoundReach = 0.9, Living = BrookLiving() },
-        },
+        [Tiles.BrookWater] = Brook(),
         // The Blushgrove's (decision 0137): the meadow's own grass, a little fresher; its brook and its pond, clear and green over sand; its spring, milky; and what stands in or on them, whose pictures cover all of it (TerrainPainter.Patches.cs).
         [Tiles.GroveGrass] = GroveGrass(),
         [Tiles.GroveDarkGrass] = DarkGrass(),
@@ -377,14 +372,39 @@ public static partial class TerrainLooks
         ['j'] = Rgba.Hex("#f0b648"), ['k'] = Rgba.Hex("#d8842e"), ['l'] = Rgba.Hex("#a8541f"), ['m'] = Rgba.Hex("#5a3222"),
     };
 
-    static LivingLook BrookLiving() => new()
+    // Its brook (decisions 0131 and 0206; the owner, 29 December 2026: "use one of our newly established waterfall things here and make the water better ad more tile-based matching other waters we have created recently"): it fills its tiles, their corners rounded, as the
+    // lagoon and the oasis do, one clear edge round it and a few flat tones to its middle; cool and clear, over stones; and it runs.
+    static GroundLook Brook() => new()
     {
-        Tints = [Rgba.Hex("#4f7f6c"), Rgba.Hex("#35706c"), Rgba.Hex("#245c66"), Rgba.Hex("#1a4659"), Rgba.Hex("#13354a"), Rgba.Hex("#0f283d")],
-        Bottom = Tiles.ForestPath, Deepest = 17, Show = 0.30f, Flows = 15,
-        Banks = [Rgba.Hex("#241a1c"), Rgba.Hex("#3a2a26"), Rgba.Hex("#543c30"), Rgba.Hex("#74553e"), Rgba.Hex("#94704e")],
-        Rim = Rgba.Hex("#96c2be"), Glint = Rgba.Hex("#78b0bc"), Bright = Rgba.Hex("#e2f6f6"), Sky = Rgba.Hex("#96c4be"), Mirrors = 0.62f,
-        Things = [new() { Name = "stones", Colours = PathColours, Rows = [".ab...", "abcd..", ".cd.ab", "....cd"] }], ThingsOneIn = 2,
+        Tones = [Rgba.Hex("#2f86a6"), Rgba.Hex("#3f9cb6"), Rgba.Hex("#5cb6c6"), Rgba.Hex("#8ad2d4")],
+        Edge = Rgba.Hex("#3f9cb6"), Shadow = Rgba.Hex("#2f86a6"), DeepShadow = Rgba.Hex("#27759a"), Grain = 0, Patches = 0,
+        Water = new WaterLook
+        {
+            Line = Rgba.Hex("#d6f2ea"), Shallow = Rgba.Hex("#8ad2d4"), Deep = Rgba.Hex("#2f86a6"), DeepFrom = 10, Rim = Rgba.Hex("#d6f2ea"), Round = true, RoundReach = 0.9,
+            Living = new LivingLook
+            {
+                Tints = [Rgba.Hex("#b4e6dc"), Rgba.Hex("#8ad2d4"), Rgba.Hex("#5cb6c6"), Rgba.Hex("#3f9cb6"), Rgba.Hex("#2f86a6"), Rgba.Hex("#27759a")],
+                Bottom = Tiles.ForestPath, Deepest = 14, Deepens = 1, Show = 0.10f, Seen = 0.30f, Calm = 0.9f, Flows = 15,
+                Edge = Rgba.Hex("#d6f2ea"), EdgeWithin = Rgba.Hex("#b4e6dc"), EdgeBroad = 0.35f, EdgeFar = 1.6f, Brink = 0.62f, Breaks = Rgba.Hex("#e2f6f0"), Glint = Rgba.Hex("#a8dce0"), Bright = Rgba.Hex("#f0fcfa"), Sky = Rgba.Hex("#b2dede"), Mirrors = 0.30f,
+                Things = BrookStones, ThingsOneIn = 1,
+            },
+        },
     };
+
+    // What lies on the brook's bottom: round pebbles, a light side to each.
+    static TileDetail[] BrookStones
+    {
+        get
+        {
+            var tones = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#c8dcd4"), ['b'] = Rgba.Hex("#8fb0b2"), ['c'] = Rgba.Hex("#5f8794"), ['d'] = Rgba.Hex("#1f5f7e") };
+            return
+            [
+                new() { Name = "two pebbles", Colours = tones, Rows = [".ab....", "abbc...", "bbcc.ab", ".dd.bbc", ".....dd"] },
+                new() { Name = "a pebble", Colours = tones, Rows = [".abb.", "abbcc", "bbccd", ".ddd."] },
+                new() { Name = "gravel", Colours = tones, Rows = ["ab...bc", "cd..bcd", "...ab..", ".bc.cd.", "..d...."] },
+            ];
+        }
+    }
 
     static GroundLook GroveFloor(string dark, string low, string body, string light) => new()
     {

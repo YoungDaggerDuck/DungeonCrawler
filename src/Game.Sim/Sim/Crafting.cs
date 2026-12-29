@@ -47,8 +47,30 @@ public sealed class Crafting(GameSession s)
         return best;
     }
 
-    // Every kind of tile some recipe is made at, in the order of the table.
+    // Every kind of tile some recipe is made at, in the order of the table; and for each recipe the bit of its own, none for one made by hand.
     static readonly TileKind[] stations = [.. Recipes.All.Where(r => !r.ByHand).Select(r => Tiles.Named(r.Station)!).Distinct()];
+    static readonly uint[] stationOf = [.. Recipes.All.Select(r => r.ByHand ? 0u : 1u << Array.IndexOf(stations, Tiles.Named(r.Station)!))];
+
+    /// <summary>Which stations stand within reach of the player: a bit for each (StationOf).</summary>
+    public uint StationsNear()
+    {
+        uint near = 0;
+        for (int i = 0; i < stations.Length; i++)
+            if (Nearest(stations[i]) != null) near |= 1u << i;
+        return near;
+    }
+
+    /// <summary>The bit of the station a recipe is made at; none for one made by hand.</summary>
+    public static uint StationOf(RecipeKind recipe) => stationOf[recipe.Id];
+
+    /// <summary>The bits of a station and of what works with it: a bellows and the furnace it blows on are one hearth (TileKind.Beside).</summary>
+    public static uint StationsWith(string station)
+    {
+        uint all = 0;
+        for (int i = 0; i < stations.Length; i++)
+            if (stations[i].Name == station || stations[i].Beside == station || Tiles.Named(station)!.Beside == stations[i].Name) all |= 1u << i;
+        return all;
+    }
 
     // The nearest tile of a kind, at rest or at work (TileKind.Works), within reach of the player's middle, or nothing; the first of the nearest, row by row.
     (int X, int Y)? Nearest(TileKind kind)
@@ -63,11 +85,21 @@ public sealed class Crafting(GameSession s)
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 if (s.World.GetTile(kind.Layer, tx, ty) is var there && there != kind.Id && (there == Tiles.None || Tiles.AtRestOf[there] != kind.Id)) continue;
+                if (kind.Beside.Length > 0 && Beside(kind, tx, ty) == null) continue;
                 double dx = (tx + 0.5) * World.TS - px, dy = (ty + 0.5) * World.TS - py;
                 if (dx * dx + dy * dy <= bestGap && (best == null || dx * dx + dy * dy < bestGap)) (best, bestGap) = ((tx, ty), dx * dx + dy * dy);
             }
         }
         return best;
+    }
+
+    // For a station that is of use beside another alone (TileKind.Beside): where that one stands, to its west, its east, its north or its south; nothing if it stands by none.
+    (int X, int Y)? Beside(TileKind kind, int x, int y)
+    {
+        TileKind other = Tiles.Named(kind.Beside)!;
+        foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(-1, 0), (1, 0), (0, -1), (0, 1)])
+            if (s.World.GetTile(other.Layer, x + dx, y + dy) is var there && (there == other.Id || there != Tiles.None && Tiles.AtRestOf[there] == other.Id)) return (x + dx, y + dy);
+        return null;
     }
 
     /// <summary>True for a recipe that everybody knows, and for one that somebody has written down for the player (decision 0158).</summary>
@@ -80,7 +112,11 @@ public sealed class Crafting(GameSession s)
     public string? Refusal(RecipeKind recipe, Bag bag)
     {
         if (!Known(recipe)) return $"{Folks.Of(ErrandLines.Named(recipe.Learnt!.Value.Line)!.Who).Name} knows how. You do not, yet.";
-        if (!StationNear(recipe.Station)) return $"Needs {Article(Tiles.Named(recipe.Station)?.Title ?? recipe.Station)} near.";
+        if (!StationNear(recipe.Station))
+        {
+            TileKind station = Tiles.Named(recipe.Station)!;
+            return $"Needs {Article(station.Title)}{(station.Beside.Length > 0 ? " beside " + Article(Tiles.Named(station.Beside)!.Title) : "")} near.";
+        }
         foreach ((string name, int count) in recipe.Needs)
         {
             ItemKind need = Items.Named(name)!;
@@ -146,13 +182,24 @@ public sealed class Crafting(GameSession s)
         }
     }
 
-    // A station that shows its work goes to it: its tile is the kind it is at work, which time turns back, or if it is already, its time begins again (decision 0189). It gives back what making there sounds like.
+    // A station that shows its work goes to it: its tile is the kind it is at work, which time turns back, or if it is already, its time begins again (decision 0189); and so does the one it is of use beside (0203). It gives back what making there sounds like.
     string PutToWork(string station)
     {
-        if (station.Length == 0 || Tiles.Named(station) is not { } kind || Tiles.AtWorkOf[kind.Id] is not (> 0 and var works) || Nearest(kind) is not { } at) return Cues.Craft;
+        if (station.Length == 0 || Tiles.Named(station) is not { } kind) return Cues.Craft;
+        if (kind.Id == Tiles.GemBench) return Cues.Jewelled;
+        if (Tiles.AtWorkOf[kind.Id] is not > 0 || Nearest(kind) is not { } at) return Cues.Craft;
+        bool fire = Works(kind, at);
+        if (kind.Beside.Length > 0 && Beside(kind, at.X, at.Y) is { } by) fire |= Works(Tiles.Named(kind.Beside)!, by);
+        return kind.Id == Tiles.Bellows ? Cues.Blown : fire ? Cues.Melts : Cues.Beaten;
+    }
+
+    // One station at a tile goes to work, or goes on; true if there is fire in it.
+    bool Works(TileKind kind, (int X, int Y) at)
+    {
+        ushort works = Tiles.AtWorkOf[kind.Id];
         if (s.World.GetTile(kind.Layer, at.X, at.Y) == works) s.Growth.Again(kind.Layer, at.X, at.Y);
         else s.World.SetTile(kind.Layer, at.X, at.Y, works);
-        return kind.Fire || Tiles.IsFire[works] ? Cues.Melts : Cues.Beaten;
+        return kind.Fire || Tiles.IsFire[works];
     }
 
     /// <summary>The station a tile is, at rest or at work, by name, if anything is made at it; nothing for any other.</summary>

@@ -11,8 +11,11 @@ namespace Game.Art;
 
 public sealed class SpringArt
 {
-    /// <summary>How many frames the loop has, and how many of them pass in a second; and how many falls there are that look unlike each other.</summary>
-    public const int Frames = 16, Rate = 12, Looks = 3;
+    /// <summary>
+    /// How many frames the loop has, and how many of them pass in a second; and how many falls there are that look unlike each other: Looks of them for a cave's light, and as many again for the open day (from ByDay on; decision 0206), which are bluer, with less white in
+    /// them: the day would make one white sheet of the others.
+    /// </summary>
+    public const int Frames = 16, Rate = 12, Looks = 3, ByDay = Looks;
 
     // How many pixels the water falls in a loop, how high the front of a block is, and how much room there is round it for what is thrown up.
     const int Run = 48, Tall = Look.TS, Pad = 14;
@@ -32,7 +35,7 @@ public sealed class SpringArt
     public (PixelCanvas[] Falls, PixelCanvas[] Foams)? Of(int many, int look)
     {
         if (!made.TryGetValue((many, look), out var kept)) kept = (new PixelCanvas[Frames], new PixelCanvas[Frames], 0);
-        for (int k = 0; k < 3 && kept.Made < Frames; k++, kept.Made++) (kept.Falls[kept.Made], kept.Foams[kept.Made]) = (Fall(many, kept.Made, 2 * look), Foam(many, kept.Made, 2 * look));
+        for (int k = 0; k < 3 && kept.Made < Frames; k++, kept.Made++) (kept.Falls[kept.Made], kept.Foams[kept.Made]) = (Fall(many, kept.Made, 2 * (look % Looks), look >= ByDay), Foam(many, kept.Made, 2 * (look % Looks), look >= ByDay));
         made[(many, look)] = kept;
         return kept.Made == Frames ? (kept.Falls, kept.Foams) : null;
     }
@@ -40,7 +43,7 @@ public sealed class SpringArt
     static double Own(int i, int j, int salt) => Hash.Hash2(i, j, 0x5B10 + salt);
 
     // The sheet of water: hard at its edges. What is under 0 is nothing.
-    static PixelCanvas Fall(int many, int frame, int seed)
+    static PixelCanvas Fall(int many, int frame, int seed, bool day)
     {
         double wide = many * Look.TS, gone = Run * (double)frame / Frames, turn = frame * Math.PI / 4;
         return Painted(many, (u, v) =>
@@ -53,7 +56,7 @@ public sealed class SpringArt
             // little, and toward the foot it goes white.
             double left = 2.7 + 0.9 * Math.Sin(v * 0.42 + seed) - 1.5 * Math.Pow(Math.Clamp(v / Tall, 0, 1), 1.4) + 0.9 * Math.Exp(-(v - 5) * (v - 5) / 6.76), right = wide - left * 0.9 - 0.35 * Math.Sin(v * 0.6 + seed * 2.1);
             double edge = 3.4 + 0.5 * Math.Sin(u * 0.55 + seed * 1.7), down = v - edge;
-            if (down <= 0 || v >= Tall + 0.5 || u <= left || u >= right) return t;
+            if (down <= 0 || v >= Tall + 2.5 || u <= left || u >= right) return t; // (a little farther down than its rock, under what breaks there)
             int thread = (int)Math.Floor(u / 2 + 0.45 * Math.Sin(v * 0.34 + seed) + 40);
             double own = Own(thread, 7, seed), two = Own(thread, 8, seed), runs = (down - gone) / 16 + 7 * two;
             runs -= Math.Floor(runs);
@@ -63,12 +66,12 @@ public sealed class SpringArt
             if (Math.Min(u - left, right - u) < 1) t -= 1;
             if (down < 1.1) t = 5.6 + 0.9 * Math.Sin(u * 0.9 + turn);
             else if (down < 2.2) t += 1;
-            return Math.Clamp(t, 1.2, 6.6);
+            return Math.Clamp(day ? 3.0 + 1.3 * (t - 4.3) : t, 1.2, 6.6);
         });
     }
 
     // Where it breaks: white heads that swell and sink in a low arc along its foot, drops thrown up, and flecks of foam that run off and go out.
-    static PixelCanvas Foam(int many, int frame, int seed)
+    static PixelCanvas Foam(int many, int frame, int seed, bool day)
     {
         double wide = many * Look.TS, p = (double)frame / Frames;
         int heads = 4 + 5 * many;
@@ -100,7 +103,7 @@ public sealed class SpringArt
             foreach (var (x, y, r, flat, tone) in rounds)
             {
                 double dx = u - x, dy = v - y, d = Math.Sqrt(dx * dx + dy * dy * flat * flat) / r;
-                if (d < 1) t = tone(dx, dy, d);
+                if (d < 1) t = tone(dx, dy, d) - (day ? 0.7 : 0);
             }
             foreach ((double x, double y) in drops)
                 if (Math.Abs(u - x) < 0.6 && Math.Abs(v - y) < 0.6) t = 6.4;

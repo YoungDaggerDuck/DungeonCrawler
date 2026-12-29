@@ -10,6 +10,8 @@ public static class WornSets
         // Plain metal (decision 0196): a little more armour, and nothing else. What is special is kept for armour that is found or won.
         new("copper", "Copper from head to foot", "2 more armour", 3) { Armour = 2 },
         new("bronze", "Bronze from head to foot", "3 more armour", 3) { Armour = 3 },
+        new("iron", "Iron from head to foot", "4 more armour", 3) { Armour = 4 },
+        new("steel", "Steel from head to foot", "5 more armour", 3) { Armour = 5 },
     ];
 
     /// <summary>The set of this name, or nothing if there is none.</summary>

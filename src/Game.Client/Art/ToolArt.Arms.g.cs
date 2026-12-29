@@ -225,8 +225,10 @@ public static partial class ToolArt
         ],
     ];
 
-    // Of bronze, what a hand holds bound in red, as the cloth is under the armour.
+    // What a hand holds is bound in the colour of the cloth under the armour: red of bronze, brown leather of iron, blue of steel. (Copper's are the owner's own, as its pick has them. Iron and steel have the shapes of bronze.)
     static Pal BronzeArmTones() => new() { { 'd', "#4d3024" }, { 'm', "#87592a" }, { 'l', "#c6963f" }, { 'w', "#f7e39c" }, { 'p', "#5c1c38" }, { 'r', "#862238" }, { 'o', "#b83040" }, { 'y', "#f0664c" }, { 's', "#efe6d2" } };
+    static Pal IronArmTones() => new() { { 'd', "#2a2a36" }, { 'm', "#565969" }, { 'l', "#9b9fae" }, { 'w', "#eceef2" }, { 'p', "#4a2c2e" }, { 'r', "#6a4438" }, { 'o', "#946044" }, { 'y', "#d9aa72" }, { 's', "#efe6d2" } };
+    static Pal SteelArmTones() => new() { { 'd', "#223050" }, { 'm', "#4c6c94" }, { 'l', "#94b6d4" }, { 'w', "#f4fbff" }, { 'p', "#26346e" }, { 'r', "#3658b0" }, { 'o', "#5480d8" }, { 'y', "#b8d6fc" }, { 's', "#efe6d2" } };
 
     // A spear as it is thrust, from its side, pointing to the right.
     static readonly string[] SpearOutRows =

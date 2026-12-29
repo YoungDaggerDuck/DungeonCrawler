@@ -255,6 +255,17 @@ public static class FeltTests
         ["silverlea"] = "silverlea", ["warmwater"] = "warmwater",
     };
 
+    // Of the tiles in such rock that are felt as a place, how many there were, and how many of them as another than their own.
+    [ThreadStatic] static int Around, Strange;
+
+    // What a place is felt as whose rock that is (Girdle.cs): a structure's, or a valley's, which is felt as a meadow.
+    static string FeltInside(Plan plan, GirdleRule girdle)
+    {
+        foreach (var structure in plan.Structures.All)
+            if (structure.Girdle == girdle) return FeltAs.GetValueOrDefault(structure.Kind.Name, structure.Kind.Name);
+        return "meadow";
+    }
+
     // What is felt on and round the natural places of a seed within a square of the start: how many tiles of a place
     // with footing were asked of, how many round them off every place, and a sentence for each that was felt wrong; and
     // the least score of each place's line on its own tiles, so the lines' AtLeast can be seen against it.
@@ -309,6 +320,14 @@ public static class FeltTests
                         if (GenTests.InAVale(plan, x, y)) continue;
                         // (So is a mass of harder rock, which is felt from its rock wherever one stands on its ground: decision 0182.)
                         if (plan.Masses!.At(x, y) != null) continue;
+                        // (Round some places lies rock of their own, with their grass before it, open to the sky as they are: who stands there is at that place already and may feel it. Another is felt there only where two lie side by side, or where a
+                        // grove's grass lies farther from its petals than one feels them: AroundPlaces counts how rarely. Decision 0202.)
+                        if (at >= 0 && plan.Rules.Biomes[at].OfPlaces && Girdles.At(plan, x, y) is { } round)
+                        {
+                            Around++;
+                            if (plan.Rules.Biomes[at].Kind.Name != FeltInside(plan, round.Rule)) Strange++;
+                            continue;
+                        }
                         off++;
                         // (The borderland is felt from its basalt, and is no place that was laid: decision 0173.)
                         if (at >= 0 && plan.Rules.Biomes[at].OfPlaces && plan.Rules.Biomes[at].Kind.Name != "stillfire") wrong.Add(Why("off every place, beside the"));
@@ -356,6 +375,7 @@ public static class FeltTests
         // The probe the felt lines' AtLeast were set from: over 30 seeds, how many tiles of a place are felt as another
         // place, or as none, each with its reason; and how many off every place are felt as one.
         int of = 0, off = 0;
+        (Around, Strange) = (0, 0);
         var wrong = new List<string>();
         var least = new Dictionary<string, int>();
         for (int seed = 100; seed < 130; seed++)
@@ -364,7 +384,8 @@ public static class FeltTests
             (of, off) = (of + o, off + f);
             wrong.AddRange(w);
         }
-        Console.WriteLine($"    30 seeds: {of} tiles of places stood on, {off} round them; {wrong.Count} felt wrong");
+        Console.WriteLine($"    30 seeds: {of} tiles of places stood on, {off} round them; {wrong.Count} felt wrong; {Around} in the rock round them felt as a place, {Strange} of them as another's");
+        Check.That(Around > 10_000 && Strange * 100 < Around, $"In the rock round a place that place is felt, hardly ever another ({Strange} of {Around}).");
         foreach (string why in wrong.Take(20)) Console.WriteLine($"      {why}");
         var rules = new Plan(1).Rules;
         Console.WriteLine("    the least score of each line on its own place's tiles, against its AtLeast: " +

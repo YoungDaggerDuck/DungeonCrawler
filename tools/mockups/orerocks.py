@@ -26,9 +26,14 @@ RAMP = dict(
     rimstone=R("#163331 #234a46 #326059 #467a6f #649e8f #88bba8 #b2d6c3 #dbf1e3"),
     copper=R("#5a2216 #82301b #ab4522 #cf632f #ea8443 #f8a963 #fdcf95 #fff0d2"),
     tin=R("#28325a #3a4c7e #5270a6 #7398c8 #9bbce2 #bfd9f0 #e0f0fb #ffffff"),
+    slate=R("#141b38 #1b2a50 #284070 #385892 #4d74b2 #6c94cc #98b9e4 #d4e4f8"),
+    iron=R("#3a2028 #56292a #7a3b30 #9c5139 #a9adbd #c4c8d4 #dfe2ea #f7f8fb"),
+    lode=R("#151722 #1d202c #282d41 #3f4764 #6877a4 #9db0dc #dbe6fb #ffffff"),
+    coal=R("#1c1f2b #252937 #303547 #41475f #5c6482 #8d97b6 #c8d1e6 #f4f7fc"),
     slab=None)
 
 
+STEEL = R("#50576f #69728d #828ca8 #a0aac3 #ccd4e6 #f2f5fb"); RUST = R("#2c1c27 #41272c #5b3431 #78453a #96604c #b58468"); OCT = (1.36, 2.7, 0.45); LODE = -0.95
 MOSS = R("#26401b #355521 #486f29 #608b33 #7fa93f #a3c65a #c9e083")
 
 
@@ -60,6 +65,19 @@ class Rock:
         return ok & (hi > lo + 1e-6), hi, a
 
 
+class Octa(Rock):
+    """Lodestone grows in eight faces: a point up, four sides toward the sky and four under them."""
+    def __init__(c, stuff, at, r, high, seed=0, turn=0.6, lean=(0, 0)):
+        c.stuff = stuff; c.at = np.array(at, F); N_, D_ = [], []; S = np.array([r, r * 0.86, high * 0.62])
+        for k in range(4):
+            a = turn + np.pi / 2 * k
+            for s_ in (1, -1): N_.append(np.array([np.cos(a), np.sin(a), 0.80 * s_])); D_.append(0.80)
+        N_ = np.array(N_) / S; L = np.linalg.norm(N_, axis=1); c.N, c.D = N_ / L[:, None], np.array(D_) / L
+        lx, ly = lean
+        if lx or ly: M = np.array([[1, 0, -lx], [0, 1, -ly], [lx, ly, 1]], F); q, _ = np.linalg.qr(M.T); q *= np.sign(np.diag(q)); c.N = c.N @ q.T
+        c.mid = np.array([0.0, -r * 0.86, high * 0.40]); c.r = r; c.of = None; c.seed = seed; c.tops = 0
+
+
 def spots(seed, x, y, size):
     """A number for every place, the same over a few pixels: what is lighter here and darker there."""
     def h(i, j): v = (i * 374761393 + j * 668265263 + seed * 2147483647) & 0xffffffff; v = ((v ^ (v >> 13)) * 1274126177) & 0xffffffff; return ((v ^ (v >> 16)) & 0xffff) / 65535.0
@@ -74,6 +92,7 @@ def details(things, who, side, ridge, tops, H, w, half, back):
         m = who == q
         if c.stuff == "slab" or not m.any(): continue
         n = spots(300 + c.seed + q, x - half, y - back, 3.3 if c.stuff != "copper" else 2.6); t = m & top & ~ridge
+        if c.stuff == "lode": continue                                                                         # (each side of it one flat tone)
         if c.stuff == "tin":
             ys, xs = np.nonzero(t)
             if len(ys): a = (x - xs.mean()) + 1.1 * (y - ys.mean()); T = np.where(t & (np.abs(a - 0.6) < 0.8), T + 1.0, np.where(t & (a > 2.6), T - 0.6, T))
@@ -100,7 +119,7 @@ def drawn(things, land, half=20, back=26, front=6, base=0.95, sun=3.35, sky=1.25
     w, H = 2 * half, back + front; r, xs = np.mgrid[0:H, 0:w].astype(F); X, Y = (xs + 0.5 - half).ravel(), (r + 0.5 - back).ravel(); n = len(X); Z = np.zeros(n); who = np.full(n, -1); side = np.full(n, -1); T = np.zeros(n)
     for q, c in enumerate(things):
         ok, hi, a = c.enter(X, Y); m = ok & (hi > Z + 1e-6); Z = np.where(m, hi, Z); who = np.where(m, q, who); side = np.where(m, a, side)
-        t = base + sun * np.maximum(c.N @ SUN, 0) + sky * np.maximum(c.N @ SKY, 0) + (0.55 if c.stuff == 'slab' else 0 if c.stuff in ('copper', 'tin') else -0.60); T = np.where(m, t[a], T)
+        t = base + sun * np.maximum(c.N @ SUN, 0) + sky * np.maximum(c.N @ SKY, 0) + (0.55 if c.stuff == 'slab' else 0 if c.stuff in ('copper', 'tin', 'iron') else LODE if c.stuff == 'lode' else -0.95 if c.stuff == 'coal' else -0.60); T = np.where(m, t[a], T)
     G = lambda v: v.reshape(H, w); Z, who, side, T = G(Z), G(who), G(side), G(T); P = lambda v, f: np.pad(v, 1, constant_values=f); W, Q, TT, ZZ = P(who, -1), P(side, -1), P(T, 0), P(Z, 0.0); on = who >= 0; tops = np.array([c.tops for c in things] + [0])[who]; ridge = np.zeros(on.shape, bool); shade = np.zeros(on.shape)
     for dy, dx in ((1, 0), (0, 1), (0, -1)):                                                                  # a line of light where the top turns over to a side that is darker
         a, b, t = W[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx], Q[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx], TT[1 + dy:H + 1 + dy, 1 + dx:w + 1 + dx]; ridge |= on & np.isin(side, (0, 1)) & (side < tops) & (a == who) & (b >= tops) & (t < T - 0.30)
@@ -121,12 +140,23 @@ def drawn(things, land, half=20, back=26, front=6, base=0.95, sun=3.35, sky=1.25
     if land == "moss":
         green = np.array([c.stuff == "moss" and c.r > 1.9 for c in things] + [False])[who] & on; n = spots(77 + len(things), xs - half, r - back, 3.0) + 0.5 * (spots(78, xs - half, r - back, 1.7) - 0.5); cap = green & (side < tops) & (n > 0.40); hang = green & np.pad(cap, ((1, 0), (0, 0)))[:-1] & ~cap; cap |= hang & (spots(79, xs - half, r - back, 1.4) > 0.35)
         t = np.clip(np.round(2.6 + 3.4 * (n - 0.45) + 1.2 * ridge - 1.4 * (cap & ~(side < tops)) - 0.8 * (cap & ~np.pad(cap, ((0, 1), (0, 0)))[1:])), 0, 6).astype(int); rgb[cap] = MOSS[t[cap]]
-    s = Sheet(); s.on, s.rgb, s.ox, s.oy, s.cast = on, rgb, half, back, None; s.kind = np.array([2 if c.stuff in ("copper", "tin") else 0 for c in things] + [0])[who]; s.value = T; return s
+    lode = np.array([c.stuff == "lode" for c in things] + [False])[who] & on
+    if lode.any():
+        LO = RAMP["lode"]
+        for q, c in enumerate(things):                                                                        # (the edge that comes toward us, between the two sides of it that show most)
+            if c.stuff != "lode": continue
+            m = (who == q) & on; sides_, n_ = np.unique(side[m], return_counts=True)
+            if len(sides_) < 2: continue
+            a, b = sides_[np.argsort(-n_)[:2]]; a, b = (a, b) if T[m & (side == a)].mean() > T[m & (side == b)].mean() else (b, a)
+            other = np.pad(m & (side == b), 1); near = other[1:-1, 2:] | other[2:, 1:-1]; line = m & (side == a) & near; rgb[line] = LO[np.clip(K[line] + 1, 5, 6)]
+    iron = np.array([c.stuff == "iron" for c in things] + [False])[who] & on
+    if iron.any(): t = iron & (side < tops) | iron & ridge; rgb[t] = STEEL[np.clip(K[t] - 2, 0, 5)]; t = iron & ~t; rgb[t] = RUST[np.clip(K[t], 0, 5)]          # bare metal on top, rust down its sides
+    s = Sheet(); s.on, s.rgb, s.ox, s.oy, s.cast = on, rgb, half, back, None; s.kind = np.array([2 if c.stuff in ("copper", "tin", "iron", "lode", "coal") else 0 for c in things] + [0])[who]; s.value = T; return s
 
 
-FLOOR = dict(stone=(108, 107, 139), earth=(184, 116, 95), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110))
+FLOOR = dict(slate=(86, 101, 146), stone=(108, 107, 139), earth=(184, 116, 95), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110))
 def slab_of(land):
-    b = np.array(dict(stone=(108, 105, 134), earth=(166, 106, 88), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110))[land], F); k = np.array([0.42, 0.56, 0.70, 0.84, 0.96, 1.10, 1.24, 1.38])[:, None]; cool = np.array([0.94, 0.95, 1.06]); return np.clip(b * k * np.where(k < 0.9, cool, 1.0), 0, 255)
+    b = np.array(dict(slate=(86, 101, 146), stone=(108, 105, 134), earth=(166, 106, 88), moss=(92, 96, 66), basalt=(121, 124, 133), rimstone=(77, 107, 110))[land], F); k = np.array([0.42, 0.56, 0.70, 0.84, 0.96, 1.10, 1.24, 1.38])[:, None]; cool = np.array([0.94, 0.95, 1.06]); return np.clip(b * k * np.where(k < 0.9, cool, 1.0), 0, 255)
 
 
 def lay(rows, out, S=8, gap=9):
@@ -155,7 +185,10 @@ def comp(land, metal, size, k):
     """What a lump is put together from: low clusters of a few stones that lean on each other, some of them metal."""
     B, g, m = Rock, land, metal
     def q(at, r_, high, seed, n=6, slope=0.0, **b):
-        if metal != "tin": return B(m, at, r_, high, seed, n, slope=slope, **b)
+        if metal == "lode":                                                                                    # (eight faces, set as it grew: one of them toward us and the light, its foot in the rock)
+            if r_ < (2.0 if size == 0 else 2.6 if size == 1 else 3.0): return []
+            rng = np.random.default_rng(420 + seed + 5 * k); r_ = r_ * (1.0 if size == 2 else 1.12); z = OCT[2] * r_; return Octa(m, (at[0], at[1] + 0.10 * r_, at[2] - z), r_ * OCT[0], r_ * OCT[1], seed + k, 0.82 + 0.34 * (rng.random() - 0.5), (0.40 * (rng.random() - 0.5), 0.02 + 0.12 * rng.random()))
+        if metal == "copper": return B(m, at, r_, high, seed, n, slope=slope, **b)
         rng = np.random.default_rng(60 + seed + 7 * k); return B(m, at, r_ * 0.98, high * 0.92, seed + k, 4, (0.34 * (rng.random() - 0.5), 0.26 * (rng.random() - 0.35)), ry=r_ * 0.94, top=0.94, turn=0.3 + 0.95 * rng.random(), form="block")
     def r(at, r_, high, seed, n=6, slope=0.0, **b):
         if land != "basalt": return B(g, at, r_, high, seed, n, slope=slope, **b)
@@ -228,6 +261,15 @@ def floor_round(size, k):
 
 
 def made(land, metal, size, k): return one(land, metal, size, k), floor_round(size, k)
+
+
+def held(metal):
+    """A few pieces of an ore as they lie in the bag: the shapes of its lumps, with no rock among them."""
+    B = lambda at, r, h, seed, lean, turn: Rock(metal, at, r, h, seed, 4, lean, ry=r * 0.94, top=0.94, turn=turn, form="block")
+    if metal == "lode": all_ = [Octa(metal, (-1.8, 0.0, 4.6), 5.4, 10.0, 3, 0.80, (0.06, 0.05)), Octa(metal, (3.9, 1.6, 2.6), 2.9, 5.2, 4, 0.95, (-0.12, 0.06))]
+    elif metal == "coal": all_ = [B((-2.6, -1.2, 0), 3.8, 4.6, 3, (0.10, 0.04), 0.55), B((3.4, -0.4, 0), 3.2, 3.4, 5, (-0.12, 0.06), 1.05), B((-0.4, 2.0, 0), 2.3, 2.0, 7, (0.05, 0.08), 0.8)]
+    else: all_ = [B((-2.0, -0.6, 0), 4.3, 4.9, 2, (0.12, 0.05), 0.45), B((4.0, 1.0, 0), 2.9, 2.9, 6, (-0.10, 0.05), 0.95)]
+    return drawn(all_, "slate")
 
 
 if __name__ == "__main__":

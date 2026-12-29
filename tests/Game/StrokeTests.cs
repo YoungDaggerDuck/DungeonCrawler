@@ -152,7 +152,7 @@ public static class StrokeTests
     [Test]
     public static void NothingOneUsesIsSeenOverAWallBesideThem()
     {
-        foreach (ushort tool in new[] { Items.StonePick, Items.StoneSword, Items.Arm(ArmKind.Spear, false), Items.Arm(ArmKind.Hammer, false), Items.WoodBow })
+        foreach (ushort tool in new[] { Items.StonePick, Items.StoneSword, Items.Arm(ArmKind.Spear, Metal.Copper), Items.Arm(ArmKind.Hammer, Metal.Copper), Items.WoodBow })
             foreach ((string name, int dx, int dy) in ways)
                 foreach (int feet in new[] { 7, 11, 16 })
                 {

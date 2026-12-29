@@ -47,11 +47,12 @@ public static partial class ToolArt
         _ when item == Items.CopperPick => Sprites.Sprite(CopperPickRows, CopperTones()),
         _ when item == Items.BronzePick => Sprites.Sprite(BronzePickRows, BronzeTones()),
         _ when item == Items.IronPick => Sprites.Sprite(IronPickRows, IronTones()),
+        _ when item == Items.SteelPick => Sprites.Sprite(IronPickRows, SteelArmTones()),
         _ when item == Items.Cutlass => ItemArt.Cutlass(),
         _ when item == Items.Harpoon => ItemArt.Harpoon(),
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
         // The weapons of the metals (decision 0196; ToolArt.Arms.g.cs).
-        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[metal * Items.ArmKinds + (int)kind], TonesOf(item)),
+        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[(metal == Metal.Copper ? 0 : Items.ArmKinds) + (int)kind], TonesOf(item)),
         _ => WandArt.Paint(item),
     };
 
@@ -125,15 +126,17 @@ public static partial class ToolArt
         return rows == null ? null : Sprites.Sprite(rows[place], TonesOf(item));
     }
 
-    static bool IsPick(ushort item) => item == Items.WoodPick || item == Items.StonePick || item == Items.CopperPick || item == Items.BronzePick || item == Items.IronPick;
+    static bool IsPick(ushort item) => item == Items.WoodPick || item == Items.StonePick || item == Items.CopperPick || item == Items.BronzePick || item == Items.IronPick || item == Items.SteelPick;
 
     // The colours of what a tool is made of.
     static Pal TonesOf(ushort item) => item switch
     {
         Items.StonePick => StoneTones(),
-        _ when item == Items.CopperPick || Items.ArmOf(item) is (_, 0) => CopperTones(),
+        _ when item == Items.CopperPick || Items.ArmOf(item) is (_, Metal.Copper) => CopperTones(),
         _ when item == Items.BronzePick => BronzeTones(),
-        _ when Items.ArmOf(item) is (_, 1) => BronzeArmTones(),
+        _ when Items.ArmOf(item) is (_, Metal.Bronze) => BronzeArmTones(),
+        _ when Items.ArmOf(item) is (_, Metal.Iron) => IronArmTones(),
+        _ when item == Items.SteelPick || Items.ArmOf(item) is (_, Metal.Steel) => SteelArmTones(),
         _ when item == Items.IronPick => IronTones(),
         _ => WoodTones(),
     };

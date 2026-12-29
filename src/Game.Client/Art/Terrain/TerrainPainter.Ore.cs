@@ -11,6 +11,8 @@
 //
 // Where they lie is told by the block's own place and by its rock's grooves as they would run in a wall without end: so a piece stays where it is when the block beside it is dug away.
 //
+// What is carved and not laid piece by piece (coal, iron, lodestone, the gems) is TerrainPainter.Carved.cs.
+//
 // On a glint stands a small white star now and then, as on marble (WorldRenderer.Ores.cs): where, OreStars says.
 
 using Engine;
@@ -231,6 +233,11 @@ public static partial class TerrainPainter
     static void OreInFront(int tx, int ty, ushort wall, WallLook look, in Carving carved, Span<uint> cell, Span<uint> form, int stride)
     {
         OreLook ore = TerrainLooks.Ore(wall);
+        if (ore.Carved != null)
+        {
+            CarvedInFront(tx, ty, ore, cell, form, stride);
+            return;
+        }
         Span<byte> lines = stackalloc byte[LineWide * FrontHigh];
         LinesOf(tx, ty, look, lines);
         Span<OrePiece> pieces = new OrePiece[OrePieces];
@@ -308,7 +315,8 @@ public static partial class TerrainPainter
                     int at = v * stride + lx;
                     float seen = SeenOf(edges, lx, v, tx * TS + lx, ty * TS - Look.TopRise + v, thin);
                     if (dx * dx + dy * dy > 1 || cell[at] == 0 || seen < 0.3f) continue;
-                    (cell[at], form[at]) = (Pack(Dimmed(ore.Tones[dy < -0.35 ? 1 : 2 + (int)(1.99 * Of(5))], seen)), Relief.Drawn(0, 0, front: (form[at] & Relief.FrontBit) != 0, steps: true));
+                    (Rgba far, Rgba first, Rgba other) = ore.Top ?? (ore.Tones[1], ore.Tones[2], ore.Tones[3]);
+                    (cell[at], form[at]) = (Pack(Dimmed(dy < -0.35 ? far : Of(5) < 0.505 ? first : other, seen)), Relief.Drawn(0, 0, front: (form[at] & Relief.FrontBit) != 0, steps: true));
                 }
         }
     }
@@ -320,6 +328,11 @@ public static partial class TerrainPainter
     {
         ushort wall = world.GetTile(TileLayer.Wall, tx, ty);
         if (!Tiles.IsOre(wall) || !IsFaced(world, tx, ty)) return;
+        if (TerrainLooks.Ore(wall) is { Carved: not null } carved)
+        {
+            CarvedStars(tx, ty, carved, into);
+            return;
+        }
         WallLook look = TerrainLooks.Wall(wall);
         Span<byte> lines = stackalloc byte[LineWide * FrontHigh];
         LinesOf(tx, ty, look, lines);

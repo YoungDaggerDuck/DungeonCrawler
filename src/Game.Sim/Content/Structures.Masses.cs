@@ -33,6 +33,9 @@ public static partial class Structures
             // Tin that has come up through its floor (decision 0187): small, middling, and a great lump over two tiles.
             new() { Letter = 'n', Ground = "rimstone-ground", Object = "tin-lump-rimstone-small" }, new() { Letter = 'M', Ground = "rimstone-ground", Object = "tin-lump-rimstone-middling" },
             new() { Letter = '1', Ground = "rimstone-ground", Object = "tin-lump-rimstone-great", State = 0 }, new() { Letter = '2', Ground = "rimstone-ground", Object = "tin-lump-rimstone-great", State = 1 },
+            // And coal (decision 0203).
+            new() { Letter = 'v', Ground = "rimstone-ground", Object = "coal-lump-rimstone-small" }, new() { Letter = 'V', Ground = "rimstone-ground", Object = "coal-lump-rimstone-middling" },
+            new() { Letter = '3', Ground = "rimstone-ground", Object = "coal-lump-rimstone-great", State = 0 }, new() { Letter = '4', Ground = "rimstone-ground", Object = "coal-lump-rimstone-great", State = 1 },
         ];
         RingPool Water(int least, int most) => new() { Letter = 'w', On = 'a', BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 1, AcrossMost = 2, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 1, Strays = 2, Least = 6, Inset = 1, ManyLeast = least, ManyMost = most };
         RingStrewn floats = new() { Letter = 'F', On = 'w', OneIn = 9, Most = 3, Apart = 3 };
@@ -43,6 +46,10 @@ public static partial class Structures
             new() { Letter = 's', Ground = "slate-ground", Object = "stone-shell" }, new() { Letter = 'q', Ground = "slate-ground", Object = "opal-shell" }, new() { Letter = 'p', Ground = "slate-ground", Object = "stone-print" }, new() { Letter = 'l', Ground = "slate-ground", Object = "slate-leaf" },
             new() { Letter = 'c', Ground = "slate-ground", Object = "curlfern" }, new() { Letter = 'n', Ground = "slate-ground", Life = "lamp-snail" },
             new() { Letter = '1', Ground = "slate-ground", Object = "great-fossil", State = 2 }, new() { Letter = '2', Ground = "slate-ground", Object = "great-fossil", State = 3 }, new() { Letter = '3', Ground = "slate-ground", Object = "great-fossil", State = 0 }, new() { Letter = '4', Ground = "slate-ground", Object = "great-fossil", State = 1 },
+            // Iron that has come up through its floor, and now and then lodestone (decision 0203).
+            new() { Letter = 'i', Ground = "slate-ground", Object = "iron-lump-slate-small" }, new() { Letter = 'I', Ground = "slate-ground", Object = "iron-lump-slate-middling" },
+            new() { Letter = '5', Ground = "slate-ground", Object = "iron-lump-slate-great", State = 0 }, new() { Letter = '6', Ground = "slate-ground", Object = "iron-lump-slate-great", State = 1 },
+            new() { Letter = 'y', Ground = "slate-ground", Object = "lodestone-lump-slate-small" }, new() { Letter = 'Y', Ground = "slate-ground", Object = "lodestone-lump-slate-middling" },
         ];
 
         // ---- Deeprock. Crystals out of the floor by twos and threes, a large one and its small ones, one colour to a neighbourhood; round stones, some broken open; a flower of stone here and there.
@@ -55,11 +62,12 @@ public static partial class Structures
         return
         [
             Hollow("rimstone-nook", "Rimstone nook", "rimstone-hollows", "rimstone-wall", 5, rim, new() { AcrossLeast = 3, AcrossMost = 4, DownLeast = 2, DownMost = 3, MoreLeast = 0, MoreMost = 1, BlocksMost = 0 },
-                [Some('M', 0, 1, from: 1), Some('n', 0, 2, 2, from: 1, off: "M"), Some('D', 1, 3, from: 1, to: 2), Some('N', 0, 2, 3, from: 2), Some('l', 1, 2, 3, from: 2), Some('c', 0, 2, 3, from: 2), Some('K', 0, 1, from: 2)],
+                [Some('M', 0, 1, from: 1), Some('n', 0, 2, 2, from: 1, off: "M"), Some('V', 0, 1, from: 1, off: "Mn"), Some('v', 0, 1, 2, from: 1, off: "MnV"), Some('D', 1, 3, from: 1, to: 2), Some('N', 0, 2, 3, from: 2), Some('l', 1, 2, 3, from: 2), Some('c', 0, 2, 3, from: 2), Some('K', 0, 1, from: 2)],
                 pool: Water(1, 1) with { In = 1, Of = 2 }),
             Hollow("rimstone-pools", "Rimstone pools", "rimstone-hollows", "rimstone-wall", 6, rim, new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 3, BlocksMost = 2 },
                 [
                     new() { Letter = '1', Rows = ["12"], On = 'a', OneIn = 1, Most = 1, From = 2, In = 1, Of = 3 }, Some('M', 0, 2, 5, from: 1, off: "12", clear: 1), Some('n', 1, 2, 2, from: 1, off: "M12", clear: 1),
+                    new() { Letter = '3', Rows = ["34"], On = 'a', OneIn = 1, Most = 1, From = 2, In = 1, Of = 4, Off = "12Mn", Clear = 1 }, Some('V', 0, 1, 5, from: 1, off: "12Mn34"), Some('v', 1, 2, 2, from: 1, off: "12MnV34"),
                     new() { Letter = 'D', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 1, GroupsApart = 5, To = 2 },
                     Some('N', 2, 4, 4, from: 2),
                     Some('l', 3, 5, 3, from: 2, off: "l", clear: 1, near: "w", within: 3), Some('c', 3, 5, 3, from: 2, near: "w", within: 4), Some('K', 2, 3, 5, from: 2, near: "w", within: 4),
@@ -68,10 +76,12 @@ public static partial class Structures
                 pool: Water(1, 1) with { BlobsLeast = 3, BlobsMost = 5, DownMost = 2, StepMost = 2, AcrossLeast = 2, AcrossMost = 2, Least = 12, Always = true }, more: [Water(2, 3)]),
 
             Hollow("slate-nook", "Slate nook", "slate-hollows", "slate-wall", 8, leaves, new() { AcrossLeast = 3, AcrossMost = 4, DownLeast = 3, DownMost = 3, MoreLeast = 0, MoreMost = 1, BlocksMost = 0 },
-                [Some('s', 1, 3), Some('q', 0, 1), Some('p', 1, 2, 3), Some('c', 0, 2, 2, from: 1, to: 2), Some('l', 0, 1, to: 2), Some('n', 0, 1, from: 2)]),
+                [Some('I', 0, 1, from: 1), Some('i', 0, 2, 2, from: 1, off: "I"), Some('y', 1, 1, from: 1, off: "Ii") with { In = 1, Of = 5 }, Some('s', 1, 3), Some('q', 0, 1), Some('p', 1, 2, 3), Some('c', 0, 2, 2, from: 1, to: 2), Some('l', 0, 1, to: 2), Some('n', 0, 1, from: 2)]),
             Hollow("slate-hollow", "Fossil hollow", "slate-hollows", "slate-wall", 5, leaves, new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 3, BlocksMost = 2 },
                 [
                     new() { Letter = '1', Rows = ["12", "34"], On = 'a', OneIn = 1, Most = 1, From = 3, In = 1, Of = 4 },
+                    new() { Letter = '5', Rows = ["56"], On = 'a', OneIn = 1, Most = 1, From = 2, In = 1, Of = 3, Off = "1234", Clear = 1 }, Some('I', 0, 2, 5, from: 1, off: "123456"), Some('i', 1, 2, 2, from: 1, off: "123456I"),
+                    Some('Y', 1, 1, from: 1, off: "123456Ii") with { In = 1, Of = 5 }, Some('y', 1, 1, from: 1, off: "123456IiY") with { In = 1, Of = 3 },
                     new() { Letter = 's', On = 'a', Least = 3, Most = 5, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "1234", Clear = 1 },
                     Some('q', 1, 3, 5, off: "1234"), Some('p', 4, 7, 4, off: "1234"), new() { Letter = 'l', On = 'a', Least = 2, Most = 4, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 5, Off = "1234", Clear = 1 },
                     new() { Letter = 'c', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 1, GroupsApart = 5, Off = "1234", Clear = 1 },

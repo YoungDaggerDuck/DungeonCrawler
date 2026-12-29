@@ -89,12 +89,12 @@ public sealed partial class Layout
     /// <summary>True while what was promised is shown at the corner: while no window is open that would lie there.</summary>
     public static bool PromisesShow(Open open) => (open & (Open.Bag | Open.Crafting | Open.Trade | Open.Board)) == 0;
 
-    // What the focus can be on, made once for the layout: it is asked for every frame.
+    // What the focus can be on, made once for the layout: it is asked for every frame. The two with recipes in them are made again when other recipes are listed.
     Spot[]? chestFocus, boardFocus, tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
 
     // The crafting window's recipes and buttons, after the bag's slots in its focus list.
     IEnumerable<Spot> CraftingFocus() =>
-        [.. Enumerable.Range(0, RecipeWells.Length).Select(Spot.Recipe), .. Enumerable.Range(0, MakeButtons.Length).Select(Spot.MakeButton)];
+        [.. listed.Take(listedCount).Select(Spot.Recipe), .. Enumerable.Range(0, MakeButtons.Length).Select(Spot.MakeButton)];
 
     /// <summary>What the gamepad's focus can be on with these open, in the order of the layout.</summary>
     public IReadOnlyList<Spot> Focusable(Open open)
@@ -148,6 +148,7 @@ public sealed partial class Layout
         yield return ("hearts", Hearts, null);
         yield return ("droplets", Droplets, null);
         if (MoreHearts > 0) yield return ("more hearts", MoreHeartsAt, null);
+        if (HeartsShown > HeartsInRow) yield return ("second hearts", HeartCell(HeartsInRow), null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
         if (FriendShown && !FriendWaits(open))

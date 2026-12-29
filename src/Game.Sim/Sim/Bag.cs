@@ -1,7 +1,7 @@
 // The bag: everything the player carries, in forty slots of one kind of item each. The first row of ten is the
 // hotbar, whose slots the player holds from (Player.Slot); the three rows above it are the rest of the bag,
 // which the interface shows when it is opened. After the forty come the gear slots (decision 0034): head,
-// body, legs, two trinkets and four enchantments, each taking only what is worn there (ItemKind.Wear), one
+// body, legs, two trinkets, four enchantments and two rings, each taking only what is worn there (ItemKind.Wear), one
 // at a time. What is worn there is the player's armour. A stack lifted out of a slot by the pointer or the gamepad is
 // the bag's too, and so the session's: it is saved and hashed, and it is put back when the bag is closed.
 //
@@ -21,10 +21,13 @@ public sealed partial class Bag
     public const int Slots = 40, Hotbar = 10, Columns = 10;
 
     /// <summary>The gear slots, after the carrying ones: what each takes, in order.</summary>
-    public static readonly Wear[] GearWear = [Wear.Head, Wear.Body, Wear.Legs, Wear.Trinket, Wear.Trinket, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment];
+    public static readonly Wear[] GearWear = [Wear.Head, Wear.Body, Wear.Legs, Wear.Trinket, Wear.Trinket, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment, Wear.Ring, Wear.Ring];
 
     /// <summary>The first gear slot, how many there are, and every slot there is, carrying and gear.</summary>
-    public const int FirstGear = Slots, GearSlots = 9, AllSlots = Slots + GearSlots;
+    public const int FirstGear = Slots, GearSlots = 11, AllSlots = Slots + GearSlots;
+
+    /// <summary>The first of the two slots for rings, the last of the gear (decision 0205).</summary>
+    public const int FirstRingSlot = AllSlots - 2;
 
     /// <summary>Rows of slots, the hotbar's among them.</summary>
     public const int Rows = Slots / Columns;
@@ -93,6 +96,19 @@ public sealed partial class Bag
             }
             return (glow, walks, draws);
         }
+    }
+
+    /// <summary>How much of a gift the rings worn give (GemRings.cs), both together: a share, or so many hearts; of what gives a heart back every so many seconds, how much of one a second.</summary>
+    public double FromRings(RingGift gift)
+    {
+        double all = 0;
+        for (int i = FirstRingSlot; i < AllSlots; i++)
+        {
+            if (slots[i].IsEmpty || GemRings.At(slots[i].Item) is not var (gem, metal) || GemRings.All[gem].Gift != gift) continue;
+            double much = GemRings.All[gem].Much[(int)metal];
+            all += gift == RingGift.Mends ? 1 / much : much;
+        }
+        return all;
     }
 
     /// <summary>How much more a fishing line holds (ItemKind.HoldsLine): the most any one piece worn gives.</summary>

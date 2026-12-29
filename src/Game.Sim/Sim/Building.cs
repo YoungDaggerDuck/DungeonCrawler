@@ -57,8 +57,16 @@ public sealed class Building(GameSession s)
     {
         if (!CanPlace(kind, x, y)) return false;
         for (int north = 0; north < kind.Deep; north++)
-            for (int east = 0; east < kind.Wide; east++) s.World.SetTile(kind.Layer, x + east, y - north, kind.Id, Tiles.IsBroad[kind.Id] ? Tiles.PartState(kind.Id, east, north) : (byte)0);
+            for (int east = 0; east < kind.Wide; east++) s.World.SetTile(kind.Layer, x + east, y - north, kind.Id, Tiles.IsBroad[kind.Id] ? Tiles.PartState(kind.Id, east, north) : kind.Id == Tiles.SpringWall ? Tiles.SpringIn(RockBeside(x, y)) : (byte)0);
         s.Sounds.At(TileSounds.Of(kind).Place, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
         return true;
+    }
+
+    // The rock a spring is set in (decision 0206): what is beside it, or else behind it or before it; Tiles.None where it stands by itself.
+    ushort RockBeside(int x, int y)
+    {
+        foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(-1, 0), (1, 0), (0, -1), (0, 1)])
+            if (s.World.GetTile(TileLayer.Wall, x + dx, y + dy) is var wall and not Tiles.None) return Tiles.RockOf(wall, s.World.GetState(TileLayer.Wall, x + dx, y + dy));
+        return Tiles.None;
     }
 }

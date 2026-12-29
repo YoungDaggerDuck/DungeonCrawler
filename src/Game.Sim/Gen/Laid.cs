@@ -21,7 +21,7 @@ public sealed class Laid
 
     // What it lays over its ground, and the states of its layers (Cell): made only for a structure that has any (decisions 0120, 0121).
     ushort[]? over;
-    byte[]? groundState, objState, overState;
+    byte[]? groundState, objState, overState, wallState;
 
     // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
     readonly bool[] outside;
@@ -117,7 +117,11 @@ public sealed class Laid
                 {
                     int at = j * Width + i;
                     if (!writes[at]) continue;
-                    if (StateOf(letters[j][i]) is var state and > 0) (obj[at] != Tiles.None ? objState : groundState)[at] = state;
+                    if (StateOf(letters[j][i]) is var state and > 0)
+                    {
+                        if (wall[at] != Tiles.None) (wallState ??= new byte[Width * Height])[at] = state;
+                        else (obj[at] != Tiles.None ? objState : groundState)[at] = state;
+                    }
                     if (rule.Kind.Things.Length > 0 && rule.Kind.Things[j][i] is var thing and not '.' && Means(thing) is { } stands)
                         (obj[at], objState[at]) = (stands.Object, StateOf(thing));
                     // Which part of a picture over several tiles this one is: how far it lies from that picture's west and north sides.
@@ -284,6 +288,9 @@ public sealed class Laid
         int at = (y - Y) * Width + (x - X);
         return (over[at], groundState![at], objState![at], overState![at]);
     }
+
+    /// <summary>The state of the wall it lays at a tile it writes: which rock a spring is set in (Tiles.SpringIn).</summary>
+    public byte WallStateAt(int x, int y) => wallState != null && Covers(x, y) ? wallState[(y - Y) * Width + (x - X)] : (byte)0;
 
     /// <summary>The first tile of the world, in reading order, where it lays an object of a kind; nothing if it lays none.</summary>
     public (int X, int Y)? Find(ushort kind)

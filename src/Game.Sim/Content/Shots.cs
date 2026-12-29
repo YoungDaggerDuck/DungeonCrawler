@@ -8,9 +8,11 @@ public static class Shots
     [
         // Fifteen tiles a second for 0.8 s: a range of twelve tiles.
         new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
-        // From a bow of copper, and of bronze (decision 0196).
+        // From a bow of copper, of bronze, of iron and of steel (decisions 0196 and 0204).
         new() { Name = "copper-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 17, Life = 0.8, Radius = 2.5, Harm = 14, Push = 100 },
         new() { Name = "bronze-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 19, Life = 0.8, Radius = 2.5, Harm = 19, Push = 110 },
+        new() { Name = "iron-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 20, Life = 0.8, Radius = 2.5, Harm = 24, Push = 120 },
+        new() { Name = "steel-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 21, Life = 0.8, Radius = 2.5, Harm = 30, Push = 130 },
         // Rune's, truer than the player's; and what comes out of Villads' staff when it is a star, or three small ones (decision 0148).
         new() { Name = "hunter-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 18, Life = 0.8, Radius = 3, Harm = 24, Push = 110 },
         new() { Name = "stray-star", Sound = "star.flies", Lands = "shot.lands", Speed = 11, Life = 1.1, Radius = 4, Harm = 23, Push = 170, Bounces = 1 },
@@ -23,8 +25,8 @@ public static class Shots
         new() { Name = "harpoon", Sound = "harpoon.thrown", Lands = "shot.lands", Speed = 15, Life = 1.1, Radius = 3.5, Harm = 15, Push = 0, Returns = true, Reels = true },
         // What the two wands throw (decision 0124), one thing each. A seed that opens into a flower where it falls, and holds what stands there; and a small whale of stars that goes
         // off in three leaps, and splashes at the end of each.
-        new() { Name = "bloom-seed", Sound = "wand.bloom", Bursts = "bloom.opens", Speed = 13, Leaps = 1, Leap = 7, Aimed = true, High = 26, Burst = 1.35, Holds = 1.2, Harm = 9, Push = 0, Radius = 3 },
-        new() { Name = "star-calf", Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
+        new() { Name = "bloom-seed", Magic = true, Sound = "wand.bloom", Bursts = "bloom.opens", Speed = 13, Leaps = 1, Leap = 7, Aimed = true, High = 26, Burst = 1.35, Holds = 1.2, Harm = 9, Push = 0, Radius = 3 },
+        new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];
 
     static readonly Dictionary<string, ShotKind> byName = All.ToDictionary(k => k.Name);

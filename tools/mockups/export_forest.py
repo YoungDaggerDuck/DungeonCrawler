@@ -95,6 +95,21 @@ for (x, o, c, n) in ((18, 3.4, "M", 2), (44, -3.4, "A", 2), (14, -4.4, "g", 2), 
 for (x, o) in ((18, 4.0), (43, -3.4)):
     y = int(Wy(x) + o); at = next(((a, b) for b in (y, y - 1, y + 1, y + 2, y - 2) for a in (x, x + 1, x - 1, x + 2, x - 2) if free(a, b) and free(a + 1, b)), None)
     if at: t[at[1]][at[0]], t[at[1]][at[0] + 1] = "5", "4"
+# The brook, laid tile by tile (the owner, 29 December 2026: "use one of our newly established waterfall things here and make the water better ad more tile-based matching other waters"): row by row from the rock it comes out of to the rock it goes into, from which tile to
+# which; a pool where it lands, two tiles or three on from there, and a tile to a side at the most from one row to the next. In the plan's own rows and columns.
+COURSE = {3: (31, 34), 4: (31, 34), 5: (31, 34), 6: (31, 33), 7: (31, 32), 8: (31, 32), 9: (31, 32), 10: (30, 31), 11: (30, 31), 12: (29, 30), 13: (29, 30), 14: (29, 30), 15: (28, 30), 16: (28, 30), 17: (28, 30), 18: (29, 31), 19: (30, 32), 20: (30, 32), 21: (31, 33), 22: (32, 33)}
+SPRINGS = (32, 33); STONES = ((34, 3), (31, 4), (28, 16), (32, 19))
+for y in range(Y0, Y1):
+    for x in range(X0, X1):
+        if g[y][x] == "w": g[y][x] = "s" if trod[y, x] else "^"
+for r, (a, b) in COURSE.items():
+    for x in range(a, b + 1):
+        if g[Y0 + r][X0 + x] != "y": g[Y0 + r][X0 + x] = "w"
+        if t[Y0 + r][X0 + x] != ".":                                            # what grew there grows beside it
+            c = t[Y0 + r][X0 + x]; t[Y0 + r][X0 + x] = "."; to = next((X0 + x + d for d in (1, -1, 2, -2, 3, -3, 4, -4) if free(X0 + x + d, Y0 + r) and not a <= x + d <= b), None)
+            if to: t[Y0 + r][to] = c
+for x in SPRINGS: g[Y0 + min(COURSE) - 1][X0 + x] = "Y"
+for (x, r) in STONES: t[Y0 + r][X0 + x] = "H"
 cut = lambda m: "".join('        "%s",\n' % "".join(r[X0:X1]) for r in m[Y0:Y1])
 open("src/Game.Sim/Content/ForestPlan.cs", "w", newline="\n").write('''// The forest path as a map (milestone 20, decision 0131): its grass, light and dark, its path, its brook and its rock; and what stands and grows there. Written by tools/mockups/export_forest.py from the owner's choice of the mock-ups
 // (tools/mockups/forest.py). What the letters mean is in Structures.Forest.cs.

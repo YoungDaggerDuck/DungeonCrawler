@@ -32,6 +32,10 @@ public sealed record LivingLook
     public Rgba? Edge { get; init; }
     public Rgba? EdgeWithin { get; init; }
 
+    /// <summary>How broad that line is, in pixels, and how far in the fainter one goes: less for a water that is narrow itself.</summary>
+    public float EdgeBroad { get; init; } = 1.5f;
+    public float EdgeFar { get; init; } = 3.2f;
+
     /// <summary>How much of it shines by itself, at its shore and where it is deep: 0 for none. And what breaks round whatever stands in it, if that is seen; and whether it wells up from below here and there, in small bubbles.</summary>
     public float Shines { get; init; }
     public float ShinesDeep { get; init; }
@@ -55,9 +59,9 @@ public sealed record LivingLook
     /// <summary>True for a sea: long waves come in over it, run up the land north of it, about a tile, and back (OpenWater.Surf.cs).</summary>
     public bool Surf { get; init; }
 
-    /// <summary>For a brook: how fast its waves are carried south, in pixels a second; and the earth of its banks, dark to light, a few pixels in from its shore.</summary>
+    /// <summary>For a brook: how fast its waves are carried south, in pixels a second; and how dark the ground beside it is right at the water, where its corners are rounded off.</summary>
     public float Flows { get; init; }
-    public Rgba[] Banks { get; init; } = [];
+    public float Brink { get; init; }
 
     /// <summary>One fish to so many tiles of it. 0 for none.</summary>
     public int FishOneTo { get; init; }

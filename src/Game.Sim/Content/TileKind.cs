@@ -124,6 +124,9 @@ public sealed record TileKind
     /// </summary>
     public string Works { get; init; } = "";
 
+    /// <summary>For a station that is of use beside another alone, by that one's name (decision 0203): a bellows, beside a furnace. When something is made at it, both go to work.</summary>
+    public string Beside { get; init; } = "";
+
     /// <summary>
     /// For ground that is one picture over several tiles (the temple's star, decision 0120): how many across and down. Generation
     /// gives each tile its part as its state, counted along the rows from the north-west. 1 for ground that is a tile's own.

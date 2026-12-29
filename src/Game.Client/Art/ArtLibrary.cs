@@ -258,9 +258,14 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
+    /// <summary>Which of sixteen ways the needle of every compass points just now, 0 up and on clockwise: the way home (decision 0205). Whoever draws the interface says so each frame.</summary>
+    public int Needle { get; set; }
+    readonly PixelCanvas?[] needles = new PixelCanvas?[16];
+
     /// <summary>An item: in a slot of the hotbar, or lying on the ground.</summary>
     public PixelCanvas Item(ushort item)
     {
+        if (item == Items.Compass) return needles[Needle & 15] ??= ItemArt.Pointing(Needle & 15);
         if (!items.TryGetValue(item, out PixelCanvas? picture))
         {
             items[item] = picture = ItemArt.Paint(item);
@@ -561,7 +566,7 @@ public sealed partial class ArtLibrary
 
     static Picture Plain(PixelCanvas canvas) => new(canvas, canvas.Width / 2, canvas.Height);
 
-    /// <summary>An arrow in flight, for one of sixteen ways: 0 is east, 4 south, 8 west, 12 north. Its head is of copper (0), of bronze (1), or of iron or stone.</summary>
+    /// <summary>An arrow in flight, for one of sixteen ways: 0 is east, 4 south, 8 west, 12 north. Its head is of copper (0), of bronze (1), of iron (2), of steel (3), or of stone.</summary>
     public PixelCanvas Arrow(int way, int metal = -1)
     {
         way &= ToolArt.Ways - 1;

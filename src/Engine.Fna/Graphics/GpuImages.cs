@@ -89,17 +89,23 @@ public sealed class GpuImages : IDisposable
                 continue;
             }
 
-            // Full. Whatever is waiting to be drawn still points at the old places, so it is drawn first.
-            renderer.Flush();
-            generation++;
-            Restarts++;
-            foreach (Page page in pages)
-            {
-                page.Shelves.Clear();
-                page.NextY = 0;
-            }
+            StartOver();
         }
         throw new InvalidOperationException("A picture did not fit on an empty atlas page.");
+    }
+
+    /// <summary>Empties the pages, as happens of itself when they are full: each picture is packed again as it is next drawn. (A test that counts how often the texture changes begins so: what others drew before it lies in the way no more.)</summary>
+    public void StartOver()
+    {
+        // Whatever is waiting to be drawn still points at the old places, so it is drawn first.
+        renderer.Flush();
+        generation++;
+        Restarts++;
+        foreach (Page page in pages)
+        {
+            page.Shelves.Clear();
+            page.NextY = 0;
+        }
     }
 
     bool TryShelf(Page page, int w, int h, out int x, out int y)

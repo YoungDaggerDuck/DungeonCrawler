@@ -99,7 +99,7 @@ public static class ChunkBaker
                     // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
                     // in this one (Reach), so the list is never stale.
                     // (Rock that grass grows on is open to the sky itself, decision 0202: the day comes in over it, so the tile at its foot is at the rim.)
-                    if (Tiles.IsSky[ground[at]] && !Tiles.IsTurfed(walls[at]) && (!Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] || Tiles.IsTurfed(ly > 0 ? walls[at - Chunk.Size] : world.GetTile(TileLayer.Wall, x, y - 1)))
+                    if (Tiles.IsSky[ground[at]] && !Turfed(world, walls[at], x, y) && (!Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] || Turfed(world, ly > 0 ? walls[at - Chunk.Size] : world.GetTile(TileLayer.Wall, x, y - 1), x, y - 1))
                         && HasRay(x, y) && ground[at] != Tiles.SilverGrass && !Tiles.IsLagoon(ground[at]) && !Tiles.IsHall(ground[at]))
                         baked.Rays.Add((x, y));
                     // Clear water, for the light moving on it (Ripples). Its edges read the tiles round it, a change to which
@@ -128,6 +128,9 @@ public static class ChunkBaker
         }
         ListMoss(world, baked);
     }
+
+    // Rock that grass grows on, or a spring in it (decisions 0202 and 0206).
+    static bool Turfed(World world, ushort wall, int x, int y) => Tiles.IsTurfed(wall) || (wall == Tiles.SpringWall && Tiles.IsTurfed(Tiles.RockOf(wall, world.GetState(TileLayer.Wall, x, y))));
 
     /// <summary>What marks a light of a pool in rimstone (decision 0182) in the list of water that shines, where a fall has how many springs it is.</summary>
     public const int PoolLight = -1;
