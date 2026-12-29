@@ -79,6 +79,8 @@ public static partial class Recipes
         .. OfTheMetals(47),
         // The other chests for a home (decision 0207; HomeChests.cs).
         .. HomeChests.All.Skip(1).Select((c, k) => new RecipeKind { Id = 47 + OfTheMetals(0).Length + k, Name = c.Name + "-chest", Makes = c.Name + "-chest", Needs = c.Bars is { } bars ? [c.Of, bars] : [c.Of], Station = c.Station }),
+        // And its beds (decision 0209; Beds.cs).
+        .. Beds.All.Select((b, k) => new RecipeKind { Id = 46 + OfTheMetals(0).Length + HomeChests.All.Length + k, Name = b.Name, Makes = b.Name, Needs = b.Needs, Station = b.Station }),
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

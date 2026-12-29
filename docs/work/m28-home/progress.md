@@ -11,3 +11,13 @@
 - Next: the beds drawn again to the look of the chests, then in the game; the rucksack.
 
 Temporary tests used for the pictures are kept as text: `ZHomeTests.cs.txt` (beds, with pictures from `home.py export`).
+
+## 29 December, 17:30: beds, sleep, and what falling costs
+
+- `tools/mockups/beds.py`: the six beds drawn as the chests are (exact shapes, dark woods, light from the upper left), and small enough for the bag. `export_home.py` writes them, and the rucksack (`home.pack`).
+- `Content/Beds.cs` (a line each), tiles after the steel chest (two tiles by two, the bedroll one by two), items after the chests, recipes.
+- `Sim/Rest`: E at a bed; not with something after one; hearts and Glow whole; by day evening, by night morning (seconds slept away, `Tavern.Hours` adds them); from then on one wakes there and a compass points there; bed gone: where one began, and it is said.
+- `Sim/Packs`: the three rows of the bag lie where one fell; E or a click takes them up, each to its slot; not in the Stranger's duel. A pin on the map.
+- Client: `Scene.Rest.cs` (the head on the pillow, letters of sleep, the rucksack's lantern), `SoundLibrary.Home.cs` (three sounds), the screen dark as at the tavern. Whoever lies in a bed is before it: nothing they are before is seen through.
+- `BedTests` (6), `PackTests` (5); all of Tavern, Chest, Saving, Chart, Sound, Layers: 119 passed, 0 failed.
+- Next: he sees the beds (111) and the rucksack (112), the film, then the records 0207 to 0210 and the notes.

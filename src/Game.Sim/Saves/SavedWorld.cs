@@ -73,6 +73,10 @@ public sealed record SavedWorld
     /// <summary>What lies in the world's chests, and which is open (decision 0169).</summary>
     public ChestsKept Chests { get; init; } = ChestsKept.None;
 
+    /// <summary>The player's own beds (decision 0209), and what they left where they fell (decision 0210).</summary>
+    public RestKept Rest { get; init; } = RestKept.None;
+    public IReadOnlyList<Pack> Packs { get; init; } = [];
+
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
 

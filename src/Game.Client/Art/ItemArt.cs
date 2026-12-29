@@ -82,6 +82,7 @@ public static partial class ItemArt
         _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
         _ when OfJewels(item) is { } jewel => jewel,
         _ when item >= Items.OakChest && item < Items.OakChest + HomeChests.All.Length => HomeDrawings.ChestsHeld[item - Items.OakChest].Colour(),
+        _ when item >= Items.MossBed && item < Items.MossBed + Beds.All.Length => HomeDrawings.BedsHeld[item - Items.MossBed].Colour(),
         _ when Shore(item) is { } shore => shore,
         _ when item == Items.BasaltColumn => ColumnsIcon(),
         _ when item == Items.SpringStone => SpringIcon(),

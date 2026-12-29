@@ -528,6 +528,10 @@ public sealed partial class ArtLibrary
     }
     Picture? asleep;
 
+    /// <summary>What the player leaves where they fall (decision 0210).</summary>
+    public Picture Pack => pack ??= ObjectArt.PaintPack();
+    Picture? pack;
+
     /// <summary>A ring of light as broad as whoever sits on a stool: a seat that is free, and can be taken.</summary>
     public Picture SeatRing => seatRing ??= Ringed();
     Picture? seatRing;

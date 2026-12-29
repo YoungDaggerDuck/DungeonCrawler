@@ -23,17 +23,7 @@ static class ChestsJson
             w.WriteNumber("y", y);
             if (chest.Shines) w.WriteBoolean("shines", true);
             if (chest.Slots.Length != Bag.ChestSlots) w.WriteNumber("room", chest.Slots.Length);
-            w.WriteStartArray("slots");
-            for (int i = 0; i < chest.Slots.Length; i++)
-            {
-                if (chest.Slots[i].IsEmpty) continue;
-                w.WriteStartObject();
-                w.WriteNumber("slot", i);
-                w.WriteString("item", Items.Of(chest.Slots[i].Item).Name);
-                w.WriteNumber("count", chest.Slots[i].Count);
-                w.WriteEndObject();
-            }
-            w.WriteEndArray();
+            WriteSlots(w, chest.Slots);
             w.WriteEndObject();
         }
         w.WriteEndArray();
@@ -72,6 +62,40 @@ static class ChestsJson
         w.WriteEndObject();
     }
 
+    // What lies in slots, whosever they are (RestJson.cs has some too).
+    internal static void WriteSlots(Utf8JsonWriter w, ItemStack[] slots)
+    {
+        w.WriteStartArray("slots");
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].IsEmpty) continue;
+            w.WriteStartObject();
+            w.WriteNumber("slot", i);
+            w.WriteString("item", Items.Of(slots[i].Item).Name);
+            w.WriteNumber("count", slots[i].Count);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    }
+
+    internal static void ReadSlots(JsonFields g, ItemStack[] slots, string of)
+    {
+        foreach (JsonFields s in g.List("slots"))
+        {
+            s.OnlyKnown("slot", "item", "count");
+            int slot = s.Whole("slot", -1), count = s.Whole("count", 1);
+            string name = s.Text("item", "");
+            if (slot < 0 || slot >= slots.Length) s.Notes.Lost($"{s.Where} was for the slot {slot} of {of}, which there is not, and its {count} of '{name}' were let go");
+            else if (Items.Named(name) is not { } item || item.Id == Items.None) s.Notes.Lost($"{s.Where} held '{name}', which is not known any more, and was let go");
+            else if (count <= 0) s.Notes.Lost($"{s.Where} held {count} of '{name}', and was let go");
+            else
+            {
+                if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{name}', more than a stack of {item.Stack}: the rest were let go");
+                slots[slot] = new ItemStack(item.Id, Math.Min(count, item.Stack));
+            }
+        }
+    }
+
     public static ChestsKept Read(JsonFields f)
     {
         f.OnlyKnown("all", "open", "shutting", "fed");
@@ -80,20 +104,7 @@ static class ChestsJson
         {
             g.OnlyKnown("x", "y", "shines", "room", "slots");
             var chest = new Chest(g.Has("room") ? g.Whole("room", Bag.ChestSlots) : Bag.ChestSlots) { Shines = g.Flag("shines", false) };
-            foreach (JsonFields s in g.List("slots"))
-            {
-                s.OnlyKnown("slot", "item", "count");
-                int slot = s.Whole("slot", -1), count = s.Whole("count", 1);
-                string name = s.Text("item", "");
-                if (slot < 0 || slot >= chest.Slots.Length) s.Notes.Lost($"{s.Where} was for the slot {slot} of a chest, which there is not, and its {count} of '{name}' were let go");
-                else if (Items.Named(name) is not { } item || item.Id == Items.None) s.Notes.Lost($"{s.Where} held '{name}', which is not known any more, and was let go");
-                else if (count <= 0) s.Notes.Lost($"{s.Where} held {count} of '{name}', and was let go");
-                else
-                {
-                    if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{name}', more than a stack of {item.Stack}: the rest were let go");
-                    chest.Slots[slot] = new ItemStack(item.Id, Math.Min(count, item.Stack));
-                }
-            }
+            ReadSlots(g, chest.Slots, "a chest");
             all[(g.Whole("x", 0), g.Whole("y", 0))] = chest;
         }
         (int, int, long, bool)? open = null;

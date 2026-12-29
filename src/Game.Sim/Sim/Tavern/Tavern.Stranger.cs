@@ -87,7 +87,7 @@ public sealed partial class Tavern
     {
         if (State is not { Carried: true } st) return null;
         st.Carried = false;
-        st.Slept += Calendar.PlayedAt(Hours + 1) - (s.Clock + st.Slept);
+        st.Slept += Calendar.PlayedAt(Hours + 1) - Calendar.PlayedAt(Hours);
         st.People.Clear();
         TavernSpot bed = AmberhollowPlan.Spots[Bedside];
         s.Note(new Note(NoteKind.Reply, "Somebody has carried you upstairs."));

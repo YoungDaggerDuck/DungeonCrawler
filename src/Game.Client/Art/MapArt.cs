@@ -386,6 +386,22 @@ public static class MapArt
             "RRr.....RRR",
             ".r.......r.",
         ],
+        // What was left where somebody fell (decision 0210): a rucksack, a red blanket on it.
+        ["pack"] =
+        [
+            ".iiiiiiiii.",
+            "irRrRRrRRri",
+            "irrirrrirri",
+            ".iiiiiiiii.",
+            ".iIoIIIoIi.",
+            "iIIiIIIiIIi",
+            "iIIoIIIoIIi",
+            "iIIIIIIIIIi",
+            ".iIIIIIIIi.",
+            "..iiiiiii..",
+            "....iii....",
+            ".....i.....",
+        ],
         ["wish"] =
         [
             "...iii...",

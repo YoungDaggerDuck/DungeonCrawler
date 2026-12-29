@@ -1,5 +1,5 @@
-// What a home is furnished with (decision 0207; ObjectArt.cs is the hub; the drawings are HomeDrawings.g.cs, written by tools/mockups/export_home.py): the chests, two tiles broad each, after the chest the bells give up in the Blushgrove. What a chest's owner chose for its lid is laid into it, a line of shade under it, and goes up with the lid as far as one sees the
-// top of that. A chest is painted whole and cut where its two tiles meet, as a great lump of ore is, so that each half is lit from its own tile and no line runs between them.
+// What a home is furnished with (decisions 0207 and 0209; ObjectArt.cs is the hub; the drawings are HomeDrawings.g.cs, written by tools/mockups/export_home.py): the chests, two tiles broad each, after the chest the bells give up in the Blushgrove. What a chest's owner chose for its lid is laid into it, a line of shade under it, and goes up with the lid as far as one sees the
+// top of that. A chest is painted whole and cut where its two tiles meet, as a great lump of ore is, so that each half is lit from its own tile and no line runs between them. So is a bed, whose front row of tiles shows all of it; the last of them is a tile broad.
 
 using Engine.Graphics;
 using Game.Content;
@@ -43,6 +43,27 @@ public static partial class ObjectArt
         bool west = design % 2 == 0;
         int from = west ? 0 : left, across = west ? left : wide - left;
         return new Picture(Crop(chest, from, across), west ? left - Look.TS / 2 : Look.TS / 2, foot) { Ground = Crop(ground, from, across), Cast = Crop(cast, from, west ? across : cast.Width - left) };
+    }
+
+    static Picture BedPicture(ushort kind, int design)
+    {
+        Drawing drawn = HomeDrawings.Beds[kind - Tiles.MossBed];
+        PixelCanvas bed = drawn.Colour(), cast = Cast(bed, 7, ShadePlum);
+        if (Tiles.Of(kind).Wide == 1) return new Picture(bed, drawn.OriginX, drawn.OriginY) { Cast = cast };
+        bool west = design == 0;
+        int left = drawn.OriginX, from = west ? 0 : left, across = west ? left : bed.Width - left;
+        return new Picture(Crop(bed, from, across), west ? left - Look.TS / 2 : Look.TS / 2, drawn.OriginY) { Cast = Crop(cast, from, west ? across : cast.Width - left) };
+    }
+
+    /// <summary>How far up from the foot of a bed the chin is of whoever lies in it, in art pixels: over the edge of what they lie under.</summary>
+    public static int PillowOf(ushort bed) => bed == Tiles.Bedroll ? 23 : bed == Tiles.StrawBed ? 28 : 29;
+
+    /// <summary>What the player leaves where they fall (decision 0210): a rucksack, and a lantern on a stick that burns.</summary>
+    public static Picture PaintPack()
+    {
+        Drawing drawn = HomeDrawings.Packs[0];
+        PixelCanvas pack = drawn.Colour();
+        return new Picture(pack, drawn.OriginX, drawn.OriginY, drawn.Shining()) { Cast = Cast(pack, 7, ShadePlum) };
     }
 
     // Lays a logo into a lid, its middle over the line where the chest's two tiles meet, as much of it as is seen with the lid so far up.

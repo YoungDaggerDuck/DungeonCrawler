@@ -139,6 +139,9 @@ public static partial class Items
     /// <summary>The first of the chests for a home (HomeChests.cs; decision 0207).</summary>
     public static readonly ushort OakChest = (ushort)(Compass + 1);
 
+    /// <summary>The beds, in the order of Beds (decision 0209).</summary>
+    public static readonly ushort MossBed = (ushort)(OakChest + HomeChests.All.Length);
+
     /// <summary>Whether an item is ore, of any metal.</summary>
     public static bool IsOre(ushort item) => item == CopperOre || item == TinOre || item == SilverOre || item == IronOre;
 

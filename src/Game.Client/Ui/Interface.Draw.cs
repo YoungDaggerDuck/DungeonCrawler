@@ -36,8 +36,9 @@ public sealed partial class Interface
         bool bagOpen = (Open & Open.Bag) != 0;
         art.Needle = Homeward(session);
 
-        // Asleep at the tavern: the light goes, and comes back of a morning.
-        if (session.Tavern.State is { You.SleepsFor: >= 0 } inn) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(inn.You.SleepsFor))));
+        // Asleep, at the tavern or at home: the light goes, and comes back of a morning.
+        double sleeps = session.Rest.Holds ? session.Rest.SleepsFor : session.Tavern.State?.You.SleepsFor ?? -1;
+        if (sleeps >= 0) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(sleeps))));
 
         // Behind the map nothing else of the interface is shown (Interface.Map.cs), but the pause menu over it.
         if (MapOpen)
