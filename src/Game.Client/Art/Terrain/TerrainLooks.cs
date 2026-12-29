@@ -137,14 +137,8 @@ public static partial class TerrainLooks
                 },
             },
         },
-        [Tiles.Silt] = new GroundLook
-        {
-            // A pale wet bank, fine, with ripple marks and a few pebbles.
-            Tones = [Rgba.Hex("#8a7c70"), Rgba.Hex("#958779"), Rgba.Hex("#a09282"), Rgba.Hex("#ab9d8c")],
-            Edge = Rgba.Hex("#7a6d64"), Shadow = Rgba.Hex("#6a5e5c"), DeepShadow = Rgba.Hex("#4f4549"),
-            Grain = 110, Patches = 100, PatchShift = 4, DecalTiles = 220,
-            Decals = SiltDecals(),
-        },
+        // A pale wet bank (TerrainLooks.Plain.cs).
+        [Tiles.Silt] = Mud(),
         // Grass, as the owner drew it (decision 0079, docs/art/style.md): the warm rich green of their second picture, clover
         // in drifts of clumps from their first, small dark blotches, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
@@ -739,20 +733,6 @@ public static partial class TerrainLooks
             new Decal("glint-short", ["gG"], pal),
             new Decal("glints", ["gGg...", "....gg"], pal),
             new Decal("glint-long", ["ggGGg"], pal),
-        ];
-    }
-
-    // Ripple marks and pebbles on a bank of silt.
-    static Decal[] SiltDecals()
-    {
-        var pal = new Pal { { 'd', Rgba.Hex("#8a7c70") }, { 'D', Rgba.Hex("#7a6d64") }, { 'l', Rgba.Hex("#c2b59a") }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] } };
-        return
-        [
-            new Decal("ripples", ["dDDd....", "...dDDd.", "........", ".dDDd..."], pal),
-            new Decal("ripple", ["dDDDd"], pal),
-            new Decal("pebble", [".S.", "sSd"], pal),
-            new Decal("pebbles", ["S...", "sd.S", "...s"], pal),
-            new Decal("pale", ["ll.", ".ll"], pal),
         ];
     }
 
