@@ -194,3 +194,18 @@ Berry bushes and that similar bush are outdated visually. Remove for now."
 01:04: "Amazing! If you have time continue with what is after that as well! Include in summary if that is the case of course"
 
 01:05: "But don’t rush anything! Take your time! Quality is better"
+
+## 29 December, 09:13: the owner on the night's work
+
+"This is really good progress!!
+
+1. Go with the second smallest character design
+2. I agree with he look of holes in the ground suggested edges and loose stones in slate
+3. Crystals in deeprock can look much better, more varied, more lodged in and 3d almost
+4. I want trees etc. to just have regular transparency when behind them instead of this pixel stuff
+5. Bow animation is off and backwards
+6. Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach! Catch a nice 3d look and exciting to find them!"
+
+With pictures: 77 (the small things); the gems of 68; a frame of 72 where the explorer stands behind a birch whose crown is dots; way 1 of the lumps ("as now, darker stones"); film 74 at the bow, the body turned to the west and the bow to the east; size 2. And: "Then we go to the jewelry and armors after - let me know once we are there".
+
+- 1 and 2 are in (0195 and 0197 accepted).

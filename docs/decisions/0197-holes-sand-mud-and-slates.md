@@ -1,6 +1,6 @@
 # 0197: Holes in the ground have depth; the edge of sand; a pool's mud; slates
 
-Status: proposed (29 December 2026; found while looking the caves over, a page of before and after sent to the owner). Changes how a pit is painted since milestone 3.
+Status: accepted (29 December 2026; the owner: "I agree with he look of holes in the ground suggested edges and loose stones in slate")
 
 ## Context
 
