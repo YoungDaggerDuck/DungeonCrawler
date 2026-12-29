@@ -236,6 +236,14 @@ With pictures: 77 (the small things); the gems of 68; a frame of 72 where the ex
 
 - **Bow** (0198; "New bow animation good! ... Have string stretch more and wood only a tiny bit", 09:22): done, `80-the-bow-and-the-trees.mp4`.
 - **See-through trees** (0199; 09:40: "Also transparent trunk - just whole tree - looks better"): done, the whole of whatever is taller than the player, not trees alone.
-- **Lumps of ore** (0200, proposed): made anew as rocks (`orerocks.py`), then smaller, lower and calmer at his word (10:21), shown in `81-ore-on-the-floor-as-rocks.png`; waits for his word. In this branch.
+- **Lumps of ore** (0200, proposed): made anew as rocks (`orerocks.py`), then smaller, lower and calmer at his word (10:21), shown in `81-ore-on-the-floor-as-rocks.png`; accepted at 10:43 ("This is really good!"). In this branch.
 - **Crystals in deeprock**: drawn anew (`82-gems-in-deeprock.png`), only drawn: they come with the next step (`docs/work/m27-ores`).
 - Then jewelry and armour, as he said: "let me know once we are there".
+
+## Armour and rings, his word of 29 December, 10:43
+
+- "why the animal heads hahah.. it's fucking great for unique armors and boss drops etc. leather armors, etc. but metal should just be the basic baseline of armor progression! And then I want it to be more visually clear! Cover the character better, incl arms and legs etc." (with two pictures of another game's armour, for study only).
+  So **metal is plain**: copper, bronze, iron, steel, from head to foot (`tools/mockups/plate.py`; `83-metal-armour-the-four-metals.png`, and three helmets to choose from for each, `84-metal-armour-three-helmets-each.png`). The mole, the owl, the bear, the lamp, the candle and the tower stay in `metalgear.py` for unique armour, leather and what bosses leave.
+  A whole set of plain metal gives a little more armour and nothing else (asked, not answered); what is special is kept for the unique ones.
+- "For rings it is mostly the stats. I want them to be a tad more useful.. buff magical damage, melee, ranged, mana regen, hp regen, etc.": one number a ring, stronger by the metal of the band (`tools/mockups/jewels.py`, `85-rings-and-what-they-give.png`): ruby melee, emerald ranged, amethyst magic (10, 15, 20, 25 %), topaz hits that count double (8 to 20 %), aquamarine a heart every 20 to 10 s, sapphire Glow 25 to 70 % faster, moonstone 1 to 3 hearts.
+  Worked out from the game's own numbers (fourteen creatures, seven weapons): +10 % saves some 5 to 11 % of the blows, +20 % some 14 to 20 %, +25 % some 17 to 23 %. Asked: whether rings get two slots of their own.

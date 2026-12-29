@@ -127,7 +127,7 @@ DAGGER_OUT = [
 
 def arm(name, metal):
     if name in ("broad", "bow", "axe"):
-        rows = SHAPES[{"broad": "sword"}.get(name, name), {"copper": 2, "bronze": 3, "steel": 3}[metal]]
+        rows = SHAPES[{"broad": "sword"}.get(name, name), {"copper": 2, "bronze": 3, "iron": 3, "steel": 3}[metal]]
     else: rows = ARMS[name]
     c = dict(zip("dmlwproy", ramp(*METALS[metal].split()))); c["s"] = hexc("#efe6d2"); s = Sheet(16, 16); s.rows(0, (16 - len(rows)) // 2, rows, c); return s
 

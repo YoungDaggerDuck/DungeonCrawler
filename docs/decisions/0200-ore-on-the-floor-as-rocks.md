@@ -1,6 +1,6 @@
 # 0200: Ore on the floor, as rocks
 
-Status: proposed (29 December 2026; made at the owner's word: "Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach! Catch a nice 3d look and exciting to find them!"; and of the first of these: "I like it but maybe both nubbins and crystals are a bit over the top? Can we tune down a little? Still really focus on look, nudged in, semi 3d.. but we can do so much better! And a tad smaller?", "Colors are maybe fine.. mostly how they look, size, etc."). Amends how the lumps of 0187 look.
+Status: accepted (the owner, 29 December 2026, of the second round: "This is really good!"; made at the owner's word: "Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach! Catch a nice 3d look and exciting to find them!"; and of the first of these: "I like it but maybe both nubbins and crystals are a bit over the top? Can we tune down a little? Still really focus on look, nudged in, semi 3d.. but we can do so much better! And a tad smaller?", "Colors are maybe fine.. mostly how they look, size, etc."). Amends how the lumps of 0187 look.
 
 ## Context
 
