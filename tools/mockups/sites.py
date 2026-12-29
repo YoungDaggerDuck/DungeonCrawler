@@ -30,23 +30,6 @@ def lit_only(s, ramps, least):
     return s
 
 
-def great_glowcap(k=0, shines=True):
-    """A glowcap as tall as two people, its cap near three tiles broad: light falls out of its gills down its stalk, and small ones stand at its foot. Shaken, it is dark for a day."""
-    v = Thing(); cap_r, gill_r = (GLOWCAP, GILL) if shines else (CAPDIM, GILLDIM); lean = (1.4, -1.8)[k]; mid = (0.0, -1.0)[k]
-    def cap(x, y, z): x = x - mid; edge = 23.4 + 1.0 * np.cos(np.arctan2(y, x) * 5 + 0.6 + 2 * k); return np.maximum(pad(x, y, z, (0, 0, 23.4), (22.5, 15.5, (10.6, 11.6)[k]), 2.15), edge - z)
-    spots = ([(-8.5, -5.4, 4.2), (4.5, -8.0, 3.2), (10.5, 0.6, 3.6), (-2.0, 3.2, 3.0), (-15.0, 2.2, 2.7), (5.6, 8.0, 2.5), (17.0, -4.4, 2.2), (-9.5, 9.6, 2.2)], [(7.0, -5.0, 4.4), (-6.0, -7.6, 3.2), (-12.0, 1.4, 3.7), (1.6, 2.8, 2.8), (13.6, 3.6, 3.0), (-5.6, 8.6, 2.5), (-17.4, -3.4, 2.1), (8.4, 9.8, 2.1)])[k]
-    def freckled(x, y, z, n):
-        d = np.min([np.hypot(x - a, (y - b) * 1.25) - r for a, b, r in spots], 0); top = n[..., 2] > 0.15; return np.where((d < 0) & top, 1.6, np.where((d < 0.9) & top, -0.6, 0.0)) - 0.35 + (2.3 if shines else 1.2) * (n[..., 2] < -0.05)
-    v.add(cap, cap_r, freckled)
-    v.add(lambda x, y, z: np.maximum(pad(x - mid, y, z, (0, 0, 22.2), (19.6, 12.8, 3.0), 2.2), 21.0 - z), gill_r, lambda x, y, z, n: 2.4 if shines else 0.6)
-    stem = lambda x, y, z: np.hypot(x - lean * np.sin(z * 0.14), y) - (4.6 + 3.0 * np.exp(-z / 3.4) + 1.2 * np.clip((z - 15) / 7, 0, 1))
-    v.add(lambda x, y, z: np.maximum(stem(x, y, z) * 0.9, z - 22), STALK, lambda x, y, z, n: np.where(np.mod(x + 40 + 0.5 * np.sin(z * 0.4), 2.9) < 0.7, -0.8, 0) + (0.13 * (z - 6) if shines else -0.6 - 0.02 * z))
-    v.add(lambda x, y, z: np.maximum(np.abs(np.hypot(x - lean * 0.8, y) - 5.2 - 0.42 * np.clip(14.5 - z, 0, 9)) - 0.7, np.abs(z - 12.6) - 2.0), STALK, lambda x, y, z, n: 0.9 if shines else -0.2)
-    for (a, b, r, up) in (((-13.5, 1.5, 5.4, 8.0), (12.5, 3.0, 4.4, 6.0)), ((13.0, 1.0, 5.6, 8.6), (-11.0, 3.0, 4.2, 5.4), (17.6, 3.6, 3.2, 4.0)))[k]:
-        v.add(lambda x, y, z, a=a, b=b, r=r, up=up: np.maximum(pad(x, y, z, (a, b, up), (r, r * 0.72, r * 0.62), 2.2), up - 0.6 - z), cap_r, lambda x, y, z, n, a=a, b=b: np.where(np.hypot(x - a + 1.4, y - b + 0.6) < 1.3, 1.5, 0.1)); v.add(lambda x, y, z, a=a, b=b, up=up: rod(x, y, z, (a, b, 0), (a, b, up - 0.5), 1.4), STALK, lambda x, y, z, n: 0.9 if shines else -0.2)
-    s = v.picture(w=52, back=17, front=6, high=37); return lit_only(s, [GLOWCAP, GILL], 3) if shines else s
-
-
 # Fire poppies are too small for shapes: each is put down pixel by pixel. A bowl of petals like flames, seen from a little above, with the glow in it; thin stems, and low feathery leaves of the dry gold everything has that grows on ash.
 POPPY = dict(a="#6e1418", b="#a8221a", c="#dc3e1c", d="#f8702a", e="#ffa844", f="#ffd86c", g="#fff4b4", s="#5c3c22", t="#8c6634", u="#c09650", v="#e8c882", p="#3c1a1c", q="#5e2824", r="#8a3e30")
 OPEN = (
@@ -106,14 +89,12 @@ def cart_held(): return by_rows(CART_HELD, WAGON)
 
 # What export_sites.py writes out, in this order: a name, its pictures, and what they are.
 WRITTEN = [
-    ("GreatGlowcaps", lambda: [great_glowcap(0), great_glowcap(1)], "A great glowcap, two of them."),
-    ("GreatGlowcapsDark", lambda: [great_glowcap(0, False), great_glowcap(1, False)], "The same with their dust shaken out."),
     ("FirePoppies", lambda: [fire_poppy(k) for k in range(4)], "Fire poppies, open."), ("FirePoppiesShut", lambda: [fire_poppy(k, False) for k in range(4)], "And shut."),
     ("Hives", lambda: [skep(0)], "A hive."), ("HivesEmpty", lambda: [skep(1)], "One whose honey is taken."),
 ]
 HELD = [("honey", honey), ("rail", rail_held), ("mine cart", cart_held)]
 
-THINGS = dict(great=lambda: [great_glowcap(0), great_glowcap(1), great_glowcap(0, False), great_glowcap(1, False)], poppy=lambda: [fire_poppy(k) for k in range(4)] + [fire_poppy(k, False) for k in range(4)], skep=lambda: [skep(0), skep(1)], held=lambda: [honey(), rail_held(), cart_held()], honey=lambda: [honey()])
+THINGS = dict(poppy=lambda: [fire_poppy(k) for k in range(4)] + [fire_poppy(k, False) for k in range(4)], skep=lambda: [skep(0), skep(1)], held=lambda: [honey(), rail_held(), cart_held()], honey=lambda: [honey()])
 
 if __name__ == "__main__":
     from PIL import Image

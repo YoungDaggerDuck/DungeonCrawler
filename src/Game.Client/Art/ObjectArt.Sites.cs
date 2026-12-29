@@ -14,7 +14,7 @@ public static partial class ObjectArt
 
     static Drawing[] SiteDrawingsOf(ushort kind) => kind switch
     {
-        Tiles.GreatGlowcap => SiteDrawings.GreatGlowcaps, Tiles.GreatGlowcapDark => SiteDrawings.GreatGlowcapsDark, Tiles.FirePoppy => SiteDrawings.FirePoppies, Tiles.FirePoppyShut => SiteDrawings.FirePoppiesShut,
+        Tiles.GreatGlowcap => PropDrawings.GreatGlowcaps, Tiles.GreatGlowcapDark => PropDrawings.GreatGlowcapsDark, Tiles.FirePoppy => SiteDrawings.FirePoppies, Tiles.FirePoppyShut => SiteDrawings.FirePoppiesShut,
         Tiles.Hive => SiteDrawings.Hives, _ => SiteDrawings.HivesEmpty,
     };
 
@@ -43,7 +43,7 @@ public static partial class ObjectArt
     // The glow in the air round what shines there.
     static (int Radius, Rgba Colour) SiteHalo(ushort kind) => kind switch
     {
-        Tiles.GreatGlowcap => (40, new Rgba(20, 66, 62)),
+        Tiles.GreatGlowcap => (64, new Rgba(22, 74, 72)),
         Tiles.FirePoppy => (10, new Rgba(120, 62, 20)),
         _ when Tiles.OfHues(kind, Tiles.GeodeWallFirst) => HollowHalo(AsCrystalWall(kind)),
         _ => (8, new Rgba(20, 20, 20)),

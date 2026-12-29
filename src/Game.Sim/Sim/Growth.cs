@@ -139,7 +139,7 @@ public sealed class Growth
         firing = true;
         try
         {
-            s.World.SetTile(timer.Layer, x, y, line.Becomes, s.World.GetState(timer.Layer, x, y)); // which of its pictures it is stays (a row of tea, decision 0137)
+            s.World.SetTile(timer.Layer, x, y, line.Becomes, line.Rule.Afresh ? (byte)0 : s.World.GetState(timer.Layer, x, y)); // which of its pictures it is stays (a row of tea, decision 0137)
         }
         finally
         {

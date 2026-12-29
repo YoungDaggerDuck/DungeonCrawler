@@ -13,6 +13,11 @@ public enum SiteMoment
     Steeps,
     Soaks,
 
+    /// <summary>A bounce cap throws somebody (the number is which note of the scale); they are down again; or on top of a great glowcap.</summary>
+    Bounces,
+    Lands,
+    Perches,
+
     /// <summary>A chest from the bottom of the lake stands on its shore.</summary>
     ChestHauled,
 

@@ -305,6 +305,8 @@ public sealed class Plot
     {
         int room = Plots.Size - 2 * Plots.Reach, broad = rule.Kind.PlotsAcross * Plots.Size - 2 * Plots.Reach;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, rule.Generator)));
+        // (Looked for again and again, a small one is grown another way each time: Landmarks.cs.)
+        if (rule.Kind.Small && harder > 2) random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed + harder, rule.Generator)));
         string[] letters = Laid.LettersOf(rule, random);
         int width = letters[0].Length, height = letters.Length;
         // (None is larger than a plot holds: StructureRules refuses one.)

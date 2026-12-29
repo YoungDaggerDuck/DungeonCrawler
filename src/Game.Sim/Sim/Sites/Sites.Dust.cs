@@ -12,7 +12,8 @@ public sealed partial class Sites
 
     bool Shake(int x, int y)
     {
-        s.World.SetTile(TileLayer.Object, x, y, Tiles.GreatGlowcapDark);
+        // (What is in the nest on top of it stays there: its state.)
+        s.World.SetTile(TileLayer.Object, x, y, Tiles.GreatGlowcapDark, s.World.GetState(TileLayer.Object, x, y));
         s.Player.Glow = GlowStore.Most;
         s.Player.Shines(ShinesFor);
         double fx = (x + 0.5) * TS, fy = (y + 1) * TS;

@@ -377,7 +377,7 @@ public static class StructureTests
         // Placed in the world, a barrow can be walked into, from where the passage to its door ends, to its place to stand
         // and every place for a creature.
         int placed = 0;
-        foreach (int seed in new[] { 1, 42 })
+        foreach (int seed in new[] { 1, 42, 7 })
         {
             var world = new Plan(seed);
             int kind = world.Structures.IndexOf("barrow"), far = RoundHome.Far + 16;
@@ -395,7 +395,7 @@ public static class StructureTests
                     Check.That(reached.Reached((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
             }
         }
-        Check.That(placed >= 3, $"Seeds 1 and 42 have barrows in mossdeep ({placed} looked at).");
+        Check.That(placed >= 3, $"Seeds 1, 42 and 7 have barrows in mossdeep ({placed} looked at).");
     }
 
     // Every tile walked to from where the passage to a structure's door ends, in the chunks round it as a fresh plan makes them.

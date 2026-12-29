@@ -10,4 +10,10 @@ public enum GoingKind
     Throws,
     Hauled,
     Slips,
+
+    /// <summary>Thrown by a bounce cap; thrown on top of a great glowcap, by its tile (Going.AtX, AtY); standing up there; and on the way down again.</summary>
+    Tossed,
+    TossedUp,
+    Perched,
+    TossedDown,
 }

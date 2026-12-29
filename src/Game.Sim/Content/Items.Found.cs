@@ -57,6 +57,9 @@ public static partial class Items
     public static ushort LightWeed => (ushort)(RavenKey + 6);
     public static ushort Sunken => (ushort)(RavenKey + 7);
 
+    /// <summary>A bounce cap, to set wherever one would like to be thrown (Tiles.BounceCap; tools/mockups/caps.py).</summary>
+    public static ushort BounceCap => (ushort)(RavenKey + 8);
+
     /// <summary>True for one of them.</summary>
     public static bool IsTrinket(ushort item) => item >= FirstTrinket && item < FirstTrinket + TrinketKinds;
 
@@ -98,6 +101,7 @@ public static partial class Items
         new() { Id = Palisade, Name = "palisade", Title = "Palisade", Places = "palisade", Worth = 6, Says = "Joins by itself, and nothing shoots over it" },
         new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Places = "light-weed", Worth = 8, Says = "Set it down: it lights up when somebody goes by" },
         new() { Id = Sunken, Name = "sunken", Title = "Something heavy", Stack = 1, Worth = 1 },
+        new() { Id = BounceCap, Name = "bounce-cap", Title = "Bounce cap", Places = "bounce-cap", Worth = 20, Says = "Set it down and run onto it: it throws you, over holes and water too" },
     ];
 
     static ItemKind Worn(ushort id, string name, string title, string says, string plural = "", int worth = 250) =>

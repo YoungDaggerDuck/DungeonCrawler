@@ -7,7 +7,11 @@ public sealed record SitesKept(SiteBath? Bath, IReadOnlyList<(int X, int Y, long
     /// <summary>What has been thrown into the springs.</summary>
     public IReadOnlyList<SiteSteep> Steeps { get; init; } = [];
 
+    /// <summary>How many caps one has been thrown by without a foot on the ground between, and for how long they have been down since the last.</summary>
+    public int Bounces { get; init; }
+    public double LandedFor { get; init; } = 99;
+
     public static readonly SitesKept None = new(null, [], 0);
 
-    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0;
+    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0;
 }

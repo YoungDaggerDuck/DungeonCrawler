@@ -54,8 +54,13 @@ public static partial class Tiles
     /// <summary>Weed that is dim until somebody goes by, along its shores; and a chest on its bottom, which nobody sees but by the light over it, and nobody gets at but with a line (Game.Sim's Angling).</summary>
     public const ushort LightWeed = LastMine + 25, SunkenChest = LastMine + 26;
 
+    // ---- The glowcap hollow (decision 0222) ----
+
+    /// <summary>A glowcap that is mostly stalk; and a low broad one that throws whoever steps on it (Game.Sim's Sites.Bounce.cs).</summary>
+    public const ushort TallGlowcap = LastMine + 27, BounceCap = LastMine + 28;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = SunkenChest;
+    public const ushort LastProp = BounceCap;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -91,5 +96,7 @@ public static partial class Tiles
         new() { Id = GulpSide, Name = "gulp-side", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
         new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "light-weed" },
         new() { Id = SunkenChest, Name = "sunken-chest", Title = "Something on the bottom", Layer = TileLayer.Object, Family = "wood", Unseen = true },
+        new() { Id = TallGlowcap, Name = "tall-glowcap", Title = "Tall glowcap", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "moss", DropCount = 3, DropsUpTo = 6, Light = new LightKind(6.5, new Rgba(120, 226, 206)) },
+        new() { Id = BounceCap, Name = "bounce-cap", Title = "Bounce cap", Layer = TileLayer.Object, Family = "wood", Health = 12, Drops = "bounce-cap", Light = new LightKind(2.4, new Rgba(255, 158, 132)) },
     ];
 }

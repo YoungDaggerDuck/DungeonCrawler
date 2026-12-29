@@ -26,6 +26,13 @@ public static partial class SoundLibrary
         new(Cues.FireDies, 1, FireDiesDown, Stray: 0.3, Most: 1, What: "a fire goes out"),
         new(Cues.CageOpens, 1, CageOpens, Stray: 0.3, Most: 1, What: "a bolt drawn, and a door of bars"),
         new(Cues.CageTramples, 3, CageTramples, Stray: 0.6, Most: 3, What: "a beast runs into somebody"),
+        new(Cues.Bounce(0), 2, static h => Bounces(h, 0), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 1 of six"),
+        new(Cues.Bounce(1), 2, static h => Bounces(h, 1), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 2 of six"),
+        new(Cues.Bounce(2), 2, static h => Bounces(h, 2), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 3 of six"),
+        new(Cues.Bounce(3), 2, static h => Bounces(h, 3), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 4 of six"),
+        new(Cues.Bounce(4), 2, static h => Bounces(h, 4), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 5 of six"),
+        new(Cues.Bounce(5), 2, static h => Bounces(h, 5), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 6 of six"),
+        new(Cues.Perches, 1, Perches, Stray: 0.2, Most: 1, What: "somebody comes down on top of a great glowcap, and all its dust flies up"),
         new(Cues.ChestHauled, 1, ChestHauled, Stray: 0.2, Most: 1, What: "a chest comes up out of the lake and stands on the shore"),
         new(Cues.BathSoaks, 2, BathSoaks, Stray: 0.3, Most: 1, What: "what is in the water goes over into whoever sits in it"),
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
@@ -90,6 +97,30 @@ public static partial class SoundLibrary
         var t = new Tape(0.25);
         for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, (320 + 40 * h.Below(4)) * (1 + 0.22 * n), 0.024, 0.6 - 0.1 * n);
         return t.Peak(-21);
+    }
+
+    // Something springy gives and flings: a low push, a note that slides up into its place, and what is left of it swinging.
+    static Tape Bounces(Mulberry32 h, int n)
+    {
+        ReadOnlySpan<double> scale = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3];
+        var t = new Tape(1.0);
+        Knock(t, 0.0, 108, 0.06, 0.8);
+        for (int k = 0; k < 7; k++) Knock(t, 0.010 * k, scale[n] * (0.62 + 0.065 * k), 0.05, 0.30);
+        Knock(t, 0.07, scale[n], 0.20, 0.8);
+        Ting(t, 0.07, scale[n] * 2, 0.5, 0.26);
+        Swish(t, 0.02, 0.24, 500, 1700, 0.16, h);
+        return t.Peak(-15);
+    }
+
+    static Tape Perches(Mulberry32 h)
+    {
+        var t = new Tape(2.4);
+        Knock(t, 0.0, 92, 0.18, 0.9);
+        double[] notes = [392.0, 523.3, 659.3, 784.0, 1046.5, 1318.5];
+        for (int n = 0; n < notes.Length; n++) Ting(t, 0.08 + 0.09 * n, notes[n], 1.1, 0.30);
+        for (int k = 0; k < 14; k++) Ting(t, 0.4 + h.Between(0.0, 1.1), h.Between(1500.0, 3000.0), 0.4, 0.06);
+        Swish(t, 0.02, 0.9, 2600, 700, 0.22, h);
+        return t.Peak(-13);
     }
 
     static Tape ChestHauled(Mulberry32 h)

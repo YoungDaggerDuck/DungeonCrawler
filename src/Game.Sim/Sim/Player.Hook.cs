@@ -17,9 +17,6 @@ public sealed partial class Player
     // How long until the next throw.
     double goingRest;
 
-    /// <summary>How high they are off the ground, in art pixels, while they are pulled.</summary>
-    public double High => Going.Kind == GoingKind.Hauled ? 3 : 0;
-
     /// <summary>True while something other than their feet has hold of them.</summary>
     public bool IsGoing => Going.Kind != GoingKind.None;
 

@@ -20,6 +20,9 @@ public sealed class Landmarks(Plan plan)
     /// </summary>
     public const int Apart = 24;
 
+    /// <summary>How many a small one keeps from the others where the land leaves no room for that: they are met one right after another, but each is there.</summary>
+    public const int Nearer = 12;
+
     Dictionary<(int, int), List<Laid>>? great, chosen;
     IReadOnlyList<Laid> allGreat = [];
 
@@ -78,8 +81,8 @@ public sealed class Landmarks(Plan plan)
                 plots.Sort();
                 var taken = new List<(int Px, int Py)>();
                 // Where the land gives no room for them all so far apart, the rest are looked for again, harder and a plot nearer each other at a time: how many a world has is sure, how far apart is not.
-                // (A small one is looked for as hard as that the second time, and four times as hard the third: the masses have left what they have left.)
-                for (int near = apart, pass = 0; taken.Count < many && (small ? pass < 3 : near > 0); near = Math.Max(small ? 1 : 0, near - 1), pass++)
+                // (A small one is looked for as hard as that the second time, and four times as hard the third: the masses have left what they have left. From the fourth time on it may stand nearer to the others, and is grown anew each time: another of its kind may fit where the first did not.)
+                for (int near = apart, pass = 0; taken.Count < many && (small ? pass < 7 : near > 0); near = Math.Max(small ? 1 : 0, near - 1), pass++)
                     foreach ((_, int px, int py) in plots)
                     {
                         if (taken.Count == many) break;
@@ -91,7 +94,7 @@ public sealed class Landmarks(Plan plan)
                                 if (found.TryGetValue((px + k, py + j), out List<Laid>? there))
                                     foreach (Laid other in there)
                                         if (!beside.Contains(other)) beside.Add(other);
-                        if (Plot.RoomFor(plan, px, py, rule, biome, beside, Apart, harder: pass) is not { } laid) continue;
+                        if (Plot.RoomFor(plan, px, py, rule, biome, beside, small && pass > 2 ? Nearer : Apart, harder: pass) is not { } laid) continue;
                         taken.Add((px, py));
                         for (int k = 0; k < rule.Kind.PlotsAcross; k++)
                         {

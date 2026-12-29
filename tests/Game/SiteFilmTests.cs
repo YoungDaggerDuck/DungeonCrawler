@@ -133,14 +133,51 @@ public static class SiteFilmTests
         {
             v.In("glowcap-hollow");
             (int qx, int qy) = v.Of("Q")[0];
+            // The caps from which one is thrown on top of it, the best placed first: with open floor behind them for a run.
+            (int X, int Y, double Rx, double Ry) Run((int X, int Y) b)
+            {
+                double dx = qx - b.X, dy = qy - b.Y, far = Math.Sqrt(dx * dx + dy * dy);
+                return (b.X, b.Y, b.X + 0.5 - dx / far * 2.4, b.Y + 0.6 - dy / far * 2.4);
+            }
+            var runs = v.Of("B").Select(Run).Where(r => (r.X - qx) * (r.X - qx) + (r.Y - qy) * (r.Y - qy) is >= 4 and < 20 && r.Y >= qy && Wayfinding.Open(s.World, (int)Math.Floor(r.Rx), (int)Math.Floor(r.Ry))).OrderByDescending(r => r.Ry).ToList();
+            (int bx, int by, double rx, double ry) = runs[0];
             film.Scene("04-glowcap");
-            h.For(0.8);
-            h.WalkTo(qx + 0.5, qy + 1.6);
-            h.Player.Glow = 10;
-            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
-            h.Tap(Keys.E).For(3.4);
-            h.WalkTo(qx + 5, qy + 2.5, 4);
-            h.For(0.6);
+            h.For(1.0);
+            h.Follow(SiteFolkFilmTests.Way(s, (int)Math.Floor(rx), (int)Math.Floor(ry)), secondsATile: 0.36);
+            h.WalkTo(rx, ry, 3);
+            h.For(0.9);
+            void Runs(double tx, double ty, double atMost)
+            {
+                for (double t = 0; t < atMost && s.Player.Going.Kind == GoingKind.None; t += 1 / 60.0)
+                {
+                    double dx = tx * TS - s.Player.Body.X, dy = ty * TS - s.Player.Body.Y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+                    h.LeftStick(dx / far, dy / far).Frame();
+                }
+                h.LeftStick(0, 0);
+            }
+            Runs(qx + 0.5, qy + 0.6, 2.5);
+            h.Until(() => s.Player.Going.Kind == GoingKind.Perched, 2);
+            h.For(2.6);
+            h.LeftStick(0.6, 0.8).For(0.2);
+            h.LeftStick(0, 0).For(1.0);
+            // And up and down on one of them, and over to another.
+            (int cx, int cy) = v.Of("B").First(b => (b.X, b.Y) != (bx, by) || v.Of("B").Count == 1);
+            (double Rx, double Ry) from = (cx + 0.5, cy + 2.6);
+            if (!Wayfinding.Open(s.World, cx, cy + 2)) from = (cx + 0.5, cy - 1.4);
+            h.Follow(SiteFolkFilmTests.Way(s, (int)from.Rx, (int)from.Ry), secondsATile: 0.36);
+            h.WalkTo(from.Rx, from.Ry, 2);
+            Runs(cx + 0.5, cy + 0.6, 1.5);
+            // From cap to cap, wherever the next lies, for as long as it goes well; and then up and down on one.
+            for (int hop = 0; hop < 5; hop++)
+            {
+                h.Until(() => !s.Player.IsGoing || s.Player.Going.Part > 0.9, 1.2);
+                double x = s.Player.Going.ToX / TS, y = s.Player.Going.ToY / TS;
+                var next = v.Of("B").Where(b => Math.Abs(b.X + 0.5 - x) + Math.Abs(b.Y + 0.5 - y) > 1.2).OrderBy(b => Math.Abs(b.X + 0.5 - x) + Math.Abs(b.Y + 0.5 - y)).ToList();
+                if (next.Count == 0) break;
+                double dx = next[0].X + 0.5 - x, dy = next[0].Y + 0.5 - y, far = Math.Sqrt(dx * dx + dy * dy);
+                h.LeftStick(dx / far, dy / far).For(0.12);
+            }
+            h.LeftStick(0, 0).For(2.4);
         }
         if (v.Rolls("05"))
         {

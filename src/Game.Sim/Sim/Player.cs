@@ -227,7 +227,7 @@ public sealed partial class Player : Being
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
-        Airborne = IsRavens || Going.Kind == GoingKind.Hauled;
+        Airborne = IsRavens || Going.Kind is GoingKind.Hauled or GoingKind.Tossed or GoingKind.TossedUp or GoingKind.Perched or GoingKind.TossedDown;
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -400,7 +400,7 @@ public sealed partial class Player : Being
         if (IsGoing && SwallowedBy != 0) (Going, Airborne) = (default, false);
         if (IsGoing)
         {
-            Goes(dt);
+            if (!Tosses(mx, my, dt)) Goes(dt);
             (Walking, Striding) = (false, false);
         }
         else if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);

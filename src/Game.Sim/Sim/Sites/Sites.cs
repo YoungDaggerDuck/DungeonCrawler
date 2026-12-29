@@ -3,6 +3,7 @@
 //
 //   Sites.Bath.cs      sitting in warm water, which gives hearts back; and what one throws into it, which does more
 //   Sites.Dust.cs      a great glowcap shaken: its dust is light, for a while
+//   Sites.Bounce.cs    caps that throw whoever steps on them, and one who lands on top of a great one
 //   Sites.Poppies.cs   flowers that spit fire at whatever has brushed them, and set each other off
 //   Sites.Bees.cs      honey out of a hive, and what comes of taking too much
 //   Sites.Rings.cs     what is of crystal rings when it is struck
@@ -69,6 +70,7 @@ public sealed partial class Sites(GameSession session)
     {
         StepBath(input, dt);
         StepSteeps(dt);
+        StepBounces(dt);
         StepPoppies();
         StepBees(dt);
     }
@@ -86,7 +88,7 @@ public sealed partial class Sites(GameSession session)
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     /// <summary>What is under way, for a save.</summary>
-    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps] };
+    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99 };
 
     internal void Resume(SitesKept kept)
     {
@@ -95,6 +97,7 @@ public sealed partial class Sites(GameSession session)
         fuses.AddRange(kept.Fuses);
         steeps.Clear();
         steeps.AddRange(kept.Steeps);
+        (bounces, landedFor) = (kept.Bounces, kept.LandedFor);
     }
 
     internal ulong Mixed(ulong h)
@@ -103,6 +106,7 @@ public sealed partial class Sites(GameSession session)
             foreach (double v in (ReadOnlySpan<double>)[b.X, b.Y, b.FromX, b.FromY, b.For, b.OutFor]) h = Hashing.Mix(h, v);
         foreach ((int x, int y, long at) in fuses) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)x << 32) | (uint)y), (ulong)at);
         foreach (SiteSteep steep in steeps) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)steep.X << 32 | (uint)steep.Y) ^ (ulong)steep.What << 60), steep.Left);
+        if (bounces > 0) h = Hashing.Mix(Hashing.Mix(h, (ulong)bounces), landedFor);
         return stirred > 0 ? Hashing.Mix(h, stirred) : h;
     }
 }

@@ -23,4 +23,7 @@ public sealed record GrowthRule
 
     /// <summary>For what is planted: the grounds it may be put on, by name. None: it may be put wherever its layer may.</summary>
     public string[] On { get; init; } = [];
+
+    /// <summary>True for what comes back as new: its tile's state is not kept (the nest on top of a great glowcap, which has something in it again).</summary>
+    public bool Afresh { get; init; }
 }

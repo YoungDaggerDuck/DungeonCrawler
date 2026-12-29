@@ -3,7 +3,7 @@
 //
 //   geode           a shell of crystal with nothing inside but more of it, shut on every side: one digs into it. Everything in it rings
 //   hot-spring      warm water under a fall, among basalt that still glows. One can sit in it, and is seldom alone
-//   glowcap-hollow  one great glowcap on a patch of grass, and all its small kin round it
+//   glowcap-hollow  one great glowcap with a nest on top of it, all its kin round it, and caps that throw one
 //   poppy-field     flowers that spit fire, in drifts, and a chest in the midst of them
 //   bees            a clearing under the sky, flowers, and hives
 //   mother-lode     in the slate, by digging: iron all round and out of the floor, and one lump of it that breathes
@@ -127,25 +127,26 @@ public static partial class Structures
             Sites = [new() { Biome = "mossdeep", InWorld = 2, OneIn = 9 }],
             Legend =
             [
-                new() { Letter = 'l', Ground = "loam" }, new() { Letter = 'q', Ground = "grass" }, new() { Letter = 'Q', Ground = "grass", Object = "great-glowcap" },
-                new() { Letter = 'c', Ground = "loam", Object = "glowcap" }, new() { Letter = 'D', Ground = "grass", Object = "glowcap" }, new() { Letter = 'm', Ground = "loam", Object = "mushrooms" }, new() { Letter = 'F', Ground = "loam", Object = "fern" },
-                new() { Letter = 'y', Ground = "loam", Object = "pale-lily" }, new() { Letter = 'K', Ground = "loam", Object = "moss-clump" }, new() { Letter = 'x', Ground = "grass", Object = "tall-grass" }, new() { Letter = 'T', Ground = "loam", Object = "tall-grass" },
+                new() { Letter = 'l', Ground = "loam" }, new() { Letter = 'Q', Ground = "loam", Object = "great-glowcap" }, new() { Letter = 'H', Ground = "loam", Object = "tall-glowcap" }, new() { Letter = 'B', Ground = "loam", Object = "bounce-cap" },
+                new() { Letter = 'c', Ground = "loam", Object = "glowcap" }, new() { Letter = 'm', Ground = "loam", Object = "mushrooms" }, new() { Letter = 'F', Ground = "loam", Object = "fern" },
+                new() { Letter = 'y', Ground = "loam", Object = "pale-lily" }, new() { Letter = 'K', Ground = "loam", Object = "moss-clump" }, new() { Letter = 'T', Ground = "loam", Object = "tall-grass" },
             ],
             Ringed = new()
             {
-                Lobes = 3, Smallest = 5, Largest = 7, Step = 3, Strays = 1, Lies = RingLies.Across, Doors = 2,
+                Lobes = 3, Smallest = 6, Largest = 8, Step = 3, Strays = 1, Lies = RingLies.Across, Doors = 2,
                 Bands = [new('l', 0)],
-                Patches = [new() { Letter = 'q', On = 'l', BlobsLeast = 5, BlobsMost = 7, AcrossLeast = 1, AcrossMost = 2, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 1, Strays = 2, Inset = 2, Least = 20, Middle = true, Always = true }],
                 Strewn =
                 [
-                    // Alone, with its patch round it; and the rest keep off it, for it is what one has come for.
-                    new() { Letter = 'Q', On = 'q', Least = 1, Most = 1, Where = RingWhere.Heart },
-                    new() { Letter = 'c', On = 'l', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 3, Spread = 1, GroupsApart = 4, Off = "Q", Clear = 3 },
-                    new() { Letter = 'D', On = 'q', Least = 1, Most = 2, Apart = 3, Off = "Q", Clear = 2 },
-                    new() { Letter = 'y', On = 'l', Least = 2, Most = 4, Apart = 4, Off = "Q", Clear = 3 },
-                    new() { Letter = 'F', On = 'l', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, To = 2, Off = "Q", Clear = 2 },
-                    new() { Letter = 'm', On = 'l', Least = 2, Most = 4, Apart = 3, Off = "Q", Clear = 2 }, new() { Letter = 'K', On = 'l', Least = 1, Most = 3, Apart = 4, Off = "Q", Clear = 3 },
-                    new() { Letter = 'x', On = 'q', Least = 2, Most = 4, GroupLeast = 1, GroupMost = 2, GroupsApart = 3, Off = "Q", Clear = 2 }, new() { Letter = 'T', On = 'l', Least = 1, Most = 3, GroupLeast = 1, GroupMost = 2, GroupsApart = 4, Near = "q", Within = 1, Off = "Q", Clear = 2 },
+                    // The great one, with room about it; two that are mostly stalk; and those that throw one: the first few near enough to it that one can be thrown on top.
+                    new() { Letter = 'Q', On = 'l', Least = 1, Most = 1, Where = RingWhere.Heart },
+                    new() { Letter = 'H', On = 'l', Least = 2, Most = 3, Apart = 6, From = 1, Off = "Q", Clear = 4 },
+                    new() { Letter = 'B', On = 'l', Least = 3, Most = 3, Apart = 3, Near = "Q", Within = 4, Off = "QH", Clear = 2 },
+                    new() { Letter = 'B', On = 'l', Least = 4, Most = 6, Apart = 3, From = 1, Off = "QH", Clear = 1 },
+                    new() { Letter = 'c', On = 'l', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 1, GroupsApart = 3, Off = "QB", Clear = 1 },
+                    new() { Letter = 'y', On = 'l', Least = 1, Most = 3, Apart = 5, Off = "QBH", Clear = 1 },
+                    new() { Letter = 'F', On = 'l', Least = 4, Most = 7, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, To = 2, Off = "QB", Clear = 1 },
+                    new() { Letter = 'm', On = 'l', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 2, GroupsApart = 3, Off = "QB", Clear = 1 }, new() { Letter = 'K', On = 'l', Least = 3, Most = 5, Apart = 3, Off = "QB", Clear = 1 },
+                    new() { Letter = 'T', On = 'l', Least = 2, Most = 4, GroupLeast = 1, GroupMost = 2, GroupsApart = 4, To = 3, Off = "QB", Clear = 1 },
                 ],
             },
         },

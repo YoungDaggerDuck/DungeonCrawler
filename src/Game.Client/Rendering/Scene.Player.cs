@@ -71,6 +71,7 @@ public sealed partial class Scene
         int first = Movers.Count;
         double now = session.Clock + between * GameSession.Tick;
         AddFigure(session, between, now);
+        LiftPlayer(session.Player, CollectionsMarshal.AsSpan(Movers)[first..]);
         // Whoever does nothing that wants room stands where they are again.
         if (asideAt != now) StepAside(0, now);
         if (aside != 0)

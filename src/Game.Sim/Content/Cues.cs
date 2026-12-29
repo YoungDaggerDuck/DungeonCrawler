@@ -189,6 +189,11 @@ public static class Cues
     // At the hermit's (decision 0215): something falls into his kettle; it boils up; it is done; he sets a mark on somebody's map; and a mushroom comes up behind whoever drank of it.
     public const string KettlePlop = "kettle.plop", KettleBoils = "kettle.boils", KettleDone = "kettle.done", HermitMarks = "hermit.marks", Sprouts = "mushroom.sprouts";
 
+    // A bounce cap throws somebody: six notes, up a scale (Sites.Bounce.cs); and they have come down on top of a great glowcap.
+    static readonly string[] bounceNotes = ["cap.bounces.1", "cap.bounces.2", "cap.bounces.3", "cap.bounces.4", "cap.bounces.5", "cap.bounces.6"];
+    public static string Bounce(int note) => bounceNotes[note];
+    public const string Perches = "cap.perches";
+
     // A chest comes up out of the blind lake (Sites.Lake.cs).
     public const string ChestHauled = "chest.hauled";
 
@@ -204,7 +209,7 @@ public static class Cues
     // In a raven camp (decision 0216): one of them has seen somebody and caws; their bell; their fire goes out; the bolt of a cage; and what was in it, over one of them.
     public const string RookCaws = "rook.caws", CampBell = "camp.bell", FireDies = "fire.dies", CageOpens = "cage.opens", CageTramples = "cage.tramples";
 
-    public static IEnumerable<string> Names => [ChestHauled, BathSoaks, WatcherScrapes, WatcherStops, WatcherStrikes, WatchersWake, GulpWakes, GulpBulges, GulpSpits, GulpSplats, GulpSwells, GulpSlams, GulpBursts, RookCaws, CampBell, FireDies, CageOpens, CageTramples, KettlePlop, KettleBoils, KettleDone, HermitMarks, Sprouts, CartBoards, CartLeft, CartRolls, CartSqueals, CartBumps, CartHits, CartTips, JarWakes, PickComes, DustFalls, PoppySwells, PoppySpits, HoneyTaken, BeesRise, CrystalLow, CrystalMid, CrystalHigh, ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
+    public static IEnumerable<string> Names => [.. bounceNotes, Perches, ChestHauled, BathSoaks, WatcherScrapes, WatcherStops, WatcherStrikes, WatchersWake, GulpWakes, GulpBulges, GulpSpits, GulpSplats, GulpSwells, GulpSlams, GulpBursts, RookCaws, CampBell, FireDies, CageOpens, CageTramples, KettlePlop, KettleBoils, KettleDone, HermitMarks, Sprouts, CartBoards, CartLeft, CartRolls, CartSqueals, CartBumps, CartHits, CartTips, JarWakes, PickComes, DustFalls, PoppySwells, PoppySpits, HoneyTaken, BeesRise, CrystalLow, CrystalMid, CrystalHigh, ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Melts, Beaten, Blown, Jewelled, CompassSet, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
