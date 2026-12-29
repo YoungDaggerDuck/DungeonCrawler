@@ -9,6 +9,7 @@ using Engine.Testing;
 using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
+using Game.Rendering;
 using Game.Gen;
 using Game.Worlds;
 
@@ -244,7 +245,7 @@ public static class MeadowArtTests
     {
         // Decision 0103 (amending 0090): the owner's own regular tree, birch (and a golden birch) and four palms, from their
         // pictures: about three tiles across and four high, each standing on its trunk's foot, never mirrored, each design
-        // its own, and the crown the rows that hold leaves, which thin when the player is behind.
+        // its own.
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in new[]
             { (Tiles.LeafTree, 1, 40, 52, 50, 62), (Tiles.Birch, 1, 40, 52, 52, 64), (Tiles.GoldenBirch, 1, 40, 52, 52, 64), (Tiles.Greatfern, 4, 44, 56, 60, 72) })
         {
@@ -255,11 +256,11 @@ public static class MeadowArtTests
             {
                 Picture tree = ObjectArt.Paint(kind, design);
                 (int wide, int high) = BoxOf(tree.Colour);
-                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}, its crown {tree.Thins} rows");
+                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
                 Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
                 Check.That(Enumerable.Range(-2, 5).Any(d => tree.Colour.GetPixel(tree.OriginX + d, tree.OriginY - 3).A > 0), $"The {name} stands on its trunk's foot.");
                 Check.That(tree.Ground == null, $"The {name} brings no patch of leaves of its own (decision 0194).");
-                Check.That(tree.Thins > high / 2 && tree.Thins < tree.Height - 8, $"Its crown is its upper rows, over a trunk ({tree.Thins} of {tree.Height}).");
+                Check.That(WorldRenderer.HidesThem(kind, tree), $"The {name} is tall enough to be seen through while the player stands behind it.");
                 Check.That(tree.Colour.Pixels.ToArray().All(p => p == 0 || p >> 24 == 255), "Every pixel of it is wholly there or not.");
                 for (int other = design + 1; other < designs; other++)
                     Check.That(!Pixels.Equal(tree.Colour, ObjectArt.Paint(kind, other).Colour), $"Designs {design + 1} and {other + 1} of the {name} differ.");

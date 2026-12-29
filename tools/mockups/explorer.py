@@ -239,6 +239,10 @@ def reach(way, a):
 CHOP = dict(front=((-7.8, -21.5, -3.2), (-8.2, -18.5, 1.5), (-7.0, -13.0, 8.0), (-5.2, -8.4, 10.0), (-4.2, -5.6, 9.0)), back=((5.4, -19.5, 6.0), (6.8, -22.5, 3.0), (6.6, -25.0, -4.0), (5.4, -25.5, -7.0), (4.6, -24.0, -9.0))); CHOPS = 5; SWUNG = (1, 3, 5, 6, 7)
 
 
+# A bow: how many of the sixteen ways are to a side of theirs, and how far behind the hand that holds it its string lies, at rest and drawn, in the units poses are told in.
+AIMS = 5; STRING, DRAWN = 5.4 / SCALE, 11.0 / SCALE
+
+
 def hand(way): """The hand that uses: their right one from before and behind; from the side the one away from us, which is before them as they are seen and never crosses their face."""; return 1 if way == "side" else -1
 
 
@@ -255,6 +259,13 @@ def poses(way):
         u = n / (CHOPS - 1); swing = -1 + 2 * u; out.append(("Chop%d" % n, dict(hands={k: to(*CHOP[way][n])}, far=1.45, stance=1.9, nod=(-4.0 + 9.0 * u) if way != "back" else 0, beat=u * 0.5, lean=(7.0 if way == "front" else -6.0) * swing)))
     x, y, near = dict(side=(11.0, -12.0, 2.0), west=(-11.0, -12.0, 2.0), front=(-6.0, -6.0, 9.0), back=(7.0, -18.0, -8.0))[way]; out.append(("Out", dict(hands={k: to(x, y, near)}, far=1.2, roll=m * 1.5 if side else 0.0)))
     x2, y2, near2 = dict(side=(1.0, -12.0, 7.0), west=(-1.0, -12.0, 7.0), front=(3.4, -11.6, 8.0), back=(-3.0, -16.0, -6.0))[way]; out.append(("Draw", dict(hands={-k: to(x2, y2, near2), k: to(*dict(side=(11.4, -13.0, 1.0), west=(-11.4, -13.0, 1.0), front=(-4.0, -6.4, 9.0), back=(6.0, -18.6, -8.0))[way])}, far=1.35, roll=m * -2.0 if side else 0.0, stance=1.4)))
+    # Shooting with a bow, any of the sixteen ways the game counts: five to a side (AIMS), from two before its own to two after it as the clock turns. The hand before them holds the bow, the other is at its string: as an arrow is laid on it (Nock), and drawn as far as it goes (Aim). Both lie on the line the arrow flies along, so that bow, arrow and hands are one thing (ToolArt.cs has the bow itself, in the same measure).
+    for what in ("Nock", "Aim"):
+        for t in range(AIMS):
+            a = dict(side=0, front=4, west=8, back=12)[way] + (t - AIMS // 2); c, d = math.cos(a * math.pi / 8), math.sin(a * math.pi / 8)
+            (cx, cy), far, near, own = dict(side=((1.0, -11.6), 12.6, 1.0, 7.0), west=((-1.0, -11.6), 12.6, 1.0, 7.0), front=((-0.6, -9.8), 11.4, 10.0, 8.0), back=((9.0, -11.6), 12.4, -8.0, 2.0))[way]
+            gx, gy = cx + c * far, cy + d * far; back = STRING if what == "Nock" else DRAWN
+            out.append(("%s%d" % (what, t), dict(hands={k: to(gx, gy, near), -k: to(gx - c * back, gy - d * back, own if what == "Aim" or way != "back" else -5.0)}, far=1.45, stance=1.4, **(dict(roll=m * (-2.0 if what == "Aim" else 1.0)) if side else dict(lean=0.0)))))
     # A torch is held close (the owner, 28 December 2026, of an arm stretched out with it: "it puts the arm far out of the tile and often messes up in front of and behind walls"): the hand before the shoulder, the flame beside the head.
     x, y, near = dict(side=(8.8, -11.5, 0.0), west=(-8.8, -11.5, 0.0), front=(-8.4, -10.5, 4.0), back=(8.4, -11.5, 0.0))[way]; bear = {k: to(x, y, near)}; out.append(("Bear", dict(hands=bear, far=1.2)))
     out.append(("Cheer", dict(hands={-1: ("up", (-1.0, 1.0, 3.4)), 1: ("up", (1.0, 1.0, 3.4))}, far=1.4, mouth="open", eyes="smile", lift=0.8, nod=-5)))

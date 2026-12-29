@@ -14,27 +14,6 @@ namespace Game.Art;
 
 public static partial class ItemArt
 {
-    /// <summary>
-    /// An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north, and the odd ones
-    /// between. A pale head, a wooden shaft, a feather.
-    /// </summary>
-    public static PixelCanvas Arrow(int octant)
-    {
-        (int dx, int dy) = (octant & 7) switch
-        {
-            0 => (1, 0), 1 => (1, 1), 2 => (0, 1), 3 => (-1, 1), 4 => (-1, 0), 5 => (-1, -1), 6 => (0, -1), _ => (1, -1),
-        };
-        var picture = new PixelCanvas(9, 9);
-        for (int i = -4; i <= 4; i++)
-        {
-            Rgba colour = i >= 3 ? Palette.Metal[4] : i <= -3 ? Palette.Bone[2] : Palette.Wood[3];
-            // A slanted arrow is as long to the eye as a level one: its ends are a step shorter.
-            if (dx != 0 && dy != 0 && Math.Abs(i) == 4) continue;
-            picture.SetPixel(4 + dx * i, 4 + dy * i, colour);
-        }
-        return picture;
-    }
-
     // What the shore gives (decision 0168; ItemArt.Shore.g.cs), or null for what it does not.
     static PixelCanvas? Shore(ushort item)
     {

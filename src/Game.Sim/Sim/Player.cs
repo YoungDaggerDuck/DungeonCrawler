@@ -371,6 +371,8 @@ public sealed partial class Player : Being
         // never 22 by the last bit of a sum.
         Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
         SinceUse += dt;
+        // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
+        if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
         if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens)
         {
             bool had = !Held.IsEmpty;
@@ -387,6 +389,12 @@ public sealed partial class Player : Being
         }
     }
 
+    /// <summary>For how long after it is begun something is being done, at the least, in seconds.</summary>
+    const double AtItFor = 0.3;
+
+    // Whether they are at something: until the next of it could follow, or a moment longer.
+    bool Busy => Wait > 0 || SinceUse < AtItFor;
+
     /// <summary>True while they stand in water to the shins, with no boards under them: the sea's shallows, or a Starwell's.</summary>
     public bool InWater
     {
@@ -402,7 +410,8 @@ public sealed partial class Player : Being
     void Walks(in PlayerInput input, double mx, double my, double length, double faster, double dt)
     {
         Walking = length > 0.1;
-        if (Walking) Heading = Towards(mx, my, Heading);
+        // What they are at they face until it is done, whichever way they walk meanwhile (decision 0198): one can back off and shoot.
+        if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
         double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0));

@@ -38,7 +38,7 @@ public sealed partial class Scene
         if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
         // What is blown or unrolled is held up before them for as long as that takes (decision 0168).
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
-        if (held.Shoots.Length > 0) return since >= Loosing ? null : ToolArt.IsBow(held.Id) ? FigurePose.Draw : FigurePose.Out;
+        if (held.Shoots.Length > 0) return since >= Loosing ? null : FigurePose.Out;
         // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
         return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn);
     }
@@ -83,11 +83,17 @@ public sealed partial class Scene
         int step = player.Striding ? (other ? 4 : 0) + Math.Min(3, (int)(player.Stride * 4)) : -1;
         double since = player.SinceUse + between * GameSession.Tick;
         FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld);
+        // A bow points where they aim, and so do they, both arms along it.
+        bool archer = session.Angling.State == null && !player.Held.IsEmpty && ToolArt.IsBow(player.Held.Item) && player.Grilled == Items.None;
+        (bool Drawn, BowString String)? bow = archer ? BowAt(since, player.UseLasts, session.Input.UseHeld) : null;
+        if (archer) use = bow is { } b ? (b.Drawn ? FigurePose.Aim : FigurePose.Nock) + PlaceOf(WayTo(player, session.Input), player.Heading) : null;
         FigureLook look = LookOf(player);
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
         bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
         bool seated = session.Tavern.State is { You.Seat: >= 0 };
         if ((rests || seated) && player.Walking) step = (int)(session.Clock * 11) & 7;
+        // Going the other way than they look, as one does who backs off and shoots: their steps go backwards.
+        if (step >= 0 && use != null && Backwards(player)) step = (8 - step) & 7;
         FigurePose legs = step >= 0 ? FigurePose.Walk + step : FigurePose.Stand;
         if (rests && AddResting(session, look, legs) || seated && AddSeated(session, look, session.Tavern.State!))
         {
@@ -161,8 +167,8 @@ public sealed partial class Scene
         }
         BlowKind? blow = Blows.Named(Items.Of(item).Blow);
         bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust };
-        int way = aimed ? WayTo(player, session.Input) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
-        if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
+        int way = bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? WayTo(player, session.Input) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);

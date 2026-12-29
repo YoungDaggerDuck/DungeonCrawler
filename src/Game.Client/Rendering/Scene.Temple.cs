@@ -243,12 +243,11 @@ public sealed partial class Scene
         };
         Picture picture = art.Stone(face, (int)Math.Round(down));
         PixelCanvas colour = picture.Colour;
-        // Before the player it is seen through, as a crown is.
-        if (session.Player.Alive && PlayerY + 3 < y && PlayerY > y - picture.OriginY && Math.Abs(PlayerX - x) < picture.OriginX + 4) colour = art.Thinned(colour, 14);
         double foot = y + bow - breath;
         Movers.Add(new Mover
         {
             Picture = colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = foot, H = lift, Depth = y, Order = 3, Id = 1_000_000,
+            Clear = session.Player.Alive ? WorldRenderer.ClearFor(PlayerX, PlayerY, x - picture.OriginX, y - picture.OriginY, picture.Width, y - 3) : 0,
             Cast = picture.Cast, CastX = -picture.OriginX, CastY = -picture.OriginY,
         });
         if (face is StoneFace.Asleep or StoneFace.FreeShut) return;

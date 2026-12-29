@@ -18,12 +18,6 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     public int ShadowHeight { get; init; }
 
     /// <summary>
-    /// For a tree whose crown thins when the player stands behind it (decision 0082): how many rows of the picture, from
-    /// its top, are crown. 0 for a thing that never thins.
-    /// </summary>
-    public int Thins { get; init; }
-
-    /// <summary>
     /// What lies on the ground under it (decision 0091): earth broken open round its foot, a pebble, a chip. The same size
     /// and corner as its picture, drawn with the ground under everything that stands, before any shadow.
     /// </summary>

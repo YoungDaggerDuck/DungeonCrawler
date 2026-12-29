@@ -78,6 +78,9 @@ public sealed partial class WorldRenderer : IDisposable
         // How clearly it is seen through what stands before it (Mover.Seen).
         public double Seen;
 
+        // How clearly what is behind it is seen through it, from 0 for not at all (WorldRenderer.SeeThrough.cs).
+        public float Clear;
+
         // How much of the light on it comes from a side (WorldRenderer.Sides.cs): over 0 from the east, under 0 from the west.
         public float Side;
 
@@ -514,30 +517,18 @@ public sealed partial class WorldRenderer : IDisposable
         standing.Clear();
         PetalsDrawn = 0;
         Bent = 0;
-        CrownsThinned = 0;
-        // The player's figure, for the crowns that thin while it stands behind them (decision 0082): its feet and its box.
+        SeenThrough = 0;
+        // The player's feet, for what is seen through while they stand behind it (WorldRenderer.SeeThrough.cs).
         bool figure = false;
         double figureX = 0, figureY = 0;
-        int figureWide = 0, figureHigh = 0;
-        if (CrownsThin)
+        if (SeesThrough)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, FigureArt.FrameWidth, FigureArt.FrameHeight);
+                if (mover.Order == PlayerOrder) (figure, figureX, figureY) = (true, mover.X, mover.Y);
         foreach (Stander stander in standers)
         {
             (StandingTile obj, int number) = (stander.Tile, stander.Number);
             Picture picture = Temple is { Cold: > 0 } && Temple.Turned(obj.X, obj.Y, obj.Kind) > 0.5 ? art.Cold(obj.Kind, number) : stander.Picture;
             PixelCanvas colour = picture.Colour;
-            if (figure && picture.Thins > 0)
-            {
-                // Behind the tree's base line, and the figure's box over the crown's: seen through a crown thinned.
-                double left = obj.X * TS + TS / 2 - picture.OriginX, top = (obj.Y + 1) * TS - picture.OriginY;
-                if (figureY < (obj.Y + 1) * TS && figureX + figureWide / 2.0 > left && figureX - figureWide / 2.0 < left + picture.Width
-                    && figureY > top && figureY - figureHigh < top + picture.Thins)
-                {
-                    colour = art.Thinned(obj.Kind, number);
-                    CrownsThinned++;
-                }
-            }
             if (CrackedAt(obj.X, obj.Y) is > 0 and var hurt) colour = art.Cracked(colour, picture.OriginX, picture.OriginY, hurt, Tiles.Of(obj.Kind));
             var stands = new Standing
             {
@@ -547,6 +538,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Dims = picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
                 Ply = picture.Ply, Bend = picture.Ply is { } ply ? BendOf(obj, ply, clock) : 0,
             };
+            if (figure && (obj.Y + 1) * TS > figureY && HidesThem(obj.Kind, picture) && (stands.Clear = ClearFor(obj, picture, figureX, figureY)) > 0) SeenThrough++;
             if (Lit && Tiles.Of(obj.Kind).Light == null && HasSides(obj.Kind))
             {
                 stands.Side = SideOn(obj.X + 0.5, obj.Y + 0.8, CaveOn(obj.X + 0.5, obj.Y + 0.8), out float behind);
@@ -591,6 +583,7 @@ public sealed partial class WorldRenderer : IDisposable
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen,
             };
+            if (SeesThrough && (part.Clear = mover.Clear) > 0) SeenThrough++;
             if (mover.Broad && Lit)
             {
                 double x0 = (mover.X - mover.OriginX) / TS, y0 = (mover.Y - mover.OriginY) / TS, x1 = x0 + mover.Picture.Width / (double)TS, y1 = y0 + mover.Picture.Height / (double)TS;
@@ -611,15 +604,14 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Cut;
         foreach (Standing item in standing)
         {
+            if (item.Clear > 0) continue;
             renderer.Z = (south - item.BaseY) / span;
-            renderer.Tint = item.Side == 0 ? item.Light : Share(item.Light, 1 - Math.Abs(item.Side));
-            renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
-            DrawStanding(item.Picture, item, s);
+            DrawLit(item, s);
         }
-        (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
         if (Lit) DrawSides(south, span, s);
         DrawLumpStars(view, clock, south, span);
+        DrawSeenThrough(south, span, s);
 
         // What is seen through what stands before it: once more over all of it, thinly. Where nothing hides it that changes nothing.
         renderer.Depth = DepthMode.Off;
@@ -640,7 +632,7 @@ public sealed partial class WorldRenderer : IDisposable
             {
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
-                renderer.Alpha = 1 - item.Dims;
+                renderer.Alpha = (1 - item.Dims) * (1 - item.Clear);
                 if (item.Sh < item.Picture.Height || item.Bend != 0) DrawStanding(item.Glow, item, s);
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
@@ -693,6 +685,15 @@ public sealed partial class WorldRenderer : IDisposable
         if (item.Bend != 0) DrawBent(picture, item, s);
         else if (item.Sh >= item.Picture.Height) renderer.DrawImage(picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
         else renderer.DrawImage(picture, 0, 0, Math.Min(item.Sw, picture.Width), Math.Min(item.Sh, picture.Height), item.Dx, item.Dy, Math.Min(item.Sw, picture.Width) * s, Math.Min(item.Sh, picture.Height) * s);
+    }
+
+    // Its picture in the light it stands in, but for that of a side, which is laid on it afterwards (WorldRenderer.Sides.cs).
+    void DrawLit(in Standing item, int s)
+    {
+        renderer.Tint = item.Side == 0 ? item.Light : Share(item.Light, 1 - Math.Abs(item.Side));
+        renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
+        DrawStanding(item.Picture, item, s);
+        (renderer.Tint, renderer.Corners) = (Rgba.White, null);
     }
 
     // The light on what stands at a place, in tiles. One whose foot lies past all the light worked out, and which reaches into the view all the same, has that of the nearest place there is.
@@ -965,15 +966,6 @@ public sealed partial class WorldRenderer : IDisposable
 
     /// <summary>Petals in the air drawn in the last frame: three a blossom tree in view at the most.</summary>
     public int PetalsDrawn { get; private set; }
-
-    /// <summary>
-    /// Whether a tree's crown thins while the player's figure stands behind it (decision 0082): the game's setting
-    /// (Look.CrownsThin), which a test may turn off. Only the player: a critter behind a crown is hidden still.
-    /// </summary>
-    public bool CrownsThin { get; init; } = Look.CrownsThin;
-
-    /// <summary>How many crowns the last frame drew thinned.</summary>
-    public int CrownsThinned { get; private set; }
 
     /// <summary>The order of the player's figure among what moves (Mover.Order).</summary>
     public const int PlayerOrder = 4;

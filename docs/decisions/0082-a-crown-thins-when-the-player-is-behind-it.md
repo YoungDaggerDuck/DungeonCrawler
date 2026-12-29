@@ -1,7 +1,6 @@
 # 0082: A crown thins when the player is behind it
 
-- **Status:** accepted (milestone 17, step 7). Whether it reads well is the owner's to judge, on the film; one line
-  turns it off
+- **Status:** replaced by 0199 (29 December 2026)
 - **Date:** 2026-12-18
 
 ## Context

@@ -49,6 +49,8 @@ public static class FigureLayersTests
         {
             for (FigurePose pose = FigurePose.Stand; pose <= FigurePose.SitDrink; pose++)
             {
+                // (How they shoot is held by rules of its own: BowTests.)
+                if (pose is >= FigurePose.Nock and <= FigurePose.Aim4) continue;
                 h = Mixed(h, parts.Whole(look, heading, pose, pose));
                 h = Mixed(h, parts.Head(look, heading, pose));
                 if (pose is >= FigurePose.Blow and <= FigurePose.Draw) h = Mixed(h, parts.Fist(look, heading, pose, pose));

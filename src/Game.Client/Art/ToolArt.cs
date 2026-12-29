@@ -1,6 +1,6 @@
 // The tools, as the owner drew them (decision 0113): a square of sixteen each, its head to the upper left and its grip to the
 // lower right, in a slot and in the hand alike. The rows are the owner's own shapes, written out by a script
-// (ToolArt.g.cs); a material is another eight colours in the same places. A bow in use is seen from its side, drawn here.
+// (ToolArt.g.cs); a material is another eight colours in the same places. A bow in use is seen from its side (ToolArt.Bows.cs).
 //
 // In a hand a tool is turned round it through a swing (Turned), sixteen ways, as the side-view sandboxes turn theirs (the
 // owner: "like terraria!"). It is turned from a copy four times the size, its corners rounded first, so that its edges stay
@@ -73,41 +73,21 @@ public static partial class ToolArt
         return picture;
     }
 
-    /// <summary>A bow in use, seen from its side: its string to the archer, its belly away to the right.</summary>
-    static PixelCanvas BowInUse(ushort item) => Sprites.Sprite(
-    [
-        "lo.....",
-        "srr....",
-        "s.pr...",
-        "s..pr..",
-        "s..prr.",
-        "s...prr",
-        "s....yy",
-        "s....yy",
-        "s....yo",
-        "s...prr",
-        "s..prr.",
-        "s..pr..",
-        "s.pr...",
-        "srr....",
-        "lo.....",
-    ], TonesOf(item));
-
     /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
     public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (7, _);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
     {
-        bool bow = IsBow(item);
+        if (IsBow(item)) return Bow(item, way, BowString.Rests);
         int kind = Items.ArmOf(item)?.Kind ?? -1;
-        PixelCanvas? seen = bow ? BowInUse(item) : item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
         {
             3 => Sprites.Sprite(DaggerOutRows, TonesOf(item)), 4 => Sprites.Sprite(SpearOutRows, TonesOf(item)), 6 => Turnabout(Paint(item)!), _ => Paint(item),
         };
         if (seen is not { } plain) return null;
         // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
-        (double handX, double handY, double points) = bow ? (5.5, 7.5, BowPoints) : kind == 3 ? (DaggerHand, 3.1, BowPoints) : kind == 4 ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
+        (double handX, double handY, double points) = kind == 3 ? (DaggerHand, 3.1, BowPoints) : kind == 4 ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.PiratesGun)
         {
@@ -115,14 +95,20 @@ public static partial class ToolArt
             (handX, handY, points) = (GunX + 0.5, GunY + 0.5, GunPoints);
             if (way is <= Ways / 4 or >= 3 * Ways / 4) (plain, handX, points) = (Sprites.Mirrored(plain), plain.Width - handX, Ways / 2 - points);
         }
+        return Round(plain, handX, handY, points, way);
+    }
+
+    // A picture turned round the pixel of it that is in the hand, from the way it points as it is drawn to another: from a copy four times the size, its corners rounded first.
+    static PixelCanvas Round(PixelCanvas plain, double handX, double handY, double points, int way, int side = Side)
+    {
         PixelCanvas fine = Doubled(Doubled(plain));
         double turn = (way - points) * 2 * Math.PI / Ways, cos = Math.Cos(turn), sin = Math.Sin(turn);
-        var picture = new PixelCanvas(Side, Side);
-        for (int y = 0; y < Side; y++)
-            for (int x = 0; x < Side; x++)
+        var picture = new PixelCanvas(side, side);
+        for (int y = 0; y < side; y++)
+            for (int x = 0; x < side; x++)
             {
                 // Where this pixel was before the turn.
-                double u = x - Middle, v = y - Middle;
+                double u = x - side / 2, v = y - side / 2;
                 int fx = (int)Math.Floor((handX + u * cos + v * sin) * 4), fy = (int)Math.Floor((handY - u * sin + v * cos) * 4);
                 if (fx < 0 || fy < 0 || fx >= fine.Width || fy >= fine.Height || fine.GetPacked(fx, fy) == 0) continue;
                 picture.SetPixel(x, y, fine.GetPixel(fx, fy));

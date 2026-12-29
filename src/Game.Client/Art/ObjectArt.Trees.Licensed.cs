@@ -81,7 +81,7 @@ public static partial class ObjectArt
         int foot = first < 0 ? width / 2 : (first + last + 1) / 2;
         return new Picture(canvas, foot, (low < 0 ? height - 1 : low) + 3)
         {
-            ShadowWidth = shadowWide, ShadowHeight = shadowHigh, ShadowTone = Shade, Thins = crown, Ground = lies ? ground : null,
+            ShadowWidth = shadowWide, ShadowHeight = shadowHigh, ShadowTone = Shade, Ground = lies ? ground : null,
         };
     }
 }

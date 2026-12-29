@@ -29,6 +29,45 @@ public sealed partial class Scene
         return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
     }
 
+    // A bow (decision 0198). The arrow goes the moment one asks for it, so what is seen first is the end of a draw: the string flies, both hands stay where they were, and is still. If the next is to follow, as long as the button is held, an arrow is laid on it and drawn, in the time there is until
+    // then (shares of it); if not, it is put away.
+    const double StringHeld = 0.026, StringFlies = 0.085, BowStays = 0.42, BowNocked = 0.70, BowSeen = 0.3;
+
+    /// <summary>What is seen of whoever shoots with a bow, so many seconds after the last arrow, when the next may follow after so long: whether both hands are drawn back or laying an arrow on, and the string; null once it is put away.</summary>
+    static (bool Drawn, BowString String)? BowAt(double since, double lasts, bool goesOn) =>
+        since < StringHeld ? (true, BowString.Drawn)
+        : since < StringFlies ? (true, BowString.Loosed)
+        : !goesOn || since > lasts + 0.1 ? since < BowSeen ? (true, BowString.Rests) : null
+        : since < BowStays * lasts ? (true, BowString.Rests)
+        : since < BowNocked * lasts ? (false, BowString.Nocked) : (true, BowString.Drawn);
+
+    // How high an arrow flies, and over how much of its way, in art pixels, it comes from the bow's own line to the one it is told to fly along (which begins in the middle of whoever shot it).
+    const double ArrowHigh = 7, ComesOverFrom = 12, ComesOverBy = 76;
+
+    // How far beside its line an arrow is seen, across and up, that has just left the player's bow: beside as the bow is held beside them, less and less.
+    (double X, double Up) FromTheBow(Player player, Shot shot, double between, int way)
+    {
+        double flown = (shot.Kind.Life - shot.Life + (between - 1) * GameSession.Tick) * shot.Kind.Speed * World.TS;
+        if (flown >= ComesOverBy || shot.Bounced > 0) return (0, 0);
+        double across = Math.Abs(shot.DirX), down = Math.Abs(shot.DirY);
+        // (Shot right between two sides, they are turned to the one they were.)
+        Heading heading = Math.Abs(across - down) < 0.02 ? player.Heading : across > down ? shot.DirX > 0 ? Heading.East : Heading.West : shot.DirY > 0 ? Heading.South : Heading.North;
+        (int handX, int handY, _) = art.Figures.Hand(heading, FigurePose.Aim + PlaceOf((way + ToolArt.Ways) % ToolArt.Ways, heading));
+        double x = handX, y = player.Body.HalfH + handY + ArrowHigh, along = x * shot.DirX + y * shot.DirY, left = 1 - Math.Clamp((flown - ComesOverFrom) / (ComesOverBy - ComesOverFrom), 0, 1);
+        left = left * left * (3 - 2 * left);
+        return ((x - along * shot.DirX) * left, -(y - along * shot.DirY) * left);
+    }
+
+    // Which of the five places to a side of theirs a way is.
+    static int PlaceOf(int way, Heading heading)
+    {
+        int off = (way - ToolArt.BowWay(heading, ToolArt.BowPlaces / 2) + ToolArt.Ways) % ToolArt.Ways;
+        return Math.Clamp((off > ToolArt.Ways / 2 ? off - ToolArt.Ways : off) + ToolArt.BowPlaces / 2, 0, ToolArt.BowPlaces - 1);
+    }
+
+    /// <summary>Whether they walk away from what they look at.</summary>
+    static bool Backwards(Player player) => player.Heading switch { Heading.East => player.Body.VX < -8, Heading.West => player.Body.VX > 8, Heading.South => player.Body.VY < -8, _ => player.Body.VY > 8 };
+
     // A pick's stroke, as shares of the time from one to the next. What it strikes is struck as the stroke begins, so it is down at once: from over the shoulder, faster and faster, in a few frames. There it stays a moment, comes off the rock by a little, and is
     // lifted again, so that while one digs it goes up and down and never leaps from the end of a stroke to the beginning of the next. Struck once, it is put away from there. (Until 28 December 2026 it went once round from behind to in front, and to the west it
     // was turned the wrong way about: the owner, "something with the pickaxe swing animation looks off?")

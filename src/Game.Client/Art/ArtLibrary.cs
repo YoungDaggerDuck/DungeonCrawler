@@ -33,7 +33,8 @@ public sealed partial class ArtLibrary
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, SlimePose Pose, SlimeMood Mood, int Tick), Picture> slimes = [];
     readonly Dictionary<(ushort Kind, SlimePose Pose, int Tick), Picture> fronts = [];
     readonly Dictionary<(string What, ushort Kind, int Number), Picture> strewn = [];
-    readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
+    readonly Dictionary<(int Metal, int Way), PixelCanvas> arrows = [];
+    readonly Dictionary<(ushort Item, int Way, BowString String), PixelCanvas> bows = [];
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> targetMarks = [];
     readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
@@ -44,13 +45,10 @@ public sealed partial class ArtLibrary
     readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
-    readonly Dictionary<(ushort Kind, int Frame), PixelCanvas> thinned = [];
     readonly Dictionary<(ushort Ground, byte State), PixelCanvas?> slabLights = [];
     readonly Dictionary<(int, int, int), Picture> stones = [];
-    readonly Dictionary<PixelCanvas, PixelCanvas> thinnedOf = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
-
     public int Painted { get; private set; }
 
     /// <summary>An object, by the number of its picture: its design, mirroring and frame (ObjectArt.PictureAt).</summary>
@@ -85,26 +83,6 @@ public sealed partial class ArtLibrary
         }
         if (!both.RockMade) (both.InRock, both.RockMade) = (Mirror.Of(picture, false), true);
         return both.InRock;
-    }
-
-    /// <summary>
-    /// A tree's picture with its crown thinned (decision 0082): every other pixel of its crown rows dropped, as a
-    /// chessboard, its trunk below them whole. Each pixel is still wholly there or not. Made once and kept.
-    /// </summary>
-    public PixelCanvas Thinned(ushort kind, int frame)
-    {
-        frame %= ObjectArt.Pictures(kind);
-        if (!thinned.TryGetValue((kind, frame), out PixelCanvas? picture))
-        {
-            Picture whole = Object(kind, frame);
-            picture = new PixelCanvas(whole.Width, whole.Height);
-            for (int y = 0; y < whole.Height; y++)
-                for (int x = 0; x < whole.Width; x++)
-                    if (y >= whole.Thins || ((x + y) & 1) == 0) picture.SetPixel(x, y, whole.Colour.GetPixel(x, y));
-            thinned[(kind, frame)] = picture;
-            Painted++;
-        }
-        return picture;
     }
 
     /// <summary>What can shine in a tile of the temple's floor, white, for the renderer to tint (TerrainPainter.SlabLight); nothing for any other ground.</summary>
@@ -144,21 +122,6 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
-    /// <summary>A picture that stands before the player, thinned as a crown is (decision 0082): every other pixel dropped but for its lowest rows.</summary>
-    public PixelCanvas Thinned(PixelCanvas whole, int keepRows)
-    {
-        if (!thinnedOf.TryGetValue(whole, out PixelCanvas? picture))
-        {
-            picture = whole.Clone();
-            for (int y = 0; y < whole.Height - keepRows; y++)
-                for (int x = 0; x < whole.Width; x++)
-                    if (((x + y) & 1) != 0) picture.SetPixel(x, y, Rgba.Clear);
-            thinnedOf[whole] = picture;
-            Painted++;
-        }
-        return picture;
-    }
-
     // The player in what they wear, made when they are first wanted (Wardrobe.cs).
     Wardrobe Wardrobe => wardrobe ??= new Wardrobe();
     Wardrobe? wardrobe;
@@ -172,7 +135,6 @@ public sealed partial class ArtLibrary
         Wardrobe.LetGo = false;
         flashes.Clear();
         tinted.Clear();
-        thinnedOf.Clear();
         wading.Clear();
     }
 
@@ -260,6 +222,17 @@ public sealed partial class ArtLibrary
         {
             picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, (3 * ToolArt.Ways / 2 - way) % ToolArt.Ways) is { } plain ? Sprites.Mirrored(plain) : null;
             tools[(item, way, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A bow in use, pointing a way, its string as it is just then (ToolArt.Bow).</summary>
+    public PixelCanvas Bow(ushort item, int way, BowString is_)
+    {
+        if (!bows.TryGetValue((item, way, is_), out PixelCanvas? picture))
+        {
+            bows[(item, way, is_)] = picture = ToolArt.Bow(item, way, is_);
             Painted++;
         }
         return picture;
@@ -579,13 +552,13 @@ public sealed partial class ArtLibrary
 
     static Picture Plain(PixelCanvas canvas) => new(canvas, canvas.Width / 2, canvas.Height);
 
-    /// <summary>An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north.</summary>
-    public PixelCanvas Arrow(int octant)
+    /// <summary>An arrow in flight, for one of sixteen ways: 0 is east, 4 south, 8 west, 12 north. Its head is of copper (0), of bronze (1), or of iron or stone.</summary>
+    public PixelCanvas Arrow(int way, int metal = -1)
     {
-        octant &= 7;
-        if (arrows[octant] is not { } picture)
+        way &= ToolArt.Ways - 1;
+        if (!arrows.TryGetValue((metal, way), out PixelCanvas? picture))
         {
-            arrows[octant] = picture = ItemArt.Arrow(octant);
+            arrows[(metal, way)] = picture = ToolArt.Arrow(metal, way);
             Painted++;
         }
         return picture;

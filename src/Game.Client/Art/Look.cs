@@ -34,10 +34,12 @@ public static class Look
     public const int FootOver = 3;
 
     /// <summary>
-    /// Whether a tree's crown thins while the player stands behind it (decision 0082), so that they are seen through
-    /// it. The owner may rather it did not: this one line. A renderer is made with it (WorldRenderer.CrownsThin).
+    /// Whether what the player stands behind, a tree most of all, is seen through while they do (decision 0199). A renderer is made with it (WorldRenderer.SeesThrough).
     /// </summary>
-    public const bool CrownsThin = true;
+    public const bool SeesThrough = true;
+
+    /// <summary>How much is left of what is seen through.</summary>
+    public const float SeenThrough = 0.42f;
 
     /// <summary>
     /// Whether the day under an opening's rim dims towards a deep green, as the owner's study of light does (decision

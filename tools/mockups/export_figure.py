@@ -32,7 +32,7 @@ STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam"
 HANDS = ("mitts", "skin", "gloves"); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "_mug", "_foam")                    # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines
 SHOD = ("boot", "straw", "ribbon", "hide", "fur")                                                                                    # legs and feet are sculpted as one: what of them is on the feet
 FAMILIES = ("legs", "body", "head", "back", "under"); GONE = 65535; BLUSH = "#f59a82"; LEVEL = 20                                                        # what is told of how near a pixel is: twice it, from so far behind
-LEGS_OF = lambda n: "Stance" if n.startswith(("Blow", "Chop")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
+LEGS_OF = lambda n: "Stance" if n.startswith(("Blow", "Chop", "Nock", "Aim")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
 HOME = {}                                                                                                                            # the set each piece was sculpted in: the first that has it
 for family in FAMILIES:
     for name_, wears in E.SETS[family].items():

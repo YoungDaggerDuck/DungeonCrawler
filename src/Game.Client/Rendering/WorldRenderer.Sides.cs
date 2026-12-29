@@ -73,15 +73,21 @@ public sealed partial class WorldRenderer
     {
         SidesLit = 0;
         renderer.Depth = DepthMode.Read;
-        renderer.Blend = BlendMode.Lighter;
         foreach (Standing item in standing)
         {
-            if (item.Side == 0) continue;
+            if (item.Side == 0 || item.Clear > 0) continue;
             renderer.Z = (south - item.BaseY) / span;
-            renderer.Tint = Share(item.Light, 2 * Math.Abs(item.Side));
-            DrawStanding(art.LitSide(item.Picture, item.Side > 0), item, s);
-            SidesLit++;
+            DrawSide(item, s);
         }
+    }
+
+    // The light from a side on one thing, over its picture.
+    void DrawSide(in Standing item, int s)
+    {
+        renderer.Blend = BlendMode.Lighter;
+        renderer.Tint = Share(item.Light, 2 * Math.Abs(item.Side));
+        DrawStanding(art.LitSide(item.Picture, item.Side > 0), item, s);
         (renderer.Tint, renderer.Blend) = (Rgba.White, BlendMode.SourceOver);
+        SidesLit++;
     }
 }

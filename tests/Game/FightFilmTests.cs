@@ -76,7 +76,7 @@ public static class FightFilmTests
             x += 18;
         }
         review.DrawImage(art.Flash(art.Creature(Creatures.Mossback, Facing.Front).Colour), x, 8);
-        for (int i = 0; i < 8; i++) review.DrawImage(art.Arrow(i), x + 20 + i * 5, 8);
+        for (int i = 0; i < 8; i++) review.DrawImage(art.Arrow(2 * i), x + 20 + i * 5, 8);
         Repo.SaveShot("fight/mossback.png", Pixels.Enlarged(review, 6));
     }
 }
