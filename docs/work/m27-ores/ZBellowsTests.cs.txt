@@ -1,0 +1,32 @@
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+namespace Tests.Game;
+public static class ZBellowsTests
+{
+    const int TS = World.TS;
+    [GpuTest]
+    public static void TheBellows(Renderer2D renderer)
+    {
+        GameSession session = NewGame.Start(2); session.Spawning.Quiet = true;
+        using var film = new Film(renderer, session, false, ["zbellows"]) { Step = Film.Watched ? Film.Every : 12 };
+        Hands h = film.Hands; World w = h.World; film.Cut();
+        for (int i = 0; i < Bag.Slots; i++) h.Player.Bag.Put(i, ItemStack.Empty);
+        h.LeftStick(0, 0).Say("/go 0 1").For(1);
+        for (int y = -6; y <= 6; y++) for (int x = -8; x <= 8; x++) if (w.GetTile(TileLayer.Object, x, y) != Tiles.None && w.GetTile(TileLayer.Object, x, y) != Tiles.Torch) w.SetTile(TileLayer.Object, x, y, Tiles.None);
+        foreach ((int x, int y) in new[] { (-4, -2), (4, -2), (-3, 3), (4, 3) }) if (session.Building.CanPlace(Tiles.Of(Tiles.Torch), x, y)) w.SetTile(TileLayer.Object, x, y, Tiles.Torch);
+        for (int y = -5; y <= 5; y++) for (int x = -7; x <= 7; x++) if (!w.IsWall(x, y)) w.SetTile(TileLayer.Ground, x, y, Tiles.StoneGround);
+        void Lit() { w.SetTile(TileLayer.Object, -1, -1, Tiles.FurnaceLit); }
+        w.SetTile(TileLayer.Object, 0, -1, Tiles.Anvil); w.SetTile(TileLayer.Object, 2, -1, Tiles.Furnace); w.SetTile(TileLayer.Object, 4, 0, Tiles.Named("workbench")!.Id); Lit();
+        h.Player.StandAt(-4.5 * TS, 1.5 * TS); h.PointAtScreen(6, 712).For(11);
+        ObjectArt.Blown = false; film.Scene("01");
+        void Wait(double s) { for (double t = 0; t < s; t += 0.5) { Lit(); h.For(0.5); } }
+        Wait(1.0); if (Hands.WayTo(w, ((int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS)), (x, y) => (x, y) == (-2, 0)) is { } way) h.Follow(way, secondsATile: 5);
+        h.PointAtTile(-1, -1); Wait(0.5); ObjectArt.Blown = true; Wait(5.5); film.Cut(); ObjectArt.Blown = false;
+    }
+}

@@ -1,0 +1,12 @@
+import os, sys
+sys.path.insert(0,'/home/claude/dungeoncrawler/tools/mockups'); sys.argv=[sys.argv[0]]
+import export_ores as E
+import nextsmithy as N
+import firstsmithy as FS
+n=24
+white=[N.hot(k/n) for k in range(n)]
+bel=[N.bellows(k/12) for k in range(12)]
+q=dict(White=([(E.fewer(s),E.lit_part(s,("molten","ember"))) for s in white],"The furnace with a bellows beside it."),Bellows=([E.fewer(s) for s in bel],"The bellows, once up and down."),Bench=([E.fewer(N.bench())],"The jeweller's bench."))
+text=["// A trial (milestone 27), nothing of the game's.","","namespace Game.Art;","","static class NextDrawings","{"]
+for (k,(items,note)) in q.items(): text+=E.many(k,items,note)
+open('/tmp/probe/filming/src/Game.Client/Art/NextDrawings.g.cs','w').write("\n".join(text).rstrip()+"\n}\n"); print('done')
