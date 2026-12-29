@@ -47,7 +47,7 @@ public static class Biomes
         {
             Name = "mossdeep", Title = "Mossdeep", Zone = "ring", Vale = "vale",
             Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.59),
-            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.62),
+            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(10, 2, 0.66),
             Open = new NoiseRule(16, 2, 0.47),
             Pits = new NoiseRule(7, 2, 0.8),
             Loose =
@@ -73,7 +73,7 @@ public static class Biomes
         {
             Name = "cinderways", Title = "Cinderways", Zone = "ring", Vale = "wadi",
             Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.60),
-            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.62),
+            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(9, 2, 0.66),
             Open = new NoiseRule(20, 2, 0.12) { Ridged = true },
             Pits = new NoiseRule(5, 2, 0.72),
             // The dark biome: nothing it lays glows. Stones at the foot of its walls and seams.
