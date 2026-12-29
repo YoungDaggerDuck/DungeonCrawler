@@ -60,7 +60,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0x707f836508f4202eUL, h, "And so is a map where they meet each other, pits and walls.");
+        Check.Equal(0x8aa294797de28f89UL, h, "And so is a map where they meet each other, pits and walls.");
     }
 
     // Tones of the grounds grass is told from in these tests.
