@@ -216,3 +216,18 @@ Sent in order, pictures 60 to 79, with nine choices on one page (`79-what-to-cho
 - On this branch: everything proposed. Every test but one passes (1129 of 1130): `/give mo…` completes to the mole cap too, which goes or stays with his choice.
 - Every pair of grounds that meets in three worlds was looked at (a sheet of each), and every tile's edge in them searched for cuts along the tiles: none is left.
 - The figure with all of the gear is written out at every size, in `/tmp/probe/fig/` (`gear3.g.cs` for size 2, `gear-size0`, `1` and `3`), if that machine is still there; else `EXPLORER="…" python3 -W ignore tools/mockups/export_figure.py` with the numbers of decision 0195.
+
+## 29 December, 09:13: the owner on the night's work
+
+"This is really good progress!!
+
+1. Go with the second smallest character design
+2. I agree with he look of holes in the ground suggested edges and loose stones in slate
+3. Crystals in deeprock can look much better, more varied, more lodged in and 3d almost
+4. I want trees etc. to just have regular transparency when behind them instead of this pixel stuff
+5. Bow animation is off and backwards
+6. Ore nubbins on the ground are good but can be better! See other rocks on the ground and boulders at the beach! Catch a nice 3d look and exciting to find them!"
+
+With pictures: 77 (the small things); the gems of 68; a frame of 72 where the explorer stands behind a birch whose crown is dots; way 1 of the lumps ("as now, darker stones"); film 74 at the bow, the body turned to the west and the bow to the east; size 2. And: "Then we go to the jewelry and armors after - let me know once we are there".
+
+- 1 and 2 are in (0195 and 0197 accepted).

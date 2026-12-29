@@ -1,6 +1,6 @@
 # 0195: The explorer a little slimmer and smaller
 
-Status: proposed (29 December 2026; three sizes shown to the owner beside today's, this branch has the second of them). Amends 0144.
+Status: accepted (29 December 2026; of three sizes shown beside the old one the owner took the second: "Go with the second smallest character design"). Amends 0144.
 
 ## Context
 
