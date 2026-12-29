@@ -1,0 +1,15 @@
+# Ideas to remember
+
+What the owner wants kept for later, in his words, and where in the plan each belongs (the plan of the whole game: 95 steps in five stages, a doc of his; its steps are named here). Read this before a step begins. What is built is struck off with the milestone that built it.
+Inspiration only: nothing is copied from any game.
+
+| When | His words | Where it belongs |
+|---|---|---|
+| 29 Dec 2026 | "Some islands can be home to - naga-like people (think wc3) - their environment type." | Stage 2: the larger islands (step 33), with their own land round them: drowned halls, coral, tide pools; and step 31, the tide. A people with houses, traders and guards, not only something to fight |
+| 29 Dec 2026 | "Some enemies become enraged. A timer starts, if you don't kill in that time, they get full HP and more enraged (stronger) - this can happen 3-4 times. Last level is incredibly strong. Think BL2 vermi (not necessarily by look, just idea)" | Step 10, champions; and what a camp left alone too long may hold. One sees it coming (its colour, its size, a sound), so that it is one's own choice to be quick or to let it grow for the better prize; each step drops better |
+| 29 Dec 2026 | Camps: whoever is slain comes back after some days while their camp stands; take the camp away and new ones appear elsewhere where it suits them; so that what they drop can be had again | Step 7, being drawn (`docs/work/m29-small-places/brief.md`) |
+| 29 Dec 2026 | "are we adding larger world stuff later? Because let's not forget that!" | Steps 11 to 15 (snow, desert, jungle, fen, the volcano), 17 and 18 (the first great bosses' places), stage 2 (the islands) |
+| 28 Dec 2026 | "in the long run, we likely need more and harder to mine than just these 3 ... Like magma pockets, mythical/magical" | Rock past the marble: with each far land (stage 3) |
+| 27 Dec 2026 | "some weapons can cancel attack buffers - keep in mind and maybe give to some melee weapons - although eg not ranged" | In the game for the frying pan; each new heavy weapon says so on its line |
+| 27 Dec 2026 | minor character customization, many more armour sets | The figure is in nine layers since decision 0177; a screen to choose from is still to come |
+| 28 Dec 2026 | Rare rooms kept for later: a forgotten chest, a chest with legs, a full vein, the breathing wall, the shell that gets up | Step 7 (the chest with legs, the shell, the vein) and later lands |

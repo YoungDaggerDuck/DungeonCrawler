@@ -63,7 +63,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
 
 ## Where the work stands
 
-`docs/roadmap.md` says which milestone is done, which is in review and which is next. `CHANGELOG.md` says what
+`docs/roadmap.md` says which milestone is done, which is in review and which is next. `docs/ideas.md` is what the owner wants remembered for later, and where it belongs. `CHANGELOG.md` says what
 each one added. `docs/decisions/` holds every choice that shaped the code.
 
 ## Build and test
