@@ -1,0 +1,29 @@
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Rendering;
+using Game.Gen;
+using Game.Worlds;
+namespace Tests.Game;
+public static class ZNextLumpsTests
+{
+    const int TS = World.TS;
+    [GpuTest]
+    public static void LumpsOfTheNextOres(Renderer2D renderer)
+    {
+        const int w = 19, h = 10;
+        foreach ((string name, ushort wall, ushort floor, int rock) in new[] { ("coal", Tiles.RimstoneWall, Tiles.RimstoneGround, 3), ("iron", Tiles.SlateWall, Tiles.SlateGround, 0) })
+        {
+            World world = new TextMap([.. Enumerable.Repeat(new string(',', w), h)]).ToWorld();
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { world.SetTile(TileLayer.Ground, x, y, floor); world.SetTile(TileLayer.Wall, x, y, y < 2 || y > h - 2 || x < 2 || x > w - 3 ? wall : Tiles.None); }
+            ushort L(int size) => (ushort)(Tiles.LumpFirst + size * Tiles.LumpRocks + rock);
+            void Put(int x, int y, ushort what, byte state = 0) => world.SetTile(TileLayer.Object, x, y, what, state);
+            Put(4, 6, L(2), Tiles.PartState(L(2), 0, 0)); Put(5, 6, L(2), Tiles.PartState(L(2), 1, 0)); Put(8, 5, L(1)); Put(11, 7, L(1)); Put(10, 4, L(0)); Put(14, 6, L(1)); Put(13, 4, L(0)); Put(7, 7, L(0)); Put(6, 3, Tiles.Torch); Put(12, 5, Tiles.Torch);
+            using var canvas = new GpuCanvas(renderer, w * TS, h * TS, depth: true); using var drawn = new WorldRenderer(world, renderer, new ArtLibrary());
+            renderer.Begin(canvas); drawn.Draw(new View(w * TS, h * TS, 1, 0, 0), 3.2, []); renderer.End();
+            Repo.SaveShot($"znext/lumps-{name}.png", canvas.Read());
+        }
+    }
+}
