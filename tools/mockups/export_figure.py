@@ -21,6 +21,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import explorer as E  # noqa: E402
+import metalgear  # noqa: E402,F401      (what is of copper and of bronze, which adds itself to the explorer's lists)
 import little_folk as L  # noqa: E402
 import sculpt as S  # noqa: E402
 
