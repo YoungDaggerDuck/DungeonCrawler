@@ -14,10 +14,10 @@ namespace Game.Art;
 public static class FigureArt
 {
     /// <summary>The room a figure takes standing, hood and all, and the middle of its feet in it: what is not to be covered, and what a crown thins before. A picture of it is cut to what is on it and says itself where its feet are.</summary>
-    public const int FrameWidth = 24, FrameHeight = 38, FeetX = 12, FeetY = 35;
+    public const int FrameWidth = 22, FrameHeight = 34, FeetX = 11, FeetY = 31;
 
     /// <summary>How broad the shadow at its feet is.</summary>
-    public const int Shadow = 14;
+    public const int Shadow = 12;
 
     /// <summary>The steps of a walk; the places of a swing, 0 its beginning; and those of a pick that goes over the head (FigurePose.Chop).</summary>
     public const int Steps = 8, Blows = 9, Chops = 5;

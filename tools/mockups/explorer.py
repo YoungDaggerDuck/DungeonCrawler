@@ -47,7 +47,7 @@ SKINS = dict(fair=SKIN, rosy=ROSY, tan=TAN, brown=BROWN, dark=ramp("24141c 3f242
 
 # How they are built (decision 0195; the owner, 28 December 2026: "redo character a tad slimmer and smaller"). They were sculpted at a size of 0.84, as broad as the bundle they are; every number below is still of that. size: how large they are made; big: their head, of that; wide, deep and thin: how broad
 # their body is, how thick from front to back, and how thick an arm or a leg; arms: how much higher their hands hang; goggles: how much higher those sit on their hair, but from behind. EXPLORER="size=0.84,wide=1" tries another.
-BUILD = dict(size=0.84, big=1.02, wide=1.0, deep=1.0, thin=1.0, arms=0.0, goggles=0.0)
+BUILD = dict(size=0.76, big=0.99, wide=0.86, deep=0.92, thin=0.92, arms=1.0, goggles=0.5)
 BUILD.update({k: float(v) for k, v in (q.split("=") for q in os.environ.get("EXPLORER", "").split(",") if q)})
 SCALE = BUILD["size"] / 0.84                                                                                                         # what is told in pixels from their feet, a hand's place in a swing, is told of the size they were sculpted at
 

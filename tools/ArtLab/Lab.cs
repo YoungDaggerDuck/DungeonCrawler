@@ -135,8 +135,8 @@ public static class Lab
     /// <summary>The least a figure's colours may differ from the floor it stands on, under a torch: of 441. The little folk (decision 0144) are warm in warm light, and seen from behind mostly hair and a pack: their light edge and the blue and red of their coat and scarf make up for it.</summary>
     public const double LeastApart = 60;
 
-    /// <summary>A figure's size in art pixels: two tiles high, half of it head, as the owner chose on 24 December 2026 (decision 0142).</summary>
-    public const int FigureLow = 28, FigureHigh = 36, FigureNarrow = 18, FigureWide = 28;
+    /// <summary>A figure's size in art pixels: near two tiles high, half of it head, a tile broad, as the owner chose on 29 December 2026 (decision 0195).</summary>
+    public const int FigureLow = 26, FigureHigh = 34, FigureNarrow = 16, FigureWide = 24;
 
     /// <summary>A label's letters and their ring, the letters and the black of the cave: the least apart in brightness, of 255; and the ring and a lit floor.</summary>
     public const double LeastLetterApart = 160, LeastRingFromFloor = 60;
