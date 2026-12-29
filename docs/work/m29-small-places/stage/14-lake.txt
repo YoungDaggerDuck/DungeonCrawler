@@ -1,0 +1,21 @@
+wall slate-wall
+ground slate-ground
+~ pool-water
+j landing
+g pale-lily
+o loose-stones
+t pic=lamppost@tavern-lamp-lit
+p pool-water lily-pads
+---
+                  
+    ###########   
+   ##.......g###  
+  ##..~~~~~~...## 
+  #..~~~~~~~~~..# 
+  #.~~~~~~~~~~~.# 
+  #.~~~~~~~~~~~o# 
+  #..~~~~~jj~~..# 
+  ##g.~~~~jj~..## 
+   ##..tjj...g##  
+    ###..@..###   
+      ##..##      

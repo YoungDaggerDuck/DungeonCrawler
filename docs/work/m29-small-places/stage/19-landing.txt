@@ -1,0 +1,27 @@
+wall saltstone-wall
+ground shore-sand
+~ sea-shallows
+j sea-shallows drift-floor
+R pic=rack
+n net-floats
+b pic=barrel
+x pic=crate
+d driftlog
+p shore-pebbles
+L sea-shallows drift-floor pic=lamppost@tavern-lamp-lit
+D drift-floor
+g dry-grass
+S sea-shelf
+---
+                  
+   ############   
+  ##.g.......g### 
+  #..x.R..b...g.##
+  #.b..DDD..n...##
+  #....DDD.....p.#
+  #.p..jj...~~~~~#
+  #~~~~jj~~~~~~~~#
+  #~~~~jL~~~SSSS~#
+  #~~~~@j~~SSSSSS#
+  #~~~~~~~SSSSSSS#
+  ################

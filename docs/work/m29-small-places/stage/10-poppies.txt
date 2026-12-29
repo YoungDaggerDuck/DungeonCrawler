@@ -1,0 +1,22 @@
+wall basalt-wall
+ground ash
+p pic=poppy@fire-lamp
+q pic=poppy2
+r pic=poppy3
+e ember-stub
+E ember-stand
+o column-stub
+O column-stand
+---
+                 
+    ##########   
+   ##O...eO..### 
+  ##.qrq.....o.##
+  #.rqpqr..r..O.#
+  #..qrq..rqr...#
+  #.o....rqpqr..#
+  ##..r...rqr..##
+  ##.rqr.@.r..o##
+   ##.r.e....q## 
+    ###....q###  
+      ##..##     

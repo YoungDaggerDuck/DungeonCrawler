@@ -66,7 +66,7 @@ class Thing:
                 if isinstance(q, tuple): t[m], k[m] = q[0], np.where(q[1] < 0, i, len(self.parts) + q[1])                 # (one of the ramps in `more`, or its own)
                 else: t[m] = q
             return t, k
-        ramps = [t for _, t, _ in self.parts] + self.more; return seen(lambda x, y, z: self.all(x, y, z).min(0), w, back, front, high, ramps, dress, fine=4, base=0.95, sun=3.5, fill=1.55, close=1.2, shade=0.45)
+        ramps = [t for _, t, _ in self.parts] + self.more; s = seen(lambda x, y, z: self.all(x, y, z).min(0), w, back, front, high, ramps, dress, fine=4, base=0.95, sun=3.5, fill=1.55, close=1.2, shade=0.45); s.ramps = ramps; return s
     more = []
 
 

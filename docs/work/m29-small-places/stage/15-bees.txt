@@ -1,0 +1,31 @@
+wall turf-earth-wall
+ground sky-grass
+k pic=skep
+b birch
+B golden-birch
+f flowers
+w flowers-white
+p flowers-pink
+v flowers-violet
+o flowers-peach
+u blue-spikes
+g tall-grass
+s seed-grass
+d sky-dark-grass
+M pic=mo
+z pic=bees
+r boulder
+---
+                  
+    ###########   
+   ##b..g...b.### 
+  ##..f.w.p..g..##
+  #.g.k.f.k.w.b..#
+  #b..w.p...f....#
+  #..k.z...k..p..#
+  #.o.w..M...u.w.#
+  #..u.p.....f..g#
+  ##.f..w.@..p..##
+   ##g..p.f.g..## 
+    ###..w..###   
+      ##..##      

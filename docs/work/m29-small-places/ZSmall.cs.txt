@@ -1,0 +1,126 @@
+using System.Reflection;
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Rendering;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+namespace Tests.Game;
+// Small places tried in the game: each a map of letters in a file, with pictures that are not in the game yet.
+public static class ZSmall
+{
+    const int TS = World.TS;
+    static readonly string In = Environment.GetEnvironmentVariable("SMALL") ?? "/tmp/probe/small/stage";
+    static ushort T(string name) => Tiles.Named(name)?.Id ?? throw new Exception("no tile " + name);
+
+    [GpuTest]
+    public static void All(Renderer2D renderer)
+    {
+        foreach (string file in Directory.GetFiles(In, (Environment.GetEnvironmentVariable("ONLY") ?? "*") + ".txt").OrderBy(f => f)) One(renderer, file);
+    }
+
+    static readonly string[] Spare = ["boulder", "strand-boulder", "sea-rock", "tree-stump", "stone-stump", "opal-tree", "round-stone", "shore-rock", "isle-stone", "black-boulder", "dripstone", "cave-pearls", "pearl-nest", "slate-leaf", "stone-trunk", "stone-length", "agave", "dwarf-palm", "dry-grass", "silver-bush", "tavern-bush", "grove-bush", "spruce", "young-spruce", "silver-birch", "silver-fern"];
+
+    static void One(Renderer2D renderer, string file)
+    {
+        string name = Path.GetFileNameWithoutExtension(file);
+        string[] lines = File.ReadAllLines(file);
+        var legend = new Dictionary<char, string[]>();
+        var art = new ArtLibrary();
+        string wall = "stone-wall", ground = "stone-ground", outside = "";
+        int at = 0;
+        double px = 0, py = 0, seconds = 1.2;
+        int spare = 0;
+        var mobs = new List<(string, int, int)>();
+        for (; at < lines.Length && lines[at] != "---"; at++)
+        {
+            string[] w = lines[at].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (w.Length == 0) continue;
+            switch (w[0])
+            {
+                case "wall": wall = w[1]; break;
+                case "ground": ground = w[1]; break;
+                case "around": outside = w[1]; break;
+                case "for": seconds = double.Parse(w[1]); break;
+                // picture <tile kind> <file stem> [number]: that kind looks like this here
+                case "picture": Give(art, T(w[1]), w[2], w.Length > 3 ? int.Parse(w[3]) : -1); break;
+                default:
+                    // pic=<stem> is a picture on a kind that is not wanted here; pic=<stem>@<kind> on one that gives the light it is to give
+                    for (int i = 1; i < w.Length; i++)
+                        if (w[i].StartsWith("pic="))
+                        {
+                            string[] q = w[i][4..].Split('@');
+                            string kind = q.Length > 1 ? q[1] : Spare[spare++];
+                            Give(art, T(kind), q[0], -1);
+                            w[i] = kind;
+                        }
+                    legend[w[0][0]] = w[1..];
+                    break;
+            }
+        }
+        string[] rows = lines[(at + 1)..];
+        const int margin = 16;
+        int W = rows.Max(r => r.Length), H = rows.Length;
+        World world = new TextMap([.. Enumerable.Range(0, H + 2 * margin).Select(_ => new string(':', W + 2 * margin))]).ToWorld(-margin, -margin);
+        for (int y = -margin; y < H + margin; y++)
+            for (int x = -margin; x < W + margin; x++)
+            {
+                char c = y >= 0 && y < H && x >= 0 && x < rows[y].Length ? rows[y][x] : '#';
+                world.SetTile(TileLayer.Ground, x, y, T(ground));
+                if (c is '#' or ' ') world.SetTile(TileLayer.Wall, x, y, T(c == ' ' && outside.Length > 0 ? outside : wall));
+                if (c == '@') (px, py) = (x + 0.5, y + 0.6);
+                if (c is not ('#' or ' ' or '.') && (c != '@' || legend.ContainsKey(c)))
+                    foreach (string of in legend[c])
+                    {
+                        if (of.StartsWith("mob=")) { mobs.Add((of[4..], x, y)); continue; }
+                        string[] p = of.Split(':');
+                        TileKind kind = Tiles.Of(T(p[0]));
+                        byte state = p.Length > 1 ? byte.Parse(p[1]) : (byte)0;
+                        world.SetTile(kind.Layer, x, y, kind.Id, state);
+                    }
+            }
+        var play = new Play(world, ((int)px, (int)py));
+        var h = new Hands(play.Session, art);
+        h.Session.Spawning.Quiet = true;
+        for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
+        h.Player.StandAt(px * TS, py * TS);
+        foreach ((string kind, int x, int y) in mobs) h.Session.Mobs.Spawn(Creatures.Named(kind)!.Id, (x + 0.5) * TS, (y + 0.7) * TS);
+        using var drawn = new WorldRenderer(h.World, renderer, art);
+        const int w2 = 960, h2 = 720;
+        using var canvas = new GpuCanvas(renderer, w2, h2, depth: true);
+        h.PointAtScreen(1270, 710).For(seconds);
+        // From its own middle, a little up, since what stands goes up.
+        Scene scene = h.Playing.Scene;
+        var view = new View(w2, h2, 3, (int)(W * TS * 3 / 2.0 - w2 / 2.0), (int)((H * TS / 2.0 - 5) * 3 - h2 / 2.0));
+        drawn.ShownAround = (scene.PlayerX, scene.PlayerY);
+        drawn.Temple = scene.Temple;
+        (drawn.Pool, drawn.InPool) = (scene.Pool, scene.InPool);
+        (drawn.Waters, drawn.Sea) = (scene.Waters, scene.Sea);
+        renderer.Begin(canvas);
+        drawn.Draw(view, h.Session.Clock, [.. scene.Movers], [.. scene.Lights], []);
+        renderer.End();
+        Directory.CreateDirectory("/tmp/probe/small/shots");
+        Png.Write("/tmp/probe/small/shots/" + name + ".png", canvas.Read());
+    }
+
+    static void Give(ArtLibrary art, ushort kind, string stem, int number)
+    {
+        string file = Directory.GetFiles("/tmp/probe/small/out", stem + ".*.png").Single();
+        string[] parts = Path.GetFileNameWithoutExtension(file).Split('.');
+        PixelCanvas colour = Png.Read(file);
+        string glow = "/tmp/probe/small/out/" + stem + "-glow.png", cast = "/tmp/probe/small/out/" + stem + "-cast.png";
+        var objects = (System.Collections.IDictionary)typeof(ArtLibrary).GetField("objects", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(art)!;
+        for (int n = 0; n < ObjectArt.Pictures(kind); n++)
+            if (number < 0 || n == number)
+                objects[(kind, n)] = new Picture(colour, int.Parse(parts[1]), int.Parse(parts[2]), File.Exists(glow) ? Png.Read(glow) : null) { ShadowWidth = File.Exists(cast) ? 0 : 0, Cast = File.Exists(cast) ? Png.Read(cast) : null };
+    }
+
+    [Test]
+    public static void Names()
+    {
+        foreach (var g in Tiles.All.Where(t => t != null).GroupBy(t => t.Layer)) Console.WriteLine(g.Key + ": " + string.Join(" ", g.Select(t => t.Name + (t.Light != null ? "*" : "") + (t.Wide > 1 || t.Deep > 1 ? $"[{t.Wide}x{t.Deep}]" : ""))));
+    }
+}

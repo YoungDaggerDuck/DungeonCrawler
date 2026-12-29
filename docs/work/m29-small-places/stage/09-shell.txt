@@ -1,0 +1,23 @@
+wall mossrock-wall
+ground loam
+" moss-carpet:204
+S pic=shell@float-lamp-amber
+F fern
+g glowcap
+c moss-clump
+o loose-stones
+m mushrooms
+t tall-grass
+---
+                 
+    #########    
+   ###...F.####  
+  ##F........F## 
+  #..."""""""...# 
+  #.g""""""""".m#
+  #..""""S""""..#
+  ##.c"""""""F.##
+  ##...."@"...g##
+   ##m..F....### 
+    ###..c.###   
+      ##..##     

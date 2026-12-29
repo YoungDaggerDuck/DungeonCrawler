@@ -1,0 +1,31 @@
+wall castle-wall
+around stone-wall
+ground old-paving
+q old-paving-broken
+F pic=forge
+A anvil
+b pic=barrel
+c pic=coals
+s pic=trunk
+x pic=crate
+t torch
+w bellows
+k pic=swords
+h potsherds
+g stone-ground
+o stone-ground loose-stones
+n stone-ground copper-lump-stone-small
+; stone-ground stone-wall
+---
+                 
+   ###########   
+   #t...F..k.#   
+   #.w......t#   
+   #b..q.A...#   
+   #...qq..c.#   
+   #x...@....#   
+   #x.h.q.q.s#   
+   ####qq#####   
+    ;g.ggo.g;    
+    ;;g..gn;;    
+      ;gg;;      

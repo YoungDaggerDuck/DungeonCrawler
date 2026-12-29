@@ -1,0 +1,26 @@
+wall earth-wall
+ground earth-ground
+K pic=kiln@campfire
+w pic=woodpile
+b pic=coals
+s pic=sack
+h pic=stump
+o loose-stones
+l log-west
+m log-middle
+e log-east
+t torch
+c stone-chips
+---
+                 
+    ##########   
+   ##w.w...t.##  
+  ##..........###
+  #.w...K....s..#
+  #.........s...#
+  #.h......b..c.#
+  ##..o.......t##
+  ##t....@....o##
+   ##.lme...c##  
+    ###...####   
+      ##.##      
