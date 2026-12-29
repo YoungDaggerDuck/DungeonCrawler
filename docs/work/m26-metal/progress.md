@@ -207,3 +207,12 @@ Berry bushes and that similar bush are outdated visually. Remove for now."
 1. **Size.** The second: merge `m26-figure`. Another: its numbers are in decision 0195; the figure with all the gear is written out at every size already (`EXPLORER="size=…" INTO=… python3 -W ignore tools/mockups/export_figure.py` takes two minutes, the sculptures are kept under `build/sculpt/seen`), then `FigureArt`'s frame, `Lab.cs`'s bounds and `tests/Golden/figures.txt` go with it.
 2. **Lumps**: `LUMPS=clear|boulder|heap python3 -W ignore tools/mockups/export_ores.py ores`.
 3. **Sets and sword**: take the ones he did not choose out of `metalgear.py` (`HATS`, `E.LAYERS`, `E.SETS`), `FigureWears.cs`, `Items.cs` and `Items.Metal.cs` (their numbers close up), `Recipes.Metal.cs`, `ItemArt.cs`, `gearbag.py`, `export_arms.py` and `ToolArt.cs` (the kinds count in the order of `Items.Arm`), `ArmsTests`; write the figure out again; merge into `m26-metal`; every test; film it from ore to sword.
+
+## 29 December, 05:46: the night's work sent
+
+Sent in order, pictures 60 to 79, with nine choices on one page (`79-what-to-choose-on-one-page.png`, `what I would take` in yellow frames): 1 the explorer's size (2), 2 lumps (2, a rock with a vein), 3 the Miner's set (A), 4 the Guard's (B), 5 the sword (A), 6 the torch seen in the hand (yes), 7 the four small things of decision 0197 (yes), 8 walls under turf (earth round meadows, cobbles round groves and ponds, blocks along valleys), 9 the Knight's set (A). Beside those: do the weapons fight the way he likes; a bellows beside the furnace in place of a new one; and whether to merge pull request 29.
+
+- On `m26-metal` (draft pull request 30, green on both systems at 7f40b31) since the first push: moss goes on where loam meets the lagoon's black sand.
+- On this branch: everything proposed. Every test but one passes (1129 of 1130): `/give mo…` completes to the mole cap too, which goes or stays with his choice.
+- Every pair of grounds that meets in three worlds was looked at (a sheet of each), and every tile's edge in them searched for cuts along the tiles: none is left.
+- The figure with all of the gear is written out at every size, in `/tmp/probe/fig/` (`gear3.g.cs` for size 2, `gear-size0`, `1` and `3`), if that machine is still there; else `EXPLORER="…" python3 -W ignore tools/mockups/export_figure.py` with the numbers of decision 0195.
