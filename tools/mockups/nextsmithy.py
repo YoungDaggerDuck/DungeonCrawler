@@ -2,7 +2,7 @@
 """
 What iron and steel need at the smithy, and gems (step 5 of the plan; nothing of it chosen yet): a bellows on a tile of its own, to be set beside the furnace there is, whose fire then goes white; and a jeweller's bench. Carved as the furnace and the anvil are (firstsmithy.py), each on one tile.
 
-    python3 -W ignore tools/mockups/nextsmithy.py out.png [times]
+    python3 -W ignore tools/mockups/nextsmithy.py out.png [made]
 """
 
 import os
@@ -74,13 +74,13 @@ def drawn(rows, **c):
 
 # A lodestone, iron standing on it like hair; and the seven gems, cut.
 LODE = ("....i..i........", "...i.55..i......", "....5442.i......", "..i54432i.......", "...5443221......", "..544432221.i...", ".54444322221....", "i.3331111100..i.", "...33111100.....", "..i.331100..i...", ".....310...i....", "...i..0..i......")
-def gem(n, wide, high, tones, turn=0.0, point=0.0, smooth=False):
+def gem(n, wide, high, tones, turn=0.0, point=0.0, smooth=False, onto=None, at=(8.0, 8.0)):
     """A cut stone seen from above: a flat face in the middle, `n` facets round it, each one tone by which way it looks; `point` draws its lower end out to a drop. `smooth`: a round one, polished, with a soft light in it."""
     from kit import Sheet
-    q = [np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], np.float32) for c in tones.split()]; s = Sheet(16, 16)
+    q = [np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], np.float32) for c in tones.split()]; s = onto or Sheet(16, 16)
     for j in range(16):
         for i in range(16):
-            x, y = (i + 0.5 - 8) / wide, (j + 0.5 - 8.0) / high
+            x, y = (i + 0.5 - at[0]) / wide, (j + 0.5 - at[1]) / high
             if point and y < 0: x *= 1 + point * -y * 1.4
             th = np.degrees(np.arctan2(y, x)) - turn; k = int(np.floor(th / (360.0 / n))); mid = np.radians((k + 0.5) * 360.0 / n + turn); r = (x * np.cos(mid) + y * np.sin(mid)) / np.cos(np.pi / n) if not smooth else np.hypot(x, y)
             if r > 1: continue
@@ -90,8 +90,8 @@ def gem(n, wide, high, tones, turn=0.0, point=0.0, smooth=False):
             else: t = 2.25 + 2.1 * up
             s.on[j, i] = True; s.rgb[j, i] = q[int(np.clip(np.round(t), 0, 5))]
     if not smooth:                                                                                            # its star
-        j, i = int(8 - 0.52 * high), int(8 - 0.42 * wide)
-        for (dj, di) in ((0, 0), (0, 1), (1, 0)): s.rgb[j + dj, i + di] = q[5]
+        j, i = int(at[1] - 0.52 * high), int(at[0] - 0.42 * wide)
+        for (dj, di) in ((0, 0), (0, 1), (1, 0)) if wide > 4.5 else ((0, 0),): s.rgb[j + dj, i + di] = q[5]
     return s
 
 
@@ -111,6 +111,42 @@ def hot(t=0.0):
     finally: FS.STUFF["molten"] = was[0]
 
 
+def ring(stone, metal, cut):
+    """A ring seen a little from above, its stone toward us at the top: the band is round and has its light on the upper left, its inside dark; the stone sits in a collar of the metal."""
+    from kit import Sheet
+    m = [np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], np.float32) for c in metal.split()]; s = Sheet(16, 16); cx, cy = 8.0, 10.2
+    for j in range(16):
+        for i in range(16):
+            x, y = i + 0.5 - cx, j + 0.5 - cy; r = np.hypot(x, y); d = (r - 4.2) / 1.35
+            if abs(d) > 1: continue
+            up = -(0.62 * x + 0.78 * y) / max(r, 0.1); t = 2.5 + 1.9 * up * d + 0.8 * up if y < 3.2 or d > -0.2 else 3.6
+            s.on[j, i] = True; s.rgb[j, i] = m[int(np.clip(np.round(t), 0, 5))]
+    n, w, h, *more = cut; k = 4.0 / max(w, h); w, h = w * k, h * k
+    gem(n, w + 0.95, h + 0.95, " ".join(metal.split()[i] for i in (0, 1, 1, 3, 4, 5)), *(more + [0.0, 0.0, False][len(more):]), onto=s, at=(8.0, 4.9))
+    gem(n, w, h, stone, *(more + [0.0, 0.0, False][len(more):]), onto=s, at=(8.0, 4.6)); return s
+
+
+BANDS = dict(copper="4a1c28 7e3230 b4522f e08a4c fcc088 fff0d8", bronze="4d3024 7a5028 b08434 d8b050 f6e09a fffae0", iron="26262e 484a56 72767f a0a6ae d0d4d8 ffffff", steel="1e2a44 3c5476 6a8cb0 a2c2dc d8eefa ffffff")
+COMPASS = (".....mmmmm......", "...mmwwwlmmm....", "..mwwccccclmd...", ".mwcccrccccldd..", ".mwccrrcccccd...", "mwcccrrccccccd..", "mwcccrrbccccld..", "mlcccccbbcccld..", "mlccccccbbccld..", ".mlccccccbccd...", ".mdlccccccldd...", "..mdlllllldd....", "...ddddddddd....", ".....ddddd......")
+CHARM = ("......sss.......", ".....s...s......", "....s.....s.....", "....s.....s.....", ".....s...s......", "......mlm.......", ".....m543m......", "....m54432m.....", "...m5443221m....", "...m4432211m....", "....m22110m.....", "..i..m110m..i...", ".....i.m........", "...i.....i......")
+SAYS = dict(ruby=("copper", "Ruby ring", "Whatever you fell", "gives a little health back."), topaz=("bronze", "Topaz ring", "Every fifth stroke of", "a pick counts twice."), emerald=("bronze", "Emerald ring", "What you gather comes", "in larger handfuls."), aquamarine=("iron", "Aquamarine ring", "Water does not slow you,", "and mends you a little."),
+            sapphire=("steel", "Sapphire ring", "Glow comes back", "half as fast again."), amethyst=("steel", "Amethyst ring", "Ore behind the rock near", "you shines through it."), moonstone=("iron", "Moonstone ring", "Your own light reaches farther,", "and is white as the moon."))
+
+
+def made(out, k=9):
+    """What gems and lodestone become, and what each would do."""
+    from PIL import Image, ImageDraw, ImageFont
+    F1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30); F2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 25); cell = 18 * k; rows = []
+    for n, (metal, name, one, two) in SAYS.items(): rows.append((ring(GEMS[n], BANDS[metal], CUTS[n]), name, one, two))
+    rows.append((drawn(CHARM, **dict(zip("012345", ("#1c1c28", "#2a2b3e", "#3d4058", "#565b7c", "#8289b0", "#d6defa")), i="#9aa2b8", s="#b89868", m="#a0683c", l="#f0c080")), "Lodestone charm", "What lies on the ground", "comes to you from far off."))
+    rows.append((drawn([r.replace(" ", ".") for r in COMPASS], m="#a86a34", w="#fff0c0", l="#e8b860", d="#6a3c24", c="#f4ead2", r="#d2464a", b="#5a6488"), "Compass", "Points home, or to what", "you have marked on the map."))
+    im = Image.new("RGB", (760, 70 + len(rows) * (cell + 12)), (40, 37, 56)); d = ImageDraw.Draw(im); d.text((22, 16), "Made of gems and lodestone", font=F1, fill=(244, 236, 220))
+    for i, (s, name, one, two) in enumerate(rows):
+        y = 66 + i * (cell + 12); d.rounded_rectangle((22, y, 22 + cell - 1, y + cell - 1), 10, fill=(62, 58, 84)); p = np.zeros((16, 16, 4), np.uint8); p[..., :3] = np.clip(s.rgb[:16, :16], 0, 255); p[..., 3] = s.on[:16, :16] * 255; q = Image.fromarray(p).resize((16 * k, 16 * k), 0); im.paste(q, (22 + k, y + k), q)
+        d.text((22 + cell + 22, y + 26), name, font=F1, fill=(244, 236, 220)); d.text((22 + cell + 22, y + 70), one, font=F2, fill=(188, 180, 194)); d.text((22 + cell + 22, y + 102), two, font=F2, fill=(188, 180, 194))
+    im.save(out)
+
+
 def bag():
     """What lies in the bag of all this."""
     coal = R("14151d", "1e202c", "2b2e40", "3c4058", "6a7294", "b8c4e6", "ffffff"); rust = R("2a161a", "4a2522", "6e382a", "935032", "bb7a52", "e2b48c", "fbeeda")
@@ -120,6 +156,7 @@ def bag():
 
 if __name__ == "__main__":
     from PIL import Image, ImageDraw, ImageFont
+    if len(_B) > 1 and _B[1] == "made": made(_B[0]); sys.exit()
     out, k = _B[0], int(_B[1]) if len(_B) > 1 else 10
     F1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30); F2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 23); wide = 1180
     im = Image.new("RGB", (wide, 1290), (40, 37, 56)); d = ImageDraw.Draw(im)

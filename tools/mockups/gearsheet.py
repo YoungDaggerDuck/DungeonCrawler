@@ -75,7 +75,7 @@ def titled(parts, k, gap=14, wide=None):
 
 
 SAID = dict(
-    copper=(("A   The lamp", "A cap with a lamp that shines; leather, copper on the shoulders, a rope."), ("B   The candle", "A hat with a burning candle on it; a quilted jacket, a plate on the chest."), ("C   The mole", "A cap like a mole's head; a smith's apron, claws on the shoulders.")),
+    copper=(("A   The lamp", "A cap with a lamp that shines; leather, copper on the shoulders, a rope."), ("B   The candle", "Knud's kind of hat, a candle burning on it; a quilted jacket, a plate on the chest."), ("C   The mole", "A cap like a mole's head; a smith's apron, claws on the shoulders.")),
     steel=(("A   The visor", "A knight's helmet, its visor thrown up, a blue plume; plate over cream and blue."), ("B   The bear", "A helmet like a bear's head; mail, and a bear's skin over the shoulders."), ("C   The tower", "A helmet like a castle's tower with a flag on it; a red shield on the breast.")),
     bronze=(("A   The crest", "A helmet with a brush of red; a breastplate over blue, a short red cape."), ("B   The owl", "A helmet like an owl's head; a coat of scales like feathers, a blue sash."), ("C   The night watch", "A watchman's broad hat with a feather; a long green coat, bronze buttons.")))
 
