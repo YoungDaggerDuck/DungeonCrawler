@@ -1,6 +1,23 @@
 # Milestone 27: coal, iron, steel, lodestone and gems
 
-Step 5 of the plan. Nothing of it is in the game; the owner has not yet seen or chosen anything (29 December 2026, 02:13).
+Step 5 of the plan. Nothing of it is in the game yet.
+
+## Where it stands (29 December, 11:30)
+
+| what | drawn | his word |
+|---|---|---|
+| gems in deeprock, seven | `gems-calmer.py.txt`, picture 82 | "This is really good!" (10:43): as they are |
+| lumps on the floor, of rock and metal | `orerocks.py` (0200) | the same: every new ore comes up as those do, low, small, few |
+| armour of iron and of steel | `plate.py` (0196), pictures 83 and 84 | the third helmet of each (10:58) |
+| rings, seven, each one number | `jewels.py`, picture 85 | the numbers: "I like them"; the look a second round, sent at 11:05 |
+| charm and compass | `jewels.py` (`charm`, `compass`) | not shown since they were drawn anew |
+| coal, iron and lodestone in the wall | the trial below, picture 68 | none yet; he saw them in the morning |
+| coal, iron and lodestone on the floor | `lumpsnext2.py.txt`: as 0200 has it, coal in black blocks, iron grey with rust running down, lodestone in eight faces, slate as leaves on edge | not shown |
+| bellows beside the furnace, jeweller's bench | `nextsmithy.py`, pictures 69 and 78 | none yet |
+
+Rings by the metal of their band, copper, bronze, iron, steel: ruby melee harm, emerald ranged, amethyst magic, each 10, 15, 20, 25 %; topaz 8, 12, 16, 20 % of what lands counts double; aquamarine a heart every 20, 16, 12, 10 s, in a fight too; sapphire Glow 25, 40, 55, 70 % sooner; moonstone 1, 1, 2, 3 hearts. Asked, not answered: two slots of their own for rings, beside the two for charms.
+
+## How it was drawn, first round
 
 - **What ore looks like in its rock** was tried in the game's own painter and light: `TerrainPainter.OreTrial.cs.txt` (goes into `src/Game.Client/Art/Terrain/`, with `walls.patch`) and `ZNextTests.cs.txt` (into `tests/Game/`), which paints the page he was sent, `68-next-coal-iron-lodestone-gems.png`.
   - coal: a black seam in rimstone that runs on from block to block, made of whole, angular pieces so that its edge goes by theirs; it lies deeper than the rock, whose light drips stand before it;
@@ -15,5 +32,5 @@ Step 5 of the plan. Nothing of it is in the game; the owner has not yet seen or 
 - Tried and dropped: coal in round pieces (berries) or in one smooth band (a rope), lodestones as small pyramids (teeth), crystals in an even fan (a flower), round geodes with a pale rind (buttons), iron as nubs like copper's (shells, eyes), lodestone with a red end (a toy).
 - **At the smithy** (`tools/mockups/nextsmithy.py`, `69-next-bellows-jewellers-bench-and-the-bag.png`): no new furnace. A bellows on a tile of its own is set beside the furnace there is, whose fire goes white, and then it makes iron and steel. A jeweller's bench for the gems. In the bag: coal, iron ore, bars of iron and steel, a lodestone, the gems cut, each its own cut.
   In the game's own room it is filmed with `smithy.patch`, `nextdraw.py.txt` (writes `NextDrawings.g.cs`) and `ZBellowsTests.cs.txt`: `78-next-the-bellows-at-work.mp4`. There they show in the place of the anvil and the cold furnace, which a trial can do without.
-- **The Knight's set of steel** three ways (`metalgear.py`, `gearsheet.py`, `70-next-steel-the-knights-set-three-ways.png`): the visor (a plume, plate over cream and blue), the bear (mail and a bear's skin), the tower (a castle's tower with a flag for a helmet). Weapons of steel are the same shapes as those of copper and bronze, a red grip.
-- **What gems and lodestone are made into** (`nextsmithy.py made`, `71-next-rings-a-charm-and-a-compass.png`): a ring for each gem, one thing each (ruby: what is felled gives health; topaz: every fifth stroke of a pick counts twice; emerald: larger handfuls; aquamarine: water does not slow, and mends; sapphire: Glow comes back faster; amethyst: ore shines through the rock near by; moonstone: the own light reaches farther), a lodestone charm that draws what lies about, a compass that points home or to a mark. Suggestions, none chosen.
+- Steel was drawn as a Knight's set at first, three ways (`metalgear.py`: the visor, the bear, the tower). That is over: metal is plain (0196), and those are for what is unique.
+- **What gems and lodestone are made into** (`nextsmithy.py made`, `71-next-rings-a-charm-and-a-compass.png`): a ring for each gem, one thing each (ruby: what is felled gives health; topaz: every fifth stroke of a pick counts twice; emerald: larger handfuls; aquamarine: water does not slow, and mends; sapphire: Glow comes back faster; amethyst: ore shines through the rock near by; moonstone: the own light reaches farther), a lodestone charm that draws what lies about, a compass that points home or to a mark. That is over too: see the table.
