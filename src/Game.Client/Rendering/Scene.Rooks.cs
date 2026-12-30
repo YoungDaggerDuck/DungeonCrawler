@@ -71,11 +71,10 @@ public sealed partial class Scene
         bool says = AddSpeech(speech, x, feet, own.Top, RookVoices[mob.Kind.Id - Creatures.RavenThief], clock, rookPassed);
         WildPose pose = RookPoseOf(mob, session, x, y, clock, t, says);
         FolkPictures.Look look = own.Of(way, pose);
-        bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
-        PixelCanvas colour = flash ? art.Flash(look.Colour) : look.Colour;
+        (PixelCanvas colour, PixelCanvas? glows) = Struck(look.Colour, null, StruckLeft(mob));
         double up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0, lift = 20 * up * (1 - up);
         int wades = Math.Min(Wades(x, feet), colour.Height / 4);
-        Movers.Add(new Mover { Picture = colour, Glow = flash ? colour : null, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = feet + wades / 2, H = lift, Sunk = wades, Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : Math.Min(26, own.Wide - 2) });
+        Movers.Add(new Mover { Picture = colour, Glow = glows, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = feet + wades / 2, H = lift, Sunk = wades, Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : Math.Min(26, own.Wide - 2) });
         Stars(mob, x, feet, clock, own.Top + 2, 9);
         if (mob.Asleep) Snores(x + 5, feet - own.Top + 4, clock + mob.Id * 0.7);
         // It has seen somebody: a mark that springs up over its head.

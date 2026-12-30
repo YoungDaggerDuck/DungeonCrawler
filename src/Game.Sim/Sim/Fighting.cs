@@ -15,8 +15,8 @@ public sealed class Fighting(GameSession s)
     /// <summary>Seconds after a hit in which the player cannot be hit again, and a creature.</summary>
     public const double PlayerSafeFor = 0.6, CreatureSafeFor = 0.12;
 
-    /// <summary>Seconds a being that was hit is drawn white.</summary>
-    public const double FlashFor = 0.12;
+    /// <summary>Seconds a being that was hit shows it: white first, then red (decision 0237).</summary>
+    public const double FlashFor = 0.18;
 
     const int Bucket = 4 * World.TS;
 

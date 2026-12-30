@@ -334,10 +334,13 @@ public sealed partial class ArtLibrary
     static Picture[] Drawn(Drawing[] drawings) => [.. drawings.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
     public Picture[] ThrownSticks => thrownSticks ??= Drawn(PropDrawings.ThrownSticks);
     public Picture[] ThrownKnives => thrownKnives ??= Drawn(PropDrawings.ThrownKnives);
-    public Picture[] SparkSticks => sparkSticks ??= Drawn(PropDrawings.SparkSticks);
+    public Picture[] LeafWands => leafWands ??= Drawn(PropDrawings.LeafWands);
     public Picture[] Slings => slings ??= Drawn(PropDrawings.Slings);
     public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
-    public Picture[] Sparks => sparks ??= Drawn(PropDrawings.Sparks);
+    public Picture[] LeafShots => leafShots ??= Drawn(PropDrawings.LeafShots);
+    public Picture[] LeafBursts => leafBursts ??= Drawn(PropDrawings.LeafBursts);
+    public Picture[] LeafBlasts => leafBlasts ??= Drawn(PropDrawings.LeafBlasts);
+    public Picture[] LeafBits => leafBits ??= Drawn(PropDrawings.LeafBits);
     public Picture[] Bombs => bombs ??= Drawn(PropDrawings.Bombs);
     public Picture[] FireJars => fireJars ??= Drawn(PropDrawings.FireJars);
     public Picture[] ThrownBerries => thrownBerries ??= Drawn(PropDrawings.ThrownBerries);
@@ -345,7 +348,7 @@ public sealed partial class ArtLibrary
     public Picture[] BridgeTiles => bridgeTiles ??= Drawn(PropDrawings.BridgeTiles);
     public Picture[] BridgeRollsAcross => bridgeRollsAcross ??= Drawn(PropDrawings.BridgeRollsAcross);
     public Picture[] BridgeRollsDown => bridgeRollsDown ??= Drawn(PropDrawings.BridgeRollsDown);
-    Picture[]? thrownSticks, thrownKnives, sparkSticks, slings, pebbles, sparks, bombs, fireJars, thrownBerries, strawMen, bridgeTiles, bridgeRollsAcross, bridgeRollsDown;
+    Picture[]? thrownSticks, thrownKnives, leafWands, slings, pebbles, leafShots, leafBursts, leafBlasts, leafBits, bombs, fireJars, thrownBerries, strawMen, bridgeTiles, bridgeRollsAcross, bridgeRollsDown;
 
     /// <summary>What a bomb is as it goes off, one after another: white, fire, red, smoke.</summary>
     public AirArt BlastWhites => blastWhites ??= new AirArt(new Rgba(255, 248, 220));

@@ -110,13 +110,13 @@ public sealed partial class Scene
                 else look = own.Of(way, SaysNow(clock, out char at) && Vowel(at) ? FolkAct.Say : Blinks(f.Kind.Who, FolkAct.Stand));
                 break;
         }
-        bool flash = f.FlashFor > 0;
+        (PixelCanvas seen, PixelCanvas? glows) = Struck(look.Colour, null, f.FlashFor);
         Movers.Add(new Mover
         {
-            Picture = flash ? art.Flash(look.Colour) : look.Colour, Glow = flash ? art.Flash(look.Colour) : null, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y, H = up, Order = 3, Id = -1, ShadowWidth = Math.Min(22, own.Wide + 2),
+            Picture = seen, Glow = glows, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y, H = up, Order = 3, Id = -1, ShadowWidth = Math.Min(22, own.Wide + 2),
         });
         FolkPictures.Look stands = own.Of(way, FolkAct.Stand);
-        SettleOn(Settlings.Friend, session.World, new Seen(stands.Colour, stands.OriginX, stands.OriginY), new Seen(look.Colour, look.OriginX, look.OriginY), session.Clock, shows: !flash && f.Act != FriendAct.Down);
+        SettleOn(Settlings.Friend, session.World, new Seen(stands.Colour, stands.OriginX, stands.OriginY), new Seen(look.Colour, look.OriginX, look.OriginY), session.Clock, shows: f.FlashFor <= 0 && f.Act != FriendAct.Down);
         // At the tavern they are one of those one can talk to: the line of light round them is laid there.
         if (session.Tavern.State is { } house)
         {

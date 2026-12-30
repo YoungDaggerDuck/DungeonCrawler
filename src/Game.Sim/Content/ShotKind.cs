@@ -72,9 +72,10 @@ public sealed record ShotKind
 
     // ---- What is thrown and lobbed out of the lands' chests (decision 0236) ----
 
-    /// <summary>To how many more creatures it goes on from one it has hit, each the nearest one it can see from there; and how far off that may be, in tiles.</summary>
-    public int Chains { get; init; }
-    public const double ChainsWithin = 4.5;
+    /// <summary>For how long leaves cling to a creature it hits, in seconds; and what comes of it if it hits one that has them already: how far about it they fly as it sheds them all at once, in tiles, and how hard (decision 0237).</summary>
+    public double Clings { get; init; }
+    public double Sheds { get; init; }
+    public double ShedsHarm { get; init; }
 
     /// <summary>For one that lies where it comes down and bursts there: after how many seconds, and how far round it breaks rock, what stands about and whoever is near, in tiles (Sim/Kit). 0 for what has no fuse.</summary>
     public double Fuse { get; init; }

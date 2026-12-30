@@ -23,7 +23,7 @@ public static class Hoards
     static readonly string[] again = ["firefly-jar", "salve", "tonic", "torn-map", "roll-bridge", "bomb"];
 
     // What is found and not made (decision 0236): weapons of a sort nobody has a bench for, and draughts. One chest in some has one of them beside what else is in it.
-    static readonly string[] odd = ["throwing-stick", "slingshot", "spark-stick", "wren-staff"];
+    static readonly string[] odd = ["throwing-stick", "slingshot", "leaf-wand", "wren-staff"];
     static readonly HoardShare thrown = new(1, new("bomb", 2, 4, 5), new("fire-jar", 2, 4, 4), new("throwing-knife", 6, 12, 4), new("glow-berry", 5, 10, 5), new("straw-man", 1, 2, 3), new("roll-bridge", 1, 1, 2), new("torn-map", 1, 1, 2));
     static readonly HoardShare draughts = new(1, new("miners-brew", 1, 2, 4), new("ore-sight", 1, 1, 4), new("stoneskin", 1, 1, 3), new("water-walking", 1, 1, 3), new("berserk", 1, 1, 2), new("salve", 1, 2, 4), new("night-drops", 1, 1, 2));
 
@@ -63,7 +63,7 @@ public static class Hoards
         new() { Name = "watchers-chest", Sure = [new("coin", 14, 30)], Some = [new(1, new("iron-ore", 5, 9, 3), new("bronze-bar", 3, 6, 3), new("ruby", 1, 2, 1), new("amethyst", 1, 2, 1), new("aquamarine", 1, 2, 1), new("topaz", 1, 2, 1)), provisions, tools, thrown, draughts], Treasures = [.. plain, "echo-stone", "echo-stone"], First = ["echo-stone"], TreasuresIn = 100, Else = again },
         new() { Name = "lake-chest", Sure = [new("coin", 16, 34), new("pearl", 1, 3), new("light-weed", 4, 7)], Some = [new(1, new("aquamarine", 1, 2, 3), new("cave-pearl", 1, 2, 2), new("iron-bar", 2, 4, 2), new("silver-ore", 3, 6, 1)), provisions, tools, thrown, draughts], Treasures = [.. plain, "lamplighters-glove", "firefly-jar", "warm-stone"], First = ["lamplighters-glove"], TreasuresIn = 100, Else = again },
         // What a torn map tells of (decision 0236): somebody meant to come back for it.
-        new() { Name = "buried-chest", Sure = [new("coin", 26, 48), new("bomb", 2, 3)], Some = [new(2, new("ruby", 1, 2, 2), new("aquamarine", 1, 2, 2), new("topaz", 1, 2, 2), new("pearl", 2, 3, 2), new("iron-bar", 3, 6, 2)), provisions, thrown, draughts], Treasures = [.. odd, "magpies-hook", "heart-locket", "lucky-tooth"], First = ["wren-staff", "spark-stick", "throwing-stick"], TreasuresIn = 100, Else = again },
+        new() { Name = "buried-chest", Sure = [new("coin", 26, 48), new("bomb", 2, 3)], Some = [new(2, new("ruby", 1, 2, 2), new("aquamarine", 1, 2, 2), new("topaz", 1, 2, 2), new("pearl", 2, 3, 2), new("iron-bar", 3, 6, 2)), provisions, thrown, draughts], Treasures = [.. odd, "magpies-hook", "heart-locket", "lucky-tooth"], First = ["wren-staff", "leaf-wand", "throwing-stick"], TreasuresIn = 100, Else = again },
         // What the chest of five seals gives, by how many of them were alight (decision 0226).
         new() { Name = "five-fires-1", Sure = [new("coin", 8, 14), new("torch", 4, 8)], Some = [new(1, new("copper-bar", 2, 4, 3), new("salve", 1, 2, 2), new("coal", 5, 9, 2))], Treasures = [], TreasuresIn = 0, Else = again },
         new() { Name = "five-fires-2", Sure = [new("coin", 14, 22), new("torch", 4, 8)], Some = [new(2, new("bronze-bar", 2, 4, 3), new("tonic", 1, 1, 2), new("ember", 4, 8, 2), new("topaz", 1, 1, 1))], Treasures = [], TreasuresIn = 0, Else = again },

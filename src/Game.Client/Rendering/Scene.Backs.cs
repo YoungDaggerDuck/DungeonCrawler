@@ -32,19 +32,20 @@ public sealed partial class Scene
         Steams(mob, x, y + mob.Body.HalfH, clock, 9);
         Stars(mob, x, y + mob.Body.HalfH, clock, picture.OriginY + 3, 10);
 
-        bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
-        PixelCanvas colour = flash ? art.Flash(picture.Colour) : picture.Colour, shade = art.Shadow(BackArt.Broad);
+        double struck = StruckLeft(mob);
+        (PixelCanvas colour, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, struck);
+        PixelCanvas shade = art.Shadow(BackArt.Broad);
         // Off the ground for as long as it springs back.
         double up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0, lift = 22 * up * (1 - up);
         double feet = y + mob.Body.HalfH;
         int wades = Math.Min(Wades(x, feet), picture.Colour.Height / 4);
         Movers.Add(new Mover
         {
-            Picture = colour, Glow = flash ? colour : picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet + wades / 2, H = lift, Sunk = wades, Order = 3, Id = mob.Id,
+            Picture = colour, Glow = glows, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet + wades / 2, H = lift, Sunk = wades, Order = 3, Id = mob.Id,
             // (Under its middle, not under its near feet: it is as deep as it is broad.)
             Cast = wades > 0 ? null : shade, CastX = -shade.Width / 2, CastY = -(int)mob.Body.HalfH - shade.Height / 2 + 1,
         });
-        SettleOn(mob.Id, session.World, art.Back(kind).Of(mob.Heading, BackPose.Stand), picture, session.Clock, shows: !flash);
+        SettleOn(mob.Id, session.World, art.Back(kind).Of(mob.Heading, BackPose.Stand), picture, session.Clock, shows: struck <= 0);
 
         switch (BackArt.Of(kind))
         {

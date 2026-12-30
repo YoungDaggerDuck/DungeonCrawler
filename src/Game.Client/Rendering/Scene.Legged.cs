@@ -28,13 +28,12 @@ public sealed partial class Scene
         }
         // Out of breath: its lid goes up and down, quickly at first.
         else picture = mob.Heading is var way && (int)(clock * 5.2) % 2 == 0 ? LeggedArt.Gasping(way) : LeggedArt.Standing(way);
-        bool flash = mob.FlashFor > 0;
-        PixelCanvas colour = flash ? art.Flash(picture.Colour) : picture.Colour;
+        (PixelCanvas colour, PixelCanvas? glows) = Struck(picture.Colour, null, mob.FlashFor);
         int wades = Math.Min(Wades(x, feet), picture.Colour.Height / 4);
         PixelCanvas shade = art.Shadow(26);
         Movers.Add(new Mover
         {
-            Picture = colour, Glow = flash ? colour : null, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet + wades / 2, H = hop, Sunk = wades, Order = 3, Id = mob.Id,
+            Picture = colour, Glow = glows, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet + wades / 2, H = hop, Sunk = wades, Order = 3, Id = mob.Id,
             Cast = wades > 0 ? null : shade, CastX = -shade.Width / 2, CastY = -(int)mob.Body.HalfH - shade.Height / 2 + 1,
         });
         if (!up) AddSealedAt(x, feet, clock, mob.Id);

@@ -155,13 +155,13 @@ public sealed partial class Scene
         double lift = st.Act == GulpAct.Rears ? 9 * Math.Clamp((t - 0.5) / 0.4, 0, 1) : st.Act == GulpAct.Springs ? 11 * Math.Clamp((t - 0.7) / 0.3, 0, 1) : HighOf(st, t), sway = hit is >= 0 and < 1.2 ? 2.6 * Math.Sin(hit * 21) * Math.Exp(-3.4 * hit) : 0;
         double trembles = st.Act is GulpAct.Bursts or GulpAct.Springs || st.Act == GulpAct.Crouches && t > 0.2 ? Math.Round(1.2 * Math.Sin(clock * 63)) : 0;
         (double wide, double tall) = GulpPictures.Of(shape);
-        bool flash = st.Self.FlashFor > 0 && hit < 0.07 || st.Act == GulpAct.Bursts && t > 0.9 && (int)(clock * 14) % 2 == 0;
+        bool flash = st.Self.FlashFor > 0 && hit < 0.07 || st.Act == GulpAct.Bursts && t > 0.9 && (int)(clock * 14) % 2 == 0, reddens = !flash && st.Self.FlashFor > 0;
         int id = 7_600_000;
         // (All of it is seen in the dark, a good part of the way: it shines from inside.)
         double shines = sleeps ? 0.40 : 0.52;
         void Lay(Picture of, double ax, double up, int n, bool lights = false)
         {
-            PixelCanvas colour = flash ? art.Tinted(of.Colour, Rgba.White, 0.38) : of.Colour; // (Not all white: it is too large for that.)
+            PixelCanvas colour = flash ? art.Tinted(of.Colour, Rgba.White, 0.38) : reddens ? art.Tinted(of.Colour, StruckRed, 0.30) : of.Colour; // (Not all white: it is too large for that.)
             Movers.Add(new Mover { Picture = colour, Glow = colour, Dims = lights ? 0 : 1 - shines, OriginX = of.OriginX, OriginY = of.OriginY, X = x + trembles + ax, Y = y, H = lift + up, Order = 3, Depth = n >= 20 && st.Act == GulpAct.Swallows ? y + 1 : 0, Id = id + n, ShadowWidth = n == 0 ? (int)(80 * m * (1 - 0.45 * Math.Min(1, lift / 200))) : 0 });
         }
         Lay((st.Loose ? own.BodiesLess : own.Bodies)[shape], 0, 0, 0);

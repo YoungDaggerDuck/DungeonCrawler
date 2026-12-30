@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, vigil.py, yesterday.py, drowned.py, boards.py, trinketbits.py, usefulbits.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, vigil.py, yesterday.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -10777,227 +10777,6 @@ static class PropDrawings
 
     public static Drawing[] ThrownKnives => [ThrownKnives0, ThrownKnives1, ThrownKnives2, ThrownKnives3, ThrownKnives4, ThrownKnives5, ThrownKnives6, ThrownKnives7, ThrownKnives8, ThrownKnives9, ThrownKnives10, ThrownKnives11, ThrownKnives12, ThrownKnives13, ThrownKnives14, ThrownKnives15];
 
-    // A spark stick in the hand, in the same.
-    public static readonly Drawing SparkSticks0 = new(3, 2,
-    [
-        "........aabb",
-        "ccccccccaabb",
-        "ddddddddeebf",
-        "........fbbf",
-    ], "affffff bffe466 cc69c66 d7b5538 efff4a8 ff6c834", "bef");
-
-    public static readonly Drawing SparkSticks1 = new(3, 2,
-    [
-        "aaa........",
-        "baaaa......",
-        ".cddaaabee.",
-        "...cdbaaeef",
-        "......dbeeg",
-        "........ffg",
-        "........hhh",
-    ], "ac69c66 ba07648 c573a2a d7b5538 effffff ffff4a8 gffe466 hf6c834", "fgh");
-
-    public static readonly Drawing SparkSticks2 = new(2, 3,
-    [
-        "a........",
-        "aa.......",
-        "baa......",
-        ".baa.....",
-        "..baa....",
-        "...baac..",
-        "....bccc.",
-        ".....ccde",
-        ".....dcde",
-        "......ffe",
-        ".......e.",
-    ], "ac69c66 ba07648 cffffff dfff4a8 ef6c834 fffe466", "def");
-
-    public static readonly Drawing SparkSticks3 = new(2, 3,
-    [
-        "aa....",
-        "aa....",
-        ".ab...",
-        ".aa...",
-        "..ab..",
-        "..aa..",
-        "..aab.",
-        "...ccd",
-        "...ccd",
-        "...cce",
-        "...dde",
-        "....ef",
-    ], "ac69c66 ba07648 cffffff dfff4a8 effe466 ff6c834", "def");
-
-    public static readonly Drawing SparkSticks4 = new(2, 3,
-    [
-        ".ab.",
-        ".ab.",
-        ".ab.",
-        ".ab.",
-        ".ab.",
-        ".ab.",
-        ".ab.",
-        ".cd.",
-        ".ce.",
-        "ccef",
-        "ccdf",
-        "dddf",
-        ".ff.",
-    ], "ac69c66 b7b5538 cffffff dffe466 efff4a8 ff6c834", "def");
-
-    public static readonly Drawing SparkSticks5 = new(4, 3,
-    [
-        "....ab",
-        "....bc",
-        "...ab.",
-        "...ac.",
-        "..ad..",
-        "..ac..",
-        ".adc..",
-        "eef...",
-        "eef...",
-        "gff...",
-        "gff...",
-        "gf....",
-    ], "ac69c66 b7b5538 c573a2a da07648 effffff ff6c834 gffe466", "fg");
-
-    public static readonly Drawing SparkSticks6 = new(7, 3,
-    [
-        "........a",
-        ".......bc",
-        "......bdd",
-        ".....bdd.",
-        "....bdd..",
-        "..ebdd...",
-        ".ffgd....",
-        "ffgg.....",
-        "fhgg.....",
-        "hhg......",
-        ".g.......",
-    ], "aa07648 bc69c66 c7b5538 d573a2a efff4a8 fffffff gf6c834 hffe466", "egh");
-
-    public static readonly Drawing SparkSticks7 = new(8, 2,
-    [
-        "........aab",
-        "......aaccc",
-        ".deaaacccc.",
-        "ddebbbcc...",
-        "fffcc......",
-        "fgg........",
-        "fgg........",
-    ], "ac69c66 b7b5538 c573a2a dffffff efff4a8 fffe466 gf6c834", "efg");
-
-    public static readonly Drawing SparkSticks8 = new(9, 2,
-    [
-        "aaab........",
-        "aabbcccccccd",
-        "eeffdddddddg",
-        "bbff........",
-    ], "affffff bffe466 cc69c66 d7b5538 efff4a8 ff6c834 g573a2a", "bef");
-
-    public static readonly Drawing SparkSticks9 = new(8, 5,
-    [
-        "aab........",
-        "aab........",
-        "cccdd......",
-        "ccefdddd...",
-        ".eeghfdddd.",
-        "......ghhdh",
-        "........ggg",
-    ], "affffff bfff4a8 cffe466 dc69c66 ef6c834 fa07648 g573a2a h7b5538", "bce");
-
-    public static readonly Drawing SparkSticks10 = new(7, 8,
-    [
-        ".a.......",
-        "aaa......",
-        "aabc.....",
-        "babd.....",
-        ".eeff....",
-        "..cdff...",
-        "....dff..",
-        ".....dff.",
-        "......dfd",
-        ".......dd",
-        "........g",
-    ], "affffff bfff4a8 cf6c834 da07648 effe466 fc69c66 g573a2a", "bce");
-
-    public static readonly Drawing SparkSticks11 = new(4, 9,
-    [
-        "aa....",
-        "aab...",
-        "ccd...",
-        "cce...",
-        "dff...",
-        ".gfg..",
-        "..fg..",
-        "..ff..",
-        "...fg.",
-        "...ff.",
-        "....fh",
-        "....eh",
-    ], "affffff bffe466 cfff4a8 df6c834 e7b5538 fc69c66 ga07648 h573a2a", "bcd");
-
-    public static readonly Drawing SparkSticks12 = new(2, 10,
-    [
-        ".ab.",
-        "aabc",
-        "aabc",
-        "aadc",
-        ".ef.",
-        ".ef.",
-        ".ef.",
-        ".ef.",
-        ".ef.",
-        ".ef.",
-        ".ef.",
-        ".ef.",
-        ".fg.",
-    ], "affffff bfff4a8 cf6c834 dffe466 ec69c66 f7b5538 g573a2a", "bcd");
-
-    public static readonly Drawing SparkSticks13 = new(2, 9,
-    [
-        "....ab",
-        "...aab",
-        "...aac",
-        "...dce",
-        "...dfe",
-        "..dff.",
-        "..df..",
-        "..gf..",
-        ".dg...",
-        ".df...",
-        "dh....",
-        "gf....",
-    ], "affffff bfff4a8 cffe466 dc69c66 ef6c834 f573a2a g7b5538 ha07648", "bce");
-
-    public static readonly Drawing SparkSticks14 = new(2, 8,
-    [
-        ".......a.",
-        "......aab",
-        ".....aacc",
-        ".....dccc",
-        "....decc.",
-        "...dffg..",
-        "..dff....",
-        ".dff.....",
-        "dff......",
-        "ff.......",
-        "f........",
-    ], "affffff bffe466 cf6c834 dc69c66 e7b5538 f573a2a gd49c1c", "bcg");
-
-    public static readonly Drawing SparkSticks15 = new(3, 5,
-    [
-        "........aab",
-        "........aab",
-        "......ccddd",
-        "...cceefddg",
-        ".ccfffhhgg.",
-        "chhhh......",
-        "fhh........",
-    ], "affffff bfff4a8 cc69c66 dffe466 ea07648 f7b5538 gf6c834 h573a2a", "bdg");
-
-    public static Drawing[] SparkSticks => [SparkSticks0, SparkSticks1, SparkSticks2, SparkSticks3, SparkSticks4, SparkSticks5, SparkSticks6, SparkSticks7, SparkSticks8, SparkSticks9, SparkSticks10, SparkSticks11, SparkSticks12, SparkSticks13, SparkSticks14, SparkSticks15];
-
     // A slingshot in the hand.
     public static readonly Drawing Slings0 = new(3, 9,
     [
@@ -11032,45 +10811,6 @@ static class PropDrawings
     ], "ad8d8e2 ba4a4b6 c74748a d4c4a60", "");
 
     public static Drawing[] Pebbles => [Pebbles0, Pebbles1];
-
-    // A spark.
-    public static readonly Drawing Sparks0 = new(2, 2,
-    [
-        "..a..",
-        "..b..",
-        "ababa",
-        "..b..",
-        "..a..",
-    ], "affffff bfff09a", "ab");
-
-    public static readonly Drawing Sparks1 = new(2, 2,
-    [
-        "a...a",
-        ".bab.",
-        ".aaa.",
-        ".bab.",
-        "a...a",
-    ], "afff09a bffffff", "ab");
-
-    public static readonly Drawing Sparks2 = new(1, 2,
-    [
-        "a..",
-        ".ba",
-        "abb",
-        "b..",
-        ".a.",
-    ], "affffff bfff09a", "ab");
-
-    public static readonly Drawing Sparks3 = new(1, 2,
-    [
-        "..a",
-        "ab.",
-        "bba",
-        "..b",
-        ".a.",
-    ], "affffff bfff09a", "ab");
-
-    public static Drawing[] Sparks => [Sparks0, Sparks1, Sparks2, Sparks3];
 
     // A bomb, its fuse burning.
     public static readonly Drawing Bombs0 = new(5, 11,
@@ -11673,7 +11413,882 @@ static class PropDrawings
 
     public static Drawing[] BridgeRollsDown => [BridgeRollsDown0, BridgeRollsDown1];
 
-    // In the bag: raven-feather, a palisade, light weed, something heavy, throwing stick, slingshot, throwing knives, spark stick, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage.
+    // A leaf wand in the hand, in the sixteen ways from east round by south.
+    public static readonly Drawing LeafWands0 = new(2, 4,
+    [
+        "............a...",
+        "..........bbc...",
+        ".........aacd...",
+        "ee.....eeebbffb.",
+        "ggeeehegggaaaaab",
+        "..ggggg.dcccccc.",
+        ".........dccb...",
+        "..........dcc...",
+        "............a...",
+    ], "a98d052 bcdec7c c66b03f d418a3b ecda56c ff2fcc4 g7d5638 h573829", "");
+
+    public static readonly Drawing LeafWands1 = new(2, 1,
+    [
+        "ab.............",
+        ".ab.......ccd..",
+        "..abbebbbdcdfd.",
+        "...aaaaaabccg..",
+        ".......ggachh..",
+        "........dffddc.",
+        "........cffffdc",
+        "........ccf....",
+        ".........df....",
+    ], "a7d5638 bcda56c ccdec7c d98d052 e573829 f66b03f g418a3b hf2fcc4", "");
+
+    public static readonly Drawing LeafWands2 = new(1, 2,
+    [
+        "a...........",
+        "ba..........",
+        "ba..........",
+        ".ba.........",
+        ".bbc........",
+        "..bbaaa.....",
+        ".....baadde.",
+        "....ffbadgge",
+        ".....egehh..",
+        ".....dggeh..",
+        ".....dggged.",
+        ".....eg..gd.",
+        "......e.....",
+    ], "acda56c b7d5638 c573829 dcdec7c e98d052 f418a3b g66b03f hf2fcc4", "");
+
+    public static readonly Drawing LeafWands3 = new(1, 2,
+    [
+        "ab.......",
+        "ab.......",
+        "ab.......",
+        "ab.......",
+        ".ab......",
+        ".ac......",
+        "..ab.....",
+        "...ab....",
+        "..deabff.",
+        "..geaeefg",
+        ".ffffeeee",
+        ".fgfhge..",
+        ".gedhge..",
+        "..g..fg..",
+        "......f..",
+    ], "acda56c b7d5638 c573829 d418a3b e66b03f fcdec7c g98d052 hf2fcc4", "");
+
+    public static readonly Drawing LeafWands4 = new(4, 2,
+    [
+        "....ab...",
+        "....ab...",
+        "...ab....",
+        "...ab....",
+        "...ab....",
+        "...cb....",
+        "...ab....",
+        "....ab...",
+        "...dab...",
+        "..eeabe..",
+        ".fefegef.",
+        ".fgfeggf.",
+        "egdhegdge",
+        "...heg...",
+        "...feg...",
+        "....f....",
+    ], "acda56c b7d5638 c573829 d418a3b e98d052 fcdec7c g66b03f hf2fcc4", "");
+
+    public static readonly Drawing LeafWands5 = new(7, 2,
+    [
+        "........a",
+        ".......ab",
+        "......ab.",
+        ".....ab..",
+        ".....ab..",
+        ".....cb..",
+        ".....ab..",
+        "....dab..",
+        ".eefdab..",
+        "fegeabd..",
+        "gghefgdd.",
+        "..hfgggd.",
+        "..efgegd.",
+        "..ef..f..",
+        "..e......",
+    ], "acda56c b7d5638 c573829 d418a3b ecdec7c f98d052 g66b03f hf2fcc4", "");
+
+    public static readonly Drawing LeafWands6 = new(10, 1,
+    [
+        "..........aab",
+        "........aabb.",
+        ".......aab...",
+        ".......cb....",
+        ".....d.b.....",
+        ".effedab.....",
+        "eggffabb.....",
+        "..hhebb......",
+        "..heggd......",
+        ".fegggd......",
+        ".fg..gd......",
+        ".....e.......",
+    ], "acda56c b7d5638 c573829 d418a3b e98d052 fcdec7c g66b03f hf2fcc4", "");
+
+    public static readonly Drawing LeafWands7 = new(12, 1,
+    [
+        "...........aaaa",
+        "..bcc....aadddd",
+        ".bebcbf.agd....",
+        "..fcceead......",
+        "..hhcaad.......",
+        ".cbbeed........",
+        "cbeeeef........",
+        "....bff........",
+        "....ef.........",
+    ], "acda56c b98d052 ccdec7c d7d5638 e66b03f f418a3b g573829 hf2fcc4", "");
+
+    public static readonly Drawing LeafWands8 = new(13, 4,
+    [
+        "...a............",
+        "...bcc..........",
+        "...dbaa.........",
+        ".ceeccad.fgfff..",
+        "caaaaafffhhhhhff",
+        ".bbbbbhhh.....hh",
+        "...cbbd.........",
+        "...bbd..........",
+        "...a............",
+    ], "a98d052 b66b03f ccdec7c d418a3b ef2fcc4 fcda56c g573829 h7d5638", "");
+
+    public static readonly Drawing LeafWands9 = new(12, 7,
+    [
+        "....ab.........",
+        "....cbb........",
+        "dddeeab........",
+        ".cccddb........",
+        "..aacfbb.......",
+        "..daagfffhff...",
+        ".caabbggggggf..",
+        "..bbb.......gf.",
+        ".............gf",
+    ], "a66b03f b418a3b c98d052 dcdec7c ef2fcc4 fcda56c g7d5638 h573829", "");
+
+    public static readonly Drawing LeafWands10 = new(10, 10,
+    [
+        ".....a......",
+        ".bb..cd.....",
+        ".caeecd.....",
+        "..caebd.....",
+        "..ccabd.....",
+        "acccfgdd....",
+        ".dddffg.....",
+        ".....fffhg..",
+        "........fgg.",
+        ".........fg.",
+        "..........fg",
+        "..........fg",
+        "...........f",
+    ], "a98d052 bcdec7c c66b03f d418a3b ef2fcc4 f7d5638 gcda56c h573829", "");
+
+    public static readonly Drawing LeafWands11 = new(7, 12,
+    [
+        "..a......",
+        "..ab..b..",
+        "..abcacd.",
+        "..ebcccd.",
+        "cbeabcdd.",
+        "ddcafcd..",
+        ".ddgfcd..",
+        "....gf...",
+        ".....gf..",
+        "......hf.",
+        "......gf.",
+        ".......gf",
+        ".......gf",
+        ".......gf",
+        ".......gf",
+    ], "acdec7c b98d052 c66b03f d418a3b ef2fcc4 f7d5638 gcda56c h573829", "");
+
+    public static readonly Drawing LeafWands12 = new(4, 13,
+    [
+        "....a....",
+        "...abc...",
+        "...dbc...",
+        "bcadbcacb",
+        ".ccabccc.",
+        ".ecabcce.",
+        "..efgce..",
+        "...fge...",
+        "...fg....",
+        "....fg...",
+        "....hg...",
+        "....fg...",
+        "....fg...",
+        "....fg...",
+        "...fg....",
+        "...fg....",
+    ], "acdec7c b98d052 c66b03f df2fcc4 e418a3b fcda56c g7d5638 h573829", "");
+
+    public static readonly Drawing LeafWands13 = new(1, 12,
+    [
+        "......a..",
+        "..b..ab..",
+        ".bcdebc..",
+        ".abaebc..",
+        ".aaaaccbc",
+        "..bfgccdd",
+        "..fgdddd.",
+        "..fgd....",
+        "..fg.....",
+        "..hg.....",
+        "..fg.....",
+        "..fg.....",
+        ".fg......",
+        "fg.......",
+        "g........",
+    ], "acdec7c b98d052 c66b03f d418a3b ef2fcc4 fcda56c g7d5638 h573829", "");
+
+    public static readonly Drawing LeafWands14 = new(2, 10,
+    [
+        ".......a.....",
+        "......ab..cc.",
+        "......cbddab.",
+        "......ccdab..",
+        "......eeabb..",
+        ".....eefbbbba",
+        ".....efggggg.",
+        ".....e.g.....",
+        "....hf.......",
+        "...eff.......",
+        ".eeff........",
+        "eff..........",
+    ], "a98d052 b66b03f ccdec7c df2fcc4 ecda56c f7d5638 g418a3b h573829", "");
+
+    public static readonly Drawing LeafWands15 = new(2, 7,
+    [
+        ".........ab....",
+        "........ccb....",
+        "........cbddccc",
+        "........eccaaa.",
+        ".......effabb..",
+        "......efbbbbc..",
+        "....egf.hhhbba.",
+        "eeeeff....hhh..",
+        "ffff...........",
+    ], "a98d052 b66b03f ccdec7c df2fcc4 ecda56c f7d5638 g573829 h418a3b", "");
+
+    public static Drawing[] LeafWands => [LeafWands0, LeafWands1, LeafWands2, LeafWands3, LeafWands4, LeafWands5, LeafWands6, LeafWands7, LeafWands8, LeafWands9, LeafWands10, LeafWands11, LeafWands12, LeafWands13, LeafWands14, LeafWands15];
+
+    // Its leaf on its way, once round.
+    public static readonly Drawing LeafShots0 = new(7, 3,
+    [
+        "....aabb.....",
+        "...aaabbbb...",
+        "cccccabbbaa..",
+        "..ccccccccaa.",
+        "...ccccccccaa",
+        "....ccccccc..",
+        "......cc.....",
+    ], "a98d052 bcdec7c c418a3b", "");
+
+    public static readonly Drawing LeafShots1 = new(5, 5,
+    [
+        "a.........",
+        ".a........",
+        ".aabb.....",
+        ".aaabcc...",
+        "..aaaccc..",
+        "..aaaacc..",
+        "...aaaabb.",
+        ".....aaab.",
+        ".......abb",
+    ], "a418a3b b98d052 ccdec7c", "");
+
+    public static readonly Drawing LeafShots2 = new(2, 7,
+    [
+        "a...",
+        "a...",
+        "....",
+        "bc..",
+        "bca.",
+        "bba.",
+        ".bca",
+        ".bca",
+        "..ba",
+        "..bc",
+        "...c",
+        "...b",
+    ], "a418a3b b98d052 c66b03f", "");
+
+    public static readonly Drawing LeafShots3 = new(1, 7,
+    [
+        "..a",
+        "..a",
+        "..b",
+        ".cb",
+        ".cb",
+        ".cd",
+        "cbd",
+        "cbd",
+        "cbd",
+        "cb.",
+        "cd.",
+        "b..",
+        "b..",
+    ], "a418a3b b98d052 ccdec7c d66b03f", "");
+
+    public static readonly Drawing LeafShots4 = new(3, 5,
+    [
+        "........a",
+        "....bbca.",
+        "...bbccd.",
+        "..bbbcdd.",
+        ".bbbcdd..",
+        ".bbcddd..",
+        "bbcddd...",
+        "bcddd....",
+        "ccd......",
+        "c........",
+    ], "a418a3b bcdec7c c98d052 d66b03f", "");
+
+    public static readonly Drawing LeafShots5 = new(4, 3,
+    [
+        "...aaaaaa...",
+        "..aaaaaaabcc",
+        ".aaaaabbbd..",
+        "aaabbbdddd..",
+        "bbbdddddd...",
+        "bddddddd....",
+        "..dddd......",
+    ], "acdec7c b98d052 c418a3b d66b03f", "");
+
+    public static readonly Drawing LeafShots6 = new(5, 3,
+    [
+        ".....aa......",
+        "..aaaaaaa....",
+        "bbbaaaaaaa...",
+        ".bcbbbbbaaa..",
+        "..ccccccbbbdd",
+        "...ccccccc...",
+        ".....cccc....",
+    ], "acdec7c b98d052 c66b03f d418a3b", "");
+
+    public static readonly Drawing LeafShots7 = new(4, 3,
+    [
+        "aab.......",
+        ".aabb.....",
+        ".ccabbb...",
+        "..ccabbb..",
+        "..cccabb..",
+        "...cccaab.",
+        ".....ccaa.",
+        "........d.",
+        ".........d",
+    ], "a98d052 bcdec7c c66b03f d418a3b", "");
+
+    public static readonly Drawing LeafShots8 = new(1, 4,
+    [
+        "a...",
+        "a...",
+        "bc..",
+        "ba..",
+        "bac.",
+        "bbc.",
+        ".bac",
+        ".bac",
+        "..bc",
+        "....",
+        "...d",
+        "...d",
+    ], "a98d052 bcdec7c c66b03f d418a3b", "");
+
+    public static readonly Drawing LeafShots9 = new(1, 5,
+    [
+        "..a",
+        "..a",
+        ".ab",
+        ".ac",
+        "abc",
+        "abc",
+        "abc",
+        "ab.",
+        "ac.",
+        "bc.",
+        "b..",
+        "c..",
+        "c..",
+    ], "a98d052 b66b03f c418a3b", "");
+
+    public static readonly Drawing LeafShots10 = new(5, 4,
+    [
+        "........a",
+        "......aaa",
+        "....bbacc",
+        "...bbbccc",
+        "..abbccc.",
+        "..aacccc.",
+        ".aacccc..",
+        ".acccc...",
+        ".cccc....",
+        "c........",
+    ], "a98d052 bcdec7c c418a3b", "");
+
+    public static readonly Drawing LeafShots11 = new(7, 3,
+    [
+        "......aabb..",
+        "....baaaabbb",
+        "...bbaaaaccb",
+        "..bbbbcccccc",
+        "..bcccccccc.",
+        "cccccccccc..",
+        "...cccccc...",
+    ], "acdec7c b98d052 c418a3b", "");
+
+    public static Drawing[] LeafShots => [LeafShots0, LeafShots1, LeafShots2, LeafShots3, LeafShots4, LeafShots5, LeafShots6, LeafShots7, LeafShots8, LeafShots9, LeafShots10, LeafShots11];
+
+    // What is left of it where it hits, in six.
+    public static readonly Drawing LeafBursts0 = new(7, 7,
+    [
+        "......a......",
+        ".aa..abc.....",
+        ".abaaabc.....",
+        "..cbaaaccaaa.",
+        "..ccbaabaabc.",
+        "...ccaaaaacc.",
+        "..aacaaaaac..",
+        ".aaaaaaaaaaa.",
+        "abbbcaaaaaaa.",
+        ".ccccaaaaaaba",
+        "...aabc.cbaaa",
+        "...abcc.ccba.",
+        "...aa....cbaa",
+        "..........cba",
+        "............a",
+    ], "af2fcc4 bcdec7c c98d052", "");
+
+    public static readonly Drawing LeafBursts1 = new(9, 9,
+    [
+        ".......aa.........",
+        ".......abc........",
+        "..ba...dbc........",
+        "..cba..dbc.....b..",
+        "...cbaaabc...bce..",
+        "...cbbabbcd.bce...",
+        ".....bcdc..bcce...",
+        ".....aac.c.cce....",
+        "...dd.bbdddebba...",
+        ".aabb.eedde...a...",
+        "bcccccdacaaecbb...",
+        "eeeee.bba.bcecbb..",
+        "....aaabbb..ceccb.",
+        "....babc.a..baaecb",
+        "....abc..b..cbd...",
+        "....ab......cbad..",
+        "....a........cba..",
+        "..............cb..",
+    ], "acdec7c b98d052 c66b03f df2fcc4 e418a3b", "");
+
+    public static readonly Drawing LeafBursts2 = new(12, 10,
+    [
+        "..........abc.........",
+        ".........aabc.........",
+        "....aaa.cabc..........",
+        "..abbbbddabc..e.......",
+        "...ccc.b.cc.db..aaa...",
+        "......edce...ccbbbbba.",
+        "......bddb......ccccb.",
+        ".......dd...dd...ed...",
+        "......dbbee..b..eb.ddd",
+        "...ee.cdb.b....e..dbdb",
+        "...aac................",
+        ".aaab..e.......dddb.bd",
+        ".abbc.ebc......c.b.ddb",
+        "abccdbb.c.......cbaae.",
+        ".....b.adb....b..cbbba",
+        "....d..bcdd........ccb",
+        "....b.abc.b.b.........",
+        "......abce...d........",
+        "......abeb.ddbccaaaaa.",
+        ".......a....b...bbbbba",
+        ".................cccc.",
+    ], "a98d052 b66b03f c418a3b dcdec7c ef2fcc4", "");
+
+    public static readonly Drawing LeafBursts3 = new(13, 11,
+    [
+        ".....a...................",
+        ".....a....bbcb...........",
+        "....cabcaccca............",
+        "...bc..ac.aa.c...a.......",
+        "...ba....dc.......a.dc...",
+        "...b..bb...........cb.b..",
+        ".......c...........acb...",
+        "......bcdc.........dac...",
+        "....b.bc............cb...",
+        "......c............d.c..b",
+        ".dd.....................c",
+        "...a.....................",
+        "...add..................d",
+        ".bc..c...................",
+        "bcab..............b...bc.",
+        "bca....................dc",
+        "b..bcca...........aabbb..",
+        "......abc...........acccb",
+        "...bc.b..bc..............",
+        "......bc.....c...........",
+        "......bca................",
+        ".......ca.....bc.........",
+        ".......b............bbc..",
+        "...................bbca..",
+        "...................cca...",
+        "..................a......",
+    ], "a418a3b b98d052 c66b03f dcdec7c", "");
+
+    public static readonly Drawing LeafBursts4 = new(13, 10,
+    [
+        ".....a..a.ab..............",
+        ".............c............",
+        "..b.....a............a....",
+        "..a.......................",
+        ".....ca................c..",
+        ".....a....................",
+        "......a...................",
+        "....ca....................",
+        ".....................b...a",
+        "b.........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        ".c........................",
+        "..........................",
+        "..a.......................",
+        "....c.c...................",
+        "..a.......................",
+        "..........................",
+        "..........................",
+        ".....bba..................",
+        "..........................",
+        "..........................",
+        ".....................ba...",
+        ".....................b....",
+    ], "a418a3b b98d052 c66b03f", "");
+
+    public static readonly Drawing LeafBursts5 = new(13, 11,
+    [
+        ".......a...a",
+        ".....b......",
+        "............",
+        "........b...",
+        "............",
+        "............",
+        "....b.......",
+        "............",
+        "....b.......",
+        "............",
+        "............",
+        "a...........",
+        "............",
+        "............",
+        "............",
+        "............",
+        "b...........",
+    ], "a98d052 b66b03f", "");
+
+    public static Drawing[] LeafBursts => [LeafBursts0, LeafBursts1, LeafBursts2, LeafBursts3, LeafBursts4, LeafBursts5];
+
+    // And when what it hits is full of leaves already.
+    public static readonly Drawing LeafBlasts0 = new(9, 8,
+    [
+        "............a........",
+        "......aa..aab.aaa....",
+        "...aa.abc.dbddabc....",
+        "...abadbcddbddbc.....",
+        "...ccbdabaaaabcdddaaa",
+        ".aadccadddddbaaddbbb.",
+        "abadccdddddddaabbcc..",
+        ".ccbbbdddddddbcccc...",
+        "..ccccdddddddaccdda..",
+        "..ddaadddddddcbbbbba.",
+        ".addbbdddddddaccccc..",
+        ".abbcccdddddbad......",
+        "abccccdbccbcbadd.....",
+        ".....ddbccbccbdd.....",
+        ".....adbcdacccba.....",
+        ".....abccdabcccb.....",
+        "......ac.ddbc..a.....",
+        "..........abc........",
+        "..........aba........",
+        "...........a.........",
+    ], "acdec7c b98d052 c66b03f df2fcc4", "");
+
+    public static readonly Drawing LeafBlasts1 = new(14, 12,
+    [
+        "..................a............",
+        "..........a......ab....bb......",
+        ".........abc.....abc.abbc......",
+        ".....b...aabc...aac.aaacd......",
+        ".....ccb.eebcc.babc.bacdd......",
+        "......ccbeebcc..abcbbcdd.......",
+        "......dcbbaabcb.ac.bcdd.....aaa",
+        ".......dcbbabc.abbeddd...aaabba",
+        "aaaeea..dcbac..ac.d.eb..aabbcc.",
+        "abbeeaae..d..ceacb..a..cbbcc...",
+        ".ccbbba....db...aba.b.c........",
+        "..ccccccc...a.aab..eebae.......",
+        ".....babeeaab.ab.aabb.bbbbbb...",
+        "......bb.b.b.eba.aa.ddccccbbbb.",
+        "......b.c...aa.b..e...addddccb.",
+        "....aaac.....b......a..b.......",
+        "..aaabc...eedab.ebcee..........",
+        ".aabcc.....bd.a..abcb..........",
+        "abccc.....bb..e.eebbaaa........",
+        ".........bbcd...cbbcbaee.......",
+        ".........aacd...c..ccbee.......",
+        ".........acdd...bc..ccbe.......",
+        "........bacdd..abc...ccba......",
+        "........bbcd...aacc...cba......",
+        ".........cd....aabc............",
+        ".........b......abc............",
+        "................abc............",
+        ".................a.............",
+    ], "acdec7c b98d052 c66b03f d418a3b ef2fcc4", "");
+
+    public static readonly Drawing LeafBlasts2 = new(18, 15,
+    [
+        ".......................a..............",
+        "......................ab..............",
+        "............a..c......ab......aa......",
+        "............baab..d..babe...ddab......",
+        "..........ccebdd.d...aabe..adbbe......",
+        "...........beebdabb..aabe.aabee.......",
+        "......aaaaaa.eeba.....ae..abee........",
+        "......ebbbbbbeeeb...dda..eeb........aa",
+        "........eeee.d.be..c.be............aae",
+        ".......e..bb.....ecb..edb..........abe",
+        "...aaaed......b........bc...dcb....abe",
+        "..ddbb.b.............ddbb...b......abe",
+        ".adbee......d.........b......d.....be.",
+        ".abee......db..........b..d.db.....b..",
+        "aaee.dd....................ccbbddc.e..",
+        "....d.b.................c...bb..bcbea.",
+        "....b...cdd............cb.db.....baab.",
+        ".....eb..bb.............b.dbb....aabe.",
+        "...dbe...................d...c...abe..",
+        "...ba................d....c.....abee..",
+        "...abe..d.......cb..ddb......d..bb....",
+        "..aabe.....c...dd....bb.d......ee.....",
+        "..abe.........b.b.......cb............",
+        "..abe......cc........c.b.ebccd........",
+        "..be........b....db.....dbedbd........",
+        "..a.........d......d......baaa........",
+        "..................c..ccb..ebdd........",
+        "............ddaadee...bbe.eebdd.......",
+        "..........aadbbbb......eb..eeba.......",
+        "..........abbeee.......b....eeb.......",
+        "...........eeee......aab.......a......",
+        ".....................abe..............",
+        ".....................abe..............",
+        "....................abe...............",
+        "....................ab................",
+        "....................a.................",
+    ], "a98d052 b66b03f cf2fcc4 dcdec7c e418a3b", "");
+
+    public static readonly Drawing LeafBlasts3 = new(21, 17,
+    [
+        "................a..............................",
+        "................b........a.....................",
+        "...................c......b.c..................",
+        "..........a...b...........bd.......cc..........",
+        "..........b...ccaa...b....cb.....aacb..........",
+        ".............ddbcac......ccbd...ccbbd..........",
+        "..........ccd..dbbc..a....cb...dbbdd...........",
+        ".........ccbd...ddbd.b....bdc.d................",
+        "........cbbd........d.......d..................",
+        "........bdd...c................a.........c.....",
+        "...d.................................b...bcc...",
+        "...d.a......................b.b....cb.....bcc..",
+        "..cb......................................dbc..",
+        ".ccbd.....c................................db..",
+        ".aabd.....b.......................c..........d.",
+        "a.abd.........................................d",
+        "b.cb...............................acbbcca.....",
+        "...cb..............................b....ba.....",
+        ".........................................b.....",
+        "......aa.........................cb.....bd.....",
+        "....a..bcb........................c.b...cb.....",
+        ".....................................a..cbd....",
+        "..db............................c.......ccd....",
+        "..d..............................a.......cb....",
+        "..bd........................c.............d....",
+        "..cb........................a.......c.....d....",
+        "..cbd....................c.cb..................",
+        "..cbd...........c.b............................",
+        "...cb...........b.............b....c...........",
+        "....c......ab.................cc...cb..........",
+        "....................c.........dd.cb............",
+        "................................bca............",
+        ".....................a.c........bbaa...........",
+        ".............bcab.........aa....ddbc...........",
+        ".............dbcc..........bb....ddb...........",
+        ".............ddbcc.............................",
+        "..............ddbd.............................",
+        "..................d.......cc.dd................",
+        ".........................cbbd..................",
+        "........................bbdd...................",
+        ".......................cdd.....................",
+    ], "acdec7c b66b03f c98d052 d418a3b", "");
+
+    public static readonly Drawing LeafBlasts4 = new(24, 19,
+    [
+        "...................ab...........................",
+        "............................a...................",
+        "................................c...............",
+        "........................c.......................",
+        "......................................b.........",
+        "...................b....ab...aab................",
+        "..............................a......c..........",
+        "............b....ab.............cb..............",
+        ".................a..............................",
+        "...........c....................................",
+        "....................................a...........",
+        "..........................................a.....",
+        "......a..................................b......",
+        "...............................................a",
+        "..........cb...................................b",
+        "................................................",
+        "................................................",
+        "b..ba...........................................",
+        "..........................................b..cb.",
+        "...........................................c....",
+        "...b..........................................ab",
+        "........................................c.......",
+        "......ab...............................b........",
+        "........................................c.......",
+        "................................................",
+        "...c..................................c.........",
+        "................................................",
+        ".......................................a........",
+        "................................................",
+        ".................................c..............",
+        "...a.............................a..............",
+        "...b............................................",
+        "...................................a............",
+        ".........................................c......",
+        ".............b..................................",
+        ".......................c........................",
+        "................................................",
+        ".....................................ab.........",
+        ".................b...................a..........",
+        "................................................",
+        "................................................",
+        "................................................",
+        "................................................",
+        "................................................",
+        "............................aab.................",
+    ], "a98d052 b418a3b c66b03f", "");
+
+    public static readonly Drawing LeafBlasts5 = new(25, 20,
+    [
+        "....................a............................",
+        ".................................................",
+        "..................................b..............",
+        ".................................................",
+        ".........................b.......................",
+        ".........................a.......................",
+        "...............................ba................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        "...........b.....................................",
+        ".................................................",
+        "............................................a....",
+        "...........................................b.....",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        "a................................................",
+        ".............................................b...",
+        ".............................................b...",
+        "................................................a",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        "..........................................b......",
+        "..........................................b......",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        ".................................................",
+        "..................b..............................",
+    ], "a98d052 b66b03f", "");
+
+    public static Drawing[] LeafBlasts => [LeafBlasts0, LeafBlasts1, LeafBlasts2, LeafBlasts3, LeafBlasts4, LeafBlasts5];
+
+    // Leaves that cling to whom it hit.
+    public static readonly Drawing LeafBits0 = new(4, 2,
+    [
+        "a......",
+        ".abccc.",
+        "..abbcc",
+        "...aabc",
+    ], "a66b03f b98d052 ccdec7c", "");
+
+    public static readonly Drawing LeafBits1 = new(1, 4,
+    [
+        ".a.",
+        ".a.",
+        ".b.",
+        "cba",
+        "cba",
+        ".b.",
+        ".c.",
+    ], "a418a3b b66b03f c98d052", "");
+
+    public static readonly Drawing LeafBits2 = new(2, 2,
+    [
+        "...abb",
+        ".aacc.",
+        ".acbb.",
+        "acbb..",
+    ], "a98d052 b418a3b c66b03f", "");
+
+    public static readonly Drawing LeafBits3 = new(2, 1,
+    [
+        "aaa....",
+        ".bbaa..",
+        "..cbbc.",
+        "......c",
+    ], "acdec7c b98d052 c66b03f", "");
+
+    public static readonly Drawing LeafBits4 = new(1, 2,
+    [
+        ".a.",
+        "abc",
+        "abc",
+        "abc",
+        ".b.",
+        ".c.",
+        ".c.",
+    ], "a98d052 b66b03f c418a3b", "");
+
+    public static readonly Drawing LeafBits5 = new(3, 1,
+    [
+        "...ab",
+        "..abc",
+        ".abc.",
+        "cc...",
+    ], "a98d052 b66b03f c418a3b", "");
+
+    public static Drawing[] LeafBits => [LeafBits0, LeafBits1, LeafBits2, LeafBits3, LeafBits4, LeafBits5];
+
+    // In the bag: raven-feather, a palisade, light weed, something heavy, throwing stick, slingshot, throwing knives, leaf wand, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage.
     public static readonly Drawing Held0 = new(6, 14,
     [
         "...........aa",
@@ -11803,27 +12418,25 @@ static class PropDrawings
         "........ii........",
     ], "a8c91a2 bf0f2f5 c434556 d64687a ebdc2ce ff0bc4c gc98e2c hfde48c i6c3a28 j91601d k935439 l47241b", "");
 
-    public static readonly Drawing Held7 = new(8, 18,
+    public static readonly Drawing Held7 = new(7, 16,
     [
-        "..............a.",
-        ".......ab....ab.",
-        ".......bb....acb",
-        ".......cdeee.ccc",
-        "........feeeg...",
-        "........fhheg...",
-        ".......ifaajg.a.",
-        "......ddfaajgkcc",
-        ".....iifljjjf.c.",
-        "....dddfllf.....",
-        "...ddfffl.......",
-        "..dddflf........",
-        ".ddfffl.........",
-        "dddlll..........",
-        "dfffm...........",
-        "dlll............",
-        "llm.............",
-        "ll..............",
-    ], "affffff bfffde2 cfff2a8 dc69c66 effe466 f7b5538 gd49c1c hfff4a8 ia07648 jf6c834 kffd866 l573a2a m38241f", "");
+        "..............a",
+        "...........aaaa",
+        "....abb..cccabb",
+        "....abbbccccbbb",
+        "....ccbbaccbbbb",
+        ".....cbbaabbbbb",
+        "..a..aababdbbb.",
+        ".d.c..effbbbb..",
+        ".a...efgbbbbad.",
+        "..a.efgb.hbbbbd",
+        "...def.g..hhh..",
+        "....fii........",
+        "...ef..........",
+        "..efg..........",
+        "eefg...........",
+        ".gg............",
+    ], "a98d052 b418a3b ccdec7c d66b03f ecda56c fa67a4c g7d5638 h2b6237 i573829", "");
 
     public static readonly Drawing Held8 = new(6, 18,
     [

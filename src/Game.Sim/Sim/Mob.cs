@@ -115,6 +115,9 @@ public sealed class Mob : Being
     /// <summary>Seconds it is held where it stands yet (decision 0124): it cannot walk or hop, though it may still strike what is beside it.</summary>
     public double Held { get; internal set; }
 
+    /// <summary>For how long yet leaves off a wand cling to it, in seconds (decision 0237): the next that hits it sets them all flying.</summary>
+    public double Leafy { get; internal set; }
+
     /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>
     public double Lived { get; internal set; }
 
@@ -203,6 +206,7 @@ public sealed class Mob : Being
         (PushX, PushY) = (0, 0);
         Rest = Math.Max(-60, Rest - dt);
         Held = Math.Max(0, Held - dt);
+        Leafy = Math.Max(0, Leafy - dt);
         SinceTurn = Math.Min(1, SinceTurn + dt);
         StepHits(dt);
     }

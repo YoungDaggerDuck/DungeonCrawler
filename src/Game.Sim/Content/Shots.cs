@@ -32,7 +32,7 @@ public static class Shots
         new() { Name = "throwing-stick", Sound = "stick.thrown", Lands = "stick.knocks", Speed = 13, Life = 1.15, Radius = 4.5, Harm = 13, Push = 120, Pierces = true, Returns = true },
         new() { Name = "pebble", Sound = "sling.looses", Lands = "pebble.knocks", Speed = 17, Life = 0.75, Radius = 2.5, Harm = 11, Push = 110, Bounces = 1 },
         new() { Name = "throwing-knife", Sound = "knife.thrown", Lands = "knife.sticks", Speed = 18, Life = 0.5, Radius = 2.5, Harm = 9, Push = 45, Many = 3, Fan = 0.16, Litters = "throwing-knife" },
-        new() { Name = "spark", Magic = true, Sound = "spark.flies", Lands = "spark.dies", Speed = 14, Life = 0.55, Radius = 3, Harm = 6, Push = 40, Many = 3, Fan = 0.3, Chains = 2 },
+        new() { Name = "leaf", Magic = true, Sound = "leaf.flies", Lands = "leaf.breaks", Speed = 12.5, Life = 0.66, Radius = 3.5, Harm = 13, Push = 70, Clings = 4, Sheds = 1.7, ShedsHarm = 12 },
         new() { Name = "bomb", Sound = "bomb.thrown", Bursts = "bomb.lands", Speed = 9, Leaps = 1, Leap = 6, Aimed = true, High = 20, Radius = 4, Fuse = 1.3, Blasts = 2.4, Harm = 60, Push = 260 },
         new() { Name = "fire-jar", Sound = "bomb.thrown", Bursts = "jar.shatters", Speed = 10, Leaps = 1, Leap = 7, Aimed = true, High = 22, Radius = 3, Burst = 1.2, Harm = 12, Push = 60, Burns = 1.7, BurnsFor = 6 },
         new() { Name = "glow-berry", Sound = "bomb.thrown", Bursts = "berry.sticks", Speed = 11, Leaps = 1, Leap = 9, Aimed = true, High = 18, Radius = 2, Sets = "glow-berry" },

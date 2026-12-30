@@ -68,11 +68,11 @@ public sealed partial class Scene
 
         (Facing facing, bool mirrored) = look.ToUs ? (Facing.Front, false) : FacingOf(mob.Heading);
         Picture body = look.Lies ? art.SlimeLying(tick, look.Looks) : art.Slime(kind, facing, mirrored, look.Pose, look.Mood, tick);
-        bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
-        PixelCanvas colour = flash ? art.Flash(body.Colour) : look.Glares ? art.Tinted(body.Colour, Hot, 0.65) : body.Colour;
+        double struck = StruckLeft(mob);
+        (PixelCanvas colour, PixelCanvas? glows) = struck > 0 ? Struck(body.Colour, body.Glow, struck) : look.Glares && art.Tinted(body.Colour, Hot, 0.65) is var hot ? (hot, hot) : (body.Colour, body.Glow);
         Movers.Add(new Mover
         {
-            Picture = colour, Glow = flash || look.Glares ? colour : body.Glow, OriginX = body.OriginX, OriginY = body.OriginY,
+            Picture = colour, Glow = glows, OriginX = body.OriginX, OriginY = body.OriginY,
             X = x + look.Shakes, Y = look.Lies ? y - 3 : y, H = look.Lift, Order = 3, Id = mob.Id,
             // One that lies is flat on the ground, and is walked over.
             Depth = look.Lies ? y - 3 - body.OriginY : 0,

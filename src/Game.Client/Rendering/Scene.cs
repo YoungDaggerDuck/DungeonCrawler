@@ -129,7 +129,7 @@ public sealed partial class Scene(ArtLibrary art)
                 Heading.East => art.Creature(mob.Kind.Id, Facing.Side, frame: frame),
                 _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true, frame: frame),
             };
-            bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
+            (PixelCanvas seen, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, StruckLeft(mob));
             double feetY = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH;
             double lift = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing, mob.Kind.FleeFor - mob.WanderLeft, mob.WanderLeft);
             int shadow = picture.ShadowWidth;
@@ -145,7 +145,7 @@ public sealed partial class Scene(ArtLibrary art)
             int wades = lift == 0 ? Math.Min(Wades(Num.Lerp(mob.PreviousX, mob.Body.X, between), feetY), picture.Colour.Height / 4) : 0;
             Movers.Add(new Mover
             {
-                Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
+                Picture = seen, Glow = glows,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
                 X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY + wades / 2,
                 // It rears up as it winds up for a blow: the warning.
@@ -156,7 +156,7 @@ public sealed partial class Scene(ArtLibrary art)
             if (!mob.Kind.Flies)
             {
                 Facing facing = mob.Heading switch { Heading.South => Facing.Front, Heading.North => Facing.Back, _ => Facing.Side };
-                SettleOn(mob.Id, session.World, art.Creature(mob.Kind.Id, facing, mirrored: mob.Heading == Heading.West, frame: 0), picture, session.Clock, shows: !flash);
+                SettleOn(mob.Id, session.World, art.Creature(mob.Kind.Id, facing, mirrored: mob.Heading == Heading.West, frame: 0), picture, session.Clock, shows: StruckLeft(mob) <= 0);
             }
         }
 

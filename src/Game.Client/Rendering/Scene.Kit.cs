@@ -15,7 +15,7 @@ public sealed partial class Scene
     // The ring where a bomb is about to go off.
     static readonly Rgba BombWarns = new(196, 206, 238);
 
-    static readonly Rgba BlastWhite = new(255, 246, 214), BlastFire = new(255, 176, 74), FuseLight = new(255, 190, 96), BerryLight = new(118, 232, 214), SparkLight = new(255, 232, 130), StoneTone = new(190, 192, 206), RageTone = new(255, 92, 72), MapGold = new(255, 220, 120);
+    static readonly Rgba BlastWhite = new(255, 246, 214), BlastFire = new(255, 176, 74), FuseLight = new(255, 190, 96), BerryLight = new(118, 232, 214), StoneTone = new(190, 192, 206), RageTone = new(255, 92, 72), MapGold = new(255, 220, 120);
     static readonly Rgba[] StrawBits = [Rgba.Hex("#f6e08a"), Rgba.Hex("#d8b050"), Rgba.Hex("#a87a30")], ClayBits = [Rgba.Hex("#c07a50"), Rgba.Hex("#8c4e36"), Rgba.Hex("#e0a878")], BlastChips = [Rgba.Hex("#8a8698"), Rgba.Hex("#5c586c"), Rgba.Hex("#b4b0c0"), Rgba.Hex("#6c5a4c")],
         FlameBits = [new(255, 238, 170), new(255, 190, 90), new(240, 116, 48)], BerryBits = [Rgba.Hex("#a8f8e6"), Rgba.Hex("#5ce0cc")], WrenDown = [Rgba.Hex("#d6a878"), Rgba.Hex("#f0d4b0"), Rgba.Hex("#8a5a38")];
 
@@ -73,10 +73,7 @@ public sealed partial class Scene
                     dust.Burst(x, y, 8, 40, 40, 0.5, BerryBits, 1, 2, shines: true);
                     foreach (OpenWater water in Waters) if (water.Wet(x, y)) water.Surface?.Press(x, y, 3, 4);
                     break;
-                case KitMoment.SparkJumps:
-                    dust.Burst(x, y - 4, 5, 70, 40, 0.25, [SparkLight, White], 1, 2, shines: true);
-                    bursts.Add((x, y - 5, now, 2.4, 0.22, SparkLight));
-                    break;
+                case KitMoment.LeavesCling or KitMoment.LeavesFly or KitMoment.LeafBreaks or KitMoment.LeafFalls: LeafEnds(x, y, now, moment); break;
                 case KitMoment.Drunk:
                     Rgba tone = DraughtTone((Draught)more);
                     bursts.Add((x, y - 8, now, 3.6, 0.7, tone));
@@ -110,13 +107,7 @@ public sealed partial class Scene
             case "throwing-stick": (look, wide) = (art.ThrownSticks[(int)(clock * 22) & 7], 10); break;
             case "pebble": look = art.Pebbles[(int)(clock * 16) & 1]; break;
             case "throwing-knife": look = art.ThrownKnives[way]; break;
-            case "spark":
-                look = art.Sparks[(int)(clock * 26 + shot.Id) & 3];
-                wide = 0;
-                for (int k = 1; k < 5; k++)
-                    Temple.Lights.Add(new TempleView.Point(Math.Round(x - shot.DirX * 3.2 * k + 1.6 * Math.Sin(clock * 60 + k * 2.4 + shot.Id)), Math.Round(y - 9 - shot.DirY * 3.2 * k + 1.6 * Math.Cos(clock * 60 + k * 3.1)), k == 1 ? White : SparkLight, 0.95 - 0.2 * k));
-                Lights.Add(new MovingLight { X = x, Y = y, Reach = 1.8, Colour = SparkLight, Strength = 0.6 });
-                break;
+            case "leaf": AddLeaf(session, shot, x, y, clock); return true;
             case "bomb":
                 (look, h, wide) = (art.Bombs[(int)(clock * 14) % 3], shot.HighAt((between - 1) * GameSession.Tick) + 2, 8);
                 Lights.Add(new MovingLight { X = x, Y = y, Reach = 1.6, Colour = FuseLight, Strength = 0.6 });
@@ -138,11 +129,11 @@ public sealed partial class Scene
     }
 
     // What of these is held out in a hand while it is used; it says whether this was one.
-    bool AddHeldUseful(GameSession session, ushort item, FigurePose pose, double y, double h)
+    bool AddHeldUseful(GameSession session, ushort item, FigurePose pose, int way, double y, double h)
     {
         Player player = session.Player;
         Picture look;
-        if (item == Items.SparkStick) look = art.SparkSticks[WayTo(player, session.Input) & 15];
+        if (item == Items.LeafWand) look = art.LeafWands[way & 15];
         else if (item == Items.Slingshot) look = art.Slings[0];
         else if (item == Items.WrenStaff || item == Items.TornMap)
         {
@@ -164,6 +155,7 @@ public sealed partial class Scene
         AddBridges(session, clock, between);
         AddBombs(session, clock);
         AddBlasts(clock);
+        AddLeaves(session, between, clock);
         AddStraw(session, clock);
         AddWren(session, clock, between);
         AddDraughts(session, clock);

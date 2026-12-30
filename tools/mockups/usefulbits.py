@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
+import leafwand  # noqa: E402
 import trinkets as T  # noqa: E402
 import usefuls as U  # noqa: E402
 from beds import LINEN, STRAW, Thing, ball, pad, rod  # noqa: E402
@@ -50,27 +51,11 @@ def sticks():
 def knives(): return [turned([((-0.6, 0), (4.6, 0), 0.95, IRON, 2.4), ((4.6, 0), (5.6, 0), 0.5, IRON, 3.4), ((-4.4, 0), (-1.6, 0), 0.9, HIDE, 0.8), ((-1.2, -1.2), (-1.2, 1.2), 0.7, U.GOLD, 1.0)], k * np.pi / 8) for k in range(16)]
 
 
-def held(parts, a):
-    """What is pointed out of a hand: its place is where the hand has it."""
-    v = Thing(); c, s_ = np.cos(a), np.sin(a); at = lambda p: (c * p[0] - s_ * p[1], s_ * p[0] + c * p[1], 3.0)
-    for p, q, r, tones, t in parts: v.add(lambda x, y, z, p=at(p), q=at(q), r=r: rod(x, y, z, p, q, r), tones, flat(t))
-    s = close(v.picture(w=30, back=16, front=16, high=9)); s.oy -= 3; return s
-
-
-def spark_sticks():
-    out = []
-    for k in range(16):
-        s = held([((-2.0, 0), (6.6, 0), 0.9, TIMBER, 0.4), ((6.8, 0), (7.4, 0), 1.7, U.YELLOW, 1.6)], k * np.pi / 8); rgb = np.asarray(s.rgb, float); s.lit = s.on & (rgb[..., 0] > 200) & (rgb[..., 2] < 200); out.append(s)
-    return out
-
-
 SLING = dict(a="#c89a66", b="#96683e", c="#63402a", d="#3e2620", r="#d0463c", R="#8c2430", s="#c4c4d4")
 SLINGS = [["a.....a", "ab...ab", ".b...b.", ".rb.bR.", "..rsR..", "..bbc..", "...b...", "...bc..", "...cd.."]]
 
 ROCK = dict(l="#d8d8e2", m="#a4a4b6", d="#74748a", k="#4c4a60")
 PEBBLES = [[".lm.", "llmd", "lmdk", ".dk."], [".ll.", "lmmd", "mmdk", ".kd."]]
-ZAP = dict(w="#ffffff", y="#fff09a", o="#ffc848", b="#ffe25c")
-SPARKS = [["..w..", "..y..", "wywyw", "..y..", "..w.."], ["y...y", ".wyw.", ".yyy.", ".wyw.", "y...y"], [".w...", "..yw.", ".wyy.", ".y...", "..w.."], ["...w.", ".wy..", ".yyw.", "...y.", "..w.."]]
 
 
 def bomb(k):
@@ -189,17 +174,17 @@ def in_the_bag(f):
     return g
 
 
-HELD = [(n, in_the_bag(f)) for n, f in (("throwing stick", U.throwing_stick), ("slingshot", U.slingshot), ("throwing knives", U.throwing_knives), ("spark stick", U.spark_stick), ("wren staff", U.wren_staff), ("bomb", U.bomb), ("fire jar", U.fire_jar), ("straw man", U.straw_man), ("glow berries", U.glow_berries),
+HELD = [(n, in_the_bag(f)) for n, f in (("throwing stick", U.throwing_stick), ("slingshot", U.slingshot), ("throwing knives", U.throwing_knives), ("leaf wand", leafwand.bag), ("wren staff", U.wren_staff), ("bomb", U.bomb), ("fire jar", U.fire_jar), ("straw man", U.straw_man), ("glow berries", U.glow_berries),
                                         ("roll-out bridge", U.roll_out_bridge), ("torn map", U.torn_map), ("stoneskin", U.stoneskin), ("miner's brew", U.miners_brew), ("ore sight", U.ore_sight), ("water-walking", U.water_walking), ("horn of rage", U.berserk))]
-WRITTEN = [("ThrownSticks", sticks, "A throwing stick in the air, an eighth of a turn from one to the next."), ("ThrownKnives", knives, "A knife in sixteen ways, from east round by south."), ("SparkSticks", spark_sticks, "A spark stick in the hand, in the same."), ("Slings", lambda: [by_rows(r, SLING) for r in SLINGS], "A slingshot in the hand."), ("Pebbles", lambda: [middle(by_rows(r, ROCK)) for r in PEBBLES], "A stone out of a slingshot."),
-           ("Sparks", lambda: [middle(by_rows(r, ZAP, "wyob")) for r in SPARKS], "A spark."), ("Bombs", lambda: [bomb(k) for k in range(3)], "A bomb, its fuse burning."), ("FireJars", lambda: [jar(k) for k in range(2)], "A jar of fire on its way."),
+WRITTEN = [("ThrownSticks", sticks, "A throwing stick in the air, an eighth of a turn from one to the next."), ("ThrownKnives", knives, "A knife in sixteen ways, from east round by south."), ("Slings", lambda: [by_rows(r, SLING) for r in SLINGS], "A slingshot in the hand."), ("Pebbles", lambda: [middle(by_rows(r, ROCK)) for r in PEBBLES], "A stone out of a slingshot."),
+           ("Bombs", lambda: [bomb(k) for k in range(3)], "A bomb, its fuse burning."), ("FireJars", lambda: [jar(k) for k in range(2)], "A jar of fire on its way."),
            ("GlowBerries", lambda: [by_rows(r, BERRY, "wlm") for r in BERRIES], "A berry that sticks where it was thrown."), ("ThrownBerries", lambda: [middle(by_rows(r, BERRY, "wlmd")) for r in THROWN], "And in the air."), ("StrawMen", lambda: [straw_man(k) for k in (0, -1, 1)], "The straw man: upright, knocked to the west, to the east."),
            ("BridgeTiles", tiles, "A rolled-out bridge: across, its west end, three of its middle, its east end, one that is both; and down, north, three, south, both."), ("BridgeRollsAcross", lambda: [roll("across", k) for k in range(2)], "The roll on its way across."), ("BridgeRollsDown", lambda: [roll("down", k) for k in range(2)], "And down.")]
 
 if __name__ == "__main__":
     from PIL import Image
     rows = [[], [], [], [], [], [], []]
-    for n, f, _ in WRITTEN: rows[{"ThrownSticks": 0, "ThrownKnives": 4, "SparkSticks": 6, "BridgeTiles": 3, "BridgeRollsAcross": 3, "BridgeRollsDown": 3}.get(n, 2)] += f()
+    for n, f, _ in WRITTEN: rows[{"ThrownSticks": 0, "ThrownKnives": 4, "BridgeTiles": 3, "BridgeRollsAcross": 3, "BridgeRollsDown": 3}.get(n, 2)] += f()
     W, H, k = 320, 190, 4; o = np.zeros((H, W, 3)); o[:] = (46, 66, 78)
     for r, things in enumerate(rows):
         x, base = 3, (18, 34, 88, 122, 52, 154, 182)[r]

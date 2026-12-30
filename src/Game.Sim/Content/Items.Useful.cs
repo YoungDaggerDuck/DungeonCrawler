@@ -12,7 +12,7 @@ public static partial class Items
     public static ushort ThrowingStick => FirstUseful;
     public static ushort Slingshot => (ushort)(FirstUseful + 1);
     public static ushort ThrowingKnife => (ushort)(FirstUseful + 2);
-    public static ushort SparkStick => (ushort)(FirstUseful + 3);
+    public static ushort LeafWand => (ushort)(FirstUseful + 3);
     public static ushort WrenStaff => (ushort)(FirstUseful + 4);
     public static ushort Bomb => (ushort)(FirstUseful + 5);
     public static ushort FireJar => (ushort)(FirstUseful + 6);
@@ -31,7 +31,7 @@ public static partial class Items
         new() { Id = ThrowingStick, Name = "throwing-stick", Title = "Throwing stick", Stack = 1, Swing = 0.35, Shoots = "throwing-stick", Worth = 180, Says = "Flies out and comes back, and hits on both ways" },
         new() { Id = Slingshot, Name = "slingshot", Title = "Slingshot", Stack = 1, Swing = 0.4, Shoots = "pebble", Loads = "stone", Worth = 140, Says = "Shoots the stone in your bag. Each bounces once" },
         new() { Id = ThrowingKnife, Name = "throwing-knife", Title = "Throwing knife", Plural = "Throwing knives", Stack = 30, Swing = 0.4, Shoots = "throwing-knife", Throws = true, Worth = 12, Says = "Three at a time. Pick them up and throw them again" },
-        new() { Id = SparkStick, Name = "spark-stick", Title = "Spark stick", Stack = 1, Swing = 0.5, Shoots = "spark", Glow = 4, Worth = 260, Says = "Three sparks. Each jumps on to two more foes" },
+        new() { Id = LeafWand, Name = "leaf-wand", Title = "Leaf wand", Stack = 1, Swing = 0.5, Shoots = "leaf", Glow = 4, Worth = 260, Says = "One leaf at a time. Leaves cling: hit twice and they burst" },
         new() { Id = WrenStaff, Name = "wren-staff", Title = "Wren staff", Plural = "Wren staffs", Stack = 1, Swing = 0.6, Trick = Trick.Wren, Glow = 6, Worth = 340, Says = "Calls a wren that fights beside you for 2 minutes" },
         new() { Id = Bomb, Name = "bomb", Title = "Bomb", Stack = 20, Swing = 0.5, Shoots = "bomb", Throws = true, Worth = 20, Says = "Breaks rock and everything else, two tiles round. You too" },
         new() { Id = FireJar, Name = "fire-jar", Title = "Fire jar", Stack = 20, Swing = 0.5, Shoots = "fire-jar", Throws = true, Worth = 16, Says = "Bursts where it lands, and the floor burns for 6 seconds" },

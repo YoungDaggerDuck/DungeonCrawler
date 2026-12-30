@@ -38,6 +38,7 @@ public sealed partial class Scene
         if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
         // What is blown or unrolled is held up before them for as long as that takes (decision 0168).
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
+        if (IsWand(held)) return CastAt(since, player.UseLasts, goesOn)?.Pose;
         if (held.Shoots.Length > 0) return since >= Loosing ? null : FigurePose.Out;
         // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
         return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn, room);
@@ -177,7 +178,7 @@ public sealed partial class Scene
         y += wades / 2;
         Movers.Add(new Mover
         {
-            Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
+            Picture = Struck(figure, null, player.FlashFor).Colour, Glow = Struck(figure, null, player.FlashFor).Glow,
             OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
             X = PlayerX, Y = y, H = h, Sunk = wades,
             Depth = holder != null || within != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || within != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
@@ -196,7 +197,12 @@ public sealed partial class Scene
         bool aimed = Items.Of(item).Shoots.Length > 0;
         // A harpoon that has been thrown is on its line (Scene.Finds.Shots.cs), not in the hand.
         if (item == Items.Harpoon && session.Flight.IsOut(player)) return;
-        if (AddHeldUseful(session, item, pose, y, h + up - sunk)) return;
+        // A wand is behind the way it points while it is flicked, and kicks (Scene.Casting.cs).
+        bool casts = IsWand(Items.Of(item));
+        int points = aimed ? WayTo(player, session.Input) : 0;
+        if (casts && CastAt(since, player.UseLasts, session.Input.UseHeld) is { } cast) points -= cast.Behind * SwingsRound(player.Heading);
+        if (item == Items.LeafWand) wand = (pose, points, since, player.UseLasts, session.Input.UseHeld);
+        if (AddHeldUseful(session, item, pose, points, y, h + up - sunk)) return;
         if (Items.Of(item).Calls.Length > 0)
         {
             (int atX, int atY, bool behind) = art.Figures.Hand(player.Heading, pose);
@@ -207,7 +213,7 @@ public sealed partial class Scene
         }
         BlowKind? blow = Blows.Named(Items.Of(item).Blow);
         bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4;
-        int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? WayTo(player, session.Input) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
         if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
@@ -241,7 +247,7 @@ public sealed partial class Scene
         void AddFingers(Picture fist)
         {
             PixelCanvas fingers = holder != null ? art.Tinted(fist.Colour, slime, 0.32) : fist.Colour;
-            var part = new Mover { Picture = flash ? art.Flash(fingers) : fingers, Glow = flash ? art.Flash(fingers) : null, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 };
+            var part = new Mover { Picture = Struck(fingers, null, player.FlashFor).Colour, Glow = Struck(fingers, null, player.FlashFor).Glow, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 };
             if (holder == null) part.InRock = InRock(player.Heading, part, west, east, leans);
             Movers.Add(part);
         }

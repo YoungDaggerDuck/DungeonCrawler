@@ -72,6 +72,21 @@ public static class KitFilmTests
             }
             h.Button(false).Up(walking);
         }
+        // And with what one strikes with: up to whoever is nearest, and at them.
+        void Strikes(double seconds)
+        {
+            for (double t = 0; t < seconds && s.Mobs.All.Any(m => m.Alive); t += 1 / 60.0)
+            {
+                Mob near = s.Mobs.All.Where(m => m.Alive).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y))!;
+                double dx = near.Body.X - s.Player.Body.X, dy = near.Body.Y - s.Player.Body.Y, off = Math.Sqrt(dx * dx + dy * dy) / TS;
+                h.PointAt(near.Body.X / TS, near.Body.Y / TS).Up(walking).Button(off < 2.1 && t % 0.35 < 0.3);
+                if (off > 1.3 && Math.Abs(dx) > 8) h.Down(dx > 0 ? Keys.D : Keys.A);
+                if (off > 1.3 && Math.Abs(dy) > 8) h.Down(dy > 0 ? Keys.S : Keys.W);
+                h.Frame();
+                s.Player.Health = Math.Max(s.Player.Health, 60);
+            }
+            h.Button(false).Up(walking);
+        }
         string[] hall =
         [
             "##############################",
@@ -136,13 +151,24 @@ public static class KitFilmTests
         if (Rolls("4"))
         {
             Room(hall);
-            Has(Items.SparkStick);
+            Has(Items.LeafWand);
             Stand(-6, 0.5);
-            for (int k = 0; k < 5; k++) Comes(slime, 0 + 1.9 * k, -2.5 + k % 3 * 2.2);
-            h.Hold(Items.SparkStick).PointAt(X + 3, Y).For(0.6);
-            film.Scene("4-spark-stick");
+            ushort[] foes = [Creatures.Cinderback, Creatures.PetalSlime, Creatures.RavenThief, Creatures.Stoneback, Creatures.PetalSlime];
+            for (int k = 0; k < 5; k++) Comes(foes[k], 0 + 1.9 * k, -2.5 + k % 3 * 2.2);
+            h.Hold(Items.LeafWand).PointAt(X + 3, Y).For(0.6);
+            film.Scene("4-leaf-wand");
             Shoots(7);
             h.For(0.6);
+            film.Cut();
+            // And everybody shows that they are struck, whatever strikes them.
+            foreach (Mob mob in s.Mobs.All.ToArray()) s.Mobs.LetGo(mob);
+            s.Player.Bag.Put(4, new ItemStack(Items.Named("iron-sword")!.Id, 1));
+            Stand(-5, 0.5);
+            for (int k = 0; k < 4; k++) Comes(((ushort[])[slime, Creatures.RavenThief, Creatures.Mossback, Creatures.PetalSlime])[k], -1 + 1.9 * k, -1.5 + k % 2 * 2.6);
+            h.Hold(Items.Named("iron-sword")!.Id).PointAt(X, Y).For(0.5);
+            film.Scene("4b-sword");
+            Strikes(6);
+            h.For(0.5);
             film.Cut();
         }
         if (Rolls("5"))

@@ -3,6 +3,7 @@
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 using Tests.Support;
@@ -282,17 +283,35 @@ public static class KitTests
         Check.That(t.Player.Drank(Draught.Stoneskin) && t.Player.Drank(Draught.Miner), "Two of different kinds work side by side.");
     }
 
+    // The owner, 30 December 2026: "Make first wand thing shoot one shot instead ... still a weak weapon so not over the top, but at least a little more interesting", and "maybe the first wand here shoots leaves".
     [Test]
-    public static void ASparkGoesOnFromOneToTheNext()
+    public static void LeavesClingToWhatTheyHitAndTheNextSetsThemFlying()
     {
         Play p = Field();
-        Mob[] three = [p.Spawn(Creatures.Mossback, 16.5, 10.5), p.Spawn(Creatures.Mossback, 19.5, 8.5), p.Spawn(Creatures.Mossback, 22.5, 11.0)];
+        Mob mark = p.Spawn(Creatures.Mossback, 16.5, 10.5), beside = p.Spawn(Creatures.Mossback, 17.6, 11.2), far = p.Spawn(Creatures.Mossback, 23.5, 10.5);
+        Mob[] all = [mark, beside, far];
+        void Shoots()
+        {
+            (mark.Body.X, mark.Body.Y, beside.Body.X, beside.Body.Y) = (16.5 * TS, 10.5 * TS, 17.6 * TS, 11.2 * TS);
+            Uses(p, Items.LeafWand, 16.5, 10.5);
+            Kept(p, 0.5, null, all);
+        }
         double glow = p.Player.Glow;
-        Uses(p, Items.SparkStick, 16.5, 10.5);
+        Shoots();
         Check.That(p.Player.Glow < glow - 3, "It takes a little Glow.");
-        Kept(p, 1.5, null, three);
-        for (int k = 0; k < 3; k++) Check.That(three[k].Health < three[k].MaxHealth, $"One cast finds the {(k == 0 ? "first" : k == 1 ? "second" : "third")} of them ({three[k].Health:0} of {three[k].MaxHealth:0}).");
-        Check.That(p.Session.Flight.All.Count == 0, "Then the sparks are out.");
+        Check.That(mark.Health < mark.MaxHealth && mark.Leafy > 2, $"One leaf, and some of it clings to what it hits ({mark.Leafy:0.0} s).");
+        Check.That(beside.Health >= beside.MaxHealth && far.Health >= far.MaxHealth, "Nobody else is hurt.");
+        double had = mark.Health;
+        Shoots();
+        Check.That(mark.Health < had && mark.Leafy <= 0, "The next sets them flying, and they are gone.");
+        Check.That(beside.Health < beside.MaxHealth, "What stands beside it is hurt too.");
+        Check.That(far.Health >= far.MaxHealth, "What stands far off is not.");
+        Shoots();
+        Check.That(mark.Leafy > 0, "And leaves cling to it again.");
+        SavedWorld saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
+        Check.Equal(mark.Leafy, saved.Mobs.Single(m => m.Id == mark.Id).Leafy, "It is saved.");
+        p.Step(5);
+        Check.That(mark.Leafy <= 0, "Left alone they fall off.");
     }
 
     [Test]

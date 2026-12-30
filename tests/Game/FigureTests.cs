@@ -99,7 +99,7 @@ public static class FigureTests
     [Test]
     public static void WhatIsThrownLeavesTheHandAndTheRestIsSeenInIt()
     {
-        foreach (ushort item in (ushort[])[Items.Slingshot, Items.SparkStick, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry])
+        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry])
         {
             (Hands h, Play play) = Standing(item);
             string name = Items.Of(item).Name;

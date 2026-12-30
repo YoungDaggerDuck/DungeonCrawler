@@ -20,6 +20,11 @@ public sealed class Dust
 
         /// <summary>True for one that shines of itself, whatever light there is.</summary>
         public bool Shines;
+
+        /// <summary>For a leaf (decision 0237): how large it is, 1 or 2, the tone of its half in shade, where in its swing it began, and how much light it has of its own at first. It is slowed by the air at once and then comes down from side to side. 0 for a plain square.</summary>
+        public int Leaf;
+        public Rgba Dark;
+        public double Phase, Own;
     }
 
     /// <summary>The most at once: a new one takes the place of the oldest.</summary>
@@ -56,6 +61,21 @@ public sealed class Dust
                 X = x + dx * from, Y = y + dy * from * 0.8, H = Between(0, 5), VX = dx * speed, VY = dy * speed * 0.7, VH = up * Between(0.4, 1), Lasts = lasts * Between(0.6, 1.1),
                 Colour = tones[chance.Below(tones.Length)], Size = chance.Below(3) == 0 ? big : 1, Weight = 260, Shines = shines,
             });
+        }
+    }
+
+    /// <summary>One leaf let go somewhere, with a speed of its own.</summary>
+    public void Leaf(double x, double y, double h, double vx, double vy, double vh, double lasts, Rgba light, Rgba dark, int size, double own) =>
+        Add(new Speck { X = x, Y = y, H = h, VX = vx, VY = vy, VH = vh, Lasts = lasts, Colour = light, Dark = dark, Size = 1, Leaf = size, Phase = Between(0, 6.28), Own = own });
+
+    /// <summary>Leaves thrown every way out of a place: how many, how fast, how high, for how long, in tones from pale to deep.</summary>
+    public void Leaves(double x, double y, double h, int many, double fast, double up, double lasts, Rgba[] greens)
+    {
+        for (int i = 0; i < many; i++)
+        {
+            double dx = Between(-1, 1), dy = Between(-1, 1), far = Math.Max(0.15, Math.Sqrt(dx * dx + dy * dy)), speed = fast * Between(0.45, 1);
+            int tone = 1 + chance.Below(3);
+            Leaf(x + 3 * dx / far, y + 2 * dy / far, h + Between(-3, 4), dx / far * speed, dy / far * speed * 0.75, up * Between(-0.2, 1), lasts * Between(0.55, 1.1), greens[tone], greens[Math.Min(tone + 2, greens.Length - 1)], chance.Below(5) < 2 ? 2 : 1, 0.6);
         }
     }
 
@@ -118,6 +138,12 @@ public sealed class Dust
             ref Speck speck = ref all[i];
             if (speck.Age >= speck.Lasts) continue;
             speck.Age += dt;
+            if (speck.Leaf > 0)
+            {
+                Flutter(ref speck, dt);
+                if (speck.Age < speck.Lasts) Count++;
+                continue;
+            }
             speck.X += speck.VX * dt;
             speck.Y += speck.VY * dt;
             speck.H += speck.VH * dt;
@@ -130,5 +156,17 @@ public sealed class Dust
             }
             if (speck.Age < speck.Lasts) Count++;
         }
+    }
+
+    // A leaf: the air takes its speed from it, and then it sinks, from one side to the other, until it lies.
+    static void Flutter(ref Speck leaf, double dt)
+    {
+        if (leaf.H <= 0) return;
+        double keeps = Math.Max(0, 1 - 5.2 * dt);
+        leaf.X += (leaf.VX + 17 * Math.Cos(leaf.Age * 6.2 + leaf.Phase) * Math.Min(1, leaf.Age * 3)) * dt;
+        leaf.Y += leaf.VY * dt;
+        leaf.H = Math.Max(0, leaf.H + leaf.VH * dt);
+        (leaf.VX, leaf.VY) = (leaf.VX * keeps, leaf.VY * keeps);
+        leaf.VH += (-19 - leaf.VH) * Math.Min(1, 4.4 * dt);
     }
 }

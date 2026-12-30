@@ -17,9 +17,10 @@ public static partial class SoundLibrary
         new("sling.looses", 3, SlingLooses, Stray: 0.7, Most: 2, What: "a slingshot let go: the band slaps, the stone hums off"),
         new("pebble.knocks", 4, PebbleKnocks, Stray: 1.4, Most: 3, What: "a small stone off a rock"),
         new("knife.thrown", 3, KnifeThrown, Stray: 0.6, Most: 2, What: "three knives at once: thin, and a little steel in it"),
-        new("spark.flies", 4, SparkFlies, Stray: 0.7, Most: 2, What: "sparks off a stick: a crackle with a bright edge"),
-        new("spark.dies", 3, SparkDies, Stray: 1.0, Most: 3, What: "a spark goes out against rock"),
-        new(Cues.SparkJumps, 4, SparkJumps, Stray: 1.0, Most: 4, What: "a spark goes on from one to the next"),
+        new("leaf.flies", 4, LeafFlies, Stray: 0.8, Most: 2, What: "a leaf leaves a wand: a flick of wood, and it whirls away with a rustle"),
+        new("leaf.breaks", 3, LeafBreaks, Stray: 1.0, Most: 3, What: "a leaf goes to pieces on rock"),
+        new(Cues.LeavesCling, 4, LeavesCling, Stray: 1.0, Most: 3, What: "a leaf goes to pieces on somebody: a slap, a crunch of leaves, and bits of them coming down"),
+        new(Cues.LeavesFly, 3, LeavesFly, Stray: 0.6, Most: 2, What: "all the leaves on somebody fly off at once: a gust, and a whole bough of rustling"),
         new("bomb.thrown", 3, BombThrown, Stray: 0.6, Most: 2, What: "something lobbed: a heave of air"),
         new("bomb.lands", 2, BombLands, Stray: 0.4, Most: 2, What: "it comes down, rolls, and its fuse burns"),
         new(Cues.BombBursts, 3, BombBursts, Stray: 0.3, Most: 3, What: "it goes off: the blow first, then the roar, then stones"),
@@ -106,28 +107,46 @@ public static partial class SoundLibrary
         return t.Peak(-18);
     }
 
-    static Tape SparkFlies(Mulberry32 h)
+    static Tape LeafFlies(Mulberry32 h)
     {
-        var t = new Tape(0.5);
-        Grains(t, 0, 0.26, 26, 2400, 8200, 0.55, h);
-        for (int k = 0; k < 4; k++) Ting(t, 0.03 * k, h.Between(1700.0, 2900.0), 0.06, 0.20);
-        Swish(t, 0, 0.2, 3600, 1500, 0.22, h);
-        return t.Peak(-18);
+        var t = new Tape(0.46);
+        Knock(t, 0, 420 * h.Between(0.94, 1.06), 0.014, 0.42, Wooden);
+        Swish(t, 0.004, 0.24, 1500, 4200, 0.34, h);
+        // It whirls: the rustle of it comes and goes six times or so, each fainter.
+        for (int k = 0; k < 6; k++)
+        {
+            Burst(t, 0.03 + 0.05 * k, 0.022, 2400, 8200, 0.42 / (1 + 0.5 * k), h);
+            Grains(t, 0.03 + 0.05 * k, 0.04, 5, 3000, 8400, 0.20 / (1 + 0.4 * k), h);
+        }
+        return t.Peak(-19);
     }
 
-    static Tape SparkDies(Mulberry32 h)
+    static Tape LeafBreaks(Mulberry32 h)
     {
-        var t = new Tape(0.24);
-        Grains(t, 0, 0.13, 10, 2600, 7600, 0.5, h);
-        return t.Peak(-24);
+        var t = new Tape(0.42);
+        Burst(t, 0, 0.03, 1100, 6200, 0.7, h);
+        Grains(t, 0.01, 0.28, 24, 2200, 8000, 0.30, h);
+        return t.Peak(-21);
     }
 
-    static Tape SparkJumps(Mulberry32 h)
+    static Tape LeavesCling(Mulberry32 h)
     {
-        var t = new Tape(0.3);
-        Grains(t, 0, 0.09, 14, 3000, 9000, 0.6, h);
-        Ting(t, 0, h.Between(2300.0, 3400.0), 0.05, 0.30);
-        return t.Peak(-20);
+        var t = new Tape(0.6);
+        Knock(t, 0, 210 * h.Between(0.94, 1.06), 0.035, 0.6);
+        Burst(t, 0, 0.045, 900, 6400, 0.95, h);
+        Burst(t, 0.05, 0.05, 1600, 7600, 0.42, h);
+        Grains(t, 0.02, 0.44, 40, 2200, 8400, 0.34, h);
+        return t.Peak(-17);
+    }
+
+    static Tape LeavesFly(Mulberry32 h)
+    {
+        var t = new Tape(1.15);
+        Knock(t, 0, 120 * h.Between(0.95, 1.05), 0.10, 0.8);
+        Swish(t, 0, 0.42, 420, 2600, 0.62, h);
+        for (int k = 0; k < 5; k++) Burst(t, 0.012 + 0.055 * k * h.Between(0.85, 1.15), 0.06, 1100 + 180 * k, 8000, 0.85 / (1 + 0.45 * k), h);
+        Grains(t, 0.03, 0.95, 96, 2000, 8400, 0.34, h);
+        return t.Peak(-14);
     }
 
     static Tape BombThrown(Mulberry32 h)

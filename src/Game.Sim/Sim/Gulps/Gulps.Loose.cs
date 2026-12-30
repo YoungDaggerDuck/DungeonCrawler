@@ -263,7 +263,7 @@ public sealed partial class Gulps
             return true;
         }
         st.Self.Health = Math.Max(0, st.Self.Health - Holds * TugHurts);
-        st.Self.FlashFor = 0.12;
+        st.Self.FlashFor = Fighting.FlashFor;
         st.Had = st.Self.Health;
         return true;
     }

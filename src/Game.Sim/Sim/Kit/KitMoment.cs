@@ -25,8 +25,11 @@ public enum KitMoment
     /// <summary>A berry sticks where it was thrown.</summary>
     BerrySticks,
 
-    /// <summary>A spark goes on from what it has hit to the next.</summary>
-    SparkJumps,
+    /// <summary>A leaf off a wand has hit somebody, and some of it clings to them (the number is whom); one has hit somebody who has leaves on them, and all of them fly; one has gone to pieces on a wall; and one has gone as far as it goes, and is a leaf like any other (decision 0237).</summary>
+    LeavesCling,
+    LeavesFly,
+    LeafBreaks,
+    LeafFalls,
 
     /// <summary>A draught has been drunk (the number says which, Draught); it will soon be over; and it is over.</summary>
     Drunk, WearsOff, WoreOff,
