@@ -308,7 +308,7 @@ public static class SiteFolkFilmTests
         foreach (string piece in new[] { "helmet", "breastplate", "leggings" })
             if (Items.Named($"{metal}-{piece}") is { } worn) h.Player.Bag.Put(Bag.FirstGear + Array.IndexOf(Bag.GearWear, worn.Wear), new ItemStack(worn.Id, 1));
         ushort sword = Items.Named($"{metal}-sword")!.Id;
-        h.Player.Bag.Add(sword, 1);
+        h.Player.Bag.Put(5, new ItemStack(sword, 1));
         h.Hold(sword).For(0.3);
         h.Player.Health = h.Player.MaxHealth;
     }

@@ -148,7 +148,7 @@ public static partial class Structures
                     new() { Letter = 'Q', On = 'l', Least = 1, Most = 1, Where = RingWhere.Heart },
                     new() { Letter = 'H', On = 'l', Least = 2, Most = 3, Apart = 6, From = 1, Off = "Q", Clear = 4 },
                     new() { Letter = 'B', On = 'l', Least = 3, Most = 3, Apart = 3, Near = "Q", Within = 4, Off = "QH", Clear = 2 },
-                    new() { Letter = 'B', On = 'l', Least = 4, Most = 6, Apart = 3, From = 1, Off = "QH", Clear = 1 },
+                    new() { Letter = 'B', On = 'l', Least = 4, Most = 6, Apart = 3, From = 1, Off = "QHB", Clear = 2 },
                     new() { Letter = 'c', On = 'l', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 1, GroupsApart = 3, Off = "QB", Clear = 1 },
                     new() { Letter = 'y', On = 'l', Least = 1, Most = 3, Apart = 5, Off = "QBH", Clear = 1 },
                     new() { Letter = 'F', On = 'l', Least = 4, Most = 7, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, To = 2, Off = "QB", Clear = 1 },

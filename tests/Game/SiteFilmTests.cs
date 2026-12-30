@@ -163,7 +163,8 @@ public static class SiteFilmTests
                 double dx = qx - b.X, dy = qy - b.Y, far = Math.Sqrt(dx * dx + dy * dy);
                 return (b.X, b.Y, b.X + 0.5 - dx / far * 2.4, b.Y + 0.6 - dy / far * 2.4);
             }
-            var runs = v.Of("B").Select(Run).Where(r => (r.X - qx) * (r.X - qx) + (r.Y - qy) * (r.Y - qy) is >= 4 and < 20 && r.Y >= qy && Wayfinding.Open(s.World, (int)Math.Floor(r.Rx), (int)Math.Floor(r.Ry))).OrderByDescending(r => r.Ry).ToList();
+            List<(int X, int Y, double Rx, double Ry)> From(bool before) => v.Of("B").Select(Run).Where(r => (r.X - qx) * (r.X - qx) + (r.Y - qy) * (r.Y - qy) is >= 4 and < 20 && (r.Y >= qy || !before) && Wayfinding.Open(s.World, (int)Math.Floor(r.Rx), (int)Math.Floor(r.Ry))).OrderByDescending(r => r.Ry).ToList();
+            List<(int X, int Y, double Rx, double Ry)> runs = From(true) is { Count: > 0 } best ? best : From(false);
             (int bx, int by, double rx, double ry) = runs[0];
             film.Scene("04-glowcap");
             h.For(1.0);
