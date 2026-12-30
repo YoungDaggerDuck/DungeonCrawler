@@ -42,9 +42,9 @@ public static class KitFilmTests
                     int row = y + rows.Length / 2, col = x + rows[0].Length / 2;
                     char c = row < 0 || row >= rows.Length || col < 0 || col >= rows[row].Length ? '#' : rows[row][col];
                     foreach (TileLayer layer in (TileLayer[])[TileLayer.Object, TileLayer.Floor, TileLayer.Wall]) s.World.SetTile(layer, X + x, Y + y, Tiles.None);
-                    s.World.SetTile(TileLayer.Ground, X + x, Y + y, c switch { ' ' => Tiles.None, '~' => Tiles.StillWater, _ => Tiles.Loam });
+                    s.World.SetTile(TileLayer.Ground, X + x, Y + y, c switch { ' ' => Tiles.None, '~' or 'B' => Tiles.StillWater, _ => Tiles.Loam });
                     if (c is '#' or 'C' or 'I' or 'c') s.World.SetTile(TileLayer.Wall, X + x, Y + y, c switch { 'C' => Tiles.Named("mossrock-copper-wall")!.Id, 'c' => Tiles.Named("deeprock-ruby-wall")!.Id, 'I' => Tiles.Named("slate-iron-wall")!.Id, _ => Tiles.MossrockWall });
-                    ushort thing = c switch { 'g' => Tiles.Glowcap, 't' => Tiles.Torch, 'f' => Tiles.Fern, _ => Tiles.None };
+                    ushort thing = c switch { 'g' => Tiles.Glowcap, 't' => Tiles.Torch, 'f' => Tiles.Fern, 'B' => Tiles.GlowBerry, _ => Tiles.None };
                     if (thing != Tiles.None) s.World.SetTile(TileLayer.Object, X + x, Y + y, thing);
                 }
         }
@@ -292,14 +292,14 @@ public static class KitFilmTests
             Room(
                 "##############################",
                 "##......t..~~~~~~...   .t...##",
-                "##g.......~~~~~~~~..   ..g..##",
+                "##g.......~~~B~~~~..   ..g..##",
                 "##........~~~~~~~~..   .....##",
                 "##........~~~~~~~~...  .....##",
                 "##........~~~~~~~~...  .....##",
                 "##........~~~~~~~~...  .....##",
                 "##....f..~~~~~~~~~..   .....##",
                 "##.......~~~~~~~~..t   .....##",
-                "##....t..~~~~~~~~...   ..t..##",
+                "##....t..~~~~~B~~...   ..t..##",
                 "##g......~~~~~~~~...   .g...##",
                 "##........~~~~~~....   .....##",
                 "##############################");
@@ -329,11 +329,11 @@ public static class KitFilmTests
                 "##..........###Ic###########C#",
                 "##g.........####c#####C#####I#",
                 "##..........##########CC######",
-                "##........t.~~~~~~~~~~~..g..##",
+                "##........t.~~~B~~~~~~~..g..##",
                 "##...f.....~~~~~~~~~~~~.....##",
                 "##.........~~~~~~~~~~~~.....##",
                 "##.........~~~~~~~~~~~~.....##",
-                "##......t...~~~~~~~~~~~..t..##",
+                "##......t...~~~~~~B~~~~..t..##",
                 "##..........#######c####....##",
                 "##g.........##C####cc####.g.##",
                 "##..........##CC##########..##",
@@ -401,6 +401,16 @@ public static class KitFilmTests
             for (int d = 5; d >= 1 && from == null; d--)
                 foreach ((int dx, int dy) in ((int, int)[])[(-d, 0), (d, 0), (0, d)])
                     if (from == null && Hands.WayTo(s.World, (cx + dx, cy + dy), (wx, wy) => (wx, wy) == (cx, cy + 1), 12) != null) from = (cx + dx, cy + dy);
+            // (Somebody has set torches down there, so that one sees what is dug up.)
+            List<(int X, int Y)> lit = [];
+            for (int d = 3; d <= 9; d++)
+                for (int y = cy - d; y <= cy + d; y++)
+                    for (int x = cx - d; x <= cx + d; x++)
+                        if (Math.Max(Math.Abs(x - cx), Math.Abs(y - cy)) == d && s.World.IsOpen(x, y) && s.World.GetTile(TileLayer.Object, x, y) == Tiles.None && lit.All(t => Math.Abs(t.X - x) + Math.Abs(t.Y - y) >= 5))
+                        {
+                            s.World.SetTile(TileLayer.Object, x, y, Tiles.Torch);
+                            lit.Add((x, y));
+                        }
             s.Player.StandAt((from!.Value.X + 0.5) * TS, (from.Value.Y + 0.5) * TS);
             h.For(1.2);
             h.Hold(Items.WoodPick);

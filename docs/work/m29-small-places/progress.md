@@ -21,4 +21,6 @@
 - **02:45 to 03:40.** Those that were right but had one answer only: over the water by a cap or over stones that sink (0230); the mother lode's roof, which comes down and lets the sky in (0231); the mine given up, boards and a leap (0232); bees by smoke or with a flower, poppies that turn their heads (0233). One place of our own idea, for the
   owner to judge: the great bell (0234). Pictures for the map of all of them.
 - On the way: the edge over a front that faces a room nobody can see is dark now (the other half of his word of 28 December); two lines that strew the same thing keep apart.
-- Next: the whole suite at version 308; the film of all places; his judgement. Then the accessories and the items of chests (his order).
+- **03:40 to 05:26.** The films of all places with sound (`135`, `136`), the accessories at work (0235, `138`), and the seventeen useful things (0236): drawn, their rules, sounds and pictures, tests and a film of each. The whole suite at version 308 found nine tests that failed, each a true fault or out of date, all mended: a bounce cap's hop was not
+  ended by being put somewhere (a homeward bell rung on one brought nobody home); the small halls were felt as the temple. Generation is version 309.
+- Next: the suite at version 309; the film of the useful things; the owner's judgement of everything.

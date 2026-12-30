@@ -16,7 +16,10 @@ What each change added, newest first. Kept up to date with each change.
   - and a great bell, whose note the rock answers (0234, proposed).
 - What one holds up as a gift, a name that shows as one comes to a place, and a picture on the map are for all of them.
 - Rock two tiles deep no longer shows a line of light over a front that faces a room nobody can see.
-- Generation is version 308: worlds of milestone 28 are refused.
+- What accessories do is seen (decision 0235): the canary on one's head, the hook on its line, the firefly and its tail, the bell's closing rings.
+- Seventeen useful things lie in chests (decision 0236): a throwing stick that comes back, a blowpipe whose darts slow, a slingshot, throwing knives, a spark stick, a staff that calls a wren; bombs, jars of fire, a straw man, glow berries, a bridge that rolls out over water, a torn map to a buried chest; and five draughts, for a skin of stone, a quick pick, ore seen through the rock, walking on water, and rage.
+- The small halls have a paving of their own: they had the temple's name and its song.
+- Generation is version 309: worlds of milestone 28 are refused.
 
 ### Milestone 28: keeping things
 

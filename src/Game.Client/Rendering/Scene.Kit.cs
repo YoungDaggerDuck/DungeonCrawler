@@ -27,7 +27,7 @@ public sealed partial class Scene
             double now = session.Clock, off = Math.Abs(x - PlayerX) + Math.Abs(y - PlayerY);
             switch (moment)
             {
-                case KitMoment.BombLies: dust.Puff(x, y, 9, PaleDust, 0.3); break;
+                case KitMoment.BombLies: dust.Settle(x, y, 9, PaleDust, 0.3); break;
                 case KitMoment.BombBursts:
                     blasts.Add((x, y, now, 0));
                     if (off < 320) (gulpShakes, gulpShakesBy) = (now, 4.6 * Math.Clamp(1.2 - off / 320, 0.2, 1));
@@ -48,7 +48,7 @@ public sealed partial class Scene
                 case KitMoment.StrawStruck: dust.Burst(x, y + 8, 9, 60, 60, 0.7, StrawBits, 2, 4); break;
                 case KitMoment.StrawFalls:
                     dust.Burst(x, y - 2, 34, 70, 80, 1.1, StrawBits, 2, 7);
-                    dust.Puff(x, y, 14, PaleDust, 0.4);
+                    dust.Settle(x, y, 14, PaleDust, 0.4);
                     break;
                 case KitMoment.WrenComes: for (int k = 0; k < 10; k++) Sparkle(x, y + 12, 9, 14, WrenDown, 0.8); break;
                 case KitMoment.WrenPecks: dust.Burst(x, y, 6, 50, 40, 0.35, WrenDown, 1, 2); break;
@@ -59,7 +59,7 @@ public sealed partial class Scene
                     dust.Burst(x, y + 6, 3, 30, 24, 0.35, WaterDrops, 1, 7);
                     break;
                 case KitMoment.BridgeLies:
-                    dust.Puff(x, y, 12, PaleDust, 0.35);
+                    dust.Settle(x, y, 12, PaleDust, 0.35);
                     bridgesAt = -9; // the last of it is looked for at once
                     break;
                 case KitMoment.MapRead:

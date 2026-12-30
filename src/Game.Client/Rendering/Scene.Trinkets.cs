@@ -33,7 +33,7 @@ public sealed partial class Scene
                     bursts.Add((x, y - 6, now + 0.11, 3.4, 0.45, EchoTone));
                     dust.Burst(x, y, 9, 90, 60, 0.4, [EchoTone, White], 2, 4, shines: true);
                     break;
-                case TrinketMoment.Misses: dust.Puff(x, y + 6, 12, PaleDust, 0.3); break;
+                case TrinketMoment.Misses: dust.Settle(x, y + 6, 12, PaleDust, 0.3); break;
                 case TrinketMoment.Feather:
                     feathers.Add((x, y, now));
                     bursts.Add((x, y - 8, now, 5, 1.0, White));
@@ -43,7 +43,7 @@ public sealed partial class Scene
                 case TrinketMoment.Bites:
                     dust.Burst(x, y - 6, 8, 60, 50, 0.35, RailSparks, 1, 2, shines: true);
                     break;
-                case TrinketMoment.Hauled: dust.Puff(x, y + 7, 14, PaleDust, 0.35); break;
+                case TrinketMoment.Hauled: dust.Settle(x, y + 7, 14, PaleDust, 0.35); break;
                 case TrinketMoment.Lights:
                     // It is set down with a flourish: a spark out of the hand, and the flame is there.
                     for (int k = 0; k < 6; k++) dust.Draw(PlayerX, PlayerY + 4, 12, x, y + 4, 12, 0.22 + 0.03 * k, RailSparks[k % 3]);

@@ -73,6 +73,21 @@ public sealed class Dust
         }
     }
 
+    /// <summary>A little dust pushed out low over the ground, every way and unevenly, as something small comes down on it.</summary>
+    public void Settle(double x, double y, double reach, Rgba[] tones, double lasts = 0.4)
+    {
+        for (int i = 0; i < 16; i++)
+        {
+            double dx = Between(-1, 1), dy = Between(-1, 1), far = Math.Max(0.2, Math.Sqrt(dx * dx + dy * dy)), fast = reach / lasts * Between(0.4, 1.5);
+            (dx, dy) = (dx / far, dy / far);
+            Add(new Speck
+            {
+                X = x + dx * Between(3, 8), Y = y + dy * Between(2, 5), H = Between(0, 2), VX = dx * fast, VY = dy * fast * 0.6, VH = Between(4, 22), Lasts = lasts * Between(0.5, 1.1),
+                Colour = tones[chance.Below(tones.Length)], Size = chance.Below(3) == 0 ? 2 : 1, Weight = 60,
+            });
+        }
+    }
+
     /// <summary>A spark where a blow lands: a cross of light, there for a blink.</summary>
     public void Spark(double x, double y, double h)
     {

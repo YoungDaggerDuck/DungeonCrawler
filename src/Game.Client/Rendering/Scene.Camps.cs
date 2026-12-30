@@ -46,7 +46,7 @@ public sealed partial class Scene
                     dust.Burst(x, y + 4, 8, 60, 30, 0.5, DustTones, 2, 4);
                     Shaking(1.6, 0.14);
                     break;
-                case CampMoment.FreedGoes: dust.Puff(x, y - 6, 14, DustTones); break;
+                case CampMoment.FreedGoes: dust.Settle(x, y - 6, 14, DustTones); break;
             }
         };
     }
