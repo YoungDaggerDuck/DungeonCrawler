@@ -175,6 +175,7 @@ public static class KitFilmTests
         {
             // The wren: called, and then it does the work.
             Room(hall);
+            s.Player.Bag.Put(4, new ItemStack(Items.StoneSword, 1));
             Has(Items.WrenStaff);
             Stand(-4, 0.5);
             s.Player.Glow = GlowStore.Most;

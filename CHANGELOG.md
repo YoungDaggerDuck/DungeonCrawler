@@ -6,21 +6,20 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 29: small places (in hand)
 
-- Chests out in the lands (decision 0212): five kinds that just open, a kind to a land, and three rare ones with a catch: a strongbox with a key, one that opens at night, one with legs. Each holds one treasure, ore, food, useful things and coins. Accessories are worn, four at once (decision 0211).
-- Small places where something answers, one of each near home in every world and more further out (decision 0213; `docs/work/m29-small-places/brief.md`):
-  - a hot spring that heals and takes the colour of what is thrown into it, each colour another gift (0220); a hollow of great glowcaps with mushrooms that throw one, over water too, and a nest on top of the greatest (0222); a field of fire poppies that look after one, and spit, and set each other off (0233);
-  - a glade of bees, who can be robbed, smoked or won with a flower (0233); a blind lake whose light wakes where the water is stirred, and a chest on its bottom (0221); a geode whose great crystal hums, and opens to whoever hums it back (0224);
-  - a chest on an island: over the water by a bounce cap in the moss, over stones that sink in the ash (0230); the mother lode, whose ore holds its roof up, until it does not, and there is the sky (0231);
-  - an old mine with a cart one rides, through boards and over a hole in the line (0214, 0232); a hermit with a kettle and a secret a day (0215); raven camps that grow, come back and move (0216); a slime that ate a chest, and hunts (0218, 0223);
-  - a hall of watchers who move only while one looks away (0219, 0225); a place of five fires, of which one lights as many as one dares (0226); a house that is there only in the light of its lantern (0227); a drowned room with a plug (0228); a hill that snores, eats mushrooms, and walks off through the rock to a place nobody has found (0229);
-  - and a great bell, whose note the rock answers (0234, proposed).
+- Chests out in the lands (decision 0212): five kinds that just open, a kind to a land, and three rare ones with a catch: a strongbox with a key, one that opens at night, one with legs. Each holds one treasure, ore, food, useful things and coins. Every chest in the world opens a window with slots, those of a place too; nothing is thrown out of one (decision 0242). Accessories are worn, four at once (decision 0211).
+- Small places, one of each near home in every world and more further out (decisions 0213 and 0237; `docs/work/m29-small-places/brief.md`, and what the owner wanted otherwise, `second-look.md`):
+  - to be found and enjoyed: a hot spring that heals whoever wades in, a geode, a blind lake whose light wakes where the water is stirred, with a chest on its bottom (0221), a glade of bees (0233), the mother lode, a chest on an island, a hermit with a kettle and a secret a day (0215);
+  - to be ridden: an old mine with a cart, through boards and over a hole in the line (0214, 0232); a hill that snores, is woken with a pick, and walks off through the rock with whoever has climbed it (0229, 0241);
+  - to be fought: a field of fire poppies that look after one, and spit; raven camps that grow, come back and move (0216); a slime that ate a chest, and hunts (0218, 0223); a hall of watchers who are stone until their chest is opened (0239); five fires, a wave to each, and after each one stops or lights the next (0240);
+  - and two with a trick: a house that is there only in the light of its lantern (0227), and a drowned room, whose floor is a kraken of small stones under water that sinks (0228, 0243).
 - What one holds up as a gift, a name that shows as one comes to a place, and a picture on the map are for all of them.
-- Rock two tiles deep no longer shows a line of light over a front that faces a room nobody can see.
-- What accessories do is seen (decision 0235): the canary on one's head, the hook on its line, the firefly and its tail, the bell's closing rings.
-- Seventeen useful things lie in chests (decision 0236): a throwing stick that comes back, a blowpipe whose darts slow, a slingshot, throwing knives, a spark stick, a staff that calls a wren; bombs, jars of fire, a straw man, glow berries, a bridge that rolls out over water, a torn map to a buried chest; and five draughts, for a skin of stone, a quick pick, ore seen through the rock, walking on water, and rage.
-- The small halls have a paving of their own: they had the temple's name and its song.
-- A hot spring lights its cave in the colour of its water; the island in the ash lies in scalding water, and lilies that shine lie on the water round the one in the moss; torches burn in the mother lode and candles at the great bell; the watchers are sculpted anew.
-- Generation is version 311: worlds of milestone 28 are refused.
+- Swords swing in an arc, whichever way one aims, in rows of two or three strokes; the sword is seen in the hand, lit as the explorer is, and between two places of it only its arc (decision 0244). Ordinary swords, daggers and spears are drawn again.
+- Twelve swords there is only one of (decision 0238), each found in one place of the world and with one thing it does: stones that dig themselves up out of the ground, feathers that seek, jelly that sticks, light that goes on, fire that bursts along the ground, splinters, a star that falls, a ball of water, a long step, a sting, a cart of light, and the old whale's call (decision 0245).
+- Whoever is struck shows it: a hint of white, then of red.
+- Useful things lie in chests (decision 0236): a throwing stick that comes back, a slingshot, throwing knives, a staff that calls a wren; bombs, jars of fire, a straw man, glow berries, a bridge that rolls out over water, a torn map to a buried chest; and five draughts, for a skin of stone, a quick pick, ore seen through the rock, walking on water, and rage. The first wand there is shoots a leaf, which goes to pieces on whom it hits (decision 0237).
+- What accessories do is seen (decision 0235): the canary in one's hair, the hook on its line, the firefly and its tail, the bell's closing rings.
+- Rock two tiles deep no longer shows a line of light over a front that faces a room nobody can see. The small halls have a paving of their own: they had the temple's name and its song.
+- Generation is version 312: worlds of milestone 28 are refused.
 
 ### Milestone 28: keeping things
 
