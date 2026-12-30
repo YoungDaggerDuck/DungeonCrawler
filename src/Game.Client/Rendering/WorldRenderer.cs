@@ -235,6 +235,8 @@ public sealed partial class WorldRenderer : IDisposable
     public void Dispose()
     {
         lightCanvas?.Dispose();
+        past?.Dispose();
+        pastCanvas?.Dispose();
         world.TileChanged -= OnTileChanged;
         world.ChunkAdded -= OnChunkCameOrWent;
         world.ChunkRemoved -= OnChunkCameOrWent;
@@ -666,6 +668,7 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
         DrawDust(view);
+        DrawPast(view, clock); // the hall of yesterday, in the light of its lantern (WorldRenderer.Past.cs)
 
         // Pass 8, marks: over everything, unlit, each on a whole art pixel.
         foreach (Mark mark in marks)
@@ -1011,7 +1014,7 @@ public sealed partial class WorldRenderer : IDisposable
                 if (wait < least) (best, least) = (chunk, wait);
             }
         }
-        if (best == null) return false;
+        if (best == null) return PaintPastAhead(view, movingX, movingY);
         int before = best.DirtyCount;
         ChunkBaker.Bake(world, best, AheadRows);
         TilesPainted += before - best.DirtyCount;

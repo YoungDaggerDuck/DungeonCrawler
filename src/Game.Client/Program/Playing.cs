@@ -156,6 +156,8 @@ public sealed class Playing
         Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None
         // The Stranger: not a note while he only looks at whoever sat down, nor when it is over, or seems so, until he is on his chair again; and another once he is what he is.
         : Session.Dare.State is { } dare ? dare.Act is DareAct.Stares or DareAct.Yields or DareAct.Leaves or DareAct.Falters || dare.Act == DareAct.Crowns && !Dare.IsCrowned(dare) ? Music.None : Dare.IsCrowned(dare) ? Music.King : Music.Dare
+        // In the light of yesterday they dance (decision 0227).
+        : Session.Yesterdays.Lit() is { Open: > 0.35 } ? Music.Reel
         : SongOf(Interface.Place.Biome));
 
     // The song of a biome by its place in the tables, or the cave's for none.
@@ -292,6 +294,7 @@ public sealed class Playing
         (world.Pool, world.InPool) = (Scene.Pool, Scene.InPool);
         (world.Waters, world.Sea) = (Scene.Waters, Scene.Sea);
         world.Cracks = Scene.Cracks;
+        world.Past = Scene.Past;
         world.Rustling = Rustling;
         // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
         world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));

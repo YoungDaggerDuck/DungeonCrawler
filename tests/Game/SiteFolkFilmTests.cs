@@ -217,6 +217,33 @@ public static class SiteFolkFilmTests
             h.PointAtTile(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY).For(0.4);
             h.Tap(Keys.E).For(5);
         }
+        if (v.Rolls("17"))
+        {
+            // In by its door, a look at the ruin, the lantern, a bite with them, past those who dance, and into the room that is not there.
+            v.In("yesterday");
+            Laid laid = SiteLookTests.In(s.Generation.Plan!, "yesterday");
+            v.Stand(laid.X + 12.5, laid.Y + 15.4);
+            film.Scene("17-yesterday");
+            h.For(0.6);
+            h.Follow(Way(s, laid.X + 12, laid.Y + 12), secondsATile: 0.5);
+            h.PointAtTile(laid.X + YesterdayPlan.PlinthX, laid.Y + YesterdayPlan.PlinthY).For(0.7);
+            h.Tap(Keys.E).For(2.6);
+            h.Follow(Way(s, laid.X + 9, laid.Y + 9), secondsATile: 0.5);
+            h.PointAt(laid.X + 7, laid.Y + 7.4).For(1.2);
+            h.Tap(Keys.E).For(3.2);
+            h.Follow(Way(s, laid.X + 11, laid.Y + 4), secondsATile: 0.5);
+            h.For(2.2);
+            h.Follow(Way(s, laid.X + 15, laid.Y + 6), secondsATile: 0.5);
+            h.Follow(Way(s, laid.X + 16, laid.Y + 9), secondsATile: 0.5);
+            h.For(1.6);
+            h.Follow(Way(s, laid.X + 22, laid.Y + 8), secondsATile: 0.5);
+            h.For(1.2);
+            h.Follow(Way(s, laid.X + 27, laid.Y + 7), secondsATile: 0.5);
+            h.PointAtTile(laid.X + YesterdayPlan.ChestX, laid.Y + YesterdayPlan.ChestY).For(0.6);
+            h.Tap(Keys.E).For(2.4);
+            h.Follow(Way(s, laid.X + 20, laid.Y + 8), secondsATile: 0.5);
+            h.For(5.0);
+        }
         film.Cut();
     }
 

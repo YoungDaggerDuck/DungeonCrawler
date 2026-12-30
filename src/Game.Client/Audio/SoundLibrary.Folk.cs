@@ -46,6 +46,10 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.LanternTaken, 1, LanternTaken, Stray: 0, Most: 1, What: "the lantern of yesterday is taken off its stone, and its light goes out over the hall"),
+        new(Cues.LanternBack, 2, LanternBack, Stray: 0.2, Most: 1, What: "it is on its stone again"),
+        new(Cues.LanternOut, 1, LanternOut, Stray: 0, Most: 1, What: "its light is out: the evening is over"),
+        new(Cues.FeastCheers, 2, FeastCheers, Stray: 0.3, Most: 1, What: "all at the tables lift their cups"),
         new(Cues.Seal(0), 1, static h => Sealed(h, 0), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the first of them"),
         new(Cues.Seal(1), 1, static h => Sealed(h, 1), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the second of them"),
         new(Cues.Seal(2), 1, static h => Sealed(h, 2), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the third of them"),
@@ -255,6 +259,49 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // Something opens that has been shut for a hundred years: a breath, and high notes one over the other.
+    static Tape LanternTaken(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        Swish(t, 0.0, 1.5, 300, 3000, 0.34, h);
+        double[] notes = [392.0, 493.9, 587.3, 784.0, 987.8, 1174.7, 1568.0];
+        for (int n = 0; n < notes.Length; n++) Glassy(t, 0.10 + 0.13 * n, notes[n], 1.0, 0.30);
+        for (int k = 0; k < 12; k++) Ting(t, 0.5 + h.Between(0.0, 1.4), h.Between(1800.0, 4200.0), 0.3, 0.05);
+        return t.Peak(-13);
+    }
+
+    static Tape LanternBack(Mulberry32 h)
+    {
+        var t = new Tape(1.2);
+        Knock(t, 0, 340, 0.07, 0.6);
+        Knock(t, 0.01, 910, 0.10, 0.3);
+        Swish(t, 0.05, 0.7, 2400, 340, 0.4, h);
+        return t.Peak(-16);
+    }
+
+    // The same notes the other way, and nothing after them.
+    static Tape LanternOut(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        double[] notes = [1174.7, 987.8, 784.0, 587.3, 493.9, 392.0];
+        for (int n = 0; n < notes.Length; n++) Glassy(t, 0.17 * n, notes[n], 0.8 + 0.1 * n, 0.34 - 0.03 * n);
+        Swish(t, 0.6, 1.4, 1400, 160, 0.3, h);
+        Knock(t, 1.1, 98, 0.8, 0.5);
+        return t.Peak(-14);
+    }
+
+    static Tape FeastCheers(Mulberry32 h)
+    {
+        var t = new Tape(1.9);
+        for (int k = 0; k < 9; k++) Ting(t, 0.04 * k + h.Between(0.0, 0.12), h.Between(1500.0, 3300.0), 0.22, 0.3);
+        for (int v = 0; v < 7; v++)
+        {
+            double at = h.Between(0.05, 0.35), hz = h.Between(170.0, 420.0);
+            for (int k = 0; k < 10; k++) Knock(t, at + 0.055 * k, hz * (1 + 0.10 * Math.Sin(k * 0.5)), 0.07, 0.24 * (1 - k * 0.07));
+        }
+        return t.Peak(-15);
     }
 
     // A great bell struck low and near, a step higher with each of the five.

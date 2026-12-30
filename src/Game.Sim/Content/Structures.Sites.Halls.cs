@@ -1,6 +1,7 @@
 // The sites that are halls of old stone, with something in them that has been there a long time (milestone 29, decisions 0219 and 0220; Structures.cs is the hub):
 //
 //   five-fires      five bowls of coals about a chest that nobody can force: a fight as hard as one dares, and as good a chest (VigilPlan.cs)
+//   yesterday       a hall in ruins, and a lantern in whose light it is as it once was (YesterdayPlan.cs)
 //   watchers        six hooded figures that move only while nobody looks at them, and a chest at the far end (WatcherPlan.cs)
 
 namespace Game.Content;
@@ -30,6 +31,12 @@ public static partial class Structures
                 new() { Letter = 'I', Ground = "old-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "old-paving", Object = "temple-pillar-broken" }, new() { Letter = 's', Ground = "old-paving", Object = "fallen-stone" },
             ],
             Rows = VigilPlan.Rows, Moss = VigilPlan.Moss, Sets = VigilPlan.Sets,
+        },
+        new()
+        {
+            Name = "yesterday", Title = "House of yesterday", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = [new() { Biome = "mossdeep", InWorld = 1, OneIn = 34 }],
+            Legend = [new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" }],
+            Rows = YesterdayPlan.Rows, Moss = YesterdayPlan.Moss, Sets = YesterdayPlan.Sets,
         },
     ];
 }

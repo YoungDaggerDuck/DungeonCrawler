@@ -60,6 +60,7 @@ public sealed class Wild(GameSession session)
         s.Packs.Offers(ref look);
         s.Sites.Offers(ref look);
         s.Hermit.Offers(ref look);
+        s.Yesterdays.Offers(ref look);
         s.Errands.Offers(ref look);
         if (s.Errands.Waiting is { } w) look.Offer(WildThing.Folk, (int)w.Who, w.X, w.Y, 18, 34, 30);
     }
@@ -108,6 +109,7 @@ public sealed class Wild(GameSession session)
             WildThing.Site => s.Sites.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             WildThing.Hermit => s.Hermit.Speaks(),
             WildThing.Gulp => s.Gulps.Tugs(),
+            WildThing.Feast => s.Yesterdays.Eats(),
             _ => false,
         };
     }

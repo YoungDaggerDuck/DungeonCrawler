@@ -41,4 +41,7 @@ public enum WildThing
 
     /// <summary>What hangs in the slime that has the player inside it (Gulps.Loose.cs, decision 0223).</summary>
     Gulp,
+
+    /// <summary>The long table of the house of yesterday, laid (Yesterdays.cs, decision 0227).</summary>
+    Feast,
 }

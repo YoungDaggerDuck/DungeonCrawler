@@ -73,8 +73,13 @@ public static partial class Tiles
     /// <summary>A bowl of coals, burning, and burnt out; the chest in the middle, whose state is how many of its seals are alight, and what stands on either side of its tile; and the ground with the rings in it, whose state is which part of them (VigilPlan.cs, Game.Sim's Vigils.cs).</summary>
     public const ushort Brazier = LastMine + 42, BrazierLit = LastMine + 43, BrazierSpent = LastMine + 44, VigilChest = LastMine + 45, VigilChestSide = LastMine + 46, VigilRing = LastMine + 47;
 
+    // ---- The house of yesterday (decision 0227) ----
+
+    /// <summary>A tile taken up by something that stands in the hall, which the client draws; the lantern's stone; rubble in the room beside the hall; and the chest that is there in the lantern's light alone, whose state is 1 once it is open (YesterdayPlan.cs, Game.Sim's Yesterdays.cs).</summary>
+    public const ushort YesterThing = LastMine + 48, YesterPlinth = LastMine + 49, YesterRubble = LastMine + 50, YesterChest = LastMine + 51;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = VigilRing;
+    public const ushort LastProp = YesterChest;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -121,5 +126,9 @@ public static partial class Tiles
         new() { Id = VigilChest, Name = "vigil-chest", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 36, Light = new LightKind(2.8, new Rgba(214, 200, 160)) },
         new() { Id = VigilChestSide, Name = "vigil-chest-side", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Unseen = true },
         new() { Id = VigilRing, Name = "vigil-ring", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = YesterThing, Name = "yester-thing", Title = "Something of the house", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Unseen = true },
+        new() { Id = YesterPlinth, Name = "yester-plinth", Title = "Stone with a lantern", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30 },
+        new() { Id = YesterRubble, Name = "yester-rubble", Title = "Rubble", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
+        new() { Id = YesterChest, Name = "yester-chest", Title = "Chest of yesterday", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Handy = 32, Light = new LightKind(2.6, new Rgba(255, 214, 140)) },
     ];
 }
