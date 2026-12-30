@@ -39,6 +39,8 @@ public sealed partial class Sites(GameSession session)
                 (double wide, double high) = tile switch { Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), Tiles.YesterChest or Tiles.DrownedChest => (30.0, 28.0), Tiles.DrownedPost => (22.0, 20.0), Tiles.YesterPlinth => (18.0, 34.0), Tiles.VigilChest => (32.0, 26.0), Tiles.Brazier => (22.0, 28.0), _ => (22.0, 24.0) };
                 // (The chest of yesterday is over two tiles, and there is nothing more in it once it is open.)
                 if (tile == Tiles.YesterChest && s.World.GetState(TileLayer.Object, x, y) != 0 || tile == Tiles.DrownedChest && s.World.GetState(TileLayer.Object, x, y) >= Drowned.LidTurns || tile == Tiles.DrownedPost && s.World.GetState(TileLayer.Object, x, y) != 0) continue;
+                // A bowl is lit only when nothing is left of the last one; and the chest among them is asked only then.
+                if (tile == Tiles.Brazier && !s.Vigils.CanLight(x, y) || tile == Tiles.VigilChest && !s.Vigils.CanAsk(x, y)) continue;
                 // A cage is used by its front row alone, and only while somebody is in it.
                 if (tile == Tiles.CampCage && (Tiles.PartOf(tile, s.World.GetState(TileLayer.Object, x, y)) is not (1, 0) || Tiles.OwnOf(s.World.GetState(TileLayer.Object, x, y)) > 0)) continue;
                 if (tile == Tiles.CampCage) (wide, high) = (46, 44);

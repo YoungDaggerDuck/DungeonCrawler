@@ -1,4 +1,4 @@
-// The place of five fires (milestone 29, decision 0226; picture 121): a round hall of old stone with five bowls of coals about a chest that nobody can force. Its map; where the fires stand; and what comes out of each as it is lit, by how many burn then.
+// The place of five fires (milestone 29, decision 0240; picture 121): a round hall of old stone with five bowls of coals about a chest that nobody can force. Its map; where the fires stand; and what comes out of each as it is lit, by how many burn then.
 
 namespace Game.Content;
 
@@ -60,14 +60,14 @@ public static class VigilPlan
     /// <summary>The five bowls, from the one at the back and round with the sun: tiles of the map.</summary>
     public static readonly (int X, int Y)[] Fires = [(12, 4), (18, 7), (16, 12), (8, 12), (6, 7)];
 
-    /// <summary>What steps out of a fire as it is lit: by how many burn then, that one too.</summary>
+    /// <summary>The five waves, each another kind of fight: three that go straight for one; a pack that rings one in, and a stone in the middle of it; some that go off, and some that bite between them; people who work together, two of them from far off; and the worst there is.</summary>
     public static readonly (string Creature, int Count)[][] Waves =
     [
-        [("ember-slime", 2)],
-        [("emberback", 3)],
-        [("ember-slime", 2), ("cinderback", 1)],
-        [("emberback", 2), ("slagback", 1), ("ember-slime", 1)],
-        [("scorchback", 1), ("cinderback", 1), ("emberback", 2)],
+        [("mossback", 3)],
+        [("plateback", 7), ("stoneback", 1)],
+        [("cinderback", 3), ("ember-slime", 4)],
+        [("raven-brute", 1), ("raven-thief", 3), ("raven-bowman", 2)],
+        [("raven-captain", 1), ("scorchback", 2), ("raven-bowman", 1), ("ember-slime", 3)],
     ];
 
     /// <summary>What is laid tile by tile: the bowls, the chest and what stands beside it, and the ground with the rings in it, each with which part of them it is.</summary>

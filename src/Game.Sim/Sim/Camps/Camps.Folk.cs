@@ -182,7 +182,7 @@ public sealed partial class Camps
     internal void Snatches(Mob mob)
     {
         int has = s.Player.Bag.CountOf(Items.Coin);
-        if (mob.Kind.Snatches == 0 || has == 0) return;
+        if (mob.Kind.Snatches == 0 || has == 0 || mob.OfEmber) return;
         int many = Math.Min(has, 1 + s.Random.Below(mob.Kind.Snatches));
         s.Player.Bag.TakeOut(Items.Coin, many, s.Player.Slot);
         mob.Purse += many;

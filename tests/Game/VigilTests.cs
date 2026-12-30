@@ -1,4 +1,4 @@
-// The place of five fires (Game.Sim's Vigils, decision 0226): a bowl lit sends its fire to the chest and something out of the flames; the chest holds while any of it is left, and then gives by how many burn; whoever goes away lets them go out; and it is saved whole.
+// The place of five fires (Game.Sim's Vigils, decision 0240): a bowl lit has a wave to stand; stood, its fire runs to the chest and there is more in that; and then one stops, or lights the next, which is worse. What is lost by whoever falls or goes, and what a save keeps.
 
 using Engine.Testing;
 using Game.Content;
@@ -44,32 +44,77 @@ public static class VigilTests
 
     static byte Chest(GameSession s, Laid at) => s.World.GetState(TileLayer.Object, at.X + VigilPlan.MiddleX, at.Y + VigilPlan.MiddleY);
 
+    static Vigil Of(GameSession s) => s.Vigils.All.Single(v => v.Here);
+
+    // Stands a wave, by whatever means, until its fire is at the chest.
+    static void Stands(Hands h, GameSession s)
+    {
+        for (int k = 0; k < 60 * 20 && Of(s).Fighting; k++)
+        {
+            Slays(s);
+            h.Frame();
+        }
+        Check.That(!Of(s).Fighting, "the wave is stood");
+    }
+
     [Test]
-    public static void AFireRunsToTheChestAndSomethingStepsOutOfIt()
+    public static void OneWaveAfterAnotherAndThenOnesOwnToSay()
+    {
+        (Hands h, GameSession s, Laid at) = By(1);
+        int had = 0;
+        for (int fire = 0; fire < 4; fire++)
+        {
+            Light(h, at, fire);
+            Check.Equal(fire, (int)Chest(s, at), "lighting it is not enough: no seal yet");
+            // While a wave is on, no other bowl can be lit.
+            if (fire + 1 < 5)
+            {
+                (int nx, int ny) = VigilPlan.Fires[fire + 1];
+                Beside(h, at, nx, ny).Tap(Microsoft.Xna.Framework.Input.Keys.E).For(0.05);
+                Check.Equal(Tiles.Brazier, s.World.GetTile(TileLayer.Object, at.X + nx, at.Y + ny), "one at a time");
+            }
+            var from = new HashSet<int>();
+            int came = 0, all = VigilPlan.Waves[fire].Sum(w => w.Count);
+            void Sees(VigilMoment m, double x, double y, int n) { if (m == VigilMoment.Steps) { came++; from.Add(n); } }
+            s.Vigils.Told += Sees;
+            h.For(Vigils.FirstComes + Vigils.ComesEvery * all);
+            s.Vigils.Told -= Sees;
+            Check.Equal(all, came, $"what steps out for wave {fire + 1}");
+            Check.Equal(Math.Min(all, fire + 1), from.Count, "out of every fire that burns");
+            int drops = s.Drops.All.Count;
+            Stands(h, s);
+            Check.Equal(fire + 1, (int)Chest(s, at), "stood, its seal is alight");
+            Check.That(Of(s).Held.Sum(i => i.Count) > had, "and there is more in the chest than there was");
+            had = Of(s).Held.Sum(i => i.Count);
+            Check.Equal(drops, s.Drops.All.Count, "they leave nothing themselves");
+        }
+        Check.That(Of(s).Asks, "and now one may stop");
+        List<(ushort Item, int Count)> held = [.. Of(s).Held];
+        Beside(h, at, VigilPlan.MiddleX, VigilPlan.MiddleY).Tap(Microsoft.Xna.Framework.Input.Keys.E);
+        h.For(4 * Vigils.DrawsEvery + Vigils.LidAfter + 2.6);
+        Check.Equal(Vigils.OpenState, Chest(s, at), "it opens");
+        foreach ((ushort item, int count) in held)
+            Check.Equal(count, s.Player.Bag.CountInSlots(item) - (item == Items.Torch ? 0 : 0) + s.Drops.All.Where(d => d.Item == item).Sum(d => d.Count), $"all of the {Items.Of(item).Name} that was to be seen is theirs");
+        for (int k = 0; k < 4; k++) Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + VigilPlan.Fires[k].X, at.Y + VigilPlan.Fires[k].Y), "what burnt is burnt out");
+        // The bowl that is left begins it again, from the first wave.
+        Light(h, at, 4);
+        Check.Equal(0, (int)Chest(s, at), "the lid falls shut");
+        Stands(h, s);
+        Check.Equal(1, (int)Chest(s, at), "a first seal is alight again");
+    }
+
+    [Test]
+    public static void TheFifthOpensItByItself()
     {
         (Hands h, GameSession s, Laid at) = By(1);
         for (int fire = 0; fire < 5; fire++)
         {
-            int k = fire;
-            Light(h, at, k);
-            h.For(Vigils.RunsFor + 0.1);
-            Check.Equal(k + 1, (int)Chest(s, at), "a seal is alight for each");
-            int came = 0, all = VigilPlan.Waves[k].Sum(w => w.Count);
-            s.Vigils.Told += (m, _, _, n) => { if (m == VigilMoment.Steps && n == k) came++; };
-            h.For(Vigils.FirstComes - Vigils.RunsFor + Vigils.ComesEvery * all);
-            Check.Equal(all, came, $"what steps out of fire {k + 1}");
-            Check.That(s.Vigils.Left() > 0, "is there to be fought");
-            int drops = s.Drops.All.Count;
-            Slays(s);
-            h.For(0.6);
-            Check.Equal(0, s.Vigils.Left(), "they can be killed as any other");
-            Check.Equal(drops, s.Drops.All.Count, "and leave nothing");
+            Light(h, at, fire);
+            Stands(h, s);
         }
-        Beside(h, at, VigilPlan.MiddleX, VigilPlan.MiddleY).Tap(Microsoft.Xna.Framework.Input.Keys.E);
-        h.For(5 * Vigils.DrawsEvery + Vigils.LidAfter + 0.4);
-        Check.Equal(Vigils.OpenState, Chest(s, at), "with all five of them it opens");
-        h.For(1.5);
-        Check.That(s.Player.Bag.CountInSlots(Items.WarmStone) + s.Drops.All.Count(d => d.Item == Items.WarmStone) == 1, "and gives the best it has");
+        h.For(Vigils.LastOpens + 5 * Vigils.DrawsEvery + Vigils.LidAfter + 2.4);
+        Check.Equal(Vigils.OpenState, Chest(s, at), "after all five nobody has to ask it");
+        Check.That(s.Player.Bag.CountInSlots(Items.WarmStone) + s.Drops.All.Count(d => d.Item == Items.WarmStone) == 1, "and it gives the best it has");
         foreach ((int x, int y) in VigilPlan.Fires) Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + x, at.Y + y), "every bowl is burnt out");
     }
 
@@ -83,36 +128,33 @@ public static class VigilTests
         h.For(3);
         Check.That(s.Vigils.Left() > 0, "they are there");
         Beside(h, at, VigilPlan.MiddleX, VigilPlan.MiddleY).Tap(Microsoft.Xna.Framework.Input.Keys.E).For(1.5);
-        Check.Equal(1, (int)Chest(s, at), "nor while they are");
-        Slays(s);
-        h.For(0.5);
+        Check.Equal(0, (int)Chest(s, at), "nor while they are");
+        Check.That(Of(s).Opening < 0, "it does not stir");
+        Stands(h, s);
         Beside(h, at, VigilPlan.MiddleX, VigilPlan.MiddleY).Tap(Microsoft.Xna.Framework.Input.Keys.E).For(1.6);
-        Check.Equal(Vigils.OpenState, Chest(s, at), "then it does, with one fire too");
-        // The other bowls can still be lit: it begins again.
-        Light(h, at, 0);
-        h.For(Vigils.RunsFor + 0.1);
-        Check.Equal(1, (int)Chest(s, at), "a seal is alight again");
+        Check.Equal(Vigils.OpenState, Chest(s, at), "then it does, after one wave too");
     }
 
     [Test]
-    public static void WhoeverGoesAwayLetsThemGoOut()
+    public static void WhoeverGoesAwayHasLostWhatWasInIt()
     {
         (Hands h, GameSession s, Laid at) = By(1);
         Light(h, at, 1);
+        Stands(h, s);
         Light(h, at, 3);
-        h.For(4);
-        Check.That(s.Vigils.Left() >= 4, "two waves are about");
+        h.For(3);
+        Check.That(s.Vigils.Left() >= 4 && Of(s).Held.Count > 0, "the second wave is about, and there is something in the chest");
         s.Player.StandAt((at.X + 12.5) * TS, (at.Y + 30) * TS);
         h.For(Vigils.AwayFor + 0.4);
         Check.Equal(0, s.Vigils.Left(), "all that came out of them is gone");
-        Check.Equal(0, (int)Chest(s, at), "no seal is alight");
-        Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + VigilPlan.Fires[1].X, at.Y + VigilPlan.Fires[1].Y), "and what burnt is burnt out");
+        Check.Equal((0, 0), ((int)Chest(s, at), s.Vigils.All.Sum(v => v.Held.Count)), "no seal is alight, and nothing is in the chest");
+        Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + VigilPlan.Fires[1].X, at.Y + VigilPlan.Fires[1].Y), "what burnt is burnt out");
         Check.Equal(Tiles.Brazier, s.World.GetTile(TileLayer.Object, at.X + VigilPlan.Fires[0].X, at.Y + VigilPlan.Fires[0].Y), "the others have their coals yet");
     }
 
     [Test]
     public static void ItGoesOnAfterASaveAsItWouldHave()
-        => SavedOn.Ends("two fires lit, and what comes out of them", 3, s =>
+        => SavedOn.Ends("one wave stood, and the next on its way", 3, s =>
         {
             Laid laid = SiteLookTests.In(s.Generation.Plan!, "five-fires");
             s.Player.StandAt((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
@@ -125,8 +167,54 @@ public static class VigilTests
                 s.Input = s.Input with { InteractPressed = true };
                 s.Step();
                 s.Input = s.Input with { InteractPressed = false };
+                if (which == 3) break;
+                for (int k = 0; k < 60 * 20 && Of(s).Fighting; k++)
+                {
+                    Slays(s);
+                    s.Step();
+                }
             }
             for (int k = 0; k < 95; k++) s.Step();
-            Check.That(s.Vigils.All.Any(v => v.Lit == 2 && v.Coming.Count > 0) && s.Vigils.Left() > 0, "some are out, some are still to come");
+            Check.That(Of(s) is { Won: 1, Lit: 2, Coming.Count: > 0, Held.Count: > 0 } && s.Vigils.Left() > 0, "some are out, some are still to come, and there is something in the chest");
         }, (_, _) => { }, 300);
+
+    /// <summary>What each wave costs somebody, by their gear and how late they notice: SANDBOX_MEASURE=1.</summary>
+    [Test]
+    public static void HowHardItIs()
+    {
+        if (Environment.GetEnvironmentVariable("SANDBOX_MEASURE") != "1") return;
+        foreach (string metal in (string[])["copper", "bronze", "iron"])
+            foreach (double notices in (double[])[0.18, 0.4])
+            {
+                var costs = new List<string>();
+                for (int wave = 0; wave < 5; wave++)
+                {
+                    double lost = 0, took = 0;
+                    foreach (int seed in (int[])[1, 3, 4])
+                    {
+                        (Hands h, GameSession s, Laid at) = By(seed);
+                        SiteFolkFilmTests.Dressed(h, metal);
+                        s.Player.MaxHealth = s.Player.Health = 4000;
+                        Light(h, at, 0);
+                        Of(s).Coming.Clear();
+                        int n = 0;
+                        foreach ((string name, int count) in VigilPlan.Waves[wave])
+                            for (int c = 0; c < count; c++, n++) Of(s).Coming.Add((Creatures.Named(name)!.Id, 0.5 + n * Vigils.ComesEvery, 0));
+                        Beside(h, at, VigilPlan.MiddleX, VigilPlan.MiddleY, 2.6);
+                        s.Player.Health = 4000;
+                        var who = new BeastFighter(notices);
+                        double t = 0;
+                        for (; t < 60 && Of(s).Fighting; t += 1 / 60.0)
+                        {
+                            (double mx, double my, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
+                            h.LeftStick(mx, my).PointAt(ax / TS, ay / TS).Button(strikes).Frame();
+                        }
+                        lost += (4000 - s.Player.Health) / 10;
+                        took += t;
+                    }
+                    costs.Add($"{lost / 3:0.0} hearts in {took / 3:0} s");
+                }
+                Console.WriteLine($"  {metal,-7} notices after {notices:0.00} s: {string.Join("; ", costs)}");
+            }
+    }
 }

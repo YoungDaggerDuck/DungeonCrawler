@@ -148,18 +148,18 @@ public static class SiteFolkFilmTests
             v.Stand(laid.X + 12.5, laid.Y + 15.6);
             film.Scene("16-five-fires");
             h.For(0.5);
-            Lights(2);
-            h.For(1.4);
-            Fights(h, () => s.Vigils.Left() > 0 || s.Vigils.All.Any(k => k.Coming.Count > 0), 14);
-            Lights(1);
-            h.For(0.3);
-            Lights(0);
-            h.For(1.0);
-            Fights(h, () => s.Vigils.Left() > 0 || s.Vigils.All.Any(k => k.Coming.Count > 0), 40);
-            h.LeftStick(0, 0).Button(false);
+            // Four waves, each stood; what there is in the chest by then; and one stops.
+            foreach (int which in (int[])[2, 1, 4, 3])
+            {
+                Lights(which);
+                h.For(1.0);
+                Fights(h, () => s.Vigils.All.Any(k => k.Here && k.Fighting && k.Runs < 0), 40);
+                h.LeftStick(0, 0).Button(false).For(2.4);
+                h.Player.Health = Math.Max(h.Player.Health, 170);
+            }
             h.Follow(Way(s, laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY + 2), secondsATile: 0.6);
             h.WalkTo(laid.X + VigilPlan.MiddleX + 0.5, laid.Y + VigilPlan.MiddleY + 1.6, 0.6);
-            h.PointAtTile(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY).For(0.4);
+            h.PointAtTile(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY).For(1.2);
             h.Tap(Keys.E).For(5);
         }
         if (v.Rolls("17"))
