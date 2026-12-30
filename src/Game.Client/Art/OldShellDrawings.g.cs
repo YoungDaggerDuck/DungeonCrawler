@@ -328,4 +328,6 @@ static class OldShellDrawings
         "VkmmYPnxi10Kx6hmW2P8w7RhLuxZRhZEro0NuWIbMmMnrZ2kYCzac1kwcpvtndytGbk1C2BswvG6kdsDGp+3jNzuto7cxi/sTSO3cISwbeR2hAnYz5HbJyO3SyFSJSO38G4cy0duIQ24IyqfxEi9GLn1HR0N49bS"u8 +
         "Wq/n65HbaH6lwksv+wsKRm7BlMTde4uFamB+MXLr8VCa/cQMyf5aMHILCcS8MjOFSl4LRm4lxXZMmcfxnvV65PY08LBmNh3cl47cduxfVtWtYOQWCjsq7DT3eMXI7ZhPo64cue37dSO3Wjhok1g2cptE1uSgfj5y"u8 +
         "C1nEnQXUkAnLD0duOY3YqLNGgr49GblFCswyi7uUmvVs5JYrjQJputrnhVO/8sNcqTl55jpoSMlgk8Lutdy0HIHcvY6IWtJrSzhuUWb/i0Zu/wM="u8;
+
+    public static ReadOnlySpan<sbyte> Seats => [2, 2, 1, -1, -1, -1, -2, 2, -1, -1, 1, -1, 0, -1, 0, -2, 0, 0, 0, 4, 0, 0, 0, -2, 0, 4, 0, 0, 0, -2, 0, -1, 0, -2, 0, 0, -2, 1, -1, -1, 1, -1, 2, 1, 1, -1, -1, -1];
 }

@@ -231,7 +231,7 @@ public sealed class Vigils(GameSession session)
         Shows(v, OpenState);
         s.Sounds.At(Cues.VigilOpens, cx, cy);
         Tell(VigilMoment.Opens, cx, cy, seals);
-        s.Shore.Flings([.. v.Held], cx, cy + 6);
+        s.Chests.Fills(v.X + VigilPlan.MiddleX, v.Y + VigilPlan.MiddleY, v.Held);
         v.Held.Clear();
     }
 

@@ -11,12 +11,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sites import by_rows  # noqa: E402
 
-BIRD = dict(Y="#fff3b0", y="#f7cc3e", o="#dc8a2a", d="#a4641c", k="#3a2430", b="#f08a3c", l="#c4703a")
-EAST = ["..yYy..", ".yYYky.", ".yyyybb", "oyyyy..", "dooyy..", "d.dyy..", "...l..."]
-EAST_SINGS = ["..yYyb.", ".yYkybb", ".yyyy..", "oyyyy..", "dooyy..", "d.dyy..", "...l..."]
-SOUTH = ["..yYy..", ".ykyky.", ".yybyy.", ".oyYyo.", ".oyyyo.", "..yyy..", "..l.l.."]
-SOUTH_SINGS = ["..yYy..", ".ykyky.", ".ybbby.", ".oybyo.", ".oyyyo.", "..yyy..", "..l.l.."]
-NORTH = ["..yYy..", ".yyyyy.", ".yyyyy.", ".ooyoo.", ".ooyoo.", "..ddd..", "..d.d.."]
+# (Round, and down in the hair with its feet under it: no legs are seen, and its foot has the hair's own shade beside it.)
+BIRD = dict(Y="#fff3b0", y="#f9d04a", w="#e9b237", o="#d98f2c", d="#a8671f", k="#33202c", b="#f4803a", B="#c9562a", r="#8c4a26")
+EAST = ["....yYYy..", "...yYYyky.", "...yyyyybb", "...yyyyyy.", "ddowwyyyyo", ".dowwwwyyo", "..ddwwoyo.", "...rdoor.."]
+EAST_SINGS = ["....yYYy.b", "...yYYkyb.", "...yyyyyBb", "...yyyyyyb", "ddowwyyyyo", ".dowwwwyyo", "..ddwwoyo.", "...rdoor.."]
+SOUTH = ["...yYy...", "..yYYYy..", "..kyyyk..", ".yyybyyy.", ".wyyyyyw.", "wwyYYyyww", "dwyyyyowd", ".doyyood.", "..rdodr.."]
+SOUTH_SINGS = ["..yYYYy..", "..kyyyk..", ".yybbbyy.", ".yyyByyy.", ".wyyyyyw.", "wwyYYyyww", "dwyyyyowd", ".doyyood.", "..rdodr.."]
+NORTH = ["...yYy...", "..yYYyy..", "..yyyyy..", ".yyyyyyy.", ".wwyyyww.", "wwwyyywww", "dwwwowwwd", ".dwwowwd.", "..rdodr..", "...ddd..."]
 FEATHER = dict(w="#f2f0f4", g="#c6c4d2", s="#9693a8", d="#66637c")
 FEATHERS = [["......wg", "....wggs", "..wwggs.", ".wggss..", "dgss....", "d......."], ["........", ".wwwgg..", "wgggggss", "dsssss..", "d.......", "........"],
             ["gw......", "sggw....", ".sggww..", "..ssggw.", "....ssgd", ".......d"], ["........", "..ggwww.", "ssgggggw", "..sssssd", ".......d", "........"]]

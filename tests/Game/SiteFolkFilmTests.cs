@@ -160,7 +160,10 @@ public static class SiteFolkFilmTests
             h.Follow(Way(s, laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY + 2), secondsATile: 0.6);
             h.WalkTo(laid.X + VigilPlan.MiddleX + 0.5, laid.Y + VigilPlan.MiddleY + 1.6, 0.6);
             h.PointAtTile(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY).For(1.2);
-            h.Tap(Keys.E).For(5);
+            // (It opens as every chest does: one looks into it, takes one thing, then all.)
+            h.Tap(Keys.E).For(2.4);
+            h.Tap(Keys.R).For(1.4);
+            h.Tap(Keys.E).For(1.2);
         }
         if (v.Rolls("17"))
         {
@@ -185,7 +188,9 @@ public static class SiteFolkFilmTests
             h.For(1.2);
             h.Follow(Way(s, laid.X + 27, laid.Y + 7), secondsATile: 0.5);
             h.PointAtTile(laid.X + YesterdayPlan.ChestX, laid.Y + YesterdayPlan.ChestY).For(0.6);
-            h.Tap(Keys.E).For(2.4);
+            h.Tap(Keys.E).For(2.2);
+            h.Tap(Keys.R).For(0.9);
+            h.Tap(Keys.E).For(0.8);
             h.Follow(Way(s, laid.X + 20, laid.Y + 8), secondsATile: 0.5);
             h.For(5.0);
         }
@@ -204,7 +209,9 @@ public static class SiteFolkFilmTests
             h.Follow([(laid.X + 11, laid.Y + 12), (laid.X + 10, laid.Y + 11), (laid.X + 10, laid.Y + 9), (laid.X + 10, laid.Y + 6)], secondsATile: 0.6);
             h.PointAtTile(laid.X + DrownedPlan.ChestX, laid.Y + DrownedPlan.ChestY).For(0.3);
             for (int k = 0; k < Drowned.LidTurns; k++) h.Tap(Keys.E).For(Drowned.GivesFor + 0.1);
-            h.For(1.0);
+            h.For(1.1);
+            h.Tap(Keys.R).For(0.7);
+            h.Tap(Keys.E).For(0.3);
             // A look at the coins to the west, where not every puddle is one.
             h.Follow([(laid.X + 10, laid.Y + 8), (laid.X + 8, laid.Y + 8), (laid.X + 7, laid.Y + 8)], secondsATile: 0.6);
             Fights(h, () => s.Mobs.All.Any(m => m.OfWater && m.Alive) && s.Drowned.All.Any(r => r.Phase == DrownedPhase.Out && r.Since < Drowned.OutFor - 2), 9);
@@ -216,7 +223,7 @@ public static class SiteFolkFilmTests
         if (v.Rolls("19")) Hill(new SiteFilmTests.Visit(renderer, 6));
     }
 
-    // The old shell, in a world where there is much rock between it and the place it knows: a hill that snores, three mushrooms, up on its back, and off; and where it lies down.
+    // The old shell, in a world where there is much rock between it and the place it knows: a hill that snores, three strokes of a pick, up on its back, and off; down again and beside it for a while, and up once more; and where it lies down.
     static void Hill(SiteFilmTests.Visit v)
     {
         Hands h = v.H;
@@ -224,18 +231,24 @@ public static class SiteFolkFilmTests
         h.Say("/time 17").For(9);
         v.In("old-shell");
         Laid laid = SiteLookTests.In(s.Generation.Plan!, "old-shell");
-        h.Player.Bag.Add(Items.Mushroom, 5);
+        h.Player.Bag.Put(2, new ItemStack(Items.StonePick, 1));
+        h.Hold(Items.StonePick);
         v.Stand(laid.X + 9, laid.Y + 12.4);
         v.Film.Scene("19-old-shell");
         h.For(0.8);
-        h.Follow(Way(s, laid.X + 9, laid.Y + 9), secondsATile: 0.5);
+        h.Follow(Way(s, laid.X + 9, laid.Y + 8), secondsATile: 0.5);
         h.For(1.6);
-        for (int k = 0; k < OldShells.Wants; k++) h.Tap(Keys.E).For(OldShells.EatsFor + 0.35);
         OldShell hill = s.OldShells.All.Single(o => o.X == laid.X && o.Y == laid.Y);
+        for (int k = 0; k < OldShells.Knocks; k++)
+        {
+            h.PointAt(hill.AtX / TS, hill.AtY / TS).Click();
+            h.For(1.5);
+        }
         for (double t = 0; t < 6 && hill.Act != ShellAct.Stands; t += 1 / 60.0) h.Frame();
         h.For(0.5);
-        h.Tap(Keys.E);
-        for (double t = 0; t < 16; t += 1 / 60.0) h.Frame();
+        for (double t = 0; t < 2 && !hill.Ridden; t += 1 / 60.0) h.LeftStick(0, -1).Frame();
+        h.LeftStick(0, 0).RestPointer();
+        for (double t = 0; t < 13; t += 1 / 60.0) h.Frame();
         v.Film.Cut();
         while (hill.Act is ShellAct.Stands or ShellAct.Walks && Near(s, hill) > 13) h.Frame();
         v.Film.Scene("19-old-shell-comes");

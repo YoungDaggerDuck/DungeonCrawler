@@ -1,4 +1,4 @@
-// The old shell (Game.Sim's OldShells, decision 0229): three mushrooms, and a hill gets up, goes to a place nobody has found, straight through the rock, and lies down there; and the way it came by stays.
+// The old shell (Game.Sim's OldShells, decision 0241): three strokes of a pick, and a hill gets up, goes to a place nobody has found, straight through the rock, and lies down there; the way it came by stays; whoever walks up against it rides it, sitting still on its back, and whoever walks off it is down again.
 
 using Engine.Testing;
 using Game.Content;
@@ -30,40 +30,108 @@ public static class OldShellTests
         for (int tick = 0; tick < seconds * 60; tick++) s.Step();
     }
 
-    static void Presses(GameSession s)
+    // So many strokes of a pick at it, from where they stand.
+    static void Knocks(GameSession s, OldShell hill, int many)
     {
-        s.Input = s.Input with { InteractPressed = true };
-        s.Step();
-        s.Input = s.Input with { InteractPressed = false };
+        if (s.Player.Bag.SlotOf(Items.StonePick) < 0) s.Player.Bag.Put(0, new ItemStack(Items.StonePick, 1));
+        int slot = s.Player.Bag.SlotOf(Items.StonePick), had = hill.Knocked;
+        // (As far off as one stands from a rock.)
+        s.Player.StandAt(hill.AtX, hill.AtY + OldShells.HalfDeep + 24);
+        for (int tick = 0; tick < 60 * 6 && hill.Knocked < had + many && hill.Act is ShellAct.Sleeps or ShellAct.Stirs; tick++)
+        {
+            s.Input = new PlayerInput { AimX = hill.AtX, AimY = hill.AtY, UseHeld = true, UsePressed = tick == 0, Slot = slot };
+            s.Step();
+        }
+        s.Input = new PlayerInput { AimX = hill.AtX, AimY = hill.AtY };
     }
 
-    static void Feeds(GameSession s, OldShell hill)
+    static void Wakes(GameSession s, OldShell hill)
     {
-        s.Player.Bag.Add(Items.Mushroom, 4);
-        for (int k = 1; k <= OldShells.Wants; k++)
-        {
-            Presses(s);
-            Check.Equal(k, hill.Fed, "it takes a mushroom");
-            For(s, OldShells.EatsFor + 0.1);
-        }
-        Check.Equal(1, s.Player.Bag.CountInSlots(Items.Mushroom), "one each time");
+        Knocks(s, hill, OldShells.Knocks);
+        Check.Equal(ShellAct.Rises, hill.Act, "the third stroke has it up");
         For(s, OldShells.RisesFor + 0.1);
-        Check.Equal(ShellAct.Stands, hill.Act, "and it is up");
+        Check.Equal(ShellAct.Stands, hill.Act, "and there it stands");
+    }
+
+    static void Climbs(GameSession s, OldShell hill)
+    {
+        for (int tick = 0; tick < 120 && !hill.Ridden; tick++)
+        {
+            double dx = hill.AtX - s.Player.Body.X, dy = hill.AtY - s.Player.Body.Y - s.Player.Body.HalfH, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+            s.Input = new PlayerInput { MoveX = dx / far, MoveY = dy / far, AimX = hill.AtX, AimY = hill.AtY };
+            s.Step();
+        }
+        Check.That(hill.Ridden && s.OldShells.Holds, "whoever walks up against it is up on its back");
+        s.Input = default;
     }
 
     [Test]
-    public static void ItSleepsUntilItIsFed()
+    public static void ItSleepsUntilItIsKnockedOnThreeTimes()
     {
         (GameSession s, Laid p, OldShell hill) = Beside(1);
         Check.That(hill.Act == ShellAct.Sleeps && s.World.GetTile(TileLayer.Object, p.X + OldShellPlan.MiddleX, p.Y + OldShellPlan.MiddleY) == Tiles.OldShellSide, "a hill lies there");
-        Presses(s);
-        Check.Equal(ShellAct.Sleeps, hill.Act, "with nothing to give it sleeps on");
-        s.Player.Bag.Add(Items.Mushroom, 1);
-        Presses(s);
-        For(s, OldShells.EatsFor + 0.2);
-        Check.Equal(ShellAct.Looks, hill.Act, "after one it looks whether there is another");
-        For(s, OldShells.LooksFor + 0.2);
-        Check.That(hill.Act == ShellAct.Sleeps && hill.Fed == 0, "and with none it is asleep again");
+        s.Input = s.Input with { InteractPressed = true };
+        s.Step();
+        s.Input = default;
+        For(s, 1);
+        Check.Equal(ShellAct.Sleeps, hill.Act, "E does nothing to it");
+        Knocks(s, hill, 1);
+        Check.That(hill.Act == ShellAct.Stirs && hill.Knocked == 1, "a stroke of a pick, and it puts out its head");
+        For(s, OldShells.StirsFor + 0.2);
+        Check.That(hill.Act == ShellAct.Sleeps && hill.Knocked == 0, "left alone it is asleep again, and has forgotten it");
+        Wakes(s, hill);
+    }
+
+    [Test]
+    public static void OneWalksUpOnToItAndOffAgain()
+    {
+        (GameSession s, _, OldShell hill) = Beside(1);
+        Wakes(s, hill);
+        Climbs(s, hill);
+        // Still going the way that brought them up: they stay.
+        for (int k = 0; k < 30; k++) { s.Input = new PlayerInput { MoveY = -1 }; s.Step(); }
+        Check.That(hill.Ridden, "the keys that brought them up do not carry them off it");
+        s.Input = default;
+        For(s, 0.2);
+        for (int k = 0; k < 60 && hill.Ridden; k++) { s.Input = new PlayerInput { MoveX = -1 }; s.Step(); }
+        Check.That(!hill.Ridden && s.Player.Body.X < hill.AtX - OldShells.HalfWide, $"let go of and pressed again, they are down, on the side they walked to ({s.Player.Body.X - hill.AtX:0})");
+        s.Input = default;
+        For(s, 0.5);
+        Check.That(!hill.Ridden, "and stay down");
+    }
+
+    // They sit where its back is, in every step of its walk, from every side.
+    [Test]
+    public static void WhoeverRidesItGoesWhereItsBackGoes()
+    {
+        var shell = new global::Game.Art.OldShellPictures();
+        foreach (Heading way in Enum.GetValues<Heading>())
+        {
+            var stands = Top(shell.Of(way, global::Game.Art.OldShellPictures.Pose.Stand));
+            for (int k = 0; k < global::Game.Art.OldShellPictures.Steps; k++)
+            {
+                (double X, double Y) top = Top(shell.Of(way, global::Game.Art.OldShellPictures.Pose.Walk + k));
+                (int X, int Y) seat = shell.Seat(way, k);
+                Check.That(Math.Abs(top.X - stands.X - seat.X) <= 1.5, $"{way}, step {k}: its back is {top.X - stands.X:0.0} to the side, whoever sits there {seat.X}");
+            }
+        }
+
+        // The middle of what is highest of it: its back, about a line a little under its top.
+        static (double X, double Y) Top(global::Game.Art.Picture of)
+        {
+            int first = 0;
+            while (!Enumerable.Range(0, of.Width).Any(x => of.Colour.GetPixel(x, first).A > 0)) first++;
+            double sum = 0, n = 0;
+            for (int y = of.OriginY - 22; y < of.OriginY - 12; y++)
+            {
+                int west = 0, east = of.Width - 1;
+                while (west < east && of.Colour.GetPixel(west, y).A == 0) west++;
+                while (east > west && of.Colour.GetPixel(east, y).A == 0) east--;
+                sum += (west + east) / 2.0 - of.OriginX;
+                n++;
+            }
+            return (sum / n, first - of.OriginY);
+        }
     }
 
     // In world after world: up, and wherever it goes; every step of it is where it may be, and what it leaves can be walked.
@@ -80,9 +148,8 @@ public static class OldShellTests
             // Whatever is laid down near its way stays as it was, but the hollow it leaves.
             var broken = new List<(int X, int Y, ushort Was)>();
             s.World.TileChanging += c => { if (c.Layer == TileLayer.Wall && c.After == Tiles.None) broken.Add((c.X, c.Y, c.Before)); };
-            Feeds(s, hill);
-            Presses(s);
-            Check.That(hill.Ridden && s.OldShells.Holds, "one climbs on to it");
+            Wakes(s, hill);
+            Climbs(s, hill);
             int ticks = 0;
             for (; ticks < 60 * 150 && hill.Act is ShellAct.Stands or ShellAct.Walks; ticks++)
             {
@@ -138,8 +205,9 @@ public static class OldShellTests
                 s.Generation.EnsureAround(s.Player.Body.X, s.Player.Body.Y);
                 s.Spawning.Quiet = true;
                 For(s, 0.3);
-                Feeds(s, s.OldShells.All.Single(o => o.X == p.X && o.Y == p.Y));
-                Presses(s);
+                OldShell hill = s.OldShells.All.Single(o => o.X == p.X && o.Y == p.Y);
+                Wakes(s, hill);
+                Climbs(s, hill);
                 For(s, after);
             }, (s, _) => s.Spawning.Quiet = true, 400);
     }

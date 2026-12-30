@@ -62,6 +62,11 @@ public static class TrinketFilmTests
             h.For(1);
             film.Scene("1-canary");
             h.For(1.2);
+            // (Round once, so that it is seen from every side as they walk.)
+            h.WalkTo(X - 1.0, Y + 1.0, 3);
+            h.WalkTo(X - 1.0, Y + 3.6, 3);
+            h.WalkTo(X - 4.0, Y + 3.6, 3);
+            h.WalkTo(X - 4.0, Y - 1.0, 3);
             h.WalkTo(X + 5.4, Y - 2.6, 5);
             h.For(4.4);
             film.Cut();

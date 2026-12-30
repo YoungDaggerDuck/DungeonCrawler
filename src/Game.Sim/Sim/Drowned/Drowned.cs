@@ -273,7 +273,7 @@ public sealed class Drowned(GameSession session)
         r.Gives = 0;
         s.World.SetTile(TileLayer.Object, x, y, Tiles.DrownedChest, (byte)r.Turns);
         s.Sounds.At(r.Turns < LidTurns ? Cues.LidGives : Cues.ChestCreaks, fx, fy);
-        if (r.Turns == LidTurns) s.Shore.Spills("drowned", fx, fy + 6);
+        if (r.Turns == LidTurns) s.Chests.Fills(x, y, s.Chests.DrawnFrom("drowned"));
         Tell(r.Turns < LidTurns ? DrownedMoment.Loosens : DrownedMoment.Lid, fx, fy, r.Turns);
         return true;
     }

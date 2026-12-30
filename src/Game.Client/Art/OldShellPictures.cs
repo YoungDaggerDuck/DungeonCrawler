@@ -19,6 +19,16 @@ public sealed class OldShellPictures
     /// <summary>How many steps its walk has.</summary>
     public const int Steps = 6;
 
+    /// <summary>Which step of its walk it is at, so far along.</summary>
+    public static int StepAt(double walked) => (int)(walked / OldShells.Stride * Steps) % Steps;
+
+    /// <summary>How far whoever sits on its back is from where they sit while it stands, in a step of its walk: to the side and down the screen, in art pixels.</summary>
+    public (int X, int Y) Seat(Heading way, int step)
+    {
+        int at = 2 * ((way switch { Heading.South => 0, Heading.East => 1, Heading.West => 2, _ => 3 }) * Steps + step);
+        return (OldShellDrawings.Seats[at], OldShellDrawings.Seats[at + 1]);
+    }
+
     readonly Picture[] looks;
     readonly byte[] which;
 

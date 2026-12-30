@@ -148,7 +148,7 @@ public sealed class Yesterdays(GameSession session)
         s.World.SetTile(TileLayer.Object, x, y, Tiles.YesterChest, 1);
         double fx = (x + 0.5) * TS, fy = (y + 1) * TS;
         s.Sounds.At(Cues.ChestCreaks, fx, fy);
-        s.Shore.Spills("yesterday", fx, fy + 6);
+        s.Chests.Fills(x, y, s.Chests.DrawnFrom("yesterday"));
         h.Waves = 0;
         s.Note(new Note(NoteKind.Told, "They have all turned round. They are waving"));
         Tell(YesterMoment.Waves, fx, fy);

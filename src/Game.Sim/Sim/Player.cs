@@ -716,6 +716,8 @@ public sealed partial class Player : Being
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
         if (hit > 0 && begun.Blow is { Lands.Length: > 0 }) s.Sounds.At(begun.Blow.Lands, Body.X, Body.Y);
+        // A hill that snores (decision 0241): what a pick meets there is no rock.
+        if (hit == 0 && begun.Blow is { Name: "pick" } && s.OldShells.Knock(Body.X, Body.Y + Body.HalfH, begun.DirX, begun.DirY)) return;
         // The stones that bind the waking stone (decision 0122).
         if (hit == 0 && s.Waking.Struck(begun, Times(Skill.Digging)) is { } bound)
         {

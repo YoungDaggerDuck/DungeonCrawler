@@ -79,7 +79,7 @@ public sealed partial class Scene
         bool shines = false;
         if (session.Chests.Open is { } open && session.Chests.In(open.X, open.Y) is { Shines: true })
         {
-            (double X, double Y) at = ((open.X + Tiles.Of(session.World.GetTile(TileLayer.Object, open.X, open.Y)).Wide / 2.0) * World.TS, (open.Y + 1) * World.TS);
+            (double X, double Y) at = (session.Chests.FootOf(open.X, open.Y).X, (open.Y + 1) * World.TS);
             if (at != chestAt) (chestAt, chestLit) = (at, 0);
             shines = true;
         }

@@ -74,7 +74,7 @@ public sealed partial class Shore
     }
 
     // Thrown out of what it was in, each thing a way of its own: all round from a place that is free; out of what stands there, to the side whoever struck it is on, so that they need not go round it for what fell behind. Coins fly in handfuls.
-    internal void Flings(List<(ushort Item, int Count)> things, double x, double y)
+    void Flings(List<(ushort Item, int Count)> things, double x, double y)
     {
         for (int k = things.Count - 1; k >= 0; k--)
         {

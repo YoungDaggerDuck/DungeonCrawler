@@ -121,6 +121,18 @@ def packed():
     raw = bytes([len(tones)]) + b"".join(bytes(q) for q in tones) + bytes([len(pictures)]) + b"".join(p[:4] for p in pictures) + bytes(table) + b"".join(p[4:] for p in pictures); c = zlib.compressobj(9, zlib.DEFLATED, -15); return base64.b64encode(c.compress(raw) + c.flush()).decode(), len(tones), len(pictures)
 
 
+SEAT = (0.0, 3.0, 25.5)                                                                                             # where on its back somebody sits
+
+
+def seats():
+    """How far that place is from where it is while it stands, in each step of a walk, from each side: across and down the screen, in whole pixels."""
+    out = []
+    for yaw in WAYS:
+        s, _ = M.turned(tortoise(out=1.0, up=1.0, eyes=2), yaw); T = s.turned; base = np.asarray(T(SEAT))
+        for k in range(STEPS): d = np.asarray(T(Heavy(k).body(SEAT))) - base; out += [int(round(float(d[0]))), int(round(float(d[1] - d[2])))]
+    return out
+
+
 if __name__ == "__main__":
     from PIL import Image
     K = 3; W, H, FOOT, MID = CANVAS; few = sys.argv[3].split(",") if len(sys.argv) > 3 else ["sleep", "peek", "look", "rise", "stand"]; o = np.zeros((H * len(few), W * 4, 3)); o[:] = (58, 66, 62)
@@ -132,4 +144,4 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "export":
         text, tones, pictures = packed(); print(tones, "tones", pictures, "pictures", len(text), "letters")
         with open(os.path.join(M.ROOT, "src", "Game.Client", "Art", "OldShellDrawings.g.cs"), "w") as f:
-            f.write("// Written by tools/mockups/oldshell.py: the old shell (decision 0229) from its four sides in everything it does, packed as the backs are (BackDrawings.g.cs). Do not edit by hand.\n\nnamespace Game.Art;\n\nstatic class OldShellDrawings\n{\n    public static ReadOnlySpan<byte> All =>\n" + " +\n".join('        "' + text[k:k + 160] + '"u8' for k in range(0, len(text), 160)) + ";\n}\n")
+            f.write("// Written by tools/mockups/oldshell.py: the old shell (decision 0229) from its four sides in everything it does, packed as the backs are (BackDrawings.g.cs). Do not edit by hand.\n\nnamespace Game.Art;\n\nstatic class OldShellDrawings\n{\n    public static ReadOnlySpan<byte> All =>\n" + " +\n".join('        "' + text[k:k + 160] + '"u8' for k in range(0, len(text), 160)) + ";\n\n    public static ReadOnlySpan<sbyte> Seats => [" + ", ".join(str(q) for q in seats()) + "];\n}\n")

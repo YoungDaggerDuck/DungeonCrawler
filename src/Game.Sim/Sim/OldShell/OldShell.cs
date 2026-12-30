@@ -1,4 +1,4 @@
-// An old shell that somebody has come to (OldShells.cs; decision 0229).
+// An old shell that somebody has come to (OldShells.cs; decision 0241).
 
 using Game.Worlds;
 
@@ -21,14 +21,18 @@ public sealed class OldShell
     public ShellAct Act { get; set; }
     public double Since { get; set; }
 
-    /// <summary>How many mushrooms it has had; how long it is yet until it takes another, once it has gone somewhere; and how often it has.</summary>
-    public int Fed { get; set; }
+    /// <summary>How often it has been knocked on; how long it is yet until that wakes it again, once it has gone somewhere; and how often it has.</summary>
+    public int Knocked { get; set; }
     public double Full { get; set; }
     public int Trips { get; set; }
 
     /// <summary>True while the player is up on it, and for how long, in seconds; and how far it has walked, in art pixels.</summary>
     public bool Ridden { get; set; }
     public double RiddenFor { get; set; }
+
+    /// <summary>For how long somebody has walked against it, or, up on it, off it, in seconds; and true once whoever is up there has let go of the keys that brought them.</summary>
+    public double Leant { get; set; }
+    public bool Settled { get; set; }
     public double Walked { get; set; }
 
     /// <summary>The place it is going to, by its corner; and the way there as far as it has thought it out, by the corners of tiles, with how much of it is behind it.</summary>
@@ -43,5 +47,5 @@ public sealed class OldShell
     public (int X, int Y) Corner => ((int)Math.Round(AtX / World.TS), (int)Math.Round(AtY / World.TS));
 
     /// <summary>True for one of which there is something to keep.</summary>
-    public bool Told => Act != ShellAct.Sleeps || Fed > 0 || Full > 0 || Trips > 0;
+    public bool Told => Act != ShellAct.Sleeps || Knocked > 0 || Full > 0 || Trips > 0;
 }

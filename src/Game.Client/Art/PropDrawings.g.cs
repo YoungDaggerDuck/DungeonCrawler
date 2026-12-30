@@ -11773,82 +11773,93 @@ static class PropDrawings
     public static Drawing[] MineBoardsLeft => [MineBoardsLeft0, MineBoardsLeft1];
 
     // A canary on somebody's head: looking east, singing, toward us, singing, away; west, singing.
-    public static readonly Drawing Canaries0 = new(3, 7,
+    public static readonly Drawing Canaries0 = new(5, 8,
     [
-        "..aba..",
-        ".abbca.",
-        ".aaaadd",
-        "eaaaa..",
-        "feeaa..",
-        "f.faa..",
-        "...g...",
-    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fa4641c gc4703a", "");
+        "....abba..",
+        "...abbaca.",
+        "...aaaaadd",
+        "...aaaaaa.",
+        "eefggaaaaf",
+        ".efggggaaf",
+        "..eeggfaf.",
+        "...heffh..",
+    ], "af9d04a bfff3b0 c33202c df4803a ea8671f fd98f2c ge9b237 h8c4a26", "");
 
-    public static readonly Drawing Canaries1 = new(3, 7,
+    public static readonly Drawing Canaries1 = new(5, 8,
     [
-        "..abac.",
-        ".abdacc",
-        ".aaaa..",
-        "eaaaa..",
-        "feeaa..",
-        "f.faa..",
-        "...g...",
-    ], "af7cc3e bfff3b0 cf08a3c d3a2430 edc8a2a fa4641c gc4703a", "");
+        "....abba.c",
+        "...abbdac.",
+        "...aaaaaec",
+        "...aaaaaac",
+        "ffghhaaaag",
+        ".fghhhhaag",
+        "..ffhhgag.",
+        "...ifggi..",
+    ], "af9d04a bfff3b0 cf4803a d33202c ec9562a fa8671f gd98f2c he9b237 i8c4a26", "");
 
-    public static readonly Drawing Canaries2 = new(2, 7,
+    public static readonly Drawing Canaries2 = new(4, 9,
     [
-        ".aba.",
-        "acaca",
-        "aadaa",
-        "eabae",
-        "eaaae",
-        ".aaa.",
-        ".f.f.",
-    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fc4703a", "");
+        "...aba...",
+        "..abbba..",
+        "..caaac..",
+        ".aaadaaa.",
+        ".eaaaaae.",
+        "eeabbaaee",
+        "feaaaagef",
+        ".fgaaggf.",
+        "..hfgfh..",
+    ], "af9d04a bfff3b0 c33202c df4803a ee9b237 fa8671f gd98f2c h8c4a26", "");
 
-    public static readonly Drawing Canaries3 = new(2, 7,
+    public static readonly Drawing Canaries3 = new(4, 9,
     [
-        ".aba.",
-        "acaca",
-        "addda",
-        "eadae",
-        "eaaae",
-        ".aaa.",
-        ".f.f.",
-    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fc4703a", "");
+        "..abbba..",
+        "..caaac..",
+        ".aadddaa.",
+        ".aaaeaaa.",
+        ".faaaaaf.",
+        "ffabbaaff",
+        "gfaaaahfg",
+        ".ghaahhg.",
+        "..ighgi..",
+    ], "af9d04a bfff3b0 c33202c df4803a ec9562a fe9b237 ga8671f hd98f2c i8c4a26", "");
 
-    public static readonly Drawing Canaries4 = new(2, 7,
+    public static readonly Drawing Canaries4 = new(4, 10,
     [
-        ".aba.",
-        "aaaaa",
-        "aaaaa",
-        "ccacc",
-        "ccacc",
-        ".ddd.",
-        ".d.d.",
-    ], "af7cc3e bfff3b0 cdc8a2a da4641c", "");
+        "...aba...",
+        "..abbaa..",
+        "..aaaaa..",
+        ".aaaaaaa.",
+        ".ccaaacc.",
+        "cccaaaccc",
+        "dcccecccd",
+        ".dcceccd.",
+        "..fdedf..",
+        "...ddd...",
+    ], "af9d04a bfff3b0 ce9b237 da8671f ed98f2c f8c4a26", "");
 
-    public static readonly Drawing Canaries5 = new(3, 7,
+    public static readonly Drawing Canaries5 = new(5, 8,
     [
-        "..aba..",
-        ".acbba.",
-        "ddaaaa.",
-        "..aaaae",
-        "..aaeef",
-        "..aaf.f",
-        "...g...",
-    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fa4641c gc4703a", "");
+        "..abba....",
+        ".acabba...",
+        "ddaaaaa...",
+        ".aaaaaa...",
+        "eaaaaffegg",
+        "eaaffffeg.",
+        ".eaeffgg..",
+        "..heegh...",
+    ], "af9d04a bfff3b0 c33202c df4803a ed98f2c fe9b237 ga8671f h8c4a26", "");
 
-    public static readonly Drawing Canaries6 = new(3, 7,
+    public static readonly Drawing Canaries6 = new(5, 8,
     [
-        ".abcb..",
-        "aabdcb.",
-        "..bbbb.",
-        "..bbbbe",
-        "..bbeef",
-        "..bbf.f",
-        "...g...",
-    ], "af08a3c bf7cc3e cfff3b0 d3a2430 edc8a2a fa4641c gc4703a", "");
+        "a.bccb....",
+        ".abdccb...",
+        "aebbbbb...",
+        "abbbbbb...",
+        "fbbbbggfhh",
+        "fbbggggfh.",
+        ".fbfgghh..",
+        "..iffhi...",
+    ], "af4803a bf9d04a cfff3b0 d33202c ec9562a fd98f2c ge9b237 ha8671f i8c4a26", "");
 
     public static Drawing[] Canaries => [Canaries0, Canaries1, Canaries2, Canaries3, Canaries4, Canaries5, Canaries6];
 

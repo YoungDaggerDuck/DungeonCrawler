@@ -136,16 +136,22 @@ public static class DrownedTests
         {
             Presses(s);
             Check.Equal(k, room.Turns, "it gives a little");
-            Presses(s);
-            Check.Equal(k, room.Turns, "one heave at a time");
+            if (k < Drowned.LidTurns)
+            {
+                Presses(s);
+                Check.Equal(k, room.Turns, "one heave at a time");
+            }
             For(s, Drowned.GivesFor + 0.05);
         }
-        Check.That(s.Player.Bag.CountInSlots(Items.SnailShell) + s.Drops.All.Count(d => d.Item == Items.SnailShell) == 1, "the snail shell is the first thing in it");
+        Check.That(s.Chests.Shown && s.Chests.Open == (p.X + DrownedPlan.ChestX, p.Y + DrownedPlan.ChestY), "its window is open");
+        Chest chest = s.Chests.In(p.X + DrownedPlan.ChestX, p.Y + DrownedPlan.ChestY)!;
+        Check.That(chest.Holds(Items.SnailShell), "the snail shell is the first thing in it");
         int coins = s.Drops.All.Count(d => d.Item == Items.Coin);
         For(s, Drowned.OutFor + Drowned.RisesFor);
         Stands(s, p.X + DrownedPlan.PostX + 0.5, p.Y + DrownedPlan.PostY + 1.5);
         For(s, 0.2);
         Check.Equal(DrownedPhase.Full, room.Phase, "it is full again");
+        Check.That(s.Chests.Open == null && chest.Holds(Items.SnailShell), "what nobody took is in it yet, under the water");
         int before = s.Drops.All.Sum(d => d.Item == Items.Coin ? d.Count : 0) + s.Player.Bag.CountInSlots(Items.Coin);
         Presses(s);
         For(s, Drowned.PullsFor + Drowned.SinksFor + 0.2);

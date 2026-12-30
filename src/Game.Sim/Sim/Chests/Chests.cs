@@ -5,7 +5,7 @@
 //
 // One nobody has opened says so by its state (Tiles.Sealed): what is in it is drawn from its hoard as its lid goes up for the first time, slower than it ever will again, and it shines until it has been emptied. After that it is a chest to keep things in, here or, taken up with a pick once it is empty and set down again, at home.
 //
-// What is done with those nearby, without a lid being lifted, is in Chests.Nearby.cs; those one finds out in the lands, what keeps some of them shut, and which have been opened, in Chests.Found.cs.
+// What is done with those nearby, without a lid being lifted, is in Chests.Nearby.cs; those one finds out in the lands, what keeps some of them shut, and which have been opened, in Chests.Found.cs; those of a few places, whose lid the place has the say of, in Chests.Sites.cs.
 //
 // What lies in them is kept here, by the tile, and not in the world's chunks: a chest with nothing in it is a tile and no more. It is saved and hashed. Whatever takes a chest away, nothing in it is lost: it falls out.
 
@@ -61,8 +61,8 @@ public sealed partial class Chests
     /// <summary>True if there is anything in the chest on a tile, or may be: then no blow takes it up.</summary>
     public bool Holds(int x, int y) => IsUnopened(s.World, x, y) || all.TryGetValue((x, y), out Chest? chest) && !chest.IsEmpty;
 
-    // The middle of its foot: of both its tiles, for one that stands over two.
-    (double X, double Y) FootOf(int x, int y) => ((x + Tiles.Of(s.World.GetTile(TileLayer.Object, x, y)).Wide / 2.0) * TS, (y + 1) * TS - 1);
+    /// <summary>The middle of the foot of the chest on a tile, in art pixels: of both its tiles, for one that stands over two.</summary>
+    public (double X, double Y) FootOf(int x, int y) => ((x + (s.World.GetTile(TileLayer.Object, x, y) is var of && of is Tiles.YesterChest or Tiles.DrownedChest ? 1.0 : Tiles.Of(of).Wide / 2.0)) * TS, (y + 1) * TS - 1);
 
     /// <summary>How far up the lid of the chest on a tile is, from 0, shut, to Tiles.LidOpen; and which logo is laid into it, 0 for none. (One for a home keeps the first in its east tile's state and the second in its west one's.)</summary>
     public static int LidAt(World world, int x, int y) =>
@@ -80,10 +80,10 @@ public sealed partial class Chests
             for (int x = px - 3; x <= px + 3; x++)
             {
                 ushort tile = s.World.GetTile(TileLayer.Object, x, y);
-                if (!Tiles.IsChest[tile] || Tiles.IsBroad[tile] && Tiles.PartOf(tile, s.World.GetState(TileLayer.Object, x, y)).East > 0) continue;
+                if (!Is(tile) || IsOfAPlace(tile) && !StandsOpen(s.World, x, y) || Tiles.IsBroad[tile] && Tiles.PartOf(tile, s.World.GetState(TileLayer.Object, x, y)).East > 0) continue;
                 if (look.Pointed && Items.Of(s.Player.Held.Item).Blow == "pick" && !Holds(x, y)) continue;
                 (double fx, double fy) = FootOf(x, y);
-                look.Offer(WildThing.Chest, Wild.Pack(x, y), fx, fy, Tiles.IsBroad[tile] ? 32 : 26, 26, Reach);
+                look.Offer(WildThing.Chest, Wild.Pack(x, y), fx, fy, Tiles.IsBroad[tile] || IsOfAPlace(tile) ? 32 : 26, 26, Reach);
             }
     }
 
@@ -91,7 +91,7 @@ public sealed partial class Chests
     public bool Use(int x, int y)
     {
         ushort tile = s.World.GetTile(TileLayer.Object, x, y);
-        if (!Tiles.IsChest[tile]) return false;
+        if (!Is(tile) || IsOfAPlace(tile) && !StandsOpen(s.World, x, y)) return false;
         bool this_ = open is { } o && (o.X, o.Y) == (x, y);
         Shut();
         if (this_) return true;
@@ -160,7 +160,7 @@ public sealed partial class Chests
         (double fx, double fy) = FootOf(o.X, o.Y);
         double dx = player.Body.X - fx, dy = player.Body.Y - fy;
         ushort chest = s.World.GetTile(TileLayer.Object, o.X, o.Y);
-        if (!player.Alive || player.SwallowedBy != 0 || dx * dx + dy * dy > Leaves * Leaves || !Tiles.IsChest[chest])
+        if (!player.Alive || player.SwallowedBy != 0 || dx * dx + dy * dy > Leaves * Leaves || !Is(chest) || IsOfAPlace(chest) && !StandsOpen(s.World, o.X, o.Y))
         {
             Shut();
             return;
@@ -182,6 +182,7 @@ public sealed partial class Chests
     // A chest's lid so far up, and what is in it seen or not. Shut, it is as any other, whatever it holds.
     void Lid(int x, int y, ushort tile, int up, bool shines)
     {
+        if (IsOfAPlace(tile)) return;
         bool home = Tiles.IsHomeChest(tile);
         byte state = home ? Tiles.PartState(tile, 1, 0, up) : up == 0 ? (byte)0 : (byte)(up | (shines ? 0 : Tiles.Plain));
         int at = home ? x + 1 : x;
@@ -205,7 +206,7 @@ public sealed partial class Chests
     // Whatever has taken a chest away, what was in it falls out where it stood.
     void Changed(TileChange change)
     {
-        if (change.Layer != TileLayer.Object || Tiles.IsChest[change.After] || !all.Remove((change.X, change.Y), out Chest? chest)) return;
+        if (change.Layer != TileLayer.Object || Is(change.After) || !all.Remove((change.X, change.Y), out Chest? chest)) return;
         if (Open == (change.X, change.Y)) Shut();
         foreach (ItemStack stack in chest.Slots)
             if (!stack.IsEmpty) s.Drops.Burst(stack.Item, stack.Count, (change.X + 0.5) * TS, (change.Y + 0.5) * TS);

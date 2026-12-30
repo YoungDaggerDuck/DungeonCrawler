@@ -126,7 +126,7 @@ public static partial class Tiles
         new() { Id = SunkenChest, Name = "sunken-chest", Title = "Something on the bottom", Layer = TileLayer.Object, Family = "wood", Unseen = true },
         new() { Id = Brazier, Name = "brazier", Title = "Bowl of coals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30, Light = new LightKind(2.6, new Rgba(232, 96, 48)) },
         new() { Id = BrazierLit, Name = "brazier-lit", Title = "Burning bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(7.5, new Rgba(255, 168, 86)) { Flicker = 0.07 }, Fire = true },
-        new() { Id = BrazierSpent, Name = "brazier-spent", Title = "Burnt-out bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
+        new() { Id = BrazierSpent, Name = "brazier-spent", Title = "Burnt-out bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(3.4, new Rgba(150, 74, 52)) },
         new() { Id = VigilChest, Name = "vigil-chest", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 36, Light = new LightKind(2.8, new Rgba(214, 200, 160)) },
         new() { Id = VigilChestSide, Name = "vigil-chest-side", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Unseen = true },
         new() { Id = VigilRing, Name = "vigil-ring", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },

@@ -31,7 +31,7 @@ public static partial class SoundLibrary
         new(Cues.CartLeaps, 2, CartLeaps, Stray: 0.2, Most: 1, What: "it is off its rails, and there is only the wind"),
         new(Cues.CartLands, 2, CartLands, Stray: 0.2, Most: 1, What: "and down on them again with all its iron"),
         new(Cues.ShellSnores, 2, ShellSnores, Stray: 0.2, Most: 1, What: "a hill snores"),
-        new(Cues.ShellEats, 2, ShellEats, Stray: 0.3, Most: 1, What: "something very large eats a mushroom"),
+        new(Cues.ShellKnocks, 3, ShellKnocks, Stray: 0.6, Most: 2, What: "a pick knocks on a shell as large as a house: it rings hollow, and something in there turns over"),
         new(Cues.ShellRises, 1, ShellRises, Stray: 0, Most: 1, What: "the old shell gets up, or lies down: it groans, and the ground does"),
         new(Cues.ShellSteps, 3, ShellSteps, Stray: 0.4, Most: 2, What: "a foot like a tree stump comes down"),
         new(Cues.ShellBreaks, 4, ShellBreaks, Stray: 0.6, Most: 3, What: "rock breaks before it"),
@@ -211,16 +211,15 @@ public static partial class SoundLibrary
         return t.Peak(-19);
     }
 
-    static Tape ShellEats(Mulberry32 h)
+    static Tape ShellKnocks(Mulberry32 h)
     {
-        var t = new Tape(1.3);
-        for (int bite = 0; bite < 4; bite++)
-        {
-            double at = 0.06 + 0.28 * bite;
-            Grains(t, at, 0.11, 12, 500, 2100, 0.30, h);
-            Knock(t, at, h.Between(120.0, 170.0), 0.09, 0.6);
-        }
-        return t.Peak(-15);
+        var t = new Tape(1.2);
+        Knock(t, 0.0, 142 * h.Between(0.95, 1.05), 0.16, 1.0, (1, 1, 1), (1.62, 0.6, 0.7), (2.4, 0.3, 0.5));
+        Knock(t, 0.0, 420 * h.Between(0.95, 1.05), 0.035, 0.6);
+        Burst(t, 0.0, 0.02, 1200, 5200, 0.4, h);
+        Grains(t, 0.03, 0.4, 14, 1200, 3600, 0.12, h);
+        Hum(t, 0.22, 0.8, 49, 0.30, h);
+        return t.Peak(-14);
     }
 
     static Tape ShellRises(Mulberry32 h)

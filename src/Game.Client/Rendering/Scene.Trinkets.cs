@@ -171,18 +171,21 @@ public sealed partial class Scene
         }
         if (!player.Alive || !player.Bag.Has(Trick.Sings) || player.IsRavens || Hidden(player)) return;
         bool sings = clock - sangAt is >= 0 and < 0.7 && (int)(clock * 12) % 3 != 0;
-        // The figure as it was laid down this frame says where that is.
+        // The figure as it was laid down this frame says where that is, to the pixel: the bird sits on the head there is, and not on where a head would be (the owner, 30 December 2026: "Canary sit better on players head animation - doesn't follow nicely when walking").
         for (int k = Movers.Count - 1; k >= 0; k--)
         {
             Mover me = Movers[k];
             if (me.Order != WorldRenderer.PlayerOrder || me.Id != 0) continue;
-            (double sx, double up, int shown) = player.Heading switch
+            (int headX, int headY) = art.HeadOf(me.Picture);
+            // (With nothing to sing of it looks about, now this way and now that.)
+            int looks = sings || player.Striding ? 0 : (int)(clock / 0.9) % 11;
+            (int aside, int shown) = player.Heading switch
             {
-                Heading.East => (-1.0, 23.0, sings ? 1 : 0), Heading.West => (1.0, 23.0, sings ? 6 : 5), Heading.North => (0.0, 23.0, 4), _ => (0.0, 23.0, sings ? 3 : 2),
+                Heading.East => (-1, sings ? 1 : looks == 7 ? 2 : 0), Heading.West => (1, sings ? 6 : looks == 7 ? 2 : 5), Heading.North => (0, looks == 4 ? 0 : looks == 8 ? 5 : 4), _ => (0, sings ? 3 : looks == 4 ? 0 : looks == 8 ? 5 : 2),
             };
             Picture bird = art.Canaries[shown];
-            double hop = sings ? Math.Abs(Math.Sin(clock * 14)) * 1.6 : player.Striding ? 0.8 * Math.Abs(Math.Sin(clock * 9)) : 0;
-            Movers.Add(new Mover { Picture = bird.Colour, OriginX = bird.OriginX, OriginY = bird.OriginY, X = me.X + sx, Y = me.Y, H = me.H + up + hop, Depth = (me.Depth > 0 ? me.Depth : me.Y) + 0.15, Order = WorldRenderer.PlayerOrder, Id = 40 });
+            double hop = sings ? Math.Round(Math.Abs(Math.Sin(clock * 14)) * 1.6) : 0;
+            Movers.Add(new Mover { Picture = bird.Colour, OriginX = bird.OriginX, OriginY = bird.OriginY, X = me.X + headX - me.OriginX + aside, Y = me.Y, H = me.H + me.OriginY - headY - 5 + hop, Depth = (me.Depth > 0 ? me.Depth : me.Y) + 0.15, Order = WorldRenderer.PlayerOrder, Id = 40 });
             break;
         }
     }

@@ -518,6 +518,53 @@ public sealed partial class ArtLibrary
 
     readonly Dictionary<(PixelCanvas, double), PixelCanvas> faint = [];
 
+    /// <summary>Where the top of somebody's head is in a picture of them: over the middle of it, and not on the tip of a horn or a tuft of hair beside that.</summary>
+    public (int X, int Y) HeadOf(PixelCanvas of)
+    {
+        if (heads.TryGetValue(of, out (int X, int Y) head)) return head;
+        int top = 0;
+        while (top < of.Height - 1 && !Any(top)) top++;
+        long sum = 0;
+        int many = 0;
+        for (int y = top + 3; y < Math.Min(of.Height, top + 13); y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A > 127) (sum, many) = (sum + x, many + 1);
+        int middle = many == 0 ? of.Width / 2 : (int)Math.Round(sum / (double)many), row = of.Height - 1;
+        for (int x = Math.Max(0, middle - 1); x <= Math.Min(of.Width - 1, middle + 1); x++)
+        {
+            int y = top;
+            while (y < of.Height - 1 && of.GetPixel(x, y).A <= 127) y++;
+            row = Math.Min(row, y);
+        }
+        return heads[of] = (middle, row);
+
+        bool Any(int y)
+        {
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A > 127) return true;
+            return false;
+        }
+    }
+
+    readonly Dictionary<PixelCanvas, (int X, int Y)> heads = [];
+
+    /// <summary>A picture whose rows above one of them are a pixel or more aside of the rest: somebody who leans.</summary>
+    public PixelCanvas Leaning(PixelCanvas of, int by, int above)
+    {
+        if (!leaning.TryGetValue((of, by, above), out PixelCanvas? picture))
+        {
+            picture = new PixelCanvas(of.Width, of.Height);
+            for (int y = 0; y < of.Height; y++)
+                for (int x = 0; x < of.Width; x++)
+                    if (x - (y < above ? by : 0) is >= 0 and var from && from < of.Width && of.GetPixel(from, y) is { A: > 0 } tone) picture.SetPixel(x, y, tone);
+            leaning[(of, by, above)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    readonly Dictionary<(PixelCanvas, int, int), PixelCanvas> leaning = [];
+
     /// <summary>A picture as if it were of ember: by how light each pixel is, from dark red to white, so that all of its drawing is kept (what steps out of the five fires, decision 0226).</summary>
     public PixelCanvas InEmber(PixelCanvas of)
     {

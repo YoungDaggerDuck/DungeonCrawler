@@ -44,6 +44,8 @@ public static class VigilTests
 
     static byte Chest(GameSession s, Laid at) => s.World.GetState(TileLayer.Object, at.X + VigilPlan.MiddleX, at.Y + VigilPlan.MiddleY);
 
+    static int InChest(GameSession s, Laid at, ushort item) => s.Chests.In(at.X + VigilPlan.MiddleX, at.Y + VigilPlan.MiddleY)?.Slots.Where(i => i.Item == item).Sum(i => i.Count) ?? 0;
+
     static Vigil Of(GameSession s) => s.Vigils.All.Single(v => v.Here);
 
     // Stands a wave, by whatever means, until its fire is at the chest.
@@ -94,7 +96,12 @@ public static class VigilTests
         h.For(4 * Vigils.DrawsEvery + Vigils.LidAfter + 2.6);
         Check.Equal(Vigils.OpenState, Chest(s, at), "it opens");
         foreach ((ushort item, int count) in held)
-            Check.Equal(count, s.Player.Bag.CountInSlots(item) - (item == Items.Torch ? 0 : 0) + s.Drops.All.Where(d => d.Item == item).Sum(d => d.Count), $"all of the {Items.Of(item).Name} that was to be seen is theirs");
+            Check.Equal(count, InChest(s, at, item), $"all of the {Items.Of(item).Name} that was to be seen is in it");
+        Check.Equal(0, s.Drops.All.Count, "and nothing of it lies on the floor");
+        Check.That(s.Chests.Open == (at.X + VigilPlan.MiddleX, at.Y + VigilPlan.MiddleY) && s.Chests.Shown, "its window is open: one takes what one wants");
+        h.Tap(Microsoft.Xna.Framework.Input.Keys.R).For(0.2);
+        foreach ((ushort item, int count) in held) Check.That(InChest(s, at, item) == 0 && s.Player.Bag.CountInSlots(item) >= count, "or all of it");
+        h.Tap(Microsoft.Xna.Framework.Input.Keys.E).For(0.2);
         for (int k = 0; k < 4; k++) Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + VigilPlan.Fires[k].X, at.Y + VigilPlan.Fires[k].Y), "what burnt is burnt out");
         // The bowl that is left begins it again, from the first wave.
         Light(h, at, 4);
@@ -114,7 +121,7 @@ public static class VigilTests
         }
         h.For(Vigils.LastOpens + 5 * Vigils.DrawsEvery + Vigils.LidAfter + 2.4);
         Check.Equal(Vigils.OpenState, Chest(s, at), "after all five nobody has to ask it");
-        Check.That(s.Player.Bag.CountInSlots(Items.WarmStone) + s.Drops.All.Count(d => d.Item == Items.WarmStone) == 1, "and it gives the best it has");
+        Check.That(InChest(s, at, Items.WarmStone) == 1, "and it has the best there is");
         foreach ((int x, int y) in VigilPlan.Fires) Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + x, at.Y + y), "every bowl is burnt out");
     }
 
@@ -177,6 +184,51 @@ public static class VigilTests
             for (int k = 0; k < 95; k++) s.Step();
             Check.That(Of(s) is { Won: 1, Lit: 2, Coming.Count: > 0, Held.Count: > 0 } && s.Vigils.Left() > 0, "some are out, some are still to come, and there is something in the chest");
         }, (_, _) => { }, 300);
+
+    [Test]
+    public static void WhatIsLeftInItStaysInItOverASaveToo()
+    {
+        int left = 0;
+        SavedOn.Ends("a chest of five seals with something left in it", 2, s =>
+        {
+            Laid laid = SiteLookTests.In(s.Generation.Plan!, "five-fires");
+            s.Player.StandAt((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
+            for (int k = 0; k < 40; k++) s.Step();
+            (int x, int y) = VigilPlan.Fires[2];
+            s.Player.StandAt((laid.X + x + 0.5) * TS, (laid.Y + y + 1.35) * TS);
+            Uses(s);
+            for (int k = 0; k < 60 * 20 && Of(s).Fighting; k++) { Slays(s); s.Step(); }
+            s.Player.StandAt((laid.X + VigilPlan.MiddleX + 0.5) * TS, (laid.Y + VigilPlan.MiddleY + 1.35) * TS);
+            Uses(s);
+            for (int k = 0; k < 120 && !s.Chests.Shown; k++) s.Step();
+            Check.That(s.Chests.Shown, "it is looked into");
+            Chest chest = s.Chests.In(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY)!;
+            left = chest.Slots.Count(i => !i.IsEmpty) - 1;
+            Check.That(left > 0, "there is more than one thing in it");
+            // One thing taken, the rest left.
+            ItemStack first = chest.Slots.First(i => !i.IsEmpty);
+            int had = s.Player.Bag.CountInSlots(first.Item);
+            s.Orders.Add(Order.QuickMove(Bag.FirstChest + Array.FindIndex(chest.Slots, i => !i.IsEmpty)));
+            s.Step();
+            Check.Equal(had + first.Count, s.Player.Bag.CountInSlots(first.Item), "a click with shift takes it");
+            Uses(s);
+            Check.That(!s.Chests.Shown, "and E leaves it");
+        }, (s, k) =>
+        {
+            s.Input = s.Input with { InteractPressed = k == 5 };
+            if (k != 30) return;
+            Check.That(s.Chests.Shown && s.Chests.Open is { } at && s.Chests.In(at.X, at.Y)!.Slots.Count(i => !i.IsEmpty) == left, "what was left is in it");
+        }, 60);
+
+        static void Uses(GameSession s)
+        {
+            s.Step();
+            s.Input = s.Input with { InteractPressed = true };
+            s.Step();
+            s.Input = s.Input with { InteractPressed = false };
+            s.Step();
+        }
+    }
 
     /// <summary>What each wave costs somebody, by their gear and how late they notice: SANDBOX_MEASURE=1.</summary>
     [Test]
