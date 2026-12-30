@@ -263,6 +263,37 @@ public static class LightTests
     }
 
     [GpuTest]
+    public static void TheEdgeOverAFrontNobodySeesIsDarkToo(Renderer2D renderer)
+    {
+        // The same the other way about: the torch is in the room behind the wall, and nobody is in the one before it. The edge of the top over its front would give that room away.
+        const int s = 1, across = 9, down = 9;
+        var view = new View(across * TS * s, (down * TS + Look.TopRise) * s, s, 0, -Look.TopRise * s);
+        foreach (ushort rock in (ReadOnlySpan<ushort>)[Tiles.StoneWall, Tiles.EarthWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.SlateWall, Tiles.DeeprockWall])
+        {
+            World world = new TextMap([.. Enumerable.Range(0, down).Select(y => y is 0 or 4 or 5 or down - 1 ? new string('#', across) : "#" + new string(',', across - 2) + "#")]).ToWorld();
+            for (int y = 0; y < down; y++)
+                for (int x = 0; x < across; x++)
+                    if (world.IsWall(x, y)) world.SetTile(TileLayer.Wall, x, y, rock);
+            world.SetTile(TileLayer.Object, 4, 2, Tiles.Torch);
+            using var lit = new WorldRenderer(world, renderer, new ArtLibrary());
+            PixelCanvas shown = Render(renderer, lit, view);
+            double Mean(int from, int to) // how bright it is on a stretch of rows, counted down from the edge of the top toward the torch
+            {
+                double all = 0;
+                for (int below = from; below < to; below++)
+                    for (int x = 2 * TS; x < 7 * TS; x++)
+                    {
+                        Rgba a = shown.GetPixel(x, view.TileY(4) - Look.TopRise + below);
+                        all += (a.R + a.G + a.B) / 3.0;
+                    }
+                return all / ((to - from) * 5 * TS);
+            }
+            double near = Mean(1, 5), far = Mean(12, 22);
+            Check.That(near > 25 && far < 1.5, $"Of the top of {Tiles.Of(rock).Name} the edge toward the torch is lit and the one over its front is not ({near:0.0} and {far:0.0}).");
+        }
+    }
+
+    [GpuTest]
     public static void ATorchLightsARoomAndTheFloorBehindAWallStaysDark(Renderer2D renderer)
     {
         var art = new ArtLibrary();
