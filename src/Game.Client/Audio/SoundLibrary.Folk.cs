@@ -26,6 +26,14 @@ public static partial class SoundLibrary
         new(Cues.FireDies, 1, FireDiesDown, Stray: 0.3, Most: 1, What: "a fire goes out"),
         new(Cues.CageOpens, 1, CageOpens, Stray: 0.3, Most: 1, What: "a bolt drawn, and a door of bars"),
         new(Cues.CageTramples, 3, CageTramples, Stray: 0.6, Most: 3, What: "a beast runs into somebody"),
+        new(Cues.Chime(0), 2, static h => Chimed(h, 0), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 1 of five"),
+        new(Cues.Chime(1), 2, static h => Chimed(h, 1), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 2 of five"),
+        new(Cues.Chime(2), 2, static h => Chimed(h, 2), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 3 of five"),
+        new(Cues.Chime(3), 2, static h => Chimed(h, 3), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 4 of five"),
+        new(Cues.Chime(4), 2, static h => Chimed(h, 4), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 5 of five"),
+        new(Cues.ChimeJars, 2, ChimeJars, Stray: 0, Most: 1, What: "the great crystal has heard a wrong note"),
+        new(Cues.ChimeAnswers, 2, ChimeAnswers, Stray: 0, Most: 1, What: "it has heard its song, and answers"),
+        new(Cues.ChimeOpens, 1, ChimeOpens, Stray: 0, Most: 1, What: "it has heard all of its song, and springs open"),
         new(Cues.Bounce(0), 2, static h => Bounces(h, 0), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 1 of six"),
         new(Cues.Bounce(1), 2, static h => Bounces(h, 1), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 2 of six"),
         new(Cues.Bounce(2), 2, static h => Bounces(h, 2), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 3 of six"),
@@ -100,6 +108,54 @@ public static partial class SoundLibrary
         var t = new Tape(0.25);
         for (int n = 0; n < 4; n++) Knock(t, 0.012 * n, (320 + 40 * h.Below(4)) * (1 + 0.22 * n), 0.024, 0.6 - 0.1 * n);
         return t.Peak(-21);
+    }
+
+    // The five notes of the singing stones, and what the great one makes of them: any of them after any other sounds well.
+    static readonly double[] chimeHz = [392.0, 523.3, 659.3, 784.0, 1046.5];
+
+    static void Glassy(Tape t, double at, double hz, double lasts, double gain)
+    {
+        Knock(t, at, hz, lasts, gain);
+        Knock(t, at, hz * 1.003, lasts, gain * 0.5);
+        Knock(t, at, hz * 2.0, lasts * 0.6, gain * 0.34);
+        Knock(t, at, hz * 3.01, lasts * 0.35, gain * 0.16);
+        Knock(t, at, hz * 5.43, lasts * 0.12, gain * 0.10);
+    }
+
+    static Tape Chimed(Mulberry32 h, int n)
+    {
+        var t = new Tape(2.0);
+        Burst(t, 0, 0.012, 2500, 8000, 0.22, h);
+        Glassy(t, 0.0, chimeHz[n], 0.95 - 0.09 * n, 0.8);
+        Glassy(t, 0.03, chimeHz[n] / 2, 0.8, 0.14);
+        return t.Peak(-14);
+    }
+
+    static Tape ChimeJars(Mulberry32 h)
+    {
+        var t = new Tape(1.6);
+        Burst(t, 0, 0.05, 1200, 6000, 0.5, h);
+        foreach (double hz in (ReadOnlySpan<double>)[196.0, 207.7, 277.2, 293.7]) Glassy(t, h.Between(0.0, 0.03), hz, 0.42, 0.42);
+        for (int k = 0; k < 7; k++) Ting(t, 0.08 + h.Between(0.0, 0.5), h.Between(1400.0, 3600.0), 0.12, 0.12);
+        return t.Peak(-13);
+    }
+
+    static Tape ChimeAnswers(Mulberry32 h)
+    {
+        var t = new Tape(2.2);
+        for (int k = 0; k < 5; k++) Glassy(t, 0.09 * k, chimeHz[k], 0.8, 0.42);
+        Glassy(t, 0.5, 1318.5, 0.9, 0.36);
+        for (int k = 0; k < 8; k++) Ting(t, 0.5 + h.Between(0.0, 0.8), h.Between(2000.0, 4200.0), 0.25, 0.05);
+        return t.Peak(-14);
+    }
+
+    static Tape ChimeOpens(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        for (int k = 0; k < 15; k++) Glassy(t, 1.55 * (1 - Math.Exp(-k * 0.13)) / (1 - Math.Exp(-15 * 0.13)), chimeHz[k % 5] * (k >= 10 ? 2 : 1), 0.45, 0.24 + 0.02 * k);
+        Swish(t, 0.1, 1.8, 500, 4200, 0.16, h);
+        foreach (double hz in (ReadOnlySpan<double>)[261.6, 392.0, 523.3, 659.3, 1046.5]) Glassy(t, 1.72, hz, 0.9, 0.5);
+        return t.Peak(-12);
     }
 
     // Something springy gives and flings: a low push, a note that slides up into its place, and what is left of it swinging.

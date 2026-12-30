@@ -85,16 +85,40 @@ public static class SiteFilmTests
         if (v.Rolls("01"))
         {
             v.In("geode");
-            (int ax, int ay) = v.Of("A")[0];
-            (double x, double y) = v.Beside(ax, ay);
+            (int gx, int gy) = v.Of("Q")[0];
+            var notes = Enumerable.Range(0, Chimes.Notes).Select(k => v.Of(((char)('1' + k)).ToString())[0]).ToArray();
+            // To where each is rung from: right below it, or whichever side is open.
+            (int X, int Y) By((int X, int Y) t) => new[] { (t.X, t.Y + 1), (t.X - 1, t.Y), (t.X + 1, t.Y), (t.X, t.Y - 1) }.First(q => Wayfinding.Open(s.World, q.Item1, q.Item2));
+            void Rings(int note)
+            {
+                (int x, int y) = By(notes[note]);
+                h.Follow(SiteFolkFilmTests.Way(s, x, y), secondsATile: 0.6);
+                h.WalkTo(x + 0.5, y + 0.4, 0.6);
+                h.PointAtTile(notes[note].X, notes[note].Y).For(0.1);
+                h.Tap(Keys.E).For(0.25);
+            }
+            // From as far off inside as there is open floor, on the side with the most of it.
+            (int X, int Y) from = Enumerable.Range(0, 13 * 13).Select(k => (X: gx + k % 13 - 6, Y: gy + k / 13 - 6)).Where(q => Wayfinding.Open(s.World, q.X, q.Y) && s.World.GetTile(TileLayer.Ground, q.X, q.Y) == Tiles.DeeprockGround && Collision.FirstTile(s.World, (q.X + 0.5) * TS, (q.Y + 0.5) * TS, (gx + 0.5) * TS, (gy + 1.5) * TS, Layers.Terrain) == null)
+                .MaxBy(q => (q.X - gx) * (q.X - gx) + (q.Y - gy) * (q.Y - gy));
+            v.Stand(from.X + 0.5, from.Y + 0.5);
             film.Scene("01-geode");
-            h.For(0.8);
-            h.WalkTo(x, y);
-            h.Hold(Items.IronPick).PointAtTile(ax, ay).Button().For(0.7).Button(false).For(1.6);
-            (int bx, int by) = v.Of("A").First(t => (t.X, t.Y) != (ax, ay) && s.World.GetTile(TileLayer.Object, t.X, t.Y) != Tiles.None);
-            (x, y) = v.Beside(bx, by);
-            h.WalkTo(x, y);
-            h.PointAtTile(bx, by).Button().For(0.4).Button(false).For(1.4);
+            h.For(0.7);
+            h.Follow(SiteFolkFilmTests.Way(s, gx, gy + 1), secondsATile: 0.4);
+            h.For(0.1);
+            h.Until(() => s.Chimes.State is { Act: ChimeAct.Listens }, 8);
+            foreach (int note in s.Chimes.State!.Song.Take(3)) Rings(note);
+            h.For(1.6);
+            // Later: the last of its song.
+            film.Cut();
+            (s.Chimes.State.Round, s.Chimes.State.Got, s.Chimes.State.Act, s.Chimes.State.For) = (2, 3, ChimeAct.Listens, 0);
+            (int lx, int ly) = By(notes[s.Chimes.State.Song[3]]);
+            v.Stand(lx + 0.5, ly + 0.5);
+            film.Scene("01-geode-opens");
+            h.For(0.3);
+            Rings(s.Chimes.State.Song[3]);
+            Rings(s.Chimes.State.Song[4]);
+            h.WalkTo(gx + 0.5, gy + 3.2, 1.4);
+            h.PointAtTile(gx, gy).For(4.2);
             h.RestPointer();
         }
         if (v.Rolls("02"))

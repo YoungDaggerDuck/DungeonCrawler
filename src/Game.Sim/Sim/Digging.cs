@@ -109,6 +109,14 @@ public sealed class Digging
             return Sim.Strike.Nothing;
         }
         if (Sites.Rings(kind.Id)) s.Sites.Ring(kind.Id, x, y);
+        // The stones of a geode that sing: struck they ring, and while the great one is shut none of them takes any harm (decision 0224).
+        if (layer == TileLayer.Object && s.Chimes.Whole(kind.Id, x, y))
+        {
+            if (Chimes.IsChime(kind.Id)) s.Chimes.Rings_(x, y);
+            else if (!s.Chimes.Asks(x, y)) s.Sounds.At(Cues.CrystalLow, cx, cy);
+            return Sim.Strike.Nothing;
+        }
+        if (layer == TileLayer.Object && Chimes.IsChime(kind.Id)) s.Chimes.Rings_(x, y);
         if (kind.Id == Tiles.BuriedCross) return s.Shore.DigsAt(x, y) ? Sim.Strike.Broke : Sim.Strike.Hurt;
         // Hands do nothing to a floor, and it does not ring: a house is lived in.
         if (layer == TileLayer.Floor && harm <= kind.Threshold) return Sim.Strike.Nothing;

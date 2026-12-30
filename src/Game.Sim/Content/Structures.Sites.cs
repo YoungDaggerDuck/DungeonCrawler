@@ -68,20 +68,23 @@ public static partial class Structures
             [
                 new() { Letter = 'R', Wall = "geode-wall-rose" }, new() { Letter = 'a', Ground = "deeprock-ground", State = Tiles.OfAHollow },
                 new() { Letter = 'A', Ground = "deeprock-ground", Object = "crystal-rose" }, new() { Letter = 'B', Ground = "deeprock-ground", Object = "crystal-small-rose" }, new() { Letter = 'i', Ground = "deeprock-ground", Object = "crystal-seed-rose" },
-                new() { Letter = 'E', Ground = "deeprock-ground", Object = "geode-rose" },
+                new() { Letter = 'E', Ground = "deeprock-ground", Object = "geode-rose" }, new() { Letter = 'Q', Ground = "deeprock-ground", Object = "great-crystal-rose" },
+                .. Tiles.ChimeNames.Select(static (name, k) => new StructureLetter { Letter = (char)('1' + k), Ground = "deeprock-ground", Object = "chime-" + name }),
             ],
             Ringed = new()
             {
-                Lobes = 2, Smallest = 5, Largest = 6, Step = 2, Strays = 1, Lies = RingLies.Across, Doors = 0,
+                Lobes = 2, Smallest = 6, Largest = 7, Step = 2, Strays = 1, Lies = RingLies.Across, Doors = 0,
                 Bands = [new('R', 1), new('a', 0)],
-                // Along its wall one after another, large ones and small; on the floor a few that have just come up; and nothing in the middle.
+                // Along its wall one after another, large ones and small; on the floor a few that have just come up; and at its heart what sings, with the five it sings to round it (decision 0224).
                 Strewn =
                 [
-                    new() { Letter = 'A', On = 'a', OneIn = 2, Most = 22, Apart = 2, To = 1 },
-                    new() { Letter = 'B', On = 'a', OneIn = 2, Most = 20, To = 1 },
-                    new() { Letter = 'B', On = 'a', OneIn = 3, Most = 9, Apart = 2, From = 2, To = 2 },
-                    new() { Letter = 'E', On = 'a', Least = 1, Most = 2, Apart = 4, From = 2, To = 2 },
-                    new() { Letter = 'i', On = 'a', OneIn = 7, Most = 9, Apart = 2, From = 2 },
+                    new() { Letter = 'Q', On = 'a', Least = 1, Most = 1, Where = RingWhere.Heart },
+                    .. Enumerable.Range(0, 5).Select(static k => new RingStrewn { Letter = (char)('1' + k), On = 'a', Least = 1, Most = 1, From = 1, Off = "Q12345", Clear = 3 }),
+                    new() { Letter = 'A', On = 'a', OneIn = 2, Most = 22, Apart = 2, To = 1, Off = "12345", Clear = 1 },
+                    new() { Letter = 'B', On = 'a', OneIn = 2, Most = 20, To = 1, Off = "12345", Clear = 1 },
+                    new() { Letter = 'B', On = 'a', OneIn = 4, Most = 6, Apart = 2, From = 2, To = 2, Off = "Q12345", Clear = 2 },
+                    new() { Letter = 'E', On = 'a', Least = 1, Most = 2, Apart = 4, From = 2, To = 2, Off = "Q12345", Clear = 2 },
+                    new() { Letter = 'i', On = 'a', OneIn = 7, Most = 9, Apart = 2, From = 2, Off = "Q12345", Clear = 1 },
                 ],
             },
         },

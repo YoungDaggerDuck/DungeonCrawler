@@ -19,7 +19,10 @@ public static partial class ObjectArt
         Tiles.HermitStove => PropDrawings.Stoves, Tiles.HermitBooks => PropDrawings.Bookcases, Tiles.HermitDesk => PropDrawings.Desks, Tiles.HermitCandles => PropDrawings.Candles, Tiles.HermitSack => PropDrawings.Sacks,
         Tiles.HermitBed => PropDrawings.Beds, Tiles.HermitRug => PropDrawings.Rugs, Tiles.Kettle => PropDrawings.Kettles,
         Tiles.RavenTent => PropDrawings.Tents, Tiles.CampFire => PropDrawings.CampFires[..^1], Tiles.CampFireOut => PropDrawings.CampFires[^1..], Tiles.CampBench => PropDrawings.CampBenches, Tiles.CampChair => PropDrawings.CampChairs, Tiles.CampSack => PropDrawings.CampSacks,
-        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds, Tiles.TallGlowcap => PropDrawings.TallGlowcaps, Tiles.BounceCap => PropDrawings.BounceCaps, Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
+        Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds, Tiles.TallGlowcap => PropDrawings.TallGlowcaps, Tiles.BounceCap => PropDrawings.BounceCaps,
+        >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => PropDrawings.GreatCrystals[(kind - Tiles.GreatCrystalFirst)..(kind - Tiles.GreatCrystalFirst + 1)],
+        >= Tiles.GreatCrystalOpenFirst and < Tiles.ChimeFirst => PropDrawings.GreatCrystalsOpen[(kind - Tiles.GreatCrystalOpenFirst)..(kind - Tiles.GreatCrystalOpenFirst + 1)],
+        >= Tiles.ChimeFirst and <= Tiles.LastProp => PropDrawings.ChimeCrystals[(kind - Tiles.ChimeFirst)..(kind - Tiles.ChimeFirst + 1)], Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
     /// <summary>In how many pictures what burns there does: the thieves' fire.</summary>
@@ -84,6 +87,8 @@ public static partial class ObjectArt
         Tiles.CampFire => (26, new Rgba(84, 38, 12)),
         Tiles.CampGate => (20, new Rgba(70, 38, 12)),
         Tiles.HermitCandles => (17, new Rgba(70, 48, 18)),
+        >= Tiles.GreatCrystalFirst and < Tiles.ChimeFirst => (40, new Rgba(52, 30, 58)),
+        >= Tiles.ChimeFirst and <= Tiles.LastProp => (13, new Rgba((byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].R / 5), (byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].G / 5), (byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].B / 5))),
         _ => (8, new Rgba(20, 20, 20)),
     };
 }

@@ -281,6 +281,7 @@ public static class SavedGame
         session.Hermit.Resume(saved.Hermit);
         session.Camps.Resume(saved.Camps);
         session.Gulps.Resume(saved.Gulp);
+        session.Chimes.Resume(saved.Chimes);
         session.Watchers.Resume(saved.Watchers.Halls, saved.Watchers.GazeX, saved.Watchers.GazeY);
         session.Riding.Resume(saved.Riding);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks, saved.Chart.Told);

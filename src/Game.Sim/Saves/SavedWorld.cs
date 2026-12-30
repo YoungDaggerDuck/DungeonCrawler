@@ -87,6 +87,7 @@ public sealed record SavedWorld
     public GulpState? Gulp { get; init; }
 
     /// <summary>The watchers of the halls somebody is near, and which way that somebody looked (decision 0219).</summary>
+    public ChimeState? Chimes { get; init; }
     public (WatchHall[] Halls, double GazeX, double GazeY) Watchers { get; init; } = ([], 0, 1);
 
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>

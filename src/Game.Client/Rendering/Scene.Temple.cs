@@ -53,6 +53,7 @@ public sealed partial class Scene
         AttachWatchers(session);
         AttachLake(session);
         AttachBounces(session);
+        AttachChimes(session);
         AttachCamps(session);
         AttachTosses(session);
         AttachRest(session);

@@ -59,8 +59,17 @@ public static partial class Tiles
     /// <summary>A glowcap that is mostly stalk; and a low broad one that throws whoever steps on it (Game.Sim's Sites.Bounce.cs).</summary>
     public const ushort TallGlowcap = LastMine + 27, BounceCap = LastMine + 28;
 
+    // ---- The singing stones of a geode (decision 0224) ----
+
+    /// <summary>The great crystal, shut and sprung open, in the four colours of crystal (Hues.cs); and the five that sing, from the lowest: red, amber, green, blue, pale (Game.Sim's Chimes.cs).</summary>
+    public const ushort GreatCrystalFirst = LastMine + 29, GreatCrystalOpenFirst = LastMine + 33, ChimeFirst = LastMine + 37;
+
+    /// <summary>What the five are called after their colours, and the light of each.</summary>
+    public static string[] ChimeNames => ["red", "amber", "green", "blue", "pale"];
+    public static Rgba[] ChimeLights => [new(255, 116, 96), new(255, 190, 84), new(112, 226, 120), new(104, 176, 255), new(222, 232, 250)];
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = BounceCap;
+    public const ushort LastProp = ChimeFirst + 4;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -98,5 +107,8 @@ public static partial class Tiles
         new() { Id = SunkenChest, Name = "sunken-chest", Title = "Something on the bottom", Layer = TileLayer.Object, Family = "wood", Unseen = true },
         new() { Id = TallGlowcap, Name = "tall-glowcap", Title = "Tall glowcap", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "moss", DropCount = 3, DropsUpTo = 6, Light = new LightKind(6.5, new Rgba(120, 226, 206)) },
         new() { Id = BounceCap, Name = "bounce-cap", Title = "Bounce cap", Layer = TileLayer.Object, Family = "wood", Health = 12, Drops = "bounce-cap", Light = new LightKind(2.4, new Rgba(255, 158, 132)) },
+        .. Hues.Names.Select(static (hue, k) => new TileKind { Id = (ushort)(GreatCrystalFirst + k), Name = "great-crystal-" + hue, Title = "Singing stone", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Handy = 34, Light = new LightKind(5.2, Hues.Lights[k]) }),
+        .. Hues.Names.Select(static (hue, k) => new TileKind { Id = (ushort)(GreatCrystalOpenFirst + k), Name = "great-crystal-open-" + hue, Title = "Singing stone, open", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Drops = hue + "-crystal", DropCount = 6, DropsUpTo = 9, Light = new LightKind(4.4, Hues.Lights[k]) }),
+        .. ChimeNames.Select(static (name, k) => new TileKind { Id = (ushort)(ChimeFirst + k), Name = "chime-" + name, Title = "Singing crystal", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = StoneHealth, Threshold = StoneThreshold, Drops = "chime-" + name, Handy = 26, Light = new LightKind(2.5, ChimeLights[k]) }),
     ];
 }

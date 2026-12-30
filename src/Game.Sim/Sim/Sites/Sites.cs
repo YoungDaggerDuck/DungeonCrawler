@@ -42,8 +42,8 @@ public sealed partial class Sites(GameSession session)
                 double off = Tiles.Handy[tile];
                 if (off <= 0) continue;
                 // (A click with a pick on what a pick breaks is the pick's: it takes up a cart, fells a great glowcap, breaks a hive.)
-                if (look.Pointed && Tiles.Of(tile).Health > 0 && Items.Of(s.Player.Held.Item).Blow == "pick") continue;
-                (double wide, double high) = tile switch { Tiles.GreatGlowcap => (44.0, 40.0), Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), _ => (22.0, 24.0) };
+                if (look.Pointed && Tiles.Of(tile).Health > 0 && !s.Chimes.Whole(tile, x, y) && Items.Of(s.Player.Held.Item).Blow == "pick") continue;
+                (double wide, double high) = tile switch { Tiles.GreatGlowcap => (44.0, 40.0), Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => (26.0, 50.0), _ => (22.0, 24.0) };
                 // A cage is used by its front row alone, and only while somebody is in it.
                 if (tile == Tiles.CampCage && (Tiles.PartOf(tile, s.World.GetState(TileLayer.Object, x, y)) is not (1, 0) || Tiles.OwnOf(s.World.GetState(TileLayer.Object, x, y)) > 0)) continue;
                 if (tile == Tiles.CampCage) (wide, high) = (46, 44);
@@ -62,6 +62,8 @@ public sealed partial class Sites(GameSession session)
         Tiles.Kettle => s.Hermit.UsesKettle(x, y),
         Tiles.CampBell => s.Camps.RingsBell(x, y),
         Tiles.CampCage => s.Camps.OpensCage(x, y),
+        >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => s.Chimes.Asks(x, y),
+        >= Tiles.ChimeFirst and < Tiles.ChimeFirst + Chimes.Notes => s.Chimes.Rings_(x, y) || true,
         _ => Tiles.IsWarm(s.World.GetTile(TileLayer.Ground, x, y)) && UsesSpring(x, y),
     };
 
