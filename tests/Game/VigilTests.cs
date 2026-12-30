@@ -121,7 +121,7 @@ public static class VigilTests
         }
         h.For(Vigils.LastOpens + 5 * Vigils.DrawsEvery + Vigils.LidAfter + 2.4);
         Check.Equal(Vigils.OpenState, Chest(s, at), "after all five nobody has to ask it");
-        Check.That(InChest(s, at, Items.WarmStone) == 1, "and it has the best there is");
+        Check.That(InChest(s, at, Items.FifthEmber) == 1, "and it has the best there is: the first time, the sword there is one of");
         foreach ((int x, int y) in VigilPlan.Fires) Check.Equal(Tiles.BrazierSpent, s.World.GetTile(TileLayer.Object, at.X + x, at.Y + y), "every bowl is burnt out");
     }
 

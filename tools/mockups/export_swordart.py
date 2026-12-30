@@ -27,10 +27,10 @@ def lighter(c):
 
 
 def in_the_bag(art):
-    """One as a sheet, its foot the middle of it."""
-    pad = 3; a = Sheet(art.w + 2 * pad, art.h + 2 * pad, 12, 12)
-    for (x, y), c in art.rims.items(): a.on[y + pad, x + pad] = True; a.rgb[y + pad, x + pad] = lighter(c)
-    for (x, y), (c, _) in art.px.items(): a.on[y + pad, x + pad] = True; a.rgb[y + pad, x + pad] = lighter(c)
+    """One as a sheet, its foot the middle of it. Eighteen pixels square and no more, or it lies over the edge of its slot: what of its rim would stand out past them is left off."""
+    pad = 3; a = Sheet(art.w + 2 * pad, art.h + 2 * pad, 12, 12); high = [y for _, y in art.px]; down = 1 if min(high) < 0 and max(high) < 17 else 0
+    for (x, y), c in [*art.rims.items(), *((at, c) for at, (c, _) in art.px.items())]:
+        if 0 <= x < 18 and 0 <= y + down < 18: a.on[y + down + pad, x + pad] = True; a.rgb[y + down + pad, x + pad] = lighter(c)
     return a
 
 
