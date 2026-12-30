@@ -11,7 +11,7 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    static readonly Rgba DrownedBlue = new(96, 178, 206), DrownedGold = new(236, 206, 150);
+    static readonly Rgba DrownedBlue = new(146, 206, 214), DrownedGold = new(244, 214, 164);
     static readonly Rgba[] WaterDrops = [Rgba.Hex("#eefcff"), Rgba.Hex("#a9dfe4"), Rgba.Hex("#6fb9c6")], ChainTones = [Rgba.Hex("#aeb4bd"), Rgba.Hex("#5a606c"), Rgba.Hex("#82888f")];
 
     /// <summary>The water of the drowned room near the player, for whoever draws the world (WorldRenderer.Drowned).</summary>
@@ -85,7 +85,7 @@ public sealed partial class Scene
         if (room.Phase is DrownedPhase.Sinks or DrownedPhase.Rises)
         {
             (double sin, double cos) = Math.SinCos(clock * 11);
-            pool.Surface.Press(mx + 16 * cos, my + 11 * sin, room.Phase == DrownedPhase.Sinks ? 0.5 : -0.7, 8);
+            pool.Surface.Press(mx + 16 * cos, my + 11 * sin, room.Phase == DrownedPhase.Sinks ? 0.22 : -0.7, 8);
             if (room.Phase == DrownedPhase.Rises && fishChance.Below(3) == 0) Temple.Dust.Burst(mx + fishChance.Between(-10.0, 10.0), my, 2, 30, 80, 0.5, WaterDrops, 1, 2, shines: false);
         }
         pool.Surface.Step(clock);
@@ -100,8 +100,8 @@ public sealed partial class Scene
         for (int k = 0; k <= Links; k++)
         {
             double u = k / (double)Links, x = sx + (px - sx) * u, y = sy - 6 + (py - sy + 6) * u, sag = Math.Sin(u * Math.PI) * (3 - 5 * Math.Min(1, pulled * 1.5)), h = 7 * Math.Max(0, (u - 0.80) / 0.20) + (closed ? 0 : 5 * (1 - u) * (1 - u));
-            double depth = room.Level * DrownedPlan.Full - DrownedPlan.Order(Math.Clamp(x - left, 0, DrownedWater.Across - 1), Math.Clamp(y - top, 0, DrownedWater.Down - 1));
-            if (y - top < DrownedWater.Down - 3 && depth > 0.03) continue;
+            bool wet_ = pool.Stands > 0 ? h < pool.Stands : DrownedPlan.Film(room.Level) - DrownedPlan.Order(Math.Clamp(x - left, 0, DrownedWater.Across - 1), Math.Clamp(y - top, 0, DrownedWater.Down - 1)) > 0.03;
+            if (y - top < DrownedWater.Down - 3 && wet_) continue;
             PixelCanvas link = art.Drowned.Links[k & 1];
             Movers.Add(new Mover { Picture = link, OriginX = 3, OriginY = 2, X = x, Y = y + sag, H = h, Depth = y - 2, Order = 1, Id = 7_670_010 + k });
         }

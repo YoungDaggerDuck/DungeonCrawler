@@ -17,7 +17,7 @@ public sealed class Drowned(GameSession session)
     const int TS = World.TS;
 
     /// <summary>How long the chain takes to come up; the water to sink; how long it is out; how long before it comes that is told; and how long it takes to rise, in seconds.</summary>
-    public const double PullsFor = 0.55, SinksFor = 4.6, OutFor = 25, WarnsFor = 4, RisesFor = 7;
+    public const double PullsFor = 0.55, SinksFor = 5.4, OutFor = 25, WarnsFor = 4, RisesFor = 7;
 
     /// <summary>How often the lid of the chest has to be heaved at, and how long each heave takes.</summary>
     public const int LidTurns = 3;
@@ -127,7 +127,7 @@ public sealed class Drowned(GameSession session)
     void Shifts(DrownedRoom r, double level)
     {
         r.Level = level;
-        double top = level * DrownedPlan.Full;
+        double top = DrownedPlan.Film(level);
         for (int k = 0; k < DrownedPlan.TileOrder.Length; k++)
         {
             int x = r.X + DrownedPlan.BasinX + k % DrownedPlan.BasinWide, y = r.Y + DrownedPlan.BasinY + k / DrownedPlan.BasinWide;
