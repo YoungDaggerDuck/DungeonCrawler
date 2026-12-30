@@ -22,7 +22,7 @@ public static class SiteFolkFilmTests
         Hands h = v.H;
         GameSession s = v.Session;
         Film film = v.Film;
-        h.Say("/time 17").For(0.2);
+        h.Say("/time 17").For(9);
         if (v.Rolls("11"))
         {
             v.In("hermit");
@@ -276,7 +276,7 @@ public static class SiteFolkFilmTests
     {
         Hands h = v.H;
         GameSession s = v.Session;
-        h.Say("/time 17").For(0.2);
+        h.Say("/time 17").For(9);
         v.In("old-shell");
         Laid laid = SiteLookTests.In(s.Generation.Plan!, "old-shell");
         h.Player.Bag.Add(Items.Mushroom, 5);

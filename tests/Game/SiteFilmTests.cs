@@ -40,8 +40,11 @@ public static class SiteFilmTests
         {
             laid = SiteLookTests.In(Session.Generation.Plan!, name);
             Film.Cut();
-            H.Up(walking).Button(false).Say($"/go {laid.Go.X} {laid.Go.Y}").For(1.6);
-            // (One that is shut in rock is dug to; here one is simply put there.)
+            H.Up(walking).Button(false);
+            // (Put there, not by the console, whose line would stand in the picture; and into rooms that are shut in rock as well.)
+            // (On a bounce cap one goes on hopping, and stands nowhere: only the console takes one off it.)
+            if (Session.Player.IsGoing) H.Say($"/go {laid.Go.X} {laid.Go.Y}").For(9);
+            Session.Generation.EnsureAround((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
             H.Player.StandAt((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
             H.RestPointer().For(2.4);
         }
@@ -236,7 +239,7 @@ public static class SiteFilmTests
             h.Hold(Items.Torch).PointAt(ox - 0.5, oy + 1.5).For(0.2).Click();
             h.For(2.2);
             h.WalkTo(ox + 0.5, oy + 1.6);
-            h.Hold(Items.Honey).RestPointer();
+            h.RestPointer();
             h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
             h.Tap(Keys.E).For(1.6);
             (int nx, int ny) = hives.Where(t => s.World.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Hive).MinBy(t => Math.Abs(t.X - ox) + Math.Abs(t.Y - oy));

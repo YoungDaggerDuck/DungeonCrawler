@@ -410,7 +410,7 @@ public static class TakingTests
     }
 
     static readonly string[] NotYetTaken = [];
-    static readonly string[] NeverTaken = ["pale-lily", "lily-pads", "lagoon-pads", "tent", "tent-side", "ember-tree", "ember-tree-side", "isle-stone", "floating-dewleaf"];
+    static readonly string[] NeverTaken = ["pale-lily", "lily-pads", "lagoon-pads", "tent", "tent-side", "ember-tree", "ember-tree-side", "isle-stone", "floating-dewleaf", "sunken-chest" /* it is fished up, decision 0221 */];
 
     [Test]
     public static void EverythingANaturalPlaceStrewsCanBeTakenAway()
