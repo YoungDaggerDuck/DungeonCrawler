@@ -249,7 +249,7 @@ public sealed partial class Scene(ArtLibrary art)
         // A mark goes where the thing it marks is drawn: a wall's top is TopRise up the screen from its tile, and its face, if it has one, is on its tile. That of what is aimed at goes round all of the wall that shows.
         World world = session.World;
         // (In the Blushgrove only round what can be taken with what is held: nearly nothing there can.)
-        if (showTarget && showPlayer && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
+        if (showTarget && showPlayer && !session.OldShells.Holds && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
         {
             bool wall = world.IsWall(target.X, target.Y);
             int high = !wall ? Look.TS : TerrainPainter.IsFaced(world, target.X, target.Y) ? Look.BlockHigh : Look.TS;

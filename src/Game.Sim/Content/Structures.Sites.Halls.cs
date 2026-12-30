@@ -2,6 +2,7 @@
 //
 //   five-fires      five bowls of coals about a chest that nobody can force: a fight as hard as one dares, and as good a chest (VigilPlan.cs)
 //   yesterday       a hall in ruins, and a lantern in whose light it is as it once was (YesterdayPlan.cs)
+//   old-shell       a hollow with a hill in it that is none (OldShellPlan.cs)
 //   drowned-room    a hall whose floor is under water, and a chain that lets it out for a while (DrownedPlan.cs)
 //   watchers        six hooded figures that move only while nobody looks at them, and a chest at the far end (WatcherPlan.cs)
 
@@ -44,6 +45,11 @@ public static partial class Structures
             Name = "drowned-room", Title = "Drowned room", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 30),
             Legend = [new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" }],
             Rows = DrownedPlan.Rows, Moss = DrownedPlan.Moss, Sets = DrownedPlan.Sets,
+        },
+        new()
+        {
+            Name = "old-shell", Title = "Snoring hill", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = [new() { Biome = "mossdeep", InWorld = 1, OneIn = 30 }],
+            Rows = OldShellPlan.Rows, Sets = OldShellPlan.Sets,
         },
     ];
 }

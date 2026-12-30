@@ -268,7 +268,39 @@ public static class SiteFolkFilmTests
             h.For(4.5);
         }
         film.Cut();
+        if (v.Rolls("19")) Hill(new SiteFilmTests.Visit(renderer, 6));
     }
+
+    // The old shell, in a world where there is much rock between it and the place it knows: a hill that snores, three mushrooms, up on its back, and off; and where it lies down.
+    static void Hill(SiteFilmTests.Visit v)
+    {
+        Hands h = v.H;
+        GameSession s = v.Session;
+        h.Say("/time 17").For(0.2);
+        v.In("old-shell");
+        Laid laid = SiteLookTests.In(s.Generation.Plan!, "old-shell");
+        h.Player.Bag.Add(Items.Mushroom, 5);
+        v.Stand(laid.X + 9, laid.Y + 12.4);
+        v.Film.Scene("19-old-shell");
+        h.For(0.8);
+        h.Follow(Way(s, laid.X + 9, laid.Y + 9), secondsATile: 0.5);
+        h.For(1.6);
+        for (int k = 0; k < OldShells.Wants; k++) h.Tap(Keys.E).For(OldShells.EatsFor + 0.35);
+        OldShell hill = s.OldShells.All.Single(o => o.X == laid.X && o.Y == laid.Y);
+        for (double t = 0; t < 6 && hill.Act != ShellAct.Stands; t += 1 / 60.0) h.Frame();
+        h.For(0.5);
+        h.Tap(Keys.E);
+        for (double t = 0; t < 16; t += 1 / 60.0) h.Frame();
+        v.Film.Cut();
+        while (hill.Act is ShellAct.Stands or ShellAct.Walks && Near(s, hill) > 13) h.Frame();
+        v.Film.Scene("19-old-shell-comes");
+        for (double t = 0; t < 30 && hill.Act is ShellAct.Stands or ShellAct.Walks; t += 1 / 60.0) h.Frame();
+        h.For(3.6);
+        v.Film.Cut();
+    }
+
+    // How far a hill is yet from the place it goes to, in tiles.
+    static double Near(GameSession s, OldShell hill) => hill.Goal is { } g && s.Generation.Plan!.Landmarks.Everywhere().First(l => l.X == g.X && l.Y == g.Y) is var place ? Math.Max(Math.Max(place.X - hill.Corner.X, hill.Corner.X - place.X - place.Width), Math.Max(place.Y - hill.Corner.Y, hill.Corner.Y - place.Y - place.Height)) : 99;
 
     // Puts on all the armour of a metal, and its sword into the hand.
     static void Dressed(Hands h, string metal)

@@ -120,6 +120,12 @@ public sealed partial class Scene
             ShakeOffPlayer(session, look, seen: false);
             return;
         }
+        // Up on a hill that walks (Scene.OldShell.cs, decision 0229).
+        if (session.OldShells.Under is { } hill)
+        {
+            AddHillRider(session, look, hill, between);
+            return;
+        }
         // Holding up what they were given, both arms up; carrying a flame, one.
         if (session.Giving.Now is { For: > Giving.Comes * 0.9 })
         {

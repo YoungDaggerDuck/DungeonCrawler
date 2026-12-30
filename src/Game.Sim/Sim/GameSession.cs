@@ -123,6 +123,9 @@ public sealed class GameSession
     /// <summary>The watchers in their halls (decision 0219).</summary>
     public Watchers Watchers { get; }
 
+    /// <summary>The old shell (decision 0229).</summary>
+    public OldShells OldShells { get; }
+
     /// <summary>The drowned room (decision 0228).</summary>
     public Drowned Drowned { get; }
 
@@ -236,6 +239,7 @@ public sealed class GameSession
         Vigils = new Vigils(this);
         Yesterdays = new Yesterdays(this);
         Drowned = new Drowned(this);
+        OldShells = new OldShells(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -283,6 +287,7 @@ public sealed class GameSession
         Chests.Step();       // lids that go up and down, and a chest that was walked away from
         Rest.Step(dt);       // and a player who lies in a bed
         Riding.Step(input, dt); // or rides in a cart
+        OldShells.Step(input, dt); // or on a hill that has got up
         Sites.Step(input, dt);  // or sits in warm water; and what else there is at a site
         Hermit.Step(dt);     // and the hermit goes about his day
         Gulps.Step(dt);      // and what one has gone too near to
@@ -363,6 +368,7 @@ public sealed class GameSession
         h = Vigils.Mixed(h);
         h = Yesterdays.Mixed(h);
         h = Drowned.Mixed(h);
+        h = OldShells.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

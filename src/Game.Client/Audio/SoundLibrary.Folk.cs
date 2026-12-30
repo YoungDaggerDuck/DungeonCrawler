@@ -46,6 +46,12 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.ShellSnores, 2, ShellSnores, Stray: 0.2, Most: 1, What: "a hill snores"),
+        new(Cues.ShellEats, 2, ShellEats, Stray: 0.3, Most: 1, What: "something very large eats a mushroom"),
+        new(Cues.ShellRises, 1, ShellRises, Stray: 0, Most: 1, What: "the old shell gets up, or lies down: it groans, and the ground does"),
+        new(Cues.ShellSteps, 3, ShellSteps, Stray: 0.4, Most: 2, What: "a foot like a tree stump comes down"),
+        new(Cues.ShellBreaks, 4, ShellBreaks, Stray: 0.6, Most: 3, What: "rock breaks before it"),
+        new(Cues.ClimbsUp, 2, ClimbsUp, Stray: 0.3, Most: 1, What: "somebody climbs up over moss, or slides down"),
         new(Cues.ChainRuns, 2, ChainRuns, Stray: 0.2, Most: 1, What: "a chain runs over its drum"),
         new(Cues.DrainOpens, 1, DrainOpens, Stray: 0, Most: 1, What: "a stone comes out of a drain, under water"),
         new(Cues.WaterDrains, 3, WaterDrains, Stray: 0.3, Most: 2, What: "a great deal of water goes down a drain"),
@@ -267,6 +273,65 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // In, slowly, and out again with a rattle low in the throat.
+    static Tape ShellSnores(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        Swish(t, 0, 1.0, 110, 260, 0.35, h);
+        for (int k = 0; k < 16; k++) Knock(t, 1.02 + 0.072 * k, 66 - 0.8 * k, 0.06, 0.55 * Math.Sin(Math.PI * (k + 1) / 17));
+        Swish(t, 1.1, 1.2, 240, 90, 0.4, h);
+        return t.Peak(-19);
+    }
+
+    static Tape ShellEats(Mulberry32 h)
+    {
+        var t = new Tape(1.3);
+        for (int bite = 0; bite < 4; bite++)
+        {
+            double at = 0.06 + 0.28 * bite;
+            Grains(t, at, 0.11, 12, 500, 2100, 0.30, h);
+            Knock(t, at, h.Between(120.0, 170.0), 0.09, 0.6);
+        }
+        return t.Peak(-15);
+    }
+
+    static Tape ShellRises(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        for (int k = 0; k < 26; k++) Knock(t, 0.05 + 0.055 * k, 58 + 1.5 * k + 9 * Math.Sin(k * 0.4), 0.10, 0.5 * Math.Sin(Math.PI * (k + 1) / 27));
+        for (int k = 0; k < 9; k++) Knock(t, h.Between(0.1, 1.9), h.Between(40.0, 64.0), 0.4, 0.55);
+        Grains(t, 0.1, 2.0, 60, 240, 1700, 0.18, h);
+        Swish(t, 0.2, 1.8, 90, 240, 0.4, h);
+        return t.Peak(-12);
+    }
+
+    static Tape ShellSteps(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        Knock(t, 0, h.Between(48.0, 56.0), 0.26, 1.0);
+        Knock(t, 0.01, h.Between(96.0, 120.0), 0.10, 0.5);
+        Grains(t, 0.03, 0.22, 9, 300, 1300, 0.14, h);
+        return t.Peak(-15);
+    }
+
+    static Tape ShellBreaks(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Knock(t, 0, h.Between(82.0, 118.0), 0.16, 0.8);
+        for (int k = 0; k < 7; k++) Knock(t, 0.02 + h.Between(0.0, 0.34), h.Between(180.0, 620.0), 0.05, 0.42);
+        Grains(t, 0.0, 0.5, 26, 500, 3200, 0.22, h);
+        return t.Peak(-16);
+    }
+
+    static Tape ClimbsUp(Mulberry32 h)
+    {
+        var t = new Tape(0.7);
+        Swish(t, 0, 0.5, 900, 2200, 0.4, h);
+        Grains(t, 0.05, 0.45, 20, 1200, 4200, 0.12, h);
+        Knock(t, 0.42, 150, 0.1, 0.5);
+        return t.Peak(-18);
     }
 
     static Tape ChainRuns(Mulberry32 h)

@@ -44,6 +44,9 @@ public sealed partial class Player
         return true;
     }
 
+    /// <summary>Up on the back of something as large as a house, where nobody reaches them, or down again (OldShells.cs).</summary>
+    internal void CarriedUp(bool up) => Airborne = up;
+
     /// <summary>Carried off by water, to a place on dry ground. It says whether they were.</summary>
     internal bool Washed(double x, double y)
     {

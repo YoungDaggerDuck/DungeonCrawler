@@ -83,8 +83,11 @@ public static partial class Tiles
     /// <summary>The post the chain hangs on, whose state is how far it is pulled (0 to 3); the chest under the water, whose state is how far its lid has given (3 is open), and what its picture reaches over; and the floor of the basin, dry, and under water. The state of either is which tile of its picture it is (DrownedPlan.cs, Game.Sim's Drowned.cs).</summary>
     public const ushort DrownedPost = LastMine + 52, DrownedChest = LastMine + 53, DrownedChestSide = LastMine + 54, DrownedFloor = LastMine + 55, DrownedWater = LastMine + 56;
 
+    /// <summary>A tile taken up by an old shell while it sleeps, which the client draws (decision 0229, OldShellPlan.cs, Game.Sim's OldShells.cs).</summary>
+    public const ushort OldShellSide = LastMine + 57;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = DrownedWater;
+    public const ushort LastProp = OldShellSide;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -140,5 +143,6 @@ public static partial class Tiles
         new() { Id = DrownedChestSide, Name = "drowned-chest-side", Title = "Sunken chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Unseen = true },
         new() { Id = DrownedFloor, Name = "drowned-floor", Title = "Mosaic", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = DrownedWater, Name = "drowned-water", Title = "Deep water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
+        new() { Id = OldShellSide, Name = "old-shell-side", Title = "Mossy hill", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
     ];
 }

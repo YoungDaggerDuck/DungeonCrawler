@@ -51,6 +51,9 @@ public sealed class Crafting(GameSession s)
     static readonly TileKind[] stations = [.. Recipes.All.Where(r => !r.ByHand).Select(r => Tiles.Named(r.Station)!).Distinct()];
     static readonly uint[] stationOf = [.. Recipes.All.Select(r => r.ByHand ? 0u : 1u << Array.IndexOf(stations, Tiles.Named(r.Station)!))];
 
+    /// <summary>True for a tile one makes things at.</summary>
+    public static bool IsStation(ushort tile) => Array.Exists(stations, k => k.Id == tile);
+
     /// <summary>Which stations stand within reach of the player: a bit for each (StationOf).</summary>
     public uint StationsNear()
     {

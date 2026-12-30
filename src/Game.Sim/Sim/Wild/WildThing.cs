@@ -44,4 +44,7 @@ public enum WildThing
 
     /// <summary>The long table of the house of yesterday, laid (Yesterdays.cs, decision 0227).</summary>
     Feast,
+
+    /// <summary>An old shell, by its place in the list of them (OldShells.cs, decision 0229).</summary>
+    OldShell,
 }
