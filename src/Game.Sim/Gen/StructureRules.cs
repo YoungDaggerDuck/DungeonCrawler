@@ -349,8 +349,8 @@ public sealed class StructureRules
                 throw Refused($"{name} has a pool on '{pool.On}', which is no band of it that feet stand on.");
             if (rule.Bands.Any(b => b.Letter == pool.Letter)) throw Refused($"{name} has a pool of '{pool.Letter}', which is a band of it: a pool's letter is its own.");
             (ushort ground, ushort wall, ushort obj) = Meant(pool.Letter, "a pool of");
-            if (wall != Tiles.None || obj != Tiles.None || ground == Tiles.None || !Tiles.IsEdge[ground])
-                throw Refused($"{name} has a pool of '{pool.Letter}', which is not water alone: a ground that is an edge, with nothing on it.");
+            if (wall != Tiles.None || obj != Tiles.None || ground == Tiles.None || !Tiles.IsEdge[ground] && !Tiles.IsWade[ground])
+                throw Refused($"{name} has a pool of '{pool.Letter}', which is not water alone: a ground that is an edge, or one that is waded, with nothing on it.");
             if (Tiles.IsSky[ground] != Tiles.IsSky[meant[poolBand].Ground])
                 throw Refused($"{name} has a pool of '{pool.Letter}' that is not under the same sky as the band it lies in: the sky of a place is whole.");
             if (pool.In < 1 || pool.Of < pool.In || pool.BlobsLeast < 1 || pool.BlobsMost < pool.BlobsLeast || pool.AcrossLeast < 1 || pool.AcrossMost < pool.AcrossLeast

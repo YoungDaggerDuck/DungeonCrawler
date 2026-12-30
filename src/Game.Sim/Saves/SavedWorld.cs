@@ -89,8 +89,6 @@ public sealed record SavedWorld
     /// <summary>The slime that ate a chest, while somebody is near it (decision 0218).</summary>
     public GulpState? Gulp { get; init; }
 
-    /// <summary>The watchers of the halls somebody is near, and which way that somebody looked (decision 0219).</summary>
-    public ChimeState? Chimes { get; init; }
     public Vigil[] Vigils { get; init; } = [];
     public YesterHouse[] Yesterdays { get; init; } = [];
     public DrownedRoom[] Drowned { get; init; } = [];

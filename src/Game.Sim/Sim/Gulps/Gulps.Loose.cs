@@ -276,7 +276,7 @@ public sealed partial class Gulps
         s.Sounds.At(Cues.GulpSpits, st.AtX, st.AtY);
         Tell(GulpMoment.LetsOut, st.AtX, st.AtY);
         if (!s.Player.Alive) return;
-        s.Player.Toss(wayX, wayY, null, null);
+        s.Player.Toss(wayX, wayY);
         s.Player.SafeFor = Math.Max(s.Player.SafeFor, 0.9);
     }
 

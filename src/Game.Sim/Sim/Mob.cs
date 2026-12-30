@@ -115,9 +115,6 @@ public sealed class Mob : Being
     /// <summary>Seconds it is held where it stands yet (decision 0124): it cannot walk or hop, though it may still strike what is beside it.</summary>
     public double Held { get; internal set; }
 
-    /// <summary>Seconds it goes at half its pace yet (a slimed dart, decision 0236).</summary>
-    public double Slow { get; internal set; }
-
     /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>
     public double Lived { get; internal set; }
 
@@ -206,7 +203,6 @@ public sealed class Mob : Being
         (PushX, PushY) = (0, 0);
         Rest = Math.Max(-60, Rest - dt);
         Held = Math.Max(0, Held - dt);
-        Slow = Math.Max(0, Slow - dt);
         SinceTurn = Math.Min(1, SinceTurn + dt);
         StepHits(dt);
     }

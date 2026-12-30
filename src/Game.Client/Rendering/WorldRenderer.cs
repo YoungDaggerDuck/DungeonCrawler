@@ -532,7 +532,7 @@ public sealed partial class WorldRenderer : IDisposable
         foreach (Stander stander in standers)
         {
             (StandingTile obj, int number) = (stander.Tile, stander.Number);
-            Picture picture = Temple is { Cold: > 0 } && Temple.Turned(obj.X, obj.Y, obj.Kind) > 0.5 ? art.Cold(obj.Kind, number) : obj.Kind == Tiles.BounceCap && Temple?.SpringOf?.Invoke(obj.X, obj.Y) is > 0 and var sprung ? art.Object(obj.Kind, number + sprung) : stander.Picture;
+            Picture picture = Temple is { Cold: > 0 } && Temple.Turned(obj.X, obj.Y, obj.Kind) > 0.5 ? art.Cold(obj.Kind, number) : stander.Picture;
             PixelCanvas colour = picture.Colour;
             if (CrackedAt(obj.X, obj.Y) is > 0 and var hurt) colour = art.Cracked(colour, picture.OriginX, picture.OriginY, hurt, Tiles.Of(obj.Kind));
             var stands = new Standing
@@ -978,7 +978,6 @@ public sealed partial class WorldRenderer : IDisposable
         if (frames <= 1) return 0;
         if (Tiles.IsClam(kind)) return ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
         if (Tiles.IsBed(kind)) return ObjectArt.BreathAt(clock);
-        if (kind == Tiles.BounceCap) return 0; // it gives as somebody steps on it (Scene.Bounce.cs)
         return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
     }
 

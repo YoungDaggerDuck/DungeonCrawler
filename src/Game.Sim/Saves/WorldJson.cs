@@ -95,7 +95,6 @@ public static class WorldJson
             CampsJson.Write(w, s.Camps);
             GulpJson.Write(w, s.Gulps.State);
             WatchersJson.Write(w, s.Watchers);
-            ChimesJson.Write(w, s.Chimes.State);
             VigilsJson.Write(w, s.Vigils.All);
             YesterdayJson.Write(w, s.Yesterdays.All);
             DrownedJson.Write(w, s.Drowned.All);
@@ -138,7 +137,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "kit", "sites", "hermit", "camps", "gulp", "watchers", "chimes", "vigils", "yesterday", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "kit", "sites", "hermit", "camps", "gulp", "watchers", "vigils", "yesterday", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -196,7 +195,6 @@ public static class WorldJson
             Drowned = f.Has("drowned") ? DrownedJson.Read(f) : [],
             Yesterdays = f.Has("yesterday") ? YesterdayJson.Read(f) : [],
             Vigils = f.Has("vigils") ? VigilsJson.Read(f) : [],
-            Chimes = f.Has("chimes") ? ChimesJson.Read(f.Object("chimes")) : null,
             Watchers = f.Has("watchers") ? WatchersJson.Read(f.Object("watchers")) : ([], 0, 1),
             Gulp = f.Has("gulp") ? GulpJson.Read(f.Object("gulp")) : null,
             Hermit = f.Has("hermit") ? HermitJson.Read(f.Object("hermit")) : null,

@@ -330,24 +330,10 @@ public sealed partial class ArtLibrary
     public Picture[] HookHeads => hookHeads ??= [.. PropDrawings.HookHeads.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
     Picture[]? canaries, songNotes, greyFeathers, hookHeads;
 
-    /// <summary>The great bell: at rest, swung a little and far to one side, and to the other (Scene.Bell.cs).</summary>
-    public Picture[] GreatBells => greatBells ??= [.. PropDrawings.GreatBells.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
-    Picture[]? greatBells;
-
-    /// <summary>A stone off the roof of the mother lode, small to large (Scene.Roof.cs).</summary>
-    public Picture[] RoofStones => roofStones ??= [.. PropDrawings.RoofStones.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
-    Picture[]? roofStones;
-
-    /// <summary>A stone in black water, to step on (Scene.Steps.cs).</summary>
-    public Picture[] Steps => steps ??= [.. PropDrawings.BasaltSteps.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
-    Picture[]? steps;
-
     // The useful things out of the lands' chests, in the air, in the hand and on the ground (Scene.Kit.cs, decision 0236).
     static Picture[] Drawn(Drawing[] drawings) => [.. drawings.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
     public Picture[] ThrownSticks => thrownSticks ??= Drawn(PropDrawings.ThrownSticks);
-    public Picture[] Darts => darts ??= Drawn(PropDrawings.Darts);
     public Picture[] ThrownKnives => thrownKnives ??= Drawn(PropDrawings.ThrownKnives);
-    public Picture[] Blowpipes => blowpipes ??= Drawn(PropDrawings.Blowpipes);
     public Picture[] SparkSticks => sparkSticks ??= Drawn(PropDrawings.SparkSticks);
     public Picture[] Slings => slings ??= Drawn(PropDrawings.Slings);
     public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
@@ -359,7 +345,7 @@ public sealed partial class ArtLibrary
     public Picture[] BridgeTiles => bridgeTiles ??= Drawn(PropDrawings.BridgeTiles);
     public Picture[] BridgeRollsAcross => bridgeRollsAcross ??= Drawn(PropDrawings.BridgeRollsAcross);
     public Picture[] BridgeRollsDown => bridgeRollsDown ??= Drawn(PropDrawings.BridgeRollsDown);
-    Picture[]? thrownSticks, darts, thrownKnives, blowpipes, sparkSticks, slings, pebbles, sparks, bombs, fireJars, thrownBerries, strawMen, bridgeTiles, bridgeRollsAcross, bridgeRollsDown;
+    Picture[]? thrownSticks, thrownKnives, sparkSticks, slings, pebbles, sparks, bombs, fireJars, thrownBerries, strawMen, bridgeTiles, bridgeRollsAcross, bridgeRollsDown;
 
     /// <summary>What a bomb is as it goes off, one after another: white, fire, red, smoke.</summary>
     public AirArt BlastWhites => blastWhites ??= new AirArt(new Rgba(255, 248, 220));

@@ -54,58 +54,38 @@ public static partial class Tiles
     /// <summary>Weed that is dim until somebody goes by, along its shores; and a chest on its bottom, which nobody sees but by the light over it, and nobody gets at but with a line (Game.Sim's Angling).</summary>
     public const ushort LightWeed = LastMine + 25, SunkenChest = LastMine + 26;
 
-    // ---- The glowcap hollow (decision 0222) ----
-
-    /// <summary>A glowcap that is mostly stalk; and a low broad one that throws whoever steps on it (Game.Sim's Sites.Bounce.cs).</summary>
-    public const ushort TallGlowcap = LastMine + 27, BounceCap = LastMine + 28;
-
-    // ---- The singing stones of a geode (decision 0224) ----
-
-    /// <summary>The great crystal, shut and sprung open, in the four colours of crystal (Hues.cs); and the five that sing, from the lowest: red, amber, green, blue, pale (Game.Sim's Chimes.cs).</summary>
-    public const ushort GreatCrystalFirst = LastMine + 29, GreatCrystalOpenFirst = LastMine + 33, ChimeFirst = LastMine + 37;
-
-    /// <summary>What the five are called after their colours, and the light of each.</summary>
-    public static string[] ChimeNames => ["red", "amber", "green", "blue", "pale"];
-    public static Rgba[] ChimeLights => [new(255, 116, 96), new(255, 190, 84), new(112, 226, 120), new(104, 176, 255), new(222, 232, 250)];
-
     // ---- The place of five fires (decision 0226) ----
 
     /// <summary>A bowl of coals, burning, and burnt out; the chest in the middle, whose state is how many of its seals are alight, and what stands on either side of its tile; and the ground with the rings in it, whose state is which part of them (VigilPlan.cs, Game.Sim's Vigils.cs).</summary>
-    public const ushort Brazier = LastMine + 42, BrazierLit = LastMine + 43, BrazierSpent = LastMine + 44, VigilChest = LastMine + 45, VigilChestSide = LastMine + 46, VigilRing = LastMine + 47;
+    public const ushort Brazier = LastMine + 27, BrazierLit = LastMine + 28, BrazierSpent = LastMine + 29, VigilChest = LastMine + 30, VigilChestSide = LastMine + 31, VigilRing = LastMine + 32;
 
     // ---- The house of yesterday (decision 0227) ----
 
     /// <summary>A tile taken up by something that stands in the hall, which the client draws; the lantern's stone; rubble in the room beside the hall; and the chest that is there in the lantern's light alone, whose state is 1 once it is open (YesterdayPlan.cs, Game.Sim's Yesterdays.cs).</summary>
-    public const ushort YesterThing = LastMine + 48, YesterPlinth = LastMine + 49, YesterRubble = LastMine + 50, YesterChest = LastMine + 51;
+    public const ushort YesterThing = LastMine + 33, YesterPlinth = LastMine + 34, YesterRubble = LastMine + 35, YesterChest = LastMine + 36;
 
     // ---- The drowned room (decision 0228) ----
 
     /// <summary>The post the chain hangs on, whose state is how far it is pulled (0 to 3); the chest under the water, whose state is how far its lid has given (3 is open), and what its picture reaches over; and the floor of the basin, dry, and under water. The state of either is which tile of its picture it is (DrownedPlan.cs, Game.Sim's Drowned.cs).</summary>
-    public const ushort DrownedPost = LastMine + 52, DrownedChest = LastMine + 53, DrownedChestSide = LastMine + 54, DrownedFloor = LastMine + 55, DrownedWater = LastMine + 56;
+    public const ushort DrownedPost = LastMine + 37, DrownedChest = LastMine + 38, DrownedChestSide = LastMine + 39, DrownedFloor = LastMine + 40, DrownedWater = LastMine + 41;
 
     /// <summary>A tile taken up by an old shell while it sleeps, which the client draws (decision 0229, OldShellPlan.cs, Game.Sim's OldShells.cs).</summary>
-    public const ushort OldShellSide = LastMine + 57;
-
-    /// <summary>A stone in scalding water that bears somebody for a moment: a ground, and what is on it while it is down, which nobody sees (decision 0230, Game.Sim's Sites.Steps.cs).</summary>
-    public const ushort BasaltStep = LastMine + 58, BasaltStepDown = LastMine + 59;
+    public const ushort OldShellSide = LastMine + 42;
 
     /// <summary>A mine's gallery boarded up (decision 0232): the middle of it, over the rails, whose picture is all three tiles broad (its state 1 once it has cracked); either side of that, which nobody sees; and what is left at a side once somebody has gone through it (its state 0 to the west, 1 to the east).</summary>
-    public const ushort MineBoards = LastMine + 60, MineBoardsSide = LastMine + 61, MineBoardsLeft = LastMine + 62;
-
-    /// <summary>The great bell, over the middle of three tiles, and what is on either side of that (decision 0234): nobody sees the tiles, for it swings (Rendering/Scene.Bell.cs).</summary>
-    public const ushort GreatBell = LastMine + 63, GreatBellSide = LastMine + 64;
+    public const ushort MineBoards = LastMine + 43, MineBoardsSide = LastMine + 44, MineBoardsLeft = LastMine + 45;
 
     /// <summary>A berry that glows where it was thrown; and one tile of a bridge that was rolled out: a floor that bears somebody over water, or over nothing (decision 0236, Game.Sim's Sim/Kit). The bridge's state is which way it runs, and which of its ends it is (BridgeDown, BridgeNear, BridgeFar).</summary>
-    public const ushort GlowBerry = LastMine + 65, RollBridge = LastMine + 66;
+    public const ushort GlowBerry = LastMine + 46, RollBridge = LastMine + 47;
 
     /// <summary>What the state of a tile of a rolled-out bridge says: that it runs down the screen and not across it; that it is its west end (its north one, if it runs down); that it is its east end (its south one).</summary>
     public const byte BridgeDown = 1, BridgeNear = 2, BridgeFar = 4;
 
     /// <summary>What the small halls are paved with (decision 0219 and those after it): slabs as the old paving is, but nobody takes a hall for the temple by them (Biomes.cs, what a place is felt from).</summary>
-    public const ushort HallPaving = LastMine + 67, HallPavingBroken = LastMine + 68;
+    public const ushort HallPaving = LastMine + 48, HallPavingBroken = LastMine + 49;
 
-    /// <summary>The water of the island in the ash (decision 0230): a hot spring's to look at, and nobody's bath.</summary>
-    public const ushort ScaldWater = LastMine + 69;
+    /// <summary>The water round the island in the ash (decision 0230): a hot spring's to look at, and too deep and too hot for anybody.</summary>
+    public const ushort ScaldWater = LastMine + 50;
 
     /// <summary>The last of these tiles.</summary>
     public const ushort LastProp = ScaldWater;
@@ -144,11 +124,6 @@ public static partial class Tiles
         new() { Id = GulpSide, Name = "gulp-side", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
         new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "light-weed" },
         new() { Id = SunkenChest, Name = "sunken-chest", Title = "Something on the bottom", Layer = TileLayer.Object, Family = "wood", Unseen = true },
-        new() { Id = TallGlowcap, Name = "tall-glowcap", Title = "Tall glowcap", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "moss", DropCount = 3, DropsUpTo = 6, Light = new LightKind(6.5, new Rgba(120, 226, 206)) },
-        new() { Id = BounceCap, Name = "bounce-cap", Title = "Bounce cap", Layer = TileLayer.Object, Family = "wood", Health = 12, Drops = "bounce-cap", Light = new LightKind(2.4, new Rgba(255, 158, 132)) },
-        .. Hues.Names.Select(static (hue, k) => new TileKind { Id = (ushort)(GreatCrystalFirst + k), Name = "great-crystal-" + hue, Title = "Singing stone", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Handy = 34, Light = new LightKind(5.2, Hues.Lights[k]) }),
-        .. Hues.Names.Select(static (hue, k) => new TileKind { Id = (ushort)(GreatCrystalOpenFirst + k), Name = "great-crystal-open-" + hue, Title = "Singing stone, open", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Drops = hue + "-crystal", DropCount = 6, DropsUpTo = 9, Light = new LightKind(4.4, Hues.Lights[k]) }),
-        .. ChimeNames.Select(static (name, k) => new TileKind { Id = (ushort)(ChimeFirst + k), Name = "chime-" + name, Title = "Singing crystal", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = StoneHealth, Threshold = StoneThreshold, Drops = "chime-" + name, Handy = 26, Light = new LightKind(2.5, ChimeLights[k]) }),
         new() { Id = Brazier, Name = "brazier", Title = "Bowl of coals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30, Light = new LightKind(2.6, new Rgba(232, 96, 48)) },
         new() { Id = BrazierLit, Name = "brazier-lit", Title = "Burning bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(7.5, new Rgba(255, 168, 86)) { Flicker = 0.07 }, Fire = true },
         new() { Id = BrazierSpent, Name = "brazier-spent", Title = "Burnt-out bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
@@ -165,13 +140,9 @@ public static partial class Tiles
         new() { Id = DrownedFloor, Name = "drowned-floor", Title = "Mosaic", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = DrownedWater, Name = "drowned-water", Title = "Deep water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
         new() { Id = OldShellSide, Name = "old-shell-side", Title = "Mossy hill", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
-        new() { Id = BasaltStep, Name = "basalt-step", Title = "Stone in the water", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
-        new() { Id = BasaltStepDown, Name = "basalt-step-down", Title = "Scalding water", Layer = TileLayer.Object, Family = "water", Blocks = true, Low = true, Unseen = true },
         new() { Id = MineBoards, Name = "mine-boards", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 140, Threshold = 10, Drops = "wood", DropCount = 4, DropsUpTo = 7, Leaves = "" },
         new() { Id = MineBoardsSide, Name = "mine-boards-side", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Unseen = true },
         new() { Id = MineBoardsLeft, Name = "mine-boards-left", Title = "Broken boards", Layer = TileLayer.Object, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", DropCount = 1, DropsUpTo = 2 },
-        new() { Id = GreatBell, Name = "great-bell", Title = "Great bell", Layer = TileLayer.Object, Family = "metal", Blocks = true, Unseen = true, Handy = 34 },
-        new() { Id = GreatBellSide, Name = "great-bell-side", Title = "Great bell", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
         new() { Id = GlowBerry, Name = "glow-berry", Title = "Glow berry", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "glow-berry", Light = new LightKind(4.2, new Rgba(118, 232, 214)) },
         new() { Id = RollBridge, Name = "roll-bridge", Title = "Rolled-out bridge", Layer = TileLayer.Floor, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", Bears = true },
         new() { Id = HallPaving, Name = "hall-paving", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },

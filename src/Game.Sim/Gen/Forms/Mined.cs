@@ -91,7 +91,7 @@ internal static class Mined
             for (int k = from_ + 3; k <= from_ + 5; k++) (map[line[k].Y, line[k].X], map[line[k].Y + 1, line[k].X]) = (' ', ' ');
         }
 
-        // Props all along it, over the rails: their beam across a gallery that runs down, and along one that runs across; where that is a chamber and too deep for it, against the rock behind. One at the way in, awake.
+        // Props all along it, over the rails, always across the way they hold up: from side to side of a gallery that runs down, from the rock behind to the rock before where it runs across (decision 0237). None in a chamber, which no beam spans. One at the way in, awake.
         map[begins.Y + 5 * out_, begins.X] = 'Q';
         for (int k = 5; k < line.Count - 5; k += random.Between(mine.PropsLeast, mine.PropsMost))
         {
@@ -100,22 +100,13 @@ internal static class Mined
             if (k >= line.Count - 5) break;
             (int x, int y) = line[k];
             if (line[k - 1].X == x) map[y, x] = 'p';
-            else if (Spans(x, y)) map[y + 1, x] = 'z';
-            else map[y - 1, x] = 'q';
-        }
-
-        // One in the last chamber, against its back, so that whoever comes there sees what there is.
-        for (int k = 0; k < 5; k++)
-        {
-            int x = ends.X + (k + 1) / 2 * (k % 2 == 0 ? 1 : -1), y = ends.Y - 2;
-            while (map[y - 1, x] == '.') y--;
-            if (map[y, x] != '.' || map[y, x - 1] != '.' || map[y, x + 1] != '.' || map[y - 1, x - 1] != 'K' || map[y - 1, x + 1] != 'K') continue;
-            map[y, x] = 'q';
-            break;
+            else map[y + 1, x] = 'z';
         }
 
         // Somebody's things, wherever they close nothing off: the chest and the pick in the last chamber, crates in the station, ore in the rock there and lumps of it on the floor.
         Put(["12"], ends, 4, 3, 1, from: 2);
+        // (Two torches by it, so that whoever comes there sees what there is.)
+        Put(["t"], ends, 4, 3, 2, from: 2);
         Put(["u"], ends, 4, 3, 1, from: 2);
         Put(["s"], ends, 4, 3, 2, from: 2);
         Put(["m"], ends, 4, 3, 2, from: 2);
@@ -158,13 +149,13 @@ internal static class Mined
 
         bool Straight(int k) => k > 0 && k < line.Count - 1 && (line[k - 1].X == line[k + 1].X || line[k - 1].Y == line[k + 1].Y);
 
-        // Whether props can stand at a tile of the line: rock to either side of the gallery where it runs down, behind it where it runs across.
+        // Whether props can stand at a tile of the line: with rock at both ends of their beam.
         bool Hangs(int k)
         {
             (int x, int y) = line[k];
             if (map[y, x] != 'R') return false;
             if (line[k - 1].X == x) return map[y, x - 2] == 'K' && map[y, x + 2] == 'K';
-            return Spans(x, y) || map[y - 1, x] == '.' && map[y - 1, x - 1] == '.' && map[y - 1, x + 1] == '.' && map[y - 2, x - 1] == 'K' && map[y - 2, x] == 'K' && map[y - 2, x + 1] == 'K';
+            return Spans(x, y);
         }
 
         // Whether a beam reaches from the rock behind a gallery to the rock before it.

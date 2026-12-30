@@ -11,7 +11,6 @@ public static partial class SoundLibrary
 {
     static IEnumerable<SoundDef> OfSites() =>
     [
-        new(Cues.DustFalls, 1, DustFalls, Stray: 0.2, Most: 1, What: "a great glowcap is shaken: a soft thud, and its dust comes down like very small bells"),
         new(Cues.PoppySwells, 3, PoppySwells, Stray: 0.8, Most: 3, What: "a fire poppy swells: a hiss that rises"),
         new(Cues.PoppySpits, 4, PoppySpits, Stray: 0.8, Most: 4, What: "and spits: a small bright burst and sparks"),
         new(Cues.HoneyTaken, 2, HoneyTaken, Stray: 0.4, Most: 1, What: "honey out of a hive: straw, and something that comes away slowly"),
@@ -107,19 +106,6 @@ public static partial class SoundLibrary
         var t = new Tape(0.9);
         Grains(t, 0.0, 0.75, 16, 1500, 6200, 0.4, h);
         return t.Peak(-24.5);
-    }
-
-    static Tape DustFalls(Mulberry32 h)
-    {
-        var t = new Tape(2.4);
-        Knock(t, 0.0, 128, 0.09, 0.7);
-        Swish(t, 0.03, 1.5, 2600, 900, 0.16, h);
-        for (int k = 0; k < 22; k++)
-        {
-            double u = k / 22.0;
-            Knock(t, 0.08 + 1.7 * u * u + h.Between(0.0, 0.05), Levels.NoteHz(crystalKeys[15 - (int)(9 * u) - h.Below(2)]), 0.18, 0.20 * (1 - 0.6 * u), (1, 1, 1), (2.76, 0.2, 0.4));
-        }
-        return t.Peak(-17);
     }
 
     static Tape PoppySwells(Mulberry32 h)

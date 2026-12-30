@@ -282,7 +282,6 @@ public static class SavedGame
         session.Hermit.Resume(saved.Hermit);
         session.Camps.Resume(saved.Camps);
         session.Gulps.Resume(saved.Gulp);
-        session.Chimes.Resume(saved.Chimes);
         session.Vigils.Resume(saved.Vigils);
         session.Yesterdays.Resume(saved.Yesterdays);
         session.Drowned.Resume(saved.Drowned);

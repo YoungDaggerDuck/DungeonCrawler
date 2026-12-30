@@ -26,40 +26,13 @@ public static partial class SoundLibrary
         new(Cues.FireDies, 1, FireDiesDown, Stray: 0.3, Most: 1, What: "a fire goes out"),
         new(Cues.CageOpens, 1, CageOpens, Stray: 0.3, Most: 1, What: "a bolt drawn, and a door of bars"),
         new(Cues.CageTramples, 3, CageTramples, Stray: 0.6, Most: 3, What: "a beast runs into somebody"),
-        new(Cues.Chime(0), 2, static h => Chimed(h, 0), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 1 of five"),
-        new(Cues.Chime(1), 2, static h => Chimed(h, 1), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 2 of five"),
-        new(Cues.Chime(2), 2, static h => Chimed(h, 2), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 3 of five"),
-        new(Cues.Chime(3), 2, static h => Chimed(h, 3), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 4 of five"),
-        new(Cues.Chime(4), 2, static h => Chimed(h, 4), Stray: 0, Most: 3, What: "a crystal of its own colour rings, note 5 of five"),
-        new(Cues.ChimeJars, 2, ChimeJars, Stray: 0, Most: 1, What: "the great crystal has heard a wrong note"),
-        new(Cues.ChimeAnswers, 2, ChimeAnswers, Stray: 0, Most: 1, What: "it has heard its song, and answers"),
-        new(Cues.ChimeOpens, 1, ChimeOpens, Stray: 0, Most: 1, What: "it has heard all of its song, and springs open"),
-        new(Cues.Bounce(0), 2, static h => Bounces(h, 0), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 1 of six"),
-        new(Cues.Bounce(1), 2, static h => Bounces(h, 1), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 2 of six"),
-        new(Cues.Bounce(2), 2, static h => Bounces(h, 2), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 3 of six"),
-        new(Cues.Bounce(3), 2, static h => Bounces(h, 3), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 4 of six"),
-        new(Cues.Bounce(4), 2, static h => Bounces(h, 4), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 5 of six"),
-        new(Cues.Bounce(5), 2, static h => Bounces(h, 5), Stray: 0.15, Most: 2, What: "a bounce cap throws somebody, note 6 of six"),
-        new(Cues.Perches, 1, Perches, Stray: 0.2, Most: 1, What: "somebody comes down on top of a great glowcap, and all its dust flies up"),
         new(Cues.ChestHauled, 1, ChestHauled, Stray: 0.2, Most: 1, What: "a chest comes up out of the lake and stands on the shore"),
-        new(Cues.BathSoaks, 2, BathSoaks, Stray: 0.3, Most: 1, What: "what is in the water goes over into whoever sits in it"),
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
-        new(Cues.BellStrikes, 1, BellStrikes, Stray: 0, Most: 1, What: "the great bell, once: one hears it with the feet"),
-        new(Cues.BellAnswers, 2, BellAnswers, Stray: 0, Most: 5, What: "what answers it out of the rock: a small clear note, higher or lower by what it is"),
-        new(Cues.BellHums, 1, BellHums, Stray: 0, Most: 3, What: "and how it hums on, long after"),
-        new(Cues.BeesCome, 2, BeesCome, Stray: 0.3, Most: 1, What: "bees that have been brought a flower: a hum that is glad"),
         new(Cues.CartCrashes, 2, CartCrashes, Stray: 0.2, Most: 1, What: "a cart goes through boards"),
         new(Cues.CartLeaps, 2, CartLeaps, Stray: 0.2, Most: 1, What: "it is off its rails, and there is only the wind"),
         new(Cues.CartLands, 2, CartLands, Stray: 0.2, Most: 1, What: "and down on them again with all its iron"),
-        new(Cues.RoofGroans, 4, RoofGroans, Stray: 0.4, Most: 2, What: "it groans in the rock overhead, and grit runs down"),
-        new(Cues.RoofStone, 4, RoofStone, Stray: 0.6, Most: 4, What: "a stone off the roof strikes the floor"),
-        new(Cues.RoofGives, 2, RoofGives, Stray: 0.2, Most: 2, What: "the roof is giving way"),
-        new(Cues.RoofFalls, 1, RoofFalls, Stray: 0, Most: 1, What: "and it is down: a mountain of rock, and then nothing but grit"),
-        new(Cues.StoneShakes, 3, StoneShakes, Stray: 0.4, Most: 3, What: "a stone in the water shakes under somebody"),
-        new(Cues.StoneSinks, 3, StoneSinks, Stray: 0.4, Most: 3, What: "it goes down"),
-        new(Cues.StoneRises, 3, StoneRises, Stray: 0.4, Most: 3, What: "and is up again"),
         new(Cues.ShellSnores, 2, ShellSnores, Stray: 0.2, Most: 1, What: "a hill snores"),
         new(Cues.ShellEats, 2, ShellEats, Stray: 0.3, Most: 1, What: "something very large eats a mushroom"),
         new(Cues.ShellRises, 1, ShellRises, Stray: 0, Most: 1, What: "the old shell gets up, or lies down: it groans, and the ground does"),
@@ -169,66 +142,6 @@ public static partial class SoundLibrary
         Knock(t, at, hz * 5.43, lasts * 0.12, gain * 0.10);
     }
 
-    static Tape Chimed(Mulberry32 h, int n)
-    {
-        var t = new Tape(2.0);
-        Burst(t, 0, 0.012, 2500, 8000, 0.22, h);
-        Glassy(t, 0.0, chimeHz[n], 0.95 - 0.09 * n, 0.8);
-        Glassy(t, 0.03, chimeHz[n] / 2, 0.8, 0.14);
-        return t.Peak(-14);
-    }
-
-    static Tape ChimeJars(Mulberry32 h)
-    {
-        var t = new Tape(1.6);
-        Burst(t, 0, 0.05, 1200, 6000, 0.5, h);
-        foreach (double hz in (ReadOnlySpan<double>)[196.0, 207.7, 277.2, 293.7]) Glassy(t, h.Between(0.0, 0.03), hz, 0.42, 0.42);
-        for (int k = 0; k < 7; k++) Ting(t, 0.08 + h.Between(0.0, 0.5), h.Between(1400.0, 3600.0), 0.12, 0.12);
-        return t.Peak(-13);
-    }
-
-    static Tape ChimeAnswers(Mulberry32 h)
-    {
-        var t = new Tape(2.2);
-        for (int k = 0; k < 5; k++) Glassy(t, 0.09 * k, chimeHz[k], 0.8, 0.42);
-        Glassy(t, 0.5, 1318.5, 0.9, 0.36);
-        for (int k = 0; k < 8; k++) Ting(t, 0.5 + h.Between(0.0, 0.8), h.Between(2000.0, 4200.0), 0.25, 0.05);
-        return t.Peak(-14);
-    }
-
-    static Tape ChimeOpens(Mulberry32 h)
-    {
-        var t = new Tape(2.5);
-        for (int k = 0; k < 15; k++) Glassy(t, 1.55 * (1 - Math.Exp(-k * 0.13)) / (1 - Math.Exp(-15 * 0.13)), chimeHz[k % 5] * (k >= 10 ? 2 : 1), 0.45, 0.24 + 0.02 * k);
-        Swish(t, 0.1, 1.8, 500, 4200, 0.16, h);
-        foreach (double hz in (ReadOnlySpan<double>)[261.6, 392.0, 523.3, 659.3, 1046.5]) Glassy(t, 1.72, hz, 0.9, 0.5);
-        return t.Peak(-12);
-    }
-
-    // Something springy gives and flings: a low push, a note that slides up into its place, and what is left of it swinging.
-    static Tape Bounces(Mulberry32 h, int n)
-    {
-        ReadOnlySpan<double> scale = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3];
-        var t = new Tape(1.0);
-        Knock(t, 0.0, 108, 0.06, 0.8);
-        for (int k = 0; k < 7; k++) Knock(t, 0.010 * k, scale[n] * (0.62 + 0.065 * k), 0.05, 0.30);
-        Knock(t, 0.07, scale[n], 0.20, 0.8);
-        Ting(t, 0.07, scale[n] * 2, 0.5, 0.26);
-        Swish(t, 0.02, 0.24, 500, 1700, 0.16, h);
-        return t.Peak(-15);
-    }
-
-    static Tape Perches(Mulberry32 h)
-    {
-        var t = new Tape(2.4);
-        Knock(t, 0.0, 92, 0.18, 0.9);
-        double[] notes = [392.0, 523.3, 659.3, 784.0, 1046.5, 1318.5];
-        for (int n = 0; n < notes.Length; n++) Ting(t, 0.08 + 0.09 * n, notes[n], 1.1, 0.30);
-        for (int k = 0; k < 14; k++) Ting(t, 0.4 + h.Between(0.0, 1.1), h.Between(1500.0, 3000.0), 0.4, 0.06);
-        Swish(t, 0.02, 0.9, 2600, 700, 0.22, h);
-        return t.Peak(-13);
-    }
-
     static Tape ChestHauled(Mulberry32 h)
     {
         var t = new Tape(2.2);
@@ -239,15 +152,6 @@ public static partial class SoundLibrary
         double[] notes = [523.3, 659.3, 784.0, 1046.5];
         for (int n = 0; n < notes.Length; n++) Ting(t, 0.55 + 0.11 * n, notes[n], 0.9, 0.26);
         return t.Peak(-13);
-    }
-
-    static Tape BathSoaks(Mulberry32 h)
-    {
-        var t = new Tape(2.0);
-        double[] notes = [392.0, 493.9, 587.3, 784.0];
-        for (int n = 0; n < notes.Length; n++) Ting(t, 0.13 * n, notes[n], 1.0, 0.34);
-        for (int k = 0; k < 7; k++) Bubble(t, 0.05 + h.Between(0.0, 0.9), h.Between(300.0, 620.0), 0.14, h);
-        return t.Peak(-19);
     }
 
     // Stone dragged over stone: a grinding, low and rough, that catches now and then.
@@ -292,53 +196,6 @@ public static partial class SoundLibrary
     // Bronze as tall as somebody: its deep hum under it, and over that what a bell has, each part dying away the sooner the higher it is.
     static readonly (double Hz, double Lasts, double Gain)[] bronze = [(49, 2.4, 0.55), (98, 2.4, 1.0), (117.5, 2.1, 0.62), (147, 1.7, 0.34), (196, 1.6, 0.52), (247, 1.0, 0.24), (294, 0.8, 0.22), (394, 0.6, 0.16), (529, 0.4, 0.10)];
 
-    static Tape BellStrikes(Mulberry32 h)
-    {
-        var t = new Tape(2.5);
-        Knock(t, 0, 84, 0.05, 0.5);
-        Burst(t, 0, 0.03, 900, 3800, 0.18, h);
-        foreach ((double hz, double lasts, double gain) in bronze)
-        {
-            Ting(t, 0, hz, lasts, gain);
-            Ting(t, 0, hz * 1.004, lasts, 0.5 * gain);
-        }
-        return t.Peak(-8);
-    }
-
-    static Tape BellAnswers(Mulberry32 h)
-    {
-        var t = new Tape(1.3);
-        Ting(t, 0, 784, 1.1, 0.6);
-        Ting(t, 0.004, 1568, 0.6, 0.22);
-        Ting(t, 0.05, 1176, 0.8, 0.16);
-        return t.Peak(-20);
-    }
-
-    static Tape BellHums(Mulberry32 h)
-    {
-        var t = new Tape(2.5);
-        for (int k = 0; k < 9; k++)
-        {
-            double at = 0.22 * k, much = Math.Sin(Math.PI * (k + 1) / 11);
-            Ting(t, at, 49, 0.7, 0.8 * much);
-            Ting(t, at + 0.05, 98, 0.6, 0.7 * much);
-            Ting(t, at + 0.09, 117.5, 0.5, 0.3 * much);
-        }
-        return t.Peak(-18);
-    }
-
-    // Four of them, each on a note of its own, that come nearer and settle.
-    static Tape BeesCome(Mulberry32 h)
-    {
-        var t = new Tape(1.7);
-        for (int bee = 0; bee < 4; bee++)
-        {
-            double hz = new[] { 196.0, 246.9, 293.7, 392.0 }[bee], from = 0.12 * bee;
-            for (int k = 0; k < 22; k++) Ting(t, from + 0.062 * k + h.Between(0.0, 0.01), hz * (1 + 0.012 * Math.Sin(k * 1.3 + bee)), 0.11, 0.15 * Math.Sin(Math.PI * (k + 1) / 24));
-        }
-        return t.Peak(-19);
-    }
-
     static Tape CartCrashes(Mulberry32 h)
     {
         var t = new Tape(1.3);
@@ -366,77 +223,6 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 120, 0.1, 0.6);
         Grains(t, 0.02, 0.5, 18, 2200, 7000, 0.18, h);
         return t.Peak(-10);
-    }
-
-    // Wood would creak; rock is lower, in jerks, and it does not sing.
-    static Tape RoofGroans(Mulberry32 h)
-    {
-        var t = new Tape(1.9);
-        double at = 0;
-        for (int k = 0; k < 13; k++)
-        {
-            Knock(t, at, h.Between(44.0, 62.0) + 2 * k, 0.16, 0.5 + 0.03 * k);
-            at += h.Between(0.05, 0.15);
-        }
-        Swish(t, 0.0, 1.5, 120, 90, 0.6, h);
-        Grains(t, 0.5, 1.3, 40, 900, 4200, 0.16, h);
-        return t.Peak(-13);
-    }
-
-    static Tape RoofStone(Mulberry32 h)
-    {
-        var t = new Tape(0.8);
-        Knock(t, 0, h.Between(88.0, 118.0), 0.13, 0.9);
-        Burst(t, 0, 0.06, 300, 2600, 0.5, h);
-        for (int k = 0; k < 4; k++) Knock(t, 0.10 + 0.07 * k + h.Between(0.0, 0.03), h.Between(260.0, 480.0), 0.04, 0.28 - 0.05 * k);
-        Grains(t, 0.04, 0.5, 16, 1200, 5200, 0.14, h);
-        return t.Peak(-14);
-    }
-
-    static Tape RoofGives(Mulberry32 h)
-    {
-        var t = new Tape(2.4);
-        Swish(t, 0, 2.2, 70, 130, 0.9, h);
-        for (int k = 0; k < 22; k++) Knock(t, 0.1 * k + h.Between(0.0, 0.05), h.Between(38.0, 74.0), 0.14, h.Between(0.3, 0.7));
-        Grains(t, 0, 2.1, 70, 700, 3600, 0.15, h);
-        return t.Peak(-12);
-    }
-
-    static Tape RoofFalls(Mulberry32 h)
-    {
-        var t = new Tape(2.5);
-        for (int k = 0; k < 9; k++) Knock(t, 0.05 * k + h.Between(0.0, 0.03), h.Between(34.0, 60.0), 0.34, 1.0 - 0.06 * k);
-        Burst(t, 0, 0.3, 90, 1500, 0.7, h);
-        Swish(t, 0, 1.4, 420, 60, 1.0, h);
-        for (int k = 0; k < 18; k++) Knock(t, 0.35 + h.Between(0.0, 1.2), h.Between(70.0, 220.0), 0.08, h.Between(0.12, 0.36));
-        Grains(t, 0.3, 2.0, 90, 900, 5200, 0.15, h);
-        return t.Peak(-8);
-    }
-
-    static Tape StoneShakes(Mulberry32 h)
-    {
-        var t = new Tape(0.7);
-        for (int k = 0; k < 9; k++) Knock(t, 0.055 * k, h.Between(170.0, 260.0) + 12 * k, 0.05, 0.30 + 0.04 * k);
-        Grains(t, 0, 0.5, 14, 600, 2400, 0.14, h);
-        return t.Peak(-18);
-    }
-
-    static Tape StoneSinks(Mulberry32 h)
-    {
-        var t = new Tape(1.1);
-        Knock(t, 0, h.Between(82.0, 96.0), 0.22, 0.8);
-        Swish(t, 0.02, 0.7, 900, 240, 0.5, h);
-        for (int k = 0; k < 10; k++) Bubble(t, 0.1 + h.Between(0.0, 0.7), h.Between(180.0, 640.0), 0.3, h);
-        return t.Peak(-16);
-    }
-
-    static Tape StoneRises(Mulberry32 h)
-    {
-        var t = new Tape(0.9);
-        for (int k = 0; k < 6; k++) Bubble(t, 0.05 * k, 220 + 60 * k, 0.32, h);
-        Knock(t, 0.34, h.Between(130.0, 150.0), 0.12, 0.6);
-        Swish(t, 0.1, 0.5, 300, 1100, 0.3, h);
-        return t.Peak(-20);
     }
 
     // In, slowly, and out again with a rattle low in the throat.

@@ -287,11 +287,6 @@ public sealed class Flight(GameSession s)
                 double harm = shot.Kind.Harm * Times(player, shot.Kind);
                 if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1)))
                     player?.Train(Skill.Ranged, Skills.RangedExperience);
-                if (shot.Kind.Slows > 0 && met is Mob { Alive: true } slowed)
-                {
-                    slowed.Slow = Math.Max(slowed.Slow, shot.Kind.Slows);
-                    s.Kit.Tell(KitMoment.Slowed, slowed.Body.X, slowed.Body.Y);
-                }
                 if (GoesOn(shot, met)) return false;
                 if (shot.Kind.Reels)
                 {

@@ -70,10 +70,7 @@ public sealed record ShotKind
     public int Many { get; init; } = 1;
     public double Fan { get; init; }
 
-    // ---- What is thrown, blown and lobbed out of the lands' chests (decision 0236) ----
-
-    /// <summary>For how many seconds a creature it hits goes at half its pace.</summary>
-    public double Slows { get; init; }
+    // ---- What is thrown and lobbed out of the lands' chests (decision 0236) ----
 
     /// <summary>To how many more creatures it goes on from one it has hit, each the nearest one it can see from there; and how far off that may be, in tiles.</summary>
     public int Chains { get; init; }

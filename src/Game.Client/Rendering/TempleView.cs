@@ -39,9 +39,6 @@ public sealed class TempleView
     public List<Point> Lights { get; } = [];
 
     /// <summary>The petals that lie on the grass of the Blushgrove (decision 0137), and how far the evening has come there, from 0 to 1; and Amberhollow's leaves, and its evening. The two may lie near each other, and each keeps its own.</summary>
-    /// <summary>How a bounce cap stands just now, by its tile: 0 at rest, 1 pressed down, 2 sprung up (Scene.Bounce.cs).</summary>
-    public Func<int, int, int>? SpringOf { get; set; }
-
     /// <summary>How much of its light a light weed shows, by its tile (Scene.Lake.cs).</summary>
     public Func<int, int, double>? WeedGlow { get; set; }
 

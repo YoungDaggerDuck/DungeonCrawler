@@ -701,7 +701,6 @@ public sealed class Masses
     internal static ushort InColour(ushort tile, int hue)
     {
         if (tile >= Tiles.GeodeWallFirst && tile < Tiles.GeodeWallFirst + Hues.Count) return (ushort)(Tiles.GeodeWallFirst + hue);
-        if (Tiles.OfHues(tile, Tiles.GreatCrystalFirst)) return (ushort)(Tiles.GreatCrystalFirst + hue);
         return tile is < Tiles.CrystalFirst or >= Tiles.StoneFlowerFirst + Hues.Count ? tile : (ushort)(tile - (tile - Tiles.CrystalFirst) % Hues.Count + hue);
     }
 

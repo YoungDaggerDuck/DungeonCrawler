@@ -113,19 +113,20 @@ def prop(lit=False, k=0):
 
 
 def beam(lit=False, k=0):
-    """The same over a gallery that runs across: seen along the beam, which lies from the rock behind to the rock before, over the rails; one of its props stands before us, the other is under its far end."""
-    v = Thing(); high = 27; far, near = -45.0, -2.6
-    for y0, sd in ((far + 1.0, 3), (near, 5)):
-        log(v, (0, y0, 0.4), (0, y0, high - 3.4), 2.9, ends=False, seed=sd + 4 * k)
-        # (A block across under each end, that keeps the beam from splitting on its prop.)
-        v.add(lambda x, y, z, y0=y0: box(x, y, z, -7.4, 7.4, y0 - 2.2, y0 + 2.2, high - 6.6, high - 3.4, 0.6), TIMBER, lambda x, y, z, n: np.where(n[..., 2] > 0.7, 0.5, -0.3) + 0.5 * (np.abs(x) > 6.6))
-    for e in (-1, 1): v.add(lambda x, y, z, e=e: rod(x, y, z, (e * 1.2, near + 0.6, high - 13), (e * 6.0, near + 0.6, high - 6.4), 1.3), TIMBER, lambda x, y, z, n: -0.2)
-    log(v, (0.3 * k, far - 2.0, high - 0.6), (0, near + 4.4, high - 1.0), 3.1, seed=7 + k)
-    y1 = (-21.0, -27.0)[k]; x1 = (6.4, -6.4)[k]; g = LITGLASS if lit else GLASS
-    v.add(lambda x, y, z: rod(x, y, z, (x1 * 0.4, y1, high - 0.6), (x1, y1, high - 8.4), 0.5), ROPE, lambda x, y, z, n: 0.2)
-    v.add(lambda x, y, z: np.maximum(np.hypot(x - x1, y - y1) - 1.9, np.abs(z - (high - 9.2)) - 0.8), ROPE, lambda x, y, z, n: 0.5)
-    v.add(lambda x, y, z: pad(x, y, z, (x1, y1, high - 13.2), (3.1, 3.1, 3.9), 2.6), g, lambda x, y, z, n: (1.4 if lit else 0.4) + 0.9 * (z < high - 13.4) * (1 if lit else -1))
-    s = v.picture(w=22, back=50, front=4, high=high + 4)
+    """The same over a gallery that runs across: two logs side by side, bound together, laid from the rock behind to the rock before, over the rails and whoever goes along them. They rest on the rock itself and need no prop, so nothing stands in the way, and their cut ends are toward us (the owner, 30 December: "some of the logs still turn wrong way/are placed weird": before, a single thin one stood on a prop in the middle of the rails, and looked like a pole)."""
+    v = Thing(); high = 21; far, near = -53.0, 11.0
+    for e, long_ in ((-1, 0.0), (1, (2.2, -1.8)[k])):
+        log(v, (e * 3.3 + 0.4 * k, far, high), (e * 3.3 - 0.4 * k, near + long_, high - 0.4), 3.2, seed=11 + 2 * k + e)
+    v.add(lambda x, y, z: box(x, y, z, -1.6, 1.6, far + 1, near - 2.0, high - 2.4, high + 1.1, 0.3), TIMBER, lambda x, y, z, n: -0.9)                         # (no black between them)
+    # Bound with rope near both ends, and once more somewhere between.
+    for y0 in (far + 8, (-19.0, -26.0)[k], near - 5.5):
+        for t in (-1.3, 0.3, 1.9): v.add(lambda x, y, z, y0=y0 + t: np.maximum(np.minimum(np.hypot(x + 3.3, z - high), np.hypot(x - 3.3, z - high)) - 3.9, np.abs(y - y0) - 0.62), ROPE, lambda x, y, z, n, t=t: 0.5 - 0.5 * (t > 1) + 0.3 * (x < -2))
+    # A jar of glowcap dust, that wakes when it is shaken.
+    y1 = (-27.0, -18.0)[k]; x1 = (9.6, -9.6)[k]; g = LITGLASS if lit else GLASS
+    v.add(lambda x, y, z: rod(x, y, z, (x1 * 0.6, y1, high + 1.6), (x1, y1 + 1, high - 5.6), 0.55), ROPE, lambda x, y, z, n: 0.4)
+    v.add(lambda x, y, z: np.maximum(np.hypot(x - x1, y - y1 - 1) - 1.9, np.abs(z - (high - 6.4)) - 0.8), ROPE, lambda x, y, z, n: 0.5)
+    v.add(lambda x, y, z: pad(x, y, z, (x1, y1 + 1, high - 10.4), (3.1, 3.1, 3.9), 2.6), g, lambda x, y, z, n: (1.4 if lit else 0.4) + 0.9 * (z < high - 10.6) * (1 if lit else -1))
+    s = v.picture(w=44, back=60, front=18, high=high + 6)
     return lit_only(s, [LITGLASS], 1) if lit else s
 
 

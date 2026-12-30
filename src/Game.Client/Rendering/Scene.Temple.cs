@@ -52,15 +52,10 @@ public sealed partial class Scene
         AttachGulps(session);
         AttachWatchers(session);
         AttachLake(session);
-        AttachBounces(session);
-        AttachChimes(session);
         AttachVigils(session);
         AttachYesterday(session);
         AttachDrowned(session);
         AttachOldShells(session);
-        AttachStones(session);
-        AttachRoof(session);
-        AttachBell(session);
         AttachTrinkets(session);
         AttachKit(session);
         AttachCamps(session);

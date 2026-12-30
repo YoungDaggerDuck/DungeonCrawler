@@ -10,6 +10,9 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
+    // The light out of a chest that has something in it.
+    static readonly Rgba HeartLight = new(255, 206, 120);
+
     static readonly Rgba FireWhite = Rgba.Hex("#fff2c0"), FireGold = Rgba.Hex("#ffc858"), FireOrange = Rgba.Hex("#f58a34"), FireRed = Rgba.Hex("#c8462a");
     static readonly Rgba[] FireBits = [FireGold, FireOrange, FireWhite], AshBits = [Rgba.Hex("#8c8288"), Rgba.Hex("#5c545e"), FireRed];
     static readonly Rgba FireGlow = new(255, 160, 78);

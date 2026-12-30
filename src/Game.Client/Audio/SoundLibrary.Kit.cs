@@ -13,8 +13,7 @@ public static partial class SoundLibrary
     [
         new("stick.thrown", 3, StickThrown, Stray: 0.5, Most: 1, What: "a throwing stick on its way: it turns, and each turn is heard"),
         new("stick.knocks", 3, StickKnocks, Stray: 0.8, Most: 2, What: "it knocks against rock, wood on stone"),
-        new("pipe.blown", 4, PipeBlown, Stray: 0.8, Most: 2, What: "a blowpipe: a short hard breath down a tube"),
-        new("dart.sticks", 4, DartSticks, Stray: 1.2, Most: 3, What: "something thin and sharp stops in rock"),
+        new("knife.sticks", 4, KnifeSticks, Stray: 1.2, Most: 3, What: "something thin and sharp stops in rock"),
         new("sling.looses", 3, SlingLooses, Stray: 0.7, Most: 2, What: "a slingshot let go: the band slaps, the stone hums off"),
         new("pebble.knocks", 4, PebbleKnocks, Stray: 1.4, Most: 3, What: "a small stone off a rock"),
         new("knife.thrown", 3, KnifeThrown, Stray: 0.6, Most: 2, What: "three knives at once: thin, and a little steel in it"),
@@ -70,16 +69,7 @@ public static partial class SoundLibrary
         return t.Peak(-18);
     }
 
-    static Tape PipeBlown(Mulberry32 h)
-    {
-        var t = new Tape(0.32);
-        Burst(t, 0, 0.05, 260, 1500, 0.9, h);
-        Swish(t, 0.004, 0.16, 700, 3200, 0.55, h);
-        Knock(t, 0, 310 * h.Between(0.95, 1.06), 0.03, 0.35);
-        return t.Peak(-17);
-    }
-
-    static Tape DartSticks(Mulberry32 h)
+    static Tape KnifeSticks(Mulberry32 h)
     {
         var t = new Tape(0.24);
         Knock(t, 0, 1500 * h.Between(0.9, 1.1), 0.014, 0.7, (1, 1, 1), (2.7, 0.4, 0.5));

@@ -71,7 +71,10 @@ public sealed partial class Scene
         int first = Movers.Count;
         double now = session.Clock + between * GameSession.Tick;
         AddFigure(session, between, now);
-        LiftPlayer(session.Player, CollectionsMarshal.AsSpan(Movers)[first..]);
+        // Whoever is off the ground is drawn as high as they are, their shadow under them on the floor.
+        double high = Math.Round(session.Player.High);
+        if (high > 0)
+            foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..]) part.H += high;
         // Whoever does nothing that wants room stands where they are again.
         if (asideAt != now) StepAside(0, now);
         if (aside != 0)
@@ -108,7 +111,7 @@ public sealed partial class Scene
             return;
         }
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
-        bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 } || session.Sites.Bathes;
+        bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
         bool seated = session.Tavern.State is { You.Seat: >= 0 };
         if ((rests || seated) && player.Walking) step = (int)(session.Clock * 11) & 7;
         // Going the other way than they look, as one does who backs off and shoots: their steps go backwards.
@@ -275,7 +278,7 @@ public sealed partial class Scene
         Player player = session.Player;
         GroveState? st = session.Blushgrove.Holds ? session.Blushgrove.State : null;
         double y = PlayerY + player.Body.HalfH, clock = session.Clock;
-        bool wet = session.World.GetTile(TileLayer.Ground, Num.FloorToInt(PlayerX / World.TS), Num.FloorToInt(y / World.TS)) is Tiles.GroveSpring or Tiles.HotSpring;
+        bool wet = session.World.GetTile(TileLayer.Ground, Num.FloorToInt(PlayerX / World.TS), Num.FloorToInt(y / World.TS)) == Tiles.GroveSpring;
         if (player.Walking)
         {
             if (!wet) return false;

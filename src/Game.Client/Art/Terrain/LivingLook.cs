@@ -42,6 +42,9 @@ public sealed record LivingLook
     public Rgba? Breaks { get; init; }
     public bool Wells { get; init; }
 
+    /// <summary>How many bubbles come up through it at once, one by one, to a tile of it (OpenWater.Waders.cs): 0 for none.</summary>
+    public double Bubbles { get; init; }
+
     /// <summary>False for a water with rock over all of it: no opening overhead lies in it.</summary>
     public bool Overhead { get; init; } = true;
 

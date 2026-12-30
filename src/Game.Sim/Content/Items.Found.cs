@@ -57,12 +57,6 @@ public static partial class Items
     public static ushort LightWeed => (ushort)(RavenKey + 6);
     public static ushort Sunken => (ushort)(RavenKey + 7);
 
-    /// <summary>A bounce cap, to set wherever one would like to be thrown (Tiles.BounceCap; tools/mockups/caps.py).</summary>
-    public static ushort BounceCap => (ushort)(RavenKey + 8);
-
-    /// <summary>The first of the five crystals that sing (Tiles.ChimeFirst; tools/mockups/chimes.py).</summary>
-    public static ushort ChimeFirst => (ushort)(RavenKey + 9);
-
     /// <summary>True for one of them.</summary>
     public static bool IsTrinket(ushort item) => item >= FirstTrinket && item < FirstTrinket + TrinketKinds;
 
@@ -104,8 +98,6 @@ public static partial class Items
         new() { Id = Palisade, Name = "palisade", Title = "Palisade", Places = "palisade", Worth = 6, Says = "Joins by itself, and nothing shoots over it" },
         new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Places = "light-weed", Worth = 8, Says = "Set it down: it lights up when somebody goes by" },
         new() { Id = Sunken, Name = "sunken", Title = "Something heavy", Stack = 1, Worth = 1 },
-        new() { Id = BounceCap, Name = "bounce-cap", Title = "Bounce cap", Places = "bounce-cap", Worth = 20, Says = "Set it down and run onto it: it throws you, over holes and water too" },
-        .. Tiles.ChimeNames.Select(static (name, k) => new ItemKind { Id = (ushort)(ChimeFirst + k), Name = "chime-" + name, Title = "Singing crystal", Plural = "Singing crystals", Places = "chime-" + name, Worth = 60, Says = new[] { "The lowest of five notes. Set it down, and ring it", "The second of five notes. Set it down, and ring it", "The middle one of five notes. Set it down, and ring it", "The fourth of five notes. Set it down, and ring it", "The highest of five notes. Set it down, and ring it" }[k] }),
     ];
 
     static ItemKind Worn(ushort id, string name, string title, string says, string plural = "", int worth = 250) =>

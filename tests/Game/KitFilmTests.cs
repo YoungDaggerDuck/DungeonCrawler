@@ -106,15 +106,6 @@ public static class KitFilmTests
         if (Rolls("2"))
         {
             Room(hall);
-            Has(Items.Blowpipe);
-            s.Player.Bag.Put(20, new ItemStack(Items.Dart, 60));
-            Stand(-6, 0.5);
-            Comes(Creatures.Mossback, 5, -1);
-            h.Hold(Items.Blowpipe).PointAt(X + 3, Y).For(0.6);
-            film.Scene("2-blowpipe");
-            Shoots(5.5);
-            film.Cut();
-            foreach (Mob mob in s.Mobs.All.ToArray()) s.Mobs.LetGo(mob);
             Has(Items.Slingshot);
             s.Player.Bag.Put(20, new ItemStack(Items.Stone, 60));
             Stand(-6, 0.5);

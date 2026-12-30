@@ -16,7 +16,7 @@ public static partial class Structures
             new() { Letter = 'R', Ground = "earth-ground", Over = "rail" },
             new() { Letter = 'x', Ground = "earth-ground", Over = "rail", Object = "mine-cart" }, new() { Letter = 'y', Ground = "earth-ground", Over = "rail", Object = "mine-cart", State = 4 },
             new() { Letter = 'X', Ground = "earth-ground", Over = "rail", Object = "mine-cart-full" }, new() { Letter = 'Y', Ground = "earth-ground", Over = "rail", Object = "mine-cart-full", State = 1 },
-            new() { Letter = 'p', Ground = "earth-ground", Over = "rail", Object = "mine-prop" }, new() { Letter = 'q', Ground = "earth-ground", Object = "mine-prop" }, new() { Letter = 'Q', Ground = "earth-ground", Object = "mine-prop-lit" },
+            new() { Letter = 'p', Ground = "earth-ground", Over = "rail", Object = "mine-prop" }, new() { Letter = 'Q', Ground = "earth-ground", Object = "mine-prop-lit" },
             new() { Letter = 'z', Ground = "earth-ground", Object = "mine-beam" },
             // Where it was boarded up, and the ledge along what has fallen in behind that (decision 0232).
             new() { Letter = 'J', Ground = "earth-ground", Over = "rail", Object = "mine-boards" }, new() { Letter = 'I', Ground = "earth-ground", Object = "mine-boards-side" }, new() { Letter = 'v', Ground = "earth-ground" },

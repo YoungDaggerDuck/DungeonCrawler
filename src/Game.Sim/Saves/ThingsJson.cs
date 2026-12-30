@@ -56,7 +56,6 @@ public static class ThingsJson
         w.WriteBoolean("roaming", mob.Roaming);
         w.WriteNumber("farFor", mob.FarFor);
         if (mob.Held > 0) Number(w, "held", mob.Held);
-        if (mob.Slow > 0) Number(w, "slow", mob.Slow);
         if (mob.Kind.Manner.Thinks)
         {
             // What it is at in a fight (decision 0171).
@@ -102,7 +101,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("ofWater", "slow", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("ofWater", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -132,7 +131,6 @@ public static class ThingsJson
         // (Each is written only of one that is so.)
         mob.OfEmber = f.Has("ofEmber") && f.Flag("ofEmber", false);
         mob.OfWater = f.Has("ofWater") && f.Flag("ofWater", false);
-        mob.Slow = f.Has("slow") ? Math.Clamp(f.Number("slow", 0), 0, 60) : 0;
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         if (f.Has("mind"))
         {

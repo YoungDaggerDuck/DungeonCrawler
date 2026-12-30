@@ -12,8 +12,11 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
+    // The ring where a bomb is about to go off.
+    static readonly Rgba BombWarns = new(196, 206, 238);
+
     static readonly Rgba BlastWhite = new(255, 246, 214), BlastFire = new(255, 176, 74), FuseLight = new(255, 190, 96), BerryLight = new(118, 232, 214), SparkLight = new(255, 232, 130), StoneTone = new(190, 192, 206), RageTone = new(255, 92, 72), MapGold = new(255, 220, 120);
-    static readonly Rgba[] StrawBits = [Rgba.Hex("#f6e08a"), Rgba.Hex("#d8b050"), Rgba.Hex("#a87a30")], ClayBits = [Rgba.Hex("#c07a50"), Rgba.Hex("#8c4e36"), Rgba.Hex("#e0a878")], SlimeDrops = [Rgba.Hex("#8ee06a"), Rgba.Hex("#4ca84a")], BlastChips = [Rgba.Hex("#8a8698"), Rgba.Hex("#5c586c"), Rgba.Hex("#b4b0c0"), Rgba.Hex("#6c5a4c")],
+    static readonly Rgba[] StrawBits = [Rgba.Hex("#f6e08a"), Rgba.Hex("#d8b050"), Rgba.Hex("#a87a30")], ClayBits = [Rgba.Hex("#c07a50"), Rgba.Hex("#8c4e36"), Rgba.Hex("#e0a878")], BlastChips = [Rgba.Hex("#8a8698"), Rgba.Hex("#5c586c"), Rgba.Hex("#b4b0c0"), Rgba.Hex("#6c5a4c")],
         FlameBits = [new(255, 238, 170), new(255, 190, 90), new(240, 116, 48)], BerryBits = [Rgba.Hex("#a8f8e6"), Rgba.Hex("#5ce0cc")], WrenDown = [Rgba.Hex("#d6a878"), Rgba.Hex("#f0d4b0"), Rgba.Hex("#8a5a38")];
 
     // What has gone off, and when: a bomb (0) or a jar (1).
@@ -74,7 +77,6 @@ public sealed partial class Scene
                     dust.Burst(x, y - 4, 5, 70, 40, 0.25, [SparkLight, White], 1, 2, shines: true);
                     bursts.Add((x, y - 5, now, 2.4, 0.22, SparkLight));
                     break;
-                case KitMoment.Slowed: dust.Burst(x, y, 7, 40, 36, 0.6, SlimeDrops, 2, 4); break;
                 case KitMoment.Drunk:
                     Rgba tone = DraughtTone((Draught)more);
                     bursts.Add((x, y - 8, now, 3.6, 0.7, tone));
@@ -106,7 +108,6 @@ public sealed partial class Scene
         switch (shot.Kind.Name)
         {
             case "throwing-stick": (look, wide) = (art.ThrownSticks[(int)(clock * 22) & 7], 10); break;
-            case "dart": look = art.Darts[way]; break;
             case "pebble": look = art.Pebbles[(int)(clock * 16) & 1]; break;
             case "throwing-knife": look = art.ThrownKnives[way]; break;
             case "spark":
@@ -141,8 +142,7 @@ public sealed partial class Scene
     {
         Player player = session.Player;
         Picture look;
-        if (item == Items.Blowpipe) look = art.Blowpipes[WayTo(player, session.Input) & 15];
-        else if (item == Items.SparkStick) look = art.SparkSticks[WayTo(player, session.Input) & 15];
+        if (item == Items.SparkStick) look = art.SparkSticks[WayTo(player, session.Input) & 15];
         else if (item == Items.Slingshot) look = art.Slings[0];
         else if (item == Items.WrenStaff || item == Items.TornMap)
         {
@@ -167,10 +167,6 @@ public sealed partial class Scene
         AddStraw(session, clock);
         AddWren(session, clock, between);
         AddDraughts(session, clock);
-        // Whatever goes slowly for a dart drips with it.
-        if (session.TickNo % 9 == 0)
-            for (int k = 0; k < session.Mobs.All.Count; k++)
-                if (session.Mobs.All[k] is { Slow: > 0, Alive: true } mob) Temple.Dust.Add(new Dust.Speck { X = mob.Body.X + fishChance.Between(-5.0, 5.0), Y = mob.Body.Y + 3, H = 8, Weight = 120, Lasts = 0.5, Colour = SlimeDrops[fishChance.Below(2)], Size = 2 });
     }
 
     void AddBombs(GameSession session, double clock)
@@ -185,7 +181,7 @@ public sealed partial class Scene
             PixelCanvas seen = blinks ? art.Flash(look.Colour) : look.Colour;
             Movers.Add(new Mover { Picture = seen, Glow = blinks ? seen : look.Glow, OriginX = look.OriginX, OriginY = look.OriginY, X = bomb.X, Y = bomb.Y + 3, Order = 1, Id = 7_681_000 + k, ShadowWidth = 9 });
             Lights.Add(new MovingLight { X = bomb.X + 3, Y = bomb.Y - 8, Reach = 1.8 + near, Colour = FuseLight, Strength = 0.7 + 0.2 * Math.Sin(clock * 31) });
-            AddRound(bomb.X, bomb.Y, bomb.Kind.Blasts * World.TS, bomb.Kind.Blasts * World.TS * 0.9, near, 7_681_100 + k, RoofWarns);
+            AddRound(bomb.X, bomb.Y, bomb.Kind.Blasts * World.TS, bomb.Kind.Blasts * World.TS * 0.9, near, 7_681_100 + k, BombWarns);
             if (session.TickNo % 2 == 0) Temple.Dust.Add(new Dust.Speck { X = bomb.X + 4, Y = bomb.Y + 3, H = 13, VX = fishChance.Between(-14.0, 14.0), VY = fishChance.Between(-8.0, 8.0), VH = 26, Weight = 140, Lasts = 0.4, Colour = FlameBits[fishChance.Below(3)], Size = 1, Shines = true });
         }
     }
@@ -319,7 +315,7 @@ public sealed partial class Scene
             int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS);
             for (int y = py - reach; y <= py + reach; y++)
                 for (int x = px - reach; x <= px + reach; x++)
-                    if ((x - px) * (x - px) + (y - py) * (y - py) <= reach * reach && world.GetTile(TileLayer.Wall, x, y) is var wall && wall != Tiles.None && Tiles.OreOf(wall) != OreOf.None) shining.Add((x, y, BellTone(wall)));
+                    if ((x - px) * (x - px) + (y - py) * (y - py) <= reach * reach && world.GetTile(TileLayer.Wall, x, y) is var wall && wall != Tiles.None && Tiles.OreOf(wall) != OreOf.None) shining.Add((x, y, OreTone(wall)));
         }
         double much = Math.Min(1, left / 2);
         for (int k = 0; k < shining.Count; k++)
@@ -349,4 +345,13 @@ public sealed partial class Scene
             }
         }
     }
+
+    // What ore shines like where one sees it through the rock.
+    static Rgba OreTone(ushort tile) => Tiles.OreOf(tile) switch
+    {
+        OreOf.Copper => new Rgba(255, 158, 92), OreOf.Tin => new Rgba(176, 214, 255), OreOf.Coal => new Rgba(206, 208, 228), OreOf.Iron => new Rgba(255, 196, 168), OreOf.Lodestone => new Rgba(134, 164, 255), _ => tile is >= Tiles.GemWallFirst and < Tiles.GemWallFirst + Gems.Count ? gemTones[tile - Tiles.GemWallFirst] : new Rgba(236, 156, 255),
+    };
+
+    // Of each gem, in the order of Gems: ruby, topaz, emerald, aquamarine, sapphire, amethyst, moonstone.
+    static readonly Rgba[] gemTones = [new(255, 96, 104), new(255, 206, 92), new(104, 236, 128), new(112, 234, 226), new(108, 150, 255), new(206, 128, 255), new(226, 236, 255)];
 }

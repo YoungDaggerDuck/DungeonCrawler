@@ -230,7 +230,7 @@ public sealed partial class Player : Being
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
-        Airborne = IsRavens || Going.Kind is GoingKind.Hauled or GoingKind.Tossed or GoingKind.TossedUp or GoingKind.Perched or GoingKind.TossedDown;
+        Airborne = IsRavens || Going.Kind is GoingKind.Hauled or GoingKind.Tossed;
     }
 
     /// <summary>Puts the player somewhere at once, standing still: whatever threw them or pulled them is over (else a bounce cap they hopped on would have them back).</summary>
@@ -406,7 +406,7 @@ public sealed partial class Player : Being
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy == Gulps.Within ? !s.Gulps.HasSomebody : SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
         // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, talks with somebody, or has a line in the water.
-        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds || s.Sites.Holds || s.Riding.Holds || s.OldShells.Holds;
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds || s.Riding.Holds || s.OldShells.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
         // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
         goingRest = Math.Max(0, goingRest - dt);
@@ -414,7 +414,7 @@ public sealed partial class Player : Being
         if (IsGoing && SwallowedBy != 0) (Going, Airborne) = (default, false);
         if (IsGoing)
         {
-            if (!Tosses(mx, my, dt)) Goes(dt);
+            if (!Tosses(dt)) Goes(dt);
             (Walking, Striding) = (false, false);
         }
         else if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
@@ -433,7 +433,7 @@ public sealed partial class Player : Being
         SinceUse += dt;
         // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
         if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
-        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !IsGoing && !s.Rest.Holds && !s.OldShells.Holds && !s.Sites.Holds)
+        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !IsGoing && !s.Rest.Holds && !s.OldShells.Holds)
         {
             bool had = !Held.IsEmpty;
             Use(input, tx, ty);

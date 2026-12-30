@@ -42,8 +42,6 @@ public static class SiteFilmTests
             Film.Cut();
             H.Up(walking).Button(false);
             // (Put there, not by the console, whose line would stand in the picture; and into rooms that are shut in rock as well.)
-            // (On a bounce cap one goes on hopping, and stands nowhere: only the console takes one off it.)
-            if (Session.Player.IsGoing) H.Say($"/go {laid.Go.X} {laid.Go.Y}").For(9);
             Session.Generation.EnsureAround((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
             H.Player.StandAt((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
             // (Whole again: whoever comes out of one place half dead falls in the next, and is at home then.)
@@ -89,61 +87,33 @@ public static class SiteFilmTests
 
         if (v.Rolls("01"))
         {
+            // Just a nice place to find (the owner, 30 December): dug into from outside, and walked through.
             v.In("geode");
-            (int gx, int gy) = v.Of("Q")[0];
-            var notes = Enumerable.Range(0, Chimes.Notes).Select(k => v.Of(((char)('1' + k)).ToString())[0]).ToArray();
-            // To where each is rung from: right below it, or whichever side is open.
-            (int X, int Y) By((int X, int Y) t) => new[] { (t.X, t.Y + 1), (t.X - 1, t.Y), (t.X + 1, t.Y), (t.X, t.Y - 1) }.First(q => Wayfinding.Open(s.World, q.Item1, q.Item2));
-            void Rings(int note)
-            {
-                (int x, int y) = By(notes[note]);
-                h.Follow(SiteFolkFilmTests.Way(s, x, y), secondsATile: 0.6);
-                h.WalkTo(x + 0.5, y + 0.4, 0.6);
-                h.PointAtTile(notes[note].X, notes[note].Y).For(0.1);
-                h.Tap(Keys.E).For(0.25);
-            }
-            // From as far off inside as there is open floor, on the side with the most of it.
-            (int X, int Y) from = Enumerable.Range(0, 13 * 13).Select(k => (X: gx + k % 13 - 6, Y: gy + k / 13 - 6)).Where(q => Wayfinding.Open(s.World, q.X, q.Y) && s.World.GetTile(TileLayer.Ground, q.X, q.Y) == Tiles.DeeprockGround && Collision.FirstTile(s.World, (q.X + 0.5) * TS, (q.Y + 0.5) * TS, (gx + 0.5) * TS, (gy + 1.5) * TS, Layers.Terrain) == null)
-                .MaxBy(q => (q.X - gx) * (q.X - gx) + (q.Y - gy) * (q.Y - gy));
+            (int X, int Y) from = v.Of("ai").MaxBy(t => t.X), to = v.Of("ai").MinBy(t => t.X);
             v.Stand(from.X + 0.5, from.Y + 0.5);
             film.Scene("01-geode");
-            h.For(0.7);
-            h.Follow(SiteFolkFilmTests.Way(s, gx, gy + 1), secondsATile: 0.4);
-            h.For(0.1);
-            h.Until(() => s.Chimes.State is { Act: ChimeAct.Listens }, 8);
-            foreach (int note in s.Chimes.State!.Song.Take(3)) Rings(note);
-            h.For(1.6);
-            // Later: the last of its song.
-            film.Cut();
-            (s.Chimes.State.Round, s.Chimes.State.Got, s.Chimes.State.Act, s.Chimes.State.For) = (2, 3, ChimeAct.Listens, 0);
-            (int lx, int ly) = By(notes[s.Chimes.State.Song[3]]);
-            v.Stand(lx + 0.5, ly + 0.5);
-            film.Scene("01-geode-opens");
-            h.For(0.3);
-            Rings(s.Chimes.State.Song[3]);
-            Rings(s.Chimes.State.Song[4]);
-            h.WalkTo(gx + 0.5, gy + 3.2, 1.4);
-            h.PointAtTile(gx, gy).For(4.2);
-            h.RestPointer();
+            h.For(1.2);
+            h.Follow(SiteFolkFilmTests.Way(s, to.X, to.Y), secondsATile: 0.42);
+            h.For(1.0);
+            (int cx, int cy) = v.Of("AB")[0];
+            h.Hold(Items.IronPick).PointAtTile(cx, cy).Button().For(1.4).Button(false).RestPointer().For(1.0);
         }
         if (v.Rolls("02"))
         {
+            // Walked into, and out of again, whole.
             v.In("hot-spring");
-            h.Player.Health = 45;
+            h.Player.Health = 25;
             (int wx, int wy) = v.Of("w")[0];
             film.Scene("02-hot-spring");
             h.For(0.6);
             h.WalkTo(v.Beside(wx, wy).X, v.Beside(wx, wy).Y);
-            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
-            // An ember into it, and then in; and flowers after that, from the water's edge.
-            h.Player.Bag.Put(7, new ItemStack(Items.Ember, 2));
-            h.Player.Bag.Put(8, new ItemStack(Items.Bloom, 2));
-            h.Hold(Items.Ember).For(0.5);
-            h.Tap(Keys.E).For(3.0);
-            h.Tap(Keys.E).For(5.6);
-            h.Down(Keys.S).For(0.3).Up(walking).For(1.0);
-            h.Hold(Items.Bloom).For(0.4);
-            h.Tap(Keys.E).For(4.0);
+            List<(int X, int Y)> water = [.. v.Of("w").Where(t => Wayfinding.Open(s.World, t.X, t.Y))];
+            (int X, int Y) middle = water.MinBy(t => water.Sum(q => (q.X - t.X) * (q.X - t.X) + (q.Y - t.Y) * (q.Y - t.Y)));
+            h.Follow(SiteFolkFilmTests.Way(s, middle.X, middle.Y), secondsATile: 0.42);
+            h.For(2.4);
+            (int X, int Y) end = water.MaxBy(t => Math.Abs(t.X - middle.X) + Math.Abs(t.Y - middle.Y));
+            h.Follow(SiteFolkFilmTests.Way(s, end.X, end.Y), secondsATile: 0.42);
+            h.For(1.6);
         }
         if (v.Rolls("03"))
         {
@@ -157,57 +127,6 @@ public static class SiteFilmTests
             for (int k = 0; k < 120; k++) h.WalkTowards(cx + 7, cy + 2.4);
             h.Up(walking).For(2.2);
             if (beast.Alive) s.Mobs.LetGo(beast);
-        }
-        if (v.Rolls("04"))
-        {
-            v.In("glowcap-hollow");
-            (int qx, int qy) = v.Of("Q")[0];
-            // The caps from which one is thrown on top of it, the best placed first: with open floor behind them for a run.
-            (int X, int Y, double Rx, double Ry) Run((int X, int Y) b)
-            {
-                double dx = qx - b.X, dy = qy - b.Y, far = Math.Sqrt(dx * dx + dy * dy);
-                return (b.X, b.Y, b.X + 0.5 - dx / far * 2.4, b.Y + 0.6 - dy / far * 2.4);
-            }
-            List<(int X, int Y, double Rx, double Ry)> From(bool before) => v.Of("B").Select(Run).Where(r => (r.X - qx) * (r.X - qx) + (r.Y - qy) * (r.Y - qy) is >= 4 and < 20 && (r.Y >= qy || !before) && Wayfinding.Open(s.World, (int)Math.Floor(r.Rx), (int)Math.Floor(r.Ry))).OrderByDescending(r => r.Ry).ToList();
-            List<(int X, int Y, double Rx, double Ry)> runs = From(true) is { Count: > 0 } best ? best : From(false);
-            (int bx, int by, double rx, double ry) = runs[0];
-            film.Scene("04-glowcap");
-            h.For(1.0);
-            h.Follow(SiteFolkFilmTests.Way(s, (int)Math.Floor(rx), (int)Math.Floor(ry)), secondsATile: 0.36);
-            h.WalkTo(rx, ry, 3);
-            h.For(0.9);
-            void Runs(double tx, double ty, double atMost)
-            {
-                for (double t = 0; t < atMost && s.Player.Going.Kind == GoingKind.None; t += 1 / 60.0)
-                {
-                    double dx = tx * TS - s.Player.Body.X, dy = ty * TS - s.Player.Body.Y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
-                    h.LeftStick(dx / far, dy / far).Frame();
-                }
-                h.LeftStick(0, 0);
-            }
-            Runs(qx + 0.5, qy + 0.6, 2.5);
-            h.Until(() => s.Player.Going.Kind == GoingKind.Perched, 2);
-            h.For(2.6);
-            h.LeftStick(0.6, 0.8).For(0.2);
-            h.LeftStick(0, 0).For(1.0);
-            // And up and down on one of them, and over to another.
-            (int cx, int cy) = v.Of("B").First(b => (b.X, b.Y) != (bx, by) || v.Of("B").Count == 1);
-            (double Rx, double Ry) from = (cx + 0.5, cy + 2.6);
-            if (!Wayfinding.Open(s.World, cx, cy + 2)) from = (cx + 0.5, cy - 1.4);
-            h.Follow(SiteFolkFilmTests.Way(s, (int)from.Rx, (int)from.Ry), secondsATile: 0.36);
-            h.WalkTo(from.Rx, from.Ry, 2);
-            Runs(cx + 0.5, cy + 0.6, 1.5);
-            // From cap to cap, wherever the next lies, for as long as it goes well; and then up and down on one.
-            for (int hop = 0; hop < 5; hop++)
-            {
-                h.Until(() => !s.Player.IsGoing || s.Player.Going.Part > 0.9, 1.2);
-                double x = s.Player.Going.ToX / TS, y = s.Player.Going.ToY / TS;
-                var next = v.Of("B").Where(b => Math.Abs(b.X + 0.5 - x) + Math.Abs(b.Y + 0.5 - y) > 1.2).OrderBy(b => Math.Abs(b.X + 0.5 - x) + Math.Abs(b.Y + 0.5 - y)).ToList();
-                if (next.Count == 0) break;
-                double dx = next[0].X + 0.5 - x, dy = next[0].Y + 0.5 - y, far = Math.Sqrt(dx * dx + dy * dy);
-                h.LeftStick(dx / far, dy / far).For(0.12);
-            }
-            h.LeftStick(0, 0).For(2.4);
         }
         if (v.Rolls("05"))
         {
@@ -225,45 +144,6 @@ public static class SiteFilmTests
             h.Up(walking).For(1.0);
             h.Player.Health = h.Player.MaxHealth;
             foreach (Mob bees in s.Mobs.All.ToArray()) s.Mobs.LetGo(bees);
-            film.Cut();
-            // The two better ways (decision 0233): in smoke, and with a flower.
-            v.In("bees");
-            hives = [.. v.Of("H").Where(t => s.World.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Hive)];
-            if (hives.Count < 2) foreach ((int qx, int qy) in v.Of("H")) s.World.SetTile(TileLayer.Object, qx, qy, Tiles.Hive);
-            for (int k = 0; k < 60 * 80 && s.Sites.Stirred; k++) s.Step();
-            hives = v.Of("H");
-            (int ox, int oy) = hives[1];
-            h.Player.Bag.Put(7, new ItemStack(Items.Torch, 5));
-            h.Player.Bag.Put(8, new ItemStack(Items.Bloom, 2));
-            v.Stand(ox - 1.6, oy + 2.4);
-            film.Scene("05-bees-friends");
-            h.For(0.5);
-            h.Hold(Items.Torch).PointAt(ox - 0.5, oy + 1.5).For(0.2).Click();
-            h.For(2.2);
-            h.WalkTo(ox + 0.5, oy + 1.6);
-            h.RestPointer();
-            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
-            h.Tap(Keys.E).For(1.6);
-            (int nx, int ny) = hives.Where(t => s.World.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Hive).MinBy(t => Math.Abs(t.X - ox) + Math.Abs(t.Y - oy));
-            h.WalkTo(nx + 0.5, ny + 1.6);
-            h.Hold(Items.Bloom).RestPointer();
-            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
-            h.Tap(Keys.E).For(0.6);
-            h.Hold(Items.Arm(ArmKind.Sword, Metal.Iron)).RestPointer();
-            // Something comes at them, and the bees are there first.
-            (int gx, int gy) = Enumerable.Range(0, 15 * 11).Select(k => (X: nx - 7 + k % 15, Y: ny - 2 + k / 15)).Where(t => Wayfinding.Open(s.World, t.X, t.Y) && Math.Abs(t.X - nx) is >= 5 and <= 7).MinBy(t => Math.Abs(t.Y - ny - 2));
-            Mob one = s.Mobs.Spawn(Creatures.Mossback, (gx + 0.5) * TS, (gy + 0.6) * TS);
-            h.Until(() =>
-            {
-                h.WalkTowards(gx + 0.5, gy + 0.6);
-                return one.State != MobState.Idle;
-            }, 3);
-            h.Up(walking).For(0.5);
-            for (int k = 0; k < 70; k++) h.WalkTowards(h.Player.Body.X / TS - Math.Sign(gx - nx), h.Player.Body.Y / TS);
-            h.Up(walking);
-            h.Until(() => !one.Alive, 9);
-            h.For(1.2);
-            if (one.Alive) s.Mobs.LetGo(one);
         }
         if (v.Rolls("06"))
         {
@@ -284,44 +164,6 @@ public static class SiteFilmTests
                 else h.Up(walking).Frame();
             }
             h.Up(walking).Button(false).RestPointer().For(0.8);
-            film.Cut();
-            // And its roof (decision 0231): eleven lumps have been taken; two more, and it comes down.
-            Laid room = SiteLookTests.In(s.Generation.Plan!, Structures.MotherLode);
-            (int hx, int hy) = Sites.Heart(room);
-            foreach (Mob mob in s.Mobs.All.ToArray()) s.Mobs.LetGo(mob);
-            List<(int X, int Y)> Lumps() => [.. from y in Enumerable.Range(room.Y, room.Height) from x in Enumerable.Range(room.X, room.Width) where Tiles.IsLump(s.World.GetTile(TileLayer.Object, x, y)) && Tiles.Of(s.World.GetTile(TileLayer.Object, x, y)).Wide == 1 select (x, y)];
-            for (int k = 0; k < Sites.GivesAt - 2; k++)
-            {
-                (int lx, int ly) = Lumps().MaxBy(t => Math.Abs(t.X - hx) + Math.Abs(t.Y - hy));
-                s.Digging.Strike(lx, ly, 5000);
-            }
-            (int ax, int ay) = Lumps().MinBy(t => Math.Abs(t.X - hx) + Math.Abs(t.Y - hy));
-            v.Stand(ax - 1, ay);
-            h.For(3.0);
-            // (Nobody goes on digging there bareheaded.)
-            SiteFolkFilmTests.Dressed(h, "bronze");
-            h.Player.Health = h.Player.MaxHealth;
-            film.Scene("06-mother-lode-falls");
-            h.For(0.5);
-            h.Hold(Items.IronPick).PointAt(ax + 0.5, ay + 0.5).Button();
-            h.Until(() => s.Sites.Falling.Count > 0, 6);
-            h.Button(false);
-            h.Follow(SiteFolkFilmTests.Way(s, hx + 2, hy).Take(3).ToList());
-            h.For(0.9);
-            (int bx, int by) = Lumps().MinBy(t => Math.Abs(t.X + 0.5 - h.Player.Body.X / TS) + Math.Abs(t.Y + 0.5 - h.Player.Body.Y / TS));
-            (double sx, double sy) = v.Beside(bx, by);
-            h.WalkTo(sx, sy);
-            h.PointAt(bx + 0.5, by + 0.5).Button();
-            h.Until(() => s.Sites.Roofs.Any(r => r.Gives >= 0), 6);
-            h.Button(false).RestPointer().For(0.4);
-            // Away from under the middle, as far as there is room.
-            (int X, int Y) edge = (from y in Enumerable.Range(room.Y, room.Height) from x in Enumerable.Range(room.X, room.Width) where Math.Abs(x - hx) is >= 5 and <= 7 && Math.Abs(y - hy) <= 2 && Wayfinding.Open(s.World, x, y) && Hands.WayTo(s.World, ((int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS)), (wx, wy) => (wx, wy) == (x, y), 40) != null select (x, y)).First();
-            h.Follow(SiteFolkFilmTests.Way(s, edge.X, edge.Y));
-            h.Until(() => s.Sites.Roofs.Count == 0, 12);
-            h.For(3.4);
-            if (Hands.WayTo(s.World, ((int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS)), (wx, wy) => Math.Abs(wx - hx) + Math.Abs(wy - hy) <= 1, 60) is { } into) h.Follow(into);
-            h.For(3.6);
-            for (int k = Bag.FirstGear; k < Bag.FirstGear + 3; k++) h.Player.Bag.Put(k, ItemStack.Empty);
         }
         if (v.Rolls("07"))
         {
@@ -348,53 +190,28 @@ public static class SiteFilmTests
         }
         if (v.Rolls("08"))
         {
-            // The island in the moss: at a bounce cap by the water, over, a look into the chest, and back by the one that stands there.
-            v.In("chest-isle");
-            Laid pond = SiteLookTests.In(s.Generation.Plan!, "chest-isle");
-            HashSet<(int X, int Y)> shore = BounceTests.Shore(s.World, pond);
-            List<(int X, int Y)> caps = [];
-            for (int y = pond.Y; y < pond.Y + pond.Height; y++)
-                for (int x = pond.X; x < pond.X + pond.Width; x++) if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.BounceCap) caps.Add((x, y));
-            (int X, int Y) there = caps.Single(c => !shore.Contains(c)), here = caps.Where(shore.Contains).MinBy(c => Math.Abs(c.X - there.X) + Math.Abs(c.Y - there.Y) + (c.Y < there.Y ? 4 : 0));
-            double ax = there.X - here.X, ay = there.Y - here.Y, af = Math.Sqrt(ax * ax + ay * ay);
-            // They come to it along the shore, from some way off, and point over the water once they are on it.
-            List<(int X, int Y)> along = Hands.WayTo(s.World, here, (x, y) => Math.Abs(x - here.X) + Math.Abs(y - here.Y) >= 4, 60)!;
-            v.Stand(along[^1].X, along[^1].Y);
-            film.Scene("08-chest-isle");
-            h.For(0.8);
-            h.Follow([.. Enumerable.Reverse(along).Skip(1), here], () => s.Player.IsGoing);
-            h.LeftStick(ax / af, ay / af);
-            h.Until(() => s.Player.IsGoing && Math.Abs(s.Player.Body.X / TS - 0.5 - there.X) + Math.Abs(s.Player.Body.Y / TS - 0.5 - there.Y) < 0.5, 4);
-            h.LeftStick(0, 0).For(2.4);
-            h.LeftStick(-ax / af, -ay / af);
-            h.Until(() => Math.Abs(s.Player.Body.X / TS - 0.5 - here.X) + Math.Abs(s.Player.Body.Y / TS - 0.5 - here.Y) < 0.5, 4);
-            h.LeftStick(0, 0).For(0.4);
-            h.LeftStick(along[0].X - here.X, along[0].Y - here.Y).For(0.9).LeftStick(0, 0).For(0.4);
-            film.Cut();
-            // The one in the ash: over stones that sink, to the chest; and back, once too slowly.
-            v.In("chest-isle-ash");
-            (_, List<(int X, int Y)> way, (int X, int Y) bank) = StepStoneTests.WayOver(s);
-            v.Stand(bank.X, bank.Y);
-            film.Scene("09-chest-isle-ash");
-            h.For(1.0);
-            h.Follow(way);
-            h.For(Sites.BearsFor + Sites.UpAfter + 0.4);
-            h.Follow([.. Enumerable.Reverse(way).Skip(1).Take(2)]);
-            h.For(2.4);
-        }
-        if (v.Rolls("20"))
-        {
-            // The great bell (decision 0234): its rope, its note, and what answers.
-            v.In("great-bell");
-            h.Player.Health = h.Player.MaxHealth;
-            Laid bell = SiteLookTests.In(s.Generation.Plan!, "great-bell");
-            (int bx, int by) = (bell.X + BellPlan.BellX, bell.Y + BellPlan.BellY);
-            v.Stand(bx - 3.4, by + 3.2);
-            film.Scene("20-great-bell");
-            h.For(0.7);
-            h.WalkTo(bx + 0.5, by + 1.6);
-            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
-            h.For(0.4).Tap(Keys.E).For(7.5);
+            // The islands: over a bridge that rolls out, to the chest, and what is in it.
+            foreach ((string name, string scene) in ((string, string)[])[("chest-isle", "08-chest-isle"), ("chest-isle-ash", "09-chest-isle-ash")])
+            {
+                v.In(name);
+                (int bx, int by, int wx, int wy, int over) = SiteTests.Over(s.World, SiteLookTests.In(s.Generation.Plan!, name))!.Value;
+                List<(int X, int Y)> along = Hands.WayTo(s.World, (bx, by), (x, y) => Math.Abs(x - bx) + Math.Abs(y - by) >= 4, 60)!;
+                v.Stand(along[^1].X + 0.5, along[^1].Y + 0.5);
+                h.Player.Bag.Put(9, new ItemStack(Items.RollBridge, 1));
+                film.Scene(scene);
+                h.For(0.8);
+                h.Follow([.. Enumerable.Reverse(along).Skip(1), (bx, by)]);
+                h.Hold(Items.RollBridge).PointAt(bx + 0.5 + 3 * wx, by + 0.5 + 3 * wy).For(0.5);
+                h.Click();
+                h.For(1.4);
+                h.RestPointer();
+                h.Follow([.. Enumerable.Range(1, over + 1).Select(k => (bx + k * wx, by + k * wy))], secondsATile: 0.32);
+                h.Until(() => s.Wild.Chosen.Thing != WildThing.None, 0.5);
+                h.Tap(Keys.E).For(1.8);
+                h.Tap(Keys.R).For(1.0);
+                h.Tap(Keys.Escape).For(0.8);
+                film.Cut();
+            }
         }
         if (v.Rolls("10"))
         {

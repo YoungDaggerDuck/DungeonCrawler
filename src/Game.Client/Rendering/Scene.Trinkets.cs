@@ -188,5 +188,5 @@ public sealed partial class Scene
     }
 
     // Whether there is nothing to be seen of them just now, or no head to sit on.
-    static bool Hidden(Player player) => player.SwallowedBy != 0 || player.IsGoing && player.Going.Kind == GoingKind.Perched && !player.Alive;
+    static bool Hidden(Player player) => player.SwallowedBy != 0;
 }

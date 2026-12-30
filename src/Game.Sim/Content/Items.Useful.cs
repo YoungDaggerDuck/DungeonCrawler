@@ -6,33 +6,29 @@ namespace Game.Content;
 public static partial class Items
 {
     /// <summary>The first of them, and how many there are, in the order of the script's GAME.</summary>
-    public static ushort FirstUseful => (ushort)(ChimeFirst + 5);
-    public const int UsefulKinds = 18;
+    public static ushort FirstUseful => (ushort)(Sunken + 1);
+    public const int UsefulKinds = 16;
 
     public static ushort ThrowingStick => FirstUseful;
-    public static ushort Blowpipe => (ushort)(FirstUseful + 1);
-    public static ushort Dart => (ushort)(FirstUseful + 2);
-    public static ushort Slingshot => (ushort)(FirstUseful + 3);
-    public static ushort ThrowingKnife => (ushort)(FirstUseful + 4);
-    public static ushort SparkStick => (ushort)(FirstUseful + 5);
-    public static ushort WrenStaff => (ushort)(FirstUseful + 6);
-    public static ushort Bomb => (ushort)(FirstUseful + 7);
-    public static ushort FireJar => (ushort)(FirstUseful + 8);
-    public static ushort StrawMan => (ushort)(FirstUseful + 9);
-    public static ushort GlowBerry => (ushort)(FirstUseful + 10);
-    public static ushort RollBridge => (ushort)(FirstUseful + 11);
-    public static ushort TornMap => (ushort)(FirstUseful + 12);
-    public static ushort StoneskinDraught => (ushort)(FirstUseful + 13);
-    public static ushort MinersBrew => (ushort)(FirstUseful + 14);
-    public static ushort OreSightDraught => (ushort)(FirstUseful + 15);
-    public static ushort WaterDraught => (ushort)(FirstUseful + 16);
-    public static ushort BerserkHorn => (ushort)(FirstUseful + 17);
+    public static ushort Slingshot => (ushort)(FirstUseful + 1);
+    public static ushort ThrowingKnife => (ushort)(FirstUseful + 2);
+    public static ushort SparkStick => (ushort)(FirstUseful + 3);
+    public static ushort WrenStaff => (ushort)(FirstUseful + 4);
+    public static ushort Bomb => (ushort)(FirstUseful + 5);
+    public static ushort FireJar => (ushort)(FirstUseful + 6);
+    public static ushort StrawMan => (ushort)(FirstUseful + 7);
+    public static ushort GlowBerry => (ushort)(FirstUseful + 8);
+    public static ushort RollBridge => (ushort)(FirstUseful + 9);
+    public static ushort TornMap => (ushort)(FirstUseful + 10);
+    public static ushort StoneskinDraught => (ushort)(FirstUseful + 11);
+    public static ushort MinersBrew => (ushort)(FirstUseful + 12);
+    public static ushort OreSightDraught => (ushort)(FirstUseful + 13);
+    public static ushort WaterDraught => (ushort)(FirstUseful + 14);
+    public static ushort BerserkHorn => (ushort)(FirstUseful + 15);
 
     static ItemKind[] Useful() =>
     [
         new() { Id = ThrowingStick, Name = "throwing-stick", Title = "Throwing stick", Stack = 1, Swing = 0.35, Shoots = "throwing-stick", Worth = 180, Says = "Flies out and comes back, and hits on both ways" },
-        new() { Id = Blowpipe, Name = "blowpipe", Title = "Blowpipe", Stack = 1, Swing = 0.3, Shoots = "dart", Loads = "dart", Worth = 160, Says = "Blows darts. Whatever is hit goes at half its pace for 3 seconds" },
-        new() { Id = Dart, Name = "dart", Title = "Slimed dart", Stack = 99, Worth = 1, Says = "For a blowpipe. Ten from a piece of wood and some gel" },
         new() { Id = Slingshot, Name = "slingshot", Title = "Slingshot", Stack = 1, Swing = 0.4, Shoots = "pebble", Loads = "stone", Worth = 140, Says = "Shoots the stone in your bag. Each bounces once" },
         new() { Id = ThrowingKnife, Name = "throwing-knife", Title = "Throwing knife", Plural = "Throwing knives", Stack = 30, Swing = 0.4, Shoots = "throwing-knife", Throws = true, Worth = 12, Says = "Three at a time. Pick them up and throw them again" },
         new() { Id = SparkStick, Name = "spark-stick", Title = "Spark stick", Stack = 1, Swing = 0.5, Shoots = "spark", Glow = 4, Worth = 260, Says = "Three sparks. Each jumps on to two more foes" },

@@ -64,9 +64,6 @@ public sealed class Mobs(GameSession s)
         return taken;
     }
 
-    /// <summary>To what share of its pace something is slowed (ShotKind.Slows).</summary>
-    public const double SlowedTo = 0.5;
-
     /// <summary>One tick: each creature's state says what it does, then its body moves.</summary>
     public void Step(double dt)
     {
@@ -100,7 +97,7 @@ public sealed class Mobs(GameSession s)
             }
             else if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
             // (What is slowed goes half as far in the same time, however it goes: on its feet, in a charge, in a hop.)
-            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.Slow > 0 ? dt * SlowedTo : dt);
+            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, dt);
             if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
         }
     }

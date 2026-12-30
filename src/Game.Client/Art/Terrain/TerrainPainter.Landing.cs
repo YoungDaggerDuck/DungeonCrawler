@@ -16,7 +16,7 @@ public static partial class TerrainPainter
     static readonly Rgba[] Planks = [Rgba.Hex("#3c2622"), Rgba.Hex("#5a3a2c"), Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64"), Rgba.Hex("#e2b880")];
 
     /// <summary>The water a ground stands in, or the ground itself.</summary>
-    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground == Tiles.BasaltStep ? Tiles.ScaldWater : ground is Tiles.GroveBridge or Tiles.GroveStep ? Tiles.GroveWater : ground;
+    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground is Tiles.GroveBridge or Tiles.GroveStep ? Tiles.GroveWater : ground;
 
     static bool IsLanding(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) == Tiles.Landing;
 

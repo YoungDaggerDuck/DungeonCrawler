@@ -293,8 +293,6 @@ public static partial class ObjectArt
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
         : PropByState(kind) ? PropShape(kind, world.GetState(TileLayer.Object, x, y))
-        // (One of two great glowcaps by its place; and whether there is something in the nest on top of it by its state.)
-        : kind is Tiles.GreatGlowcap or Tiles.GreatGlowcapDark ? Hash.Below(x, y, 0x6CA9, 2) + (world.GetState(TileLayer.Object, x, y) > 0 ? 2 : 0)
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
         : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East

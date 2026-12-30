@@ -1,4 +1,4 @@
-// The light that warm water gives (decision 0176): what is milky with chalk shines a little by itself, and so the ground about a lagoon is lit by it, softly and from many places, and that about a hot spring in whatever colour its water has; and where water comes out of a rock it is bright at its foot. Both are still, and kept as every still light's is
+// The light that warm water gives (decision 0176): what is milky with chalk shines a little by itself, and so the ground about a lagoon is lit by it, softly and from many places, and that about a hot spring. Each is kept
 // until a tile changes near it. Which tiles they are, a chunk's lists say (ChunkBaker.List). WorldRenderer.cs is the hub.
 
 using Engine.Graphics;
@@ -17,16 +17,10 @@ public sealed partial class WorldRenderer
     const double PoolReach = 7.5, PoolStrength = 0.17;
     static readonly Rgba poolColour = new(92, 204, 204);
 
-    // A hot spring's (decision 0220), in the colour its water has just there: of one tile in four, since a stamp of this reach takes a millisecond to make, and a spring comes into view all at once.
+    // A hot spring's (decision 0220), of one tile in four, since a stamp of this reach takes a millisecond to make, and a spring comes into view all at once.
+    // (Paler than the water, or whoever stands in it would be green.)
     const double SpringStrength = 0.38;
-
-    Rgba SpringColour(int x, int y)
-    {
-        if (Waters != null)
-            for (int k = 0; k < Waters.Count; k++)
-                if (Waters[k].Kind == Tiles.HotSpring && Waters[k].Wet((x + 0.5) * World.TS, (y + 0.5) * World.TS)) return Waters[k].Glow(poolColour, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
-        return poolColour;
-    }
+    static readonly Rgba springColour = new(146, 214, 208);
 
     readonly Dictionary<(int X, int Y), LightStamp> waterStamps = [];
 
@@ -55,7 +49,7 @@ public sealed partial class WorldRenderer
                 waterStamps[(x, y)] = stamp;
                 StampsMade++;
             }
-            light.Add(stamp, spring ? SpringColour(x, y) : pool ? poolColour : fall > 0 ? fallColour : waterColour, spring ? SpringStrength : pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
+            light.Add(stamp, spring ? springColour : pool ? poolColour : fall > 0 ? fallColour : waterColour, spring ? SpringStrength : pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
         }
     }
 }

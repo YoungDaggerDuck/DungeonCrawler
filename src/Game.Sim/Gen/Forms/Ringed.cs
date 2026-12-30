@@ -213,8 +213,6 @@ public static class Ringed
         strewing.Run(nature);
         visited += strewing.Visited;
         floods += strewing.Floods;
-        // 6. A way over its water to the island in it (Crossing.cs, decision 0230).
-        if (rule.Crossing is { } crossing) Crossing.Lay(crossing, new Mulberry32(Hash.Mix(nature, Parts.Crossing)), width, height, inside, letters, letter => Of(letter).Stands);
 
         var rows = new string[height];
         var row = new char[width];
@@ -485,7 +483,7 @@ public static class Ringed
         if (letter == Letters.Keep) return new Footing(false, false, false);
         (ushort ground, ushort wall, ushort obj) = Letters.Lay(letter, null, legend)!.Value;
         bool blocks = obj != Tiles.None && Tiles.Of(obj).Blocks || legend.Any(l => l.Letter == letter && l.CutOff); // (what is cut off is no part of any walk)
-        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks, wall == Tiles.None && ground != Tiles.None && Tiles.IsEdge[ground]);
+        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks, wall == Tiles.None && ground != Tiles.None && (Tiles.IsEdge[ground] || Tiles.IsWade[ground]));
     }
 
     /// <summary>The band a depth falls in: band k spans the depths after the bands before it, the last everything deeper.</summary>

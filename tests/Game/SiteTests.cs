@@ -32,7 +32,7 @@ public static class SiteTests
         // What every one of a kind has, however it is grown: the letters of the thing one comes for, and how many tiles of it at the least.
         (string Name, string Letters, int Least)[] has =
         [
-            ("geode", "AB", 10), ("geode", "Q", 1), ("geode", "12345", 5), ("hot-spring", "w", 30), ("hot-spring", "Y", 1), ("glowcap-hollow", "Q", 1), ("glowcap-hollow", "B", 6), ("glowcap-hollow", "H", 2), ("poppy-field", "12", 2), ("poppy-field", "p", 18), ("bees", "H", 3), ("bees", "vxpUJV", 12),
+            ("geode", "AB", 10), ("geode", "E", 1), ("hot-spring", "w", 30), ("hot-spring", "Y", 1), ("poppy-field", "12", 2), ("poppy-field", "p", 18), ("bees", "H", 3), ("bees", "vxpUJV", 12),
             ("chest-isle", "12", 2), ("chest-isle", "w", 50), ("chest-isle-ash", "12", 2), ("chest-isle-ash", "w", 50), ("mother-lode", "M", 1), ("mother-lode", "iI56", 10), ("blind-lake", "w", 55), ("blind-lake", "D", 1), ("blind-lake", "q", 12),
         ];
         var plan = new Plan(1);
@@ -111,29 +111,88 @@ public static class SiteTests
         Console.WriteLine($"  the sites of {worlds} worlds: one of each near home, the nearest of all {least:0} tiles off; choosing what a world has a set number of takes {spent / worlds:0} ms");
     }
 
+    // The owner, 30 December 2026: "you just walk in and it heals".
     [Test]
-    public static void ABathGivesHeartsBackAndLetsOneOut()
+    public static void WhoeverWalksIntoAHotSpringIsHealed()
     {
         Play p = Field();
         for (int y = 8; y <= 12; y++)
             for (int x = 14; x <= 20; x++) p.World.SetTile(TileLayer.Ground, x, y, Tiles.HotSpring);
-        p.Stand(13.2, 10.5);
+        p.Stand(12.5, 10.5);
         p.Player.Health -= 60;
+        p.Player.Glow = 5;
         double hurt = p.Player.Health;
-        p.Step(0.1);
-        Check.That(p.Session.Wild.Chosen.Thing == WildThing.Site, "Beside warm water E gets in.");
-        E(p, 1.5);
-        Check.That(p.Session.Sites.Bathes && p.World.GetTile(TileLayer.Ground, (int)(p.Player.Body.X / TS), (int)(p.Player.Body.Y / TS)) == Tiles.HotSpring, "They sit in it.");
-        p.Step(3.2);
-        Check.That(p.Player.Health >= hurt + 40, $"Hearts come back ({hurt:0} to {p.Player.Health:0}).");
-        p.Walk(-1, 0).Step(0.1);
-        p.Walk(0, 0).Step(1.6);
-        Check.That(!p.Session.Sites.Bathes && Math.Abs(p.Player.Body.X / TS - 13.2) < 0.3, "A key that walks gets them out again where they got in.");
+        p.Step(2);
+        Check.That(Math.Abs(p.Player.Health - hurt) < 1e-9 && p.Session.Wild.Chosen.Thing == WildThing.None, "Beside it nothing happens, and there is nothing to be done with it.");
+        p.Walk(1, 0).Step(1.2).Walk(0, 0);
+        Check.Equal(Tiles.HotSpring, p.World.GetTile(TileLayer.Ground, (int)(p.Player.Body.X / TS), (int)(p.Player.Body.Y / TS)), "One walks into it.");
+        Check.That(p.Session.Sites.InSpring, "And is in it.");
+        p.Step(Sites.HeartEvery * 3);
+        Check.That(p.Player.Health >= hurt + 3 * Player.PerHeart - 1e-9 && p.Player.Glow > 20, $"Hearts come back one after another, and Glow ({hurt:0} to {p.Player.Health:0}).");
+        p.Step(Sites.HeartEvery / 2);
         SavedWorld saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
-        Check.That(saved.Sites.IsNone, "And then nothing is under way.");
-        E(p, 0.3);
-        saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
-        Check.Equal(p.Session.Sites.Keep().Bath, saved.Sites.Bath, "On the way in it is saved as it is.");
+        Check.Equal(p.Session.Sites.Keep().WadesFor, saved.Sites.WadesFor, "How long it is until the next is saved.");
+        p.Walk(-1, 0).Step(1.6).Walk(0, 0).Step(0.1);
+        double whole = p.Player.Health;
+        p.Step(1.5);
+        Check.That(Math.Abs(p.Player.Health - whole) < 1e-9 && p.Session.Sites.Keep().IsNone, "Out of it again nothing more comes back.");
+    }
+
+    // From where one bridge that rolls out reaches the island of a pond: the tile one stands on, the way, and over how many tiles of water; the nearest of all. Nothing if there is none.
+    internal static (int X, int Y, int WayX, int WayY, int Over)? Over(World world, Laid pond)
+    {
+        // The island: where the chest stands, and what one can walk to from there.
+        (int X, int Y) chest = (from y in Enumerable.Range(pond.Y, pond.Height) from x in Enumerable.Range(pond.X, pond.Width) where Tiles.IsHomeChest(world.GetTile(TileLayer.Object, x, y)) select (x, y)).First();
+        var isle = new HashSet<(int, int)>();
+        var next = new Queue<(int X, int Y)>();
+        foreach ((int dx, int dy) in ((int, int)[])[(0, 1), (1, 1), (-1, 0), (2, 0), (0, -1), (1, -1)])
+            if (Wayfinding.Open(world, chest.X + dx, chest.Y + dy) && isle.Add((chest.X + dx, chest.Y + dy))) next.Enqueue((chest.X + dx, chest.Y + dy));
+        while (next.TryDequeue(out (int X, int Y) t))
+            foreach ((int dx, int dy) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+                if (Wayfinding.Open(world, t.X + dx, t.Y + dy) && isle.Add((t.X + dx, t.Y + dy))) next.Enqueue((t.X + dx, t.Y + dy));
+        Check.That(isle.Count < 40, $"The chest stands on an island ({isle.Count} tiles one can walk to from it).");
+        (int, int, int, int, int)? best = null;
+        int least = Kit.BridgeLong + 1;
+        foreach ((int x, int y) in isle)
+            foreach ((int wx, int wy) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+            {
+                int over = 0;
+                while (over < least && !isle.Contains((x - (over + 1) * wx, y - (over + 1) * wy)) && Tiles.NoFooting(world.GetTile(TileLayer.Ground, x - (over + 1) * wx, y - (over + 1) * wy)) && world.GetTile(TileLayer.Object, x - (over + 1) * wx, y - (over + 1) * wy) == Tiles.None && !world.IsWall(x - (over + 1) * wx, y - (over + 1) * wy)) over++;
+                (int bx, int by) = (x - (over + 1) * wx, y - (over + 1) * wy);
+                if (over < 1 || over >= least || isle.Contains((bx, by)) || !Wayfinding.Open(world, bx, by)) continue;
+                (least, best) = (over, (bx, by, wx, wy, over));
+            }
+        return best;
+    }
+
+    // The owner, 30 December 2026: no caps that throw one, no stones that sink; a bridge that rolls out, which a workbench makes, is enough by itself.
+    [Test]
+    public static void OneBridgeReachesTheIslandAndItsChest()
+    {
+        var all = new List<int>();
+        foreach (int seed in (int[])[1, 2, 3, 5, 8, 13])
+            foreach (string name in (string[])["chest-isle", "chest-isle-ash"])
+            {
+                GameSession s = NewGame.Start(seed);
+                s.Spawning.Quiet = true;
+                Laid pond = SiteLookTests.In(s.Generation.Plan!, name);
+                s.Generation.EnsureAround((pond.Middle.X + 0.5) * TS, (pond.Middle.Y + 0.5) * TS);
+                (int X, int Y, int WayX, int WayY, int Over)? found = Over(s.World, pond);
+                Check.That(found != null, $"Seed {seed}: one bridge reaches from the shore to the island of a {name}.");
+                (int bx, int by, int wx, int wy, int over) = found!.Value;
+                Check.That(over >= 2, $"Seed {seed}: there are two tiles of water or more before it ({over}).");
+                all.Add(over);
+                s.Player.StandAt((bx + 0.5) * TS, (by + 0.5) * TS);
+                s.Player.Bag.Put(0, new ItemStack(Items.RollBridge, 1));
+                s.Input = new PlayerInput { Slot = 0, AimX = (bx + 0.5 + 3 * wx) * TS, AimY = (by + 0.5 + 3 * wy) * TS };
+                s.Step();
+                s.Input = s.Input with { UsePressed = true, UseHeld = true };
+                s.Step();
+                s.Input = s.Input with { UsePressed = false, UseHeld = false };
+                for (int k = 0; k < 90; k++) s.Step();
+                Check.Equal(over, Enumerable.Range(1, over).Count(k => s.World.GetTile(TileLayer.Floor, bx + k * wx, by + k * wy) == Tiles.RollBridge), $"Seed {seed}: it lies over all of the water.");
+            }
+        Console.WriteLine($"  from the shore to an island: {string.Join(", ", all)} tiles of water");
     }
 
     // On the bottom of the blind lake lies a chest, and a line brings it up (decision 0221): wherever the lake is and whatever it is grown from, an old rod reaches it from somewhere on the shore.
@@ -183,55 +242,6 @@ public static class SiteTests
         }
     }
 
-    // The owner, 30 December 2026: places are to be interactive, with something to find out. What one throws in colours the spring, and goes over into whoever sits in it.
-    [Test]
-    public static void WhatIsThrownIntoASpringGoesOverIntoWhoeverSitsInIt()
-    {
-        Play p = Field();
-        for (int y = 8; y <= 12; y++)
-            for (int x = 14; x <= 20; x++) p.World.SetTile(TileLayer.Ground, x, y, Tiles.HotSpring);
-        p.Stand(13.2, 10.5);
-        p.Player.Bag.Put(0, new ItemStack(Items.Ember, 2));
-        p.Player.Bag.Put(1, new ItemStack(Items.Torch, 1));
-        p.Session.Input = p.Session.Input with { Slot = 0 };
-        p.Step(0.1);
-        E(p, 0.2);
-        Check.That(!p.Session.Sites.Bathes, "With an ember in hand E does not get in,");
-        Check.Equal(1, p.Player.Bag.CountInSlots(Items.Ember), "but throws it in.");
-        Check.Equal(MealKind.Blows, p.Session.Sites.SteepAt(18, 11), "All of the spring has it.");
-        E(p, 1.5);
-        Check.That(p.Session.Sites.Bathes && p.Player.Bag.CountInSlots(Items.Ember) == 1, "The second time they get in, with the other ember still in hand.");
-        Check.That(!p.Player.Ate(MealKind.Blows), "It takes a while,");
-        p.Step(3.4);
-        Check.That(p.Player.Ate(MealKind.Blows) && p.Player.MealFor > Brews.LastsLong - 5, "and then it is in them, for as long as a strong brew.");
-        SavedWorld saved = WorldJson.Read(WorldJson.Write(p.Session, 1, Plan.GenVersion, "a test"));
-        Check.Equal(p.Session.Sites.Keep().Steeps[0], saved.Sites.Steeps[0], "What is in a spring is saved.");
-        p.Walk(-1, 0).Step(0.1);
-        p.Walk(0, 0).Step(1.6);
-        p.Session.Input = p.Session.Input with { Slot = 1 };
-        p.Step(0.1);
-        E(p, 1.0);
-        Check.That(p.Session.Sites.Bathes, "With something that has no savour in hand they simply get in.");
-        p.Step(Sites.SteepsFor);
-        Check.Equal(MealKind.None, p.Session.Sites.SteepAt(18, 11), "In the end the water is clear again.");
-    }
-
-    [Test]
-    public static void AGreatGlowcapsDustIsLightAndComesAgainAfterADay()
-    {
-        Play p = Field();
-        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.GreatGlowcap);
-        p.Stand(15.5, 11.6);
-        p.Player.Glow = 5;
-        p.Step(0.1);
-        E(p);
-        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.GreatGlowcapDark && p.Player.Glow > GlowStore.Most - 1 && p.Player.Ate(MealKind.Sight), "Shaken it is dark, their Glow is full, and they shine.");
-        E(p);
-        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.GreatGlowcapDark, "Dark, it has no more to give.");
-        p.Step(23 * 60);
-        Check.Equal(Tiles.GreatGlowcap, p.World.GetTile(TileLayer.Object, 15, 10), "After a day it has dust again.");
-    }
-
     [Test]
     public static void PoppiesSpitBehindWhoeverRunsAndSetEachOtherOff()
     {
@@ -252,7 +262,7 @@ public static class SiteTests
         Mob beast = p.Spawn(Creatures.Mossback, 10.5, 10.6);
         beast.Health = 999;
         p.Walk(1, 0).Step(2.2);
-        Check.That(p.Player.Health >= whole - 0.01 || p.Player.Health > whole - 12, "Whoever keeps running is past before it spits.");
+        Check.That(p.Player.Health > whole - 12, $"Whoever keeps running is past before it spits ({whole - p.Player.Health:0} lost).");
         p.Walk(0, 0);
         p.Step(60);
         Check.Equal(Tiles.FirePoppy, p.World.GetTile(TileLayer.Object, 16, 10), "And after a while it is ripe again.");
@@ -285,14 +295,11 @@ public static class SiteTests
         Check.That(p.Player.Health < whole, "Take from another, and they come and sting.");
         Check.That(p.StepUntil(() => !p.Session.Mobs.All.Contains(bees), 12), "After a while they have had enough.");
 
-        // One that is struck to pieces gives its honey too, and its bees at once; a great glowcap is felled as a tree is.
+        // One that is struck to pieces gives its honey too, and its bees at once.
         p = Field();
         p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
-        p.World.SetTile(TileLayer.Object, 25, 10, Tiles.GreatGlowcap);
         p.Give(Items.StonePick).Hold(Items.StonePick).Stand(15.5, 11.6).PointAt(15, 10).Use().Step(1.2).Use(false).Step(0.1);
         Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.None && p.Session.Mobs.All.Any(m => m.Kind.Id == Creatures.Bees), "A hive broken lets its bees out.");
-        p.Stand(25.5, 11.6).PointAt(25, 10).Use().StepUntil(() => p.World.GetTile(TileLayer.Object, 25, 10) == Tiles.None, 8);
-        Check.Equal(Tiles.None, p.World.GetTile(TileLayer.Object, 25, 10), "A great glowcap is felled with a pick, and not shaken by it.");
 
         // Water saves whoever gets to it.
         p = Field();
@@ -306,41 +313,6 @@ public static class SiteTests
         E(p);
         p.Walk(1, 0).Step(2.2);
         Check.That(p.Session.Mobs.All.All(m => m.Kind.Id != Creatures.Bees), "They lose whoever is in the water.");
-    }
-
-    [Test]
-    public static void InSmokeNobodyIsStungForHoney()
-    {
-        Play p = Field();
-        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
-        p.World.SetTile(TileLayer.Object, 18, 10, Tiles.Hive);
-        p.World.SetTile(TileLayer.Object, 16, 9, Tiles.Torch);
-        p.Stand(15.5, 11.6).Step(0.1);
-        E(p, 0.5);
-        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.HiveEmpty && !p.Session.Sites.Stirred, "The honey is theirs, and the bees never noticed.");
-        p.Stand(18.5, 11.6).Step(0.1);
-        E(p, 0.5);
-        Check.That(p.World.GetTile(TileLayer.Object, 18, 10) == Tiles.HiveEmpty && !p.Session.Sites.Stirred, "One fire does for every hive within two tiles of it.");
-        Check.That(p.Session.Mobs.All.Count == 0, "Nobody is after them.");
-    }
-
-    [Test]
-    public static void BeesComeAlongForAFlowerAndGoForWhateverIsAfterTheirFriend()
-    {
-        Play p = Field();
-        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
-        p.Give(Items.Bloom, 3).Hold(Items.Bloom).Stand(15.5, 11.6).Step(0.1);
-        E(p, 0.5);
-        Check.That(p.Session.Sites.Swarm != null && p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.Hive && p.Player.Bag.CountInSlots(Items.Bloom) == 2, "They take the flower, keep their honey, and some come along.");
-        p.Walk(1, 0).Step(1.5).Walk(0, 0).Step(1);
-        SiteSwarm with = p.Session.Sites.Swarm!.Value;
-        Check.That(Math.Abs(with.X - p.Player.Body.X) + Math.Abs(with.Y - p.Player.Body.Y) < 12, "They stay with their friend.");
-        Mob beast = p.Spawn(Creatures.Mossback, p.Player.Body.X / TS + 5, p.Player.Body.Y / TS);
-        double had = beast.Health;
-        Check.That(p.StepUntil(() => beast.Health < had - 3 * Sites.SwarmHarm / 2, 8), "What is after their friend is stung.");
-        Check.That(p.Session.Sites.Swarm != null, "And they are still there.");
-        p.Session.Mobs.LetGo(beast);
-        Check.That(p.StepUntil(() => p.Session.Sites.Swarm == null, Sites.SwarmFor), "After a while they go home.");
     }
 
     [Test]

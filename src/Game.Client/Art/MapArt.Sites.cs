@@ -12,21 +12,6 @@ public static partial class MapArt
     {
         var sites = new Dictionary<string, string[]>
         {
-            ["great-bell"] =
-            [
-                "......iii......",
-                ".iiiiiiiiiiiii.",
-                ".iTTTTTTTTTTTi.",
-                ".iiiiiiiiiiiii.",
-                "...ii.iyi.ii...",
-                "...isiyyoisi...",
-                "...isiywoisi...",
-                "...isiyyoisi...",
-                "...siyywooiS...",
-                "...iiywyyooi...",
-                "...iiiiiiiii...",
-                "...is..i..Si...",
-            ],
             ["watchers"] =
             [
                 "......iii......",
@@ -129,22 +114,6 @@ public static partial class MapArt
                 "ibbBBBwBBBBBbbi",
                 ".iibbbbbbbbbii.",
                 "...iiiiiiiii...",
-            ],
-            ["glowcap-hollow"] =
-            [
-                "....iiiiiii....",
-                "..iibBBBBBbii..",
-                ".ibBBwwBBBBbbi.",
-                "ibBBwBBBBwBBbbi",
-                "ibBBBBBBBBBBbbi",
-                "ibbBwBBBBBBbbbi",
-                ".iiiiiiiiiiiii.",
-                "....iSSwSi.....",
-                "....iSSwSi..ii.",
-                ".ii.iSSwSi.iBBi",
-                "iBBiiSSwSiiiiii",
-                "iiiiiSSwSiiiSi.",
-                ".iS..iiii...ii.",
             ],
             ["poppy-field"] =
             [

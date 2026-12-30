@@ -296,36 +296,6 @@ public static class KitTests
     }
 
     [Test]
-    public static void ADartMakesWhateverItHitsSlow()
-    {
-        // How fast one goes at its fastest, in tiles a second, round somebody who stands there.
-        double Goes(bool hit)
-        {
-            Play p = Field();
-            Mob beast = p.Spawn(Creatures.Mossback, 19.5, 10.5);
-            double most = 0;
-            for (int k = 0; k < 360; k++)
-            {
-                if (hit && beast.Slow < 0.5) p.Session.Flight.Loose(Shots.Named("dart")!, p.Player, beast.Body.X - 12, beast.Body.Y, 12, 0);
-                (double x, double y) = (beast.Body.X, beast.Body.Y);
-                p.Session.Step();
-                (p.Player.Health, beast.Health) = (p.Player.MaxHealth, beast.MaxHealth);
-                if (!hit || beast.Slow > 0) most = Math.Max(most, Math.Sqrt((beast.Body.X - x) * (beast.Body.X - x) + (beast.Body.Y - y) * (beast.Body.Y - y)) / TS * 60);
-            }
-            return most;
-        }
-        Play q = Field();
-        q.Give(Items.Dart, 5);
-        Mob mark = q.Spawn(Creatures.Mossback, 17.5, 10.5);
-        Uses(q, Items.Blowpipe, 17.5, 10.5);
-        Kept(q, 0.6, null, mark);
-        Check.Equal(4, q.Player.Bag.CountOf(Items.Dart), "A dart is gone.");
-        Check.That(mark.Slow > 2, $"What it hit is slow for a while ({mark.Slow:0.0} s).");
-        double free = Goes(false), slowed = Goes(true);
-        Check.That(slowed < free * 0.6, $"Slow it goes at half its pace, in a charge too ({slowed:0.0} tiles a second and not {free:0.0}).");
-    }
-
-    [Test]
     public static void KnivesLieWhereTheyEndAndAStickComesBack()
     {
         Play p = Field();

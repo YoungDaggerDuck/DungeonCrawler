@@ -10,8 +10,8 @@ namespace Game.Sim;
 public sealed partial class Sites
 {
     /// <summary>How long one swells before it spits, in ticks; how far it spits, in tiles; how hard that hits a beast and how hard the player; how far off another goes off with it, and after how many ticks more.</summary>
-    public const int SwellsFor = 24, SetsOffAfter = 9;
-    public const double SpitsWithin = 1.35, BurnsBeasts = 15, BurnsPlayer = 9, SetsOffWithin = 1.7;
+    public const int SwellsFor = 30, SetsOffAfter = 9;
+    public const double SpitsWithin = 1.35, BurnsBeasts = 40, BurnsPlayer = 18, SetsOffWithin = 1.7;
 
     readonly List<(int X, int Y, long At)> fuses = [];
 

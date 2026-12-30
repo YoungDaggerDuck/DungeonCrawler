@@ -30,14 +30,14 @@ public sealed partial class OpenWater
             Array.Copy(burns, y * Wide + ax, shownBurns, y * Wide + ax, bx - ax);
         }
         float t = (float)clock;
-        Steep(t);
         Swim(t);
         DrawShades();
         if (look.Surf) Swell(clock);
         foreach (ref readonly Mover m in movers) Pass(m);
+        if (Wades) foreach (ref readonly Mover m in movers) Sink(m);
         surface.Shape(ax, ay, bx, by, t, 0, 0, 0);
         DrawLights(surface, t);
-        Lay(surface, t);
+        Lay(surface, t, movers);
     }
 
     // Something that moves, upside down as far below its place as it is above it.
@@ -49,13 +49,15 @@ public sealed partial class OpenWater
 
     void Pass(in Mover m, PixelCanvas picture, bool glows)
     {
-        double x = m.X - m.OriginX, foot = m.Y - 1 + Raised(m.X, m.Y - 2);
+        // (Of whoever stands in it only what is over the water lies in it, from the water's own line down.)
+        double x = m.X - m.OriginX, foot = m.Y - 1 - m.Sunk + Raised(m.X, m.Y - 2);
         if (x + picture.Width < Left + ax || x > Left + bx || foot + m.H + picture.Height < Top + ay || foot > Top + by) return;
         ReadOnlySpan<uint> pixels = picture.Pixels;
         int w = picture.Width, from = (int)Math.Floor(x) - Left, line = (int)Math.Round(foot) - Top, up = (int)Math.Round(m.H);
         for (int y = 0; y < picture.Height; y++)
         {
-            int to = line + (m.OriginY - 1 - y) + up;
+            if (y > m.OriginY - m.Sunk) break;
+            int to = line + (m.OriginY - m.Sunk - 1 - y) + up;
             if (to < ay || to >= by) continue;
             for (int k = 0; k < w; k++)
             {
@@ -67,7 +69,7 @@ public sealed partial class OpenWater
         }
     }
 
-    void Lay(WaterSurface surface, float t)
+    void Lay(WaterSurface surface, float t, ReadOnlySpan<Mover> movers)
     {
         (float[] leans, float[] broads, sbyte[] aside, sbyte[] along) = (surface.Leans, surface.Broads, surface.Aside, surface.Along);
         Span<uint> low = Under.Edit(), over = Over.Edit();
@@ -155,6 +157,8 @@ public sealed partial class OpenWater
                 shines |= self > 0;
             }
         if (Bathers.Count > 0 || wells.Count > 0) Stir(low, over, t);
+        if (look.Bubbles > 0) Bubble(low, over, t);
+        if (Wades) foreach (ref readonly Mover m in movers) Ripple(m, low, over, t);
         Shines = shines;
     }
 

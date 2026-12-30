@@ -28,9 +28,6 @@ public enum KitMoment
     /// <summary>A spark goes on from what it has hit to the next.</summary>
     SparkJumps,
 
-    /// <summary>A dart has made something slow.</summary>
-    Slowed,
-
     /// <summary>A draught has been drunk (the number says which, Draught); it will soon be over; and it is over.</summary>
     Drunk, WearsOff, WoreOff,
 

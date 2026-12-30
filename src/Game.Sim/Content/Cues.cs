@@ -180,7 +180,7 @@ public static class Cues
     public const string ChestStirs = "chest.stirs", ChestRuns = "chest.runs", ChestSits = "chest.sits";
 
     // At the sites (decision 0213): dust out of a great glowcap; a fire poppy that swells, and spits; honey out of a hive, its bees as they come out, as one is struck among them and as they sting; crystal that rings, low, middling and high.
-    public const string DustFalls = "dust.falls", PoppySwells = "poppy.swells", PoppySpits = "poppy.spits", HoneyTaken = "honey.taken", BeesRise = "bees.rise", BeesSting = "bees.sting", BeesHit = "bees.hit", ChestHit = "chest.hit",
+    public const string PoppySwells = "poppy.swells", PoppySpits = "poppy.spits", HoneyTaken = "honey.taken", BeesRise = "bees.rise", BeesSting = "bees.sting", BeesHit = "bees.hit", ChestHit = "chest.hit",
         CrystalLow = "crystal.low", CrystalMid = "crystal.mid", CrystalHigh = "crystal.high";
 
     // In an old mine (decision 0214): somebody gets into a cart and out of it; it rolls on by a tile, squeals round a corner, runs into the end of its rails, over somebody; its ore is tipped out; a jar wakes; and a pick comes out of a stone.
@@ -189,20 +189,8 @@ public static class Cues
     // At the hermit's (decision 0215): something falls into his kettle; it boils up; it is done; he sets a mark on somebody's map; and a mushroom comes up behind whoever drank of it.
     public const string KettlePlop = "kettle.plop", KettleBoils = "kettle.boils", KettleDone = "kettle.done", HermitMarks = "hermit.marks", Sprouts = "mushroom.sprouts";
 
-    // Stones in scalding water (Sites.Steps.cs): one shakes under somebody, goes down, and comes up again.
-    public const string StoneShakes = "stone.shakes", StoneSinks = "stone.sinks", StoneRises = "stone.rises";
-
-    // The great bell (Sites.Bell.cs, decision 0234): struck, humming on, and what comes back to it out of the rock.
-    public const string BellStrikes = "bell.strikes", BellHums = "bell.hums", BellAnswers = "bell.answers";
-
-    // Bees that have been brought a flower, and come along (Sites.Bees.cs, decision 0233).
-    public const string BeesCome = "bees.come";
-
     // A cart through boards, off the end of its rails, and down on them again (Riding.cs, decision 0232).
     public const string CartCrashes = "cart.crashes", CartLeaps = "cart.leaps", CartLands = "cart.lands";
-
-    // The roof of the mother lode (Sites.Roof.cs): it groans; a stone off it strikes; it gives way; it is down.
-    public const string RoofGroans = "roof.groans", RoofStone = "roof.stone", RoofGives = "roof.gives", RoofFalls = "roof.falls";
 
     // The old shell (OldShells.cs): it snores; it eats; it gets up, or groans as it lies down; a foot of it comes down; rock breaks before it; and somebody climbs up on to it, or down.
     public const string ShellSnores = "shell.snores", ShellEats = "shell.eats", ShellRises = "shell.rises", ShellSteps = "shell.steps", ShellBreaks = "shell.breaks", ClimbsUp = "shell.climbs";
@@ -223,21 +211,8 @@ public static class Cues
     public static string LockTurns(int turn) => lockTurns[turn];
     public const string WatchLampDies = "watcher.lamp";
 
-    // The singing stones: five notes; the great one jars, answers, and springs open (Chimes.cs).
-    static readonly string[] chimeNotes = ["chime.1", "chime.2", "chime.3", "chime.4", "chime.5"];
-    public static string Chime(int note) => chimeNotes[note];
-    public const string ChimeJars = "chime.jars", ChimeAnswers = "chime.answers", ChimeOpens = "chime.opens";
-
-    // A bounce cap throws somebody: six notes, up a scale (Sites.Bounce.cs); and they have come down on top of a great glowcap.
-    static readonly string[] bounceNotes = ["cap.bounces.1", "cap.bounces.2", "cap.bounces.3", "cap.bounces.4", "cap.bounces.5", "cap.bounces.6"];
-    public static string Bounce(int note) => bounceNotes[note];
-    public const string Perches = "cap.perches";
-
     // A chest comes up out of the blind lake (Sites.Lake.cs).
     public const string ChestHauled = "chest.hauled";
-
-    // Whoever sits in a spring with something in it has it now (Sites.Bath.cs).
-    public const string BathSoaks = "bath.soaks";
 
     // The watchers (decision 0219): one goes a tile over the stone; one stands still, for somebody has looked round; it strikes; and the chest is open, and all of them know it.
     public const string WatcherScrapes = "watcher.scrapes", WatcherStops = "watcher.stops", WatcherStrikes = "watcher.strikes", WatchersWake = "watchers.wake";
@@ -253,7 +228,7 @@ public static class Cues
         DraughtDrunk = "draught.drunk", DraughtStone = "draught.stone", DraughtRage = "draught.rage", DraughtFades = "draught.fades", DraughtEnds = "draught.ends";
     static readonly string[] kit = [BombBursts, StrawUp, StrawFalls, WrenComes, WrenPecks, WrenGoes, BridgeRolls, BridgeLies, MapRead, SparkJumps, DraughtDrunk, DraughtStone, DraughtRage, DraughtFades, DraughtEnds];
 
-    public static IEnumerable<string> Names => [.. kit, BellStrikes, BellHums, BellAnswers, BeesCome, CartCrashes, CartLeaps, CartLands, RoofGroans, RoofStone, RoofGives, RoofFalls, StoneShakes, StoneSinks, StoneRises, ShellSnores, ShellEats, ShellRises, ShellSteps, ShellBreaks, ClimbsUp, ChainRuns, DrainOpens, WaterDrains, DrainGulps, DrainWarns, WaterRises, WashedOut, LidGives, LanternTaken, LanternBack, LanternOut, FeastCheers, .. seals, FireCatches, EmberSteps, FiresGather, VigilOpens, .. lockTurns, WatchLampDies, .. chimeNotes, ChimeJars, ChimeAnswers, ChimeOpens, .. bounceNotes, Perches, ChestHauled, BathSoaks, WatcherScrapes, WatcherStops, WatcherStrikes, WatchersWake, GulpWakes, GulpLeaps, GulpSwallows, GulpTugs, GulpBulges, GulpSpits, GulpSplats, GulpSwells, GulpSlams, GulpBursts, RookCaws, CampBell, FireDies, CageOpens, CageTramples, KettlePlop, KettleBoils, KettleDone, HermitMarks, Sprouts, CartBoards, CartLeft, CartRolls, CartSqueals, CartBumps, CartHits, CartTips, JarWakes, PickComes, DustFalls, PoppySwells, PoppySpits, HoneyTaken, BeesRise, CrystalLow, CrystalMid, CrystalHigh, ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
+    public static IEnumerable<string> Names => [.. kit, CartCrashes, CartLeaps, CartLands, ShellSnores, ShellEats, ShellRises, ShellSteps, ShellBreaks, ClimbsUp, ChainRuns, DrainOpens, WaterDrains, DrainGulps, DrainWarns, WaterRises, WashedOut, LidGives, LanternTaken, LanternBack, LanternOut, FeastCheers, .. seals, FireCatches, EmberSteps, FiresGather, VigilOpens, .. lockTurns, WatchLampDies, ChestHauled, WatcherScrapes, WatcherStops, WatcherStrikes, WatchersWake, GulpWakes, GulpLeaps, GulpSwallows, GulpTugs, GulpBulges, GulpSpits, GulpSplats, GulpSwells, GulpSlams, GulpBursts, RookCaws, CampBell, FireDies, CageOpens, CageTramples, KettlePlop, KettleBoils, KettleDone, HermitMarks, Sprouts, CartBoards, CartLeft, CartRolls, CartSqueals, CartBumps, CartHits, CartTips, JarWakes, PickComes, PoppySwells, PoppySpits, HoneyTaken, BeesRise, CrystalLow, CrystalMid, CrystalHigh, ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Melts, Beaten, Blown, Jewelled, CompassSet, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

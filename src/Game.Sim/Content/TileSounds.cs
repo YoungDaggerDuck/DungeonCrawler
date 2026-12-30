@@ -29,6 +29,8 @@ public sealed record TileSounds(string Step, string Dig, string Break, string Pl
         ["shallows"] = new("step.water", "", "", "", ""),
         // The sea (decision 0162): its shallows are waded to the shins; the rest of it nobody steps on.
         ["sea"] = new("step.wade", "", "", "", ""),
+        // And a spring one walks into (decision 0237).
+        ["warm"] = new("step.wade", "", "", "", ""),
         ["leaf"] = new("", "", "pick.leaf", "", ""),
         // A pot, and moss grown over a floor (decisions 0120 and 0121).
         ["clay"] = new("step.stone", "", "break.pot", "", ""),

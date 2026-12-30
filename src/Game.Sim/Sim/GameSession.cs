@@ -135,9 +135,6 @@ public sealed class GameSession
     /// <summary>The places of five fires (decision 0226).</summary>
     public Vigils Vigils { get; }
 
-    /// <summary>The singing stones of a geode (decision 0224).</summary>
-    public Chimes Chimes { get; }
-
     /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
     public Wayfinding Wayfinding { get; }
 
@@ -238,7 +235,6 @@ public sealed class GameSession
         Camps = new Camps(this);
         Gulps = new Gulps(this);
         Watchers = new Watchers(this);
-        Chimes = new Chimes(this);
         Vigils = new Vigils(this);
         Yesterdays = new Yesterdays(this);
         Drowned = new Drowned(this);
@@ -292,10 +288,9 @@ public sealed class GameSession
         Rest.Step(dt);       // and a player who lies in a bed
         Riding.Step(input, dt); // or rides in a cart
         OldShells.Step(input, dt); // or on a hill that has got up
-        Sites.Step(input, dt);  // or sits in warm water; and what else there is at a site
+        Sites.Step(dt);  // warm water heals whoever is in it; and what else there is at a site
         Hermit.Step(dt);     // and the hermit goes about his day
         Gulps.Step(dt);      // and what one has gone too near to
-        Chimes.Step(dt);
         Vigils.Step(dt);
         Yesterdays.Step(dt);
         Drowned.Step(dt);
@@ -370,7 +365,6 @@ public sealed class GameSession
         h = Camps.Mixed(h);
         h = Gulps.Mixed(h);
         h = Watchers.Mixed(h);
-        h = Chimes.Mixed(h);
         h = Vigils.Mixed(h);
         h = Yesterdays.Mixed(h);
         h = Drowned.Mixed(h);

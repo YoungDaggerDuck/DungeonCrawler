@@ -47,6 +47,4 @@ public sealed record RingedRule
     /// </summary>
     public RingPool[] Patches { get; init; } = [];
 
-    /// <summary>A way over its water to the island in it (decision 0230), laid after all that is strewn, from a generator of its own.</summary>
-    public RingCrossing? Crossing { get; init; }
 }

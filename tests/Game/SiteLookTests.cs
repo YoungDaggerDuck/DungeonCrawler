@@ -38,6 +38,10 @@ public static class SiteLookTests
             scene.Shows(wide / 2.0 + 8, high / 2.0 + 8);
             scene.Build(h.Session, 1, showTarget: false, showPlayer: player);
             (drawn.Temple, drawn.Pool, drawn.InPool, drawn.Waters, drawn.Sea) = (scene.Temple, scene.Pool, scene.InPool, scene.Waters, scene.Sea);
+            // (To see how a place is laid and not how dark it is: a lamp every five tiles.)
+            if (Environment.GetEnvironmentVariable("SANDBOX_LIT") == "1")
+                for (double ly = y - high / 2.0; ly < y + high / 2.0; ly += 80)
+                    for (double lx = x - wide / 2.0; lx < x + wide / 2.0; lx += 80) scene.Lights.Add(new MovingLight { X = lx, Y = ly, Reach = 7, Colour = new Rgba(255, 236, 210), Strength = 0.8 });
             renderer.Begin(canvas);
             // (What goes wrong in the drawing is said, and not only that the canvas was still in use.)
             try { drawn.Draw(new View(wide, high, 1, (int)x - wide / 2, (int)y - high / 2), h.Session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights)); }
