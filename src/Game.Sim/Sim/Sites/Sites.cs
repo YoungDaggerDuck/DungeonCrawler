@@ -10,6 +10,7 @@
 //   Sites.Lake.cs      a chest on the bottom of the blind lake, and how it comes up
 //   Sites.Steps.cs     stones in black water that sink under whoever stops on them
 //   Sites.Roof.cs      the roof of the mother lode, which its ore holds up
+//   Sites.Bell.cs      the great bell, whose note the rock answers
 //
 // What is used is used with E or with a click on the thing itself (Wild.cs): a tile that says it is Handy, as far off as it says.
 
@@ -45,7 +46,9 @@ public sealed partial class Sites(GameSession session)
                 if (off <= 0) continue;
                 // (A click with a pick on what a pick breaks is the pick's: it takes up a cart, fells a great glowcap, breaks a hive.)
                 if (look.Pointed && Tiles.Of(tile).Health > 0 && !s.Chimes.Whole(tile, x, y) && Items.Of(s.Player.Held.Item).Blow == "pick") continue;
-                (double wide, double high) = tile switch { Tiles.GreatGlowcap => (44.0, 40.0), Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), Tiles.YesterChest or Tiles.DrownedChest => (30.0, 28.0), Tiles.DrownedPost => (22.0, 20.0), Tiles.YesterPlinth => (18.0, 34.0), >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => (26.0, 50.0), Tiles.VigilChest => (32.0, 26.0), Tiles.Brazier => (22.0, 28.0), _ => (22.0, 24.0) };
+                // (Nothing is to be done with a bell that is just being rung.)
+                if (tile == Tiles.GreatBell && bells.Exists(b => b.X == x && b.Y == y && b.For < 10)) continue;
+                (double wide, double high) = tile switch { Tiles.GreatBell => (44.0, 44.0), Tiles.GreatGlowcap => (44.0, 40.0), Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), Tiles.YesterChest or Tiles.DrownedChest => (30.0, 28.0), Tiles.DrownedPost => (22.0, 20.0), Tiles.YesterPlinth => (18.0, 34.0), >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => (26.0, 50.0), Tiles.VigilChest => (32.0, 26.0), Tiles.Brazier => (22.0, 28.0), _ => (22.0, 24.0) };
                 // (The chest of yesterday is over two tiles, and there is nothing more in it once it is open.)
                 if (tile == Tiles.YesterChest && s.World.GetState(TileLayer.Object, x, y) != 0 || tile == Tiles.DrownedChest && s.World.GetState(TileLayer.Object, x, y) >= Drowned.LidTurns || tile == Tiles.DrownedPost && s.World.GetState(TileLayer.Object, x, y) != 0) continue;
                 // A cage is used by its front row alone, and only while somebody is in it.
@@ -60,6 +63,7 @@ public sealed partial class Sites(GameSession session)
     {
         Tiles.GreatGlowcap => Shake(x, y),
         Tiles.Hive => UsesHive(x, y),
+        Tiles.GreatBell => PullsRope(x, y),
         Tiles.MineCart => s.Riding.Boards(x, y),
         Tiles.MineCartFull => s.Riding.Tips(x, y),
         Tiles.StuckPick => PullsPick(x, y),
@@ -85,6 +89,7 @@ public sealed partial class Sites(GameSession session)
         StepBounces(dt);
         StepStones(dt);
         StepRoofs(dt);
+        StepBells(dt);
         StepPoppies();
         StepBees(dt);
     }
@@ -102,7 +107,7 @@ public sealed partial class Sites(GameSession session)
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     /// <summary>What is under way, for a save.</summary>
-    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped], Roofs = [.. roofs], Falling = [.. falling], Swarm = swarm };
+    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped], Roofs = [.. roofs], Falling = [.. falling], Swarm = swarm, Bells = [.. bells] };
 
     internal void Resume(SitesKept kept)
     {
@@ -119,6 +124,8 @@ public sealed partial class Sites(GameSession session)
         falling.Clear();
         falling.AddRange(kept.Falling);
         swarm = kept.Swarm;
+        bells.Clear();
+        bells.AddRange(kept.Bells);
     }
 
     internal ulong Mixed(ulong h)
@@ -131,6 +138,7 @@ public sealed partial class Sites(GameSession session)
         foreach (SiteRoof roof in roofs) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)roof.X << 32 | (uint)roof.Y), (ulong)roof.Taken), roof.Gives);
         foreach (SiteStone stone in falling) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, stone.X), stone.Y), stone.For);
         if (swarm is { } bees) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(h, bees.X), bees.Y), bees.Left), bees.Next);
+        foreach (SiteBell bell in bells) h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)bell.X << 32 | (uint)bell.Y), bell.For);
         if (bounces > 0) h = Hashing.Mix(Hashing.Mix(h, (ulong)bounces), landedFor);
         return stirred > 0 ? Hashing.Mix(h, stirred) : h;
     }

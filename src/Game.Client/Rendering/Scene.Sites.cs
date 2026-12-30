@@ -124,6 +124,7 @@ public sealed partial class Scene
         AddOldShells(session, between);
         AddStones(session, clock);
         AddRoof(session, clock);
+        AddBells(session, between);
         for (int k = bursts.Count - 1; k >= 0; k--)
         {
             (double x, double y, double since, double reach, double lasts, Rgba tone) = bursts[k];

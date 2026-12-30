@@ -48,6 +48,15 @@ public static partial class Structures
         },
         new()
         {
+            Name = "great-bell", Title = "The great bell", Form = StructureForm.Stamp, Small = true, Turns = false, Sites = InBothLands(1, 30),
+            Legend =
+            [
+                new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" }, new() { Letter = 'I', Ground = "old-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "old-paving", Object = "temple-pillar-broken" },
+            ],
+            Rows = BellPlan.Rows, Moss = BellPlan.Moss, Sets = BellPlan.Sets,
+        },
+        new()
+        {
             Name = "old-shell", Title = "Snoring hill", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = [new() { Biome = "mossdeep", InWorld = 1, OneIn = 30 }],
             Rows = OldShellPlan.Rows, Sets = OldShellPlan.Sets,
         },

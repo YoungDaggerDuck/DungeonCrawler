@@ -46,6 +46,9 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.BellStrikes, 1, BellStrikes, Stray: 0, Most: 1, What: "the great bell, once: one hears it with the feet"),
+        new(Cues.BellAnswers, 2, BellAnswers, Stray: 0, Most: 5, What: "what answers it out of the rock: a small clear note, higher or lower by what it is"),
+        new(Cues.BellHums, 1, BellHums, Stray: 0, Most: 3, What: "and how it hums on, long after"),
         new(Cues.BeesCome, 2, BeesCome, Stray: 0.3, Most: 1, What: "bees that have been brought a flower: a hum that is glad"),
         new(Cues.CartCrashes, 2, CartCrashes, Stray: 0.2, Most: 1, What: "a cart goes through boards"),
         new(Cues.CartLeaps, 2, CartLeaps, Stray: 0.2, Most: 1, What: "it is off its rails, and there is only the wind"),
@@ -284,6 +287,44 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // Bronze as tall as somebody: its deep hum under it, and over that what a bell has, each part dying away the sooner the higher it is.
+    static readonly (double Hz, double Lasts, double Gain)[] bronze = [(49, 2.4, 0.55), (98, 2.4, 1.0), (117.5, 2.1, 0.62), (147, 1.7, 0.34), (196, 1.6, 0.52), (247, 1.0, 0.24), (294, 0.8, 0.22), (394, 0.6, 0.16), (529, 0.4, 0.10)];
+
+    static Tape BellStrikes(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        Knock(t, 0, 84, 0.05, 0.5);
+        Burst(t, 0, 0.03, 900, 3800, 0.18, h);
+        foreach ((double hz, double lasts, double gain) in bronze)
+        {
+            Ting(t, 0, hz, lasts, gain);
+            Ting(t, 0, hz * 1.004, lasts, 0.5 * gain);
+        }
+        return t.Peak(-8);
+    }
+
+    static Tape BellAnswers(Mulberry32 h)
+    {
+        var t = new Tape(1.3);
+        Ting(t, 0, 784, 1.1, 0.6);
+        Ting(t, 0.004, 1568, 0.6, 0.22);
+        Ting(t, 0.05, 1176, 0.8, 0.16);
+        return t.Peak(-20);
+    }
+
+    static Tape BellHums(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        for (int k = 0; k < 9; k++)
+        {
+            double at = 0.22 * k, much = Math.Sin(Math.PI * (k + 1) / 11);
+            Ting(t, at, 49, 0.7, 0.8 * much);
+            Ting(t, at + 0.05, 98, 0.6, 0.7 * much);
+            Ting(t, at + 0.09, 117.5, 0.5, 0.3 * much);
+        }
+        return t.Peak(-18);
     }
 
     // Four of them, each on a note of its own, that come nearer and settle.

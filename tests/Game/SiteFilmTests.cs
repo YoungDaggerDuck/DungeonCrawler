@@ -373,6 +373,20 @@ public static class SiteFilmTests
             h.Follow([.. Enumerable.Reverse(way).Skip(1).Take(2)]);
             h.For(2.4);
         }
+        if (v.Rolls("20"))
+        {
+            // The great bell (decision 0234): its rope, its note, and what answers.
+            v.In("great-bell");
+            h.Player.Health = h.Player.MaxHealth;
+            Laid bell = SiteLookTests.In(s.Generation.Plan!, "great-bell");
+            (int bx, int by) = (bell.X + BellPlan.BellX, bell.Y + BellPlan.BellY);
+            v.Stand(bx - 3.4, by + 3.2);
+            film.Scene("20-great-bell");
+            h.For(0.7);
+            h.WalkTo(bx + 0.5, by + 1.6);
+            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
+            h.For(0.4).Tap(Keys.E).For(7.5);
+        }
         if (v.Rolls("10"))
         {
             v.In("old-mine");

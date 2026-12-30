@@ -92,8 +92,11 @@ public static partial class Tiles
     /// <summary>A mine's gallery boarded up (decision 0232): the middle of it, over the rails, whose picture is all three tiles broad (its state 1 once it has cracked); either side of that, which nobody sees; and what is left at a side once somebody has gone through it (its state 0 to the west, 1 to the east).</summary>
     public const ushort MineBoards = LastMine + 60, MineBoardsSide = LastMine + 61, MineBoardsLeft = LastMine + 62;
 
+    /// <summary>The great bell, over the middle of three tiles, and what is on either side of that (decision 0234): nobody sees the tiles, for it swings (Rendering/Scene.Bell.cs).</summary>
+    public const ushort GreatBell = LastMine + 63, GreatBellSide = LastMine + 64;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = MineBoardsLeft;
+    public const ushort LastProp = GreatBellSide;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -155,5 +158,7 @@ public static partial class Tiles
         new() { Id = MineBoards, Name = "mine-boards", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 140, Threshold = 10, Drops = "wood", DropCount = 4, DropsUpTo = 7, Leaves = "" },
         new() { Id = MineBoardsSide, Name = "mine-boards-side", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Unseen = true },
         new() { Id = MineBoardsLeft, Name = "mine-boards-left", Title = "Broken boards", Layer = TileLayer.Object, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", DropCount = 1, DropsUpTo = 2 },
+        new() { Id = GreatBell, Name = "great-bell", Title = "Great bell", Layer = TileLayer.Object, Family = "metal", Blocks = true, Unseen = true, Handy = 34 },
+        new() { Id = GreatBellSide, Name = "great-bell-side", Title = "Great bell", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
     ];
 }

@@ -21,7 +21,10 @@ public sealed record SitesKept(SiteBath? Bath, IReadOnlyList<(int X, int Y, long
     /// <summary>The bees that have come along with the player (decision 0233).</summary>
     public SiteSwarm? Swarm { get; init; }
 
+    /// <summary>The great bells that still hum (decision 0234).</summary>
+    public IReadOnlyList<SiteBell> Bells { get; init; } = [];
+
     public static readonly SitesKept None = new(null, [], 0);
 
-    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0 && Stepped.Count == 0 && Roofs.Count == 0 && Falling.Count == 0 && Swarm == null;
+    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0 && Stepped.Count == 0 && Roofs.Count == 0 && Falling.Count == 0 && Swarm == null && Bells.Count == 0;
 }

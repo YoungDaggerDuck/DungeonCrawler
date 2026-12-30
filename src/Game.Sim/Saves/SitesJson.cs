@@ -53,6 +53,19 @@ static class SitesJson
             }
             w.WriteEndArray();
         }
+        if (kept.Bells.Count > 0)
+        {
+            w.WriteStartArray("bells");
+            foreach (SiteBell bell in kept.Bells)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", bell.X);
+                w.WriteNumber("y", bell.Y);
+                ThingsJson.Number(w, "for", bell.For);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
         if (kept.Swarm is { } bees)
         {
             w.WriteStartObject("swarm");
@@ -110,7 +123,7 @@ static class SitesJson
 
     public static SitesKept Read(JsonFields f)
     {
-        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped", "roofs", "falling", "swarm");
+        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped", "roofs", "falling", "swarm", "bells");
         SiteBath? bath = null;
         if (f.Has("bath"))
         {
@@ -154,7 +167,7 @@ static class SitesJson
                 g.OnlyKnown("x", "y", "for");
                 falling.Add(new SiteStone(g.Number("x", 0), g.Number("y", 0), g.Number("for", 0)));
             }
-        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped, Roofs = roofs, Falling = falling, Swarm = Swarmed(f) };
+        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped, Roofs = roofs, Falling = falling, Swarm = Swarmed(f), Bells = Rung(f) };
     }
 
     static SiteSwarm? Swarmed(JsonFields f)
@@ -163,5 +176,17 @@ static class SitesJson
         JsonFields g = f.Object("swarm");
         g.OnlyKnown("x", "y", "left", "next");
         return new SiteSwarm(g.Number("x", 0), g.Number("y", 0), Math.Clamp(g.Number("left", 0), 0, Sites.SwarmFor), Math.Max(0, g.Number("next", 0)));
+    }
+
+    static List<SiteBell> Rung(JsonFields f)
+    {
+        var bells = new List<SiteBell>();
+        if (f.Has("bells"))
+            foreach (JsonFields g in f.List("bells"))
+            {
+                g.OnlyKnown("x", "y", "for");
+                bells.Add(new SiteBell(g.Whole("x", 0), g.Whole("y", 0), Math.Max(0, g.Number("for", 0))));
+            }
+        return bells;
     }
 }

@@ -18,7 +18,7 @@ public static class HermitLines
         ["raven-camp"] = "People with beaks. They have things in your size.", ["watchers"] = "A hall with a chest. Do not turn your back in there.",
         ["five-fires"] = "Five fires, all of them out. Somebody should. Not me.", ["old-shell"] = "A hill that snores. It likes mushrooms. Everybody does.", ["drowned-room"] = "A room full of water, and a plug. I never dared.",
         ["yesterday"] = "A house that is not there. Look again with the lantern.", ["gulp"] = "Something ate a chest. It has slept ever since.",
-        ["temple"] = "A stone with a face, moss all over. Take a torch.", ["keepers"] = "A house where nobody is home. The rooms still listen.", ["starwell"] = "A hole full of stars. Sit down. Wait.",
+        ["great-bell"] = "A bell as tall as two of you. Ring it once. The rock answers. So does everything else.", ["temple"] = "A stone with a face, moss all over. Take a torch.", ["keepers"] = "A house where nobody is home. The rooms still listen.", ["starwell"] = "A hole full of stars. Sit down. Wait.",
         ["beach"] = "A sea under the ground. There are bones in the sand.", ["forest"] = "A path along a brook. I go there for the ferns.", ["blushgrove"] = "Where the petals fall. The old man there pours tea.",
         ["amberhollow"] = "The tavern! Too loud. The cheese is good.",
     };

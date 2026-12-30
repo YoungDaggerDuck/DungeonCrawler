@@ -53,4 +53,7 @@ public enum SiteMoment
 
     /// <summary>Bees come along with somebody who brought them a flower (decision 0233).</summary>
     BeesCome,
+
+    /// <summary>A great bell is rung (decision 0234).</summary>
+    BellRings,
 }
