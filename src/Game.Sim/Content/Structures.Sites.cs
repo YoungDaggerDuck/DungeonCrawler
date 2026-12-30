@@ -230,7 +230,7 @@ public static partial class Structures
                 new() { Letter = 'y', Ground = moss ? "silt" : "hot-sand", Object = moss ? "pale-lily" : "column-stub" }, new() { Letter = 'z', Ground = moss ? "silt" : "hot-sand", Object = "black-boulder" }, new() { Letter = 'F', Ground = moss ? "loam" : "ash", Object = moss ? "fern" : "gold-fern" },
                 new() { Letter = 'c', Ground = moss ? "loam" : "ash", Object = moss ? "glowcap" : "ember-stub" }, new() { Letter = 'p', Ground = moss ? "silt" : "hot-sand", Object = moss ? "moss-clump" : "amber-caps" },
                 new() { Letter = 'B', Ground = "silt", Object = "bounce-cap" }, new() { Letter = 'm', Ground = "silt", Object = "bounce-cap", CutOff = true },
-                new() { Letter = 'x', Ground = "basalt-step", CutOff = true },
+                new() { Letter = 'x', Ground = "basalt-step", CutOff = true }, new() { Letter = 'Y', Ground = "still-water", Object = "pale-lily", CutOff = true },
             ],
             Ringed = new()
             {
@@ -242,7 +242,9 @@ public static partial class Structures
                     new() { Letter = 'i', Rows = moss ? ["?in?", "i12i", "?mi?"] : ["?in?", "i12i", "?ii?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island },
                     new() { Letter = 'i', Rows = moss ? ["i12i", "?mi?"] : ["i12i", "?ni?"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Else = true },
                     new() { Letter = '1', Rows = moss ? ["12", "im"] : ["12", "in"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Island, Else = true },
-                    .. moss ? [new RingStrewn { Letter = 'B', On = 's', Least = 4, Most = 6, Apart = 3, Where = RingWhere.AtWater }] : (RingStrewn[])[],
+                    .. moss ? [new RingStrewn { Letter = 'B', On = 's', Least = 4, Most = 6, Apart = 3, Where = RingWhere.AtWater },
+                        // (Lilies that shine lie on the water, or it would be a dark hole with a chest in it.)
+                        new RingStrewn { Letter = 'Y', On = 'w', Least = 4, Most = 6, Apart = 3, Off = "i1n", Clear = 1 }] : (RingStrewn[])[],
                     new() { Letter = 'q', On = 's', Least = 2, Most = 4, GroupLeast = 2, GroupMost = 3, Spread = 2, GroupsApart = 5, Where = RingWhere.AtWater }, new() { Letter = 'y', On = 's', Least = 2, Most = 3, Apart = 5 },
                     new() { Letter = 'z', On = 's', Least = 1, Most = 3, Apart = 4 }, new() { Letter = 'F', On = 'l', Least = 3, Most = 5, Apart = 3 }, new() { Letter = 'c', On = 'l', Least = moss ? 2 : 4, Most = moss ? 3 : 6, Apart = 4 }, new() { Letter = 'p', On = 's', Least = moss ? 2 : 4, Most = moss ? 3 : 6, GroupLeast = 1, GroupMost = 2, Spread = 1, GroupsApart = 4, Near = "w", Within = 2 },
                 ],

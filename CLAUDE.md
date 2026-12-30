@@ -570,7 +570,7 @@ files that show them. A new pattern is written into it in the same pull request.
     needs only its picture, and then a lee and a wake of its own.
   - `WaveTests` plays a sea made by hand, its shore 1,024 tiles from the middle of the world as an island's is: farther than nine tiles from a shore the waves come from away from that middle, so a sea made round it has them come aslant.
   - The sea's tiles are of the family `sea`: `step.wade` underfoot, `wash.surf` of itself. The ambience holds nine voices with it (`SoundTests`).
-- **Generation is version 310** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095, 0120, 0137, 0140, 0154, 0160, 0161, 0163, 0164, 0165, 0168, 0169, 0172, 0173, 0175, 0176, 0181, 0182, 0185, 0187, 0202, 0203, 0206, 0212 to 0234, 0236): the first area with its roots and
+- **Generation is version 311** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095, 0120, 0137, 0140, 0154, 0160, 0161, 0163, 0164, 0165, 0168, 0169, 0172, 0173, 0175, 0176, 0181, 0182, 0185, 0187, 0202, 0203, 0206, 0212 to 0234, 0236): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band onto the island; a band of rimstone to 116 tiles; then an island some 2,000 tiles across

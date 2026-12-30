@@ -19,8 +19,8 @@ What each change added, newest first. Kept up to date with each change.
 - What accessories do is seen (decision 0235): the canary on one's head, the hook on its line, the firefly and its tail, the bell's closing rings.
 - Seventeen useful things lie in chests (decision 0236): a throwing stick that comes back, a blowpipe whose darts slow, a slingshot, throwing knives, a spark stick, a staff that calls a wren; bombs, jars of fire, a straw man, glow berries, a bridge that rolls out over water, a torn map to a buried chest; and five draughts, for a skin of stone, a quick pick, ore seen through the rock, walking on water, and rage.
 - The small halls have a paving of their own: they had the temple's name and its song.
-- A hot spring lights its cave in the colour of its water; the island in the ash lies in scalding water; torches burn in the mother lode and candles at the great bell; the watchers are sculpted anew.
-- Generation is version 310: worlds of milestone 28 are refused.
+- A hot spring lights its cave in the colour of its water; the island in the ash lies in scalding water, and lilies that shine lie on the water round the one in the moss; torches burn in the mother lode and candles at the great bell; the watchers are sculpted anew.
+- Generation is version 311: worlds of milestone 28 are refused.
 
 ### Milestone 28: keeping things
 
