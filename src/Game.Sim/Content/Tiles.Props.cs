@@ -86,8 +86,11 @@ public static partial class Tiles
     /// <summary>A tile taken up by an old shell while it sleeps, which the client draws (decision 0229, OldShellPlan.cs, Game.Sim's OldShells.cs).</summary>
     public const ushort OldShellSide = LastMine + 57;
 
+    /// <summary>A stone in black water that bears somebody for a moment: a ground, and what is on it while it is down, which nobody sees (decision 0230, Game.Sim's Sites.Steps.cs).</summary>
+    public const ushort BasaltStep = LastMine + 58, BasaltStepDown = LastMine + 59;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = OldShellSide;
+    public const ushort LastProp = BasaltStepDown;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -144,5 +147,7 @@ public static partial class Tiles
         new() { Id = DrownedFloor, Name = "drowned-floor", Title = "Mosaic", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = DrownedWater, Name = "drowned-water", Title = "Deep water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
         new() { Id = OldShellSide, Name = "old-shell-side", Title = "Mossy hill", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
+        new() { Id = BasaltStep, Name = "basalt-step", Title = "Stone in the water", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
+        new() { Id = BasaltStepDown, Name = "basalt-step-down", Title = "Black water", Layer = TileLayer.Object, Family = "water", Blocks = true, Low = true, Unseen = true },
     ];
 }

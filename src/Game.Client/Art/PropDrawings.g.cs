@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -12085,6 +12085,98 @@ static class PropDrawings
     ], "a70ad9a ba5d2be c47897b d84615a e2b572f f447738 g2c675f h679844 i1b3c27 j363c48 k545b67 l1b4745 m538a75 nc3c7c3 o537e77 p767d86 q9ba1a5 re4f7ea", "");
 
     public static Drawing[] DrownedChests => [DrownedChests0, DrownedChests1, DrownedChests2, DrownedChests3];
+
+    // A stone in black water, to step on and be gone from.
+    public static readonly Drawing BasaltSteps0 = new(8, 21,
+    [
+        "....abbbb.......",
+        "...abbbbbaaab...",
+        "...abbbbbbbbb...",
+        "..abbbbbbbbbbc..",
+        ".aabbbbbbbbbbb..",
+        ".abbbbbbbbbbbbc.",
+        "abbbbbbbbbbbbbc.",
+        "abbbbbbbbbbbbbbc",
+        "abbbbbbbbbbbbbbc",
+        "babbbbbbbbbbbbbd",
+        "cabbbbbbbbbbbbee",
+        "ddbbbbbbbbbbbbff",
+        "gdbbbbbbbbbbbefh",
+        ".gdbbbbbbbbbbff.",
+        ".gdbbbbbbbbbffh.",
+        "..gcccccccccff..",
+        "..hdddddddddfh..",
+        "...gddgddddgf...",
+        "...ehhehigegi...",
+    ], "a8b89a0 b706e83 c5a586b d474556 e383644 f2c2a35 g962c14 he8681e iffbe54", "hi");
+
+    public static readonly Drawing BasaltSteps1 = new(8, 20,
+    [
+        "...aaaaaabba....",
+        "...abbbbbbbbb...",
+        "..abbbbbbbbbb...",
+        "..abbbbbbbbbbb..",
+        ".abbbbbbbbbbbbc.",
+        "aabbbbbbbbbbbbc.",
+        "abbbbbbbbbbbbbbc",
+        "abbbbbbbbbbbbbbc",
+        "babbbbbbbbbbbbbd",
+        "cabbbbbbbbbbbbee",
+        "dcbbbbbbbbbbbbff",
+        "gcbbbbbbbbbbbefh",
+        ".hdbbbbbbbbbeeh.",
+        ".idbccbbbbbbeeh.",
+        "..hcccccccccef..",
+        "..ddddddddddeh..",
+        "...ddhddhdhdf...",
+        "...gggehgggei...",
+    ], "a8b89a0 b706e83 c5a586b d474556 e383644 f2c2a35 gffbe54 h962c14 ie8681e", "gi");
+
+    public static readonly Drawing BasaltSteps2 = new(8, 20,
+    [
+        "...aaaaaaaba....",
+        "...abbbbbbbbb...",
+        "..abbbbbbbbbb...",
+        "..abbbbbbbbbbb..",
+        ".abbbbbbbbbbbbc.",
+        "aabbbbbbbbbbbbc.",
+        "abbbbbbbbbbbbbbc",
+        "abbbbbbbbbbbbbbc",
+        "babbbbbbbbbbbbbd",
+        "cabbbbbbbbbbbbee",
+        "dcbbbbbbbbbbbbfg",
+        "hcbbbbbbbbbbbeff",
+        ".ddbbbbbbbbbeef.",
+        ".idbccbbbbbbeef.",
+        "..gcccccccccef..",
+        "..idddddddddei..",
+        "...ddgdddddgf...",
+        "...eheeighheh...",
+    ], "a8b89a0 b706e83 c5a586b d474556 e383644 f2c2a35 g962c14 hffbe54 ie8681e", "hi");
+
+    public static readonly Drawing BasaltSteps3 = new(8, 20,
+    [
+        "....abbbbbbb....",
+        "...bbbbbaaaab...",
+        "...baaaaaaaaac..",
+        "..baaaaaaaaaaa..",
+        ".bbaaaaaaaaaaac.",
+        ".baaaaaaaaaaaaad",
+        "baaaaaaaaaaaaaac",
+        "baaaaaaaaaaaaaac",
+        "bbaaaaaaaaaaaaad",
+        "cbaaaaaaaaaaaaee",
+        "ddbaaaaaaaaaaeef",
+        "gdbaaaaaaaaaaeef",
+        ".ddaaaaaaaaaeef.",
+        ".gdacccacccceeg.",
+        "..dccccccccceg..",
+        "..hdddddddddei..",
+        "...ddddddgdgg...",
+        "...iggghhhhhf...",
+    ], "a706e83 b8b89a0 c5a586b d474556 e383644 f2c2a35 g962c14 he8681e iffbe54", "hi");
+
+    public static Drawing[] BasaltSteps => [BasaltSteps0, BasaltSteps1, BasaltSteps2, BasaltSteps3];
 
     // In the bag: raven-feather, a palisade, light weed, something heavy, a bounce cap, a singing crystal, red, a singing crystal, amber, a singing crystal, green, a singing crystal, blue, a singing crystal, pale.
     public static readonly Drawing Held0 = new(6, 14,

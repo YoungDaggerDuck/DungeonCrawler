@@ -11,7 +11,10 @@ public sealed record SitesKept(SiteBath? Bath, IReadOnlyList<(int X, int Y, long
     public int Bounces { get; init; }
     public double LandedFor { get; init; } = 99;
 
+    /// <summary>The stones in the water that have been stepped on and are not up again (decision 0230).</summary>
+    public IReadOnlyList<SiteStep> Stepped { get; init; } = [];
+
     public static readonly SitesKept None = new(null, [], 0);
 
-    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0;
+    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0 && Stepped.Count == 0;
 }

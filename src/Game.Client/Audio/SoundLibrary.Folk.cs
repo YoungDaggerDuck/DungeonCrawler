@@ -46,6 +46,9 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.StoneShakes, 3, StoneShakes, Stray: 0.4, Most: 3, What: "a stone in the water shakes under somebody"),
+        new(Cues.StoneSinks, 3, StoneSinks, Stray: 0.4, Most: 3, What: "it goes down"),
+        new(Cues.StoneRises, 3, StoneRises, Stray: 0.4, Most: 3, What: "and is up again"),
         new(Cues.ShellSnores, 2, ShellSnores, Stray: 0.2, Most: 1, What: "a hill snores"),
         new(Cues.ShellEats, 2, ShellEats, Stray: 0.3, Most: 1, What: "something very large eats a mushroom"),
         new(Cues.ShellRises, 1, ShellRises, Stray: 0, Most: 1, What: "the old shell gets up, or lies down: it groans, and the ground does"),
@@ -273,6 +276,32 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    static Tape StoneShakes(Mulberry32 h)
+    {
+        var t = new Tape(0.7);
+        for (int k = 0; k < 9; k++) Knock(t, 0.055 * k, h.Between(170.0, 260.0) + 12 * k, 0.05, 0.30 + 0.04 * k);
+        Grains(t, 0, 0.5, 14, 600, 2400, 0.14, h);
+        return t.Peak(-18);
+    }
+
+    static Tape StoneSinks(Mulberry32 h)
+    {
+        var t = new Tape(1.1);
+        Knock(t, 0, h.Between(82.0, 96.0), 0.22, 0.8);
+        Swish(t, 0.02, 0.7, 900, 240, 0.5, h);
+        for (int k = 0; k < 10; k++) Bubble(t, 0.1 + h.Between(0.0, 0.7), h.Between(180.0, 640.0), 0.3, h);
+        return t.Peak(-16);
+    }
+
+    static Tape StoneRises(Mulberry32 h)
+    {
+        var t = new Tape(0.9);
+        for (int k = 0; k < 6; k++) Bubble(t, 0.05 * k, 220 + 60 * k, 0.32, h);
+        Knock(t, 0.34, h.Between(130.0, 150.0), 0.12, 0.6);
+        Swish(t, 0.1, 0.5, 300, 1100, 0.3, h);
+        return t.Peak(-20);
     }
 
     // In, slowly, and out again with a rattle low in the throat.

@@ -81,6 +81,7 @@ public sealed partial class Sites(GameSession session)
         StepBath(input, dt);
         StepSteeps(dt);
         StepBounces(dt);
+        StepStones(dt);
         StepPoppies();
         StepBees(dt);
     }
@@ -98,7 +99,7 @@ public sealed partial class Sites(GameSession session)
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     /// <summary>What is under way, for a save.</summary>
-    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99 };
+    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped] };
 
     internal void Resume(SitesKept kept)
     {
@@ -108,6 +109,8 @@ public sealed partial class Sites(GameSession session)
         steeps.Clear();
         steeps.AddRange(kept.Steeps);
         (bounces, landedFor) = (kept.Bounces, kept.LandedFor);
+        stepped.Clear();
+        stepped.AddRange(kept.Stepped);
     }
 
     internal ulong Mixed(ulong h)
@@ -116,6 +119,7 @@ public sealed partial class Sites(GameSession session)
             foreach (double v in (ReadOnlySpan<double>)[b.X, b.Y, b.FromX, b.FromY, b.For, b.OutFor]) h = Hashing.Mix(h, v);
         foreach ((int x, int y, long at) in fuses) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)x << 32) | (uint)y), (ulong)at);
         foreach (SiteSteep steep in steeps) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)steep.X << 32 | (uint)steep.Y) ^ (ulong)steep.What << 60), steep.Left);
+        foreach (SiteStep step in stepped) h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)step.X << 32 | (uint)step.Y), step.For);
         if (bounces > 0) h = Hashing.Mix(Hashing.Mix(h, (ulong)bounces), landedFor);
         return stirred > 0 ? Hashing.Mix(h, stirred) : h;
     }

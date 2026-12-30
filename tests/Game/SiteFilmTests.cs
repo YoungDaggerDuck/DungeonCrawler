@@ -265,19 +265,39 @@ public static class SiteFilmTests
         }
         if (v.Rolls("08"))
         {
+            // The island in the moss: at a bounce cap by the water, over, a look into the chest, and back by the one that stands there.
             v.In("chest-isle");
-            List<(int X, int Y)> water = v.Of("w");
+            Laid pond = SiteLookTests.In(s.Generation.Plan!, "chest-isle");
+            HashSet<(int X, int Y)> shore = BounceTests.Shore(s.World, pond);
+            List<(int X, int Y)> caps = [];
+            for (int y = pond.Y; y < pond.Y + pond.Height; y++)
+                for (int x = pond.X; x < pond.X + pond.Width; x++) if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.BounceCap) caps.Add((x, y));
+            (int X, int Y) there = caps.Single(c => !shore.Contains(c)), here = caps.Where(shore.Contains).MinBy(c => Math.Abs(c.X - there.X) + Math.Abs(c.Y - there.Y) + (c.Y < there.Y ? 4 : 0));
+            double ax = there.X - here.X, ay = there.Y - here.Y, af = Math.Sqrt(ax * ax + ay * ay);
+            // They come to it along the shore, from some way off, and point over the water once they are on it.
+            List<(int X, int Y)> along = Hands.WayTo(s.World, here, (x, y) => Math.Abs(x - here.X) + Math.Abs(y - here.Y) >= 4, 60)!;
+            v.Stand(along[^1].X, along[^1].Y);
             film.Scene("08-chest-isle");
-            h.For(0.5);
-            h.WalkTo(v.Beside(water[0].X, water[0].Y).X, v.Beside(water[0].X, water[0].Y).Y);
-            h.For(1.6);
+            h.For(0.8);
+            h.Follow([.. Enumerable.Reverse(along).Skip(1), here], () => s.Player.IsGoing);
+            h.LeftStick(ax / af, ay / af);
+            h.Until(() => s.Player.IsGoing && Math.Abs(s.Player.Body.X / TS - 0.5 - there.X) + Math.Abs(s.Player.Body.Y / TS - 0.5 - there.Y) < 0.5, 4);
+            h.LeftStick(0, 0).For(2.4);
+            h.LeftStick(-ax / af, -ay / af);
+            h.Until(() => Math.Abs(s.Player.Body.X / TS - 0.5 - here.X) + Math.Abs(s.Player.Body.Y / TS - 0.5 - here.Y) < 0.5, 4);
+            h.LeftStick(0, 0).For(0.4);
+            h.LeftStick(along[0].X - here.X, along[0].Y - here.Y).For(0.9).LeftStick(0, 0).For(0.4);
             film.Cut();
+            // The one in the ash: over stones that sink, to the chest; and back, once too slowly.
             v.In("chest-isle-ash");
-            water = v.Of("w");
+            (_, List<(int X, int Y)> way, (int X, int Y) bank) = StepStoneTests.WayOver(s);
+            v.Stand(bank.X, bank.Y);
             film.Scene("09-chest-isle-ash");
-            h.For(0.5);
-            h.WalkTo(v.Beside(water[0].X, water[0].Y).X, v.Beside(water[0].X, water[0].Y).Y);
-            h.For(1.6);
+            h.For(1.0);
+            h.Follow(way);
+            h.For(Sites.BearsFor + Sites.UpAfter + 0.4);
+            h.Follow([.. Enumerable.Reverse(way).Skip(1).Take(2)]);
+            h.For(2.4);
         }
         if (v.Rolls("10"))
         {

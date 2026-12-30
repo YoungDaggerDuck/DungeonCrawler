@@ -38,4 +38,10 @@ public enum SiteMoment
 
     /// <summary>A pick comes out of the stone it was driven into (decision 0214).</summary>
     PickComes,
+
+    /// <summary>A stone in the water shakes under somebody; goes down; is up again; and somebody who was on it is washed ashore (decision 0230).</summary>
+    StoneShakes,
+    StoneSinks,
+    StoneRises,
+    WashesOut,
 }

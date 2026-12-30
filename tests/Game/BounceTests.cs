@@ -152,4 +152,71 @@ public static class BounceTests
             Check.That(s.Player.Going.Kind == GoingKind.TossedUp, "They are on their way up onto it.");
         }, (s, tick) => s.Input = new PlayerInput { MoveX = tick > 120 ? 1 : 0 }, 260);
     }
+
+    // The island in the moss (decision 0230): in world after world one of the caps at the water throws whoever runs at it on to the island, and the one there throws them back.
+    [Test]
+    public static void OneIsThrownOntoTheIslandAndBack()
+    {
+        int worst = 99;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            GameSession s = NewGame.Start(seed);
+            Laid p = SiteLookTests.In(s.Generation.Plan!, "chest-isle");
+            s.Generation.EnsureAround(p.Middle.X * TS, p.Middle.Y * TS);
+            s.Spawning.Quiet = true;
+            s.Player.MaxHealth = s.Player.Health = 4000;
+            var caps = new List<(int X, int Y)>();
+            for (int y = p.Y; y < p.Y + p.Height; y++)
+                for (int x = p.X; x < p.X + p.Width; x++) if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.BounceCap) caps.Add((x, y));
+            HashSet<(int X, int Y)> shore = Shore(s.World, p);
+            (int X, int Y) island = caps.Single(c => !shore.Contains(c));
+            int over = 0;
+            // One cap at a time, and only that: on any other they would hop on.
+            void Only((int X, int Y) one)
+            {
+                foreach ((int x, int y) in caps) s.World.SetTile(TileLayer.Object, x, y, (x, y) == one ? Tiles.BounceCap : Tiles.None);
+            }
+            foreach ((int X, int Y) cap in caps.Where(c => c != island))
+            {
+                Only(cap);
+                if (Thrown(s, cap, island) is { } to && !shore.Contains(to)) over++;
+            }
+            worst = Math.Min(worst, over);
+            Check.That(over > 0, $"seed {seed}: one of the {caps.Count - 1} caps at the water throws one on to the island");
+            bool back = false;
+            Only(island);
+            for (int k = 0; k < 8 && !back; k++)
+                back = Thrown(s, island, ((int)Math.Round(island.X + 9 * Math.Cos(k * Math.PI / 4)), (int)Math.Round(island.Y + 9 * Math.Sin(k * Math.PI / 4)))) is { } to && shore.Contains(to);
+            Check.That(back, $"seed {seed}: and the one there throws them back");
+        }
+        Console.WriteLine($"  at the least {worst} of the caps throw one over");
+    }
+
+    // Every tile one can walk to from where /go stands one, over no stone that sinks.
+    internal static HashSet<(int X, int Y)> Shore(World world, Laid p)
+    {
+        var seen = new HashSet<(int X, int Y)> { p.Go };
+        var queue = new Queue<(int X, int Y)>([p.Go]);
+        while (queue.TryDequeue(out (int X, int Y) t))
+            foreach ((int dx, int dy) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+            {
+                (int X, int Y) n = (t.X + dx, t.Y + dy);
+                if (p.Near(n.X, n.Y, 3) && world.GetTile(TileLayer.Ground, n.X, n.Y) != Tiles.BasaltStep && (Wayfinding.Open(world, n.X, n.Y) || world.GetTile(TileLayer.Object, n.X, n.Y) == Tiles.BounceCap) && seen.Add(n)) queue.Enqueue(n);
+            }
+        return seen;
+    }
+
+    // Runs at a cap, on toward a tile; where they come down.
+    static (int X, int Y)? Thrown(GameSession s, (int X, int Y) cap, (int X, int Y) toward)
+    {
+        double dx = toward.X - cap.X, dy = toward.Y - cap.Y, far = Math.Sqrt(dx * dx + dy * dy);
+        (dx, dy) = (dx / far, dy / far);
+        s.Player.StandAt((cap.X + 0.5) * TS - dx * 6, (cap.Y + 0.5) * TS - dy * 6);
+        s.Input = s.Input with { MoveX = dx, MoveY = dy };
+        for (int tick = 0; tick < 40 && !s.Player.IsGoing; tick++) s.Step();
+        s.Input = s.Input with { MoveX = 0, MoveY = 0 };
+        if (!s.Player.IsGoing) return null;
+        for (int tick = 0; tick < 90 && s.Player.IsGoing; tick++) s.Step();
+        return ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor(s.Player.Body.Y / TS));
+    }
 }

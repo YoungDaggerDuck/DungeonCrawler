@@ -213,6 +213,8 @@ public static class Ringed
         strewing.Run(nature);
         visited += strewing.Visited;
         floods += strewing.Floods;
+        // 6. A way over its water to the island in it (Crossing.cs, decision 0230).
+        if (rule.Crossing is { } crossing) Crossing.Lay(crossing, new Mulberry32(Hash.Mix(nature, Parts.Crossing)), width, height, inside, letters, letter => Of(letter).Stands);
 
         var rows = new string[height];
         var row = new char[width];

@@ -40,6 +40,19 @@ static class SitesJson
             w.WriteNumber("bounces", kept.Bounces);
             ThingsJson.Number(w, "landedFor", kept.LandedFor);
         }
+        if (kept.Stepped.Count > 0)
+        {
+            w.WriteStartArray("stepped");
+            foreach (SiteStep step in kept.Stepped)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", step.X);
+                w.WriteNumber("y", step.Y);
+                ThingsJson.Number(w, "for", step.For);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
         if (kept.Steeps.Count > 0)
         {
             w.WriteStartArray("steeps");
@@ -61,7 +74,7 @@ static class SitesJson
 
     public static SitesKept Read(JsonFields f)
     {
-        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor");
+        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped");
         SiteBath? bath = null;
         if (f.Has("bath"))
         {
@@ -84,6 +97,13 @@ static class SitesJson
                 g.OnlyKnown("x", "y", "what", "left");
                 if (Enum.TryParse(g.Text("what", ""), out MealKind what) && what != MealKind.None) steeps.Add(new SiteSteep(g.Whole("x", 0), g.Whole("y", 0), what, Math.Max(0, g.Number("left", 0))));
             }
-        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99) };
+        var stepped = new List<SiteStep>();
+        if (f.Has("stepped"))
+            foreach (JsonFields g in f.List("stepped"))
+            {
+                g.OnlyKnown("x", "y", "for");
+                stepped.Add(new SiteStep(g.Whole("x", 0), g.Whole("y", 0), Math.Max(0, g.Number("for", 0))));
+            }
+        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped };
     }
 }
