@@ -104,8 +104,11 @@ public static partial class Tiles
     /// <summary>What the small halls are paved with (decision 0219 and those after it): slabs as the old paving is, but nobody takes a hall for the temple by them (Biomes.cs, what a place is felt from).</summary>
     public const ushort HallPaving = LastMine + 67, HallPavingBroken = LastMine + 68;
 
+    /// <summary>The water of the island in the ash (decision 0230): a hot spring's to look at, and nobody's bath.</summary>
+    public const ushort ScaldWater = LastMine + 69;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = HallPavingBroken;
+    public const ushort LastProp = ScaldWater;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -163,7 +166,7 @@ public static partial class Tiles
         new() { Id = DrownedWater, Name = "drowned-water", Title = "Deep water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
         new() { Id = OldShellSide, Name = "old-shell-side", Title = "Mossy hill", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
         new() { Id = BasaltStep, Name = "basalt-step", Title = "Stone in the water", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
-        new() { Id = BasaltStepDown, Name = "basalt-step-down", Title = "Black water", Layer = TileLayer.Object, Family = "water", Blocks = true, Low = true, Unseen = true },
+        new() { Id = BasaltStepDown, Name = "basalt-step-down", Title = "Scalding water", Layer = TileLayer.Object, Family = "water", Blocks = true, Low = true, Unseen = true },
         new() { Id = MineBoards, Name = "mine-boards", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 140, Threshold = 10, Drops = "wood", DropCount = 4, DropsUpTo = 7, Leaves = "" },
         new() { Id = MineBoardsSide, Name = "mine-boards-side", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Unseen = true },
         new() { Id = MineBoardsLeft, Name = "mine-boards-left", Title = "Broken boards", Layer = TileLayer.Object, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", DropCount = 1, DropsUpTo = 2 },
@@ -173,5 +176,6 @@ public static partial class Tiles
         new() { Id = RollBridge, Name = "roll-bridge", Title = "Rolled-out bridge", Layer = TileLayer.Floor, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", Bears = true },
         new() { Id = HallPaving, Name = "hall-paving", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = HallPavingBroken, Name = "hall-paving-broken", Title = "Broken paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = ScaldWater, Name = "scald-water", Title = "Scalding water", Layer = TileLayer.Ground, Family = "water", Edge = true },
     ];
 }

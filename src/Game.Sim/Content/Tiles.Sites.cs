@@ -29,7 +29,7 @@ public static partial class Tiles
     public const ushort LastSite = HotSand;
 
     /// <summary>True for water that is warm: steam rises off it, and beasts lie in it.</summary>
-    public static bool IsWarm(ushort ground) => ground is LagoonWater or HotSpring;
+    public static bool IsWarm(ushort ground) => ground is LagoonWater or HotSpring or ScaldWater;
 
     static TileKind[] SiteKinds() =>
     [

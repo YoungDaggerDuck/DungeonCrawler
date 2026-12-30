@@ -37,14 +37,14 @@ public sealed partial class Scene
             {
                 if (bathers.Count > 8) bathers.Clear();
                 // (A hot spring is for people.)
-                bathers[water] = here = water.Kind == Tiles.HotSpring ? [] : WhoBathes(session.World, water);
+                bathers[water] = here = water.Kind is Tiles.HotSpring or Tiles.ScaldWater ? [] : WhoBathes(session.World, water);
             }
             water.Bathers.Clear();
             foreach (Bather bather in here) Bathe(water, bather, clock);
             // One puff to every six tiles or so; a hot spring has a good many more, and they are thicker.
-            bool hot = water.Kind == Tiles.HotSpring;
+            bool hot = water.Kind is Tiles.HotSpring or Tiles.ScaldWater;
             int many = Math.Min(60, hot ? water.Tiled * 2 / 5 : water.Tiled / 6);
-            if (hot) SteepsIn(session, water, clock);
+            if (water.Kind == Tiles.HotSpring) SteepsIn(session, water, clock);
             for (int k = 0; k < many; k++)
             {
                 double u = Wrapped(clock * 0.10 + Hash.Hash2(k, water.TileX, 0x5B21)), x = water.Left + Hash.Hash2(k, water.TileX, 0x5B22) * water.Wide, y = water.Top + Hash.Hash2(k, water.TileY, 0x5B23) * water.High;

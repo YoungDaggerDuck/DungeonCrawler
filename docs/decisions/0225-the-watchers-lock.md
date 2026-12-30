@@ -18,5 +18,6 @@ In the hall of the watchers (0219) somebody who looked round now and then lost n
 
 ## Consequences
 
+- They were sculpted anew (`tools/mockups/watchers.py`): a robe that flares, a mantle, a hood cut aslant so that the dark in it is seen from beside too, sleeves; hands in them, one arm put out, both raised. Each is told apart from any side.
 - `Watchers.Sees` says how far somebody sees in there; the light of their look on the floor is as long.
 - The lamps are temple lamps that become dead ones: a hall whose chest has been opened stays dark.

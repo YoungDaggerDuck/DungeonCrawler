@@ -303,7 +303,7 @@ public static class SiteFolkFilmTests
     static double Near(GameSession s, OldShell hill) => hill.Goal is { } g && s.Generation.Plan!.Landmarks.Everywhere().First(l => l.X == g.X && l.Y == g.Y) is var place ? Math.Max(Math.Max(place.X - hill.Corner.X, hill.Corner.X - place.X - place.Width), Math.Max(place.Y - hill.Corner.Y, hill.Corner.Y - place.Y - place.Height)) : 99;
 
     // Puts on all the armour of a metal, and its sword into the hand.
-    static void Dressed(Hands h, string metal)
+    internal static void Dressed(Hands h, string metal)
     {
         foreach (string piece in new[] { "helmet", "breastplate", "leggings" })
             if (Items.Named($"{metal}-{piece}") is { } worn) h.Player.Bag.Put(Bag.FirstGear + Array.IndexOf(Bag.GearWear, worn.Wear), new ItemStack(worn.Id, 1));

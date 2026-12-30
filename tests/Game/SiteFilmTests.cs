@@ -296,6 +296,8 @@ public static class SiteFilmTests
             (int ax, int ay) = Lumps().MinBy(t => Math.Abs(t.X - hx) + Math.Abs(t.Y - hy));
             v.Stand(ax - 1, ay);
             h.For(3.0);
+            // (Nobody goes on digging there bareheaded.)
+            SiteFolkFilmTests.Dressed(h, "bronze");
             h.Player.Health = h.Player.MaxHealth;
             film.Scene("06-mother-lode-falls");
             h.For(0.5);
@@ -317,6 +319,7 @@ public static class SiteFilmTests
             h.For(3.4);
             if (Hands.WayTo(s.World, ((int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS)), (wx, wy) => Math.Abs(wx - hx) + Math.Abs(wy - hy) <= 1, 60) is { } into) h.Follow(into);
             h.For(3.6);
+            for (int k = Bag.FirstGear; k < Bag.FirstGear + 3; k++) h.Player.Bag.Put(k, ItemStack.Empty);
         }
         if (v.Rolls("07"))
         {

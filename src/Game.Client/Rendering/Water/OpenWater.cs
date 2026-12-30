@@ -247,7 +247,7 @@ public sealed partial class OpenWater
     // The lagoon goes on under a rock whose foot is in it: how far out it is there is told by its sand alone (decision 0176). So does the brook where it comes out of the rock and where it goes into it (decision 0203).
     void UnderRock(bool wet)
     {
-        if (Kind is not (Tiles.LagoonWater or Tiles.HotSpring or Tiles.BrookWater)) return;
+        if (Kind is not (Tiles.LagoonWater or Tiles.HotSpring or Tiles.ScaldWater or Tiles.BrookWater)) return;
         for (int ty = TileY; ty < TileY + TilesHigh; ty++)
             for (int tx = TileX; tx < TileX + TilesWide; tx++)
             {

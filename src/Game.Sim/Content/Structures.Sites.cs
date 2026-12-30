@@ -222,10 +222,10 @@ public static partial class Structures
         bool moss = biome == "mossdeep";
         return new()
         {
-            Name = name, Title = "Island in the dark", Form = StructureForm.Ringed, Small = true, Sites = [new() { Biome = biome, InWorld = inWorld, OneIn = oneIn }],
+            Name = name, Title = moss ? "Island in the dark" : "Sinking stones", Form = StructureForm.Ringed, Small = true, Sites = [new() { Biome = biome, InWorld = inWorld, OneIn = oneIn }],
             Legend =
             [
-                new() { Letter = 'l', Ground = moss ? "loam" : "ash" }, new() { Letter = 's', Ground = moss ? "silt" : "hot-sand" }, new() { Letter = 'w', Ground = "still-water" }, new() { Letter = 'i', Ground = moss ? "silt" : "hot-sand", CutOff = true },
+                new() { Letter = 'l', Ground = moss ? "loam" : "ash" }, new() { Letter = 's', Ground = moss ? "silt" : "hot-sand" }, new() { Letter = 'w', Ground = moss ? "still-water" : "scald-water" }, new() { Letter = 'i', Ground = moss ? "silt" : "hot-sand", CutOff = true },
                 .. ChestOf('1', '2', chest, moss ? "silt" : "hot-sand").Select(static l => l with { CutOff = true }), new() { Letter = 'n', Ground = moss ? "silt" : "hot-sand", Object = moss ? "glowcap" : "amber-caps", CutOff = true }, new() { Letter = 'q', Ground = moss ? "silt" : "hot-sand", Object = moss ? "reeds" : "gold-fern" },
                 new() { Letter = 'y', Ground = moss ? "silt" : "hot-sand", Object = moss ? "pale-lily" : "column-stub" }, new() { Letter = 'z', Ground = moss ? "silt" : "hot-sand", Object = "black-boulder" }, new() { Letter = 'F', Ground = moss ? "loam" : "ash", Object = moss ? "fern" : "gold-fern" },
                 new() { Letter = 'c', Ground = moss ? "loam" : "ash", Object = moss ? "glowcap" : "ember-stub" }, new() { Letter = 'p', Ground = moss ? "silt" : "hot-sand", Object = moss ? "moss-clump" : "amber-caps" },
@@ -257,7 +257,7 @@ public static partial class Structures
             [
                 new() { Letter = 'i', Ground = "slate-ground", Object = "iron-lump-slate-small" }, new() { Letter = 'I', Ground = "slate-ground", Object = "iron-lump-slate-middling" },
                 new() { Letter = '5', Ground = "slate-ground", Object = "iron-lump-slate-great", State = 0 }, new() { Letter = '6', Ground = "slate-ground", Object = "iron-lump-slate-great", State = 1 },
-                new() { Letter = 'M', Ground = "slate-ground", Life = "oreback" }, new() { Letter = 'K', Ground = "slate-ground", Object = "stone-chips" },
+                new() { Letter = 'M', Ground = "slate-ground", Life = "oreback" }, new() { Letter = 'K', Ground = "slate-ground", Object = "stone-chips" }, new() { Letter = 'T', Ground = "slate-ground", Object = "torch" },
             ],
             new() { AcrossLeast = 6, AcrossMost = 8, DownLeast = 5, DownMost = 6, MoreLeast = 1, MoreMost = 2, BlocksMost = 1 },
             [
@@ -266,6 +266,8 @@ public static partial class Structures
                 // Five great ones, each with its own about it: the middling close by, the small ones round those.
                 .. Enumerable.Range(0, 5).Select(k => new RingStrewn { Letter = '5', Rows = ["56"], On = 'a', OneIn = 1, Most = 1, From = 1, Off = "M56", Clear = 2 }),
                 new() { Letter = 'I', On = 'a', OneIn = 2, Most = 9, Apart = 2, Near = "56", Within = 2, Off = "M", Clear = 1 }, new() { Letter = 'i', On = 'a', OneIn = 3, Most = 14, Apart = 2, Near = "I56", Within = 2, Off = "M", Clear = 1 },
+                // Whoever was here before left their torches burning, by the great ones: metal is only seen in a light.
+                Some('T', 3, 4, 5, off: "M56I", clear: 1, near: "56", within: 2),
                 Some('i', 2, 4, 3, from: 1, off: "M56I", clear: 1), Some('K', 4, 7, 2, off: "M", clear: 1),
             ], rareOneIn: 4) with { Lined = "slate-iron-wall" },
         Hollow("blind-lake", "The blind lake", "blind-lake", "slate-wall", 0,

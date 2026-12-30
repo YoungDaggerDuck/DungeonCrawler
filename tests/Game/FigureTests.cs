@@ -82,7 +82,8 @@ public static class FigureTests
     public static void WhateverOneStrikesOrShootsWithIsSeenInTheHand()
     {
         // (The frying pan was not, for six days: nobody had looked at one being swung.)
-        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Blow.Length > 0 || i.Shoots.Length > 0))];
+        // (What comes out of the lands' chests has pictures of its own, and half of it is thrown: the next test.)
+        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Id < Items.ThrowingStick || i.Id > Items.BerserkHorn) && (i.Blow.Length > 0 || i.Shoots.Length > 0))];
         var sheet = new PixelCanvas(ToolArt.Side * 8, ToolArt.Side * used.Length);
         sheet.Fill(Rgba.Hex("#5b6a4a"));
         int row = 0;
@@ -93,6 +94,30 @@ public static class FigureTests
             row++;
         }
         Repo.SaveShot("figure/tools.png", Pixels.Enlarged(sheet, 4));
+    }
+
+    [Test]
+    public static void WhatIsThrownLeavesTheHandAndTheRestIsSeenInIt()
+    {
+        foreach (ushort item in (ushort[])[Items.Blowpipe, Items.Slingshot, Items.SparkStick, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry])
+        {
+            (Hands h, Play play) = Standing(item);
+            string name = Items.Of(item).Name;
+            play.Player.Bag.Put(1, new ItemStack(Items.Dart, 20));
+            play.Player.Bag.Put(2, new ItemStack(Items.Stone, 20));
+            h.PointAt((h.Player.Body.X / TS) + 5, h.Player.Body.Y / TS).Button();
+            bool held = false, flies = false;
+            for (int k = 0; k < 9; k++)
+            {
+                h.Frame();
+                held |= h.Playing.Scene.Movers.Any(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1);
+                flies |= h.Playing.Scene.Movers.Any(m => m.Order == 5 && m.X > h.Player.Body.X);
+            }
+            h.Button(false).For(0.2);
+            bool thrown = Items.Of(item).Throws || item == Items.ThrowingStick;
+            Check.Equal(!thrown, held, $"A {name} is {(thrown ? "out of" : "in")} the hand that uses it.");
+            if (item != Items.WrenStaff) Check.That(flies, $"And what a {name} throws or shoots is seen in the air.");
+        }
     }
 
     [Test]

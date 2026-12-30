@@ -46,5 +46,7 @@ public static class BellPlan
     public static (string Tile, (int X, int Y, int State)[] At)[] Sets =>
     [
         ("great-bell", [(BellX, BellY, 0)]), ("great-bell-side", [(BellX - 1, BellY, 0), (BellX + 1, BellY, 0)]),
+        // (Somebody still sets lights at its foot; without them one hardly saw it.)
+        ("hermit-candles", [(BellX - 2, BellY + 1, 0), (BellX + 2, BellY + 1, 0), (BellX + 3, BellY - 1, 0)]),
     ];
 }

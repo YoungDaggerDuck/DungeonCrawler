@@ -1,7 +1,9 @@
-// The light that warm water gives (decision 0176): what is milky with chalk shines a little by itself, and so the ground about a lagoon is lit by it, softly and from many places; and where water comes out of a rock it is bright at its foot. Both are still, and kept as every still light's is
+// The light that warm water gives (decision 0176): what is milky with chalk shines a little by itself, and so the ground about a lagoon is lit by it, softly and from many places, and that about a hot spring in whatever colour its water has; and where water comes out of a rock it is bright at its foot. Both are still, and kept as every still light's is
 // until a tile changes near it. Which tiles they are, a chunk's lists say (ChunkBaker.List). WorldRenderer.cs is the hub.
 
 using Engine.Graphics;
+using Game.Content;
+using Game.Worlds;
 
 namespace Game.Rendering;
 
@@ -14,6 +16,17 @@ public sealed partial class WorldRenderer
     // And the still pools in rimstone (decision 0182), each of every other tile of them.
     const double PoolReach = 7.5, PoolStrength = 0.17;
     static readonly Rgba poolColour = new(92, 204, 204);
+
+    // A hot spring's (decision 0220): as a pool's, a little brighter, in the colour its water has just there.
+    const double SpringStrength = 0.19;
+
+    Rgba SpringColour(int x, int y)
+    {
+        if (Waters != null)
+            for (int k = 0; k < Waters.Count; k++)
+                if (Waters[k].Kind == Tiles.HotSpring && Waters[k].Wet((x + 0.5) * World.TS, (y + 0.5) * World.TS)) return Waters[k].Glow(poolColour, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
+        return poolColour;
+    }
 
     readonly Dictionary<(int X, int Y), LightStamp> waterStamps = [];
 
@@ -31,7 +44,7 @@ public sealed partial class WorldRenderer
     {
         foreach ((int x, int y, int fall) in chunk.WaterLights)
         {
-            bool pool = fall == ChunkBaker.PoolLight;
+            bool spring = fall == ChunkBaker.SpringLight, pool = fall == ChunkBaker.PoolLight || spring;
             double reach = pool ? PoolReach : fall > 0 ? FallReach + FallMore * Math.Min(fall, 5) : WaterReach;
             if (x + reach < tx0 - LightMargin || x - reach > tx1 + LightMargin + 1 || y + reach < ty0 - LightMargin || y - reach > ty1 + LightMargin + 1) continue;
             if (!waterStamps.TryGetValue((x, y), out LightStamp? stamp) || stamp.Reach != reach)
@@ -42,7 +55,7 @@ public sealed partial class WorldRenderer
                 waterStamps[(x, y)] = stamp;
                 StampsMade++;
             }
-            light.Add(stamp, pool ? poolColour : fall > 0 ? fallColour : waterColour, pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
+            light.Add(stamp, spring ? SpringColour(x, y) : pool ? poolColour : fall > 0 ? fallColour : waterColour, spring ? SpringStrength : pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
         }
     }
 }

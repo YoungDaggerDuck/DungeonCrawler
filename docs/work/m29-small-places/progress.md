@@ -23,4 +23,6 @@
 - On the way: the edge over a front that faces a room nobody can see is dark now (the other half of his word of 28 December); two lines that strew the same thing keep apart.
 - **03:40 to 05:26.** The films of all places with sound (`135`, `136`), the accessories at work (0235, `138`), and the seventeen useful things (0236): drawn, their rules, sounds and pictures, tests and a film of each. The whole suite at version 308 found nine tests that failed, each a true fault or out of date, all mended: a bounce cap's hop was not
   ended by being put somewhere (a homeward bell rung on one brought nobody home); the small halls were felt as the temple. Generation is version 309.
-- Next: the suite at version 309; the film of the useful things; the owner's judgement of everything.
+- **05:26 to 06:20.** The film of the useful things, closer up (`139`). Every place looked at once more, whole and in its own light, and five made better by light alone: the hot spring shines in whatever colour its water has, the island in the ash lies in scalding water that shines too, torches in the mother lode, candles at the bell; and the watchers sculpted anew.
+  Generation is version 310. Films `135` and `136` made again.
+- Next: the suite at version 310; the owner's judgement of everything.

@@ -33,6 +33,17 @@ public sealed partial class OpenWater
 
     static Rgba[] Ramp(params string[] hex) => [.. hex.Select(h => Rgba.Hex(h))];
 
+    static readonly Rgba[] glows = [.. Enum.GetValues<MealKind>().Select(static what => TintsOf(what)[2])];
+
+    /// <summary>The light it throws about it from a place in it, in the world's art pixels: its own, or that of what is in it, as far as that has come.</summary>
+    public Rgba Glow(Rgba own, double x, double y)
+    {
+        if (Steeped is not { } s) return own;
+        double dx = x - s.X, dy = (y - s.Y) * 1.3, come = Math.Clamp((150 * Math.Pow(s.For, 0.62) - Math.Sqrt(dx * dx + dy * dy)) / 40, 0, 1) * s.Strength;
+        Rgba to = glows[(int)s.What];
+        return new Rgba((byte)(own.R + (to.R - own.R) * come), (byte)(own.G + (to.G - own.G) * come), (byte)(own.B + (to.B - own.B) * come));
+    }
+
     // As its bottom is laid: what there is to remember of it.
     void Remember(int i, Vector3 bed, float see, float depth)
     {

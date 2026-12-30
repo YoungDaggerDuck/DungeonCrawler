@@ -124,7 +124,7 @@ public static partial class TerrainPainter
         public bool OverWater(int tx, int ty)
         {
             int at = (ty - y0) * width + tx - x0, below = at + width, above = at - width;
-            if (below < ground.Length && wall[below] == Tiles.None && ground[below] is Tiles.LagoonWater or Tiles.HotSpring or Tiles.BrookWater) return true;
+            if (below < ground.Length && wall[below] == Tiles.None && ground[below] is Tiles.LagoonWater or Tiles.HotSpring or Tiles.ScaldWater or Tiles.BrookWater) return true;
             return above >= 0 && wall[above] == Tiles.None && ground[above] == Tiles.BrookWater;
         }
 

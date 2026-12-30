@@ -9,7 +9,7 @@ Every place of this milestone gives something to whoever finds it. None gave a r
 
 ## Decision
 
-- A round room in the rock, old paving and four pillars, and over it **a bell as tall as two of the explorer**, of bronze gone green. E pulls its rope.
+- A round room in the rock, old paving and four pillars, and over it **a bell as tall as two of the explorer**, of bronze gone green. E pulls its rope. Three stumps of candles burn at its foot: in the dark one hardly saw what one had found.
 - **Its note goes out through floor and rock alike** at twelve tiles a second, seen as a ring of light. Behind it every cave has an outline for two seconds, through whatever lies between, so that for a moment one sees how the land is hollow.
 - **All that answers within forty tiles is put on the map** (`Chart.Draw`, `Chart.Tell`): ore in walls and on floors, chests nobody has opened, and places. And it answers for eye and ear: a light of its metal's colour comes back through the rock on a straight way, the near ones first, each a small clear note as it comes home. So one hears how much there is, and sees which way.
 - **Everything else hears it too**: what sleeps or stands about within twenty tiles comes to see who that was.
