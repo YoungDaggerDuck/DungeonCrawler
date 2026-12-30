@@ -1,4 +1,5 @@
-// The watchers as a frame shows them (decision 0219; Scene.cs is the hub; Game.Sim's Watchers says where they stand): stone, and a small light in each hood that nobody looks into. In their hall one's look is a light: it lies on the floor before whoever is there, as broad as they see, so that one sees at once which of them it holds.
+// The watchers as a frame shows them (decision 0239; Scene.cs is the hub; Game.Sim's Watchers says what each of them is): stone on their slabs until their chest is opened. Then the light flies out of a lamp and into a hood; the eyes come alight, and the cracks; dust runs off it, and it steps down. Up they are creatures: a
+// walk of four pictures, by where they are on the ground, as the backs' is; both arms up, both arms down. One that falls sinks into its own rubble, and its light flies back to its lamp.
 
 using Engine;
 using Engine.Graphics;
@@ -11,92 +12,151 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    static readonly Rgba WatcherEye = new(120, 240, 232), Gaze = new(214, 222, 255);
-    static readonly Rgba[] WatchDust = [Rgba.Hex("#8a8894"), Rgba.Hex("#a8a6ae"), Rgba.Hex("#6c6a78")];
+    static readonly Rgba WatcherEye = new(120, 240, 232), WatcherPale = new(214, 255, 248);
+    static readonly Rgba[] WatchDust = [Rgba.Hex("#8a8894"), Rgba.Hex("#a8a6ae"), Rgba.Hex("#6c6a78")], WatchStone = [Rgba.Hex("#9ca1ab"), Rgba.Hex("#787c8d"), Rgba.Hex("#565969"), Rgba.Hex("#c2c5c6")];
 
-    // How bright one's look is there: it comes as one enters, and goes as one leaves. And where they have gone over the floor: the marks of it, and since when.
-    double gaze;
-    readonly List<(double X, double Y, bool Across, double At)> scrapes = [];
+    // Light on its way between a lamp and one of them: from where to where, how high at either end, since when, and for how long.
+    readonly List<(double X, double Y, double High, double ToX, double ToY, double ToHigh, double Since, double Lasts)> watchLights = [];
+
+    // Where a pair of hands is about to come down: gathered as they are drawn, and laid on the floor after them.
+    readonly List<(double X, double Y, double Across, double Down, double Near, int Id)> watchRounds = [];
 
     void AttachWatchers(GameSession session)
     {
-        session.Watchers.Told += (moment, x, y, _) =>
+        session.Watchers.Told += (moment, x, y, k) =>
         {
             double now = session.Clock;
+            Dust dust = Temple.Dust;
+            WatchHall? hall = session.Watchers.Halls.FirstOrDefault(h => h.Here && Math.Abs((h.X + WatcherPlan.Wide / 2.0) * World.TS - x) < WatcherPlan.Wide * World.TS && Math.Abs((h.Y + WatcherPlan.High / 2.0) * World.TS - y) < WatcherPlan.High * World.TS);
+            (double lampX, double lampY) = hall == null ? (x, y) : ((hall.X + WatcherPlan.Lamps[k].X + 0.5) * World.TS, (hall.Y + WatcherPlan.Lamps[k].Y + 1) * World.TS);
             switch (moment)
             {
-                case WatchMoment.Scrapes:
-                    Temple.Dust.Burst(x, y + 6, 5, 26, 14, 0.5, WatchDust, 1, 3);
+                case WatchMoment.LightGoes:
+                    if (hall == null) break;
+                    Watcher to = hall.Folk[k];
+                    watchLights.Add((x, y - 1, 17, to.X, to.Y + 7, 27, now, Watchers.Flies));
+                    for (int n = 0; n < 8; n++) dust.Draw(x, y - 2, 17, x, y - 2, 30, 0.4, WatcherEye);
                     break;
-                case WatchMoment.Stops: Temple.Dust.Burst(x, y + 6, 8, 34, 20, 0.45, WatchDust, 1, 3); break;
-                case WatchMoment.Turns:
-                    for (int k = 0; k < 5; k++) Sparkle(x, y - 10, 7, 6, CoinLights, 0.5);
+                case WatchMoment.Stirs:
+                    dust.Burst(x, y + 3, 10, 22, 12, 0.7, WatchDust, 1, 5);
+                    bursts.Add((x, y - 12, now, 3.6, 0.5, WatcherEye));
                     break;
-                case WatchMoment.LampDies: Temple.Dust.Burst(x, y - 14, 14, 24, 40, 1.3, FloorSmoke, 1, 5); break;
-                case WatchMoment.Strikes:
-                    Temple.Dust.Burst(x, y, 16, 70, 60, 0.5, WatchDust, 1, 4);
-                    bursts.Add((x, y - 14, now, 4, 0.35, WatcherEye));
-                    (gulpShakes, gulpShakesBy) = (now, 1.8);
+                case WatchMoment.StepsDown:
+                    dust.Settle(x, y + 7, 13, WatchDust, 0.5);
+                    break;
+                case WatchMoment.Steps: dust.Burst(x, y + 6, 3, 20, 10, 0.35, WatchDust, 1, 4); break;
+                case WatchMoment.Slams:
+                    dust.Settle(x, y + 5, 18, FloorSmoke, 0.55);
+                    dust.Burst(x, y + 5, 16, 92, 74, 0.5, WatchStone, 2, 5);
+                    bursts.Add((x, y, now, 3.0, 0.22, WatcherPale));
+                    (gulpShakes, gulpShakesBy) = (now, 1.5);
+                    break;
+                case WatchMoment.Falls:
+                    dust.Burst(x, y + 5, 34, 74, 88, 0.9, WatchStone, 2, 6);
+                    dust.Settle(x, y + 7, 20, FloorSmoke, 0.8);
+                    bursts.Add((x, y - 12, now, 5.0, 0.5, WatcherEye));
+                    watchLights.Add((x, y + 7, 22, lampX, lampY - 1, 17, now, Watchers.Returns));
+                    break;
+                case WatchMoment.Stiffens:
+                    dust.Burst(x, y + 3, 8, 24, 16, 0.6, WatchDust, 1, 5);
+                    watchLights.Add((x, y + 7, 27, lampX, lampY - 1, 17, now, Watchers.Returns));
+                    break;
+                case WatchMoment.LampBurns:
+                    bursts.Add((x, y - 8, now, 5.0, 0.6, WatcherEye));
+                    for (int n = 0; n < 9; n++) Sparkle(x, y - 12, 6, 10, [WatcherEye, WatcherPale], 0.8);
+                    break;
+                case WatchMoment.Quiet:
+                    if (hall == null) break;
+                    foreach ((int lx, int ly) in WatcherPlan.Lamps)
+                        for (int n = 0; n < 7; n++) Sparkle((hall.X + lx + 0.5) * World.TS, (hall.Y + ly) * World.TS, 9, 18, [WatcherEye, WatcherPale], 1.4);
                     break;
             }
         };
     }
 
+    // Those that are stone or stir, the slabs of the others, and light on its way. (Those that are up are drawn with the creatures.)
     void AddWatchers(GameSession session, double between)
     {
         double clock = session.Clock + (between - 1) * GameSession.Tick;
-        bool within = session.Watchers.In() != null;
-        gaze = Num.Approach(gaze, within ? 1 : 0, 0.05);
-        if (gaze > 0.01) AddGaze(session, clock);
+        foreach ((double x, double y, double across, double down, double near, int id) in watchRounds) AddRound(x, y, across, down, near, id);
+        watchRounds.Clear();
         for (int at = 0; at < session.Watchers.Halls.Count; at++)
         {
             WatchHall hall = session.Watchers.Halls[at];
             if (!hall.Here) continue;
-            AddPips(hall, clock);
-            bool awake = session.Watchers.Awake(hall), stirs = within || awake && hall.Empty < 6;
             for (int k = 0; k < hall.Folk.Count; k++)
             {
                 Watcher w = hall.Folk[k];
-                double x = w.AtX, y = w.AtY;
-                if (FarOff(x, y)) continue;
-                // (A tile is gone in one pull, quick at first: stone that is dragged.)
-                double u = w.Gone, eased = u * (2 - u);
-                (x, y) = ((w.FromX + (w.X - w.FromX) * eased + 0.5) * World.TS, (w.FromY + (w.Y - w.FromY) * eased + 0.5) * World.TS);
-                bool goes = w.Gone < 1 && !w.Seen;
-                double rocks = goes ? Math.Round(Math.Sin(clock * 44 + k)) * 0.5 : 0;
-                Picture of = art.Watcher.Stone(w.Pose, w.Looks);
-                Picture? eyes = art.Watcher.Eyes(w.Pose, w.Looks);
-                bool lit = !w.Seen && stirs;
-                Movers.Add(new Mover { Picture = of.Colour, Glow = lit ? eyes?.Colour : null, OriginX = of.OriginX, OriginY = of.OriginY, X = x + rocks, Y = y + 7, Order = 3, Id = 7_700_000 + k, ShadowWidth = 0 });
-                if (lit) Lights.Add(new MovingLight { X = x, Y = y + (w.Looks == SpotWay.South ? 6 : 0), Reach = awake ? 2.6 : 2.0, Colour = WatcherEye, Strength = (awake ? 0.62 : 0.42) + 0.05 * Math.Sin(clock * 3 + k) });
+                if (w.Down)
+                {
+                    double sx = (hall.X + WatcherPlan.Posts[k].X + 0.5) * World.TS, sy = (hall.Y + WatcherPlan.Posts[k].Y + 0.5) * World.TS + 7;
+                    Picture slab = art.Watcher.Slab;
+                    // (Whoever stands on it is in front of it.)
+                    if (!FarOff(sx, sy)) Movers.Add(new Mover { Picture = slab.Colour, OriginX = slab.OriginX, OriginY = slab.OriginY, X = sx, Y = sy, Depth = sy - 15, Order = 1, Id = 7_710_000 + k });
+                }
+                if (w.Is is not (WatcherIs.Stone or WatcherIs.Stirs) || FarOff(w.X, w.Y)) continue;
+                bool stirs = w.Is == WatcherIs.Stirs && w.For > 0;
+                // It comes in fits: it shakes, is still, shakes harder.
+                double u = stirs ? Math.Clamp(w.For / Watchers.StirsFor, 0, 1) : 0, fit = stirs ? Math.Max(0, Math.Sin(u * 17)) * (0.4 + u) : 0, shakes = Math.Round(1.3 * fit * Math.Sin(clock * 66 + k));
+                Picture of = w.Down ? art.Watcher.Awake(WatcherPictures.Stands, w.Looks) : art.Watcher.Asleep(w.Looks);
+                PixelCanvas? eyes = w.Down ? art.Watcher.Shines(WatcherPictures.Stands, w.Looks) : art.Watcher.AsleepEyes(w.Looks);
+                double lit = stirs ? Math.Min(1, u * 2.2) * (0.8 + 0.2 * Math.Sin(clock * 40)) : 0;
+                Movers.Add(new Mover { Picture = of.Colour, Glow = lit > 0 ? eyes : null, Dims = 1 - lit, OriginX = of.OriginX, OriginY = of.OriginY, X = w.X + shakes, Y = w.Y + 7, Order = 3, Id = 7_700_000 + k });
+                if (lit > 0) Lights.Add(new MovingLight { X = w.X, Y = w.Y + (w.Looks == SpotWay.South ? 6 : 0), Reach = 2.4, Colour = WatcherEye, Strength = 0.6 * lit });
+                if (stirs && fit > 0.5 && session.TickNo % 3 == 0) Temple.Dust.Add(new Dust.Speck { X = w.X + fishChance.Between(-7.0, 7.0), Y = w.Y + 7, H = fishChance.Between(12.0, 30.0), VX = fishChance.Between(-9.0, 9.0), VH = -8, Lasts = 0.8, Colour = WatchDust[(int)(session.TickNo % 3)], Size = 1, Weight = 120 });
+            }
+        }
+        for (int k = watchLights.Count - 1; k >= 0; k--)
+        {
+            (double x, double y, double high, double toX, double toY, double toHigh, double since, double lasts) = watchLights[k];
+            double u = (clock - since) / lasts;
+            if (u is >= 1 or < -1)
+            {
+                watchLights.RemoveAt(k);
+                continue;
+            }
+            // Slow to leave, and quick to get there; in a bow. What it leaves behind it goes out behind it.
+            for (int j = 9; j >= 0; j--)
+            {
+                double v = u - 0.035 * j;
+                if (v < 0) continue;
+                double w = v * v * (3 - 2 * v) * 0.4 + v * v * 0.6, px = x + (toX - x) * w, py = y + (toY - y) * w, ph = high + (toHigh - high) * w + 46 * w * (1 - w);
+                int size = j == 0 ? 3 : j < 4 ? 2 : 1;
+                Temple.Lights.Add(new TempleView.Point(Math.Round(px - size / 2.0), Math.Round(py - ph - size / 2.0), j < 2 ? WatcherPale : WatcherEye, 1 - 0.09 * j, size));
+                if (j == 0) Lights.Add(new MovingLight { X = px, Y = py - 6, Reach = 3.4, Colour = WatcherEye, Strength = 0.85 });
             }
         }
     }
 
-    // How far the lock is: a small light for each turn of it, over the chest, while one is at it.
-    void AddPips(WatchHall hall, double clock)
+    // One that is up.
+    void AddWatcher(Mob mob, GameSession session, double between)
     {
-        if (hall.Turned is 0 or >= Watchers.LockTurns) return;
-        double x = (hall.X + WatcherPlan.ChestX + 1) * World.TS, y = (hall.Y + WatcherPlan.ChestY + 1) * World.TS - 28;
-        for (int k = 0; k < Watchers.LockTurns; k++)
+        double x = Num.Lerp(mob.PreviousX, mob.Body.X, between), y = Num.Lerp(mob.PreviousY, mob.Body.Y, between), feet = y + mob.Body.HalfH, clock = session.Clock + (between - 1) * GameSession.Tick, t = mob.StateTime + (between - 1) * GameSession.Tick;
+        SpotWay looks = mob.Heading switch { Heading.East => SpotWay.East, Heading.West => SpotWay.West, Heading.North => SpotWay.North, _ => SpotWay.South };
+        int pose = WatcherPictures.Stands, sinks = 0;
+        double trembles = 0;
+        if (mob.State == MobState.Attack && Blows.Named(mob.Kind.Blow) is { } blow)
         {
-            bool done = k < hall.Turned, now = k == hall.Turned - 1 && hall.Turning > 0;
-            double much = done ? now ? 0.6 + 0.4 * Math.Sin(clock * 24) : 1 : 0.30;
-            Temple.Lights.Add(new TempleView.Point(Math.Round(x) - 11 + 5 * k, y, done ? HeartLight : Gaze, much, 2));
+            double since = t - blow.Windup;
+            pose = since < 0 ? t < 0.20 ? WatcherPictures.Lifts : WatcherPictures.High : since < blow.LandsAt * 0.5 ? WatcherPictures.Lifts : since < blow.Lasts - 0.10 ? WatcherPictures.Down : WatcherPictures.Lifts;
+            // Where it will come down, closing as it comes.
+            if (since < blow.LandsAt) watchRounds.Add((x + mob.Strikes.X * blow.Ahead * World.TS, feet - 2 + mob.Strikes.Y * blow.Ahead * World.TS, blow.Radius * World.TS + 3, blow.Radius * World.TS * 0.86 + 2, Math.Clamp(t / blow.Windup, 0, 1), mob.Id));
+            if (since is > -0.22 and < 0) trembles = Math.Round(Math.Sin(clock * 70));
         }
-        Lights.Add(new MovingLight { X = x, Y = y + 18, Reach = 2.4, Colour = HeartLight, Strength = 0.12 * hall.Turned });
-    }
-
-    // One's look, lying on the floor: a few lights one behind the other, each broader than the last.
-    void AddGaze(GameSession session, double clock)
-    {
-        double gx = session.Watchers.GazeX, gy = session.Watchers.GazeY;
-        // (In the dark it does not reach half as far.)
-        int far = session.Watchers.Sees < Watchers.Far ? 3 : 5;
-        for (int k = 0; k < far; k++)
+        else if (mob.State == MobState.Dying)
         {
-            double off = 20 + 27 * k;
-            Lights.Add(new MovingLight { X = PlayerX + gx * off, Y = PlayerY + gy * off, Reach = 1.9 + 0.75 * k, Colour = Gaze, Strength = gaze * (0.50 - 0.055 * k) * (0.97 + 0.03 * Math.Sin(clock * 2.1 + k)) });
+            double u = Math.Clamp(t / Die.Lasts, 0, 1);
+            (pose, sinks, trembles) = (WatcherPictures.Lifts, (int)(30 * u * u), Math.Round(1.4 * Math.Sin(clock * 80)));
         }
+        else if (mob.Body.X != mob.PreviousX || mob.Body.Y != mob.PreviousY)
+        {
+            // A foot comes down as it is heard to (Watchers.StepAt).
+            double step = Watchers.StepAt(mob.Heading, x, y) / 2;
+            pose = WatcherPictures.Walks + Math.Min(3, (int)((step - Math.Floor(step)) * 4));
+        }
+        Picture of = art.Watcher.Awake(pose, looks);
+        (PixelCanvas colour, PixelCanvas? glows) = Struck(of.Colour, art.Watcher.Shines(pose, looks), StruckLeft(mob));
+        Movers.Add(new Mover { Picture = colour, Glow = glows, OriginX = of.OriginX, OriginY = of.OriginY, X = x + trembles, Y = feet + sinks, Sunk = sinks, Depth = feet, Order = 3, Id = mob.Id, ShadowWidth = sinks > 8 ? 0 : 17 });
+        Lights.Add(new MovingLight { X = x, Y = feet - 6 + (looks == SpotWay.South ? 5 : 0), Reach = pose == WatcherPictures.High ? 3.1 : 2.5, Colour = WatcherEye, Strength = 0.62 + 0.05 * Math.Sin(clock * 3 + mob.Id) });
     }
 }

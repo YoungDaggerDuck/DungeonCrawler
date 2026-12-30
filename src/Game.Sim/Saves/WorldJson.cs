@@ -195,7 +195,7 @@ public static class WorldJson
             Drowned = f.Has("drowned") ? DrownedJson.Read(f) : [],
             Yesterdays = f.Has("yesterday") ? YesterdayJson.Read(f) : [],
             Vigils = f.Has("vigils") ? VigilsJson.Read(f) : [],
-            Watchers = f.Has("watchers") ? WatchersJson.Read(f.Object("watchers")) : ([], 0, 1),
+            Watchers = f.Has("watchers") ? WatchersJson.Read(f.List("watchers")) : [],
             Gulp = f.Has("gulp") ? GulpJson.Read(f.Object("gulp")) : null,
             Hermit = f.Has("hermit") ? HermitJson.Read(f.Object("hermit")) : null,
             Sites = f.Has("sites") ? SitesJson.Read(f.Object("sites")) : SitesKept.None,

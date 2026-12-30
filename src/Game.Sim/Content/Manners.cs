@@ -57,6 +57,11 @@ public static class Manners
     /// <summary>It would rather not be near you. It keeps well off, spits its skull, and makes off until it has it back.</summary>
     public static readonly MannerKind BoneSlime = new() { From = 3.8, To = 5.4, Rounds = 0.7, Looks = 0.2, Comes = 1, FirstFrom = 0.3, FirstTo = 1.0, Dodges = 0.3, Springs = 0.7, FleesBlind = true, Yields = 1 };
 
+    // ---- the watchers of a hall (decision 0239)
+
+    /// <summary>Patient, and sure. They come without haste, each from its own side, and stand round you before the first of them lifts its arms. Nothing puts them off, and nothing makes them run.</summary>
+    public static readonly MannerKind Watcher = new() { From = 1.4, To = 2.0, Rounds = 0.35, MindFrom = 0.8, MindTo = 1.8, Looks = 0.2, Comes = 1.15, FirstFrom = 0.3, FirstTo = 0.9, AtOnce = 2, Apart = 1.7, Spreads = 1, Yields = 0, Bristles = 1.1, Wild = 0.3 };
+
     // ---- the raven thieves (decision 0216)
 
     /// <summary>They work together. They ring you in, well apart, and look for your back; one darts in, sticks you, has a hand in your pocket, turns tail and is off with what it found.</summary>

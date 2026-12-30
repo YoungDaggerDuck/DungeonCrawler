@@ -4,7 +4,7 @@
 //   yesterday       a hall in ruins, and a lantern in whose light it is as it once was (YesterdayPlan.cs)
 //   old-shell       a hollow with a hill in it that is none (OldShellPlan.cs)
 //   drowned-room    a hall whose floor is under water, and a chain that lets it out for a while (DrownedPlan.cs)
-//   watchers        six hooded figures that move only while nobody looks at them, and a chest at the far end (WatcherPlan.cs)
+//   watchers        six hooded figures of stone, and a chest at the far end that wakes them (WatcherPlan.cs)
 
 namespace Game.Content;
 

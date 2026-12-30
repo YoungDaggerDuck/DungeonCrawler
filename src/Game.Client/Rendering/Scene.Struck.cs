@@ -18,7 +18,7 @@ public sealed partial class Scene
         if (left <= 0) return (of, glow);
         double u = 1 - left / Fighting.FlashFor;
         // (A hint of it, and no more: it is seen on everybody, all the time.)
-        if (u < WhiteFor && art.Tinted(of, Rgba.White, 0.46) is var pale) return (pale, pale);
+        if (u < WhiteFor && art.Tinted(of, Rgba.White, 0.46) is var pale) return (pale, art.Faint(pale, 0.5));
         return (art.Tinted(of, StruckRed, u < RedFor ? 0.29 : 0.12), glow);
     }
 

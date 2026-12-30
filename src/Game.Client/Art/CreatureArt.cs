@@ -153,6 +153,8 @@ public static partial class CreatureArt
             FolkPictures.Look look = new WildFolkPictures(WildFolk.Thief + (kind - Creatures.RavenThief)).Of(facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East }, WildPose.Stand);
             return new Picture(look.Colour, look.OriginX, look.OriginY) { ShadowWidth = 16 };
         }
+        // A watcher (decision 0239; WatcherPictures).
+        if (kind == Creatures.Watcher) return new WatcherPictures().Awake(WatcherPictures.Stands, facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East });
         // A slime has poses, not frames, and is painted by SlimeArt (decision 0114); this is one standing.
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         // So has a back (decision 0170).

@@ -85,7 +85,6 @@ public sealed partial class Chests
                 s.Note(new Note(NoteKind.Told, "It will not open. The moon on its lid is dark"));
                 Told?.Invoke(ChestMoment.Holds, fx, fy, s.World.GetTile(TileLayer.Object, x, y));
                 return false;
-            case ChestLock.Turns: return s.Watchers.Turns(x, y);
             default: return true;
         }
     }

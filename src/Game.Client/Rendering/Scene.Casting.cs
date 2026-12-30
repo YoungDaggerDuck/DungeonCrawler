@@ -1,5 +1,5 @@
 // A wand used (decision 0237; Scene.cs is the hub; the owner, 30 December 2026: "Make first wand thing shoot one shot instead, and make it much nicer both character using animation and 'shot' with particles and hit explosion", and then "maybe the
-// first wand here shoots leaves. So a mini leaf particle effect and pulverize into greens leaves/dust on hit"). Whoever casts flicks the wand from over their shoulder to where they aim; it kicks a little, and while they go on they draw it back again, and small leaves whirl in to its end.
+// first wand here shoots leaves. So a mini leaf particle effect and pulverize into greens leaves/dust on hit"). Whoever casts flicks the wand from over their head to where they aim, once, and holds it there; while they go on they lift it again, unhurried. (It kicked back at first, and he saw a second stroke in that at once: "like he hits twice". And few leaves at its end: "a few too many particles right at the wand end".)
 // One leaf leaves it, and whirls as it flies, with bits of leaf after it; where it hits it goes to pieces, and some of it clings to whom it hit. Hit again, they shed all of it at once. One that hits nothing is a leaf like any other in the end, and comes down as one.
 //
 // The rules are Game.Sim's (Flight.Cling). Nothing here decides anything.
@@ -34,16 +34,11 @@ public sealed partial class Scene
     /// <summary>What a wand does in a hand, so long after it was used: the pose they have, and how many of the sixteen ways it is still behind the way it points; nothing once they have lowered it.</summary>
     public static (FigurePose Pose, int Behind)? CastAt(double since, double lasts, bool goesOn)
     {
-        if (since < 0.035) return (FigurePose.Blow4, 2);
-        if (since < 0.10) return (FigurePose.Blow6, 0);
-        // It kicks, and comes back.
-        if (since < 0.155) return (FigurePose.Blow4, 2);
-        if (since < 0.21) return (FigurePose.Blow5, 1);
-        if (since < 0.30) return (FigurePose.Out, 0);
-        if (!goesOn) return since < 0.40 ? (FigurePose.Out, 0) : null;
-        // They go on: back over the shoulder.
-        double left = lasts - since;
-        return left > 0.13 ? (FigurePose.Blow4, 2) : left > 0.06 ? (FigurePose.Blow2, 4) : (FigurePose.Blow1, 5);
+        if (since < 0.045) return (FigurePose.Blow4, 2);
+        if (since < (goesOn ? lasts - 0.20 : 0.40)) return (FigurePose.Out, 0);
+        if (!goesOn) return null;
+        // They go on: up it goes again, and waits there.
+        return lasts - since > 0.13 ? (FigurePose.Blow3, 3) : (FigurePose.Blow2, 4);
     }
 
     // Which way round a swing goes from each side: from over the shoulder to where they look.
@@ -64,26 +59,22 @@ public sealed partial class Scene
     {
         (double x, double y, double h) = TipOf(session.Player, pose, way);
         double clock = session.Clock;
-        if (since < 0.09)
+        if (since < 0.06)
         {
-            double u = since / 0.09;
-            Star(Math.Round(x), Math.Round(y - h), 2 + (int)(3 * (1 - u)), WandGreens[0], 1 - 0.7 * u);
-            Shines_(x, y - h, 2.4, LeafShine, 0.8 * (1 - u));
+            double u = since / 0.06;
+            Star(Math.Round(x), Math.Round(y - h), 2, WandGreens[0], 0.8 - 0.6 * u);
+            Shines_(x, y - h, 2.2, LeafShine, 0.7 * (1 - u));
             return;
         }
-        double gathers = goesOn ? Math.Clamp(1 - (lasts - since) / 0.26, 0, 1) : 0;
+        double gathers = goesOn ? Math.Clamp(1 - (lasts - since) / 0.18, 0, 1) : 0;
         if (gathers <= 0) return;
-        // Bits of leaf, round and in, faster the nearer.
-        for (int k = 0; k < 7; k++)
+        // Three bits of leaf, round and in.
+        for (int k = 0; k < 3; k++)
         {
-            double own = Hash.Hash2(k, 5, 0x5BA1), u = (clock * 4.2 + own) % 1, a = own * 40 + k * 0.9 + 3.4 * u * u, far = 11 * (1 - u) + 1;
-            double px = Math.Round(x + far * Math.Cos(a)), py = Math.Round(y - h + 0.9 * far * Math.Sin(a)), much = Math.Min(1, 0.3 + gathers) * Math.Min(1, 3 * u);
-            Temple.Lights.Add(new TempleView.Point(px, py, WandGreens[k % 3 + 1], much));
-            if (k % 3 != 0) Temple.Lights.Add(new TempleView.Point(px + (k % 2 == 0 ? 1 : 0), py + (k % 2 == 0 ? 0 : 1), WandGreens[k % 3 + 2], much));
+            double u = (clock * 3.6 + k / 3.0) % 1, a = k * 2.1 + clock * 4 + 3.0 * u * u, far = 9 * (1 - u) + 1;
+            Temple.Lights.Add(new TempleView.Point(Math.Round(x + far * Math.Cos(a)), Math.Round(y - h + 0.9 * far * Math.Sin(a)), WandGreens[k + 1], gathers * Math.Min(1, 3 * u)));
         }
-        int ball = gathers < 0.5 ? 1 : 2;
-        Temple.Lights.Add(new TempleView.Point(Math.Round(x - ball / 2.0), Math.Round(y - h - ball / 2.0), WandGreens[0], gathers, ball));
-        Shines_(x, y - h, 1.3 + 1.0 * gathers, LeafShine, 0.5 * gathers);
+        Shines_(x, y - h, 1.2 + 0.8 * gathers, LeafShine, 0.4 * gathers);
     }
 
     // The leaf on its way: it whirls, both ends of it draw their lines through the air, and bits of leaf come after it and are left behind.
@@ -95,9 +86,9 @@ public sealed partial class Scene
         if (leafLeft != shot.Id)
         {
             leafLeft = shot.Id;
-            for (int k = 0; k < 6; k++)
-                dust.Leaf(PlayerX + shot.DirX * 15, PlayerY + shot.DirY * 12, 9, shot.DirX * fishChance.Between(20.0, 130.0) + fishChance.Between(-46.0, 46.0), shot.DirY * fishChance.Between(20.0, 100.0) + fishChance.Between(-34.0, 34.0), fishChance.Between(-6.0, 46.0),
-                    fishChance.Between(0.45, 0.85), WandGreens[k % 3 + 1], WandGreens[k % 3 + 3], k % 3 == 0 ? 2 : 1, 0.6);
+            for (int k = 0; k < 2; k++)
+                dust.Leaf(PlayerX + shot.DirX * 16, PlayerY + shot.DirY * 13, 9, shot.DirX * fishChance.Between(50.0, 120.0) + fishChance.Between(-30.0, 30.0), shot.DirY * fishChance.Between(50.0, 100.0) + fishChance.Between(-24.0, 24.0), fishChance.Between(0.0, 30.0),
+                    fishChance.Between(0.35, 0.6), WandGreens[k + 1], WandGreens[k + 3], 1, 0.6);
         }
         if (gone is < 13 and > -20 && shot.Owner is Player) return;
         for (int j = 11; j >= 1; j--)
@@ -118,7 +109,7 @@ public sealed partial class Scene
         Picture leaf = art.LeafShots[frame];
         Movers.Add(new Mover { Picture = leaf.Colour, Glow = leaf.Colour, Dims = 0.15, OriginX = leaf.OriginX, OriginY = leaf.OriginY, X = x, Y = y, H = 9, Order = 5, Id = shot.Id, ShadowWidth = 7 });
         Shines_(x, y - 4, 2.7, LeafShine, 0.55);
-        if (session.TickNo % 3 == 0)
+        if (session.TickNo % 3 == 0 && gone > 34)
             dust.Leaf(x - shot.DirX * 5, y - shot.DirY * 4, 9, shot.DirX * 34 + fishChance.Between(-26.0, 26.0), shot.DirY * 28 + fishChance.Between(-20.0, 20.0), fishChance.Between(-4.0, 18.0), fishChance.Between(0.5, 0.95), WandGreens[(int)(session.TickNo / 3 % 3) + 1], WandGreens[4], 1, 0.5);
     }
 

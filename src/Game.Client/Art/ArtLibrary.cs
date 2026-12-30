@@ -501,6 +501,23 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
+    /// <summary>A picture that is only partly there: what shines of something, but not with all its light.</summary>
+    public PixelCanvas Faint(PixelCanvas of, double share)
+    {
+        if (!faint.TryGetValue((of, share), out PixelCanvas? picture))
+        {
+            picture = new PixelCanvas(of.Width, of.Height);
+            for (int y = 0; y < of.Height; y++)
+                for (int x = 0; x < of.Width; x++)
+                    if (of.GetPixel(x, y) is { A: > 0 } tone) picture.SetPixel(x, y, tone.WithAlpha((byte)(tone.A * share)));
+            faint[(of, share)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    readonly Dictionary<(PixelCanvas, double), PixelCanvas> faint = [];
+
     /// <summary>A picture as if it were of ember: by how light each pixel is, from dark red to white, so that all of its drawing is kept (what steps out of the five fires, decision 0226).</summary>
     public PixelCanvas InEmber(PixelCanvas of)
     {

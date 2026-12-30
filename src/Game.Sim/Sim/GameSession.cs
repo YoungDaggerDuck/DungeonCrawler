@@ -294,7 +294,7 @@ public sealed class GameSession
         Vigils.Step(dt);
         Yesterdays.Step(dt);
         Drowned.Step(dt);
-        Watchers.Step(dt);   // and what comes nearer while one looks away
+        Watchers.Step(dt);   // and what wakes round a chest that has been opened
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Kit.Step(dt);        // and what they have thrown, set up or called
         Giving.Step(dt);     // what somebody gives the player

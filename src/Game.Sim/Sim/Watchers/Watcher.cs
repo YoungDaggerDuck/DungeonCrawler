@@ -1,45 +1,33 @@
-// One of the watchers (Watchers.cs; decision 0219): the tile it stands on, and, while it moves, the one it comes from.
+// One of the watchers (Watchers.cs; decision 0239): stone, stirring, up and about, or fallen. Up it is a creature like any other (Creatures.Watcher), and this says which.
 
 using Game.Content;
-using Game.Worlds;
 
 namespace Game.Sim;
 
 public sealed class Watcher
 {
-    public required int X { get; set; }
-    public required int Y { get; set; }
-    public required int FromX { get; set; }
-    public required int FromY { get; set; }
-
-    /// <summary>How much of the way from the one tile to the other it has gone: 1 once it stands.</summary>
-    public double Gone { get; set; } = 1;
-
+    /// <summary>Where it stands: the middle of it on the floor, in art pixels. And which way it looks.</summary>
+    public required double X { get; set; }
+    public required double Y { get; set; }
     public SpotWay Looks { get; set; }
 
-    /// <summary>How it bears itself: 0 with its hands folded, 1 with one put out, 2 with both raised.</summary>
-    public int Pose { get; set; }
+    public WatcherIs Is { get; set; }
 
-    /// <summary>How long it stands yet before it moves again; and for how long it has stood by somebody who does not look at it.</summary>
-    public double Rest { get; set; }
-    public double Near { get; set; }
+    /// <summary>For how long it has been that, in seconds; under nothing while the light is on its way to it.</summary>
+    public double For { get; set; }
 
-    /// <summary>True while somebody looks at it, and it is stone.</summary>
-    public bool Seen { get; set; }
+    /// <summary>The number of the creature it is while it is up; and what health it had left as it turned to stone again, 0 for one that has not been hurt.</summary>
+    public int Mob { get; set; }
+    public double Health { get; set; }
 
-    /// <summary>For how long somebody has leant on it; and true while it goes a tile because they did.</summary>
-    public double Leant { get; set; }
-    public bool Pushed { get; set; }
-
-    /// <summary>Its middle on the floor, in art pixels.</summary>
-    public double AtX => (FromX + (X - FromX) * Gone + 0.5) * World.TS;
-    public double AtY => (FromY + (Y - FromY) * Gone + 0.5) * World.TS;
+    /// <summary>True once it has stepped down from its slab; and true from when its hands come down until it is done with that blow.</summary>
+    public bool Down { get; set; }
+    public bool Struck { get; set; }
 
     internal ulong Mixed(ulong h)
     {
-        h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)X << 32 | (uint)Y), (ulong)(uint)FromX << 32 | (uint)FromY);
-        h = Hashing.Mix(h, (uint)Looks | (ulong)(uint)Pose << 4 | (Seen ? 1UL << 8 : 0) | (Pushed ? 1UL << 9 : 0));
-        foreach (double v in (ReadOnlySpan<double>)[Gone, Rest, Near, Leant]) h = Hashing.Mix(h, v);
+        h = Hashing.Mix(h, (uint)Looks | (ulong)(uint)Is << 4 | (Down ? 1UL << 8 : 0) | (Struck ? 1UL << 9 : 0) | (ulong)(uint)Mob << 16);
+        foreach (double v in (ReadOnlySpan<double>)[X, Y, For, Health]) h = Hashing.Mix(h, v);
         return h;
     }
 }

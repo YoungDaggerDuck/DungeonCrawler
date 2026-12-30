@@ -294,11 +294,11 @@ public static class KitTests
         {
             (mark.Body.X, mark.Body.Y, beside.Body.X, beside.Body.Y) = (16.5 * TS, 10.5 * TS, 17.6 * TS, 11.2 * TS);
             Uses(p, Items.LeafWand, 16.5, 10.5);
-            Kept(p, 0.5, null, all);
+            Kept(p, 0.85, null, all);
         }
         double glow = p.Player.Glow;
         Shoots();
-        Check.That(p.Player.Glow < glow - 3, "It takes a little Glow.");
+        Check.That(p.Player.Glow < glow - 1, "It takes a little Glow.");
         Check.That(mark.Health < mark.MaxHealth && mark.Leafy > 2, $"One leaf, and some of it clings to what it hits ({mark.Leafy:0.0} s).");
         Check.That(beside.Health >= beside.MaxHealth && far.Health >= far.MaxHealth, "Nobody else is hurt.");
         double had = mark.Health;

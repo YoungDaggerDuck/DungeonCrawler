@@ -110,81 +110,26 @@ public static class SiteFolkFilmTests
         }
         if (v.Rolls("15"))
         {
-            // The watchers: in, and round again and again; the lock, a turn at a time; the dark; and out.
+            // The watchers: in between them, and nothing stirs; E at the chest; and then all of it, to the last lamp.
             v.In("watchers");
             WatchHall hall = s.Watchers.Halls.First(k => k.Here);
             Dressed(h, "iron");
             h.Player.MaxHealth = h.Player.Health = 160;
-            v.Stand(hall.X + 8, hall.Y + 14.5);
-            var who = new WatcherWalker(0.20);
-            double looks = -1.57, at = 0;
-            // Looks round at whichever is nearest, as they stand or go.
-            void Looks(double seconds, Func<(double X, double Y)>? goes = null, Func<bool>? until = null)
-            {
-                for (double t = 0; t < seconds && until?.Invoke() != true; t += 1 / 60.0)
-                {
-                    (double lx, double ly) = who.Looks(s, hall, 1 / 60.0);
-                    double want = Math.Atan2(ly - s.Player.Body.Y, lx - s.Player.Body.X), d = Math.IEEERemainder(want - looks, Math.Tau);
-                    looks += Math.Clamp(d, -0.30, 0.30);
-                    (double mx, double my) = goes?.Invoke() ?? (0, 0);
-                    h.LeftStick(mx, my);
-                    At();
-                    h.Frame();
-                }
-                h.LeftStick(0, 0);
-            }
-            void Turns(double to, double seconds)
-            {
-                double from = looks;
-                while (to - from > Math.PI) to -= Math.Tau;
-                while (to - from < -Math.PI) to += Math.Tau;
-                for (double t = 0; t < seconds; t += 1 / 60.0)
-                {
-                    double u = Math.Min(1, t / Math.Min(seconds, 0.3));
-                    looks = from + (to - from) * u * u * (3 - 2 * u);
-                    At();
-                    h.Frame();
-                }
-                looks = to;
-            }
-            void At() => h.PointAt(s.Player.Body.X / TS + Math.Cos(looks) * 4, s.Player.Body.Y / TS + Math.Sin(looks) * 4);
-            void Walks(double mx, double my, double seconds, double look)
-            {
-                double from = looks;
-                for (double t = 0; t < seconds; t += 1 / 60.0)
-                {
-                    looks = from + (look - from) * Math.Min(1, t / 0.25);
-                    h.LeftStick(mx, my);
-                    At();
-                    h.Frame();
-                }
-                h.LeftStick(0, 0);
-            }
+            v.Stand(hall.X + 8, hall.Y + 14.4);
+            h.PointAt(hall.X + 8, hall.Y + 9).For(0.6);
             film.Scene("15-watchers");
-            const double north = -Math.PI / 2, south = Math.PI / 2;
-            Turns(north, 0.8);
-            Walks(0, -1, 1.5, north);
-            Turns(0.2, 0.5);
-            Turns(Math.PI - 0.2, 0.8);
-            Turns(north, 0.3);
-            Walks(0, -1, 1.1, north);
-            Turns(south, 0.8);
-            Looks(3, () => WatcherWalker.Goes(s, (hall.X + 8) * TS, (hall.Y + 3.7) * TS), () => s.Player.Body.Y < (hall.Y + 4) * TS);
-            for (int k = 0; k < Watchers.LockTurns; k++)
-            {
-                h.Tap(Keys.E);
-                if (k == Watchers.LockTurns - 1) break;
-                for (at = 0; at < Watchers.TurnsFor; at += 1 / 60.0) h.Frame();
-                looks = north;
-                Looks(1.0);
-            }
-            h.For(0.9);
-            h.Tap(Keys.R).For(0.3);
+            h.For(0.7);
+            h.WalkTo(hall.X + 8, hall.Y + 9.6, 3);
+            h.For(0.6);
+            h.WalkTo(hall.X + 8, hall.Y + 4.0, 3);
+            h.PointAtTile(hall.X + 8, hall.Y + WatcherPlan.ChestY).For(0.5);
+            h.Tap(Keys.E).For(0.7);
+            h.Tap(Keys.R).For(0.25);
             h.Tap(Keys.E).For(0.1);
-            looks = north;
-            // Out, between them.
-            Looks(12, () => WatcherWalker.Goes(s, (hall.X + 8) * TS, (hall.Y + 14.8) * TS), () => s.Player.Body.Y > (hall.Y + 14.4) * TS);
-            Turns(north, 1.6);
+            h.WalkTo(hall.X + 8, hall.Y + 7.6, 3);
+            h.PointAt(hall.X + 8, hall.Y + 3).For(1.4);
+            Fights(h, () => hall.Folk.Any(w => w.Is != WatcherIs.Fallen), 70);
+            h.For(2.6);
         }
         if (v.Rolls("16"))
         {
