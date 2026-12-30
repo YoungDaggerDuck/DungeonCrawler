@@ -104,13 +104,12 @@ public sealed partial class Waking
             }
         if (Nearest.Tile(st.HomeX, st.HomeY, CofferWithin, (x, y) => s.World.GetTile(TileLayer.Object, x, y) == Tiles.TempleCoffer) is not { } coffer) return;
         s.World.SetTile(TileLayer.Object, coffer.X, coffer.Y, Tiles.TempleCofferOpen);
-        double cx = (coffer.X + 0.5) * World.TS, cy = (coffer.Y + 0.5) * World.TS;
-        Tell(StoneMoment.Opens, cx, cy);
-        // Out before the altar, where they can be reached.
-        double ox = cx, oy = cy + 3.2 * World.TS;
-        if (st.Times == 0) s.Drops.Burst(Items.GlowcapCrown, 1, ox, oy);
-        else s.Drops.Burst(Items.TempleWall, 12, ox, oy);
-        s.Drops.Burst(Items.Ember, 6, ox, oy);
-        s.Drops.Burst(Items.Blossom, 4, ox, oy);
+        Tell(StoneMoment.Opens, (coffer.X + 0.5) * World.TS, (coffer.Y + 0.5) * World.TS);
+        // It is a chest to look into from then on (Chests.Sites.cs): a crown for whoever frees a stone for the first time, stone to build with for whoever does so again, and with the first of all of them one of its own teeth.
+        var holds = new List<(ushort Item, int Count)>();
+        if (s.Shore.First(Items.OldStonesTooth)) holds.Add((Items.OldStonesTooth, 1));
+        holds.Add(st.Times == 0 ? (Items.GlowcapCrown, 1) : (Items.TempleWall, 12));
+        holds.AddRange([(Items.Ember, 6), (Items.Blossom, 4)]);
+        s.Chests.Fills(coffer.X, coffer.Y, holds);
     }
 }

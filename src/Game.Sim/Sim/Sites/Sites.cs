@@ -55,6 +55,7 @@ public sealed partial class Sites(GameSession session)
         Tiles.MineCart => s.Riding.Boards(x, y),
         Tiles.MineCartFull => s.Riding.Tips(x, y),
         Tiles.StuckPick => PullsPick(x, y),
+        Tiles.SandSword or Tiles.HiveSword => PullsSword(x, y),
         Tiles.Kettle => s.Hermit.UsesKettle(x, y),
         Tiles.CampBell => s.Camps.RingsBell(x, y),
         Tiles.CampCage => s.Camps.OpensCage(x, y),
@@ -73,6 +74,7 @@ public sealed partial class Sites(GameSession session)
         StepSprings(dt);
         StepPoppies();
         StepBees(dt);
+        StepSwords();
     }
 
     // A pick somebody drove into a stone: it comes out, and the stone comes apart.

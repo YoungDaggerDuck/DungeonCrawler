@@ -387,6 +387,18 @@ public static class GroveStoryTests
         Check.Equal((110.0, 110.0), (play.Player.MaxHealth, play.Player.Health), "One more for good, and all of them full.");
         Check.That(play.StepUntil(() => State(play).Man == GroveSeat.Table && !Blushgrove.ManWalks(State(play)), 60), "The old man comes to the table under it.");
         Check.Equal(0, State(play).Fox, "The fox is gone.");
+
+        // And there is nothing left to do: whoever goes to him then is given what he has kept (decision 0238). (What the others give is other tests' stories.)
+        State(play).Gave |= Blushgrove.AllButTheBranch;
+        (double mx, double my) = Blushgrove.ManAt(State(play));
+        play.Player.StandAt(mx - 14, my + 16);
+        play.Step(1.0 / 60);
+        E(play, GroveSpot.Man, "He is there to be spoken to.");
+        Check.That(play.Session.Giving.Now is { Item: var last } && last == Items.Petalfall, "He gives them a branch of the old tree.");
+        Take(play);
+        play.Step(1);
+        E(play, GroveSpot.Man, "And again.");
+        Check.That(play.Session.Giving.Now == null && play.Player.Bag.CountInSlots(Items.Petalfall) == 1, "There is only the one.");
     }
 
     // How far a second of walking takes them, on the open path.

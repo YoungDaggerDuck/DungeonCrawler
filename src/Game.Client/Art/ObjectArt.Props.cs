@@ -21,7 +21,7 @@ public static partial class ObjectArt
         Tiles.RavenTent => PropDrawings.Tents, Tiles.CampFire => PropDrawings.CampFires[..^1], Tiles.CampFireOut => PropDrawings.CampFires[^1..], Tiles.CampBench => PropDrawings.CampBenches, Tiles.CampChair => PropDrawings.CampChairs, Tiles.CampSack => PropDrawings.CampSacks,
         Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds,
         Tiles.DrownedPost => PropDrawings.DrownedPosts, Tiles.DrownedChest => PropDrawings.DrownedChests, Tiles.DrownedChestSide or Tiles.OldShellSide or Tiles.MineBoardsSide => PropDrawings.CageBacks, Tiles.MineBoards => PropDrawings.MineBoards, Tiles.MineBoardsLeft => PropDrawings.MineBoardsLeft,
-        Tiles.GlowBerry => PropDrawings.GlowBerries,
+        Tiles.GlowBerry => PropDrawings.GlowBerries, Tiles.SandSword => PropDrawings.SandSwords, Tiles.HiveSword => PropDrawings.HiveSwords,
         Tiles.YesterThing => PropDrawings.CageBacks, Tiles.YesterPlinth => PropDrawings.YesterPlinths, Tiles.YesterRubble => PropDrawings.YesterRubble, Tiles.YesterChest => PropDrawings.YesterChests,
         Tiles.Brazier => PropDrawings.Braziers, Tiles.BrazierLit => PropDrawings.BraziersLit, Tiles.BrazierSpent => PropDrawings.BraziersSpent, Tiles.VigilChest => PropDrawings.VigilChests, Tiles.VigilChestSide => PropDrawings.CageBacks,
         Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,

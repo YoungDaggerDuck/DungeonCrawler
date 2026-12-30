@@ -25,4 +25,7 @@ public enum SiteMoment
     /// <summary>A pick comes out of the stone it was driven into (decision 0214).</summary>
     PickComes,
 
+    /// <summary>A sword comes out of what it stuck in; the number is what is left there (Sites.Swords.cs).</summary>
+    SwordComes,
+
 }

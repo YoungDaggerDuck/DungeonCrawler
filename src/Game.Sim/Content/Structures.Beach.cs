@@ -20,6 +20,7 @@ public static partial class Structures
             new() { Letter = 'z', Object = "whale-side" },
             new() { Letter = 'R', Object = "whale-rib" },
             new() { Letter = 'n', Object = "whale-bone" },
+            new() { Letter = 'H', Object = "sand-sword" }, // (a sword somebody made of its back; decision 0238)
 
             // ---- what grows and lies there ----
             new() { Letter = 'K', Object = "shore-rock" },

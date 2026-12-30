@@ -14,6 +14,17 @@ public sealed partial class Shore
     /// <summary>The treasures that have been dealt out in this world, by the names of their items: none comes twice before all have come.</summary>
     public IReadOnlyList<string> Dealt => dealt;
 
+    /// <summary>True the first time it is asked of a thing there is one of in a world, for whatever gives it without a hoard: it counts as dealt from then on.</summary>
+    internal bool First(ushort item)
+    {
+        if (Had(item)) return false;
+        dealt.Add(Items.Of(item).Name);
+        return true;
+    }
+
+    /// <summary>True for a treasure that has been dealt out in this world.</summary>
+    public bool Had(ushort item) => dealt.Contains(Items.Of(item).Name);
+
     // Which treasure a hoard has: of those it holds first, else of all it may hold, one that has not been dealt; nothing if it holds none, and pearls if there is none left.
     ushort? Deals(Hoard hoard)
     {
@@ -40,7 +51,7 @@ public sealed partial class Shore
     const int CoinHeaps = 5;
 
     /// <summary>All that is in a hoard, in the order it lies in a chest: the treasure first and what it is loaded with, coins last. The treasure is dealt out by this.</summary>
-    internal List<(ushort Item, int Count)> Draws(Hoard hoard)
+    public List<(ushort Item, int Count)> Draws(Hoard hoard)
     {
         var all = new List<(ushort Item, int Count)>();
         if (Deals(hoard) is { } treasure)

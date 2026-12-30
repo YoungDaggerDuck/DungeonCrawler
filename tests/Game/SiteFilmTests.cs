@@ -25,10 +25,10 @@ public static class SiteFilmTests
         public Hands H { get; }
         Laid laid = null!;
 
-        public Visit(Renderer2D renderer, int seed)
+        public Visit(Renderer2D renderer, int seed, params string[] folder)
         {
             Session = NewGame.Start(seed);
-            Film = new Film(renderer, Session, false, ["sites", "film"]);
+            Film = new Film(renderer, Session, false, folder.Length > 0 ? folder : ["sites", "film"]);
             H = Film.Hands;
             Session.Spawning.Quiet = true;
             H.Player.Bag.Add(Items.IronPick, 1);

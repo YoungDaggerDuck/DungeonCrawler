@@ -24,7 +24,7 @@ public static partial class Structures
             new() { Letter = 'V', Ground = "earth-ground", Object = "rail-buffer", State = 2 }, new() { Letter = 'H', Ground = "earth-ground", Object = "rail-buffer", State = 3 },
             new() { Letter = 'c', Ground = "earth-ground", Object = "mine-crate" }, new() { Letter = 's', Ground = "earth-ground", Object = "mine-spoil" }, new() { Letter = 'u', Ground = "earth-ground", Object = "stuck-pick" },
             new() { Letter = 'l', Ground = "earth-ground", Object = "copper-lump-stone-small" }, new() { Letter = 'm', Ground = "earth-ground", Object = "copper-lump-stone-middling" }, new() { Letter = 'i', Ground = "earth-ground", Object = "stone-chips" },
-            .. ChestOf('1', '2', "cave", "earth-ground"),
+            .. ChestOf('1', '2', "mine", "earth-ground"),
         ],
     };
 }

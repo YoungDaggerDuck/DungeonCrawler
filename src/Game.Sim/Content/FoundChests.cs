@@ -35,6 +35,8 @@ public static class FoundChests
         new("lake", "deep", "lake-chest") { Looks = "deep" },
         // What a torn map tells of (decision 0236).
         new("buried", "strong", "buried-chest") { Looks = "strongbox" },
+        // Where the rails of the old mine end (decision 0238).
+        new("mine", "oak", "mine-chest") { Looks = "cave" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;

@@ -9,7 +9,7 @@ namespace Game.Sim;
 public sealed partial class Chests
 {
     /// <summary>True for a chest whose lid a place has the say of, by its tile.</summary>
-    public static bool IsOfAPlace(ushort tile) => tile is Tiles.VigilChest or Tiles.YesterChest or Tiles.DrownedChest;
+    public static bool IsOfAPlace(ushort tile) => tile is Tiles.VigilChest or Tiles.YesterChest or Tiles.DrownedChest or Tiles.TempleCoffer or Tiles.TempleCofferOpen or Tiles.HouseCoffer or Tiles.HouseCofferOpen;
 
     // True for anything one looks into.
     static bool Is(ushort tile) => Tiles.IsChest[tile] || IsOfAPlace(tile);
@@ -18,7 +18,7 @@ public sealed partial class Chests
     static bool StandsOpen(World world, int x, int y)
     {
         byte state = world.GetState(TileLayer.Object, x, y);
-        return world.GetTile(TileLayer.Object, x, y) switch { Tiles.VigilChest => state == Vigils.OpenState, Tiles.YesterChest => state != 0, Tiles.DrownedChest => state >= Drowned.LidTurns && world.GetTile(TileLayer.Ground, x, y) != Tiles.DrownedWater, _ => false };
+        return world.GetTile(TileLayer.Object, x, y) switch { Tiles.VigilChest => state == Vigils.OpenState, Tiles.YesterChest => state != 0, Tiles.DrownedChest => state >= Drowned.LidTurns && world.GetTile(TileLayer.Ground, x, y) != Tiles.DrownedWater, Tiles.TempleCofferOpen or Tiles.HouseCofferOpen => true, _ => false };
     }
 
     /// <summary>What there is in a hoard, for whoever opens it now: with something more for a lucky tooth.</summary>

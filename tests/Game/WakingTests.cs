@@ -56,7 +56,7 @@ public static class WakingTests
                 Check.That(acts.Contains(act), $"On the way it does each of its things: {act} (seed {seed}).");
             Check.Equal(1, s.World.GetState(TileLayer.Object, 20, 14), "Its tile says it has been freed once.");
             Check.Equal(Tiles.TempleCofferOpen, s.World.GetTile(TileLayer.Object, 20, 5), "The coffer is open.");
-            Check.That(s.Drops.All.Any(d => d.Item == Items.GlowcapCrown) || s.Player.Bag.SlotOf(Items.GlowcapCrown) >= 0, "The crown was in it.");
+            Check.That(InCoffer(s, Items.GlowcapCrown) == 1 && InCoffer(s, Items.OldStonesTooth) == 1, "The crown lies in it, and one of the stone's own teeth.");
             Check.That(Count(s, Tiles.SpentTorch) == 0 && Count(s, Tiles.FloorBlock) == 0, "No torch is left spent, and no block up.");
             long_.Add(ticks / 60.0);
         }
@@ -272,15 +272,15 @@ public static class WakingTests
         s.Player.StandAt(20.5 * TS, 17.5 * TS);
         WakingState st = Until(s, w => w.Act == StoneAct.Fists);
         Check.Equal(1, st.Times, "Awake again, it is the quicker for it.");
-        Check.That(!Has(s, Items.TempleWall), "There is none of the temple's stone about yet.");
+        Check.That(InCoffer(s, Items.TempleWall) == 0 && InCoffer(s, Items.GlowcapCrown) == 1, "What was left in the coffer is in it still, shut as it is, and none of the temple's stone yet.");
         Until(s, w => w.Act == StoneAct.Settles);
         Check.Equal(Tiles.TempleCofferOpen, s.World.GetTile(TileLayer.Object, 20, 5), "Freed again, it opens the coffer again.");
-        Check.That(Has(s, Items.TempleWall), "In it, this time, is stone to build with.");
-        Check.Equal(1, s.Drops.All.Where(d => d.Item == Items.GlowcapCrown).Sum(d => d.Count) + Held(s, Items.GlowcapCrown), "And no second crown.");
-
-        static bool Has(GameSession s, ushort item) => Held(s, item) > 0 || s.Drops.All.Any(d => d.Item == item);
-        static int Held(GameSession s, ushort item) => Enumerable.Range(0, Bag.AllSlots).Sum(i => s.Player.Bag[i].Item == item ? s.Player.Bag[i].Count : 0);
+        Check.That(InCoffer(s, Items.TempleWall) >= 12, "In it, this time, is stone to build with.");
+        Check.That(InCoffer(s, Items.GlowcapCrown) == 1 && InCoffer(s, Items.OldStonesTooth) == 1, "And no second crown, nor a second tooth.");
     }
+
+    // How many of something lie in the coffer behind the altar: nothing is thrown out of it, and one looks into it (decision 0242).
+    static int InCoffer(GameSession s, ushort item) => s.Chests.In(20, 5) is { } chest ? chest.Slots.Sum(slot => slot.Item == item ? slot.Count : 0) : 0;
 
     [Test]
     public static void SavedInTheMiddleOfItItPlaysOn()

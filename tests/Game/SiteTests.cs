@@ -32,7 +32,7 @@ public static class SiteTests
         // What every one of a kind has, however it is grown: the letters of the thing one comes for, and how many tiles of it at the least.
         (string Name, string Letters, int Least)[] has =
         [
-            ("geode", "AB", 10), ("geode", "E", 1), ("hot-spring", "w", 30), ("hot-spring", "Y", 1), ("poppy-field", "12", 2), ("poppy-field", "p", 18), ("bees", "H", 3), ("bees", "vxpUJV", 12),
+            ("geode", "AB", 10), ("geode", "E", 1), ("hot-spring", "w", 30), ("hot-spring", "Y", 1), ("poppy-field", "12", 2), ("poppy-field", "p", 18), ("bees", "H", 3), ("bees", "Q", 1), ("bees", "vxpUJV", 12),
             ("chest-isle", "12", 2), ("chest-isle", "w", 50), ("chest-isle-ash", "12", 2), ("chest-isle-ash", "w", 50), ("mother-lode", "M", 1), ("mother-lode", "iI56", 10), ("blind-lake", "w", 55), ("blind-lake", "D", 1), ("blind-lake", "q", 12),
         ];
         var plan = new Plan(1);

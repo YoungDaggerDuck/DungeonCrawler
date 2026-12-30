@@ -46,6 +46,7 @@ public sealed partial class Scene
                 case SiteMoment.BeesGo: dust.Burst(x, y - 10, 14, 60, 60, 0.8, BeeTones, 1, 6); break;
                 case SiteMoment.Mends: dust.Burst(x, y, 5, 14, 40, 0.8, CapDust, 2, 5, shines: true); break;
                 case SiteMoment.ChestHauled: Hauled(session, x, y); break;
+                case SiteMoment.SwordComes: dust.Burst(x, y - (number == Tiles.Hive ? 18 : 4), 20, 52, 74, 0.7, number == Tiles.Hive ? HoneyDrops : SandBits, 2, 5); break;
                 case SiteMoment.PickComes: dust.Burst(x, y - 8, 14, 46, 60, 0.6, OreBits, 2, 4); break;
                 case SiteMoment.Rings:
                     if (rung.Count > 5) rung.RemoveAt(0);
@@ -55,6 +56,7 @@ public sealed partial class Scene
         };
     }
 
+    static readonly Rgba[] SandBits = [Rgba.Hex("#f1d5a4"), Rgba.Hex("#dab17d"), Rgba.Hex("#bc9163")];
     static readonly Rgba[] SplashTones = [Rgba.Hex("#eefcf8"), Rgba.Hex("#bae8e2"), Rgba.Hex("#89f6fa")];
 
     static int HueOf(ushort tile) => Tiles.OfHues(tile, Tiles.GeodeWallFirst) ? tile - Tiles.GeodeWallFirst : Math.Clamp((tile - Tiles.CrystalFirst) % Hues.Count, 0, 3);
@@ -154,9 +156,9 @@ public sealed partial class Scene
             for (int tx = x0; tx <= x1; tx++)
             {
                 ushort tile = session.World.GetTile(TileLayer.Object, tx, ty);
-                if (tile is not (Tiles.Hive or Tiles.HiveEmpty)) continue;
+                if (tile is not (Tiles.Hive or Tiles.HiveEmpty or Tiles.HiveSword)) continue;
                 double hx = (tx + 0.5) * World.TS, hy = (ty + 1) * World.TS;
-                int many = tile == Tiles.Hive ? stirred ? 16 : 9 : 3;
+                int many = tile != Tiles.HiveEmpty ? stirred ? 16 : 9 : 3;
                 for (int n = 0; n < many; n++)
                 {
                     double own = Hash.Hash2(n + 31 * tx, ty, 0xBEE1), t = clock * (stirred ? 2.1 : 1.0) * (0.7 + 0.6 * own) + 60 * own, wide = n < 5 ? 11 + 7 * own : 22 + 34 * own;

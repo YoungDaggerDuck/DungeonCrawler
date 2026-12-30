@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, vigil.py, yesterday.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, vigil.py, yesterday.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py, stuckswords.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -13847,6 +13847,104 @@ static class PropDrawings
     ], "a98d052 b66b03f c418a3b", "");
 
     public static Drawing[] LeafBits => [LeafBits0, LeafBits1, LeafBits2, LeafBits3, LeafBits4, LeafBits5];
+
+    // Whalebone, in the sand.
+    public static readonly Drawing SandSwords0 = new(8, 39,
+    [
+        ".............a..........",
+        "............abbaa.......",
+        "............cccca.......",
+        "...........deeee........",
+        "............dffd........",
+        "............ghha........",
+        "............igj.........",
+        "............ihj.........",
+        "...aaa.....ighj.........",
+        "..accccaaakilgj.........",
+        ".ammmmmmmcmnhopkaa......",
+        ".deeeeeeeemqqnccbbbbaaa.",
+        ".dddeeddeeerqqqmmmcccba.",
+        ".....d...dprrrmmmmmmmcca",
+        "..........kppppd.ddmmmmm",
+        ".........afrnka....ddddd",
+        ".......aaffcccca........",
+        "......aaffeemmcca.......",
+        ".....aeeffeemmcbba......",
+        "...aaeefffeemccbcaa.....",
+        "...aeffdddarncddmca.....",
+        "...dddddafaccaaammca....",
+        "........ffeecccbamcc....",
+        "......aaffeemmcbaddd....",
+        ".....aafffeemmcba.......",
+        "....affddddemmcdma......",
+        "...aefdaaadrndddmma.....",
+        "...ddd.afecccaaadma.....",
+        "......affeemmcbaddca....",
+        ".....aaffeemmcba.ddc....",
+        "....aeeffeemmccaa.dd....",
+        "...aeffadaemaccca.......",
+        "...ddfdffeccadmmca......",
+        ".....ddffemccbamcca.....",
+        ".....afffemmcbaddcd.....",
+        "...asssssstttbaa.d......",
+        "...sstttttttuuuuu.......",
+        "ttttttttuuuuuuuuuu......",
+        "tttuuuuuuuuuuvvvvvv.....",
+        "uuuuuuuuvvvvvvvvvv......",
+    ], "a4e4058 b94828c cc8b8aa d8c7a88 efffbee fffffff gc49a62 h8e6442 i6a4a34 j46302c k173066 lecd096 meee2ca n4a9cdc o5a3c30 p2a5ea8 q94d8f8 re0f8ff sf0cb92 te2b478 ucf9c62 vb98350", "");
+
+    public static Drawing[] SandSwords => [SandSwords0];
+
+    // A hive with a sword in it.
+    public static readonly Drawing HiveSwords0 = new(8, 43,
+    [
+        ".........................aaa.....",
+        "........................bccda....",
+        "........................beeca....",
+        "........ffff............bgeea....",
+        ".......fhhhhf..........ijegb.....",
+        "......khhlmmhff.......inopa......",
+        "......kmmmmllhhf......iopp.......",
+        ".....khmhmmmmmhff...ainop........",
+        ".....khmhhhhmmmhf..bccccp........",
+        "......khmlllhhmmhfbeeccca........",
+        ".......khmmmmllhhfeeeecca........",
+        ".......kkhhmmhhhooeeeeea.........",
+        ".........kkkhkgooojjeeea.........",
+        "............kggeooojjeefff.......",
+        "............qqeeeooiiidmmmfff....",
+        "............qneeeeiiiipmllmmmf...",
+        ".....rrrrrs.qooeeeccippmmlllmmmf.",
+        "....rttrrrrqnoooecccddmmkmlllkmmf",
+        "...rtttrrrrqooooocccddkmlkmllllmf",
+        "..trtttrrrrqeeooiiippukmllkmllkmf",
+        "..trrttrrrdgeeeiiippq.kkmlkkmllmf",
+        ".rtrrrrrrdgneeecdpp....kmmllllmf.",
+        ".rtrsssssdgjeecdduq.....kmmmmmmf.",
+        ".rttsvvvvdgjeccdd.........kkkkk..",
+        "rrrtrrvvdgjjeccda................",
+        "rtrrrrrrdgjeccdd.................",
+        "rtrrssrsswxwydaz.................",
+        "rrrrsAAABywwyaAA.................",
+        "rrrrrvvvvvwyBvAA.................",
+        "rrrvrrrsssyvAAAA.................",
+        "rrrvvvvvvvwAAAAA.................",
+        "rrrrvvAAAAAvvvAA.................",
+        "rrrssssssvvvAAAA.................",
+        "CrrvvvvsvvAAAAAD.................",
+        "CsrrsvEEFFAvvAAD.................",
+        "GHvvssEFFFvvAADD.................",
+        ".GCCvAFFFFAAGGD..................",
+        ".GGCCCDFFDGGDDD..................",
+        "...GGGGDDGGDD....................",
+        "....DGGGGGDD.....................",
+        ".......DD........................",
+        ".......DD........................",
+        ".......DD........................",
+        ".......DI........................",
+    ], "a5a2612 ba8541c cee9a2a db0581a effc84c f48709c gfffce8 hffffff i4e2c26 jffea98 k6c9cc8 la8d0f0 mdcf2ff n9c6a40 o74452e p3a2126 q8a4a1c rebc45e scc9e3e tfbe394 u3d2219 va2762b wffc648 xfff0a8 yd98a1c z4a3018 A74501f B9a5a12 C7b5538 D38241f E35241f F1b1316 G573a2a Ha07648 I1d1216", "");
+
+    public static Drawing[] HiveSwords => [HiveSwords0];
 
     // In the bag: raven-feather, a palisade, light weed, something heavy, throwing stick, slingshot, throwing knives, leaf wand, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage.
     public static readonly Drawing Held0 = new(6, 14,

@@ -87,8 +87,11 @@ public static partial class Tiles
     /// <summary>The water round the island in the ash (decision 0230): a hot spring's to look at, and too deep and too hot for anybody.</summary>
     public const ushort ScaldWater = LastMine + 50;
 
+    /// <summary>A sword in the sand of the hidden beach, and one in a hive (decision 0238; Game.Sim's Sites.Swords.cs).</summary>
+    public const ushort SandSword = LastMine + 51, HiveSword = LastMine + 52;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = ScaldWater;
+    public const ushort LastProp = HiveSword;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -148,5 +151,7 @@ public static partial class Tiles
         new() { Id = HallPaving, Name = "hall-paving", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = HallPavingBroken, Name = "hall-paving-broken", Title = "Broken paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = ScaldWater, Name = "scald-water", Title = "Scalding water", Layer = TileLayer.Ground, Family = "water", Edge = true },
+        new() { Id = SandSword, Name = "sand-sword", Title = "A hilt in the sand", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30, Light = new LightKind(2.4, new Rgba(118, 186, 255)) },
+        new() { Id = HiveSword, Name = "hive-sword", Title = "A hive with a sword in it", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Handy = 30 },
     ];
 }

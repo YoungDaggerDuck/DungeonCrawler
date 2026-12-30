@@ -194,6 +194,7 @@ public static class DareTests
         coins += play.Player.Bag.CountOf(Items.Coin);
         Check.That(coins >= Tavern.ForTheGlasses, $"He has paid for the glasses ({coins}).");
         Check.That(st.You.CheersFor > 0, "The house cheers.");
+        Check.That((play.Session.Giving.Now is { Item: var pen } && pen == Items.StrangersQuill || play.Player.Bag.CountOf(Items.StrangersQuill) == 1) && play.Session.Shore.Had(Items.StrangersQuill), "And the first time he gives them one of his quills.");
         Check.That(play.StepUntil(() => st.People.TrueForAll(static g => g.Hide < 0), 20), "They come out.");
 
         // The chair is a chair, and there is somebody he will talk to.

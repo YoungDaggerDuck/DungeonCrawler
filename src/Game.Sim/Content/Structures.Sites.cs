@@ -154,7 +154,7 @@ public static partial class Structures
             Sites = [new() { Biome = "mossdeep", InWorld = 1, OneIn = 12 }],
             Legend =
             [
-                new() { Letter = 'm', Ground = "sky-grass" }, new() { Letter = 'a', Ground = "sky-grass" }, new() { Letter = 'H', Ground = "sky-grass", Object = "hive" },
+                new() { Letter = 'm', Ground = "sky-grass" }, new() { Letter = 'a', Ground = "sky-grass" }, new() { Letter = 'H', Ground = "sky-grass", Object = "hive" }, new() { Letter = 'Q', Ground = "sky-grass", Object = "hive-sword" },
                 new() { Letter = 'B', Ground = "sky-grass", Object = "birch" }, new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" }, new() { Letter = 'x', Ground = "sky-grass", Object = "flowers-white" }, new() { Letter = 'p', Ground = "sky-grass", Object = "flowers-pink" },
                 new() { Letter = 'U', Ground = "sky-grass", Object = "flowers-violet" }, new() { Letter = 'J', Ground = "sky-grass", Object = "flowers-peach" }, new() { Letter = 'V', Ground = "sky-grass", Object = "blue-spikes" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" }, new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" }, new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" }, new() { Letter = 'F', Ground = "sky-grass", Object = "fern" },
@@ -165,14 +165,16 @@ public static partial class Structures
                 Bands = [new('m', 2), new('a', 0)],
                 Strewn =
                 [
-                    new() { Letter = 'H', On = 'a', Least = 3, Most = 4, Apart = 4, From = 2 },
-                    new() { Letter = 'B', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 2, Spread = 2, Apart = 3, To = 3, Off = "H", Clear = 3 },
+                    // The one with a sword in it (decision 0238), and the others round it.
+                    new() { Letter = 'Q', On = 'a', OneIn = 1, Most = 1, Where = RingWhere.Heart },
+                    new() { Letter = 'H', On = 'a', Least = 3, Most = 4, Apart = 4, From = 1, Off = "Q", Clear = 2 },
+                    new() { Letter = 'B', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 2, Spread = 2, Apart = 3, To = 3, Off = "QH", Clear = 3 },
                     // Beds of flowers, a kind to each, and more kinds than any meadow has.
-                    new() { Letter = 'v', On = 'a', Least = 2, Most = 2, GroupLeast = 3, GroupMost = 5, GroupsApart = 5, Off = "H", Clear = 1 }, new() { Letter = 'x', On = 'a', Least = 2, Most = 2, GroupLeast = 3, GroupMost = 5, GroupsApart = 5, Off = "Hv", Clear = 1 },
-                    new() { Letter = 'p', On = 'a', Least = 1, Most = 2, GroupLeast = 3, GroupMost = 5, GroupsApart = 5, Off = "Hvx", Clear = 1 }, new() { Letter = 'U', On = 'a', Least = 1, Most = 1, GroupLeast = 3, GroupMost = 5, Off = "Hvxp", Clear = 1 },
-                    new() { Letter = 'J', On = 'a', Least = 1, Most = 2, GroupLeast = 3, GroupMost = 4, GroupsApart = 5, Off = "HvxpU", Clear = 1 }, new() { Letter = 'V', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 4, GroupsApart = 5, Off = "HvxpUJ", Clear = 1 },
-                    new() { Letter = 'z', On = 'a', Least = 0, Most = 1, Off = "HB", Clear = 2 }, new() { Letter = 'F', On = 'a', OneIn = 5, Most = 4, Near = "B", Within = 2 },
-                    new() { Letter = 'i', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "H", Clear = 1 }, new() { Letter = '0', On = 'm', Least = 1, Most = 3, GroupLeast = 1, GroupMost = 3, GroupsApart = 4 },
+                    new() { Letter = 'v', On = 'a', Least = 2, Most = 2, GroupLeast = 3, GroupMost = 5, GroupsApart = 5, Off = "QH", Clear = 1 }, new() { Letter = 'x', On = 'a', Least = 2, Most = 2, GroupLeast = 3, GroupMost = 5, GroupsApart = 5, Off = "QHv", Clear = 1 },
+                    new() { Letter = 'p', On = 'a', Least = 1, Most = 2, GroupLeast = 3, GroupMost = 5, GroupsApart = 5, Off = "QHvx", Clear = 1 }, new() { Letter = 'U', On = 'a', Least = 1, Most = 1, GroupLeast = 3, GroupMost = 5, Off = "QHvxp", Clear = 1 },
+                    new() { Letter = 'J', On = 'a', Least = 1, Most = 2, GroupLeast = 3, GroupMost = 4, GroupsApart = 5, Off = "QHvxpU", Clear = 1 }, new() { Letter = 'V', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 4, GroupsApart = 5, Off = "QHvxpUJ", Clear = 1 },
+                    new() { Letter = 'z', On = 'a', Least = 0, Most = 1, Off = "QHB", Clear = 2 }, new() { Letter = 'F', On = 'a', OneIn = 5, Most = 4, Near = "B", Within = 2 },
+                    new() { Letter = 'i', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "QH", Clear = 1 }, new() { Letter = '0', On = 'm', Least = 1, Most = 3, GroupLeast = 1, GroupMost = 3, GroupsApart = 4 },
                 ],
             },
         },

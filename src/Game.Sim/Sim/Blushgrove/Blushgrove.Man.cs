@@ -66,6 +66,8 @@ public sealed partial class Blushgrove
     void Man(GroveState st, double dt)
     {
         st.ManFor += dt;
+        // (With something in his sleeve he shows it to whoever is near.)
+        if (Owes(st) && s.TickNo % HintsEvery == 0 && s.Giving.Now == null && ManAt(st) is var (mx, my) && Math.Max(Math.Abs(s.Player.Body.X - mx), Math.Abs(s.Player.Body.Y - my)) < HintsWithin) Think(st, GroveThought.Heart);
         if (ManWalks(st))
         {
             st.ManGone += ManSpeed * dt;
@@ -107,6 +109,14 @@ public sealed partial class Blushgrove
     void MeetMan(GroveState st)
     {
         if (!st.Told) (st.Told, st.ManFor) = (true, 0);
+        if (Owes(st))
+        {
+            // All that can be done there has been done: he has kept a branch of the old tree, for whoever would wake it (decision 0238).
+            st.Gave |= Branch;
+            (double bx, double by) = ManAt(st);
+            s.Giving.Give(Items.Petalfall, bx, by - 14);
+            return;
+        }
         if (st.Tea == 3)
         {
             (st.Tea, st.TeaFor) = (0, 0);
@@ -135,6 +145,13 @@ public sealed partial class Blushgrove
         }
         Think(st, ToDo(st));
     }
+
+    // How often he thinks of it while he has something to give, in ticks, and of whom, in art pixels.
+    const int HintsEvery = 300;
+    const double HintsWithin = 88;
+
+    /// <summary>True once everything there has been given but what he keeps himself: whoever comes to him then is given that.</summary>
+    static bool Owes(GroveState st) => st.Tea == 0 && (st.Gave & (AllButTheBranch | Branch)) == AllButTheBranch;
 
     /// <summary>What there is still to do there, as he thinks of it.</summary>
     public GroveThought ToDo(GroveState st) =>

@@ -23,7 +23,7 @@ public sealed partial class Blushgrove(GameSession session)
     const int TS = World.TS;
 
     /// <summary>What it has given, a bit each in GroveState.Gave.</summary>
-    public const int Hat = 1, Pearl = 2, Robe = 4, Sandals = 8, Heart = 16;
+    public const int Hat = 1, Pearl = 2, Robe = 4, Sandals = 8, Heart = 16, Branch = 32, AllButTheBranch = Hat | Pearl | Robe | Sandals | Heart;
 
     /// <summary>How long after the crumbs a koi leaps, the first time, and is at its highest, where it lets go of the pearl; and until they are eaten.</summary>
     public const double LeapsAfter = 2.4, LeapsHighest = 0.42, CrumbsLast = 7;
