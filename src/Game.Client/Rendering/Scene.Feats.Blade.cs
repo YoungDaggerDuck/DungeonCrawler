@@ -14,7 +14,5 @@ public sealed partial class Scene
         Player player = session.Player;
         if (player.Held.IsEmpty || Items.Of(player.Held.Item).Feat is not (not Feat.None and var feat)) return;
         if (FeatKinds.Of(feat) is { Lights: > 0 } lamp) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = lamp.Lights, Colour = WardenLight, Strength = 0.80 + 0.03 * Math.Sin(clock * 5.1) });
-        // The old whale is made as her sword is first chosen, not as she first leaps.
-        if (feat == Feat.Whale) oldWhale ??= new StarWhale(66, 1.25);
     }
 }

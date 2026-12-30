@@ -6,18 +6,18 @@ public static class FeatKinds
 {
     public static readonly FeatKind[] All =
     [
-        new() { Feat = Feat.Fangs, Harm = 36, Push = 260, Far = 6.8, Broad = 0.72, Fast = 15 },
-        new() { Feat = Feat.Feathers, Many = 3, Shot = "quill", Harm = 15 },
-        new() { Feat = Feat.Jelly, Many = 2, Shot = "jelly-blob", Harm = 16 },
-        new() { Feat = Feat.Light, Shot = "lamp-arc", Harm = 40, Lights = 5.5 },
-        new() { Feat = Feat.Fire, Harm = 44, Push = 240, Far = 6, Broad = 1.35, Fast = 9.5 },
-        new() { Feat = Feat.Splinters, Shot = "splinter", Harm = 20 },
+        new() { Feat = Feat.Stones, Harm = 38, Push = 230, Row = [1.55, 2.7, 4.0, 5.4], Each = 5 / 60.0, Strikes = 6 / 60.0, Broad = 0.62, Wider = 0.07, Stays = 0.95 },
+        new() { Feat = Feat.Feathers, Many = 3, Shot = "quill" },
+        new() { Feat = Feat.Jelly, Many = 2, Shot = "jelly-blob" },
+        new() { Feat = Feat.Light, Shot = "lamp-arc", Lights = 5.5 },
+        new() { Feat = Feat.Fire, Harm = 44, Push = 200, Row = [2.25, 3.3, 4.2], Each = 4 / 60.0, Strikes = 1 / 60.0, Broad = 1.05, Wider = -0.12, Stays = 0.45 },
+        new() { Feat = Feat.Splinters, Shot = "splinter" },
         new() { Feat = Feat.Stars, Harm = 58, Push = 180, Far = 9, Broad = 1.25 },
-        new() { Feat = Feat.Tide, Shot = "tide", Harm = 26 },
+        new() { Feat = Feat.Tide, Shot = "tide" },
         new() { Feat = Feat.Petals, Harm = 48, Push = 60, Far = 2.9, Broad = 0.8, Fast = 21 },
-        new() { Feat = Feat.Sting, Shot = "blade-bee", Harm = 6 },
+        new() { Feat = Feat.Sting, Shot = "blade-bee" },
         new() { Feat = Feat.Cart, Harm = 56, Push = 340, Far = 8, Broad = 0.85, Fast = 12 },
-        new() { Feat = Feat.Whale, Harm = 56, Push = 300, Far = 4.6, Broad = 1.6, Fast = 0.8 },
+        new() { Feat = Feat.Call, Harm = 40, Push = 430, Far = 3.9, Fast = 0.37 },
     ];
 
     static readonly FeatKind?[] byFeat = [.. Enum.GetValues<Feat>().Select(static f => All.FirstOrDefault(k => k.Feat == f))];

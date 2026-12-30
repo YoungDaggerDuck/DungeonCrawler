@@ -7,11 +7,11 @@ public enum FeatMoment
     /// <summary>The blade itself has met somebody there: which of them it is (Feat).</summary>
     Met,
 
-    /// <summary>A tooth of rock breaks out of the ground there; which of its row it is.</summary>
-    Fang,
+    /// <summary>The ground moves there, and a stone comes up; which of its row it is, from 0.</summary>
+    StoneComes,
 
-    /// <summary>A wave of fire goes off.</summary>
-    Burns,
+    /// <summary>Fire bursts there; which of its row it is, from 0.</summary>
+    FireBursts,
 
     /// <summary>A star is down.</summary>
     StarLands,
@@ -28,9 +28,8 @@ public enum FeatMoment
     CartGoes,
     CartCrashes,
 
-    /// <summary>The whale comes up there, and comes down there.</summary>
-    WhaleRises,
-    WhaleLands,
+    /// <summary>The old whale calls, and a ring runs out from there.</summary>
+    Calls,
 
     /// <summary>A coin was in it.</summary>
     Coin,

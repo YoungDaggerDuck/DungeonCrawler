@@ -54,7 +54,7 @@ public sealed record ShotKind
     /// <summary>How high the top of a leap is, in art pixels: for the picture alone.</summary>
     public double High { get; init; }
 
-    /// <summary>How far round the place it comes down everything hostile is hit, in tiles, and pushed away from it.</summary>
+    /// <summary>How far round the place it comes down everything hostile is hit, in tiles, and pushed away from it; for one that flies straight, round the place where it ends.</summary>
     public double Burst { get; init; }
 
     /// <summary>Seconds what is hit there is held where it stands.</summary>

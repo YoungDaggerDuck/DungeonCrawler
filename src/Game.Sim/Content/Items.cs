@@ -280,7 +280,7 @@ public static partial class Items
         new() { Id = MoonPearl, Name = "moon-pearl", Title = "Moon pearl", Worth = 600, Says = "There is a moon in it, and it is not the same one every night" },
         // The eight of the chests.
         new() { Id = CaptainsHat, Name = "captains-hat", Title = "Captain's hat", Stack = 1, Wear = Wear.Head, Armour = 3, Coins = 2, Worth = 400, Says = "Every other one you beat drops coins. 3 armour" },
-        new() { Id = Cutlass, Name = "cutlass", Title = "Tidecutter", Stack = 1, Swing = 0.4, Blow = "cutlass", Feat = Feat.Tide, Worth = 400, Says = "Every second cut goes on as a wave. Harder when you stand in water" },
+        new() { Id = Cutlass, Name = "cutlass", Title = "Tidecutter", Stack = 1, Swing = 0.4, Blow = "cutlass", Feat = Feat.Tide, Worth = 400, Says = "Every second cut throws a ball of water that bursts. Harder when you stand in water" },
         new() { Id = Harpoon, Name = "harpoon", Title = "Harpoon", Stack = 1, Swing = 0.45, Shoots = "harpoon", Worth = 300, Says = "Throw it. What it hits comes back to you with it" },
         new() { Id = CaptainsCompass, Name = "captains-compass", Title = "Captain's compass", Plural = "Captain's compasses", Stack = 1, Wear = Wear.Trinket, Points = true, Worth = 300, Says = "By the sea it points to the nearest thing nobody has found" },
         new() { Id = JellyJar, Name = "jelly-jar", Title = "Jelly in a jar", Plural = "Jellies in jars", Stack = 1, Wear = Wear.Trinket, Light = 2.6, Jelly = true, Worth = 300, Says = "It floats along with you and lights the way" },

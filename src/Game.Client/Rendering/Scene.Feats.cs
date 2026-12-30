@@ -1,5 +1,5 @@
-// What the swords do that there is only one of, as a frame shows it (decision 0238; the owner, 30 December 2026: "Think terraria! And more more cool effects!"; Scene.cs is the hub; Game.Sim's Feats says what happens). Here: what goes on by itself over the ground, teeth of rock, a wave of fire, stars that fall, a long step and the petals
-// after it, a cart on rails of light, and the old whale. Scene.Feats.Shots.cs has what flies from them and what their blades let fall as they are swung. All of it is by the game's clock and what the session holds; nothing here decides anything.
+// What the swords do that there is only one of, as a frame shows it (decisions 0238 and 0245; the owner, 30 December 2026: "Think terraria! And more more cool effects!", and then "please simplify what comes out"; Scene.cs is the hub; Game.Sim's Feats says what happens). Here: what goes on by
+// itself, stones that dig themselves up, fire that bursts along the ground, a ring that runs out, stars that fall, a long step and the petals after it, a cart on rails of light. Scene.Feats.Shots.cs has what flies from them. All of it is by the game's clock and what the session holds; nothing here decides anything.
 
 using System.Numerics;
 using Engine;
@@ -13,10 +13,9 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    static readonly Rgba EmberLight_ = new(255, 150, 66), FallenLight = new(255, 232, 160), GhostLight = new(150, 226, 255), OldWhaleLight = new(120, 188, 255), WardenLight = new(255, 220, 130), StoneSign = new(140, 246, 206), PetalLight = new(255, 190, 214);
-    static readonly Rgba[] RockDust = [Rgba.Hex("#c4bfcf"), Rgba.Hex("#9a95ab"), Rgba.Hex("#75708a"), Rgba.Hex("#82be46"), Rgba.Hex("#528a36")], FireDust = [Rgba.Hex("#fffde4"), Rgba.Hex("#ffeb8c"), Rgba.Hex("#ffc64c"), Rgba.Hex("#fb8f32"), Rgba.Hex("#e05632")],
-        StarDust = [Rgba.Hex("#ffffff"), Rgba.Hex("#fff8cc"), Rgba.Hex("#ffe08a"), Rgba.Hex("#c0a8ff"), Rgba.Hex("#9ac8ff")], RosePetals = [Rgba.Hex("#fff6fa"), Rgba.Hex("#ffcada"), Rgba.Hex("#f694b2"), Rgba.Hex("#d6628a"), Rgba.Hex("#984470")],
-        CartSparks = [Rgba.Hex("#fffde0"), Rgba.Hex("#ffe06c"), Rgba.Hex("#f29c36")], GhostDust = [Rgba.Hex("#ffffff"), Rgba.Hex("#c8f4ff"), Rgba.Hex("#8fdcf4")], SeaDust = [Rgba.Hex("#ffffff"), Rgba.Hex("#dff8ff"), Rgba.Hex("#9ad8f2"), Rgba.Hex("#5aa8dc")];
+    static readonly Rgba EmberLight_ = new(255, 150, 66), FallenLight = new(255, 232, 160), GhostLight = new(150, 226, 255), CallLight = new(120, 188, 255), WardenLight = new(255, 220, 130), PetalLight = new(255, 190, 214);
+    static readonly Rgba[] StarDust = [Rgba.Hex("#ffffff"), Rgba.Hex("#fff8cc"), Rgba.Hex("#ffe08a"), Rgba.Hex("#c0a8ff"), Rgba.Hex("#9ac8ff")], RosePetals = [Rgba.Hex("#fff6fa"), Rgba.Hex("#ffcada"), Rgba.Hex("#f694b2"), Rgba.Hex("#d6628a"), Rgba.Hex("#984470")],
+        CartSparks = [Rgba.Hex("#fffde0"), Rgba.Hex("#ffe06c"), Rgba.Hex("#f29c36")], GhostDust = [Rgba.Hex("#ffffff"), Rgba.Hex("#c8f4ff"), Rgba.Hex("#8fdcf4")];
 
     // A light that flares and is gone, a line that is drawn and is gone, and somebody's likeness left standing where they went through.
     readonly record struct Flare(double X, double Y, double At, double Lasts, double Reach, Rgba Tone);
@@ -26,7 +25,7 @@ public sealed partial class Scene
     readonly List<Flare> flares = [];
     readonly List<Slash> slashes = [];
     readonly List<Left_> likenesses = [];
-    readonly List<(double X, double Y, double At, int Look)> wetSpots = [];
+    readonly List<(double X, double Y, double At)> wetSpots = [], waterBreaks = [];
     readonly List<(double X, double Y, double At, Feat Feat, int Look)> impacts = [];
 
     // For how long it is seen that a blade has met somebody.
@@ -37,8 +36,7 @@ public sealed partial class Scene
     const double LandsFor = 0.30;
     static readonly Rgba Rose = Rgba.Hex("#ffc6dc");
 
-    // The old whale, made as her sword is first chosen; and which long step has had its cut drawn.
-    StarWhale? oldWhale;
+    // Which long step has had its cut drawn.
     int cutOf = -1;
 
     void AttachFeats(GameSession session)
@@ -52,13 +50,7 @@ public sealed partial class Scene
                 case FeatMoment.Met:
                     impacts.Add((x + fishChance.Between(-3.0, 3.0), y + fishChance.Between(-2.0, 2.0), now, (Feat)number, fishChance.Below(RelicPictures.ImpactLooks)));
                     break;
-                case FeatMoment.Fang:
-                    dust.Burst(x, y, 3, 40, 80, 0.45, RockDust, 2, 3);
-                    if (number == 1) Shaking(1.6, 0.16);
-                    break;
-                case FeatMoment.Burns:
-                    flares.Add(new Flare(x, y, now, 0.3, 5, EmberLight_));
-                    break;
+                case FeatMoment.StoneComes: if (number == 3) Shaking(1.5, 0.16); break;
                 case FeatMoment.StarLands:
                     dust.Burst(x, y, 9, 74, 96, 0.5, StarDust, 1, 3, shines: true);
                     flares.Add(new Flare(x, y, now, 0.35, 4.6, FallenLight));
@@ -79,16 +71,7 @@ public sealed partial class Scene
                     flares.Add(new Flare(x, y, now, 0.3, 4.4, WardenLight));
                     if (number > 0) Shaking(1.8, 0.2);
                     break;
-                case FeatMoment.WhaleRises:
-                    dust.Burst(x, y, 8, 46, 120, 0.7, SeaDust, 1, 4, shines: true);
-                    wetSpots.Add((x, y, now, 0));
-                    break;
-                case FeatMoment.WhaleLands:
-                    dust.Burst(x, y, 14, 80, 130, 0.75, SeaDust, 2, 6, shines: true);
-                    flares.Add(new Flare(x, y, now, 0.4, 5.5, OldWhaleLight));
-                    wetSpots.Add((x, y, now, 0));
-                    Shaking(2.2, 0.25);
-                    break;
+                case FeatMoment.Calls: Shaking(1.2, 0.2); break;
                 case FeatMoment.Coin: Sparkle(x, y - 6, 8, 12, CoinLights, 0.8); break;
                 case FeatMoment.ShotHits or FeatMoment.ShotEnds: BladeShotEnds(Shots.All[number], x, y, dx, dy, moment == FeatMoment.ShotHits, now); break;
             }
@@ -105,12 +88,12 @@ public sealed partial class Scene
             double since = f.Since + (between - 1) * GameSession.Tick;
             switch (f.Of.Feat)
             {
-                case Feat.Fangs: AddFangs(f, since); break;
-                case Feat.Fire: AddFireWave(f, since, clock); break;
+                case Feat.Stones: AddStones(session, f, since); break;
+                case Feat.Fire: AddBursts(f, since); break;
                 case Feat.Stars: AddFallingStar(f, since, clock); break;
                 case Feat.Petals: AddPetalStep(session, f, since, clock); break;
                 case Feat.Cart: AddGhostCart(f, since, clock); break;
-                case Feat.Whale: AddOldWhale(f, since, clock); break;
+                case Feat.Call: AddCall(since); break;
             }
         }
         AddHeldRelic(session, clock);
@@ -157,68 +140,65 @@ public sealed partial class Scene
         }
         for (int k = wetSpots.Count - 1; k >= 0; k--)
         {
-            (double x, double y, double at, int look) = wetSpots[k];
-            double t = clock - at, lasts = look == 0 ? 0.85 : 0.9;
-            if (t >= lasts || t < -0.5) { wetSpots.RemoveAt(k); continue; }
-            if (look == 0) Temple.OnGround.Add(new TempleView.Laid(art.Relics.Splashed(Math.Clamp((int)(t / lasts * RelicPictures.Splashes), 0, RelicPictures.Splashes - 1)), x, y));
-            else AddSplat(x, y, t / lasts);
+            (double x, double y, double at) = wetSpots[k];
+            double t = clock - at;
+            if (t is >= 0.9 or < -0.5) wetSpots.RemoveAt(k);
+            else AddSplat(x, y, t / 0.9);
+        }
+        for (int k = waterBreaks.Count - 1; k >= 0; k--)
+        {
+            (double x, double y, double at) = waterBreaks[k];
+            double t = clock - at;
+            int moment = (int)(t * 30 + 1e-6);
+            if (moment >= RelicPictures.SplashMoments || t < -0.5) { waterBreaks.RemoveAt(k); continue; }
+            Lays(art.Relics.Break(Math.Max(0, moment)), x, y - 5, y + 12, 7_760_000 + k);
+            Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.6, Colour = WetLight, Strength = 0.5 * (1 - moment / (double)RelicPictures.SplashMoments) });
         }
     }
 
-    // ---- teeth of rock ----
+    // A picture that is all light, its middle at a place on the screen, sorted as what stands on a line is.
+    void Lays(PixelCanvas picture, double x, double middle, double line, int id) =>
+        Movers.Add(new Mover { Picture = picture, Glow = picture, OriginX = picture.Width / 2, OriginY = picture.Height / 2, X = x, Y = line, H = line - middle, Order = 5, Id = id });
 
-    void AddFangs(FeatAt f, double since)
+    static readonly Rgba WetLight = new(120, 200, 235);
+
+    // ---- stones, and fire along the ground ----
+
+    // One after another, each larger than the last: the ground breaks, it comes up through it, stands clean, and goes down again (RisingStones.cs). The plates round it are of the ground it came out of.
+    void AddStones(GameSession session, FeatAt f, double since)
     {
-        const double Rises = 0.055, Stands = 0.40, Sinks = 0.22;
         for (int k = 0; k < f.Steps; k++)
         {
-            double t = since - k * Feats.FangsApart / f.Of.Fast;
-            if (t < 0 || t > Rises + Stands + Sinks) continue;
-            (double x, double y) = f.At((Feats.FangsFrom + k * Feats.FangsApart) * World.TS);
-            Picture tooth = art.Relics.Fangs[(k * 3 + f.Id) & 3];
-            // It comes up out of the ground and goes back into it: what is under it yet is left out (Mover.Sunk).
-            double up = t < Rises ? Math.Pow(t / Rises, 0.6) : t < Rises + Stands ? 1 : 1 - Math.Pow((t - Rises - Stands) / Sinks, 1.6);
-            int hidden = (int)Math.Round((1 - up) * (tooth.Colour.Height - 2));
-            if (hidden >= tooth.Colour.Height - 2) continue;
-            Movers.Add(new Mover { Picture = tooth.Colour, Glow = tooth.Glow, OriginX = tooth.OriginX, OriginY = tooth.OriginY, X = x, Y = y + 4, H = -hidden, Sunk = hidden, Order = 5, Id = 7_710_000 + f.Id * 16 + k, ShadowWidth = hidden == 0 ? 15 : 0 });
-            if (k % 2 == 0) Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.4, Colour = StoneSign, Strength = 0.5 * up });
+            double t = since - k * f.Of.Each;
+            if (t is < 0 or >= RisingStones.Lasts) continue;
+            (double x, double y) = f.At(f.Of.Row[k] * World.TS);
+            Picture stone = art.Relics.Rising.At(k, RisingStones.MomentAt(t), session.World.GetTile(TileLayer.Ground, Num.FloorToInt(x / World.TS), Num.FloorToInt(y / World.TS)));
+            Movers.Add(new Mover { Picture = stone.Colour, OriginX = stone.OriginX, OriginY = stone.OriginY, X = x, Y = y + 5.5, Depth = y + 8.5, Order = 5, Id = 7_710_000 + f.Id * 16 + k, Cast = stone.Cast, CastX = -stone.OriginX, CastY = -stone.OriginY });
         }
     }
 
-    // ---- a wave of fire ----
-
-    void AddFireWave(FeatAt f, double since, double clock)
+    // Three bursts, each a little smaller than the last and a moment after it, and the light of each on the ground about it.
+    void AddBursts(FeatAt f, double since)
     {
-        // Where it has got to, and, once it is over, how much of it is yet to burn down.
-        double far = f.Over ? f.Since * f.Of.Fast * World.TS : Math.Min(f.Far, since * f.Of.Fast * World.TS), left = f.Over ? Math.Clamp(f.Far / Feats.Lingers, 0, 1) : 1;
-        if (f.Over) far = Math.Min(far, f.Of.Far * World.TS);
-        double nx = -f.DirY, ny = f.DirX;
-        for (int row = 0; row < 3; row++)
+        for (int k = 0; k < f.Steps; k++)
         {
-            double at = far - row * 11;
-            if (at < 4) continue;
-            int half = 2;
-            for (int k = -half; k <= half; k++)
-            {
-                double aside = k * 7.6 + 2.5 * Math.Sin(k * 2.7 + row * 1.9), bent = at - k * k * 1.7;
-                if (bent < 0) continue;
-                (double x, double y) = f.At(bent);
-                (x, y) = (x + nx * aside, y + ny * aside * 0.86);
-                int size = 2 - row - (Math.Abs(k) > 1 ? 1 : 0) - (left < 0.66 ? 1 : 0) - (left < 0.33 ? 1 : 0);
-                if (size < 0) continue;
-                PixelCanvas flame = art.Relics.Flame(size, (int)(clock * 15 + k * 3 + row * 5 + 800) % RelicPictures.Flames);
-                Movers.Add(new Mover { Picture = flame, Glow = flame, OriginX = flame.Width / 2, OriginY = flame.Height, X = x, Y = y + 4, Order = 5, Id = 7_720_000 + f.Id * 64 + row * 7 + k + half });
-            }
+            int moment = (int)((since - k * f.Of.Each) * 30 + 1e-6);
+            if (moment is < 0 or >= RelicPictures.BurstMoments) continue;
+            (double x, double y) = f.At(f.Of.Row[k] * World.TS);
+            Lays(art.Relics.Burst(k, moment), x, y - 2, y + 12, 7_720_000 + f.Id * 16 + k);
+            Lights.Add(new MovingLight { X = x, Y = y, Reach = 3.4, Colour = EmberLight_, Strength = 0.95 * (1 - moment / (double)RelicPictures.BurstMoments) });
         }
-        (double lx, double ly) = f.At(Math.Max(0, far - 8));
-        Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(30, FireDust[2]), lx, ly + 2, (0.50 + 0.06 * Math.Sin(clock * 17)) * left));
-        for (int k = 1; k <= 3; k++)
-        {
-            double at = far - 14 - 15 * k;
-            if (at > 6) Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(13, FireDust[2]), f.At(at).X, f.At(at).Y + 3, 0.34 * left * (1 - k / 4.0)));
-        }
-        Lights.Add(new MovingLight { X = lx, Y = ly, Reach = 4.6, Colour = EmberLight_, Strength = (0.8 + 0.06 * Math.Sin(clock * 21)) * left });
-        if (!f.Over && fishChance.Below(8) == 0) Temple.Dust.Burst(lx + nx * fishChance.Between(-20.0, 20.0), ly + ny * fishChance.Between(-16.0, 16.0), 2, 24, 110, 0.7, FireDust, 1, 3, shines: true);
+    }
+
+    // ---- a call ----
+
+    // It lies on the ground, under all that stands there, and shines; and it goes with whoever called, as the stroke's own trail does: two rounds with two middles look like a slip.
+    void AddCall(double since)
+    {
+        int moment = (int)(since * 30 + 1e-6);
+        if (moment is < 0 or >= RelicPictures.CallMoments) return;
+        Temple.Burning.Add(new TempleView.Laid(art.Relics.Call(moment), PlayerX, PlayerY + 5, Moves: true));
+        Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = 4.6, Colour = CallLight, Strength = 0.6 * (1 - moment / (double)RelicPictures.CallMoments) });
     }
 
     // ---- a star that falls ----
@@ -325,9 +305,9 @@ public sealed partial class Scene
 
     void AddGhostCart(FeatAt f, double since, double clock)
     {
-        double far = f.Over ? f.Of.Far * World.TS : f.Far, at = f.Over ? double.PositiveInfinity : Math.Min(far, since * f.Of.Fast * World.TS), left = f.Over ? Math.Clamp(f.Far / Feats.Lingers, 0, 1) : 1, nx = -f.DirY, ny = f.DirX * 0.86;
+        double far = f.Over ? f.Of.Far * World.TS : f.Far, at = f.Over ? double.PositiveInfinity : Math.Min(far, since * f.Of.Fast * World.TS), left = f.Over ? Math.Clamp(f.Far / f.Of.Stays, 0, 1) : 1, nx = -f.DirY, ny = f.DirX * 0.86;
         // (Over, how far it had come is in how long it ran.)
-        double end = f.Over ? Math.Min(far, Math.Max(0, f.Since - (Feats.Lingers - f.Far)) * f.Of.Fast * World.TS) : far;
+        double end = f.Over ? Math.Min(far, Math.Max(0, f.Since - (f.Of.Stays - f.Far)) * f.Of.Fast * World.TS) : far;
         for (double d = 0; d <= end; d += 1)
         {
             double ahead = d - at, much = (f.Over ? 0.7 * left : ahead > 0 ? Math.Clamp(1 - ahead / 70, 0, 1) : Math.Clamp(1 + ahead / 90, 0.15, 1)) * 0.9;
@@ -358,36 +338,5 @@ public sealed partial class Scene
                 X = cx + nx * 6 * side - f.DirX * 8, Y = cy + ny * 6 * side + 4, H = 1, VX = -f.DirX * fishChance.Between(30.0, 100.0) + nx * side * 18, VY = -f.DirY * fishChance.Between(24.0, 80.0) + ny * side * 14, VH = fishChance.Between(20.0, 80.0), Lasts = 0.34,
                 Colour = CartSparks[fishChance.Below(3)], Size = 1, Weight = 300, Shines = true,
             });
-    }
-
-    // ---- the old whale ----
-
-    void AddOldWhale(FeatAt f, double since, double clock)
-    {
-        if (f.Over || since < 0) return;
-        double u = Math.Clamp(since / f.Of.Fast, 0, 1);
-        StarWhale whale = oldWhale ??= new StarWhale(66, 1.25);
-        // She goes along one great arc, her back bent as it is: up out of the ground, over, and down into it. (No deeper under it than hides her, or her picture would have to be as large as all of that.)
-        Span<Vector3> spine = stackalloc Vector3[StarWhale.Joints];
-        Span<float> roll = stackalloc float[StarWhale.Joints];
-        double long_ = f.Far + 26, high = 44 + f.Far * 0.14, body = 64.0 / (long_ * 1.28), head = -0.12 + (1.24 + body) * (u * 0.90 + 0.05);
-        for (int i = 0; i < StarWhale.Joints; i++)
-        {
-            double s = StarWhale.First + (StarWhale.Last - StarWhale.First) * i / (StarWhale.Joints - 1), v = head - s * body, along = v * long_ - 20;
-            spine[i] = new Vector3((float)(f.DirX * along), (float)(f.DirY * along / StarWhale.Flat), (float)Math.Max(-20, high * 4 * v * (1 - v)));
-            roll[i] = f.DirX >= 0 ? -0.5f : 0.5f;
-        }
-        whale.Paint(spine, roll, new StarWhale.Pose(clock * 0.8, 1.4, 0.4, 0.5 - u, 0.5, Stars: true));
-        // What is under the ground yet is not seen. (Only a part of her picture is painted each time: the rest is what it was the last time.)
-        PixelCanvas picture = whale.Picture;
-        Span<uint> to = picture.Edit();
-        (int px, int py) = whale.Painted;
-        for (int y = 0; y < picture.Height; y++)
-            for (int x = 0; x < picture.Width; x++)
-                if (x < px || x >= px + whale.PaintedWide || y < py || y >= py + whale.PaintedHigh || whale.Height[y * picture.Width + x] < -1) to[y * picture.Width + x] = 0;
-        Movers.Add(new Mover { Picture = picture, Glow = picture, Dims = 0.25, OriginX = -whale.Left, OriginY = -whale.Top, X = f.X, Y = f.Y, Depth = f.Y + Math.Max(0, f.DirY * f.Far) + 26, Order = 5, Id = 7_750_000 + f.Id });
-        (double lx, double ly) = f.At(f.Far * u);
-        Lights.Add(new MovingLight { X = lx, Y = ly, Reach = 4.5, Colour = OldWhaleLight, Strength = 0.6 });
-        if (fishChance.Below(6) == 0) Temple.Dust.Add(new Dust.Speck { X = lx + fishChance.Between(-14.0, 14.0), Y = ly + 6, H = high * 4 * u * (1 - u) * StarWhale.Up, VX = fishChance.Between(-12.0, 12.0), VH = fishChance.Between(-14.0, 10.0), Lasts = 0.8, Colour = SeaDust[fishChance.Below(SeaDust.Length)], Size = 1 + fishChance.Below(2), Weight = 150, Shines = true });
     }
 }

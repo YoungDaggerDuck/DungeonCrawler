@@ -26,17 +26,17 @@ public static partial class Items
 
     static ItemKind[] Relics() =>
     [
-        Relic(OldStonesTooth, "old-stones-tooth", "Old Stone's Tooth", Feat.Fangs, 0.86, 900, "Its third blow brings rock up out of the ground. Heavy: it puts them off"),
+        Relic(OldStonesTooth, "old-stones-tooth", "Old Stone's Tooth", Feat.Stones, 0.86, 900, "Its third blow brings stones up out of the ground. Heavy: it puts them off"),
         Relic(StrangersQuill, "strangers-quill", "The Stranger's Quill", Feat.Feathers, 0.42, 1200, "With its third stroke fly three feathers, and find them by themselves"),
         Relic(Gulper, "gulper", "Gulper", Feat.Jelly, 0.46, 700, "Every second cut spits jelly that sticks. Now and then with a coin in it"),
         Relic(WardensLamp, "wardens-lamp", "Warden's Lamp", Feat.Light, 0.42, 800, "Lights your way. The light of every second cut goes on. Harder in the dark"),
-        Relic(FifthEmber, "fifth-ember", "Fifth Ember", Feat.Fire, 0.54, 1000, "Its third blow sends a wave of fire over the ground"),
+        Relic(FifthEmber, "fifth-ember", "Fifth Ember", Feat.Fire, 0.54, 1000, "With its third blow fire bursts along the ground"),
         Relic(GeodeHeart, "geode-heart", "Geode Heart", Feat.Splinters, 0.44, 800, "Grown, not made. Whoever falls by it bursts into splinters"),
         Relic(Starfall, "starfall", "Starfall", Feat.Stars, 0.46, 1000, "With its third stroke a star falls where you point"),
         Relic(Petalfall, "petalfall", "Petalfall", Feat.Petals, 0.50, 900, "Its third stroke is a long step through them. Then the petals cut again"),
         Relic(Honeysting, "honeysting", "Honeysting", Feat.Sting, 0.25, 800, "Quick. Its sting goes on hurting. Now and then a bee comes out of it"),
         Relic(Railcutter, "railcutter", "Railcutter", Feat.Cart, 0.62, 900, "Its third blow sends a cart down the line. Heavy: it puts them off"),
-        Relic(Whalebone, "whalebone", "Whalebone", Feat.Whale, 0.62, 1000, "The longest there is. With its third stroke the old whale leaps"),
+        Relic(Whalebone, "whalebone", "Whalebone", Feat.Call, 0.62, 1000, "The longest there is. With its third stroke the old whale calls, and drives them all away"),
     ];
 
     static ItemKind Relic(ushort id, string name, string title, Feat feat, double swing, int worth, string says) =>

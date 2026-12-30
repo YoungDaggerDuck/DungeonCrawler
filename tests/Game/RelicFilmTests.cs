@@ -89,7 +89,7 @@ foreach ((int x, int y) in ((int, int)[])[(-10, -4), (-4, -7), (4, -7), (10, -4)
         [
             ("00-iron-sword", Items.Arm(ArmKind.Sword, Metal.Iron), 5, 1.9, "loam"),
             ("01-old-stones-tooth", Items.OldStonesTooth, 7, 3.0, "stone"), ("02-strangers-quill", Items.StrangersQuill, 5.5, 3.1, "loam"), ("03-gulper", Items.Gulper, 5.5, 2.9, "loam"), ("04-wardens-lamp", Items.WardensLamp, 5.5, 3.2, "slate"),
-            ("05-fifth-ember", Items.FifthEmber, 7, 3.0, "ash"), ("06-geode-heart", Items.GeodeHeart, 5.5, 2.7, "deeprock"), ("07-starfall", Items.Starfall, 6.5, 3.1, "stone"), ("08-tidecutter", Items.Cutlass, 5.5, 2.8, "strand"),
+            ("05-fifth-ember", Items.FifthEmber, 7, 3.0, "ash"), ("06-geode-heart", Items.GeodeHeart, 5.5, 2.7, "deeprock"), ("07-starfall", Items.Starfall, 6.5, 3.1, "stone"), ("08-tidecutter", Items.Cutlass, 7, 4.6, "strand"),
             ("09-petalfall", Items.Petalfall, 6.5, 3.2, "meadow"), ("10-honeysting", Items.Honeysting, 5.5, 2.8, "meadow"), ("11-railcutter", Items.Railcutter, 7, 3.0, "stone"), ("12-whalebone", Items.Whalebone, 6.5, 3.2, "strand"),
         ];
         foreach ((string name, ushort item, double seconds, double near, string place) in scenes)

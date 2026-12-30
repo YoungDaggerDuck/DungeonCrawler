@@ -1,4 +1,4 @@
-// What the swords do that there is only one of, beside their strokes (decisions 0238 and 0244; Content's Feat.cs says what each does, FeatKinds.cs how much of it). It comes with the last stroke of a row, of two or of three, so one always knows when: teeth break out of the ground, a star falls, a cart runs down the line. What flies is a shot
+// What the swords do that there is only one of, beside their strokes (decisions 0238 and 0244; Content's Feat.cs says what each does, FeatKinds.cs how much of it). It comes with the last stroke of a row, of two or of three, so one always knows when: stones that dig themselves up out of the ground, fire that bursts along it, a star that comes down where one points, one long step and the petals after it, a cart down a line there is not, a call that drives them all away. What flies is a shot
 // (Flight.cs), of the blade and not of a bow; what goes over the ground by itself is a FeatAt, here.
 //
 // What is under way is hashed and, as shots are, not saved. It decides nothing by chance that is not the session's own.
@@ -13,14 +13,14 @@ public sealed class Feats
 {
     const int TS = World.TS;
 
-    /// <summary>How long a star is on its way down; how far one tooth of rock is from the next, in tiles, and how far out the first is.</summary>
-    public const double StarFalls = 0.46, FangsApart = 0.78, FangsFrom = 2.9;
+    /// <summary>How long a star is on its way down; and how far out a call is as it begins, in art pixels.</summary>
+    public const double StarFalls = 0.46, CallFrom = 12;
 
     // How far out what goes on from a stroke sets out: from where the blade has just been, a little within its edge.
-    const double AtTheEdge = 2.4 * TS;
+    const double AtTheEdge = 2.4 * TS, FromTheHand = 1.55 * TS;
 
-    /// <summary>For how long petals hang where somebody went through, until they cut; and for how long each thing is yet to be seen when it is over.</summary>
-    public const double PetalsHang = 0.40, Lingers = 0.7;
+    /// <summary>For how long petals hang where somebody went through, until they cut.</summary>
+    public const double PetalsHang = 0.40;
 
     /// <summary>How many shots there may be in the air for one more splinter to fly, and one in how many lumps of jelly has a coin in it.</summary>
     const int MostSplinters = 70, CoinIn = 9;
@@ -55,17 +55,13 @@ public sealed class Feats
         double dx = wayX / far, dy = wayY / far;
         switch (of.Feat)
         {
-            case Feat.Fangs: Begins(p, of, x, y, dx, dy, of.Far * TS); break;
+            case Feat.Stones: Begins(p, of, x, y, dx, dy, 0); break;
             case Feat.Feathers: Fan(p, of, dx, dy, of.Many, 0.70); break;
             case Feat.Jelly: Fan(p, of, dx, dy, of.Many, 0.42, from: 2 * TS); break;
             case Feat.Light: Fan(p, of, dx, dy, 1, 0, from: AtTheEdge); break;
-            case Feat.Tide: Fan(p, of, dx, dy, 1, 0, from: AtTheEdge); break;
+            case Feat.Tide: Fan(p, of, dx, dy, 1, 0, from: FromTheHand); break;
             case Feat.Sting: if (hits > 0) Fan(p, of, dx, dy, 1, 0); break;
-            case Feat.Fire:
-                Begins(p, of, x + dx * AtTheEdge, y + dy * AtTheEdge, dx, dy, of.Far * TS);
-                s.Sounds.At(Cues.FireWave, x, y);
-                Tell(FeatMoment.Burns, x, y, dx, dy, 0);
-                break;
+            case Feat.Fire: Begins(p, of, x, y, dx, dy, 0); break;
             case Feat.Stars:
                 double at = Math.Min(far, of.Far * TS);
                 Begins(p, of, x + dx * at, y + dy * at, dx, dy, 0);
@@ -81,7 +77,11 @@ public sealed class Feats
                 s.Sounds.At(Cues.GhostCart, x, y);
                 Tell(FeatMoment.CartGoes, x, y, dx, dy, 0);
                 break;
-            case Feat.Whale: Begins(p, of, x + dx * AtTheEdge, y + dy * AtTheEdge, dx, dy, Math.Clamp(far - AtTheEdge, 2 * TS, of.Far * TS)); break;
+            case Feat.Call:
+                Begins(p, of, x, y, dx, dy, 0);
+                s.Sounds.At(Cues.WhaleCalls, x, y);
+                Tell(FeatMoment.Calls, x, y, dx, dy, 0);
+                break;
         }
     }
 
@@ -169,37 +169,61 @@ public sealed class Feats
             if (f.Since < 0) continue;
             switch (f.Of.Feat)
             {
-                case Feat.Fangs: Fangs(f); break;
-                case Feat.Fire: Runs(f, dt); break;
+                case Feat.Stones or Feat.Fire: Comes(f); break;
                 case Feat.Cart: Runs(f, dt); break;
                 case Feat.Stars: Falls(f); break;
                 case Feat.Petals: Petals(f, dt); break;
-                case Feat.Whale: Leaps(f); break;
+                case Feat.Call: Calls(f); break;
             }
             if (f.Over && (f.Far -= dt) <= 0) all.RemoveAt(k);
         }
     }
 
     // It is over: from now on Far is how long it is yet to be seen.
-    static void Ends(FeatAt f) => (f.Over, f.Far) = (true, Lingers);
+    static void Ends(FeatAt f) => (f.Over, f.Far) = (true, f.Of.Stays);
 
-    // One tooth after another, each as it breaks out, until there is a wall or no ground.
-    void Fangs(FeatAt f)
+    // One after another comes up, out along its way, until there is rock or no ground there; and each strikes a moment after its ground has moved, all that are about it, each of them once.
+    void Comes(FeatAt f)
     {
-        while (!f.Over && f.Since >= f.Steps * FangsApart / f.Of.Fast)
+        if (f.Over) return;
+        FeatKind of = f.Of;
+        while (f.Steps < of.Row.Length && !f.Stopped && f.Since >= f.Steps * of.Each)
         {
-            double far = (FangsFrom + f.Steps * FangsApart) * TS;
-            (double x, double y) = f.At(far);
-            int tx = Num.FloorToInt(x / TS), ty = Num.FloorToInt(y / TS);
-            if (far > f.Far + TS || s.World.IsWall(tx, ty) || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, tx, ty))) { Ends(f); return; }
-            f.Steps++;
-            Bites(f, x, y, f.Of.Broad * TS, 1);
-            s.Sounds.At(Cues.FangBreaks, x, y, f.Steps == 1 ? 1 : 0.7);
-            Tell(FeatMoment.Fang, x, y, f.DirX, f.DirY, f.Steps);
+            (double x, double y) = f.At(of.Row[f.Steps] * TS);
+            if (Collision.FirstTile(s.World, f.X, f.Y, x, y, Layers.Terrain) != null || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, Num.FloorToInt(x / TS), Num.FloorToInt(y / TS)))) { f.Stopped = true; break; }
+            bool stone = of.Feat == Feat.Stones;
+            s.Sounds.At(stone ? Cues.StoneComes : Cues.FireBursts, x, y, stone ? 0.75 + 0.08 * f.Steps : 1 - 0.18 * f.Steps);
+            Tell(stone ? FeatMoment.StoneComes : FeatMoment.FireBursts, x, y, f.DirX, f.DirY, f.Steps++);
         }
+        while (f.Landed < f.Steps && f.Since >= f.Landed * of.Each + of.Strikes)
+        {
+            (double x, double y) = f.At(of.Row[f.Landed] * TS);
+            Bites(f, x, y, (of.Broad + of.Wider * f.Landed++) * TS, 1);
+        }
+        if (f.Landed == f.Steps && (f.Stopped || f.Steps == of.Row.Length)) Ends(f);
     }
 
-    // A wave of fire or a cart goes on over the ground, through everybody, each hit once; a wall ends it.
+    /// <summary>How far out a call has run so long after it began, in art pixels: fast as it leaves, and slower.</summary>
+    public static double CallAt(FeatKind of, double since) => CallFrom + (of.Far * TS - CallFrom) * Math.Pow(Math.Clamp(since / of.Fast, 0, 1), 0.7);
+
+    // A ring runs out from whoever called, and goes where they go; whoever it comes to is driven straight away from them; not through rock.
+    void Calls(FeatAt f)
+    {
+        if (f.Over) return;
+        (f.X, f.Y) = (s.Player.Body.X, s.Player.Body.Y);
+        double reach = CallAt(f.Of, f.Since);
+        foreach (Being target in s.Fighting.Near(f.X - reach, f.Y - reach, f.X + reach, f.Y + reach).ToArray())
+        {
+            if (!Sides.Hostile(Side.Player, target.Side) || f.Struck.Contains(target)) continue;
+            double dx = target.Body.X - f.X, dy = target.Body.Y - f.Y, far = Math.Sqrt(dx * dx + dy * dy);
+            if (far > reach + target.HurtRadius || Collision.FirstTile(s.World, f.X, f.Y, target.Body.X, target.Body.Y, Layers.Terrain) != null) continue;
+            (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (f.DirX, f.DirY);
+            if (s.Fighting.Land(target, new Hit(f.Harm, px * f.Of.Push, py * f.Of.Push, s.Player, Breaks: true, Slight: true))) f.Struck.Add(target);
+        }
+        if (f.Since >= f.Of.Fast) Ends(f);
+    }
+
+    // A cart goes on over the ground, through everybody, each hit once; a wall ends it.
     void Runs(FeatAt f, double dt)
     {
         if (f.Over) return;
@@ -211,13 +235,10 @@ public sealed class Feats
         if (!stopped && now < f.Far) return;
         // (Where it stopped, before the wall: for whoever shows it.)
         f.Far = was;
-        if (f.Of.Feat == Feat.Cart)
-        {
-            f.Struck.Clear();
-            Bites(f, x0, y0, 1.5 * TS, 0.6);
-            s.Sounds.At(Cues.CartCrashes, x0, y0);
-            Tell(FeatMoment.CartCrashes, x0, y0, f.DirX, f.DirY, stopped ? 1 : 0);
-        }
+        f.Struck.Clear();
+        Bites(f, x0, y0, 1.5 * TS, 0.6);
+        s.Sounds.At(Cues.CartCrashes, x0, y0);
+        Tell(FeatMoment.CartCrashes, x0, y0, f.DirX, f.DirY, stopped ? 1 : 0);
         Ends(f);
     }
 
@@ -261,26 +282,6 @@ public sealed class Feats
         Ends(f);
     }
 
-    // It comes up, goes over everybody, and comes down with all it weighs.
-    void Leaps(FeatAt f)
-    {
-        if (f.Over) return;
-        if (f.Steps == 0)
-        {
-            f.Steps = 1;
-            Bites(f, f.X, f.Y, TS, 0.4);
-            f.Struck.Clear();
-            s.Sounds.At(Cues.WhaleLeaps, f.X, f.Y);
-            Tell(FeatMoment.WhaleRises, f.X, f.Y, f.DirX, f.DirY, 0);
-        }
-        if (f.Since < f.Of.Fast) return;
-        (double x, double y) = f.At(f.Far);
-        Bites(f, x, y, f.Of.Broad * TS, 1);
-        s.Sounds.At(Cues.WhaleFalls, x, y);
-        Tell(FeatMoment.WhaleLands, x, y, f.DirX, f.DirY, 0);
-        Ends(f);
-    }
-
     // All that is hostile about a place is hit by it, once, and thrown away from there and on along its way.
     void Bites(FeatAt f, double x, double y, double reach, double much)
     {
@@ -316,7 +317,7 @@ public sealed class Feats
     {
         foreach (FeatAt f in all)
         {
-            hash = Hashing.Mix(Hashing.Mix(hash, (ulong)(uint)f.Id << 32 | (uint)((int)f.Of.Feat | f.Steps << 8 | (f.Over ? 1 << 30 : 0))), f.Since);
+            hash = Hashing.Mix(Hashing.Mix(hash, (ulong)(uint)f.Id << 32 | (uint)((int)f.Of.Feat | f.Steps << 8 | f.Landed << 16 | (f.Stopped ? 1 << 29 : 0) | (f.Over ? 1 << 30 : 0))), f.Since);
             foreach (double v in (ReadOnlySpan<double>)[f.X, f.Y, f.DirX, f.DirY, f.Far, f.Harm]) hash = Hashing.Mix(hash, v);
         }
         return hash;

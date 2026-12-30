@@ -1,5 +1,5 @@
 // A stroke over the head and down on the ground (decision 0244; SwingPainter.cs is the hub). Hands and blade are worked out as they are in space, in the plane that stands on the ground along where one aims, and then as they are seen, so it is right whichever way one strikes; seen from before or behind it is laid over a little, or it
-// would be no more than a line. The way the blade has come is a band as broad as what is in the hand is heavy; and where it meets the ground there are cracks.
+// would be no more than a line. The way the blade has come is a band as broad as what is in the hand is heavy. (It leaves no crack in the ground: what is drawn with somebody goes where they go. The owner, 30 December 2026: "looks weird if player moves".)
 
 using Engine;
 using Engine.Graphics;
@@ -13,7 +13,6 @@ public sealed partial class SwingPainter
 
     const int Steps = 40, Slices = 5, FineSide = Side * 3;
     readonly byte[] fine = new byte[FineSide * FineSide];
-    static readonly Rgba Crack = new(38, 30, 40);
 
     /// <summary>One brought down: which way it is aimed, in degrees; whether whoever strikes is seen from before (1), from behind (-1) or from a side (0); how long the blade is from the hand; and where the feet are, from the middle of the pictures.</summary>
     public readonly record struct Stroke(double Aim, int Seen, double Long, double X, double Y)
@@ -122,37 +121,6 @@ public sealed partial class SwingPainter
                 int l = Math.Max(box.Left * 3, (int)Math.Ceiling(first - 0.5)), r = Math.Min((box.Right + 1) * 3 - 1, (int)Math.Floor(last - 0.5));
                 for (int x = l; x <= r; x++) fine[row * FineSide + x] = (byte)(tone + 1);
             }
-        }
-    }
-
-    /// <summary>The cracks it leaves in the ground there, `j` ticks after it met it; `number` tells one stroke's from another's.</summary>
-    public void Cracks(SwingLook look, double x, double y, double aim, double j, int number)
-    {
-        if (j < 0) return;
-        double grown = Eased((j + 1) / 4), left = 1 - Clamp((j - 14) / 14);
-        if (left <= 0) return;
-        bool big = look.Heavy > 0.5;
-        int many = big ? 5 : 3;
-        uint deep = Share(Crack, 0.8 * left), shallow = Share(Crack, 0.55 * left);
-        Span<uint> ground = Ground.Edit();
-        for (int q = 0; q < many; q++)
-        {
-            double turn = (aim - 62 + 124.0 * q / (many - 1) + 18 * Hash.Hash2(number, q, 244) - 9) * Math.PI / 180, long_ = (big ? 12 + 6 * Hash.Hash2(number, q, 245) : 6 + 4 * Hash.Hash2(number, q, 245)) * grown, px = x, py = y;
-            for (int i = 0; i < (int)long_; i++)
-            {
-                (double sin, double cos) = Math.SinCos(turn);
-                (px, py) = (px + cos, py + sin * 0.9);
-                if (i % 4 == 3) turn += 1.5 * Hash.Hash2(number * 31 + q, i, 246) - 0.75;
-                Put(ground, (int)Math.Round(px), (int)Math.Round(py), deep);
-                if (i < long_ * 0.45) Put(ground, (int)Math.Round(px), (int)Math.Round(py) + 1, shallow);
-            }
-        }
-
-        // (On the ground itself, which is as much lower on the screen as a blade is high; in rock there is none of it.)
-        void Put(Span<uint> ground, int px, int py, uint tone)
-        {
-            (px, py) = (px + Far, py + Far);
-            if (px >= 0 && py >= High && px < Side && py < Side && !InRock(px, py - High)) ground[py * Side + px] = tone;
         }
     }
 }

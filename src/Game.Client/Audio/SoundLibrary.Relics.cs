@@ -1,5 +1,4 @@
-// How the swords there is only one of sound (decision 0238; SoundLibrary.cs is the hub): a long blade as it goes round, and a heavy one; feathers, jelly, a cut of light, splinters, a wave, a bee; and what comes at the third stroke or the fifth: teeth of rock, coals that light and a wave of fire, stars that fall, a step and the petals after
-// it, a cart down a line there is not. The old whale has her own voice (SoundLibrary.Starwell.cs).
+// How the swords there is only one of sound (decision 0238; SoundLibrary.cs is the hub): a long blade as it goes round, and a heavy one; feathers, jelly, a cut of light, splinters, a ball of water, a bee; and stones out of the ground, fire along it, a cart down a line there is not. The old whale has her own voice (SoundLibrary.Starwell.cs).
 
 using Engine;
 using Engine.Audio;
@@ -22,11 +21,12 @@ public static partial class SoundLibrary
         new("light.breaks", 3, LightBreaks, Stray: 0.8, Most: 2, What: "and goes to pieces on rock"),
         new("splinters.fly", 4, SplintersFly, Stray: 1.2, Most: 3, What: "splinters of crystal, all at once"),
         new("splinter.lands", 5, SplinterLands, Stray: 2.4, Most: 4, What: "one of them against rock"),
-        new("wave.rolls", 3, WaveRolls, Stray: 0.6, Most: 2, What: "a wave where there is no sea"),
-        new("wave.breaks", 3, WaveBreaks, Stray: 0.6, Most: 2, What: "and it breaks"),
+        new("water.flies", 4, WaterFlies, Stray: 0.8, Most: 2, What: "a ball of water leaves a blade"),
+        new("water.bursts", 4, WaterBursts, Stray: 0.8, Most: 3, What: "and bursts: a slap, and drops that come down"),
         new("bee.leaves", 3, BeeLeaves, Stray: 1.0, Most: 2, What: "a bee comes out of a sword"),
-        new(Cues.FangBreaks, 5, FangBreaks, Stray: 1.4, Most: 5, What: "a tooth of rock breaks out of the ground"),
-        new(Cues.FireWave, 3, FireWave_, Stray: 0.4, Most: 2, What: "a wave of fire goes off over the ground"),
+        new(Cues.StoneComes, 5, StoneComes, Stray: 1.4, Most: 5, What: "the ground breaks and a stone comes up through it"),
+        new(Cues.FireBursts, 4, FireBursts, Stray: 0.8, Most: 4, What: "fire bursts: a soft thump, and it is gone"),
+        new(Cues.WhaleCalls, 1, WhaleCalls, Most: 1, What: "the old whale, near: one call, deep, that goes up at its end"),
         new(Cues.StarsCome, 2, StarsCome, Stray: 0.4, Most: 2, What: "something is on its way from very high up"),
         new(Cues.StarLands, 4, StarLands, Stray: 1.2, Most: 3, What: "a star is down"),
         new(Cues.PetalStep, 3, PetalStep, Stray: 0.6, Most: 2, What: "one long step, and the blade through all of it"),
@@ -120,21 +120,22 @@ public static partial class SoundLibrary
         return t.Peak(-22);
     }
 
-    static Tape WaveRolls(Mulberry32 h)
+    static Tape WaterFlies(Mulberry32 h)
     {
-        var t = new Tape(1.0);
-        Swish(t, 0, 0.85, 180, 1300, 0.9, h);
-        Swish(t, 0.10, 0.66, 700, 3800, 0.42, h);
-        Grains(t, 0.05, 0.8, 60, 1200, 6000, 0.20, h);
-        return t.Peak(-15);
+        var t = new Tape(0.42);
+        Slide(t, 0, 0.12, 300 * h.Between(0.95, 1.06), 560, 0.5);
+        Swish(t, 0, 0.26, 420, 2300, 0.7, h);
+        for (int k = 0; k < 4; k++) Knock(t, 0.03 + 0.035 * k, (520 + 90 * k) * h.Between(0.9, 1.15), 0.018, 0.30 - 0.05 * k, (1, 1, 1));
+        return t.Peak(-19);
     }
 
-    static Tape WaveBreaks(Mulberry32 h)
+    static Tape WaterBursts(Mulberry32 h)
     {
-        var t = new Tape(0.9);
-        Burst(t, 0, 0.10, 200, 3200, 0.9, h);
-        Swish(t, 0.02, 0.5, 2600, 600, 0.55, h);
-        Grains(t, 0.05, 0.75, 70, 1400, 7000, 0.26, h);
+        var t = new Tape(0.75);
+        Knock(t, 0, 128 * h.Between(0.94, 1.08), 0.05, 0.8);
+        Burst(t, 0, 0.09, 340, 3600, 0.95, h);
+        Swish(t, 0.01, 0.30, 2600, 700, 0.42, h);
+        for (int k = 0; k < 9; k++) Knock(t, 0.09 + 0.05 * k * h.Between(0.8, 1.2), (620 + 70 * (k % 4)) * h.Between(0.85, 1.3), 0.018, 0.34 / (1 + 0.22 * k), (1, 1, 1));
         return t.Peak(-16);
     }
 
@@ -145,25 +146,37 @@ public static partial class SoundLibrary
         return t.Peak(-21);
     }
 
-    static Tape FangBreaks(Mulberry32 h)
+    static Tape StoneComes(Mulberry32 h)
     {
-        var t = new Tape(0.55);
-        Knock(t, 0, 78 * h.Between(0.92, 1.1), 0.07, 1);
-        Knock(t, 0.004, 240 * h.Between(0.9, 1.15), 0.03, 0.55, (1, 1, 1), (1.62, 0.6, 0.6), (2.9, 0.3, 0.4));
-        Burst(t, 0, 0.05, 260, 3600, 0.9, h);
-        Grains(t, 0.03, 0.42, 22, 700, 4200, 0.36, h);
+        var t = new Tape(0.62);
+        // The ground first, then the stone.
+        Grains(t, 0, 0.09, 14, 500, 2600, 0.34, h);
+        Knock(t, 0.06, 72 * h.Between(0.92, 1.1), 0.08, 1);
+        Knock(t, 0.064, 210 * h.Between(0.9, 1.15), 0.03, 0.5, (1, 1, 1), (1.62, 0.5, 0.6));
+        Burst(t, 0.06, 0.05, 220, 2600, 0.8, h);
+        Grains(t, 0.12, 0.44, 22, 500, 3200, 0.30, h);
         return t.Peak(-14);
     }
 
-    static Tape FireWave_(Mulberry32 h)
+    static Tape FireBursts(Mulberry32 h)
     {
-        var t = new Tape(1.5);
-        Knock(t, 0, 62, 0.16, 1);
-        Burst(t, 0, 0.09, 180, 2600, 0.9, h);
-        Swish(t, 0.01, 0.95, 240, 1500, 1, h);
-        Swish(t, 0.05, 0.8, 900, 4200, 0.4, h);
-        Grains(t, 0.1, 1.25, 90, 900, 5600, 0.34, h);
-        return t.Peak(-11);
+        var t = new Tape(0.6);
+        Knock(t, 0, 74 * h.Between(0.94, 1.08), 0.10, 1);
+        Burst(t, 0, 0.07, 160, 2100, 0.8, h);
+        Swish(t, 0.005, 0.34, 1500, 260, 0.75, h);
+        Grains(t, 0.08, 0.42, 26, 1200, 5600, 0.24, h);
+        return t.Peak(-14);
+    }
+
+    static Tape WhaleCalls(Mulberry32 h)
+    {
+        // (No longer than a row of three: she is heard again with the next.)
+        var t = new Tape(1.2);
+        Knock(t, 0, 58, 0.20, 0.55);
+        Swish(t, 0, 0.40, 180, 900, 0.30, h);
+        Call(t, 0.02, 0.78, 150, 214, 0.75, h);
+        Call(t, 0.52, 0.56, 214, 392, 0.34, h);
+        return t.Peak(-13);
     }
 
     static Tape StarsCome(Mulberry32 h)

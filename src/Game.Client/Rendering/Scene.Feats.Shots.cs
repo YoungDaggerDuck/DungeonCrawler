@@ -57,10 +57,11 @@ public sealed partial class Scene
                 if (fishChance.Below(3) == 0) Trails(x + fishChance.Between(-9.0, 9.0) * shot.DirY, y - fishChance.Between(-9.0, 9.0) * shot.DirX, 8, LampDust, 0.3, shines: true);
                 break;
             case "tide":
-                PixelCanvas wave = art.Relics.Wave(way, age < 0.07 ? 0 : shot.Life < 0.10 ? 4 : 1 + (int)(age * 13) % 3);
-                Movers.Add(new Mover { Picture = wave, OriginX = RelicPictures.WaveX, OriginY = RelicPictures.WaveY, X = x, Y = y + 6, Order = 5, Id = shot.Id });
-                Lights.Add(new MovingLight { X = x, Y = y, Reach = 3.2, Colour = OldWhaleLight, Strength = 0.5 });
-                if (fishChance.Below(3) == 0) Temple.Dust.Burst(x + shot.DirX * 6 + fishChance.Between(-12.0, 12.0) * shot.DirY, y + shot.DirY * 6 - fishChance.Between(-12.0, 12.0) * shot.DirX, 2, 34, 70, 0.4, SeaDust, 1, 2, shines: true);
+                PixelCanvas ball = art.Relics.Ball(way, (int)(age * 30) % RelicPictures.BallMoments);
+                Movers.Add(new Mover { Picture = ball, Glow = ball, OriginX = ball.Width / 2, OriginY = ball.Height / 2, X = x, Y = y + 5, H = 10, Order = 5, Id = shot.Id, ShadowWidth = 8 });
+                Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.4, Colour = WetLight, Strength = 0.4 });
+                // (A few drops fall behind it.)
+                if (fishChance.Below(2) == 0) Temple.Dust.Add(new Dust.Speck { X = x - shot.DirX * 8 + fishChance.Between(-3.0, 3.0), Y = y + 5 - shot.DirY * 7, H = 9 + fishChance.Between(-3.0, 3.0), VH = -10, Weight = 160, Lasts = fishChance.Between(0.16, 0.36), Colour = RelicPictures.Drop(3 + fishChance.Below(3)), Size = 1 + fishChance.Below(2), Shines = true });
                 break;
             case "blade-bee":
                 Movers.Add(new Mover { Picture = art.Relics.Bee(shot.DirX >= 0, (int)(clock * 24)), OriginX = 2, OriginY = 3, X = x, Y = y + 5, H = 12 + 3 * Math.Sin(clock * 9 + shot.Id), Order = 5, Id = shot.Id, ShadowWidth = 4 });
@@ -94,7 +95,6 @@ public sealed partial class Scene
             case "lamp-arc":
                 dust.Burst(x, y - 6, hit ? 2 : 5, 46, 40, 0.3, LampDust, 1, 2, shines: true);
                 break;
-            case "tide": dust.Burst(x, y, hit ? 3 : 8, 46, 80, 0.45, SeaDust, 1, 3, shines: true); break;
             case "blade-bee": if (!hit) dust.Burst(x, y - 10, 4, 20, 20, 0.4, BeeTrail, 1, 1, shines: true); break;
         }
     }
@@ -102,8 +102,10 @@ public sealed partial class Scene
     // A lump of jelly comes down: it spatters, and leaves a little of itself where it was.
     void BladeCameDown(GameSession session, in Splash splash)
     {
+        // (A ball of water is no lump of jelly: it breaks once, a little on from where it was stopped.)
+        if (splash.Kind.Leaps == 0) { waterBreaks.Add((splash.X + splash.DirX * 5, splash.Y + splash.DirY * 5, session.Clock)); return; }
         Temple.Dust.Burst(splash.X, splash.Y, splash.Last ? 5 : 3, 34, 46, 0.35, JellyDrops, 1, 2);
-        wetSpots.Add((splash.X, splash.Y, session.Clock, 1));
+        wetSpots.Add((splash.X, splash.Y, session.Clock));
     }
 
     // What it leaves: a flat patch that draws together and is gone.

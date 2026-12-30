@@ -41,7 +41,7 @@ public static class Shots
         new() { Name = "jelly-blob", OfABlade = true, Sound = "jelly.slings", Bursts = "jelly.splats", Speed = 7.2, Leaps = 2, Leap = 1.7, High = 11, Burst = 0.85, Holds = 0.55, Harm = 15, Push = 30, Radius = 4 },
         new() { Name = "lamp-arc", OfABlade = true, Sound = "light.cuts", Lands = "light.breaks", Speed = 14, Life = 0.40, Radius = 9, Harm = 30, Push = 110, Pierces = true },
         new() { Name = "splinter", OfABlade = true, Sound = "splinters.fly", Lands = "splinter.lands", Speed = 13, Life = 0.30, Radius = 2.5, Harm = 20, Push = 70 },
-        new() { Name = "tide", OfABlade = true, Sound = "wave.rolls", Lands = "wave.breaks", Speed = 9, Life = 0.55, Radius = 10, Harm = 26, Push = 290, Pierces = true },
+        new() { Name = "tide", OfABlade = true, Sound = "water.flies", Bursts = "water.bursts", Speed = 9, Life = 0.62, Radius = 5, Harm = 30, Push = 210, Burst = 1.05 },
         new() { Name = "blade-bee", OfABlade = true, Sound = "bee.leaves", Speed = 7, Life = 3.2, Radius = 4, Harm = 8, Push = 15, Pierces = true, Seeks = 9, Again = 0.45 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];

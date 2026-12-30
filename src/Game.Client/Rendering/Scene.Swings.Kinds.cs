@@ -201,11 +201,9 @@ public sealed partial class Scene
         (double degrees, double size) = way_.Points(up);
         HoldsAt(ref s, stroke.Side * (degrees - stroke.Aim), 0, size, k < 0 ? 0 : Math.Exp(-k / 4));
         s.Over = s.Before && k is >= 0 and < SwingPainter.Falls;
-        // Down: cracks, and what flies up.
-        double j = k - SwingPainter.Falls;
-        if (j < 0) return s;
+        // Down: what flies up. (No crack: one drawn with them would go where they go.)
+        if (k < SwingPainter.Falls) return s;
         (double x, double y) = (way_ with { Y = s.Y + SwingPainter.High }).Ends;
-        swingPainter.Cracks(stroke.Look, x, y, stroke.Aim, j, stroke.Number);
         if (stroke.Struck) return s;
         stroke.Struck = true;
         (double gx, double gy) = (PlayerX + x, PlayerY + session.Player.Body.HalfH - SwingPainter.High + y);

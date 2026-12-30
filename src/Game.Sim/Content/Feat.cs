@@ -6,8 +6,8 @@ public enum Feat
 {
     None,
 
-    /// <summary>The waking stone's: teeth of rock break out of the ground before it, a row of them, as it comes down.</summary>
-    Fangs,
+    /// <summary>The waking stone's: as it comes down stones dig themselves up out of the ground before it, one after another, each larger than the last.</summary>
+    Stones,
 
     /// <summary>The Stranger's: as it goes round feathers fly from it, and find whom they are for by themselves.</summary>
     Feathers,
@@ -18,7 +18,7 @@ public enum Feat
     /// <summary>The watchers': at every second cut its light goes on where the blade stops, through everybody; and in the dark all of it hurts more.</summary>
     Light,
 
-    /// <summary>Of the fifth fire: where it comes down a wave of fire goes out.</summary>
+    /// <summary>Of the fifth fire: where it comes down fire bursts, and twice more on along the ground.</summary>
     Fire,
 
     /// <summary>The geode's: splinters fly on from whom it hits; and whoever falls by it bursts into them.</summary>
@@ -27,7 +27,7 @@ public enum Feat
     /// <summary>The Starwell's: as it goes round a star falls where one points.</summary>
     Stars,
 
-    /// <summary>The captain's: every second cut goes on as a wave; and in the sea it hits harder.</summary>
+    /// <summary>The captain's: at every second cut a ball of water flies from it, and bursts on whom it meets; and in the sea it hits harder.</summary>
     Tide,
 
     /// <summary>The Blushgrove's: its third stroke is a long step past them all; and a moment later the petals cut once more.</summary>
@@ -39,6 +39,6 @@ public enum Feat
     /// <summary>The mine's: as it comes down a cart sets off along a line there is not.</summary>
     Cart,
 
-    /// <summary>The hidden beach's: as it goes round the old whale comes up out of the ground once more.</summary>
-    Whale,
+    /// <summary>The hidden beach's: as it goes round the old whale is heard to call, and a ring runs out from it that drives them all away.</summary>
+    Call,
 }

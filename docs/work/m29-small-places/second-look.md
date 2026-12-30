@@ -64,3 +64,11 @@ and waves roll along the other and break at its point. Both give a little as a s
 - On effects: one main shape with a clear outline, one colour that leads, brightest within the first quarter of its time, then gone quickly.
 - Shown: 162 (before and now, stills), 163 (film), 164 (before over now, the same strokes), 165 to 169 (examples: Fire 1 to 3, Water 1 to 3, Whale 1 to 4, Stones 1 to 3; drawn in Python over pictures from the game, kept outside the repository until one is
   chosen: `/home/claude/keep/fx`), 170 (how a hit is decided, today and as suggested).
+
+### His picks, and what was built (30 December, 17:22; decision 0245)
+
+"Fire 3 - but a crack in the ground on that strong hit follow the sword - so looks weird if player moves. Just remove that! / Water 1 / Whale 4 / Stone 1 but add one more stone/range in the end (ie just 1 stone longer)"
+
+- In the game the same evening (film 171): four stones, three bursts of fire, a ball of water that bursts, the call. No sword leaves a crack any more. The call's ring goes with whoever called: left where it began, its middle was not the
+  stroke's middle as soon as one walked, and that looked as wrong as the crack had.
+- The middle way for swings (the blade hits each as it passes) was asked again with the film; nothing of it is begun.

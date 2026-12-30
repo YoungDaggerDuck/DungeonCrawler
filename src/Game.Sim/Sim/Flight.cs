@@ -159,6 +159,8 @@ public sealed class Flight(GameSession s)
             all.RemoveAt(i);
             if (!ended && shot.Kind.Clings > 0) s.Kit.Tell(KitMoment.LeafFalls, shot.X, shot.Y);
             if (shot.Kind.OfABlade) s.Feats.Flew(shot, hit: false);
+            // (One that bursts wets, or burns, whoever stands by; whom it hit has had theirs.)
+            if (shot.Kind.Burst > 0) ComeDown(shot, last: true, Beside);
             // What can be picked up and thrown again lies where it ended, a little back from what stopped it (decision 0236).
             if (Items.Named(shot.Kind.Litters) is { } litter) s.Drops.Burst(litter.Id, 1, shot.X - shot.DirX * 3, shot.Y - shot.DirY * 3);
         }
@@ -242,16 +244,19 @@ public sealed class Flight(GameSession s)
     static double Times(Player? player, ShotKind kind) => player == null ? 1 : kind.OfABlade ? player.Strikes : player.Times(Skill.Ranged)
         * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged) + (kind.Magic ? player.Bag.Of(static k => k.Magic) : player.Bag.Of(static k => k.Ranged)));
 
+    /// <summary>How much of its harm whoever stands by one that bursts has of it.</summary>
+    const double Beside = 0.6;
+
     // Everything hostile round the place it comes down is hit once: pushed away from it, and held if it holds.
-    void ComeDown(Shot shot, bool last)
+    void ComeDown(Shot shot, bool last, double much = 1)
     {
         ShotKind kind = shot.Kind;
         double reach = kind.Burst * World.TS;
         var player = shot.Owner as Player;
-        double harm = kind.Harm * Times(player, kind);
+        double harm = kind.Harm * Times(player, kind) * much;
         foreach (Being target in s.Fighting.Near(shot.X - reach, shot.Y - reach, shot.X + reach, shot.Y + reach).ToArray())
         {
-            if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side)) continue;
+            if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side) || shot.Struck.Contains(target)) continue;
             double dx = target.Body.X - shot.X, dy = target.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
@@ -261,7 +266,7 @@ public sealed class Flight(GameSession s)
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
         if (last) s.Kit.ComesDown(kind, shot.X, shot.Y);
-        if (last && kind.OfABlade) s.Feats.Splats(shot.X, shot.Y);
+        if (last && kind is { OfABlade: true, Leaps: > 0 }) s.Feats.Splats(shot.X, shot.Y);
         CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }
 
