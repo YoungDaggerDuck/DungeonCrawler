@@ -86,7 +86,7 @@ public static partial class Tiles
     /// <summary>A tile taken up by an old shell while it sleeps, which the client draws (decision 0229, OldShellPlan.cs, Game.Sim's OldShells.cs).</summary>
     public const ushort OldShellSide = LastMine + 57;
 
-    /// <summary>A stone in black water that bears somebody for a moment: a ground, and what is on it while it is down, which nobody sees (decision 0230, Game.Sim's Sites.Steps.cs).</summary>
+    /// <summary>A stone in scalding water that bears somebody for a moment: a ground, and what is on it while it is down, which nobody sees (decision 0230, Game.Sim's Sites.Steps.cs).</summary>
     public const ushort BasaltStep = LastMine + 58, BasaltStepDown = LastMine + 59;
 
     /// <summary>A mine's gallery boarded up (decision 0232): the middle of it, over the rails, whose picture is all three tiles broad (its state 1 once it has cracked); either side of that, which nobody sees; and what is left at a side once somebody has gone through it (its state 0 to the west, 1 to the east).</summary>

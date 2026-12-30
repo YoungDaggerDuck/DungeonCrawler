@@ -1,4 +1,4 @@
-// Stones that sink (Sites.cs is the hub; decision 0230): basalt that stands in black water, a tile each. Whoever steps on one has not long: it shakes, and goes down under them, and after a while it is up again. Whoever is still on it is in the water, and out of it again at the nearest bank, wetter and a little worse off.
+// Stones that sink (Sites.cs is the hub; decision 0230): basalt that stands in scalding water, a tile each. Whoever steps on one has not long: it shakes, and goes down under them, and after a while it is up again. Whoever is still on it is in the water, and out of it again at the nearest bank, wetter and a little worse off.
 
 using Engine;
 using Game.Content;

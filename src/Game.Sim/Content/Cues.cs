@@ -189,7 +189,7 @@ public static class Cues
     // At the hermit's (decision 0215): something falls into his kettle; it boils up; it is done; he sets a mark on somebody's map; and a mushroom comes up behind whoever drank of it.
     public const string KettlePlop = "kettle.plop", KettleBoils = "kettle.boils", KettleDone = "kettle.done", HermitMarks = "hermit.marks", Sprouts = "mushroom.sprouts";
 
-    // Stones in black water (Sites.Steps.cs): one shakes under somebody, goes down, and comes up again.
+    // Stones in scalding water (Sites.Steps.cs): one shakes under somebody, goes down, and comes up again.
     public const string StoneShakes = "stone.shakes", StoneSinks = "stone.sinks", StoneRises = "stone.rises";
 
     // The great bell (Sites.Bell.cs, decision 0234): struck, humming on, and what comes back to it out of the rock.
