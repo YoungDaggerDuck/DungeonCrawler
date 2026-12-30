@@ -42,3 +42,25 @@ and waves roll along the other and break at its point. Both give a little as a s
 **30 December, 15:44** (of the film of all twelve in the game): "Love it! Some of the swords can look a bit more natural when swinging (more in line with character art). And most please a tad smaller - they look nedlessly large I think. Otherwise we are getting there"
 
 **30 December, 15:56**: "Also the effects of the swords a tiny bit nicer looking! They are good and unique! And they SHOULD BE! But we can make better! Net up some unique wands and ranged weapons as well! But let's finalize these first!"
+
+## 30 December, 16:26 to 16:39: after pictures 162 and film 163
+
+- 16:26: "Is there an issue with any of this or does it work fine? What are yo uresearching on the cost of this? I think a clean artsyle for this is critical"
+- 16:36: "This is fucking great! And what I want now is a video of before and after. Then, I want you to deeply research ways of doing this? Is is nicest to model the "frames" or should there be an engien actually running some sort of "physics" that actually moves a
+  sworrd thinking more of it as an OBJECT so to speak. Also for example the homing darts for one of the swords - assume these have to be their own "objects" so to speak to get damage, timing, distance, etc. correct? I am not sure whatsover, but please research, find
+  pros and cons, and then let's just make sure we can make the best game possible! Suggest me before you do!" and "And then for the fire sword, water sword, and whale sword - especially whale, but also other two, please simplify what comes out. Fire should just be
+  more of a fire burst particles. same with water. Whale we rethink a bit"
+- 16:37: "Like do you know what I mean? Simple fireball type thing! Same for water wave! Research and find inspiration etc. and then also show me examples before going all in!"
+- 16:39: "Also let's maybe simplify yet improve quality of the earthquake sword thing! So it created more 3d looking stones popping ACTUALLY up of the ground. So they fucking DIG OUT OF THE GROUND coming up clean - but then their shape is a tad simpler closer to our stones etc."
+
+### What was found out about swings (30 December, for the owner's "research, find pros and cons, suggest me before you do")
+
+- Three ways: drawn frames with one look at one moment (ours today: `Fighting.Strike`, all within the reach and before the striker at `LandsAt`); a free body moved by physics (Exanima, Half Sword: never twice the same, but slow to answer, hard to
+  aim and dear with many at once); and the middle way most action games take: the movement is made by hand, and the blade is a line that moves along it, which hits each once as it passes.
+- What others say: Stardew Valley's maker gave up having the area match the picture of the downward swing, since how it feels matters more; Wulverblade asks along the path of the blow with circles whose breadth is tuned, close to what is seen; Dead Cells
+  sets key poses first and adds the frames between afterwards, and stops for a frame on a hard hit; Terraria's great swords have an aura that follows the swing and reaches past the blade, and the Volcano bursts once a swing, at the first who is hit.
+- Suggested, and not begun before the owner's yes: the middle way. The painter's own curve (`SwingPainter`) moved into the rules, so that picture and rules read one line; a little broader than the picture; stopped by rock; each hit once a stroke; it may strike
+  shots out of the air and cut webs. What flies stays a `Shot`; the ball of fire and of water are `Shot`s too, the stones a feat that stands in the way while they are up.
+- On effects: one main shape with a clear outline, one colour that leads, brightest within the first quarter of its time, then gone quickly.
+- Shown: 162 (before and now, stills), 163 (film), 164 (before over now, the same strokes), 165 to 169 (examples: Fire 1 to 3, Water 1 to 3, Whale 1 to 4, Stones 1 to 3; drawn in Python over pictures from the game, kept outside the repository until one is
+  chosen: `/home/claude/keep/fx`), 170 (how a hit is decided, today and as suggested).
