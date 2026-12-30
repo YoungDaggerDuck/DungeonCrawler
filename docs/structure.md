@@ -787,6 +787,9 @@ Shown by: `src/Game.Sim/Content/Tiles.Furniture.cs`, `src/Game.Client/Art/Object
 
 **What is seen of something already done is told, and nothing waits for it** (decisions 0208 to 0210). Things put away are in their chest at once; that they fly there, one after another, is an event (`Tossed`) the client shows for as long as it likes. So are the letters of sleep and the light of a morning (`Rest.Told`). Shown by: `src/Game.Sim/Sim/Chests/Toss.cs`, `src/Game.Client/Rendering/Scene.Tosses.cs`, `Scene.Rest.cs`.
 
+**A small place is a line, a thing that is handy, and one moment that is told** (decision 0213 on). Its map or its rule is a line in `Content/Structures.Sites*.cs`; what one can do there is a tile with `Handy`, offered and used in `Sim/Sites` (or, with more to it, a system of its own beside that, whose state is there only while something is under way); what has been done for good is tiles; and every moment of it is told (`Told`), for the scene to
+show and the soundscape to say. A place that knows only one answer to whoever comes is not finished: there is a careless way, a clever one, and best a kind one too. Shown by: `src/Game.Sim/Sim/Sites/Sites.Bees.cs`, `Sites.Roof.cs`, `Sites.Bell.cs`, `src/Game.Client/Rendering/Scene.Bell.cs`, `tests/Game/SiteTests.cs`, `RoofTests.cs`, `BellTests.cs`.
+
 **What costs too much to find at once is looked for ahead** (decision 0169). Where a grotto fits takes hundreds of tiles asked. The looking is an object that remembers how far it has come (`GrottoLook`) and does one small piece when asked (`Grottos.Further`); generation asks it a piece a tick for the squares the player is coming to, and whoever needs the answer first asks for all the pieces that are left. Both ways end in the same answer, which a test plays.
 Shown by: `src/Game.Sim/Gen/Grottos.cs`, `GrottoLook.cs`, `Generation.cs`, `tests/Game/GrottoTests.cs`.
 

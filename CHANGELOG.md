@@ -4,6 +4,20 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 29: small places (in hand)
+
+- Chests out in the lands (decision 0212): five kinds that just open, a kind to a land, and three rare ones with a catch: a strongbox with a key, one that opens at night, one with legs. Each holds one treasure, ore, food, useful things and coins. Accessories are worn, four at once (decision 0211).
+- Small places where something answers, one of each near home in every world and more further out (decision 0213; `docs/work/m29-small-places/brief.md`):
+  - a hot spring that heals and takes the colour of what is thrown into it, each colour another gift (0220); a hollow of great glowcaps with mushrooms that throw one, over water too, and a nest on top of the greatest (0222); a field of fire poppies that look after one, and spit, and set each other off (0233);
+  - a glade of bees, who can be robbed, smoked or won with a flower (0233); a blind lake whose light wakes where the water is stirred, and a chest on its bottom (0221); a geode whose great crystal hums, and opens to whoever hums it back (0224);
+  - a chest on an island: over the water by a bounce cap in the moss, over stones that sink in the ash (0230); the mother lode, whose ore holds its roof up, until it does not, and there is the sky (0231);
+  - an old mine with a cart one rides, through boards and over a hole in the line (0214, 0232); a hermit with a kettle and a secret a day (0215); raven camps that grow, come back and move (0216); a slime that ate a chest, and hunts (0218, 0223);
+  - a hall of watchers who move only while one looks away (0219, 0225); a place of five fires, of which one lights as many as one dares (0226); a house that is there only in the light of its lantern (0227); a drowned room with a plug (0228); a hill that snores, eats mushrooms, and walks off through the rock to a place nobody has found (0229);
+  - and a great bell, whose note the rock answers (0234, proposed).
+- What one holds up as a gift, a name that shows as one comes to a place, and a picture on the map are for all of them.
+- Rock two tiles deep no longer shows a line of light over a front that faces a room nobody can see.
+- Generation is version 308: worlds of milestone 28 are refused.
+
 ### Milestone 28: keeping things
 
 - Chests for a home (decision 0207): nine kinds, two tiles broad, one of each wood and one bound in each metal, which hold 40, 50, 60 and 80 things where the rest hold 30. In a chest's own window, which is of its own wood and metal, one of twenty-nine logos can be chosen for its lid.
