@@ -17,8 +17,8 @@ public sealed partial class WorldRenderer
     const double PoolReach = 7.5, PoolStrength = 0.17;
     static readonly Rgba poolColour = new(92, 204, 204);
 
-    // A hot spring's (decision 0220): as a pool's, a little brighter, in the colour its water has just there.
-    const double SpringStrength = 0.19;
+    // A hot spring's (decision 0220), in the colour its water has just there: of one tile in four, since a stamp of this reach takes a millisecond to make, and a spring comes into view all at once.
+    const double SpringStrength = 0.38;
 
     Rgba SpringColour(int x, int y)
     {

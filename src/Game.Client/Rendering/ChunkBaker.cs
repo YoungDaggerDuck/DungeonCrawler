@@ -113,7 +113,7 @@ public static class ChunkBaker
                         baked.Objects.Add(new StandingTile(x, y, walls[at]));
                     }
                     if (ground[at] == Tiles.RimstonePool && walls[at] == Tiles.None && ((x ^ y) & 1) == 0) baked.WaterLights.Add((x, y, PoolLight));
-                    if (ground[at] is Tiles.HotSpring or Tiles.ScaldWater && walls[at] == Tiles.None && ((x ^ y) & 1) == 0) baked.WaterLights.Add((x, y, SpringLight));
+                    if (ground[at] is Tiles.HotSpring or Tiles.ScaldWater && walls[at] == Tiles.None && ((x | y) & 1) == 0) baked.WaterLights.Add((x, y, SpringLight));
                     ushort obj = objects[at];
                     if (obj == Tiles.None) continue;
                     // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
