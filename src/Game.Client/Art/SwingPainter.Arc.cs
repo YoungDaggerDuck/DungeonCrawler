@@ -1,6 +1,6 @@
-// The arc of a stroke (decision 0244; SwingPainter.cs is the hub): from where the blade was a moment ago to where it is, round whoever strikes, its outer edge as far as the blow reaches. While the blade flies its head is the blade itself, straight from the hand outward and as broad as that is long; once it has gone by, the arc
-// thins from its tail and comes apart in streaks. What an edge is of (SwingLook.Edge) is told by the place, in degrees from where one aims, so nothing of it runs along as the arc grows. Everything about an angle is worked out once, a quarter of a degree at a time; then each pixel is looked at nine times and is what most of
-// those looks saw.
+// The trail of a stroke (decision 0244; SwingPainter.cs is the hub): from where the blade was a moment ago to where it is, round whoever strikes, its outer edge as far as the blow reaches. The sword itself is at its head for as long as it flies; as the
+// stroke comes to rest it thins from its tail and comes apart in streaks. What an edge is of (SwingLook.Edge) is told by the place, in degrees from where one aims, so nothing of it runs along as the trail grows. Everything about an angle is worked out once for
+// a quarter of a degree, and each pixel is what most of nine looks at it saw.
 
 namespace Game.Art;
 
@@ -24,16 +24,16 @@ public sealed partial class SwingPainter
     readonly double[] edgeAt = new double[Turns], broadAt = new double[Turns], streaks = new double[40];
 
     /// <summary>
-    /// An arc about a place (from the middle of the pictures), out to `reach`: from `tail` to `head`, in degrees from where one aims, on the side one strikes from (1 as the clock turns, -1 against it). `flies`: the blade is still on its way, and is its head. `gone`: how much of it is gone, from 0 to 1, once it is not.
+    /// An arc about a place (from the middle of the pictures), out to `reach`: from `tail` to `head`, in degrees from where one aims, on the side one strikes from (1 as the clock turns, -1 against it). `gone`: how much of it is gone, from 0 to 1.
     /// </summary>
-    public void Arc(SwingLook look, double x, double y, double aim, int side, double tail, double head, double reach, bool flies, double gone)
+    public void Arc(SwingLook look, double x, double y, double aim, int side, double tail, double head, double reach, double gone)
     {
         double span = head - tail;
         if (span < 1) return;
         (int cx, int cy) = ((int)Math.Round(x), (int)Math.Round(y));
         bool big = reach > 40;
         int turns = Math.Min(Turns - 1, (int)(span * 4) + 1);
-        Edges(look.Edge, tail, span, turns, reach, flies, gone);
+        Edges(look.Edge, tail, span, turns, reach, gone);
         double lane = big ? 2.6 : 2.2, rim = (big ? 1.9 : 1.5) - 0.5 * gone;
         for (int k = 0; k < streaks.Length; k++) streaks[k] = (0.30 + 0.55 * gone) * Some(k - 2, 7) + 1.02 * Math.Max(0, gone - 0.35);
         Bounds(cx - reach - 5, cy - reach - 5, cx + reach + 5, cy + reach + 5);
@@ -61,7 +61,7 @@ public sealed partial class SwingPainter
                     seen[k] = (sbyte)Tone(look.Edge, far, q, (q - tail) / span);
                 }
                 int most = Most(seen);
-                if (most >= 0) to[py * Side + px] = Toned(look, most, gone);
+                if (most >= 0) to[py * Side + px] = Toned(look, most);
             }
         }
         if (look.Edge == SwingEdge.Stars) Stars(cx, cy, aim, side, tail, head, reach, gone);
@@ -74,34 +74,41 @@ public sealed partial class SwingPainter
             if (v < 0 || v > 1) return -1;
             int k = Math.Min(turns, (int)((q - tail) * 4));
             double e = edgeAt[k] - r, broad = broadAt[k], in_ = e / Math.Max(broad, 1e-6);
-            int tone = e < 0 || in_ > 1 ? -1 : e < rim ? 4 : in_ < 0.52 ? 3 : 2;
+            // Whole and bright along its edge and next to the blade; from there inward, and toward its tail, there is less and less of it.
+            int fades = (v < 0.20 ? 2 : v < 0.46 ? 1 : 0) + (gone > 0.5 ? 1 : 0), kind;
+            bool within = e >= 0 && in_ <= 1;
             switch (edge)
             {
-                case SwingEdge.Petals when tone >= 0 && e < 6 && Part(q / 18) is < 0.06 or > 0.96: tone = 1; break;
-                case SwingEdge.Facets when tone >= 0 && e >= rim:
-                    double p = Part(q / 19), lit = ((int)Math.Floor(q / 19) & 1) == 0 ? p : 1 - p;
-                    tone = lit > 0.15 + 0.85 * in_ ? 3 : lit > in_ - 0.45 ? 2 : 1;
-                    break;
-                case SwingEdge.Spine when tone >= 0 && v > 0.12 && Math.Abs(reach - 9.5 - r) < 0.9: tone = 0; break;
-                case SwingEdge.Stones when tone is 2 or 3: tone--; break;
                 case SwingEdge.Track:
                     double w = Part(q / 9);
                     bool inner = Math.Abs(e - Math.Max(broad - 1.6, 3.4)) < 1.1, tie = w < 0.36 && e < broad + 1.2 && e > -1.2;
-                    if (tone < 0 && (broad <= 3 || !tie && !inner)) return -1;
-                    tone = e >= 0 && e < rim + 0.3 ? 4 : inner ? 3 : tie ? 1 : -1;
+                    if (!within && (broad <= 3 || !tie && !inner)) return -1;
+                    kind = e >= 0 && e < rim + 0.3 ? 4 : inner ? 3 : tie ? 1 : -1;
+                    if (kind >= 0 && fades > 1) kind = kind == 1 ? Thin + 2 : Thin + 1;
+                    break;
+                case SwingEdge.Spine when within && v > 0.12 && Math.Abs(reach - 9.5 - r) < 0.9: kind = 0; break;
+                case SwingEdge.Facets when within && e >= rim:
+                    double p = Part(q / 19), lit = ((int)Math.Floor(q / 19) & 1) == 0 ? p : 1 - p;
+                    kind = Paler(lit > 0.15 + 0.85 * in_ ? 0 : lit > in_ - 0.45 ? 1 : 2, fades);
+                    break;
+                default:
+                    if (!within) return -1;
+                    kind = e < rim ? Math.Max(2, 4 - fades) : Paler((in_ < 0.34 ? 0 : in_ < 0.60 ? 1 : in_ < 0.82 ? 2 : 3) + (edge == SwingEdge.Stones || edge == SwingEdge.Petals && e < 6 && Part(q / 18) is < 0.06 or > 0.96 ? 1 : 0), fades);
                     break;
             }
-            if (tone < 0) return -1;
+            if (kind < 0) return -1;
             // Its tail is brushed out: a few streaks, each a little longer or shorter than the next.
             if (v < streaks[Math.Clamp((int)Math.Floor(e / lane) + 2, 0, streaks.Length - 1)]) return -1;
-            // The blade's own edge.
-            return flies && (1 - v) * span * Math.PI / 180 * r < (big ? 2.4 : 2.0) ? 4 : tone;
+            return kind;
         }
+
+        // So many steps in from its brightest, and as many more as it is faded: nothing past the last of them.
+        static int Paler(int step, int fades) => (step + fades) switch { 0 => 3, 1 => Thin, 2 => Thin + 1, 3 => Thin + 2, _ => -1 };
     }
 
-    void Edges(SwingEdge edge, double tail, double span, int turns, double reach, bool flies, double gone)
+    void Edges(SwingEdge edge, double tail, double span, int turns, double reach, double gone)
     {
-        double thick = (7.5 + 0.17 * reach) * (1 - 0.62 * gone), full = reach - 11, nose = Math.Min(0.45, 26 / span);
+        double thick = (7.5 + 0.17 * reach) * (1 - 0.62 * gone);
         for (int k = 0; k <= turns; k++)
         {
             double z = tail + k * 0.25, v = Clamp(k * 0.25 / span), out_ = 0, broad = thick, p;
@@ -129,13 +136,7 @@ public sealed partial class SwingPainter
                     out_ = reach * Math.Cos(9.5 * Math.PI / 180) / Math.Cos(p * 19 * Math.PI / 180) - reach + 1.4;
                     break;
             }
-            double shape;
-            if (flies) shape = broad * Math.Pow(v, 1.15) + (full - broad) * Math.Pow(Clamp((v - 1 + nose) / nose), 1.7);
-            else
-            {
-                double end = Clamp((v - 0.80) / 0.2001);
-                shape = broad * Math.Pow(v, 0.85) * Math.Sqrt(Math.Max(0, 1 - end * end));
-            }
+            double end = Clamp((v - 0.80) / 0.2001), shape = broad * Math.Pow(v, 0.85) * Math.Sqrt(Math.Max(0, 1 - end * end));
             (edgeAt[k], broadAt[k]) = (reach + out_, shape);
         }
     }

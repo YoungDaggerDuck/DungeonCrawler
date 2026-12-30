@@ -6,7 +6,7 @@ using Game.Content;
 
 namespace Game.Art;
 
-public sealed class RelicPictures
+public sealed partial class RelicPictures
 {
     public const int Ways = ToolArt.Ways, ArcWays = 32, ArcMoments = 3, WaveMoments = 5, Flames = 8, FlameSizes = 4, Splashes = 10;
 
@@ -113,7 +113,13 @@ public sealed class RelicPictures
                 double holes = Noise.VNoise(x / 2.6 + 30, y / 2.2, 182);
                 if (off < thick && holes > 0.16 + 0.66 * t * (0.4 + 0.6 * off / thick)) picture.SetPixel(x, y, Sea[off < 1.4 ? 4 : off < thick * 0.5 ? 3 : 2]);
                 else if (second is > 0 and < 2.4 && t is > 0.12 and < 0.66 && holes > 0.34 + 0.5 * t) picture.SetPixel(x, y, Sea[3]);
-                else if (t < 0.92) picture.SetPixel(x, y, new Rgba(52, 104, 140, (byte)(t < 0.45 ? 118 : t < 0.7 ? 84 : 48)));
+                else if (t < 0.94)
+                {
+                    // Water, deeper toward its middle and light over the shallows at its rim, with a glint here and there; it sinks away as the ring goes out.
+                    double deep = Math.Min(1, off / (0.75 * bent)), glint = (y & 1) == 0 ? Noise.VNoise(x / 4.2 + 11 + moment * 0.35, y * 1.9 + 7, 183) : 0;
+                    Rgba of = glint > 0.84 ? Sea[4] : deep < 0.34 ? Sea[3] : deep < 0.66 ? Sea[2] : Sea[1];
+                    picture.SetPixel(x, y, of.WithAlpha((byte)((glint > 0.84 ? 190 : deep < 0.34 ? 120 : 158) * Math.Min(1, (0.94 - t) / 0.4))));
+                }
             }
         return picture;
     }
@@ -182,8 +188,8 @@ public sealed class RelicPictures
                 {
                     double top = k == 0 ? 1 : 0.66 + 0.10 * Math.Sin(t * 2 + 1), w = u / top;
                     if (w > 1) continue;
-                    double middle = wide / 2.0 - 0.5 + (k == 0 ? 0.6 : -1.6) * wide / 11 + wide * 0.16 * w * Math.Sin(t + k * 2.4 - 4.2 * w), half = wide * (k == 0 ? 0.40 : 0.30) * Math.Pow(1 - w, 0.62) * (0.78 + 0.9 * w * (1 - w)), off = Math.Abs(x - middle) / Math.Max(0.5, half);
-                    if (off < 1) heat = Math.Max(heat, (1 - off * off) * (1 - 0.66 * w) + 0.06);
+                    double middle = wide / 2.0 - 0.5 + (k == 0 ? 0.6 : -1.6) * wide / 11 + wide * 0.16 * w * Math.Sin(t + k * 2.4 - 4.2 * w), half = wide * (k == 0 ? 0.42 : 0.31) * Math.Min(1, 0.42 + 2.9 * Math.Max(0, w)) * Math.Pow(1 - w, 0.70) * (0.78 + 0.9 * w * (1 - w)), off = Math.Abs(x - middle) / Math.Max(0.5, half);
+                    if (off < 1) heat = Math.Max(heat, (1 - off * off) * (1 - 0.80 * w) * Math.Min(1, 0.62 + 2.2 * Math.Max(0, w)) + 0.05);
                 }
                 if (heat <= 0) continue;
                 picture.SetPixel(x, y, Fire[heat > 0.80 ? 5 : heat > 0.62 ? 4 : heat > 0.42 ? 3 : heat > 0.24 ? 2 : heat > 0.10 ? 1 : 0]);

@@ -49,12 +49,20 @@ public enum SwingEdge
 
 public sealed class SwingLook
 {
-    readonly uint[] tones;
+    readonly uint[] tones, hazes;
 
     /// <param name="five">Its five tones, from dark to light: what little is dark in it, its inner part, its middle, its outer part, its edge.</param>
-    public SwingLook(string five) => tones = [.. five.Split(' ').Select(static t => Rgba.Hex("#" + t).Packed)];
+    public SwingLook(string five)
+    {
+        Rgba[] each = [.. five.Split(' ').Select(static t => Rgba.Hex("#" + t))];
+        tones = [.. each.Select(static t => t.Packed)];
+        hazes = [each[2].WithAlpha(206).Packed, each[2].WithAlpha(132).Packed, each[1].WithAlpha(82).Packed];
+    }
 
     public ReadOnlySpan<uint> Tones => tones;
+
+    /// <summary>What of a trail one sees through: its middle tone, much of it and less, and its inner one, little of it.</summary>
+    public ReadOnlySpan<uint> Hazes => hazes;
 
     public SwingEdge Edge { get; init; }
 

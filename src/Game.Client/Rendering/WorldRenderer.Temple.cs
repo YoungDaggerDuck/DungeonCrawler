@@ -117,7 +117,7 @@ public sealed partial class WorldRenderer
 
     void DrawLaid(in View view, in TempleView.Laid laid)
     {
-        int x = view.SpeckX(laid.X) - laid.Picture.Width / 2 * view.S, y = view.SpeckY(laid.Y) - laid.Picture.Height / 2 * view.S, wide = laid.Picture.Width * view.S, high = laid.Picture.Height * view.S;
+        int x = (laid.Moves ? view.MoverX(laid.X) : view.SpeckX(laid.X)) - laid.Picture.Width / 2 * view.S, y = (laid.Moves ? view.MoverY(laid.Y) : view.SpeckY(laid.Y)) - laid.Picture.Height / 2 * view.S, wide = laid.Picture.Width * view.S, high = laid.Picture.Height * view.S;
         if (x >= view.Width || y >= view.Height || x + wide <= 0 || y + high <= 0) return;
         renderer.Alpha = laid.Strength;
         renderer.DrawImage(laid.Picture, x, y, wide, high);

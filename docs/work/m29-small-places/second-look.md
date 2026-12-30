@@ -38,3 +38,7 @@ backbone. The ordinary swords stay as he chose them (E). The swing is the arc fo
 Of the crystal and the wave drawn better he said (14:23): "Actually before is fine for both of those 2": both stay as he first picked them. Of the film of the arc: "And very fucking good animations! Maybe wave sword and fire sword look a tad too stiff when swinging? Maybe those a bit "softer" for a nice effect?", and (14:29): "Specifically in the
 frames (last typically) where the swords are realtively still - they just seem stiff (fire sword should be "burning" a bit and water "flowing" you know! Show me some options vs as-i[s]". Three ways of each beside the sword as it was (films 159 and 160); his picks, 14:41: **"Fire 3 water 2"**: the fire burns upward from the blade as a torch does,
 and waves roll along the other and break at its point. Both give a little as a stroke comes to rest.
+
+**30 December, 15:44** (of the film of all twelve in the game): "Love it! Some of the swords can look a bit more natural when swinging (more in line with character art). And most please a tad smaller - they look nedlessly large I think. Otherwise we are getting there"
+
+**30 December, 15:56**: "Also the effects of the swords a tiny bit nicer looking! They are good and unique! And they SHOULD BE! But we can make better! Net up some unique wands and ranged weapons as well! But let's finalize these first!"

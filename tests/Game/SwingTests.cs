@@ -1,5 +1,5 @@
 // The swords and their strokes as they are painted (decision 0244; Art/SwordPicture.cs, SwingPainter.cs): whichever way one points it is the same sword, whole and of one piece; an arc reaches as far as its blow is felt and no farther, and nothing of it is in rock; and a stroke in the game is right, left and, for some, their own third, each seen
-// from its first frame to its last, whichever way one aims, at no cost in memory. The pictures to look at are in build/shots/swings: every sword turned, and every sword's arc.
+// from its first frame to its last, whichever way one aims. The pictures to look at are in build/shots/swings: every sword turned, and every sword's arc.
 
 using Engine;
 using Engine.Graphics;
@@ -80,9 +80,8 @@ public static class SwingTests
             for (int part = 0; part < 2; part++)
             {
                 painter.Begin(1000, 1000);
-                if (part == 0) painter.Arc(look, 0, 1, aim, 1, -82, 88, reach, true, 0);
-                else painter.Arc(look, 0, 1, aim, 1, -30, 94, reach, false, 0.4);
-                if (part == 0 && look.Edge == SwingEdge.Stones) painter.Stones(look, 0, 1, aim, 1, 88, 1, 17, reach);
+                if (part == 0) painter.Arc(look, 0, 1, aim, 1, -82, 88, reach, 0);
+                else painter.Arc(look, 0, 1, aim, 1, -30, 94, reach, 0.4);
                 double far = 0;
                 foreach (PixelCanvas half in (PixelCanvas[])[painter.Beyond, painter.Before])
                     for (int y = 0; y < Cell; y++)
@@ -109,7 +108,7 @@ public static class SwingTests
         for (int y = top; y < top + many; y++)
             for (int x = left; x < left + many; x++)
                 if (x >= from || y <= until) painter.Rock(x, y);
-        painter.Arc(SwingLook.For(Items.Starfall)!, 0, 1, 0, 1, -140, 200, 48, true, 0);
+        painter.Arc(SwingLook.For(Items.Starfall)!, 0, 1, 0, 1, -140, 200, 48, 0);
         painter.Sword(SwordArt.At(Items.Starfall, 0), 8, 0, 0, 0, 1, false);
         int first = from * 16 - (1000 - SwingPainter.Far), seen = 0;
         foreach (PixelCanvas part in (PixelCanvas[])[painter.Beyond, painter.Before, painter.Blade, painter.Ground])

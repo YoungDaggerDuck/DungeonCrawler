@@ -1,6 +1,6 @@
 """
-Swords that stick in something until somebody pulls them out (decision 0238; ObjectArt.Props.cs says which tile is which): Whalebone in the sand of the hidden beach, and Honeysting in a hive. They are the swords' own pictures
-(tools/mockups/swordart), turned and cut off where they go in.
+Swords that stick in something until somebody pulls them out (decision 0238; ObjectArt.Props.cs says which tile is which): Whalebone in the sand of the hidden beach, and Honeysting in a hive. They are the swords as they are
+in the hand (tools/mockups/swordart/hand.py), turned and cut off where they go in.
 
     PYTHONDONTWRITEBYTECODE=1 python3 -W ignore tools/mockups/stuckswords.py out.png          a look at them; export_props.py writes them out
 """
@@ -10,11 +10,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "swordart")]
 import numpy as np  # noqa: E402
-import s10  # noqa: E402
-import s12  # noqa: E402
+import hand  # noqa: E402
 import sites  # noqa: E402
 from kit import Sheet  # noqa: E402
-from turn import Blade  # noqa: E402
 
 SAND = ["a06e44", "b98350", "cf9c62", "e2b478", "f0cb92"]
 HONEY = ["9a5a12", "d98a1c", "ffc648", "fff0a8"]
@@ -29,9 +27,9 @@ def lighter(v):
     light = float(np.asarray(v, float) @ np.array([0.299, 0.587, 0.114])); return np.clip(np.round(np.asarray(v, float) * (LEAST / max(light, 1.0) if light < LEAST else 1)), 0, 255)
 
 
-def lay(sheet, art, held, deg, at, shown, mirrored=False):
+def lay(sheet, sword, deg, at, shown):
     """A sword laid over a sheet: the pixel it is held at at `at` (from the sheet's foot), pointing `deg` degrees, and of it only what lies less than `shown` pixels from there along it."""
-    b = Blade(art, held); im, r = b.turned(deg, 1.0, mirrored); t = np.radians(round(deg / 3) * 3 % 360); n = im.shape[0]; yy, xx = np.mgrid[0:n, 0:n]; along = (xx - r) * np.cos(t) + (yy - r) * np.sin(t)
+    im, r, _ = sword.seen(deg); t = np.radians(deg); n = im.shape[0]; yy, xx = np.mgrid[0:n, 0:n]; along = (xx - r) * np.cos(t) + (yy - r) * np.sin(t)
     for y, x in zip(*np.nonzero((im[..., 3] > 0) & (along < shown))):
         u, v = sheet.ox + at[0] + x - r, sheet.oy + at[1] + y - r
         if 0 <= u < sheet.on.shape[1] and 0 <= v < sheet.on.shape[0]: sheet.on[v, u] = True; sheet.rgb[v, u] = lighter(im[y, x, :3])
@@ -56,14 +54,14 @@ def heap(sheet, tones, wide, high, mid=0, seed=3):
 
 def bone():
     """Whalebone, driven into the sand to a third of its length, leaning."""
-    s = Sheet(64, 64, 32, 60); s.lit = np.zeros((64, 64), bool); lay(s, s12.bone_b(), 10, 99, (5, -33), 31, False); heap(s, SAND, 9, 3, 1); return s
+    s = Sheet(64, 64, 32, 60); s.lit = np.zeros((64, 64), bool); lay(s, hand.made("bone"), 99, (4, -28), 27); heap(s, SAND, 9, 3, 1); return s
 
 
 def hive():
     """A hive with a sword in it: its honey has run out round the blade."""
     own = sites.skep(0); s = Sheet(64, 56, 32, 50); s.lit = np.zeros((56, 64), bool); a, b = 50 - own.oy, 32 - own.ox; h, w = own.on.shape
     s.on[a:a + h, b:b + w] = own.on; s.rgb[a:a + h, b:b + w] = own.rgb
-    lay(s, s10.honey_a(), 10, 123, (16, -38), 26, False)
+    lay(s, hand.made("honey"), 123, (14, -35), 22)
     dots(s, HONEY, (1, -17, 2), (2, -17, 3), (3, -17, 2), (4, -17, 1), (1, -16, 1), (2, -16, 2), (3, -16, 2), (4, -16, 1), (2, -15, 2), (3, -15, 1), (2, -14, 1), (2, -13, 2), (4, -15, 0), (0, -16, 0)); return s
 
 

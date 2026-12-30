@@ -1,8 +1,8 @@
-// What is seen of a stroke (decision 0244): the sword as it is drawn back and as it comes to rest, and between the two, for the few frames in which it is too fast to be seen as itself, the arc alone, whose head is the blade. The arc is worked out from where the blade is and where it was, never from a picture of a stroke, so
-// it goes whichever way somebody aims and as far as the blow reaches, and each sword's is of what that sword is of. All of it is painted anew for each frame it is seen in, into pictures that are kept: what of the arc is beyond whoever strikes and what is on this side of them, the sword and what of it shines, and the
+// What is seen of a stroke (decision 0244): the sword, all the way from where it is drawn back to where it comes to rest, and the trail it leaves. The trail is worked out from where the blade is and where it was, never from a picture of a stroke, so
+// it goes whichever way somebody aims and as far as the blow reaches, and each sword's is of what that sword is of. All of it is painted anew for each frame it is seen in, into pictures that are kept: what of the trail is beyond whoever strikes and what is on this side of them, the sword and what of it shines, and the
 // shade of all that on the ground. Where there is rock it is cut off, for a wall stands higher than a blade goes.
 //   SwingPainter.Arc.cs     an arc, and what the edges of the swords do to it
-//   SwingPainter.Extras.cs  stars on it, stones thrown out along a line of light, and the flames that stand up from a blade that burns
+//   SwingPainter.Extras.cs  stars on it, and the flames that stand up from a blade that burns
 //   SwingPainter.Line.cs    a thrust: one line of light, a star at its end, and the wind of it
 //   SwingPainter.Down.cs    a stroke over the head, and what it does to the ground
 // SwordPicture.cs is the sword, SwingLook.cs what its strokes are like, Scene.Swings.cs moves it all. tools/mockups/swordart/arc.py has the same in Python: how it was drawn, and what else it might have been.
@@ -20,6 +20,9 @@ public sealed partial class SwingPainter
     /// <summary>What of the arc is beyond whoever strikes, farther up the screen; and what is on this side of them.</summary>
     public PixelCanvas Beyond { get; } = new(Side, Side);
     public PixelCanvas Before { get; } = new(Side, Side);
+
+    /// <summary>What of a trail lets things be seen through it: its inner side, and all of it toward its tail.</summary>
+    public PixelCanvas Haze { get; } = new(Side, Side);
 
     /// <summary>The sword, and what of it shines.</summary>
     public PixelCanvas Blade { get; } = new(Side, Side);
@@ -45,6 +48,7 @@ public sealed partial class SwingPainter
     {
         Beyond.Edit().Clear();
         Before.Edit().Clear();
+        Haze.Edit().Clear();
         Blade.Edit().Clear();
         BladeGlow.Edit().Clear();
         Ground.Edit().Clear();
@@ -94,7 +98,7 @@ public sealed partial class SwingPainter
     void Settle(double split, bool shade = true)
     {
         ReadOnlySpan<uint> from = layer.Pixels;
-        Span<uint> beyond = Beyond.Edit(), before = Before.Edit(), ground = Ground.Edit();
+        Span<uint> beyond = Beyond.Edit(), before = Before.Edit(), haze = Haze.Edit(), ground = Ground.Edit();
         for (int y = box.Top; y <= box.Bottom; y++)
         {
             Span<uint> to = y - Far < split ? beyond : before;
@@ -105,8 +109,9 @@ public sealed partial class SwingPainter
                 if (colour == 0) continue;
                 if ((x == box.Left || from[at - 1] == 0) && (x == box.Right || from[at + 1] == 0) && (y == box.Top || from[at - Side] == 0) && (y == box.Bottom || from[at + Side] == 0)) continue;
                 if (InRock(x, y)) continue;
-                to[at] = colour;
-                if (shade && y + High < Side) ground[at + High * Side] = ShadeTone;
+                bool whole = colour >> 24 == 255;
+                (whole ? to : haze)[at] = colour;
+                if (whole && shade && y + High < Side) ground[at + High * Side] = ShadeTone;
             }
         }
     }
@@ -114,8 +119,9 @@ public sealed partial class SwingPainter
     // So much of a colour, as pictures hold it.
     static uint Share(Rgba of, double share) => of.WithAlpha((byte)Math.Round(255 * Clamp(share))).Packed;
 
-    // Which of the tones is seen, for something that is on its way out: a step darker once half of it is gone.
-    static uint Toned(SwingLook look, int tone, double gone) => look.Tones[gone < 0.5 || tone == 0 ? tone : Math.Max(1, tone - 1)];
+    // What is seen of a trail: one of its five tones, whole; or, from Thin on, less and less of it, so that one sees through it.
+    const int Thin = 5, Kinds = 8;
+    static uint Toned(SwingLook look, int kind) => kind < Thin ? look.Tones[kind] : (kind - Thin) switch { 0 => look.Hazes[0], 1 => look.Hazes[1], _ => look.Hazes[2] };
 
     // Of nine looks at a pixel, what most of them saw, from 0; -1 if most saw nothing.
     static int Most(ReadOnlySpan<sbyte> seen)
@@ -123,7 +129,7 @@ public sealed partial class SwingPainter
         int many = 0, best = -1, most = 0;
         foreach (sbyte tone in seen) if (tone >= 0) many++;
         if (many < 5) return -1;
-        for (int tone = 0; tone < 5; tone++)
+        for (int tone = 0; tone < Kinds; tone++)
         {
             int n = 0;
             foreach (sbyte other in seen) if (other == tone) n++;

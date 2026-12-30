@@ -48,7 +48,10 @@ public sealed partial class Scene
                 if (fishChance.Below(4) == 0) Trails(x, y, 6, GeodeDust, 0.22, shines: true);
                 break;
             case "lamp-arc":
-                PixelCanvas arc = art.Relics.Arc(((int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * RelicPictures.ArcWays / Math.Tau) + RelicPictures.ArcWays) % RelicPictures.ArcWays, Math.Clamp((int)(age / shot.Kind.Life * RelicPictures.ArcMoments), 0, RelicPictures.ArcMoments - 1));
+                int arcWay = ((int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * RelicPictures.ArcWays / Math.Tau) + RelicPictures.ArcWays) % RelicPictures.ArcWays, moment = Math.Clamp((int)(age / shot.Kind.Life * RelicPictures.ArcMoments), 0, RelicPictures.ArcMoments - 1);
+                PixelCanvas arc = art.Relics.Arc(arcWay, moment), rays = art.Relics.Rays(arcWay, moment);
+                Temple.Soft.Add(new TempleView.Laid(rays, x, y - 6, 0.85, 1, true));
+                Temple.InAir.Add(new TempleView.Laid(rays, x, y - 6, 0.55, Moves: true));
                 Movers.Add(new Mover { Picture = arc, Glow = arc, OriginX = arc.Width / 2, OriginY = arc.Height / 2, X = x, Y = y + 14, H = 20, Order = 5, Id = shot.Id });
                 Lights.Add(new MovingLight { X = x, Y = y, Reach = 3.4, Colour = WardenLight, Strength = 0.7 });
                 if (fishChance.Below(3) == 0) Trails(x + fishChance.Between(-9.0, 9.0) * shot.DirY, y - fishChance.Between(-9.0, 9.0) * shot.DirX, 8, LampDust, 0.3, shines: true);

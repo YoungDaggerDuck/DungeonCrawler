@@ -17,8 +17,8 @@ public sealed class TempleView
     /// <summary>A tile that is about to rise, and how near it is to it, from 0 to 1.</summary>
     public readonly record struct Warning(int X, int Y, double Near);
 
-    /// <summary>A thin thing that lies on the ground and lets it show through: its picture, and the ground's pixel its middle lies on, and how much of it is there.</summary>
-    public readonly record struct Laid(PixelCanvas Picture, double X, double Y, double Strength = 1);
+    /// <summary>A thin thing that lies on the ground and lets it show through: its picture, and the ground's pixel its middle lies on, how much of it is there, and, of what is in the air, how much of its light is its own; and whether it goes with something that moves, and so lies where that does to a pixel of the window.</summary>
+    public readonly record struct Laid(PixelCanvas Picture, double X, double Y, double Strength = 1, double Shines = 0, bool Moves = false);
 
     public List<Laid> OnGround { get; } = [];
 

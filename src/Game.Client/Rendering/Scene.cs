@@ -64,6 +64,7 @@ public sealed partial class Scene(ArtLibrary art)
         Temple.Trodden.Clear();
         Temple.Burning.Clear();
         Temple.InAir.Clear();
+        Temple.Soft.Clear();
 
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);

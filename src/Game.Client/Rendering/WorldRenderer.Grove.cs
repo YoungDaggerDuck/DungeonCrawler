@@ -35,10 +35,12 @@ public sealed partial class WorldRenderer
         {
             Rgba lit = Lit ? light.ShownAt(laid.X / TS, laid.Y / TS) : Rgba.White;
             // Never as dark as the ground is: it takes some of whatever light there is about.
-            renderer.Tint = new Rgba((byte)(70 + lit.R * 185 / 255), (byte)(70 + lit.G * 185 / 255), (byte)(76 + lit.B * 179 / 255));
+            double own = laid.Shines;
+            renderer.Tint = new Rgba(Of(70 + lit.R * 185 / 255, own), Of(70 + lit.G * 185 / 255, own), Of(76 + lit.B * 179 / 255, own));
             DrawLaid(view, laid);
         }
         renderer.Tint = Rgba.White;
         renderer.Alpha = 1;
+        static byte Of(int lit, double own) => (byte)(lit + (255 - lit) * own);
     }
 }

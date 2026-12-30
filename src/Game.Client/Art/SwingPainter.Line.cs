@@ -32,7 +32,7 @@ public sealed partial class SwingPainter
                     seen[i] = (sbyte)Tone(u, v);
                 }
                 int best = Most(seen);
-                if (best >= 0) out_[py * Side + px] = Toned(look, best, left * 0.8);
+                if (best >= 0) out_[py * Side + px] = Toned(look, best);
             }
         if (k >= 1 && k < 5) Star(cx + (far - 3) * cos, cy + (far - 3) * sin, starGrows[(int)k - 1], look.Tones[4], look.Tones[3]);
         Settle(sin > -0.35 ? double.NegativeInfinity : double.PositiveInfinity);
@@ -45,7 +45,8 @@ public sealed partial class SwingPainter
             double wide = most * Math.Min(1, Math.Pow(p / 0.32, 0.8)) * Math.Pow(Clamp((1 - p) / 0.68), 0.8), across = Math.Abs(v);
             if (look.Edge == SwingEdge.Petals) wide += ((p is > 0.1 and < 0.8 ? 2.0 * Hump(Part(u / 8)) : 0) - 0.6) * (1 - left);
             if (across > wide || p < (0.18 + 0.5 * left) * Some(Math.Floor((v + 20) / 2.4), 9)) return -1;
-            return across < 0.34 * wide || across > wide - 1.3 ? 4 : v < 0 ? 3 : 2;
+            // (White along its middle, and seen through to both sides of that; as it goes all of it is.)
+            return across < 0.34 * wide ? left < 0.5 ? 4 : 3 : across > wide - 1.3 ? left < 0.5 ? 3 : Thin : v < 0 ? Thin : Thin + 1;
         }
     }
 

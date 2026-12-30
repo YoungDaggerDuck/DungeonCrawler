@@ -32,6 +32,11 @@ public sealed partial class Scene
     // For how long it is seen that a blade has met somebody.
     const double ImpactLasts = 0.09;
 
+    // What has come down, a star (0) or a cart (1), where and when; and for how long the ring and the flash of it are seen.
+    readonly List<(double X, double Y, double At, int Look)> landings = [];
+    const double LandsFor = 0.30;
+    static readonly Rgba Rose = Rgba.Hex("#ffc6dc");
+
     // The old whale, made as her sword is first chosen; and which long step has had its cut drawn.
     StarWhale? oldWhale;
     int cutOf = -1;
@@ -55,8 +60,9 @@ public sealed partial class Scene
                     flares.Add(new Flare(x, y, now, 0.3, 5, EmberLight_));
                     break;
                 case FeatMoment.StarLands:
-                    dust.Burst(x, y, 6, 66, 90, 0.45, StarDust, 1, 3, shines: true);
-                    flares.Add(new Flare(x, y, now, 0.3, 4, FallenLight));
+                    dust.Burst(x, y, 9, 74, 96, 0.5, StarDust, 1, 3, shines: true);
+                    flares.Add(new Flare(x, y, now, 0.35, 4.6, FallenLight));
+                    landings.Add((x, y, now, 0));
                     break;
                 case FeatMoment.Steps: flares.Add(new Flare(x, y, now, 0.3, 4, PetalLight)); break;
                 case FeatMoment.PetalsCut: Cuts(x, y, dx, dy, now); break;
@@ -68,7 +74,8 @@ public sealed partial class Scene
                 case FeatMoment.CartGoes: flares.Add(new Flare(x, y, now, 0.4, 4.5, GhostLight)); break;
                 case FeatMoment.CartCrashes:
                     dust.Burst(x, y - 5, 8, 80, 100, 0.5, CartSparks, 1, 3, shines: true);
-                    dust.Burst(x, y - 5, 6, 46, 70, 0.55, GhostDust, 2, 4, shines: true);
+                    dust.Burst(x, y - 5, 9, 52, 74, 0.6, GhostDust, 2, 4, shines: true);
+                    landings.Add((x, y - 2, now, 1));
                     flares.Add(new Flare(x, y, now, 0.3, 4.4, WardenLight));
                     if (number > 0) Shaking(1.8, 0.2);
                     break;
@@ -127,9 +134,8 @@ public sealed partial class Scene
             Left_ l = likenesses[k];
             double u = (clock - l.At) / 0.34;
             if (u >= 1 || u < -0.5) { likenesses.RemoveAt(k); continue; }
-            // Rose, and seen through: not light, or in the sun they would be nothing but white.
-            PixelCanvas likeness = art.Tinted(l.Picture, u < 0.35 ? RosePetals[1] : RosePetals[2], u < 0.35 ? 0.62 : 0.80);
-            Movers.Add(new Mover { Picture = likeness, Glow = likeness, Dims = 0.5, OriginX = likeness.Width / 2, OriginY = likeness.Height / 2, X = l.X, Y = l.Foot, H = l.Foot - l.Y, Clear = (float)Math.Clamp(0.30 + 0.62 * u, 0, 0.95), Order = 4, Id = 7_760_000 + k });
+            // Rose, and seen through: laid over what is there, fainter and fainter.
+            Temple.Soft.Add(new TempleView.Laid(art.Tinted(l.Picture, Rose, u < 0.35 ? 0.74 : 0.94), l.X, l.Y, 0.72 * (1 - u), 1));
         }
         for (int k = impacts.Count - 1; k >= 0; k--)
         {
@@ -138,6 +144,16 @@ public sealed partial class Scene
             if (u >= 1 || u < -1) { impacts.RemoveAt(k); continue; }
             PixelCanvas seen = art.Relics.Impact(feat, look, Math.Clamp((int)(u * RelicPictures.ImpactMoments), 0, RelicPictures.ImpactMoments - 1));
             Movers.Add(new Mover { Picture = seen, Glow = seen, OriginX = seen.Width / 2, OriginY = seen.Height / 2, X = x, Y = y + 10, H = 17, Depth = y + 26, Order = 5, Id = 7_770_000 + k });
+        }
+        for (int k = landings.Count - 1; k >= 0; k--)
+        {
+            (double x, double y, double at, int look) = landings[k];
+            double u = (clock - at) / LandsFor;
+            if (u >= 1 || u < -1) { landings.RemoveAt(k); continue; }
+            if (u < 0) continue;
+            (Rgba bright, Rgba soft) = look == 0 ? (StarDust[1], StarDust[2]) : (GhostDust[0], GhostDust[2]);
+            Temple.InAir.Add(new TempleView.Laid(art.Relics.Ring(Math.Min(RelicPictures.Rings - 1, (int)(u * RelicPictures.Rings)), bright, soft), x, y + 1, 0.9));
+            if (u < 0.55) Temple.InAir.Add(new TempleView.Laid(art.Relics.Flash(Math.Min(RelicPictures.Flashes - 1, (int)(u / 0.55 * RelicPictures.Flashes)), bright, soft), x, y - 7));
         }
         for (int k = wetSpots.Count - 1; k >= 0; k--)
         {
@@ -195,6 +211,12 @@ public sealed partial class Scene
             }
         }
         (double lx, double ly) = f.At(Math.Max(0, far - 8));
+        Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(30, FireDust[2]), lx, ly + 2, (0.50 + 0.06 * Math.Sin(clock * 17)) * left));
+        for (int k = 1; k <= 3; k++)
+        {
+            double at = far - 14 - 15 * k;
+            if (at > 6) Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(13, FireDust[2]), f.At(at).X, f.At(at).Y + 3, 0.34 * left * (1 - k / 4.0)));
+        }
         Lights.Add(new MovingLight { X = lx, Y = ly, Reach = 4.6, Colour = EmberLight_, Strength = (0.8 + 0.06 * Math.Sin(clock * 21)) * left });
         if (!f.Over && fishChance.Below(8) == 0) Temple.Dust.Burst(lx + nx * fishChance.Between(-20.0, 20.0), ly + ny * fishChance.Between(-16.0, 16.0), 2, 24, 110, 0.7, FireDust, 1, 3, shines: true);
     }
@@ -207,25 +229,33 @@ public sealed partial class Scene
         double u = Math.Clamp(since / Feats.StarFalls, 0, 1);
         (double X, double Y, double H) At(double v) => (f.X - 74 * (1 - v), f.Y, 168 * (1 - v * v * 0.35 - v * 0.65));
         (double x, double y, double h) = At(u);
-        // The tail it draws after it: broad and white behind it, thinner through gold and violet to nothing.
-        for (int k = 24; k >= 1; k--)
+        // The tail it draws after it: white and broad behind it, then gold, then violet, thinner and fainter to nothing.
+        (double fromX, double fromY, double fromH) = At(Math.Max(0, u - 0.34));
+        double alongX = x - fromX, alongY = y - h - (fromY - fromH);
+        int many = (int)Math.Max(Math.Abs(alongX), Math.Abs(alongY));
+        for (int k = 0; k < many; k++)
         {
-            double v = u - k * 0.0125;
-            if (v < 0) continue;
-            (double tx, double ty, double th) = At(v);
-            Rgba tone = k < 5 ? StarDust[0] : k < 11 ? StarDust[1] : k < 18 ? StarDust[2] : StarDust[3];
-            int size = k < 14 ? 2 : 1;
-            Temple.Lights.Add(new TempleView.Point(Math.Round(tx) - size / 2, Math.Round(ty - th - 5) - size / 2, tone, 0.9 * (1 - k / 28.0), size));
+            double v = k / (double)many, px = fromX + alongX * v, py = fromY - fromH - 5 + alongY * v, broad = 2.6 * v * v;
+            Rgba tone = v > 0.80 ? StarDust[0] : v > 0.55 ? StarDust[1] : v > 0.28 ? StarDust[2] : StarDust[3];
+            Temple.Lights.Add(new TempleView.Point(Math.Round(px), Math.Round(py), tone, 0.85 * v, 1));
+            for (int side = 1; side <= (int)Math.Round(broad); side++)
+            {
+                Temple.Lights.Add(new TempleView.Point(Math.Round(px) + side, Math.Round(py), tone, 0.85 * v * (1 - side / (broad + 1)), 1));
+                Temple.Lights.Add(new TempleView.Point(Math.Round(px) - side, Math.Round(py), tone, 0.85 * v * (1 - side / (broad + 1)), 1));
+            }
         }
+        Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(13, StarDust[2]), x, y - h - 5, 0.75));
         Picture star = art.Relics.Stars[(int)(clock * 18) & 1];
         Movers.Add(new Mover { Picture = star.Colour, Glow = star.Glow, OriginX = star.Colour.Width / 2, OriginY = star.Colour.Height / 2, X = x, Y = y, H = h + 5, Depth = f.Y + 60, Order = 5, Id = 7_730_000 + f.Id });
         Lights.Add(new MovingLight { X = f.X, Y = f.Y, Reach = 1.2 + 2 * u, Colour = FallenLight, Strength = 0.2 + 0.4 * u });
-        // Where it will be: a ring on the ground that draws together.
-        double ring = 15 * (1 - u) + 3;
-        for (int k = 0; k < 12; k++)
+        // Where it will be: a star of light on the ground, that draws together and grows bright.
+        double ring = 17 * (1 - u) + 5;
+        Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(16, StarDust[2]), f.X, f.Y, 0.15 + 0.35 * u));
+        for (int k = 0; k < 40; k++)
         {
-            (double sin, double cos) = Math.SinCos(k * Math.Tau / 12 + clock * 2);
-            Temple.Lights.Add(new TempleView.Point(Math.Round(f.X + ring * cos), Math.Round(f.Y + ring * 0.7 * sin), StarDust[2], 0.35 + 0.4 * u, 1));
+            double turn = k * Math.Tau / 40 + clock * 1.6, far = ring * (0.52 + 0.48 * Math.Pow(Math.Abs(Math.Cos((turn - clock * 1.6) * 2.5)), 1.6));
+            (double sin, double cos) = Math.SinCos(turn);
+            Temple.Lights.Add(new TempleView.Point(Math.Round(f.X + far * cos), Math.Round(f.Y + far * 0.72 * sin), StarDust[k % 4 == 0 ? 0 : 2], 0.35 + 0.5 * u, 1));
         }
         if (fishChance.Below(5) == 0) Temple.Dust.Add(new Dust.Speck { X = x, Y = y, H = h, VX = fishChance.Between(-16.0, 6.0), VH = fishChance.Between(-10.0, 22.0), Lasts = 0.5, Colour = StarDust[fishChance.Below(StarDust.Length)], Size = 1 + fishChance.Below(2), Shines = true });
     }
@@ -310,8 +340,14 @@ public sealed partial class Scene
         if (f.Over) return;
         (double cx, double cy) = f.At(at);
         Picture cart = art.Cart(YawOf(f.DirX, f.DirY));
-        PixelCanvas seen = art.Tinted(cart.Colour, GhostDust[1], 0.50);
-        Movers.Add(new Mover { Picture = seen, Glow = seen,  OriginX = cart.OriginX, OriginY = cart.OriginY, X = cx, Y = cy + 7, H = ((int)(at / 9) & 1) == 0 ? 0 : 1, Order = 5, Id = 7_740_000 + f.Id });
+        PixelCanvas seen = art.Relics.Ghost(cart.Colour);
+        double lift = ((int)(at / 9) & 1) == 0 ? 0 : 1;
+        Movers.Add(new Mover { Picture = seen, Glow = seen, Clear = 0.22f, OriginX = cart.OriginX, OriginY = cart.OriginY, X = cx, Y = cy + 7, H = lift, Order = 5, Id = 7_740_000 + f.Id });
+        // (It leaves a little of itself behind, twice, and lights the ground before it.)
+        for (int k = 1; k <= 2; k++)
+            if (at > 11 * k) Movers.Add(new Mover { Picture = seen, Glow = seen, Clear = 0.42f + 0.24f * k, OriginX = cart.OriginX, OriginY = cart.OriginY, X = f.At(at - 11 * k).X, Y = f.At(at - 11 * k).Y + 7 - 0.1 * k, H = lift, Order = 5, Id = 7_742_000 + f.Id * 4 + k });
+        Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(22, CartSparks[1]), cx + f.DirX * 27, cy + f.DirY * 23 + 3, 0.55));
+        Temple.InAir.Add(new TempleView.Laid(art.Relics.Glow(20, GhostDust[2]), cx, cy + 2, 0.40));
         Lights.Add(new MovingLight { X = cx + f.DirX * 12, Y = cy + f.DirY * 10, Reach = 5.2, Colour = WardenLight, Strength = 0.85, HaloRadius = 9, HaloHeight = 9 });
         Lights.Add(new MovingLight { X = cx, Y = cy, Reach = 3.6, Colour = GhostLight, Strength = 0.6 });
         // A lamp on the front of it.

@@ -46,10 +46,10 @@ public sealed partial class Scene
     // Where the arm and the blade are left, for what comes next.
     void LeavesOff(double arm, double point) => leftAt = (stroke.Aim + stroke.Side * arm, stroke.Aim + stroke.Side * point);
 
-    void HoldsAt(ref SwordSeen s, double point, double bend = 0, double size = 1)
+    void HoldsAt(ref SwordSeen s, double point, double bend = 0, double size = 1, double apart = 0)
     {
         (s.Degrees, s.Bend, s.Size) = (stroke.Aim + stroke.Side * point, stroke.Side * bend, size);
-        HoldSword(ref s, clockNow);
+        HoldSword(ref s, clockNow, apart);
     }
 
     // ---- from the right, or back from the left ----
@@ -72,11 +72,13 @@ public sealed partial class Scene
         }
         if (k < flies)
         {
-            double v = Math.Min(1, (k + 1) / flies), on = -120 + 208 * (0.35 * v + 0.65 * Slows(v)), arm = -100 + 156 * Slows(v);
+            // (The arm goes round with it, and the sword is seen all the way, its trail behind it.)
+            double v = Math.Min(1, (k + 1) / flies), on = -120 + 208 * (0.35 * v + 0.65 * Slows(v)), arm = Math.Clamp(on - 10, Wound, 70);
             ArmTo(ref s, arm);
+            PaintsArc(s.X, s.Y, Math.Max(-124, on - 60 - 110 * v), on + 3, 0);
+            HoldsAt(ref s, on, -Gives * 0.5, apart: Math.Sin(Math.PI * Math.Min(1, 0.35 + 0.5 * v)));
+            s.Over = true;
             LeavesOff(arm, on);
-            PaintsArc(s.X, s.Y, Math.Max(-124, on - 60 - 110 * v), on, true, 0);
-            if (stroke.Look.Edge == SwingEdge.Stones) swingPainter.Stones(stroke.Look, s.X, s.Y + Round_, stroke.Aim, stroke.Side, on, 0.55 + 0.45 * Smooth(v), 34 * (1 - 0.5 * v), stroke.Reach);
             ThrowsBits(k, 70, 7, 0.70);
             return s;
         }
@@ -86,16 +88,16 @@ public sealed partial class Scene
         if (g < life)
         {
             double n = (g + 1) / (life + 1);
-            PaintsArc(s.X, s.Y, -86 + 128 * Smooth(n), 92 + 4 * n, false, n);
+            PaintsArc(s.X, s.Y, -86 + 128 * Smooth(n), 92 + 4 * n, n);
         }
-        HoldsAt(ref s, rests, Gives * 1.2 * Math.Exp(-g / 5) * Math.Cos(g * 0.5));
+        HoldsAt(ref s, rests, Gives * 1.2 * Math.Exp(-g / 5) * Math.Cos(g * 0.5), apart: 0.7 * Math.Exp(-g / 2.5));
         LeavesOff(endArm, rests);
         return s;
     }
 
-    void PaintsArc(double x, double y, double tail, double head, bool flies, double gone)
+    void PaintsArc(double x, double y, double tail, double head, double gone)
     {
-        swingPainter.Arc(stroke.Look, x, y + Round_, stroke.Aim, stroke.Side, tail, head, stroke.Reach, flies, gone);
+        swingPainter.Arc(stroke.Look, x, y + Round_, stroke.Aim, stroke.Side, tail, head, stroke.Reach, gone);
         if (stroke.Look.Lights <= 0) return;
         // Its light goes with its head, and dies as it does.
         (double sin, double cos) = Math.SinCos((stroke.Aim + stroke.Side * (head - 25)) * Math.PI / 180);
@@ -125,9 +127,11 @@ public sealed partial class Scene
             if (v < 0.9) s.Heading = Towards(stroke.Aim + stroke.Side * (on - 50));
             s.Up = Math.Round(3 * Math.Sin(Math.PI * v));
             GoesAlong(ref s, 4 * Slows(v));
-            ArmTo(ref s, on - 20);
+            ArmTo(ref s, on - 10);
+            PaintsArc(s.X, s.Y - Math.Round(s.Up * 0.5), Math.Max(-140, on - 60 - 190 * Math.Min(1, v * 1.5)), on + 3, 0);
+            HoldsAt(ref s, on);
+            s.Over = true;
             LeavesOff(Wound, -128);
-            PaintsArc(s.X, s.Y - Math.Round(s.Up * 0.5), Math.Max(-140, on - 60 - 190 * Math.Min(1, v * 1.5)), on, true, 0);
             ThrowsBits(k - 2, 170, 9, 0.70);
             return s;
         }
@@ -137,7 +141,7 @@ public sealed partial class Scene
         if (g < Life)
         {
             double z = (g + 1) / (Life + 1);
-            PaintsArc(s.X, s.Y, -10 + 200 * Smooth(z), 232 + 6 * z, false, z);
+            PaintsArc(s.X, s.Y, -10 + 200 * Smooth(z), 232 + 6 * z, z);
         }
         HoldsAt(ref s, rests);
         LeavesOff(Wound, rests);
@@ -175,7 +179,6 @@ public sealed partial class Scene
             swingPainter.Wind(stroke.Look, s.X, s.Y - 2, stroke.Aim, k);
             ThrowsBits(k, 22, 7, 0.80);
             if (k < SwingPainter.LineLasts && stroke.Look.Lights > 0) Lights.Add(new MovingLight { X = stroke.FootX + Math.Cos(stroke.Aim * Math.PI / 180) * long_ * 0.6, Y = stroke.FootY + Math.Sin(stroke.Aim * Math.PI / 180) * long_ * 0.6, Reach = 3.4, Colour = stroke.Look.Light, Strength = stroke.Look.Lights * (1 - k / SwingPainter.LineLasts) });
-            if (k < 6) return s;
         }
         HoldsAt(ref s, k >= 0 ? 0 : stroke.Point * (1 - Slows((t + 1) / go * 1.4)));
         return s;
@@ -195,11 +198,9 @@ public sealed partial class Scene
         s.Before = up < 100 && stroke.Heading != Heading.North;
         var way_ = new SwingPainter.Stroke(stroke.Aim, stroke.Heading switch { Heading.South => 1, Heading.North => -1, _ => 0 }, SwordArt.At(stroke.Item, 0).Long, s.X, s.Y + SwingPainter.High - s.Up);
         swingPainter.Band(stroke.Look, way_, stroke.Reach, k);
-        if (k is < 0 or >= SwingPainter.Falls)
-        {
-            (double degrees, double size) = way_.Points(up);
-            HoldsAt(ref s, stroke.Side * (degrees - stroke.Aim), 0, size);
-        }
+        (double degrees, double size) = way_.Points(up);
+        HoldsAt(ref s, stroke.Side * (degrees - stroke.Aim), 0, size, k < 0 ? 0 : Math.Exp(-k / 4));
+        s.Over = s.Before && k is >= 0 and < SwingPainter.Falls;
         // Down: cracks, and what flies up.
         double j = k - SwingPainter.Falls;
         if (j < 0) return s;

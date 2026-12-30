@@ -11,7 +11,7 @@ public sealed partial class SwingPainter
     /// <summary>How many ticks the blade takes from over the shoulder to the ground, and for how many the band is seen.</summary>
     public const double Falls = 2, BandLasts = 7;
 
-    const int Steps = 40, FineSide = Side * 3;
+    const int Steps = 40, Slices = 5, FineSide = Side * 3;
     readonly byte[] fine = new byte[FineSide * FineSide];
     static readonly Rgba Crack = new(38, 30, 40);
 
@@ -72,11 +72,16 @@ public sealed partial class SwingPainter
         Span<(double X, double Y)> corners = stackalloc (double, double)[8];
         for (int i = 0; i < Steps; i++)
         {
-            double a = start + (end - start) * i / Steps, b = start + (end - start) * (i + 1) / Steps, nearA = Near(i / (double)Steps), nearB = Near((i + 1) / (double)Steps), midA = (nearA + far) / 2, midB = (nearB + far) / 2;
-            bool head = k < Falls && i + 1 > 0.93 * Steps;
-            Fill(a, b, nearA, midA, nearB, midB, head ? 4 : 2, s, corners);
-            Fill(a, b, midA, far - 2, midB, far - 2, head ? 4 : 3, s, corners);
-            Fill(a, b, far - 2.2, far, far - 2.2, far, 4, s, corners);
+            double a = start + (end - start) * i / Steps, b = start + (end - start) * (i + 1) / Steps, nearA = Near(i / (double)Steps), nearB = Near((i + 1) / (double)Steps);
+            // From its inner side, which is hardly there, outward to its edge, which is white; and less and less of it toward where the blade came from.
+            int fades = (i < 0.30 * Steps ? 2 : i < 0.58 * Steps ? 1 : 0) + (gone > 0.4 ? 1 : 0);
+            for (int q = 0; q < Slices; q++)
+            {
+                double u = q / (double)Slices, w = (q + 1) / (double)Slices;
+                int kind = (Slices - 1 - q + fades) switch { 0 => 3, 1 => Thin, 2 => Thin + 1, 3 or 4 => Thin + 2, _ => -1 };
+                if (kind >= 0) Fill(a, b, nearA + (far - nearA) * u, nearA + (far - nearA) * w, nearB + (far - nearB) * u, nearB + (far - nearB) * w, kind, s, corners);
+            }
+            if (fades < 3) Fill(a, b, far - 2.2, far, far - 2.2, far, 4 - fades, s, corners);
         }
         Span<sbyte> seen = stackalloc sbyte[9];
         Span<uint> to = layer.Edit();
@@ -85,8 +90,7 @@ public sealed partial class SwingPainter
             {
                 for (int q = 0; q < 9; q++) seen[q] = (sbyte)(fine[(py * 3 + q / 3) * FineSide + px * 3 + q % 3] - 1);
                 int best = Most(seen);
-                // (Of a track what lies under the rails is no part of the light it leaves.)
-                if (best >= 0) to[py * Side + px] = look.Edge == SwingEdge.Track && gone >= 0.5 ? look.Tones[Math.Max(2, best - 1)] : Toned(look, best, gone);
+                if (best >= 0) to[py * Side + px] = Toned(look, best);
             }
         Settle(sin > -0.35 ? double.NegativeInfinity : double.PositiveInfinity);
         return;
