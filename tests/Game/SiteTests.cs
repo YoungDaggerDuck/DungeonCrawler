@@ -309,6 +309,41 @@ public static class SiteTests
     }
 
     [Test]
+    public static void InSmokeNobodyIsStungForHoney()
+    {
+        Play p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
+        p.World.SetTile(TileLayer.Object, 18, 10, Tiles.Hive);
+        p.World.SetTile(TileLayer.Object, 16, 9, Tiles.Torch);
+        p.Stand(15.5, 11.6).Step(0.1);
+        E(p, 0.5);
+        Check.That(p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.HiveEmpty && !p.Session.Sites.Stirred, "The honey is theirs, and the bees never noticed.");
+        p.Stand(18.5, 11.6).Step(0.1);
+        E(p, 0.5);
+        Check.That(p.World.GetTile(TileLayer.Object, 18, 10) == Tiles.HiveEmpty && !p.Session.Sites.Stirred, "One fire does for every hive within two tiles of it.");
+        Check.That(p.Session.Mobs.All.Count == 0, "Nobody is after them.");
+    }
+
+    [Test]
+    public static void BeesComeAlongForAFlowerAndGoForWhateverIsAfterTheirFriend()
+    {
+        Play p = Field();
+        p.World.SetTile(TileLayer.Object, 15, 10, Tiles.Hive);
+        p.Give(Items.Bloom, 3).Hold(Items.Bloom).Stand(15.5, 11.6).Step(0.1);
+        E(p, 0.5);
+        Check.That(p.Session.Sites.Swarm != null && p.World.GetTile(TileLayer.Object, 15, 10) == Tiles.Hive && p.Player.Bag.CountInSlots(Items.Bloom) == 2, "They take the flower, keep their honey, and some come along.");
+        p.Walk(1, 0).Step(1.5).Walk(0, 0).Step(1);
+        SiteSwarm with = p.Session.Sites.Swarm!.Value;
+        Check.That(Math.Abs(with.X - p.Player.Body.X) + Math.Abs(with.Y - p.Player.Body.Y) < 12, "They stay with their friend.");
+        Mob beast = p.Spawn(Creatures.Mossback, p.Player.Body.X / TS + 5, p.Player.Body.Y / TS);
+        double had = beast.Health;
+        Check.That(p.StepUntil(() => beast.Health < had - 3 * Sites.SwarmHarm / 2, 8), "What is after their friend is stung.");
+        Check.That(p.Session.Sites.Swarm != null, "And they are still there.");
+        p.Session.Mobs.LetGo(beast);
+        Check.That(p.StepUntil(() => p.Session.Sites.Swarm == null, Sites.SwarmFor), "After a while they go home.");
+    }
+
+    [Test]
     public static void CrystalRingsWhenItIsStruck()
     {
         Play p = Field();

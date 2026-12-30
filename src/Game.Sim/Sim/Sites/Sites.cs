@@ -59,7 +59,7 @@ public sealed partial class Sites(GameSession session)
     internal bool Use(int x, int y) => s.World.GetTile(TileLayer.Object, x, y) switch
     {
         Tiles.GreatGlowcap => Shake(x, y),
-        Tiles.Hive => TakeHoney(x, y),
+        Tiles.Hive => UsesHive(x, y),
         Tiles.MineCart => s.Riding.Boards(x, y),
         Tiles.MineCartFull => s.Riding.Tips(x, y),
         Tiles.StuckPick => PullsPick(x, y),
@@ -102,7 +102,7 @@ public sealed partial class Sites(GameSession session)
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     /// <summary>What is under way, for a save.</summary>
-    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped], Roofs = [.. roofs], Falling = [.. falling] };
+    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped], Roofs = [.. roofs], Falling = [.. falling], Swarm = swarm };
 
     internal void Resume(SitesKept kept)
     {
@@ -118,6 +118,7 @@ public sealed partial class Sites(GameSession session)
         roofs.AddRange(kept.Roofs);
         falling.Clear();
         falling.AddRange(kept.Falling);
+        swarm = kept.Swarm;
     }
 
     internal ulong Mixed(ulong h)
@@ -129,6 +130,7 @@ public sealed partial class Sites(GameSession session)
         foreach (SiteStep step in stepped) h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)step.X << 32 | (uint)step.Y), step.For);
         foreach (SiteRoof roof in roofs) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)roof.X << 32 | (uint)roof.Y), (ulong)roof.Taken), roof.Gives);
         foreach (SiteStone stone in falling) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, stone.X), stone.Y), stone.For);
+        if (swarm is { } bees) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(h, bees.X), bees.Y), bees.Left), bees.Next);
         if (bounces > 0) h = Hashing.Mix(Hashing.Mix(h, (ulong)bounces), landedFor);
         return stirred > 0 ? Hashing.Mix(h, stirred) : h;
     }

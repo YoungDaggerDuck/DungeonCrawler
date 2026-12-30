@@ -31,5 +31,6 @@ public static class HermitLines
         "Three things in the kettle. Any three. I never write it down.", "What glows lets you see. What is stone lets you dig.", "This is not a hat.", "Three of a kind lasts twice as long. Three different, who knows.",
         "I talk to the mushrooms. They are good listeners. Bad at answers.", "Something sweet, and you mend. Something hot, and you hit.", "I came here for some quiet. Then you.", "Fish make you fast. Try not to think about why.",
         "Bark makes you tough. Look at trees. Nobody pushes a tree.", "Coins go in as well. It is the only thing they are good for.",
+        "Bees do not mind you taking, if there is a fire near. They get sleepy.", "I brought the bees a flower once. They walked me home.",
     ];
 }

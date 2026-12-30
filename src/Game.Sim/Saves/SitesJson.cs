@@ -53,6 +53,15 @@ static class SitesJson
             }
             w.WriteEndArray();
         }
+        if (kept.Swarm is { } bees)
+        {
+            w.WriteStartObject("swarm");
+            ThingsJson.Number(w, "x", bees.X);
+            ThingsJson.Number(w, "y", bees.Y);
+            ThingsJson.Number(w, "left", bees.Left);
+            ThingsJson.Number(w, "next", bees.Next);
+            w.WriteEndObject();
+        }
         if (kept.Roofs.Count > 0)
         {
             w.WriteStartArray("roofs");
@@ -101,7 +110,7 @@ static class SitesJson
 
     public static SitesKept Read(JsonFields f)
     {
-        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped", "roofs", "falling");
+        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped", "roofs", "falling", "swarm");
         SiteBath? bath = null;
         if (f.Has("bath"))
         {
@@ -145,6 +154,14 @@ static class SitesJson
                 g.OnlyKnown("x", "y", "for");
                 falling.Add(new SiteStone(g.Number("x", 0), g.Number("y", 0), g.Number("for", 0)));
             }
-        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped, Roofs = roofs, Falling = falling };
+        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped, Roofs = roofs, Falling = falling, Swarm = Swarmed(f) };
+    }
+
+    static SiteSwarm? Swarmed(JsonFields f)
+    {
+        if (!f.Has("swarm")) return null;
+        JsonFields g = f.Object("swarm");
+        g.OnlyKnown("x", "y", "left", "next");
+        return new SiteSwarm(g.Number("x", 0), g.Number("y", 0), Math.Clamp(g.Number("left", 0), 0, Sites.SwarmFor), Math.Max(0, g.Number("next", 0)));
     }
 }

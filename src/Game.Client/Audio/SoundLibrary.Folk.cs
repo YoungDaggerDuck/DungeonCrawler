@@ -46,6 +46,7 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.BeesCome, 2, BeesCome, Stray: 0.3, Most: 1, What: "bees that have been brought a flower: a hum that is glad"),
         new(Cues.CartCrashes, 2, CartCrashes, Stray: 0.2, Most: 1, What: "a cart goes through boards"),
         new(Cues.CartLeaps, 2, CartLeaps, Stray: 0.2, Most: 1, What: "it is off its rails, and there is only the wind"),
         new(Cues.CartLands, 2, CartLands, Stray: 0.2, Most: 1, What: "and down on them again with all its iron"),
@@ -283,6 +284,18 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // Four of them, each on a note of its own, that come nearer and settle.
+    static Tape BeesCome(Mulberry32 h)
+    {
+        var t = new Tape(1.7);
+        for (int bee = 0; bee < 4; bee++)
+        {
+            double hz = new[] { 196.0, 246.9, 293.7, 392.0 }[bee], from = 0.12 * bee;
+            for (int k = 0; k < 22; k++) Ting(t, from + 0.062 * k + h.Between(0.0, 0.01), hz * (1 + 0.012 * Math.Sin(k * 1.3 + bee)), 0.11, 0.15 * Math.Sin(Math.PI * (k + 1) / 24));
+        }
+        return t.Peak(-19);
     }
 
     static Tape CartCrashes(Mulberry32 h)

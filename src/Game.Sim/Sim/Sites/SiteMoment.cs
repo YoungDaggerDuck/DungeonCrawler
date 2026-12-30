@@ -50,4 +50,7 @@ public enum SiteMoment
     RoofStone,
     RoofGives,
     RoofFalls,
+
+    /// <summary>Bees come along with somebody who brought them a flower (decision 0233).</summary>
+    BeesCome,
 }

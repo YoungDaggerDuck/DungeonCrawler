@@ -219,6 +219,45 @@ public static class SiteFilmTests
             h.Up(walking).For(1.0);
             h.Player.Health = h.Player.MaxHealth;
             foreach (Mob bees in s.Mobs.All.ToArray()) s.Mobs.LetGo(bees);
+            film.Cut();
+            // The two better ways (decision 0233): in smoke, and with a flower.
+            v.In("bees");
+            hives = [.. v.Of("H").Where(t => s.World.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Hive)];
+            if (hives.Count < 2) foreach ((int qx, int qy) in v.Of("H")) s.World.SetTile(TileLayer.Object, qx, qy, Tiles.Hive);
+            for (int k = 0; k < 60 * 80 && s.Sites.Stirred; k++) s.Step();
+            hives = v.Of("H");
+            (int ox, int oy) = hives[1];
+            h.Player.Bag.Put(7, new ItemStack(Items.Torch, 5));
+            h.Player.Bag.Put(8, new ItemStack(Items.Bloom, 2));
+            v.Stand(ox - 1.6, oy + 2.4);
+            film.Scene("05-bees-friends");
+            h.For(0.5);
+            h.Hold(Items.Torch).PointAt(ox - 0.5, oy + 1.5).For(0.2).Click();
+            h.For(2.2);
+            h.WalkTo(ox + 0.5, oy + 1.6);
+            h.Hold(Items.Honey).RestPointer();
+            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
+            h.Tap(Keys.E).For(1.6);
+            (int nx, int ny) = hives.Where(t => s.World.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Hive).MinBy(t => Math.Abs(t.X - ox) + Math.Abs(t.Y - oy));
+            h.WalkTo(nx + 0.5, ny + 1.6);
+            h.Hold(Items.Bloom).RestPointer();
+            h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
+            h.Tap(Keys.E).For(0.6);
+            h.Hold(Items.Arm(ArmKind.Sword, Metal.Iron)).RestPointer();
+            // Something comes at them, and the bees are there first.
+            (int gx, int gy) = Enumerable.Range(0, 15 * 11).Select(k => (X: nx - 7 + k % 15, Y: ny - 2 + k / 15)).Where(t => Wayfinding.Open(s.World, t.X, t.Y) && Math.Abs(t.X - nx) is >= 5 and <= 7).MinBy(t => Math.Abs(t.Y - ny - 2));
+            Mob one = s.Mobs.Spawn(Creatures.Mossback, (gx + 0.5) * TS, (gy + 0.6) * TS);
+            h.Until(() =>
+            {
+                h.WalkTowards(gx + 0.5, gy + 0.6);
+                return one.State != MobState.Idle;
+            }, 3);
+            h.Up(walking).For(0.5);
+            for (int k = 0; k < 70; k++) h.WalkTowards(h.Player.Body.X / TS - Math.Sign(gx - nx), h.Player.Body.Y / TS);
+            h.Up(walking);
+            h.Until(() => !one.Alive, 9);
+            h.For(1.2);
+            if (one.Alive) s.Mobs.LetGo(one);
         }
         if (v.Rolls("06"))
         {

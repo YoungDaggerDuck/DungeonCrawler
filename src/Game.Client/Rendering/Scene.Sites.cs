@@ -113,7 +113,8 @@ public sealed partial class Scene
         double clock = session.Clock + (between - 1) * GameSession.Tick;
         AddDust(session, clock);
         AddRung(session, clock);
-        AddSwelling(clock);
+        AddSwelling(session, clock);
+        AddFriends(session, clock);
         AddHives(session, clock);
         AddLake(session, clock);
         AddBounces(session, clock);
@@ -193,8 +194,17 @@ public sealed partial class Scene
         }
     }
 
-    void AddSwelling(double clock)
+    void AddSwelling(GameSession session, double clock)
     {
+        // Those near the player glow, the nearer the more: a word of warning.
+        int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS);
+        for (int ty = py - 3; ty <= py + 3; ty++)
+            for (int tx = px - 3; tx <= px + 3; tx++)
+            {
+                if (session.World.GetTile(TileLayer.Object, tx, ty) != Tiles.FirePoppy) continue;
+                double dx = (tx + 0.5) * World.TS - PlayerX, dy = (ty + 0.8) * World.TS - PlayerY, near = 1 - Math.Sqrt(dx * dx + dy * dy) / (3.4 * World.TS);
+                if (near > 0) Shines_((tx + 0.5) * World.TS, (ty + 1) * World.TS - 10, 0.9 + 0.7 * near, PoppyGlow, 0.5 * near * (0.8 + 0.2 * Math.Sin(clock * 7 + tx * 2 + ty)));
+            }
         for (int k = swelling.Count - 1; k >= 0; k--)
         {
             (double x, double y, double since, double until) = swelling[k];
@@ -220,14 +230,46 @@ public sealed partial class Scene
                 ushort tile = session.World.GetTile(TileLayer.Object, tx, ty);
                 if (tile is not (Tiles.Hive or Tiles.HiveEmpty)) continue;
                 double hx = (tx + 0.5) * World.TS, hy = (ty + 1) * World.TS;
-                int many = tile == Tiles.Hive ? stirred ? 16 : 9 : 3;
+                // In smoke they are drowsy: few, slow and close by.
+                bool drowsy = session.Sites.Drowsy(tx, ty);
+                if (drowsy) AddSmoke(session, tx, ty, clock);
+                int many = tile == Tiles.Hive ? drowsy ? 4 : stirred ? 16 : 9 : 3;
                 for (int n = 0; n < many; n++)
                 {
-                    double own = Hash.Hash2(n + 31 * tx, ty, 0xBEE1), t = clock * (stirred ? 2.1 : 1.0) * (0.7 + 0.6 * own) + 60 * own, wide = n < 5 ? 11 + 7 * own : 22 + 34 * own;
+                    double own = Hash.Hash2(n + 31 * tx, ty, 0xBEE1), t = clock * (drowsy ? 0.3 : stirred ? 2.1 : 1.0) * (0.7 + 0.6 * own) + 60 * own, wide = n < 5 ? 11 + 7 * own : 22 + 34 * own;
                     double x = hx + wide * Math.Sin(t * 0.9) * Math.Cos(t * 0.23 + own * 6) + 2.4 * Math.Sin(t * 7.1), y = hy + 3 + 0.5 * wide * Math.Sin(t * 0.71 + own * 9), h = 9 + 5 * Math.Sin(t * 1.3 + own * 4) + 1.6 * Math.Sin(t * 9.3);
                     AddBee(x, y, h, Math.Cos(t * 0.9) > 0, n);
                 }
             }
+    }
+
+    // Smoke from the fires beside a hive, that goes over to it and lies about it.
+    void AddSmoke(GameSession session, int hx, int hy, double clock)
+    {
+        for (int j = -Sites.SmokesWithin; j <= Sites.SmokesWithin; j++)
+            for (int i = -Sites.SmokesWithin; i <= Sites.SmokesWithin; i++)
+            {
+                if (!Tiles.IsFire[session.World.GetTile(TileLayer.Object, hx + i, hy + j)]) continue;
+                double fx = (hx + i + 0.5) * World.TS, fy = (hy + j + 1) * World.TS - 14, tx = (hx + 0.5) * World.TS, ty = (hy + 1) * World.TS - 13;
+                for (int k = 0; k < 9; k++)
+                {
+                    double u = Wrapped(clock * 0.24 + k / 9.0), near = 1 - Math.Pow(1 - u, 1.6);
+                    Puff(art.Dusts, Num.Lerp(fx, tx, near) + 5 * Math.Sin(k * 2.4 + clock * 0.7) * u, Num.Lerp(fy, ty, near) - 7 * Math.Sin(Math.PI * u) - 5 * u, 2.2 + 5.5 * u, 0.42 * Math.Pow(Math.Sin(Math.PI * u), 0.8), k);
+                }
+            }
+    }
+
+    // Those that have come along: round their friend in a wide, easy ring, and close about whatever they go for.
+    void AddFriends(GameSession session, double clock)
+    {
+        if (session.Sites.Swarm is not { } swarm) return;
+        double dx = swarm.X - session.Player.Body.X, dy = swarm.Y - session.Player.Body.Y, away = Math.Clamp((Math.Sqrt(dx * dx + dy * dy) - 6) / 16, 0, 1), leaving = Math.Clamp(swarm.Left / 3, 0, 1);
+        int many = (int)Math.Ceiling(15 * leaving);
+        for (int n = 0; n < many; n++)
+        {
+            double own = Hash.Hash2(n, 7, 0xBEE4), t = clock * (1.7 + 1.1 * own + 2.4 * away) + 40 * own, wide = Num.Lerp(15 + 9 * own, 5 + 6 * own, away) + 14 * (1 - leaving);
+            AddBee(swarm.X + wide * Math.Sin(t), swarm.Y + 8 + 0.55 * wide * Math.Cos(t * 1.07 + own * 5), 12 + 7 * Math.Sin(t * 0.8 + own * 7), Math.Cos(t) > 0, 90_000 + n);
+        }
     }
 
     void AddBee(double x, double y, double h, bool east, int id) =>
