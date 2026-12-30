@@ -75,7 +75,7 @@ public sealed partial class Scene
                 Cast = shade, CastX = -shade.Width / 2, CastY = 3 - shade.Height / 2,
             });
             double breath = 0.5 + 0.5 * Math.Sin(clock * 1.5);
-            Lights.Add(new MovingLight { X = x, Y = y - 16, Reach = up ? 8.5 : 5.2, Colour = ShellGlow, Strength = up ? 0.72 : 0.40 + 0.10 * breath, HaloRadius = up ? 22 : 0, HaloHeight = 30 });
+            Lights.Add(new MovingLight { X = x, Y = y - 16, Reach = up ? 8.5 : 7.0, Colour = ShellGlow, Strength = up ? 0.86 : 0.66 + 0.14 * breath, HaloRadius = up ? 22 : 0, HaloHeight = 30 });
             if (up && fishChance.Below(9) == 0) dustOff(x, y);
             // It snores.
             if (o.Act == ShellAct.Sleeps && (clock >= shellHeard || clock < shellHeard - 9))

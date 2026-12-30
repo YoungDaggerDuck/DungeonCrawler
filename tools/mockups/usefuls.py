@@ -155,11 +155,11 @@ def berserk():
 
 
 SORTS = [
-    ("Weapons one can find", [("Throwing stick", "Flies in a curve and comes back. It hits on both ways.", throwing_stick), ("Blowpipe", "Darts one makes of thorns. Whatever is hit gets slow.", blowpipe), ("Slingshot", "Shoots loose stones. They bounce once.", slingshot),
+    ("Weapons one can find", [("Throwing stick", "Flies in a curve and comes back. It hits on both ways.", throwing_stick), ("Blowpipe", "Its darts are made at the workbench. Whatever is hit gets slow.", blowpipe), ("Slingshot", "Shoots loose stones. They bounce once.", slingshot),
                               ("Throwing knives", "Quick, three at a time. Pick them up again.", throwing_knives), ("Spark stick", "A small wand: three sparks that jump from foe to foe.", spark_stick), ("Wren staff", "Calls a wren that fights beside you.", wren_staff)]),
-    ("Used up once", [("Bomb", "Breaks rock and everything else, two tiles round.", bomb), ("Fire jar", "Bursts where it lands. The floor burns for a while.", fire_jar), ("Straw man", "Set it up, and they all go for him instead.", straw_man),
+    ("Used up once", [("Bomb", "Breaks rock, ore and all, two tiles round. Hurts you too.", bomb), ("Fire jar", "Bursts where it lands. The floor burns for a while.", fire_jar), ("Straw man", "Set it up, and they all go for him instead.", straw_man),
                       ("Glow berries", "Throw one: it sticks and lights the place.", glow_berries), ("Roll-out bridge", "Rolls out over eight tiles of water or nothing.", roll_out_bridge), ("Torn map", "Shows where one chest lies buried.", torn_map)]),
-    ("Drinks, a minute or two each", [("Stoneskin", "Half the harm.", stoneskin), ("Miner's brew", "Dig half as fast again.", miners_brew), ("Ore sight", "See ore through the rock.", ore_sight), ("Water-walking", "Walk over water.", water_walking), ("Berserk", "Hit much harder, and be hurt more.", berserk)]),
+    ("Drinks, a minute or two each", [("Stoneskin", "Half the harm.", stoneskin), ("Miner's brew", "Dig half as fast again.", miners_brew), ("Ore sight", "See ore through the rock.", ore_sight), ("Water-walking", "Walk over water.", water_walking), ("Horn of rage", "Hit much harder, and be hurt more.", berserk)]),
 ]
 ALL = [t for _, ts in SORTS for t in ts]
 

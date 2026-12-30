@@ -179,7 +179,7 @@ public sealed partial class Scene
         double toX = face == GulpPictures.Awake ? Math.Clamp((PlayerX - x) / 26, -4, 4) : 0;
         // (With somebody in it its face is low, under them.)
         Lay(own.Faces[face], Math.Round(toX), Math.Round((st.Act == GulpAct.Swallows ? 3 : 10 * tall + 5) * m), 21);
-        if (lift < 60) Lights.Add(new MovingLight { X = x, Y = y - 16, Reach = 6.6 + (st.Act == GulpAct.Bursts ? 3 * t : 0), Colour = GulpLight, Strength = 0.86 + 0.06 * Math.Sin(clock * 1.7), HaloRadius = 30, HaloHeight = 40 });
+        if (lift < 60) Lights.Add(new MovingLight { X = x, Y = y - 16, Reach = 7.8 + (st.Act == GulpAct.Bursts ? 3 * t : 0), Colour = GulpLight, Strength = 1.02 + 0.07 * Math.Sin(clock * 1.7), HaloRadius = 30, HaloHeight = 40 });
         if (sleeps) Snores(x + 24, y - 44 * tall, clock * 0.6);
         // Where it will be felt when it comes down.
         if (st.Act == GulpAct.Leaps) AddRound(st.ToX, st.ToY + 3, Gulps.HalfAcross * m + Gulps.LeapReach, Gulps.HalfDown * m + Gulps.LeapReach, Math.Clamp(t / Gulps.LeapsFor, 0, 1), id + 30);
