@@ -123,6 +123,9 @@ public sealed class GameSession
     /// <summary>The watchers in their halls (decision 0219).</summary>
     public Watchers Watchers { get; }
 
+    /// <summary>The drowned room (decision 0228).</summary>
+    public Drowned Drowned { get; }
+
     /// <summary>The house of yesterday (decision 0227).</summary>
     public Yesterdays Yesterdays { get; }
 
@@ -232,6 +235,7 @@ public sealed class GameSession
         Chimes = new Chimes(this);
         Vigils = new Vigils(this);
         Yesterdays = new Yesterdays(this);
+        Drowned = new Drowned(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -285,6 +289,7 @@ public sealed class GameSession
         Chimes.Step(dt);
         Vigils.Step(dt);
         Yesterdays.Step(dt);
+        Drowned.Step(dt);
         Watchers.Step(dt);   // and what comes nearer while one looks away
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
@@ -357,6 +362,7 @@ public sealed class GameSession
         h = Chimes.Mixed(h);
         h = Vigils.Mixed(h);
         h = Yesterdays.Mixed(h);
+        h = Drowned.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

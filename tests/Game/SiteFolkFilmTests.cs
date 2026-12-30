@@ -244,6 +244,29 @@ public static class SiteFolkFilmTests
             h.Follow(Way(s, laid.X + 20, laid.Y + 8), secondsATile: 0.5);
             h.For(5.0);
         }
+        if (v.Rolls("18"))
+        {
+            // The drowned room: a look at the water, the chain, down over the floor to the chest, and out again before it comes back; and once not in time.
+            v.In("drowned-room");
+            Laid laid = SiteLookTests.In(s.Generation.Plan!, "drowned-room");
+            Dressed(h, "copper");
+            v.Stand(laid.X + 10, laid.Y + 15.4);
+            film.Scene("18-drowned-room");
+            h.For(0.5);
+            h.Follow(Way(s, laid.X + 12, laid.Y + 13), secondsATile: 0.5);
+            h.PointAtTile(laid.X + DrownedPlan.PostX, laid.Y + DrownedPlan.PostY).For(1.4);
+            h.Tap(Keys.E).For(Drowned.PullsFor + Drowned.SinksFor + 0.5);
+            h.Follow([(laid.X + 11, laid.Y + 12), (laid.X + 10, laid.Y + 11), (laid.X + 10, laid.Y + 9), (laid.X + 10, laid.Y + 6)], secondsATile: 0.6);
+            h.PointAtTile(laid.X + DrownedPlan.ChestX, laid.Y + DrownedPlan.ChestY).For(0.3);
+            for (int k = 0; k < Drowned.LidTurns; k++) h.Tap(Keys.E).For(Drowned.GivesFor + 0.1);
+            h.For(1.0);
+            // A look at the coins to the west, where not every puddle is one.
+            h.Follow([(laid.X + 10, laid.Y + 8), (laid.X + 8, laid.Y + 8), (laid.X + 7, laid.Y + 8)], secondsATile: 0.6);
+            Fights(h, () => s.Mobs.All.Any(m => m.OfWater && m.Alive) && s.Drowned.All.Any(r => r.Phase == DrownedPhase.Out && r.Since < Drowned.OutFor - 2), 9);
+            h.Follow([(laid.X + 9, laid.Y + 9)], secondsATile: 0.6);
+            for (double t = 0; t < 30 && !s.Drowned.All.Any(r => r.Phase == DrownedPhase.Rises); t += 1 / 60.0) h.Frame();
+            h.For(4.5);
+        }
         film.Cut();
     }
 

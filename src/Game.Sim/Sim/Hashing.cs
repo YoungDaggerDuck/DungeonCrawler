@@ -32,6 +32,7 @@ public static class Hashing
         if (mob.Lived > 0) h = Mix(h, mob.Lived);
         if (mob.Held > 0) h = Mix(h, mob.Held);
         if (mob.OfEmber) h = Mix(h, 0xE3BE);
+        if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (ulong)(uint)mob.Purse << 32);
         if (mob.Kind.Manner.Thinks)
         {

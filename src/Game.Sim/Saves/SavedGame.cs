@@ -284,6 +284,7 @@ public static class SavedGame
         session.Chimes.Resume(saved.Chimes);
         session.Vigils.Resume(saved.Vigils);
         session.Yesterdays.Resume(saved.Yesterdays);
+        session.Drowned.Resume(saved.Drowned);
         session.Watchers.Resume(saved.Watchers.Halls, saved.Watchers.GazeX, saved.Watchers.GazeY);
         session.Riding.Resume(saved.Riding);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks, saved.Chart.Told);

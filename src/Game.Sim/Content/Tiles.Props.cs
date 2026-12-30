@@ -78,8 +78,13 @@ public static partial class Tiles
     /// <summary>A tile taken up by something that stands in the hall, which the client draws; the lantern's stone; rubble in the room beside the hall; and the chest that is there in the lantern's light alone, whose state is 1 once it is open (YesterdayPlan.cs, Game.Sim's Yesterdays.cs).</summary>
     public const ushort YesterThing = LastMine + 48, YesterPlinth = LastMine + 49, YesterRubble = LastMine + 50, YesterChest = LastMine + 51;
 
+    // ---- The drowned room (decision 0228) ----
+
+    /// <summary>The post the chain hangs on, whose state is how far it is pulled (0 to 3); the chest under the water, whose state is how far its lid has given (3 is open), and what its picture reaches over; and the floor of the basin, dry, and under water. The state of either is which tile of its picture it is (DrownedPlan.cs, Game.Sim's Drowned.cs).</summary>
+    public const ushort DrownedPost = LastMine + 52, DrownedChest = LastMine + 53, DrownedChestSide = LastMine + 54, DrownedFloor = LastMine + 55, DrownedWater = LastMine + 56;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = YesterChest;
+    public const ushort LastProp = DrownedWater;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -130,5 +135,10 @@ public static partial class Tiles
         new() { Id = YesterPlinth, Name = "yester-plinth", Title = "Stone with a lantern", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30 },
         new() { Id = YesterRubble, Name = "yester-rubble", Title = "Rubble", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
         new() { Id = YesterChest, Name = "yester-chest", Title = "Chest of yesterday", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Handy = 32, Light = new LightKind(2.6, new Rgba(255, 214, 140)) },
+        new() { Id = DrownedPost, Name = "drowned-post", Title = "Chain", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Handy = 32 },
+        new() { Id = DrownedChest, Name = "drowned-chest", Title = "Sunken chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Handy = 34, Light = new LightKind(2.2, new Rgba(120, 214, 190)) },
+        new() { Id = DrownedChestSide, Name = "drowned-chest-side", Title = "Sunken chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Unseen = true },
+        new() { Id = DrownedFloor, Name = "drowned-floor", Title = "Mosaic", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = DrownedWater, Name = "drowned-water", Title = "Deep water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
     ];
 }

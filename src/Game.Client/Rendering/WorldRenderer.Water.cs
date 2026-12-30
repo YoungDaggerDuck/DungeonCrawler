@@ -33,9 +33,13 @@ public sealed partial class WorldRenderer
         if (sea.Any) renderer.DrawImage(sea.Under, view.SpeckX(sea.Left), view.SpeckY(sea.Top), sea.Wide * view.S, sea.High * view.S);
     }
 
+    /// <summary>The water of the drowned room near the player (decision 0228, Rendering/Water/DrownedWater.cs), painted as the scene was made. None where nobody says so.</summary>
+    public DrownedWater? Drowned { get; set; }
+
     void DrawWaters(in View view, double clock, ReadOnlySpan<Mover> movers)
     {
         DrawSea(view, clock, movers);
+        if (Drowned is { } room) renderer.DrawImage(room.Under, view.SpeckX(room.Left), view.SpeckY(room.Top), DrownedWater.Across * view.S, DrownedWater.Down * view.S);
         if (Waters == null) return;
         for (int k = 0; k < Math.Min(Waters.Count, waterSeen.Length); k++)
         {

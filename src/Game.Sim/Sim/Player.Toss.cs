@@ -44,6 +44,16 @@ public sealed partial class Player
         return true;
     }
 
+    /// <summary>Carried off by water, to a place on dry ground. It says whether they were.</summary>
+    internal bool Washed(double x, double y)
+    {
+        if (IsGoing || IsRavens || SwallowedBy != 0) return false;
+        Going = new Going(GoingKind.Tossed, 0, TossFor + 0.1, Body.X, Body.Y, x, y, 0, 0);
+        Airborne = true;
+        LookTo(x - Body.X, y - Body.Y);
+        return true;
+    }
+
     // The first ground that way beyond what they were not carried over: a hole, or water.
     (double X, double Y)? Beyond(double dx, double dy)
     {

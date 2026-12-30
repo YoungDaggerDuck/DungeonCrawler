@@ -295,6 +295,7 @@ public sealed class Playing
         (world.Waters, world.Sea) = (Scene.Waters, Scene.Sea);
         world.Cracks = Scene.Cracks;
         world.Past = Scene.Past;
+        world.Drowned = Scene.DrownedPool;
         world.Rustling = Rustling;
         // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
         world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));

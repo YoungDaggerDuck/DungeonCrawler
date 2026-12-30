@@ -323,6 +323,10 @@ public sealed partial class ArtLibrary
     }
     readonly Dictionary<(ushort, int), Picture> colds = [];
 
+    /// <summary>What of the drowned room is no tile's: the stone out of its drain, weed, a chain (DrownedPictures.cs).</summary>
+    public DrownedPictures Drowned => drowned ??= new DrownedPictures();
+    DrownedPictures? drowned;
+
     /// <summary>All that stands in the house of yesterday, as it was and as it is (YesterPictures.cs).</summary>
     public YesterPictures Yester => yester ??= new YesterPictures();
     YesterPictures? yester;

@@ -230,6 +230,8 @@ public sealed partial class Scene(ArtLibrary art)
             PixelCanvas picture = art.Item(drop.Item);
             // A drop at rest rises and falls a little, each out of step with the next.
             double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
+            // A fish that has had its water taken from under it jumps about (the drowned room, decision 0228).
+            if (DrownedPool?.Room is { Phase: DrownedPhase.Sinks or DrownedPhase.Out } && isFish[drop.Item]) bob = Math.Max(0, 9 * Math.Sin(session.Clock * 7 + drop.Id * 2.3)) * (Math.Sin(session.Clock * 1.3 + drop.Id) > -0.2 ? 1 : 0.1);
             Movers.Add(new Mover
             {
                 Picture = picture, OriginX = picture.Width / 2, OriginY = picture.Height,

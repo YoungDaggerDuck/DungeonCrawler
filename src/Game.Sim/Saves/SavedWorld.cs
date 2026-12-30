@@ -90,6 +90,7 @@ public sealed record SavedWorld
     public ChimeState? Chimes { get; init; }
     public Vigil[] Vigils { get; init; } = [];
     public YesterHouse[] Yesterdays { get; init; } = [];
+    public DrownedRoom[] Drowned { get; init; } = [];
     public (WatchHall[] Halls, double GazeX, double GazeY) Watchers { get; init; } = ([], 0, 1);
 
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>

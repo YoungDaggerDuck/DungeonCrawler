@@ -46,6 +46,14 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.ChainRuns, 2, ChainRuns, Stray: 0.2, Most: 1, What: "a chain runs over its drum"),
+        new(Cues.DrainOpens, 1, DrainOpens, Stray: 0, Most: 1, What: "a stone comes out of a drain, under water"),
+        new(Cues.WaterDrains, 3, WaterDrains, Stray: 0.3, Most: 2, What: "a great deal of water goes down a drain"),
+        new(Cues.DrainGulps, 1, DrainGulps, Stray: 0, Most: 1, What: "the last of it goes down"),
+        new(Cues.DrainWarns, 1, DrainWarns, Stray: 0, Most: 1, What: "it gurgles down there, and the floor shakes: it is about to come back"),
+        new(Cues.WaterRises, 3, WaterRises, Stray: 0.3, Most: 2, What: "the water comes up out of the drain and over the floor"),
+        new(Cues.WashedOut, 2, WashedOut, Stray: 0.2, Most: 1, What: "somebody is washed out of it"),
+        new(Cues.LidGives, 2, LidGives, Stray: 0.3, Most: 1, What: "a heavy lid gives a little"),
         new(Cues.LanternTaken, 1, LanternTaken, Stray: 0, Most: 1, What: "the lantern of yesterday is taken off its stone, and its light goes out over the hall"),
         new(Cues.LanternBack, 2, LanternBack, Stray: 0.2, Most: 1, What: "it is on its stone again"),
         new(Cues.LanternOut, 1, LanternOut, Stray: 0, Most: 1, What: "its light is out: the evening is over"),
@@ -259,6 +267,84 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    static Tape ChainRuns(Mulberry32 h)
+    {
+        var t = new Tape(0.95);
+        for (int k = 0; k < 13; k++) Knock(t, 0.05 * k + h.Between(0.0, 0.012), h.Between(900.0, 1900.0), 0.035, 0.42 - 0.012 * k);
+        for (int k = 0; k < 5; k++) Knock(t, 0.12 * k, h.Between(150.0, 230.0), 0.09, 0.35);
+        Knock(t, 0.66, 120, 0.22, 0.8);
+        return t.Peak(-13);
+    }
+
+    static Tape DrainOpens(Mulberry32 h)
+    {
+        var t = new Tape(1.8);
+        Knock(t, 0, 74, 0.5, 1.0);
+        Knock(t, 0.02, 180, 0.2, 0.5);
+        Swish(t, 0.1, 1.5, 160, 900, 0.5, h);
+        for (int k = 0; k < 16; k++) Bubble(t, 0.15 + h.Between(0.0, 1.3), h.Between(160.0, 620.0), 0.35, h);
+        return t.Peak(-12);
+    }
+
+    // It goes down in gulps, one over the other.
+    static Tape WaterDrains(Mulberry32 h)
+    {
+        var t = new Tape(1.7);
+        Swish(t, 0, 1.6, 500, 760, 0.36, h);
+        for (int k = 0; k < 22; k++) Bubble(t, h.Between(0.0, 1.45), h.Between(120.0, 480.0), 0.32, h);
+        for (int k = 0; k < 5; k++) Knock(t, 0.3 * k + h.Between(0.0, 0.1), h.Between(80.0, 130.0), 0.14, 0.4);
+        return t.Peak(-14);
+    }
+
+    static Tape DrainGulps(Mulberry32 h)
+    {
+        var t = new Tape(2.0);
+        double at = 0;
+        for (int k = 0; k < 7; k++)
+        {
+            Bubble(t, at, 150 + 46 * k, 0.8 - 0.07 * k, h);
+            Bubble(t, at + 0.05, 240 + 70 * k, 0.5 - 0.05 * k, h);
+            at += 0.22 - 0.012 * k;
+        }
+        Swish(t, 0.2, 1.3, 900, 240, 0.25, h);
+        return t.Peak(-12);
+    }
+
+    static Tape DrainWarns(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        for (int k = 0; k < 11; k++) Knock(t, 0.17 * k, 48 + 3 * k, 0.4, 0.5 + 0.03 * k);
+        for (int k = 0; k < 14; k++) Bubble(t, 0.5 + h.Between(0.0, 1.7), h.Between(110.0, 330.0), 0.4, h);
+        Grains(t, 0.2, 2.0, 26, 300, 1100, 0.2, h);
+        return t.Peak(-13);
+    }
+
+    static Tape WaterRises(Mulberry32 h)
+    {
+        var t = new Tape(1.7);
+        Swish(t, 0, 1.6, 240, 1300, 0.55, h);
+        for (int k = 0; k < 14; k++) Bubble(t, h.Between(0.0, 1.4), h.Between(260.0, 900.0), 0.22, h);
+        return t.Peak(-13);
+    }
+
+    static Tape WashedOut(Mulberry32 h)
+    {
+        var t = new Tape(1.4);
+        Knock(t, 0, 96, 0.3, 0.9);
+        Swish(t, 0, 1.0, 1800, 300, 0.9, h);
+        for (int k = 0; k < 20; k++) Bubble(t, 0.1 + h.Between(0.0, 1.0), h.Between(400.0, 1600.0), 0.22, h);
+        return t.Peak(-11);
+    }
+
+    static Tape LidGives(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        for (int k = 0; k < 9; k++) Knock(t, 0.034 * k + h.Between(0.0, 0.02), 210 + 26 * k, 0.05, 0.4);
+        Knock(t, 0.36, 110, 0.18, 0.8);
+        for (int k = 0; k < 5; k++) Bubble(t, 0.3 + h.Between(0.0, 0.3), h.Between(300.0, 700.0), 0.2, h);
+        return t.Peak(-14);
     }
 
     // Something opens that has been shut for a hundred years: a breath, and high notes one over the other.
