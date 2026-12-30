@@ -19,7 +19,7 @@ namespace Game.Art.Terrain;
 public static partial class TerrainPainter
 {
     /// <summary>True for a ground that is laid of the temple's slabs.</summary>
-    public static bool IsSlab(ushort ground) => ground is >= Tiles.TempleFloor and <= Tiles.OldPavingBroken || Tiles.IsHouseFloor(ground);
+    public static bool IsSlab(ushort ground) => ground is >= Tiles.TempleFloor and <= Tiles.OldPavingBroken or Tiles.VigilRing || Tiles.IsHouseFloor(ground);
 
     static readonly uint[] slabTones = [.. Palette.Slab.Select(Pack)];
     static readonly PixelCanvas basin = SlabDesigns.Basin.Colour();
@@ -58,10 +58,13 @@ public static partial class TerrainPainter
             {
                 ushort ground = a.Ground(tx, ty);
                 if (!IsSlab(ground) || a.IsWall(tx, ty)) continue;
+                // What is cut into the floor of the place of five fires, over the slabs it is cut into (VigilFloor.g.cs, decision 0226).
+                bool cut = ground == Tiles.VigilRing;
+                int part = cut ? world.GetState(TileLayer.Ground, tx, ty) : 0, cutX = part % VigilFloor.Across * TS, cutY = part / VigilFloor.Across % VigilFloor.Down * TS;
                 (string[]? rows, int ox, int oy) = SlabAt(a, tx, ty, ground, world.GetState(TileLayer.Ground, tx, ty));
                 byte[] shade = slabShade[(a.IsWall(tx, ty - 1) ? 1 : 0) | (a.IsWall(tx - 1, ty) ? 2 : 0) | (a.IsWall(tx - 1, ty - 1) ? 4 : 0) | (a.IsWall(tx + 1, ty) ? 8 : 0)];
                 // What is under a slab: the grass, if any is beside it; the cave's mould under the old paving; else earth.
-                ushort under = ground is Tiles.OldPaving or Tiles.OldPavingBroken || Tiles.IsHouseFloor(ground) ? Tiles.Loam : GrassBeside(a, tx, ty) ? Tiles.SkyGrass : Tiles.SkyEarth;
+                ushort under = ground is Tiles.OldPaving or Tiles.OldPavingBroken or Tiles.VigilRing || Tiles.IsHouseFloor(ground) ? Tiles.Loam : GrassBeside(a, tx, ty) ? Tiles.SkyGrass : Tiles.SkyEarth;
                 GroundLook underLook = TerrainLooks.Ground(under);
                 ushort texture = TerrainLooks.Texture(under);
                 for (int y = 0; y < TS; y++)
@@ -74,6 +77,7 @@ public static partial class TerrainPainter
                         // In the shade of the blades that hang over it.
                         int dark = Math.Max(shade[y * TS + x], (is_ & Shaded) != 0 ? 90 : 0);
                         uint colour = rows == null ? basin.GetPacked(ox + x, oy + y) : SlabTone(rows[oy + y][ox + x], underLook, texture, tx * TS + x, ty * TS + y);
+                        if (cut && VigilFloor.Rows[cutY + y][cutX + x] is not '0' and var how) colour = how switch { '1' => slabTones[1], '2' => slabTones[6], _ => slabTones[0] };
                         pixels[at + x] = dark == 0 ? colour : Shaded_(colour, dark);
                     }
                 }

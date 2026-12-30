@@ -9,10 +9,10 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp;
+    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not Tiles.VigilRing;
 
     // What it looks like is its tile's state: what is in a kettle, which part of a rug a tile is.
-    static bool PropByState(ushort kind) => kind is Tiles.Kettle or Tiles.HermitRug or Tiles.CampBell || OfProps(kind) && Tiles.IsBroad[kind];
+    static bool PropByState(ushort kind) => kind is Tiles.Kettle or Tiles.HermitRug or Tiles.CampBell or Tiles.VigilChest || OfProps(kind) && Tiles.IsBroad[kind];
 
     static Drawing[] PropDrawingsOf(ushort kind) => kind switch
     {
@@ -22,14 +22,15 @@ public static partial class ObjectArt
         Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds, Tiles.TallGlowcap => PropDrawings.TallGlowcaps, Tiles.BounceCap => PropDrawings.BounceCaps,
         >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => PropDrawings.GreatCrystals[(kind - Tiles.GreatCrystalFirst)..(kind - Tiles.GreatCrystalFirst + 1)],
         >= Tiles.GreatCrystalOpenFirst and < Tiles.ChimeFirst => PropDrawings.GreatCrystalsOpen[(kind - Tiles.GreatCrystalOpenFirst)..(kind - Tiles.GreatCrystalOpenFirst + 1)],
-        >= Tiles.ChimeFirst and <= Tiles.LastProp => PropDrawings.ChimeCrystals[(kind - Tiles.ChimeFirst)..(kind - Tiles.ChimeFirst + 1)], Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
+        Tiles.Brazier => PropDrawings.Braziers, Tiles.BrazierLit => PropDrawings.BraziersLit, Tiles.BrazierSpent => PropDrawings.BraziersSpent, Tiles.VigilChest => PropDrawings.VigilChests, Tiles.VigilChestSide => PropDrawings.CageBacks,
+        >= Tiles.ChimeFirst and < Tiles.Brazier => PropDrawings.ChimeCrystals[(kind - Tiles.ChimeFirst)..(kind - Tiles.ChimeFirst + 1)], Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
     /// <summary>In how many pictures what burns there does: the thieves' fire.</summary>
     public const int BurnFrames = 6;
 
     // (A bounce cap has three: at rest, pressed, sprung up. Which is seen is not the clock's to say: Scene.Bounce.cs.)
-    static int PropFrames(ushort kind) => kind switch { Tiles.CampFire => BurnFrames, Tiles.BounceCap => 3, _ => 1 };
+    static int PropFrames(ushort kind) => kind switch { Tiles.CampFire or Tiles.BrazierLit => BurnFrames, Tiles.BounceCap => 3, _ => 1 };
 
     // How many tiles across and down a thing that lies flat is.
     static (int Wide, int High) FlatParts(ushort kind) => kind == Tiles.HermitRug ? (3, 2) : (1, 1);
@@ -88,7 +89,8 @@ public static partial class ObjectArt
         Tiles.CampGate => (20, new Rgba(70, 38, 12)),
         Tiles.HermitCandles => (17, new Rgba(70, 48, 18)),
         >= Tiles.GreatCrystalFirst and < Tiles.ChimeFirst => (40, new Rgba(52, 30, 58)),
-        >= Tiles.ChimeFirst and <= Tiles.LastProp => (13, new Rgba((byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].R / 5), (byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].G / 5), (byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].B / 5))),
+        Tiles.Brazier => (9, new Rgba(46, 18, 8)), Tiles.BrazierLit => (30, new Rgba(92, 46, 16)), Tiles.VigilChest => (12, new Rgba(26, 24, 18)),
+        >= Tiles.ChimeFirst and < Tiles.Brazier => (13, new Rgba((byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].R / 5), (byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].G / 5), (byte)(Tiles.ChimeLights[kind - Tiles.ChimeFirst].B / 5))),
         _ => (8, new Rgba(20, 20, 20)),
     };
 }

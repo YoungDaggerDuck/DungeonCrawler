@@ -55,6 +55,28 @@ public static class Sprites
         return flipped;
     }
 
+    /// <summary>The same picture in other tones: each pixel by how light it is against the lightest and the darkest there, from the first of the tones to the last.</summary>
+    public static PixelCanvas InTones(PixelCanvas of, ReadOnlySpan<Rgba> tones)
+    {
+        var picture = new PixelCanvas(of.Width, of.Height);
+        double least = 255, most = 0;
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y) is { A: > 0 } c && Light(c) is var l) (least, most) = (Math.Min(least, l), Math.Max(most, l));
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+            {
+                Rgba c = of.GetPixel(x, y);
+                if (c.A == 0) continue;
+                double at = most > least ? (Light(c) - least) / (most - least) : 0.5;
+                Rgba tone = tones[Math.Clamp((int)(at * tones.Length), 0, tones.Length - 1)];
+                picture.SetPixel(x, y, new Rgba(tone.R, tone.G, tone.B, c.A));
+            }
+        return picture;
+
+        static double Light(Rgba c) => 0.30 * c.R + 0.59 * c.G + 0.11 * c.B;
+    }
+
     /// <summary>The picture with every pixel of it drawn a share of the way to a colour; none of it is any less there.</summary>
     public static PixelCanvas Tinted(PixelCanvas picture, Rgba to, double share)
     {

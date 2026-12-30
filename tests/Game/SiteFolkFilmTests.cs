@@ -186,6 +186,37 @@ public static class SiteFolkFilmTests
             Looks(12, () => WatcherWalker.Goes(s, (hall.X + 8) * TS, (hall.Y + 14.8) * TS), () => s.Player.Body.Y > (hall.Y + 14.4) * TS);
             Turns(north, 1.6);
         }
+        if (v.Rolls("16"))
+        {
+            // The five fires: one lit, and what steps out of it; two more at once; and the chest.
+            v.In("five-fires");
+            Laid laid = SiteLookTests.In(s.Generation.Plan!, "five-fires");
+            Dressed(h, "iron");
+            h.Player.MaxHealth = h.Player.Health = 240;
+            void Lights(int which)
+            {
+                (int fx, int fy) = VigilPlan.Fires[which];
+                h.Follow(Way(s, laid.X + fx, laid.Y + fy + 1), secondsATile: 0.6);
+                h.PointAtTile(laid.X + fx, laid.Y + fy).For(0.12);
+                h.Tap(Keys.E);
+            }
+            v.Stand(laid.X + 12.5, laid.Y + 15.6);
+            film.Scene("16-five-fires");
+            h.For(0.5);
+            Lights(2);
+            h.For(1.4);
+            Fights(h, () => s.Vigils.Left() > 0 || s.Vigils.All.Any(k => k.Coming.Count > 0), 14);
+            Lights(1);
+            h.For(0.3);
+            Lights(0);
+            h.For(1.0);
+            Fights(h, () => s.Vigils.Left() > 0 || s.Vigils.All.Any(k => k.Coming.Count > 0), 40);
+            h.LeftStick(0, 0).Button(false);
+            h.Follow(Way(s, laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY + 2), secondsATile: 0.6);
+            h.WalkTo(laid.X + VigilPlan.MiddleX + 0.5, laid.Y + VigilPlan.MiddleY + 1.6, 0.6);
+            h.PointAtTile(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY).For(0.4);
+            h.Tap(Keys.E).For(5);
+        }
         film.Cut();
     }
 
@@ -208,7 +239,7 @@ public static class SiteFolkFilmTests
         for (double t = 0; t < atMost && any(); t += 1 / 60.0)
         {
             (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
-            if (x == 0 && y == 0 && !strikes && s.Mobs.All.Where(m => m.Camp > 0 && m.Alive).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
+            if (x == 0 && y == 0 && !strikes && s.Mobs.All.Where(m => (m.Camp > 0 || m.OfEmber) && m.Alive).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
             {
                 double half = s.Player.Body.HalfH;
                 if (s.Wayfinding.Next((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor((s.Player.Body.Y + half) / TS), (int)Math.Floor(next.Body.X / TS), (int)Math.Floor((next.Body.Y + next.Body.HalfH) / TS), out (int X, int Y) to))

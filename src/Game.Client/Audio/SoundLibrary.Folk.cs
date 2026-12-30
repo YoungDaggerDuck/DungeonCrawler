@@ -46,6 +46,15 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.Seal(0), 1, static h => Sealed(h, 0), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the first of them"),
+        new(Cues.Seal(1), 1, static h => Sealed(h, 1), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the second of them"),
+        new(Cues.Seal(2), 1, static h => Sealed(h, 2), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the third of them"),
+        new(Cues.Seal(3), 1, static h => Sealed(h, 3), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the fourth of them"),
+        new(Cues.Seal(4), 1, static h => Sealed(h, 4), Stray: 0, Most: 1, What: "a fire has run to the chest of five seals, the last of them"),
+        new(Cues.FireCatches, 2, FireCatches, Stray: 0.2, Most: 2, What: "a bowl of coals catches, and its fire runs off along the floor"),
+        new(Cues.EmberSteps, 3, EmberSteps, Stray: 0.5, Most: 3, What: "something steps out of the flames"),
+        new(Cues.FiresGather, 1, FiresGather, Stray: 0, Most: 1, What: "the chest draws the fires into itself"),
+        new(Cues.VigilOpens, 1, VigilOpens, Stray: 0, Most: 1, What: "and opens"),
         new(Cues.LockTurns(0), 1, static h => LockTurns(h, 0), Stray: 0, Most: 1, What: "a slow lock is turned, once"),
         new(Cues.LockTurns(1), 1, static h => LockTurns(h, 1), Stray: 0, Most: 1, What: "a slow lock is turned, twice"),
         new(Cues.LockTurns(2), 1, static h => LockTurns(h, 2), Stray: 0, Most: 1, What: "a slow lock is turned, three times"),
@@ -246,6 +255,60 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // A great bell struck low and near, a step higher with each of the five.
+    static Tape Sealed(Mulberry32 h, int n)
+    {
+        ReadOnlySpan<double> steps = [146.8, 174.6, 196.0, 233.1, 293.7];
+        var t = new Tape(2.3);
+        double hz = steps[n];
+        Knock(t, 0, hz / 2, 0.9, 0.7);
+        Knock(t, 0, hz, 1.0, 0.6);
+        Knock(t, 0, hz * 1.19, 0.6, 0.24);
+        Knock(t, 0, hz * 2.01, 0.55, 0.3);
+        Knock(t, 0, hz * 3.02, 0.3, 0.16);
+        Knock(t, 0, hz * 4.6, 0.12, 0.12);
+        Burst(t, 0, 0.09, 200, 1400, 0.35, h);
+        return t.Peak(-12);
+    }
+
+    static Tape FireCatches(Mulberry32 h)
+    {
+        var t = new Tape(1.7);
+        Swish(t, 0.0, 0.5, 180, 1100, 0.9, h);
+        Burst(t, 0.04, 0.2, 90, 520, 0.8, h);
+        Swish(t, 0.45, 0.9, 900, 420, 0.35, h);
+        Grains(t, 0.1, 1.4, 40, 1400, 5200, 0.16, h);
+        return t.Peak(-12);
+    }
+
+    static Tape EmberSteps(Mulberry32 h)
+    {
+        var t = new Tape(0.9);
+        Swish(t, 0.0, 0.26, 260, 1700, 0.7, h);
+        Knock(t, 0.05, 84, 0.16, 0.8);
+        Grains(t, 0.08, 0.7, 22, 1200, 4600, 0.2, h);
+        return t.Peak(-14);
+    }
+
+    static Tape FiresGather(Mulberry32 h)
+    {
+        var t = new Tape(2.4);
+        Swish(t, 0.0, 1.9, 160, 2600, 0.6, h);
+        for (int k = 0; k < 16; k++) Knock(t, 0.1 * k, 98 * Math.Pow(1.075, k), 0.14, 0.22 + 0.02 * k);
+        return t.Peak(-13);
+    }
+
+    static Tape VigilOpens(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        Knock(t, 0, 73.4, 0.7, 0.9);
+        Burst(t, 0, 0.16, 120, 900, 0.6, h);
+        double[] notes = [293.7, 370.0, 440.0, 587.3, 740.0, 880.0];
+        for (int n = 0; n < notes.Length; n++) Glassy(t, 0.05 + 0.07 * n, notes[n], 0.9, 0.34);
+        Grains(t, 0.2, 1.6, 30, 2000, 6000, 0.12, h);
+        return t.Peak(-11);
     }
 
     // Old wards that give one after another, each a little higher; the last of them falls.

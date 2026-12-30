@@ -454,6 +454,20 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
+    /// <summary>A picture as if it were of ember: by how light each pixel is, from dark red to white, so that all of its drawing is kept (what steps out of the five fires, decision 0226).</summary>
+    public PixelCanvas InEmber(PixelCanvas of)
+    {
+        if (!embers.TryGetValue(of, out PixelCanvas? picture))
+        {
+            embers[of] = picture = Sprites.InTones(of, Ember);
+            Painted++;
+        }
+        return picture;
+    }
+
+    static readonly Rgba[] Ember = [Rgba.Hex("#360d16"), Rgba.Hex("#6a1a1c"), Rgba.Hex("#a8321e"), Rgba.Hex("#e05c22"), Rgba.Hex("#fb9436"), Rgba.Hex("#ffc85e"), Rgba.Hex("#ffeca0"), Rgba.Hex("#fffbe4")];
+    readonly Dictionary<PixelCanvas, PixelCanvas> embers = [];
+
     /// <summary>A slime in a pose (SlimeArt.Paint). A sideways one faces east unless it is mirrored.</summary>
     public Picture Slime(ushort kind, Facing facing, bool mirrored, SlimePose pose, SlimeMood mood, int tick)
     {

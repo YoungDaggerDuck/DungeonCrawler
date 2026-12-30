@@ -123,6 +123,9 @@ public sealed class GameSession
     /// <summary>The watchers in their halls (decision 0219).</summary>
     public Watchers Watchers { get; }
 
+    /// <summary>The places of five fires (decision 0226).</summary>
+    public Vigils Vigils { get; }
+
     /// <summary>The singing stones of a geode (decision 0224).</summary>
     public Chimes Chimes { get; }
 
@@ -224,6 +227,7 @@ public sealed class GameSession
         Gulps = new Gulps(this);
         Watchers = new Watchers(this);
         Chimes = new Chimes(this);
+        Vigils = new Vigils(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
         Chart = new Chart(this);
@@ -275,6 +279,7 @@ public sealed class GameSession
         Hermit.Step(dt);     // and the hermit goes about his day
         Gulps.Step(dt);      // and what one has gone too near to
         Chimes.Step(dt);
+        Vigils.Step(dt);
         Watchers.Step(dt);   // and what comes nearer while one looks away
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Giving.Step(dt);     // what somebody gives the player
@@ -345,6 +350,7 @@ public sealed class GameSession
         h = Gulps.Mixed(h);
         h = Watchers.Mixed(h);
         h = Chimes.Mixed(h);
+        h = Vigils.Mixed(h);
         h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

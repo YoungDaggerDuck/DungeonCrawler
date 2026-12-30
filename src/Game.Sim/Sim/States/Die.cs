@@ -11,6 +11,8 @@ public static class Die
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
+        // (One of ember is sparks, and that is all.)
+        if (mob.OfEmber) return MobState.Dying;
         if (mob.StateTime == 0 && Items.Named(kind.Drops) is { } item)
         {
             // From one to the most its kind drops, drawn only when there is a range (decision 0067).

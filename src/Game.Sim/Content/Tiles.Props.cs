@@ -68,8 +68,13 @@ public static partial class Tiles
     public static string[] ChimeNames => ["red", "amber", "green", "blue", "pale"];
     public static Rgba[] ChimeLights => [new(255, 116, 96), new(255, 190, 84), new(112, 226, 120), new(104, 176, 255), new(222, 232, 250)];
 
+    // ---- The place of five fires (decision 0226) ----
+
+    /// <summary>A bowl of coals, burning, and burnt out; the chest in the middle, whose state is how many of its seals are alight, and what stands on either side of its tile; and the ground with the rings in it, whose state is which part of them (VigilPlan.cs, Game.Sim's Vigils.cs).</summary>
+    public const ushort Brazier = LastMine + 42, BrazierLit = LastMine + 43, BrazierSpent = LastMine + 44, VigilChest = LastMine + 45, VigilChestSide = LastMine + 46, VigilRing = LastMine + 47;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = ChimeFirst + 4;
+    public const ushort LastProp = VigilRing;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -110,5 +115,11 @@ public static partial class Tiles
         .. Hues.Names.Select(static (hue, k) => new TileKind { Id = (ushort)(GreatCrystalFirst + k), Name = "great-crystal-" + hue, Title = "Singing stone", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Handy = 34, Light = new LightKind(5.2, Hues.Lights[k]) }),
         .. Hues.Names.Select(static (hue, k) => new TileKind { Id = (ushort)(GreatCrystalOpenFirst + k), Name = "great-crystal-open-" + hue, Title = "Singing stone, open", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = DeeprockHealth, Threshold = DeeprockThreshold, Drops = hue + "-crystal", DropCount = 6, DropsUpTo = 9, Light = new LightKind(4.4, Hues.Lights[k]) }),
         .. ChimeNames.Select(static (name, k) => new TileKind { Id = (ushort)(ChimeFirst + k), Name = "chime-" + name, Title = "Singing crystal", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = StoneHealth, Threshold = StoneThreshold, Drops = "chime-" + name, Handy = 26, Light = new LightKind(2.5, ChimeLights[k]) }),
+        new() { Id = Brazier, Name = "brazier", Title = "Bowl of coals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30, Light = new LightKind(2.6, new Rgba(232, 96, 48)) },
+        new() { Id = BrazierLit, Name = "brazier-lit", Title = "Burning bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(7.5, new Rgba(255, 168, 86)) { Flicker = 0.07 }, Fire = true },
+        new() { Id = BrazierSpent, Name = "brazier-spent", Title = "Burnt-out bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
+        new() { Id = VigilChest, Name = "vigil-chest", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 36, Light = new LightKind(2.8, new Rgba(214, 200, 160)) },
+        new() { Id = VigilChestSide, Name = "vigil-chest-side", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Unseen = true },
+        new() { Id = VigilRing, Name = "vigil-ring", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
     ];
 }

@@ -95,6 +95,7 @@ public static class WorldJson
             GulpJson.Write(w, s.Gulps.State);
             WatchersJson.Write(w, s.Watchers);
             ChimesJson.Write(w, s.Chimes.State);
+            VigilsJson.Write(w, s.Vigils.All);
             RidingJson.Write(w, s.Riding);
             // The places on the player's map and their own marks (decision 0155); the tiles are in map.bin.
             ChartJson.Write(w, s.Chart);
@@ -133,7 +134,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "sites", "hermit", "camps", "gulp", "watchers", "chimes", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "sites", "hermit", "camps", "gulp", "watchers", "chimes", "vigils", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -186,6 +187,7 @@ public static class WorldJson
             Rest = f.Has("rest") ? RestJson.Read(f.Object("rest")) : RestKept.None, Packs = f.Has("packs") ? RestJson.ReadPacks(f) : [],
             Trinkets = f.Has("trinkets") ? TrinketsJson.Read(f.Object("trinkets")) : TrinketsKept.None,
             Camps = f.Has("camps") ? CampsJson.Read(f.Object("camps")) : CampsKept.None,
+            Vigils = f.Has("vigils") ? VigilsJson.Read(f) : [],
             Chimes = f.Has("chimes") ? ChimesJson.Read(f.Object("chimes")) : null,
             Watchers = f.Has("watchers") ? WatchersJson.Read(f.Object("watchers")) : ([], 0, 1),
             Gulp = f.Has("gulp") ? GulpJson.Read(f.Object("gulp")) : null,

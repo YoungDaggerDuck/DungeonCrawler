@@ -118,6 +118,7 @@ public sealed partial class Scene
         AddLake(session, clock);
         AddBounces(session, clock);
         AddChimes(session, clock);
+        AddVigils(session, clock);
         for (int k = bursts.Count - 1; k >= 0; k--)
         {
             (double x, double y, double since, double reach, double lasts, Rgba tone) = bursts[k];

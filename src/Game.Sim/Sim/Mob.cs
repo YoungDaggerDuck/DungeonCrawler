@@ -144,6 +144,9 @@ public sealed class Mob : Being
     public bool Asleep { get; internal set; }
     public int Purse { get; internal set; }
 
+    /// <summary>True for one that has stepped out of a fire (Vigils.cs, decision 0226): it shines, leaves nothing, and goes out with the fires.</summary>
+    public bool OfEmber { get; internal set; }
+
     /// <summary>Turns it to look one way.</summary>
     internal void LooksTo(SpotWay way) => Heading = way switch { SpotWay.East => Heading.East, SpotWay.North => Heading.North, SpotWay.West => Heading.West, _ => Heading.South };
 

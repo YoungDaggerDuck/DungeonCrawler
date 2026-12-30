@@ -6,6 +6,7 @@
 // from the last tick to the next (§7). The player's figure is Scene.Player.cs, the slimes are Scene.Slimes.cs, and the stone that wakes in a
 // temple is Scene.Temple.cs, what wands throw Scene.Wands.cs, the whales of a Starwell Scene.Starwell.cs, the keepers' house Scene.Keepers.cs, the pools and springs Scene.Waters.cs, the shore Scene.Beach.cs, and the waystones Scene.Forest.cs. A line in the water is Scene.Angling.cs.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game.Art;
@@ -81,8 +82,14 @@ public sealed partial class Scene(ArtLibrary art)
         if (player.Alive && showPlayer) AddPlayer(session, between);
 
         // By index, here and below: a foreach over a list behind an interface would make an enumerator each frame.
-        for (int m = 0; m < session.Mobs.All.Count; m++)
+        int before = Movers.Count;
+        Mob? hot = null;
+        for (int m = 0; m <= session.Mobs.All.Count; m++)
         {
+            // What the last of them was drawn with, if it is one of ember (Scene.Vigils.cs).
+            if (hot != null) EmberOver(hot, CollectionsMarshal.AsSpan(Movers)[before..], session.Clock);
+            if (m == session.Mobs.All.Count) break;
+            (before, hot) = (Movers.Count, session.Mobs.All[m] is { OfEmber: true } ember ? ember : null);
             Mob mob = session.Mobs.All[m];
             if (SlimeArt.Draws(mob.Kind.Id))
             {
