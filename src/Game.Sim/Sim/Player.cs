@@ -150,7 +150,8 @@ public sealed partial class Player : Being
     public int LevelIn(Skill skill) => Skills.LevelOf(experience[(int)skill]);
 
     /// <summary>What a skill's level gives now, as a multiplier, and the last meal with it.</summary>
-    public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill)) * (skill switch { Skill.Digging => Ate(MealKind.Digs), Skill.Melee or Skill.Ranged => Ate(MealKind.Blows), _ => false } ? 1 + Meals.Harder : 1);
+    public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill)) * (skill switch { Skill.Digging => Ate(MealKind.Digs), Skill.Melee or Skill.Ranged => Ate(MealKind.Blows), _ => false } ? 1 + Meals.Harder : 1)
+        * (skill is Skill.Melee or Skill.Ranged && Drank(Draught.Berserk) ? Draughts.BerserkHits : 1);
 
     /// <summary>Gives experience in a skill; a level gained is told as a note, and heard.</summary>
     public void Train(Skill skill, int amount)
@@ -193,7 +194,7 @@ public sealed partial class Player : Being
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, HeldSpent = heldSpent,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
-            Going = Going, GoingRest = goingRest,
+            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry,
         };
     }
 
@@ -216,6 +217,8 @@ public sealed partial class Player : Being
         (mending, ringMending, home) = (state.Mending, state.RingMending, state.Home);
         (Going, goingRest) = (state.Going, state.GoingRest);
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
+        for (int k = 0; k < draughts.Length; k++) draughts[k] = state.Draughts != null && k < state.Draughts.Length ? Math.Clamp(state.Draughts[k], 0, 600) : 0;
+        lastDry = state.LastDry;
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
@@ -230,9 +233,10 @@ public sealed partial class Player : Being
         Airborne = IsRavens || Going.Kind is GoingKind.Hauled or GoingKind.Tossed or GoingKind.TossedUp or GoingKind.Perched or GoingKind.TossedDown;
     }
 
-    /// <summary>Puts the player somewhere at once, standing still.</summary>
+    /// <summary>Puts the player somewhere at once, standing still: whatever threw them or pulled them is over (else a bounce cap they hopped on would have them back).</summary>
     public void StandAt(double x, double y)
     {
+        if (IsGoing) (Going, Airborne) = (default, false);
         (Body.X, Body.Y, Body.VX, Body.VY) = (x, y, 0, 0);
         (PreviousX, PreviousY) = (x, y);
     }
@@ -301,6 +305,8 @@ public sealed partial class Player : Being
         Sore = 0;
         s.Angling.LetGo();
         MealFor = 0;
+        Array.Clear(draughts);
+        (lastDry, OnWater) = (null, false);
         s.Packs.Leaves();
     }
 
@@ -368,6 +374,7 @@ public sealed partial class Player : Being
             Fed = Math.Max(0, Fed - dt);
             if (Math.Floor(was / Tavern.FedMends) != Math.Floor(Fed / Tavern.FedMends)) Mend(PerHeart);
         }
+        if (Alive) StepDraughts(dt);
         if (!Alive)
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
@@ -555,6 +562,29 @@ public sealed partial class Player : Being
             Used(held.Swing, dirX, dirY);
             return;
         }
+        // A draught out of a chest (decision 0236), once a press.
+        if (held.Draught != Draught.None)
+        {
+            if (heldSince != s.TickNo || SwallowedBy != 0 || !Drinks(held.Draught)) return;
+            Bag.Take(Slot, 1);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
+        // What calls, sets up, rolls out or tells (Sim/Kit), once a press; some of it for a little Glow, and most of it once.
+        if (held.Trick is Trick.Draws or Trick.Bridges or Trick.Tells or Trick.Wren)
+        {
+            if (heldSince != s.TickNo || SwallowedBy != 0) return;
+            if (held.Glow > Glow)
+            {
+                s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
+                return;
+            }
+            if (!s.Kit.Use(held.Trick, input.AimX, input.AimY)) return;
+            Glow -= held.Glow;
+            if (held.Trick != Trick.Wren) Bag.Take(Slot, 1);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
         // What has a trick and is not worn (decision 0211), once a press.
         if (held.Trick != Trick.None && held.Wear == Wear.None)
         {
@@ -627,11 +657,14 @@ public sealed partial class Player : Being
             }
             Glow -= held.Glow;
             if (load != Items.None) Bag.TakeOut(load, 1, Slot);
+            // What is itself thrown leaves the hand: as many as fly, or as many as there are (decision 0236).
+            int many = held.Throws ? Math.Min(shot.Many, Bag[Slot].Count) : shot.Many;
+            if (held.Throws) Bag.Take(Slot, many);
             // What flies over the floor is hit there where it can be, and not where it is seen (decision 0149).
             if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
-            for (int k = 0; k < shot.Many; k++)
+            for (int k = 0; k < many; k++)
             {
-                double aside = (k - (shot.Many - 1) / 2.0) * shot.Fan;
+                double aside = (k - (many - 1) / 2.0) * shot.Fan;
                 s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * aside, dirY + dirX * aside, heard: k == 0);
             }
             Used(held.Swing, dirX, dirY);
@@ -647,7 +680,7 @@ public sealed partial class Player : Being
         swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
-        Used(held.Swing / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) : 0)), dirX, dirY);
+        Used(held.Swing / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
     }
 
     /// <summary>How long something is held over a fire until it is done, in seconds.</summary>

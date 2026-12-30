@@ -29,6 +29,18 @@ public sealed class MealArt
         _ => [".rr...rr.", "rRrr.rrrr", "rRrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "...rrr...", "....r...."],
     }, tones);
 
+    readonly PixelCanvas?[] draughts = new PixelCanvas?[Draughts.Count];
+
+    /// <summary>The sign of a draught (decision 0236): a stone, a pick, a gem with an eye in it, a wave with somebody's foot on it, a horned head.</summary>
+    public PixelCanvas Of(Draught what) => draughts[(int)what] ??= Sprites.Sprite(what switch
+    {
+        Draught.Stoneskin => ["..GGGg...", ".GGggggd.", "GGgggdggd", "Gggdggggd", "ggggggddd", ".gggdddd.", "..ddddd.."],
+        Draught.Miner => [".oooooW..", "oyYYyoWW.", "oyyyyo..W", "oyyyyo..W", "oyyyyoWW.", "oyyyyo...", ".oooo...."],
+        Draught.OreSight => ["....Y....", "..yyYyy..", ".yYGGGYy.", "yYGdddGYy", ".yYGdGYy.", "..yyyyy..", "....o...."],
+        Draught.WaterWalk => ["..ww.....", "..www....", "..wwwww..", ".........", ".BB...BB.", "BbbBBBbbB", "bb.bbb.bb"],
+        _ => ["G.......G", "GG.rrr.GG", ".GrRrrrG.", "..rrrrr..", "..rYrYr..", "...rrr...", "...rrr..."],
+    }, tones);
+
     /// <summary>The same for what is not a meal of its own: a bowl for somebody well fed, a pepper for somebody quick.</summary>
     public PixelCanvas Bowl => bowl ??= Sprites.Sprite(["..G...G..", "...G.G...", ".oyoroyo.", "rrrrrrrrr", "rRrrrrrrr", ".rrrrrrr.", "..rrrrr.."], tones);
     public PixelCanvas Pepper => pepper ??= Sprites.Sprite([".......nN", "......nn.", ".rrr.rr..", "rRrrrrr..", "rrrrrr...", ".rrrr....", "..rr....."], tones);

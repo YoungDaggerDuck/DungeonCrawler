@@ -33,6 +33,8 @@ public static class FoundChests
         new("watchers", "deep", "watchers-chest", ChestLock.Turns) { Looks = "deep" },
         // From the bottom of the blind lake, by a line (decision 0221).
         new("lake", "deep", "lake-chest") { Looks = "deep" },
+        // What a torn map tells of (decision 0236).
+        new("buried", "strong", "buried-chest") { Looks = "strongbox" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;

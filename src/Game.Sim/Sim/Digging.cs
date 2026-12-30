@@ -94,9 +94,9 @@ public sealed class Digging
     /// <summary>
     /// One strike at a tile with some harm. Too weak or not is by the harm alone; what it takes is times as much (the
     /// digging skill). What breaks bursts its drop at the tile's middle, or, where what it leaves blocks (a bare tree),
-    /// at the striker's feet if a striker is given, so that it never lies inside what stands (decision 0076).
+    /// at the striker's feet if a striker is given, so that it never lies inside what stands (decision 0076). With `heard` false it makes no sound of its own.
     /// </summary>
-    public Strike Strike(int x, int y, int harm, double times = 1, (double X, double Y)? striker = null)
+    public Strike Strike(int x, int y, int harm, double times = 1, (double X, double Y)? striker = null, bool heard = true)
     {
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
@@ -105,7 +105,7 @@ public sealed class Digging
         // A chest is taken up only once there is nothing in it (decision 0169); and at a cross every stroke is a spade's depth, whatever it is dug with.
         if (kind.Stores && s.Chests.Holds(x, y))
         {
-            s.Sounds.At(TileSounds.Of(kind).Dig, cx, cy);
+            Heard(heard, TileSounds.Of(kind).Dig, cx, cy);
             return Sim.Strike.Nothing;
         }
         if (Sites.Rings(kind.Id)) s.Sites.Ring(kind.Id, x, y);
@@ -122,7 +122,7 @@ public sealed class Digging
         if (layer == TileLayer.Floor && harm <= kind.Threshold) return Sim.Strike.Nothing;
         if (harm <= kind.Threshold)
         {
-            s.Sounds.At(TileSounds.Of(kind).TooHard, cx, cy);
+            Heard(heard, TileSounds.Of(kind).TooHard, cx, cy);
             return Sim.Strike.TooWeak;
         }
 
@@ -131,7 +131,7 @@ public sealed class Digging
         state.Since = 0;
         if (state.Left > 0)
         {
-            s.Sounds.At(TileSounds.Of(kind).Dig, cx, cy);
+            Heard(heard, TileSounds.Of(kind).Dig, cx, cy);
             return Sim.Strike.Hurt;
         }
 
@@ -145,7 +145,7 @@ public sealed class Digging
                 // A round stone (decision 0182): what is in it is out.
                 if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id]) TakeAll(kind, x, y);
                 else s.World.SetTile(layer, x, y, Tiles.None);
-                s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
+                Heard(heard, TileSounds.Of(kind).Break, cx, cy);
                 s.Shore.Spills(kind.Hoard, cx, cy);
             }
             return Sim.Strike.Broke;
@@ -157,7 +157,7 @@ public sealed class Digging
         FishKind? swam = kind.Id == Tiles.FishBowl ? Bowls.In(s.World.GetState(layer, x, y)) : null;
         if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id]) TakeAll(kind, x, y);
         else s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
-        s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
+        Heard(heard, TileSounds.Of(kind).Break, cx, cy);
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
@@ -168,6 +168,12 @@ public sealed class Digging
         if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
+    }
+
+    // What a stroke sounds like, unless something louder is heard over it (a bomb: decision 0236).
+    void Heard(bool heard, string cue, double x, double y)
+    {
+        if (heard) s.Sounds.At(cue, x, y);
     }
 
     // Every tile of a thing that stands over several (decision 0172), from the west end of its front row.

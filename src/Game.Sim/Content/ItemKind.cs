@@ -84,6 +84,12 @@ public sealed record ItemKind
     public MealKind Meal { get; init; }
     public double MealFor { get; init; }
 
+    /// <summary>For a draught: what it does to whoever drinks it (Draughts.cs, decision 0236).</summary>
+    public Draught Draught { get; init; }
+
+    /// <summary>True for what is itself thrown: each shot (Shoots) takes one of them out of the hand (decision 0236).</summary>
+    public bool Throws { get; init; }
+
     /// <summary>For what is to be held over a fire: the item it is then, by name. "" for all else.</summary>
     public string Grills { get; init; } = "";
 

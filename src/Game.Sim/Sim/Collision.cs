@@ -18,7 +18,9 @@ public static class Collision
         if (chunk == null) return Layers.Terrain;
         int at = Chunk.Index(tx & (Chunk.Size - 1), ty & (Chunk.Size - 1));
         if (chunk.Tiles(TileLayer.Wall)[at] != Tiles.None) return Layers.Terrain;
-        Layers layers = Tiles.NoFooting(chunk.Tiles(TileLayer.Ground)[at]) ? Layers.Edge : Layers.None;
+        ushort ground = chunk.Tiles(TileLayer.Ground)[at];
+        // (Over either, what has been rolled out bears one: TileKind.Bears.)
+        Layers layers = !Tiles.NoFooting(ground) || Tiles.Bears[chunk.Tiles(TileLayer.Floor)[at]] ? Layers.None : ground == Tiles.None ? Layers.Edge : Layers.Water;
         ushort obj = chunk.Tiles(TileLayer.Object)[at];
         if (obj != Tiles.None && Tiles.Of(obj).Blocks) layers |= Tiles.Of(obj).Low ? Layers.Low : Layers.Terrain;
         return layers;

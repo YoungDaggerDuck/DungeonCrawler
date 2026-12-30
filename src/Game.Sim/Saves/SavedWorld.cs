@@ -80,6 +80,9 @@ public sealed record SavedWorld
     /// <summary>What the player's trinkets have under way (decision 0211).</summary>
     public TrinketsKept Trinkets { get; init; } = TrinketsKept.None;
 
+    /// <summary>And what they have set up, called and read (decision 0236); null for nothing.</summary>
+    public KitKept? Kit { get; init; }
+
     /// <summary>The raven camps (decision 0216).</summary>
     public CampsKept Camps { get; init; } = CampsKept.None;
 

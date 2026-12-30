@@ -15,6 +15,12 @@ public sealed partial class Company
     /// <summary>Whom a creature is after: whoever it sees of the two, and of both the nearer; the player if it sees neither.</summary>
     public Being QuarryOf(Mob mob, out bool sees)
     {
+        // (A straw man before anybody: decision 0236.)
+        if (s.Kit.DrawnTo(mob) is { } straw)
+        {
+            sees = true;
+            return straw;
+        }
         Player player = s.Player;
         bool you = Seen(mob, player), them = Fights && Seen(mob, With!);
         sees = you || them;

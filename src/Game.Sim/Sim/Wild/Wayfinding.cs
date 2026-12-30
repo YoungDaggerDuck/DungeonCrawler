@@ -25,7 +25,7 @@ public sealed class Wayfinding(GameSession session)
     {
         if (world.IsWall(x, y)) return false;
         ushort over = world.GetTile(TileLayer.Floor, x, y), thing = world.GetTile(TileLayer.Object, x, y);
-        if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y)) && over == Tiles.None) return false;
+        if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y)) && !Tiles.Bears[over]) return false;
         return thing == Tiles.None || !Tiles.Of(thing).Blocks || Tiles.IsShut[thing];
     }
 

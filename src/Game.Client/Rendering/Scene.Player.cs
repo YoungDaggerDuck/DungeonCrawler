@@ -170,7 +170,7 @@ public sealed partial class Scene
         }
         if (use != null && holder == null && !rides && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
-        int wades = holder == null && within == null && sunk == 0 ? Wades(PlayerX, y) : 0;
+        int wades = holder == null && within == null && sunk == 0 && !player.Drank(Draught.WaterWalk) ? Wades(PlayerX, y) : 0;
         y += wades / 2;
         Movers.Add(new Mover
         {
@@ -193,6 +193,7 @@ public sealed partial class Scene
         bool aimed = Items.Of(item).Shoots.Length > 0;
         // A harpoon that has been thrown is on its line (Scene.Finds.Shots.cs), not in the hand.
         if (item == Items.Harpoon && session.Flight.IsOut(player)) return;
+        if (AddHeldUseful(session, item, pose, y, h + up - sunk)) return;
         if (Items.Of(item).Calls.Length > 0)
         {
             (int atX, int atY, bool behind) = art.Figures.Hand(player.Heading, pose);

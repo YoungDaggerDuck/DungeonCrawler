@@ -277,6 +277,7 @@ public static class SavedGame
         session.Rest.Resume(saved.Rest);
         session.Packs.Resume(saved.Packs);
         session.Trinkets.Resume(saved.Trinkets);
+        if (saved.Kit is { } kit) session.Kit.Resume(kit);
         session.Sites.Resume(saved.Sites);
         session.Hermit.Resume(saved.Hermit);
         session.Camps.Resume(saved.Camps);

@@ -69,4 +69,27 @@ public sealed record ShotKind
     /// <summary>How many fly at once, and how far apart, as a share of the way they go: a fan of small balls (decision 0168). Each does its own harm, and none gives a moment of safety from the next.</summary>
     public int Many { get; init; } = 1;
     public double Fan { get; init; }
+
+    // ---- What is thrown, blown and lobbed out of the lands' chests (decision 0236) ----
+
+    /// <summary>For how many seconds a creature it hits goes at half its pace.</summary>
+    public double Slows { get; init; }
+
+    /// <summary>To how many more creatures it goes on from one it has hit, each the nearest one it can see from there; and how far off that may be, in tiles.</summary>
+    public int Chains { get; init; }
+    public const double ChainsWithin = 4.5;
+
+    /// <summary>For one that lies where it comes down and bursts there: after how many seconds, and how far round it breaks rock, what stands about and whoever is near, in tiles (Sim/Kit). 0 for what has no fuse.</summary>
+    public double Fuse { get; init; }
+    public double Blasts { get; init; }
+
+    /// <summary>How far round the place it comes down the floor burns, in tiles, and for how many seconds.</summary>
+    public double Burns { get; init; }
+    public double BurnsFor { get; init; }
+
+    /// <summary>The tile it is where it comes down, by name: what sticks where it was thrown. "" for all else.</summary>
+    public string Sets { get; init; } = "";
+
+    /// <summary>The item that lies where it ended, by name: what one can pick up and throw again. "" for all else.</summary>
+    public string Litters { get; init; } = "";
 }

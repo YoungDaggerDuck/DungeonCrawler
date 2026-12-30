@@ -224,7 +224,7 @@ public sealed class Drowned(GameSession session)
         for (int k = s.Mobs.All.Count - 1; k >= 0; k--)
         {
             Mob mob = s.Mobs.All[k];
-            if (!mob.Alive || !mob.Body.Covers(x, y) || (mob.Body.Crosses & Layers.Edge) != 0) continue;
+            if (!mob.Alive || !mob.Body.Covers(x, y) || (mob.Body.Crosses & Layers.Water) != 0) continue;
             if (mob.OfWater)
             {
                 // It is in its water again, and forgets whom it had.

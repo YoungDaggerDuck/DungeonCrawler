@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py, boards.py, greatbell.py, trinketbits.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py, boards.py, greatbell.py, trinketbits.py, usefulbits.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -12862,7 +12862,1667 @@ static class PropDrawings
 
     public static Drawing[] HookHeads => [HookHeads0, HookHeads1, HookHeads2, HookHeads3];
 
-    // In the bag: raven-feather, a palisade, light weed, something heavy, a bounce cap, a singing crystal, red, a singing crystal, amber, a singing crystal, green, a singing crystal, blue, a singing crystal, pale.
+    // A throwing stick in the air, an eighth of a turn from one to the next.
+    public static readonly Drawing ThrownSticks0 = new(8, 5,
+    [
+        "......abb.......",
+        ".....abbab......",
+        "....cbbbaacd....",
+        "...ccdeeaccdf...",
+        "..gfchiieccgggf.",
+        ".ggfjhk.lddggggj",
+        "ggfmmkk..nnfggfj",
+        "ggfmmk....njjgfm",
+        "gjmmo.......jjjm",
+        "jjmo.........mmo",
+        "mmm.............",
+    ], "ac69c66 ba07648 cefe6d0 dd8ccb8 e7b5538 fe05c40 gf8946a hb6a8a0 i38241f jbc3432 k645464 l573a2a m8a202c n8e7e84 o5a1420", "");
+
+    public static readonly Drawing ThrownSticks1 = new(6, 6,
+    [
+        "aaaabccdddd..",
+        "aabbbceddfdg.",
+        "bbbbhiijjffj.",
+        "hhhkkllggfcj.",
+        "kkkkmllngcce.",
+        ".........ccel",
+        ".........cabh",
+        ".........aoah",
+        ".........aoah",
+        ".........aaah",
+        "..........ahh",
+        "..........kkk",
+        "..........kkm",
+    ], "af8946a be05c40 cefe6d0 da07648 ed8ccb8 fc69c66 g573a2a hbc3432 ib6a8a0 j7b5538 k8a202c l8e7e84 m5a1420 n38241f offd4ac", "");
+
+    public static readonly Drawing ThrownSticks2 = new(4, 9,
+    [
+        "abc......",
+        "aacc.....",
+        "aaacc....",
+        "baaade...",
+        "cbbddef..",
+        ".ccddgff.",
+        "..heiggff",
+        "...jfigif",
+        "....kggkk",
+        "....ddikl",
+        "...ddemkl",
+        "...abejl.",
+        "..aabhj..",
+        ".aachhn..",
+        ".aacho...",
+        ".acch....",
+        ".ccho....",
+        ".hhh.....",
+    ], "af8946a be05c40 cbc3432 defe6d0 ed8ccb8 f7b5538 gc69c66 h8a202c ia07648 j8e7e84 k573a2a l38241f mb6a8a0 n645464 o5a1420", "");
+
+    public static readonly Drawing ThrownSticks3 = new(6, 7,
+    [
+        "........abc.",
+        "........aac.",
+        "........aac.",
+        "........aac.",
+        "........adce",
+        "........ddfg",
+        "........dhfi",
+        "........hhjk",
+        "........lhjk",
+        "...abdmhhhjk",
+        "aaaabdmllljk",
+        "aabbbdmljjnk",
+        "abbccffnnnn.",
+        "ccccoiinnk..",
+        "ooooe.......",
+    ], "af8946a be05c40 cbc3432 defe6d0 e5a1420 fb6a8a0 g645464 hc69c66 i8e7e84 j7b5538 k38241f la07648 md8ccb8 n573a2a o8a202c", "");
+
+    public static readonly Drawing ThrownSticks4 = new(8, 5,
+    [
+        ".............abc",
+        "aab.........abbc",
+        "aaab.......aabcc",
+        "aaaabd....eebcff",
+        "baaaeed..gedhcff",
+        "ccbbeegi.gidjcf.",
+        ".ckdeggggllljf..",
+        "...jjiggilmmn...",
+        "....joiiilmm....",
+        "......lollm.....",
+        ".......lmm......",
+    ], "af8946a be05c40 c8a202c dd8ccb8 eefe6d0 f5a1420 gc69c66 hb6a8a0 ia07648 j8e7e84 kbc3432 l573a2a m38241f n645464 o7b5538", "");
+
+    public static readonly Drawing ThrownSticks5 = new(6, 6,
+    [
+        "aab..........",
+        "cab..........",
+        "cad..........",
+        "aade.........",
+        "afge.........",
+        "ffgh.........",
+        "ffij.........",
+        "giik.........",
+        ".iilllfgaaadb",
+        ".iilllffaddde",
+        ".illllfgdddee",
+        ".lkkkkmmbbben",
+        "..jjjjhheeeen",
+    ], "af8946a bbc3432 cffd4ac de05c40 e8a202c fefe6d0 gd8ccb8 h8e7e84 ic69c66 j573a2a k7b5538 la07648 mb6a8a0 n5a1420", "");
+
+    public static readonly Drawing ThrownSticks6 = new(4, 9,
+    [
+        ".....aab.",
+        "....aacb.",
+        "....aacd.",
+        "...eabdd.",
+        "..eefbdg.",
+        "..hefid..",
+        ".hhjik...",
+        "hhjlmk...",
+        "hhjlm....",
+        "jhhjf....",
+        "nnheef...",
+        "llheeac..",
+        ".ljeaaac.",
+        "..iiaaaab",
+        "...ibbacb",
+        "....ddccd",
+        ".....dddd",
+        "......gdg",
+    ], "af8946a bbc3432 ce05c40 d8a202c eefe6d0 fd8ccb8 g5a1420 hc69c66 i8e7e84 ja07648 k645464 l573a2a m38241f n7b5538", "");
+
+    public static readonly Drawing ThrownSticks7 = new(6, 7,
+    [
+        ".......aaaab",
+        "..cccddaaaeb",
+        ".cfccdgeeeeh",
+        "ccfiijjbbbbh",
+        "fcfkklllhhhh",
+        "fdgkmllno...",
+        "ddgl........",
+        "dael........",
+        "eaeh........",
+        "aaeb........",
+        "eaab........",
+        ".abb........",
+        ".hhh........",
+        ".hhh........",
+        ".hho........",
+    ], "af8946a bbc3432 cc69c66 defe6d0 ee05c40 fa07648 gd8ccb8 h8a202c i7b5538 jb6a8a0 k573a2a l8e7e84 m38241f n645464 o5a1420", "");
+
+    public static Drawing[] ThrownSticks => [ThrownSticks0, ThrownSticks1, ThrownSticks2, ThrownSticks3, ThrownSticks4, ThrownSticks5, ThrownSticks6, ThrownSticks7];
+
+    // A dart in sixteen ways, from east round by south.
+    public static readonly Drawing Darts0 = new(4, 1,
+    [
+        "aabccddef",
+        "ggghijklm",
+    ], "af8946a be05c40 cfbe394 db8e07c ebdc2ce ff0f2f5 gbc3432 ha2762b icc9e3e j84c052 k599a3e l64687a m8c91a2", "");
+
+    public static readonly Drawing Darts1 = new(4, 2,
+    [
+        "aab......",
+        "babc.....",
+        ".ddcefg..",
+        "....hggi.",
+        ".....jjkk",
+    ], "af8946a be05c40 cebc45e dbc3432 efbe394 fecfac0 gb8e07c hcc9e3e if0f2f5 j599a3e kbdc2ce", "");
+
+    public static readonly Drawing Darts2 = new(3, 3,
+    [
+        "aa.....",
+        "bac....",
+        ".cdd...",
+        "..edf..",
+        "...gff.",
+        "....hij",
+        ".....ij",
+    ], "af8946a be05c40 cbc3432 dfbe394 ecc9e3e fb8e07c gebc45e h84c052 ibdc2ce jf0f2f5", "");
+
+    public static readonly Drawing Darts3 = new(2, 4,
+    [
+        "aa...",
+        "aab..",
+        ".ab..",
+        ".bc..",
+        "..cd.",
+        "..ee.",
+        "...ef",
+        "...gg",
+        "....g",
+    ], "af8946a bbc3432 cfbe394 d84c052 eb8e07c f599a3e gbdc2ce", "");
+
+    public static readonly Drawing Darts4 = new(1, 4,
+    [
+        "ab",
+        "ab",
+        "ab",
+        "cd",
+        "cd",
+        "ef",
+        "eg",
+        "hi",
+        "hi",
+    ], "af8946a bbc3432 cfbe394 dcc9e3e eecfac0 f84c052 g599a3e hf0f2f5 i8c91a2", "");
+
+    public static readonly Drawing Darts5 = new(2, 4,
+    [
+        "...ab",
+        "..acb",
+        "..ac.",
+        "..de.",
+        ".fg..",
+        ".fh..",
+        "ij...",
+        "kl...",
+        "m....",
+    ], "af8946a b8a202c cbc3432 debc45e e5a1420 fb8e07c gcc9e3e h3a7432 iecfac0 j84c052 kf0f2f5 l64687a mbdc2ce", "");
+
+    public static readonly Drawing Darts6 = new(3, 3,
+    [
+        ".....ab",
+        "....acc",
+        "...dec.",
+        "..fgg..",
+        ".hig...",
+        "jkl....",
+        "km.....",
+    ], "af8946a bbc3432 c8a202c dfbe394 eebc45e fb8e07c ga2762b hecfac0 i84c052 jf0f2f5 kbdc2ce l3a7432 m64687a", "");
+
+    public static readonly Drawing Darts7 = new(4, 2,
+    [
+        "......aab",
+        ".....cadd",
+        "..efghbd.",
+        ".ijjk....",
+        "lmjn.....",
+    ], "af8946a bbc3432 cfbe394 d8a202c eb8e07c f84c052 gebc45e hcc9e3e if0f2f5 j599a3e ka2762b lbdc2ce m8c91a2 n3a7432", "");
+
+    public static readonly Drawing Darts8 = new(4, 1,
+    [
+        "aabcddeef",
+        "gghhiijjk",
+    ], "af0f2f5 bb8e07c c84c052 dfbe394 ef8946a fe05c40 g8c91a2 h599a3e icc9e3e jbc3432 k8a202c", "");
+
+    public static readonly Drawing Darts9 = new(4, 2,
+    [
+        "aabb.....",
+        ".bbcd....",
+        "..eefdgg.",
+        ".....hiij",
+        "......jjj",
+    ], "af0f2f5 bb8e07c c84c052 dfbe394 e599a3e febc45e gf8946a hbc3432 ie05c40 j8a202c", "");
+
+    public static readonly Drawing Darts10 = new(3, 3,
+    [
+        "ab.....",
+        "cbd....",
+        ".edf...",
+        "..ghh..",
+        "...fii.",
+        "....jik",
+        ".....kl",
+    ], "af0f2f5 becfac0 cbdc2ce db8e07c e84c052 febc45e gcc9e3e hfbe394 if8946a je05c40 kbc3432 l8a202c", "");
+
+    public static readonly Drawing Darts11 = new(2, 4,
+    [
+        "a....",
+        "ab...",
+        "bb...",
+        ".bc..",
+        ".de..",
+        "..fg.",
+        "..ff.",
+        "..ffh",
+        "...ih",
+    ], "af0f2f5 bb8e07c ccc9e3e debc45e efbe394 ff8946a ge05c40 h8a202c ibc3432", "");
+
+    public static readonly Drawing Darts12 = new(1, 4,
+    [
+        "ab",
+        "cd",
+        "ce",
+        "fe",
+        "gh",
+        "ij",
+        "ij",
+        "ij",
+        "kl",
+    ], "af0f2f5 b8c91a2 cecfac0 d84c052 e599a3e fb8e07c gfbe394 hcc9e3e if8946a jbc3432 ke05c40 l8a202c", "");
+
+    public static readonly Drawing Darts13 = new(2, 4,
+    [
+        "....a",
+        "...bc",
+        "...bd",
+        "..ef.",
+        "..eg.",
+        ".hi..",
+        ".hj..",
+        "hij..",
+        "ii...",
+    ], "abdc2ce bb8e07c c64687a d3a7432 efbe394 f599a3e ga2762b hf8946a ibc3432 j8a202c", "");
+
+    public static readonly Drawing Darts14 = new(3, 3,
+    [
+        ".....ab",
+        "....cde",
+        "...fdg.",
+        "..hii..",
+        ".jki...",
+        "jll....",
+        "ml.....",
+    ], "ab8e07c bbdc2ce cecfac0 d84c052 e64687a ffbe394 g3a7432 hebc45e ia2762b jf8946a kbc3432 l8a202c me05c40", "");
+
+    public static readonly Drawing Darts15 = new(4, 2,
+    [
+        ".....abcc",
+        "....deee.",
+        ".fghhei..",
+        "fjjj.....",
+        "kjj......",
+    ], "aecfac0 bb8e07c cbdc2ce dfbe394 e599a3e ff8946a ge05c40 hcc9e3e i3a7432 j8a202c kbc3432", "");
+
+    public static Drawing[] Darts => [Darts0, Darts1, Darts2, Darts3, Darts4, Darts5, Darts6, Darts7, Darts8, Darts9, Darts10, Darts11, Darts12, Darts13, Darts14, Darts15];
+
+    // A knife in the same.
+    public static readonly Drawing ThrownKnives0 = new(5, 2,
+    [
+        "...ab......",
+        "cddceeeeeee",
+        "fggahbbbbbh",
+        "...ij......",
+    ], "afffbdc bbdc2ce cf4cfab dd9a076 ef0f2f5 fb87650 g935439 h8c91a2 if6c858 jdca034", "");
+
+    public static readonly Drawing ThrownKnives1 = new(5, 3,
+    [
+        "ab.........",
+        "bbbbc......",
+        ".defccc....",
+        "...ghhcccc.",
+        "...i.jhccc.",
+        "........hhh",
+    ], "af4cfab bd9a076 cf0f2f5 d935439 eb87650 ffffbdc gf6c858 hbdc2ce idca034 j8c91a2", "");
+
+    public static readonly Drawing ThrownKnives2 = new(4, 4,
+    [
+        "ab......",
+        "ccbd....",
+        ".caef...",
+        "..dee...",
+        "..feee..",
+        "....eee.",
+        ".....eee",
+        "......ee",
+        ".......g",
+    ], "af4cfab bd9a076 cb87650 dfde694 ef0f2f5 fdca034 gbdc2ce", "");
+
+    public static readonly Drawing ThrownKnives3 = new(3, 5,
+    [
+        "ab....",
+        "bac...",
+        ".abd..",
+        ".ded..",
+        ".fee..",
+        "..ee..",
+        "..eee.",
+        "...ee.",
+        "...eeg",
+        "....eg",
+        "....gg",
+    ], "af4cfab bd9a076 cb87650 dfde694 ef0f2f5 ff6c858 gbdc2ce", "");
+
+    public static readonly Drawing ThrownKnives4 = new(2, 5,
+    [
+        ".ab.",
+        ".ab.",
+        ".ac.",
+        "deef",
+        "gehi",
+        ".eh.",
+        ".eh.",
+        ".eh.",
+        ".eh.",
+        ".eh.",
+        ".eh.",
+    ], "af4cfab b935439 cb87650 dfffbdc ef0f2f5 ff6c858 gdca034 hbdc2ce iae7420", "");
+
+    public static readonly Drawing ThrownKnives5 = new(3, 5,
+    [
+        "....ab",
+        "...cbd",
+        "..ecb.",
+        "..efg.",
+        "..fhg.",
+        "..fi..",
+        ".fij..",
+        ".fi...",
+        "fhi...",
+        "fh....",
+        "fi....",
+    ], "ad9a076 b935439 cf4cfab d6c3a28 efffbdc ff0f2f5 gf6c858 hbdc2ce i8c91a2 j64687a", "");
+
+    public static readonly Drawing ThrownKnives6 = new(4, 4,
+    [
+        "......ab",
+        "....cadd",
+        "...efgd.",
+        "...ffc..",
+        "..fhhi..",
+        ".fhh....",
+        "fhh.....",
+        "hh......",
+        "h.......",
+    ], "ad9a076 b935439 cfde694 d6c3a28 efffbdc ff0f2f5 gb87650 h8c91a2 idca034", "");
+
+    public static readonly Drawing ThrownKnives7 = new(5, 3,
+    [
+        ".........ab",
+        "......caadd",
+        "....cccedf.",
+        ".cccggge...",
+        ".chhgg.i...",
+        "chg........",
+    ], "ad9a076 bb87650 cf0f2f5 d935439 efde694 f6c3a28 g8c91a2 hbdc2ce idca034", "");
+
+    public static readonly Drawing ThrownKnives8 = new(5, 2,
+    [
+        "......ab...",
+        "aaaaaaacddd",
+        "aeeeeeafggg",
+        "......fh...",
+    ], "af0f2f5 bfde694 cf4cfab dd9a076 ebdc2ce ff6c858 g935439 hdca034", "");
+
+    public static readonly Drawing ThrownKnives9 = new(5, 3,
+    [
+        "aaa........",
+        ".aaaaa.b...",
+        ".cdaaaae...",
+        "....cdfeee.",
+        "......bgheg",
+        ".........gi",
+    ], "af0f2f5 bfde694 c8c91a2 dbdc2ce ed9a076 ffffbdc g935439 hb87650 i6c3a28", "");
+
+    public static readonly Drawing ThrownKnives10 = new(4, 4,
+    [
+        "a.......",
+        "aa......",
+        "aaa.....",
+        ".aaa....",
+        "..aaab..",
+        "...acd..",
+        "...bedd.",
+        "....fggg",
+        "......gh",
+    ], "af0f2f5 bfde694 cf4cfab dd9a076 ef6c858 fae7420 gb87650 h935439", "");
+
+    public static readonly Drawing ThrownKnives11 = new(3, 5,
+    [
+        "aa....",
+        "aa....",
+        "aab...",
+        ".aa...",
+        ".aab..",
+        "..aa..",
+        "..acd.",
+        "..ecf.",
+        "..ghh.",
+        "...hhf",
+        "....ij",
+    ], "af0f2f5 bbdc2ce cf4cfab df6c858 efde694 f935439 gdca034 hd9a076 ib87650 j6c3a28", "");
+
+    public static readonly Drawing ThrownKnives12 = new(2, 5,
+    [
+        ".aa.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        "cdef",
+        "fdgh",
+        ".di.",
+        ".di.",
+        ".ei.",
+    ], "af0f2f5 bbdc2ce cfffbdc df4cfab ed9a076 ff6c858 gb87650 hdca034 i935439", "");
+
+    public static readonly Drawing ThrownKnives13 = new(3, 5,
+    [
+        "....aa",
+        "....ab",
+        "...acd",
+        "...ac.",
+        "..acb.",
+        "..ac..",
+        ".efc..",
+        ".ghi..",
+        ".gjk..",
+        "fgl...",
+        "hj....",
+    ], "af0f2f5 b8c91a2 cbdc2ce d64687a efffbdc ff4cfab gd9a076 hb87650 if6c858 j935439 kae7420 l6c3a28", "");
+
+    public static readonly Drawing ThrownKnives14 = new(4, 4,
+    [
+        ".......a",
+        "......ab",
+        ".....acc",
+        "....acc.",
+        "..dacc..",
+        "..eec...",
+        ".efgh...",
+        "ijkh....",
+        "fj......",
+    ], "af0f2f5 bbdc2ce c8c91a2 dfffbdc ed9a076 fb87650 gf6c858 hdca034 if4cfab j935439 k6c3a28", "");
+
+    public static readonly Drawing ThrownKnives15 = new(5, 3,
+    [
+        "........aaa",
+        "...b.aaaac.",
+        "...dacccee.",
+        ".fffbee....",
+        "fgggh......",
+        "ij.........",
+    ], "af0f2f5 bfde694 cbdc2ce df4cfab e8c91a2 fd9a076 gb87650 hf6c858 i935439 j6c3a28", "");
+
+    public static Drawing[] ThrownKnives => [ThrownKnives0, ThrownKnives1, ThrownKnives2, ThrownKnives3, ThrownKnives4, ThrownKnives5, ThrownKnives6, ThrownKnives7, ThrownKnives8, ThrownKnives9, ThrownKnives10, ThrownKnives11, ThrownKnives12, ThrownKnives13, ThrownKnives14, ThrownKnives15];
+
+    // A blowpipe in the hand, in the same.
+    public static readonly Drawing Blowpipes0 = new(4, 2,
+    [
+        ".ab...ccd.ee..",
+        "aabfffccgfehff",
+        "bbijjjkkjjlljj",
+        ".mm...nnn.oo..",
+    ], "ac69c66 ba07648 cf8946a de05c40 eb8e07c ffbe394 gebc45e h84c052 i7b5538 jcc9e3e kbc3432 l599a3e m573a2a n8a202c o3a7432", "");
+
+    public static readonly Drawing Blowpipes1 = new(4, 3,
+    [
+        ".a............",
+        "aaab..........",
+        "cccbbbd.......",
+        ".efggdddg.....",
+        "....hiiibjkl..",
+        "......mmgkkbb.",
+        ".........nngbo",
+        "..........phhh",
+    ], "ac69c66 bfbe394 ca07648 df8946a e573a2a f7b5538 gebc45e ha2762b ie05c40 jecfac0 kb8e07c l84c052 mbc3432 n599a3e occ9e3e p3a7432", "");
+
+    public static readonly Drawing Blowpipes2 = new(3, 4,
+    [
+        "ab.........",
+        "aac........",
+        "aad........",
+        "cbdd.......",
+        "..edfg.....",
+        "...effh....",
+        "....ffd....",
+        "....hgijk..",
+        "......jjj..",
+        ".......kdd.",
+        ".......ledm",
+        ".........mn",
+    ], "ac69c66 ba07648 c7b5538 dfbe394 eebc45e ff8946a ge05c40 hbc3432 ifff8d4 jb8e07c k84c052 l3a7432 mcc9e3e na2762b", "");
+
+    public static readonly Drawing Blowpipes3 = new(2, 4,
+    [
+        "ab.....",
+        "ac.....",
+        "cde....",
+        "bdf....",
+        ".dd....",
+        ".dgh...",
+        "..ghi..",
+        "..jde..",
+        "..ikl..",
+        "...llm.",
+        "...lln.",
+        "....dd.",
+        "....fde",
+        ".....eo",
+    ], "aecd2a0 ba07648 cc69c66 dfbe394 ecc9e3e febc45e gffd4ac he05c40 ibc3432 jf8946a kfff8d4 lb8e07c m599a3e n84c052 oa2762b", "");
+
+    public static readonly Drawing Blowpipes4 = new(1, 4,
+    [
+        "ab",
+        "ab",
+        "cd",
+        "cd",
+        "cd",
+        "ef",
+        "ef",
+        "gf",
+        "hd",
+        "ij",
+        "ij",
+        "cd",
+        "cd",
+        "dd",
+        "dk",
+    ], "aecd2a0 ba07648 cfff8d4 dcc9e3e effd4ac fe05c40 gf8946a hfbe394 iecfac0 j84c052 ka2762b", "");
+
+    public static readonly Drawing Blowpipes5 = new(5, 4,
+    [
+        ".....ab",
+        ".....cd",
+        "....efg",
+        "....fhg",
+        "....fi.",
+        "...jki.",
+        "..ljm..",
+        "..eno..",
+        "..pho..",
+        ".qpr...",
+        ".qsr...",
+        ".fh....",
+        "fhi....",
+        "hh.....",
+    ], "aecd2a0 ba07648 cc69c66 d7b5538 efff8d4 ffbe394 g573a2a hcc9e3e ia2762b jf8946a ke05c40 lffd4ac mbc3432 nebc45e o8a202c pb8e07c qecfac0 r3a7432 s84c052", "");
+
+    public static readonly Drawing Blowpipes6 = new(8, 4,
+    [
+        ".........ab",
+        "........cad",
+        "........edf",
+        ".......egdf",
+        ".....hijj..",
+        "....khij...",
+        "....elm....",
+        "..nnolm....",
+        "..npq......",
+        ".egp.......",
+        "eojq.......",
+        "oo.........",
+    ], "ac69c66 ba07648 cecd2a0 d7b5538 efbe394 f573a2a gebc45e hf8946a ie05c40 ja2762b kffd4ac lbc3432 m8a202c nb8e07c occ9e3e p599a3e q3a7432", "");
+
+    public static readonly Drawing Blowpipes7 = new(10, 3,
+    [
+        "............a.",
+        "..........bacc",
+        ".......dbbefff",
+        ".....bdgghhff.",
+        "..ijjbgkkl....",
+        ".bbmmhgk......",
+        "bhhnn.........",
+        "hlln..........",
+    ], "ac69c66 bfbe394 c7b5538 df8946a eebc45e f573a2a gbc3432 hcc9e3e iecfac0 j84c052 k8a202c la2762b m599a3e n3a7432", "");
+
+    public static readonly Drawing Blowpipes8 = new(10, 2,
+    [
+        "..aa.bbb...cc.",
+        "ddaeddbfdddccg",
+        "hhiihjkkhhhlll",
+        "..mm.nnn...ll.",
+    ], "ab8e07c bf8946a cc69c66 dfbe394 e84c052 fe05c40 g7b5538 hcc9e3e i599a3e jebc45e kbc3432 l573a2a m3a7432 n8a202c", "");
+
+    public static readonly Drawing Blowpipes9 = new(10, 5,
+    [
+        "abbc..........",
+        "bbdce.........",
+        ".fecgbhh......",
+        "..iifhhhbb....",
+        ".....jkkbbbll.",
+        ".......mfgblln",
+        "..........noop",
+        "............p.",
+    ], "afff8d4 bfbe394 cb8e07c decfac0 e84c052 fcc9e3e gebc45e hf8946a i599a3e jbc3432 ke05c40 lc69c66 m8a202c n7b5538 oa07648 p573a2a", "");
+
+    public static readonly Drawing Blowpipes10 = new(8, 8,
+    [
+        "ab.........",
+        "bbcd.......",
+        ".bcc.......",
+        "..cbb......",
+        "..efghi....",
+        "....hhi....",
+        "....jjbb...",
+        ".....kfbb..",
+        ".......flmn",
+        "........mmo",
+        "........ooo",
+        ".........pp",
+    ], "afff8d4 bfbe394 cb8e07c d84c052 e599a3e febc45e gffd4ac hf8946a ie05c40 jbc3432 k8a202c lecd2a0 mc69c66 na07648 o7b5538 p573a2a", "");
+
+    public static readonly Drawing Blowpipes11 = new(5, 10,
+    [
+        "ab.....",
+        "bac....",
+        ".de....",
+        ".eef...",
+        ".cag...",
+        "..bhi..",
+        "..hhj..",
+        "..jhg..",
+        "...ggk.",
+        "....bg.",
+        "....blm",
+        "....llm",
+        ".....nn",
+        ".....no",
+    ], "afff8d4 bfbe394 c84c052 decfac0 eb8e07c f599a3e gebc45e hf8946a ibc3432 je05c40 kcc9e3e lc69c66 ma07648 n7b5538 o573a2a", "");
+
+    public static readonly Drawing Blowpipes12 = new(1, 11,
+    [
+        "ab",
+        "ac",
+        "de",
+        "de",
+        "ac",
+        "fc",
+        "gh",
+        "gh",
+        "ac",
+        "ac",
+        "ac",
+        "ij",
+        "ij",
+        "jk",
+        "jl",
+    ], "afff8d4 bebc45e ccc9e3e decfac0 e84c052 ffbe394 gffd4ac he05c40 iecd2a0 ja07648 k7b5538 l573a2a", "");
+
+    public static readonly Drawing Blowpipes13 = new(2, 10,
+    [
+        ".....ab",
+        "....cde",
+        "....cf.",
+        "...ccg.",
+        "...adg.",
+        "..hie..",
+        "..hjk..",
+        "..ajk..",
+        ".lbe...",
+        ".ab....",
+        "mne....",
+        "mop....",
+        "oo.....",
+        "op.....",
+    ], "afbe394 bcc9e3e cb8e07c debc45e ea2762b f599a3e g3a7432 hffd4ac if8946a jbc3432 k8a202c lfff8d4 mecd2a0 nc69c66 o7b5538 p573a2a", "");
+
+    public static readonly Drawing Blowpipes14 = new(3, 8,
+    [
+        ".........ab",
+        ".......cdee",
+        ".......cde.",
+        "......afg..",
+        "....hhieg..",
+        "....hjj....",
+        "...afjj....",
+        "..aeej.....",
+        "klle.......",
+        "lmm........",
+        "mmm........",
+        "mm.........",
+    ], "afbe394 bcc9e3e cb8e07c d84c052 ea2762b febc45e g3a7432 hf8946a ibc3432 j8a202c kecd2a0 l7b5538 m573a2a", "");
+
+    public static readonly Drawing Blowpipes15 = new(4, 5,
+    [
+        "..........abbc",
+        ".........daeff",
+        "......gghbiif.",
+        "....bbgjjcii..",
+        ".kkbhhjjl.....",
+        "mknccfl.......",
+        "noop..........",
+        ".p............",
+    ], "ab8e07c bfbe394 ccc9e3e decfac0 e84c052 fa2762b gf8946a hebc45e i3a7432 jbc3432 kc69c66 l8a202c mecd2a0 na07648 o7b5538 p573a2a", "");
+
+    public static Drawing[] Blowpipes => [Blowpipes0, Blowpipes1, Blowpipes2, Blowpipes3, Blowpipes4, Blowpipes5, Blowpipes6, Blowpipes7, Blowpipes8, Blowpipes9, Blowpipes10, Blowpipes11, Blowpipes12, Blowpipes13, Blowpipes14, Blowpipes15];
+
+    // A spark stick in the hand, in the same.
+    public static readonly Drawing SparkSticks0 = new(3, 2,
+    [
+        "........aabb",
+        "ccccccccaabb",
+        "ddddddddeebf",
+        "........fbbf",
+    ], "affffff bffe466 cc69c66 d7b5538 efff4a8 ff6c834", "bef");
+
+    public static readonly Drawing SparkSticks1 = new(3, 2,
+    [
+        "aaa........",
+        "baaaa......",
+        ".cddaaabee.",
+        "...cdbaaeef",
+        "......dbeeg",
+        "........ffg",
+        "........hhh",
+    ], "ac69c66 ba07648 c573a2a d7b5538 effffff ffff4a8 gffe466 hf6c834", "fgh");
+
+    public static readonly Drawing SparkSticks2 = new(2, 3,
+    [
+        "a........",
+        "aa.......",
+        "baa......",
+        ".baa.....",
+        "..baa....",
+        "...baac..",
+        "....bccc.",
+        ".....ccde",
+        ".....dcde",
+        "......ffe",
+        ".......e.",
+    ], "ac69c66 ba07648 cffffff dfff4a8 ef6c834 fffe466", "def");
+
+    public static readonly Drawing SparkSticks3 = new(2, 3,
+    [
+        "aa....",
+        "aa....",
+        ".ab...",
+        ".aa...",
+        "..ab..",
+        "..aa..",
+        "..aab.",
+        "...ccd",
+        "...ccd",
+        "...cce",
+        "...dde",
+        "....ef",
+    ], "ac69c66 ba07648 cffffff dfff4a8 effe466 ff6c834", "def");
+
+    public static readonly Drawing SparkSticks4 = new(2, 3,
+    [
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".ab.",
+        ".cd.",
+        ".ce.",
+        "ccef",
+        "ccdf",
+        "dddf",
+        ".ff.",
+    ], "ac69c66 b7b5538 cffffff dffe466 efff4a8 ff6c834", "def");
+
+    public static readonly Drawing SparkSticks5 = new(4, 3,
+    [
+        "....ab",
+        "....bc",
+        "...ab.",
+        "...ac.",
+        "..ad..",
+        "..ac..",
+        ".adc..",
+        "eef...",
+        "eef...",
+        "gff...",
+        "gff...",
+        "gf....",
+    ], "ac69c66 b7b5538 c573a2a da07648 effffff ff6c834 gffe466", "fg");
+
+    public static readonly Drawing SparkSticks6 = new(7, 3,
+    [
+        "........a",
+        ".......bc",
+        "......bdd",
+        ".....bdd.",
+        "....bdd..",
+        "..ebdd...",
+        ".ffgd....",
+        "ffgg.....",
+        "fhgg.....",
+        "hhg......",
+        ".g.......",
+    ], "aa07648 bc69c66 c7b5538 d573a2a efff4a8 fffffff gf6c834 hffe466", "egh");
+
+    public static readonly Drawing SparkSticks7 = new(8, 2,
+    [
+        "........aab",
+        "......aaccc",
+        ".deaaacccc.",
+        "ddebbbcc...",
+        "fffcc......",
+        "fgg........",
+        "fgg........",
+    ], "ac69c66 b7b5538 c573a2a dffffff efff4a8 fffe466 gf6c834", "efg");
+
+    public static readonly Drawing SparkSticks8 = new(9, 2,
+    [
+        "aaab........",
+        "aabbcccccccd",
+        "eeffdddddddg",
+        "bbff........",
+    ], "affffff bffe466 cc69c66 d7b5538 efff4a8 ff6c834 g573a2a", "bef");
+
+    public static readonly Drawing SparkSticks9 = new(8, 5,
+    [
+        "aab........",
+        "aab........",
+        "cccdd......",
+        "ccefdddd...",
+        ".eeghfdddd.",
+        "......ghhdh",
+        "........ggg",
+    ], "affffff bfff4a8 cffe466 dc69c66 ef6c834 fa07648 g573a2a h7b5538", "bce");
+
+    public static readonly Drawing SparkSticks10 = new(7, 8,
+    [
+        ".a.......",
+        "aaa......",
+        "aabc.....",
+        "babd.....",
+        ".eeff....",
+        "..cdff...",
+        "....dff..",
+        ".....dff.",
+        "......dfd",
+        ".......dd",
+        "........g",
+    ], "affffff bfff4a8 cf6c834 da07648 effe466 fc69c66 g573a2a", "bce");
+
+    public static readonly Drawing SparkSticks11 = new(4, 9,
+    [
+        "aa....",
+        "aab...",
+        "ccd...",
+        "cce...",
+        "dff...",
+        ".gfg..",
+        "..fg..",
+        "..ff..",
+        "...fg.",
+        "...ff.",
+        "....fh",
+        "....eh",
+    ], "affffff bffe466 cfff4a8 df6c834 e7b5538 fc69c66 ga07648 h573a2a", "bcd");
+
+    public static readonly Drawing SparkSticks12 = new(2, 10,
+    [
+        ".ab.",
+        "aabc",
+        "aabc",
+        "aadc",
+        ".ef.",
+        ".ef.",
+        ".ef.",
+        ".ef.",
+        ".ef.",
+        ".ef.",
+        ".ef.",
+        ".ef.",
+        ".fg.",
+    ], "affffff bfff4a8 cf6c834 dffe466 ec69c66 f7b5538 g573a2a", "bcd");
+
+    public static readonly Drawing SparkSticks13 = new(2, 9,
+    [
+        "....ab",
+        "...aab",
+        "...aac",
+        "...dce",
+        "...dfe",
+        "..dff.",
+        "..df..",
+        "..gf..",
+        ".dg...",
+        ".df...",
+        "dh....",
+        "gf....",
+    ], "affffff bfff4a8 cffe466 dc69c66 ef6c834 f573a2a g7b5538 ha07648", "bce");
+
+    public static readonly Drawing SparkSticks14 = new(2, 8,
+    [
+        ".......a.",
+        "......aab",
+        ".....aacc",
+        ".....dccc",
+        "....decc.",
+        "...dffg..",
+        "..dff....",
+        ".dff.....",
+        "dff......",
+        "ff.......",
+        "f........",
+    ], "affffff bffe466 cf6c834 dc69c66 e7b5538 f573a2a gd49c1c", "bcg");
+
+    public static readonly Drawing SparkSticks15 = new(3, 5,
+    [
+        "........aab",
+        "........aab",
+        "......ccddd",
+        "...cceefddg",
+        ".ccfffhhgg.",
+        "chhhh......",
+        "fhh........",
+    ], "affffff bfff4a8 cc69c66 dffe466 ea07648 f7b5538 gf6c834 h573a2a", "bdg");
+
+    public static Drawing[] SparkSticks => [SparkSticks0, SparkSticks1, SparkSticks2, SparkSticks3, SparkSticks4, SparkSticks5, SparkSticks6, SparkSticks7, SparkSticks8, SparkSticks9, SparkSticks10, SparkSticks11, SparkSticks12, SparkSticks13, SparkSticks14, SparkSticks15];
+
+    // A slingshot in the hand.
+    public static readonly Drawing Slings0 = new(3, 9,
+    [
+        "a.....a",
+        "ab...ab",
+        ".b...b.",
+        ".cb.bd.",
+        "..ced..",
+        "..bbf..",
+        "...b...",
+        "...bf..",
+        "...fg..",
+    ], "ac89a66 b96683e cd0463c d8c2430 ec4c4d4 f63402a g3e2620", "");
+
+    public static Drawing[] Slings => [Slings0];
+
+    // A stone out of a slingshot.
+    public static readonly Drawing Pebbles0 = new(2, 2,
+    [
+        ".ab.",
+        "aabc",
+        "abcd",
+        ".cd.",
+    ], "ad8d8e2 ba4a4b6 c74748a d4c4a60", "");
+
+    public static readonly Drawing Pebbles1 = new(2, 2,
+    [
+        ".aa.",
+        "abbc",
+        "bbcd",
+        ".dc.",
+    ], "ad8d8e2 ba4a4b6 c74748a d4c4a60", "");
+
+    public static Drawing[] Pebbles => [Pebbles0, Pebbles1];
+
+    // A spark.
+    public static readonly Drawing Sparks0 = new(2, 2,
+    [
+        "..a..",
+        "..b..",
+        "ababa",
+        "..b..",
+        "..a..",
+    ], "affffff bfff09a", "ab");
+
+    public static readonly Drawing Sparks1 = new(2, 2,
+    [
+        "a...a",
+        ".bab.",
+        ".aaa.",
+        ".bab.",
+        "a...a",
+    ], "afff09a bffffff", "ab");
+
+    public static readonly Drawing Sparks2 = new(1, 2,
+    [
+        "a..",
+        ".ba",
+        "abb",
+        "b..",
+        ".a.",
+    ], "affffff bfff09a", "ab");
+
+    public static readonly Drawing Sparks3 = new(1, 2,
+    [
+        "..a",
+        "ab.",
+        "bba",
+        "..b",
+        ".a.",
+    ], "affffff bfff09a", "ab");
+
+    public static Drawing[] Sparks => [Sparks0, Sparks1, Sparks2, Sparks3];
+
+    // A bomb, its fuse burning.
+    public static readonly Drawing Bombs0 = new(5, 11,
+    [
+        ".......aab.",
+        "....cdaebfb",
+        "....cdgh.i.",
+        "..jkdddh...",
+        ".jjklhhhm..",
+        ".jkknnoom..",
+        "kkkknnnomm.",
+        "nkkjnooomm.",
+        ".nnjnooom..",
+        ".oooooomm..",
+        ".mmooommp..",
+        "...mmmm....",
+    ], "afbe394 bffe08a cf0f2f5 dbdc2ce eebc45e fffffff gcc9e3e h64687a iffb84a jdfe2e6 ka4a9b6 l8c91a2 m3a3b4a n777b8c o545768 p262632", "bfi");
+
+    public static readonly Drawing Bombs1 = new(5, 11,
+    [
+        ".......aab.b",
+        "....cdaef.g.",
+        "....cdfh.i.i",
+        "..jkdddh....",
+        ".jjklhhhm...",
+        ".jkknnoom...",
+        "kkkknnnomm..",
+        "nkkjnooomm..",
+        ".nnjnooom...",
+        ".oooooomm...",
+        ".mmooommp...",
+        "...mmmm.....",
+    ], "afbe394 bffe08a cf0f2f5 dbdc2ce eebc45e fcc9e3e gffffff h64687a iffb84a jdfe2e6 ka4a9b6 l8c91a2 m3a3b4a n777b8c o545768 p262632", "bgi");
+
+    public static readonly Drawing Bombs2 = new(5, 12,
+    [
+        ".........a.",
+        ".......bbc.",
+        "....debfghi",
+        "....degj...",
+        "..kleeej...",
+        ".kklmjjjn..",
+        ".kllooppn..",
+        "llllooopnn.",
+        "ollkopppnn.",
+        ".ookopppn..",
+        ".ppppppnn..",
+        ".nnpppnnq..",
+        "...nnnn....",
+    ], "affe08a bfbe394 cffffff df0f2f5 ebdc2ce febc45e gcc9e3e hfff4c0 iffb84a j64687a kdfe2e6 la4a9b6 m8c91a2 n3a3b4a o777b8c p545768 q262632", "achi");
+
+    public static Drawing[] Bombs => [Bombs0, Bombs1, Bombs2];
+
+    // A jar of fire on its way.
+    public static readonly Drawing FireJars0 = new(4, 14,
+    [
+        "..aab...",
+        "..aab...",
+        "..ccd...",
+        "..ccd...",
+        "..ccdd..",
+        "..accd..",
+        ".effghi.",
+        "jjekglmm",
+        "jjnnnlmm",
+        "jjollmmm",
+        "jjooppmm",
+        "jjopppmp",
+        "jjopoppp",
+        ".pooooo.",
+        ".mppmmm.",
+    ], "afffbd8 bffe07a cffb440 dfb8024 ed9a076 ffffbd8 gffb440 hfb8024 i6c3a28 je8b17e kffe07a l935439 m77422e nb87650 oc98558 pa2613f", "abcd");
+
+    public static readonly Drawing FireJars1 = new(4, 14,
+    [
+        "....aa..",
+        "....ab..",
+        "....cd..",
+        "...bcd..",
+        "..aacd..",
+        "..aacd..",
+        ".effghi.",
+        "jjekglmm",
+        "jjnnnlmm",
+        "jjollmmm",
+        "jjooppmm",
+        "jjopppmp",
+        "jjopoppp",
+        ".pooooo.",
+        ".mppmmm.",
+    ], "afffbd8 bffe07a cffb440 dfb8024 ed9a076 ffffbd8 gffb440 hfb8024 i6c3a28 je8b17e kffe07a l935439 m77422e nb87650 oc98558 pa2613f", "abcd");
+
+    public static Drawing[] FireJars => [FireJars0, FireJars1];
+
+    // A berry that sticks where it was thrown.
+    public static readonly Drawing GlowBerries0 = new(3, 7,
+    [
+        "..a.bc",
+        ".babc.",
+        ".dee..",
+        "dfdeeg",
+        "dddeeg",
+        "eeeegh",
+        ".eggh.",
+    ], "a5a3c28 b4c9a3c c86c84e da8f8e6 e5ce0cc ff4fffb g2ca6a4 h1c6c78", "def");
+
+    public static readonly Drawing GlowBerries1 = new(4, 7,
+    [
+        ".ab.....",
+        "..bc....",
+        ".deec...",
+        "dfdeg...",
+        "dddegde.",
+        "eeeghfeg",
+        ".ggh.egh",
+    ], "a86c84e b4c9a3c c5a3c28 da8f8e6 e5ce0cc ff4fffb g2ca6a4 h1c6c78", "def");
+
+    public static readonly Drawing GlowBerries2 = new(3, 7,
+    [
+        "...abb",
+        "..bacc",
+        ".deef.",
+        "dgddef",
+        "ddeeef",
+        "eeeefh",
+        ".effh.",
+    ], "a5a3c28 b4c9a3c c86c84e da8f8e6 e5ce0cc f2ca6a4 gf4fffb h1c6c78", "deg");
+
+    public static Drawing[] GlowBerries => [GlowBerries0, GlowBerries1, GlowBerries2];
+
+    // And in the air.
+    public static readonly Drawing ThrownBerries0 = new(2, 2,
+    [
+        ".ab.",
+        "acbd",
+        "abbe",
+        ".de.",
+    ], "aa8f8e6 b5ce0cc cf4fffb d2ca6a4 e1c6c78", "abcd");
+
+    public static Drawing[] ThrownBerries => [ThrownBerries0];
+
+    // The straw man: upright, knocked to the west, to the east.
+    public static readonly Drawing StrawMen0 = new(10, 27,
+    [
+        "........aaab........",
+        "......baaaabcb......",
+        ".....bbaaaaddbc.....",
+        "....bbbaabcdedbc....",
+        "....bbbbbbcdedbc....",
+        "....aabcbccdedbc....",
+        "....bbbcdeeeecbd....",
+        "....cbbbbddcbbef....",
+        ".....dccbbbccee.....",
+        "......ddddeeee......",
+        "......ggghhijj......",
+        "......hhkihkjj......",
+        "...lllhimjjmjjnnn...",
+        "..lllooipjjpjnqqqn..",
+        ".allooqjjjjjjnqqqnd.",
+        "aaooqqnqnnnnnnqqqqdd",
+        "dddqqnnonrrnnnnqnddd",
+        "ddennrqqqqqqqnnnnddd",
+        "......qqqqqqqn......",
+        "......qrrnnnnr......",
+        "......qqnnnoor......",
+        "......dqqqqooe......",
+        "......cennqqde......",
+        "......cdddddde......",
+        "......dddcddde......",
+        ".......ddceed.......",
+        ".........st.........",
+        ".........tu.........",
+    ], "afff8d4 bfbe394 cebc45e dcc9e3e ea2762b f74501f gfdf6e6 hf2e4d0 id8c4b8 jb59c9c k545768 lf8946a m3a3b4a n8a202c oe05c40 p262632 qbc3432 r5a1420 s7b5538 t573a2a u38241f", "");
+
+    public static readonly Drawing StrawMen1 = new(14, 27,
+    [
+        ".....aaabb...........",
+        "....aaaaccbb.........",
+        "...bbaaaddcbc........",
+        "..bbcbbcddebb........",
+        "..bbcbccddebbc.......",
+        "..bbccccceebbd.......",
+        "..bbbfffeecbbd.......",
+        "..cbbbcddbbbdf.......",
+        "...dccbbbccfd........",
+        "....dffffffff........",
+        ".....ghgggijk........",
+        "..lmnioigpqjj........",
+        ".blmrnqsiqsjjnn......",
+        "ablmrnqkijsjjnrnn....",
+        "ccrrrnnjjjjjnrrrrr...",
+        ".dfrnnnnnntnnnrrrrn..",
+        "....nnnrtttrrnrrrrnc.",
+        ".......rrrrrrrnnrnddc",
+        ".......ttrrrrrntnnddc",
+        "........ttnnnnntf..fd",
+        "........rnnnmmmtf....",
+        "........drrrmmmnf....",
+        ".........drrrrrff....",
+        ".........dddddfdf....",
+        ".........dddddfdf....",
+        "..........fddddd.....",
+        ".............uu......",
+        ".............uv......",
+    ], "afff8d4 bfbe394 cebc45e dcc9e3e e74501f fa2762b gf2e4d0 hfdf6e6 id8c4b8 jb59c9c k8f7683 lf8946a me05c40 n8a202c o545768 p777b8c q3a3b4a rbc3432 s262632 t5a1420 u573a2a v38241f", "");
+
+    public static readonly Drawing StrawMen2 = new(7, 27,
+    [
+        "...........abbbb.....",
+        ".........cccbbbba....",
+        "........bccbbbbcda...",
+        "........bbabbbadeaa..",
+        ".......cccabbaadfaa..",
+        ".......bbbaaadfffaa..",
+        ".......ccccdddfgdaa..",
+        ".......accccaddadae..",
+        "........daacccaaee...",
+        "........daddddeee....",
+        "........hhhhiijk.....",
+        "........hhlmjimknnn..",
+        "......ooiipqjmpnrrne.",
+        "....ooooiipkjkqnrrrdd",
+        "...ssoorrjjkkknrrrrdd",
+        "..osoorrtnnnnnnnrnde.",
+        ".bsrrrrrtrnnunnnn....",
+        "bbannnntrrrrrn.......",
+        "addnnnnrrrrrnn.......",
+        "ad..crrrnnnnn........",
+        "....arrrnnttr........",
+        "....drrrrrrtd........",
+        "....adrnnrre.........",
+        "....adddddee.........",
+        "....adddddef.........",
+        ".....dddeee..........",
+        "......vv.............",
+        "......vw.............",
+    ], "aebc45e bfff8d4 cfbe394 dcc9e3e ea2762b f74501f g4a3018 hfdf6e6 if2e4d0 jd8c4b8 kb59c9c la4a9b6 m545768 n8a202c of8946a p3a3b4a q262632 rbc3432 sffd4ac te05c40 u5a1420 v573a2a w38241f", "");
+
+    public static Drawing[] StrawMen => [StrawMen0, StrawMen1, StrawMen2];
+
+    // A rolled-out bridge: across, its west end, three of its middle, its east end, one that is both; and down, north, three, south, both.
+    public static readonly Drawing BridgeTiles0 = new(8, 18,
+    [
+        "aaa.............",
+        "bcd.............",
+        "bcd.............",
+        "bcdd....bccdceef",
+        "bcddceefbccdceef",
+        "cefghihghihghihg",
+        "cefjgggjgggjgggj",
+        "bccdceefbccdceef",
+        "bccdceefbccdceef",
+        "bccdceefbccdceef",
+        "aaadceefbccdceef",
+        "bcddceefbccdcfef",
+        "bcddceefbccdceef",
+        "bcddceefbccdceef",
+        "bcdghihghihghihg",
+        "cefjgggjgggjgggj",
+        "cef.eddkfff.eddk",
+        "kkk.fff.kkk.fff.",
+        "....kkk.....kkk.",
+    ], "ae2c694 bc6a272 ca88258 d6c4a34 e8c6644 f4a3026 g94703e hcaa25c if0d490 j5a4028 k2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles1 = new(8, 15,
+    [
+        "abbc........daae",
+        "abbcdaaeabbcdaae",
+        "fgfhfgfhfgfhfgfh",
+        "hhhihhhihhhihhhi",
+        "abbcdaaeabbcdaae",
+        "abbcdaaeabbcdaae",
+        "acbcdeaeabbcdaae",
+        "abbcdaaeabbcdaae",
+        "abbcdaaeacbcdaae",
+        "abbcdaaeabbcdaae",
+        "abbcdaaeabbcdaae",
+        "fgfhfgfhfgfhfgfh",
+        "hhhihhhihhhihhhi",
+        "ccc.ccc.ccc.abbc",
+        "jjj.jjj.jjj.ccc.",
+        "............jjj.",
+    ], "aa88258 b8c6644 c4a3026 dc6a272 e6c4a34 fcaa25c gf0d490 h94703e i5a4028 j2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles2 = new(8, 15,
+    [
+        "abbc....abbc....",
+        "abbcdcceabbcdcce",
+        "fgfhfgfhfgfhfgfh",
+        "hhhihhhihhhihhhi",
+        "abbcdcceabbcdcce",
+        "abbcdcceabbcdcce",
+        "acbcdcceabbcdcce",
+        "abbcdcceabbcdcce",
+        "abbcdcceabbcdcce",
+        "abbcdcceabbcdcce",
+        "abbcdcceabbcdcce",
+        "fgfhfgfhfgfhfgfh",
+        "hhhihhhihhhihhhi",
+        "bddjcjjkeee.cjjk",
+        "eee.eee.kkk.eee.",
+        "kkk.kkk.....kkk.",
+    ], "ae2c694 bc6a272 c8c6644 da88258 e4a3026 fcaa25c gf0d490 h94703e i5a4028 j6c4a34 k2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles3 = new(8, 15,
+    [
+        "....abbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "ghgighgighgighgi",
+        "iiijiiijiiijiiij",
+        "dfcfabbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "dccfabbcbddeabbc",
+        "ghgighgighgighgi",
+        "iiijiiijiiijiiij",
+        "fff.fff.dccfbdde",
+        "kkk.kkk.fff.fff.",
+        "........kkk.kkk.",
+    ], "ae2c694 bc6a272 c8c6644 da88258 e6c4a34 f4a3026 gcaa25c hf0d490 i94703e j5a4028 k2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles4 = new(8, 18,
+    [
+        ".............aaa",
+        ".............bcd",
+        ".............bcd",
+        "............bbcd",
+        "bccdceefbccdbbcd",
+        "ghgighgighgigcef",
+        "iiijiiijiiijicef",
+        "bccdceefbccdbccd",
+        "bccdceefbccdbccd",
+        "bccdceefbdcdbdcd",
+        "bccdceefbccdbaaa",
+        "bccdceefbccdbbcd",
+        "bccdceefbccdbbcd",
+        "bccdceefbccdbbcd",
+        "ghgighgighgigbcd",
+        "iiijiiijiiijicef",
+        "fff.eddkceefccef",
+        "kkk.fff.fff.fff.",
+        "....kkk.kkk.kkk.",
+    ], "ae2c694 bc6a272 ca88258 d6c4a34 e8c6644 f4a3026 gcaa25c hf0d490 i94703e j5a4028 k2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles5 = new(8, 18,
+    [
+        "aaa..........aaa",
+        "bcd..........bcd",
+        "bcd..........bcd",
+        "bcdebccdcffeabcd",
+        "bcdebccdcffeabcd",
+        "cfeghihghihghcfe",
+        "cfejgggjgggjgcfe",
+        "cffebccdcffeafbf",
+        "cffebccdcefeabbf",
+        "cffebccdcffeabbf",
+        "aaaebccdcffeaaaa",
+        "bcdebccdcffeabcd",
+        "bcdebccdcffeabcd",
+        "bcdebccdcffeabcd",
+        "bcdghihghihghbcd",
+        "cfejgggjgggjgcfe",
+        "cfe.cffefddkecfe",
+        "kkk.eee.eee.kkk.",
+        "....kkk.kkk.....",
+    ], "ae2c694 bc6a272 ca88258 d6c4a34 e4a3026 f8c6644 g94703e hcaa25c if0d490 j5a4028 k2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles6 = new(7, 17,
+    [
+        ".aaa......aaa.",
+        ".bcd......bcd.",
+        ".bcdaaaaaabcd.",
+        ".bcdebbbbbbcd.",
+        ".bcdbbbbbbbcd.",
+        ".cefeeeeeecef.",
+        ".cefcccccccef.",
+        ".cgheeeeeeegh.",
+        ".cgheeeeeeegh.",
+        ".fhifffffffhi.",
+        "aajhaaaaaaajha",
+        "abghbbbbbbbghb",
+        "abghbbbbbbbghb",
+        "eehieeeeeeehie",
+        ".bjhcccccccjhc",
+        ".cghefeeeeeghe",
+        ".cgheeeeeeeghe",
+        ".fhifffffffhif",
+    ], "ae2c694 bc6a272 ca88258 d6c4a34 e8c6644 f4a3026 gcaa25c h94703e i5a4028 jf0d490", "");
+
+    public static readonly Drawing BridgeTiles7 = new(7, 15,
+    [
+        "abcdbbbbbbbcd.",
+        "befdeeeeeeefd.",
+        "befdeeeeeeefd.",
+        "ggdhgggggggdh.",
+        ".icdiiiiiiicdi",
+        ".ifdaaeaaaafda",
+        ".ifdaaaaaaafda",
+        ".edheeeeeeedhe",
+        ".acdbbbbbbbcdb",
+        ".bfdeeeeeeefde",
+        ".bfdeeeeeeefde",
+        ".gdhgggggggdhg",
+        "iacdaaaaaaacda",
+        "abfdbbbbbjbfdb",
+        "abfdbbbbbbbfdb",
+        "jjdhjjjjjjjdhj",
+    ], "ac6a272 ba88258 cf0d490 d94703e e8c6644 fcaa25c g4a3026 h5a4028 ie2c694 j6c4a34", "");
+
+    public static readonly Drawing BridgeTiles8 = new(7, 15,
+    [
+        ".abcdddddddbcd",
+        ".decfffffffecf",
+        ".decfffffffecf",
+        ".gchgggggggchg",
+        "dfbcfffffffbcf",
+        "fiecijiiiiieci",
+        "fieciiiiiiieci",
+        "jjchjjjjjjjchj",
+        "adbcdddddddbcd",
+        "dfecgffffffecf",
+        "dfecfffffffecf",
+        "ggchgggggggchg",
+        ".dbcfffffffbcf",
+        ".feciiiiiiieci",
+        ".feciiiiiiieci",
+        ".jchjjjjjjjchj",
+    ], "ae2c694 bf0d490 c94703e dc6a272 ecaa25c fa88258 g6c4a34 h5a4028 i8c6644 j4a3026", "");
+
+    public static readonly Drawing BridgeTiles9 = new(7, 15,
+    [
+        "abcdbbbbbbbcdb",
+        "befdeeeeeeefde",
+        "befdeeeeeeefde",
+        "ggdhgggggggdhg",
+        ".acdaaaaaaacd.",
+        ".afdbbbbbbbfd.",
+        ".afdbbbbbbbfd.",
+        ".idhiiiiiiidh.",
+        "becdeeeeeeecd.",
+        "eifdjiiiiiifd.",
+        "eifdiiiiiiifd.",
+        "jjdhjjjjjjjdh.",
+        "aacdaaaaaaacda",
+        "abfdbbibbbbfdb",
+        "abfdbbbbbbbfdb",
+        "iidhiiiiiiidhi",
+    ], "ae2c694 bc6a272 cf0d490 d94703e ea88258 fcaa25c g6c4a34 h5a4028 i8c6644 j4a3026", "");
+
+    public static readonly Drawing BridgeTiles10 = new(7, 15,
+    [
+        "abcdbbbbbbbcdb",
+        "befdeeeeeeefde",
+        "befdeeeeeeefde",
+        "ggdhgggggggdhg",
+        "abcdbbbbbbbcdb",
+        "befdeeeeeeefde",
+        "befdeeeeeeefde",
+        "ggdhgggggggdhg",
+        ".acdaaaaaaacd.",
+        ".afdibbbbbbfd.",
+        ".aaabbbbbbaaa.",
+        ".begiiiiiibeg.",
+        ".begbbbbbbbegb",
+        ".beggeeeeebege",
+        ".begeeeeeebege",
+        ".eijggggggeijg",
+        ".jjjjjjjjjjjj.",
+        ".kkkkkkkkkkkk.",
+    ], "ae2c694 bc6a272 cf0d490 d94703e ea88258 fcaa25c g6c4a34 h5a4028 i8c6644 j4a3026 k2c1c1a", "");
+
+    public static readonly Drawing BridgeTiles11 = new(7, 17,
+    [
+        ".aaa......aaa",
+        ".bcd......bcd",
+        ".bcdccccccbcd",
+        ".bcdeefeeebcd",
+        ".bcdeeeeeebcd",
+        ".cefffffffcef",
+        ".cefaaaaaacef",
+        ".aghbbbbbebgh",
+        ".aghbbbbbbbgh",
+        ".ehieeeeeeehi",
+        ".bjhcccccccjh",
+        ".cgheeeeefegh",
+        ".aaaeeeeeeaaa",
+        ".bcdffffffbcd",
+        "abcdbbbbbbbcd",
+        "bbcdccccccbcd",
+        "bbcdccccccbcd",
+        "dcefddddddcef",
+        ".ffffffffffff",
+        ".kkkkkkkkkkkk",
+    ], "ae2c694 bc6a272 ca88258 d6c4a34 e8c6644 f4a3026 gcaa25c h94703e i5a4028 jf0d490 k2c1c1a", "");
+
+    public static Drawing[] BridgeTiles => [BridgeTiles0, BridgeTiles1, BridgeTiles2, BridgeTiles3, BridgeTiles4, BridgeTiles5, BridgeTiles6, BridgeTiles7, BridgeTiles8, BridgeTiles9, BridgeTiles10, BridgeTiles11];
+
+    // The roll on its way across.
+    public static readonly Drawing BridgeRollsAcross0 = new(6, 18,
+    [
+        ".....ab.....",
+        "...abaaaa...",
+        "..bccccdde..",
+        ".accffddddg.",
+        ".cfabbeaahh.",
+        ".fibbieaagh.",
+        "faibbiebaggj",
+        "daibbiebagkj",
+        "daibbiebagkj",
+        "daibbiebagkj",
+        ".aibbbaaagk.",
+        ".aiccccfdgk.",
+        ".bcccfffddk.",
+        ".ccabbaaahj.",
+        ".fbageeaagh.",
+        "faeegggkkkgj",
+        "dgeeegeekkgj",
+        "dgegggkkkkgj",
+        "hgegeeeggggj",
+        ".eggekegggg.",
+        ".eggekggegg.",
+        ".gegeggeege.",
+        "..eggggggg..",
+        "..kggkkkgg..",
+        "....gggg....",
+    ], "aa07648 bc69c66 cfff8d4 debc45e e7b5538 ffbe394 g573a2a hcc9e3e iecd2a0 ja2762b k38241f", "");
+
+    public static readonly Drawing BridgeRollsAcross1 = new(6, 18,
+    [
+        ".....aa.....",
+        "...bcccda...",
+        "..beeeeffa..",
+        ".beegggfffa.",
+        ".egccbcddhh.",
+        ".gbicbcdddj.",
+        "gccicbcdddaj",
+        "fccicbcdddkj",
+        "fccicbcdddkj",
+        "fccicbcdddkj",
+        ".ccicccdddk.",
+        ".cceeeegfdk.",
+        ".ceeegggffa.",
+        ".eeccbbddhh.",
+        ".gbbaakkkdh.",
+        "gcdddddkkkaj",
+        "fdddakkddkaj",
+        "fddaaddddkkj",
+        "hdkkaaddkdkj",
+        ".dkdkaadkdk.",
+        ".dkdkaaaadk.",
+        ".daakkkaakk.",
+        "..aakdddka..",
+        "..aaaakkka..",
+        "....aaaa....",
+    ], "a573a2a ba07648 cc69c66 d7b5538 efff8d4 febc45e gfbe394 hcc9e3e iecd2a0 ja2762b k38241f", "");
+
+    public static Drawing[] BridgeRollsAcross => [BridgeRollsAcross0, BridgeRollsAcross1];
+
+    // And down.
+    public static readonly Drawing BridgeRollsDown0 = new(7, 13,
+    [
+        "abcaaaaaaadcea",
+        "fgcffffffffcff",
+        "fgcdfffffffcdd",
+        "ffcdddddddfcdd",
+        "ffcffffffffcff",
+        "ffcdfffffffcdf",
+        "ddbaaaaaaadbaa",
+        "dfbadddddddbdd",
+        "dfbddddddddbdd",
+        "ddeadddddddbaa",
+        "aaehhhhhhhieii",
+        "aaeaaaaaaaaeaa",
+        "aaeaaaaaaaaeaa",
+        "iijhhiiiiiijii",
+        "iijiiiiiiiijii",
+    ], "a7b5538 bfbe394 cfff8d4 da07648 eebc45e fc69c66 gecd2a0 h38241f i573a2a jcc9e3e", "");
+
+    public static readonly Drawing BridgeRollsDown1 = new(7, 13,
+    [
+        "abbcaaaaaaabda",
+        "aabccccccccbcc",
+        "aebaaaaaaaebaa",
+        "aebaaaaaaaebaa",
+        "aabccccccccbcc",
+        "aabcccaaccabcc",
+        "aafcaaaaaaafcc",
+        "aafcccaaccafcc",
+        "ccfggggggghfhh",
+        "ccdhcccccccfhh",
+        "hcdhhhhhhhcdhh",
+        "hhdggghhgggdhg",
+        "hhdggggggggdgg",
+        "hhihhhhhhhhigg",
+        "jgijjjjjjjjigj",
+    ], "ac69c66 bfff8d4 ca07648 debc45e eecd2a0 ffbe394 g573a2a h7b5538 icc9e3e j38241f", "");
+
+    public static Drawing[] BridgeRollsDown => [BridgeRollsDown0, BridgeRollsDown1];
+
+    // In the bag: raven-feather, a palisade, light weed, something heavy, a bounce cap, a singing crystal, red, a singing crystal, amber, a singing crystal, green, a singing crystal, blue, a singing crystal, pale, throwing stick, blowpipe, dart, slingshot, throwing knives, spark stick, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage.
     public static readonly Drawing Held0 = new(6, 14,
     [
         "...........aa",
@@ -13032,5 +14692,396 @@ static class PropDrawings
         "..ggggggj...",
     ], "affffff bf0f6fb cb2bcd0 dd6dfea e8690ac f5c6480 g553042 h6f4356 i8b5c6c j3d2230", "");
 
-    public static Drawing[] Held => [Held0, Held1, Held2, Held3, Held4, Held5, Held6, Held7, Held8, Held9];
+    public static readonly Drawing Held10 = new(8, 17,
+    [
+        "......a..........",
+        ".....bbcc........",
+        "....bbbcccc......",
+        "....bdddcccce....",
+        "...aadddddcceec..",
+        "...adfdfddddeeagh",
+        "..aadfdfffddeeagh",
+        "..adfidedifiegggh",
+        ".bddfdd...dihhhhh",
+        ".bdfid......hhhhh",
+        "jadfdd.......hhhh",
+        "jhhhe.........hh.",
+        "hhhhk............",
+        "hhhh.............",
+        "hhhh.............",
+        "hhh..............",
+        ".l...............",
+    ], "ac69c66 becd2a0 ca07648 d7b5538 e573a2a fd8ccb8 ge05c40 hbc3432 ib6a8a0 jffd4ac k38241f l8a202c", "");
+
+    public static readonly Drawing Held11 = new(8, 18,
+    [
+        "...............a",
+        ".............baa",
+        "............bbac",
+        "..........ddbbee",
+        ".........dddfee.",
+        "........dddggh..",
+        ".......iijggg...",
+        "......iiijgkk...",
+        ".....diillkk....",
+        "....ddlllll.....",
+        "...bbdllll......",
+        "..bbbjlllm......",
+        ".dbbnnkm........",
+        "ddnnnno.........",
+        "dpnnnn..........",
+        "dknnno..........",
+        "kkkoo...........",
+        "kkq.............",
+    ], "af0f2f5 bffd4ac cbdc2ce dfff8d4 e8c91a2 ff8946a gcc9e3e he05c40 iecfac0 jebc45e ka2762b l599a3e m3a7432 nbc3432 o8a202c pfbe394 q74501f", "");
+
+    public static readonly Drawing Held12 = new(8, 18,
+    [
+        "..........a.....",
+        ".........aa...aa",
+        "........aaa..aaa",
+        ".......baac.baac",
+        "......bbaddebadd",
+        "......bbed.ebed.",
+        ".....fbgggheeg..",
+        ".....fggggiegg..",
+        "....ffgggiiggg..",
+        "...ffiighiigg...",
+        "..jfiiikiii.....",
+        ".jjfllkkiil.....",
+        "jjkklmkkml......",
+        "jmmmmmkmm.......",
+        "mmmmmmmmm.......",
+        "mmmm.mmmm.......",
+        "mmm..mmm........",
+        ".n...nn.........",
+    ], "af0f2f5 becfac0 cbdc2ce d8c91a2 eb8e07c ffff8d4 g84c052 hfbe394 iebc45e jffd4ac ke05c40 lcc9e3e mbc3432 n8a202c", "");
+
+    public static readonly Drawing Held13 = new(6, 18,
+    [
+        "ab........cb",
+        "abd......ccb",
+        "bed......cce",
+        "beff....ghbe",
+        "ijfff..ggikf",
+        "illffmhgiklf",
+        ".llfffhhill.",
+        ".ilniooijlf.",
+        "..ilpqorlf..",
+        "...eoqord...",
+        "...doorrs...",
+        "....rrrt....",
+        "....frrm....",
+        "....iiii....",
+        "....ffff....",
+        "....iiif....",
+        "....ffff....",
+        "....ffff....",
+    ], "af4cfab bb87650 cd9a076 d6c3a28 e935439 f573a2a gc69c66 ha07648 i7b5538 je05c40 kf8946a lbc3432 m38241f n8a202c obcb5b6 p948e96 qe6e0da r6f6a76 s47241b t4f4b59", "");
+
+    public static readonly Drawing Held14 = new(9, 16,
+    [
+        "a.......bc........",
+        "ad......ad......bb",
+        "addd...badc....baa",
+        ".addc..aadc...badd",
+        ".addc..aadd..baad.",
+        ".aaddc.aadd.baadd.",
+        "..aadcceaddbaaadc.",
+        "..aadcdeaddeaadd..",
+        "...aadfeaddgadd...",
+        "...hagfffggggdc...",
+        "...fgiggiigjjgj...",
+        "....jiiikkiiig....",
+        "......iiiiii......",
+        ".......ikki.......",
+        "........iil.......",
+        "........ii........",
+    ], "a8c91a2 bf0f2f5 c434556 d64687a ebdc2ce ff0bc4c gc98e2c hfde48c i6c3a28 j91601d k935439 l47241b", "");
+
+    public static readonly Drawing Held15 = new(8, 18,
+    [
+        "..............a.",
+        ".......ab....ab.",
+        ".......bb....acb",
+        ".......cdeee.ccc",
+        "........feeeg...",
+        "........fhheg...",
+        ".......ifaajg.a.",
+        "......ddfaajgkcc",
+        ".....iifljjjf.c.",
+        "....dddfllf.....",
+        "...ddfffl.......",
+        "..dddflf........",
+        ".ddfffl.........",
+        "dddlll..........",
+        "dfffm...........",
+        "dlll............",
+        "llm.............",
+        "ll..............",
+    ], "affffff bfffde2 cfff2a8 dc69c66 effe466 f7b5538 gd49c1c hfff4a8 ia07648 jf6c834 kffd866 l573a2a m38241f", "");
+
+    public static readonly Drawing Held16 = new(6, 18,
+    [
+        "a............",
+        "bc...........",
+        "bc.....dee...",
+        "bbc...ffagg..",
+        ".bbffeaaagahh",
+        ".bgaaaaaigajj",
+        "..bgggggaa...",
+        "..gbbbggak...",
+        ".kggggeeek...",
+        ".klgggeeml...",
+        ".llllmmlll...",
+        "..lmmllllm...",
+        "..mllmmml....",
+        "....nnn......",
+        "....nn.......",
+        "....oo.......",
+        "....nn.......",
+        "....nn.......",
+    ], "ab07a4e b5e3826 c3d2219 dfff4e2 ed6a878 ff0d4b0 g875536 hffe28c i3a3b4a jf8c04e kebc45e lcc9e3e ma2762b n573a2a o7b5538", "");
+
+    public static readonly Drawing Held17 = new(8, 18,
+    [
+        "..............a..",
+        ".............ba..",
+        "...........cdbaaa",
+        "..........ddeebaa",
+        ".........cffgbbe.",
+        ".......hdff...b..",
+        "......hhijk......",
+        "....lllmmmk......",
+        "..llnnmkkkj......",
+        ".lnnnnkkkko......",
+        "llllnnpooooq.....",
+        "pprrnnpooooo.....",
+        "ppprrnpooooo.....",
+        "pppnnnpooooo.....",
+        "ooonnppooooo.....",
+        ".ooooooooooq.....",
+        ".oooooooooq......",
+        "...oooooo........",
+    ], "afff2a8 bffffff cfff8d4 dfbe394 efffde2 fcc9e3e gffd866 hbdc2ce iebc45e j434556 k64687a la4a9b6 m8c91a2 n777b8c o3a3b4a p545768 q282834 rdfe2e6", "");
+
+    public static readonly Drawing Held18 = new(6, 18,
+    [
+        ".....aaa....",
+        ".....bbb....",
+        ".....ccc....",
+        "....bddc....",
+        "...abeecf...",
+        "...bbddgf...",
+        "...cdhhgf...",
+        "...cehhef...",
+        "...iehhej...",
+        "..kiehhejj..",
+        ".lmjjddjjnn.",
+        "looppppnnnnq",
+        "loooppppnnnn",
+        "ooooppppnnpp",
+        "pooooommpppp",
+        ".onnoppppnn.",
+        ".nnnnnnnnnq.",
+        "...qnnnqq...",
+    ], "afffbd8 bffe07a cffb440 dfffde2 efff2a8 ffb8024 gffd866 hffffff ib87650 j935439 kf4cfab lfbdcb0 me8b17e n77422e oc98558 pa2613f q4e2a20", "");
+
+    public static readonly Drawing Held19 = new(7, 18,
+    [
+        ".....aab......",
+        ".....bbcd.....",
+        "....bcccd.....",
+        "...bcccccdc...",
+        "..bbddddddcd..",
+        "..eeefffgeee..",
+        "..eefffffgee..",
+        "..hifjgfkgll..",
+        "aahllkggmnnndb",
+        "aahllnnnonnndb",
+        "ainnnnnnnnnllc",
+        "clnnnnnnnnnnlc",
+        "..nnllllllnn..",
+        "....llliil....",
+        "....lllill....",
+        "....llnnnn....",
+        "......pp......",
+        "......pp......",
+    ], "afff8d4 bfbe394 cebc45e dcc9e3e ea2762b fd8c4b8 gb59c9c hf8946a ie05c40 j545768 k3a3b4a lbc3432 m282834 n8a202c o5a1420 p573a2a", "");
+
+    public static readonly Drawing Held20 = new(7, 18,
+    [
+        "...a..........",
+        "..ba..........",
+        "..aac.........",
+        "ddaaac..eeff..",
+        "gdgaacaeffff..",
+        "ggggcaafffg...",
+        "ggggfaafgg....",
+        ".gggfaaacca...",
+        "...gfa.aacah..",
+        "..ijac..aaahk.",
+        "..ikal..khhkk.",
+        ".iikkllkkhhkkl",
+        ".iiiklkkkiikkl",
+        "..iiklhhkhikl.",
+        "..kkkkhhkkkkl.",
+        "...lmkhhklmm..",
+        ".....kkhk.....",
+        "......llm.....",
+    ], "a7b5538 becd2a0 c573a2a d84c052 eecfac0 f3a7432 g599a3e ha0f4e2 ie8fff6 jc69c66 k58d4cc l2aa6ac m167484", "");
+
+    public static readonly Drawing Held21 = new(9, 17,
+    [
+        "....aaaabc........",
+        "...aaaaabbd.......",
+        "..aaaabbbbde......",
+        ".aafffgghhde......",
+        ".affgiiiiiije.....",
+        ".fhhkkkkdiiil.....",
+        ".himmkkkkkdij.....",
+        "ghmmmkkkkkkdj.....",
+        "ijmmkkkkkkkdi.....",
+        "ikkkkkmkkkkki.....",
+        "ikdmddkkkkkkdi....",
+        "ikdmdkkkkmmdidcda.",
+        ".jkddkkkmmmdicckb.",
+        ".imddkkkmmddicckb.",
+        ".ijmdddkkddiihhhgg",
+        "..ijmmiiiiihihhhii",
+        "....jiiijjkdmdded.",
+    ], "aecd2a0 bc69c66 ca07648 d7b5538 e372229 ffff8d4 gfbe394 hebc45e icc9e3e ja2762b k573a2a l74501f m38241f", "");
+
+    public static readonly Drawing Held22 = new(8, 17,
+    [
+        "aaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbcb",
+        "ddddddddddddddcc",
+        "ddddddedffdffcd.",
+        "ddggggedfffhfdcc",
+        "dcgggdedfhhhfddc",
+        "dggggdedfhhhfdd.",
+        "ddddddidfhhjjdcc",
+        "eeeeeeikjjijjecc",
+        "eeeeeeikeeeeeecc",
+        "dddddlkddddddcc.",
+        "dddeekkddddddccc",
+        "deeeldeddmmdnmcc",
+        "deleededdmmmmmc.",
+        "deedddeddddmdce.",
+        "deeeeeeeeeeeeee.",
+        "eiiiiiiiiiiiiii.",
+    ], "afff8e2 bf8e8c0 cecd09a dd2ae74 eac8450 fbc3432 g599a3e he05c40 i7c5a38 j8a202c k47241b l6c3a28 m4aa8c4 n7ed0dc", "");
+
+    public static readonly Drawing Held23 = new(5, 18,
+    [
+        "....aa....",
+        "....aa....",
+        "...bccd...",
+        "...bccd...",
+        "bbeeeddfde",
+        "bbeddffgde",
+        "bbeedgggfe",
+        "eeefffffff",
+        "dddfgggggg",
+        "dddfffffff",
+        "hhhihhhhhh",
+        "hhjjkklkmm",
+        "hhjjkklkmm",
+        "hhjjkklkmm",
+        "mmjjknlkmm",
+        "oomjknkooo",
+        "pppooppppp",
+        "qqqqqqqqqq",
+    ], "af4cfab bffffff c935439 db8e8da ee2fbee f86c8c0 g559ea2 h80878e ia8adac jbcb5b6 k6f6a76 l948e96 m5f6672 n4f4b59 o434958 p2c3040 q25283a", "");
+
+    public static readonly Drawing Held24 = new(7, 18,
+    [
+        "...abcad.......",
+        "..abbbefc......",
+        ".bbbbceccg.....",
+        "bbbbbcgccg.....",
+        "ccceeegcggff...",
+        "hegggggeggdffi.",
+        "haffdddddgdddi.",
+        "hffffdfdijiidik",
+        "hafffdfiil..idi",
+        "mhfdikiimj...di",
+        "fmldikijjiidddi",
+        "fdidikikikiddii",
+        "afidikikikiddi.",
+        "hfidiiikiiiii..",
+        "hfidikikij.....",
+        "lhddikiklj.....",
+        ".lldikijjn.....",
+        ".ikkkkook......",
+    ], "ac69c66 bffffff cfdf6e6 d7b5538 ef2e4d0 fa07648 gd8c4b8 hbdc2ce i573a2a j434556 k38241f l64687a m8c91a2 n292a37 o372229", "");
+
+    public static readonly Drawing Held25 = new(7, 18,
+    [
+        "......aa......",
+        "......aa......",
+        ".....bbbc.....",
+        ".....bddd.....",
+        ".....ecdf.....",
+        ".....eegg.....",
+        "....eggfff....",
+        "..hheggiiiii..",
+        ".jheggfiiiiik.",
+        ".jjlggffffkmm.",
+        ".lllmmmmmmmmk.",
+        "lmmmmkkkkkknnn",
+        "mmmmmoopqnnnnn",
+        ".mmlhhopppnnn.",
+        ".kmhhhrstppnn.",
+        "..nppussspqn..",
+        "...nnsvvsnw...",
+        ".....xxxx.....",
+    ], "af4cfab bd9a076 cb87650 d935439 ee2fbee f86c8c0 gb8e8da hffffff i559ea2 jfff8dc ke0922c lffe28c mf8c04e nb4641a ofdf6e6 pf2e4d0 qd8c4b8 rdfe2e6 s3a3b4a tb59c9c ua4a9b6 v282834 w7c3a10 x4a1e0c", "");
+
+    public static readonly Drawing Held26 = new(6, 18,
+    [
+        ".....aa.....",
+        ".....aa.....",
+        "....bbbc....",
+        "....bddd....",
+        "....ecdf....",
+        "....gggg....",
+        "....ggff....",
+        "....gfhh....",
+        "...efhiii...",
+        "...effjhh...",
+        "..kgfflhhh..",
+        ".megfflnhfo.",
+        "mmmpppllqoor",
+        "ssoqqqqqtrrr",
+        ".ootttttrrr.",
+        ".osmurrrrrr.",
+        "..mmrvvoo...",
+        "...s...sm...",
+    ], "af4cfab bd9a076 cb87650 d935439 ee2fbee f86c8c0 gb8e8da h559ea2 i35707e jd8c4b8 kffffff lfdf6e6 mf0ffff nf2e4d0 o7ed0dc pc69c66 qa07648 r2c7c9c sbaeeee t7b5538 u4aa8c4 v1c5470", "");
+
+    public static readonly Drawing Held27 = new(7, 18,
+    [
+        ".........abcde.",
+        "........abbcdde",
+        "........fbbcdgh",
+        "........fbccdgh",
+        "........bbccdih",
+        "........abfcigh",
+        "........heehhjk",
+        "........hhhhjjk",
+        ".......dljjjjkm",
+        ".......cinggmm.",
+        ".aah..cdinggmm.",
+        ".aah..cdlmmmm..",
+        ".aahjccdnmmmm..",
+        ".aahjcdggmmm...",
+        "cjjjkdggmmm....",
+        ".jjjmggmmm.....",
+        ".jjjkmmm.......",
+        "..kk...........",
+    ], "afffbe0 bfffaea cefe6d0 dd8ccb8 efde48c fffd4ac gb6a8a0 hf0bc4c ie05c40 jc98e2c k91601d lf8946a m8e7e84 nbc3432", "");
+
+    public static Drawing[] Held => [Held0, Held1, Held2, Held3, Held4, Held5, Held6, Held7, Held8, Held9, Held10, Held11, Held12, Held13, Held14, Held15, Held16, Held17, Held18, Held19, Held20, Held21, Held22, Held23, Held24, Held25, Held26, Held27];
 }

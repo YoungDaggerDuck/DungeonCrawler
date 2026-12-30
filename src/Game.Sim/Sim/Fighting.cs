@@ -44,6 +44,7 @@ public sealed class Fighting(GameSession s)
         foreach (Mob mob in s.Mobs.All) Put(mob);
         if (s.Dare.State != null) s.Dare.Stand(Put);
         s.Gulps.Stand(Put);
+        s.Kit.Stand(Put);
 
         void Put(Being being)
         {

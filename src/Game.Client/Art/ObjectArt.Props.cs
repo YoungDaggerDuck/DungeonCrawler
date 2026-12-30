@@ -9,7 +9,7 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not (Tiles.VigilRing or Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.BasaltStep);
+    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not (Tiles.VigilRing or Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.BasaltStep or Tiles.RollBridge or Tiles.HallPaving or Tiles.HallPavingBroken);
 
     // What it looks like is its tile's state: what is in a kettle, which part of a rug a tile is.
     static bool PropByState(ushort kind) => kind is Tiles.Kettle or Tiles.HermitRug or Tiles.CampBell or Tiles.VigilChest or Tiles.YesterChest or Tiles.DrownedPost or Tiles.DrownedChest or Tiles.MineBoards or Tiles.MineBoardsLeft || OfProps(kind) && Tiles.IsBroad[kind];
@@ -23,6 +23,7 @@ public static partial class ObjectArt
         >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => PropDrawings.GreatCrystals[(kind - Tiles.GreatCrystalFirst)..(kind - Tiles.GreatCrystalFirst + 1)],
         >= Tiles.GreatCrystalOpenFirst and < Tiles.ChimeFirst => PropDrawings.GreatCrystalsOpen[(kind - Tiles.GreatCrystalOpenFirst)..(kind - Tiles.GreatCrystalOpenFirst + 1)],
         Tiles.DrownedPost => PropDrawings.DrownedPosts, Tiles.DrownedChest => PropDrawings.DrownedChests, Tiles.DrownedChestSide or Tiles.OldShellSide or Tiles.BasaltStepDown or Tiles.MineBoardsSide or Tiles.GreatBell or Tiles.GreatBellSide => PropDrawings.CageBacks, Tiles.MineBoards => PropDrawings.MineBoards, Tiles.MineBoardsLeft => PropDrawings.MineBoardsLeft,
+        Tiles.GlowBerry => PropDrawings.GlowBerries,
         Tiles.YesterThing => PropDrawings.CageBacks, Tiles.YesterPlinth => PropDrawings.YesterPlinths, Tiles.YesterRubble => PropDrawings.YesterRubble, Tiles.YesterChest => PropDrawings.YesterChests,
         Tiles.Brazier => PropDrawings.Braziers, Tiles.BrazierLit => PropDrawings.BraziersLit, Tiles.BrazierSpent => PropDrawings.BraziersSpent, Tiles.VigilChest => PropDrawings.VigilChests, Tiles.VigilChestSide => PropDrawings.CageBacks,
         >= Tiles.ChimeFirst and < Tiles.Brazier => PropDrawings.ChimeCrystals[(kind - Tiles.ChimeFirst)..(kind - Tiles.ChimeFirst + 1)], Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,

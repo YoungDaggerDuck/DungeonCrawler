@@ -95,8 +95,17 @@ public static partial class Tiles
     /// <summary>The great bell, over the middle of three tiles, and what is on either side of that (decision 0234): nobody sees the tiles, for it swings (Rendering/Scene.Bell.cs).</summary>
     public const ushort GreatBell = LastMine + 63, GreatBellSide = LastMine + 64;
 
+    /// <summary>A berry that glows where it was thrown; and one tile of a bridge that was rolled out: a floor that bears somebody over water, or over nothing (decision 0236, Game.Sim's Sim/Kit). The bridge's state is which way it runs, and which of its ends it is (BridgeDown, BridgeNear, BridgeFar).</summary>
+    public const ushort GlowBerry = LastMine + 65, RollBridge = LastMine + 66;
+
+    /// <summary>What the state of a tile of a rolled-out bridge says: that it runs down the screen and not across it; that it is its west end (its north one, if it runs down); that it is its east end (its south one).</summary>
+    public const byte BridgeDown = 1, BridgeNear = 2, BridgeFar = 4;
+
+    /// <summary>What the small halls are paved with (decision 0219 and those after it): slabs as the old paving is, but nobody takes a hall for the temple by them (Biomes.cs, what a place is felt from).</summary>
+    public const ushort HallPaving = LastMine + 67, HallPavingBroken = LastMine + 68;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = GreatBellSide;
+    public const ushort LastProp = HallPavingBroken;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -160,5 +169,9 @@ public static partial class Tiles
         new() { Id = MineBoardsLeft, Name = "mine-boards-left", Title = "Broken boards", Layer = TileLayer.Object, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", DropCount = 1, DropsUpTo = 2 },
         new() { Id = GreatBell, Name = "great-bell", Title = "Great bell", Layer = TileLayer.Object, Family = "metal", Blocks = true, Unseen = true, Handy = 34 },
         new() { Id = GreatBellSide, Name = "great-bell-side", Title = "Great bell", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
+        new() { Id = GlowBerry, Name = "glow-berry", Title = "Glow berry", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "glow-berry", Light = new LightKind(4.2, new Rgba(118, 232, 214)) },
+        new() { Id = RollBridge, Name = "roll-bridge", Title = "Rolled-out bridge", Layer = TileLayer.Floor, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", Bears = true },
+        new() { Id = HallPaving, Name = "hall-paving", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = HallPavingBroken, Name = "hall-paving-broken", Title = "Broken paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
     ];
 }

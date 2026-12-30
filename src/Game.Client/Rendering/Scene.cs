@@ -191,6 +191,7 @@ public sealed partial class Scene(ArtLibrary art)
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
+            if (AddKitShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);
@@ -227,7 +228,8 @@ public sealed partial class Scene(ArtLibrary art)
         for (int i = 0; i < session.Drops.All.Count; i++)
         {
             Drop drop = session.Drops.All[i];
-            PixelCanvas picture = art.Item(drop.Item);
+            // (Thrown knives lie one by one, each as it fell: Scene.Kit.cs.)
+            PixelCanvas picture = drop.Item == Items.ThrowingKnife ? art.ThrownKnives[drop.Id * 5 & 15].Colour : art.Item(drop.Item);
             // A drop at rest rises and falls a little, each out of step with the next.
             double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
             // A fish that has had its water taken from under it jumps about (the drowned room, decision 0228).
@@ -242,6 +244,7 @@ public sealed partial class Scene(ArtLibrary art)
 
         // The hall of yesterday last: in the light of its lantern is seen whatever moves in the world as it is (Scene.Yesterday.cs).
         AddTrinkets(session, between);
+        AddKit(session, between);
         AddYesterday(session, session.Clock + (between - 1) * GameSession.Tick);
 
         // What is hurt has cracks in it.

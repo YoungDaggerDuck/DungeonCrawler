@@ -155,6 +155,9 @@ public sealed record TileKind
     /// </summary>
     public bool Unseen { get; init; }
 
+    /// <summary>For a floor: true if it bears whoever walks on it over water, and over nothing (decision 0236).</summary>
+    public bool Bears { get; init; }
+
     /// <summary>For an object in the sea's shallows: true if it lies deep in the water (decision 0168), so that waves go over it and none breaks on it (the client's SeaChunk).</summary>
     public bool Sunk { get; init; }
 

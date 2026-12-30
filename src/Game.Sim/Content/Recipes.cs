@@ -83,6 +83,8 @@ public static partial class Recipes
         .. Beds.All.Select((b, k) => new RecipeKind { Id = 46 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + k, Name = b.Name, Makes = b.Name, Needs = b.Needs, Station = b.Station }),
         // A palisade as the raven thieves build it (decision 0216).
         new() { Id = 46 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "palisades", Makes = "palisade", Count = 2, Needs = [("wood", 3)], Station = "workbench" },
+        // Darts for a blowpipe (decision 0236), which itself is found and not made.
+        new() { Id = 47 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "darts", Makes = "dart", Count = 10, Needs = [("wood", 1), ("gel", 1)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

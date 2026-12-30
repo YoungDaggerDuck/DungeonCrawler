@@ -705,6 +705,7 @@ public static partial class TerrainLooks
             if (Tiles.IsHouseFloor(kind)) groundById[kind] = groundById[Tiles.TempleFloor];
         groundById[Tiles.DrownedFloor] = groundById[Tiles.DrownedWater] = groundById[Tiles.OldPaving]; // a floor of small stones, one picture (DrownedFloor.g.cs); the water over it is laid on it afterwards (Rendering/Water/DrownedWater.cs)
         groundById[Tiles.BasaltStep] = groundById[Tiles.StillWater]; // the stone in it is a thing that moves (Rendering/Scene.Steps.cs)
+        groundById[Tiles.HallPaving] = groundById[Tiles.HallPavingBroken] = groundById[Tiles.OldPaving];
         groundById[Tiles.VigilRing] = groundById[Tiles.OldPaving]; // its rings are cut into slabs like those (TerrainPainter.Slabs.cs)
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });

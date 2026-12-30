@@ -33,7 +33,7 @@ public static class PlaceTests
         World world = Pool.ToWorld();
         foreach ((int x, int y) in new[] { (8, 1), (9, 2), (8, 4) })
         {
-            Check.Equal(Layers.Edge, Collision.At(world, x, y), $"Water at ({x}, {y}) is an edge: it stops feet and nothing else.");
+            Check.Equal(Layers.Water, Collision.At(world, x, y), $"Water at ({x}, {y}) is an edge: it stops feet and nothing else.");
             Check.That(Body.Blocked(world, x, y), $"And a body cannot step onto it at ({x}, {y}).");
             Check.That(!world.IsOpen(x, y), $"And it is nowhere to stand ({x}, {y}).");
         }

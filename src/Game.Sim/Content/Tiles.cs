@@ -364,6 +364,9 @@ public static partial class Tiles
     /// <summary>True for ground that is water feet go into (decision 0161).</summary>
     public static readonly bool[] IsWade = [.. All.Select(k => k.Wade)];
 
+    /// <summary>For each kind, whether it is a floor that bears one over what has no footing (TileKind.Bears).</summary>
+    public static readonly bool[] Bears = [.. All.Select(k => k.Bears)];
+
     /// <summary>By id: true for ground open to the sky (TileKind.Sky).</summary>
     public static readonly bool[] IsSky = [.. All.Select(k => k.Sky)];
 

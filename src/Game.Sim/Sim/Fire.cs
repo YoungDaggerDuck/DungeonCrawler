@@ -13,4 +13,7 @@ public sealed class Fire
 
     /// <summary>Seconds it burns in all.</summary>
     public double Lasts { get; init; }
+
+    /// <summary>True for one out of a jar somebody has thrown (decision 0236): it burns creatures too.</summary>
+    public bool Thrown { get; init; }
 }

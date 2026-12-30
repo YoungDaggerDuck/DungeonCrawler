@@ -36,4 +36,18 @@ public enum Trick
 
     /// <summary>Opened, it lets out a firefly that leads to a chest nobody has opened.</summary>
     Leads,
+
+    // ---- Things out of the same chests that are no accessories (decision 0236; Sim/Kit) ----
+
+    /// <summary>Set up, it draws whoever is after its owner on itself.</summary>
+    Draws,
+
+    /// <summary>It rolls out over water, or over nothing, the way it is pointed.</summary>
+    Bridges,
+
+    /// <summary>Read, it puts a cross on the map where a chest is buried.</summary>
+    Tells,
+
+    /// <summary>It calls a wren, that fights beside whoever called it.</summary>
+    Wren,
 }

@@ -55,6 +55,22 @@ public static partial class BirdArt
         return [(canvas, f.ShadowX, f.ShadowY), (Sprites.Mirrored(canvas), canvas.Width - 1 - f.ShadowX, f.ShadowY)];
     }
 
+    // The wren that comes out of a staff (decision 0236): the robin's own frames, small round bird that it is, in browns of its own and with no red on it.
+    static readonly Lazy<Picture[][]> wrens = new(() =>
+    {
+        var brown = new Dictionary<char, Rgba>();
+        foreach ((char letter, Rgba tone) in RobinPal)
+        {
+            double light = (0.30 * tone.R + 0.59 * tone.G + 0.11 * tone.B) / 255, red = tone.R - tone.G;
+            // What is red on a robin is the wren's pale breast; what is grey on it is a warm brown; beak, eye and the light round it stay as they are.
+            brown[letter] = letter is 'e' or 'd' or 'c' ? tone : red > 60 ? Rgba.Lerp(new Rgba(196, 158, 112), new Rgba(244, 220, 176), (int)(256 * Math.Clamp(light * 1.2, 0, 1))) : Rgba.Lerp(new Rgba(70, 40, 24), new Rgba(232, 176, 116), (int)(256 * Math.Clamp((light - 0.10) / 0.62, 0, 1)));
+        }
+        return [.. RobinFrames.Select(f => Both(f, brown))];
+    });
+
+    /// <summary>The wren's frame, mirrored (facing west) or not.</summary>
+    public static Picture Wren(int frame, bool mirrored = false) => wrens.Value[frame][mirrored ? 1 : 0];
+
     /// <summary>A kind's frame, mirrored (facing west) or not.</summary>
     public static Picture Picture(int kind, int frame, bool mirrored = false) => Pictures[kind][frame][mirrored ? 1 : 0];
 

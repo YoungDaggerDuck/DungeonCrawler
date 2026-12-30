@@ -41,7 +41,7 @@ public sealed class Mobs(GameSession s)
             Id = id, Kind = kind, Side = kind.Critter ? Side.Critter : Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
             HurtRadius = kind.Radius * World.TS,
             // A creature that flies crosses what stops only feet: still water and pits, fences (decision 0074).
-            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Flies ? Layers.Edge | Layers.Low : Layers.None },
+            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Flies ? Layers.Edge | Layers.Water | Layers.Low : Layers.None },
         };
     }
 
@@ -63,6 +63,9 @@ public sealed class Mobs(GameSession s)
         });
         return taken;
     }
+
+    /// <summary>To what share of its pace something is slowed (ShotKind.Slows).</summary>
+    public const double SlowedTo = 0.5;
 
     /// <summary>One tick: each creature's state says what it does, then its body moves.</summary>
     public void Step(double dt)
@@ -96,7 +99,8 @@ public sealed class Mobs(GameSession s)
                 (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
             }
             else if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
-            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, dt);
+            // (What is slowed goes half as far in the same time, however it goes: on its feet, in a charge, in a hop.)
+            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.Slow > 0 ? dt * SlowedTo : dt);
             if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
         }
     }

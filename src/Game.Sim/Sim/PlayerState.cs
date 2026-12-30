@@ -79,6 +79,10 @@ public readonly record struct PlayerState
     public MealKind Meal { get; init; }
     public double MealFor { get; init; }
 
+    /// <summary>For how many seconds each draught works yet, by its kind (Draught); null for none. And where they last stood on dry ground, while water bears them.</summary>
+    public double[]? Draughts { get; init; }
+    public (double X, double Y)? LastDry { get; init; }
+
     /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>
     public double Sore { get; init; }
 

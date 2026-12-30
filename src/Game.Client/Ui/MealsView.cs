@@ -17,12 +17,15 @@ public static class MealsView
         if (player.MealFor > 0) Sign(art.Meals.Of(player.Meal), player.MealFor);
         if (player.Fed > 0) Sign(art.Meals.Bowl, player.Fed);
         if (player.Quick > 0) Sign(art.Meals.Pepper, player.Quick);
+        // A draught out of a chest lasts no more than a minute or two, and says its seconds (decision 0236).
+        for (int k = 1; k < Draughts.Count; k++)
+            if (player.DraughtFor((Draught)k) is > 0 and var left) Sign(art.Meals.Of((Draught)k), left, seconds: true);
 
-        void Sign(PixelCanvas sign, double seconds)
+        void Sign(PixelCanvas sign, double for_, bool seconds = false)
         {
-            if (seconds < 10 && clock % 0.5 > 0.3) return;
+            if (for_ < 10 && clock % 0.5 > 0.3) return;
             painter.DrawImage(sign, x, y, sign.Width * s, sign.Height * s);
-            string left = Figures.Of((int)Math.Ceiling(seconds / 60));
+            string left = Figures.Of((int)Math.Ceiling(seconds ? for_ : for_ / 60));
             lettering.Write(painter, left, x + 11 * s, y + 7 * s, s, InterfaceArt.Letters);
             x += 11 * s + lettering.Measure(left, s) + 6 * s;
         }

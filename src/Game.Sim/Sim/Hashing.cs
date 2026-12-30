@@ -31,6 +31,7 @@ public static class Hashing
         h = Mix(h, (ulong)(uint)mob.FarFor);
         if (mob.Lived > 0) h = Mix(h, mob.Lived);
         if (mob.Held > 0) h = Mix(h, mob.Held);
+        if (mob.Slow > 0) h = Mix(h, -300 - mob.Slow);
         if (mob.OfEmber) h = Mix(h, 0xE3BE);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (ulong)(uint)mob.Purse << 32);
@@ -98,6 +99,10 @@ public static class Hashing
         if (p.Quick != 0) h = Mix(h, -9000 - p.Quick);
         if (p.Sore != 0) h = Mix(h, p.Sore);
         if (p.MealFor != 0) h = Mix(Mix(h, 0x3EA1UL + (ulong)(uint)p.Meal), p.MealFor);
+        if (p.Draughts is { } drunk)
+            for (int k = 0; k < drunk.Length; k++)
+                if (drunk[k] > 0) h = Mix(Mix(h, 0xD4A6UL + (ulong)k), drunk[k]);
+        if (p.LastDry is { } dry) h = Mix(Mix(h, dry.X), dry.Y);
         if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
         if (p.RavensSince is { } ravens)
             foreach (double v in (ReadOnlySpan<double>)[ravens, p.RavensFrom.X, p.RavensFrom.Y, p.RavensTo.X, p.RavensTo.Y]) h = Mix(h, v);

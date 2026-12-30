@@ -144,6 +144,9 @@ public sealed class GameSession
     /// <summary>What the player wears and carries out of the lands' chests does, beside its numbers (decision 0211).</summary>
     public Trinkets Trinkets { get; }
 
+    /// <summary>What comes of the useful things out of the lands' chests: bombs, a straw man, a wren, a bridge, a torn map (decision 0236).</summary>
+    public Kit Kit { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
@@ -242,6 +245,7 @@ public sealed class GameSession
         OldShells = new OldShells(this);
         Packs = new Packs(this);
         Trinkets = new Trinkets(this);
+        Kit = new Kit(this);
         Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -297,6 +301,7 @@ public sealed class GameSession
         Drowned.Step(dt);
         Watchers.Step(dt);   // and what comes nearer while one looks away
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
+        Kit.Step(dt);        // and what they have thrown, set up or called
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -359,6 +364,7 @@ public sealed class GameSession
         h = Rest.Mixed(h);
         h = Packs.Mixed(h);
         h = Trinkets.Mixed(h);
+        h = Kit.Mixed(h);
         h = Sites.Mixed(h);
         h = Hermit.Mixed(h);
         h = Camps.Mixed(h);

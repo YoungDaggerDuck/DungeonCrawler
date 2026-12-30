@@ -186,6 +186,9 @@ public sealed partial class Scene
 
     static Rgba BellTone(ushort tile) => Tiles.OreOf(tile) switch
     {
-        OreOf.Copper => new Rgba(255, 158, 92), OreOf.Tin => new Rgba(176, 214, 255), OreOf.Coal => new Rgba(206, 208, 228), OreOf.Iron => new Rgba(255, 196, 168), OreOf.Lodestone => new Rgba(134, 164, 255), _ => new Rgba(236, 156, 255),
+        OreOf.Copper => new Rgba(255, 158, 92), OreOf.Tin => new Rgba(176, 214, 255), OreOf.Coal => new Rgba(206, 208, 228), OreOf.Iron => new Rgba(255, 196, 168), OreOf.Lodestone => new Rgba(134, 164, 255), _ => tile is >= Tiles.GemWallFirst and < Tiles.GemWallFirst + Gems.Count ? gemTones[tile - Tiles.GemWallFirst] : new Rgba(236, 156, 255),
     };
+
+    // Of each gem, in the order of Gems: ruby, topaz, emerald, aquamarine, sapphire, amethyst, moonstone.
+    static readonly Rgba[] gemTones = [new(255, 96, 104), new(255, 206, 92), new(104, 236, 128), new(112, 234, 226), new(108, 150, 255), new(206, 128, 255), new(226, 236, 255)];
 }

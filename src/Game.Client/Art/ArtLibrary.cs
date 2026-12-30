@@ -342,6 +342,33 @@ public sealed partial class ArtLibrary
     public Picture[] Steps => steps ??= [.. PropDrawings.BasaltSteps.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
     Picture[]? steps;
 
+    // The useful things out of the lands' chests, in the air, in the hand and on the ground (Scene.Kit.cs, decision 0236).
+    static Picture[] Drawn(Drawing[] drawings) => [.. drawings.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
+    public Picture[] ThrownSticks => thrownSticks ??= Drawn(PropDrawings.ThrownSticks);
+    public Picture[] Darts => darts ??= Drawn(PropDrawings.Darts);
+    public Picture[] ThrownKnives => thrownKnives ??= Drawn(PropDrawings.ThrownKnives);
+    public Picture[] Blowpipes => blowpipes ??= Drawn(PropDrawings.Blowpipes);
+    public Picture[] SparkSticks => sparkSticks ??= Drawn(PropDrawings.SparkSticks);
+    public Picture[] Slings => slings ??= Drawn(PropDrawings.Slings);
+    public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
+    public Picture[] Sparks => sparks ??= Drawn(PropDrawings.Sparks);
+    public Picture[] Bombs => bombs ??= Drawn(PropDrawings.Bombs);
+    public Picture[] FireJars => fireJars ??= Drawn(PropDrawings.FireJars);
+    public Picture[] ThrownBerries => thrownBerries ??= Drawn(PropDrawings.ThrownBerries);
+    public Picture[] StrawMen => strawMen ??= Drawn(PropDrawings.StrawMen);
+    public Picture[] BridgeTiles => bridgeTiles ??= Drawn(PropDrawings.BridgeTiles);
+    public Picture[] BridgeRollsAcross => bridgeRollsAcross ??= Drawn(PropDrawings.BridgeRollsAcross);
+    public Picture[] BridgeRollsDown => bridgeRollsDown ??= Drawn(PropDrawings.BridgeRollsDown);
+    Picture[]? thrownSticks, darts, thrownKnives, blowpipes, sparkSticks, slings, pebbles, sparks, bombs, fireJars, thrownBerries, strawMen, bridgeTiles, bridgeRollsAcross, bridgeRollsDown;
+
+    /// <summary>What a bomb is as it goes off, one after another: white, fire, red, smoke.</summary>
+    public AirArt BlastWhites => blastWhites ??= new AirArt(new Rgba(255, 248, 220));
+    public AirArt BlastFires => blastFires ??= new AirArt(new Rgba(255, 178, 74));
+    public AirArt BlastEmbers => blastEmbers ??= new AirArt(new Rgba(196, 74, 38));
+    public AirArt BlastSmokes => blastSmokes ??= new AirArt(new Rgba(92, 86, 104));
+    public AirArt BlastSoot => blastSoot ??= new AirArt(new Rgba(30, 24, 30));
+    AirArt? blastWhites, blastFires, blastEmbers, blastSmokes, blastSoot;
+
     /// <summary>The old shell from its four sides (OldShellPictures.cs).</summary>
     public OldShellPictures OldShell => oldShell ??= new OldShellPictures();
     OldShellPictures? oldShell;

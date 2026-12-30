@@ -29,6 +29,10 @@ public sealed class Shot
 
     public int BouncesLeft;
 
+    /// <summary>For one that goes on from what it has hit (ShotKind.Chains): to how many more, and whom it is on its way to.</summary>
+    public int ChainsLeft;
+    public Mob? Next;
+
     /// <summary>How often it may still come off a wall beside that, and off nothing else (Trick.Bounces).</summary>
     public int OffWalls;
 
@@ -79,7 +83,7 @@ public sealed class Flight(GameSession s)
         var shot = new Shot
         {
             Id = NextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
-            DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
+            DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces, ChainsLeft = kind.Chains,
             // Off a wall, once, for whoever wears a slime's button (decision 0211): what flies straight and does not come back.
             OffWalls = owner is Player { Bag: var worn } && kind.Leaps == 0 && !kind.Returns && !kind.Magic && worn.Has(Trick.Bounces) ? 1 : 0,
         };
@@ -148,9 +152,18 @@ public sealed class Flight(GameSession s)
                     if (shot.Kind.Reels) Reel(shot, far, dt);
                 }
             }
+            // One that goes on to somebody goes where they are now.
+            if (shot.Next is { } next)
+            {
+                double nx = next.Body.X - shot.X, ny = next.Body.Y - shot.Y, off = Math.Sqrt(nx * nx + ny * ny);
+                if (next.Alive && off > 0.01) (shot.DirX, shot.DirY) = (nx / off, ny / off);
+            }
             bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
             shot.Life -= dt;
-            if (ended || shot.Life <= 0) all.RemoveAt(i);
+            if (!ended && shot.Life > 0) continue;
+            all.RemoveAt(i);
+            // What can be picked up and thrown again lies where it ended, a little back from what stopped it (decision 0236).
+            if (Items.Named(shot.Kind.Litters) is { } litter) s.Drops.Burst(litter.Id, 1, shot.X - shot.DirX * 3, shot.Y - shot.DirY * 3);
         }
     }
 
@@ -228,6 +241,7 @@ public sealed class Flight(GameSession s)
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
+        if (last) s.Kit.ComesDown(kind, shot.X, shot.Y);
         CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }
 
@@ -273,6 +287,12 @@ public sealed class Flight(GameSession s)
                 double harm = shot.Kind.Harm * Times(player, shot.Kind);
                 if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1)))
                     player?.Train(Skill.Ranged, Skills.RangedExperience);
+                if (shot.Kind.Slows > 0 && met is Mob { Alive: true } slowed)
+                {
+                    slowed.Slow = Math.Max(slowed.Slow, shot.Kind.Slows);
+                    s.Kit.Tell(KitMoment.Slowed, slowed.Body.X, slowed.Body.Y);
+                }
+                if (GoesOn(shot, met)) return false;
                 if (shot.Kind.Reels)
                 {
                     // It has it, and comes home with it.
@@ -309,6 +329,27 @@ public sealed class Flight(GameSession s)
             (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
         }
         return false;
+    }
+
+    // From what it has hit to the nearest it has not, if there is one near that can be seen from there (ShotKind.Chains, decision 0236).
+    bool GoesOn(Shot shot, Being from)
+    {
+        shot.Next = null;
+        if (shot.ChainsLeft <= 0) return false;
+        double within = ShotKind.ChainsWithin * World.TS, least = within * within;
+        for (int k = 0; k < s.Mobs.All.Count; k++)
+        {
+            Mob mob = s.Mobs.All[k];
+            if (!mob.Alive || mob.Airborne || !Sides.Hostile(shot.Owner.Side, mob.Side) || shot.Struck.Contains(mob)) continue;
+            double dx = mob.Body.X - from.Body.X, dy = mob.Body.Y - from.Body.Y, far = dx * dx + dy * dy;
+            if (far >= least || !Collision.Clear(s.World, from.Body.X, from.Body.Y, mob.Body.X, mob.Body.Y)) continue;
+            (least, shot.Next) = (far, mob);
+        }
+        if (shot.Next == null) return false;
+        shot.ChainsLeft--;
+        shot.Life = Math.Max(shot.Life, within / (shot.Kind.Speed * World.TS) * 1.3);
+        s.Kit.Tell(KitMoment.SparkJumps, shot.X, shot.Y);
+        return true;
     }
 
     // Where along the line from (x0, y0) to (x1, y1) a point first comes within `radius` of (cx, cy): from 0 to

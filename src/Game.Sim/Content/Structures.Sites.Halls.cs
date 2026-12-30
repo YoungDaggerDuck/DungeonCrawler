@@ -17,10 +17,10 @@ public static partial class Structures
             Name = "watchers", Title = "Hall of the watchers", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 28),
             Legend =
             [
-                new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" },
-                new() { Letter = 'I', Ground = "old-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "old-paving", Object = "temple-pillar-broken" },
-                new() { Letter = 's', Ground = "old-paving", Object = "fallen-stone" }, new() { Letter = 'l', Ground = "old-paving", Object = "temple-lamp" }, new() { Letter = 'p', Ground = "old-paving", Object = "potsherds" },
-                .. ChestOf('1', '2', "watchers", "old-paving"),
+                new() { Letter = 'H', Ground = "hall-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "hall-paving" }, new() { Letter = 'x', Ground = "hall-paving-broken" },
+                new() { Letter = 'I', Ground = "hall-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "hall-paving", Object = "temple-pillar-broken" },
+                new() { Letter = 's', Ground = "hall-paving", Object = "fallen-stone" }, new() { Letter = 'l', Ground = "hall-paving", Object = "temple-lamp" }, new() { Letter = 'p', Ground = "hall-paving", Object = "potsherds" },
+                .. ChestOf('1', '2', "watchers", "hall-paving"),
             ],
             Rows = WatcherPlan.Rows, Moss = WatcherPlan.Moss,
         },
@@ -29,21 +29,21 @@ public static partial class Structures
             Name = "five-fires", Title = "Place of five fires", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 26),
             Legend =
             [
-                new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" },
-                new() { Letter = 'I', Ground = "old-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "old-paving", Object = "temple-pillar-broken" }, new() { Letter = 's', Ground = "old-paving", Object = "fallen-stone" },
+                new() { Letter = 'H', Ground = "hall-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "hall-paving" }, new() { Letter = 'x', Ground = "hall-paving-broken" },
+                new() { Letter = 'I', Ground = "hall-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "hall-paving", Object = "temple-pillar-broken" }, new() { Letter = 's', Ground = "hall-paving", Object = "fallen-stone" },
             ],
             Rows = VigilPlan.Rows, Moss = VigilPlan.Moss, Sets = VigilPlan.Sets,
         },
         new()
         {
             Name = "yesterday", Title = "House of yesterday", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = [new() { Biome = "mossdeep", InWorld = 1, OneIn = 34 }],
-            Legend = [new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" }],
+            Legend = [new() { Letter = 'H', Ground = "hall-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "hall-paving" }, new() { Letter = 'x', Ground = "hall-paving-broken" }],
             Rows = YesterdayPlan.Rows, Moss = YesterdayPlan.Moss, Sets = YesterdayPlan.Sets,
         },
         new()
         {
             Name = "drowned-room", Title = "Drowned room", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 30),
-            Legend = [new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" }],
+            Legend = [new() { Letter = 'H', Ground = "hall-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "hall-paving" }, new() { Letter = 'x', Ground = "hall-paving-broken" }],
             Rows = DrownedPlan.Rows, Moss = DrownedPlan.Moss, Sets = DrownedPlan.Sets,
         },
         new()
@@ -51,7 +51,7 @@ public static partial class Structures
             Name = "great-bell", Title = "The great bell", Form = StructureForm.Stamp, Small = true, Turns = false, Sites = InBothLands(1, 30),
             Legend =
             [
-                new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" }, new() { Letter = 'I', Ground = "old-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "old-paving", Object = "temple-pillar-broken" },
+                new() { Letter = 'v', Ground = "hall-paving" }, new() { Letter = 'x', Ground = "hall-paving-broken" }, new() { Letter = 'I', Ground = "hall-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "hall-paving", Object = "temple-pillar-broken" },
             ],
             Rows = BellPlan.Rows, Moss = BellPlan.Moss, Sets = BellPlan.Sets,
         },
