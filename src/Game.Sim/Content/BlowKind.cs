@@ -31,6 +31,17 @@ public sealed record BlowKind
     /// <summary>For a thrust: how far out it is felt, in tiles, all the way there from Ahead (decision 0196); a wall ends it. 0 for a blow that is one circle.</summary>
     public double Reaches { get; init; }
 
+    /// <summary>For a sword's cut (decision 0244): how far out it is felt, in tiles, by everybody who stands before the one who strikes, a little more than a quarter of the way round to either side: just where the blade is seen to go. 0 for a blow that is a circle or a line.</summary>
+    public double Sweeps { get; init; }
+
+    /// <summary>A stroke that is one of a row (decision 0244): which follows if one goes on ("" after the last), how many went before it, and the name of the first, which is the one an item names.</summary>
+    public string Then { get; init; } = "";
+    public int InRow { get; init; }
+    public string RowOf { get; init; } = "";
+
+    /// <summary>How fast a step in is that goes with it, in art pixels a second as it begins; 0 for none.</summary>
+    public double Steps { get; init; }
+
     /// <summary>How it is struck, and so how it is seen (decision 0196).</summary>
     public BlowStroke Stroke { get; init; }
 

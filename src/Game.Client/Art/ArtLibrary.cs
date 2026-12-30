@@ -236,29 +236,6 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
-    /// <summary>One of the swords there is only one of in a hand (RelicArt.cs), turned to point one of RelicArt.Ways, for whoever faces west the other way about; and one brought down over the head.</summary>
-    public Picture Relic(ushort item, int way, bool mirrored)
-    {
-        if (!relicsHeld.TryGetValue((item, way, mirrored), out Picture? picture))
-        {
-            relicsHeld[(item, way, mirrored)] = picture = RelicArt.Turned(item, way, mirrored);
-            Painted++;
-        }
-        return picture;
-    }
-
-    public Picture RelicChop(ushort item, bool toward, int place)
-    {
-        if (!relicsHeld.TryGetValue((item, -1 - place, toward), out Picture? picture))
-        {
-            relicsHeld[(item, -1 - place, toward)] = picture = RelicArt.Chopped(item, toward, place);
-            Painted++;
-        }
-        return picture;
-    }
-
-    readonly Dictionary<(ushort, int, bool), Picture> relicsHeld = [];
-
     /// <summary>What flies from the swords there is only one of, and what they call up.</summary>
     public RelicPictures Relics => relics ??= new RelicPictures();
     RelicPictures? relics;

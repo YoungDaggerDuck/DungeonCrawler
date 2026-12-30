@@ -91,6 +91,7 @@ public static class Hashing
         // No hold is 0, and a hold its tick and one more: a tick is never negative, so the two never meet.
         h = Mix(h, p.HeldSince is { } since ? (ulong)since + 1 : 0);
         if (p.HeldFloor) h = Mix(h, 0xF100);
+        if (p.InRow != 0) h = Mix(h, (ulong)(0x20244 + p.InRow * 65536 + p.RowOf));
         if (p.HeldSpent) h = Mix(h, 0x59E47);
         if (p.Hearts != 0) h = Mix(h, 0x4EA27UL + (ulong)(uint)p.Hearts);
         if (p.Mending != 0) h = Mix(h, p.Mending);

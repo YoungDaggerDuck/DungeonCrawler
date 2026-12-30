@@ -16,9 +16,6 @@ public static partial class ToolArt
     /// <summary>The pixel of a tool's picture that is in the hand, near its butt.</summary>
     const int HandX = 11, HandY = 11;
 
-    // And of a sword, whose pictures are two pixels larger (decision 0237).
-    const int SwordHand = 13;
-
     /// <summary>How many ways a tool may point: 0 is east, then as the clock turns.</summary>
     public const int Ways = 16;
 
@@ -42,8 +39,8 @@ public static partial class ToolArt
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
-        // Those there is only one of (decision 0238; RelicArt.cs).
-        _ when RelicArt.Held(item) is { } only => only,
+        // Those there is only one of (decision 0238; SwordArt.cs).
+        _ when SwordArt.Held(item) is { } only => only,
         // Swords, daggers and spears (decision 0237; ToolArt.Swords.g.cs).
         _ when Sword(item) is >= 0 and var stuff => Sprites.Sprite(SwordRows[stuff], Tones(stuff)),
         _ when Items.ArmOf(item) is (ArmKind.Dagger, var metal) => Sprites.Sprite(DaggerRows[(int)metal], Tones(OfMetals + (int)metal)),
@@ -99,7 +96,7 @@ public static partial class ToolArt
     public static PixelCanvas? Turned(ushort item, int way)
     {
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
-        if (RelicArt.Of(item) >= 0) return RelicArt.Turned(item, way * RelicArt.Fine).Colour;
+        if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
         PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
         {
@@ -108,7 +105,6 @@ public static partial class ToolArt
         if (seen is not { } plain) return null;
         // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
         (double handX, double handY, double points) = kind == ArmKind.Dagger ? (DaggerHand, 3.1, BowPoints) : kind == ArmKind.Spear ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
-        if (Sword(item) >= 0) (handX, handY) = (SwordHand + 0.5, SwordHand + 0.5);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.PiratesGun)
         {
@@ -142,7 +138,6 @@ public static partial class ToolArt
     /// </summary>
     public static PixelCanvas? Chopped(ushort item, bool toward, int place)
     {
-        if (RelicArt.Of(item) >= 0) return RelicArt.Chopped(item, toward, place).Colour;
         string[][]? rows = IsPick(item) ? toward ? ChopsToward : ChopsAway : Items.ArmOf(item) switch { (ArmKind.Hammer, _) => toward ? HammerToward : HammerAway, (ArmKind.Axe, _) => toward ? AxeToward : AxeAway, _ => null };
         return rows == null ? null : Sprites.Sprite(rows[place], TonesOf(item));
     }

@@ -6,39 +6,39 @@ public enum Feat
 {
     None,
 
-    /// <summary>The waking stone's: teeth of rock break out of the ground before it; at every third stroke three rows of them.</summary>
+    /// <summary>The waking stone's: teeth of rock break out of the ground before it, a row of them, as it comes down.</summary>
     Fangs,
 
-    /// <summary>The Stranger's: feathers fly from it, and find whom they are for by themselves.</summary>
+    /// <summary>The Stranger's: as it goes round feathers fly from it, and find whom they are for by themselves.</summary>
     Feathers,
 
-    /// <summary>The slime's: lumps of jelly fly off it and hop on. Whom they meet sticks fast; now and then there was a coin in one.</summary>
+    /// <summary>The slime's: at every second cut lumps of jelly fly off it and hop on. Whom they meet sticks fast; now and then there was a coin in one.</summary>
     Jelly,
 
-    /// <summary>The watchers': its light goes on where the blade stops, through everybody; and in the dark all of it hurts more.</summary>
+    /// <summary>The watchers': at every second cut its light goes on where the blade stops, through everybody; and in the dark all of it hurts more.</summary>
     Light,
 
-    /// <summary>Of the fifth fire: each hit lights one of its coals, and with all five alight the next stroke is a wave of fire.</summary>
+    /// <summary>Of the fifth fire: where it comes down a wave of fire goes out.</summary>
     Fire,
 
     /// <summary>The geode's: splinters fly on from whom it hits; and whoever falls by it bursts into them.</summary>
     Splinters,
 
-    /// <summary>The Starwell's: at every third stroke stars fall where one points.</summary>
+    /// <summary>The Starwell's: as it goes round a star falls where one points.</summary>
     Stars,
 
-    /// <summary>The captain's: every third cut goes on as a wave; and in the sea it hits harder.</summary>
+    /// <summary>The captain's: every second cut goes on as a wave; and in the sea it hits harder.</summary>
     Tide,
 
-    /// <summary>The Blushgrove's: a long step with each stroke, past them all; and a moment later the petals cut once more.</summary>
+    /// <summary>The Blushgrove's: its third stroke is a long step past them all; and a moment later the petals cut once more.</summary>
     Petals,
 
-    /// <summary>The bees': whom it has stung goes on hurting; and at every fourth hit a bee comes out of it.</summary>
+    /// <summary>The bees': whom it has stung goes on hurting; and at every second cut that meets somebody a bee comes out of it.</summary>
     Sting,
 
-    /// <summary>The mine's: every third stroke sends a cart down a line there is not.</summary>
+    /// <summary>The mine's: as it comes down a cart sets off along a line there is not.</summary>
     Cart,
 
-    /// <summary>The hidden beach's: at every third stroke the old whale comes up out of the ground once more.</summary>
+    /// <summary>The hidden beach's: as it goes round the old whale comes up out of the ground once more.</summary>
     Whale,
 }

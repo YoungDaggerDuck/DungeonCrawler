@@ -142,16 +142,21 @@ public sealed partial class Scene
             AddBearer(session, look, step);
             return;
         }
+        // A sword's stroke goes its own way, whichever way they aim (Scene.Swings.cs), wherever there is room for one: not inside a slime, nor in a cart.
+        Mob? holder = player.SwallowedBy != 0 ? session.Mobs.Holding(player.SwallowedBy) : null;
+        GulpState? within = session.Gulps.HasSomebody ? session.Gulps.State : null;
+        bool rides = session.Riding.Now is { Ridden: true };
+        SwordSeen swung = default;
+        bool strikes = holder == null && within == null && !rides && session.Angling.State == null && Swings(session, since, now, LiftOf(step), out swung);
+        Heading heading = strikes ? swung.Heading : player.Heading;
         // Striking as they walk, their legs walk and the rest of them strikes; standing, they shut their eyes now and then.
-        FigurePose pose = use ?? (step >= 0 ? legs : session.Clock % EyesShutEvery < EyesShutFor ? FigurePose.Shut : FigurePose.Stand);
+        FigurePose pose = strikes ? swung.Pose : use ?? (step >= 0 ? legs : session.Clock % EyesShutEvery < EyesShutFor ? FigurePose.Shut : FigurePose.Stand);
         if (step < 0) legs = pose;
-        int up = use != null ? LiftOf(step) : 0;
-        Picture whole = art.Figure(look, player.Heading, pose, legs, up);
+        int up = strikes || use != null ? LiftOf(step) : 0;
+        Picture whole = art.Figure(look, heading, pose, legs, up);
         PixelCanvas figure = whole.Colour;
         // Inside a slime they are seen through it, off their feet (decision 0114).
-        Mob? holder = player.SwallowedBy != 0 ? session.Mobs.Holding(player.SwallowedBy) : null;
         if (holder != null) figure = art.Tinted(figure, SlimeArt.Tone(holder.Kind.Id, 3), 0.32);
-        GulpState? within = session.Gulps.HasSomebody ? session.Gulps.State : null;
         if (within != null) figure = art.Tinted(figure, GulpTones[1], 0.30);
         bool flash = player.FlashFor > 0;
         // The body is the feet; the picture stands on their south edge.
@@ -166,25 +171,28 @@ public sealed partial class Scene
             (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
         }
         // In a cart they stand in it to the waist, wherever it is (Scene.Riding.cs, decision 0214).
-        bool rides = session.Riding.Now is { Ridden: true };
         if (rides)
         {
             (_, y, h) = Rider(session.Riding.Now!, between);
             (figure, sunk) = (art.Wading(figure, whole.OriginY, RiderDeep), RiderDeep);
         }
-        if (use != null && holder == null && !rides && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
+        if (use != null && !strikes && holder == null && !rides && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
         int wades = holder == null && within == null && sunk == 0 && !player.Drank(Draught.WaterWalk) ? Wades(PlayerX, y) : 0;
         y += wades / 2;
-        Movers.Add(new Mover
+        var body = new Mover
         {
             Picture = Struck(figure, null, player.FlashFor).Colour, Glow = Struck(figure, null, player.FlashFor).Glow,
             OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
-            X = PlayerX, Y = y, H = h, Sunk = wades,
+            X = PlayerX + swung.X, Y = y + swung.Y, H = h + swung.Up, Sunk = wades,
             Depth = holder != null || within != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || within != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
-        });
-        SettleOnPlayer(session, look, player.Heading, pose, legs, up, shows: !flash && holder == null && within == null && sunk == 0 && !rides);
-        if (use == null || player.Held.IsEmpty) return;
+        };
+        // (An arm that goes round them goes into the rock beside them as what is in it does.)
+        if (strikes) body.InRock = InRock(heading, body, west, east, 0);
+        Movers.Add(body);
+        SettleOnPlayer(session, look, heading, pose, legs, up, shows: !flash && holder == null && within == null && sunk == 0 && !rides);
+        if (strikes) AddStroke(swung, look, legs, y, up, west, east);
+        if (strikes || use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)
         {
             (RodFeet, RodUp) = (y, up);
@@ -215,34 +223,22 @@ public sealed partial class Scene
         bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4;
         int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
         bool chops = pose is >= FigurePose.Chop and <= FigurePose.Chop4;
-        // Those there is only one of are long and turn as finely as that asks for (decision 0238; RelicArt.cs), and what of them shines shines in the dark.
-        double turns = way;
-        Picture? relic = null;
-        if (RelicArt.Of(item) >= 0)
-        {
-            turns = chops ? player.Heading == Heading.South && pose - FigurePose.Chop >= 2 ? ToolArt.Ways / 4 : 3 * ToolArt.Ways / 4 : thrust ? thrustTurn : FigureArt.Turn(player.Heading, PlaceIn(blow!, SwingSeen(Items.Of(item), player.UseLasts), since));
-            relic = chops ? art.RelicChop(item, player.Heading == Heading.South, pose - FigurePose.Chop)
-                : art.Relic(item, ((int)Math.Round(turns * RelicArt.Fine) % RelicArt.Ways + RelicArt.Ways) % RelicArt.Ways, player.Heading != Heading.East);
-        }
-        if ((relic != null ? relic.Colour : chops ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
-        int originX = relic?.OriginX ?? tool.Width / 2, originY = relic?.OriginY ?? tool.Height / 2;
+        if ((chops ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
+        int originX = tool.Width / 2, originY = tool.Height / 2;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);
-        PixelCanvas? shines = holder != null ? null : relic?.Glow;
         // What comes down before their feet is seen over what it strikes, which stands farther down the screen than they do. Everything else is seen before the blocks beside them, in their own row, but for what of it is in the rock (Scene.Player.Room.cs); and where it is behind them, over a
         // shoulder or beyond their head, what they hide of it is cut out of it, since such a block is before them and yet must not hide it. (Inside a slime all of it is in there with them.)
         double front = holder != null ? y + 0.4 : blow != null && player.Heading == Heading.South ? y + ComesOver : (Num.FloorToInt((y - 0.01) / World.TS) + 1) * World.TS + 0.2;
         // A thrust goes out along the way it points and comes back.
-        double slides = thrust ? Slides(blow!, since) : 0, turn = turns * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
+        double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
         if (holder == null && beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - originX, handY + (int)slidesY - up - originY);
-        if (holder == null && beyond && shines != null) shines = art.Behind(look, player.Heading, pose, legs, up, shines, handX + (int)slidesX - originX, handY + (int)slidesY - up - originY);
-        if (holder == null && relic != null) SeesBlade(player, item, blow!, turn, PlayerX + handX + slidesX, y, h - handY - slidesY + up - sunk, front, since, now, chops || thrust);
         // As a pick bites they lean a pixel into it.
         int leans = blow is { Stroke: BlowStroke.Chop } && !digs && Bites(since / player.UseLasts) ? 1 : 0;
         var held = new Mover
         {
-            Picture = tool, Glow = shines, OriginX = originX, OriginY = originY, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
+            Picture = tool, OriginX = originX, OriginY = originY, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
             Depth = holder != null && beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         };
         if (holder == null) held.InRock = InRock(player.Heading, held, west, east, leans);

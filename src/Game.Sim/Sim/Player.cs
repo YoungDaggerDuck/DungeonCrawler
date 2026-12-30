@@ -54,6 +54,10 @@ public sealed partial class Player : Being
     // boards it stood on.
     bool heldFloor;
 
+    // How many strokes of a row are struck, and with what (decision 0244).
+    int inRow;
+    ushort rowOf;
+
     // True once the last of what was in the hand when that hold began is used up: the rest of the hold does nothing, or a bare hand would pick up again what was just set down.
     bool heldSpent;
 
@@ -191,7 +195,7 @@ public sealed partial class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, HeldSpent = heldSpent,
+            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
             Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry,
@@ -229,6 +233,7 @@ public sealed partial class Player : Being
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
+        (inRow, rowOf) = (state.InRow, state.RowOf);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
         Airborne = IsRavens || Going.Kind is GoingKind.Hauled or GoingKind.Tossed;
     }
@@ -440,6 +445,7 @@ public sealed partial class Player : Being
             heldSpent = had && Held.IsEmpty;
         }
 
+        StepsIn();
         // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
         if (swing is { } begun)
         {
@@ -675,13 +681,49 @@ public sealed partial class Player : Being
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
         if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
+        if (blow is { Then.Length: > 0 }) blow = NextInRow(held, blow);
         // An axe is a tool to a tree and to nothing else (decision 0196).
         int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
         swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
+        (Struck, StruckX, StruckY) = (blow, dirX, dirY);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
-        Used(held.Swing / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
+        Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
     }
+
+    /// <summary>How long after a stroke is over the next of its row may still begin, in seconds (decision 0244).</summary>
+    public const double RowWaits = 0.40;
+
+    /// <summary>The blow they struck last, and which way it was aimed, in art pixels from them: the client shows it. It decides nothing.</summary>
+    public BlowKind? Struck { get; private set; }
+    public double StruckX { get; private set; }
+    public double StruckY { get; private set; }
+
+    // A sword's strokes come in a row for as long as one goes on (decision 0244): from the right, from the left, and, if it has one, its own. Left off for a moment, or with another in the hand, one begins again.
+    BlowKind NextInRow(ItemKind held, BlowKind first)
+    {
+        BlowKind next = first;
+        if (rowOf == held.Id && inRow > 0)
+        {
+            BlowKind last = first;
+            for (int k = 1; k < inRow && Blows.Named(last.Then) is { } on; k++) last = on;
+            if (SinceUse <= last.Lasts + RowWaits && Blows.Named(last.Then) is { } follows) next = follows;
+        }
+        (rowOf, inRow) = (held.Id, next.Then.Length > 0 ? next.InRow + 1 : 0);
+        return next;
+    }
+
+    // A step in goes with some of them: it begins a moment before the blow lands, and what stands in the way stops it.
+    void StepsIn()
+    {
+        if (swing is not { Blow: { Steps: > 0 } blow } begun || SinceUse < blow.LandsAt - StepsBefore || SinceUse - GameSession.Tick >= blow.LandsAt - StepsBefore) return;
+        double far = Math.Sqrt(begun.DirX * begun.DirX + begun.DirY * begun.DirY);
+        if (far < 1e-6 || SwallowedBy != 0) return;
+        Body.VX += begun.DirX / far * blow.Steps;
+        Body.VY += begun.DirY / far * blow.Steps;
+    }
+
+    const double StepsBefore = 0.05;
 
     /// <summary>How long something is held over a fire until it is done, in seconds.</summary>
     public const double GrillTime = 1.1;
@@ -720,7 +762,7 @@ public sealed partial class Player : Being
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
         if (hit > 0 && begun.Blow is { Lands.Length: > 0 }) s.Sounds.At(begun.Blow.Lands, Body.X, Body.Y);
         // What a sword does beside that there is only one of (decision 0238).
-        if (begun.Blow != null && !Held.IsEmpty && Items.Of(Held.Item) is { Feat: not Feat.None } only && only.Blow == begun.Blow.Name) s.Feats.Stroke(this, only, begun.DirX, begun.DirY, hit);
+        if (begun.Blow != null && !Held.IsEmpty && Items.Of(Held.Item) is { Feat: not Feat.None } only && (only.Blow == begun.Blow.Name || only.Blow == begun.Blow.RowOf)) s.Feats.Stroke(this, only, begun.Blow, begun.DirX, begun.DirY, hit);
         // A hill that snores (decision 0241): what a pick meets there is no rock.
         if (hit == 0 && begun.Blow is { Name: "pick" } && s.OldShells.Knock(Body.X, Body.Y + Body.HalfH, begun.DirX, begun.DirY)) return;
         // The stones that bind the waking stone (decision 0122).

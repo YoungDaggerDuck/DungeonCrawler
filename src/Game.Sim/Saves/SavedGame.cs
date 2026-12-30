@@ -280,7 +280,6 @@ public static class SavedGame
         if (saved.Kit is { } kit) session.Kit.Resume(kit);
         session.Sites.Resume(saved.Sites);
         session.Hermit.Resume(saved.Hermit);
-        session.Feats.Resume(saved.Feats.With, saved.Feats.Count);
         session.Camps.Resume(saved.Camps);
         session.Gulps.Resume(saved.Gulp);
         session.Vigils.Resume(saved.Vigils);

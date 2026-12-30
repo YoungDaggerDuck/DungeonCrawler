@@ -33,7 +33,19 @@ STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam"
 HANDS = ("mitts", "skin", "gloves", *(m + "hand" for m in plate.METALS)); BARE = ("face", "skin", "mitts", "gloves", "glass", "caps", "slit", "_mug", "_foam")                    # BARE: what nothing settles on (SettleMap.cs): a face, hands, and what shines
 SHOD = ("boot", "straw", "ribbon", "hide", "fur")                                                                                    # legs and feet are sculpted as one: what of them is on the feet
 FAMILIES = ("legs", "body", "head", "back", "under"); GONE = 65535; BLUSH = "#f59a82"; LEVEL = 20                                                        # what is told of how near a pixel is: twice it, from so far behind
-LEGS_OF = lambda n: "Stance" if n.startswith(("Blow", "Chop", "Dig", "Nock", "Aim")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
+STROKES = ("Cut", "Back", "Raised", "Lunge", "Smash", "Stepped")
+STEPPED = ("Stepped", "SteppedBack")
+
+
+def LEGS_OF(n, way="front"):
+    """Whose legs a pose has: with a stroke that has gone through they have stepped into it, one way or the other (decision 0244)."""
+    if n.startswith(STROKES):
+        if n in STEPPED: return n
+        side = -1 if n.startswith("Back") or n == "Raised" and way != "west" else 1; d = int("".join(c for c in n if c.isdigit()) or 0); on = side * ((d * 22.5 - E.HEADS[way] + 180) % 360 - 180); gone = n == "Raised" or n.startswith("Lunge") and d >= 10 or n.startswith("Smash") and d % 4 >= 2 or n.startswith(("Cut", "Back")) and 0 <= on <= 150
+        return STEPPED[side < 0] if gone else "Stance"
+    return "Stance" if n.startswith(("Blow", "Chop", "Dig", "Nock", "Aim")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
+
+
 HOME = {}                                                                                                                            # the set each piece was sculpted in: the first that has it
 for family in FAMILIES:
     for name_, wears in E.SETS[family].items():
@@ -67,7 +79,7 @@ def look(job):
     way, name, pose = job; o = somebody(way, pose); plain = o.draw(E.DRESS); whole = np.zeros((S.H, S.W), bool); sets, alone = {}, {}
     for r, c in plain: whole[r + S.FOOT, c + S.W // 2] = True
     for family in FAMILIES:
-        if family == "legs" and name not in ("Stand", "Blow4", "Sit") and not name.startswith("Walk") or family in ("body", "back", "under") and name in ("Shut", "SitShut"): continue
+        if family == "legs" and name not in ("Stand", "Blow4", "Sit", *STEPPED) and not name.startswith("Walk") or family in ("body", "back", "under") and name in ("Shut", "SitShut"): continue
         for which, wears in E.SETS[family].items():
             if which in ("towel", "skin") and (way, name) != ("front", "Shut" if which == "towel" else "Stand"): continue
             wears = {q: k for q, k in wears.items() if family != "under" or q != "cloak"}; p = wearing(way, pose, family, which); others = p.s.apart("body" if family == "under" else family, E.FAMILY); im = p.draw(CODED, unseen=others, whole=whole); far = p.far; of = layers_of(p); hits = rounds_seen(p, others); piece = {}
@@ -92,7 +104,9 @@ def look(job):
         touch = {k: piece[k][:2] if k in piece else (GONE, 0) for k in set(put) | set(piece) if put.get(k) != (piece[k][:2] if k in piece else None)}
         touch = {k: v for k, v in touch.items() if k not in over or max(put.get(k, (0, -1))[1], piece[k][1] if k in piece else -1) > over[k][1]}      # what a cloak hides needs none
         if touch: touches[family, which] = touch
-    k = E.hand(way); r, c = S.place(o.body(o.palms[k])); near = o.body(o.palms[k])[1]; return way, name, alone, touches, (int(c), int(r), int(near < -2.5)), sum(len(p) for p in sets.values())
+    k = E.hand(way); at = o.body(o.palms[k])
+    if name.startswith(STROKES): at = o.wrist(k)((k * 7.5, 4.9, 5.0))                                                                 # the fist itself, which is a little further on than its joint: a sword's haft goes through it
+    r, c = S.place(at); return way, name, alone, touches, (int(c), int(r), int(at[1] < -2.5)), sum(len(p) for p in sets.values())
 
 
 def pack(seen, names):
@@ -127,7 +141,7 @@ def pack(seen, names):
     b += two(len(pictures)); b += b"".join(bytes([l & 255, t & 255, w, h]) for l, t, w, h, _, _ in pictures); hands = {(way, name): at for way, name, _, _, at, _ in seen}; b.append(len(names))
     for way in E.WAYS:
         for n in names:
-            legs = {"Stance": "Blow4"}.get(LEGS_OF(n), LEGS_OF(n)); body = {"Shut": "Stand", "SitShut": "Sit"}.get(n, n); as_ = dict(legs=legs, body=body, head=n, back=body, under=body); find = lambda family, *key: which.get((way, as_[family], *key), which.get(("front", as_[family], *key), GONE))
+            legs = {"Stance": "Blow4"}.get(LEGS_OF(n, way), LEGS_OF(n, way)); body = {"Shut": "Stand", "SitShut": "Sit"}.get(n, n); as_ = dict(legs=legs, body=body, head=n, back=body, under=body); find = lambda family, *key: which.get((way, as_[family], *key), which.get(("front", as_[family], *key), GONE))
             for layer, kinds in E.LAYERS.items():
                 for kind in kinds: b += two(find(E.FAMILY[layer], "layer", layer, kind))
             for family in FAMILIES:
@@ -147,8 +161,11 @@ def write(raw):
 
 
 if __name__ == "__main__":
-    names = [n for n, _ in E.poses("front")]; jobs = [(way, n, p) for way in E.WAYS for n, p in E.poses(way)]
-    with multiprocessing.Pool() as pool: seen = pool.map(look, jobs, 2)
+    names = [n for n, _ in E.poses("front")]; every = [(way, n, p) for way in E.WAYS for n, p in E.poses(way)]; first = {}
+    for way, n, p in every: first.setdefault((way, repr(p), n if LEGS_OF(n, way) == n or n in ("Blow4", "Shut", "SitShut") else ""), (way, n, p))                # what is the same twice (an arm that goes no further) is looked at once
+    jobs = list(first.values())
+    with multiprocessing.Pool() as pool: looked = {(q[0], q[1]): q for q in pool.map(look, jobs, 2)}
+    seen = [(way, n, *looked[first[way, repr(p), n if LEGS_OF(n, way) == n or n in ("Blow4", "Shut", "SitShut") else ""][:2]][2:]) for way, n, p in every]
     many = collections.Counter()
     for _, _, _, touches, _, _ in seen:
         for key, im in touches.items(): many[" ".join(key)] += len(im)

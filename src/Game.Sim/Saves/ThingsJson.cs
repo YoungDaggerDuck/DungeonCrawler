@@ -291,6 +291,11 @@ public static class ThingsJson
         }
         if (p.HeldSince is { } since) w.WriteNumber("heldSince", since);
         if (p.HeldFloor) w.WriteBoolean("heldFloor", true);
+        if (p.InRow > 0)
+        {
+            w.WriteNumber("inRow", p.InRow);
+            w.WriteString("rowOf", Items.Of(p.RowOf).Name);
+        }
         if (p.HeldSpent) w.WriteBoolean("heldSpent", true);
         if (p.SwallowedBy != 0) w.WriteNumber("swallowedBy", p.SwallowedBy);
         if (p.Hearts != 0) w.WriteNumber("hearts", p.Hearts);
@@ -349,7 +354,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("draughts", "dryX", "dryY", "going", "goingRest", "sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
+        f.OnlyKnown("inRow", "rowOf", "draughts", "dryX", "dryY", "going", "goingRest", "sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -435,7 +440,8 @@ public static class ThingsJson
             DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Loose = [.. loose],
             Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
             Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
-            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince, HeldFloor = f.Has("heldFloor") && f.Flag("heldFloor", false), HeldSpent = f.Has("heldSpent") && f.Flag("heldSpent", false),
+            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince, HeldFloor = f.Has("heldFloor") && f.Flag("heldFloor", false),
+            InRow = f.Has("inRow") ? Math.Clamp(f.Whole("inRow", 0), 0, 2) : 0, RowOf = f.Has("rowOf") ? Items.Named(f.Text("rowOf", ""))?.Id ?? Items.None : Items.None, HeldSpent = f.Has("heldSpent") && f.Flag("heldSpent", false),
             SwallowedBy = f.Has("swallowedBy") ? Math.Max(0, f.Whole("swallowedBy", 0)) : 0,
             Hearts = f.Has("hearts") ? Math.Clamp(f.Whole("hearts", 0), 0, Player.MostGiven) : 0, Mending = f.Has("mending") ? Math.Max(0, f.Number("mending", 0)) : 0,
             RingMending = f.Has("ringMending") ? Math.Clamp(f.Number("ringMending", 0), 0, 1) : 0, Home = f.Has("homeX") && f.Has("homeY") ? (f.Number("homeX", wake.X), f.Number("homeY", wake.Y)) : null, Fed = f.Has("fed") ? Math.Max(0, f.Number("fed", 0)) : 0, Quick = f.Has("quick") ? Math.Max(0, f.Number("quick", 0)) : 0,

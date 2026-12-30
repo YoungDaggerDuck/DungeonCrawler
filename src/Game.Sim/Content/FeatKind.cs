@@ -6,8 +6,8 @@ public sealed record FeatKind
 {
     public required Feat Feat { get; init; }
 
-    /// <summary>At every how many strokes the whole of it comes; or, for the fifth ember, how many hits it takes; for the bees', at every how many hits.</summary>
-    public int Every { get; init; } = 3;
+    /// <summary>How many of it come at once, side by side.</summary>
+    public int Many { get; init; } = 1;
 
     /// <summary>The harm it does, before armour and chance, and how it throws whom it meets, in art pixels a second.</summary>
     public double Harm { get; init; }

@@ -51,11 +51,6 @@ public sealed partial class Scene
                     dust.Burst(x, y, 3, 40, 80, 0.45, RockDust, 2, 3);
                     if (number == 1) Shaking(1.6, 0.16);
                     break;
-                case FeatMoment.Coal: dust.Burst(x + dx * 18, y + dy * 14 - 8, 3, 26, 50, 0.4, FireDust, 1, 2, shines: true); break;
-                case FeatMoment.Alight:
-                    dust.Burst(x, y - 10, 8, 44, 80, 0.5, FireDust, 1, 3, shines: true);
-                    flares.Add(new Flare(x, y, now, 0.4, 4, EmberLight_));
-                    break;
                 case FeatMoment.Burns:
                     flares.Add(new Flare(x, y, now, 0.3, 5, EmberLight_));
                     break;
@@ -111,8 +106,7 @@ public sealed partial class Scene
                 case Feat.Whale: AddOldWhale(f, since, clock); break;
             }
         }
-        AddWakes(clock);
-        AddBladeDust(session, clock);
+        AddHeldRelic(session, clock);
         AddStung(session, clock);
         for (int k = flares.Count - 1; k >= 0; k--)
         {

@@ -158,12 +158,14 @@ public static class StrokeTests
                 {
                     Hands h = BesideRock(tool, feet, true, dx == 0 ? 1 : dx);
                     int seen = 0, hidden = 0;
+                    // (A sword and its arc are painted together, and what of them would be in the rock never is: SwingPainter.cs.)
+                    bool sword = SwordArt.Of(tool) >= 0;
                     h.PointAt(4.5 + 2 * dx, 4 + (feet - 8.0) / TS + 2 * dy).For(0.2);
                     h.AfterFrame = _ =>
                     {
                         foreach (Mover part in h.Playing.Scene.Movers)
                         {
-                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2)) continue;
+                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2) && !(sword && part.Id >= 7_700_000)) continue;
                             (int shown, int left, int over) = Shown(h, part);
                             Check.Equal(0, over, $"{Items.Of(tool).Title}, to the {name}, feet {feet} pixels down in their tile: of what is in the hand, and of the hand, nothing is seen over the wall beside them.");
                             (seen, hidden) = (seen + shown, hidden + left);
@@ -171,7 +173,7 @@ public static class StrokeTests
                     };
                     h.Button().For(0.7);
                     Check.That(seen > 0, $"{Items.Of(tool).Title}, to the {name}: it is seen in use.");
-                    if (dx != 0) Check.That(hidden > 0, $"{Items.Of(tool).Title}, to the {name}: some of it is in the rock.");
+                    if (dx != 0 && !sword) Check.That(hidden > 0, $"{Items.Of(tool).Title}, to the {name}: some of it is in the rock.");
                 }
     }
 

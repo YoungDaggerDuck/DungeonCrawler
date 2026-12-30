@@ -26,3 +26,15 @@ His words on films 135, 136, 138, 139 and pictures 137, 140 to 142, and what eac
 | "As for camps in game, maybe there can also be eg spider dens?" | pictures first |
 
 He said nothing of the hermit, the raven camp, the slime that ate a chest and the house of yesterday, nor of the other useful things: they stay as they are.
+
+## The twelve swords, drawn again (30 December, 13:32 to 14:12)
+
+The owner on the second set: "Please start over on all of these swords art! Not hitting the mark! Need much better design!! Give me options for all! For swing go with arc. Some swords can have that three hit combo! Also, we are too limited by sword art, making the animation of hitting not as natural with hand and sword placement
+for example! Free yourself more from this! Make perfect!"
+
+Forty-eight designs, four to a sword (pictures 151 to 154). His picks, 14:12: **1B 2A 3A 4B 5B 6A (but make better) 7A 8B (but make better) 9B 10A 11B 12B**: stones held by light, one long feather, a sword the slime swallowed, lit windows, living flame, one great crystal, night sky and moon, the wave, the flowering branch, the bee, the track, the
+backbone. The ordinary swords stay as he chose them (E). The swing is the arc for every sword, three in a row for some.
+
+Of the crystal and the wave drawn better he said (14:23): "Actually before is fine for both of those 2": both stay as he first picked them. Of the film of the arc: "And very fucking good animations! Maybe wave sword and fire sword look a tad too stiff when swinging? Maybe those a bit "softer" for a nice effect?", and (14:29): "Specifically in the
+frames (last typically) where the swords are realtively still - they just seem stiff (fire sword should be "burning" a bit and water "flowing" you know! Show me some options vs as-i[s]". Three ways of each beside the sword as it was (films 159 and 160); his picks, 14:41: **"Fire 3 water 2"**: the fire burns upward from the blade as a torch does,
+and waves roll along the other and break at its point. Both give a little as a stroke comes to rest.

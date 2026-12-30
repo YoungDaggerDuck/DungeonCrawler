@@ -1,7 +1,7 @@
-// What the swords do that there is only one of, beside their stroke (decision 0238; Content's Feat.cs says what each does, FeatKinds.cs how much of it). A stroke that lands counts, and at every second, third or fifth what it does comes: teeth of rock, a wave of fire, falling stars, a cart, a whale. What flies is a shot like any other
+// What the swords do that there is only one of, beside their strokes (decisions 0238 and 0244; Content's Feat.cs says what each does, FeatKinds.cs how much of it). It comes with the last stroke of a row, of two or of three, so one always knows when: teeth break out of the ground, a star falls, a cart runs down the line. What flies is a shot
 // (Flight.cs), of the blade and not of a bow; what goes over the ground by itself is a FeatAt, here.
 //
-// How far one has come with the sword in hand is saved and hashed; what is under way is hashed and, as shots are, not saved. It decides nothing by chance that is not the session's own.
+// What is under way is hashed and, as shots are, not saved. It decides nothing by chance that is not the session's own.
 
 using Engine;
 using Game.Content;
@@ -14,7 +14,10 @@ public sealed class Feats
     const int TS = World.TS;
 
     /// <summary>How long a star is on its way down; how far one tooth of rock is from the next, in tiles, and how far out the first is.</summary>
-    public const double StarFalls = 0.46, FangsApart = 0.78, FangsFrom = 1.5;
+    public const double StarFalls = 0.46, FangsApart = 0.78, FangsFrom = 2.9;
+
+    // How far out what goes on from a stroke sets out: from where the blade has just been, a little within its edge.
+    const double AtTheEdge = 2.4 * TS;
 
     /// <summary>For how long petals hang where somebody went through, until they cut; and for how long each thing is yet to be seen when it is over.</summary>
     public const double PetalsHang = 0.40, Lingers = 0.7;
@@ -37,76 +40,49 @@ public sealed class Feats
 
     public IReadOnlyList<FeatAt> All => all;
 
-    /// <summary>Which sword was struck with last, and how far one has come with it: strokes since the whole of it came, or coals alight, or stings.</summary>
-    public ushort With { get; private set; }
-    public int Count { get; private set; }
-
     /// <summary>What happens there, for whoever shows it: the moment, where, which way, and which of so many.</summary>
     public event Action<FeatMoment, double, double, double, double, int>? Told;
 
     // ---- a stroke ----
 
-    /// <summary>A stroke of such a sword has landed, towards what is aimed at, and hit so many.</summary>
-    internal void Stroke(Player p, ItemKind item, double wayX, double wayY, int hits)
+    /// <summary>A stroke of such a sword has landed, towards what is aimed at, and hit so many: with the last of a row comes what it does (decision 0244).</summary>
+    internal void Stroke(Player p, ItemKind item, BlowKind blow, double wayX, double wayY, int hits)
     {
         met = false;
-        if (FeatKinds.Of(item.Feat) is not { } of) return;
-        if (With != item.Id) (With, Count) = (item.Id, 0);
+        if (blow.Then.Length > 0 || FeatKinds.Of(item.Feat) is not { } of) return;
         double far = Math.Sqrt(wayX * wayX + wayY * wayY), x = p.Body.X, y = p.Body.Y;
         if (far < 1e-6) (wayX, wayY, far) = (0, 1, 1);
         double dx = wayX / far, dy = wayY / far;
         switch (of.Feat)
         {
-            case Feat.Fangs: if (Whole(of)) Begins(p, of, x, y, dx, dy, of.Far * TS); break;
-            case Feat.Feathers or Feat.Jelly: Fan(p, of, dx, dy, 1, 0); break;
-            case Feat.Light: if (Whole(of)) Fan(p, of, dx, dy, 1, 0, from: 1.5 * TS); break;
-            case Feat.Tide: if (Whole(of)) Fan(p, of, dx, dy, 1, 0, from: TS); break;
+            case Feat.Fangs: Begins(p, of, x, y, dx, dy, of.Far * TS); break;
+            case Feat.Feathers: Fan(p, of, dx, dy, of.Many, 0.70); break;
+            case Feat.Jelly: Fan(p, of, dx, dy, of.Many, 0.42, from: 2 * TS); break;
+            case Feat.Light: Fan(p, of, dx, dy, 1, 0, from: AtTheEdge); break;
+            case Feat.Tide: Fan(p, of, dx, dy, 1, 0, from: AtTheEdge); break;
+            case Feat.Sting: if (hits > 0) Fan(p, of, dx, dy, 1, 0); break;
             case Feat.Fire:
-                if (Count >= of.Every)
-                {
-                    Count = 0;
-                    Begins(p, of, x + dx * TS * 0.6, y + dy * TS * 0.6, dx, dy, of.Far * TS);
-                    s.Sounds.At(Cues.FireWave, x, y);
-                    Tell(FeatMoment.Burns, x, y, dx, dy, 0);
-                }
-                else if (hits > 0)
-                {
-                    Count++;
-                    s.Sounds.At(Count < of.Every ? Cues.CoalLights : Cues.CoalsAlight, x, y);
-                    Tell(Count < of.Every ? FeatMoment.Coal : FeatMoment.Alight, x, y, dx, dy, Count);
-                }
+                Begins(p, of, x + dx * AtTheEdge, y + dy * AtTheEdge, dx, dy, of.Far * TS);
+                s.Sounds.At(Cues.FireWave, x, y);
+                Tell(FeatMoment.Burns, x, y, dx, dy, 0);
                 break;
             case Feat.Stars:
-                if (!Whole(of)) break;
                 double at = Math.Min(far, of.Far * TS);
                 Begins(p, of, x + dx * at, y + dy * at, dx, dy, 0);
                 s.Sounds.At(Cues.StarsCome, x + dx * at, y + dy * at);
                 break;
             case Feat.Petals:
-                if (!Whole(of)) break;
                 Begins(p, of, x, y, dx, dy, of.Far * TS);
                 s.Sounds.At(Cues.PetalStep, x, y);
                 Tell(FeatMoment.Steps, x, y, dx, dy, 0);
                 break;
             case Feat.Cart:
-                if (!Whole(of)) break;
-                Begins(p, of, x + dx * TS * 0.7, y + dy * TS * 0.7, dx, dy, of.Far * TS);
+                Begins(p, of, x + dx * AtTheEdge, y + dy * AtTheEdge, dx, dy, of.Far * TS);
                 s.Sounds.At(Cues.GhostCart, x, y);
                 Tell(FeatMoment.CartGoes, x, y, dx, dy, 0);
                 break;
-            case Feat.Whale:
-                if (!Whole(of)) break;
-                Begins(p, of, x + dx * TS * 0.9, y + dy * TS * 0.9, dx, dy, Math.Clamp(far - TS * 0.9, 2 * TS, of.Far * TS));
-                break;
+            case Feat.Whale: Begins(p, of, x + dx * TS * 1.4, y + dy * TS * 1.4, dx, dy, Math.Clamp(far - TS * 1.4, 2 * TS, of.Far * TS)); break;
         }
-    }
-
-    // Whether this stroke is the one at which the whole of it comes.
-    bool Whole(FeatKind of)
-    {
-        if (++Count < of.Every) return false;
-        Count = 0;
-        return true;
     }
 
     // So many shots of it, side by side.
@@ -151,8 +127,6 @@ public sealed class Feats
         {
             (mob.StungFor, mob.Stings) = (FeatKinds.StungFor, Math.Min(FeatKinds.StungMost, mob.Stings + 1));
             Tell(FeatMoment.Stung, mob.Body.X, mob.Body.Y, dx, dy, mob.Id);
-            if (With != p.Held.Item) (With, Count) = (p.Held.Item, 0);
-            if (Whole(of) && Shots.Named(of.Shot) is { } bee) s.Flight.Loose(bee, p, p.Body.X, p.Body.Y, dx - dy * 0.8, dy + dx * 0.8);
         }
     }
 
@@ -338,11 +312,8 @@ public sealed class Feats
 
     void Tell(FeatMoment moment, double x, double y, double dx, double dy, int number) => Told?.Invoke(moment, x, y, dx, dy, number);
 
-    internal void Resume(ushort with, int count) => (With, Count) = (with, count);
-
     internal ulong Mixed(ulong hash)
     {
-        if (With != Items.None) hash = Hashing.Mix(hash, (ulong)With << 16 | (uint)Count);
         foreach (FeatAt f in all)
         {
             hash = Hashing.Mix(Hashing.Mix(hash, (ulong)(uint)f.Id << 32 | (uint)((int)f.Of.Feat | f.Steps << 8 | (f.Over ? 1 << 30 : 0))), f.Since);

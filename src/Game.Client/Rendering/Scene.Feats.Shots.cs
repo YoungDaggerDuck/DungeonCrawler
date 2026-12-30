@@ -16,20 +16,6 @@ public sealed partial class Scene
     static readonly Rgba[] GeodeDust = [Rgba.Hex("#ffffff"), Rgba.Hex("#f8e0ff"), Rgba.Hex("#dea8fa"), Rgba.Hex("#fa92ce"), Rgba.Hex("#9ae8f8")];
     static readonly Rgba InkLight = new(150, 130, 255), BlobLight = new(150, 230, 120), GeodePink = new(236, 170, 255);
 
-    // How many of the ember's coals are alight, over whoever has it: a row of five, small.
-    void AddCoals(int many, double clock)
-    {
-        for (int k = 0; k < 5; k++)
-        {
-            double x = PlayerX - 10 + k * 5, y = PlayerY - 27 - (k == 2 ? 2 : k is 1 or 3 ? 1 : 0);
-            bool alight = k < many;
-            Rgba tone = !alight ? new Rgba(74, 58, 70) : FireDust[many == 5 ? (int)(clock * 12 + k) % 3 : 2];
-            Temple.Lights.Add(new TempleView.Point(x, y, tone, alight ? 1 : 0.8, 2));
-            if (alight) Temple.Lights.Add(new TempleView.Point(x, y, FireDust[1], 0.8, 1));
-        }
-        if (many == 5) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = 3.4, Colour = EmberLight_, Strength = 0.5 + 0.12 * Math.Sin(clock * 11) });
-    }
-
     // Whoever is stung: honey drips from them, more the more stings there are.
     void AddStung(GameSession session, double clock)
     {

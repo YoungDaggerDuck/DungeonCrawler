@@ -58,6 +58,10 @@ public readonly record struct PlayerState
     /// <summary>True if that hold, or the last one if there is none, began on a floor laid (decision 0109).</summary>
     public bool HeldFloor { get; init; }
 
+    /// <summary>How many strokes of a row they have struck with a sword, and with which: the next follows if it comes soon (decision 0244).</summary>
+    public int InRow { get; init; }
+    public ushort RowOf { get; init; }
+
     /// <summary>True if the last of what was in the hand as that hold began is used up: the rest of it does nothing (decision 0159).</summary>
     public bool HeldSpent { get; init; }
 

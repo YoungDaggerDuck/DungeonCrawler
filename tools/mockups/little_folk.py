@@ -23,9 +23,9 @@ def tilt(d): return S.turn(0, d, 0)
 class Pose:
     """
     What somebody is doing at this moment; what is left out is as they stand. step: where they are in two steps (0 to 1); hands: where a hand is wanted ({-1: ..., 1: ...}, -1 the one to our left as they face us), a place of the body or a name and how far off it; holds: what is in it; roll: how far they lean to
-    our right; lift: how high off the floor; lean: towards us; look, nod, tip: how the head is turned, bowed and laid over; beat: where they are in a small round of their own (0 to 1): what hangs loose moves with it; own: at their own work; far: how much further than their arm is long a hand may go; stance: how far apart their feet are set, for a blow.
+    our right; lift: how high off the floor; lean: towards us; look, nod, tip: how the head is turned, bowed and laid over; beat: where they are in a small round of their own (0 to 1): what hangs loose moves with it; own: at their own work; far: how much further than their arm is long a hand may go; stance: how far apart their feet are set, for a blow; twist: how far their body is turned from the way they look.
     """
-    def __init__(self, step=None, hands=None, holds=None, roll=0.0, lift=0.0, lean=0.0, look=0.0, nod=0.0, tip=0.0, beat=0.0, own=False, eyes=None, mouth=None, sit=False, low=0.0, far=1.0, stance=0.0): self.far, self.stance = far, stance; self.step, self.hands, self.holds, self.roll, self.lift, self.lean, self.look, self.nod, self.tip, self.beat, self.own, self.eyes, self.mouth, self.sit, self.low = step, hands or {}, holds or {}, roll, lift, lean, look, nod, tip, beat, own, eyes, mouth, sit, low
+    def __init__(self, step=None, hands=None, holds=None, roll=0.0, lift=0.0, lean=0.0, look=0.0, nod=0.0, tip=0.0, beat=0.0, own=False, eyes=None, mouth=None, sit=False, low=0.0, far=1.0, stance=0.0, twist=0.0): self.far, self.stance, self.twist = far, stance, twist; self.step, self.hands, self.holds, self.roll, self.lift, self.lean, self.look, self.nod, self.tip, self.beat, self.own, self.eyes, self.mouth, self.sit, self.low = step, hands or {}, holds or {}, roll, lift, lean, look, nod, tip, beat, own, eyes, mouth, sit, low
 
 
 STAND = Pose()
@@ -50,7 +50,7 @@ EYE = dict(three=dict(near=((-1, 0, "#ffffff"), (0, 0, "#2a1826"), (1, 0, None))
 class One:
     """Somebody from one side: their body's frame, their head's, turned up a little to whoever looks down on them, and the frame of what hangs from it; and what is set by hand on their face. gait: how long their step is, how high the foot, how far they bob and roll with it, and how their arms swing."""
     def __init__(self, way="front", head=(0, 2.0, 18.0), size=1.0, big=1.0, nod=-20.0, roll=0.0, look=0.0, pose=None, gait=(2.6, 2.0, 0.9, 4.0, 24.0)):
-        size *= ZOOM; p = self.pose = pose or STAND; a, b = TURN[way]; b += (look + p.look) * (-1 if way == "back" else 1); self.way, self.s, self.size, self.gait, self.yaw = way, Sculpt(), size, gait, a; back = way == "back"; sway, up = p.roll, p.lift
+        size *= ZOOM; p = self.pose = pose or STAND; a, b = TURN[way]; a += p.twist; b += (look + p.look) * (-1 if way == "back" else 1); self.way, self.s, self.size, self.gait, self.yaw = way, Sculpt(), size, gait, a; back = way == "back"; sway, up = p.roll, p.lift
         if p.step is not None: f = 2 * math.pi * p.step; sway += gait[3] * math.sin(f); up += gait[2] * abs(math.sin(f))
         self.fit, self.painted, self.low, self.turned, self.eye, self.up, self.tilt = {}, 0, "#5a3550", False, "three", 0, 0; self.real = tuple; self.body = Frame(at=(0, 0, up * size), axes=turn(0, p.lean, sway) @ turn(a), big=size); at = self.body((head[0], head[1], head[2] - p.low)); self.over = np.array(head, float); self.k = big
         self.rest = Frame(at=Frame(at=(0, 0, 0), axes=turn(a), big=size)(head), axes=tilt(4.0 if back else nod) @ turn(b, 0, roll), big=size * big)      # the head while they stand still: a face is laid out on it once and moves as one (draw)

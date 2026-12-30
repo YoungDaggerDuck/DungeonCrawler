@@ -10,12 +10,8 @@ public enum FeatMoment
     /// <summary>A tooth of rock breaks out of the ground there; which of its row it is.</summary>
     Fang,
 
-    /// <summary>The five coals are all alight; and it goes off.</summary>
-    Alight,
+    /// <summary>A wave of fire goes off.</summary>
     Burns,
-
-    /// <summary>One coal more: so many now.</summary>
-    Coal,
 
     /// <summary>A star is down.</summary>
     StarLands,

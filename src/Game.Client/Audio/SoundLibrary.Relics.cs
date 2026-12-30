@@ -26,8 +26,6 @@ public static partial class SoundLibrary
         new("wave.breaks", 3, WaveBreaks, Stray: 0.6, Most: 2, What: "and it breaks"),
         new("bee.leaves", 3, BeeLeaves, Stray: 1.0, Most: 2, What: "a bee comes out of a sword"),
         new(Cues.FangBreaks, 5, FangBreaks, Stray: 1.4, Most: 5, What: "a tooth of rock breaks out of the ground"),
-        new(Cues.CoalLights, 4, CoalLights, Stray: 1.0, Most: 2, What: "a coal catches"),
-        new(Cues.CoalsAlight, 2, CoalsAlight, Stray: 0.3, Most: 1, What: "all five of them are alight: a breath drawn in, and five notes"),
         new(Cues.FireWave, 3, FireWave_, Stray: 0.4, Most: 2, What: "a wave of fire goes off over the ground"),
         new(Cues.StarsCome, 2, StarsCome, Stray: 0.4, Most: 2, What: "something is on its way from very high up"),
         new(Cues.StarLands, 4, StarLands, Stray: 1.2, Most: 3, What: "a star is down"),
@@ -155,25 +153,6 @@ public static partial class SoundLibrary
         Burst(t, 0, 0.05, 260, 3600, 0.9, h);
         Grains(t, 0.03, 0.42, 22, 700, 4200, 0.36, h);
         return t.Peak(-14);
-    }
-
-    static Tape CoalLights(Mulberry32 h)
-    {
-        var t = new Tape(0.5);
-        Swish(t, 0, 0.26, 500, 2600, 0.5, h);
-        Grains(t, 0.02, 0.4, 18, 1800, 7000, 0.4, h);
-        Knock(t, 0.03, 392 * h.Between(0.99, 1.01), 0.16, 0.42, (1, 1, 1), (2.01, 0.3, 0.6));
-        return t.Peak(-19);
-    }
-
-    static Tape CoalsAlight(Mulberry32 h)
-    {
-        var t = new Tape(1.3);
-        Swish(t, 0, 0.6, 260, 2300, 0.8, h);
-        double[] notes = [261.6, 311.1, 392.0, 466.2, 523.3];
-        for (int k = 0; k < 5; k++) Knock(t, 0.10 + 0.075 * k, notes[k], 0.42, 0.55, (1, 1, 1), (2.01, 0.35, 0.6), (3.0, 0.2, 0.4));
-        Grains(t, 0.1, 1.0, 50, 1600, 7000, 0.24, h);
-        return t.Peak(-15);
     }
 
     static Tape FireWave_(Mulberry32 h)

@@ -77,6 +77,9 @@ public sealed class Fighting(GameSession s)
         return found;
     }
 
+    // How far aside of where they aim a cut is felt, as the cosine of it: eighty degrees to either side; and from how large a reach on, in tiles, a wall between them and somebody is asked after.
+    const double CutAside = 0.174, ThroughNothing = 1.2;
+
     /// <summary>
     /// Places a blow's reach in front of the one who strikes, towards (dirX, dirY), and hits everything hostile
     /// whose circle it touches, once. Nothing behind the striker is hit. It gives back how many were hit.
@@ -89,6 +92,9 @@ public sealed class Fighting(GameSession s)
         double ahead = blow.Round ? 0 : blow.Ahead * World.TS, radius = blow.Radius * World.TS;
         // A thrust is felt all the way out (decision 0196), as far as the first wall.
         double far = blow.Reaches > blow.Ahead ? Open(striker.Body.X, striker.Body.Y, dirX, dirY, ahead, blow.Reaches * World.TS) : ahead;
+        // A sword's cut is felt by everybody before them, as far as its blade is seen to go (decision 0244).
+        double sweeps = blow.Sweeps * World.TS;
+        if (sweeps > 0) (ahead, far, radius) = (0, 0, sweeps);
         double cx = striker.Body.X + dirX * ahead, cy = striker.Body.Y + dirY * ahead, ex = striker.Body.X + dirX * far, ey = striker.Body.Y + dirY * far;
 
         int hits = 0;
@@ -106,7 +112,9 @@ public sealed class Fighting(GameSession s)
             // asks nothing of that, nor does the player's on what has them inside it, or has come down on top of them (decision 0114).
             double sx = target.Body.X - striker.Body.X, sy = target.Body.Y - striker.Body.Y, near = OnTop * World.TS;
             bool about = blow.Round || sx * sx + sy * sy < near * near;
-            if (!about && sx * dirX + sy * dirY <= 0) continue;
+            if (!about && sx * dirX + sy * dirY <= (sweeps > 0 ? CutAside * Math.Sqrt(sx * sx + sy * sy) : 0)) continue;
+            // What reaches as far as that does not go through rock.
+            if (radius > ThroughNothing * World.TS && Collision.FirstTile(s.World, striker.Body.X, striker.Body.Y, target.Body.X, target.Body.Y, Layers.Terrain) != null) continue;
             // The player's blows harm more as their melee goes up a level (decision 0035).
             double harm = blow.Harm * (striker is Player player ? player.Strikes * s.Feats.Harder(player, target) : 1);
             // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.

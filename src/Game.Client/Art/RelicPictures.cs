@@ -48,7 +48,7 @@ public sealed class RelicPictures
         return picture;
     }
 
-    static readonly Rgba[] Sea = [Rgba.Hex("#2f6f96"), Rgba.Hex("#4796b4"), Rgba.Hex("#74c4d2"), Rgba.Hex("#b4ece6"), Rgba.Hex("#f6fffc")];
+    static readonly Rgba[] Sea = [Rgba.Hex("#14566a"), Rgba.Hex("#1f7f93"), Rgba.Hex("#46b8b4"), Rgba.Hex("#a6ecdc"), Rgba.Hex("#ffffff")];
 
     /// <summary>A wave that runs over the ground on dry land: two tiles broad, its crest half a tile high, white along the top and clear under it; behind it the water runs out in lace. Seen as it is from whichever side it goes.</summary>
     public PixelCanvas Wave(int way, int moment) => waves[way * WaveMoments + moment] ??= PaintWave(way, moment);
