@@ -46,6 +46,8 @@ public static class SiteFilmTests
             if (Session.Player.IsGoing) H.Say($"/go {laid.Go.X} {laid.Go.Y}").For(9);
             Session.Generation.EnsureAround((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
             H.Player.StandAt((laid.Go.X + 0.5) * TS, (laid.Go.Y + 0.5) * TS);
+            // (Whole again: whoever comes out of one place half dead falls in the next, and is at home then.)
+            H.Player.Health = H.Player.MaxHealth;
             H.RestPointer().For(2.4);
         }
 
