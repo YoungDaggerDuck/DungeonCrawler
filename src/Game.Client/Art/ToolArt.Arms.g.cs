@@ -1,66 +1,12 @@
-// Written by tools/mockups/export_arms.py from tools/mockups/metalarms.py and chop.py: the weapons of copper and of bronze (decision 0196), in the letters of the owner's own tools. Never edited by hand. ToolArt.cs is the hub.
+// Written by tools/mockups/export_arms.py from tools/mockups/metalarms.py and chop.py: the hammers, axes and bows of copper and of bronze (decision 0196), in the letters of the owner's own tools. Never edited by hand. ToolArt.cs is the hub.
 
 namespace Game.Art;
 
 public static partial class ToolArt
 {
-    // The six kinds in copper, and then in bronze, in the order ArmKind has them.
+    // Hammer, axe and bow in copper, and then in bronze.
     static readonly string[][] ArmRows =
     [
-        [   // leaf, of copper
-            "lw..............",
-            "mlw.............",
-            "mllww...........",
-            ".mlllw..........",
-            ".mmlllww........",
-            "..mmllllw.......",
-            "...mmlllw.......",
-            "....dmmllw......",
-            ".....dmmlw.o....",
-            ".......dmlro....",
-            "........mrr.....",
-            "......orrpyy....",
-            "......o...oyy...",
-            "............orr.",
-            ".............plw",
-            "..............ml",
-        ],
-        [   // dagger, of copper
-            "................",
-            "................",
-            "................",
-            "...lw...........",
-            "...mlww.........",
-            "...mlllw........",
-            "....mllllw......",
-            ".....mmlllw.o...",
-            "......mmllrr....",
-            "........mrr.....",
-            ".......orpyy....",
-            "........o.oyy...",
-            "...........plw..",
-            "............ml..",
-            "................",
-            "................",
-        ],
-        [   // spear, of copper
-            "................",
-            "ww..............",
-            "mllww...........",
-            "mmlllw..........",
-            ".mmlllw.........",
-            ".dmmlllw........",
-            "...dmmllo.......",
-            ".....dmpr.......",
-            "......orpyy.....",
-            "........oyyy....",
-            "..........orr...",
-            "...........prr..",
-            "............prr.",
-            ".............plw",
-            "..............ml",
-            "................",
-        ],
         [   // hammer, of copper
             ".......ww.......",
             "......wllm......",
@@ -113,60 +59,6 @@ public static partial class ToolArt
             ".lms............",
             ".w..............",
             "................",
-            "................",
-        ],
-        [   // leaf, of bronze
-            "lw..............",
-            "mlw.............",
-            "mllww...........",
-            ".mlllw..........",
-            ".mmlllww........",
-            "..mmllllw.......",
-            "...mmlllw.......",
-            "....dmmllw......",
-            ".....dmmlw.o....",
-            ".......dmlro....",
-            "........mrr.....",
-            "......orrpyy....",
-            "......o...oyy...",
-            "............orr.",
-            ".............plw",
-            "..............ml",
-        ],
-        [   // dagger, of bronze
-            "................",
-            "................",
-            "................",
-            "...lw...........",
-            "...mlww.........",
-            "...mlllw........",
-            "....mllllw......",
-            ".....mmlllw.o...",
-            "......mmllrr....",
-            "........mrr.....",
-            ".......orpyy....",
-            "........o.oyy...",
-            "...........plw..",
-            "............ml..",
-            "................",
-            "................",
-        ],
-        [   // spear, of bronze
-            "................",
-            "ww..............",
-            "mllww...........",
-            "mmlllw..........",
-            ".mmlllw.........",
-            ".dmmlllw........",
-            "...dmmllo.......",
-            ".....dmpr.......",
-            "......orpyy.....",
-            "........oyyy....",
-            "..........orr...",
-            "...........prr..",
-            "............prr.",
-            ".............plw",
-            "..............ml",
             "................",
         ],
         [   // hammer, of bronze
@@ -229,28 +121,6 @@ public static partial class ToolArt
     static Pal BronzeArmTones() => new() { { 'd', "#4d3024" }, { 'm', "#87592a" }, { 'l', "#c6963f" }, { 'w', "#f7e39c" }, { 'p', "#5c1c38" }, { 'r', "#862238" }, { 'o', "#b83040" }, { 'y', "#f0664c" }, { 's', "#efe6d2" } };
     static Pal IronArmTones() => new() { { 'd', "#2a2a36" }, { 'm', "#565969" }, { 'l', "#9b9fae" }, { 'w', "#eceef2" }, { 'p', "#4a2c2e" }, { 'r', "#6a4438" }, { 'o', "#946044" }, { 'y', "#d9aa72" }, { 's', "#efe6d2" } };
     static Pal SteelArmTones() => new() { { 'd', "#223050" }, { 'm', "#4c6c94" }, { 'l', "#94b6d4" }, { 'w', "#f4fbff" }, { 'p', "#26346e" }, { 'r', "#3658b0" }, { 'o', "#5480d8" }, { 'y', "#b8d6fc" }, { 's', "#efe6d2" } };
-
-    // A spear as it is thrust, from its side, pointing to the right.
-    static readonly string[] SpearOutRows =
-    [
-        "......................ml......",
-        ".....................mlllw....",
-        "wlooyoooyyoooooooyoyomllllww..",
-        "mmrryrrrooprrrrrryrypdmlllllww",
-        ".....................dmmll....",
-        "......................dm......",
-    ];
-
-    // And a dagger.
-    static readonly string[] DaggerOutRows =
-    [
-        "....y............",
-        ".o..olwww........",
-        "wlroryllllwww....",
-        "mmrpryllllllllww.",
-        ".p..omdmmmmm.....",
-        "....o............",
-    ];
 
     static readonly string[][] HammerToward =
     [

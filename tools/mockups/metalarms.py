@@ -103,28 +103,6 @@ ARMS = {
 }
 
 
-# A spear thrust: from its side, pointing to the right, as long as it is; the hand is at its fourth band from the butt.
-SPEAR_OUT = [
-    "......................ml......",
-    ".....................mlllw....",
-    "wlooyoooyyoooooooyoyomllllww..",
-    "mmrryrrrooprrrrrryrypdmlllllww",
-    ".....................dmmll....",
-    "......................dm......",
-]
-
-
-# And a dagger, the same way; the hand is round its handle.
-DAGGER_OUT = [
-    "....y............",
-    ".o..olwww........",
-    "wlroryllllwww....",
-    "mmrpryllllllllww.",
-    ".p..omdmmmmm.....",
-    "....o............",
-]
-
-
 def arm(name, metal):
     if name in ("broad", "bow", "axe"):
         rows = SHAPES[{"broad": "sword"}.get(name, name), {"copper": 2, "bronze": 3, "iron": 3, "steel": 3}[metal]]

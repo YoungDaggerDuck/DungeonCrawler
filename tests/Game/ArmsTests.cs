@@ -162,7 +162,7 @@ public static class ArmsTests
         {
             ushort item = (ushort)(Items.FirstArm + k);
             string name = Items.Of(item).Name;
-            Check.That(ToolArt.Paint(item) is { Width: 16, Height: 16 }, $"The {name} has a picture for the bag.");
+            Check.That(ToolArt.Paint(item) is { Width: 16 or 18 } picture && picture.Height == picture.Width, $"The {name} has a picture for the bag, no larger than its slot shows.");
             for (int way = 0; way < ToolArt.Ways; way++)
             {
                 PixelCanvas turned = ToolArt.Turned(item, way)!;

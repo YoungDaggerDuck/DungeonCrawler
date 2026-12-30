@@ -16,6 +16,9 @@ public static partial class ToolArt
     /// <summary>The pixel of a tool's picture that is in the hand, near its butt.</summary>
     const int HandX = 11, HandY = 11;
 
+    // And of a sword, whose pictures are two pixels larger (decision 0237).
+    const int SwordHand = 13;
+
     /// <summary>How many ways a tool may point: 0 is east, then as the clock turns.</summary>
     public const int Ways = 16;
 
@@ -38,8 +41,10 @@ public static partial class ToolArt
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
-        Items.WoodSword => Sprites.Sprite(WoodSwordRows, WoodTones()),
-        Items.StoneSword => Sprites.Sprite(StoneSwordRows, StoneTones()),
+        // Swords, daggers and spears (decision 0237; ToolArt.Swords.g.cs).
+        _ when Sword(item) is >= 0 and var stuff => Sprites.Sprite(SwordRows[stuff], Tones(stuff)),
+        _ when Items.ArmOf(item) is (ArmKind.Dagger, var metal) => Sprites.Sprite(DaggerRows[(int)metal], Tones(OfMetals + (int)metal)),
+        _ when Items.ArmOf(item) is (ArmKind.Spear, var metal) => Sprites.Sprite(SpearRows[(int)metal], Tones(OfMetals + (int)metal)),
         Items.WoodPick => Sprites.Sprite(WoodPickRows, WoodTones()),
         Items.StonePick => Sprites.Sprite(StonePickRows, StoneTones()),
         Items.WoodBow => Sprites.Sprite(WoodBowRows, WoodTones()),
@@ -51,10 +56,21 @@ public static partial class ToolArt
         _ when item == Items.Cutlass => ItemArt.Cutlass(),
         _ when item == Items.Harpoon => ItemArt.Harpoon(),
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
-        // The weapons of the metals (decision 0196; ToolArt.Arms.g.cs).
-        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[(metal == Metal.Copper ? 0 : Items.ArmKinds) + (int)kind], TonesOf(item)),
+        // Their hammers, axes and bows (decision 0196; ToolArt.Arms.g.cs).
+        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[(metal == Metal.Copper ? 0 : 3) + (int)kind - (int)ArmKind.Hammer], TonesOf(item)),
         _ => WandArt.Paint(item),
     };
+
+    // Which row of SwordRows a sword is, or -1 for what is none. Wood and stone come first, then the metals.
+    const int OfMetals = 2;
+    static int Sword(ushort item) => item == Items.WoodSword ? 0 : item == Items.StoneSword ? 1 : Items.ArmOf(item) is (ArmKind.Sword, var metal) ? OfMetals + (int)metal : -1;
+
+    static Pal Tones(int stuff)
+    {
+        var tones = new Pal();
+        foreach (string tone in SwordTones[stuff]) tones.Add(tone[0], tone[1..]);
+        return tones;
+    }
 
     // The other way about along its own handle: an axe strikes with its edge, not with its back.
     static PixelCanvas Turnabout(PixelCanvas of)
@@ -84,11 +100,12 @@ public static partial class ToolArt
         ArmKind? kind = Items.ArmOf(item)?.Kind;
         PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
         {
-            ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, TonesOf(item)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, TonesOf(item)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
+            ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };
         if (seen is not { } plain) return null;
         // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
         (double handX, double handY, double points) = kind == ArmKind.Dagger ? (DaggerHand, 3.1, BowPoints) : kind == ArmKind.Spear ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
+        if (Sword(item) >= 0) (handX, handY) = (SwordHand + 0.5, SwordHand + 0.5);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.PiratesGun)
         {

@@ -147,6 +147,27 @@ def five(stuff):
     return p
 
 
+def dagger(stuff):
+    """A dagger of the same make: a hand's length of blade, two short horns to its guard."""
+    p = Pic(); blade(p, 7.5, 13, by((7, 2), (11.4, 1), (12.9, 0)), SKIN.get(stuff, RIDGE), {"iron": (10,), "steel": (10.5,), "copper": (10,), "bronze": (10,)}.get(stuff, ())); grip(p, 3.5, 6.6)
+    for x, y, t in ((3, 3, "v"), (4, 3, "w"), (3, 4, "m")): p.dot(x, y, t)
+    for x, y, t in ((13, 13, "y"), (12, 13, "o"), (13, 12, "g"), (14, 13, "o"), (13, 14, "o"), (14, 14, "r"), (12, 14, "r")): p.dot(x, y, t)
+    for q in ((9, 9, "o"), (10, 9, "o"), (9, 10, "r"), (10, 8, "y"), (11, 8, "o"), (11, 7, "y"), (12, 7, "o"), (8, 10, "o"), (8, 11, "r"), (7, 11, "o"), (7, 12, "r"), (10, 10, "r"), (8, 8, "w"), (9, 8, "g"), (8, 9, "g")): p.dot(*q)
+    return p
+
+
+def spear(stuff):
+    """A spear: a leaf of a blade as the swords have, two wings under it that keep a beast off the hand, and a shaft bound where it is held."""
+    p = Pic()
+    def shaft(a, b):
+        if a > 9.2 or not -1 <= b <= 0: return None
+        if 4 <= a <= 5.6: return ("y", "o")[int(np.floor(a * 2)) % 2] if b == 0 else ("o", "r")[int(np.floor(a * 2)) % 2]
+        return "o" if b == 0 else "p"
+    p.along(shaft); blade(p, 9.5, 15, by((9, 1), (9.9, 2), (13.4, 1), (14.9, 0)), SKIN.get(stuff, RIDGE), SHINES[stuff][:1]); point(p, stuff)
+    for q in ((7, 7, "g"), (8, 7, "y"), (9, 7, "y"), (9, 6, "y"), (10, 6, "o"), (7, 8, "o"), (7, 9, "r"), (6, 9, "o"), (6, 10, "r"), (8, 8, "o"), (17, 17, "m"), (16, 16, "l"), (16, 17, "k")): p.dot(*q)
+    return p
+
+
 def four(stuff):
     """Each stuff a shape of its own, so that a better sword is told by its outline alone."""
     p = Pic()
