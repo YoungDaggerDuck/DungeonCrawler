@@ -241,6 +241,7 @@ public sealed partial class Scene(ArtLibrary art)
         }
 
         // The hall of yesterday last: in the light of its lantern is seen whatever moves in the world as it is (Scene.Yesterday.cs).
+        AddTrinkets(session, between);
         AddYesterday(session, session.Clock + (between - 1) * GameSession.Tick);
 
         // What is hurt has cracks in it.

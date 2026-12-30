@@ -19,10 +19,17 @@ public sealed partial class Sites
     /// <summary>The bells that still hum.</summary>
     public IReadOnlyList<SiteBell> Bells => bells;
 
+    /// <summary>For how long the bell over a tile has been humming, in seconds; less than none for one at rest.</summary>
+    public double HumsFor(int x, int y)
+    {
+        for (int k = 0; k < bells.Count; k++) if (bells[k].X == x && bells[k].Y == y) return bells[k].For;
+        return -1;
+    }
+
     bool PullsRope(int x, int y)
     {
         double fx = (x + 0.5) * TS, fy = (y + 1) * TS;
-        if (bells.Exists(b => b.X == x && b.Y == y))
+        if (HumsFor(x, y) >= 0)
         {
             s.Sounds.At(Cues.BellHums, fx, fy, 0.5);
             s.Note(new Note(NoteKind.Told, "It still hums. Let it come to rest"));
@@ -68,8 +75,9 @@ public sealed partial class Sites
                 if (dx > 0) Told_(bx - dx, by + dy);
             }
         }
-        foreach (Mob mob in s.Mobs.All)
+        for (int k = 0; k < s.Mobs.All.Count; k++)
         {
+            Mob mob = s.Mobs.All[k];
             double mx = mob.Body.X / TS - bx - 0.5, my = mob.Body.Y / TS - by - 0.5, far = Math.Sqrt(mx * mx + my * my);
             if (far >= from && far < to && far < BellWakes && mob.Alive && mob.State == MobState.Idle && mob.Side == Side.Wild) mob.Enter(MobState.Chase);
         }

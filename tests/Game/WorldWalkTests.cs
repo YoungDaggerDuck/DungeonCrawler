@@ -177,8 +177,15 @@ public static class WorldWalkTests
                 if (chunk.Cx == Num.FloorDiv(seal.X, Chunk.Size) && chunk.Cy == Num.FloorDiv(seal.Y, Chunk.Size))
                     made.Tiles(TileLayer.Wall)[Chunk.Index(seal.X - chunk.TileX, seal.Y - chunk.TileY)] = Tiles.None;
                 for (int layer = 0; layer < Chunk.Layers; layer++)
-                    if (!chunk.Tiles((TileLayer)layer).AsSpan().SequenceEqual(made.Tiles((TileLayer)layer)))
-                        Check.That(false, $"{where}, the chunk ({chunk.Cx}, {chunk.Cy}) is what a fresh plan makes.");
+                {
+                    ushort[] is_ = chunk.Tiles((TileLayer)layer), was = made.Tiles((TileLayer)layer);
+                    if (is_.AsSpan().SequenceEqual(was)) continue;
+                    // (Raven camps come and go of themselves, decision 0216.)
+                    int[] differ = [.. Enumerable.Range(0, Chunk.Area).Where(i => is_[i] != was[i] && !session.Camps.All.Any(c => chunk.TileX + i % Chunk.Size - c.X is >= -1 and var cx && cx <= c.Layout.Wide && chunk.TileY + i / Chunk.Size - c.Y is >= -1 and var cy && cy <= c.Layout.High))];
+                    if (differ.Length == 0) continue;
+                    int at = differ[0], many = differ.Length;
+                    Check.That(false, $"{where}, the chunk ({chunk.Cx}, {chunk.Cy}) is what a fresh plan makes. {many} of its {(TileLayer)layer} tiles are not: at ({chunk.TileX + at % Chunk.Size}, {chunk.TileY + at / Chunk.Size}) is {Tiles.Of(is_[at]).Name}, not {Tiles.Of(was[at]).Name}.");
+                }
             }
         }
 

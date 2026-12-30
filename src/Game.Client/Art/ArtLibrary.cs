@@ -323,6 +323,13 @@ public sealed partial class ArtLibrary
     }
     readonly Dictionary<(ushort, int), Picture> colds = [];
 
+    /// <summary>What the accessories show of themselves (Scene.Trinkets.cs).</summary>
+    public Picture[] Canaries => canaries ??= [.. PropDrawings.Canaries.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    public Picture[] SongNotes => songNotes ??= [.. PropDrawings.SongNotes.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    public Picture[] GreyFeathers => greyFeathers ??= [.. PropDrawings.GreyFeathers.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    public Picture[] HookHeads => hookHeads ??= [.. PropDrawings.HookHeads.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    Picture[]? canaries, songNotes, greyFeathers, hookHeads;
+
     /// <summary>The great bell: at rest, swung a little and far to one side, and to the other (Scene.Bell.cs).</summary>
     public Picture[] GreatBells => greatBells ??= [.. PropDrawings.GreatBells.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
     Picture[]? greatBells;

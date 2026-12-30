@@ -62,8 +62,9 @@ public sealed partial class Scene
         double clock = session.Clock + (between - 1) * GameSession.Tick;
         if (session.Packs.All.Count > packsSeen && !session.Player.Alive) left = (session.Packs.All[^1].Id, clock);
         packsSeen = session.Packs.All.Count;
-        foreach (Pack pack in session.Packs.All)
+        for (int at = 0; at < session.Packs.All.Count; at++)
         {
+            Pack pack = session.Packs.All[at];
             if (Math.Abs(pack.X - PlayerX) > Rings.Ready * World.TS || Math.Abs(pack.Y - PlayerY) > Rings.Ready * World.TS) continue;
             Picture look = art.Pack;
             Movers.Add(new Mover

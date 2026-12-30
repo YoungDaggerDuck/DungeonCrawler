@@ -68,8 +68,9 @@ public sealed partial class Sites
         }
         Mob? foe = null;
         double least = SwarmSees * SwarmSees;
-        foreach (Mob mob in s.Mobs.All)
+        for (int k = 0; k < s.Mobs.All.Count; k++)
         {
+            Mob mob = s.Mobs.All[k];
             if (!mob.Alive || mob.Side != Side.Wild || mob.State is MobState.Idle or MobState.Dying || mob.Kind.Id == Creatures.Bees) continue;
             double mx = mob.Body.X - p.Body.X, my = mob.Body.Y - p.Body.Y, far = mx * mx + my * my;
             if (far < least) (least, foe) = (far, mob);

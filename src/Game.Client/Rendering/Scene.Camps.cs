@@ -55,8 +55,9 @@ public sealed partial class Scene
     {
         AddRookTalk(session, between);
         double clock = session.Clock + (between - 1) * GameSession.Tick;
-        foreach (Camp c in session.Camps.All)
+        for (int at = 0; at < session.Camps.All.Count; at++)
         {
+            Camp c = session.Camps.All[at];
             if (!c.Here || c.Captive == 0) continue;
             double x = (c.X + c.Layout.Cage.X + 1.5) * World.TS, y = (c.Y + c.Layout.Cage.Y + 1) * World.TS - 9;
             if (NotSeen(x, y, 60) || session.World.GetTile(TileLayer.Object, c.X + c.Layout.Cage.X, c.Y + c.Layout.Cage.Y) != Tiles.CampCage) continue;

@@ -48,8 +48,9 @@ public sealed partial class Scene
         bool within = session.Watchers.In() != null;
         gaze = Num.Approach(gaze, within ? 1 : 0, 0.05);
         if (gaze > 0.01) AddGaze(session, clock);
-        foreach (WatchHall hall in session.Watchers.Halls)
+        for (int at = 0; at < session.Watchers.Halls.Count; at++)
         {
+            WatchHall hall = session.Watchers.Halls[at];
             if (!hall.Here) continue;
             AddPips(hall, clock);
             bool awake = session.Watchers.Awake(hall), stirs = within || awake && hall.Empty < 6;

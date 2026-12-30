@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py, boards.py, greatbell.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py, boards.py, greatbell.py, trinketbits.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -12676,6 +12676,191 @@ static class PropDrawings
     ], "a8c91a2 b9a744d c765439 dbdc2ce ec29a69 f543a2b g35241f h64687a ib88c56 j1b1316 k434556 l6a4a2c m46301f n4f4b59 o6f6a76 p472a18 q948e96 r9ccbb6 s6ca694 ta5742c u488070 v734a20 wf0ce78 xd2a044 y2f5c50 z1e3e38 A23140f B34313e C90693e De6e0da Ed8b27a Fbcb5b6", "");
 
     public static Drawing[] GreatBells => [GreatBells0, GreatBells1, GreatBells2, GreatBells3, GreatBells4];
+
+    // A canary on somebody's head: looking east, singing, toward us, singing, away; west, singing.
+    public static readonly Drawing Canaries0 = new(3, 7,
+    [
+        "..aba..",
+        ".abbca.",
+        ".aaaadd",
+        "eaaaa..",
+        "feeaa..",
+        "f.faa..",
+        "...g...",
+    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fa4641c gc4703a", "");
+
+    public static readonly Drawing Canaries1 = new(3, 7,
+    [
+        "..abac.",
+        ".abdacc",
+        ".aaaa..",
+        "eaaaa..",
+        "feeaa..",
+        "f.faa..",
+        "...g...",
+    ], "af7cc3e bfff3b0 cf08a3c d3a2430 edc8a2a fa4641c gc4703a", "");
+
+    public static readonly Drawing Canaries2 = new(2, 7,
+    [
+        ".aba.",
+        "acaca",
+        "aadaa",
+        "eabae",
+        "eaaae",
+        ".aaa.",
+        ".f.f.",
+    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fc4703a", "");
+
+    public static readonly Drawing Canaries3 = new(2, 7,
+    [
+        ".aba.",
+        "acaca",
+        "addda",
+        "eadae",
+        "eaaae",
+        ".aaa.",
+        ".f.f.",
+    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fc4703a", "");
+
+    public static readonly Drawing Canaries4 = new(2, 7,
+    [
+        ".aba.",
+        "aaaaa",
+        "aaaaa",
+        "ccacc",
+        "ccacc",
+        ".ddd.",
+        ".d.d.",
+    ], "af7cc3e bfff3b0 cdc8a2a da4641c", "");
+
+    public static readonly Drawing Canaries5 = new(3, 7,
+    [
+        "..aba..",
+        ".acbba.",
+        "ddaaaa.",
+        "..aaaae",
+        "..aaeef",
+        "..aaf.f",
+        "...g...",
+    ], "af7cc3e bfff3b0 c3a2430 df08a3c edc8a2a fa4641c gc4703a", "");
+
+    public static readonly Drawing Canaries6 = new(3, 7,
+    [
+        ".abcb..",
+        "aabdcb.",
+        "..bbbb.",
+        "..bbbbe",
+        "..bbeef",
+        "..bbf.f",
+        "...g...",
+    ], "af08a3c bf7cc3e cfff3b0 d3a2430 edc8a2a fa4641c gc4703a", "");
+
+    public static Drawing[] Canaries => [Canaries0, Canaries1, Canaries2, Canaries3, Canaries4, Canaries5, Canaries6];
+
+    // What it sings.
+    public static readonly Drawing SongNotes0 = new(2, 5,
+    [
+        "..aa",
+        "..ba",
+        "..b.",
+        "bbb.",
+        "bbb.",
+    ], "afffbe0 bf7d86a", "ab");
+
+    public static readonly Drawing SongNotes1 = new(2, 5,
+    [
+        ".aaaa",
+        ".b..b",
+        ".b..b",
+        "bb.bb",
+        "bb.bb",
+    ], "afffbe0 bf7d86a", "ab");
+
+    public static Drawing[] SongNotes => [SongNotes0, SongNotes1];
+
+    // A grey feather on its way down.
+    public static readonly Drawing GreyFeathers0 = new(4, 6,
+    [
+        "......ab",
+        "....abbc",
+        "..aabbc.",
+        ".abbcc..",
+        "dbcc....",
+        "d.......",
+    ], "af2f0f4 bc6c4d2 c9693a8 d66637c", "");
+
+    public static readonly Drawing GreyFeathers1 = new(4, 5,
+    [
+        ".aaabb..",
+        "abbbbbcc",
+        "dccccc..",
+        "d.......",
+    ], "af2f0f4 bc6c4d2 c9693a8 d66637c", "");
+
+    public static readonly Drawing GreyFeathers2 = new(4, 6,
+    [
+        "ab......",
+        "caab....",
+        ".caabb..",
+        "..ccaab.",
+        "....ccad",
+        ".......d",
+    ], "ac6c4d2 bf2f0f4 c9693a8 d66637c", "");
+
+    public static readonly Drawing GreyFeathers3 = new(4, 5,
+    [
+        "..aabbb.",
+        "ccaaaaab",
+        "..cccccd",
+        ".......d",
+    ], "ac6c4d2 bf2f0f4 c9693a8 d66637c", "");
+
+    public static Drawing[] GreyFeathers => [GreyFeathers0, GreyFeathers1, GreyFeathers2, GreyFeathers3];
+
+    // The magpie's hook at the end of its line, flying east, west, south and north.
+    public static readonly Drawing HookHeads0 = new(3, 6,
+    [
+        "....ab.",
+        ".....ab",
+        "cbbbbbb",
+        "dceeeea",
+        ".....be",
+        "....ab.",
+    ], "ae8ecf6 baab2c8 cf0c04a d8a5a20 e6c7490", "");
+
+    public static readonly Drawing HookHeads1 = new(3, 6,
+    [
+        ".ab....",
+        "ab.....",
+        "aaaaaac",
+        "bddddce",
+        "da.....",
+        ".ab....",
+    ], "aaab2c8 be8ecf6 cf0c04a d6c7490 e8a5a20", "");
+
+    public static readonly Drawing HookHeads2 = new(3, 7,
+    [
+        "..ab..",
+        "..ca..",
+        "..cd..",
+        "..cd..",
+        "e.cd.e",
+        "cecdcc",
+        ".cced.",
+    ], "af0c04a b8a5a20 caab2c8 d6c7490 ee8ecf6", "");
+
+    public static readonly Drawing HookHeads3 = new(3, 7,
+    [
+        ".aabc.",
+        "abacaa",
+        "b.ac.b",
+        "..ac..",
+        "..ac..",
+        "..ad..",
+        "..de..",
+    ], "aaab2c8 be8ecf6 c6c7490 df0c04a e8a5a20", "");
+
+    public static Drawing[] HookHeads => [HookHeads0, HookHeads1, HookHeads2, HookHeads3];
 
     // In the bag: raven-feather, a palisade, light weed, something heavy, a bounce cap, a singing crystal, red, a singing crystal, amber, a singing crystal, green, a singing crystal, blue, a singing crystal, pale.
     public static readonly Drawing Held0 = new(6, 14,

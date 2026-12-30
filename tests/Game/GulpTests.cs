@@ -305,9 +305,15 @@ public static class GulpTests
         SavedOn.Ends("the slime that ate a chest, about to burst", 1, s =>
         {
             Before(s);
-            Strikes(s, Gulps.Holds);
-            for (int k = 0; k < 30; k++) s.Step();
+            // (It wakes first, if it slept, and tears loose; whatever one does to it at once.)
+            for (int k = 0; k < 900 && s.Gulps.State!.Act != GulpAct.Bursts; k++)
+            {
+                if (k % 40 == 0 && s.Gulps.State.Act != GulpAct.Wakes) Strikes(s, Gulps.Holds);
+                (s.Player.Health, s.Player.SafeFor) = (s.Player.MaxHealth, 9);
+                s.Step();
+            }
             Check.Equal(GulpAct.Bursts, s.Gulps.State!.Act, "it swells");
+            for (int k = 0; k < 12; k++) s.Step();
         }, (_, _) => { }, 300);
 
         static void Before(GameSession s)

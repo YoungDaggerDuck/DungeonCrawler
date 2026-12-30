@@ -91,9 +91,11 @@ public sealed partial class Scene
     {
         int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS);
         // (There is one in some thousand tiles: looked for by the place it hangs in, which is asked for chunk by chunk.)
-        foreach ((int x, int y) in BellsNear(session, px, py))
+        List<(int X, int Y)> hang = BellsNear(session, px, py);
+        for (int k = 0; k < hang.Count; k++)
         {
-            double since = Rung(session, x, y, between), swing = since < 0 || since > 11 ? 0 : 2.6 * Math.Sin(since * Math.Tau / 1.5) * Math.Exp(-since / 3.6);
+            (int x, int y) = hang[k];
+            double since = session.Sites.HumsFor(x, y) is >= 0 and var hums ? hums + between * GameSession.Tick : -1, swing = since < 0 || since > 11 ? 0 : 2.6 * Math.Sin(since * Math.Tau / 1.5) * Math.Exp(-since / 3.6);
             int way = Math.Clamp((int)Math.Round(swing), -2, 2);
             Picture look = art.GreatBells[way >= 0 ? way : 2 - way];
             PixelCanvas shade = art.Shadow(46);
@@ -102,19 +104,14 @@ public sealed partial class Scene
                 Picture = look.Colour, OriginX = look.OriginX, OriginY = look.OriginY, X = (x + 0.5) * World.TS, Y = (y + 1) * World.TS - 1, Order = 0, Id = 7_697_000 + (x & 0xFF), Cast = shade, CastX = -shade.Width / 2 + 3, CastY = -6 - shade.Height / 2,
             });
         }
-        foreach (SiteBell bell in session.Sites.Bells)
+        for (int k = 0; k < session.Sites.Bells.Count; k++)
         {
+            SiteBell bell = session.Sites.Bells[k];
             double since = bell.For + between * GameSession.Tick;
             if (since > Sites.BellHeard / Sites.BellGoes + AnswersFor) continue;
             AddNote(session, bell, since);
             AddAnswers(bell, since);
         }
-    }
-
-    static double Rung(GameSession session, int x, int y, double between)
-    {
-        foreach (SiteBell bell in session.Sites.Bells) if (bell.X == x && bell.Y == y) return bell.For + between * GameSession.Tick;
-        return -1;
     }
 
     // Those near enough to be seen, looked for again when somebody has come into another chunk.

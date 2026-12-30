@@ -316,6 +316,7 @@ public sealed class Plot
             if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
             if (great != null && offMasses && (plan.Masses?.Touches(x, y, x + width - 1, y + height - 1, 0) ?? false)) continue; // (what is placed before the masses, with none to keep off yet, they keep off)
+            if (!Alone(rule.Kind.Small, x, y, x + width - 1, y + height - 1, placed, apart, great)) continue; // (Fits asks this too; here it spares the map, since most of a full plot is too near something)
             if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue;      // and this before laying it out, which costs far more
             // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
             if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
@@ -375,6 +376,20 @@ public sealed class Plot
         return false;
     }
 
+    // True if a rectangle keeps off everything that stands beside it, and off what the world has a set number of.
+    static bool Alone(bool small, int x0, int y0, int x1, int y1, List<Laid> placed, int apart, List<Laid>? great)
+    {
+        foreach (Laid other in placed)
+        {
+            int off = small || other.Small ? Math.Min(apart, StructuresApart) : apart;
+            if (x1 >= other.X - off && x0 < other.X + other.Width + off && y1 >= other.Y - off && y0 < other.Y + other.Height + off) return false;
+        }
+        if (great == null || small) return true;
+        foreach (Laid other in great)
+            if (x1 >= other.X - Landmarks.Apart && x0 < other.X + other.Width + Landmarks.Apart && y1 >= other.Y - Landmarks.Apart && y0 < other.Y + other.Height + Landmarks.Apart) return false;
+        return true;
+    }
+
     // True if a structure laid in the plot, every tile of its edge in a biome it stands in (EdgeStands), may stand where it is:
     // ground a plot plans where the passage to each door ends, and clear of every structure taken.
     static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed, int apart, List<Laid>? great, bool offMasses)
@@ -382,15 +397,7 @@ public sealed class Plot
         int x1 = laid.X + laid.Width - 1, y1 = laid.Y + laid.Height - 1;
         foreach (Door door in laid.Doors)
             if (!Clearing.Fit(door, (x, y) => great == null || !offMasses ? Land(plan, x, y) : Ground(plan, x, y))) return false;
-        foreach (Laid other in placed)
-        {
-            int off = laid.Small || other.Small ? Math.Min(apart, StructuresApart) : apart;
-            if (x1 >= other.X - off && laid.X < other.X + other.Width + off && y1 >= other.Y - off && laid.Y < other.Y + other.Height + off) return false;
-        }
-        if (great != null)
-            foreach (Laid other in laid.Small ? [] : great)
-                if (x1 >= other.X - Landmarks.Apart && laid.X < other.X + other.Width + Landmarks.Apart &&
-                    y1 >= other.Y - Landmarks.Apart && laid.Y < other.Y + other.Height + Landmarks.Apart) return false;
+        if (!Alone(laid.Small, laid.X, laid.Y, x1, y1, placed, apart, great)) return false;
         // And it keeps off a key place's way out, as far as its edge can wander, and a tile more.
         foreach (Key key in plan.Keys)
         {

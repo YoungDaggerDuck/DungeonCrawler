@@ -8,7 +8,7 @@ public sealed partial class Trinkets
 {
     /// <summary>Which of their hits counts double: every so-manyth. How hard whoever strikes them is stung and thrown back, and from how near, in tiles. And how many hearts the feather leaves them, and for how long nothing can strike them then.</summary>
     public const int EchoesEvery = 5, FeatherLeaves = 2;
-    public const double Stings = 15, StungBack = 170, StingsWithin = 2.6, FeatherSafe = 1.6;
+    public const double Stings = 15, StungBack = 170, StingsWithin = 2.6, FeatherSafe = 1.2;
 
     int counted, heldUpOn = -1;
 

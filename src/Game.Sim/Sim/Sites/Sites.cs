@@ -47,7 +47,7 @@ public sealed partial class Sites(GameSession session)
                 // (A click with a pick on what a pick breaks is the pick's: it takes up a cart, fells a great glowcap, breaks a hive.)
                 if (look.Pointed && Tiles.Of(tile).Health > 0 && !s.Chimes.Whole(tile, x, y) && Items.Of(s.Player.Held.Item).Blow == "pick") continue;
                 // (Nothing is to be done with a bell that is just being rung.)
-                if (tile == Tiles.GreatBell && bells.Exists(b => b.X == x && b.Y == y && b.For < 10)) continue;
+                if (tile == Tiles.GreatBell && HumsFor(x, y) is >= 0 and < 10) continue;
                 (double wide, double high) = tile switch { Tiles.GreatBell => (44.0, 44.0), Tiles.GreatGlowcap => (44.0, 40.0), Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), Tiles.YesterChest or Tiles.DrownedChest => (30.0, 28.0), Tiles.DrownedPost => (22.0, 20.0), Tiles.YesterPlinth => (18.0, 34.0), >= Tiles.GreatCrystalFirst and < Tiles.GreatCrystalOpenFirst => (26.0, 50.0), Tiles.VigilChest => (32.0, 26.0), Tiles.Brazier => (22.0, 28.0), _ => (22.0, 24.0) };
                 // (The chest of yesterday is over two tiles, and there is nothing more in it once it is open.)
                 if (tile == Tiles.YesterChest && s.World.GetState(TileLayer.Object, x, y) != 0 || tile == Tiles.DrownedChest && s.World.GetState(TileLayer.Object, x, y) >= Drowned.LidTurns || tile == Tiles.DrownedPost && s.World.GetState(TileLayer.Object, x, y) != 0) continue;

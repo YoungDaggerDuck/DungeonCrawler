@@ -21,7 +21,7 @@ public sealed partial class Sites
         Player p = s.Player;
         int px = Num.FloorToInt(p.Body.X / TS), py = Num.FloorToInt((p.Body.Y + p.Body.HalfH - 2) / TS);
         bool on = p.Alive && !p.Airborne && s.World.GetTile(TileLayer.Ground, px, py) == Tiles.BasaltStep;
-        if (on && !stepped.Exists(k => k.X == px && k.Y == py) && s.World.GetTile(TileLayer.Object, px, py) == Tiles.None)
+        if (on && !Went(px, py) && s.World.GetTile(TileLayer.Object, px, py) == Tiles.None)
         {
             stepped.Add(new SiteStep(px, py, 0));
             s.Sounds.At(Cues.StoneShakes, (px + 0.5) * TS, (py + 1) * TS);
@@ -50,6 +50,13 @@ public sealed partial class Sites
             Tell(SiteMoment.StoneRises, fx, fy);
             stepped.RemoveAt(k);
         }
+    }
+
+    // Whether somebody has stepped on a stone, and it is not up again yet.
+    bool Went(int x, int y)
+    {
+        for (int k = 0; k < stepped.Count; k++) if (stepped[k].X == x && stepped[k].Y == y) return true;
+        return false;
     }
 
     // The nearest ground that is none of these stones, round about: where one is washed to.
