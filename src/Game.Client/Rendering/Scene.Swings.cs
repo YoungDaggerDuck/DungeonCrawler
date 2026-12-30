@@ -18,14 +18,14 @@ public sealed partial class Scene
     const double Ticks = 60;
 
     // A stroke under way: with what, and what its strokes look like; the blow, and the side of theirs it began on; which way it is aimed, in degrees, and round which way it goes (1 as the clock turns); where the one before left their arm and the blade, from where this one is aimed; when and where it began; how far it reaches from
-    // the middle of them, in art pixels, and in how many ticks a cut of this sword lands; when it met somebody, if it did; and its number.
+    // the middle of them, in art pixels; and its number.
     struct SwordStroke
     {
         public ushort Item;
         public SwingLook Look;
         public BlowKind Blow;
         public Heading Heading;
-        public double Aim, Arm, Point, Began, FootX, FootY, Reach, Lands, Met;
+        public double Aim, Arm, Point, Began, FootX, FootY, Reach;
         public int Side, Number;
         public bool Threw, Struck;
     }
@@ -49,9 +49,8 @@ public sealed partial class Scene
     (double Arm, double Point)? leftAt;
     double strokeSeen = double.NegativeInfinity;
 
-    // For how long after the last of a stroke another still goes on from where it left off, in seconds; and how much of the time a stroke stands still in as it meets somebody is one that is heavy: two ticks for a light one.
+    // For how long after the last of a stroke another still goes on from where it left off, in seconds.
     const double GoesOn = 0.06;
-    static double Stops(SwingLook look) => 2 + Math.Round(3 * look.Heavy);
 
     // The stroke to be seen now, painted; false if there is none. A new one is taken up as it begins.
     bool Swings(GameSession session, double since, double now, int lift, out SwordSeen seen)
@@ -62,10 +61,9 @@ public sealed partial class Scene
         double began = now - since;
         (clockNow, struckFor, strokeLift) = (now, player.FlashFor, lift);
         if (stroke.Blow != blow || Math.Abs(stroke.Began - began) > 0.03 || stroke.Item != player.Held.Item) Takes(player, blow, look, began);
-        // As it meets somebody it stands still for a moment, and all the rest of it comes that much later.
-        double t = since * Ticks, stops = Stops(look);
-        if (stroke.Met - stroke.Began is >= 0 and < 1 and var met && met * Ticks + 1 is var at && t > at) t = Math.Max(at, t - stops);
-        if (since > blow.Lasts + (stroke.Met >= stroke.Began ? stops / Ticks : 0)) return false;
+        // As it meets the first of them it stands still for a moment, and all the rest of it comes that much later (decision 0246): it is where the rules have it, tick for tick.
+        double t = blow.Now(since * Ticks, player.StruckMet);
+        if (since > blow.Lasts + (player.StruckMet >= 0 ? blow.Stops / Ticks : 0)) return false;
         swingPainter.Begin(PlayerX, PlayerY + player.Body.HalfH);
         (int left, int top, int many) = swingPainter.Tiles;
         for (int y = top; y < top + many; y++)
@@ -92,15 +90,9 @@ public sealed partial class Scene
         (double arm, double point) = began - strokeSeen < GoesOn && leftAt is { } was ? (Turned(side * (was.Arm - aim)), Turned(side * (was.Point - aim))) : (-60, -70);
         stroke = new SwordStroke
         {
-            Item = player.Held.Item, Look = look, Blow = blow, Heading = player.Heading, Aim = aim, Arm = arm, Point = point, Side = side, Began = began, FootX = PlayerX, FootY = PlayerY + player.Body.HalfH, Reach = first.Sweeps * World.TS, Lands = first.LandsAt * Ticks, Met = double.NegativeInfinity,
+            Item = player.Held.Item, Look = look, Blow = blow, Heading = player.Heading, Aim = aim, Arm = arm, Point = point, Side = side, Began = began, FootX = PlayerX, FootY = PlayerY + player.Body.HalfH, Reach = first.Sweeps * World.TS,
             Number = stroke.Number + 1,
         };
-    }
-
-    // Somebody is hurt by the player (Fighting.Landed): by the blade itself, if that is just when it lands.
-    void MetSomebody(double now)
-    {
-        if (stroke.Blow != null && stroke.Met < stroke.Began && Math.Abs(now - stroke.Began - stroke.Blow.LandsAt) < 0.035) stroke.Met = now;
     }
 
     // Whether they would go into a wall if they were seen so much further along.

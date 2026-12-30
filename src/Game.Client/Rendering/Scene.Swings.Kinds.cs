@@ -21,9 +21,8 @@ public sealed partial class Scene
     // Drawn back, the arm is behind them, not behind their head; and how high over the ground a blade goes round, as it is told to the painter, whose middle is a pixel higher than that.
     const double Wound = -138, Round_ = 1;
 
-    // When the blade sets off, and how many ticks it flies.
-    double SetsOff => Math.Max(3, stroke.Lands - 1);
-    double FliesFor => 3 + Math.Round(2 * stroke.Look.Heavy);
+    // How the blade goes, as the rules have it (BladeWay.cs, decision 0246); of a stroke that comes down on the ground, the tick in which it does.
+    BladeWay Blade => stroke.Blow.Blade!;
 
     // How far a blade of fire or water gives, in degrees at its point; none for any other.
     double Gives => !SwordArt.Gives(stroke.Item) ? 0 : SwordArt.IsAlight(stroke.Item) ? 14 : 20;
@@ -56,7 +55,7 @@ public sealed partial class Scene
 
     SwordSeen Cuts(double t)
     {
-        double go = SetsOff, flies = FliesFor, k = t - go, heavy = stroke.Look.Heavy, life = 6 + 2 * heavy;
+        double go = Blade.SetsOff, flies = Blade.Flies, k = t - go, heavy = stroke.Blow.Heft, life = 6 + 2 * heavy;
         var s = new SwordSeen { Heading = stroke.Heading };
         // Where it leaves the arm and the blade: low across them; or, if it goes up behind them, held high beside them, so that the hand is seen.
         bool high = stroke.Heading is Heading.East or Heading.West && Math.Sin((stroke.Aim + stroke.Side * 60) * Math.PI / 180) < -0.2;
@@ -73,7 +72,7 @@ public sealed partial class Scene
         if (k < flies)
         {
             // (The arm goes round with it, and the sword is seen all the way, its trail behind it.)
-            double v = Math.Min(1, (k + 1) / flies), on = -120 + 208 * (0.35 * v + 0.65 * Slows(v)), arm = Math.Clamp(on - 10, Wound, 70);
+            double v = Blade.Share(t), on = Blade.At(v), arm = Math.Clamp(on - 10, Wound, 70);
             ArmTo(ref s, arm);
             PaintsArc(s.X, s.Y, Math.Max(-124, on - 60 - 110 * v), on + 3, 0);
             HoldsAt(ref s, on, -Gives * 0.5, apart: Math.Sin(Math.PI * Math.Min(1, 0.35 + 0.5 * v)));
@@ -108,7 +107,7 @@ public sealed partial class Scene
 
     SwordSeen GoesRound(double t)
     {
-        double go = SetsOff + 2, whirls = 10 + Math.Round(3 * stroke.Look.Heavy), k = t - go;
+        double go = Blade.SetsOff, whirls = Blade.Flies, k = t - go;
         const double Life = 8;
         var s = new SwordSeen { Heading = stroke.Heading };
         if (k < 0)
@@ -122,7 +121,7 @@ public sealed partial class Scene
         }
         if (k < whirls)
         {
-            double v = Math.Min(1, (k + 1) / whirls), on = -140 + 372 * (0.25 * v + 0.75 * Slows(v));
+            double v = Blade.Share(t), on = Blade.At(v);
             // They look where the blade has just been, until the last of it.
             if (v < 0.9) s.Heading = Towards(stroke.Aim + stroke.Side * (on - 50));
             s.Up = Math.Round(3 * Math.Sin(Math.PI * v));
@@ -155,7 +154,7 @@ public sealed partial class Scene
 
     SwordSeen Lunges(double t, double footY)
     {
-        double go = SetsOff + 2, k = t - go, out_, far;
+        double go = Blade.SetsOff, k = t - go, out_, far;
         var s = new SwordSeen { Heading = stroke.Heading };
         leftAt = null;
         if (k < 0)
@@ -188,7 +187,7 @@ public sealed partial class Scene
 
     SwordSeen ComesDown(GameSession session, double t)
     {
-        double go = SetsOff + 5, k = t - go, heavy = stroke.Look.Heavy, up = SwingPainter.Lifted(k, go);
+        double go = stroke.Blow.LandsAt * Ticks - 2, k = t - go, heavy = stroke.Blow.Heft, up = SwingPainter.Lifted(k, go);
         var s = new SwordSeen { Heading = stroke.Heading, Up = Math.Round(k < 0 ? 2 * Smooth((t + 1) / go) : 2 * (1 - Math.Clamp((k + 1) / 2, 0, 1))) };
         leftAt = null;
         double far = k < 0 ? -2.5 * Smooth((t + 1) / go) : -2.5 + (8 + 2 * heavy) * Slows((k + 1) / 3) - (5.5 + 2 * heavy) * Smooth((k - 10 - 5 * heavy) / 9);
@@ -197,7 +196,7 @@ public sealed partial class Scene
         s.Pose = FigurePose.Smash + 4 * way + place;
         s.Before = up < 100 && stroke.Heading != Heading.North;
         var way_ = new SwingPainter.Stroke(stroke.Aim, stroke.Heading switch { Heading.South => 1, Heading.North => -1, _ => 0 }, SwordArt.At(stroke.Item, 0).Long, s.X, s.Y + SwingPainter.High - s.Up);
-        swingPainter.Band(stroke.Look, way_, stroke.Reach, k);
+        swingPainter.Band(stroke.Look, way_, stroke.Reach, k, heavy);
         (double degrees, double size) = way_.Points(up);
         HoldsAt(ref s, stroke.Side * (degrees - stroke.Aim), 0, size, k < 0 ? 0 : Math.Exp(-k / 4));
         s.Over = s.Before && k is >= 0 and < SwingPainter.Falls;

@@ -121,7 +121,11 @@ public static class Hashing
         h = Mix(h, swing.DirX);
         h = Mix(h, swing.DirY);
         h = Mix(h, swing.Tile is { } tile ? ((ulong)(uint)tile.X << 32) | (uint)tile.Y : 0x7E11UL);
-        return Mix(h, swing.In);
+        h = Mix(h, swing.In);
+        h = Mix(h, swing.Met);
+        h = Mix(h, (ulong)(uint)swing.Side << 1 | (swing.Came ? 1UL : 0));
+        foreach (int hit in swing.Hits ?? []) h = Mix(h, (ulong)(uint)hit);
+        return h;
     }
 
     /// <summary>A shot's whole state, with its owner and what it has hit by their numbers.</summary>

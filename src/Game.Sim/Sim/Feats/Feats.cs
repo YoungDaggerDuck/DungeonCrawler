@@ -45,11 +45,15 @@ public sealed class Feats
 
     // ---- a stroke ----
 
-    /// <summary>A stroke of such a sword has landed, towards what is aimed at, and hit so many: with the last of a row comes what it does (decision 0244).</summary>
-    internal void Stroke(Player p, ItemKind item, BlowKind blow, double wayX, double wayY, int hits)
+    /// <summary>A stroke of whatever is in the hand begins: it has met nobody yet.</summary>
+    internal void Begins() => met = false;
+
+    /// <summary>A stroke of such a sword lands, or is over, or both, towards what is aimed at, and has hit so many: with the last of a row comes what it does (decision 0244).</summary>
+    internal void Stroke(Player p, ItemKind item, BlowKind blow, double wayX, double wayY, int hits, bool over, bool lands)
     {
-        met = false;
         if (blow.Then.Length > 0 || FeatKinds.Of(item.Feat) is not { } of) return;
+        // (What comes only if the blade has met somebody waits until that has gone all its way, and so does the call, or it would drive them off before the blade is there.)
+        if (of.Feat is Feat.Sting or Feat.Call ? !over : !lands) return;
         double far = Math.Sqrt(wayX * wayX + wayY * wayY), x = p.Body.X, y = p.Body.Y;
         if (far < 1e-6) (wayX, wayY, far) = (0, 1, 1);
         double dx = wayX / far, dy = wayY / far;

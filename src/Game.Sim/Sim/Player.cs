@@ -447,7 +447,8 @@ public sealed partial class Player : Being
 
         StepsIn();
         // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
-        if (swing is { } begun)
+        if (swing is { Blow.Blade: not null } sweeps) GoesOn(sweeps);
+        else if (swing is { } begun)
         {
             double left = begun.In - dt;
             if (left < dt / 2) Land(begun);
@@ -684,11 +685,16 @@ public sealed partial class Player : Being
         if (blow is { Then.Length: > 0 }) blow = NextInRow(held, blow);
         // An axe is a tool to a tree and to nothing else (decision 0196).
         int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
+        // (Of a stroke that is cut short by the next, the rest is over at once.)
+        if (swing is { Blow.Blade: not null } last) Ends(last);
+        s.Feats.Begins();
         swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
-        (Struck, StruckX, StruckY) = (blow, dirX, dirY);
+        (Struck, StruckX, StruckY, StruckMet) = (blow, dirX, dirY, -1);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
         Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
+        // From their right as it is seen, and the second of a row the other way (Scene.Swings.cs).
+        if (blow?.Blade != null) swing = swing!.Value with { Side = (Heading == Heading.West ? -1 : 1) * (blow.Stroke == BlowStroke.Back ? -1 : 1) };
     }
 
     /// <summary>How long after a stroke is over the next of its row may still begin, in seconds (decision 0244).</summary>
@@ -759,10 +765,29 @@ public sealed partial class Player : Being
     {
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
-        if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
-        if (hit > 0 && begun.Blow is { Lands.Length: > 0 }) s.Sounds.At(begun.Blow.Lands, Body.X, Body.Y);
-        // What a sword does beside that there is only one of (decision 0238).
-        if (begun.Blow != null && !Held.IsEmpty && Items.Of(Held.Item) is { Feat: not Feat.None } only && (only.Blow == begun.Blow.Name || only.Blow == begun.Blow.RowOf)) s.Feats.Stroke(this, only, begun.Blow, begun.DirX, begun.DirY, hit);
+        if (hit > 0) Meets(begun.Blow!, hit, first: true);
+        if (begun.Blow != null) Comes(begun, hit, over: true, lands: true);
+        AlsoStrikes(begun, hit);
+    }
+
+    // Somebody has been hit by a blow of theirs: so many, and whether they are the first of this one.
+    void Meets(BlowKind blow, int hit, bool first)
+    {
+        Train(Skill.Melee, Skills.MeleeExperience * hit);
+        if (!first) return;
+        StruckMet = Math.Round(SinceUse / GameSession.Tick);
+        if (blow.Lands.Length > 0) s.Sounds.At(blow.Lands, Body.X, Body.Y);
+    }
+
+    // What a sword does beside that there is only one of (decision 0238), as it lands and once it is over.
+    void Comes(in Swing begun, int hit, bool over, bool lands)
+    {
+        if (!Held.IsEmpty && Items.Of(Held.Item) is { Feat: not Feat.None } only && (only.Blow == begun.Blow!.Name || only.Blow == begun.Blow.RowOf)) s.Feats.Stroke(this, only, begun.Blow, begun.DirX, begun.DirY, hit, over, lands);
+    }
+
+    // What a blow strikes that is nobody, if it hit none.
+    void AlsoStrikes(Swing begun, int hit)
+    {
         // A hill that snores (decision 0241): what a pick meets there is no rock.
         if (hit == 0 && begun.Blow is { Name: "pick" } && s.OldShells.Knock(Body.X, Body.Y + Body.HalfH, begun.DirX, begun.DirY)) return;
         // The stones that bind the waking stone (decision 0122).

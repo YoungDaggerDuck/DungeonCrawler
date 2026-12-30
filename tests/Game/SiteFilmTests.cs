@@ -47,6 +47,8 @@ public static class SiteFilmTests
             // (Whole again: whoever comes out of one place half dead falls in the next, and is at home then.)
             H.Player.Health = H.Player.MaxHealth;
             H.RestPointer().For(2.4);
+            // (And whatever was waiting there has had no bite yet as the film begins.)
+            H.Player.Health = H.Player.MaxHealth;
         }
 
         public bool Rolls(string scene) => Environment.GetEnvironmentVariable("SANDBOX_SCENES") is not { } only || only.Split(',').Any(b => scene.StartsWith(b, StringComparison.Ordinal));

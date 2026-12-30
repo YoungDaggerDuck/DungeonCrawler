@@ -81,7 +81,7 @@ public static class SwordRowTests
                     Mob mob = p.Spawn(Creatures.Mossback, x, y);
                     double had = mob.Health;
                     (double ax, double ay) = At(p, aim, 5);
-                    p.AimAt(ax, ay).Use().Ticks(9).Use(false);
+                    p.AimAt(ax, ay).Use().Ticks(16).Use(false);
                     Check.Equal(felt, mob.Health < had, $"{Items.Of(sword).Name} aimed {aim} degrees round {(felt ? "meets" : "does not meet")} somebody {aside} degrees aside of that and {far:0.0} tiles off");
                 }
             }

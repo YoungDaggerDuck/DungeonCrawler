@@ -7,6 +7,7 @@
 // whose kind is not known any more is left out, and that is noted too. WorldJson.cs puts these together into
 // world.json; a chunk put away keeps its creatures and drops as Things.
 
+using System.Globalization;
 using System.Text.Json;
 using Engine.Platform;
 using Game.Content;
@@ -287,6 +288,16 @@ public static class ThingsJson
                 w.WriteNumber("tileY", tile.Y);
             }
             Number(w, "in", swing.In);
+            // Of a blade on its way (decision 0246): said only where it is not what it begins as.
+            if (swing.Side != 1) w.WriteNumber("side", swing.Side);
+            if (swing.Met >= 0) Number(w, "met", swing.Met);
+            if (swing.Came) w.WriteBoolean("came", true);
+            if (swing.Hits is { } hits)
+            {
+                w.WriteStartArray("hits");
+                foreach (int hit in hits) w.WriteStringValue(hit.ToString(CultureInfo.InvariantCulture));
+                w.WriteEndArray();
+            }
             w.WriteEndObject();
         }
         if (p.HeldSince is { } since) w.WriteNumber("heldSince", since);
@@ -414,12 +425,16 @@ public static class ThingsJson
         if (f.Has("swing"))
         {
             JsonFields sw = f.Object("swing");
-            sw.OnlyKnown("blow", "harm", "dirX", "dirY", "tileX", "tileY", "in");
+            sw.OnlyKnown("blow", "harm", "dirX", "dirY", "tileX", "tileY", "in", "side", "met", "came", "hits");
             string blowName = sw.Text("blow", "");
             BlowKind? blow = blowName.Length == 0 ? null : Blows.Named(blowName);
             if (blowName.Length > 0 && blow == null) sw.Notes.Lost($"{sw.Where} was a blow '{blowName}', which is not known any more");
             (int X, int Y)? tile = sw.Has("tileX") || sw.Has("tileY") ? (sw.Whole("tileX", 0), sw.Whole("tileY", 0)) : null;
-            swing = new Swing(blow, sw.Whole("harm", 0), sw.Number("dirX", 0), sw.Number("dirY", 0), tile, Math.Max(0, sw.Number("in", 0)));
+            swing = new Swing(blow, sw.Whole("harm", 0), sw.Number("dirX", 0), sw.Number("dirY", 0), tile, Math.Max(0, sw.Number("in", 0)))
+            {
+                Side = sw.Whole("side", 1) < 0 ? -1 : 1, Met = Math.Max(-1, sw.Number("met", -1)), Came = sw.Flag("came", false),
+                Hits = sw.Texts("hits") is { Count: > 0 } hits ? [.. hits.Select(static id => int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : 0).Where(static id => id != 0)] : null,
+            };
         }
         // The tick a hold of use began: none, if the save does not say (decision 0066).
         long? heldSince = f.Has("heldSince") ? Math.Max(0, f.Long("heldSince", 0)) : null;

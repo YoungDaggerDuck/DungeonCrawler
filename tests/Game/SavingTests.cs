@@ -50,7 +50,7 @@ public static class SavingTests
         // Ten chunks east: the start room and every creature that came round it (30 to 44 tiles off) are put away.
         if (tick == GoFar) player.StandAt(10 * Chunk.Size * TS + 8, 3 * TS + 8);
         if (tick == ComeBack) player.StandAt(0.5 * TS, 0.5 * TS);
-        var choice = new Mulberry32((uint)(tick / 30 * 7919 + 13));
+        var choice = new Mulberry32((uint)(tick / 30 * 7919 + 29));
         double moveX = choice.Below(3) - 1, moveY = choice.Below(3) - 1;
         // Near home, it does not stray more than a few tiles from where it started.
         if (tick < GoFar || tick >= ComeBack)

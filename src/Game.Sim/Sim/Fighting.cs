@@ -10,7 +10,7 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public sealed class Fighting(GameSession s)
+public sealed partial class Fighting(GameSession s)
 {
     /// <summary>Seconds after a hit in which the player cannot be hit again, and a creature.</summary>
     public const double PlayerSafeFor = 0.6, CreatureSafeFor = 0.12;
@@ -84,7 +84,10 @@ public sealed class Fighting(GameSession s)
     /// Places a blow's reach in front of the one who strikes, towards (dirX, dirY), and hits everything hostile
     /// whose circle it touches, once. Nothing behind the striker is hit. It gives back how many were hit.
     /// </summary>
-    public int Blow(Being striker, BlowKind blow, double dirX, double dirY)
+    public int Blow(Being striker, BlowKind blow, double dirX, double dirY) => Felt(striker, blow, dirX, dirY, null, 1, null);
+
+    // The same for a blade on its way (Fighting.Blades.cs): `on` is how far it has got, `side` which way round it goes, and `hit` holds the numbers of those it has hit, who are not hit again.
+    int Felt(Being striker, BlowKind blow, double dirX, double dirY, double? on, int side, List<int>? hit)
     {
         double length = Math.Sqrt(dirX * dirX + dirY * dirY);
         if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
@@ -92,6 +95,7 @@ public sealed class Fighting(GameSession s)
         double ahead = blow.Round ? 0 : blow.Ahead * World.TS, radius = blow.Radius * World.TS;
         // A thrust is felt all the way out (decision 0196), as far as the first wall.
         double far = blow.Reaches > blow.Ahead ? Open(striker.Body.X, striker.Body.Y, dirX, dirY, ahead, blow.Reaches * World.TS) : ahead;
+        if (on is { } out_ && far > ahead) far = Math.Min(far, ahead + (blow.Reaches * World.TS - ahead) * out_);
         // A sword's cut is felt by everybody before them, as far as its blade is seen to go (decision 0244).
         double sweeps = blow.Sweeps * World.TS;
         if (sweeps > 0) (ahead, far, radius) = (0, 0, sweeps);
@@ -100,7 +104,7 @@ public sealed class Fighting(GameSession s)
         int hits = 0;
         foreach (Being target in Near(Math.Min(cx, ex) - radius, Math.Min(cy, ey) - radius, Math.Max(cx, ex) + radius, Math.Max(cy, ey) + radius).ToArray())
         {
-            if (target == striker || !Sides.Hostile(striker.Side, target.Side)) continue;
+            if (target == striker || !Sides.Hostile(striker.Side, target.Side) || hit?.Contains(target.Id) == true) continue;
             if (far > ahead)
             {
                 double along = Math.Clamp((target.Body.X - striker.Body.X) * dirX + (target.Body.Y - striker.Body.Y) * dirY, ahead, far);
@@ -111,27 +115,37 @@ public sealed class Fighting(GameSession s)
             // In front of the striker: what is behind them is not hit, however wide the reach. A blow that hits all round
             // asks nothing of that, nor does the player's on what has them inside it, or has come down on top of them (decision 0114).
             double sx = target.Body.X - striker.Body.X, sy = target.Body.Y - striker.Body.Y, near = OnTop * World.TS;
-            bool about = blow.Round || sx * sx + sy * sy < near * near;
+            bool onTop = sx * sx + sy * sy < near * near, about = blow.Round || onTop;
             if (!about && sx * dirX + sy * dirY <= (sweeps > 0 ? CutAside * Math.Sqrt(sx * sx + sy * sy) : 0)) continue;
             // What reaches as far as that does not go through rock.
             if (radius > ThroughNothing * World.TS && Collision.FirstTile(s.World, striker.Body.X, striker.Body.Y, target.Body.X, target.Body.Y, Layers.Terrain) != null) continue;
-            // The player's blows harm more as their melee goes up a level (decision 0035).
-            double harm = blow.Harm * (striker is Player player ? player.Strikes * s.Feats.Harder(player, target) : 1);
-            // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.
-            bool deep = blow.Behind > 1 && target is Mob { Heading: var looks } && Seen(looks, dirX, dirY) > 0.5;
-            if (deep) harm *= blow.Behind;
-            // All round is away from the middle of it.
-            (double pushX, double pushY) = (dirX, dirY);
-            if (blow.Round)
-            {
-                double away = Math.Sqrt(tx * tx + ty * ty);
-                if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
-            }
-            if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep))) continue;
+            // A blade that goes round has not come to everybody yet.
+            if (on is { } at && !onTop && blow.Reaches <= 0 && ComesTo(sx, sy, dirX, dirY, side, blow.Blade!.From, target.HurtRadius) > at) continue;
+            if (!Strikes(striker, blow, target, dirX, dirY, tx, ty)) continue;
             hits++;
-            if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
+            hit?.Add(target.Id);
         }
         return hits;
+    }
+
+    // Whoever a blow has come to is hit by it. (tx, ty): where they are from its middle.
+    bool Strikes(Being striker, BlowKind blow, Being target, double dirX, double dirY, double tx, double ty)
+    {
+        // The player's blows harm more as their melee goes up a level (decision 0035).
+        double harm = blow.Harm * (striker is Player player ? player.Strikes * s.Feats.Harder(player, target) : 1);
+        // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.
+        bool deep = blow.Behind > 1 && target is Mob { Heading: var looks } && Seen(looks, dirX, dirY) > 0.5;
+        if (deep) harm *= blow.Behind;
+        // All round is away from the middle of it.
+        (double pushX, double pushY) = (dirX, dirY);
+        if (blow.Round)
+        {
+            double away = Math.Sqrt(tx * tx + ty * ty);
+            if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
+        }
+        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep))) return false;
+        if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
+        return true;
     }
 
     // How far a thrust goes, from so far out to so far at the most, before there is a wall, in art pixels.

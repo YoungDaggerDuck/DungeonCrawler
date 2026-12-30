@@ -179,6 +179,5 @@ public sealed partial class Scene
         (double x, double y) = (hit.Target.Body.X, hit.Target.Body.Y);
         if (hit.Deep) Temple.Dust.Burst(x, y - 7, 11, 84, 54, 0.32, DeepMotes, 2, 3, shines: true);
         if (hit.PutOff) Temple.Dust.Burst(x, y - 16, 9, 34, 92, 0.75, DazedMotes, 2, 5, shines: true);
-        if (hit.By is Player) MetSomebody(session.Clock);
     }
 }

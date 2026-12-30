@@ -54,10 +54,10 @@ public sealed partial class SwingPainter
     public static double Lifted(double k, double lifts) => k < 0 ? 30 + 112 * Smooth((k + lifts + 1) / lifts * 1.15) : k < Falls ? 142 - 158 * Math.Pow(Clamp((k + 1) / 3), 1.4) : -16 + 7 * Math.Sin(Math.PI * Clamp((k - Falls) / 5));
 
     /// <summary>The band it leaves in the air, `k` ticks after it began to fall.</summary>
-    public void Band(SwingLook look, in Stroke s, double reach, double k)
+    public void Band(SwingLook look, in Stroke s, double reach, double k, double heft)
     {
         if (k < 0 || k >= BandLasts) return;
-        double end = Lifted(Math.Min(k, Falls), 1), start = k < Falls ? 142 : 142 - 150 * Smooth((k - 1) / 5), far = s.Long + (reach - s.Long) * 0.55, broad = 3.2 + 1.8 * look.Heavy, gone = k < Falls ? 0 : (k - 1) / 6;
+        double end = Lifted(Math.Min(k, Falls), 1), start = k < Falls ? 142 : 142 - 150 * Smooth((k - 1) / 5), far = s.Long + (reach - s.Long) * 0.55, broad = 3.2 + 1.8 * heft, gone = k < Falls ? 0 : (k - 1) / 6;
         (double sin, double cos) = Math.SinCos(s.Aim * Math.PI / 180);
         double left = double.MaxValue, right = double.MinValue, top = double.MaxValue, bottom = double.MinValue;
         for (int i = 0; i <= Steps; i++)

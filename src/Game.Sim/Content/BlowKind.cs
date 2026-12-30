@@ -31,8 +31,20 @@ public sealed record BlowKind
     /// <summary>For a thrust: how far out it is felt, in tiles, all the way there from Ahead (decision 0196); a wall ends it. 0 for a blow that is one circle.</summary>
     public double Reaches { get; init; }
 
-    /// <summary>For a sword's cut (decision 0244): how far out it is felt, in tiles, by everybody who stands before the one who strikes, a little more than a quarter of the way round to either side: just where the blade is seen to go. 0 for a blow that is a circle or a line.</summary>
+    /// <summary>For a sword's cut (decision 0244): how far out it is felt, in tiles, by everybody who stands before the one who strikes, nearly a quarter of the way round to either side: just where the blade is seen to go. 0 for a blow that is a circle or a thrust.</summary>
     public double Sweeps { get; init; }
+
+    /// <summary>For a stroke of a sword: how its blade goes, which hits each it comes to as it gets to them, and nobody twice (decision 0246). Null for a blow that is felt by everybody at once, as it lands.</summary>
+    public BladeWay? Blade { get; init; }
+
+    /// <summary>How heavy what it is struck with is, from 0, a light blade, to 1: it is drawn back further, comes round a little slower, takes whoever swings it along, and stands still for longer as it meets somebody.</summary>
+    public double Heft { get; init; }
+
+    /// <summary>For how many ticks it stands still as it meets the first of them.</summary>
+    public double Stops => 2 + Math.Round(3 * Heft);
+
+    /// <summary>How far a stroke has got so many ticks after it began, in ticks, if it met somebody in one of them (`met`, or -1 if it has not): there it stands still for a moment, and all the rest of it comes that much later.</summary>
+    public double Now(double tick, double met) => met < 0 || tick <= met ? tick : Math.Max(met, tick - Stops);
 
     /// <summary>A stroke that is one of a row (decision 0244): which follows if one goes on ("" after the last), how many went before it, and the name of the first, which is the one an item names.</summary>
     public string Then { get; init; } = "";
