@@ -14,5 +14,10 @@ public sealed class WatchHall
     /// <summary>For how long nobody has been in it, in seconds.</summary>
     public double Empty { get; set; }
 
+    /// <summary>How often the lock of its chest has been turned, and how long this turn takes yet; and for how long it has been open, in seconds.</summary>
+    public int Turned { get; set; }
+    public double Turning { get; set; }
+    public double Dark { get; set; }
+
     public List<Watcher> Folk { get; init; } = [];
 }

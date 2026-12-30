@@ -1,6 +1,10 @@
 // The watchers (milestone 29, decision 0219; the owner chose them of picture 122, 29 December 2026, and was told how they are: they only move while one is not looking). Six hooded figures of stone stand along a hall, and at its far end there is a chest. One looks where one points: whatever stands there is stone, whoever is anywhere else comes
 // a tile nearer, and another. Beside somebody who does not look round for half a second it strikes. Once the chest has been opened they are a good deal quicker. They never leave their hall; and when nobody is in it they go back to where they belong.
 //
+// The chest has a slow lock: it is turned a bit at a time, five times, and while one turns it one looks at the lock and at nothing else. As its lid goes up the lamps go out, two by two, from the far end to the way out; and in the dark one sees not half as far.
+//
+// Nobody is ever walled in by them: whoever looks at one and leans on it for a moment shoves it a tile further, if there is room behind it.
+//
 // They go by whole tiles, as the hall is laid, and stand on them as stone does: nobody walks through one, and nothing harms one. Nothing here draws a chance.
 
 using Engine;
@@ -15,7 +19,7 @@ public sealed class Watchers(GameSession session)
     const int TS = World.TS;
 
     /// <summary>How long one takes to go a tile and stands after it, in seconds; and the same once the chest is open.</summary>
-    public const double Goes = 0.40, Stands = 0.44, GoesFast = 0.28, StandsFast = 0.20;
+    public const double Goes = 0.38, Stands = 0.36, GoesFast = 0.28, StandsFast = 0.20;
 
     /// <summary>How wide one looks, as the cosine of half of it (some 42 degrees to either side), and how far, in art pixels.</summary>
     public const double Wide = 0.74, Far = 15 * TS;
@@ -23,6 +27,13 @@ public sealed class Watchers(GameSession session)
     /// <summary>How long one has to stand beside somebody before it strikes, how hard that is, how far it throws them, and how long it stands after it; how long any that was looked at stands before it stirs again; and how many come right up to somebody at once: the others stand off.</summary>
     public const double Waits = 0.8, Harm = 22, Push = 320, After = 2.2, Hesitates = 0.4;
     public const int AtOnce = 2;
+
+    /// <summary>How often the lock is turned before it opens, and how long each takes, in seconds; how long after its lid goes up the first lamps go out, and how long between two pairs; and how far one sees in the dark, in art pixels.</summary>
+    public const int LockTurns = 5;
+    public const double TurnsFor = 0.62, OutAfter = 0.45, OutEvery = 0.6, FarDark = 6.2 * TS;
+
+    /// <summary>For how long somebody has to lean on one before it gives, and how long it then takes over a tile, in seconds.</summary>
+    public const double LeansFor = 0.42, Shoved = 0.5;
 
     /// <summary>For how long nobody has to be there before they go home.</summary>
     public const double HomeAfter = 1.6;
@@ -64,8 +75,9 @@ public sealed class Watchers(GameSession session)
     /// <summary>One tick, after the player has moved.</summary>
     public void Step(double dt)
     {
+        // (With their hands on the lock they look at that.)
         double gx = s.Input.AimX - s.Player.Body.X, gy = s.Input.AimY - s.Player.Body.Y, g = Math.Sqrt(gx * gx + gy * gy);
-        if (g > 5) (GazeX, GazeY) = (gx / g, gy / g);
+        if (g > 5 && !Turning) (GazeX, GazeY) = (gx / g, gy / g);
         if (s.Generation.Plan is not { } plan) return;
         (int, int) chunk = Keeping.ChunkOf(s.Player.Body.X, s.Player.Body.Y);
         if (looked != chunk)
@@ -107,13 +119,23 @@ public sealed class Watchers(GameSession session)
         (int px, int py) = Feet();
         bool inside = WatcherPlan.Within(px - hall.X, py - hall.Y) && s.Player.Alive, awake = Awake(hall);
         hall.Empty = inside ? 0 : hall.Empty + dt;
+        hall.Turning = Math.Max(0, hall.Turning - dt);
+        // Whoever goes away from the lock begins it again.
+        if (hall.Turned > 0 && !awake && hall.Empty > 1) hall.Turned = 0;
+        if (awake) GoesDark(hall, dt);
         for (int k = 0; k < hall.Folk.Count; k++)
         {
             Watcher w = hall.Folk[k];
             bool seen = Looks(w.AtX, w.AtY);
             if (seen && !w.Seen && w.Gone < 1) Tell(WatchMoment.Stops, w.AtX, w.AtY, k);
             w.Seen = seen;
-            if (!seen)
+            if (w.Gone < 1 && w.Pushed)
+            {
+                // (What moves it is whoever leans on it.)
+                w.Gone = Math.Min(1, w.Gone + dt / Shoved);
+                if (w.Gone >= 1) w.Pushed = false;
+            }
+            else if (!seen)
             {
                 if (w.Gone < 1) w.Gone = Math.Min(1, w.Gone + dt / (awake ? GoesFast : Goes));
                 else if (inside) Comes(hall, w, k, px, py, awake, dt);
@@ -121,14 +143,67 @@ public sealed class Watchers(GameSession session)
             }
             else (w.Near, w.Rest) = (0, Math.Max(w.Rest, Hesitates));
             StandsInTheWay(w);
+            Leans(hall, w, k, dt);
         }
     }
+
+    /// <summary>True while the player has their hands on the lock of the chest.</summary>
+    public bool Turning
+    {
+        get
+        {
+            foreach (WatchHall hall in halls)
+                if (hall.Here && hall.Turning > 0) return true;
+            return false;
+        }
+    }
+
+    /// <summary>E at the chest: its lock is turned once. It says whether that was the last of them, and it is open.</summary>
+    internal bool Turns(int x, int y)
+    {
+        foreach (WatchHall hall in halls)
+        {
+            if (!hall.Here || y != hall.Y + WatcherPlan.ChestY || Math.Abs(x - hall.X - WatcherPlan.ChestX) > 1) continue;
+            if (hall.Turning > 0.1) return false;
+            hall.Turned++;
+            hall.Turning = TurnsFor;
+            double cx = (hall.X + WatcherPlan.ChestX + 1) * TS, cy = (hall.Y + WatcherPlan.ChestY + 1) * TS, dx = cx - s.Player.Body.X, dy = cy - 8 - s.Player.Body.Y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+            (GazeX, GazeY) = (dx / far, dy / far);
+            s.Sounds.At(Cues.LockTurns(Math.Min(hall.Turned, LockTurns) - 1), cx, cy);
+            Tell(WatchMoment.Turns, cx, cy, hall.Turned);
+            if (hall.Turned < LockTurns) return false;
+            hall.Turning = 0;
+            return true;
+        }
+        // (One that has been carried off to somewhere else has nobody to keep it shut.)
+        return true;
+    }
+
+    // Its lid is up: the lamps go out one pair after another, and it stays dark.
+    void GoesDark(WatchHall hall, double dt)
+    {
+        int before = Out(hall.Dark);
+        hall.Dark += dt;
+        for (int k = before; k < Out(hall.Dark); k++)
+        {
+            (int x, int y) = (hall.X + WatcherPlan.Lamps[k].X, hall.Y + WatcherPlan.Lamps[k].Y);
+            if (s.World.GetTile(TileLayer.Object, x, y) != Tiles.TempleLamp) continue;
+            s.World.SetTile(TileLayer.Object, x, y, Tiles.DeadLamp);
+            if (k % 2 == 0) s.Sounds.At(Cues.WatchLampDies, (x + 3) * TS, (y + 0.5) * TS);
+            Tell(WatchMoment.LampDies, (x + 0.5) * TS, (y + 1) * TS, k);
+        }
+
+        static int Out(double dark) => dark < OutAfter ? 0 : Math.Min(WatcherPlan.Lamps.Length, 2 * (1 + (int)((dark - OutAfter) / OutEvery)));
+    }
+
+    /// <summary>How far somebody sees in there now, in art pixels: not half as far once the lamps are out.</summary>
+    public double Sees => In() is { } hall && hall.Dark > OutAfter + 2 * OutEvery ? FarDark : Far;
 
     /// <summary>Whether somebody looks at a place: near enough, and no farther to a side of where they point than they see.</summary>
     public bool Looks(double x, double y)
     {
         double dx = x - s.Player.Body.X, dy = y - s.Player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
-        return s.Player.Alive && far < Far && dx * GazeX + dy * GazeY >= Wide * far;
+        return s.Player.Alive && far < Sees && dx * GazeX + dy * GazeY >= Wide * far;
     }
 
     // Nearer by a tile; or, beside them already, a moment, and then it strikes.
@@ -242,6 +317,22 @@ public sealed class Watchers(GameSession session)
         }
     }
 
+    // Whoever walks against one that stands still: after a moment it gives, and goes a tile on, if nothing is there.
+    void Leans(WatchHall hall, Watcher w, int k, double dt)
+    {
+        double mx = s.Input.MoveX, my = s.Input.MoveY, dx = w.AtX - s.Player.Body.X, dy = w.AtY - s.Player.Body.Y;
+        bool across = Math.Abs(mx) >= Math.Abs(my);
+        // Right against it, and going that way.
+        bool leans = w.Gone >= 1 && (across ? mx * dx > 0 && Math.Abs(mx) > 0.5 && Math.Abs(dx) < HalfAcross + s.Player.Body.HalfW + 1.2 && Math.Abs(dy) < HalfDown + 1 : my * dy > 0 && Math.Abs(my) > 0.5 && Math.Abs(dy) < HalfDown + s.Player.Body.HalfH + 1.2 && Math.Abs(dx) < HalfAcross + 1);
+        w.Leant = leans ? w.Leant + dt : 0;
+        if (w.Leant < LeansFor) return;
+        w.Leant = 0;
+        (int x, int y) = (w.X + (across ? Math.Sign(mx) : 0), w.Y + (across ? 0 : Math.Sign(my)));
+        if (!Wayfinding.Open(s.World, x, y) || !WatcherPlan.Within(x - hall.X, y - hall.Y) || hall.Folk.Exists(o => o != w && (o.X, o.Y) == (x, y))) return;
+        Sets(w, k, (x, y), false);
+        (w.Pushed, w.Rest) = (true, 1.1);
+    }
+
     void Tell(WatchMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     internal (WatchHall[] Halls, double GazeX, double GazeY) Keep() => ([.. halls], GazeX, GazeY);
@@ -261,6 +352,7 @@ public sealed class Watchers(GameSession session)
             if (!hall.Here) continue;
             any = true;
             h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)hall.X << 32 | (uint)hall.Y), hall.Empty);
+            if (hall.Turned > 0 || hall.Dark > 0) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)hall.Turned), hall.Turning), hall.Dark);
             foreach (Watcher w in hall.Folk) h = w.Mixed(h);
         }
         return any ? Hashing.Mix(Hashing.Mix(h, GazeX), GazeY) : h;

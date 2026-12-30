@@ -27,6 +27,10 @@ public sealed class Watcher
     /// <summary>True while somebody looks at it, and it is stone.</summary>
     public bool Seen { get; set; }
 
+    /// <summary>For how long somebody has leant on it; and true while it goes a tile because they did.</summary>
+    public double Leant { get; set; }
+    public bool Pushed { get; set; }
+
     /// <summary>Its middle on the floor, in art pixels.</summary>
     public double AtX => (FromX + (X - FromX) * Gone + 0.5) * World.TS;
     public double AtY => (FromY + (Y - FromY) * Gone + 0.5) * World.TS;
@@ -34,8 +38,8 @@ public sealed class Watcher
     internal ulong Mixed(ulong h)
     {
         h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)X << 32 | (uint)Y), (ulong)(uint)FromX << 32 | (uint)FromY);
-        h = Hashing.Mix(h, (uint)Looks | (ulong)(uint)Pose << 4 | (Seen ? 1UL << 8 : 0));
-        foreach (double v in (ReadOnlySpan<double>)[Gone, Rest, Near]) h = Hashing.Mix(h, v);
+        h = Hashing.Mix(h, (uint)Looks | (ulong)(uint)Pose << 4 | (Seen ? 1UL << 8 : 0) | (Pushed ? 1UL << 9 : 0));
+        foreach (double v in (ReadOnlySpan<double>)[Gone, Rest, Near, Leant]) h = Hashing.Mix(h, v);
         return h;
     }
 }

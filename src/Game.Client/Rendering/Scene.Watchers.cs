@@ -29,6 +29,10 @@ public sealed partial class Scene
                     Temple.Dust.Burst(x, y + 6, 5, 26, 14, 0.5, WatchDust, 1, 3);
                     break;
                 case WatchMoment.Stops: Temple.Dust.Burst(x, y + 6, 8, 34, 20, 0.45, WatchDust, 1, 3); break;
+                case WatchMoment.Turns:
+                    for (int k = 0; k < 5; k++) Sparkle(x, y - 10, 7, 6, CoinLights, 0.5);
+                    break;
+                case WatchMoment.LampDies: Temple.Dust.Burst(x, y - 14, 14, 24, 40, 1.3, FloorSmoke, 1, 5); break;
                 case WatchMoment.Strikes:
                     Temple.Dust.Burst(x, y, 16, 70, 60, 0.5, WatchDust, 1, 4);
                     bursts.Add((x, y - 14, now, 4, 0.35, WatcherEye));
@@ -47,6 +51,7 @@ public sealed partial class Scene
         foreach (WatchHall hall in session.Watchers.Halls)
         {
             if (!hall.Here) continue;
+            AddPips(hall, clock);
             bool awake = session.Watchers.Awake(hall), stirs = within || awake && hall.Empty < 6;
             for (int k = 0; k < hall.Folk.Count; k++)
             {
@@ -67,11 +72,27 @@ public sealed partial class Scene
         }
     }
 
+    // How far the lock is: a small light for each turn of it, over the chest, while one is at it.
+    void AddPips(WatchHall hall, double clock)
+    {
+        if (hall.Turned is 0 or >= Watchers.LockTurns) return;
+        double x = (hall.X + WatcherPlan.ChestX + 1) * World.TS, y = (hall.Y + WatcherPlan.ChestY + 1) * World.TS - 28;
+        for (int k = 0; k < Watchers.LockTurns; k++)
+        {
+            bool done = k < hall.Turned, now = k == hall.Turned - 1 && hall.Turning > 0;
+            double much = done ? now ? 0.6 + 0.4 * Math.Sin(clock * 24) : 1 : 0.30;
+            Temple.Lights.Add(new TempleView.Point(Math.Round(x) - 11 + 5 * k, y, done ? HeartLight : Gaze, much, 2));
+        }
+        Lights.Add(new MovingLight { X = x, Y = y + 18, Reach = 2.4, Colour = HeartLight, Strength = 0.12 * hall.Turned });
+    }
+
     // One's look, lying on the floor: a few lights one behind the other, each broader than the last.
     void AddGaze(GameSession session, double clock)
     {
         double gx = session.Watchers.GazeX, gy = session.Watchers.GazeY;
-        for (int k = 0; k < 5; k++)
+        // (In the dark it does not reach half as far.)
+        int far = session.Watchers.Sees < Watchers.Far ? 3 : 5;
+        for (int k = 0; k < far; k++)
         {
             double off = 20 + 27 * k;
             Lights.Add(new MovingLight { X = PlayerX + gx * off, Y = PlayerY + gy * off, Reach = 1.9 + 0.75 * k, Colour = Gaze, Strength = gaze * (0.50 - 0.055 * k) * (0.97 + 0.03 * Math.Sin(clock * 2.1 + k)) });

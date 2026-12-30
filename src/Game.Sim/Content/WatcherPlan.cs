@@ -10,17 +10,17 @@ public static class WatcherPlan
     [
         "HHHHHHHHHHHHHHHH",
         "HvvvvvvvvvvvvvvH",
-        "Hvvvvvv12vvvvvvH",
+        "Hvvvvlv12vlvvvvH",
         "HvvIvvvvvvvvIvvH",
         "HvvvvvvvvxvvvvvH",
         "HvvvvvvvvvvvvvvH",
         "HvvIvvxvvvvvBvvH",
-        "HvvvvvvvvvvvvsvH",
+        "HvvvvlvvvvlvvsvH",
         "HvvvvvvvvvvvvvvH",
         "HvvIvvvvvxvvIvvH",
         "HvvvvvvvvvvvvvvH",
         "HvvvvvxvvvvvvvvH",
-        "HpvIvvvvvvvvIvvH",
+        "HpvIvlvvvvlvIvvH",
         "HHHHHHvvvvHHHHHH",
         "?????Hvv@vH?????",
         "?????Hvv+vH?????",
@@ -55,6 +55,9 @@ public static class WatcherPlan
     [
         (1, 4, SpotWay.East), (14, 4, SpotWay.West), (1, 7, SpotWay.East), (14, 8, SpotWay.West), (1, 10, SpotWay.East), (14, 10, SpotWay.West),
     ];
+
+    /// <summary>The lamps, in the order they go out once the chest is open: from the far end to the way out.</summary>
+    public static readonly (int X, int Y)[] Lamps = [(5, 2), (10, 2), (5, 7), (10, 7), (5, 12), (10, 12)];
 
     /// <summary>The chest's west half, in the hall.</summary>
     public const int ChestX = 7, ChestY = 2;

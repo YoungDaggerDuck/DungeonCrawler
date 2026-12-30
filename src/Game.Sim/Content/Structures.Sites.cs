@@ -79,7 +79,8 @@ public static partial class Structures
                 Strewn =
                 [
                     new() { Letter = 'Q', On = 'a', Least = 1, Most = 1, Where = RingWhere.Heart },
-                    .. Enumerable.Range(0, 5).Select(static k => new RingStrewn { Letter = (char)('1' + k), On = 'a', Least = 1, Most = 1, From = 1, Off = "Q12345", Clear = 3 }),
+                    // (Each of the five in every geode: where there is no room so far apart, nearer.)
+                    .. Enumerable.Range(0, 10).Select(static k => new RingStrewn { Letter = (char)('1' + k / 2), On = 'a', OneIn = 1, Most = 1, From = k % 2 == 0 ? 1 : 0, Off = "Q12345", Clear = k % 2 == 0 ? 3 : 1, Else = k % 2 == 1 }),
                     new() { Letter = 'A', On = 'a', OneIn = 2, Most = 22, Apart = 2, To = 1, Off = "12345", Clear = 1 },
                     new() { Letter = 'B', On = 'a', OneIn = 2, Most = 20, To = 1, Off = "12345", Clear = 1 },
                     new() { Letter = 'B', On = 'a', OneIn = 4, Most = 6, Apart = 2, From = 2, To = 2, Off = "Q12345", Clear = 2 },

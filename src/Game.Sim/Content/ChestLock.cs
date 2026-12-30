@@ -12,4 +12,7 @@ public enum ChestLock
 
     /// <summary>It opens by night. Its moon is lit then.</summary>
     Night,
+
+    /// <summary>A slow lock, turned a bit at a time while something comes up from behind (the watchers', Game.Sim's Watchers.cs).</summary>
+    Turns,
 }

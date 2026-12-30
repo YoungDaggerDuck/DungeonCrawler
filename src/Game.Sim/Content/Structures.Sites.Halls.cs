@@ -15,7 +15,7 @@ public static partial class Structures
             [
                 new() { Letter = 'H', Ground = "old-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "old-paving" }, new() { Letter = 'x', Ground = "old-paving-broken" },
                 new() { Letter = 'I', Ground = "old-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "old-paving", Object = "temple-pillar-broken" },
-                new() { Letter = 's', Ground = "old-paving", Object = "fallen-stone" }, new() { Letter = 'p', Ground = "old-paving", Object = "potsherds" },
+                new() { Letter = 's', Ground = "old-paving", Object = "fallen-stone" }, new() { Letter = 'l', Ground = "old-paving", Object = "temple-lamp" }, new() { Letter = 'p', Ground = "old-paving", Object = "potsherds" },
                 .. ChestOf('1', '2', "watchers", "old-paving"),
             ],
             Rows = WatcherPlan.Rows, Moss = WatcherPlan.Moss,

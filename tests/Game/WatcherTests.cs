@@ -130,6 +130,24 @@ public static class WatcherTests
     }
 
     [Test]
+    public static void WhoeverLeansOnOneShovesItATile()
+    {
+        (GameSession s, WatchHall hall) = In(1, 8, 7.5);
+        Watcher w = hall.Folk[2];
+        // One that stands in the open, right to the west of them.
+        (w.X, w.Y, w.FromX, w.FromY) = (hall.X + 7, hall.Y + 8, hall.X + 7, hall.Y + 8);
+        s.Player.StandAt((hall.X + 9.2) * TS, (hall.Y + 8.5) * TS);
+        for (int k = 0; k < 60 * 2.2; k++)
+        {
+            foreach (Watcher other in hall.Folk) if (other != w) other.Rest = 5;
+            s.Input = new PlayerInput { MoveX = -1, AimX = w.AtX, AimY = w.AtY };
+            s.Step();
+        }
+        Check.That(w.X < hall.X + 7 && w.Y == hall.Y + 8, $"it has gone the way they pushed ({w.X - hall.X}, {w.Y - hall.Y})");
+        Check.That(s.Player.Body.X > w.AtX + Watchers.HalfAcross, "and they are not in it");
+    }
+
+    [Test]
     public static void OnceTheChestIsOpenTheyAreQuicker()
     {
         double slow = Comes(false), fast = Comes(true);
@@ -154,6 +172,35 @@ public static class WatcherTests
             }
             return t;
         }
+    }
+
+    [Test]
+    public static void ItsLockIsSlowAndWhoeverTurnsItLooksAtNothingElse()
+    {
+        (GameSession s, WatchHall hall) = In(1, 8, 3.7);
+        int turned = 0, died = 0;
+        s.Watchers.Told += (moment, _, _, n) => { if (moment == WatchMoment.Turns) turned = n; if (moment == WatchMoment.LampDies) died++; };
+        for (int k = 1; k <= Watchers.LockTurns; k++)
+        {
+            Check.That(!s.Watchers.Awake(hall), "it is shut");
+            s.Input = new PlayerInput { AimX = s.Player.Body.X, AimY = s.Player.Body.Y + 60, InteractPressed = true };
+            s.Step();
+            Check.Equal(k, turned, "each press turns it once");
+            if (k == Watchers.LockTurns) break;
+            Check.That(s.Watchers.GazeY < -0.5, "with their hands on it they look at the lock, wherever they point");
+            // Pressing on does nothing before it has turned.
+            Steps(s, 0.2, () => s.Input = new PlayerInput { AimX = s.Player.Body.X, AimY = s.Player.Body.Y + 60, InteractPressed = true });
+            Check.Equal(k, turned, "and it takes its time");
+            Steps(s, Watchers.TurnsFor, () => Looks(s, s.Player.Body.X, s.Player.Body.Y + 60));
+            Check.That(s.Watchers.GazeY > 0.5, "after that they can look round");
+        }
+        Steps(s, 0.1);
+        Check.That(s.Watchers.Awake(hall), "the last of them opens it");
+        Check.That(s.Watchers.Sees == Watchers.Far, "the lamps still burn");
+        Steps(s, 3);
+        Check.Equal(WatcherPlan.Lamps.Length, died, "and then they go out");
+        foreach ((int x, int y) in WatcherPlan.Lamps) Check.Equal(Tiles.DeadLamp, s.World.GetTile(TileLayer.Object, hall.X + x, hall.Y + y), "every one of them");
+        Check.That(s.Watchers.Sees < Watchers.Far / 2, "in the dark one does not see half as far");
     }
 
     [Test]
@@ -193,6 +240,7 @@ public static class WatcherTests
                 var who = new WatcherWalker(every);
                 int stage = 0;
                 double t = 0, waits = 0;
+                bool presses = false;
                 for (; t < 60 && stage < 3; t += 1 / 60.0)
                 {
                     (double X, double Y) to = stage == 0 ? ((hall.X + 8) * TS, (hall.Y + 3.6) * TS) : ((hall.X + 8) * TS, (hall.Y + 14.6) * TS);
@@ -200,13 +248,15 @@ public static class WatcherTests
                     (double mx, double my) = WatcherWalker.Goes(s, to.X, to.Y);
                     if (stage == 0 && mx == 0 && my == 0)
                     {
-                        // At the chest: a moment to open it, and another to take what there is.
+                        // At the chest: its lock is turned, with a look round between, and then a moment to take what there is.
                         waits += 1 / 60.0;
-                        if (waits is > 0.5 and < 0.52) for (int k = 0; k < 2; k++) s.World.SetTile(TileLayer.Object, hall.X + WatcherPlan.ChestX + k, hall.Y + WatcherPlan.ChestY, Tiles.None);
-                        if (waits > 2) stage = 1;
+                        presses = !s.Watchers.Awake(hall) && !s.Watchers.Turning && waits > (every < 90 ? 0.3 : 0.05);
+                        if (presses) waits = 0;
+                        if (s.Watchers.Awake(hall) && waits > 1.0) stage = 1;
                     }
+                    else presses = false;
                     if (stage == 1 && s.Player.Body.Y > (hall.Y + 13.6) * TS) stage = 3;
-                    s.Input = new PlayerInput { MoveX = mx, MoveY = my, AimX = lx, AimY = ly };
+                    s.Input = new PlayerInput { MoveX = mx, MoveY = my, AimX = lx, AimY = ly, InteractPressed = presses };
                     s.Step();
                 }
                 lost += (4000 - s.Player.Health) / 10;

@@ -30,7 +30,7 @@ public static class FoundChests
         // What a slime had for supper (decision 0218).
         new("gulp", "mossy", "gulp-chest") { Looks = "mossy" },
         // What the watchers stand round (decision 0219).
-        new("watchers", "deep", "watchers-chest") { Looks = "deep" },
+        new("watchers", "deep", "watchers-chest", ChestLock.Turns) { Looks = "deep" },
         // From the bottom of the blind lake, by a line (decision 0221).
         new("lake", "deep", "lake-chest") { Looks = "deep" },
     ];

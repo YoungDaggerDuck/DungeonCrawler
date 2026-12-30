@@ -6,4 +6,7 @@ public enum WatchMoment
 {
     /// <summary>One goes a tile; somebody has looked round, and it stands still where it is; it strikes; and the chest is open, and all of them know it.</summary>
     Scrapes, Stops, Strikes, Wakes,
+
+    /// <summary>The lock is turned (the number is how often it has been); and a lamp goes out.</summary>
+    Turns, LampDies,
 }

@@ -24,6 +24,9 @@ static class WatchersJson
             w.WriteNumber("x", hall.X);
             w.WriteNumber("y", hall.Y);
             ThingsJson.Number(w, "empty", hall.Empty);
+            if (hall.Turned > 0) w.WriteNumber("turned", hall.Turned);
+            if (hall.Turning > 0) ThingsJson.Number(w, "turning", hall.Turning);
+            if (hall.Dark > 0) ThingsJson.Number(w, "dark", hall.Dark);
             w.WriteStartArray("folk");
             foreach (Watcher k in hall.Folk)
             {
@@ -38,6 +41,8 @@ static class WatchersJson
                 ThingsJson.Number(w, "rest", k.Rest);
                 if (k.Near > 0) ThingsJson.Number(w, "near", k.Near);
                 if (k.Seen) w.WriteBoolean("seen", true);
+                if (k.Leant > 0) ThingsJson.Number(w, "leant", k.Leant);
+                if (k.Pushed) w.WriteBoolean("pushed", true);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
@@ -53,15 +58,15 @@ static class WatchersJson
         var halls = new List<WatchHall>();
         foreach (JsonFields g in f.List("halls"))
         {
-            g.OnlyKnown("x", "y", "empty", "folk");
-            var hall = new WatchHall { X = g.Whole("x", 0), Y = g.Whole("y", 0), Here = true, Empty = Math.Max(0, g.Number("empty", 0)) };
+            g.OnlyKnown("x", "y", "empty", "folk", "turned", "turning", "dark");
+            var hall = new WatchHall { X = g.Whole("x", 0), Y = g.Whole("y", 0), Here = true, Empty = Math.Max(0, g.Number("empty", 0)), Turned = Math.Max(0, g.Whole("turned", 0)), Turning = Math.Max(0, g.Number("turning", 0)), Dark = Math.Max(0, g.Number("dark", 0)) };
             foreach (JsonFields k in g.List("folk"))
             {
-                k.OnlyKnown("x", "y", "fromX", "fromY", "gone", "looks", "pose", "rest", "near", "seen");
+                k.OnlyKnown("x", "y", "fromX", "fromY", "gone", "looks", "pose", "rest", "near", "seen", "leant", "pushed");
                 hall.Folk.Add(new Watcher
                 {
                     X = k.Whole("x", 0), Y = k.Whole("y", 0), FromX = k.Whole("fromX", 0), FromY = k.Whole("fromY", 0), Gone = Math.Clamp(k.Number("gone", 1), 0, 1),
-                    Looks = Enum.TryParse(k.Text("looks", ""), out SpotWay looks) ? looks : SpotWay.South, Pose = Math.Clamp(k.Whole("pose", 0), 0, 2), Rest = k.Number("rest", 0), Near = Math.Max(0, k.Number("near", 0)), Seen = k.Flag("seen", false),
+                    Looks = Enum.TryParse(k.Text("looks", ""), out SpotWay looks) ? looks : SpotWay.South, Pose = Math.Clamp(k.Whole("pose", 0), 0, 2), Rest = k.Number("rest", 0), Near = Math.Max(0, k.Number("near", 0)), Leant = Math.Max(0, k.Number("leant", 0)), Pushed = k.Flag("pushed", false), Seen = k.Flag("seen", false),
                 });
             }
             // One that lost some of its own begins afresh.

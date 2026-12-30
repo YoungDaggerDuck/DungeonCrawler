@@ -46,6 +46,12 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.LockTurns(0), 1, static h => LockTurns(h, 0), Stray: 0, Most: 1, What: "a slow lock is turned, once"),
+        new(Cues.LockTurns(1), 1, static h => LockTurns(h, 1), Stray: 0, Most: 1, What: "a slow lock is turned, twice"),
+        new(Cues.LockTurns(2), 1, static h => LockTurns(h, 2), Stray: 0, Most: 1, What: "a slow lock is turned, three times"),
+        new(Cues.LockTurns(3), 1, static h => LockTurns(h, 3), Stray: 0, Most: 1, What: "a slow lock is turned, four times"),
+        new(Cues.LockTurns(4), 1, static h => LockTurns(h, 4), Stray: 0, Most: 1, What: "a slow lock is turned, and it opens"),
+        new(Cues.WatchLampDies, 2, WatchLampDies, Stray: 0.2, Most: 1, What: "two of the watchers' lamps go out"),
         new(Cues.WatchersWake, 1, WatchersWake, Stray: 0.2, Most: 1, What: "the chest is open, and all of them know it"),
         new(Cues.GulpWakes, 2, GulpWakes, Stray: 0.4, Most: 1, What: "a very large slime is struck, and wakes"),
         new(Cues.GulpBulges, 3, GulpBulges, Stray: 0.6, Most: 1, What: "it swells, for it is about to spit"),
@@ -240,6 +246,38 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // Old wards that give one after another, each a little higher; the last of them falls.
+    static Tape LockTurns(Mulberry32 h, int n)
+    {
+        var t = new Tape(0.95);
+        for (int k = 0; k < 6; k++)
+        {
+            double at = 0.055 * k;
+            Burst(t, at, 0.012, 1600, 5200, 0.3, h);
+            Knock(t, at, 520 + 70 * n + 24 * k, 0.03, 0.35);
+        }
+        Knock(t, 0.36, 150 + 14 * n, 0.12, 0.9);
+        Knock(t, 0.36, 610 + 80 * n, 0.08, 0.5);
+        Burst(t, 0.36, 0.05, 600, 2600, 0.45, h);
+        if (n == 4)
+        {
+            Knock(t, 0.47, 96, 0.2, 1.0);
+            Knock(t, 0.47, 392, 0.24, 0.4);
+            Knock(t, 0.47, 588, 0.2, 0.3);
+        }
+        return t.Peak(-15);
+    }
+
+    // A flame that goes: a breath, and something low.
+    static Tape WatchLampDies(Mulberry32 h)
+    {
+        var t = new Tape(1.1);
+        Swish(t, 0.0, 0.42, 1500, 260, 0.6, h);
+        Knock(t, 0.06, 62, 0.42, 0.7);
+        Burst(t, 0.0, 0.05, 400, 1800, 0.3, h);
+        return t.Peak(-16);
     }
 
     static Tape WatchersWake(Mulberry32 h)
