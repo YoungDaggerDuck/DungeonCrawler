@@ -81,7 +81,7 @@ public sealed class Feats
                 s.Sounds.At(Cues.GhostCart, x, y);
                 Tell(FeatMoment.CartGoes, x, y, dx, dy, 0);
                 break;
-            case Feat.Whale: Begins(p, of, x + dx * TS * 1.4, y + dy * TS * 1.4, dx, dy, Math.Clamp(far - TS * 1.4, 2 * TS, of.Far * TS)); break;
+            case Feat.Whale: Begins(p, of, x + dx * AtTheEdge, y + dy * AtTheEdge, dx, dy, Math.Clamp(far - AtTheEdge, 2 * TS, of.Far * TS)); break;
         }
     }
 

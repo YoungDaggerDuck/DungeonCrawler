@@ -11,7 +11,7 @@ public sealed partial class SwingPainter
     /// <summary>How many ticks the blade takes from over the shoulder to the ground, and for how many the band is seen.</summary>
     public const double Falls = 2, BandLasts = 7;
 
-    const int Steps = 26, FineSide = Side * 3;
+    const int Steps = 40, FineSide = Side * 3;
     readonly byte[] fine = new byte[FineSide * FineSide];
     static readonly Rgba Crack = new(38, 30, 40);
 
@@ -85,7 +85,8 @@ public sealed partial class SwingPainter
             {
                 for (int q = 0; q < 9; q++) seen[q] = (sbyte)(fine[(py * 3 + q / 3) * FineSide + px * 3 + q % 3] - 1);
                 int best = Most(seen);
-                if (best >= 0) to[py * Side + px] = Toned(look, best, gone);
+                // (Of a track what lies under the rails is no part of the light it leaves.)
+                if (best >= 0) to[py * Side + px] = look.Edge == SwingEdge.Track && gone >= 0.5 ? look.Tones[Math.Max(2, best - 1)] : Toned(look, best, gone);
             }
         Settle(sin > -0.35 ? double.NegativeInfinity : double.PositiveInfinity);
         return;
