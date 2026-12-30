@@ -43,6 +43,9 @@ public static partial class SoundLibrary
         new(Cues.GulpBulges, 3, GulpBulges, Stray: 0.6, Most: 1, What: "it swells, for it is about to spit"),
         new(Cues.GulpSpits, 3, GulpSpits, Stray: 0.7, Most: 2, What: "and spits"),
         new(Cues.GulpSplats, 4, GulpSplats, Stray: 1.0, Most: 3, What: "what it spat comes down"),
+        new(Cues.GulpLeaps, 2, GulpLeaps, Stray: 0.4, Most: 1, What: "a very large slime leaps"),
+        new(Cues.GulpSwallows, 2, GulpSwallows, Stray: 0.3, Most: 1, What: "it comes down over somebody, who is inside it"),
+        new(Cues.GulpTugs, 3, GulpTugs, Stray: 0.6, Most: 1, What: "somebody inside it pulls at what hangs there"),
         new(Cues.GulpSwells, 2, GulpSwells, Stray: 0.3, Most: 1, What: "it draws itself up"),
         new(Cues.GulpSlams, 2, GulpSlams, Stray: 0.4, Most: 1, What: "and comes down, all of it"),
         new(Cues.GulpBursts, 1, GulpBursts, Stray: 0.2, Most: 1, What: "it bursts, and everything it had for supper comes out"),
@@ -235,6 +238,35 @@ public static partial class SoundLibrary
         Swish(t, 0.0, 0.18, 2200, 600, 0.45, h);
         Bubble(t, 0.07, 300 * h.Between(0.9, 1.1), 0.3, h);
         return t.Peak(-18);
+    }
+
+    // It lets go of the floor, wetly, and is up.
+    static Tape GulpLeaps(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        for (int k = 0; k < 9; k++) Knock(t, 0.016 * k, 88 + 17 * k + h.Between(-4.0, 4.0), 0.07, 0.4);
+        Burst(t, 0.02, 0.12, 500, 2400, 0.35, h);
+        Swish(t, 0.08, 0.42, 420, 1300, 0.30, h);
+        return t.Peak(-12);
+    }
+
+    // A gulp: something goes under, and bubbles come up.
+    static Tape GulpSwallows(Mulberry32 h)
+    {
+        var t = new Tape(1.4);
+        for (int k = 0; k < 14; k++) Knock(t, 0.02 * k, 250 - 13 * k, 0.09, 0.5);
+        Burst(t, 0.0, 0.2, 180, 900, 0.5, h);
+        for (int k = 0; k < 9; k++) Bubble(t, 0.36 + h.Between(0.0, 0.8), h.Between(220.0, 560.0), 0.35, h);
+        return t.Peak(-11);
+    }
+
+    static Tape GulpTugs(Mulberry32 h)
+    {
+        var t = new Tape(0.7);
+        Burst(t, 0.0, 0.16, 240, 1500, 0.4, h);
+        for (int k = 0; k < 5; k++) Knock(t, 0.05 + 0.022 * k, 150 + 30 * k, 0.06, 0.45);
+        Bubble(t, 0.22, h.Between(260.0, 420.0), 0.4, h);
+        return t.Peak(-14);
     }
 
     static Tape GulpSwells(Mulberry32 h)

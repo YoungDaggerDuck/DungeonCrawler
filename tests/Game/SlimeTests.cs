@@ -43,7 +43,7 @@ public static class SlimeTests
             if (kind.Shoots.Length > 0) Check.That(Shots.Named(kind.Shoots) != null, $"The {kind.Name} looses '{kind.Shoots}', which is a shot.");
             if (kind.Splits.Length > 0) Check.That(Creatures.Named(kind.Splits) is { Splits: "" }, $"The {kind.Name} comes apart into '{kind.Splits}', which is a creature that does not.");
         }
-        Check.Equal(7, Creatures.All.Count(k => k.Family == "slime"), "There are five slimes, a petal slime's half, and their queen.");
+        Check.Equal(8, Creatures.All.Count(k => k.Family == "slime"), "There are five slimes, a petal slime's half, their queen, and the small ones of the slime that ate a chest.");
     }
 
     [Test]

@@ -38,4 +38,7 @@ public enum WildThing
 
     /// <summary>The hermit, for a word (Hermit.cs, decision 0215).</summary>
     Hermit,
+
+    /// <summary>What hangs in the slime that has the player inside it (Gulps.Loose.cs, decision 0223).</summary>
+    Gulp,
 }

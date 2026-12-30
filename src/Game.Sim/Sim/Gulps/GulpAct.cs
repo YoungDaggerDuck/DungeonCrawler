@@ -9,4 +9,10 @@ public enum GulpAct
 
     /// <summary>It draws itself up; it has come down, and the floor with it; and it is about to burst.</summary>
     Rears, Lands, Bursts,
+
+    /// <summary>It tears itself off the floor; it is low, about to leap; it is on its way to where it looked; up under the roof, its shadow after somebody; and on its way down from there.</summary>
+    Springs, Crouches, Leaps, Soars, Falls,
+
+    /// <summary>It has come down and lies there flat for a moment; and it has somebody inside it.</summary>
+    Squats, Swallows,
 }

@@ -165,12 +165,109 @@ public static class GulpTests
         }
     }
 
+    // One that has just torn loose, the player some tiles south of it.
+    static (Hands H, GameSession S, int X, int Y) Loose(int seed)
+    {
+        (Hands h, GameSession s, int x, int y) = By(seed);
+        s.Player.MaxHealth = s.Player.Health = 4000;
+        Strikes(s, Gulps.Holds * 0.5);
+        h.Until(() => s.Gulps.State is { Loose: true }, 8);
+        Check.That(s.Gulps.State is { Loose: true, Act: GulpAct.Springs }, "with half of it gone it tears loose");
+        return (h, s, x, y);
+    }
+
+    static int Tiles_(GameSession s, int x, int y) => Enumerable.Range(0, 15).Count(k => s.World.GetTile(TileLayer.Object, x + k % 5 - 2, y + k / 5 - 1) is Tiles.Gulp or Tiles.GulpSide);
+
+    [Test]
+    public static void ItTearsLooseAndComesAfterWhoeverDidIt()
+    {
+        (Hands h, GameSession s, int x, int y) = Loose(1);
+        Check.Equal(0, Tiles_(s, x, y), "nothing of it lies where it lay");
+        var did = new List<GulpMoment>();
+        s.Gulps.Told += (moment, _, _, _) => did.Add(moment);
+        h.For(17);
+        Check.That(did.Count(m => m == GulpMoment.Leaps) >= 3 && did.Contains(GulpMoment.Roof), $"it leaps, and leaps up under the roof ({string.Join(", ", did.Distinct())})");
+        Check.That(did.Contains(GulpMoment.Swallows), "whoever stands still it comes down over");
+        Check.That(did.Contains(GulpMoment.LetsOut) && s.Player.SwallowedBy == 0 || s.Gulps.HasSomebody, "and lets them out after a while");
+    }
+
+    [Test]
+    public static void InsideItOneTakesWhatHangsThereAndTheChestHurtsIt()
+    {
+        (Hands h, GameSession s, int _, int _) = Loose(1);
+        h.Until(() => s.Gulps.HasSomebody, 16);
+        Check.That(s.Gulps.HasSomebody, "it has them inside it");
+        GulpState st = s.Gulps.State!;
+        double had = st.Self.Health;
+        int gone = st.Gone;
+        for (int k = 0; k < 12 && st.Gone < Gulps.Supper.Length && s.Gulps.HasSomebody; k++) h.For(0.2).Tap(Microsoft.Xna.Framework.Input.Keys.E);
+        Check.That(st.Gone > gone || gone == Gulps.Supper.Length, $"with E they take what hangs there ({gone} gone before, {st.Gone} now)");
+        // The next time, or still: at the chest.
+        h.Until(() => s.Gulps.HasSomebody && s.Gulps.State!.Gone == Gulps.Supper.Length, 14);
+        if (s.Gulps.HasSomebody)
+        {
+            had = s.Gulps.State!.Self.Health;
+            h.For(0.4).Tap(Microsoft.Xna.Framework.Input.Keys.E).For(0.1);
+            Check.That(s.Gulps.State!.Self.Health < had - Gulps.Holds * Gulps.TugHurts * 0.9, "pulling at the chest hurts it");
+        }
+        // A blow from in there tells twice.
+        h.Until(() => s.Gulps.HasSomebody, 14);
+        if (s.Gulps.HasSomebody)
+        {
+            had = s.Gulps.State!.Self.Health;
+            s.Gulps.State.Self.SafeFor = 0;
+            s.Fighting.Land(s.Gulps.State.Self, new Hit(10, 0, 0, s.Player));
+            h.Frame();
+            Check.That(had - s.Gulps.State.Self.Health is > 18 and < 22, $"a blow of ten takes twenty from it ({had - s.Gulps.State.Self.Health:0.0})");
+        }
+        Check.That(!s.Player.Body.Overlaps(s.World, s.Player.Body.X, s.Player.Body.Y), "they are where one can stand");
+    }
+
+    [Test]
+    public static void LooseItGoesHomeWhenNobodyIsAbout()
+    {
+        (Hands h, GameSession s, int x, int y) = Loose(1);
+        h.For(4);
+        for (int k = 0; k < 400 && (s.Gulps.HasSomebody || s.Player.IsGoing); k++) h.Frame();
+        s.Player.StandAt((x + 0.5) * TS, (y + 21.5) * TS);
+        h.For(Gulps.NodsAfter + 6);
+        Check.That(s.Gulps.State is { Loose: false, Act: GulpAct.Sleeps }, $"with nobody about it lies down again ({s.Gulps.State?.Act}, loose: {s.Gulps.State?.Loose})");
+        int lay = Tiles_(s, s.Gulps.State!.X, s.Gulps.State.Y);
+        Check.That(lay >= 9, $"and is tiles, all of them ({lay})");
+        Check.Equal(Gulps.Holds, s.Gulps.State.Self.Health, "and is whole");
+        // And with the player gone for good.
+        (h, s, x, y) = Loose(3);
+        h.For(2);
+        s.Player.StandAt((x + 0.5) * TS, (y + Rings.Leaves + 12) * TS);
+        for (int k = 0; k < 30; k++) s.Step();
+        Check.That(s.Gulps.State == null, "nobody is near it any more");
+        int all = 0;
+        for (int j = -12; j <= 12; j++) for (int i = -12; i <= 12; i++) if (s.World.GetTile(TileLayer.Object, x + i, y + j) is Tiles.Gulp or Tiles.GulpSide) all++;
+        Check.Equal(lay, all, "and it lies there again, on as many tiles");
+    }
+
+    [Test]
+    public static void LooseItBurstsWhereItIs()
+    {
+        (Hands h, GameSession s, int x, int y) = Loose(1);
+        h.For(3.4);
+        s.Gulps.State!.Self.Health = 1;
+        for (int k = 0; k < 600 && s.Gulps.State is { Self.Alive: true }; k++) { Strikes(s, 50); h.Frame(); }
+        h.For(Gulps.BurstsFor + 0.4);
+        Check.That(s.Gulps.State == null, "it is gone");
+        int chests = 0;
+        for (int j = -14; j <= 14; j++) for (int i = -14; i <= 14; i++) if (Tiles.IsHomeChest(s.World.GetTile(TileLayer.Object, x + i, y + j))) chests++;
+        Check.That(chests >= 2, "and there stands its chest");
+        Check.Equal(0, s.Player.SwallowedBy, "nobody is inside it");
+        Check.That(!s.Player.Body.Overlaps(s.World, s.Player.Body.X, s.Player.Body.Y), "they are where one can stand");
+    }
+
     [Test]
     public static void LeftAloneItSleepsAgainAndIsWhole()
     {
         (Hands h, GameSession s, int x, int y) = By(1);
         s.Player.MaxHealth = s.Player.Health = 4000;
-        Strikes(s, Gulps.Holds * 0.5);
+        Strikes(s, Gulps.Holds * 0.3);
         h.For(7);
         h.StandAt(x + 0.5, y + 7.5).For(0.2);
         h.WalkTo(x + 0.5, y + 9.5);
@@ -196,6 +293,15 @@ public static class GulpTests
             for (int k = 0; k < 20; k++) s.Step();
             Check.That(s.Gulps.State!.InAir.Count > 0, "something is in the air");
         }, (_, _) => { }, 420);
+        // In the air, and with somebody in it.
+        foreach ((string what, Func<GameSession, bool> when) in ((string, Func<GameSession, bool>)[])[("leaping", s => s.Gulps.State is { Act: GulpAct.Leaps, For: > 0.3 }), ("under the roof", s => s.Gulps.State is { Act: GulpAct.Soars, For: > 0.7, InAir.Count: 0 }), ("with somebody in it", s => s.Gulps.HasSomebody && s.Gulps.State!.For > 0.5)])
+            SavedOn.Ends($"the slime that ate a chest, {what}", 1, s =>
+            {
+                Before(s);
+                Strikes(s, Gulps.Holds * 0.5);
+                for (int k = 0; k < 2400 && !when(s); k++) s.Step();
+                Check.That(when(s), $"it is {what}");
+            }, (s, tick) => s.Input = s.Input with { MoveX = tick > 60 ? 0.6 : 0 }, 420);
         SavedOn.Ends("the slime that ate a chest, about to burst", 1, s =>
         {
             Before(s);
@@ -237,7 +343,7 @@ public static class GulpTests
                         h.LeftStick(mx, my);
                         h.PointAt(ax / TS, ay / TS);
                         h.Button(strikes);
-                        h.Frame();
+                        if (who.Uses) h.Tap(Microsoft.Xna.Framework.Input.Keys.E); else h.Frame();
                     }
                     lost += (4000 - s.Player.Health) / 10;
                     took += t;

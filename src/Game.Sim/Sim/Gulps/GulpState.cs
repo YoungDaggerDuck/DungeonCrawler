@@ -24,5 +24,45 @@ public sealed class GulpState
 
     public List<Spat> InAir { get; init; } = [];
 
+    // ---- Once it has torn loose (Gulps.Loose.cs) ----
+
+    /// <summary>True once it has: it is no tiles any more, but where it says.</summary>
+    public bool Loose { get; set; }
+
+    /// <summary>Its middle on the floor; and from where to where it leaps, in art pixels.</summary>
+    public double AtX { get; set; }
+    public double AtY { get; set; }
+    public double FromX { get; set; }
+    public double FromY { get; set; }
+    public double ToX { get; set; }
+    public double ToY { get; set; }
+
+    /// <summary>How much of its supper is out of it; how often it has leapt; how often somebody inside it has pulled at something, this time; and which tiles it lay on, a bit each.</summary>
+    public int Gone { get; set; }
+    public int Hops { get; set; }
+    public int Tugs { get; set; }
+    public int Shape { get; set; }
+
+    /// <summary>How much of it there was the tick before, for whoever strikes it from inside.</summary>
+    public double Had { get; set; }
+
+    /// <summary>How long ago they last pulled at something in there, in seconds.</summary>
+    public double Tugged { get; set; }
+
+    /// <summary>Its middle on the floor, wherever it is.</summary>
+    public (double X, double Y) At => Loose ? (AtX, AtY) : Gulps.Middle(X, Y);
+
+    /// <summary>How large it is, against how it lay there: with a part of itself gone it is less.</summary>
+    public double Size => Loose ? Gulps.Less : 1;
+
+    /// <summary>How high off the floor it is, in art pixels.</summary>
+    public double High => Act switch
+    {
+        GulpAct.Leaps => 4 * Gulps.LeapHigh * Math.Clamp(For / Gulps.LeapsFor, 0, 1) * (1 - Math.Clamp(For / Gulps.LeapsFor, 0, 1)),
+        GulpAct.Soars => Gulps.SoarHigh * Math.Min(1, 1 - (1 - Math.Min(1, For / Gulps.RisesFor)) * (1 - Math.Min(1, For / Gulps.RisesFor))),
+        GulpAct.Falls => Gulps.SoarHigh * (1 - Math.Clamp(For / Gulps.FallsFor, 0, 1) * Math.Clamp(For / Gulps.FallsFor, 0, 1)),
+        _ => 0,
+    };
+
     internal void Does(GulpAct act) => (Act, For) = (act, 0);
 }

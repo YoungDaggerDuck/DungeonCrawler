@@ -141,13 +141,16 @@ public sealed partial class Scene
         // Inside a slime they are seen through it, off their feet (decision 0114).
         Mob? holder = player.SwallowedBy != 0 ? session.Mobs.Holding(player.SwallowedBy) : null;
         if (holder != null) figure = art.Tinted(figure, SlimeArt.Tone(holder.Kind.Id, 3), 0.32);
+        GulpState? within = session.Gulps.HasSomebody ? session.Gulps.State : null;
+        if (within != null) figure = art.Tinted(figure, GulpTones[1], 0.30);
         bool flash = player.FlashFor > 0;
         // The body is the feet; the picture stands on their south edge.
         double y = PlayerY + player.Body.HalfH, h = 0;
         if (holder != null) (y, h) = (Num.Lerp(holder.PreviousY, holder.Body.Y, between) + holder.Body.HalfH, 2 + Math.Sin(session.Clock * 5));
+        if (within != null) (y, h) = (within.AtY + Gulps.Foot * within.Size, 13 + 2.5 * Math.Sin(session.Clock * 4.1));
         // On a Starwell's water, a hand deep, their feet are under it and they lie in it upside down (decision 0125).
         int sunk = 0;
-        if (holder == null && Pool is { Ready: true } pool && pool.Wet(PlayerX, y))
+        if (holder == null && within == null && Pool is { Ready: true } pool && pool.Wet(PlayerX, y))
         {
             (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, whole.OriginX, whole.OriginY, PlayerX, y);
             (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
@@ -161,16 +164,16 @@ public sealed partial class Scene
         }
         if (use != null && holder == null && !rides && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
-        int wades = holder == null && sunk == 0 ? Wades(PlayerX, y) : 0;
+        int wades = holder == null && within == null && sunk == 0 ? Wades(PlayerX, y) : 0;
         y += wades / 2;
         Movers.Add(new Mover
         {
             Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
             OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
             X = PlayerX, Y = y, H = h, Sunk = wades,
-            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
+            Depth = holder != null || within != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || within != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
         });
-        SettleOnPlayer(session, look, player.Heading, pose, legs, up, shows: !flash && holder == null && sunk == 0 && !rides);
+        SettleOnPlayer(session, look, player.Heading, pose, legs, up, shows: !flash && holder == null && within == null && sunk == 0 && !rides);
         if (use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)
         {

@@ -85,20 +85,28 @@ public static class SiteFolkFilmTests
             film.Scene("14-gulp");
             h.WalkTo(gx + 0.5, gy + 4.9);
             h.PointAtTile(gx, gy).For(2.6);
-            var who = new GulpFighter(0.24);
+            var who = new GulpFighter(0.24) { Dares = 1 };
             for (double t = 0; t < 45 && (s.Gulps.State != null || s.Mobs.All.Any(m => m.Alive && m.Kind.Id == Creatures.Slimelet)); t += 1 / 60.0)
             {
                 (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
                 h.LeftStick(x, y);
                 h.PointAt(ax / TS, ay / TS);
                 h.Button(strikes);
-                h.Frame();
+                if (who.Uses) h.Tap(Keys.E); else h.Frame();
             }
             h.LeftStick(0, 0).Button(false).RestPointer();
             h.For(0.8);
-            h.WalkTo(gx + 0.5, gy + 2.2);
-            h.PointAtTile(gx, gy).For(0.4);
-            h.Tap(Keys.E).For(3.0);
+            // To the chest, wherever it was left.
+            for (int k = 0; k < 29 * 29; k++)
+            {
+                (int cx, int cy) = (gx + k % 29 - 14, gy + k / 29 - 14);
+                if (!Tiles.IsHomeChest(s.World.GetTile(TileLayer.Object, cx, cy))) continue;
+                cy++;
+                h.Follow(Way(s, cx, cy + (Wayfinding.Open(s.World, cx, cy) ? 0 : 1)), secondsATile: 0.4);
+                h.PointAtTile(cx, cy - 1).For(0.4);
+                h.Tap(Keys.E).For(3.0);
+                break;
+            }
         }
         film.Cut();
     }

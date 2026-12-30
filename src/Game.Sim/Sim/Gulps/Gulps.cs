@@ -1,6 +1,8 @@
 // The slime that ate a chest (milestone 29, decision 0218; the owner chose it of picture 120, 29 December 2026: "It sleeps, and you can see what is in it. Burst it, and all of it comes out, in a great many small slimes."). It is as broad as five people, and so full that it cannot move. Struck, it wakes, and spits its supper at whoever
 // did it, a thing at a time: each lies there then for whoever wants it. Whoever stands right by it for too long it lands on, and small ones come off it as it grows less. In the end it bursts: small slimes every way, and the chest.
 //
+// Once it has lost a good part of itself it tears loose from the floor and comes after whoever did it (Gulps.Loose.cs).
+//
 // It is tiles that stop feet (Tiles.Gulp, GulpSide), whose state says how much of its supper it has spat already; State is there only while somebody is near enough to see it, and gone from a slime nobody has touched. Left alone it falls asleep again and is whole again; what it has spat stays spat.
 
 using Engine;
@@ -9,12 +11,12 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public sealed class Gulps(GameSession session)
+public sealed partial class Gulps(GameSession session)
 {
     const int TS = World.TS;
 
     /// <summary>How much it holds; how it is laid on the floor, half across and half down, and how far its foot is from its middle, in art pixels; the round it can be struck in.</summary>
-    public const double Holds = 340, HalfAcross = 41, HalfDown = 21, Foot = 22, HurtRadius = 31;
+    public const double Holds = 400, HalfAcross = 41, HalfDown = 21, Foot = 22, HurtRadius = 31;
 
     /// <summary>How long it takes to wake, to swell before it spits, to settle after, to rear up before it comes down, to lie there after that, and to burst, in seconds.</summary>
     public const double WakesFor = 1.0, BulgesFor = 0.75, SettlesFor = 0.35, RearsFor = 0.9, LandsFor = 0.55, BurstsFor = 1.5;
@@ -25,8 +27,8 @@ public sealed class Gulps(GameSession session)
     /// <summary>How long it waits between two of these at the least and at the most; and how long after the last of anybody it falls asleep, and from how far off nobody is about.</summary>
     public const double RestLeast = 0.85, RestMost = 1.9, NodsAfter = 7, Off = 13 * TS;
 
-    /// <summary>What hangs in it, in the order it spits it: a handful of coins, a boot, a sword, the bones of a fish, a skull. The chest it keeps.</summary>
-    public static readonly (string Item, int Count)[] Supper = [("coin", 9), ("old-boot", 1), ("bronze-sword", 1), ("", 0), ("", 0)];
+    /// <summary>What hangs in it, in the order it spits it: a handful of coins, the bones of a fish, a boot, a skull, a sword. The chest it keeps.</summary>
+    public static readonly (string Item, int Count)[] Supper = [("coin", 9), ("", 0), ("old-boot", 1), ("", 0), ("bronze-sword", 1)];
 
     /// <summary>What of it is gone each time a small one comes off it; and how many come out of it in the end.</summary>
     static readonly double[] buds = [0.22, 0.44, 0.62, 0.80];
@@ -45,7 +47,8 @@ public sealed class Gulps(GameSession session)
     /// <summary>For whoever gathers what can be struck (Fighting).</summary>
     internal void Stand(Action<Being> put)
     {
-        if (State is { } st && st.Act != GulpAct.Bursts) put(st.Self);
+        // (In the air nothing reaches it.)
+        if (State is { } st && st.Act != GulpAct.Bursts && st.High < 12) put(st.Self);
     }
 
     /// <summary>One tick, after the player and the creatures have moved.</summary>
@@ -57,10 +60,11 @@ public sealed class Gulps(GameSession session)
             State = Begun(at.X, at.Y);
         }
         GulpState st = State;
-        (double x, double y) = Middle(st.X, st.Y);
+        (double x, double y) = st.At;
         double dx = s.Player.Body.X - x, dy = s.Player.Body.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
-        if (far > (Rings.Leaves + 6) * TS || s.World.GetTile(TileLayer.Object, st.X, st.Y) != Tiles.Gulp)
+        if (far > (Rings.Leaves + 6) * TS || !st.Loose && s.World.GetTile(TileLayer.Object, st.X, st.Y) != Tiles.Gulp)
         {
+            if (st.Loose) GoesHome(st);
             State = null;
             return;
         }
@@ -74,6 +78,7 @@ public sealed class Gulps(GameSession session)
         }
         if (!st.Self.Alive)
         {
+            LetsOut(st, 0, 1);
             st.Does(GulpAct.Bursts);
             s.Sounds.At(Cues.GulpSwells, x, y);
             Tell(GulpMoment.Swells, x, y);
@@ -91,7 +96,7 @@ public sealed class Gulps(GameSession session)
         }
         // Nobody about: it nods off, and is whole again.
         st.Alone = far > Off || !s.Player.Alive ? st.Alone + dt : 0;
-        if (st.Alone > NodsAfter && st.Act == GulpAct.Waits)
+        if (st.Alone > NodsAfter && st.Act is GulpAct.Waits or GulpAct.Squats && st.Alone > NodsAfter && (!st.Loose || GoesHome(st)))
         {
             (st.Self.Health, st.Budded, st.Spits, st.Near) = (Holds, 0, 0, 0);
             st.Does(GulpAct.Sleeps);
@@ -103,8 +108,12 @@ public sealed class Gulps(GameSession session)
             Bud(x, y, st.Budded * 2.4 + 0.6, 1);
             st.Budded++;
         }
-        // How far outside its edge the player stands, near enough.
-        double edge = (Math.Sqrt(dx * dx / (HalfAcross * HalfAcross) + (dy + 6) * (dy + 6) / (HalfDown * HalfDown)) - 1) * HalfDown;
+        double edge = Edge(st, s.Player.Body.X, s.Player.Body.Y);
+        if (st.Loose)
+        {
+            StepLoose(st, dt, edge);
+            return;
+        }
         st.Near = edge < Close && s.Player.Alive ? st.Near + dt : Math.Max(0, st.Near - 2 * dt);
         switch (st.Act)
         {
@@ -113,6 +122,11 @@ public sealed class Gulps(GameSession session)
                 return;
             case GulpAct.Waits:
                 if (st.For < st.Rest || st.Alone > 0) return;
+                if (st.Self.Health <= Holds * LooseFrom)
+                {
+                    TearsLoose(st);
+                    return;
+                }
                 st.Does(st.Near > Patience ? GulpAct.Rears : GulpAct.Bulges);
                 s.Sounds.At(st.Act == GulpAct.Rears ? Cues.GulpSwells : Cues.GulpBulges, x, y);
                 return;
@@ -175,7 +189,15 @@ public sealed class Gulps(GameSession session)
     }
 
     /// <summary>How much of its supper one has spat: the state of its tile.</summary>
-    public int Spent(GulpState st) => Math.Min(Supper.Length, (int)s.World.GetState(TileLayer.Object, st.X, st.Y));
+    public int Spent(GulpState st) => Math.Min(Supper.Length, st.Loose ? st.Gone : s.World.GetState(TileLayer.Object, st.X, st.Y));
+
+    /// <summary>How far outside its edge a place is, near enough, in art pixels: less than none within it.</summary>
+    public static double Edge(GulpState st, double x, double y)
+    {
+        (double mx, double my) = st.At;
+        double dx = x - mx, dy = y - my + 6, across = HalfAcross * st.Size, down = HalfDown * st.Size;
+        return (Math.Sqrt(dx * dx / (across * across) + dy * dy / (down * down)) - 1) * down;
+    }
 
     // At where the player is, and a little ahead of where they are going.
     void Spits(GulpState st, double x, double y)
@@ -249,10 +271,10 @@ public sealed class Gulps(GameSession session)
     void Bursts(GulpState st, double x, double y)
     {
         int spent = Spent(st);
-        for (int dy = -2; dy <= 2; dy++)
-            for (int dx = -3; dx <= 3; dx++)
-                if (s.World.GetTile(TileLayer.Object, st.X + dx, st.Y + dy) is Tiles.Gulp or Tiles.GulpSide) s.World.SetTile(TileLayer.Object, st.X + dx, st.Y + dy, Tiles.None);
-        Chests.Lay(s.World, st.X, st.Y, FoundChests.Of("gulp"));
+        if (!st.Loose) Lifts(st);
+        // (Loose, where it is, or the nearest to that where a chest has room.)
+        (int cx, int cy) = st.Loose ? ForAChest(x, y) ?? (st.X, st.Y) : (st.X, st.Y);
+        Chests.Lay(s.World, cx, cy, FoundChests.Of("gulp"));
         s.Sounds.At(Cues.GulpBursts, x, y);
         Tell(GulpMoment.Bursts, x, y);
         for (int k = spent; k < Supper.Length; k++)
@@ -279,6 +301,11 @@ public sealed class Gulps(GameSession session)
         if (State is not { } st) return h;
         h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)st.X << 32 | (uint)st.Y), (uint)st.Act | (ulong)(uint)st.Budded << 8 | (ulong)(uint)st.Spits << 16);
         foreach (double v in (ReadOnlySpan<double>)[st.Self.Health, st.Self.SafeFor, st.Self.FlashFor, st.For, st.Rest, st.Near, st.Alone]) h = Hashing.Mix(h, v);
+        if (st.Loose)
+        {
+            h = Hashing.Mix(h, (uint)st.Gone | (ulong)(uint)st.Hops << 8 | (ulong)(uint)st.Tugs << 24 | (ulong)(uint)st.Shape << 32);
+            foreach (double v in (ReadOnlySpan<double>)[st.AtX, st.AtY, st.FromX, st.FromY, st.ToX, st.ToY, st.Had, st.Tugged]) h = Hashing.Mix(h, v);
+        }
         foreach (Spat spat in st.InAir) h = spat.Mixed(h);
         return h;
     }

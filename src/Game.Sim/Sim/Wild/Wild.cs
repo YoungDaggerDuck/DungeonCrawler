@@ -47,6 +47,11 @@ public sealed class Wild(GameSession session)
 
     void Offers(ref Search look)
     {
+        if (s.Gulps.HasSomebody)
+        {
+            s.Gulps.Offers(ref look);
+            return;
+        }
         s.Herbal.Offers(ref look);
         s.Bowls.Offers(ref look);
         s.Shore.Offers(ref look);
@@ -59,8 +64,8 @@ public sealed class Wild(GameSession session)
         if (s.Errands.Waiting is { } w) look.Offer(WildThing.Folk, (int)w.Who, w.X, w.Y, 18, 34, 30);
     }
 
-    // Whether the player can use anything at all: not from inside a slime, over a talk, with a line out or while something is being given to them.
-    bool Can => s.Player.Alive && s.Player.SwallowedBy == 0 && s.Giving.Now == null && s.Angling.State == null && !s.Tavern.Holds && !s.Rest.Holds && !s.Sites.Holds && !s.Riding.Holds;
+    // Whether the player can use anything at all: not from inside a slime (but for what hangs in one very large one, Gulps.Loose.cs), over a talk, with a line out or while something is being given to them.
+    bool Can => s.Player.Alive && (s.Player.SwallowedBy == 0 || s.Gulps.HasSomebody) && s.Giving.Now == null && s.Angling.State == null && !s.Tavern.Holds && !s.Rest.Holds && !s.Sites.Holds && !s.Riding.Holds;
 
     /// <summary>One tick: what is nearest, and E on it.</summary>
     public void Step(in PlayerInput input)
@@ -102,6 +107,7 @@ public sealed class Wild(GameSession session)
             WildThing.Legs => s.Chests.Catches(use.Index),
             WildThing.Site => s.Sites.Use(Unpack(use.Index).X, Unpack(use.Index).Y),
             WildThing.Hermit => s.Hermit.Speaks(),
+            WildThing.Gulp => s.Gulps.Tugs(),
             _ => false,
         };
     }

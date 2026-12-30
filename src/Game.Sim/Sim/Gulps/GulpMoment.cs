@@ -9,4 +9,7 @@ public enum GulpMoment
 
     /// <summary>It swells for the last time; and it bursts.</summary>
     Swells, Bursts,
+
+    /// <summary>It tears loose; it leaps; it comes down from a leap, or from the roof (the number is 1); it strikes the roof up there; it comes down over somebody; somebody inside it pulls at something (the number is what of its supper, or past those the chest); and it lets them out.</summary>
+    Tears, Leaps, Comes, Roof, Swallows, Tugs, LetsOut,
 }

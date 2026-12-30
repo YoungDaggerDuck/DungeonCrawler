@@ -269,6 +269,13 @@ public sealed partial class Player : Being
         return true;
     }
 
+    /// <summary>Inside something that is no creature of the list, by its number, or out of it again (0): the slime that ate a chest (Gulps.Loose.cs).</summary>
+    internal void GoesInto(int what)
+    {
+        SwallowedBy = what;
+        (Body.VX, Body.VY) = (0, 0);
+    }
+
     // Let go of by what held them, or it is dead or gone: it is thrown off the way they face, and they a little back.
     void ComeOut()
     {
@@ -390,7 +397,7 @@ public sealed partial class Player : Being
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
-        if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
+        if (SwallowedBy == Gulps.Within ? !s.Gulps.HasSomebody : SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
         // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, talks with somebody, or has a line in the water.
         bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds || s.Angling.Holds || s.Rest.Holds || s.Sites.Holds || s.Riding.Holds;
         if (still) (mx, my, length) = (0, 0, 0);

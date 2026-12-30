@@ -23,19 +23,19 @@ SIZE = dict(w=92, back=46, front=8, high=50)
 # How broad and how high it is: six of a breath; low, as it lands or has just spat; lower still; and swollen, twice.
 SHAPES = [(1.0 + 0.030 * np.sin(2 * np.pi * k / 6), 1.0 - 0.045 * np.sin(2 * np.pi * k / 6)) for k in range(6)] + [(1.10, 0.80), (1.17, 0.66), (0.95, 1.12), (0.91, 1.24)]
 
-def body(k):
+def body(k, m=1.0):
     """Its body in one of its shapes: jelly dark within and lighter toward its skin, its edge in its own colour, and the light that comes through it low on the right."""
-    wide, tall = SHAPES[k]; w_, h_ = WIDE * wide, HIGH * tall; j = Thing(); skirt = lambda x, y, z: pad(x, y, z, (0, Y0, 0), (w_ + 3.4 + 0.9 * np.sin(np.arctan2(y - Y0, x) * 7), 22, 5.0), 2.3)
-    j.add(lambda x, y, z: np.minimum(pad(x, y, z, (0, Y0, 0), (w_, 20.5, h_), 2.25), skirt(x, y, z)), JELLY, lambda x, y, z, n: -0.7); s = j.picture(**SIZE)
+    wide, tall = SHAPES[k]; w_, h_, y0 = WIDE * wide * m, HIGH * tall * m, Y0 * m; j = Thing(); skirt = lambda x, y, z: pad(x, y, z, (0, y0, 0), (w_ + 3.4 + 0.9 * np.sin(np.arctan2(y - y0, x) * 7), 22 * m, 5.0), 2.3)
+    j.add(lambda x, y, z: np.minimum(pad(x, y, z, (0, y0, 0), (w_, 20.5 * m, h_), 2.25), skirt(x, y, z)), JELLY, lambda x, y, z, n: -0.7); s = j.picture(**SIZE)
     on, tone = s.on, s.value; H, W = on.shape; P1 = np.pad(on, 1); edge = on & ~(P1[:-2, 1:-1] & P1[2:, 1:-1] & P1[1:-1, :-2] & P1[1:-1, 2:]); P2 = np.pad(on & ~edge, 1); second = on & ~edge & ~(P2[:-2, 1:-1] & P2[2:, 1:-1] & P2[1:-1, :-2] & P2[1:-1, 2:])
     rows, cols = np.mgrid[0:H, 0:W]; X, Y = cols - s.ox + 0.5, rows - s.oy + 0.5; rgb = s.rgb
     # (No dark ring: its rim is its own jelly, light where it faces the light and where that comes out of it again.)
     rgb[edge] = JELLY[2]; rgb[edge & (Y < -20) & (X < 10)] = JELLY[4]; rgb[second & (X > 6) & (Y > -34)] = JELLY[4]; rgb[second & (X < -6) & (Y > -16)] = JELLY[2]; s.lit = np.zeros(on.shape, bool)
     shine = Sheet(W, H, s.ox, s.oy); shine.lit = np.zeros(on.shape, bool); arc = np.hypot(X / (w_ - 7), (Y + 24) / (h_ - 4)); ang = np.degrees(np.arctan2(-(Y + 24), X))
-    for a0, a1, t in ((112, 138, 0.055), (144, 150, 0.05), (98, 105, 0.04)): m = on & (np.abs(arc - 1.0) < t) & (ang > a0) & (ang < a1); shine.on |= m; shine.rgb[m] = JELLY[6]
+    for a0, a1, t in ((112, 138, 0.055), (144, 150, 0.05), (98, 105, 0.04)): at = on & (np.abs(arc - 1.0) < t) & (ang > a0) & (ang < a1); shine.on |= at; shine.rgb[at] = JELLY[6]
     # Bubbles in it, that go up a little as it breathes.
     lift = 2.0 * np.sin(2 * np.pi * k / 6) if k < 6 else 0
-    for a, r_, c in ((-30, -8, 1.6), (31, -10, 1.9), (27, -33, 1.3), (-33, -20, 1.2), (3, -44, 1.3)): m = on & (np.abs(np.hypot(X - a * wide, Y - r_ * tall - lift) - c) < 0.55); shine.on |= m; shine.rgb[m] = JELLY[5]
+    for a, r_, c in ((-30 * m, -8, 1.6), (31 * m, -10, 1.9), (27 * m, -33 * m, 1.3), (-33 * m, -20 * m, 1.2), (3, -44 * m, 1.3)): at = on & (np.abs(np.hypot(X - a * wide, Y - r_ * tall - lift) - c) < 0.55); shine.on |= at; shine.rgb[at] = JELLY[5]
     return s, shine
 
 THINGS = ("chest", "sword", "skull", "boot", "fish", "coin")
@@ -99,6 +99,7 @@ def face(k):
     return s
 
 WRITTEN = [("GulpBodies", lambda: [body(k)[0] for k in range(len(SHAPES))], "The slime that ate a chest, with nothing in it: six of a breath, low, lower, swollen, more so."), ("GulpShines", lambda: [body(k)[1] for k in range(len(SHAPES))], "The light on its skin and the bubbles in it, for each of those."),
+           ("GulpBodiesLess", lambda: [body(k, 0.86)[0] for k in range(len(SHAPES))], "The same with a part of itself gone, as it is once it has torn loose."), ("GulpShinesLess", lambda: [body(k, 0.86)[1] for k in range(len(SHAPES))], "The light on its skin, and the bubbles in it, likewise."),
            ("GulpThings", lambda: [thing(n) for n in THINGS], "What it has swallowed, seen through it: a chest, a sword, a skull, a boot, the bones of a fish, a coin."),
            ("GulpSpat", lambda: [thing(n, False) for n in THINGS[1:]] + [gob()], "The same but for the chest, out of it: a sword, a skull, a boot, the bones of a fish, a coin; and a gob of itself."),
            ("GulpPuddles", lambda: [puddle(k, small) for small in range(3) for k in range(3)], "What is left of it on the floor: three of them, whole, drying, and all but dry."),

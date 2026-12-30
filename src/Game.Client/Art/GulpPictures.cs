@@ -14,7 +14,7 @@ public sealed class GulpPictures
     /// <summary>Its faces: asleep, awake, about to spit, struck.</summary>
     public const int Asleep = 0, Awake = 1, Shut = 2, Struck = 3;
 
-    public readonly Picture[] Bodies = [.. PropDrawings.GulpBodies.Select(Of)], Shines = [.. PropDrawings.GulpShines.Select(Of)], Things = [.. PropDrawings.GulpThings.Select(Of)], Spat = [.. PropDrawings.GulpSpat.Select(Of)], Faces = [.. PropDrawings.GulpFaces.Select(Of)],
+    public readonly Picture[] Bodies = [.. PropDrawings.GulpBodies.Select(Of)], Shines = [.. PropDrawings.GulpShines.Select(Of)], BodiesLess = [.. PropDrawings.GulpBodiesLess.Select(Of)], ShinesLess = [.. PropDrawings.GulpShinesLess.Select(Of)], Things = [.. PropDrawings.GulpThings.Select(Of)], Spat = [.. PropDrawings.GulpSpat.Select(Of)], Faces = [.. PropDrawings.GulpFaces.Select(Of)],
         Puddles = [.. PropDrawings.GulpPuddles.Select(Of)];
 
     /// <summary>How many shapes of puddle there are; each is there whole, drying and all but dry, one after the other.</summary>
@@ -27,9 +27,9 @@ public sealed class GulpPictures
     public static readonly (int Thing, int Supper, double X, double Up)[] Hangs =
     [
         (5, 0, -2, 24), (5, 0, 4, 22), (5, 0, -15, 23), (5, 0, 18, 23), (5, 0, -20, 42), (5, 0, 1, 48), (5, 0, 12, 50),
-        (4, 3, -12, 51), (3, 1, -25, 28), (0, -1, -9, 38), (1, 2, 15, 36), (2, 4, 23, 31),
+        (4, 1, -12, 51), (3, 2, -25, 28), (0, -1, -9, 38), (1, 4, 15, 36), (2, 3, 23, 31),
     ];
 
-    /// <summary>What of Spat it is that it spits as each part of its supper: a coin, the boot, the sword, bones, the skull; and a gob of itself.</summary>
-    public static readonly int[] Outside = [4, 2, 0, 3, 1, 5];
+    /// <summary>What of Spat it is that it spits as each part of its supper: a coin, bones, the boot, the skull, the sword; and a gob of itself.</summary>
+    public static readonly int[] Outside = [4, 3, 2, 1, 0, 5];
 }
