@@ -44,4 +44,10 @@ public enum SiteMoment
     StoneSinks,
     StoneRises,
     WashesOut,
+
+    /// <summary>The roof of the mother lode groans (with how much of its ore has been taken); a stone off it strikes the floor; it begins to give way; and it is down (decision 0231).</summary>
+    RoofGroans,
+    RoofStone,
+    RoofGives,
+    RoofFalls,
 }

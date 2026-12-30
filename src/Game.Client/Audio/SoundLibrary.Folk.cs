@@ -46,6 +46,10 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.RoofGroans, 4, RoofGroans, Stray: 0.4, Most: 2, What: "it groans in the rock overhead, and grit runs down"),
+        new(Cues.RoofStone, 4, RoofStone, Stray: 0.6, Most: 4, What: "a stone off the roof strikes the floor"),
+        new(Cues.RoofGives, 2, RoofGives, Stray: 0.2, Most: 2, What: "the roof is giving way"),
+        new(Cues.RoofFalls, 1, RoofFalls, Stray: 0, Most: 1, What: "and it is down: a mountain of rock, and then nothing but grit"),
         new(Cues.StoneShakes, 3, StoneShakes, Stray: 0.4, Most: 3, What: "a stone in the water shakes under somebody"),
         new(Cues.StoneSinks, 3, StoneSinks, Stray: 0.4, Most: 3, What: "it goes down"),
         new(Cues.StoneRises, 3, StoneRises, Stray: 0.4, Most: 3, What: "and is up again"),
@@ -276,6 +280,51 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    // Wood would creak; rock is lower, in jerks, and it does not sing.
+    static Tape RoofGroans(Mulberry32 h)
+    {
+        var t = new Tape(1.9);
+        double at = 0;
+        for (int k = 0; k < 13; k++)
+        {
+            Knock(t, at, h.Between(44.0, 62.0) + 2 * k, 0.16, 0.5 + 0.03 * k);
+            at += h.Between(0.05, 0.15);
+        }
+        Swish(t, 0.0, 1.5, 120, 90, 0.6, h);
+        Grains(t, 0.5, 1.3, 40, 900, 4200, 0.16, h);
+        return t.Peak(-13);
+    }
+
+    static Tape RoofStone(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Knock(t, 0, h.Between(88.0, 118.0), 0.13, 0.9);
+        Burst(t, 0, 0.06, 300, 2600, 0.5, h);
+        for (int k = 0; k < 4; k++) Knock(t, 0.10 + 0.07 * k + h.Between(0.0, 0.03), h.Between(260.0, 480.0), 0.04, 0.28 - 0.05 * k);
+        Grains(t, 0.04, 0.5, 16, 1200, 5200, 0.14, h);
+        return t.Peak(-14);
+    }
+
+    static Tape RoofGives(Mulberry32 h)
+    {
+        var t = new Tape(2.4);
+        Swish(t, 0, 2.2, 70, 130, 0.9, h);
+        for (int k = 0; k < 22; k++) Knock(t, 0.1 * k + h.Between(0.0, 0.05), h.Between(38.0, 74.0), 0.14, h.Between(0.3, 0.7));
+        Grains(t, 0, 2.1, 70, 700, 3600, 0.15, h);
+        return t.Peak(-12);
+    }
+
+    static Tape RoofFalls(Mulberry32 h)
+    {
+        var t = new Tape(2.5);
+        for (int k = 0; k < 9; k++) Knock(t, 0.05 * k + h.Between(0.0, 0.03), h.Between(34.0, 60.0), 0.34, 1.0 - 0.06 * k);
+        Burst(t, 0, 0.3, 90, 1500, 0.7, h);
+        Swish(t, 0, 1.4, 420, 60, 1.0, h);
+        for (int k = 0; k < 18; k++) Knock(t, 0.35 + h.Between(0.0, 1.2), h.Between(70.0, 220.0), 0.08, h.Between(0.12, 0.36));
+        Grains(t, 0.3, 2.0, 90, 900, 5200, 0.15, h);
+        return t.Peak(-8);
     }
 
     static Tape StoneShakes(Mulberry32 h)

@@ -14,7 +14,11 @@ public sealed record SitesKept(SiteBath? Bath, IReadOnlyList<(int X, int Y, long
     /// <summary>The stones in the water that have been stepped on and are not up again (decision 0230).</summary>
     public IReadOnlyList<SiteStep> Stepped { get; init; } = [];
 
+    /// <summary>The roofs that have lost some of what holds them up, and the stones on their way down (decision 0231).</summary>
+    public IReadOnlyList<SiteRoof> Roofs { get; init; } = [];
+    public IReadOnlyList<SiteStone> Falling { get; init; } = [];
+
     public static readonly SitesKept None = new(null, [], 0);
 
-    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0 && Stepped.Count == 0;
+    public bool IsNone => Bath == null && Fuses.Count == 0 && Stirred <= 0 && Steeps.Count == 0 && Bounces == 0 && Stepped.Count == 0 && Roofs.Count == 0 && Falling.Count == 0;
 }

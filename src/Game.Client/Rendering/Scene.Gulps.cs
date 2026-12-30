@@ -245,14 +245,15 @@ public sealed partial class Scene
     }
 
     // A round on the floor that says something is coming down there, closing as it comes.
-    void AddRound(double x, double y, double across, double down, double near, int id)
+    void AddRound(double x, double y, double across, double down, double near, int id, Rgba? tone = null)
     {
+        Rgba warns = tone ?? SpatWarns;
         double much = 0.25 + 0.55 * near;
         for (int k = 0; k < 40; k++)
         {
             (double sin, double cos) = Math.SinCos(k * Math.Tau / 40);
-            Temple.Lights.Add(new TempleView.Point(Math.Round(x + cos * across), Math.Round(y + sin * down), SpatWarns, k % 2 == 0 ? much : much * 0.5));
-            if (k % 2 == 0) Temple.Lights.Add(new TempleView.Point(Math.Round(x + cos * across * near), Math.Round(y + sin * down * near), SpatWarns, much * 0.6));
+            Temple.Lights.Add(new TempleView.Point(Math.Round(x + cos * across), Math.Round(y + sin * down), warns, k % 2 == 0 ? much : much * 0.5));
+            if (k % 2 == 0) Temple.Lights.Add(new TempleView.Point(Math.Round(x + cos * across * near), Math.Round(y + sin * down * near), warns, much * 0.6));
         }
     }
 }

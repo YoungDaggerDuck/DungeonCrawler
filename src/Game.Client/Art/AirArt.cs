@@ -42,6 +42,6 @@ public sealed class AirArt
         return puffs[s, shape & (Shapes - 1)];
     }
 
-    /// <summary>Steam, and ash.</summary>
-    public static readonly Rgba Steam = new(226, 240, 236), Ash = new(222, 232, 238);
+    /// <summary>Steam, ash, and the dust of rock that has come down.</summary>
+    public static readonly Rgba Steam = new(226, 240, 236), Ash = new(222, 232, 238), Dust = new(184, 194, 220);
 }

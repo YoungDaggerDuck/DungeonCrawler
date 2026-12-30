@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -12177,6 +12177,92 @@ static class PropDrawings
     ], "a706e83 b8b89a0 c5a586b d474556 e383644 f2c2a35 g962c14 he8681e iffbe54", "hi");
 
     public static Drawing[] BasaltSteps => [BasaltSteps0, BasaltSteps1, BasaltSteps2, BasaltSteps3];
+
+    // A stone off the roof of the mother lode, small to large.
+    public static readonly Drawing RoofStones0 = new(3, 7,
+    [
+        "..aaa",
+        ".aaaa",
+        "bbaaa",
+        "cbabb",
+        "cbbcc",
+        "cdccc",
+        "cdcc.",
+    ], "a4d74b2 b98b9e4 c284070 d385892", "");
+
+    public static readonly Drawing RoofStones1 = new(3, 8,
+    [
+        "..aaaa",
+        ".aaaaa",
+        ".aaaab",
+        "cbaabd",
+        "cbbbdd",
+        "ccccdd",
+        ".cccdd",
+        ".cccd.",
+    ], "a4d74b2 b98b9e4 c385892 d1b2a50", "");
+
+    public static readonly Drawing RoofStones2 = new(4, 10,
+    [
+        "...aaa..",
+        ".aaaabb.",
+        ".aaabbb.",
+        "ccaabbcc",
+        "ccccaacd",
+        "bbccaacd",
+        "bbbbcccd",
+        "bbbbbcdd",
+        "beebbbd.",
+        "...beee.",
+    ], "a4d74b2 b385892 c6c94cc d1b2a50 e284070", "");
+
+    public static readonly Drawing RoofStones3 = new(4, 10,
+    [
+        "..aaa...",
+        ".baaaa..",
+        ".baaaaa.",
+        "cdaabbaa",
+        "cdaabbbb",
+        "cdddbbba",
+        "cbbbbbaa",
+        "cbbbbbaa",
+        "bbbbbbb.",
+    ], "a4d74b2 b385892 c284070 d6c94cc", "");
+
+    public static readonly Drawing RoofStones4 = new(6, 13,
+    [
+        "....aaab....",
+        "...aaaabb...",
+        "..aaaacaab..",
+        "..aaaacabb..",
+        "..aaaaaabbb.",
+        ".daaaababbae",
+        ".ddaaababafe",
+        ".bddddacaaff",
+        "bbbdbbbbbfff",
+        "bbbbbbbbbff.",
+        ".bbbbbbbbff.",
+        "..bggggggf..",
+    ], "a4d74b2 b385892 c6c94cc d98b9e4 e141b38 f1b2a50 g284070", "");
+
+    public static readonly Drawing RoofStones5 = new(7, 14,
+    [
+        ".....aabb.....",
+        "....aaabcc....",
+        "...aaabbddd...",
+        "..baaabbbbd...",
+        "..baabbbbbdd..",
+        "..bbbbbbdddd..",
+        ".babbbccddddd.",
+        ".bdaaabbddddb.",
+        ".ddddddddcdbee",
+        "dddddddddcdbee",
+        "ddddddddccdee.",
+        ".ddddccccddee.",
+        "...ccccccdde..",
+    ], "a6c94cc b4d74b2 c284070 d385892 e1b2a50", "");
+
+    public static Drawing[] RoofStones => [RoofStones0, RoofStones1, RoofStones2, RoofStones3, RoofStones4, RoofStones5];
 
     // In the bag: raven-feather, a palisade, light weed, something heavy, a bounce cap, a singing crystal, red, a singing crystal, amber, a singing crystal, green, a singing crystal, blue, a singing crystal, pale.
     public static readonly Drawing Held0 = new(6, 14,

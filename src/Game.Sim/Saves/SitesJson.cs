@@ -53,6 +53,33 @@ static class SitesJson
             }
             w.WriteEndArray();
         }
+        if (kept.Roofs.Count > 0)
+        {
+            w.WriteStartArray("roofs");
+            foreach (SiteRoof roof in kept.Roofs)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", roof.X);
+                w.WriteNumber("y", roof.Y);
+                w.WriteNumber("taken", roof.Taken);
+                ThingsJson.Number(w, "gives", roof.Gives);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
+        if (kept.Falling.Count > 0)
+        {
+            w.WriteStartArray("falling");
+            foreach (SiteStone stone in kept.Falling)
+            {
+                w.WriteStartObject();
+                ThingsJson.Number(w, "x", stone.X);
+                ThingsJson.Number(w, "y", stone.Y);
+                ThingsJson.Number(w, "for", stone.For);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
         if (kept.Steeps.Count > 0)
         {
             w.WriteStartArray("steeps");
@@ -74,7 +101,7 @@ static class SitesJson
 
     public static SitesKept Read(JsonFields f)
     {
-        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped");
+        f.OnlyKnown("stirred", "bath", "fuses", "steeps", "bounces", "landedFor", "stepped", "roofs", "falling");
         SiteBath? bath = null;
         if (f.Has("bath"))
         {
@@ -104,6 +131,20 @@ static class SitesJson
                 g.OnlyKnown("x", "y", "for");
                 stepped.Add(new SiteStep(g.Whole("x", 0), g.Whole("y", 0), Math.Max(0, g.Number("for", 0))));
             }
-        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped };
+        var roofs = new List<SiteRoof>();
+        if (f.Has("roofs"))
+            foreach (JsonFields g in f.List("roofs"))
+            {
+                g.OnlyKnown("x", "y", "taken", "gives");
+                roofs.Add(new SiteRoof(g.Whole("x", 0), g.Whole("y", 0), Math.Clamp(g.Whole("taken", 0), 0, 999), g.Number("gives", -1)));
+            }
+        var falling = new List<SiteStone>();
+        if (f.Has("falling"))
+            foreach (JsonFields g in f.List("falling"))
+            {
+                g.OnlyKnown("x", "y", "for");
+                falling.Add(new SiteStone(g.Number("x", 0), g.Number("y", 0), g.Number("for", 0)));
+            }
+        return new SitesKept(bath, fuses, f.Has("stirred") ? Math.Max(0, f.Number("stirred", 0)) : 0) { Steeps = steeps, Bounces = Math.Max(0, f.Whole("bounces", 0)), LandedFor = Math.Clamp(f.Number("landedFor", 99), 0, 99), Stepped = stepped, Roofs = roofs, Falling = falling };
     }
 }

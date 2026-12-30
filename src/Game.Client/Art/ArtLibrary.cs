@@ -323,6 +323,10 @@ public sealed partial class ArtLibrary
     }
     readonly Dictionary<(ushort, int), Picture> colds = [];
 
+    /// <summary>A stone off the roof of the mother lode, small to large (Scene.Roof.cs).</summary>
+    public Picture[] RoofStones => roofStones ??= [.. PropDrawings.RoofStones.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    Picture[]? roofStones;
+
     /// <summary>A stone in black water, to step on (Scene.Steps.cs).</summary>
     public Picture[] Steps => steps ??= [.. PropDrawings.BasaltSteps.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
     Picture[]? steps;
@@ -558,6 +562,8 @@ public sealed partial class ArtLibrary
     AirArt? steams;
     public AirArt Ashes => ashes ??= new AirArt(AirArt.Ash);
     AirArt? ashes;
+    public AirArt Dusts => dusts ??= new AirArt(AirArt.Dust);
+    AirArt? dusts;
 
     /// <summary>What moves in Amberhollow and its tavern (TavernArt.cs): made when it is first asked for.</summary>
     public TavernArt Tavern => tavern ??= new TavernArt();

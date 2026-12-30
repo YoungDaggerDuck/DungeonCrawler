@@ -8,6 +8,8 @@
 //   Sites.Bees.cs      honey out of a hive, and what comes of taking too much
 //   Sites.Rings.cs     what is of crystal rings when it is struck
 //   Sites.Lake.cs      a chest on the bottom of the blind lake, and how it comes up
+//   Sites.Steps.cs     stones in black water that sink under whoever stops on them
+//   Sites.Roof.cs      the roof of the mother lode, which its ore holds up
 //
 // What is used is used with E or with a click on the thing itself (Wild.cs): a tile that says it is Handy, as far off as it says.
 
@@ -82,6 +84,7 @@ public sealed partial class Sites(GameSession session)
         StepSteeps(dt);
         StepBounces(dt);
         StepStones(dt);
+        StepRoofs(dt);
         StepPoppies();
         StepBees(dt);
     }
@@ -99,7 +102,7 @@ public sealed partial class Sites(GameSession session)
     void Tell(SiteMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
     /// <summary>What is under way, for a save.</summary>
-    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped] };
+    public SitesKept Keep() => new(bath, [.. fuses], stirred) { Steeps = [.. steeps], Bounces = bounces, LandedFor = bounces > 0 ? landedFor : 99, Stepped = [.. stepped], Roofs = [.. roofs], Falling = [.. falling] };
 
     internal void Resume(SitesKept kept)
     {
@@ -111,6 +114,10 @@ public sealed partial class Sites(GameSession session)
         (bounces, landedFor) = (kept.Bounces, kept.LandedFor);
         stepped.Clear();
         stepped.AddRange(kept.Stepped);
+        roofs.Clear();
+        roofs.AddRange(kept.Roofs);
+        falling.Clear();
+        falling.AddRange(kept.Falling);
     }
 
     internal ulong Mixed(ulong h)
@@ -120,6 +127,8 @@ public sealed partial class Sites(GameSession session)
         foreach ((int x, int y, long at) in fuses) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)x << 32) | (uint)y), (ulong)at);
         foreach (SiteSteep steep in steeps) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)steep.X << 32 | (uint)steep.Y) ^ (ulong)steep.What << 60), steep.Left);
         foreach (SiteStep step in stepped) h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)step.X << 32 | (uint)step.Y), step.For);
+        foreach (SiteRoof roof in roofs) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, (ulong)(uint)roof.X << 32 | (uint)roof.Y), (ulong)roof.Taken), roof.Gives);
+        foreach (SiteStone stone in falling) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, stone.X), stone.Y), stone.For);
         if (bounces > 0) h = Hashing.Mix(Hashing.Mix(h, (ulong)bounces), landedFor);
         return stirred > 0 ? Hashing.Mix(h, stirred) : h;
     }

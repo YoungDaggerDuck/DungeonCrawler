@@ -239,6 +239,41 @@ public static class SiteFilmTests
                 else h.Up(walking).Frame();
             }
             h.Up(walking).Button(false).RestPointer().For(0.8);
+            film.Cut();
+            // And its roof (decision 0231): eleven lumps have been taken; two more, and it comes down.
+            Laid room = SiteLookTests.In(s.Generation.Plan!, Structures.MotherLode);
+            (int hx, int hy) = Sites.Heart(room);
+            foreach (Mob mob in s.Mobs.All.ToArray()) s.Mobs.LetGo(mob);
+            List<(int X, int Y)> Lumps() => [.. from y in Enumerable.Range(room.Y, room.Height) from x in Enumerable.Range(room.X, room.Width) where Tiles.IsLump(s.World.GetTile(TileLayer.Object, x, y)) && Tiles.Of(s.World.GetTile(TileLayer.Object, x, y)).Wide == 1 select (x, y)];
+            for (int k = 0; k < Sites.GivesAt - 2; k++)
+            {
+                (int lx, int ly) = Lumps().MaxBy(t => Math.Abs(t.X - hx) + Math.Abs(t.Y - hy));
+                s.Digging.Strike(lx, ly, 5000);
+            }
+            (int ax, int ay) = Lumps().MinBy(t => Math.Abs(t.X - hx) + Math.Abs(t.Y - hy));
+            v.Stand(ax - 1, ay);
+            h.For(3.0);
+            h.Player.Health = h.Player.MaxHealth;
+            film.Scene("06-mother-lode-falls");
+            h.For(0.5);
+            h.Hold(Items.IronPick).PointAt(ax + 0.5, ay + 0.5).Button();
+            h.Until(() => s.Sites.Falling.Count > 0, 6);
+            h.Button(false);
+            h.Follow(SiteFolkFilmTests.Way(s, hx + 2, hy).Take(3).ToList());
+            h.For(0.9);
+            (int bx, int by) = Lumps().MinBy(t => Math.Abs(t.X + 0.5 - h.Player.Body.X / TS) + Math.Abs(t.Y + 0.5 - h.Player.Body.Y / TS));
+            (double sx, double sy) = v.Beside(bx, by);
+            h.WalkTo(sx, sy);
+            h.PointAt(bx + 0.5, by + 0.5).Button();
+            h.Until(() => s.Sites.Roofs.Any(r => r.Gives >= 0), 6);
+            h.Button(false).RestPointer().For(0.4);
+            // Away from under the middle, as far as there is room.
+            (int X, int Y) edge = (from y in Enumerable.Range(room.Y, room.Height) from x in Enumerable.Range(room.X, room.Width) where Math.Abs(x - hx) is >= 5 and <= 7 && Math.Abs(y - hy) <= 2 && Wayfinding.Open(s.World, x, y) && Hands.WayTo(s.World, ((int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS)), (wx, wy) => (wx, wy) == (x, y), 40) != null select (x, y)).First();
+            h.Follow(SiteFolkFilmTests.Way(s, edge.X, edge.Y));
+            h.Until(() => s.Sites.Roofs.Count == 0, 12);
+            h.For(3.4);
+            if (Hands.WayTo(s.World, ((int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS)), (wx, wy) => Math.Abs(wx - hx) + Math.Abs(wy - hy) <= 1, 60) is { } into) h.Follow(into);
+            h.For(3.6);
         }
         if (v.Rolls("07"))
         {

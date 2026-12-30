@@ -16,6 +16,9 @@ namespace Game.Content;
 
 public static partial class Structures
 {
+    /// <summary>The room whose ore holds its roof up (decision 0231, Game.Sim's Sites.Roof.cs).</summary>
+    public const string MotherLode = "mother-lode";
+
     // A chest that nobody has opened, its two tiles by two letters, on a ground: which line of FoundChests it is.
     static StructureLetter[] ChestOf(char west, char east, string line, string ground)
     {
@@ -250,7 +253,7 @@ public static partial class Structures
     // What lies in the slate and is found by digging, as every hollow is (Structures.Masses.cs).
     static StructureKind[] SiteHollows() =>
     [
-        Hollow("mother-lode", "The mother lode", "mother-lode", "slate-wall", 0,
+        Hollow(MotherLode, "The mother lode", "mother-lode", "slate-wall", 0,
             [
                 new() { Letter = 'i', Ground = "slate-ground", Object = "iron-lump-slate-small" }, new() { Letter = 'I', Ground = "slate-ground", Object = "iron-lump-slate-middling" },
                 new() { Letter = '5', Ground = "slate-ground", Object = "iron-lump-slate-great", State = 0 }, new() { Letter = '6', Ground = "slate-ground", Object = "iron-lump-slate-great", State = 1 },
