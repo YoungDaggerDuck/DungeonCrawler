@@ -114,6 +114,9 @@ public sealed class GameSession
     /// <summary>The hermit, his kettle and his secrets (decision 0215).</summary>
     public Hermit Hermit { get; }
 
+    /// <summary>What the swords do that there is only one of (decision 0238).</summary>
+    public Feats Feats { get; }
+
     /// <summary>The raven thieves and their camps (decision 0216).</summary>
     public Camps Camps { get; }
 
@@ -232,6 +235,7 @@ public sealed class GameSession
         Riding = new Riding(this);
         Wayfinding = new Wayfinding(this);
         Hermit = new Hermit(this);
+        Feats = new Feats(this);
         Camps = new Camps(this);
         Gulps = new Gulps(this);
         Watchers = new Watchers(this);
@@ -297,6 +301,7 @@ public sealed class GameSession
         Watchers.Step(dt);   // and what wakes round a chest that has been opened
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Kit.Step(dt);        // and what they have thrown, set up or called
+        Feats.Step(dt);      // and what a sword of theirs has begun
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -362,6 +367,7 @@ public sealed class GameSession
         h = Kit.Mixed(h);
         h = Sites.Mixed(h);
         h = Hermit.Mixed(h);
+        h = Feats.Mixed(h);
         h = Camps.Mixed(h);
         h = Gulps.Mixed(h);
         h = Watchers.Mixed(h);

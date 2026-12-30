@@ -710,12 +710,17 @@ public sealed partial class Player : Being
     /// <summary>What they hold over a fire, or did last, if they have done nothing else since: the client shows it there for as long as it takes. It decides nothing.</summary>
     public ushort Grilled { get; private set; }
 
+    /// <summary>How many times its harm what they strike with does: by their skill, their rings and what they wear (decisions 0035, 0205 and 0211).</summary>
+    public double Strikes => Times(Skill.Melee) * (1 + Bag.FromRings(RingGift.Melee) + Bag.Of(static k => k.Melee));
+
     void Land(Swing begun)
     {
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
         if (hit > 0 && begun.Blow is { Lands.Length: > 0 }) s.Sounds.At(begun.Blow.Lands, Body.X, Body.Y);
+        // What a sword does beside that there is only one of (decision 0238).
+        if (begun.Blow != null && !Held.IsEmpty && Items.Of(Held.Item) is { Feat: not Feat.None } only && only.Blow == begun.Blow.Name) s.Feats.Stroke(this, only, begun.DirX, begun.DirY, hit);
         // A hill that snores (decision 0241): what a pick meets there is no rock.
         if (hit == 0 && begun.Blow is { Name: "pick" } && s.OldShells.Knock(Body.X, Body.Y + Body.HalfH, begun.DirX, begun.DirY)) return;
         // The stones that bind the waking stone (decision 0122).

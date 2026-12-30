@@ -214,21 +214,35 @@ public sealed partial class Scene
         BlowKind? blow = Blows.Named(Items.Of(item).Blow);
         bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4;
         int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
-        if ((pose is >= FigurePose.Chop and <= FigurePose.Chop4 ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
+        bool chops = pose is >= FigurePose.Chop and <= FigurePose.Chop4;
+        // Those there is only one of are long and turn as finely as that asks for (decision 0238; RelicArt.cs), and what of them shines shines in the dark.
+        double turns = way;
+        Picture? relic = null;
+        if (RelicArt.Of(item) >= 0)
+        {
+            turns = chops ? player.Heading == Heading.South && pose - FigurePose.Chop >= 2 ? ToolArt.Ways / 4 : 3 * ToolArt.Ways / 4 : thrust ? thrustTurn : FigureArt.Turn(player.Heading, PlaceIn(blow!, SwingSeen(Items.Of(item), player.UseLasts), since));
+            relic = chops ? art.RelicChop(item, player.Heading == Heading.South, pose - FigurePose.Chop)
+                : art.Relic(item, ((int)Math.Round(turns * RelicArt.Fine) % RelicArt.Ways + RelicArt.Ways) % RelicArt.Ways, player.Heading != Heading.East);
+        }
+        if ((relic != null ? relic.Colour : chops ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
+        int originX = relic?.OriginX ?? tool.Width / 2, originY = relic?.OriginY ?? tool.Height / 2;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
         if (holder != null) tool = art.Tinted(tool, slime, 0.32);
+        PixelCanvas? shines = holder != null ? null : relic?.Glow;
         // What comes down before their feet is seen over what it strikes, which stands farther down the screen than they do. Everything else is seen before the blocks beside them, in their own row, but for what of it is in the rock (Scene.Player.Room.cs); and where it is behind them, over a
         // shoulder or beyond their head, what they hide of it is cut out of it, since such a block is before them and yet must not hide it. (Inside a slime all of it is in there with them.)
         double front = holder != null ? y + 0.4 : blow != null && player.Heading == Heading.South ? y + ComesOver : (Num.FloorToInt((y - 0.01) / World.TS) + 1) * World.TS + 0.2;
         // A thrust goes out along the way it points and comes back.
-        double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
-        if (holder == null && beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - ToolArt.Middle, handY + (int)slidesY - up - ToolArt.Middle);
+        double slides = thrust ? Slides(blow!, since) : 0, turn = turns * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
+        if (holder == null && beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - originX, handY + (int)slidesY - up - originY);
+        if (holder == null && beyond && shines != null) shines = art.Behind(look, player.Heading, pose, legs, up, shines, handX + (int)slidesX - originX, handY + (int)slidesY - up - originY);
+        if (holder == null && relic != null) SeesBlade(player, item, blow!, turn, PlayerX + handX + slidesX, y, h - handY - slidesY + up - sunk, front, since, now, chops || thrust);
         // As a pick bites they lean a pixel into it.
         int leans = blow is { Stroke: BlowStroke.Chop } && !digs && Bites(since / player.UseLasts) ? 1 : 0;
         var held = new Mover
         {
-            Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
+            Picture = tool, Glow = shines, OriginX = originX, OriginY = originY, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
             Depth = holder != null && beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         };
         if (holder == null) held.InRock = InRock(player.Heading, held, west, east, leans);

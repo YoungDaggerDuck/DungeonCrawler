@@ -41,6 +41,9 @@ public sealed record ItemKind
     /// <summary>The blow it strikes with, by name (Blows.cs). "" if it strikes none.</summary>
     public string Blow { get; init; } = "";
 
+    /// <summary>What it does beside its stroke, if there is only one of it (decision 0238).</summary>
+    public Feat Feat { get; init; }
+
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
 

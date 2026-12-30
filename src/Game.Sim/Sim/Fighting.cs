@@ -108,7 +108,7 @@ public sealed class Fighting(GameSession s)
             bool about = blow.Round || sx * sx + sy * sy < near * near;
             if (!about && sx * dirX + sy * dirY <= 0) continue;
             // The player's blows harm more as their melee goes up a level (decision 0035).
-            double harm = blow.Harm * (striker is Player player ? player.Times(Skill.Melee) * (1 + player.Bag.FromRings(RingGift.Melee) + player.Bag.Of(static k => k.Melee)) : 1);
+            double harm = blow.Harm * (striker is Player player ? player.Strikes * s.Feats.Harder(player, target) : 1);
             // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.
             bool deep = blow.Behind > 1 && target is Mob { Heading: var looks } && Seen(looks, dirX, dirY) > 0.5;
             if (deep) harm *= blow.Behind;
@@ -119,7 +119,9 @@ public sealed class Fighting(GameSession s)
                 double away = Math.Sqrt(tx * tx + ty * ty);
                 if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
             }
-            if (Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep))) hits++;
+            if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep))) continue;
+            hits++;
+            if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         }
         return hits;
     }

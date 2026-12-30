@@ -90,4 +90,15 @@ public sealed record ShotKind
 
     /// <summary>The item that lies where it ended, by name: what one can pick up and throw again. "" for all else.</summary>
     public string Litters { get; init; } = "";
+
+    // ---- What flies from a sword there is only one of (decision 0238) ----
+
+    /// <summary>True for what a blade throws: it hits as whoever strikes with it does (their melee), and not as an archer.</summary>
+    public bool OfABlade { get; init; }
+
+    /// <summary>For one that finds whom it is for by itself: how fast it turns to them, in radians a second. 0 for what flies straight.</summary>
+    public double Seeks { get; init; }
+
+    /// <summary>For one that goes on through whom it hits and comes round again: after how many seconds it may hit them once more. 0 for what hits a thing once.</summary>
+    public double Again { get; init; }
 }

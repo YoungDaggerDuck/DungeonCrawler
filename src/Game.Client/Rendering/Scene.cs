@@ -192,11 +192,12 @@ public sealed partial class Scene(ArtLibrary art)
         AddCamps(session, between);
         AddTosses(session, between);
         AddPacks(session, between);
+        AddFeats(session, between);
 
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
-            if (AddKitShot(session, shot, between)) continue;
+            if (AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);

@@ -98,6 +98,9 @@ public sealed record SavedWorld
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
     public HermitState? Hermit { get; init; }
 
+    /// <summary>How far somebody has come with a sword there is only one of.</summary>
+    public (ushort With, int Count) Feats { get; init; }
+
     /// <summary>What the sites have under way (decision 0213).</summary>
     public SitesKept Sites { get; init; } = SitesKept.None;
     public RidingKept Riding { get; init; } = RidingKept.None;

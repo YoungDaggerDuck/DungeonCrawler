@@ -92,6 +92,7 @@ public static class WorldJson
             KitJson.Write(w, s.Kit);
             SitesJson.Write(w, s.Sites);
             HermitJson.Write(w, s.Hermit.State);
+            FeatsJson.Write(w, s.Feats);
             CampsJson.Write(w, s.Camps);
             GulpJson.Write(w, s.Gulps.State);
             WatchersJson.Write(w, s.Watchers);
@@ -137,7 +138,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "kit", "sites", "hermit", "camps", "gulp", "watchers", "vigils", "yesterday", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "kit", "sites", "hermit", "feats", "camps", "gulp", "watchers", "vigils", "yesterday", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -198,6 +199,7 @@ public static class WorldJson
             Watchers = f.Has("watchers") ? WatchersJson.Read(f.List("watchers")) : [],
             Gulp = f.Has("gulp") ? GulpJson.Read(f.Object("gulp")) : null,
             Hermit = f.Has("hermit") ? HermitJson.Read(f.Object("hermit")) : null,
+            Feats = f.Has("feats") ? FeatsJson.Read(f.Object("feats")) : default,
             Sites = f.Has("sites") ? SitesJson.Read(f.Object("sites")) : SitesKept.None,
             Riding = f.Has("ride") ? RidingJson.Read(f.Object("ride")) : RidingKept.None,
             Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Tavern = f.Has("tavern") ? TavernJson.Read(f.Object("tavern")) : null, Dare = f.Has("dare") ? DareJson.Read(f.Object("dare")) : null, Friend = f.Has("friend") ? FriendJson.Read(f.Object("friend")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,

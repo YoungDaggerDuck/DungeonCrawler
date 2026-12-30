@@ -23,10 +23,26 @@ public sealed partial class Scene
             bool side = heading is Heading.East or Heading.West, back = since < blow.LandsAt * 0.7 || since > blow.Lasts * 0.75;
             return since >= blow.Lasts ? null : back ? side ? FigurePose.Blow8 : FigurePose.Bear : side ? FigurePose.Blow7 : FigurePose.Out;
         }
-        lasts = Math.Min(SwingLasts, lasts);
+        lasts = SwingSeen(held, lasts);
         if (since >= lasts) return null;
         double left = 1 - since / lasts;
         return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
+    }
+
+    // For how long a swing is seen: a common sword's is over soon; one of those there is only one of is long, and takes nearly all of its time to come round (decision 0238).
+    static double SwingSeen(ItemKind held, double lasts) => held.Feat != Feat.None ? 0.88 * lasts : Math.Min(SwingLasts, lasts);
+
+    /// <summary>How far a swing has come so long after it began, in places of it and parts of a place (FigureArt.Blows; Turn): the same swing as StrokeAt shows, for a blade so long that it must not leap.</summary>
+    static double PlaceIn(BlowKind blow, double seen, double since)
+    {
+        if (blow.Stroke == BlowStroke.Slam)
+        {
+            const double lands = 7;
+            double lifts = blow.LandsAt - HammerFalls;
+            return since < lifts ? lands * 0.6 * Math.Pow(1 - Math.Max(0, since) / lifts, 2) : since < blow.LandsAt ? lands * Math.Pow((since - lifts) / HammerFalls, 1.5) : since < blow.LandsAt + HammerLies ? lands : lands - 1;
+        }
+        double left = 1 - Math.Clamp(since / seen, 0, 1);
+        return Math.Clamp((1 - left * left) * FigureArt.Blows - 0.5, 0, FigureArt.Blows - 1);
     }
 
     // A bow (decision 0198). The arrow goes the moment one asks for it, so what is seen first is the end of a draw: the string flies, both hands stay where they were, and is still. If the next is to follow, as long as the button is held, an arrow is laid on it and drawn, in the time there is until
@@ -132,11 +148,11 @@ public sealed partial class Scene
     static int WayTo(Player player, in PlayerInput input) => (int)Math.Round((Math.Atan2(input.AimY - player.Body.Y, input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways;
 
     int thrustWay;
-    double thrustSince = double.PositiveInfinity;
+    double thrustSince = double.PositiveInfinity, thrustTurn;
 
     int ThrustWay(Player player, in PlayerInput input)
     {
-        if (player.SinceUse <= thrustSince) thrustWay = WayTo(player, input);
+        if (player.SinceUse <= thrustSince) (thrustWay, thrustTurn) = (WayTo(player, input), Math.Atan2(input.AimY - player.Body.Y, input.AimX - player.Body.X) / Math.Tau * ToolArt.Ways);
         thrustSince = player.SinceUse;
         return thrustWay;
     }

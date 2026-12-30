@@ -36,6 +36,13 @@ public static class Shots
         new() { Name = "bomb", Sound = "bomb.thrown", Bursts = "bomb.lands", Speed = 9, Leaps = 1, Leap = 6, Aimed = true, High = 20, Radius = 4, Fuse = 1.3, Blasts = 2.4, Harm = 60, Push = 260 },
         new() { Name = "fire-jar", Sound = "bomb.thrown", Bursts = "jar.shatters", Speed = 10, Leaps = 1, Leap = 7, Aimed = true, High = 22, Radius = 3, Burst = 1.2, Harm = 12, Push = 60, Burns = 1.7, BurnsFor = 6 },
         new() { Name = "glow-berry", Sound = "bomb.thrown", Bursts = "berry.sticks", Speed = 11, Leaps = 1, Leap = 9, Aimed = true, High = 18, Radius = 2, Sets = "glow-berry" },
+        // From the swords there is only one of (decision 0238): the Stranger's feathers, a lump of the slime, the light of the watchers, what a geode bursts into, the captain's wave, and a bee.
+        new() { Name = "quill", OfABlade = true, Sound = "feather.flies", Lands = "feather.lands", Speed = 11, Life = 1.25, Radius = 3.5, Harm = 13, Push = 60, Seeks = 7.5 },
+        new() { Name = "jelly-blob", OfABlade = true, Sound = "jelly.slings", Bursts = "jelly.splats", Speed = 7.2, Leaps = 2, Leap = 1.7, High = 11, Burst = 0.85, Holds = 0.55, Harm = 15, Push = 30, Radius = 4 },
+        new() { Name = "lamp-arc", OfABlade = true, Sound = "light.cuts", Lands = "light.breaks", Speed = 14, Life = 0.40, Radius = 9, Harm = 30, Push = 110, Pierces = true },
+        new() { Name = "splinter", OfABlade = true, Sound = "splinters.fly", Lands = "splinter.lands", Speed = 13, Life = 0.30, Radius = 2.5, Harm = 20, Push = 70 },
+        new() { Name = "tide", OfABlade = true, Sound = "wave.rolls", Lands = "wave.breaks", Speed = 9, Life = 0.55, Radius = 10, Harm = 26, Push = 290, Pierces = true },
+        new() { Name = "blade-bee", OfABlade = true, Sound = "bee.leaves", Speed = 7, Life = 3.2, Radius = 4, Harm = 8, Push = 15, Pierces = true, Seeks = 9, Again = 0.45 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];
 

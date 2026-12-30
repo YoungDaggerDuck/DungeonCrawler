@@ -118,6 +118,10 @@ public sealed class Mob : Being
     /// <summary>For how long yet leaves off a wand cling to it, in seconds (decision 0237): the next that hits it sets them all flying.</summary>
     public double Leafy { get; internal set; }
 
+    /// <summary>For how long it goes on hurting from the bees' own sword, and how many stings are in it (Feats.cs, decision 0238).</summary>
+    public double StungFor { get; internal set; }
+    public int Stings { get; internal set; }
+
     /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>
     public double Lived { get; internal set; }
 

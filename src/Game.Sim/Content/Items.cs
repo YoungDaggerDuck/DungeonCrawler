@@ -264,7 +264,7 @@ public static partial class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(), .. OfTheLands(), .. Useful(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(), .. OfTheLands(), .. Useful(), .. Relics(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>
@@ -280,7 +280,7 @@ public static partial class Items
         new() { Id = MoonPearl, Name = "moon-pearl", Title = "Moon pearl", Worth = 600, Says = "There is a moon in it, and it is not the same one every night" },
         // The eight of the chests.
         new() { Id = CaptainsHat, Name = "captains-hat", Title = "Captain's hat", Stack = 1, Wear = Wear.Head, Armour = 3, Coins = 2, Worth = 400, Says = "Every other one you beat drops coins. 3 armour" },
-        new() { Id = Cutlass, Name = "cutlass", Title = "Cutlass", Plural = "Cutlasses", Stack = 1, Swing = 0.4, Blow = "cutlass", Worth = 300, Says = "Three cuts where a sword gives two" },
+        new() { Id = Cutlass, Name = "cutlass", Title = "Tidecutter", Stack = 1, Swing = 0.4, Blow = "cutlass", Feat = Feat.Tide, Worth = 400, Says = "Quick. Every third cut is a wave. Harder when you stand in water" },
         new() { Id = Harpoon, Name = "harpoon", Title = "Harpoon", Stack = 1, Swing = 0.45, Shoots = "harpoon", Worth = 300, Says = "Throw it. What it hits comes back to you with it" },
         new() { Id = CaptainsCompass, Name = "captains-compass", Title = "Captain's compass", Plural = "Captain's compasses", Stack = 1, Wear = Wear.Trinket, Points = true, Worth = 300, Says = "By the sea it points to the nearest thing nobody has found" },
         new() { Id = JellyJar, Name = "jelly-jar", Title = "Jelly in a jar", Plural = "Jellies in jars", Stack = 1, Wear = Wear.Trinket, Light = 2.6, Jelly = true, Worth = 300, Says = "It floats along with you and lights the way" },

@@ -30,6 +30,7 @@ public sealed partial class Scene
 
     void CameDown(GameSession session, in Splash splash)
     {
+        if (splash.Kind.OfABlade) BladeCameDown(session, splash);
         if (!splash.Kind.Magic) return; // what is thrown says for itself what comes of it (Scene.Kit.cs)
         landed[nextLanded] = new Landed { Splash = splash, At = session.Clock };
         nextLanded = (nextLanded + 1) % landed.Length;

@@ -13,7 +13,19 @@ public static class Blows
         // A stone sword: the same swing, heavier.
         new() { Name = "stone-sword", Sound = "swing.blade", LandsAt = 0.08, Lasts = 0.3, Radius = 0.75, Ahead = 0.7, Harm = 20, Push = 170 },
         // A cutlass: lighter than a stone sword and much quicker (decision 0168).
-        new() { Name = "cutlass", Sound = "swing.blade", LandsAt = 0.05, Lasts = 0.24, Radius = 0.78, Ahead = 0.7, Harm = 17, Push = 130 },
+        new() { Name = "cutlass", Sound = "relic.swings", LandsAt = 0.09, Lasts = 0.34, Radius = 1.35, Ahead = 1.25, Harm = 28, Push = 130 },
+        // The others there is only one of (decision 0238): each as long as it is seen to be.
+        new() { Name = "old-stones-tooth", Sound = "relic.heaves", Lands = "fists.land", Stroke = BlowStroke.Slam, LandsAt = 0.36, Lasts = 0.80, Radius = 1.55, Ahead = 1.6, Harm = 64, Push = 380, Breaks = true },
+        new() { Name = "strangers-quill", Sound = "relic.swings", LandsAt = 0.1, Lasts = 0.4, Radius = 1.45, Ahead = 1.4, Harm = 38, Push = 170 },
+        new() { Name = "gulper", Sound = "relic.swings", LandsAt = 0.12, Lasts = 0.46, Radius = 1.4, Ahead = 1.3, Harm = 38, Push = 120 },
+        new() { Name = "wardens-lamp", Sound = "relic.swings", LandsAt = 0.11, Lasts = 0.42, Radius = 1.5, Ahead = 1.4, Harm = 36, Push = 170 },
+        new() { Name = "fifth-ember", Sound = "relic.heaves", LandsAt = 0.13, Lasts = 0.5, Radius = 1.65, Ahead = 1.55, Harm = 56, Push = 220 },
+        new() { Name = "geode-heart", Sound = "relic.swings", LandsAt = 0.1, Lasts = 0.4, Radius = 1.4, Ahead = 1.35, Harm = 44, Push = 180 },
+        new() { Name = "starfall", Sound = "relic.swings", LandsAt = 0.12, Lasts = 0.46, Radius = 1.65, Ahead = 1.5, Harm = 44, Push = 190 },
+        new() { Name = "petalfall", Sound = "relic.swings", LandsAt = 0.09, Lasts = 0.38, Radius = 1.65, Ahead = 1.55, Harm = 40, Push = 90 },
+        new() { Name = "honeysting", Sound = "swing.light", Stroke = BlowStroke.Stab, LandsAt = 0.05, Lasts = 0.23, Radius = 0.5, Ahead = 0.6, Reaches = 3.1, Harm = 24, Push = 60 },
+        new() { Name = "railcutter", Sound = "relic.heaves", LandsAt = 0.14, Lasts = 0.54, Radius = 1.6, Ahead = 1.5, Harm = 62, Push = 340, Breaks = true },
+        new() { Name = "whalebone", Sound = "relic.heaves", LandsAt = 0.14, Lasts = 0.54, Radius = 1.7, Ahead = 1.6, Harm = 54, Push = 230 },
         // A frying pan: slower than a sword; whoever it meets goes a long way, and forgets what they were about to do.
         new() { Name = "pan", Sound = "swing.blade", Lands = "pan.rings", LandsAt = 0.10, Lasts = 0.35, Radius = 0.7, Ahead = 0.65, Harm = 17, Push = 330, Breaks = true },
         // What is made of the metals, copper, bronze, iron and steel (decisions 0196 and 0204): each kind is a way to fight. A sword sweeps all before it; a dagger is quick and close, and twice as deep in a back; a spear reaches past the first to the next; a hammer is slow,

@@ -49,6 +49,9 @@ public sealed class Shot
     /// <summary>For one on a line (ShotKind.Reels): the creature it has hit and brings back, while it has it.</summary>
     public Mob? Caught;
 
+    /// <summary>Seconds until one that comes round again may hit whom it has hit (ShotKind.Again).</summary>
+    public double AgainIn;
+
     /// <summary>Everything it has hit already: a shot hits a thing once.</summary>
     public List<Being> Struck { get; } = [];
 }
@@ -148,14 +151,39 @@ public sealed class Flight(GameSession s)
                     if (shot.Kind.Reels) Reel(shot, far, dt);
                 }
             }
+            if (shot.Kind.Seeks > 0) Seek(shot, dt);
+            if (shot.AgainIn > 0 && (shot.AgainIn -= dt) <= 0) shot.Struck.Clear();
             bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
             shot.Life -= dt;
             if (!ended && shot.Life > 0) continue;
             all.RemoveAt(i);
             if (!ended && shot.Kind.Clings > 0) s.Kit.Tell(KitMoment.LeafFalls, shot.X, shot.Y);
+            if (shot.Kind.OfABlade) s.Feats.Flew(shot, hit: false);
             // What can be picked up and thrown again lies where it ended, a little back from what stopped it (decision 0236).
             if (Items.Named(shot.Kind.Litters) is { } litter) s.Drops.Burst(litter.Id, 1, shot.X - shot.DirX * 3, shot.Y - shot.DirY * 3);
         }
+    }
+
+    /// <summary>How far one that seeks sees whom it is for, in tiles.</summary>
+    const double SeesFar = 7;
+
+    // It turns to the nearest there is for it, whom it has not just hit: at once to one before it, slower to one behind.
+    void Seek(Shot shot, double dt)
+    {
+        Being? nearest = null;
+        double least = SeesFar * World.TS;
+        foreach (Being being in s.Fighting.Near(shot.X - least, shot.Y - least, shot.X + least, shot.Y + least))
+        {
+            if (being == shot.Owner || !being.Alive || !Sides.Hostile(shot.Owner.Side, being.Side) || being.Airborne || shot.Struck.Contains(being) || being is Mob { Asleep: true }) continue;
+            double dx = being.Body.X - shot.X, dy = being.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
+            // (Whoever is behind it counts as farther off than they are.)
+            if (far > 1e-6 && (dx * shot.DirX + dy * shot.DirY) / far < -0.2) far *= 1.6;
+            if (far < least) (least, nearest) = (far, being);
+        }
+        if (nearest == null) return;
+        double tx = nearest.Body.X - shot.X, ty = nearest.Body.Y - shot.Y, off = Math.Atan2(shot.DirX * ty - shot.DirY * tx, shot.DirX * tx + shot.DirY * ty), turn = Math.Clamp(off, -shot.Kind.Seeks * dt, shot.Kind.Seeks * dt);
+        (double sin, double cos) = Math.SinCos(turn);
+        (shot.DirX, shot.DirY) = (shot.DirX * cos - shot.DirY * sin, shot.DirX * sin + shot.DirY * cos);
     }
 
     /// <summary>How near the one who threw it a creature on the line is let go, how far behind it one may be before it slips off, and how near a thing that lies about must be to come along, in tiles; and for how long whoever was brought in stands there, in seconds.</summary>
@@ -211,7 +239,7 @@ public sealed class Flight(GameSession s)
     }
 
     // How much more a player's shot harms: by their skill, and by the rings they wear, of which one is for what is shot and another for what a wand does (decision 0205).
-    static double Times(Player? player, ShotKind kind) => player == null ? 1 : player.Times(Skill.Ranged)
+    static double Times(Player? player, ShotKind kind) => player == null ? 1 : kind.OfABlade ? player.Strikes : player.Times(Skill.Ranged)
         * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged) + (kind.Magic ? player.Bag.Of(static k => k.Magic) : player.Bag.Of(static k => k.Ranged)));
 
     // Everything hostile round the place it comes down is hit once: pushed away from it, and held if it holds.
@@ -228,11 +256,12 @@ public sealed class Flight(GameSession s)
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
             if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner))) continue;
-            player?.Train(Skill.Ranged, Skills.RangedExperience);
+            player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
         if (last) s.Kit.ComesDown(kind, shot.X, shot.Y);
+        if (last && kind.OfABlade) s.Feats.Splats(shot.X, shot.Y);
         CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }
 
@@ -275,10 +304,10 @@ public sealed class Flight(GameSession s)
                 shot.Struck.Add(met);
                 // The player's shots harm more as their ranged skill goes up, and teach it when they land (decision 0035).
                 Player? player = shot.Owner as Player;
-                double harm = shot.Kind.Harm * Times(player, shot.Kind);
+                double harm = shot.Kind.Harm * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
                 if (shot.Kind.Clings > 0 && met is Mob struck) Cling(shot, struck, player);
                 if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1)))
-                    player?.Train(Skill.Ranged, Skills.RangedExperience);
+                    player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
                 if (shot.Kind.Reels)
                 {
                     // It has it, and comes home with it.
@@ -286,6 +315,8 @@ public sealed class Flight(GameSession s)
                     shot.Caught = met as Mob;
                     return false;
                 }
+                if (shot.Kind.Again > 0) shot.AgainIn = shot.Kind.Again;
+                if (shot.Kind.OfABlade) s.Feats.Flew(shot, hit: true);
                 if (shot.Kind.Pierces) continue;
                 if (shot.BouncesLeft <= 0) return true;
                 // Off the round edge of its circle.
