@@ -89,8 +89,11 @@ public static partial class Tiles
     /// <summary>A stone in black water that bears somebody for a moment: a ground, and what is on it while it is down, which nobody sees (decision 0230, Game.Sim's Sites.Steps.cs).</summary>
     public const ushort BasaltStep = LastMine + 58, BasaltStepDown = LastMine + 59;
 
+    /// <summary>A mine's gallery boarded up (decision 0232): the middle of it, over the rails, whose picture is all three tiles broad (its state 1 once it has cracked); either side of that, which nobody sees; and what is left at a side once somebody has gone through it (its state 0 to the west, 1 to the east).</summary>
+    public const ushort MineBoards = LastMine + 60, MineBoardsSide = LastMine + 61, MineBoardsLeft = LastMine + 62;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = BasaltStepDown;
+    public const ushort LastProp = MineBoardsLeft;
 
     /// <summary>True for what belongs to the raven thieves.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
@@ -149,5 +152,8 @@ public static partial class Tiles
         new() { Id = OldShellSide, Name = "old-shell-side", Title = "Mossy hill", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
         new() { Id = BasaltStep, Name = "basalt-step", Title = "Stone in the water", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
         new() { Id = BasaltStepDown, Name = "basalt-step-down", Title = "Black water", Layer = TileLayer.Object, Family = "water", Blocks = true, Low = true, Unseen = true },
+        new() { Id = MineBoards, Name = "mine-boards", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 140, Threshold = 10, Drops = "wood", DropCount = 4, DropsUpTo = 7, Leaves = "" },
+        new() { Id = MineBoardsSide, Name = "mine-boards-side", Title = "Boarded up", Layer = TileLayer.Object, Family = "wood", Blocks = true, Unseen = true },
+        new() { Id = MineBoardsLeft, Name = "mine-boards-left", Title = "Broken boards", Layer = TileLayer.Object, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", DropCount = 1, DropsUpTo = 2 },
     ];
 }

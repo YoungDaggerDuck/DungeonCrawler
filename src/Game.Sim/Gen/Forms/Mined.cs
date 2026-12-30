@@ -13,7 +13,7 @@ internal static class Mined
     const int Edge = 7;
 
     // What stands in the way of feet, of all it lays.
-    const string Blocks = "xyXYEDVHcsu12lmKN?";
+    const string Blocks = "xyXYEDVHcsu12lmKN? ";
 
     /// <summary>The most tiles across or down it may be.</summary>
     public static int Across(MineRule rule) => 2 * Edge + 1 + Math.Max(rule.AcrossMost - 1, rule.DownMost - 1) * rule.StepMost;
@@ -41,26 +41,33 @@ internal static class Mined
 
         // What is dug: the gallery, niches, the station and the last chamber, one at a bend on the way, and the way in.
         foreach ((int x, int y) in line) Dig(x - 1, y - 1, x + 1, y + 1);
+        Dig(begins.X - 4, begins.Y - 2, begins.X + 4, begins.Y + 3);
+        Dig(begins.X - 3, begins.Y - 3, begins.X + 2, begins.Y - 3);
+        Dig(ends.X - 4, ends.Y - 2, ends.X + 3, ends.Y + 2);
+        Dig(ends.X - 2, ends.Y - 3, ends.X + 4, ends.Y + 3);
+        bool south = begins.Y == ys[^1];
+        int out_ = south ? 1 : -1;
+        for (int y = begins.Y; y != (south ? high - 1 : 0); y += out_) Dig(begins.X - 1, y, begins.X + 1, y);
+        // Where it was given up (decision 0232), before anything is dug that would not leave room for it.
+        int? given = GivenUp();
         for (int k = 6; k < line.Count - 6; k += random.Between(4, 9))
         {
-            if (!Straight(k)) continue;
+            if (!Straight(k) || given is { } gone && k >= gone - 5 && k <= gone + 7) continue;
             int side = random.Below(2) * 2 - 1, broad = random.Between(1, 2);
             bool across = line[k].Y == line[k - 1].Y;
             for (int n = 0; n <= broad; n++)
                 if (across) Dig(line[k].X + n, line[k].Y + 2 * side, line[k].X + n, line[k].Y + 2 * side);
                 else Dig(line[k].X + 2 * side, line[k].Y + n, line[k].X + 2 * side, line[k].Y + n);
         }
-        Dig(begins.X - 4, begins.Y - 2, begins.X + 4, begins.Y + 3);
-        Dig(begins.X - 3, begins.Y - 3, begins.X + 2, begins.Y - 3);
-        Dig(ends.X - 4, ends.Y - 2, ends.X + 3, ends.Y + 2);
-        Dig(ends.X - 2, ends.Y - 3, ends.X + 4, ends.Y + 3);
         (int X, int Y)? bend = null;
+        int along = 0;
         for (int k = 1; k < cells.Count - 1; k++)
+        {
+            along += Math.Abs(xs[cells[k].X] - xs[cells[k - 1].X]) + Math.Abs(ys[cells[k].Y] - ys[cells[k - 1].Y]);
+            if (given is { } gone && along >= gone - 9 && along <= gone + 11) continue;
             if (cells[k - 1].X != cells[k + 1].X && cells[k - 1].Y != cells[k + 1].Y && (bend == null || random.Below(k + 1) == 0)) bend = (xs[cells[k].X], ys[cells[k].Y]);
+        }
         if (bend is { } hall) Dig(hall.X - 3, hall.Y - 2, hall.X + 3, hall.Y + 2);
-        bool south = begins.Y == ys[^1];
-        int out_ = south ? 1 : -1;
-        for (int y = begins.Y; y != (south ? high - 1 : 0); y += out_) Dig(begins.X - 1, y, begins.X + 1, y);
         map[south ? high - 1 : 0, begins.X] = Letters.Door;
 
         // Its rock round all that.
@@ -75,11 +82,21 @@ internal static class Mined
         Buffer(line[0], line[1]);
         Buffer(line[^1], line[^2]);
 
+        // Where it was given up (decision 0232): boards across a gallery that runs down, and round the next corner the floor has fallen in, three tiles of it, all but a ledge along the back. The last place on the line where there is room for both.
+        if (given is { } from_)
+        {
+            (int bx, int by) = line[from_ - 3];
+            (map[by, bx - 1], map[by, bx], map[by, bx + 1]) = ('I', 'J', 'I');
+            for (int k = from_ + 2; k <= from_ + 6; k++) map[line[k].Y - 1, line[k].X] = 'v';
+            for (int k = from_ + 3; k <= from_ + 5; k++) (map[line[k].Y, line[k].X], map[line[k].Y + 1, line[k].X]) = (' ', ' ');
+        }
+
         // Props all along it, over the rails: their beam across a gallery that runs down, and along one that runs across; where that is a chamber and too deep for it, against the rock behind. One at the way in, awake.
         map[begins.Y + 5 * out_, begins.X] = 'Q';
         for (int k = 5; k < line.Count - 5; k += random.Between(mine.PropsLeast, mine.PropsMost))
         {
-            while (k < line.Count - 5 && !(Straight(k) && Straight(k - 1) && Straight(k + 1) && Hangs(k))) k++;
+            // (None where it was boarded up, or it would stand before the boards.)
+            while (k < line.Count - 5 && !(Straight(k) && Straight(k - 1) && Straight(k + 1) && Hangs(k) && !(given is { } gone && k >= gone - 6 && k <= gone + 7))) k++;
             if (k >= line.Count - 5) break;
             (int x, int y) = line[k];
             if (line[k - 1].X == x) map[y, x] = 'p';
@@ -152,6 +169,23 @@ internal static class Mined
 
         // Whether a beam reaches from the rock behind a gallery to the rock before it.
         bool Spans(int x, int y) => map[y - 2, x] == 'K' && map[y - 1, x] == '.' && map[y + 1, x] == '.' && map[y + 2, x] == 'K';
+
+        // The corner of the line after which the floor has fallen in, by its number: from a gallery that runs down into one that runs across, with rock to either side where the boards are, and rail enough before and behind to run up on.
+        int? GivenUp()
+        {
+            for (int k = line.Count - 11; k >= 12; k--)
+            {
+                if (line[k - 1].X != line[k].X || line[k + 1].Y != line[k].Y) continue;
+                bool fits = true;
+                for (int i = 1; i <= 5 && fits; i++) fits = line[k - i].X == line[k].X;
+                for (int i = 1; i <= 7 && fits; i++) fits = line[k + i].Y == line[k].Y;
+                (int bx, int by) = line[k - 3];
+                fits &= map[by, bx - 2] == '?' && map[by, bx + 2] == '?' && map[by, bx - 1] == '.' && map[by, bx + 1] == '.';
+                for (int i = 2; i <= 6 && fits; i++) fits = map[line[k + i].Y - 1, line[k + i].X] == '.' && map[line[k + i].Y + 1, line[k + i].X] == '.' && map[line[k + i].Y + 2, line[k + i].X] == '?';
+                if (fits) return k;
+            }
+            return null;
+        }
 
         void Buffer((int X, int Y) end, (int X, int Y) before)
         {

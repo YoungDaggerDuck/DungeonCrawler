@@ -33,6 +33,22 @@ public sealed partial class Scene
                     break;
                 case RideMoment.RunsOver: dust.Burst(x, y, 8, 60, 60, 0.4, Splinters, 2, 4); break;
                 case RideMoment.Tips: dust.Burst(x, y - 10, 14, 50, 70, 0.6, OreBits, 2, 4); break;
+                case RideMoment.Cracks:
+                    dust.Burst(x, y - 8, 14, 60, 60, 0.6, Splinters, 2, 6);
+                    (gulpShakes, gulpShakesBy) = (now, 1.0);
+                    break;
+                case RideMoment.Crashes:
+                    // Planks and splinters, on ahead of it and up.
+                    for (int k = -2; k <= 2; k++) dust.Burst(x + 8 * k, y - 10, 16, 120, 120, 1.0, Splinters, 4, 5);
+                    dust.Puff(x, y - 2, 26, PaleDust, 0.7);
+                    (gulpShakes, gulpShakesBy) = (now, number > 0 ? 3.0 : 0.8);
+                    break;
+                case RideMoment.Leaps: dust.Burst(x, y + 4, 12, 70, 40, 0.4, RailSparks, 1, 4, shines: true); break;
+                case RideMoment.Lands:
+                    dust.Burst(x, y + 5, 26, 90, 50, 0.45, RailSparks, 2, 4, shines: true);
+                    dust.Burst(x, y + 5, 8, 50, 30, 0.6, PaleDust, 1, 5);
+                    (gulpShakes, gulpShakesBy) = (now, 2.2);
+                    break;
                 case RideMoment.JarWakes:
                     bursts.Add((x, y - 14, now, 5, 0.9, CapGlow));
                     dust.Burst(x, y - 15, 6, 16, 14, 0.8, CapDust, 1, 6, shines: true);
@@ -50,10 +66,13 @@ public sealed partial class Scene
         PixelCanvas shade = art.Shadow(24);
         Movers.Add(new Mover
         {
-            Picture = cart.Colour, OriginX = cart.OriginX, OriginY = cart.OriginY, X = x, Y = y + World.TS / 2, H = Rattles(ride), Order = WorldRenderer.PlayerOrder, Id = 7_300_000,
-            Cast = shade, CastX = -shade.Width / 2, CastY = -5 - shade.Height / 2,
+            Picture = cart.Colour, OriginX = cart.OriginX, OriginY = cart.OriginY, X = x, Y = y + World.TS / 2, H = Rattles(ride) + ride.High, Order = WorldRenderer.PlayerOrder, Id = 7_300_000,
+            Cast = OverNothing(session, ride) ? null : shade, CastX = -shade.Width / 2, CastY = -5 - shade.Height / 2,
         });
     }
+
+    // Over a hole there is no ground for its shade to lie on.
+    static bool OverNothing(GameSession session, Ride ride) => ride.Flies > 0 && session.World.GetTile(Game.Content.TileLayer.Ground, ride.X, ride.Y) == Game.Content.Tiles.None;
 
     // Where it is seen in a frame: back from where it is now by what is left of the tick, along the way it came.
     static (double X, double Y, double DX, double DY) CartNow(Ride ride, double between)
@@ -74,6 +93,6 @@ public sealed partial class Scene
     static (double X, double Y, double H) Rider(Ride ride, double between)
     {
         (double x, double y, double dx, double dy) = CartNow(ride, between);
-        return (x, y + World.TS / 2 + 0.3, 16 - Math.Round(1.2 * Math.Abs(dy)) + Rattles(ride));
+        return (x, y + World.TS / 2 + 0.3, 16 - Math.Round(1.2 * Math.Abs(dy)) + Rattles(ride) + ride.High);
     }
 }

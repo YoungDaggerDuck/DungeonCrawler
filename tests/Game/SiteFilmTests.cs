@@ -345,7 +345,18 @@ public static class SiteFilmTests
             h.Until(() => s.Wild.Chosen.Thing == WildThing.Site, 0.5);
             h.Tap(Keys.E);
             Check.That(s.Riding.Holds, "They are in the cart.");
-            Check.That(h.Until(() => s.Riding.Now is { Stands: true, Speed: 0 }, 25), "It takes them to the end of its rails.");
+            // Pushed all the way (decision 0232): through the boards, over where the floor has fallen in, and to the end of its rails.
+            var rides = new List<RideMoment>();
+            s.Riding.Told += (moment, _, _, _) => rides.Add(moment);
+            h.Until(() =>
+            {
+                (_, _, double wx, double wy) = s.Riding.Now!.Place;
+                h.LeftStick(wx, wy);
+                return rides.LastOrDefault(m => m is RideMoment.Bumps or RideMoment.Cracks) == RideMoment.Bumps && rides.Contains(RideMoment.Bumps);
+            }, 25);
+            h.LeftStick(0, 0);
+            Check.That(rides.Contains(RideMoment.Crashes) && rides.Contains(RideMoment.Leaps) && rides.Contains(RideMoment.Lands), "It goes through the boards and over the hole.");
+            Check.That(h.Until(() => s.Riding.Now is { Stands: true, Speed: 0 }, 12), "It takes them to the end of its rails.");
             h.For(0.4).Tap(Keys.E).For(0.6);
             (int fx, int fy) = v.Of("XY")[0];
             h.WalkTo(v.Beside(fx, fy).X, v.Beside(fx, fy).Y);

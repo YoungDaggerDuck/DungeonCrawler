@@ -46,6 +46,9 @@ public static partial class SoundLibrary
         new(Cues.WatcherScrapes, 5, WatcherScrapes, Stray: 1.2, Most: 4, What: "a figure of stone goes a tile over the floor"),
         new(Cues.WatcherStops, 3, WatcherStops, Stray: 1.0, Most: 2, What: "somebody has looked round, and it stands still"),
         new(Cues.WatcherStrikes, 2, WatcherStrikes, Stray: 0.4, Most: 2, What: "it strikes"),
+        new(Cues.CartCrashes, 2, CartCrashes, Stray: 0.2, Most: 1, What: "a cart goes through boards"),
+        new(Cues.CartLeaps, 2, CartLeaps, Stray: 0.2, Most: 1, What: "it is off its rails, and there is only the wind"),
+        new(Cues.CartLands, 2, CartLands, Stray: 0.2, Most: 1, What: "and down on them again with all its iron"),
         new(Cues.RoofGroans, 4, RoofGroans, Stray: 0.4, Most: 2, What: "it groans in the rock overhead, and grit runs down"),
         new(Cues.RoofStone, 4, RoofStone, Stray: 0.6, Most: 4, What: "a stone off the roof strikes the floor"),
         new(Cues.RoofGives, 2, RoofGives, Stray: 0.2, Most: 2, What: "the roof is giving way"),
@@ -280,6 +283,35 @@ public static partial class SoundLibrary
         Knock(t, 0.09, 148, 0.08, 0.7);
         Grains(t, 0.12, 0.34, 9, 1500, 2900, 0.16, h);
         return t.Peak(-13);
+    }
+
+    static Tape CartCrashes(Mulberry32 h)
+    {
+        var t = new Tape(1.3);
+        Knock(t, 0, 96, 0.14, 1.0);
+        Burst(t, 0, 0.12, 500, 4800, 0.8, h);
+        for (int k = 0; k < 15; k++) Knock(t, 0.02 + h.Between(0.0, 0.7), h.Between(240.0, 900.0), 0.05, h.Between(0.16, 0.5));
+        Grains(t, 0.02, 0.6, 30, 1500, 6000, 0.24, h);
+        return t.Peak(-9);
+    }
+
+    static Tape CartLeaps(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Knock(t, 0, 180, 0.05, 0.5);
+        Ting(t, 0.01, 840, 0.3, 0.16);
+        Swish(t, 0.02, 0.65, 260, 900, 0.6, h);
+        return t.Peak(-17);
+    }
+
+    static Tape CartLands(Mulberry32 h)
+    {
+        var t = new Tape(1.1);
+        Knock(t, 0, 74, 0.2, 1.0);
+        for (int k = 0; k < 4; k++) Ting(t, 0.012 * k, 520 + 210 * k, 0.4, 0.3 - 0.05 * k);
+        Knock(t, 0.09, 120, 0.1, 0.6);
+        Grains(t, 0.02, 0.5, 18, 2200, 7000, 0.18, h);
+        return t.Peak(-10);
     }
 
     // Wood would creak; rock is lower, in jerks, and it does not sing.

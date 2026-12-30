@@ -163,6 +163,7 @@ public sealed class Digging
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
         if (Items.Named(kind.Also) is { } also && Luck.One(s.Random, kind.AlsoOneIn)) s.Drops.Burst(also.Id, 1, dx, dy);
         if (kind.Id == Tiles.Hive) s.Sites.HiveBroken(x, y);
+        if (kind.Id == Tiles.MineBoards) s.Riding.BoardsBreak(x, y, 0);
         if (Tiles.IsLump(kind.Id) || layer == TileLayer.Wall && Tiles.OreOf(kind.Id) != OreOf.None) s.Sites.OreTaken(x, y);
         if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);

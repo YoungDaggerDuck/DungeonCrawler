@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, watchers.py, lake.py, caps.py, chimes.py, vigil.py, yesterday.py, drowned.py, sinkstone.py, roofstone.py, boards.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -12263,6 +12263,144 @@ static class PropDrawings
     ], "a6c94cc b4d74b2 c284070 d385892 e1b2a50", "");
 
     public static Drawing[] RoofStones => [RoofStones0, RoofStones1, RoofStones2, RoofStones3, RoofStones4, RoofStones5];
+
+    // A gallery that has been boarded up, three tiles broad: whole, and cracked by a first blow.
+    public static readonly Drawing MineBoards0 = new(24, 32,
+    [
+        "...ab......................................ab...",
+        "..aabc....................................aabc..",
+        "..aabc....................................aabc..",
+        ".aaabcd..................................aaabcd.",
+        ".bbbddd..................................bbbddd.",
+        ".bcbddd..................................bbbdde.",
+        ".cccdcfggghhhhhhhggggggggggggggg.........bccdde.",
+        ".cccdiiiiiijjjjjjjjfffffffffggggggggggggggccddj.",
+        ".cccckkkiiiiiiiiiiiikkkkkkkkkkkkiiiiiiiiiflmdii.",
+        ".cccnkkkkkkkkkkkkkkkkiiiiiiiiiikkkkkkkimlloopkk.",
+        ".ccccde...........kkkkkkkkkkkkkkkkkkqqmmoooopkk.",
+        ".bccddd......rrrrrrrrrrrrrrrrrrrrrsllooooooooki.",
+        ".tbddcrrrrrrrrrrrrrruuuuuuuuuurssqoooooooooopvv.",
+        ".vvccvvvvvvvvvvvvvvvvvvvvvvvqsmmoooooooooopccvv.",
+        ".vvncvvvvvvvvvvvvvvvvwwwwvqqqsooooooooopvvvcnvw.",
+        ".vvccvvvvvvvvvvwwwwwwwvqsssooooooooopp...wccdde.",
+        ".ccdccjjijjjjjjjjjjjssssqqoooooooooj.....jccdde.",
+        ".bidciiiiijjiiiijjssssooooooooopijjjjjjjjjbcddjj",
+        ".bidciiikkkkkkiqsssoooooooooppiiiiiiiiiiiiicciii",
+        ".bicniiiikkkqqssoooooooooopxiiiiiiyiiiiiiiicniik",
+        ".bdcdek.kkqsssooooooooopkkkkxxiiyxkiiiiiiiicniik",
+        ".bdddevssssooooooooooouuuurruxxyxuuuuuuvvviccdk.",
+        "zzdccqssooooooooooovuuuuuuuuuyyxxuuuuuuuuuvcccd.",
+        "vvmmqqooooooooopwvvvvvvvvvvvyyxxxyvvvvvvvvvcccd.",
+        "vvmooooooooooovvvvvvvvvvvvvyxvvvvxyvvvvvvvvccdd.",
+        "vwoooooooopwvvvvvvvvvvvvwwwxwwwwwvxwwwwwwwwcAdd.",
+        ".dooooop..................................dccde.",
+        ".ddopp....................................dcdee.",
+        ".dddee....................................eddee.",
+    ], "a9a744d b765439 c543a2b d35241f e1b1316 f9a8c86 gbeb0a4 he0d6c8 i5a4c50 j786a6a k3e343a lf8e0b8 me4be90 n5a5668 o7e543a p54362a qa87650 ra07648 scc9c6c tecd2a0 u7b5538 v573a2a w38241f xd8d0c4 ye4ddd2 zc69c66 A3c3848", "");
+
+    public static readonly Drawing MineBoards1 = new(24, 32,
+    [
+        "...ab......................................ab...",
+        "..aabc....................................aabc..",
+        "..aabc....................................aabc..",
+        ".aaabcd..................................aaabcd.",
+        ".bbbddd..................................bbbddd.",
+        ".bcbddd..................................bbbdde.",
+        ".cccdcfggghhhhhhhggggggggggggggg.........bccdde.",
+        ".cccdiiiiiijjjjjjjjfffffffffggggggggggggggbcddj.",
+        ".cccckkkiiiiiiiiiiiikkkkkkkkkkkiiiiiiiiiiiidcii.",
+        ".ccclkkkkkkkkkkkkkkkkiiiiiiiiiiiikkkkkkkiiidlik.",
+        ".ccccde...........kkkkkkkkkkkkkkkkkkkkkkkkkcmkk.",
+        ".bccddd......nnnnnnnnnnnnnnnnnnnnnoooooooocccdi.",
+        ".pbddcnnnnnnnnnnnnnnoooooooooooooooooooooooccqq.",
+        ".qqccqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqccqq.",
+        ".qqlcqqqqqqqqqqqqqqqqrrqqqqqqqqqqqqqqqqqqqqblqr.",
+        ".qqccqqqqqqqqqqrrrrrrrqqrrrrrrrrrrr......qccddi.",
+        ".ccdccjiijjjjjj......sst............fffffjccdcii",
+        ".bidciiiijjjjjjjjjssssuu....fffffffjjjjjjjicdiik",
+        ".bidciikkkkkkkitsssuuuuut...jjjjjiiiiiiiiiidciik",
+        ".bicliiiiikkitssuuuuuuutt..gjiiiiiiiiiiiiikdliik",
+        ".bccdevkkitsssuuuuuuuuuw...jiiiiiikkkkkkkkkdlde.",
+        ".bddde.ssssuuuuuuuuuuuq.....kkiiiqqoooonnocdcde.",
+        ".bdcctssttuuuuuuuuwqqqq.......oqqqqqoooooocdcdd.",
+        "pxyyttuuuuuuuuuwwrqqqqq.......qqqqqqqqqqqqqccdd.",
+        "qyyuuuuuuuuuuuqqqqqqqqr........qqqqqqqqqqqqccdd.",
+        ".uuuuuuuuuwrrrrr...................rrrrqqqqcmdd.",
+        ".ruuuuuww................................rrccde.",
+        ".duuww....................................dcdee.",
+        ".dddee....................................eddee.",
+    ], "a9a744d b765439 c543a2b d35241f e1b1316 f9a8c86 gbeb0a4 he0d6c8 i5a4c50 j786a6a k3e343a l5a5668 m3c3848 na07648 o7b5538 pecd2a0 q573a2a r38241f scc9c6c ta87650 u7e543a v241e22 w54362a xc69c66 ye4be90", "");
+
+    public static Drawing[] MineBoards => [MineBoards0, MineBoards1];
+
+    // What is left of it to the west and to the east, once a cart has gone through.
+    public static readonly Drawing MineBoardsLeft0 = new(8, 32,
+    [
+        "...ab......",
+        "..ccbd.....",
+        "..cabd.....",
+        ".baadde....",
+        ".babdfe....",
+        ".bbbffe....",
+        ".gbdffh....",
+        "ihhdfhjj...",
+        "ihhddhhh...",
+        "hhhkdhll...",
+        ".ddfdlll...",
+        ".bdfdfmnoo.",
+        "podfdmnnnnn",
+        "mmmkdmmmmmn",
+        "mmmqdmmmmmr",
+        ".mmfdrrrrr.",
+        ".idfdel....",
+        "iihddhh....",
+        "hhhkdhh....",
+        "ihhkdll....",
+        ".hlddhl....",
+        ".bfdffnnnn.",
+        "sofdfmnnnn.",
+        "nnmkdmmmmm.",
+        "mmmqfmmmmm.",
+        ".mddfmrrrr.",
+        ".rddff.....",
+        ".ddffe.....",
+        ".ffffe.....",
+    ], "a9a744d b765439 cc29a69 d543a2b e1b1316 f35241f gbeb0a4 h5a4c50 i786a6a j9a8c86 k5a5668 l3e343a m573a2a n7b5538 oa07648 pc69c66 q3c3848 r38241f secd2a0", "");
+
+    public static readonly Drawing MineBoardsLeft1 = new(3, 32,
+    [
+        "......ab...",
+        ".....aaac..",
+        ".....aaac..",
+        "....aaabdd.",
+        "....bbbbdd.",
+        "....ccbddc.",
+        "....eccdcf.",
+        "...ghhcdiij",
+        "...iiicciii",
+        "...hiibkiij",
+        "...hijdcdl.",
+        ".mmnocdcdd.",
+        "pnnnoqccdoo",
+        "qqqqqqckqqq",
+        "rqqqqqcsqqr",
+        ".rrrrrcdrq.",
+        "....eccddh.",
+        "....ehcdihi",
+        "....iicsiij",
+        "....hicsiij",
+        "....hiddjj.",
+        ".mmmncdcdl.",
+        ".ooooodcdoo",
+        ".ooqqqckqqq",
+        ".qqqqqcsqqq",
+        ".rrrrqdccq.",
+        ".....ddcdr.",
+        ".....ddddl.",
+        ".....dddll.",
+    ], "a9a744d b765439 c543a2b d35241f e9a8c86 fbeb0a4 ge0d6c8 h786a6a i5a4c50 j3e343a k5a5668 l1b1316 mc69c66 na07648 o7b5538 pecd2a0 q573a2a r38241f s3c3848", "");
+
+    public static Drawing[] MineBoardsLeft => [MineBoardsLeft0, MineBoardsLeft1];
 
     // In the bag: raven-feather, a palisade, light weed, something heavy, a bounce cap, a singing crystal, red, a singing crystal, amber, a singing crystal, green, a singing crystal, blue, a singing crystal, pale.
     public static readonly Drawing Held0 = new(6, 14,

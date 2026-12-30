@@ -23,6 +23,10 @@ public sealed class Riding(GameSession session)
     /// <summary>How near its middle a jar must hang to be shaken awake, in tiles.</summary>
     public const int Wakes = 3;
 
+    /// <summary>How fast it must be to go through boards at once, to go through ones that have cracked, and to fly over where its rails are gone; and over how many tiles of nothing it does (decision 0232).</summary>
+    public const double BreaksFrom = 138, BreaksCrackedFrom = 84, LeapsFrom = 104;
+    public const int LeapsOver = 4;
+
     readonly GameSession s = session;
     Ride? ride;
 
@@ -106,6 +110,13 @@ public sealed class Riding(GameSession session)
         if (ride is not { } r) return;
         r = r with { For = r.For + dt };
         if (r.Ridden && !s.Player.Alive) r = r with { Ridden = false };
+        // In the air nothing can be done about it.
+        if (r.Flies > 0)
+        {
+            ride = Moved(r, r.Speed * dt, input);
+            if (ride is { Ridden: true }) Seat();
+            return;
+        }
         if (r.Ridden && input.InteractPressed && r.For > 0.35)
         {
             ride = r;
@@ -139,7 +150,11 @@ public sealed class Riding(GameSession session)
         {
             // It goes no further than the middle of a tile with nothing for it after that.
             (int nx, int ny) = (r.X + Rails.Ways[r.Out].X, r.Y + Rails.Ways[r.Out].Y);
-            bool goes = Rails.At(s.World, nx, ny) && !Stopped(nx, ny);
+            // (How much of nothing there is before it that it flies over: at a good speed off the end of its rails, and what is left of it once it is in the air.)
+            int gap = r.Flies > 0 ? r.Flies - r.Over : r.Speed >= LeapsFrom ? Gap(nx, ny, r.Out) : 0;
+            bool there = along >= r.Long / 2, boards = s.World.GetTile(TileLayer.Object, nx, ny) == Tiles.MineBoards;
+            bool goes = r.Flies > 0 || gap > 0 || Rails.At(s.World, nx, ny) && (!Stopped(nx, ny) || boards && Through(nx, ny, r.Speed, there));
+            if (goes && boards && there) r = r with { Speed = r.Speed * 0.93 };
             if (!goes && along >= r.Long / 2)
             {
                 double fast = r.Speed;
@@ -153,6 +168,25 @@ public sealed class Riding(GameSession session)
             }
             if (along < r.Long) return r with { Along = along };
             along -= r.Long;
+            if (gap > 0)
+            {
+                // Off the end of the rails, and on over nothing.
+                if (r.Flies == 0)
+                {
+                    r = r with { Flies = gap, Over = 0 };
+                    (double lx, double ly, _, _) = r.Place;
+                    s.Sounds.At(Cues.CartLeaps, lx, ly);
+                    Told?.Invoke(RideMoment.Leaps, lx, ly, r.Speed);
+                }
+                r = r with { X = nx, Y = ny, In = r.Out, Over = r.Over + 1 };
+                continue;
+            }
+            if (r.Flies > 0)
+            {
+                r = r with { Flies = 0, Over = 0 };
+                s.Sounds.At(Cues.CartLands, (nx + 0.5) * TS, (ny + 0.5) * TS);
+                Told?.Invoke(RideMoment.Lands, (nx + 0.5) * TS, (ny + 0.5) * TS, r.Speed);
+            }
             int came = r.Out, leans = -1;
             // Where the rails part, the way that is pressed.
             if (r.Ridden)
@@ -165,6 +199,45 @@ public sealed class Riding(GameSession session)
             Told?.Invoke(RideMoment.Rolls, px, py, r.Speed);
             Shakes(r.X, r.Y);
         }
+    }
+
+    // Over how many tiles of nothing a cart would fly from here on, going some way, to come down on rails again: none if there is rail, or floor, or nothing beyond.
+    int Gap(int x, int y, int way)
+    {
+        for (int n = 0; n <= LeapsOver; n++)
+        {
+            (int tx, int ty) = (x + n * Rails.Ways[way].X, y + n * Rails.Ways[way].Y);
+            if (Rails.At(s.World, tx, ty)) return Stopped(tx, ty) ? 0 : n;
+            if (s.World.IsWall(tx, ty) || s.World.GetTile(TileLayer.Ground, tx, ty) != Tiles.None || s.World.GetTile(TileLayer.Floor, tx, ty) != Tiles.None) return 0;
+        }
+        return 0;
+    }
+
+    // Boards on the rails (decision 0232): fast enough, and it goes through them. Not fast enough, and it runs into them; but they have cracked, and do not hold it a second time.
+    bool Through(int x, int y, double fast, bool there)
+    {
+        bool cracked = s.World.GetState(TileLayer.Object, x, y) > 0;
+        if (fast >= (cracked ? BreaksCrackedFrom : BreaksFrom))
+        {
+            if (there) BoardsBreak(x, y, fast);
+            return true;
+        }
+        if (!there || fast < 40 || cracked) return false;
+        s.World.SetTile(TileLayer.Object, x, y, Tiles.MineBoards, 1);
+        Told?.Invoke(RideMoment.Cracks, (x + 0.5) * TS, (y + 1) * TS, fast);
+        s.Note(new Note(NoteKind.Told, "The boards have cracked. Again, and faster!"));
+        return false;
+    }
+
+    /// <summary>Boards across a gallery go to pieces: a cart through them, or a pick.</summary>
+    internal void BoardsBreak(int x, int y, double fast)
+    {
+        s.World.SetTile(TileLayer.Object, x, y, Tiles.None);
+        for (int e = -1; e <= 1; e += 2)
+            if (s.World.GetTile(TileLayer.Object, x + e, y) == Tiles.MineBoardsSide) s.World.SetTile(TileLayer.Object, x + e, y, Tiles.MineBoardsLeft, (byte)(e < 0 ? 0 : 1));
+        s.Sounds.At(Cues.CartCrashes, (x + 0.5) * TS, (y + 1) * TS);
+        if (fast > 0) s.Drops.Burst(Items.Wood, 3 + s.Random.Below(4), (x + 0.5) * TS, (y + 1.4) * TS);
+        Told?.Invoke(RideMoment.Crashes, (x + 0.5) * TS, (y + 1) * TS, fast);
     }
 
     // The same cart on the same spot, going the other way.
@@ -279,7 +352,7 @@ public sealed class Riding(GameSession session)
     internal ulong Mixed(ulong h)
     {
         if (ride is not { } r) return h;
-        h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)r.X << 32) | (uint)r.Y), (ulong)(r.In | r.Out << 2 | (r.Ridden ? 16 : 0) | (r.Stands ? 32 : 0)));
+        h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)r.X << 32) | (uint)r.Y), (ulong)(r.In | r.Out << 2 | (r.Ridden ? 16 : 0) | (r.Stands ? 32 : 0) | r.Flies << 8 | r.Over << 12));
         foreach (int id in over) h = Hashing.Mix(h, (ulong)id);
         return Hashing.Mix(Hashing.Mix(Hashing.Mix(h, r.Along), r.Speed), r.For);
     }

@@ -47,10 +47,11 @@ public static class MineTests
     {
         var plan = new Plan(1);
         StructureRule rule = plan.Structures.All[plan.Structures.IndexOf("old-mine")];
-        const string rails = "RxyXYp", stops = "xyXYEDVHcsu12lmKN?";
+        const string rails = "RxyXYpJ", stops = "xyXYEDVHcsu12lmKN? ";
         const int lays = 400;
         (int shortest, int longest, int props, int wide, int high) = (int.MaxValue, 0, 0, 0, 0);
         long all = 0;
+        int given = 0;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         for (int k = 1; k <= lays; k++)
         {
@@ -58,13 +59,16 @@ public static class MineTests
             (wide, high) = (Math.Max(wide, rows[0].Length), Math.Max(high, rows.Length));
             int Count(string letters) => rows.Sum(r => r.Count(letters.Contains));
             Check.That(Count("+") == 1 && Count("@") == 1 && Count("xy") == 1 && Count("XY") == 1 && Count("12") == 2, $"Mine {k} has a way in, a place to stand, a cart, a full one and a chest.");
+            // Where it was given up (decision 0232): boards, and six tiles of nothing behind them, or neither.
+            Check.That((Count("J"), Count("I"), Count("v"), Count(" ")) is (1, 2, 5, 6) or (0, 0, 0, 0), $"Mine {k} was given up whole or not at all.");
+            given += Count("J");
             // Its line: one piece, two ends, no tile of it with more than two beside it.
             var line = new List<(int X, int Y)>();
             for (int y = 0; y < rows.Length; y++)
                 for (int x = 0; x < rows[y].Length; x++)
                     if (rails.Contains(rows[y][x])) line.Add((x, y));
             int Beside((int X, int Y) t) => Rails.Ways.Count(w => rails.Contains(rows[t.Y + w.Y][t.X + w.X]));
-            Check.That(line.Count(t => Beside(t) == 1) == 2 && line.All(t => Beside(t) is 1 or 2), $"The rails of mine {k} are one line.");
+            Check.That(line.Count(t => Beside(t) == 1) == (Count("J") > 0 ? 4 : 2) && line.All(t => Beside(t) is 1 or 2), $"The rails of mine {k} are one line, or two with nothing between.");
             (shortest, longest, all) = (Math.Min(shortest, line.Count), Math.Max(longest, line.Count), all + line.Count);
             props += Count("pqz");
             // And everything one can stand on is walked to from the way in.
@@ -79,6 +83,8 @@ public static class MineTests
                 }
             Check.Equal(rows.Sum(r => r.Count(c => !stops.Contains(c))), seen.Count, $"All of mine {k} is walked to.");
         }
+        Console.WriteLine($"  {given} of {lays} were given up");
+        Check.That(given > lays * 3 / 4, "Most were given up somewhere.");
         Console.WriteLine($"  {lays} mines: {shortest} to {longest} tiles of rail, {all / (double)lays:0} on the mean; {props / (double)lays:0.0} pairs of props; {wide} by {high} tiles at the most; {clock.Elapsed.TotalMilliseconds / lays:0.00} ms each");
         Check.That(shortest >= 40, "No line is too short to ride.");
     }
@@ -112,6 +118,68 @@ public static class MineTests
         E(p, 0.4);
         Check.That(!p.Session.Riding.Holds && p.Session.Riding.Now == null && Enumerable.Range(16, 6).Any(y => p.World.GetTile(TileLayer.Object, 10, y) == Tiles.MineCart), "E gets them out, and the cart stands there, a tile again.");
         Check.That(Math.Abs(p.Player.Body.X / TS - 10.5) > 0.6 && !Body.Blocked(p.World, (int)(p.Player.Body.X / TS), (int)(p.Player.Body.Y / TS)), "They stand beside it.");
+    }
+
+    // A line across with three tiles of nothing in it, and boards some way before them.
+    static Play GivenUp()
+    {
+        Play p = Track((4, 8), (40, 8));
+        for (int x = 28; x <= 30; x++)
+        {
+            p.World.SetTile(TileLayer.Floor, x, 8, Tiles.None);
+            for (int y = 8; y <= 9; y++) p.World.SetTile(TileLayer.Ground, x, y, Tiles.None);
+        }
+        p.World.SetTile(TileLayer.Object, 20, 8, Tiles.MineBoards);
+        p.World.SetTile(TileLayer.Object, 19, 8, Tiles.None);
+        Cart(p, 5, 8);
+        p.Stand(5.5, 9.6).Step(0.1);
+        return p;
+    }
+
+    [Test]
+    public static void PushedItGoesThroughBoardsAndFliesOverNothing()
+    {
+        Play p = GivenUp();
+        var told = new List<RideMoment>();
+        p.Session.Riding.Told += (moment, _, _, _) => told.Add(moment);
+        E(p);
+        p.Walk(1, 0);
+        double highest = 0;
+        for (int tick = 0; tick < 60 * 8 && p.Player.Body.X < 35 * TS; tick++)
+        {
+            p.Session.Step();
+            highest = Math.Max(highest, p.Session.Riding.Now?.High ?? 0);
+        }
+        Check.That(told.Contains(RideMoment.Crashes) && !told.Contains(RideMoment.Cracks), "Pushed all the way it goes through them at once.");
+        Check.Equal(Tiles.None, p.World.GetTile(TileLayer.Object, 20, 8), "and they are gone.");
+        Check.That(told.Count(m => m == RideMoment.Leaps) == 1 && told.Count(m => m == RideMoment.Lands) == 1 && highest > 9, $"It flies once, {highest:0} high, and comes down once.");
+        Check.That(p.Session.Riding.Holds && p.Player.Body.X >= 35 * TS && p.Session.Riding.Now!.Flies == 0, "They are over, and still in it.");
+        // And back the same way, from a standing start.
+        p.Walk(0, 0).Step(4);
+        p.Walk(-1, 0);
+        for (int tick = 0; tick < 60 * 12 && p.Player.Body.X > 24 * TS; tick++) p.Session.Step();
+        Check.That(p.Player.Body.X <= 24 * TS && told.Count(m => m == RideMoment.Leaps) == 2, "It flies back as well.");
+    }
+
+    [Test]
+    public static void ByItselfItOnlyCracksThemAndTheSecondTimeTheyGive()
+    {
+        Play p = GivenUp();
+        var told = new List<RideMoment>();
+        p.Session.Riding.Told += (moment, _, _, _) => told.Add(moment);
+        E(p, 6);
+        Check.That(told.Contains(RideMoment.Cracks) && !told.Contains(RideMoment.Crashes) && p.World.GetState(TileLayer.Object, 20, 8) == 1, "By itself it runs into them, and they have cracked.");
+        p.Walk(-1, 0).Step(1.6);
+        p.Walk(1, 0);
+        for (int tick = 0; tick < 60 * 6 && !told.Contains(RideMoment.Crashes); tick++) p.Session.Step();
+        Check.That(told.Contains(RideMoment.Crashes), "The second time it goes through.");
+        // Too slow for what comes after, it stops where its rails end.
+        for (int tick = 0; tick < 60 * 6 && p.Session.Riding.Now is not { Stands: true, Speed: 0 }; tick++)
+        {
+            p.Walk(p.Session.Riding.Now!.Speed > 80 ? -1 : 0, 0);
+            p.Session.Step();
+        }
+        Check.That(!told.Contains(RideMoment.Leaps) && p.Player.Body.X < 28 * TS, "Held back it goes no further than its rails.");
     }
 
     [Test]

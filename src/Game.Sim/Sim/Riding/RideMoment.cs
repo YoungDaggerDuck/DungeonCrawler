@@ -22,4 +22,10 @@ public enum RideMoment
 
     /// <summary>The ore in one that is full is tipped out.</summary>
     Tips,
+
+    /// <summary>It runs into boards and they crack; it goes through them; it flies off the end of its rails; and is down on them again, on the other side (decision 0232).</summary>
+    Cracks,
+    Crashes,
+    Leaps,
+    Lands,
 }

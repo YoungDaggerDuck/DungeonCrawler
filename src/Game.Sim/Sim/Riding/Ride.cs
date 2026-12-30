@@ -21,6 +21,21 @@ public sealed record Ride
     public bool Stands { get; init; }
     public double For { get; init; }
 
+    /// <summary>Over how many tiles without a rail it flies, 0 while it is on its rails; and which of them it is over, from 1 (decision 0232).</summary>
+    public int Flies { get; init; }
+    public int Over { get; init; }
+
+    /// <summary>How high it is over the ground, in art pixels.</summary>
+    public double High
+    {
+        get
+        {
+            if (Flies == 0) return 0;
+            double t = Math.Clamp((Over - 1 + Along / World16) / Flies, 0, 1);
+            return 4 * (5 + 3 * Flies) * t * (1 - t);
+        }
+    }
+
     const double World16 = Worlds.World.TS;
 
     /// <summary>How long its way over the tile is: straight across, or a quarter round a corner.</summary>
