@@ -68,7 +68,6 @@ public sealed partial class Scene
         AddSwelling(session, clock);
         AddHives(session, clock);
         AddLake(session, clock);
-        AddVigils(session, clock);
         AddDrowned(session, clock);
         AddOldShells(session, between);
         for (int k = bursts.Count - 1; k >= 0; k--)

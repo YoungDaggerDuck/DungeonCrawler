@@ -56,7 +56,8 @@ public static class RelicPlaceFilmTests
             (double x, double y) = v.Beside(chest.X, chest.Y);
             v.Stand(x, y);
             film.Scene("03-mine");
-            h.For(1.0).Tap(Keys.E).For(2.4);
+            // (A click on it: E takes what is nearest, and that may be the cart beside it.)
+            h.For(1.0).PointAtTile(chest.X, chest.Y).For(0.2).Click().For(2.4);
             Check.That(s.Chests.In(chest.X, chest.Y) is { } holds && holds.Slots.Any(static i => i.Item == Items.Railcutter), "It lies in the chest where the rails end.");
             h.Tap(Keys.R).For(1.2).Tap(Keys.Escape).For(0.5);
         }

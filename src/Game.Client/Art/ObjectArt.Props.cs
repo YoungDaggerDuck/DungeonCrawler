@@ -9,10 +9,10 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not (Tiles.VigilRing or Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.RollBridge or Tiles.HallPaving or Tiles.HallPavingBroken or Tiles.ScaldWater);
+    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not (Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.RollBridge or Tiles.HallPaving or Tiles.HallPavingBroken or Tiles.ScaldWater);
 
     // What it looks like is its tile's state: what is in a kettle, which part of a rug a tile is.
-    static bool PropByState(ushort kind) => kind is Tiles.Kettle or Tiles.HermitRug or Tiles.CampBell or Tiles.VigilChest or Tiles.YesterChest or Tiles.DrownedPost or Tiles.DrownedChest or Tiles.MineBoards or Tiles.MineBoardsLeft || OfProps(kind) && Tiles.IsBroad[kind];
+    static bool PropByState(ushort kind) => kind is Tiles.Kettle or Tiles.HermitRug or Tiles.CampBell or Tiles.DrownedPost or Tiles.DrownedChest or Tiles.MineBoards or Tiles.MineBoardsLeft || OfProps(kind) && Tiles.IsBroad[kind];
 
     static Drawing[] PropDrawingsOf(ushort kind) => kind switch
     {
@@ -22,15 +22,13 @@ public static partial class ObjectArt
         Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds,
         Tiles.DrownedPost => PropDrawings.DrownedPosts, Tiles.DrownedChest => PropDrawings.DrownedChests, Tiles.DrownedChestSide or Tiles.OldShellSide or Tiles.MineBoardsSide => PropDrawings.CageBacks, Tiles.MineBoards => PropDrawings.MineBoards, Tiles.MineBoardsLeft => PropDrawings.MineBoardsLeft,
         Tiles.GlowBerry => PropDrawings.GlowBerries, Tiles.SandSword => PropDrawings.SandSwords, Tiles.HiveSword => PropDrawings.HiveSwords,
-        Tiles.YesterThing => PropDrawings.CageBacks, Tiles.YesterPlinth => PropDrawings.YesterPlinths, Tiles.YesterRubble => PropDrawings.YesterRubble, Tiles.YesterChest => PropDrawings.YesterChests,
-        Tiles.Brazier => PropDrawings.Braziers, Tiles.BrazierLit => PropDrawings.BraziersLit, Tiles.BrazierSpent => PropDrawings.BraziersSpent, Tiles.VigilChest => PropDrawings.VigilChests, Tiles.VigilChestSide => PropDrawings.CageBacks,
         Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
     /// <summary>In how many pictures what burns there does: the thieves' fire.</summary>
     public const int BurnFrames = 6;
 
-    static int PropFrames(ushort kind) => kind switch { Tiles.CampFire or Tiles.BrazierLit => BurnFrames, _ => 1 };
+    static int PropFrames(ushort kind) => kind == Tiles.CampFire ? BurnFrames : 1;
 
     // How many tiles across and down a thing that lies flat is.
     static (int Wide, int High) FlatParts(ushort kind) => kind == Tiles.HermitRug ? (3, 2) : (1, 1);
@@ -88,7 +86,6 @@ public static partial class ObjectArt
         Tiles.CampFire => (26, new Rgba(84, 38, 12)),
         Tiles.CampGate => (20, new Rgba(70, 38, 12)),
         Tiles.HermitCandles => (17, new Rgba(70, 48, 18)),
-        Tiles.Brazier => (9, new Rgba(46, 18, 8)), Tiles.BrazierLit => (30, new Rgba(92, 46, 16)), Tiles.VigilChest => (12, new Rgba(26, 24, 18)),
         _ => (8, new Rgba(20, 20, 20)),
     };
 }

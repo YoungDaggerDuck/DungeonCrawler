@@ -11,8 +11,6 @@ public static class Die
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        // (One of ember is sparks, and that is all.)
-        if (mob.OfEmber) return MobState.Dying;
         if (mob.StateTime == 0 && mob.OfWater) s.Drowned.Slain(mob);
         if (mob.StateTime == 0 && Items.Named(kind.Drops) is { } item)
         {
@@ -22,6 +20,7 @@ public static class Die
         }
         // What else it had about it (decision 0216): one time in so many; and whatever it had taken.
         if (mob.StateTime == 0 && Items.Named(kind.Also) is { } also && Luck.One(s.Random, kind.AlsoOneIn)) s.Drops.Burst(also.Id, 1, mob.Body.X, mob.Body.Y);
+        if (mob.StateTime == 0) s.Spoils.Falls(mob);
         if (mob.StateTime == 0 && kind.Id == Creatures.RavenCaptain) s.Camps.CaptainFell(mob);
         if (mob.StateTime == 0 && mob.Purse > 0) s.Drops.Coins(mob.Purse, mob.Body.X, mob.Body.Y);
         if (mob.StateTime == 0 && Creatures.Named(kind.Splits) is { } half) Split(mob, half, kind.SplitsInto, s);

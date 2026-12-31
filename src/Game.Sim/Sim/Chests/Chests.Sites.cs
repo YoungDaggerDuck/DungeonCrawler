@@ -1,4 +1,4 @@
-// The chests of a few places that have a way of their own to be opened (decision 0242; Chests.cs is the hub; the owner, 30 December 2026: "dont have chests just drop items. You open them like chests in terraria and can take what you want"): the one of the five seals, the one under the water, and yesterday's. The place they stand in says
+// The chests of a few places that have a way of their own to be opened (decision 0242; Chests.cs is the hub; the owner, 30 December 2026: "dont have chests just drop items. You open them like chests in terraria and can take what you want"): the one under the water, and the coffers of the temple and the keepers' house. The place they stand in says
 // what they hold and when their lid is up. From then on they are chests as any other: one looks into them, takes what one wants, puts back what one does not, and what is left stays there. Their lid is not the player's to shut, and nobody takes them home.
 
 using Game.Content;
@@ -9,7 +9,7 @@ namespace Game.Sim;
 public sealed partial class Chests
 {
     /// <summary>True for a chest whose lid a place has the say of, by its tile.</summary>
-    public static bool IsOfAPlace(ushort tile) => tile is Tiles.VigilChest or Tiles.YesterChest or Tiles.DrownedChest or Tiles.TempleCoffer or Tiles.TempleCofferOpen or Tiles.HouseCoffer or Tiles.HouseCofferOpen;
+    public static bool IsOfAPlace(ushort tile) => tile is Tiles.DrownedChest or Tiles.TempleCoffer or Tiles.TempleCofferOpen or Tiles.HouseCoffer or Tiles.HouseCofferOpen;
 
     // True for anything one looks into.
     static bool Is(ushort tile) => Tiles.IsChest[tile] || IsOfAPlace(tile);
@@ -18,7 +18,7 @@ public sealed partial class Chests
     static bool StandsOpen(World world, int x, int y)
     {
         byte state = world.GetState(TileLayer.Object, x, y);
-        return world.GetTile(TileLayer.Object, x, y) switch { Tiles.VigilChest => state == Vigils.OpenState, Tiles.YesterChest => state != 0, Tiles.DrownedChest => state >= Drowned.LidTurns && world.GetTile(TileLayer.Ground, x, y) != Tiles.DrownedWater, Tiles.TempleCofferOpen or Tiles.HouseCofferOpen => true, _ => false };
+        return world.GetTile(TileLayer.Object, x, y) switch { Tiles.DrownedChest => state >= Drowned.LidTurns && world.GetTile(TileLayer.Ground, x, y) != Tiles.DrownedWater, Tiles.TempleCofferOpen or Tiles.HouseCofferOpen => true, _ => false };
     }
 
     /// <summary>What there is in a hoard, for whoever opens it now: with something more for a lucky tooth.</summary>

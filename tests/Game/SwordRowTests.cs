@@ -15,7 +15,7 @@ public static class SwordRowTests
     const int TS = World.TS;
 
     static readonly ushort[] Swords = [Items.WoodSword, Items.StoneSword, .. Enum.GetValues<Metal>().Select(static m => Items.Arm(ArmKind.Sword, m)), Items.Cutlass, .. Enumerable.Range(0, Items.RelicKinds).Select(static k => (ushort)(Items.FirstRelic + k))];
-    static readonly ushort[] OfThree = [Items.OldStonesTooth, Items.StrangersQuill, Items.FifthEmber, Items.Starfall, Items.Petalfall, Items.Railcutter, Items.Whalebone];
+    static readonly ushort[] OfThree = [Items.OldStonesTooth, Items.StrangersQuill, Items.LastEmber, Items.Starfall, Items.Petalfall, Items.Railcutter, Items.Whalebone];
 
     static Play Hall() => new Play(new TextMap([.. Enumerable.Range(0, 15).Select(static y => string.Concat(Enumerable.Range(0, 25).Select(x => x is 0 or 24 || y is 0 or 14 ? '#' : ',')))]), 1).Stand(12.5, 7.5);
 

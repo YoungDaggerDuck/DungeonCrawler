@@ -36,15 +36,13 @@ public sealed partial class Sites(GameSession session)
                 if (off <= 0) continue;
                 // (A click with a pick on what a pick breaks is the pick's: it takes up a cart, breaks a hive.)
                 if (look.Pointed && Tiles.Of(tile).Health > 0 && Items.Of(s.Player.Held.Item).Blow == "pick") continue;
-                (double wide, double high) = tile switch { Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), Tiles.YesterChest or Tiles.DrownedChest => (30.0, 28.0), Tiles.DrownedPost => (22.0, 20.0), Tiles.YesterPlinth => (18.0, 34.0), Tiles.VigilChest => (32.0, 26.0), Tiles.Brazier => (22.0, 28.0), _ => (22.0, 24.0) };
-                // (The chest of yesterday is over two tiles, and there is nothing more in it once it is open.)
-                if (tile == Tiles.YesterChest && s.World.GetState(TileLayer.Object, x, y) != 0 || tile == Tiles.DrownedChest && s.World.GetState(TileLayer.Object, x, y) >= Drowned.LidTurns || tile == Tiles.DrownedPost && s.World.GetState(TileLayer.Object, x, y) != 0) continue;
-                // A bowl is lit only when nothing is left of the last one; and the chest among them is asked only then.
-                if (tile == Tiles.Brazier && !s.Vigils.CanLight(x, y) || tile == Tiles.VigilChest && !s.Vigils.CanAsk(x, y)) continue;
+                (double wide, double high) = tile switch { Tiles.MineCart or Tiles.MineCartFull => (28.0, 28.0), Tiles.CampBell => (20.0, 36.0), Tiles.DrownedChest => (30.0, 28.0), Tiles.DrownedPost => (22.0, 20.0), _ => (22.0, 24.0) };
+                // (What has nothing more to it once it is done is not offered again.)
+                if (tile == Tiles.DrownedChest && s.World.GetState(TileLayer.Object, x, y) >= Drowned.LidTurns || tile == Tiles.DrownedPost && s.World.GetState(TileLayer.Object, x, y) != 0) continue;
                 // A cage is used by its front row alone, and only while somebody is in it.
                 if (tile == Tiles.CampCage && (Tiles.PartOf(tile, s.World.GetState(TileLayer.Object, x, y)) is not (1, 0) || Tiles.OwnOf(s.World.GetState(TileLayer.Object, x, y)) > 0)) continue;
                 if (tile == Tiles.CampCage) (wide, high) = (46, 44);
-                look.Offer(WildThing.Site, Wild.Pack(x, y), (x + (tile is Tiles.YesterChest or Tiles.DrownedChest ? 1.0 : 0.5)) * TS, (y + 1) * TS - 1, wide, high, off);
+                look.Offer(WildThing.Site, Wild.Pack(x, y), (x + (tile == Tiles.DrownedChest ? 1.0 : 0.5)) * TS, (y + 1) * TS - 1, wide, high, off);
             }
     }
 
@@ -59,12 +57,8 @@ public sealed partial class Sites(GameSession session)
         Tiles.Kettle => s.Hermit.UsesKettle(x, y),
         Tiles.CampBell => s.Camps.RingsBell(x, y),
         Tiles.CampCage => s.Camps.OpensCage(x, y),
-        Tiles.Brazier => s.Vigils.Lights(x, y),
         Tiles.DrownedPost => s.Drowned.Pulls(x, y),
         Tiles.DrownedChest => s.Drowned.Heaves(x, y),
-        Tiles.YesterPlinth => s.Yesterdays.Takes(x, y),
-        Tiles.YesterChest => s.Yesterdays.Opens(x, y),
-        Tiles.VigilChest => s.Vigils.Asks(x, y),
         _ => false,
     };
 

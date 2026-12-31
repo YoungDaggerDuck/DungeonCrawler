@@ -80,7 +80,7 @@ public sealed class Fires(GameSession s)
         for (int k = 0; k < s.Mobs.All.Count; k++)
         {
             Mob mob = s.Mobs.All[k];
-            if (!mob.Alive || mob.Airborne || mob.Side != Side.Wild || mob.Kind.Burns || mob.OfEmber) continue;
+            if (!mob.Alive || mob.Airborne || mob.Side != Side.Wild || mob.Kind.Burns) continue;
             for (int i = 0; i < all.Count; i++)
             {
                 double dx = mob.Body.X - all[i].X, dy = mob.Body.Y + mob.Body.HalfH - all[i].Y;

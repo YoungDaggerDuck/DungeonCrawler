@@ -18,7 +18,7 @@ public enum Feat
     /// <summary>The watchers': at every second cut its light goes on where the blade stops, through everybody; and in the dark all of it hurts more.</summary>
     Light,
 
-    /// <summary>Of the fifth fire: where it comes down fire bursts, and twice more on along the ground.</summary>
+    /// <summary>Of the last ember: where it comes down fire bursts, and twice more on along the ground.</summary>
     Fire,
 
     /// <summary>The geode's: splinters fly on from whom it hits; and whoever falls by it bursts into them.</summary>

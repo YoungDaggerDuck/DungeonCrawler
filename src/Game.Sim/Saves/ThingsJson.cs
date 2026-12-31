@@ -90,7 +90,6 @@ public static class ThingsJson
         }
         if (mob.Kind.Hops != null || mob.Grip != 0) w.WriteNumber("grip", mob.Grip);
         if (mob.Lived > 0) Number(w, "lived", mob.Lived);
-        if (mob.OfEmber) w.WriteBoolean("ofEmber", true);
         if (mob.OfWater) w.WriteBoolean("ofWater", true);
         if (mob.Camp > 0)
         {
@@ -137,7 +136,6 @@ public static class ThingsJson
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
         if (f.Has("camp")) (mob.Camp, mob.Post, mob.Asleep, mob.Purse) = (Math.Max(0, f.Whole("camp", 0)), Math.Clamp(f.Whole("post", 0), 0, 31), f.Flag("asleep", false), Math.Max(0, f.Whole("purse", 0)));
         // (Each is written only of one that is so.)
-        mob.OfEmber = f.Has("ofEmber") && f.Flag("ofEmber", false);
         mob.OfWater = f.Has("ofWater") && f.Flag("ofWater", false);
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         mob.Leafy = f.Has("leafy") ? Math.Clamp(f.Number("leafy", 0), 0, 60) : 0;

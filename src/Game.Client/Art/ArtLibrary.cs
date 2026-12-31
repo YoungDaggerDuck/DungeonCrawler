@@ -367,10 +367,6 @@ public sealed partial class ArtLibrary
     public DrownedPictures Drowned => drowned ??= new DrownedPictures();
     DrownedPictures? drowned;
 
-    /// <summary>All that stands in the house of yesterday, as it was and as it is (YesterPictures.cs).</summary>
-    public YesterPictures Yester => yester ??= new YesterPictures();
-    YesterPictures? yester;
-
     /// <summary>One of those out in the world who are no beasts (WildFolkPictures.cs).</summary>
     public WildFolkPictures Wild(WildFolk who) => wild[(int)who] ??= new WildFolkPictures(who);
     readonly WildFolkPictures?[] wild = new WildFolkPictures?[Enum.GetValues<WildFolk>().Length];

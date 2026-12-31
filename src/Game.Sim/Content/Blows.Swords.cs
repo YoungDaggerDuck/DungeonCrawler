@@ -21,7 +21,7 @@ public static partial class Blows
         .. Row("strangers-quill", 41, 6, 19, 32, 160, 0, "relic.swings", BlowStroke.Round, 48),
         .. Row("gulper", 40, 7, 22, 35, 120, 0.1, "relic.swings"),
         .. Row("wardens-lamp", 40, 6, 19, 33, 170, 0, "relic.swings"),
-        .. Row("fifth-ember", 41, 7, 24, 42, 200, 0.3, "relic.heaves", BlowStroke.Smash, 80),
+        .. Row("last-ember", 41, 7, 24, 42, 200, 0.3, "relic.heaves", BlowStroke.Smash, 80),
         .. Row("geode-heart", 41, 7, 22, 38, 170, 0.2, "relic.swings"),
         .. Row("starfall", 41, 7, 23, 38, 180, 0.2, "relic.swings", BlowStroke.Round, 56),
         .. Row("petalfall", 41, 5, 17, 28, 90, 0, "relic.swings", BlowStroke.Lunge, 50),

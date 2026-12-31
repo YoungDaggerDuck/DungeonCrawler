@@ -81,8 +81,9 @@ public sealed partial class Plan
     /// 240: harder rock in masses, in layers, with hollows in them (decisions 0180 to 0183; milestone 25 takes 240 to 259); a plot's middle held for its broad places; sandstone round an oasis (decision 0185).
     /// 260: ore in the rock's own blocks and in lumps on the floors of caves (decision 0187; milestone 26 takes 260 to 279).
     /// 313: the first cave of a world grown out of its seed, with roots, loose stones and torches in it, and nobody (decision 0248).
+    /// 314: no house of yesterday and no place of five fires (decision 0254).
     /// </summary>
-    public const int GenVersion = 313;
+    public const int GenVersion = 314;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

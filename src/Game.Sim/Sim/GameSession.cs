@@ -117,6 +117,9 @@ public sealed class GameSession
     /// <summary>What the swords do that there is only one of (decision 0238).</summary>
     public Feats Feats { get; }
 
+    /// <summary>What creatures leave that is worth coming for (decision 0254).</summary>
+    public Spoils Spoils { get; }
+
     /// <summary>The raven thieves and their camps (decision 0216).</summary>
     public Camps Camps { get; }
 
@@ -131,12 +134,6 @@ public sealed class GameSession
 
     /// <summary>The drowned room (decision 0228).</summary>
     public Drowned Drowned { get; }
-
-    /// <summary>The house of yesterday (decision 0227).</summary>
-    public Yesterdays Yesterdays { get; }
-
-    /// <summary>The places of five fires (decision 0226).</summary>
-    public Vigils Vigils { get; }
 
     /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
     public Wayfinding Wayfinding { get; }
@@ -236,11 +233,10 @@ public sealed class GameSession
         Wayfinding = new Wayfinding(this);
         Hermit = new Hermit(this);
         Feats = new Feats(this);
+        Spoils = new Spoils(this);
         Camps = new Camps(this);
         Gulps = new Gulps(this);
         Watchers = new Watchers(this);
-        Vigils = new Vigils(this);
-        Yesterdays = new Yesterdays(this);
         Drowned = new Drowned(this);
         OldShells = new OldShells(this);
         Packs = new Packs(this);
@@ -295,8 +291,6 @@ public sealed class GameSession
         Sites.Step(dt);  // warm water heals whoever is in it; and what else there is at a site
         Hermit.Step(dt);     // and the hermit goes about his day
         Gulps.Step(dt);      // and what one has gone too near to
-        Vigils.Step(dt);
-        Yesterdays.Step(dt);
         Drowned.Step(dt);
         Watchers.Step(dt);   // and what wakes round a chest that has been opened
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
@@ -368,11 +362,10 @@ public sealed class GameSession
         h = Sites.Mixed(h);
         h = Hermit.Mixed(h);
         h = Feats.Mixed(h);
+        h = Spoils.Mixed(h);
         h = Camps.Mixed(h);
         h = Gulps.Mixed(h);
         h = Watchers.Mixed(h);
-        h = Vigils.Mixed(h);
-        h = Yesterdays.Mixed(h);
         h = Drowned.Mixed(h);
         h = OldShells.Mixed(h);
         h = Riding.Mixed(h);

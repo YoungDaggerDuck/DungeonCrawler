@@ -134,6 +134,10 @@ public sealed record CreatureKind
     public string Also { get; init; } = "";
     public int AlsoOneIn { get; init; } = 1;
 
+    /// <summary>What it leaves now and then that is worth coming for, by name, one time in so many; for certain once it has been in vain twice as often (Spoils.cs, decision 0254). "" for nothing.</summary>
+    public string Treasure { get; init; } = "";
+    public int TreasureOneIn { get; init; } = 1;
+
     /// <summary>For one of light fingers (decision 0216): how many coins at most it takes from the player with a blow; it has them on it until it falls.</summary>
     public int Snatches { get; init; }
 }

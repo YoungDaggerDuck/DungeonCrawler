@@ -157,9 +157,6 @@ public sealed class Mob : Being
     public bool Asleep { get; internal set; }
     public int Purse { get; internal set; }
 
-    /// <summary>True for one that has stepped out of a fire (Vigils.cs, decision 0226): it shines, leaves nothing, and goes out with the fires.</summary>
-    public bool OfEmber { get; internal set; }
-
     /// <summary>True for one that belongs to the water of a drowned room: it is there while that is out, and goes with it as it comes back (Drowned.cs, decision 0228).</summary>
     public bool OfWater { get; internal set; }
 

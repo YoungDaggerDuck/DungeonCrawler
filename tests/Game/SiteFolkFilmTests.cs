@@ -131,69 +131,6 @@ public static class SiteFolkFilmTests
             Fights(h, () => hall.Folk.Any(w => w.Is != WatcherIs.Fallen), 70);
             h.For(2.6);
         }
-        if (v.Rolls("16"))
-        {
-            // The five fires: one lit, and what steps out of it; two more at once; and the chest.
-            v.In("five-fires");
-            Laid laid = SiteLookTests.In(s.Generation.Plan!, "five-fires");
-            Dressed(h, "iron");
-            h.Player.MaxHealth = h.Player.Health = 240;
-            void Lights(int which)
-            {
-                (int fx, int fy) = VigilPlan.Fires[which];
-                h.Follow(Way(s, laid.X + fx, laid.Y + fy + 1), secondsATile: 0.6);
-                h.PointAtTile(laid.X + fx, laid.Y + fy).For(0.12);
-                h.Tap(Keys.E);
-            }
-            v.Stand(laid.X + 12.5, laid.Y + 15.6);
-            film.Scene("16-five-fires");
-            h.For(0.5);
-            // Four waves, each stood; what there is in the chest by then; and one stops.
-            foreach (int which in (int[])[2, 1, 4, 3])
-            {
-                Lights(which);
-                h.For(1.0);
-                Fights(h, () => s.Vigils.All.Any(k => k.Here && k.Fighting && k.Runs < 0), 40);
-                h.LeftStick(0, 0).Button(false).For(2.4);
-                h.Player.Health = Math.Max(h.Player.Health, 170);
-            }
-            h.Follow(Way(s, laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY + 2), secondsATile: 0.6);
-            h.WalkTo(laid.X + VigilPlan.MiddleX + 0.5, laid.Y + VigilPlan.MiddleY + 1.6, 0.6);
-            h.PointAtTile(laid.X + VigilPlan.MiddleX, laid.Y + VigilPlan.MiddleY).For(1.2);
-            // (It opens as every chest does: one looks into it, takes one thing, then all.)
-            h.Tap(Keys.E).For(2.4);
-            h.Tap(Keys.R).For(1.4);
-            h.Tap(Keys.E).For(1.2);
-        }
-        if (v.Rolls("17"))
-        {
-            // In by its door, a look at the ruin, the lantern, a bite with them, past those who dance, and into the room that is not there.
-            v.In("yesterday");
-            Laid laid = SiteLookTests.In(s.Generation.Plan!, "yesterday");
-            v.Stand(laid.X + 12.5, laid.Y + 15.4);
-            film.Scene("17-yesterday");
-            h.For(0.6);
-            h.Follow(Way(s, laid.X + 12, laid.Y + 12), secondsATile: 0.5);
-            h.PointAtTile(laid.X + YesterdayPlan.PlinthX, laid.Y + YesterdayPlan.PlinthY).For(0.7);
-            h.Tap(Keys.E).For(2.6);
-            h.Follow(Way(s, laid.X + 9, laid.Y + 9), secondsATile: 0.5);
-            h.PointAt(laid.X + 7, laid.Y + 7.4).For(1.2);
-            h.Tap(Keys.E).For(3.2);
-            h.Follow(Way(s, laid.X + 11, laid.Y + 4), secondsATile: 0.5);
-            h.For(2.2);
-            h.Follow(Way(s, laid.X + 15, laid.Y + 6), secondsATile: 0.5);
-            h.Follow(Way(s, laid.X + 16, laid.Y + 9), secondsATile: 0.5);
-            h.For(1.6);
-            h.Follow(Way(s, laid.X + 22, laid.Y + 8), secondsATile: 0.5);
-            h.For(1.2);
-            h.Follow(Way(s, laid.X + 27, laid.Y + 7), secondsATile: 0.5);
-            h.PointAtTile(laid.X + YesterdayPlan.ChestX, laid.Y + YesterdayPlan.ChestY).For(0.6);
-            h.Tap(Keys.E).For(2.2);
-            h.Tap(Keys.R).For(0.9);
-            h.Tap(Keys.E).For(0.8);
-            h.Follow(Way(s, laid.X + 20, laid.Y + 8), secondsATile: 0.5);
-            h.For(5.0);
-        }
         if (v.Rolls("18"))
         {
             // The drowned room: a look at the water, the chain, down over the floor to the chest, and out again before it comes back; and once not in time.
@@ -279,7 +216,7 @@ public static class SiteFolkFilmTests
         for (double t = 0; t < atMost && any(); t += 1 / 60.0)
         {
             (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
-            if (x == 0 && y == 0 && !strikes && s.Mobs.All.Where(m => (m.Camp > 0 || m.OfEmber) && m.Alive).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
+            if (x == 0 && y == 0 && !strikes && s.Mobs.All.Where(m => m.Camp > 0 && m.Alive).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
             {
                 double half = s.Player.Body.HalfH;
                 if (s.Wayfinding.Next((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor((s.Player.Body.Y + half) / TS), (int)Math.Floor(next.Body.X / TS), (int)Math.Floor((next.Body.Y + next.Body.HalfH) / TS), out (int X, int Y) to))

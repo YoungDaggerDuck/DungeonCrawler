@@ -278,12 +278,11 @@ public static class SavedGame
         session.Packs.Resume(saved.Packs);
         session.Trinkets.Resume(saved.Trinkets);
         if (saved.Kit is { } kit) session.Kit.Resume(kit);
+        session.Spoils.Resume(saved.Spoils);
         session.Sites.Resume(saved.Sites);
         session.Hermit.Resume(saved.Hermit);
         session.Camps.Resume(saved.Camps);
         session.Gulps.Resume(saved.Gulp);
-        session.Vigils.Resume(saved.Vigils);
-        session.Yesterdays.Resume(saved.Yesterdays);
         session.Drowned.Resume(saved.Drowned);
         session.OldShells.Resume(saved.OldShells);
         session.Watchers.Resume(saved.Watchers);

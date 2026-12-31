@@ -83,14 +83,15 @@ public sealed record SavedWorld
     /// <summary>And what they have set up, called and read (decision 0236); null for nothing.</summary>
     public KitKept? Kit { get; init; }
 
+    /// <summary>How often each kind of creature that has a treasure fell in vain (decision 0254).</summary>
+    public (string Kind, int Fell)[] Spoils { get; init; } = [];
+
     /// <summary>The raven camps (decision 0216).</summary>
     public CampsKept Camps { get; init; } = CampsKept.None;
 
     /// <summary>The slime that ate a chest, while somebody is near it (decision 0218).</summary>
     public GulpState? Gulp { get; init; }
 
-    public Vigil[] Vigils { get; init; } = [];
-    public YesterHouse[] Yesterdays { get; init; } = [];
     public DrownedRoom[] Drowned { get; init; } = [];
     public OldShell[] OldShells { get; init; } = [];
     public WatchHall[] Watchers { get; init; } = [];

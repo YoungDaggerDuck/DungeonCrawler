@@ -27,36 +27,6 @@ public static partial class MapArt
                 "..iSSSsSsSssi..",
                 "..iiiiiiiiiii..",
             ],
-            ["five-fires"] =
-            [
-                "......iri......",
-                ".....irRri.....",
-                ".....iRoRi.....",
-                "....irRoyRi....",
-                "....iRoyyRi....",
-                "....iRyywRi....",
-                "...iiiiiiiii...",
-                "...isSSSSSsi...",
-                "....isSSSsi....",
-                ".y...isssi...y.",
-                "iri.iisssii.iri",
-                ".i..iiiiiii..i.",
-            ],
-            ["yesterday"] =
-            [
-                "......iii......",
-                ".....i...i.....",
-                ".....iiiii.....",
-                "....iTTTTTi....",
-                "....iiiiiii....",
-                "....iyywyyi....",
-                "....iywwwyi....",
-                "....iyowoyi....",
-                "....iyywyyi....",
-                "....iiiiiii....",
-                "....iTTTTTi....",
-                "....iiiiiii....",
-            ],
             ["drowned-room"] =
             [
                 "iiiiiiiiiiiiiii",

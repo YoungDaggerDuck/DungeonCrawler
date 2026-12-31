@@ -64,7 +64,7 @@ public static class RelicPlaceTests
     [Test]
     public static void EachPlacesChestHasItsOwnFirst()
     {
-        foreach ((string hoard, ushort sword) in (ReadOnlySpan<(string, ushort)>)[("gulp-chest", Items.Gulper), ("watchers-chest", Items.WardensLamp), ("five-fires-5", Items.FifthEmber), ("moon-chest", Items.Starfall), ("mine-chest", Items.Railcutter), ("captains-chest", Items.Cutlass)])
+        foreach ((string hoard, ushort sword) in (ReadOnlySpan<(string, ushort)>)[("gulp-chest", Items.Gulper), ("watchers-chest", Items.WardensLamp), ("moon-chest", Items.Starfall), ("mine-chest", Items.Railcutter), ("captains-chest", Items.Cutlass)])
         {
             GameSession s = Field().Session;
             bool first = hoard == "captains-chest";

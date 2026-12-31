@@ -14,7 +14,7 @@ from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt", "props"); os.makedirs(SHELF, exist_ok=True)
-FROM = ("nook", "campkit", "tents", "palisade", "gulp", "watchers", "lake", "vigil", "yesterday", "drowned", "boards", "trinketbits", "usefulbits", "leafwand", "stuckswords")
+FROM = ("nook", "campkit", "tents", "palisade", "gulp", "watchers", "lake", "drowned", "boards", "trinketbits", "usefulbits", "leafwand", "stuckswords")
 BESIDE = {"stuckswords": ("sites.py", "swordart/s10.py", "swordart/s12.py", "swordart/lattice.py", "swordart/turn.py"), "usefulbits": ("usefuls.py", "trinkets.py", "sites.py", "newplaces.py", "smallplaces.py", "chests.py"), "nook": ("stoves.py",), "campkit": ("newplaces.py", "tavern_yard.py", "stoves.py"), "tents": ("newplaces.py", "stoves.py", "smallplaces.py", "solid.py"), "watchers": ("newplaces.py", "beds.py"), "gulp": ("newplaces.py", "chests.py", "smallplaces.py", "solid.py"), "palisade": ("newplaces.py", "stoves.py", "tents.py", "solid.py")}                                                    # what else a script draws with
 
 

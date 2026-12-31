@@ -82,14 +82,8 @@ public sealed partial class Scene(ArtLibrary art)
         if (player.Alive && showPlayer) AddPlayer(session, between);
 
         // By index, here and below: a foreach over a list behind an interface would make an enumerator each frame.
-        int before = Movers.Count;
-        Mob? hot = null;
-        for (int m = 0; m <= session.Mobs.All.Count; m++)
+        for (int m = 0; m < session.Mobs.All.Count; m++)
         {
-            // What the last of them was drawn with, if it is one of ember (Scene.Vigils.cs).
-            if (hot != null) EmberOver(hot, CollectionsMarshal.AsSpan(Movers)[before..], session.Clock);
-            if (m == session.Mobs.All.Count) break;
-            (before, hot) = (Movers.Count, session.Mobs.All[m] is { OfEmber: true } ember ? ember : null);
             Mob mob = session.Mobs.All[m];
             if (SlimeArt.Draws(mob.Kind.Id))
             {
@@ -248,11 +242,9 @@ public sealed partial class Scene(ArtLibrary art)
             });
         }
 
-        // The hall of yesterday last: in the light of its lantern is seen whatever moves in the world as it is (Scene.Yesterday.cs).
         AddTrinkets(session, between);
         AddKit(session, between);
         AddShooters(session, between);
-        AddYesterday(session, session.Clock + (between - 1) * GameSession.Tick);
 
         // What is hurt has cracks in it.
         session.Digging.Hurt(hurt);

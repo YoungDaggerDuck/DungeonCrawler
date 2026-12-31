@@ -62,7 +62,7 @@ public sealed partial class Chests
     public bool Holds(int x, int y) => IsUnopened(s.World, x, y) || all.TryGetValue((x, y), out Chest? chest) && !chest.IsEmpty;
 
     /// <summary>The middle of the foot of the chest on a tile, in art pixels: of both its tiles, for one that stands over two.</summary>
-    public (double X, double Y) FootOf(int x, int y) => ((x + (s.World.GetTile(TileLayer.Object, x, y) is var of && of is Tiles.YesterChest or Tiles.DrownedChest ? 1.0 : Tiles.Of(of).Wide / 2.0)) * TS, (y + 1) * TS - 1);
+    public (double X, double Y) FootOf(int x, int y) => ((x + (s.World.GetTile(TileLayer.Object, x, y) is var of && of == Tiles.DrownedChest ? 1.0 : Tiles.Of(of).Wide / 2.0)) * TS, (y + 1) * TS - 1);
 
     /// <summary>How far up the lid of the chest on a tile is, from 0, shut, to Tiles.LidOpen; and which logo is laid into it, 0 for none. (One for a home keeps the first in its east tile's state and the second in its west one's.)</summary>
     public static int LidAt(World world, int x, int y) =>

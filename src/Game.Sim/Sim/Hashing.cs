@@ -34,7 +34,6 @@ public static class Hashing
         if (mob.Leafy > 0) h = Mix(h, -300 - mob.Leafy);
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
         if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);
-        if (mob.OfEmber) h = Mix(h, 0xE3BE);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (ulong)(uint)mob.Purse << 32);
         if (mob.Kind.Manner.Thinks)

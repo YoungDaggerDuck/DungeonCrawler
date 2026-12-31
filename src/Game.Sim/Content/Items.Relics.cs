@@ -13,7 +13,7 @@ public static partial class Items
     public static ushort StrangersQuill => (ushort)(FirstRelic + 1);
     public static ushort Gulper => (ushort)(FirstRelic + 2);
     public static ushort WardensLamp => (ushort)(FirstRelic + 3);
-    public static ushort FifthEmber => (ushort)(FirstRelic + 4);
+    public static ushort LastEmber => (ushort)(FirstRelic + 4);
     public static ushort GeodeHeart => (ushort)(FirstRelic + 5);
     public static ushort Starfall => (ushort)(FirstRelic + 6);
     public static ushort Petalfall => (ushort)(FirstRelic + 7);
@@ -30,7 +30,7 @@ public static partial class Items
         Relic(StrangersQuill, "strangers-quill", "The Stranger's Quill", Feat.Feathers, 0.42, 1200, "With its third stroke fly three feathers, and find them by themselves"),
         Relic(Gulper, "gulper", "Gulper", Feat.Jelly, 0.46, 700, "Every second cut spits jelly that sticks. Now and then with a coin in it"),
         Relic(WardensLamp, "wardens-lamp", "Warden's Lamp", Feat.Light, 0.42, 800, "Lights your way. The light of every second cut goes on. Harder in the dark"),
-        Relic(FifthEmber, "fifth-ember", "Fifth Ember", Feat.Fire, 0.54, 1000, "With its third blow fire bursts along the ground"),
+        Relic(LastEmber, "last-ember", "Last Ember", Feat.Fire, 0.54, 1000, "With its third blow fire bursts along the ground"),
         Relic(GeodeHeart, "geode-heart", "Geode Heart", Feat.Splinters, 0.44, 800, "Grown, not made. Whoever falls by it bursts into splinters"),
         Relic(Starfall, "starfall", "Starfall", Feat.Stars, 0.46, 1000, "With its third stroke a star falls where you point"),
         Relic(Petalfall, "petalfall", "Petalfall", Feat.Petals, 0.50, 900, "Its third stroke is a long step through them. Then the petals cut again"),

@@ -8,14 +8,13 @@ public static class Growths
 {
     public static readonly GrowthRule[] All =
     [
-        // What a place gives back (decision 0066): roots cut grow back from their stump, and stones are found again
-        // where stones were taken.
-        // At the sites (decision 0213): a day until the great glowcap has dust again, and a hive honey; half a minute until a fire poppy is ripe.
-        new() { Tile = "brazier-spent", Becomes = "brazier", After = 40 * 60, Within = 48 * 60 },
+        // At the sites (decision 0213): a day until a hive has honey again, two minutes until a lamp in the old mine is out, half a minute until a fire poppy is ripe.
         new() { Tile = "hive-empty", Becomes = "hive", After = 20 * 60, Within = 26 * 60 },
         new() { Tile = "mine-prop-lit", Becomes = "mine-prop", After = 110, Within = 170 },
         new() { Tile = "mine-beam-lit", Becomes = "mine-beam", After = 110, Within = 170 },
         new() { Tile = "fire-poppy-shut", Becomes = "fire-poppy", After = 28, Within = 55 },
+        // What a place gives back (decision 0066): roots cut grow back from their stump, and stones are found again
+        // where stones were taken.
         new() { Tile = "root-stump", Becomes = "roots", After = 6 * 60, Within = 12 * 60 },
         new() { Tile = "stone-chips", Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },
         // The plant (decision 0067): moss planted on soft ground is a sprout, then a clump, then a glowcap, which is ripe.

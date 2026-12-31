@@ -54,41 +54,31 @@ public static partial class Tiles
     /// <summary>Weed that is dim until somebody goes by, along its shores; and a chest on its bottom, which nobody sees but by the light over it, and nobody gets at but with a line (Game.Sim's Angling).</summary>
     public const ushort LightWeed = LastMine + 25, SunkenChest = LastMine + 26;
 
-    // ---- The place of five fires (decision 0226) ----
-
-    /// <summary>A bowl of coals, burning, and burnt out; the chest in the middle, whose state is how many of its seals are alight, and what stands on either side of its tile; and the ground with the rings in it, whose state is which part of them (VigilPlan.cs, Game.Sim's Vigils.cs).</summary>
-    public const ushort Brazier = LastMine + 27, BrazierLit = LastMine + 28, BrazierSpent = LastMine + 29, VigilChest = LastMine + 30, VigilChestSide = LastMine + 31, VigilRing = LastMine + 32;
-
-    // ---- The house of yesterday (decision 0227) ----
-
-    /// <summary>A tile taken up by something that stands in the hall, which the client draws; the lantern's stone; rubble in the room beside the hall; and the chest that is there in the lantern's light alone, whose state is 1 once it is open (YesterdayPlan.cs, Game.Sim's Yesterdays.cs).</summary>
-    public const ushort YesterThing = LastMine + 33, YesterPlinth = LastMine + 34, YesterRubble = LastMine + 35, YesterChest = LastMine + 36;
-
     // ---- The drowned room (decision 0228) ----
 
     /// <summary>The post the chain hangs on, whose state is how far it is pulled (0 to 3); the chest under the water, whose state is how far its lid has given (3 is open), and what its picture reaches over; and the floor of the basin, dry, and under water. The state of either is which tile of its picture it is (DrownedPlan.cs, Game.Sim's Drowned.cs).</summary>
-    public const ushort DrownedPost = LastMine + 37, DrownedChest = LastMine + 38, DrownedChestSide = LastMine + 39, DrownedFloor = LastMine + 40, DrownedWater = LastMine + 41;
+    public const ushort DrownedPost = LastMine + 27, DrownedChest = LastMine + 28, DrownedChestSide = LastMine + 29, DrownedFloor = LastMine + 30, DrownedWater = LastMine + 31;
 
     /// <summary>A tile taken up by an old shell while it sleeps, which the client draws (decision 0229, OldShellPlan.cs, Game.Sim's OldShells.cs).</summary>
-    public const ushort OldShellSide = LastMine + 42;
+    public const ushort OldShellSide = LastMine + 32;
 
     /// <summary>A mine's gallery boarded up (decision 0232): the middle of it, over the rails, whose picture is all three tiles broad (its state 1 once it has cracked); either side of that, which nobody sees; and what is left at a side once somebody has gone through it (its state 0 to the west, 1 to the east).</summary>
-    public const ushort MineBoards = LastMine + 43, MineBoardsSide = LastMine + 44, MineBoardsLeft = LastMine + 45;
+    public const ushort MineBoards = LastMine + 33, MineBoardsSide = LastMine + 34, MineBoardsLeft = LastMine + 35;
 
     /// <summary>A berry that glows where it was thrown; and one tile of a bridge that was rolled out: a floor that bears somebody over water, or over nothing (decision 0236, Game.Sim's Sim/Kit). The bridge's state is which way it runs, and which of its ends it is (BridgeDown, BridgeNear, BridgeFar).</summary>
-    public const ushort GlowBerry = LastMine + 46, RollBridge = LastMine + 47;
+    public const ushort GlowBerry = LastMine + 36, RollBridge = LastMine + 37;
 
     /// <summary>What the state of a tile of a rolled-out bridge says: that it runs down the screen and not across it; that it is its west end (its north one, if it runs down); that it is its east end (its south one).</summary>
     public const byte BridgeDown = 1, BridgeNear = 2, BridgeFar = 4;
 
     /// <summary>What the small halls are paved with (decision 0219 and those after it): slabs as the old paving is, but nobody takes a hall for the temple by them (Biomes.cs, what a place is felt from).</summary>
-    public const ushort HallPaving = LastMine + 48, HallPavingBroken = LastMine + 49;
+    public const ushort HallPaving = LastMine + 38, HallPavingBroken = LastMine + 39;
 
     /// <summary>The water round the island in the ash (decision 0230): a hot spring's to look at, and too deep and too hot for anybody.</summary>
-    public const ushort ScaldWater = LastMine + 50;
+    public const ushort ScaldWater = LastMine + 40;
 
     /// <summary>A sword in the sand of the hidden beach, and one in a hive (decision 0238; Game.Sim's Sites.Swords.cs).</summary>
-    public const ushort SandSword = LastMine + 51, HiveSword = LastMine + 52;
+    public const ushort SandSword = LastMine + 41, HiveSword = LastMine + 42;
 
     /// <summary>The last of these tiles.</summary>
     public const ushort LastProp = HiveSword;
@@ -127,16 +117,6 @@ public static partial class Tiles
         new() { Id = GulpSide, Name = "gulp-side", Title = "Something large, asleep", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Unseen = true },
         new() { Id = LightWeed, Name = "light-weed", Title = "Light weed", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "light-weed" },
         new() { Id = SunkenChest, Name = "sunken-chest", Title = "Something on the bottom", Layer = TileLayer.Object, Family = "wood", Unseen = true },
-        new() { Id = Brazier, Name = "brazier", Title = "Bowl of coals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30, Light = new LightKind(2.6, new Rgba(232, 96, 48)) },
-        new() { Id = BrazierLit, Name = "brazier-lit", Title = "Burning bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(7.5, new Rgba(255, 168, 86)) { Flicker = 0.07 }, Fire = true },
-        new() { Id = BrazierSpent, Name = "brazier-spent", Title = "Burnt-out bowl", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(3.4, new Rgba(150, 74, 52)) },
-        new() { Id = VigilChest, Name = "vigil-chest", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 36, Light = new LightKind(2.8, new Rgba(214, 200, 160)) },
-        new() { Id = VigilChestSide, Name = "vigil-chest-side", Title = "Chest of five seals", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Unseen = true },
-        new() { Id = VigilRing, Name = "vigil-ring", Title = "Old paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
-        new() { Id = YesterThing, Name = "yester-thing", Title = "Something of the house", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Unseen = true },
-        new() { Id = YesterPlinth, Name = "yester-plinth", Title = "Stone with a lantern", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30 },
-        new() { Id = YesterRubble, Name = "yester-rubble", Title = "Rubble", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
-        new() { Id = YesterChest, Name = "yester-chest", Title = "Chest of yesterday", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Handy = 32, Light = new LightKind(2.6, new Rgba(255, 214, 140)) },
         new() { Id = DrownedPost, Name = "drowned-post", Title = "Chain", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Handy = 32 },
         new() { Id = DrownedChest, Name = "drowned-chest", Title = "Sunken chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Handy = 34, Light = new LightKind(2.2, new Rgba(120, 214, 190)) },
         new() { Id = DrownedChestSide, Name = "drowned-chest-side", Title = "Sunken chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Unseen = true },

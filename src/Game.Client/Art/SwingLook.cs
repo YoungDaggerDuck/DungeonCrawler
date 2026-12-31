@@ -87,7 +87,7 @@ public sealed class SwingLook
         new("33285e 5246a6 8c7cec c8c0ff ffffff") { Edge = SwingEdge.Barbs, Shines = 0.6, Bits = Of("7e72de b8b0ff 58a0ff") },
         new("1f6b3c 2f9444 58cf52 a4f484 efffe0") { Edge = SwingEdge.Jelly, Shines = 0.5, Bits = Of("98f07a 58cf52 ffd860") },
         new("a4481c f08c28 ffc44a ffeaa0 ffffff") { Shines = 0.9, Light = new(255, 214, 124), Lights = 0.9, Bits = Of("ffe894 ffc44a ffffff") },
-        // The Fifth Ember, the Geode Heart, Starfall, Tidecutter.
+        // The Last Ember, the Geode Heart, Starfall, Tidecutter.
         new("9c2420 f0561c ffa030 ffd860 fffbe0") { Edge = SwingEdge.Tongues, Shines = 0.95, Light = new(255, 150, 66), Lights = 0.9, Bits = Of("ffd860 ffa030 f4681e") },
         new("4a2a90 8c54e0 c094fc eed6ff ffffff") { Edge = SwingEdge.Facets, Shines = 0.75, Light = new(206, 160, 255), Lights = 0.5, Bits = Of("e0c4ff 90ecff ffb0e4") },
         new("20307e 3a5cd0 78a4ff c4e0ff ffffff") { Edge = SwingEdge.Stars, Shines = 0.85, Light = new(150, 190, 255), Lights = 0.6, Bits = Of("ffe9a0 ffffff 9cc4ff") },

@@ -73,7 +73,7 @@ public static class FeatTests
     public static void FireBurstsThreeTimesAndHurtsNobodyTwice()
     {
         var told = new List<(FeatMoment What, double X, double Y, int Number)>();
-        Play p = Begun(Items.FifthEmber, told);
+        Play p = Begun(Items.LastEmber, told);
         (_, Func<int> near) = Stands(p, X + 2.7, Y);
         (_, Func<int> far) = Stands(p, X + 4.4, Y - 0.3);
         (_, Func<int> behind) = Stands(p, X - 2, Y);
