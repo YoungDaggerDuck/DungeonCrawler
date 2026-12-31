@@ -1,7 +1,7 @@
 // What a window shows (decision 0062): creatures come 30 to 44 tiles from the player on every window, so no window
 // shows the world as far as that. A window wider or taller than 28 tiles each way allows is drawn a step larger
-// (Camera.Floor), and past 28 tiles from where the player is drawn the world is dark (WorldRenderer.ShownOn), which with
-// nothing open paints nothing. At every shape from the least window to 32:9, with each window of the interface open.
+// (Camera.Floor), and past 28 tiles from where the player is drawn the world is dark (WorldRenderer.ShownOn), which paints
+// nothing on any of these, since the camera is on the player whatever is open (decision 0248). At every shape from the least window to 32:9, with each window of the interface open.
 // The sheet to look at is ViewFilmTests'.
 
 using Engine;
@@ -31,7 +31,7 @@ public static class ViewTests
     // The interface's windows, opened from nothing by their keys.
     static readonly (string Name, Keys[] Keys, Open Open)[] States =
     [
-        ("nothing open", [], Open.None), ("the bag", [Keys.Tab], Open.Bag), ("the bag and the crafting window", [Keys.Tab, Keys.C], Open.Bag),
+        ("nothing open", [], Open.None), ("the bag", [Keys.Tab], Open.Bag), ("the bag, by its other key", [Keys.C], Open.Bag),
         ("the chat", [Keys.Enter], Open.Chat), ("paused", [Keys.Escape], Open.Paused),
     ];
 
@@ -80,6 +80,6 @@ public static class ViewTests
                 }
             }
         Console.WriteLine($"  views: dark past {Spawning.Shown} tiles at: {string.Join("; ", dark)}");
-        Check.That(dark.Count > 0, "On some wide window with the bag open, part of the world is dark.");
+        Check.Equal(0, dark.Count, "The camera is on the player whatever is open (decision 0248), so there is no dark at the edge of any window.");
     }
 }

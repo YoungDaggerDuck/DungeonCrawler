@@ -53,6 +53,8 @@ public static class TavernFolkTests
         foreach ((Folk one, Folk two) in ((Folk, Folk)[])[(Folk.Pernille, Folk.Mikkel), (Folk.Yrsa, Folk.Torben), (Folk.Osvald, Folk.Kaj)])
         {
             TavernViewTests.Turn(h.Session, 10.2);
+            // (Whoever comes that day of themselves is there first; of those who trade only these two are to stay.)
+            h.For(0.1);
             double hours = h.Session.Tavern.Hours;
             st.Stays.RemoveAll(static stay => Tavern.Sells(stay.Who));
             int[] beds = [.. st.Stays.Select(static stay => stay.Bed)];

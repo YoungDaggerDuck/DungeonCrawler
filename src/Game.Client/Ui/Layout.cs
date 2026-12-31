@@ -58,7 +58,7 @@ public sealed partial class Layout
         (Width, Height) = (Math.Max(1, width), Math.Max(1, height));
         SizeSetting = Math.Clamp(sizeSetting, -MostSize, MostSize);
         (ForBag, ForWide, MoreHearts) = (forBag, forWide, moreHearts);
-        Scale = ScaleFor(Width, Height, SizeSetting, forBag, forWide, moreHearts);
+        Scale = ScaleFor(Width, Height, SizeSetting, forBag, forWide);
         (gridW, gridH) = (Width / Scale, Height / Scale);
         PlaceHud();
         PlaceBag();

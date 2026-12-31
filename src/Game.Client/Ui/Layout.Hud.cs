@@ -29,22 +29,41 @@ public sealed partial class Layout
     /// <summary>How many hearts are shown, which the interface says each frame: more than one row holds go in a second under it, and all that is under the hearts moves down.</summary>
     public int HeartsShown { get; set; } = VitalsCount;
 
-    // How far what is under the hearts has moved down, in window pixels.
-    double Lower => HeartsShown > HeartsInRow ? (CellHigh + CellGap) * Scale : 0;
+    /// <summary>
+    /// How many of them lie side by side at the most, hearts and droplets alike: a whole row of twelve; and beside a chest's window, where there is no room for one, fives (Layout.Chest.cs): that window stands in the middle, and they give way
+    /// to it (decision 0255).
+    /// </summary>
+    public int InARow { get; private set; } = HeartsInRow;
+
+    // How high so many of them are in rows, and how far what is under the hearts has moved down for them, in window pixels.
+    double RowsHigh(int many) => ((many + InARow - 1) / InARow * (CellHigh + CellGap) - CellGap) * Scale;
+    double Lower => RowsHigh(HeartsShown) - CellHigh * Scale;
+    double LowerStill => Lower + RowsHigh(VitalsCount) - CellHigh * Scale;
+
+    // How broad so many of them are, or the fullest of their rows.
+    double RowsWide(int many) => (Math.Min(many, InARow) * (CellWide + CellGap) - CellGap) * Scale;
 
     /// <summary>The place of a heart: in the first row, or from the thirteenth on in the second.</summary>
-    public Rect HeartCell(int i) => Cell(i < HeartsInRow ? Hearts : new Rect(Hearts.X, Hearts.Y + (CellHigh + CellGap) * Scale, Hearts.W, Hearts.H), i % HeartsInRow);
+    public Rect HeartCell(int i) => InRows(Hearts, i);
 
-    /// <summary>The row of droplets of Glow, under the hearts.</summary>
-    public Rect Droplets => droplets with { Y = droplets.Y + Lower };
+    /// <summary>The place of a droplet of Glow.</summary>
+    public Rect DropletCell(int i) => InRows(Droplets, i);
+
+    Rect InRows(Rect first, int i) => Cell(first with { Y = first.Y + i / InARow * (CellHigh + CellGap) * Scale }, i % InARow);
+
+    /// <summary>All the hearts, in as many rows as they take.</summary>
+    public Rect AllHearts => new(Hearts.X, Hearts.Y, RowsWide(HeartsShown), RowsHigh(HeartsShown));
+
+    /// <summary>The droplets of Glow, under the hearts: one row of them but where they give way.</summary>
+    public Rect Droplets => new(droplets.X, droplets.Y + Lower, RowsWide(VitalsCount), RowsHigh(VitalsCount));
     Rect droplets;
 
     /// <summary>In art pixels: how broad and high the panel of whoever walks with the player is (decision 0148), and how broad and high their face in it.</summary>
     public const int FriendWide = 100, FriendHigh = 26, FriendSide = 24;
 
     /// <summary>That panel, under the droplets; their face in it; and whether it is shown now, which the interface says each frame.</summary>
-    public Rect Friend => friend with { Y = friend.Y + Lower };
-    public Rect FriendFace => friendFace with { Y = friendFace.Y + Lower };
+    public Rect Friend => friend with { Y = friend.Y + LowerStill };
+    public Rect FriendFace => friendFace with { Y = friendFace.Y + LowerStill };
     Rect friend, friendFace;
     public bool FriendShown { get; set; }
 

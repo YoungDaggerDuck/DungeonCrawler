@@ -13,7 +13,9 @@ public static class MealsView
     {
         if (!player.Alive) return;
         int s = layout.Scale;
-        double x = layout.Droplets.Right + 6 * s, y = layout.Droplets.Y;
+        // (Beside a chest's window there is no room for them to the right: there they are under the droplets, one under the other.)
+        bool under = layout.InARow < Layout.VitalsCount;
+        double x = under ? layout.Droplets.X : layout.Droplets.Right + 6 * s, y = under ? layout.Droplets.Bottom + 3 * s : layout.Droplets.Y;
         if (player.MealFor > 0) Sign(art.Meals.Of(player.Meal), player.MealFor);
         if (player.Fed > 0) Sign(art.Meals.Bowl, player.Fed);
         if (player.Quick > 0) Sign(art.Meals.Pepper, player.Quick);
@@ -27,7 +29,8 @@ public static class MealsView
             painter.DrawImage(sign, x, y, sign.Width * s, sign.Height * s);
             string left = Figures.Of((int)Math.Ceiling(seconds ? for_ : for_ / 60));
             lettering.Write(painter, left, x + 11 * s, y + 7 * s, s, InterfaceArt.Letters);
-            x += 11 * s + lettering.Measure(left, s) + 6 * s;
+            if (under) y += 11 * s;
+            else x += 11 * s + lettering.Measure(left, s) + 6 * s;
         }
     }
 }

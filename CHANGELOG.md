@@ -26,6 +26,7 @@ What each change added, newest first. Kept up to date with each change.
 - One bag on Tab, in oak (decisions 0250 and 0251): crafting to its left, as pictures or a list, what can be made first; whoever plays in a glass to its right, with all they wear and what it adds up to; the camera stays where it is. Two slots wait for artifacts; enchantments will be laid on the item itself.
 - Nothing is made in the frame that first wants it, so walking from one place into another drops no frame (decision 0252).
 - Great foes have a bar at the head of the window: their face and name, what is left, what the last blow took, and where the fight changes (decision 0253).
+- A chest's window stands in the middle, right over the bag, in a window of any shape; hearts and droplets make room for it (decision 0255).
 - Creatures may leave something worth coming for, one in so many, and for certain in the end: a scorchback the Last Ember (decision 0254).
 - Generation is version 314: worlds of milestone 28 are refused.
 

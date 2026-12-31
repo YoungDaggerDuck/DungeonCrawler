@@ -78,10 +78,10 @@ public static class ChestWindowTests
     {
         foreach ((int w, int h) in Windows)
             for (int setting = -Layout.MostSize; setting <= Layout.MostSize; setting++)
-                foreach ((bool friend, int hearts) in (ReadOnlySpan<(bool, int)>)[(false, 0), (true, 0), (false, 2), (true, 1)])
+                foreach ((bool friend, int hearts) in (ReadOnlySpan<(bool, int)>)[(false, 0), (true, 0), (false, 2), (true, 1), (false, 8), (false, 14)])
                 {
                     Layout layout = Layout.For(w, h, setting, forWide: Open.Chest, moreHearts: hearts);
-                    layout.FriendShown = friend;
+                    (layout.FriendShown, layout.HeartsShown) = (friend, Layout.VitalsCount + hearts);
                     var parts = layout.Parts(AtChest).ToList();
                     foreach ((string name, Rect at, string? inside) in parts)
                     {
@@ -94,11 +94,10 @@ public static class ChestWindowTests
                         for (int j = i + 1; j < parts.Count; j++)
                             if (parts[i].Inside != parts[j].Name && parts[j].Inside != parts[i].Name)
                                 Check.That(!parts[i].Rect.Intersects(parts[j].Rect), $"At {w} by {h}, size {setting}, the {parts[i].Name} and the {parts[j].Name} do not overlap.");
-                    // Over the bag's columns, or as far to the right as the hearts ask for and no farther.
-                    // (The bag's frame of oak is a pixel broader to either side than a chest's own window.)
-                    double aside = layout.ChestPanel.X - layout.BagPanel.X - (Layout.FramePad - Layout.Pad) * layout.Scale;
-                    Check.That(aside == 0 || aside > 0 && Math.Abs(layout.ChestPanel.X - layout.Hearts.X - (Layout.VitalsWide + hearts * (Layout.CellWide + Layout.CellGap) + Layout.Gap) * layout.Scale) < 0.01, $"At {w} by {h}, it stands over the bag or just beside the hearts ({aside}).");
-                    for (int i = 0; i < Bag.ChestSlots; i++) Check.Near(layout.Slots[i % Bag.Columns].X + aside, layout.Slots[First + i].X, 0.01, $"At {w} by {h}, its columns are as far apart as the bag's.");
+                    // Over the bag's columns, in the middle of the window, whatever the hearts are; they give way to it.
+                    Check.Near(layout.BagPanel.CenterX, layout.ChestPanel.CenterX, 0.01, $"At {w} by {h}, it stands in the middle over the bag.");
+                    Check.That(layout.HeartCell(Layout.VitalsCount + hearts - 1).Bottom <= layout.Droplets.Y && layout.DropletCell(Layout.VitalsCount - 1) is var last && last.Right <= layout.Droplets.Right + 0.01 && last.Bottom <= layout.Droplets.Bottom + 0.01, $"At {w} by {h}, every heart is over the droplets, and every droplet among them.");
+                    for (int i = 0; i < Bag.ChestSlots; i++) Check.Near(layout.Slots[i % Bag.Columns].X, layout.Slots[First + i].X, 0.01, $"At {w} by {h}, its columns are as far apart as the bag's.");
                     Check.That(layout.ChestPanel.Bottom < layout.BagPanel.Y - Layout.Gap * layout.Scale, $"At {w} by {h}, the world shows between it and the bag.");
                     Check.Equal(SpotKind.World, layout.At(w / 2.0, (layout.ChestPanel.Bottom + layout.BagPanel.Y) / 2, AtChest).Kind, "What is clicked there is the world.");
                     Check.That(layout.Free(AtChest) is { X: 0, Y: 0 } free && free.W == w && free.H == h, "And all of the window is the world's: nothing is moved aside.");

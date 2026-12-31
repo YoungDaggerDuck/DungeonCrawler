@@ -82,7 +82,12 @@ public static partial class HomeFilmTests
         h.For(0.6);
         h.Player.Health = 30;
         film.Scene("02-falls");
-        Mob[] three = [.. new[] { (5.5, 0.5), (4.5, 1.8), (6.5, 1.4) }.Select(at => session.Mobs.Spawn(Creatures.Mossback, (end.X + at.Item1) * TS, (end.Y + at.Item2) * TS))];
+        Mob[] three = [.. new[] { (5.5, 0.5), (4.5, 1.8), (6.5, 1.4) }.Select(at =>
+        {
+            // (Each on the nearest ground one can stand on, wherever there is rock.)
+            (int mx, int my) = Nearest.Tile((int)Math.Floor(end.X + at.Item1), (int)Math.Floor(end.Y + at.Item2), 8, (a, b) => Roomy(w, a, b)) ?? end;
+            return session.Mobs.Spawn(Creatures.Mossback, (mx + 0.5) * TS, (my + 0.5) * TS);
+        })];
         h.Follow(way.GetRange(way.Count - 8, 8));
         bool fell = h.Until(() =>
         {

@@ -148,7 +148,8 @@ public static class GreenBookFilmTests
         h.For(0.6);
         Duel(h, queen, Film.Watched ? 30 : 6);
         // (In the suite nobody watches her fall.)
-        if (queen.Alive) s.Fighting.Land(queen, new Hit(9999, 0, 0, h.Player));
+        // (No blow lands on her while she is in the air.)
+        h.Until(() => !queen.Alive || s.Fighting.Land(queen, new Hit(9999, 0, 0, h.Player)), 6);
         h.PointAtScreen(1180, 90).For(1.4);
         h.WalkTo(f.X / TS, f.Y / TS + 1.2, 6);
         h.For(0.5).Tap(Keys.E).For(3.2);

@@ -150,14 +150,10 @@ public static class CraftingView
         lettering.Write(painter, how, x, y + (Layout.Line - 1) * s, s, InterfaceArt.Dim);
     }
 
-    // "6 wood", "2 copper bars": what a recipe needs of a thing, in words, made once.
-    static string NeededAs((string Item, int Count) need)
-    {
-        if (!needed.TryGetValue(need, out string? words)) needed[need] = words = Items.Named(need.Item)!.Counted(need.Count);
-        return words;
-    }
+    // "6 wood", "2 copper bars": what a recipe needs of a thing, in words, all of them made as the game starts: the window is drawn every frame, and makes nothing new.
+    static string NeededAs((string Item, int Count) need) => needed[need];
 
-    static readonly Dictionary<(string Item, int Count), string> needed = [];
+    static readonly Dictionary<(string Item, int Count), string> needed = Recipes.All.SelectMany(static r => r.Needs).Select(static n => (n.Item, n.Count)).Distinct().ToDictionary(static n => n, static n => Items.Named(n.Item)!.Counted(n.Count));
 
     // Who is to be asked for a recipe that is not known yet, made once: the window is drawn every frame, and makes nothing new.
     static readonly string[] askedOf = [.. Recipes.All.Select(static r => r.Learnt is { } from ? $"{Folks.Of(ErrandLines.Named(from.Line)!.Who).Name} knows how" : "")];

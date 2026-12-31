@@ -299,7 +299,12 @@ public static class GulpTests
             {
                 Before(s);
                 Strikes(s, Gulps.Holds * 0.5);
-                for (int k = 0; k < 2400 && !when(s); k++) s.Step();
+                for (int k = 0; k < 2400 && !when(s); k++)
+                {
+                    // (Whoever stands there is kept on their feet: it stops as soon as nobody does.)
+                    s.Player.Health = s.Player.MaxHealth;
+                    s.Step();
+                }
                 Check.That(when(s), $"it is {what}");
             }, (s, tick) => s.Input = s.Input with { MoveX = tick > 60 ? 0.6 : 0 }, 420);
         SavedOn.Ends("the slime that ate a chest, about to burst", 1, s =>

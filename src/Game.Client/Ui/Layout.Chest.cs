@@ -1,5 +1,5 @@
 // The window of a chest that is open (Layout.cs is the hub; decision 0169). It stands at the head of the window and the bag at its foot, with the player and the chest itself between them, so that nothing has to be moved aside for it (the owner, 27 December 2026: "opening a chest shouldn't shift camera to the right"): the world stays where it is. Its three rows of ten
-// stand over the bag's own columns, unless the hearts are in the way there: then it is as far to the right of them as it has to be. Beside its name on the lid are four small buttons: everything out, everything in, only what it has some of already, and the chest put in order. Its slots are numbered on from the gear's, as the bag's moves number them (Game.Sim's Bag.Chest.cs),
+// stand over the bag's own columns, always (the owner, 31 December 2026: "center chest opening ui above inventory ui"; decision 0255): where the hearts would lie under it, they go in rows of five beside it while it is there (InARow, Layout.Hud.cs). Beside its name on the lid are four small buttons: everything out, everything in, only what it has some of already, and the chest put in order. Its slots are numbered on from the gear's, as the bag's moves number them (Game.Sim's Bag.Chest.cs),
 // and are in Slots with the rest. Three rows are seen at once: one with more (decision 0207) is scrolled a row at a time, as the crafting window is (ChestTop), a bar beside them showing which.
 //
 // Before the name of one made for a home is the logo on its lid (ChestLogo): a click on that, and in the place of its rows are the logos it can have (LogoWells), until one is chosen.
@@ -25,33 +25,29 @@ public sealed partial class Layout
     static readonly int[] chestButtonsWide = [46, 42, 15, 15];
     const int ChestButtonHigh = 11, ChestNameIn = 17, LogoIn = 5, LogoWide = 15, LogoHigh = 13;
 
-    /// <summary>The largest scale at which a chest's window fits over the player's head, beside so many hearts beyond ten, and the bag's under their feet, as they are drawn in the middle of a window.</summary>
-    public static int FitsChest(int width, int height, int moreHearts)
+    /// <summary>The largest scale at which a chest's window fits over the player's head, and the bag's under their feet, as they are drawn in the middle of a window.</summary>
+    public static int FitsChest(int width, int height)
     {
         int world = Camera.ScaleFor(width, height);
         double over = height / 2.0 - FigureUp * world, under = UnderFeet(width, height);
         int scale = Math.Max(1, (int)Math.Min(width / ChestNeedWide, Math.Min(over / (ChestLeast + ChestHigh), under / BagHigh)));
-        while (scale > 1 && ChestAt(width, height, scale, moreHearts).Left + ChestWide > width / scale) scale--;
+        while (scale > 1 && Beside(ChestAt(width, height, scale).Left) < LeastAcross) scale--;
         return scale;
     }
 
     // (The bag under it is in a frame of oak, a little broader.)
     const int ChestWide = RowWide + 2 * Pad, ChestNeedWide = RowWide + 2 * FramePad;
 
-    // Where its top left corner goes at a scale, in the interface's art pixels: as near over the player's head as looks well, and never off the head of the window; over the bag, or beside the hearts where it would lie over them.
-    static (int Left, int Top) ChestAt(int width, int height, int scale, int moreHearts)
-    {
-        int top = Math.Max(ChestLeast, (int)Math.Floor((height / 2.0 - FigureUp * Camera.ScaleFor(width, height)) / scale) - ChestOver - ChestHigh);
-        int left = (width / scale - RowWide) / 2 - Pad, hearts = Edge + (VitalsCount + Math.Min(moreHearts, HeartsInRow - VitalsCount)) * (CellWide + CellGap) - CellGap;
-        int second = moreHearts > HeartsInRow - VitalsCount ? CellHigh + CellGap : 0;
-        return (top < Edge + VitalsHigh + second + Gap ? Math.Max(left, hearts + Gap) : left, top);
-    }
+    // Where its top left corner goes at a scale, in the interface's art pixels: in the middle, over the bag's own columns; as near over the player's head as looks well, and never off the head of the window.
+    static (int Left, int Top) ChestAt(int width, int height, int scale) =>
+        ((width / scale - RowWide) / 2 - Pad, Math.Max(ChestLeast, (int)Math.Floor((height / 2.0 - FigureUp * Camera.ScaleFor(width, height)) / scale) - ChestOver - ChestHigh));
 
-    /// <summary>How many hearts the player has beyond ten (decision 0138), which a chest's window keeps clear of: said as the layout is made.</summary>
+    // How many hearts there is room for to the left of a window that begins there; how many go in a row where a whole row has no room, and the fewest that still look like one.
+    static int Beside(int left) => (left - Gap - Edge + CellGap) / (CellWide + CellGap);
+    const int InFives = 5, LeastAcross = 3;
+
+    /// <summary>How many hearts the player has beyond ten (decision 0138): said as the layout is made, since they give way to a chest's window, and notices to them.</summary>
     public int MoreHearts { get; }
-
-    /// <summary>The hearts beyond ten that go on to the right of the row; of no breadth where there are none.</summary>
-    Rect MoreHeartsAt => new(Hearts.Right + CellGap * Scale, Hearts.Y, Math.Max(0, Math.Min(MoreHearts, HeartsInRow - VitalsCount) * (CellWide + CellGap) - CellGap) * Scale, Hearts.H);
 
     /// <summary>The window; its name on the lid; and its buttons, as ChestButton names them.</summary>
     public Rect ChestPanel { get; private set; }
@@ -60,11 +56,14 @@ public sealed partial class Layout
 
     void PlaceChest()
     {
-        (int left, int top) = ChestAt(Width, Height, Scale, MoreHearts);
+        (int left, int top) = ChestAt(Width, Height, Scale);
         const int wide = ChestWide;
         ChestPanel = At(left, top, wide, ChestHigh);
         if (ForWide == Open.Chest)
         {
+            // Hearts and droplets in one row each, as ever, if there is room for that beside it or over it; or else in fives.
+            int hearts = VitalsCount + MoreHearts, high = VitalsHigh + (hearts > HeartsInRow ? CellHigh + CellGap : 0), room = Beside(left);
+            InARow = room >= Math.Min(hearts, HeartsInRow) || top >= Edge + high + Gap ? HeartsInRow : Math.Clamp(room, 1, InFives);
             // What the game has to say meanwhile is said beside the player, between the two windows.
             int from = gridW / 2 + (int)Math.Ceiling(12.0 * Camera.ScaleFor(Width, Height) / Scale) + Gap, under = top + ChestHigh + Gap;
             notices = At(from, under, Math.Max(0, gridW - Edge - from), Math.Max(0, (int)(CoinsPocket.Y / Scale) - Gap - under));

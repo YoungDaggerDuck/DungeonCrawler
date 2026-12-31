@@ -39,7 +39,7 @@ public static class VitalsView
             Cell(painter, art, layout.HeartCell(i), s, Fill(health, per, i), InterfacePicture.Heart, InterfacePicture.HeartEmpty, across: true);
         int droplets = Math.Min(Layout.VitalsCount, (int)Math.Ceiling(GlowStore.Most / GlowStore.PerDroplet));
         for (int i = 0; i < droplets; i++)
-            Cell(painter, art, layout.Cell(layout.Droplets, i), s, Fill(player.Glow, GlowStore.PerDroplet, i), InterfacePicture.Droplet, InterfacePicture.DropletEmpty, across: false);
+            Cell(painter, art, layout.DropletCell(i), s, Fill(player.Glow, GlowStore.PerDroplet, i), InterfacePicture.Droplet, InterfacePicture.DropletEmpty, across: false);
     }
 
     // One heart or droplet: the empty picture, and over it as much of the full one as it is full.

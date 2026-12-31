@@ -166,10 +166,8 @@ public sealed partial class Layout
             for (int i = 0; i < PauseButtons.Length; i++) yield return ($"pause button {i}", PauseButtons[i], "pause panel");
             yield break;
         }
-        yield return ("hearts", Hearts, null);
+        yield return ("hearts", AllHearts, null);
         yield return ("droplets", Droplets, null);
-        if (MoreHearts > 0) yield return ("more hearts", MoreHeartsAt, null);
-        if (HeartsShown > HeartsInRow) yield return ("second hearts", HeartCell(HeartsInRow), null);
         for (int i = 0; i < BossesShown; i++) yield return ($"boss bar {i}", BossBar(i), null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", NotesIn(open), null);

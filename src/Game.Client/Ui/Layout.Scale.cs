@@ -28,8 +28,8 @@ public sealed partial class Layout
     static double UnderFeet(int width, int height) => height / 2.0 - FigureDown * Camera.ScaleFor(width, height);
 
     /// <summary>The interface's scale for a window and a setting, and for the bag open if asked.</summary>
-    public static int ScaleFor(int width, int height, int sizeSetting, bool forBag = false, Open forWide = Open.None, int moreHearts = 0) =>
-        Math.Min(forWide == Open.Trade ? FitsTrade(width, height) : forWide == Open.Board ? FitsBoard(width, height) : forWide == Open.Chest ? FitsChest(width, height, moreHearts) : forBag ? FitsBag(width, height) : Fits(width, height), Math.Max(1, Camera.ScaleFor(width, height) + Math.Clamp(sizeSetting, -MostSize, MostSize)));
+    public static int ScaleFor(int width, int height, int sizeSetting, bool forBag = false, Open forWide = Open.None) =>
+        Math.Min(forWide == Open.Trade ? FitsTrade(width, height) : forWide == Open.Board ? FitsBoard(width, height) : forWide == Open.Chest ? FitsChest(width, height) : forBag ? FitsBag(width, height) : Fits(width, height), Math.Max(1, Camera.ScaleFor(width, height) + Math.Clamp(sizeSetting, -MostSize, MostSize)));
 
     /// <summary>
     /// The setting a step larger (way 1) or smaller (way −1) than this one: the nearest that changes the scale
@@ -39,7 +39,7 @@ public sealed partial class Layout
     public int NextSetting(int way)
     {
         for (int next = SizeSetting + way; next >= -MostSize && next <= MostSize; next += way)
-            if (ScaleFor(Width, Height, next, ForBag, ForWide, MoreHearts) != Scale) return next;
+            if (ScaleFor(Width, Height, next, ForBag, ForWide) != Scale) return next;
         return SizeSetting;
     }
 
