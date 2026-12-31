@@ -32,10 +32,11 @@ public static class Hashing
         if (mob.Lived > 0) h = Mix(h, mob.Lived);
         if (mob.Held > 0) h = Mix(h, mob.Held);
         if (mob.Leafy > 0) h = Mix(h, -300 - mob.Leafy);
+        if (mob.Fury > 0) h = Mix(h, -900 - mob.Fury);
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
         if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
-        if (mob.Kind.Heaps && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
+        if (mob.Kind.Heaps | mob.Kind.Mends | mob.Kind.Horn && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
             h = Mix(Mix(h, mob.Up), 0xB04EUL | (mob.Lit ? 1UL << 20 : 0) | (mob.Spent ? 1UL << 21 : 0) | (ulong)(uint)(mob.CalledBy ^ mob.Calling << 9) << 24);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (ulong)(uint)mob.Purse << 32);
         if (mob.Kind.Manner.Thinks)

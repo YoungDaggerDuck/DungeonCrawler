@@ -83,7 +83,7 @@ public sealed class Mobs(GameSession s)
                 MobState.Hold => Hold.Step(mob, mob.Kind, s, dt),
                 MobState.Bolt => Bolt.Step(mob, mob.Kind, s, dt),
                 MobState.Fallen => Heap.Step(mob, mob.Kind, s, dt),
-                MobState.Calls => Calling.Step(mob, mob.Kind, s, dt),
+                MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
             // Something a state did may have changed the state already: a blow can come back as a hit.
@@ -103,7 +103,7 @@ public sealed class Mobs(GameSession s)
             // (With silk round its legs it goes a third as far in the same time, however it goes: on its feet, in a charge, in a hop.)
             mob.BoundFor = Math.Max(0, mob.BoundFor - dt);
             mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.BoundFor > 0 ? dt * (mob.Kind.Steady ? Mob.HeavyCrawls : Mob.Crawls) : dt);
-            if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts || Heap.IsDust(mob)) all.RemoveAt(i);
+            if (mob.State == MobState.Dying && mob.StateTime >= mob.Kind.GoesIn || Heap.IsDust(mob)) all.RemoveAt(i);
         }
     }
 

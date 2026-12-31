@@ -94,7 +94,7 @@ public sealed class FightStage
     public void Fights(double atMost, double wary = 0, Func<bool>? until = null)
     {
         var who = new BeastFighter(0.25);
-        for (int tick = 0; tick < atMost * 60 && session.Mobs.All.Any(m => m.Alive) && !(until?.Invoke() ?? false); tick++)
+        for (int tick = 0; tick < atMost * 60 && session.Mobs.All.Any(m => m.Alive && (tick < wary * 60 + 30 || m.State != MobState.Idle)) && !(until?.Invoke() ?? false); tick++)
         {
             who.Wary = tick < wary * 60;
             h.Player.Health = Math.Max(h.Player.Health, 45);

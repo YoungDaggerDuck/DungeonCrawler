@@ -25,7 +25,7 @@ public static class SpawnTableTests
             Check.Equal(rule.Biome, line.Biome < 0 ? "" : biomes.Biomes[line.Biome].Kind.Name, $"Line {i} comes in the biome it names.");
             Check.That(line.On.Select(t => Tiles.Of(t).Name).SequenceEqual(rule.On), $"Line {i} stands on the grounds it names.");
         }
-        Check.That(rules.All.Where(l => !l.OfPlace).Select(l => l.Biome).Distinct().Count() == 3, "The hollows, mossdeep and cinderways each have a line.");
+        Check.That(rules.All.Where(l => !l.OfPlace).Select(l => l.Biome).Distinct().Count() == 4, "The hollows, mossdeep, the cinderways and the strand each have a line.");
         string[] places = ["meadow", "grove", "pond", "skywell", "forest", "blushgrove", "silverlea", "warmwater"];
         foreach (string place in places)
         {
@@ -36,7 +36,7 @@ public static class SpawnTableTests
             Check.That(of[0].After >= 120, $"The {place}'s critters keep the two minutes of calm.");
             Check.Equal(Spawning.MostCritters, of[0].Cap, $"The {place}'s cap is the critters' whole purse, so no other place's critters shut its line.");
         }
-        Check.That(rules.All.All(l => l.OfPlace == places.Contains(l.Rule.Biome) && l.Critter == Creatures.Of(l.Creature).Critter),
+        Check.That(rules.All.All(l => l.OfPlace == (places.Contains(l.Rule.Biome) || l.Rule.Biome is "slate-hollows" or "deeprock-hollows") && l.Critter == Creatures.Of(l.Creature).Critter),
             "Only the lines of places are of places, and a line is a critter's where its creature is one.");
     }
 

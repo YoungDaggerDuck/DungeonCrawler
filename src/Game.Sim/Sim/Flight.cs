@@ -279,7 +279,7 @@ public sealed partial class Flight(GameSession s)
             double dx = target.Body.X - shot.X, dy = target.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
-            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner))) continue;
+            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner, Ails: kind.Ails, AilsFor: kind.AilsFor))) continue;
             player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
         }

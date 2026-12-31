@@ -30,6 +30,10 @@ public sealed partial class Fighting(GameSession s)
     /// <summary>Raised once for every hit that lands.</summary>
     public event Action<HitLanded>? Landed;
 
+    /// <summary>Raised for one that has mended another of its own, or made it furious (decision 0257): who, whom, and whether it was mended.</summary>
+    public event Action<Mob, Mob, bool>? Helped;
+    internal void Helps(Mob mob, Mob other, bool mends) => Helped?.Invoke(mob, other, mends);
+
     /// <summary>Raised for one that a shield has stopped (decision 0256).</summary>
     public event Action<Mob>? Warded;
 
@@ -135,7 +139,7 @@ public sealed partial class Fighting(GameSession s)
     bool Strikes(Being striker, BlowKind blow, Being target, double dirX, double dirY, double tx, double ty)
     {
         // The player's blows harm more as their melee goes up a level (decision 0035).
-        double harm = blow.Harm * (striker is Player player ? player.Strikes * s.Feats.Harder(player, target) : 1);
+        double harm = blow.Harm * (striker is Player player ? player.Strikes * s.Feats.Harder(player, target) : striker is Mob { Fury: > 0 } ? Mob.FuryHits : 1);
         // Deeper in a back (decision 0196): a creature that looks the way the blow goes does not see it come.
         bool deep = blow.Behind > 1 && target is Mob { Heading: var looks } && Seen(looks, dirX, dirY) > 0.5;
         if (deep) harm *= blow.Behind;

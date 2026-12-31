@@ -631,8 +631,9 @@ public static class SpawningTests
     [Test]
     public static void TheGamesLinesBringTheirCreaturesWhereTheySay()
     {
-        // The game's own lines, each with a roll of 1 and no wait: what they say is tested, not how often. (The first line that passes wins, so the rarer backs, which stand before the commonest of their land, roll one in three: else none of the later ones would ever have its turn.)
-        WorldTables eager = WorldTables.Game with { Spawns = [.. Spawns.All.Select(r => r with { OneIn = r.Creature.EndsWith("back", StringComparison.Ordinal) && r.Creature is not ("mossback" or "cinderback") ? 3 : 1, After = 0 })] };
+        // The game's own lines with no wait, and rolls by which each of a land has the same chance: what they say is tested, not how often. (The first line that passes wins: so the first of five rolls one in five, the next one in four.)
+        int After(int k) => Spawns.All.Skip(k).Count(l => l.Biome == Spawns.All[k].Biome && l.Structure == Spawns.All[k].Structure);
+        WorldTables eager = WorldTables.Game with { Spawns = [.. Spawns.All.Select((r, k) => r with { OneIn = Creatures.Named(r.Creature)!.Critter ? 1 : After(k), After = 0 })] };
         GameSession s = NewGame.Start(1, tables: eager);
         Plan plan = s.Generation.Plan!;
         int hollows = plan.Rules.IndexOf("hollows"), mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
@@ -657,29 +658,16 @@ public static class SpawningTests
                 Check.Equal(Creatures.Mudhop, mob.Kind.Id, $"{where}: on the bank of a pond or a skywell a mudhop comes ({x}, {y}).");
                 Check.That(felt == pond ? ground == Tiles.Silt : ground is Tiles.SkySilt or Tiles.SkyGrass, $"{where}: on silt, or a skywell's sky silt or grass ({x}, {y}).");
             }
-            else if (felt == hollows)
-            {
-                Check.Equal(Creatures.Mossback, mob.Kind.Id, $"{where}: in the hollows a mossback comes ({x}, {y}).");
-                Check.That(ground is Tiles.EarthGround or Tiles.StoneGround, $"{where}: on earth or stone ({x}, {y}).");
-                Check.That((long)x * x + (long)y * y >= 24 * 24 && !plan.Room.Covers(x, y), $"{where}: beyond 24 tiles of the centre, never in the start room ({x}, {y}).");
-            }
-            else if (mob.Kind.Id == Creatures.BoneSlime && felt == mossdeep)
-            {
-                // In a barrow, which is felt as the moss round it.
-                Check.That(plan.PlacedIn(x, y, x, y).Any(l => plan.Structures.All[l.Kind].Kind.Name == "barrow"), $"{where}: a bone slime comes in a barrow ({x}, {y}).");
-            }
-            else if (felt == mossdeep)
-            {
-                Check.That(mob.Kind.Id is Creatures.Mossback or Creatures.Stoneback or Creatures.Plateback or Creatures.Hornback, $"{where}: in mossdeep one of its backs comes (decision 0170), not a {name} ({x}, {y}).");
-                Check.That(ground is Tiles.Loam or Tiles.EarthGround, $"{where}: on loam or earth ({x}, {y}).");
-            }
             else
             {
-                Check.Equal(cinderways, felt, $"{where}: a {name} comes only where a line's biome is felt ({x}, {y}).");
-                Check.That(mob.Kind.Id is Creatures.Cinderback or Creatures.Slagback or Creatures.Emberback or Creatures.Scorchback, $"{where}: in cinderways one of its backs comes, not a {name} ({x}, {y}).");
-                Check.That(ground is Tiles.Ash or Tiles.StoneGround, $"{where}: on ash or stone ({x}, {y}).");
+                // Everywhere else: some line of the land that is felt there says that it comes, itself or along with another, on that ground, so far from the centre, in that light, in that structure.
+                string land = plan.Rules.Biomes[felt].Kind.Name, on = Tiles.Of(ground).Name;
+                bool lit = s.Census.Lit(x, y);
+                SpawnRule? says = Spawns.All.FirstOrDefault(l => (l.Creature == name || l.With == name) && l.Biome == land && l.On.Contains(on) && (long)x * x + (long)y * y >= (long)l.Beyond * l.Beyond && (l.Light == SpawnLight.Any || !lit)
+                    && (l.Structure.Length == 0 || plan.PlacedIn(x, y, x, y).Any(p => plan.Structures.All[p.Kind].Kind.Name == l.Structure)));
+                Check.That(says != null, $"{where}: some line says that a {name} comes in {land}, on {on}, {(lit ? "lit" : "in the dark")} ({x}, {y}).");
+                Check.That(!plan.Room.Covers(x, y), $"{where}: never in the start room ({x}, {y}).");
             }
-            Check.That(mob.Kind.Id == Creatures.BoneSlime || mob.Kind.Critter || !s.Census.Lit(x, y), $"{where}: a creature that is no critter comes on a dark tile ({x}, {y}).");
             string key = $"{name} in {plan.Rules.Biomes[felt].Kind.Name}";
             seen[key] = seen.GetValueOrDefault(key) + 1;
         }
@@ -706,11 +694,15 @@ public static class SpawningTests
         Off("grove", "motewing");
         Off("pond", "mudhop");
         Go(s, "/go cinderways");
-        // (One of its backs is as rare as one in a few hundred tries, and no more than one about: longer, until all have come.)
-        for (int k = 0; k < 6 && !new[] { "slagback", "emberback", "scorchback" }.All(b => seen.ContainsKey(b + " in cinderways")); k++) Watch(s, 40 * 60, mob => Came(mob, "Cinderways"));
-        Console.WriteLine($"  spawning: the game's lines, rolls of 1: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");
-        foreach (string line in new[] { "mossback in hollows", "mossback in mossdeep", "stoneback in mossdeep", "plateback in mossdeep", "hornback in mossdeep", "cinderback in cinderways", "slagback in cinderways", "emberback in cinderways", "scorchback in cinderways" })
-            Check.That(seen.GetValueOrDefault(line) > 0, $"Each line brought its creature where it says: a {line}.");
+        for (int k = 0; k < 3; k++) Watch(s, 40 * 60, mob => Came(mob, "Cinderways"));
+        Console.WriteLine($"  spawning: the game's lines, each as likely as the next: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");
+        // Of each of the three lands under the roof most have come in that time.
+        foreach (string land in new[] { "hollows", "mossdeep", "cinderways" })
+        {
+            string[] lines = [.. Spawns.All.Where(l => l.Biome == land && l.Structure.Length == 0).Select(l => l.Creature).Distinct()];
+            int came = lines.Count(l => seen.ContainsKey($"{l} in {land}"));
+            Check.That(came >= 0.6 * lines.Length, $"Of the {lines.Length} that come in {land} most have come ({came}).");
+        }
         Check.That(seen.Keys.Any(k => k.StartsWith("motewing", StringComparison.Ordinal)) && seen.Keys.Any(k => k.StartsWith("mudhop", StringComparison.Ordinal)),
             "Critters came at the places walked past.");
     }

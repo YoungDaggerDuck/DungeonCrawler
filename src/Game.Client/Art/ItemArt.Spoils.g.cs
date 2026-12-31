@@ -38,6 +38,38 @@ public static partial class ItemArt
         "af..........",
     ], new Pal { { 'a', "#5a3c40" }, { 'b', "#8e6656" }, { 'c', "#c9a488" }, { 'd', "#a870a0" }, { 'e', "#5c3760" }, { 'f', "#84507e" } });
 
+    internal static PixelCanvas Rag() => Sprites.Sprite(
+    [
+        "............",
+        "..aa........",
+        ".abbaaa.....",
+        ".abbcccaaa..",
+        "acbcccccccc.",
+        "accccdddccb.",
+        ".acccdeeccb.",
+        ".acbcdeebccb",
+        "..ccccccccb.",
+        "..bccbcccbf.",
+        "..f.bcfbcf..",
+        "....f..f.f..",
+    ], new Pal { { 'a', "#e8a482" }, { 'b', "#8c4240" }, { 'c', "#b8604c" }, { 'd', "#a4bccf" }, { 'e', "#6a86a8" }, { 'f', "#5c2e36" } });
+
+    internal static PixelCanvas Bandage() => Sprites.Sprite(
+    [
+        "............",
+        "....aaab....",
+        "..aabbbcb...",
+        ".abbdddbcb..",
+        ".abdbbbdbc..",
+        ".abdbddbbc..",
+        ".abbdbbbcca.",
+        "..cbbbbccaab",
+        "...cccccabbc",
+        ".ef...cabbc.",
+        "effe...ccc..",
+        ".ee.........",
+    ], new Pal { { 'a', "#fff8e4" }, { 'b', "#ead9b8" }, { 'c', "#c0a684" }, { 'd', "#a08468" }, { 'e', "#4c8a42" }, { 'f', "#86c05c" } });
+
     internal static PixelCanvas BoneArrow() => Sprites.Sprite(
     [
         "..........ab",

@@ -58,6 +58,7 @@ public static class ThingsJson
         w.WriteNumber("farFor", mob.FarFor);
         if (mob.Held > 0) Number(w, "held", mob.Held);
         if (mob.Leafy > 0) Number(w, "leafy", mob.Leafy);
+        if (mob.Fury > 0) Number(w, "fury", mob.Fury);
         if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
         if (mob.StungFor > 0)
         {
@@ -90,9 +91,9 @@ public static class ThingsJson
         }
         if (mob.Kind.Hops != null || mob.Grip != 0) w.WriteNumber("grip", mob.Grip);
         if (mob.Lived > 0) Number(w, "lived", mob.Lived);
-        if (mob.Kind.Heaps && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
+        if (mob.Kind.Heaps | mob.Kind.Mends | mob.Kind.Horn && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
         {
-            // One of bones (decision 0256): how it lies, or who called it up.
+            // One of bones (decision 0256): how it lies, or who called it up; and whom a goblin helps, or that it has blown its horn (decision 0257).
             w.WriteStartObject("bones");
             w.WriteBoolean("lit", mob.Lit);
             Number(w, "up", mob.Up);
@@ -119,7 +120,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("bones", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -148,13 +149,14 @@ public static class ThingsJson
         if (f.Has("camp")) (mob.Camp, mob.Post, mob.Asleep, mob.Purse) = (Math.Max(0, f.Whole("camp", 0)), Math.Clamp(f.Whole("post", 0), 0, 31), f.Flag("asleep", false), Math.Max(0, f.Whole("purse", 0)));
         // (Each is written only of one that is so.)
         mob.OfWater = f.Has("ofWater") && f.Flag("ofWater", false);
-        if (f.Has("bones") && kind.Heaps)
+        if (f.Has("bones") && kind.Heaps | kind.Mends | kind.Horn)
         {
             JsonFields bones = f.Object("bones");
             bones.OnlyKnown("lit", "up", "spent", "calledBy", "calling");
             (mob.Lit, mob.Up, mob.Spent, mob.CalledBy, mob.Calling) = (bones.Flag("lit", false), Math.Clamp(bones.Number("up", -1), -1, Heap.StirsFor + Heap.RisesFor), bones.Flag("spent", false), Math.Max(0, bones.Whole("calledBy", 0)), Math.Max(0, bones.Whole("calling", 0)));
         }
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
+        mob.Fury = f.Has("fury") ? Math.Clamp(f.Number("fury", 0), 0, 60) : 0;
         mob.Leafy = f.Has("leafy") ? Math.Clamp(f.Number("leafy", 0), 0, 60) : 0;
         if (f.Has("boundFor")) mob.BoundFor = Math.Clamp(f.Number("boundFor", 0), 0, 30);
         if (f.Has("stungFor")) (mob.StungFor, mob.Stings) = (Math.Clamp(f.Number("stungFor", 0), 0, FeatKinds.StungFor), Math.Clamp(f.Whole("stings", 1), 1, FeatKinds.StungMost));

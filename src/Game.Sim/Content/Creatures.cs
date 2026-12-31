@@ -158,7 +158,7 @@ public static partial class Creatures
             Blow = "watcher-slam", StrikesWithin = 1.75, RestsFrom = 0.9, RestsTo = 1.9, Drops = "stone", DropsUpTo = 3, Also = "aquamarine", AlsoOneIn = 4 },
         // What comes of itself in the wide world (decision 0256): small bats, and the restless dead.
         .. Bats(),
-        .. Bones(),
+        .. Bones(), .. Goblins(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

@@ -32,7 +32,7 @@ public enum MobState
     /// <summary>It is a heap of bones (decision 0256): it lies there, and may get up again.</summary>
     Fallen,
 
-    /// <summary>It calls such a heap up again (decision 0256).</summary>
+    /// <summary>It calls such a heap up again (decision 0256); or it mends one of its own, or blows its horn (decision 0257).</summary>
     Calls,
 }
 
@@ -98,7 +98,13 @@ public sealed partial class Mob : Being
     public double ShutFor => ShutUp ? Mind.For : 0;
 
     /// <summary>True for one that is beside itself: so little of its health is left that it does not care any more.</summary>
-    public bool Wild => Alive && Health < MaxHealth * Kind.Manner.Wild;
+    public bool Wild => Alive && (Health < MaxHealth * Kind.Manner.Wild || Fury > 0);
+
+    /// <summary>For how many seconds yet it is furious, because somebody of its own has made it so (decision 0257, Helping): it is beside itself, and hits harder.</summary>
+    public double Fury { get; set; }
+
+    /// <summary>How much harder one hits that is furious.</summary>
+    public const double FuryHits = 1.35;
 
     /// <summary>How it differs from others of its kind in one thing or another, from -1 to 1: by its number, and always the same.</summary>
     internal double Own(int thing) => 2 * Engine.Hash.Hash2(Id, thing, 0x171) - 1;
@@ -220,6 +226,7 @@ public sealed partial class Mob : Being
         Rest = Math.Max(-60, Rest - dt);
         Held = Math.Max(0, Held - dt);
         Leafy = Math.Max(0, Leafy - dt);
+        Fury = Math.Max(0, Fury - dt);
         SinceTurn = Math.Min(1, SinceTurn + dt);
         StepHits(dt);
     }

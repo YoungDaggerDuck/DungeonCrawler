@@ -288,7 +288,7 @@ public static class MannerTests
     public static void OnceItHasBegunItComes()
     {
         // The owner: "once triggered they try - although may miss!"; and "some weapons can cancel attack buffers ... give to some melee weapons - although eg not ranged pistol".
-        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k).Shoots.Length == 0 && k != Creatures.PuddleSlime))
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k) is { Shoots.Length: 0, Blow.Length: > 0 } && k != Creatures.PuddleSlime))
         {
             string it = $"The {Creatures.Of(kind).Name}";
             foreach (string with in new[] { "sword", "pistol", "pan" })

@@ -387,9 +387,10 @@ public sealed partial class ArtLibrary
     public FoePictures Foe(ushort kind, bool called = false) => (called ? calledUp : foes)[kind] ??= new FoePictures(Creatures.Of(kind) is { Figure.Length: > 0 } other ? other.Figure : Creatures.Of(kind).Name, called);
     readonly FoePictures?[] foes = new FoePictures?[Creatures.All.Length], calledUp = new FoePictures?[Creatures.All.Length];
 
-    /// <summary>A hexer's light in the air, in one of three pictures of it (FoeArt.cs).</summary>
-    public Picture Hex(int frame) => hexes[frame % FoeArt.HexFrames] ??= FoeArt.Hex(frame % FoeArt.HexFrames);
-    readonly Picture?[] hexes = new Picture?[FoeArt.HexFrames];
+    /// <summary>A hexer's light in the air, or a witch's green one, in one of three pictures of it; and a hot coal, in one of four (FoeArt.cs).</summary>
+    public Picture Hex(int frame, bool green = false) => hexes[frame % FoeArt.HexFrames + (green ? FoeArt.HexFrames : 0)] ??= FoeArt.Hex(frame % FoeArt.HexFrames, green);
+    public Picture Coal(int frame) => coals[frame % FoeArt.CoalFrames] ??= FoeArt.Coal(frame % FoeArt.CoalFrames);
+    readonly Picture?[] hexes = new Picture?[2 * FoeArt.HexFrames], coals = new Picture?[FoeArt.CoalFrames];
 
     /// <summary>A small flame on somebody who burns, in one of three pictures of it (FoeArt.cs).</summary>
     public Picture Lick(int frame) => burning[frame % FoeArt.LickFrames] ??= FoeArt.Lick(frame % FoeArt.LickFrames);

@@ -80,4 +80,4 @@ def bat(kind):
 
 
 FIGURES = {**{f'bat-{k}': (bat, k) for k in ('cave', 'leaf', 'cinder', 'slate')}, 'rattler': (skeleton, 'rattler'), 'candlebones': (skeleton, 'candle'), 'old-guard': (skeleton, 'guard'), 'bone-archer': (skeleton, 'archer'), 'hexbones': (skeleton, 'hexer'),
-           **{f'goblin-{j}': (goblin, ('cave', j)) for j in ('club', 'sling', 'brute', 'witch', 'runt', 'chief')}, **{f'goblin-{l}': (goblin, (l, 'club')) for l in ('cinder', 'mine', 'beach')}}
+           'goblin': (goblin, ('cave', 'club')), 'goblin-archer': (goblin, ('cave', 'sling')), **{f'goblin-{j}': (goblin, ('cave', j)) for j in ('brute', 'witch', 'runt', 'chief')}, 'soot-goblin': (goblin, ('cinder', 'club')), 'mine-goblin': (goblin, ('mine', 'club')), 'shore-goblin': (goblin, ('beach', 'club'))}

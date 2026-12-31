@@ -33,6 +33,10 @@ public static class Ploys
     /// <summary>How long one is dazed that was struck out of its blow, in seconds, after the moment any hit costs it.</summary>
     public const double DazedFor = 0.7;
 
+    /// <summary>For how long one stands and laughs that has hit somebody and got away, in seconds; and how near they may come before it has had enough of that, in tiles.</summary>
+    public const double JeersFor = 1.05;
+    const double JeersUntil = 1.5;
+
     /// <summary>As it notices somebody: what it is at first, and how long it waits before its first blow.</summary>
     internal static void Notices(Mob mob, GameSession s)
     {
@@ -105,12 +109,26 @@ public static class Ploys
                     if (onTheGround) return MobState.Idle;
                     break;
                 }
+                // It has got away with it.
+                if (m.Jeers > 0 && mob.Met && sees)
+                {
+                    mob.Met = false;
+                    if (s.Random.Chance(m.Jeers))
+                    {
+                        (mob.Mind, mob.Rest) = ((Ploy.Jeers, JeersFor, mob.Mind.Way, mob.Mind.Off), Math.Max(mob.Rest, JeersFor + 0.15));
+                        s.Sounds.At(Cues.GoblinLaughs, mob.Body.X, mob.Body.Y);
+                        break;
+                    }
+                }
                 // One that has what it shot back again goes about a while first, or it would shoot from the same place for ever.
                 if (m.FleesBlind) mob.Rest = Math.Max(mob.Rest, s.Random.Between(0.3, 1.1));
                 Changes(mob, m, s);
                 break;
             case Ploy.Springs:
                 if (mob.Mind.For <= 0 && onTheGround) Changes(mob, m, s);
+                break;
+            case Ploy.Jeers:
+                if (mob.Mind.For <= 0 || far < JeersUntil) Changes(mob, m, s, mayLook: false);
                 break;
             default:
                 if (mob.Blind) mob.Mind = (Ploy.Flees, 1, mob.Mind.Way, RunsTo);
@@ -158,6 +176,9 @@ public static class Ploys
                 // It gives ground if they walk up to it.
                 Go(mob, kind, s, ux, uy, m.BacksTo > 0 && far < Math.Min(mob.Mind.Off, m.From) - 0.5 ? -0.8 : 0, 0, 1, towards: true);
                 break;
+            case Ploy.Jeers:
+                Go(mob, kind, s, ux, uy, 0, 0, 1, towards: true);
+                break;
             case Ploy.Backs:
                 // (One that hops goes no farther with its last hop than it has to, or it would always be as far off as so many hops are long.)
                 double hop = kind.Hops is { } one ? Math.Clamp((mob.Mind.Off - far + 0.3) * World.TS / (kind.Speed * one.Whole * m.Backs), 0.3, 1) : 1;
@@ -196,7 +217,7 @@ public static class Ploys
         if (much > 1) (wx, wy) = (wx / much, wy / much);
         double fast = kind.Speed * pace * (kind.Manner.Thinks ? 1 + 0.07 * mob.Own(2) : 1) * Body.Drag;
         (mob.PushX, mob.PushY) = (wx * fast, wy * fast);
-        if (towards || much < 0.05) mob.Turn(ux, uy);
+        if (towards || much < 0.05 || kind.Manner.Eyes && mob.Mind.Is != Ploy.Flees) mob.Turn(ux, uy);
         else mob.Turn(wx, wy);
     }
 

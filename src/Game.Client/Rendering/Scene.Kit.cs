@@ -47,6 +47,11 @@ public sealed partial class Scene
                     dust.Burst(x, y, 22, 110, 90, 0.6, FlameBits, 2, 4, shines: true);
                     bursts.Add((x, y - 4, now, 6, 0.5, BlastFire));
                     break;
+                case KitMoment.CoalBursts:
+                    dust.Burst(x, y, 12, 70, 70, 0.45, FlameBits, 2, 2, shines: true);
+                    dust.Burst(x, y, 6, 50, 60, 0.5, CoalBits, 2, 2);
+                    flares.Add(new Flare(x, y, now, 0.25, 2.6, BurnLight));
+                    break;
                 case KitMoment.StrawUp: dust.Burst(x, y, 12, 40, 40, 0.6, StrawBits, 1, 5); break;
                 case KitMoment.StrawStruck: dust.Burst(x, y + 8, 9, 60, 60, 0.7, StrawBits, 2, 4); break;
                 case KitMoment.StrawFalls:

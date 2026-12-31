@@ -2,6 +2,7 @@
 //
 //   Scene.Foes.Bats.cs     small bats: in the air, darting, falling from under the roof
 //   Scene.Foes.Bones.cs    the dead: walking, striking, falling apart, lying there, getting up, calling each other up
+//   Scene.Foes.Goblins.cs  the goblins: in and out, laughing, mending each other, blowing their horn, going over on their backs
 //
 // All of it is read from the creature: how far it has come, how long it has been in its state. Nothing is kept here that decides anything.
 
@@ -16,11 +17,14 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    static readonly Rgba HexLight = new(88, 212, 196);
+    static readonly Rgba HexLight = new(88, 212, 196), GreenLight = new(92, 218, 132);
+    static readonly Rgba[] CoalBits = [Rgba.Hex("#5a3430"), Rgba.Hex("#7a4a40"), Rgba.Hex("#40282a")];
+    static readonly Rgba[] GreenMotes = [Rgba.Hex("#b4f8bc"), Rgba.Hex("#5cda84"), Rgba.Hex("#28ac64")];
     static readonly Rgba[] HexMotes = [Rgba.Hex("#a0f0de"), Rgba.Hex("#58d4c4"), Rgba.Hex("#26a8a2")], ShieldSparks = [Rgba.Hex("#fff6d8"), Rgba.Hex("#ffd46a"), Rgba.Hex("#c8ccd8")], BoneChips = [Rgba.Hex("#f9f1dc"), Rgba.Hex("#d0bfa4"), Rgba.Hex("#a8968a")];
 
     void AttachFoes(GameSession session)
     {
+        AttachGoblins(session);
         session.Fighting.Warded += mob =>
         {
             // Sparks off its shield, on the side it is held.
@@ -32,7 +36,7 @@ public sealed partial class Scene
         };
         session.Flight.Met += (shot, met) =>
         {
-            if (shot.Kind.Name is "hex" or "own-hex") Temple.Dust.Burst(shot.X, shot.Y - 6, 12, 60, 50, 0.4, HexMotes, 2, 2, shines: true);
+            if (shot.Kind.Name is "hex" or "own-hex" or "goblin-fire") Temple.Dust.Burst(shot.X, shot.Y - 6, 12, 60, 50, 0.4, shot.Kind.Name == "goblin-fire" ? GreenMotes : HexMotes, 2, 2, shines: true);
             else if (shot.Kind.Name is "rib" or "bone-arrow" && met == null) Temple.Dust.Burst(shot.X, shot.Y - 5, 5, 40, 46, 0.4, BoneChips, 1, 1);
         };
     }
@@ -72,6 +76,7 @@ public sealed partial class Scene
         ushort kind = mob.Kind.Id;
         if (Creatures.IsBat(kind)) AddBat(mob, session, between);
         else if (Creatures.IsBones(kind)) AddBones(mob, session, between);
+        else if (Creatures.IsGoblin(kind)) AddGoblin(mob, session, between);
         else return false;
         return true;
     }
@@ -79,10 +84,19 @@ public sealed partial class Scene
     /// <summary>How far the dead go with a whole walk of theirs, both feet, in art pixels.</summary>
     public const double FoeWay = 22;
 
-    // Where in its walk one is that goes so far with eight steps, in art pixels: by where it is on the ground, along the way it looks, so that its feet stay where they are set down.
-    static FoePose FoeStep(Mob mob, double x, double y, double way)
+    // How far each of them has gone, by its number, and where it was then.
+    readonly Dictionary<int, (double X, double Y, double Gone)> foesWent = [];
+
+    // Where in its walk one is that goes so far with eight steps, in art pixels: by how far it has gone over the ground, whichever way it looks, so that its feet stay where they are set down; backwards if it goes backwards.
+    FoePose FoeStep(Mob mob, double x, double y, double way)
     {
-        double along = (mob.Heading switch { Heading.East => x, Heading.West => -x, Heading.South => y, _ => -y }) / way + mob.Id * 0.37;
+        if (foesWent.Count > 96) foesWent.Clear();
+        (double X, double Y, double Gone) was = foesWent.TryGetValue(mob.Id, out var had) ? had : (x, y, mob.Id * 0.37 * way);
+        double dx = x - was.X, dy = y - was.Y, far = Math.Sqrt(dx * dx + dy * dy), ahead = mob.Heading switch { Heading.East => dx, Heading.West => -dx, Heading.South => dy, _ => -dy };
+        // (Put somewhere else it has not walked there.)
+        if (far < 24) was.Gone += ahead < -0.55 * far ? -far : far;
+        foesWent[mob.Id] = (x, y, was.Gone);
+        double along = was.Gone / way;
         return FoePose.Walk0 + Math.Min(FoePictures.Steps - 1, (int)((along - Math.Floor(along)) * FoePictures.Steps));
     }
 
@@ -100,17 +114,26 @@ public sealed partial class Scene
                 (double asideX, double asideUp) = shot.Owner == session.Player ? FromTheBow(session.Player, shot, between) : (0, 0);
                 Movers.Add(new Mover { Picture = bone, OriginX = bone.Width / 2, OriginY = bone.Height / 2, X = x + asideX, Y = y, H = ArrowHigh + asideUp, Turn = turn, Order = 5, Id = shot.Id, ShadowWidth = 4 });
                 return true;
-            case "hex" or "own-hex":
+            case "hot-coal":
+                Picture coal = art.Coal((int)Math.Floor(clock * 14 + shot.Id));
+                double high = shot.HighAt((between - 1) * GameSession.Tick) + 5;
+                Movers.Add(new Mover { Picture = coal.Colour, Glow = coal.Glow, OriginX = coal.OriginX, OriginY = coal.OriginY, X = x, Y = y, H = high, Order = 5, Id = shot.Id, ShadowWidth = 5 });
+                Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.0, Colour = BatEmber, Strength = 0.7 });
+                if (fishChance.Below(3) == 0) Temple.Dust.Add(new Dust.Speck { X = x + fishChance.Between(-2.0, 2.0), Y = y, H = high, VX = 0, VY = 0, VH = 8, Lasts = 0.4, Colour = BatSparks[fishChance.Below(3)], Size = 1, Weight = 60, Shines = true });
+                return true;
+            case "hex" or "own-hex" or "goblin-fire":
                 // (It leaves the end of the staff, not the middle of whoever holds it.)
                 if ((shot.Kind.Life - shot.Life + (between - 1) * GameSession.Tick) * shot.Kind.Speed * World.TS < 13) return true;
-                Picture light = art.Hex((int)Math.Floor(clock * 11 + shot.Id));
+                bool green = shot.Kind.Name == "goblin-fire";
+                Rgba[] motes = green ? GreenMotes : HexMotes;
+                Picture light = art.Hex((int)Math.Floor(clock * 11 + shot.Id), green);
                 Movers.Add(new Mover { Picture = light.Colour, Glow = light.Glow, OriginX = light.OriginX, OriginY = light.OriginY, X = x, Y = y, H = 9 + Math.Sin(clock * 9 + shot.Id), Order = 5, Id = shot.Id, ShadowWidth = 6 });
-                Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.4, Colour = HexLight, Strength = 0.75 });
+                Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.4, Colour = green ? GreenLight : HexLight, Strength = 0.75 });
                 // Three wisps after it, each smaller and paler.
                 for (int k = 1; k <= 4; k++)
                 {
                     double back = 3.2 * k, sway = 1.3 * Math.Sin(clock * 15 - k * 1.1 + shot.Id);
-                    Temple.Lights.Add(new TempleView.Point(Math.Round(x - shot.DirX * back - shot.DirY * sway), Math.Round(y - 9 - shot.DirY * back + shot.DirX * sway), HexMotes[Math.Min(2, k / 2)], 0.85 - 0.17 * k, k < 3 ? 2 : 1));
+                    Temple.Lights.Add(new TempleView.Point(Math.Round(x - shot.DirX * back - shot.DirY * sway), Math.Round(y - 9 - shot.DirY * back + shot.DirX * sway), motes[Math.Min(2, k / 2)], 0.85 - 0.17 * k, k < 3 ? 2 : 1));
                 }
                 return true;
         }

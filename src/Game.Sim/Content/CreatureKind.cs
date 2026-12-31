@@ -91,6 +91,16 @@ public sealed record CreatureKind
     /// <summary>True for one that calls such heaps up again, one at a time (Game.Sim's Calling); all of them fall with it.</summary>
     public bool CallsUp { get; init; }
 
+    /// <summary>For how long a blow stops it, in seconds: less for one that hardly minds (the dead, decision 0256).</summary>
+    public double Reels { get; init; } = 0.3;
+
+    /// <summary>For how long it is seen as it goes down for good, in seconds: longer for one that goes over on its back.</summary>
+    public double GoesIn { get; init; } = 0.35;
+
+    /// <summary>True for one that mends its own kind and makes one of them furious (decision 0257; Game.Sim's Helping); and for one with a horn, which calls all of them that are near.</summary>
+    public bool Mends { get; init; }
+    public bool Horn { get; init; }
+
     /// <summary>True for one with a shield before it: what comes from where it looks does nothing to it, but while it strikes, or has just been knocked silly by something heavy (Mob.Wards).</summary>
     public bool Shielded { get; init; }
 

@@ -5,6 +5,12 @@ namespace Game.Content;
 
 public sealed record MannerKind
 {
+    /// <summary>True for one that never takes its eyes off them, whichever way it goes: it goes round them sideways (decision 0256).</summary>
+    public bool Eyes { get; init; }
+
+    /// <summary>How likely it is, once it has hit somebody and got away, to stand there for a moment and laugh (decision 0257): it can do nothing then, and it is worth going after it.</summary>
+    public double Jeers { get; init; }
+
     /// <summary>False for one that has none: it comes straight on, and strikes as soon as it can.</summary>
     public bool Thinks { get; init; } = true;
 

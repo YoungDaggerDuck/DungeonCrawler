@@ -19,6 +19,9 @@ public sealed partial class Kit
     /// <summary>The bombs that lie about, with their fuses burning.</summary>
     public IReadOnlyList<LitBomb> Bombs => bombs;
 
+    // Under so many tiles round it burns in one place alone.
+    const double OneFire = 1;
+
     /// <summary>Something that was thrown has come down, and does there what it does beside a blow (Flight.cs).</summary>
     internal void ComesDown(ShotKind kind, double x, double y)
     {
@@ -27,7 +30,13 @@ public sealed partial class Kit
             bombs.Add(new LitBomb(kind, x, y, kind.Fuse));
             Tell(KitMoment.BombLies, x, y);
         }
-        if (kind.Burns > 0) Burns(kind, x, y);
+        if (kind.Burns > 0 && kind.Burns < OneFire)
+        {
+            // A coal out of somebody's tongs (decision 0257): one small fire, and it is none of the player's.
+            s.Fires.Light(x, y, kind.BurnsFor);
+            Tell(KitMoment.CoalBursts, x, y);
+        }
+        else if (kind.Burns > 0) Burns(kind, x, y);
         if (Tiles.Named(kind.Sets) is { } sets) Sticks(sets, x, y);
     }
 

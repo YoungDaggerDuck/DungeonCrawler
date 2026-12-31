@@ -51,7 +51,7 @@ public static class WalkTests
         // The enemies of the wide world that go on feet (decision 0256).
         foreach (CreatureKind kind in Creatures.All.Where(c => CreatureArt.IsFoe(c.Id) && !c.Flies))
             foreach (Heading way in Enum.GetValues<Heading>())
-                all.Add(($"{kind.Name}, {way}", Walk(FoePictures.Steps, kind.Speed / Scene.FoeWay * FoePictures.Steps, k => art.Foe(kind.Id).Of(way, FoePose.Walk0 + k))));
+                all.Add(($"{kind.Name}, {way}", Walk(FoePictures.Steps, kind.Speed / (Creatures.IsGoblin(kind.Id) ? Scene.GoblinWay : Scene.FoeWay) * FoePictures.Steps, k => art.Foe(kind.Id).Of(way, FoePose.Walk0 + k))));
         foreach (Folk who in new[] { Folk.Tilde, Folk.Knud, Folk.Agnete })
         {
             var pictures = new FolkPictures(who);

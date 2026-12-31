@@ -24,4 +24,7 @@ public enum FoePose
 
     /// <summary>Lying there as what it is taken for.</summary>
     Hides,
+
+    /// <summary>Laughing at somebody, two pictures of it; and sitting on the ground, by a fire.</summary>
+    Laugh0, Laugh1, Sits,
 }

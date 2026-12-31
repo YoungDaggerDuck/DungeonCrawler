@@ -29,6 +29,8 @@ What each change added, newest first. Kept up to date with each change.
 - A chest's window stands in the middle, right over the bag, in a window of any shape; hearts and droplets make room for it (decision 0255).
 - More who come of themselves in the wide world (decision 0256): small bats, of every cave, of the moss (a leaf until one is beside it), of the ash (they set one alight) and of the slate (they fall from under the roof); and five of the dead, who fall apart in a heap of their bones: one with a candle that gets up again, one with a shield, one that shoots its ribs, one with a crown that
   calls the fallen up. One may burn, be poisoned or go slowly for a while. Arrows of bone, a hexer's staff. Slimes and beetles come less often.
+- Goblins (decision 0257): one small folk everywhere there is a roof, and on the shore, dressed for where it is. The plain one hits, runs and laughs; an archer; a brute with a maul; a witch who mends the others or makes one furious; a runt whose horn brings all of them; and those of the ash with hot coals, of the harder rock with a pick, of the shore with a crab's claw. Rags off them make bandages.
+- Whoever strikes from their feet aims until just before the blow, and archers reckon with where one is going. The dead are quicker, never look away, and hardly stop when they are struck.
 - Creatures may leave something worth coming for, one in so many, and for certain in the end: a scorchback the Last Ember (decision 0254).
 - Generation is version 314: worlds of milestone 28 are refused.
 

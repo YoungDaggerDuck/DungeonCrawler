@@ -32,6 +32,7 @@ public static class Attack
         if (t < blow.Windup)
         {
             if (blow.Hovers > 0 && t < blow.Windup - blow.SetFor) Hover(mob, blow, s);
+            else if (blow.Leaps <= 0 && !blow.Round) Follows(mob, kind, blow, s, t, dt);
             return MobState.Attack;
         }
 
@@ -75,6 +76,23 @@ public static class Attack
         return Ploys.After(mob, kind, s, dt);
     }
 
+    // On its feet, with its arm up, it turns after them, and presses on; and once it has made up its mind it strikes to where they will be if they go on as they do. From then on whoever steps out of its reach is missed.
+    static void Follows(Mob mob, CreatureKind kind, BlowKind blow, GameSession s, double t, double dt)
+    {
+        double set = blow.Windup - blow.SetFor;
+        if (t - dt >= set) return;
+        Body to = s.Company.QuarryOf(mob, out bool sees).Body;
+        if (!sees) return;
+        double ahead = t < set ? 0 : blow.Leads * (blow.SetFor + blow.LandsAt), dx = to.X + to.VX * ahead - mob.Body.X, dy = to.Y + to.VY * ahead - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+        if (far < 1e-6) return;
+        (mob.Strike.X, mob.Strike.Y) = (dx / far, dy / far);
+        if (t < set) mob.Turn(dx, dy);
+        else mob.Face(dx, dy);
+        if (blow.Presses <= 0 || far < kind.KeepsOff * World.TS) return;
+        double fast = kind.Speed * blow.Presses * Body.Drag;
+        (mob.PushX, mob.PushY) = (dx / far * fast, dy / far * fast);
+    }
+
     // It gets itself over whoever it is after, high up, and goes along with them until it lets go.
     static void Hover(Mob mob, BlowKind blow, GameSession s)
     {
@@ -112,12 +130,24 @@ public static class Attack
 
     static MobState Shoot(Mob mob, CreatureKind kind, ShotKind shot, GameSession s, double dt)
     {
-        if (mob.StateTime < Aims) return MobState.Attack;
+        if (mob.StateTime < Aims)
+        {
+            // It turns after them as it aims.
+            Body at = s.Company.QuarryOf(mob, out _).Body;
+            mob.Turn(at.X - mob.Body.X, at.Y - mob.Body.Y);
+            return MobState.Attack;
+        }
         if (!mob.Strike.Lunged)
         {
             mob.Strike.Lunged = true;
             Body to = s.Company.QuarryOf(mob, out _).Body;
             double dx = to.X - mob.Body.X, dy = to.Y - mob.Body.Y;
+            if (shot.Leads > 0)
+            {
+                // To where they will be once it is there, if they go on as they do.
+                double flies = shot.Leads * Math.Sqrt(dx * dx + dy * dy) / (shot.Speed * World.TS);
+                (dx, dy) = (dx + to.VX * flies, dy + to.VY * flies);
+            }
             mob.Face(dx, dy);
             s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx, dy);
         }

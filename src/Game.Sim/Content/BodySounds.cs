@@ -21,6 +21,7 @@ public sealed record BodySounds(string Hurt, string Dies)
         // A bat squeals, and is a flutter that stops; the dead are dry sticks (decision 0256).
         ["bat"] = new("hurt.bat", "die.bat"),
         ["bones"] = new("bones.knock", "bones.knock"),
+        ["goblin"] = new("hurt.goblin", "die.goblin"),
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),

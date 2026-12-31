@@ -17,11 +17,17 @@ public static partial class Items
     /// <summary>What a hexer called the dead up with: its light finds its own way.</summary>
     public static ushort HexersStaff => (ushort)(FirstSpoil + 3);
 
+    /// <summary>Off the goblins: a rag; and what is made of two of them, with moss in it.</summary>
+    public static ushort Rag => (ushort)(FirstSpoil + 4);
+    public static ushort Bandage => (ushort)(FirstSpoil + 5);
+
     static ItemKind[] Spoils() =>
     [
         new() { Id = Bone, Name = "bone", Title = "Bone", Worth = 2, Says = "Good for arrows" },
         new() { Id = BatWing, Name = "bat-wing", Title = "Bat wing", Worth = 3, Says = "Brewed with a mushroom, it lets one see in the dark" },
         new() { Id = BoneArrow, Name = "bone-arrow", Title = "Bone arrow", Stack = 99, LoadFor = Arrows, Flies = "bone-arrow", Says = "Goes on through the first it hits" },
         new() { Id = HexersStaff, Name = "hexers-staff", Title = "Hexer's staff", Plural = "Hexer's staffs", Stack = 1, Swing = 0.75, Shoots = "own-hex", Glow = 4, Worth = 420, Says = "A slow light that finds its own way to them" },
+        new() { Id = Rag, Name = "rag", Title = "Rag", Worth = 2, Says = "Two of them and some moss make a bandage" },
+        new() { Id = Bandage, Name = "bandage", Title = "Bandage", Stack = 20, Drinks = 25, Swing = 0.8, Worth = 9, Says = "Mends two and a half hearts" },
     ];
 }

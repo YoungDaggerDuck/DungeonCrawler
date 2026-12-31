@@ -51,7 +51,7 @@ public sealed class FoePictures
         for (int k = 0; k < which.Length; k++)
         {
             int pose = k % poses;
-            for (int tries = 0; which[k] < 0 && tries < 8; tries++) which[k] = which[k - k % poses + (pose = (int)Instead((FoePose)pose))];
+            for (int tries = 0; which[k] < 0 && tries < 16; tries++) which[k] = which[k - k % poses + (pose = (int)Instead((FoePose)pose))];
             if (which[k] < 0) which[k] = which[k - k % poses + (int)own[0]];
         }
         looks = new Picture[count];
@@ -84,6 +84,8 @@ public sealed class FoePictures
         FoePose.Strike1 => FoePose.Ready,
         FoePose.Out => FoePose.Lies,
         FoePose.Lies => FoePose.Down11,
+        // (One that goes over on its back does it in four.)
+        > FoePose.Down3 and <= FoePose.Down11 => pose - 1,
         >= FoePose.Walk0 and <= FoePose.Walk7 => FoePose.Fly1,
         FoePose.Stand => FoePose.Fly1,
         _ => FoePose.Stand,

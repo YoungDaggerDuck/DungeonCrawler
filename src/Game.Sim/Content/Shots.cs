@@ -16,8 +16,12 @@ public static class Shots
         // The raven bowman's, out of a crossbow (decision 0216).
         new() { Name = "rook-bolt", Sound = "bolt.loosed", Lands = "shot.lands", Speed = 12, Life = 0.85, Radius = 2, Harm = 10, Push = 90 },
         // A bone archer's rib, and the light a hexer throws after somebody, which finds its own way, and slowly (decision 0256); and what the player looses of the same.
-        new() { Name = "rib", Sound = "loose.bow", Lands = "bone.lands", Speed = 11, Life = 0.9, Radius = 2.5, Harm = 9, Push = 80 },
-        new() { Name = "hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 5.4, Life = 2.1, Radius = 4, Harm = 12, Push = 70, Seeks = 1.5 },
+        new() { Name = "rib", Sound = "loose.bow", Lands = "bone.lands", Leads = 0.85, Speed = 12.5, Life = 0.85, Radius = 2.5, Harm = 9, Push = 80 },
+        new() { Name = "hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 6.2, Life = 2.0, Radius = 4, Harm = 13, Push = 70, Seeks = 2.2 },
+        // A goblin's arrow; the witch's green fire; and a coal out of the tongs of one from the ash, which burns where it comes down (decision 0257).
+        new() { Name = "goblin-arrow", Leads = 0.6, Sound = "loose.bow", Lands = "shot.lands", Speed = 11.5, Life = 0.85, Radius = 2, Harm = 8, Push = 80 },
+        new() { Name = "goblin-fire", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 6.2, Life = 1.5, Radius = 4, Harm = 9, Push = 60, Ails = Ailment.Poisoned, AilsFor = 4 },
+        new() { Name = "hot-coal", Sound = "bomb.thrown", Bursts = "coal.bursts", Speed = 8.5, Leaps = 1, Leap = 7, Aimed = true, High = 20, Radius = 3, Burst = 0.75, Harm = 9, Push = 60, Burns = 0.5, BurnsFor = 2.2, Ails = Ailment.Burns, AilsFor = 1.5 },
         new() { Name = "own-hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 8, Life = 1.5, Radius = 4.5, Harm = 24, Push = 70, Seeks = 4.5 },
         new() { Name = "bone-arrow", Sound = "loose.bow", Lands = "bone.lands", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 7, Push = 80, Pierces = true },
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },

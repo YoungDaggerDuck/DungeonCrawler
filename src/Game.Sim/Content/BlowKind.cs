@@ -110,6 +110,11 @@ public sealed record BlowKind
     public bool Burns { get; init; }
     public double BurnsFor { get; init; } = 2.6;
 
+    /// <summary>
+    /// For one that strikes from its feet (decision 0256; the owner, 31 December 2026: "Seems like the hit and face the wrong ways too often?"): how much of its pace it keeps towards them while it makes ready. It turns after them all the while, until SetFor before it strikes.
+    /// </summary>
+    public double Presses { get; init; }
+
     /// <summary>What it leaves in the player when it meets them, and for how many seconds (decision 0256): they burn, or are poisoned, or slow.</summary>
     public Ailment Ails { get; init; }
     public double AilsFor { get; init; }

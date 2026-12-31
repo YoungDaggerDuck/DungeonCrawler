@@ -45,7 +45,7 @@ public sealed partial class Scene
         }
     }
 
-    static FoePose BonesPose(Mob mob, double x, double y, double t)
+    FoePose BonesPose(Mob mob, double x, double y, double t)
     {
         CreatureKind kind = mob.Kind;
         if (mob.State == MobState.Calls) return t < 0.12 ? FoePose.Ready0 : t < Sim.Calling.HeardAt ? FoePose.Ready : FoePose.Strike1;
@@ -88,6 +88,7 @@ public sealed partial class Scene
     void AddCalls(GameSession session, double between)
     {
         AddClangs(session.Clock + (between - 1) * GameSession.Tick);
+        AddHelps(session, between);
         for (int i = 0; i < session.Mobs.All.Count; i++)
             if (session.Mobs.All[i] is { State: MobState.Calls } mob)
                 AddCall(session, mob, Num.Lerp(mob.PreviousX, mob.Body.X, between), Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH, session.Clock + (between - 1) * GameSession.Tick, mob.StateTime + (between - 1) * GameSession.Tick);

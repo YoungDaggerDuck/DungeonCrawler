@@ -34,6 +34,12 @@ public static class Chase
             mob.Calling = fallen.Id;
             return MobState.Calls;
         }
+        // (And a goblin that does something for the others, decision 0257.)
+        if (sees && Helping.Wants(mob, s) is { } helped)
+        {
+            mob.Calling = helped;
+            return MobState.Calls;
+        }
         // In the middle of a hop it goes where the hop goes.
         bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
         bool shoots = kind.Shoots.Length > 0;

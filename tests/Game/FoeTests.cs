@@ -358,6 +358,177 @@ public static class FoeTests
         }
     }
 
+    // ---- the goblins ----
+
+    [Test]
+    public static void AGoblinThatHasGotAwayWithItLaughs()
+    {
+        int laughs = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            Play play = InRoom(seed).Stand(8.5, 5.5);
+            Mob mob = play.Spawn(Creatures.Goblin, 13.5, 5.5);
+            double hadLast = 100;
+            bool hit = false;
+            for (int tick = 0; tick < 60 * 20; tick++)
+            {
+                play.Player.Health = 100;
+                play.Ticks(1);
+                if (play.Player.Health < hadLast) hit = true;
+                if (mob.Does != Ploy.Jeers) continue;
+                Check.That(hit, "It laughs only at somebody it has hit.");
+                laughs++;
+                Check.That(Far(play, mob) > 1.4, "It does so from a little way off.");
+                double x = mob.Body.X, y = mob.Body.Y;
+                // It stands there for a while, and can be gone after.
+                Check.That(!play.StepUntil(() => mob.Does != Ploy.Jeers, Ploys.JeersFor - 0.1), "It takes its time over it.");
+                Check.That(Math.Abs(mob.Body.X - x) + Math.Abs(mob.Body.Y - y) < 14, "And hardly moves.");
+                Check.That(play.StepUntil(() => mob.Does != Ploy.Jeers, 0.3), "Then it goes on.");
+                hit = false;
+            }
+            Check.That(play.Sounds.Contains(Cues.GoblinLaughs), $"One hears it (seed {seed}).");
+        }
+        Check.That(laughs >= 8, $"It does so again and again ({laughs}).");
+    }
+
+    [Test]
+    public static void AWitchMendsWhoeverIsHurtAndMakesTheOthersFurious()
+    {
+        Play play = InRoom().Stand(3.5, 5.5);
+        Mob witch = play.Spawn(Creatures.GoblinWitch, 12.5, 5.5), brute = play.Spawn(Creatures.GoblinBrute, 8.5, 5.5);
+        play.Ticks(10);
+        double? helpedTo = null;
+        bool? mended = null;
+        play.Session.Fighting.Helped += (_, other, mends) => (helpedTo, mended) = (other.Health, mends);
+        brute.Health = brute.MaxHealth * 0.4;
+        double had = brute.Health;
+        Check.That(play.StepUntil(() => { play.Player.Health = 100; return witch.State == MobState.Calls; }, 8), "She says something over it.");
+        Check.That(play.StepUntil(() => mended != null, 1.2), "And it is done.");
+        Check.That(mended == true && Math.Abs(brute.Health - had - Helping.Gives * brute.MaxHealth) < 1e-6, $"It has got a good part of its health back ({brute.Health:0}).");
+        brute.Health = brute.MaxHealth;
+        mended = null;
+        Check.That(play.StepUntil(() => { play.Player.Health = 100; return mended != null; }, 9), "And again.");
+        Check.That(mended == false && brute.Fury > 6 && brute.Wild, "With nobody hurt she makes one furious.");
+        // Furious it hits harder.
+        play = InRoom(2).Stand(8.5, 5.5);
+        brute = play.Spawn(Creatures.GoblinBrute, 9.7, 5.5);
+        double Harm(double fury)
+        {
+            double worst = 0;
+            for (int tick = 0; tick < 60 * 14; tick++)
+            {
+                (play.Player.Health, brute.Fury) = (100, fury);
+                play.Player.StandAt(8.5 * TS, 5.5 * TS);
+                play.Ticks(1);
+                worst = Math.Max(worst, 100 - play.Player.Health);
+            }
+            return worst;
+        }
+        double calm = Harm(0), furious = Harm(5);
+        Check.That(furious > calm * 1.2, $"A good deal harder ({calm:0} and {furious:0}).");
+    }
+
+    [Test]
+    public static void AHitPutsAWitchOffIt()
+    {
+        Play play = InRoom().Stand(3.5, 5.5);
+        Mob witch = play.Spawn(Creatures.GoblinWitch, 12.5, 5.5), brute = play.Spawn(Creatures.GoblinBrute, 8.5, 5.5);
+        bool helped = false;
+        play.Session.Fighting.Helped += (_, _, _) => helped = true;
+        Check.That(play.StepUntil(() => { play.Player.Health = 100; return witch.State == MobState.Calls && witch.StateTime > 0.3; }, 9), "She has begun.");
+        play.Session.Fighting.Land(witch, new Hit(5, 0, 0, play.Player));
+        play.Ticks(60);
+        Check.That(!helped && brute.Fury <= 0, "And is put off it.");
+    }
+
+    [Test]
+    public static void AHornBringsAllThatHearIt()
+    {
+        var map = new TextMap(
+            "####################################",
+            "#...............#..................#",
+            "#...............#..................#",
+            "#@..............#..................#",
+            "#...............#..................#",
+            "#...............#..................#",
+            "####################################");
+        Play play = new Play(map).Give(Items.StoneSword);
+        Mob runt = play.Spawn(Creatures.GoblinRunt, 9.5, 3.5), near = play.Spawn(Creatures.Goblin, 19.5, 3.5), far = play.Spawn(Creatures.Goblin, 33.5, 3.5), slime = play.Spawn(Creatures.MossSlime, 20.5, 5.0);
+        play.Stand(3.5, 3.5);
+        Check.That(play.StepUntil(() => runt.State == MobState.Calls, 4), "The runt has seen them, and has its horn out.");
+        Check.That(near.State == MobState.Idle, "Behind the rock nobody has seen anything.");
+        Check.That(play.StepUntil(() => near.State == MobState.Chase, Helping.HeardAt + 0.1), "It is heard through the rock.");
+        Check.That(play.Sounds.Contains(Cues.GoblinHorn), "By the player too.");
+        Check.That(far.State == MobState.Idle, "Not as far off as that.");
+        Check.That(slime.State == MobState.Idle, "And it is nothing to a slime.");
+        // It blows once; and keeps away.
+        play.Sounds.Clear();
+        double nearest = 99;
+        for (int tick = 0; tick < 60 * 12; tick++)
+        {
+            play.Player.Health = 100;
+            play.Ticks(1);
+            nearest = Math.Min(nearest, Far(play, runt));
+        }
+        Check.That(!play.Sounds.Contains(Cues.GoblinHorn), "Once is enough.");
+        Check.That(nearest > 3.5, $"It comes no nearer than it has to ({nearest:0.0} tiles).");
+        // Struck before it has blown, it has not blown.
+        play = new Play(map).Give(Items.StoneSword);
+        runt = play.Spawn(Creatures.GoblinRunt, 7.5, 3.5);
+        near = play.Spawn(Creatures.Goblin, 19.5, 3.5);
+        play.Stand(3.5, 3.5);
+        Check.That(play.StepUntil(() => runt.State == MobState.Calls && runt.StateTime > 0.2, 4), "It lifts its horn.");
+        play.Session.Fighting.Land(runt, new Hit(500, 0, 0, play.Player));
+        play.Ticks(60);
+        Check.That(near.State == MobState.Idle, "Nobody comes.");
+    }
+
+    [Test]
+    public static void ACoalBurnsWhereItComesDown()
+    {
+        Play play = InRoom().Stand(4.5, 5.5);
+        Mob mob = play.Spawn(Creatures.SootGoblin, 10.5, 5.5);
+        Check.That(play.StepUntil(() => { play.Player.Health = 100; return play.Session.Fires.All.Count > 0; }, 8), "It burns there.");
+        Check.Equal(1, play.Session.Fires.All.Count, "One small fire.");
+        Check.That(!play.Session.Fires.All[0].Thrown, "It harms none of them.");
+        Check.That(play.StepUntil(() => play.Player.Ails(Ailment.Burns), 8), "Whoever it comes down on burns.");
+        Check.That(play.Sounds.Contains("coal.bursts"), "It is heard.");
+    }
+
+    [Test]
+    public static void ABlowGoesWhereTheyAreAndNotWhereTheyWere()
+    {
+        // The owner, 31 December 2026, of the skeletons: "Seems like the hit and face the wrong ways too often?" Somebody goes round one all the while: it looks at them, and what it strikes, it strikes on their side.
+        foreach (ushort kind in new[] { Creatures.Rattler, Creatures.Candlebones, Creatures.MineGoblin })
+        {
+            int struck = 0, met = 0, away = 0, ticks = 0;
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                Play play = InRoom(seed).Stand(12.5, 3.9);
+                Mob mob = play.Spawn(kind, 12.5, 5.5);
+                bool was = false;
+                for (int tick = 0; tick < 60 * 14; tick++)
+                {
+                    // They walk round it, at half their pace, some tile and a third off.
+                    double ax = play.Player.Body.X - mob.Body.X, ay = play.Player.Body.Y - mob.Body.Y, off = Math.Sqrt(ax * ax + ay * ay), back = Math.Clamp((1.35 * TS - off) / 8, -1, 1);
+                    play.Walk(0.5 * (-ay / off) + 0.5 * back * ax / off, 0.5 * (ax / off) + 0.5 * back * ay / off);
+                    play.Player.Health = 100;
+                    play.Ticks(1);
+                    double dx = play.Player.Body.X - mob.Body.X, dy = play.Player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+                    (double hx, double hy) = mob.Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
+                    if (mob.State is MobState.Chase or MobState.Attack && mob.Does != Ploy.Flees && tick > 60) { ticks++; if ((dx * hx + dy * hy) / far < 0.3) away++; }
+                    bool lands = mob.State == MobState.Attack && !mob.AtIt;
+                    if (lands && !was) { struck++; if (play.Player.Health < 100) met++; }
+                    was = lands;
+                }
+            }
+            Console.WriteLine($"  somebody walks round a {Creatures.Of(kind).Name}: {met} of {struck} blows meet them; it looks elsewhere {100.0 * away / ticks:0} % of the time");
+            Check.That(struck >= 12, $"The {Creatures.Of(kind).Name} strikes again and again ({struck}).");
+            Check.That(met >= 0.7 * struck, $"The {Creatures.Of(kind).Name} meets whoever walks round it ({met} of {struck} blows).");
+            Check.That(away < 0.1 * ticks, $"The {Creatures.Of(kind).Name} looks at them, but as it turns tail ({away} of {ticks} ticks it looked elsewhere).");
+        }
+    }
+
     // ---- what ails somebody ----
 
     [Test]
@@ -466,7 +637,7 @@ public static class FoeTests
     [Test]
     public static void EveryOneOfThemIsThereFromFourSidesInAllItDoes()
     {
-        Check.Equal(9, Kinds.Length, "Four small bats and five of the dead.");
+        Check.Equal(18, Kinds.Length, "Four small bats, five of the dead and nine goblins.");
         var art = new ArtLibrary();
         foreach (ushort kind in Kinds)
         {
@@ -493,7 +664,7 @@ public static class FoeTests
                 }
             foreach (FoePose pose in bat ? new[] { FoePose.Fly0, FoePose.Fly1, FoePose.Fly2 } : [FoePose.Stand, FoePose.Walk0, FoePose.Ready, FoePose.Strike1])
                 Check.Equal(4, Enum.GetValues<Heading>().Select(way => pictures.Of(way, pose)).Distinct().Count(), $"The {Creatures.Of(kind).Name} has four sides ({pose}).");
-            if (!bat) Check.That(pictures.Of(Heading.South, FoePose.Lies) != pictures.Of(Heading.South, FoePose.Out), "A heap with its light on is not one with its light out.");
+            if (Creatures.IsBones(kind)) Check.That(pictures.Of(Heading.South, FoePose.Lies) != pictures.Of(Heading.South, FoePose.Out), "A heap with its light on is not one with its light out.");
         }
         Check.That(art.Foe(Creatures.LeafBat).Of(Heading.South, FoePose.Hides) is { Glow: null, Height: < 10 }, "A leaf has no lights in it, and lies flat.");
     }
@@ -558,7 +729,8 @@ public static class FoeTests
     [Test]
     public static void EachComesSomewhereAndAHexerNeverAlone()
     {
-        foreach (ushort kind in Kinds)
+        // (A chief sits in its camp and comes nowhere of itself.)
+        foreach (ushort kind in Kinds.Where(k => k != Creatures.GoblinChief))
         {
             string name = Creatures.Of(kind).Name;
             SpawnRule[] lines = [.. Spawns.All.Where(l => l.Creature == name)];

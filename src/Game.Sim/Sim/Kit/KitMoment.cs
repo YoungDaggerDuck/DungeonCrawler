@@ -7,8 +7,8 @@ public enum KitMoment
     /// <summary>A bomb has come down and lies there; it goes off, and how many tiles went with it.</summary>
     BombLies, BombBursts,
 
-    /// <summary>A jar of fire has burst.</summary>
-    JarBursts,
+    /// <summary>A jar of fire has burst; and a hot coal.</summary>
+    JarBursts, CoalBursts,
 
     /// <summary>A straw man is set up; is struck; and falls apart.</summary>
     StrawUp, StrawStruck, StrawFalls,

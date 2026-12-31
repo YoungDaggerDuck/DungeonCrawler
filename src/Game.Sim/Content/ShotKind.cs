@@ -40,6 +40,9 @@ public sealed record ShotKind
     /// <summary>For one that comes back, on a line (decision 0168): true if it turns as it hits a creature and brings it along, and whatever lies on its way with it.</summary>
     public bool Reels { get; init; }
 
+    /// <summary>How well whoever shoots it reckons with the way they are going: 0 for where they are, 1 for where they will be once it is there (decision 0256). For creatures alone: the player aims for themselves.</summary>
+    public double Leads { get; init; }
+
     /// <summary>What it leaves in the player when it meets them, and for how many seconds (decision 0256).</summary>
     public Ailment Ails { get; init; }
     public double AilsFor { get; init; }

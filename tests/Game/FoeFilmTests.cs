@@ -66,6 +66,30 @@ public static class FoeFilmTests
                 h.For(1.6);
             }
         }
+        if (Wanted("11", "12", "13", "14", "15"))
+        {
+            stage.Hollow("/go mossdeep", Tiles.Loam, Tiles.MossrockWall, Tiles.Glowcap);
+            Meets("11-goblins", 5, 20, (Creatures.Goblin, 7, -1), (Creatures.Goblin, 6.5, 1.5), (Creatures.Goblin, -7, 0.4));
+            Meets("12-archers", 4, 22, (Creatures.GoblinArcher, 7.5, -1), (Creatures.Goblin, 6, 1), (Creatures.GoblinArcher, -7, -1));
+            Meets("13-brute", 5, 24, (Creatures.GoblinBrute, 6, 0.3));
+            Meets("14-witch", 7, 34, (Creatures.GoblinWitch, 8, -1), (Creatures.Goblin, 5.5, 1), (Creatures.Goblin, 6, -2));
+            Meets("15-horn", 5, 30, (Creatures.GoblinRunt, 5.5, 0), (Creatures.Goblin, 10.5, -1), (Creatures.Goblin, 10.5, 1), (Creatures.GoblinBrute, -10, 1));
+        }
+        if (Wanted("16"))
+        {
+            stage.Hollow("/go cinderways", Tiles.Ash, Tiles.BasaltWall, Tiles.LooseStones);
+            Meets("16-soot-goblins", 5, 22, (Creatures.SootGoblin, 7, -1), (Creatures.SootGoblin, 6.4, 1.6), (Creatures.SootGoblin, -7, 0.4));
+        }
+        if (Wanted("17"))
+        {
+            stage.Hollow("/go slate-hollow", Tiles.SlateGround, Tiles.SlateWall, Tiles.LooseStones);
+            Meets("17-mine-goblins", 4, 20, (Creatures.MineGoblin, 7, -1), (Creatures.MineGoblin, 6.4, 1.6));
+        }
+        if (Wanted("18"))
+        {
+            stage.Hollow("/go strand", Tiles.ShoreSand, Tiles.None, Tiles.None);
+            Meets("18-shore-goblins", 4, 20, (Creatures.ShoreGoblin, 6, -1), (Creatures.ShoreGoblin, 5.4, 1.6), (Creatures.ShoreGoblin, -6, 0.4));
+        }
         if (Wanted("03"))
         {
             stage.Hollow("/go cinderways", Tiles.Ash, Tiles.BasaltWall, Tiles.LooseStones);

@@ -90,6 +90,7 @@ public static partial class Recipes
         // Of what the dead and the bats leave (decision 0256), by hand.
         new() { Id = 49 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bone-arrows", Makes = "bone-arrow", Count = 12, Needs = [("bone", 2), ("wood", 1)] },
         new() { Id = 50 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bat-drops", Makes = "night-drops", Needs = [("bat-wing", 2), ("mushroom", 1)] },
+        new() { Id = 51 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bandages", Makes = "bandage", Needs = [("rag", 2), ("moss", 1)] },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);
