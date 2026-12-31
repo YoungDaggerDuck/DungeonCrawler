@@ -443,11 +443,11 @@ Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Le
 
 ### No window but the pause menu covers the player
 
-The chat stops short of the middle of the window; while the inventory and the page above it are open, the
-camera eases the player into the part of the window they leave free (`Layout.Free`, `Camera.Lead`). On any
-frame where the eased view would leave the player under a window (`Layout.Covers`), the lead is set at once
-(`Camera.SnapLead`, in `Playing.Compose`). A new window says what it leaves free, or keeps off the middle, and
-is named in `Layout.Covers`; `CoverTests` checks every size and every frame from the opening on.
+The chat stops short of the middle of the window, and the open bag, with crafting to one side of the player and the glass
+to the other, leaves the middle free, so the camera stays where it is: on the player, every frame, to the pixel
+(`Camera.Follow`). On any frame where the view would leave the player under a window that cannot keep off the
+middle (`Layout.Covers`), they are put where they are seen at once (`Camera.SnapLead`, in `Playing.Compose`). A new
+window keeps off the middle, and is named in `Layout.Covers`; `CoverTests` checks every size and every frame from the opening on.
 Shown by: `src/Game.Client/Ui/Layout.World.cs`, `Layout.Chat.cs`, `src/Game.Client/Rendering/Camera.cs`, `src/Game.Client/Program/Playing.cs`, `tests/Game/CoverTests.cs`.
 
 ### A frame makes nothing new
@@ -472,6 +472,21 @@ collection that is not an array, a builder) is not handed on at all, so one pass
 cannot grow (`CreatureArt.MotewingPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
 Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
+
+### Nothing is made in the frame that first wants it
+
+What is costly to make and wanted sooner or later (the sheets of a ground, the tables of a sea, the pictures of a
+bird) is made as the game starts, on a quiet thread of the lowest rank, and so is the code: every method is compiled
+before anybody walks into the place that first calls it (`Rehearsal`). What is made there is made once by whoever comes
+first (`Lazy`, a class's own start-up), never drawn from a list that says it is ready.
+Shown by: `src/Game.Client/Program/Rehearsal.cs`, `src/Game.Client/Art/ArtLibrary.cs` (`MakeReady`), `tests/Game/RehearsalTests.cs`, decision 0252.
+
+### A bar of a great foe is read from the fight, and kept by the interface alone
+
+`BossBars` asks the session each frame who is there: a creature whose line says `Boss`, or a fight that is a system of
+its own; how much is left of each part; where the fight changes. What was left a moment ago is its own, so that the last blow
+is seen. The simulation knows nothing of it.
+Shown by: `src/Game.Client/Ui/BossBars.cs`, `BossView.cs`, `src/Game.Client/Art/BossArt.cs`, `tests/Game/BossBarTests.cs`, decision 0253.
 
 ### What is worn and what is learnt are the bag's and the player's
 
@@ -671,6 +686,11 @@ in the census of the chunks round the band, never in the plan.
 Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
 `Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `Spawning.Aimed.cs`,
 `tests/Game/SpawningTests.cs`, `CritterSpawnTests.cs`, decisions 0062, 0063 and 0074.
+
+### What a creature leaves is on its line, and what is rare comes in the end
+
+`Drops` always, `Also` one time in so many, and `Treasure`, one in so many, counted for each kind while it is in vain, so that it is certain in the end (`Spoils`). A treasure is a name on a line, never a case in the code.
+Shown by: `src/Game.Sim/Sim/Spoils.cs`, `src/Game.Sim/Content/Creatures.cs`, `tests/Game/SpoilsTests.cs`, decision 0254.
 
 ### No window shows as far as the band
 

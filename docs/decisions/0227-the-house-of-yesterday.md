@@ -1,6 +1,6 @@
 # 0227 The house of yesterday: a second world in a lantern's light
 
-- Status: accepted (the place and its look are the owner's choice: picture 121 and film 128; how it plays is ours)
+- Status: withdrawn by 0254 (31 December 2026: a place one does a thing in once)
 - Date: 30 December 2026
 
 ## Context

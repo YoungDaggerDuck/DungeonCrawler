@@ -1,6 +1,6 @@
 # 0226 · The place of five fires
 
-Status: in the game; the owner has not seen it yet (he chose it of picture 121)
+Status: withdrawn by 0254 (31 December 2026: a place one does a thing in once)
 Date: 30 December 2026
 
 ## Context

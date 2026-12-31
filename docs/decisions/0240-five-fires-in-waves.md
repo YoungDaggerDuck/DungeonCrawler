@@ -1,6 +1,6 @@
 # 0240 Five fires in waves
 
-- Status: accepted (the owner, 30 December 2026: "I like five fires - but maybe we make it more into - waves. Where after one up to five you stop or proceed?")
+- Status: withdrawn by 0254 (31 December 2026: a place one does a thing in once)
 - Date: 30 December 2026
 - Amends: 0226
 

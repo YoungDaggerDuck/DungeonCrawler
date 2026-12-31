@@ -10,8 +10,8 @@ What each change added, newest first. Kept up to date with each change.
 - Small places, one of each near home in every world and more further out (decisions 0213 and 0237; `docs/work/m29-small-places/brief.md`, and what the owner wanted otherwise, `second-look.md`):
   - to be found and enjoyed: a hot spring that heals whoever wades in, a geode, a blind lake whose light wakes where the water is stirred, with a chest on its bottom (0221), a glade of bees (0233), the mother lode, a chest on an island, a hermit with a kettle and a secret a day (0215);
   - to be ridden: an old mine with a cart, through boards and over a hole in the line (0214, 0232); a hill that snores, is woken with a pick, and walks off through the rock with whoever has climbed it (0229, 0241);
-  - to be fought: a field of fire poppies that look after one, and spit; raven camps that grow, come back and move (0216); a slime that ate a chest, and hunts (0218, 0223); a hall of watchers who are stone until their chest is opened (0239); five fires, a wave to each, and after each one stops or lights the next (0240);
-  - and two with a trick: a house that is there only in the light of its lantern (0227), and a drowned room, whose floor is a kraken of small stones under water that sinks (0228, 0243).
+  - to be fought: a field of fire poppies that look after one, and spit; raven camps that grow, come back and move (0216); a slime that ate a chest, and hunts (0218, 0223); a hall of watchers who are stone until their chest is opened (0239);
+  - and one with a trick: a drowned room, whose floor is a kraken of small stones under water that sinks (0228, 0243). Two more were built and taken out again, since one did a thing there once and that was all: a house seen only in the light of its lantern, and five fires in waves (0254).
 - What one holds up as a gift, a name that shows as one comes to a place, and a picture on the map are for all of them.
 - Swords swing in an arc, whichever way one aims, in rows of two or three strokes; the sword is seen in the hand, lit as the explorer is, and between two places of it only its arc (decision 0244). The blade hits each as it gets to them, one after the other, and stands still for a moment at the first (decision 0246). Ordinary swords, daggers and spears are drawn again.
 - Twelve swords there is only one of (decision 0238), each found in one place of the world and with one thing it does: stones that dig themselves up out of the ground, feathers that seek, jelly that sticks, light that goes on, fire that bursts along the ground, splinters, a star that falls, a ball of water, a long step, a sting, a cart of light, and the old whale's call (decision 0245).
@@ -20,7 +20,14 @@ What each change added, newest first. Kept up to date with each change.
 - Useful things lie in chests (decision 0236): a throwing stick that comes back, a slingshot, throwing knives, a staff that calls a wren; bombs, jars of fire, a straw man, glow berries, a bridge that rolls out over water, a torn map to a buried chest; and five draughts, for a skin of stone, a quick pick, ore seen through the rock, walking on water, and rage. The first wand there is shoots a leaf, which goes to pieces on whom it hits (decision 0237).
 - What accessories do is seen (decision 0235): the canary in one's hair, the hook on its line, the firefly and its tail, the bell's closing rings.
 - Rock two tiles deep no longer shows a line of light over a front that faces a room nobody can see. The small halls have a paving of their own: they had the temple's name and its song.
-- Generation is version 312: worlds of milestone 28 are refused.
+- What the owner found when he first played it for himself (decision 0248): the camera is on the player to the pixel, so what is pointed at holds still; one digs what one points at if one can see a side of it, else what is in the way of it, is not pushed back, and never turns aside while digging down; the player gives no light; every world begins in a cave of its own, grown from the
+  seed, with roots, loose stones and torches in it and no fence; the wind over a meadow is quiet, and wind.
+- Bows are slow and take an arrow for each shot; what flies turns by its true angle; whoever aims up and to a side draws with one arm and holds with the other (decisions 0249 and 0250). Copper, silver and gold coins, ten of one to the next. Small slots of their own for ammunition and for coins.
+- One bag on Tab, in oak (decisions 0250 and 0251): crafting to its left, as pictures or a list, what can be made first; whoever plays in a glass to its right, with all they wear and what it adds up to; the camera stays where it is. Two slots wait for artifacts; enchantments will be laid on the item itself.
+- Nothing is made in the frame that first wants it, so walking from one place into another drops no frame (decision 0252).
+- Great foes have a bar at the head of the window: their face and name, what is left, what the last blow took, and where the fight changes (decision 0253).
+- Creatures may leave something worth coming for, one in so many, and for certain in the end: a scorchback the Last Ember (decision 0254).
+- Generation is version 314: worlds of milestone 28 are refused.
 
 ### Milestone 28: keeping things
 
