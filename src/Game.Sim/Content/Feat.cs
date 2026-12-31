@@ -15,7 +15,7 @@ public enum Feat
     /// <summary>The slime's: at every second cut lumps of jelly fly off it and hop on. Whom they meet sticks fast; now and then there was a coin in one.</summary>
     Jelly,
 
-    /// <summary>The watchers': at every second cut its light goes on where the blade stops, through everybody; and in the dark all of it hurts more.</summary>
+    /// <summary>The warden's: at every second cut its light goes on where the blade stops, through everybody; and in the dark all of it hurts more.</summary>
     Light,
 
     /// <summary>Of the last ember: where it comes down fire bursts, and twice more on along the ground.</summary>

@@ -99,6 +99,14 @@ public sealed record CreatureKind
 
     /// <summary>True for one that mends its own kind and makes one of them furious (decision 0257; Game.Sim's Helping); and for one with a horn, which calls all of them that are near.</summary>
     public bool Mends { get; init; }
+
+    /// <summary>
+    /// For one that is suddenly somewhere else when somebody comes too near (decision 0259; the owner: "Mage goblin can teleport to safety when you get too close"): how near that is, in tiles; 0 for one that walks as everybody does. And how long until it can again, in seconds, from and to.
+    /// </summary>
+    public double Blinks { get; init; }
+    public double BlinksFrom { get; init; } = 4.6;
+    public double BlinksTo { get; init; } = 6.2;
+
     public bool Horn { get; init; }
 
     /// <summary>True for one with a shield before it: what comes from where it looks does nothing to it, but while it strikes, or has just been knocked silly by something heavy (Mob.Wards).</summary>

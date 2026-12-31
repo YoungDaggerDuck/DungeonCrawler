@@ -375,10 +375,6 @@ public sealed partial class ArtLibrary
     public GulpPictures Gulp => gulp ??= new GulpPictures();
     GulpPictures? gulp;
 
-    /// <summary>The watchers, from every side (WatcherPictures.cs).</summary>
-    public WatcherPictures Watcher => watcher ??= new WatcherPictures();
-    WatcherPictures? watcher;
-
     /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];
@@ -852,6 +848,20 @@ public sealed partial class ArtLibrary
 
     /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>
     public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
+
+    /// <summary>
+    /// A cast shade as it lies on bright sand (the owner, 31 December 2026, of what goblins have set up on a beach: "some shadow for the boat thing sand pile looks off?"): as deep as it is, and warm, whatever it is on a cave's floor. A thing may be set down anywhere, so it is the ground that says which.
+    /// </summary>
+    public PixelCanvas OnSand(PixelCanvas cast) => onSand.GetValue(cast, static of =>
+    {
+        var warm = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A is > 0 and var deep) warm.SetPixel(x, y, ObjectArt.SandShade.WithAlpha(deep));
+        return warm;
+    });
+
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas> onSand = [];
 
     /// <summary>The soft shadow on the ground under a picture that stands (its ShadowWidth and ShadowHigh).</summary>
     public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh, of.ShadowTone);

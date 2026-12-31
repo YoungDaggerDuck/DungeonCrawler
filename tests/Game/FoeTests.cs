@@ -207,13 +207,14 @@ public static class FoeTests
     {
         foreach (Heading way in Enum.GetValues<Heading>())
         {
-            (double wx, double wy) = way switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
             foreach ((string from, double turn, bool stops) in new[] { ("in front", 0.0, true), ("a little to one side of its front", 0.7, true), ("one side", Math.PI / 2, false), ("the other side", -Math.PI / 2, false), ("behind", Math.PI, false) })
             {
                 Play play = InRoom();
                 (double cx, double cy) = (12.5, 5.5);
-                (double ax, double ay) = (wx * Math.Cos(turn) - wy * Math.Sin(turn), wx * Math.Sin(turn) + wy * Math.Cos(turn));
                 Mob guard = Facing(play, cx, cy, way);
+                // (From a side it is seen to look a little down the screen, or up it, and its shield is where one sees it: Mob.LooksAlong.)
+                (double wx, double wy) = guard.LooksAlong;
+                (double ax, double ay) = (wx * Math.Cos(turn) - wy * Math.Sin(turn), wx * Math.Sin(turn) + wy * Math.Cos(turn));
                 play.Player.StandAt((cx + ax * 1.6) * TS, (cy + ay * 1.6) * TS);
                 double had = guard.Health;
                 bool landed = play.Session.Fighting.Land(guard, new Hit(20, -ax * 100, -ay * 100, play.Player));
@@ -442,6 +443,99 @@ public static class FoeTests
     }
 
     [Test]
+    public static void AWitchIsSomewhereElseWhenSomebodyComesTooNear()
+    {
+        var offs = new List<double>();
+        for (int seed = 1; seed <= 6; seed++)
+        {
+            Play play = MannerTests.Broad(seed);
+            Mob witch = play.Spawn(Creatures.GoblinWitch, 24, 15.5);
+            (double X, double Y)? went = null;
+            play.Session.Fighting.Blinked += (mob, x, y) => went = (x, y);
+            double Off() => Math.Sqrt(Math.Pow(witch.Body.X - play.Player.Body.X, 2) + Math.Pow(witch.Body.Y - play.Player.Body.Y, 2)) / TS;
+            play.Ticks(30);
+            Check.That(went == null, "Four tiles off nobody makes her go.");
+            play.Player.StandAt(witch.Body.X - 1.6 * TS, witch.Body.Y);
+            Check.That(play.StepUntil(() => { play.Player.Health = 100; return witch.State == MobState.Blinks; }, 0.3), "Come near, and she lifts her staff.");
+            double had = witch.Health;
+            play.Session.Fighting.Land(witch, new Hit(6, 0, 0, play.Player));
+            Check.That(witch.Health < had && witch.State == MobState.Blinks, "She can be struck while she does, but that does not keep her.");
+            Check.That(play.StepUntil(() => went != null, 0.5), "And she is gone.");
+            had = witch.Health;
+            Check.That(!play.Session.Fighting.Land(witch, new Hit(6, 0, 0, play.Player)) && witch.Health == had, "While she is nowhere nobody strikes her.");
+            play.StepUntil(() => witch.State != MobState.Blinks, 1);
+            offs.Add(Off());
+            Check.That(Off() is > 3.6 and < 8.2 && Collision.Clear(play.World, play.Player.Body.X, play.Player.Body.Y, witch.Body.X, witch.Body.Y) && !witch.Body.Overlaps(play.World, witch.Body.X, witch.Body.Y), $"Then she is there, {Off():0.0} tiles off, in the open and in their sight.");
+            // Not again at once: whoever is quick gets to her.
+            went = null;
+            play.Player.StandAt(witch.Body.X - 1.2 * TS, witch.Body.Y);
+            for (int k = 0; k < 60 * 4; k++)
+            {
+                play.Player.Health = 100;
+                play.Player.StandAt(Math.Clamp(witch.Body.X - 1.2 * TS, 2 * TS, 37 * TS), witch.Body.Y);
+                play.Ticks(1);
+            }
+            Check.That(went == null, "For some seconds she can only walk.");
+            Check.That(play.StepUntil(() => { play.Player.Health = 100; play.Player.StandAt(Math.Clamp(witch.Body.X - 1.2 * TS, 2 * TS, 37 * TS), witch.Body.Y); return went != null; }, 4), "And then she is gone again.");
+        }
+        Check.That(offs.Max() - offs.Min() > 0.3 || offs.Count < 3, "Not always as far.");
+    }
+
+    [Test]
+    public static void WithNowhereToGoAWitchStays()
+    {
+        // A cell three tiles by three.
+        Play play = new Play(new TextMap(["#######", "##...##", "##.@.##", "##...##", "#######"]), 1);
+        Mob witch = play.Spawn(Creatures.GoblinWitch, 4.5, 3.5);
+        bool went = false;
+        play.Session.Fighting.Blinked += (_, _, _) => went = true;
+        for (int k = 0; k < 60 * 6; k++)
+        {
+            play.Player.Health = 100;
+            play.Ticks(1);
+        }
+        Check.That(!went && witch.Alive && !witch.Airborne && !witch.Body.Overlaps(play.World, witch.Body.X, witch.Body.Y), "There is nowhere she could go, and she does not go into the rock.");
+    }
+
+    [Test]
+    public static void HerFireGoesAfterThemButTurnsSlowly()
+    {
+        // (She herself sits walled in, in a corner, so that only what is loosed here flies.)
+        Mob Walled(Play play)
+        {
+            for (int y = 1; y <= 3; y++)
+                for (int x = 1; x <= 3; x++)
+                    if (x != 2 || y != 2) play.World.SetTile(TileLayer.Wall, x, y, Tiles.StoneWall);
+            return play.Spawn(Creatures.GoblinWitch, 2.5, 2.5);
+        }
+        Play play = MannerTests.Broad();
+        Mob witch = Walled(play);
+        ShotKind fire = Shots.Named(witch.Kind.Shoots)!;
+        // Loosed well past them, it comes round to where they stand.
+        play.Session.Flight.Loose(fire, witch, 28 * TS, 15.5 * TS, -1, 0.35);
+        double had = play.Player.Health;
+        for (int k = 0; k < 60 * fire.Life && play.Player.Health == had; k++)
+        {
+            play.Player.StandAt(20.5 * TS, 15.5 * TS);
+            play.Ticks(1);
+        }
+        Check.That(play.Player.Health < had, "It has found them.");
+        // Aimed right at them, and they step aside as it is nearly there.
+        play = MannerTests.Broad();
+        witch = Walled(play);
+        Shot shot = play.Session.Flight.Loose(fire, witch, 26 * TS, 15.5 * TS, -1, 0);
+        had = play.Player.Health;
+        double y = 15.5 * TS;
+        for (int k = 0; k < 60 * fire.Life && play.Session.Flight.All.Contains(shot); k++)
+        {
+            if (shot.X - play.Player.Body.X < 1.8 * TS) y += Player.Speed * GameSession.Tick;
+            play.Player.StandAt(20.5 * TS, y);
+            play.Ticks(1);
+        }
+        Check.That(play.Player.Health == had, "Whoever steps aside in time is missed.");
+    }
+
+    [Test]
     public static void AHornBringsAllThatHearIt()
     {
         var map = new TextMap(
@@ -635,7 +729,7 @@ public static class FoeTests
     // ---- how they look ----
 
     [Test]
-    public static void EveryOneOfThemIsThereFromFourSidesInAllItDoes()
+    public static void EveryOneOfThemIsThereFromEverySideInAllItDoes()
     {
         Check.Equal(18, Kinds.Length, "Four small bats, five of the dead and nine goblins.");
         var art = new ArtLibrary();
@@ -643,11 +737,13 @@ public static class FoeTests
         {
             FoePictures pictures = art.Foe(kind);
             bool bat = Creatures.IsBat(kind);
-            foreach (Heading way in Enum.GetValues<Heading>())
+            // (Whoever goes on feet is drawn from six: to either side half toward us, and half from behind.)
+            (Heading Way, bool Up)[] sides = bat ? [.. Enum.GetValues<Heading>().Select(static way => (way, false))] : [.. Enum.GetValues<Heading>().Select(static way => (way, false)), (Heading.East, true), (Heading.West, true)];
+            foreach ((Heading way, bool up) in sides)
                 foreach (FoePose pose in Enum.GetValues<FoePose>())
                 {
-                    Picture picture = pictures.Of(way, pose);
-                    string which = $"The {Creatures.Of(kind).Name} ({way}, {pose})";
+                    Picture picture = pictures.Of(way, pose, up);
+                    string which = $"The {Creatures.Of(kind).Name} ({way}{(up ? ", up" : "")}, {pose})";
                     Check.That(picture.Width >= (bat ? 6 : 11) && picture.Width <= (bat ? 24 : 42) && picture.Height >= 4 && picture.Height <= (bat ? 20 : 42), $"{which} is of a size ({picture.Width} by {picture.Height}).");
                     int dark = 0, edge = 0;
                     for (int y = 0; y < picture.Height; y++)
@@ -663,7 +759,7 @@ public static class FoeTests
                     Check.That(dark <= 0.15 * edge, $"{which} has no outline ({dark} of {edge} of its edge near black).");
                 }
             foreach (FoePose pose in bat ? new[] { FoePose.Fly0, FoePose.Fly1, FoePose.Fly2 } : [FoePose.Stand, FoePose.Walk0, FoePose.Ready, FoePose.Strike1])
-                Check.Equal(4, Enum.GetValues<Heading>().Select(way => pictures.Of(way, pose)).Distinct().Count(), $"The {Creatures.Of(kind).Name} has four sides ({pose}).");
+                Check.Equal(sides.Length, sides.Select(side => pictures.Of(side.Way, pose, side.Up)).Distinct().Count(), $"The {Creatures.Of(kind).Name} has {sides.Length} sides ({pose}).");
             if (Creatures.IsBones(kind)) Check.That(pictures.Of(Heading.South, FoePose.Lies) != pictures.Of(Heading.South, FoePose.Out), "A heap with its light on is not one with its light out.");
         }
         Check.That(art.Foe(Creatures.LeafBat).Of(Heading.South, FoePose.Hides) is { Glow: null, Height: < 10 }, "A leaf has no lights in it, and lies flat.");

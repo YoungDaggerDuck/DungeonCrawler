@@ -2,7 +2,6 @@
 //
 //   old-shell       a hollow with a hill in it that is none (OldShellPlan.cs)
 //   drowned-room    a hall whose floor is under water, and a chain that lets it out for a while (DrownedPlan.cs)
-//   watchers        six hooded figures of stone, and a chest at the far end that wakes them (WatcherPlan.cs)
 
 namespace Game.Content;
 
@@ -10,18 +9,6 @@ public static partial class Structures
 {
     static StructureKind[] HallSites() =>
     [
-        new()
-        {
-            Name = "watchers", Title = "Hall of the watchers", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 28),
-            Legend =
-            [
-                new() { Letter = 'H', Ground = "hall-paving", Wall = "castle-wall" }, new() { Letter = 'v', Ground = "hall-paving" }, new() { Letter = 'x', Ground = "hall-paving-broken" },
-                new() { Letter = 'I', Ground = "hall-paving", Object = "temple-pillar" }, new() { Letter = 'B', Ground = "hall-paving", Object = "temple-pillar-broken" },
-                new() { Letter = 's', Ground = "hall-paving", Object = "fallen-stone" }, new() { Letter = 'l', Ground = "hall-paving", Object = "temple-lamp" }, new() { Letter = 'p', Ground = "hall-paving", Object = "potsherds" },
-                .. ChestOf('1', '2', "watchers", "hall-paving"),
-            ],
-            Rows = WatcherPlan.Rows, Moss = WatcherPlan.Moss,
-        },
         new()
         {
             Name = "drowned-room", Title = "Drowned room", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 30),

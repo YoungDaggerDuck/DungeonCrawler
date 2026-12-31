@@ -95,7 +95,6 @@ public static class WorldJson
             HermitJson.Write(w, s.Hermit.State);
             CampsJson.Write(w, s.Camps);
             GulpJson.Write(w, s.Gulps.State);
-            WatchersJson.Write(w, s.Watchers);
             DrownedJson.Write(w, s.Drowned.All);
             OldShellJson.Write(w, s.OldShells.All);
             RidingJson.Write(w, s.Riding);
@@ -136,7 +135,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "spoils", "kit", "sites", "hermit", "camps", "gulp", "watchers", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("chart", "shore", "chests", "rest", "packs", "trinkets", "spoils", "kit", "sites", "hermit", "camps", "gulp", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -193,7 +192,6 @@ public static class WorldJson
             Camps = f.Has("camps") ? CampsJson.Read(f.Object("camps")) : CampsKept.None,
             OldShells = f.Has("oldShells") ? OldShellJson.Read(f) : [],
             Drowned = f.Has("drowned") ? DrownedJson.Read(f) : [],
-            Watchers = f.Has("watchers") ? WatchersJson.Read(f.List("watchers")) : [],
             Gulp = f.Has("gulp") ? GulpJson.Read(f.Object("gulp")) : null,
             Hermit = f.Has("hermit") ? HermitJson.Read(f.Object("hermit")) : null,
             Sites = f.Has("sites") ? SitesJson.Read(f.Object("sites")) : SitesKept.None,

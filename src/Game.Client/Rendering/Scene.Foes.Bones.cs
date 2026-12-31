@@ -27,13 +27,13 @@ public sealed partial class Scene
         // It crumbles before it is gone.
         if (heap && !mob.Lit && mob.Up < 0 && t > Heap.LiesFor - Heap.CrumblesFor && (int)(t * 30) % 2 == 1) return;
 
-        Picture picture = own.Of(heap ? Heading.South : mob.Heading, pose);
+        Picture picture = own.Of(heap ? Heading.South : mob.Heading, pose, mob.Upward);
         double struck = StruckLeft(mob);
         (PixelCanvas colour, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, struck);
         double up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0;
         int wades = Math.Min(Wades(x, feet), colour.Height / 4);
         Movers.Add(new Mover { Picture = colour, Glow = glows, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x + aside, Y = feet + wades / 2, H = 20 * up * (1 - up), Sunk = wades, Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : heap ? 24 : 15 });
-        if (!heap) SettleOn(mob.Id, session.World, own.Of(mob.Heading, FoePose.Stand), picture, session.Clock, shows: struck <= 0);
+        if (!heap) SettleOn(mob.Id, session.World, own.Of(mob.Heading, FoePose.Stand, mob.Upward), picture, session.Clock, shows: struck <= 0);
         Stars(mob, x, feet, clock, own.Top + 2, 9);
 
         // A candle burns as long as it means to get up again; and a hexer's staff glows, more while it calls.
@@ -56,9 +56,9 @@ public sealed partial class Scene
             BlowKind blow = Blows.Named(kind.Blow)!;
             double since = t - blow.Windup;
             if (since < 0) return t < 0.12 ? FoePose.Ready0 : FoePose.Ready;
-            return since < blow.LandsAt * 0.7 ? FoePose.Strike0 : since < blow.LandsAt + 0.24 ? FoePose.Strike1 : since < blow.LandsAt + 0.36 ? FoePose.Strike2 : FoePose.Stand;
+            return since < blow.LandsAt * 0.7 ? FoePose.Strike0 : since < blow.LandsAt + Gaze.LooksUpAfter ? FoePose.Strike1 : since < blow.LandsAt + Gaze.LooksUpAfter + 0.10 ? FoePose.Strike2 : FoePose.Stand;
         }
-        if (mob.State == MobState.Stagger || mob.Does == Ploy.Springs) return FoePose.Strike2;
+        if (mob.State == MobState.Stagger || mob.Does == Ploy.Springs) return FoePose.Hurt;
         return Goes(mob) ? FoeStep(mob, x, y, FoeWay) : FoePose.Stand;
     }
 
@@ -89,6 +89,7 @@ public sealed partial class Scene
     {
         AddClangs(session.Clock + (between - 1) * GameSession.Tick);
         AddHelps(session, between);
+        AddBlinks(session, between);
         for (int i = 0; i < session.Mobs.All.Count; i++)
             if (session.Mobs.All[i] is { State: MobState.Calls } mob)
                 AddCall(session, mob, Num.Lerp(mob.PreviousX, mob.Body.X, between), Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH, session.Clock + (between - 1) * GameSession.Tick, mob.StateTime + (between - 1) * GameSession.Tick);

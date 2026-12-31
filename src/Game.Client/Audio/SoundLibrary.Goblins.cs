@@ -21,6 +21,11 @@ public static partial class SoundLibrary
         new(Cues.GoblinMends, 2, GoblinMends, Stray: 0.4, Most: 2, What: "who is mended: three glassy notes, going up"),
         new(Cues.GoblinRages, 3, GoblinRages, Stray: 0.8, Most: 2, What: "or furious: a roar"),
         new(Cues.GoblinHorn, 2, GoblinHorn, Stray: 0.5, Most: 1, What: "the runt blows its horn: two notes, the second long"),
+        new(Cues.GoblinYells, 3, GoblinYells, Stray: 0.7, Most: 1, What: "the one in the tower has seen you, and lets the others know: three yells, going up"),
+        new(Cues.GoblinRoars, 2, GoblinRoars, Stray: 0.4, Most: 1, What: "the chief comes out of its hut, and is not pleased"),
+        new(Cues.GoblinTumbles, 3, GoblinTumbles, Stray: 0.6, Most: 2, What: "one comes down from the tower: boards, a yelp, and a thud"),
+        new(Cues.GoblinVanishes, 3, GoblinVanishes, Stray: 0.5, Most: 2, What: "the witch is about to be somewhere else: a breath drawn in, going up, and a snap"),
+        new(Cues.GoblinAppears, 3, GoblinAppears, Stray: 0.5, Most: 2, What: "and there she is: a soft clap, and glass"),
         new("coal.bursts", 3, CoalBursts, Stray: 1.0, Most: 3, What: "a hot coal goes to pieces on the floor, and hisses"),
     ];
 
@@ -67,6 +72,58 @@ public static partial class SoundLibrary
         Swish(t, 0.0, 0.42, 500, 1500, 0.35, h);
         Rasp(t, 0.12, 0.60, hz, 0.32, (430, 980), 1, h);
         return t.Peak(-17.5);
+    }
+
+    static Tape GoblinYells(Mulberry32 h)
+    {
+        var t = new Tape(1.0);
+        double hz = h.Between(330.0, 370.0);
+        for (int k = 0; k < 3; k++) Rasp(t, 0.24 * k, k == 2 ? 0.36 : 0.15, hz * (1 + 0.16 * k), k == 2 ? 0.30 : 0.55, k == 2 ? (900, 2350) : (640, 2050), k == 2 ? 1 : 0.85, h);
+        return t.Peak(-15);
+    }
+
+    static Tape GoblinRoars(Mulberry32 h)
+    {
+        var t = new Tape(1.2);
+        double hz = h.Between(136.0, 150.0);
+        for (int n = 0; n < 16; n++) Knock(t, 0.03 + 0.021 * n, hz * 0.5, 0.02, 0.5 * Math.Min(1, n / 4.0), (1, 1, 1), (3.1, 0.5, 0.7));
+        Rasp(t, 0.02, 0.22, hz * 0.9, 0.5, (520, 1300), 0.8, h);
+        Rasp(t, 0.20, 0.66, hz * 1.32, -0.28, (820, 1750), 1, h);
+        Swish(t, 0.12, 0.8, 700, 2100, 0.4, h);
+        return t.Peak(-13.5);
+    }
+
+    static Tape GoblinTumbles(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Knock(t, 0.0, 300, 0.03, 0.6);
+        Knock(t, 0.06, 236, 0.03, 0.5);
+        Rasp(t, 0.03, 0.26, h.Between(430.0, 480.0), -0.4, (860, 2300), 0.8, h);
+        Knock(t, 0.32, 84, 0.09, 1.2);
+        Burst(t, 0.32, 0.05, 240, 1900, 0.5, h);
+        Knock(t, 0.44, 150, 0.03, 0.4);
+        return t.Peak(-15.5);
+    }
+
+    static Tape GoblinVanishes(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        double hz = h.Between(430.0, 470.0);
+        for (int n = 0; n < 9; n++) Knock(t, 0.028 * n, hz * (1 + 0.16 * n), 0.03, 0.18 + 0.06 * n);
+        Swish(t, 0.0, 0.31, 700, 4200, 0.6, h);
+        Knock(t, 0.31, 190, 0.05, 0.9);
+        Burst(t, 0.31, 0.03, 900, 5200, 0.5, h);
+        return t.Peak(-18);
+    }
+
+    static Tape GoblinAppears(Mulberry32 h)
+    {
+        var t = new Tape(0.7);
+        Knock(t, 0.0, 150, 0.06, 1);
+        Burst(t, 0.0, 0.05, 500, 3000, 0.5, h);
+        double hz = h.Between(980.0, 1060.0);
+        foreach ((double at, double up) in new[] { (0.02, 1.0), (0.08, 1.335), (0.15, 1.78) }) Knock(t, at, hz * up, 0.16, 0.34, (1, 1, 1), (2.76, 0.3, 0.6));
+        return t.Peak(-19);
     }
 
     static Tape HurtGoblin(Mulberry32 h)

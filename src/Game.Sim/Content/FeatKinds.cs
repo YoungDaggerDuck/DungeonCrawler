@@ -24,7 +24,7 @@ public static class FeatKinds
 
     public static FeatKind? Of(Feat feat) => byFeat[(int)feat];
 
-    /// <summary>For how long whom the bees' has stung goes on hurting, in seconds, how much a second for each sting, and how many of them count; and how much harder the watchers' hits in the dark, and the captain's in the sea.</summary>
+    /// <summary>For how long whom the bees' has stung goes on hurting, in seconds, how much a second for each sting, and how many of them count; and how much harder the warden's hits in the dark, and the captain's in the sea.</summary>
     public const double StungFor = 4, StungHarm = 4, InTheDark = 1.5, InTheSea = 1.5;
     public const int StungMost = 4;
 }

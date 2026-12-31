@@ -27,4 +27,7 @@ public enum FoePose
 
     /// <summary>Laughing at somebody, two pictures of it; and sitting on the ground, by a fire.</summary>
     Laugh0, Laugh1, Sits,
+
+    /// <summary>Struck, or springing back: thrown back with its arms flung out, its face to whoever it was.</summary>
+    Hurt,
 }

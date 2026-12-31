@@ -15,7 +15,7 @@ public static class HermitLines
         ["geode"] = "A room of crystal, shut on every side. Nobody has been in. Dig.", ["hot-spring"] = "Warm water, under the ash. Walk in. It is good for whatever hurts.",
         ["poppy-field"] = "Flowers that spit fire. Walk as if you owed them money.", ["bees"] = "Bees. Take a little honey. They can count.", ["mother-lode"] = "All the iron comes from there. It breathes, you know.",
         ["blind-lake"] = "Black water, in the slate. Touch it. And bring your rod: something lies in it.", ["chest-isle"] = "A chest on an island. I cannot swim, so I never asked.", ["chest-isle-ash"] = "Another chest on another island. The water there boils.", ["old-mine"] = "Rails. They left in a hurry, and left the good things.",
-        ["raven-camp"] = "People with beaks. They have things in your size.", ["watchers"] = "Stone people round a chest. They sleep lightly.",
+        ["raven-camp"] = "People with beaks. They have things in your size.", ["goblin-camp"] = "Goblins. One sits high up. Bring arrows.", 
         ["old-shell"] = "A hill that snores. I knocked on it once. Only once.", ["drowned-room"] = "A room full of water, and a plug. I never dared.",
         ["gulp"] = "Something ate a chest. It has slept ever since.",
         ["temple"] = "A stone with a face, moss all over. Take a torch.", ["keepers"] = "A house where nobody is home. The rooms still listen.", ["starwell"] = "A hole full of stars. Sit down. Wait.",
@@ -24,7 +24,7 @@ public static class HermitLines
     };
 
     /// <summary>What he says of a kind of place; nothing for one he does not speak of.</summary>
-    public static string? Of(string structure) => secrets.GetValueOrDefault(CampPlan.Of(structure) >= 0 ? "raven-camp" : structure);
+    public static string? Of(string structure) => secrets.GetValueOrDefault(structure);
 
     public static readonly string[] Besides =
     [

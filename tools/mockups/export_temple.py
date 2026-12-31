@@ -36,7 +36,7 @@ def drawing(name, sheet, glow=None, box=None, move=(0, 0), note=""):
         for x in range(x0, x1):
             if not (0 <= y < sheet.on.shape[0] and 0 <= x < sheet.on.shape[1]) or not sheet.on[y, x]: row += "."; continue
             shines = glow is not None and glow.on[y, x]
-            k = (hexof((glow if shines else sheet).rgb[y, x]), shines)
+            k = (hexof((glow if shines else sheet).rgb[y, x]) + ('%02x' % int(sheet.alpha[y, x]) if getattr(sheet, 'alpha', None) is not None else ''), shines)          # (half clear: eight digits)
             if k not in seen: seen[k] = LETTERS[len(seen)]
             row += seen[k]
         rows.append(row)

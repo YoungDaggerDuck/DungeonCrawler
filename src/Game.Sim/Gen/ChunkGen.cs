@@ -12,6 +12,7 @@
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
 //   6  Grottos  in the rock behind an island's beaches, small rooms with a chest in them (Grottos.cs, decision 0169)
+//   6b Landings on an island's strand, the places where goblins camp are kept bare (Landings.cs, decision 0258)
 //   7  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
 //   8  Veins    ore in what is natural rock (Veins.cs, decision 0187); in a mass of harder rock it is told with the mass
 //   9  Lumps    groups of lumps of ore that have come up through the floor (Lumps.cs)
@@ -128,6 +129,7 @@ public static class ChunkGen
     {
         Cell cell = Before(plan, x, y);
         Grottos.Apply(plan, x, y, ref cell);
+        Landings.Apply(plan, x, y, ref cell);
         Washed.Apply(plan, x, y, ref cell);
         Veins.Apply(plan, x, y, ref cell);
         Lumps.Apply(plan, x, y, ref cell);

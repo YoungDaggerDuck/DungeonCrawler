@@ -38,7 +38,7 @@ public abstract class Being
     public double Armour { get; set; }
 
     /// <summary>The radius of the circle round its middle that it can be hit in, in art pixels.</summary>
-    public double HurtRadius { get; init; }
+    public virtual double HurtRadius { get; init; }
 
     public Heading Heading { get; protected set; } = Heading.South;
 

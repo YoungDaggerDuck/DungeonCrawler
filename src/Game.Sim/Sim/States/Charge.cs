@@ -92,7 +92,6 @@ public static class Charge
         (mob.Strike.X, mob.Strike.Y) = (dx / far, dy / far);
         // (How far it runs is kept where it otherwise keeps how far off it means to be.)
         mob.Mind.Off = far / World.TS + blow.Past;
-        mob.Turn(dx, dy);
     }
 
     // Fire on the tile it has just left, if it has left one since the last tick.

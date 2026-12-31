@@ -1,8 +1,8 @@
-// What is kept of the raven camps in a save (Camps.cs; decision 0216).
+// What is kept of the camps in a save (Camps.cs; decisions 0216 and 0258).
 
 namespace Game.Sim;
 
-public sealed record CampsKept(bool Begun, IReadOnlyList<Camp> All, IReadOnlyList<double> Settles, Freed? Freed, int Seized)
+public sealed record CampsKept(bool Begun, IReadOnlyList<Camp> All, IReadOnlyList<(double At, Content.CampFolk Folk, bool Ashore)> Settles, Freed? Freed, int Seized)
 {
     public static readonly CampsKept None = new(false, [], [], null, 0);
 

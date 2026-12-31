@@ -60,6 +60,8 @@ public static class ThingsJson
         if (mob.Leafy > 0) Number(w, "leafy", mob.Leafy);
         if (mob.Fury > 0) Number(w, "fury", mob.Fury);
         if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
+        if (mob.BlinkRest > 0) Number(w, "blinkRest", mob.BlinkRest);
+        if (mob.Upward) w.WriteBoolean("upward", true);
         if (mob.StungFor > 0)
         {
             Number(w, "stungFor", mob.StungFor);
@@ -109,6 +111,8 @@ public static class ThingsJson
             w.WriteNumber("camp", mob.Camp);
             w.WriteNumber("post", mob.Post);
             if (mob.Asleep) w.WriteBoolean("asleep", true);
+            if (mob.Inside) w.WriteBoolean("inside", true);
+            if (mob.Perched) w.WriteBoolean("perched", true);
             if (mob.Purse > 0) w.WriteNumber("purse", mob.Purse);
         }
         w.WriteEndObject();
@@ -120,7 +124,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("upward", "blinkRest", "inside", "perched", "bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -147,6 +151,7 @@ public static class ThingsJson
         mob.Roaming = f.Flag("roaming", false);
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
         if (f.Has("camp")) (mob.Camp, mob.Post, mob.Asleep, mob.Purse) = (Math.Max(0, f.Whole("camp", 0)), Math.Clamp(f.Whole("post", 0), 0, 31), f.Flag("asleep", false), Math.Max(0, f.Whole("purse", 0)));
+        if (f.Has("camp")) (mob.Inside, mob.Perched) = (f.Has("inside") && f.Flag("inside", false), f.Has("perched") && f.Flag("perched", false));
         // (Each is written only of one that is so.)
         mob.OfWater = f.Has("ofWater") && f.Flag("ofWater", false);
         if (f.Has("bones") && kind.Heaps | kind.Mends | kind.Horn)
@@ -158,6 +163,8 @@ public static class ThingsJson
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         mob.Fury = f.Has("fury") ? Math.Clamp(f.Number("fury", 0), 0, 60) : 0;
         mob.Leafy = f.Has("leafy") ? Math.Clamp(f.Number("leafy", 0), 0, 60) : 0;
+        if (f.Has("upward")) mob.Upward = f.Flag("upward", false);
+        if (f.Has("blinkRest")) mob.BlinkRest = Math.Clamp(f.Number("blinkRest", 0), 0, 30);
         if (f.Has("boundFor")) mob.BoundFor = Math.Clamp(f.Number("boundFor", 0), 0, 30);
         if (f.Has("stungFor")) (mob.StungFor, mob.Stings) = (Math.Clamp(f.Number("stungFor", 0), 0, FeatKinds.StungFor), Math.Clamp(f.Whole("stings", 1), 1, FeatKinds.StungMost));
         if (f.Has("mind"))

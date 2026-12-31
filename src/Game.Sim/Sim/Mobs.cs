@@ -64,7 +64,7 @@ public sealed class Mobs(GameSession s)
         return taken;
     }
 
-    /// <summary>One tick: each creature's state says what it does, then its body moves.</summary>
+    /// <summary>One tick: each creature's state says what it does, it looks where it looks (Gaze), then its body moves.</summary>
     public void Step(double dt)
     {
         for (int i = all.Count - 1; i >= 0; i--)
@@ -75,6 +75,7 @@ public sealed class Mobs(GameSession s)
             if (mob.Kind.Shoots.Length > 0 && Shots.Named(mob.Kind.Shoots) is { Returns: true }) mob.Blind = s.Flight.IsOut(mob);
             MobState next = mob.State switch
             {
+                MobState.Idle or MobState.Chase when mob.Perched => s.Camps.Watches(mob, dt), // up in the goblins' tower
                 MobState.Idle => Idle.Step(mob, mob.Kind, s, dt),
                 MobState.Chase when mob.Camp > 0 && s.Camps.Runs(mob, dt) => MobState.Chase, // to the bell
                 MobState.Chase => Chase.Step(mob, mob.Kind, s, dt),
@@ -83,15 +84,23 @@ public sealed class Mobs(GameSession s)
                 MobState.Hold => Hold.Step(mob, mob.Kind, s, dt),
                 MobState.Bolt => Bolt.Step(mob, mob.Kind, s, dt),
                 MobState.Fallen => Heap.Step(mob, mob.Kind, s, dt),
+                MobState.Blinks => Blink.Step(mob, mob.Kind, s, dt),
                 MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
+            Gaze.Step(mob, s);
             // Something a state did may have changed the state already: a blow can come back as a hit.
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
             if (mob.Kind.Flutters > 0 && mob.State is MobState.Idle or MobState.Chase && !(mob.Kind.Hides && mob.State == MobState.Idle)) Flutter(mob);
 
-            if (mob.Airborne && mob.State != MobState.Attack) mob.Soars(false);
+            if (mob.Airborne && mob.State is not (MobState.Attack or MobState.Blinks)) mob.Soars(false);
+            if (mob.Inside || mob.Perched)
+            {
+                (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
+                if (mob.State == MobState.Dying && mob.StateTime >= mob.Kind.GoesIn) all.RemoveAt(i);
+                continue;
+            }
             Crowd.MakeRoom(mob, s);
             if (mob.Held > 0)
             {

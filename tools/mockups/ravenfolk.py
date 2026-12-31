@@ -49,6 +49,7 @@ def rook(way="front", pose=None, sort="thief"):
     s.group(h_, 1.0); s.egg((0, 3.6, 0.6), (5.0, 3.0, 4.0), "beak", tone=0.2).bent((0, 5.4, -0.6, 2.5), (0, 9.0, -1.8, 1.7), (0, 12.0, -5.2, 0.45), "beak", tone=0.6); s.group(h_, 0.2); [s.egg((x * 2.6, 5.6, 1.1), (1.75, 1.1, 1.75), "leather", tone=-0.6) for x in (-1, 1)]
     if sort == "brute": s.group(h_, 0.2); [s.egg((x * 3.4, 5.2, 3.4), (0.6, 0.6, 0.6), "steel", tone=2.0) for x in (-1, 0, 1)]
     seen_ = dict(front=(-1, 1), side=(-1,), west=(1,), back=())[way]
+    o.near = (2.6, 6.9, 1.1)
     if o.pose.eyes != "shut": [o.at(h_, (x * 2.6 + a, 6.9, 1.1 + z), c) for x in seen_ for a, z, c in ((-0.5, 0.6, "#fff6c0"), (0.5, 0.6, "#ffd257"), (-0.5, -0.4, "#ffd257"), (0.5, -0.4, "#e88a2c"))]; o.lit = [h_((x * 2.6, 6.8, 1.1)) for x in seen_]
     else: [o.at(h_, (x * 2.6 + a, 6.9, 0.7), "#2a1826") for x in seen_ for a in (-0.5, 0.5)]
     # what each carries

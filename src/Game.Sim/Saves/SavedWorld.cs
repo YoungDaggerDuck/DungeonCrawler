@@ -94,7 +94,6 @@ public sealed record SavedWorld
 
     public DrownedRoom[] Drowned { get; init; } = [];
     public OldShell[] OldShells { get; init; } = [];
-    public WatchHall[] Watchers { get; init; } = [];
 
     /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
     public HermitState? Hermit { get; init; }

@@ -217,8 +217,8 @@ public static class Ploys
         if (much > 1) (wx, wy) = (wx / much, wy / much);
         double fast = kind.Speed * pace * (kind.Manner.Thinks ? 1 + 0.07 * mob.Own(2) : 1) * Body.Drag;
         (mob.PushX, mob.PushY) = (wx * fast, wy * fast);
-        if (towards || much < 0.05 || kind.Manner.Eyes && mob.Mind.Is != Ploy.Flees) mob.Turn(ux, uy);
-        else mob.Turn(wx, wy);
+        // A beast looks where it goes, and so does whoever runs away; all others have their eyes on whoever they are after (Gaze).
+        if (!towards && much >= 0.05 && (!kind.Manner.Eyes || mob.Mind.Is == Ploy.Flees)) mob.Looks = (wx, wy);
     }
 
     // No room that way: as far as its next hop, or half a tile for one that walks.
@@ -255,7 +255,6 @@ public static class Ploys
                 // It wheels round, and does not warn for as long as the first time.
                 mob.Struck++;
                 mob.Met = false;
-                mob.Face(dx, dy);
                 mob.Strike = (dx / far, dy / far, false, false);
                 mob.Mind.Off = far / World.TS + blow.Past;
                 s.Sounds.At(blow.Warns, mob.Body.X, mob.Body.Y);
@@ -264,7 +263,7 @@ public static class Ploys
             }
         }
         (mob.Struck, mob.Roused) = (0, false);
-        mob.Rest = s.Random.Between(kind.RestsFrom, kind.RestsTo) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1);
+        mob.Rest = s.Random.Between(kind.RestsFrom, kind.RestsTo) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1) * (mob.Perched ? Camps.TowerRests : 1);
         if (!m.Thinks) return MobState.Chase;
         if (m.Slinks && !mob.Met) mob.Mind = (Ploy.Flees, SlinksFor * (1 + 0.2 * mob.Own(6)), mob.Mind.Way, RunsTo);
         else if (m.BacksTo > 0) mob.Mind = (m.TurnsTail ? Ploy.Flees : Ploy.Backs, BacksFor, Way(mob, m, s, 0.5), Off(m.BacksFrom, m.BacksTo, s));

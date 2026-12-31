@@ -52,7 +52,6 @@ public sealed partial class Scene
         AttachHermit(session);
         AttachFeats(session);
         AttachGulps(session);
-        AttachWatchers(session);
         AttachLake(session);
         AttachDrowned(session);
         AttachOldShells(session);

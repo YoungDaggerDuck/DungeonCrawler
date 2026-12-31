@@ -47,7 +47,7 @@ public static class Helping
         for (int i = 0; i < s.Mobs.All.Count && other == null; i++)
             if (s.Mobs.All[i].Id == mob.Calling && s.Mobs.All[i].Alive) other = s.Mobs.All[i];
         if (mob.StateTime == 0) s.Sounds.At(Cues.GoblinChants, mob.Body.X, mob.Body.Y);
-        if (other != null) mob.Turn(other.Body.X - mob.Body.X, other.Body.Y - mob.Body.Y);
+        if (other != null) mob.Looks = (other.Body.X - mob.Body.X, other.Body.Y - mob.Body.Y);
         if (mob.StateTime < DoneAt && mob.StateTime + dt >= DoneAt && other != null)
         {
             bool mends = other.Health < other.MaxHealth * Hurt;
@@ -65,15 +65,14 @@ public static class Helping
     static MobState Horn(Mob mob, GameSession s, double dt)
     {
         if (mob.StateTime == 0) s.Sounds.At(Cues.GoblinHorn, mob.Body.X, mob.Body.Y);
-        Body to = s.Company.QuarryOf(mob, out _).Body;
-        mob.Turn(to.X - mob.Body.X, to.Y - mob.Body.Y);
         if (mob.StateTime < HeardAt && mob.StateTime + dt >= HeardAt)
         {
             mob.Spent = true;
             for (int i = 0; i < s.Mobs.All.Count; i++)
             {
                 Mob o = s.Mobs.All[i];
-                if (o == mob || !o.Alive || !Creatures.IsGoblin(o.Kind.Id) || o.State != MobState.Idle || Crowd.Far2(o, mob) > HornHeard * World.TS * HornHeard * World.TS) continue;
+                if (o.Inside && Crowd.Far2(o, mob) < HornHeard * World.TS * HornHeard * World.TS) s.Camps.HearsHorn(o.Camp);
+                if (o == mob || !o.Alive || o.Inside || !Creatures.IsGoblin(o.Kind.Id) || o.State != MobState.Idle || Crowd.Far2(o, mob) > HornHeard * World.TS * HornHeard * World.TS) continue;
                 o.Asleep = false;
                 o.Enter(MobState.Chase);
                 Ploys.Notices(o, s);

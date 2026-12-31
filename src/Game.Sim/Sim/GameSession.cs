@@ -126,9 +126,6 @@ public sealed class GameSession
     /// <summary>The slime that ate a chest (decision 0218).</summary>
     public Gulps Gulps { get; }
 
-    /// <summary>The watchers in their halls (decision 0219).</summary>
-    public Watchers Watchers { get; }
-
     /// <summary>The old shell (decision 0229).</summary>
     public OldShells OldShells { get; }
 
@@ -236,7 +233,6 @@ public sealed class GameSession
         Spoils = new Spoils(this);
         Camps = new Camps(this);
         Gulps = new Gulps(this);
-        Watchers = new Watchers(this);
         Drowned = new Drowned(this);
         OldShells = new OldShells(this);
         Packs = new Packs(this);
@@ -292,7 +288,6 @@ public sealed class GameSession
         Hermit.Step(dt);     // and the hermit goes about his day
         Gulps.Step(dt);      // and what one has gone too near to
         Drowned.Step(dt);
-        Watchers.Step(dt);   // and what wakes round a chest that has been opened
         Trinkets.Step(dt);   // and what the player wears and carries does by itself
         Kit.Step(dt);        // and what they have thrown, set up or called
         Feats.Step(dt);      // and what a sword of theirs has begun
@@ -365,7 +360,6 @@ public sealed class GameSession
         h = Spoils.Mixed(h);
         h = Camps.Mixed(h);
         h = Gulps.Mixed(h);
-        h = Watchers.Mixed(h);
         h = Drowned.Mixed(h);
         h = OldShells.Mixed(h);
         h = Riding.Mixed(h);

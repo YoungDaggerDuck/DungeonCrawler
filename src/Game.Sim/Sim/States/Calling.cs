@@ -40,7 +40,7 @@ public static class Calling
         for (int i = 0; i < s.Mobs.All.Count && called == null; i++)
             if (s.Mobs.All[i].Id == mob.Calling) called = s.Mobs.All[i];
         if (mob.StateTime == 0) s.Sounds.At(Cues.HexCalls, mob.Body.X, mob.Body.Y);
-        if (called != null) mob.Turn(called.Body.X - mob.Body.X, called.Body.Y - mob.Body.Y);
+        if (called != null) mob.Looks = (called.Body.X - mob.Body.X, called.Body.Y - mob.Body.Y);
         if (mob.StateTime < HeardAt && mob.StateTime + dt >= HeardAt && called != null && Heap.Waits(called))
         {
             called.CalledBy = mob.Id;

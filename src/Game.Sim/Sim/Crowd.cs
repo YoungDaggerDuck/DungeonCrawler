@@ -37,7 +37,7 @@ public static class Crowd
         for (int i = 0; i < all.Count; i++)
         {
             Mob o = all[i];
-            if (o == mob || !o.Alive || Far2(o, mob) > Near * World.TS * Near * World.TS) continue;
+            if (o == mob || !o.Alive || o.Perched || Far2(o, mob) > Near * World.TS * Near * World.TS) continue;
             if (!o.AtIt)
             {
                 if (o.State != MobState.Chase || !o.Kind.Manner.Thinks || o.Rest > 0 || o.Unseen > 0 || o.Blind || o.Held > 0 || o.Mind.Is is not (Ploy.Comes or Ploy.Rounds or Ploy.Looks)) continue;
@@ -77,7 +77,7 @@ public static class Crowd
         for (int i = 0; i < all.Count; i++)
         {
             Mob o = all[i];
-            if (o == mob || !o.Alive || o.Kind.Critter) continue;
+            if (o == mob || !o.Alive || o.Kind.Critter || o.Inside || o.Perched) continue;
             double touch = (mob.HurtRadius + o.HurtRadius) * Broad, reach = waits && o.Does is Ploy.Rounds or Ploy.Looks ? Math.Max(touch, 0.5 * (kind.Manner.Apart + o.Kind.Manner.Apart) * World.TS) : touch;
             double dx = mob.Body.X - o.Body.X, dy = mob.Body.Y - o.Body.Y;
             if (Math.Abs(dx) >= reach || Math.Abs(dy) >= reach) continue;

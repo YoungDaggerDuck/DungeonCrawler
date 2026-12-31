@@ -9,6 +9,10 @@ public sealed record FoundChest(string Name, string Chest, string Hoard, ChestLo
 {
     /// <summary>The line it looks like, by name, if it has no look of its own; "" for one that has.</summary>
     public string Looks { get; init; } = "";
+
+    /// <summary>What opens it, if it has a lock; and what is said to whoever has none: whose it is, and so where the key is.</summary>
+    public string Key { get; init; } = "raven-key";
+    public string Holds { get; init; } = "It is locked. Their captain has the key";
 }
 
 public static class FoundChests
@@ -29,20 +33,30 @@ public static class FoundChests
         new("raven", "oak", "raven-chest") { Looks = "cave" },
         // What a slime had for supper (decision 0218).
         new("gulp", "mossy", "gulp-chest") { Looks = "mossy" },
-        // What the watchers stand round (decision 0219).
-        new("watchers", "deep", "watchers-chest") { Looks = "deep" },
         // From the bottom of the blind lake, by a line (decision 0221).
         new("lake", "deep", "lake-chest") { Looks = "deep" },
         // What a torn map tells of (decision 0236).
         new("buried", "strong", "buried-chest") { Looks = "strongbox" },
         // Where the rails of the old mine end (decision 0238).
         new("mine", "oak", "mine-chest") { Looks = "cave" },
+        // In a goblin camp (decision 0258): until there is a chief anybody may open it, and then nobody without the key it has about it.
+        new("goblin", "goblin", "goblin-chest"),
+        new("goblin-hoard", "goblin", "goblin-hoard", ChestLock.Key) { Key = "goblin-key", Holds = "It is locked. Their chief has the key" },
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;
 
     /// <summary>Which line's look a line has: its own, or another's.</summary>
     public static int LookOf(int line) => All[line].Looks is { Length: > 0 } other ? Of(other) : line;
+
+    /// <summary>Which picture a line has among those of chests nobody has opened (HomeDrawings.ChestsSealed): they are drawn for the lines with a look of their own, one after another.</summary>
+    public static int PictureOf(int line)
+    {
+        int look = LookOf(line), before = 0;
+        for (int k = 0; k < look; k++)
+            if (All[k].Looks.Length == 0) before++;
+        return before;
+    }
 
     /// <summary>Which line has this name; -1 for none.</summary>
     public static int Of(string name) => Array.FindIndex(All, c => c.Name == name);

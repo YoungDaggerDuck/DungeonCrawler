@@ -14,7 +14,7 @@ public static class LeggedArt
     /// <summary>How far it goes with each of its steps, in art pixels.</summary>
     public const double Stride = 5.5;
 
-    static readonly Lazy<Picture[]> all = new(() => [.. LeggedDrawings.Runs.Concat(LeggedDrawings.Rises).Append(HomeDrawings.ChestsSealed[FoundChests.Of("restless")]).Select(d => new Picture(d.Colour(), d.OriginX, d.OriginY))]);
+    static readonly Lazy<Picture[]> all = new(() => [.. LeggedDrawings.Runs.Concat(LeggedDrawings.Rises).Append(HomeDrawings.ChestsSealed[FoundChests.PictureOf(FoundChests.Of("restless"))]).Select(d => new Picture(d.Colour(), d.OriginX, d.OriginY))]);
 
     static Picture[] All => all.Value;
 

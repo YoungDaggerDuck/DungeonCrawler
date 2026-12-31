@@ -18,7 +18,7 @@ AMB = ("#fff6c0", "#ffd257", "#ffc03c", "#e8842a")
 
 def face(o, h_, x=2.7, y=6.2, z=.7, brow=True, mouth=True, dark=False, nose=True):
     """Two lights for eyes, a nose one could hang a coat on, a mouth with two teeth that stick up."""
-    way = o.way; s = o.s; seen = dict(front=(-1, 1), side=(-1, 1), west=(-1, 1), back=())[way]
+    way = o.way; s = o.s; o.near = (x, y, z); seen = dict(front=(-1, 1), side=(-1, 1), west=(-1, 1), back=())[way]
     for k in seen:
         far = way != 'front' and (k > 0) == (way == 'side')
         if o.pose.eyes == 'shut': [o.at(h_, (k * x + a, y, z - .2), '#26301e') for a in (-.5, .5)]; continue

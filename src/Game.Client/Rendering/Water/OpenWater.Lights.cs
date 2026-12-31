@@ -125,7 +125,7 @@ public sealed partial class OpenWater
                 if (Chested(tx, ty)) LieDown(SunkenChest.Value, (tx + 1) * TS, (ty + 1) * TS - 2, 1.15f);
     }
 
-    static readonly Lazy<Picture> SunkenChest = new(() => HomeDrawings.ChestsSealed[FoundChests.LookOf(FoundChests.Of("lake"))] is var d ? new Picture(d.Colour(), d.OriginX, d.OriginY) : null!);
+    static readonly Lazy<Picture> SunkenChest = new(() => HomeDrawings.ChestsSealed[FoundChests.PictureOf(FoundChests.Of("lake"))] is var d ? new Picture(d.Colour(), d.OriginX, d.OriginY) : null!);
 
     bool Chested(int tx, int ty) => world.GetTile(TileLayer.Object, tx, ty) == Tiles.SunkenChest;
 

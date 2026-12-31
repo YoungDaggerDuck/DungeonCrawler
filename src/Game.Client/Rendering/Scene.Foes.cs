@@ -87,18 +87,21 @@ public sealed partial class Scene
     // How far each of them has gone, by its number, and where it was then.
     readonly Dictionary<int, (double X, double Y, double Gone)> foesWent = [];
 
-    // Where in its walk one is that goes so far with eight steps, in art pixels: by how far it has gone over the ground, whichever way it looks, so that its feet stay where they are set down; backwards if it goes backwards.
-    FoePose FoeStep(Mob mob, double x, double y, double way)
+    // Where in its walk one is whose steps, all of them, take it so far, in art pixels, from 0 to 1: by how far it has gone over the ground, whichever way it looks, so that its feet stay where they are set down; backwards if it goes backwards.
+    double WalkedOf(Mob mob, double x, double y, double way)
     {
         if (foesWent.Count > 96) foesWent.Clear();
         (double X, double Y, double Gone) was = foesWent.TryGetValue(mob.Id, out var had) ? had : (x, y, mob.Id * 0.37 * way);
-        double dx = x - was.X, dy = y - was.Y, far = Math.Sqrt(dx * dx + dy * dy), ahead = mob.Heading switch { Heading.East => dx, Heading.West => -dx, Heading.South => dy, _ => -dy };
+        (double lx, double ly) = mob.LooksAlong;
+        double dx = x - was.X, dy = y - was.Y, far = Math.Sqrt(dx * dx + dy * dy), ahead = dx * lx + dy * ly;
         // (Put somewhere else it has not walked there.)
         if (far < 24) was.Gone += ahead < -0.55 * far ? -far : far;
         foesWent[mob.Id] = (x, y, was.Gone);
         double along = was.Gone / way;
-        return FoePose.Walk0 + Math.Min(FoePictures.Steps - 1, (int)((along - Math.Floor(along)) * FoePictures.Steps));
+        return along - Math.Floor(along);
     }
+
+    FoePose FoeStep(Mob mob, double x, double y, double way) => FoePose.Walk0 + Math.Min(FoePictures.Steps - 1, (int)(WalkedOf(mob, x, y, way) * FoePictures.Steps));
 
     static bool Goes(Mob mob) => (mob.Body.X - mob.PreviousX) * (mob.Body.X - mob.PreviousX) + (mob.Body.Y - mob.PreviousY) * (mob.Body.Y - mob.PreviousY) > 0.0004;
 

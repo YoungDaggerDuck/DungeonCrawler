@@ -1,4 +1,4 @@
-// What stands in a raven camp (Camps.cs is the hub; decision 0216), set up as it grows, and always while nobody is near: a thing goes only where nothing else is, so that whatever the player has put there, or taken, stays as they left it. The chest is a plain one until there is a captain, then a strongbox; once it has been
+// What stands in a camp (Camps.cs is the hub; decisions 0216 and 0258), set up as it grows, and always while nobody is near: a thing goes only where nothing else is, so that whatever the player has put there, or taken, stays as they left it. The chest is a plain one until there is a captain, then a strongbox; once it has been
 // emptied, it is full again when they have come back.
 
 using Engine;
@@ -12,10 +12,11 @@ public sealed partial class Camps
     // Everything of a stage and of those before it that is not there. `again` is true for a camp that has come back after it was beaten.
     void Furnish(Camp c, int stage, bool again)
     {
-        foreach (CampThing thing in c.Layout.Things)
-            if (thing.Stage <= stage && (thing.Stage > c.Stage || again || thing.Tile == "raven-tent" || thing.Tile == "camp-fire") && thing.Tile != "camp-fire") Puts(c, Tiles.Named(thing.Tile)!, thing.X, thing.Y);
+        if (c.Stage == 0) ThrowsOut(c);
+        foreach (CampThing thing in c.Setting.Things)
+            if (thing.Stage <= stage && (thing.Stage > c.Stage || again || CampSetting.IsHome(thing.Tile)) && thing.Tile != "camp-fire") Puts(c, Tiles.Named(thing.Tile)!, thing.X, thing.Y);
         if (stage >= 2) Chest(c, stage);
-        if (stage >= CampPlan.Stages && s.World.GetTile(TileLayer.Object, c.X + c.Layout.Cage.X, c.Y + c.Layout.Cage.Y) == Tiles.CampCage && (c.Captive == 0 || again))
+        if (stage >= CampPlan.Stages && c.Setting.Cage is { } cage && s.World.GetTile(TileLayer.Object, c.X + cage.X, c.Y + cage.Y) == Tiles.CampCage && (c.Captive == 0 || again))
         {
             // Somebody is in it: a postman, the first time there is a cage anywhere in the world; and after that whatever they could catch.
             c.Captive = seized == 0 ? 1 : 2;
@@ -29,7 +30,7 @@ public sealed partial class Camps
     static int TentAt(Camp c, int x)
     {
         int before = 0;
-        foreach (CampThing thing in c.Layout.Things)
+        foreach (CampThing thing in c.Setting.Things)
         {
             if (thing.Tile != "raven-tent") continue;
             if (thing.X == x) break;
@@ -41,7 +42,7 @@ public sealed partial class Camps
     // Sets something up on all of its tiles, if there is nothing on any of them.
     bool Puts(Camp c, TileKind kind, int x, int y)
     {
-        int own = kind.Id == Tiles.RavenTent ? TentAt(c, x) : 0;
+        int own = kind.Id == Tiles.RavenTent ? TentAt(c, x) : kind.Id == Tiles.GoblinHut ? Tiles.HutOf(c.Land, HutAt(c, x) + Hash.Below(c.X, c.Y, 0xCA3B, 8)) : 0;
         World world = s.World;
         for (int north = 0; north < kind.Deep; north++)
             for (int east = 0; east < kind.Wide; east++)
@@ -56,8 +57,7 @@ public sealed partial class Camps
 
     void Chest(Camp c, int stage)
     {
-        (int cx, int cy) = CampPlan.ChestOf(c.Layout);
-        int x = c.X + cx, y = c.Y + cy, line = FoundChests.Of(stage >= CampPlan.Stages ? "strongbox" : "raven");
+        int x = c.X + c.Setting.Chest.X, y = c.Y + c.Setting.Chest.Y, line = FoundChests.Of(CampPlan.ChestOf(c.Folk, stage));
         World world = s.World;
         for (int k = 0; k < 2; k++)
         {
@@ -70,19 +70,23 @@ public sealed partial class Camps
         Chests.Lay(world, x, y, line);
     }
 
-    /// <summary>True while a tent of a camp stands.</summary>
+    /// <summary>True while a tent or a hut of a camp stands.</summary>
     bool Standing(Camp c)
     {
-        foreach (CampThing thing in c.Layout.Things)
-            if (thing.Tile == "raven-tent" && s.World.GetTile(TileLayer.Object, c.X + thing.X, c.Y + thing.Y) == Tiles.RavenTent) return true;
+        for (int k = 0; k < c.Setting.Homes.Length; k++)
+            if (HomeUp(c, k)) return true;
         return false;
     }
+
+    // Whether one of their homes does, by its place in the order they are set up in.
+    bool HomeUp(Camp c, int home) => c.Setting.Homes[home] is var at && s.World.GetTile(TileLayer.Object, c.X + at.X, c.Y + at.Y) is Tiles.RavenTent or Tiles.GoblinHut;
 
     // Lights their fire and the lamps of their gate, or lets them go out.
     void Burns(Camp c, bool lit, bool told = false)
     {
-        foreach (CampThing thing in c.Layout.Things)
+        foreach (CampThing thing in c.Setting.Things)
         {
+            if (thing.Tile == "goblin-hut") Kindles(c, thing, lit);
             if (thing.Tile == "camp-gate" && s.World.GetTile(TileLayer.Object, c.X + thing.X, c.Y + thing.Y) is Tiles.CampGate or Tiles.CampGateOut)
                 s.World.SetTile(TileLayer.Object, c.X + thing.X, c.Y + thing.Y, lit ? Tiles.CampGate : Tiles.CampGateOut);
             if (thing.Tile != "camp-fire") continue;

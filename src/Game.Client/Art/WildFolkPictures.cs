@@ -8,7 +8,8 @@ namespace Game.Art;
 
 public sealed class WildFolkPictures
 {
-    const int Ways = 4, Poses = (int)WildPose.Talks + 1;
+    // South, east, west, north, and up the screen to the east and to the west (FoePictures).
+    const int Ways = 6, Poses = (int)WildPose.Talks + 1;
 
     readonly FolkPictures.Look[] looks;
     readonly byte[] which;
@@ -40,7 +41,7 @@ public sealed class WildFolkPictures
     public int Wide { get; }
     public int Top { get; }
 
-    public FolkPictures.Look Of(SpotWay way, WildPose pose) => looks[which[(way switch { SpotWay.South => 0, SpotWay.East => 1, SpotWay.West => 2, _ => 3 }) * Poses + (int)pose]];
+    public FolkPictures.Look Of(SpotWay way, WildPose pose, bool up = false) => looks[which[(way switch { SpotWay.South => 0, SpotWay.East => up ? 4 : 1, SpotWay.West => up ? 5 : 2, _ => 3 }) * Poses + (int)pose]];
 
     /// <summary>The picture of a step, by how far they have come, in art pixels: a walk is as long as its legs.</summary>
     public static WildPose StepAt(double walked, double stride = 20) => WildPose.Walk0 + (int)(walked / stride * 6 % 6);

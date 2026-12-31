@@ -80,11 +80,31 @@ public static partial class Tiles
     /// <summary>A sword in the sand of the hidden beach, and one in a hive (decision 0238; Game.Sim's Sites.Swords.cs).</summary>
     public const ushort SandSword = LastMine + 41, HiveSword = LastMine + 42;
 
-    /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = HiveSword;
+    // ---- A goblin camp's (CampPlan.Goblins.cs, decision 0258) ----
 
-    /// <summary>True for what belongs to the raven thieves.</summary>
-    public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut;
+    /// <summary>A goblins' hut, two tiles by two: its state says of what it is (HutOf), and whether there is a fire in it. With all of them gone, so is the camp.</summary>
+    public const ushort GoblinHut = LastMine + 43;
+
+    /// <summary>Their tower, two tiles by two, in which one of them is up (CampAct.Perches): shots go between its posts. It comes down, and so does whoever is up there.</summary>
+    public const ushort GoblinTower = LastMine + 44;
+
+    /// <summary>Fish on a rack; what they have taken, on a heap; and a skull on a stake.</summary>
+    public const ushort GoblinRack = LastMine + 45, GoblinLoot = LastMine + 46, GoblinStake = LastMine + 47;
+
+    /// <summary>The witch's fire in an iron basket: it burns green, and can be taken home.</summary>
+    public const ushort WitchFire = LastMine + 48;
+
+    /// <summary>How many huts there are of each land's sort, in the order of their pictures: of hides over poles, of basalt, half a boat; and what a hut's state says more of one in which no fire burns.</summary>
+    public const int HutsOfHides = 2, HutsOfBasalt = 2, HutsOfBoats = 3, HutsInAll = HutsOfHides + HutsOfBasalt + HutsOfBoats, HutCold = 8;
+
+    /// <summary>What a hut's state says over its part: which picture, for the so-manieth hut of a camp in a land.</summary>
+    public static int HutOf(CampLand land, int number) => land switch { CampLand.Ash => HutsOfHides + number % HutsOfBasalt, CampLand.Shore => HutsOfHides + HutsOfBasalt + number % HutsOfBoats, _ => number % HutsOfHides };
+
+    /// <summary>The last of these tiles.</summary>
+    public const ushort LastProp = WitchFire;
+
+    /// <summary>True for what belongs to those who live in a camp.</summary>
+    public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut or >= GoblinHut and <= WitchFire;
 
     static TileKind[] PropKinds() =>
     [
@@ -133,5 +153,11 @@ public static partial class Tiles
         new() { Id = ScaldWater, Name = "scald-water", Title = "Scalding water", Layer = TileLayer.Ground, Family = "water", Edge = true },
         new() { Id = SandSword, Name = "sand-sword", Title = "A hilt in the sand", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Handy = 30, Light = new LightKind(2.4, new Rgba(118, 186, 255)) },
         new() { Id = HiveSword, Name = "hive-sword", Title = "A hive with a sword in it", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Handy = 30 },
+        new() { Id = GoblinHut, Name = "goblin-hut", Title = "Goblin hut", Layer = TileLayer.Object, Family = "wood", Blocks = true, Wide = 2, Deep = 2, Health = 90, Drops = "rag", DropsUpTo = 3 },
+        new() { Id = GoblinTower, Name = "goblin-tower", Title = "Lookout tower", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Deep = 2, Health = 130, Threshold = 10, Drops = "wood", DropCount = 4, DropsUpTo = 7, Light = new LightKind(2.6, new Rgba(92, 218, 132), Flicker: 0.05) },
+        new() { Id = GoblinRack, Name = "goblin-rack", Title = "Fish on a rack", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 30, Hoard = "goblin-rack", Light = new LightKind(2.4, new Rgba(255, 140, 70), Flicker: 0.05) },
+        new() { Id = GoblinLoot, Name = "goblin-loot", Title = "What they took", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Wide = 2, Health = 24, Hoard = "goblin-loot" },
+        new() { Id = GoblinStake, Name = "goblin-stake", Title = "Skull on a stake", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 30, Drops = "bone", DropsUpTo = 2 },
+        new() { Id = WitchFire, Name = "witch-fire", Title = "Witch's fire", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Health = 20, Drops = "witch-fire", Light = new LightKind(8, new Rgba(92, 226, 140), Flicker: 0.08), Fire = true },
     ];
 }

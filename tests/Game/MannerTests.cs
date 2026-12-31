@@ -156,6 +156,100 @@ public static class MannerTests
         }
     }
 
+    /// <summary>
+    /// How often one of a kind looks somewhere else than at whoever it fights, in seconds of a fight, and for how long at a stretch at the most: more than 53 degrees aside of them, by the way it is seen to look (Mob.LooksAlong). Somebody goes for it with a sword, and every other few seconds only walks about it.
+    /// </summary>
+    internal static (double Share, double Longest) LooksElsewhere(ushort kind)
+    {
+        int all = 0, off = 0;
+        double longest = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            Play play = Broad(seed);
+            GameSession s = play.Session;
+            s.Player.Bag.Put(0, new ItemStack(Items.StoneSword, 1));
+            for (int k = 0; k < 1 + seed % 2; k++) s.Mobs.Spawn(kind, s.Player.Body.X + (k == 0 ? 90 : -90), s.Player.Body.Y + 20 - 50 * k);
+            var fighter = new BeastFighter(0.35);
+            var since = new Dictionary<int, double>();
+            for (int t = 0; t < 60 * 40; t++)
+            {
+                (double x, double y, double ax, double ay, bool strikes) = fighter.Tick(s, GameSession.Tick);
+                if (t / 240 % 2 == 1) (x, y, strikes) = (Math.Cos(t * 0.02 + seed), Math.Sin(t * 0.027 + seed), false);
+                s.Input = new PlayerInput { MoveX = x, MoveY = y, AimX = ax, AimY = ay, UseHeld = strikes };
+                s.Step();
+                s.Player.Health = s.Player.MaxHealth;
+                foreach (Mob mob in s.Mobs.All)
+                {
+                    if (!mob.Alive || mob.State is MobState.Fallen or MobState.Idle) continue;
+                    mob.Health = Math.Max(mob.Health, mob.MaxHealth * 0.5);
+                    double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+                    if (far < 6 || far > 10 * TS) continue;
+                    (double hx, double hy) = mob.LooksAlong;
+                    bool aside = (dx * hx + dy * hy) / far < 0.6;
+                    all++;
+                    if (aside) off++;
+                    longest = Math.Max(longest, since[mob.Id] = aside ? since.GetValueOrDefault(mob.Id) + GameSession.Tick : 0);
+                }
+            }
+        }
+        return (all == 0 ? 0 : (double)off / all, longest);
+    }
+
+    [Test]
+    public static void TheyLookAtWhomTheyFight()
+    {
+        // The owner, 31 December 2026: "Sometimes enemies don't look at the player? They look down? Can you carefully review and understand why and fix? For all goblins! But also evaluate if it happens for skeletons!" Struck again and again they never came to turn, and some had their eyes on where they walked (decision 0259).
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k).Manner.Eyes))
+        {
+            (double share, double longest) = LooksElsewhere(kind);
+            CreatureKind c = Creatures.Of(kind);
+            // (One that runs for it, with its horn blown or its hand in a pocket, shows its back; and whoever has somebody to mend looks at them.)
+            bool runs = c.Horn || c.Manner.TurnsTail || c.Mends;
+            Console.WriteLine($"  {c.Name} looks elsewhere {100 * share:0.0} % of a fight, {longest:0.00} s at a stretch");
+            Check.That(share < (runs ? 0.13 : 0.08) && longest < (runs ? 1.8 : 0.75), $"A {c.Name} has its eyes on whoever it fights: elsewhere {100 * share:0.0} % of the time, {longest:0.00} s at a stretch.");
+        }
+    }
+
+    // The owner, 31 December 2026: "If the player is standing side-up but slightly more side than up, it can be a tad confusing looking!" So whoever keeps its eyes on somebody is drawn from six sides: toward us, away, and to either side half toward us or half from behind.
+    [Test]
+    public static void ToASideTheyLookUpTheScreenOrDownIt()
+    {
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k).Manner.Eyes))
+        {
+            int right = 0, all = 0, ups = 0, downs = 0;
+            for (int seed = 1; seed <= 2; seed++)
+            {
+                Play play = Broad(seed);
+                GameSession s = play.Session;
+                s.Mobs.Spawn(kind, s.Player.Body.X + 70, s.Player.Body.Y + 10);
+                for (int t = 0; t < 60 * 40; t++)
+                {
+                    s.Input = new PlayerInput { MoveX = Math.Cos(t * 0.021 + seed), MoveY = Math.Sin(t * 0.028 + seed) };
+                    s.Step();
+                    s.Player.Health = s.Player.MaxHealth;
+                    foreach (Mob mob in s.Mobs.All)
+                    {
+                        if (!mob.Alive || mob.State != MobState.Chase || mob.Does is Ploy.Flees or Ploy.Dazed) continue;
+                        double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y;
+                        if (dx * dx + dy * dy < 200) continue;
+                        // How far round they are from straight below it; near a line between two pictures it may still be the last one.
+                        double round = Math.Atan2(Math.Abs(dx), dy) * 180 / Math.PI;
+                        Heading side = dx > 0 ? Heading.East : Heading.West;
+                        (Heading Way, bool Up)? seen = round switch { < 22 => (Heading.South, false), > 35 and < 84 => (side, false), > 97 and < 147 => (side, true), > 159 => (Heading.North, true), _ => null };
+                        if (seen is not { } view) continue;
+                        all++;
+                        if ((mob.Heading, mob.Upward) == view) right++;
+                        if (view.Way == side && view.Up) ups++;
+                        if (view.Way == side && !view.Up) downs++;
+                    }
+                }
+            }
+            string name = Creatures.Of(kind).Name;
+            Console.WriteLine($"  a {name} is seen from the side it should be {100.0 * right / Math.Max(1, all):0.0} % of the time ({downs} ticks to a side and down, {ups} to a side and up)");
+            Check.That(ups > 100 && downs > 100 && right > 0.9 * all, $"A {name} is seen from the right one of its six sides ({right} of {all} ticks).");
+        }
+    }
+
     [Test]
     public static void NobodyTrembles()
     {
@@ -167,7 +261,7 @@ public static class MannerTests
             {
                 Play play = Broad(seed);
                 Mob[] three = [play.Spawn(kind, 22.4, 15), play.Spawn(kind, 20, 18), play.Spawn(kind, 18, 14.6)];
-                var last = three.Select(m => (Was: m.Heading, Before: m.Heading, At: -100)).ToArray();
+                var last = three.Select(m => (Was: (m.Heading, m.Kind.Manner.Eyes && m.Upward), Before: (m.Heading, m.Kind.Manner.Eyes && m.Upward), At: -100)).ToArray();
                 for (int tick = 0; tick < 20 * 60; tick++)
                 {
                     // Somebody who walks about, slowly round.
@@ -175,10 +269,12 @@ public static class MannerTests
                     play.Walk(Math.Cos(tick / 90.0) * 0.5, Math.Sin(tick / 90.0) * 0.5).Ticks(1);
                     for (int k = 0; k < 3; k++)
                     {
-                        if (three[k].Heading == last[k].Was) continue;
+                        // (Of one that is drawn from six sides, up the screen and down it are two pictures.)
+                        (Heading, bool) now = (three[k].Heading, three[k].Kind.Manner.Eyes && three[k].Upward);
+                        if (now == last[k].Was) continue;
                         turns++;
-                        if (three[k].Heading == last[k].Before && tick - last[k].At < 15) back++;
-                        last[k] = (three[k].Heading, last[k].Was, tick);
+                        if (now == last[k].Before && tick - last[k].At < 15) back++;
+                        last[k] = (now, last[k].Was, tick);
                     }
                 }
             }

@@ -37,17 +37,38 @@ def cracked(lid, x, arc, z):
     n = np.where(lid, field(x + 40, arc * 7 + 60, 6.4, 9), field(x + 40, z * 1.2 + 20, 6.4, 12)); return (np.abs(n - 0.5) < np.where(lid, 0.034, 0.040)) & (lid | (z > 1.4)), 1.6 + 0 * x
 
 
+RUSTED = ramp("#1a1218", "#33222a", "#503640", "#735058", "#9c7270", "#c89c8c", "#f0d4c0")
+GREY = ramp("#1a1418", "#342828", "#524038", "#735c4c", "#967c64", "#bca284", "#e6d2b0")
+PELT = ramp("#22130f", "#45271c", "#6e4230", "#9a6246", "#c08862", "#deb08a", "#f8dcb8")
+
+
+def pelt(lid, x, arc, z):
+    """A hide thrown over half of its lid and nailed down, sewn of two, its hem hanging over the front (the goblins', decision 0258)."""
+    edge = 0.8 + 0.8 * np.sin(arc * 3.2 + 0.6) + 0.5 * np.sin(arc * 7.0); up = lid & (x > edge - 5.2) & (x < 9.2 + 0.7 * np.sin(arc * 5.0)) & (arc > 0.35); hang = ~lid & (x > -3.0) & (x < 8.0 + 0.4 * np.sin(z * 2)) & (z > 5.6 - 1.5 * np.sin((x + 3) * 0.62))
+    seam = up & (np.abs(x - 3.4 - 0.4 * np.sin(arc * 4)) < 0.5); return up | hang, np.where(seam, np.where(np.mod(arc * 5, 1) < 0.55, -1.5, 0.9), np.where(up & (x < edge - 4.2), 1.1, 0.25 + 0.5 * np.sin(x * 1.1)))
+
+
 KINDS = dict(oak=C.KINDS["oak"], mossy=dict(tones=MOSSWOOD, bands=C.VERDIGRIS, lock=C.BRASS, over=(MOSS, grown)), ember=dict(tones=BASALT, bands=C.WROUGHT, lock=EMBERS, over=(EMBERS, cracked), rim=EMBERS),
              deep=dict(tones=DEEP, bands=C.STEEL, lock=C.STEEL, lining=VIOLET), golden=dict(tones=np.asarray(GOLD), bands=C.CHERRY, lock=C.GEM, lining=C.SILK), strong=dict(tones=C.WROUGHT, bands=C.BRASS, lock=C.BRASS, held="rivets", iron=True),
-             moon=dict(tones=NIGHT, bands=SILVER, lock=SILVER, lining=MOONLIGHT), restless=dict(tones=C.OAK, bands=C.BRONZE, lock=C.BRASS))
-SEALED = [("oak", {}), ("mossy", {}), ("ember", {}), ("deep", {}), ("golden", {}), ("strong", {}), ("moon", {}), ("moon", dict(night=True)), ("restless", {})]          # in the order of Content's FoundChests
+             moon=dict(tones=NIGHT, bands=SILVER, lock=SILVER, lining=MOONLIGHT), restless=dict(tones=C.OAK, bands=C.BRONZE, lock=C.BRASS), goblin=dict(tones=GREY, bands=RUSTED, lock=RUSTED, held="rivets", over=(PELT, pelt), rim=RUSTED))
+SEALED = [("oak", {}), ("mossy", {}), ("ember", {}), ("deep", {}), ("golden", {}), ("strong", {}), ("moon", {}), ("moon", dict(night=True)), ("restless", {}), ("goblin", dict(locked=False)), ("goblin", {})]          # in the order of Content's FoundChests
 LOCK = ("..eee..", ".e...d.", ".e...d.", "eddddcb", "edckcdb", "edckcdb", "dcckccb", "cbbbbba")
 CRESCENT = ("...eeee.", "..eeed..", ".eeed...", ".eeed...", ".eeed...", ".eeedd..", "..eeeddd", "...eedd.")
+
+
+# The skull of a beast that the goblins nail to theirs, its horns before the lid; and the lock it holds in its teeth.
+HORNED = ("i.................h", "ih...............hg", "ihg.............hgg", ".hhg...sttts...hgf.", ".hhhggsttttrrgggff.", "..hhggttttttrggff..", "....ppskktkkrqp....", "......skkskkr......", ".......sttrr.......", ".......srsrq.......", ".......q.q.q.......")
+HORNED_ = dict(i="#fff3d2", h="#e2bd80", g="#b08650", f="#7a5836", t="#fbf3e0", s="#e4d3b6", r="#c2aa8c", q="#8e7664", p="#5e4a44", k="#2a1e24")
+BITTEN = ("..b.b..", ".eeddc.", ".edkkc.", ".eddkb.", ".cccbb.")
+HORNED_SMALL = ("i.......h", "hh.tts.gg", ".hhktkgg.", "...ttr...", "...srq...")
 
 
 def chest(kind, turn=0.0, locked=True, night=False, small=False):
     s = C.chest(turn=turn, small=small, **KINDS[kind]); s.lit = np.zeros(s.on.shape, bool)
     if kind == "ember": s.lit = s.on & (np.abs(s.rgb.astype(float) - np.asarray(EMBERS, float)[:, None, None]).sum(-1).min(0) < 3)
+    if kind == "goblin":
+        rows = HORNED_SMALL if small else HORNED; C.stamp(s, rows, s.ox - len(rows[0]) // 2 - 1, s.oy + (-3 if small else -5) - len(rows) + 1, {c: [int(v[i:i + 2], 16) for i in (1, 3, 5)] for c, v in HORNED_.items()})
+        if locked and turn == 0 and not small: C.stamp(s, BITTEN, s.ox - 4, s.oy - 7, dict(zip("bcdek", [*C.BRASS[2:6], (30, 18, 26)])), False)
     if small: return s
     if kind == "strong" and turn == 0 and locked: C.stamp(s, LOCK, s.ox - 4, s.oy - 13, dict(zip("abcdek", [*C.BRASS[1:6], (30, 18, 26)])), False)
     if kind == "moon" and turn < 0.3:

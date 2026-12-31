@@ -126,8 +126,6 @@ public sealed partial class Scene
         placePassed = double.IsNaN(groveClock) ? 0 : Math.Clamp(clock - groveClock, 0, 0.1);
         (groveClock, placeNow) = (clock, clock);
         TempleView view = Temple;
-        view.Lights.Clear();
-        view.OnFloor.Clear();
         (view.Petals, view.Dusk, view.Hour) = (null, 0, null);
         (view.Leaves, view.AmberDusk, view.AmberHour) = (null, 0, null);
         if (grove.Of != session.World) grove = new GroveShow { Of = session.World };

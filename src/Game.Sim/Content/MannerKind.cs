@@ -5,7 +5,7 @@ namespace Game.Content;
 
 public sealed record MannerKind
 {
-    /// <summary>True for one that never takes its eyes off them, whichever way it goes: it goes round them sideways (decision 0256).</summary>
+    /// <summary>True for one that never takes its eyes off them, whichever way it goes: it goes round them sideways (decision 0256). Whoever does has pictures from six sides, so that it is seen to: to either side half toward us, and half from behind (decision 0261).</summary>
     public bool Eyes { get; init; }
 
     /// <summary>How likely it is, once it has hit somebody and got away, to stand there for a moment and laugh (decision 0257): it can do nothing then, and it is worth going after it.</summary>

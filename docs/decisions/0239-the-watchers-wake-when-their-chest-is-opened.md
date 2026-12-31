@@ -1,6 +1,6 @@
 # 0239 The watchers wake when their chest is opened
 
-- Status: accepted (the owner, 30 December 2026: "Hall of watchers - instead they come alive after opening the chest")
+- Status: withdrawn by 0260 (31 December 2026); it was accepted (the owner, 30 December 2026: "Hall of watchers - instead they come alive after opening the chest")
 - Date: 30 December 2026
 - Replaces: 0219 and 0225 (they moved when nobody looked, and a lock with lights)
 

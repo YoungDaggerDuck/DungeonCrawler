@@ -54,26 +54,18 @@ public sealed partial class Scene
         return (PlayerX + atX + WandTip * Math.Cos(turn), PlayerY + player.Body.HalfH, -atY - WandTip * Math.Sin(turn));
     }
 
-    // Light at its end as the leaf goes, and what whirls in to it before the next.
+    // Light at its end as the leaf goes, and a little before the next. (No bits and no star there: the owner has seen it without, and that is how he wants it.)
     void AddTip(GameSession session, FigurePose pose, int way, double since, double lasts, bool goesOn)
     {
         (double x, double y, double h) = TipOf(session.Player, pose, way);
-        double clock = session.Clock;
         if (since < 0.06)
         {
             double u = since / 0.06;
-            Star(Math.Round(x), Math.Round(y - h), 2, WandGreens[0], 0.8 - 0.6 * u);
             Shines_(x, y - h, 2.2, LeafShine, 0.7 * (1 - u));
             return;
         }
         double gathers = goesOn ? Math.Clamp(1 - (lasts - since) / 0.18, 0, 1) : 0;
         if (gathers <= 0) return;
-        // Three bits of leaf, round and in.
-        for (int k = 0; k < 3; k++)
-        {
-            double u = (clock * 3.6 + k / 3.0) % 1, a = k * 2.1 + clock * 4 + 3.0 * u * u, far = 9 * (1 - u) + 1;
-            Temple.Lights.Add(new TempleView.Point(Math.Round(x + far * Math.Cos(a)), Math.Round(y - h + 0.9 * far * Math.Sin(a)), WandGreens[k + 1], gathers * Math.Min(1, 3 * u)));
-        }
         Shines_(x, y - h, 1.2 + 0.8 * gathers, LeafShine, 0.4 * gathers);
     }
 

@@ -51,7 +51,8 @@ public static class WalkTests
         // The enemies of the wide world that go on feet (decision 0256).
         foreach (CreatureKind kind in Creatures.All.Where(c => CreatureArt.IsFoe(c.Id) && !c.Flies))
             foreach (Heading way in Enum.GetValues<Heading>())
-                all.Add(($"{kind.Name}, {way}", Walk(FoePictures.Steps, kind.Speed / (Creatures.IsGoblin(kind.Id) ? Scene.GoblinWay : Scene.FoeWay) * FoePictures.Steps, k => art.Foe(kind.Id).Of(way, FoePose.Walk0 + k))));
+                foreach (bool up in way is Heading.East or Heading.West ? new[] { false, true } : [false])
+                    all.Add(($"{kind.Name}, {way}{(up ? ", up" : "")}", Walk(FoePictures.Steps, kind.Speed / (Creatures.IsGoblin(kind.Id) ? Scene.GoblinWay : Scene.FoeWay) * FoePictures.Steps, k => art.Foe(kind.Id).Of(way, FoePose.Walk0 + k, up))));
         foreach (Folk who in new[] { Folk.Tilde, Folk.Knud, Folk.Agnete })
         {
             var pictures = new FolkPictures(who);
@@ -59,8 +60,6 @@ public static class WalkTests
                 all.Add(($"{who}, {way}", Walk(6, Tavern.SeatPace / Scene.FolkStride * 6, k => pictures.Of(way, FolkAct.Walk + k) is var look ? new Picture(look.Colour, look.OriginX, look.OriginY) : null!)));
         }
         foreach (Heading way in Enum.GetValues<Heading>()) all.Add(($"explorer, {way}", Walk(8, Player.Speed / (2 * global::Game.Worlds.World.TS) * 8, k => art.Figure(FigureLook.Player, way, FigurePose.Walk + k))));
-        var stone = new WatcherPictures();
-        foreach (SpotWay way in Enum.GetValues<SpotWay>()) all.Add(($"watcher, {way}", Walk(4, Creatures.Of(Creatures.Watcher).Speed / (2 * Watchers.Stride) * 4, k => stone.Awake(WatcherPictures.Walks + k, way))));
         foreach (Facing facing in Enum.GetValues<Facing>()) all.Add(($"turkey, {facing}", Walk(4, 1 / 0.16, k => art.Creature(Creatures.Turkey, facing, frame: 6 + k))));
         foreach ((string name, double changes) in all) Console.WriteLine($"  {name,-24} {changes:0.0}");
         foreach ((string name, double changes) in all) Check.That(changes <= Most, $"A pixel of the {name} changes its colour {changes:0.0} times a second as it walks: {Most:0.0} is the most.");

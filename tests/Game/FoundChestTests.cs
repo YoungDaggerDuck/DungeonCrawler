@@ -41,7 +41,8 @@ public static class FoundChestTests
             FoundChest line = FoundChests.All[k];
             Hoard hoard = Hoards.Named(line.Hoard)!;
             Play p = Beside(k);
-            if (line.Lock == ChestLock.Key) p.Give(Items.RavenKey);
+            ushort key = Items.Named(line.Key)!.Id;
+            if (line.Lock == ChestLock.Key) p.Give(key);
             Check.That(Chests.SealAt(p.World, 12, 7) == k && Chests.IsUnopened(p.World, 12, 7) && p.Session.Chests.Holds(12, 7), $"{line.Name}: nobody has opened it, and it is not to be taken away yet.");
             if (line.Chest == "moon") ToHour(p, 22);
             p.Step(0.6);
@@ -51,7 +52,7 @@ public static class FoundChestTests
             var held = Enumerable.Range(First, Tiles.Of(p.World.GetTile(TileLayer.Object, 12, 7)).Room).Select(i => bag[i]).Where(i => !i.IsEmpty).ToList();
             foreach (HoardLine sure in hoard.Sure) Check.That(held.Any(h => h.Item == Items.Named(sure.Item)!.Id || sure.Item == "coin" && Money.Is(h.Item)), $"{line.Name}: there is always {sure.Item} in it.");
             Check.That(held.Count >= hoard.Sure.Length + hoard.Some.Length, $"{line.Name}: and something of each of its lots ({held.Count} things).");
-            Check.That(line.Lock != ChestLock.Key || bag.SlotOf(Items.RavenKey) < 0, "A key stays in its lock.");
+            Check.That(line.Lock != ChestLock.Key || bag.SlotOf(key) < 0, "A key stays in its lock.");
             Array.Clear(p.Session.Chests.In(12, 7)!.Slots);
             E(p);
             E(p);

@@ -285,7 +285,6 @@ public static class SavedGame
         session.Gulps.Resume(saved.Gulp);
         session.Drowned.Resume(saved.Drowned);
         session.OldShells.Resume(saved.OldShells);
-        session.Watchers.Resume(saved.Watchers);
         session.Riding.Resume(saved.Riding);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks, saved.Chart.Told);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.

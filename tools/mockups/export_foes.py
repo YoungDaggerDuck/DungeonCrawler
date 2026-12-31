@@ -1,4 +1,4 @@
-# The enemies in the game (decisions 0256 and after), as the owner chose them on 31 December 2026: every figure of foes/poses.py in every pose the game shows, from four sides, written out:
+# The enemies in the game (decisions 0256 and after), as the owner chose them on 31 December 2026: every figure of foes/poses.py in every pose the game shows, from four sides, or from six, written out:
 #
 #   src/Game.Client/Art/FoeDrawings.g.cs    of each its tones, each with whether it shines, the names of its poses, its pictures, and which picture is which (FoePictures.cs unpacks it)
 #
@@ -35,11 +35,11 @@ def drawn(name):
 
 
 def packed(pics):
-    """Tones; poses by name; pictures; and which picture is which: for a side a pose was not drawn from, the one from the front."""
+    """Tones; poses by name; pictures; and which picture is which, from six sides: for one that has no pictures of its own up the screen to a side (aslant.py) those from that side, and for a side a pose was not drawn from the one from the front."""
     names = list(dict.fromkeys(n for _, n in pics)); tones, seen, pictures, table = {}, {}, [], bytearray()
-    for way in "SEWN":
+    for way in "SEWNUV":
         for n in names:
-            im = pics.get((way, n)) or pics["S", n]; r0, r1, c0, c1 = min(p[0] for p in im), max(p[0] for p in im), min(p[1] for p in im), max(p[1] for p in im); w, h = c1 - c0 + 1, r1 - r0 + 1; body = bytearray(w * h)
+            im = pics.get((way, n)) or pics.get(({"U": "E", "V": "W"}.get(way, "S"), n)) or pics["S", n]; r0, r1, c0, c1 = min(p[0] for p in im), max(p[0] for p in im), min(p[1] for p in im), max(p[1] for p in im); w, h = c1 - c0 + 1, r1 - r0 + 1; body = bytearray(w * h)
             for (r, c), q in im.items(): body[(r - r0) * w + c - c0] = tones.setdefault(q, len(tones) + 1)
             told = bytes((c0 & 255, r0 & 255, w, h)) + bytes(body)
             if told not in seen: seen[told] = len(pictures); pictures.append(told)
@@ -60,7 +60,7 @@ def main():
         if not os.path.exists(at): drawn(name)
         text, tones, pictures = packed(pickle.load(open(at, "rb"))); out.append((name, text)); print("%-22s %3d tones, %3d pictures, %6d letters" % (name, tones, pictures, len(text)), flush=True)
     with open(os.path.join(ROOT, "src", "Game.Client", "Art", "FoeDrawings.g.cs"), "w") as f:
-        f.write("// The enemies (decision 0256), packed: of each its tones and whether they shine, the names of its poses, its pictures from four sides, and which picture is which (FoePictures.cs unpacks them). Written by tools/mockups/export_foes.py; never edited by hand.\n\nnamespace Game.Art;\n\npublic static class FoeDrawings\n{\n    public static ReadOnlySpan<byte> Of(string name) => name switch\n    {\n")
+        f.write("// The enemies (decision 0256), packed: of each its tones and whether they shine, the names of its poses, its pictures, and which picture is which from six sides (FoePictures.cs unpacks them). Written by tools/mockups/export_foes.py; never edited by hand.\n\nnamespace Game.Art;\n\npublic static class FoeDrawings\n{\n    public static ReadOnlySpan<byte> Of(string name) => name switch\n    {\n")
         for name, text in out: f.write('        "%s" => "%s"u8,\n' % (name, text))
         f.write("        _ => default,\n    };\n}\n")
     print(sum(len(t) for _, t in out), "letters in all")

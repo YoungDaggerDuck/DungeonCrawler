@@ -1,4 +1,4 @@
-// The raven thieves while nobody disturbs them (Camps.cs is the hub; decision 0216): each has a place in the camp, and a second one they go to now and then; they sit by the fire, watch, rummage. At night all but the watch sleep, and sleep soundly: whoever comes on foot and keeps two tiles off is not heard, until somebody
+// Those who live in a camp while nobody disturbs them (Camps.cs is the hub; decision 0216; what only goblins do is in Camps.Huts.cs): each has a place in the camp, and a second one they go to now and then; they sit by the fire, watch, rummage. At night all but the watch sleep, and sleep soundly: whoever comes on foot and keeps two tiles off is not heard, until somebody
 // calls or the bell is rung. As one of them notices the player the others nearby are after them a moment later; the one on watch runs to the bell first. The bell may be rung by anybody: then they come to see who it was.
 //
 // Whoever wears one of their masks (Trick.Masks) is one of them, until they strike one or lay hands on what is theirs.
@@ -22,29 +22,35 @@ public sealed partial class Camps
     // Everybody who is alive, each at their place.
     void Stand(Camp c)
     {
-        for (int k = 0; k < c.Layout.Posts.Length; k++)
+        for (int k = 0; k < c.Setting.Posts.Length; k++)
         {
             if ((c.Alive & 1 << k) == 0) continue;
-            CampPost post = c.Layout.Posts[k];
-            CreatureKind kind = Creatures.Named(post.Who)!;
+            CampPost post = c.Setting.Posts[k];
+            CreatureKind kind = Creatures.Named(post.WhoIn(c.Land))!;
             double half = kind.Radius * TS - 1;
-            Mob mob = s.Mobs.Spawn(kind.Id, c.X * TS + post.X, c.Y * TS + post.Y - half);
+            // (Up in their tower if it stands; if not, on the ground.)
+            bool up = post.Act == CampAct.Perches && TowerOf(c) != null;
+            (double px, double py) = post.Act == CampAct.Perches ? post.Else : (post.X, post.Y);
+            Mob mob = s.Mobs.Spawn(kind.Id, c.X * TS + px, c.Y * TS + py - half);
             (mob.Camp, mob.Post) = (c.Number, k);
             mob.Asleep = Sleepy(c, post);
             mob.LooksTo(post.Way);
+            if (up) Climbs(c, mob);
+            else if (mob.Asleep && post.Hut > 0 && HomeUp(c, post.Hut - 1)) GoesIn(c, mob, post);
         }
     }
 
-    bool Sleepy(Camp c, CampPost post) => Night && !post.Awake && c.Rings <= 0 && c.Alarm <= 0;
+    bool Sleepy(Camp c, CampPost post) => (Night && !post.Awake || post.Act == CampAct.Within) && c.Rings <= 0 && c.Alarm <= 0;
 
     /// <summary>True if one of them takes the player for what they are, and not for one of their own.</summary>
-    public bool Minds(Mob mob) => !s.Player.Bag.Has(Trick.Masks) || Of(mob.Camp) is not { } c || c.Angry;
+    public bool Minds(Mob mob) => !s.Player.Bag.Has(Trick.Masks) || Of(mob.Camp) is not { Folk: CampFolk.Ravens } c || c.Angry;
 
     /// <summary>One of them sleeps, or wakes this very tick: it can do nothing else.</summary>
     internal bool Sleeps(Mob mob)
     {
         if (Of(mob.Camp) is not { } c) return false;
         if (!mob.Asleep) return false;
+        if (mob.Inside) return StaysIn(c, mob);
         double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, near = Soundly * TS;
         bool hears = s.Player.Alive && Minds(mob) && dx * dx + dy * dy < near * near || c.Rings > 0 && c.Rings < RingsFor - 0.3 - 0.5 * Math.Abs(mob.Own(3)) || c.Alarm > 0.8 + 0.7 * mob.Own(4) || !Night || mob.Health < mob.MaxHealth;
         if (!hears) return true;
@@ -66,11 +72,13 @@ public sealed partial class Camps
     /// <summary>One of them has seen somebody: it says so, once.</summary>
     internal void Notices(Mob mob) => Tell(CampMoment.Notices, mob.Body.X, mob.Body.Y, mob.Id);
 
-    // Where one of them is at just now, in art pixels, and which way it looks there: at its first place or its second, by the time alone; or at the bell, if somebody has rung it.
+    // Where one of them is at just now, in art pixels, and which way it looks there: at its first place or its second, by the time alone; or at the bell, if somebody has rung it; or before its hut, when it is time to go in.
     (double X, double Y, SpotWay? Way) Place(Camp c, Mob mob)
     {
-        CampPost post = c.Layout.Posts[mob.Post];
-        if (c.Lured > 0) return Round(c, mob.Post);
+        CampPost post = c.Setting.Posts[mob.Post];
+        if (c.Lured > 0 && c.Setting.Bell is { } bell) return Round(c, bell, mob.Post);
+        if (post.Hut > 0 && Sleepy(c, post) && HomeUp(c, post.Hut - 1)) return (DoorOf(c, post.Hut - 1).X, DoorOf(c, post.Hut - 1).Y, SpotWay.North);
+        if (post.Act == CampAct.Perches) return (c.X * TS + post.Else.X, c.Y * TS + post.Else.Y, post.Way);
         bool other = post.Else != default && !Sleepy(c, post) && (s.TickNo / (int)(Stays * 60) + mob.Post * 2) % 3 == 1;
         return other ? (c.X * TS + post.Else.X, c.Y * TS + post.Else.Y, null) : (c.X * TS + post.X, c.Y * TS + post.Y, post.Way);
     }
@@ -81,9 +89,9 @@ public sealed partial class Camps
     // Round the bell, each on a tile of its own that feet can stand on: the nearest ones first, by a fixed list.
     static readonly (int X, int Y)[] Rounds = [(-1, 0), (1, 0), (0, -1), (-1, -1), (1, -1), (0, 1), (-2, 0), (2, 0), (-1, 1), (1, 1), (-2, -1), (2, -1), (0, -2), (-1, -2), (1, -2), (-3, 0), (3, 0), (-3, -1), (3, -1)];
 
-    (double X, double Y, SpotWay? Way) Round(Camp c, int post)
+    (double X, double Y, SpotWay? Way) Round(Camp c, (int X, int Y) bell, int post)
     {
-        int bx = c.X + c.Layout.Bell.X, by = c.Y + c.Layout.Bell.Y, left = post;
+        int bx = c.X + bell.X, by = c.Y + bell.Y, left = post;
         foreach ((int dx, int dy) in Rounds)
             if (Wayfinding.Open(s.World, bx + dx, by + dy) && left-- == 0) return ((bx + dx + 0.5) * TS, (by + dy + 0.7) * TS, null);
         return ((bx + 0.5) * TS, (by + 1.5) * TS, null);
@@ -93,7 +101,8 @@ public sealed partial class Camps
     public CampAct? Does(Mob mob)
     {
         if (Of(mob.Camp) is not { } c || mob.State != MobState.Idle || c.Lured > 0) return null;
-        CampPost post = c.Layout.Posts[mob.Post];
+        CampPost post = c.Setting.Posts[mob.Post];
+        if (mob.Perched) return CampAct.Perches;
         double dx = c.X * TS + post.X - mob.Body.X, dy = c.Y * TS + post.Y - mob.Body.Y - mob.Body.HalfH;
         return dx * dx + dy * dy < 20 ? post.Act : null;
     }
@@ -102,7 +111,7 @@ public sealed partial class Camps
     internal void Idles(Mob mob, double dt)
     {
         if (Of(mob.Camp) is not { } c) return;
-        CampPost post = c.Layout.Posts[mob.Post];
+        CampPost post = c.Setting.Posts[mob.Post];
         (double x, double y, SpotWay? way) = Place(c, mob);
         double feet = mob.Body.Y + mob.Body.HalfH, dx = x - mob.Body.X, dy = y - feet, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 2.5)
@@ -110,6 +119,7 @@ public sealed partial class Camps
             mob.Wander = (0, 0, 0);
             if (way is { } looks) mob.LooksTo(looks);
             if (Sleepy(c, post)) mob.Asleep = true;
+            if (mob.Asleep && post.Hut > 0 && HomeUp(c, post.Hut - 1)) GoesIn(c, mob, post);
             return;
         }
         // Its way is looked for afresh a few times a second, round whatever stands there; what it is to be until then is held in its wander.
@@ -134,14 +144,14 @@ public sealed partial class Camps
     /// <summary>The one on watch has seen somebody, and there is a bell: it runs there first, and rings. True while it does.</summary>
     internal bool Runs(Mob mob, double dt)
     {
-        if (Of(mob.Camp) is not { } c || !c.Layout.Posts[mob.Post].Awake || c.Rings > 0 || c.Alarm > 6 || c.Stage < CampPlan.Stages) return false;
-        int bx = c.X + c.Layout.Bell.X, by = c.Y + c.Layout.Bell.Y;
+        if (Of(mob.Camp) is not { } c || c.Setting.Bell is not { } bell || !c.Setting.Posts[mob.Post].Awake || c.Rings > 0 || c.Alarm > 6 || c.Stage < CampPlan.Stages) return false;
+        int bx = c.X + bell.X, by = c.Y + bell.Y;
         if (s.World.GetTile(TileLayer.Object, bx, by) != Tiles.CampBell) return false;
         double x = (bx + 0.5) * TS, y = (by + 1) * TS, dx = x - mob.Body.X, dy = y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far > 9 * TS) return false;
         if (far < 21)
         {
-            Ring(c);
+            Ring(c, bell);
             return false;
         }
         (int X, int Y) next = default;
@@ -149,7 +159,7 @@ public sealed partial class Camps
         if (!way) return false;
         double nx = (next.X == bx && next.Y == by ? x : (next.X + 0.5) * TS) - mob.Body.X, ny = (next.X == bx && next.Y == by ? y : (next.Y + 0.5) * TS) - mob.Body.Y, n = Math.Max(1e-6, Math.Sqrt(nx * nx + ny * ny));
         double pace = mob.Kind.Speed * 1.35;
-        mob.Turn(nx, ny);
+        mob.Looks = (nx, ny);
         (mob.PushX, mob.PushY) = (nx / n * pace * Body.Drag, ny / n * pace * Body.Drag);
         return true;
     }
@@ -157,23 +167,23 @@ public sealed partial class Camps
     /// <summary>The bell, on a tile: whoever uses it rings it, and has all of them there in a moment.</summary>
     internal bool RingsBell(int x, int y)
     {
-        Camp? c = all.Find(k => k.Here && (k.X + k.Layout.Bell.X, k.Y + k.Layout.Bell.Y) == (x, y));
-        if (c == null)
+        Camp? c = all.Find(k => k.Here && k.Setting.Bell is { } b && (k.X + b.X, k.Y + b.Y) == (x, y));
+        if (c?.Setting.Bell is not { } bell)
         {
             // (A bell that hangs nowhere any more is only a bell.)
             s.Sounds.At(Cues.CampBell, (x + 0.5) * TS, y * TS);
             Tell(CampMoment.Rings, (x + 0.5) * TS, (y + 1) * TS);
             return true;
         }
-        Ring(c);
+        Ring(c, bell);
         c.Lured = LooksFor;
         return true;
     }
 
-    void Ring(Camp c)
+    void Ring(Camp c, (int X, int Y) bell)
     {
         c.Rings = RingsFor;
-        double x = (c.X + c.Layout.Bell.X + 0.5) * TS, y = (c.Y + c.Layout.Bell.Y + 1) * TS;
+        double x = (c.X + bell.X + 0.5) * TS, y = (c.Y + bell.Y + 1) * TS;
         s.Sounds.At(Cues.CampBell, x, y - 20);
         Tell(CampMoment.Rings, x, y, c.Number);
     }
@@ -200,6 +210,10 @@ public sealed partial class Camps
     internal void Touched(int x, int y)
     {
         foreach (Camp c in all)
-            if (c.Here && c.Lived && x >= c.X && y >= c.Y && x < c.X + c.Layout.Wide && y < c.Y + c.Layout.High) c.Angry = true;
+            if (c.Here && c.Lived && x >= c.X && y >= c.Y && x < c.X + c.Layout.Wide && y < c.Y + c.Layout.High)
+            {
+                c.Angry = true;
+                if (c.Folk == CampFolk.Goblins && c.Alive != 0) Cries(c);
+            }
     }
 }

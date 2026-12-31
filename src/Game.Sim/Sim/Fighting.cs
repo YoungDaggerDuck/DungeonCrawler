@@ -34,6 +34,10 @@ public sealed partial class Fighting(GameSession s)
     public event Action<Mob, Mob, bool>? Helped;
     internal void Helps(Mob mob, Mob other, bool mends) => Helped?.Invoke(mob, other, mends);
 
+    /// <summary>Raised for one that has just gone from one place to another without walking there (decision 0259): who, and from where.</summary>
+    public event Action<Mob, double, double>? Blinked;
+    internal void Went(Mob mob, double fromX, double fromY) => Blinked?.Invoke(mob, fromX, fromY);
+
     /// <summary>Raised for one that a shield has stopped (decision 0256).</summary>
     public event Action<Mob>? Warded;
 
@@ -55,7 +59,7 @@ public sealed partial class Fighting(GameSession s)
 
         void Put(Being being)
         {
-            if (!being.Alive) return;
+            if (!being.Alive || being is Mob { Inside: true }) return;
             var key = (Num.FloorToInt(being.Body.X / Bucket), Num.FloorToInt(being.Body.Y / Bucket));
             if (!buckets.TryGetValue(key, out List<Being>? list))
             {
@@ -175,7 +179,7 @@ public sealed partial class Fighting(GameSession s)
     /// </summary>
     public bool Land(Being target, in Hit hit)
     {
-        if (!target.Alive || !hit.Within && (target.Airborne || target.SafeFor > 0)) return false;
+        if (!target.Alive || !hit.Within && (target.Airborne || target.SafeFor > 0 || target is Mob { Perched: true } && !hit.Flies)) return false;
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
         // One in so many goes past whoever wears a dragonfly (decision 0211). Chance is asked only then, here as below.
         if (target is Player { Bag.Misses: > 0 and var misses } quick && !hit.Slight && !hit.Within && s.Random.Below(misses) == 0)

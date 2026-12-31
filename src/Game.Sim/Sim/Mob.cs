@@ -34,6 +34,9 @@ public enum MobState
 
     /// <summary>It calls such a heap up again (decision 0256); or it mends one of its own, or blows its horn (decision 0257).</summary>
     Calls,
+
+    /// <summary>It is about to be somewhere else, is nowhere, and is there (decision 0259, Blink).</summary>
+    Blinks,
 }
 
 public sealed partial class Mob : Being
@@ -103,6 +106,9 @@ public sealed partial class Mob : Being
     /// <summary>For how many seconds yet it is furious, because somebody of its own has made it so (decision 0257, Helping): it is beside itself, and hits harder.</summary>
     public double Fury { get; set; }
 
+    /// <summary>For how long yet it cannot be somewhere else again, in seconds (CreatureKind.Blinks).</summary>
+    public double BlinkRest { get; internal set; }
+
     /// <summary>How much harder one hits that is furious.</summary>
     public const double FuryHits = 1.35;
 
@@ -162,18 +168,25 @@ public sealed partial class Mob : Being
     public bool Roaming { get; internal set; }
 
     /// <summary>
-    /// For one of the raven thieves (decision 0216): the number of its camp, 0 for any other creature; which of its places is its own (CampPlan's posts); whether it sleeps; and how many of the player's coins it has on it.
+    /// For one that lives in a camp (decision 0216): the number of its camp, 0 for any other creature; which of its places is its own (CampPlan's posts); whether it sleeps; and how many of the player's coins it has on it.
     /// </summary>
     public int Camp { get; internal set; }
     public int Post { get; internal set; }
     public bool Asleep { get; internal set; }
     public int Purse { get; internal set; }
 
+    /// <summary>For a goblin (decision 0258): it is in its hut, where nobody sees it or can touch it; it is up in the tower, where no blade reaches it, and its body is where it is seen.</summary>
+    public bool Inside { get; internal set; }
+    public bool Perched { get; internal set; }
+
+    /// <summary>Up there one stands with all of oneself in the way: an arrow that is seen to meet it does.</summary>
+    public override double HurtRadius { get => base.HurtRadius + (Perched ? 3 : 0); init => base.HurtRadius = value; }
+
     /// <summary>True for one that belongs to the water of a drowned room: it is there while that is out, and goes with it as it comes back (Drowned.cs, decision 0228).</summary>
     public bool OfWater { get; internal set; }
 
     /// <summary>Turns it to look one way.</summary>
-    internal void LooksTo(SpotWay way) => Heading = way switch { SpotWay.East => Heading.East, SpotWay.North => Heading.North, SpotWay.West => Heading.West, _ => Heading.South };
+    internal void LooksTo(SpotWay way) => (Heading, Upward) = way switch { SpotWay.East => (Heading.East, false), SpotWay.North => (Heading.North, true), SpotWay.West => (Heading.West, false), _ => (Heading.South, false) };
 
     /// <summary>Ticks running a roaming creature has been far from the player; at Spawning.LetGoAfter it is let go.</summary>
     public int FarFor { get; internal set; }
@@ -196,25 +209,57 @@ public sealed partial class Mob : Being
         StateTime = 0;
     }
 
+    /// <summary>
+    /// True while it looks up the screen. One that keeps its eyes on somebody (MannerKind.Eyes) and looks to a side is drawn half toward us or, looking up, half from behind (decision 0261): straight from the side it is never seen.
+    /// </summary>
+    public bool Upward { get; internal set; }
+
+    /// <summary>The way it looks, as it is seen to: the length of it is one.</summary>
+    public (double X, double Y) LooksAlong => Heading switch
+    {
+        Heading.South => (0, 1),
+        Heading.North => (0, -1),
+        var side => !Kind.Manner.Eyes ? (side == Heading.East ? 1 : -1, 0) : Upward ? (side == Heading.East ? 0.87 : -0.87, -0.5) : (side == Heading.East ? 0.8 : -0.8, 0.6),
+    };
+
+    // How far aside of straight down the screen one that is drawn from six sides still shows its front, and aside of straight up its back, as slopes; how much farther once it does; and how far over level it looks before it looks the other way, up or down. (Without the last two it would flicker between two pictures.)
+    const double Front = 0.53, Back = 0.49, Keeps = 1.22, Level = 0.09;
+
     /// <summary>Turns it to face a direction.</summary>
     internal void Face(double x, double y)
     {
-        if (Math.Abs(x) < 1e-9 && Math.Abs(y) < 1e-9) return;
-        Heading = Math.Abs(x) >= Math.Abs(y) ? (x > 0 ? Heading.East : Heading.West) : (y > 0 ? Heading.South : Heading.North);
+        double across = Math.Abs(x), along = Math.Abs(y);
+        if (across < 1e-9 && along < 1e-9) return;
+        if (Kind.Manner.Eyes) (Heading, Upward) = Side6(x, y, keeps: false);
+        else Heading = across >= along ? (x > 0 ? Heading.East : Heading.West) : (y > 0 ? Heading.South : Heading.North);
     }
 
-    /// <summary>
-    /// The same, but not from one side to another over nothing: going nearly aslant it stays as it is, or it would flicker between two pictures (decision 0171).
-    /// </summary>
+    /// <summary>The same, but not from one side to another over nothing: going nearly aslant it stays as it is, or it would flicker between two pictures (decision 0171).</summary>
     internal void Turn(double x, double y)
     {
-        (double hx, double hy) = Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
-        double along = x * hx + y * hy, across = Math.Abs(x * hy) + Math.Abs(y * hx);
-        if (along > 0 && along >= 0.68 * across || SinceTurn < Kind.TurnsEvery) return;
-        Heading was = Heading;
-        Face(x, y);
-        if (Heading != was) SinceTurn = 0;
+        if (SinceTurn < Kind.TurnsEvery || Math.Abs(x) < 1e-9 && Math.Abs(y) < 1e-9) return;
+        (Heading, bool) was = (Heading, Upward);
+        if (Kind.Manner.Eyes) (Heading, Upward) = Side6(x, y, keeps: true);
+        else
+        {
+            (double hx, double hy) = LooksAlong;
+            double along = x * hx + y * hy, across = Math.Abs(x * hy) + Math.Abs(y * hx);
+            if (along <= 0 || along < 0.68 * across) Face(x, y);
+        }
+        if ((Heading, Upward) != was) SinceTurn = 0;
     }
+
+    // Which of its six sides is seen of one that looks that way: toward us, away from us, and to either side up the screen or down it.
+    (Heading, bool) Side6(double x, double y, bool keeps)
+    {
+        double across = Math.Abs(x), along = Math.Abs(y), straight = y > 0 ? Front : Back;
+        Heading ahead = y > 0 ? Heading.South : Heading.North;
+        if (keeps) straight *= Heading == ahead ? Keeps : 1 / Keeps;
+        return (across < straight * along ? ahead : x > 0 ? Heading.East : Heading.West, y < (!keeps ? 0 : Upward ? Level : -Level) * across);
+    }
+
+    /// <summary>Where it looks this tick, if not at whoever it is after (Gaze): a way. It is forgotten as each tick begins, so whatever has it look elsewhere says so each tick.</summary>
+    internal (double X, double Y)? Looks;
 
     /// <summary>How long ago it turned so, in seconds: it does not do it twice in a quarter of a second.</summary>
     internal double SinceTurn = 1;
@@ -222,11 +267,12 @@ public sealed partial class Mob : Being
     internal void BeginTick(double dt)
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
-        (PushX, PushY) = (0, 0);
+        (PushX, PushY, Looks) = (0, 0, null);
         Rest = Math.Max(-60, Rest - dt);
         Held = Math.Max(0, Held - dt);
         Leafy = Math.Max(0, Leafy - dt);
         Fury = Math.Max(0, Fury - dt);
+        BlinkRest = Math.Max(0, BlinkRest - dt);
         SinceTurn = Math.Min(1, SinceTurn + dt);
         StepHits(dt);
     }
@@ -245,7 +291,7 @@ public sealed partial class Mob : Being
         }
         // One shut up in its shell hardly feels it. And one that has begun to make ready to strike goes through with it (decision 0171, the owner's word), unless what struck it is heavy, and it is not off yet, and is not too heavy itself (decision 0170).
         bool breaks = AtIt && hit.Breaks && WindingUp && !Kind.Steady;
-        if (Alive && !breaks && (ShutUp || AtIt || State == MobState.Attack && Kind.Steady)) return;
+        if (Alive && !breaks && (ShutUp || AtIt || State == MobState.Blinks || State == MobState.Attack && Kind.Steady)) return;
         Enter(Alive ? MobState.Stagger : MobState.Dying);
         if (Alive && breaks) (Mind, Rest) = ((Ploy.Dazed, Ploys.DazedFor, Mind.Way, Mind.Off), Math.Max(Rest, Ploys.DazedFor + 0.5));
     }

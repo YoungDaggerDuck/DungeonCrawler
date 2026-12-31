@@ -2,6 +2,7 @@
 import os, sys
 sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if p not in sys.path]
 import math, os, sys
+import aslant
 import gob as G
 from gob import *
 BONES = ramp("4e4452 7a6a6c a8968a d0bfa4 ebddc0 f9f1dc ffffff"); OLDB = ramp("4a4656 716c78 9a9596 c2bcb0 e0dac8 f2eee0 ffffff"); PIT = ramp("1a1424 1e1828 241c30 2a2236 30283c 362e42 3e364a"); RED = ramp("4a1018 7a1a22 a82e2e d04c40 ee7a5c ffb08c ffe2cc")
@@ -110,7 +111,7 @@ def turned(o, pose):
 HELD = {1: (6.3, 7.4, 7.6), -1: (-6.3, 6.6, 7.6)}
 import sculpt as S_
 def look(way='front', **k):
-    o, D = one(way, **k); im = o.draw(dict(D))
+    o, D = one(way, **k); im = aslant.lit(o, o.draw(dict(D)))
     if k.get('kind', 'rattler') in ('rattler', 'candle', 'guard', 'archer'):                                           # the gaps between its ribs, a row each: laid where the chest is seen, and only on bone
         white = {tuple(int(v) for v in q) for q in D['bone'][1:]}; sgn = -1 if way == 'back' else 1; flat = way in ('front', 'back')
         for z in ((12.2, 10.0, 7.8) if way == 'back' else (9.0, 6.8)):

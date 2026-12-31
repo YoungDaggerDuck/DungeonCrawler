@@ -22,15 +22,15 @@ public static partial class Creatures
         // Slow, and takes a lot. When it lifts its maul with both hands, one moves.
         new() { Id = GoblinBrute, Name = "goblin-brute", Title = "Goblin brute", Family = "goblin", GoesIn = 0.62, Call = "goblin.mutters", Health = 135, Armour = 2, Radius = 0.5, Speed = 35, KeepsOff = 1.15, Notices = 7, Manner = Manners.GoblinBrute, Steady = true,
             Blow = "goblin-maul", StrikesWithin = 2.0, RestsFrom = 1.1, RestsTo = 2.1, Drops = "old-iron", DropsUpTo = 3, Also = "rag" },
-        // It never comes near. It mends the others and makes one of them furious: the one to get first.
-        new() { Id = GoblinWitch, Name = "goblin-witch", Title = "Goblin witch", Plural = "Goblin witches", Family = "goblin", GoesIn = 0.62, Call = "goblin.mutters", Health = 48, Radius = 0.34, Speed = 46, KeepsOff = 3.2, Notices = 9, Manner = Manners.GoblinWitch, Mends = true,
-            Shoots = "goblin-fire", ShootsWithin = 7, RestsFrom = 1.7, RestsTo = 3.0, Drops = "mushroom", DropsUpTo = 2, Also = "glow-berry", AlsoOneIn = 2 },
+        // It never comes near. It mends the others and makes one of them furious: the one to get first. Come too near and it is somewhere else; and its fire finds its own way (the owner, 31 December 2026).
+        new() { Id = GoblinWitch, Name = "goblin-witch", Title = "Goblin witch", Plural = "Goblin witches", Family = "goblin", GoesIn = 0.62, Call = "goblin.mutters", Health = 48, Radius = 0.34, Speed = 46, KeepsOff = 3.2, Notices = 9, Manner = Manners.GoblinWitch, Mends = true, Blinks = 2.6,
+            Shoots = "goblin-fire", ShootsWithin = 7, RestsFrom = 2.3, RestsTo = 3.6, Drops = "mushroom", DropsUpTo = 2, Also = "glow-berry", AlsoOneIn = 2 },
         // It has no weapon, only a horn, and its pockets full of what is not its own. Once it has blown, everybody knows.
         new() { Id = GoblinRunt, Name = "goblin-runt", Title = "Goblin runt", Family = "goblin", GoesIn = 0.62, Call = "goblin.mutters", Health = 18, Radius = 0.3, Speed = 64, KeepsOff = 5.0, Notices = 10, Manner = Manners.GoblinRunt, Horn = true,
             Drops = "coin", DropsUpTo = 12, Also = "rag", AlsoOneIn = 2 },
         // One to a camp. It hits like a brute and is as fast as any of them.
         new() { Id = GoblinChief, Name = "goblin-chief", Boss = true, Title = "Goblin chief", Family = "goblin", GoesIn = 0.62, Call = "goblin.mutters", Health = 210, Armour = 3, Radius = 0.4, Speed = 58, KeepsOff = 0.95, Notices = 9, Manner = Manners.GoblinChief,
-            Blow = "goblin-cleave", StrikesWithin = 3.2, RestsFrom = 0.8, RestsTo = 1.7, Drops = "coin", DropsUpTo = 20, Also = "old-iron" },
+            Blow = "goblin-cleave", StrikesWithin = 3.2, RestsFrom = 0.8, RestsTo = 1.7, Drops = "goblin-key", Also = "old-iron" },
 
         // Of the ash: black with soot, with glasses against the sparks. It throws what it carries.
         new() { Id = SootGoblin, Name = "soot-goblin", Title = "Soot goblin", Family = "goblin", GoesIn = 0.62, Call = "goblin.mutters", Health = 42, Radius = 0.34, Speed = 54, KeepsOff = 2.4, Notices = 8.5, Manner = Manners.GoblinArcher, Burns = true,

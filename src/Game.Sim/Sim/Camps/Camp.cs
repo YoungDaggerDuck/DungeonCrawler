@@ -1,4 +1,4 @@
-// How it stands with one clearing the raven thieves know (Camps.cs; decision 0216): whether they are there, since when, how far their camp has grown, and who of them is alive. There is one of it to every clearing near home from the first, and one to each farther off from when somebody comes near it; all of it is saved and hashed.
+// How it stands with one clearing of those a folk may live in (Camps.cs; decisions 0216 and 0258): who is there, since when, how far their camp has grown, and who of them is alive. There is one of it to every clearing near home from the first, and one to each farther off from when somebody comes near it; all of it is saved and hashed.
 
 using Game.Content;
 
@@ -18,6 +18,13 @@ public sealed class Camp
     public bool NearHome { get; init; }
 
     public CampLayout Layout => CampPlan.Layouts[Shape];
+
+    /// <summary>In which land it lies.</summary>
+    public CampLand Land { get; init; }
+
+    /// <summary>Who lives there, or did last; and what they make of the place.</summary>
+    public CampFolk Folk { get; set; }
+    public CampSetting Setting => Layout.Of(Folk);
 
     /// <summary>Since which hour of the world they have been here (Calendar's hours, from the first day's midnight; before a world began it is under 0); nothing for a clearing that is empty.</summary>
     public double? Since { get; set; }

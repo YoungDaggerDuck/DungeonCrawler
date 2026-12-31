@@ -1,4 +1,4 @@
-// The raven camps (milestone 29, decision 0216; the owner, 29 December 2026: they come back while their camp stands, and settle elsewhere when it is torn down): how they are spread as a world begins, how one grows by the day, comes back and moves; how its people sleep, call and ring; and the cage.
+// The camps, as the raven thieves have them (milestone 29, decision 0216; what only goblins do in theirs is in GoblinCampTests.cs; the owner, 29 December 2026: they come back while their camp stands, and settle elsewhere when it is torn down): how they are spread as a world begins, how one grows by the day, comes back and moves; how its people sleep, call and ring; and the cage.
 
 using Engine.Testing;
 using Game.Content;
@@ -40,7 +40,7 @@ public static class CampTests
 
     static Camp Aged(GameSession s, double days)
     {
-        Camp c = s.Camps.All.First(k => k.Lived);
+        Camp c = s.Camps.All.First(k => k is { Lived: true, Folk: CampFolk.Ravens });
         c.Since = s.Tavern.Hours - 24 * days;
         return c;
     }
@@ -51,56 +51,77 @@ public static class CampTests
     public static void TheLayoutsAreWhole()
     {
         foreach (CampLayout layout in CampPlan.Layouts)
+            foreach (CampFolk folk in Enum.GetValues<CampFolk>())
+                if (folk == CampFolk.Goblins || !layout.Ashore) Whole(layout, layout.Of(folk), $"{layout.Name}, {folk}");
+    }
+
+    static void Whole(CampLayout layout, CampSetting of, string named)
+    {
+        Check.That(layout.Rows.All(r => r.Length == layout.Wide), $"{named}: its rows are all as long.");
+        var taken = new HashSet<(int, int)>();
+        IEnumerable<(string Tile, int X, int Y)> things = of.Things.Select(t => (t.Tile, t.X, t.Y)).Append(("oak-chest", of.Chest.X, of.Chest.Y));
+        foreach ((string tile, int x, int y) in things)
         {
-            Check.That(layout.Rows.All(r => r.Length == layout.Wide), $"{layout.Name}: its rows are all as long.");
-            var taken = new HashSet<(int, int)>();
-            (int cx, int cy) = CampPlan.ChestOf(layout);
-            IEnumerable<(string Tile, int X, int Y)> things = layout.Things.Select(t => (t.Tile, t.X, t.Y)).Append(("oak-chest", cx, cy));
-            foreach ((string tile, int x, int y) in things)
+            TileKind kind = Tiles.Named(tile) ?? throw new InvalidOperationException($"There is no tile {tile}.");
+            for (int n = 0; n < kind.Deep; n++)
+                for (int e = 0; e < kind.Wide; e++)
+                {
+                    Check.That(layout.Rows[y - n][x + e] is 'G' or 'x' or 'y', $"{named}: {tile} at {x}, {y} stands on open ground.");
+                    Check.That(taken.Add((x + e, y - n)), $"{named}: nothing else stands where {tile} does, at {x}, {y}.");
+                }
+        }
+        foreach (CampPost post in of.Posts)
+        {
+            foreach (string who in new[] { post.WhoIn(CampLand.Moss), post.WhoIn(CampLand.Ash) }.Distinct())
             {
-                TileKind kind = Tiles.Named(tile) ?? throw new InvalidOperationException($"There is no tile {tile}.");
-                for (int n = 0; n < kind.Deep; n++)
-                    for (int e = 0; e < kind.Wide; e++)
-                    {
-                        Check.That(layout.Rows[y - n][x + e] is 'G' or 'x' or 'y', $"{layout.Name}: {tile} at {x}, {y} stands on open ground.");
-                        Check.That(taken.Add((x + e, y - n)), $"{layout.Name}: nothing else stands where {tile} does, at {x}, {y}.");
-                    }
+                Check.That(Creatures.Named(who) != null, $"{named}: there is a {who}.");
+                // (Its whole body, and not only its feet: one that touches something where it stands gets nowhere. Whoever is up in a tower stands on the ground only when that is gone.)
+                double half = Creatures.Named(who)!.Radius * TS - 1;
+                var places = new List<(double X, double Y)>();
+                if (post.Act != CampAct.Perches) places.Add((post.X, post.Y));
+                if (post.Else != default) places.Add(post.Else);
+                if (post.Hut > 0) places.Add(((of.Homes[post.Hut - 1].X + 1) * TS, (of.Homes[post.Hut - 1].Y + 1) * TS + 15));
+                foreach ((double x, double y) in places)
+                {
+                    foreach ((double cx, double cy) in new[] { (x - half, y - 0.1), (x + half, y - 0.1), (x - half, y - 2 * half), (x + half, y - 2 * half) })
+                        Check.That(!taken.Contains(((int)(cx / TS), (int)(cy / TS))) && layout.Rows[(int)(cy / TS)][(int)(cx / TS)] is not ('W' or '?'), $"{named}: the {who} touches nothing where it stands at {x}, {y}.");
+                    Check.That(!taken.Contains(((int)(x / TS), (int)(y / TS))) && layout.Rows[(int)(y / TS)][(int)(x / TS)] is 'G' or '@', $"{named}: the {who} stands at {x}, {y} on open ground.");
+                }
             }
-            foreach (CampPost post in layout.Posts)
-            {
-                Check.That(Creatures.Named(post.Who) != null, $"{layout.Name}: there is a {post.Who}.");
-                // (Its whole body, and not only its feet: one that touches something where it stands gets nowhere.)
-                double half = Creatures.Named(post.Who)!.Radius * TS - 1;
-                foreach ((double x, double y) in new[] { (post.X, post.Y), post.Else == default ? (post.X, post.Y) : post.Else })
-                    foreach ((double cx2, double cy2) in new[] { (x - half, y - 0.1), (x + half, y - 0.1), (x - half, y - 2 * half), (x + half, y - 2 * half) })
-                        Check.That(!taken.Contains(((int)(cx2 / TS), (int)(cy2 / TS))) && layout.Rows[(int)(cy2 / TS)][(int)(cx2 / TS)] is not ('W' or '?'), $"{layout.Name}: the {post.Who} touches nothing where it stands at {x}, {y}.");
-                foreach ((double x, double y) in post.Else == default ? [(post.X, post.Y)] : new[] { (post.X, post.Y), post.Else })
-                    Check.That(!taken.Contains(((int)(x / TS), (int)(y / TS))) && layout.Rows[(int)(y / TS)][(int)(x / TS)] is 'G' or '@', $"{layout.Name}: the {post.Who} stands at {x}, {y} on open ground.");
-            }
-            Check.Equal("camp-bell", layout.Things.First(t => (t.X, t.Y) == layout.Bell).Tile, $"{layout.Name}: its bell is where it is said to be.");
-            Check.Equal("camp-cage", layout.Things.First(t => (t.X, t.Y) == layout.Cage).Tile, $"{layout.Name}: and so is its cage.");
-            for (int x = layout.Cage.X; x < layout.Cage.X + 3; x++) Check.That(layout.Rows[layout.Cage.Y + 1][x] == 'G' && !taken.Contains((x, layout.Cage.Y + 1)), $"{layout.Name}: before its cage is room for whoever comes out.");
-            // Its palisade runs from rock to rock, but for the gate one walks through.
-            CampThing gate = layout.Things.First(t => t.Tile == "camp-gate");
-            for (int x = 0; x < layout.Wide; x++)
-            {
-                bool stake = taken.Contains((x, gate.Y)) && x != gate.X, way = Math.Abs(x - gate.X) <= 1;
-                if (layout.Rows[gate.Y][x] == 'G' && layout.Rows[gate.Y - 1][x] == 'G' && layout.Rows[gate.Y + 1][x] is 'G' or '@') Check.That(stake != way, $"{layout.Name}: at {x}, {gate.Y} stands a palisade, or it is the gate.");
-            }
+            Check.That(post.Hut <= of.Homes.Length && (post.Hut == 0 || of.Homes[post.Hut - 1].Stage <= post.Stage), $"{named}: the {post.Who} has a hut to sleep in from its first day on.");
+            Check.That(post.Act != CampAct.Perches || of.Tower is { } tower && tower.Stage <= post.Stage, $"{named}: and whoever is up in a tower has one.");
+        }
+        Check.That(of.Homes.Length == CampPlan.Stages && of.Homes[0].Stage == 1, $"{named}: it begins with one tent or hut, and has three in the end.");
+        if (of.Bell is { } bell) Check.Equal("camp-bell", of.Things.First(t => (t.X, t.Y) == bell).Tile, $"{named}: its bell is where it is said to be.");
+        if (of.Cage is { } cage)
+        {
+            Check.Equal("camp-cage", of.Things.First(t => (t.X, t.Y) == cage).Tile, $"{named}: and so is its cage.");
+            for (int x = cage.X; x < cage.X + 3; x++) Check.That(layout.Rows[cage.Y + 1][x] == 'G' && !taken.Contains((x, cage.Y + 1)), $"{named}: before its cage is room for whoever comes out.");
+        }
+        // Its palisade runs from rock to rock, but for the gate one walks through; where the way in is from the side there is none.
+        if (!of.Things.Any(t => t.Tile == "camp-gate")) return;
+        CampThing gate = of.Things.First(t => t.Tile == "camp-gate");
+        for (int x = 0; x < layout.Wide; x++)
+        {
+            bool stake = taken.Contains((x, gate.Y)) && x != gate.X, way = Math.Abs(x - gate.X) <= 1;
+            if (layout.Rows[gate.Y][x] == 'G' && layout.Rows[gate.Y - 1][x] == 'G' && layout.Rows[gate.Y + 1][x] is 'G' or '@') Check.That(stake != way, $"{named}: at {x}, {gate.Y} stands a palisade, or it is the gate.");
         }
     }
 
     [Test]
-    public static void AWorldBeginsWithFourOfThem()
+    public static void AWorldBeginsWithFourOfEachFolk()
     {
         foreach (int seed in new[] { 1, 2, 3, 42 })
         {
             GameSession s = Begun(seed);
-            Check.Equal(2 * CampPlan.Layouts.Length, s.Camps.All.Count, $"Seed {seed}: there are clearings on home's land, two of each shape.");
-            Camp[] lived = [.. s.Camps.All.Where(c => c.Lived)];
-            Check.Equal(CampPlan.NearHome, lived.Length, $"Seed {seed}: in four of them somebody lives.");
-            double[] days = [.. lived.OrderBy(c => Math.Abs((long)c.X) + Math.Abs((long)c.Y)).Select(c => (s.Tavern.Hours - c.Since!.Value) / 24)];
-            Check.That(days.SequenceEqual(days.Order()) && days[0] < CampPlan.Second && days[^1] > CampPlan.Third, $"Seed {seed}: the nearest is the youngest, the farthest the oldest: {string.Join(", ", days.Select(d => d.ToString("0.0")))} days.");
+            Check.Equal(2 * CampPlan.Layouts.Count(l => !l.Ashore), s.Camps.All.Count, $"Seed {seed}: there are clearings on home's land, two of each shape.");
+            foreach (CampFolk folk in Enum.GetValues<CampFolk>())
+            {
+                Camp[] lived = [.. s.Camps.All.Where(c => c.Lived && c.Folk == folk)];
+                Check.Equal(CampPlan.NearHome, lived.Length, $"Seed {seed}: in four of them live {folk}.");
+                double[] days = [.. lived.OrderBy(c => Math.Abs((long)c.X) + Math.Abs((long)c.Y)).Select(c => (s.Tavern.Hours - c.Since!.Value) / 24)];
+                Check.That(days.SequenceEqual(days.Order()) && days[0] < CampPlan.Second && days[^1] > CampPlan.Third, $"Seed {seed}: the nearest is the youngest, the farthest the oldest: {string.Join(", ", days.Select(d => d.ToString("0.0")))} days.");
+            }
         }
     }
 
@@ -116,14 +137,14 @@ public static class CampTests
             Goes(s, c);
             Check.Equal(stage, c.Stage, $"After {days} days it is in stage {stage}.");
             Check.Equal(who, string.Join(' ', Of(s, c).Select(m => m.Kind.Name).Order()), "And these are at home.");
-            foreach (CampThing thing in c.Layout.Things)
+            foreach (CampThing thing in c.Setting.Things)
             {
                 ushort there = s.World.GetTile(TileLayer.Object, c.X + thing.X, c.Y + thing.Y);
                 bool stands = there == Tiles.Named(thing.Tile)!.Id;
                 if (thing.Tile != "camp-fire") Check.Equal(thing.Stage <= stage, stands, $"After {days} days: {thing.Tile} at {thing.X}, {thing.Y} is {(thing.Stage <= stage ? "" : "not ")}there.");
                 else Check.That(stands, "Its fire burns.");
             }
-            (int cx, int cy) = CampPlan.ChestOf(c.Layout);
+            (int cx, int cy) = c.Setting.Chest;
             int seal = Chests.SealAt(s.World, c.X + cx, c.Y + cy);
             Check.Equal(stage == 1 ? -1 : FoundChests.Of(stage == 2 ? "raven" : "strongbox"), seal, $"After {days} days its chest is what it should be.");
             Away(s);
@@ -141,7 +162,7 @@ public static class CampTests
         foreach (Mob mob in s.Mobs.All.Where(m => m.Camp == c.Number).ToList()) mob.Health = 0;
         for (int k = 0; k < 60 * (Camps.FireLasts + 2); k++) s.Step();
         Check.That(c.Beaten != null && c.Alive == 0, "All of them have fallen, and the camp knows it.");
-        CampThing fire = c.Layout.Things.First(t => t.Tile == "camp-fire");
+        CampThing fire = c.Setting.Things.First(t => t.Tile == "camp-fire");
         Check.Equal(Tiles.CampFireOut, s.World.GetTile(TileLayer.Object, c.X + fire.X, c.Y + fire.Y), "Their fire has gone out.");
         Away(s);
 
@@ -158,7 +179,7 @@ public static class CampTests
         Days(1);
         Goes(s, c);
         Check.That(Of(s, c).Count >= 3 && c.Beaten == null, $"After three all of them are there again: {Of(s, c).Count}.");
-        (int cx, int cy) = CampPlan.ChestOf(c.Layout);
+        (int cx, int cy) = c.Setting.Chest;
         Check.That(Chests.SealAt(s.World, c.X + cx, c.Y + cy) >= 0, "With a chest nobody has opened.");
 
         // Every tent down.
@@ -188,9 +209,12 @@ public static class CampTests
         List<Mob> people = Of(s, c);
         Check.That(people.Count == 3 && people.All(m => m.Asleep), $"In the middle of the night all of a small camp are asleep: {people.Count(m => m.Asleep)} of {people.Count}.");
         Mob near = people[0];
-        s.Player.StandAt(near.Body.X - 3.2 * TS, near.Body.Y);
+        // (A place about as far from it, and no nearer to any of the others.)
+        double From(double x, double y) => people.Min(m => Math.Sqrt((m.Body.X - x) * (m.Body.X - x) + (m.Body.Y - y) * (m.Body.Y - y)));
+        (double X, double Y) off = Enumerable.Range(0, 32).Select(k => (X: near.Body.X + 3.2 * TS * Math.Cos(k * Math.PI / 16), Y: near.Body.Y + 3.2 * TS * Math.Sin(k * Math.PI / 16))).Where(p => Wayfinding.Open(s.World, (int)Math.Floor(p.X / TS), (int)Math.Floor(p.Y / TS))).MaxBy(p => From(p.X, p.Y));
+        s.Player.StandAt(off.X, off.Y);
         for (int k = 0; k < 120; k++) s.Step();
-        Check.That(near.Asleep, "Three tiles off nobody wakes.");
+        Check.That(near.Asleep, $"Three tiles off nobody wakes ({c.Layout.Name}: {string.Join(", ", people.Select(m => $"{m.Kind.Name} {m.Body.X / TS - c.X:0.0} {m.Body.Y / TS - c.Y:0.0} {m.Asleep}"))}; {s.Player.Body.X / TS - c.X:0.0} {s.Player.Body.Y / TS - c.Y:0.0}).");
         s.Player.StandAt(near.Body.X - 1.2 * TS, near.Body.Y);
         for (int k = 0; k < 40; k++) s.Step();
         Check.That(!near.Asleep && near.State != MobState.Idle, "Beside one, it wakes, and is after them.");
@@ -208,7 +232,7 @@ public static class CampTests
         s.Step();
         List<Mob> people = Of(s, c);
         Check.That(!s.Camps.Minds(people[0]), "With one of their masks on they take the player for one of them.");
-        double bx = (c.X + c.Layout.Bell.X + 0.5) * TS, by = (c.Y + c.Layout.Bell.Y + 1) * TS;
+        double bx = (c.X + c.Setting.Bell!.Value.X + 0.5) * TS, by = (c.Y + c.Setting.Bell!.Value.Y + 1) * TS;
         double Farthest() => people.Max(m => Math.Sqrt(Math.Pow(m.Body.X - bx, 2) + Math.Pow(m.Body.Y - by, 2))) / TS;
         double before = Farthest();
         s.Player.StandAt(bx, by + 14);
@@ -234,7 +258,7 @@ public static class CampTests
         Check.That(s.Camps.Holds(Folk.Viggo) && !s.Camps.Holds(Folk.Rune), "So he is not at the tavern.");
         foreach (Mob mob in s.Mobs.All.Where(m => m.Camp == c.Number).ToList()) mob.Health = 0;
         for (int k = 0; k < 60; k++) s.Step();
-        double x = (c.X + c.Layout.Cage.X + 1.5) * TS, y = (c.Y + c.Layout.Cage.Y + 1) * TS;
+        double x = (c.X + c.Setting.Cage!.Value.X + 1.5) * TS, y = (c.Y + c.Setting.Cage!.Value.Y + 1) * TS;
         var said = new List<string>();
         s.Camps.Says += said.Add;
         s.Player.StandAt(x, y + 14);
@@ -288,7 +312,7 @@ public static class CampTests
             Goes(s, c, 0.5, 0.5);
             foreach (Mob mob in s.Mobs.All.Where(m => m.Camp == c.Number && m.Post > 1).ToList()) mob.Health = 0;
             for (int k = 0; k < 20; k++) s.Step();
-            double x = (c.X + c.Layout.Cage.X + 1.5) * TS, y = (c.Y + c.Layout.Cage.Y + 1) * TS;
+            double x = (c.X + c.Setting.Cage!.Value.X + 1.5) * TS, y = (c.Y + c.Setting.Cage!.Value.Y + 1) * TS;
             s.Player.StandAt(x, y + 14);
             for (int k = 0; k < 4; k++) s.Step();
             s.Input = new PlayerInput { InteractPressed = true, AimX = x, AimY = y - 10 };
@@ -319,7 +343,12 @@ public static class CampTests
     static (double Seconds, double Hearts, int Left) Fought(int seed, double days, string metal, double notices)
     {
         GameSession s = Begun(seed);
-        Camp c = Aged(s, days);
+        return Fought(s, Aged(s, days), metal, notices);
+    }
+
+    // Somebody goes for all of a camp, by what can be seen. Whoever is up in a tower is left to whoever has a bow.
+    internal static (double Seconds, double Hearts, int Left) Fought(GameSession s, Camp c, string metal, double notices)
+    {
         foreach (string piece in new[] { "helmet", "breastplate", "leggings" })
             if (Items.Named($"{metal}-{piece}") is { } worn) s.Player.Bag.Put(Bag.FirstGear + Array.IndexOf(Bag.GearWear, worn.Wear), new ItemStack(worn.Id, 1));
         s.Player.Bag.Put(0, new ItemStack(Items.Named($"{metal}-sword")!.Id, 1));
@@ -329,12 +358,12 @@ public static class CampTests
         var who = new BeastFighter(notices);
         double lost = 0, half = s.Player.Body.HalfH;
         int tick = 0;
-        for (; tick < 60 * 120 && Of(s, c).Count > 0; tick++)
+        for (; tick < 60 * 120 && Of(s, c).Any(m => !m.Perched); tick++)
         {
             double had = s.Player.Health;
             (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, GameSession.Tick);
             // With nobody after them they go to whoever is nearest; and round whatever stands in the way.
-            if ((x == 0 && y == 0 || tick % 240 > 170) && !strikes && Of(s, c).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
+            if ((x == 0 && y == 0 || tick % 240 > 170) && !strikes && Of(s, c).Where(m => !m.Perched && !m.Inside).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
             {
                 int tx = (int)Math.Floor(s.Player.Body.X / TS), ty = (int)Math.Floor((s.Player.Body.Y + half) / TS);
                 if (s.Wayfinding.Next(tx, ty, (int)Math.Floor(next.Body.X / TS), (int)Math.Floor((next.Body.Y + next.Body.HalfH) / TS), out (int X, int Y) to))
@@ -347,6 +376,6 @@ public static class CampTests
             lost += Math.Max(0, had - s.Player.Health);
             s.Player.Health = s.Player.MaxHealth;
         }
-        return (tick / 60.0, lost / Player.PerHeart, Of(s, c).Count);
+        return (tick / 60.0, lost / Player.PerHeart, Of(s, c).Count(m => !m.Perched));
     }
 }

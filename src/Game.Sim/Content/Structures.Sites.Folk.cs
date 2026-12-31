@@ -1,7 +1,7 @@
 // The sites that somebody built or lives in (milestone 29, decision 0215; Structures.cs is the hub; what nobody made is in Structures.Sites.cs):
 //
 //   hermit          his hollow: a timber house, a kettle and mushrooms behind a fence (HermitPlan.cs); one to a world
-//   raven-camp      a clearing with an old fireplace, in four shapes (CampPlan.cs): the raven thieves settle in one or another of them, and come and go (Game.Sim's Camps)
+//   clearing        a clearing with an old fireplace, in three shapes, each either way round (CampPlan.cs): the raven thieves and goblins settle in one or another of them, and come and go (Game.Sim's Camps)
 
 namespace Game.Content;
 
@@ -21,9 +21,9 @@ public static partial class Structures
             ],
             Rows = HermitPlan.Rows, Sets = HermitPlan.Sets,
         },
-        .. CampPlan.Layouts.Select(l => new StructureKind
+        .. CampPlan.Layouts.Where(l => !l.Ashore).Select(l => new StructureKind
         {
-            Name = l.Name, Title = "Raven camp", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 34), Rows = l.Rows,
+            Name = l.Name, Title = "Clearing", Form = StructureForm.Stamp, Turns = false, Small = true, Sites = InBothLands(1, 44), Rows = l.Rows,
             Legend = [new() { Letter = 'x', Ground = "G", Object = "camp-fire-out" }, new() { Letter = 'y', Ground = "G", Object = "camp-fire-out", State = 1 }],
         }),
     ];

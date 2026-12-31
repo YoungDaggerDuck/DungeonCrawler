@@ -113,7 +113,7 @@ public sealed class Feats
 
     // ---- whom it has hit ----
 
-    /// <summary>How much harder it hits somebody just there: the watchers' light in the dark, the captain's with the sea about one's feet.</summary>
+    /// <summary>How much harder it hits somebody just there: the warden's light in the dark, the captain's with the sea about one's feet.</summary>
     internal double Harder(Player p, Being target) => p.Held.IsEmpty ? 1 : Items.Of(p.Held.Item).Feat switch
     {
         Feat.Light => s.Census.Lit(Num.FloorToInt(target.Body.X / TS), Num.FloorToInt(target.Body.Y / TS)) ? 1 : FeatKinds.InTheDark,

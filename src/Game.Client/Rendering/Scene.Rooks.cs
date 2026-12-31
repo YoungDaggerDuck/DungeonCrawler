@@ -44,11 +44,12 @@ public sealed partial class Scene
                     answer = (0, "", 0);
                     if (Find(session, number) is not { } saw) break;
                     // One caw for all of them, and one voice.
-                    bool first = !rookSaw.Any(k => k.Key != number && now - k.Value is >= 0 and < 1.6);
-                    if (first) Said.Add((Cues.RookCaws, x, y, 0.8, 1));
-                    if (first || saw.Kind.Id == Creatures.RavenCaptain) SpeechOf(number).Say(OneOf(rookChance, CampTalk.Seen[saw.Kind.Id - Creatures.RavenThief]), now);
+                    bool first = !rookSaw.Any(k => k.Key != number && now - k.Value is >= 0 and < 1.6), goblin = Creatures.IsGoblin(saw.Kind.Id);
+                    if (first && !goblin) Said.Add((Cues.RookCaws, x, y, 0.8, 1));
+                    if (saw.Perched) SpeechOf(number).Say(OneOf(rookChance, GoblinTalk.FromTheTower), now);
+                    else if (first || saw.Kind.Id is Creatures.RavenCaptain or Creatures.GoblinChief) SpeechOf(number).Say(OneOf(rookChance, goblin ? GoblinTalk.Seen[GoblinTalk.LinesOf(saw.Kind.Id)] : CampTalk.Seen[saw.Kind.Id - Creatures.RavenThief]), now);
                     break;
-                case CampMoment.Wakes when rookChance.Below(3) == 0: SpeechOf(number).Say(OneOf(rookChance, CampTalk.Woken), now); break;
+                case CampMoment.Wakes or CampMoment.ComesOut when rookChance.Below(3) == 0: SpeechOf(number).Say(OneOf(rookChance, Find(session, number) is { } up && Creatures.IsGoblin(up.Kind.Id) ? GoblinTalk.Woken : CampTalk.Woken), now); break;
             }
         };
     }
@@ -70,18 +71,23 @@ public sealed partial class Scene
         Speech speech = SpeechOf(mob.Id);
         bool says = AddSpeech(speech, x, feet, own.Top, RookVoices[mob.Kind.Id - Creatures.RavenThief], clock, rookPassed);
         WildPose pose = RookPoseOf(mob, session, x, y, clock, t, says);
-        FolkPictures.Look look = own.Of(way, pose);
+        FolkPictures.Look look = own.Of(way, pose, mob.Upward);
         (PixelCanvas colour, PixelCanvas? glows) = Struck(look.Colour, null, StruckLeft(mob));
         double up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0, lift = 20 * up * (1 - up);
         int wades = Math.Min(Wades(x, feet), colour.Height / 4);
         Movers.Add(new Mover { Picture = colour, Glow = glows, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = feet + wades / 2, H = lift, Sunk = wades, Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : Math.Min(26, own.Wide - 2) });
         Stars(mob, x, feet, clock, own.Top + 2, 9);
         if (mob.Asleep) Snores(x + 5, feet - own.Top + 4, clock + mob.Id * 0.7);
-        // It has seen somebody: a mark that springs up over its head.
+        AddSawMark(mob, x, feet, own.Top, clock, speech);
+    }
+
+    // It has seen somebody: a mark that springs up over its head.
+    void AddSawMark(Mob mob, double x, double feet, int height, double clock, Speech speech)
+    {
         if (rookSaw.TryGetValue(mob.Id, out double saw) && clock - saw is >= 0 and < 0.9 and var since && !speech.Stands(clock))
         {
             double hop = since < 0.12 ? 1 - since / 0.12 : 0;
-            int left = (int)Math.Round(x) - 2, top = (int)Math.Round(feet - own.Top - 13 + 5 * hop);
+            int left = (int)Math.Round(x) - 2, top = (int)Math.Round(feet - height - 13 + 5 * hop);
             for (int r = 0; r < SawSign.Length; r++)
                 for (int c = 0; c < SawSign[r].Length; c++)
                     if (SawSign[r][c] != '.') Temple.Lights.Add(new TempleView.Point(left + c, top + r, SawSign[r][c] == 'Y' ? SawHeart : SawEdge, 1, 1, true));
@@ -100,10 +106,11 @@ public sealed partial class Scene
             BlowKind blow = Blows.Named(kind.Blow)!;
             double since = t - blow.Windup, lands = blow.Runs > 0 ? 0 : blow.LandsAt;
             if (since < 0) return t < 0.09 ? WildPose.Ready : WildPose.Blow0;
-            if (blow.Runs > 0) return Charge.Running(mob) ? since < 0.06 ? WildPose.Blow1 : WildPose.Blow2 : since < blow.Runs + 0.14 ? WildPose.Blow2 : WildPose.Blow3;
-            return since < lands * 0.6 ? WildPose.Blow1 : since < lands + 0.26 ? WildPose.Blow2 : WildPose.Blow3;
+            if (blow.Runs > 0) return Charge.Running(mob) ? since < 0.06 ? WildPose.Blow1 : WildPose.Blow2 : since < blow.Runs + 0.14 ? WildPose.Blow2 : since < blow.Runs + 0.24 ? WildPose.Blow3 : WildPose.Ready;
+            return since < lands * 0.6 ? WildPose.Blow1 : since < lands + 0.20 ? WildPose.Blow2 : since < lands + 0.40 ? WildPose.Blow3 : WildPose.Ready;
         }
-        if (mob.State == MobState.Stagger || mob.Does == Ploy.Springs) return WildPose.Blow3;
+        // (Not bent over what it holds, as it comes out of a blow: it would look at the floor, and not at whoever has struck it; decision 0259.)
+        if (mob.State == MobState.Stagger || mob.Does == Ploy.Springs) return WildPose.Ready;
         double dx = mob.Body.X - mob.PreviousX, dy = mob.Body.Y - mob.PreviousY;
         if (dx * dx + dy * dy > 0.0004) return WildPose.Walk0 + RookStep(mob, x, y);
         if (mob.State == MobState.Chase) return WildPose.Ready;
@@ -117,12 +124,8 @@ public sealed partial class Scene
         };
     }
 
-    // Which of its six steps it is at: by where it is on the ground, as the beasts' are.
-    static int RookStep(Mob mob, double x, double y)
-    {
-        double along = (mob.Heading switch { Heading.East => x, Heading.West => -x, Heading.South => y, _ => -y }) / (mob.Kind.Id == Creatures.RavenBrute ? 24 : 20) + mob.Id * 0.37;
-        return Math.Min(5, (int)((along - Math.Floor(along)) * 6));
-    }
+    // Which of its six steps it is at: by how far it has gone, as the enemies of the wide world are (Scene.Foes.cs).
+    int RookStep(Mob mob, double x, double y) => Math.Min(5, (int)(WalkedOf(mob, x, y, mob.Kind.Id == Creatures.RavenBrute ? 24 : 20) * 6));
 
     // Letters of sleep that rise off somebody's head, as they do off a bed's (Scene.Rest.cs).
     void Snores(double x, double y, double clock)
@@ -171,7 +174,7 @@ public sealed partial class Scene
             return;
         }
         if (other == null) return;
-        (string One, string Other)[] of = near.Captive == 1 && rookChance.Below(3) == 0 ? CampTalk.OfThePostman : near.Captive == 2 && rookChance.Below(3) == 0 ? CampTalk.OfTheBeast : CampTalk.ByTheFire;
+        (string One, string Other)[] of = near.Folk == CampFolk.Goblins ? GoblinTalk.ByTheFire : near.Captive == 1 && rookChance.Below(3) == 0 ? CampTalk.OfThePostman : near.Captive == 2 && rookChance.Below(3) == 0 ? CampTalk.OfTheBeast : CampTalk.ByTheFire;
         (string first, string second) = of[rookChance.Below(of.Length)];
         if (rookChance.Below(2) == 0) (one, other) = (other, one);
         SpeechOf(one.Id).Say(first, clock);

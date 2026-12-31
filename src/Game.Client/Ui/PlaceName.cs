@@ -50,7 +50,7 @@ public sealed class PlaceName
             (settled, named, places) = (true, felt, session.Chart.Places.Count);
             return;
         }
-        bool inSite = session.Generation.Plan is { } plan && session.Chart.Inside is >= 0 and var kind && plan.Structures.All[kind].Kind.Small;
+        bool inSite = session.Chart.Inside == Chart.Ashore || session.Generation.Plan is { } plan && session.Chart.Inside is >= 0 and var kind && plan.Structures.All[kind].Kind.Small;
         if (session.Chart.Places.Count > places && inSite) (Text, left) = (MapArt.TitleOf(MapArt.AsSeen(session, session.Chart.Places[^1])), Shows + Fades);
         places = session.Chart.Places.Count;
         if (felt == named)

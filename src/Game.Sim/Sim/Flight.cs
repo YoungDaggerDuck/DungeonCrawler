@@ -279,7 +279,7 @@ public sealed partial class Flight(GameSession s)
             double dx = target.Body.X - shot.X, dy = target.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
-            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner, Ails: kind.Ails, AilsFor: kind.AilsFor))) continue;
+            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner, Ails: kind.Ails, AilsFor: kind.AilsFor, Flies: true))) continue;
             player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
         }
@@ -336,7 +336,7 @@ public sealed partial class Flight(GameSession s)
                 Player? player = shot.Owner as Player;
                 double harm = shot.Kind.Harm * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
                 if (shot.Kind.Clings > 0 && met is Mob struck) Cling(shot, struck, player);
-                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor)))
+                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor, Flies: true)))
                     player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
                 if (shot.Kind.Reels)
                 {
@@ -420,7 +420,7 @@ public sealed partial class Flight(GameSession s)
             double dx = target.Body.X - x, dy = target.Body.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
-            s.Fighting.Land(target, new Hit(harm, px * kind.Push * 2, py * kind.Push * 2, shot.Owner, Slight: true));
+            s.Fighting.Land(target, new Hit(harm, px * kind.Push * 2, py * kind.Push * 2, shot.Owner, Slight: true, Flies: true));
         }
     }
 

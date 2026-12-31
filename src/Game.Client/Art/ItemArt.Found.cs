@@ -8,5 +8,9 @@ namespace Game.Art;
 public static partial class ItemArt
 {
     static PixelCanvas? OfTheLands(ushort item) =>
-        item >= Items.FirstTrinket && item <= Items.RavenKey ? TrinketDrawings.Held[item - Items.FirstTrinket].Colour() : item >= Items.Honey && item < Items.Honey + SiteDrawings.Held.Length ? SiteDrawings.Held[item - Items.Honey].Colour() : item >= Items.RavenFeather && item < Items.RavenFeather + PropDrawings.Held.Length ? PropDrawings.Held[item - Items.RavenFeather].Colour() : null;
+        item >= Items.FirstTrinket && item <= Items.RavenKey ? TrinketDrawings.Held[item - Items.FirstTrinket].Colour() : item >= Items.Honey && item < Items.Honey + SiteDrawings.Held.Length ? SiteDrawings.Held[item - Items.Honey].Colour() : item >= Items.RavenFeather && item < Items.RavenFeather + PropsHeld ? PropDrawings.Held[item - Items.RavenFeather].Colour()
+        : item == Items.GoblinKey ? PropDrawings.Held[PropsHeld].Colour() : item == Items.WitchFire ? PropDrawings.Held[PropsHeld + 1].Colour() : null;
+
+    // So many of what comes from places are numbered one after another; those after them stand among what creatures leave (Items.Spoils.cs).
+    const int PropsHeld = 20;
 }

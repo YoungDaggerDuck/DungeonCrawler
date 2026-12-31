@@ -60,6 +60,9 @@ public sealed partial class Scene(ArtLibrary art)
         Cracks.Clear();
         Said.Clear();
         InPool.Clear();
+        // (All of a frame's is thrown away here and nowhere else: what was cleared later on was never seen of whoever is drawn first.)
+        Temple.Lights.Clear();
+        Temple.OnFloor.Clear();
         Temple.OnGround.Clear();
         Temple.Trodden.Clear();
         Temple.Burning.Clear();
@@ -111,11 +114,6 @@ public sealed partial class Scene(ArtLibrary art)
                 continue;
             }
             if (AddFoe(mob, session, between)) continue;
-            if (mob.Kind.Id == Creatures.Watcher)
-            {
-                AddWatcher(mob, session, between);
-                continue;
-            }
             // A dying creature flickers out.
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
             // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
@@ -183,13 +181,13 @@ public sealed partial class Scene(ArtLibrary art)
         AddRiding(session, between);
         AddHermit(session, between);
         AddGulp(session, between);
-        AddWatchers(session, between);
         AddCamps(session, between);
         AddCalls(session, between);
         AddTosses(session, between);
         AddPacks(session, between);
         AddFeats(session, between);
 
+        int flying = Movers.Count;
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
@@ -225,6 +223,7 @@ public sealed partial class Scene(ArtLibrary art)
             });
         }
 
+        KeepOverTowers(session, flying);
         AddFlash(session.Clock + (between - 1) * GameSession.Tick);
 
         for (int i = 0; i < session.Drops.All.Count; i++)

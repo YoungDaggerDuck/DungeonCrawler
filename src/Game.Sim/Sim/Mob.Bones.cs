@@ -67,7 +67,7 @@ public sealed partial class Mob
     public bool Wards(in Hit hit)
     {
         if (!ShieldUp || hit.Breaks || hit.Within) return false;
-        (double hx, double hy) = Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
+        (double hx, double hy) = LooksAlong;
         (double px, double py) = hit.By is { } by && Math.Abs(hit.PushX) + Math.Abs(hit.PushY) < 1e-6 ? (Body.X - by.Body.X, Body.Y - by.Body.Y) : (hit.PushX, hit.PushY);
         double far = Math.Sqrt(px * px + py * py);
         return far > 1e-6 && (px * hx + py * hy) / far < -0.45;

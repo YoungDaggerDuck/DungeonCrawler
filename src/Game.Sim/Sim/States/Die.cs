@@ -11,6 +11,7 @@ public static class Die
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
+        if (mob.StateTime == 0 && mob.Perched) s.Camps.Topples(mob);
         if (mob.StateTime == 0 && mob.OfWater) s.Drowned.Slain(mob);
         if (mob.StateTime == 0) Leaves(mob, kind, s);
         if (mob.StateTime == 0 && kind.Id == Creatures.RavenCaptain) s.Camps.CaptainFell(mob);

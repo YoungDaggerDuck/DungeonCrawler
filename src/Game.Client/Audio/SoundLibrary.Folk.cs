@@ -44,19 +44,6 @@ public static partial class SoundLibrary
         new(Cues.WaterRises, 3, WaterRises, Stray: 0.3, Most: 2, What: "the water comes up out of the drain and over the floor"),
         new(Cues.WashedOut, 2, WashedOut, Stray: 0.2, Most: 1, What: "somebody is washed out of it"),
         new(Cues.LidGives, 2, LidGives, Stray: 0.3, Most: 1, What: "a heavy lid gives a little"),
-        new(Cues.WatchLampDies, 3, WatchLampDies, Stray: 0.4, Most: 2, What: "the light goes out of a lamp, and to one of the watchers"),
-        new(Cues.WatcherStirs, 3, WatcherStirs, Stray: 0.8, Most: 3, What: "a figure of stone stirs: it grinds, stops, grinds, and dust runs off it"),
-        new(Cues.WatcherSteps, 5, WatcherSteps, Stray: 1.2, Most: 4, What: "a foot of stone on a stone floor"),
-        new(Cues.WatcherHeaves, 3, WatcherHeaves, Stray: 0.6, Most: 2, What: "it lifts both arms over its hood"),
-        new(Cues.WatcherSlams, 3, WatcherSlams, Stray: 0.5, Most: 2, What: "both of them come down on the floor"),
-        new(Cues.WatcherFalls, 3, WatcherFalls, Stray: 0.4, Most: 2, What: "one falls to pieces: it cracks, and all of it comes down"),
-        new(Cues.WatchLamp(0), 1, static h => WatchLamp(h, 0), Stray: 0, Most: 1, What: "a lamp burns again: the first of six"),
-        new(Cues.WatchLamp(1), 1, static h => WatchLamp(h, 1), Stray: 0, Most: 1, What: "a lamp burns again: a note higher"),
-        new(Cues.WatchLamp(2), 1, static h => WatchLamp(h, 2), Stray: 0, Most: 1, What: "a lamp burns again: and another"),
-        new(Cues.WatchLamp(3), 1, static h => WatchLamp(h, 3), Stray: 0, Most: 1, What: "a lamp burns again: and another"),
-        new(Cues.WatchLamp(4), 1, static h => WatchLamp(h, 4), Stray: 0, Most: 1, What: "a lamp burns again: and another"),
-        new(Cues.WatchLamp(5), 1, static h => WatchLamp(h, 5), Stray: 0, Most: 1, What: "a lamp burns again: the last of them, and all six together"),
-        new(Cues.WatchersWake, 1, WatchersWake, Stray: 0.2, Most: 1, What: "the chest is open, and all of them know it"),
         new(Cues.GulpWakes, 2, GulpWakes, Stray: 0.4, Most: 1, What: "a very large slime is struck, and wakes"),
         new(Cues.GulpBulges, 3, GulpBulges, Stray: 0.6, Most: 1, What: "it swells, for it is about to spit"),
         new(Cues.GulpSpits, 3, GulpSpits, Stray: 0.7, Most: 2, What: "and spits"),
@@ -322,90 +309,6 @@ public static partial class SoundLibrary
         Knock(t, 0.36, 110, 0.18, 0.8);
         for (int k = 0; k < 5; k++) Bubble(t, 0.3 + h.Between(0.0, 0.3), h.Between(300.0, 700.0), 0.2, h);
         return t.Peak(-14);
-    }
-
-    // The light is drawn up out of a lamp: a breath that rises, and something of glass in it.
-    static Tape WatchLampDies(Mulberry32 h)
-    {
-        var t = new Tape(1.0);
-        Swish(t, 0.0, 0.55, 380, 2100, 0.5, h);
-        Knock(t, 0.0, 74, 0.26, 0.5);
-        Glassy(t, 0.05, 440, 0.5, 0.20);
-        Glassy(t, 0.30, 659.3, 0.5, 0.24);
-        return t.Peak(-19);
-    }
-
-    static Tape WatcherStirs(Mulberry32 h)
-    {
-        var t = new Tape(1.4);
-        for (int k = 0; k < 3; k++) Grinds(t, 0.02 + 0.30 * k, h.Between(0.16, 0.24), 0.55 + 0.15 * k, h);
-        Grains(t, 0.05, 1.1, 60, 1600, 5200, 0.16, h);
-        Knock(t, 0.90, 92 * h.Between(0.94, 1.06), 0.10, 0.6);
-        return t.Peak(-18);
-    }
-
-    static Tape WatcherSteps(Mulberry32 h)
-    {
-        var t = new Tape(0.42);
-        Knock(t, 0.0, 78 * h.Between(0.92, 1.08), 0.075, 1.0);
-        Knock(t, 0.004, 205 * h.Between(0.92, 1.08), 0.028, 0.45);
-        Burst(t, 0.0, 0.03, 300, 1500, 0.28, h);
-        Grains(t, 0.02, 0.16, 6, 1700, 3400, 0.10, h);
-        return t.Peak(-22);
-    }
-
-    static Tape WatcherHeaves(Mulberry32 h)
-    {
-        var t = new Tape(0.95);
-        Grinds(t, 0.0, 0.42, 0.75, h);
-        Swish(t, 0.1, 0.55, 240, 760, 0.35, h);
-        Hum(t, 0.1, 0.7, 98, 0.22, h);
-        return t.Peak(-18);
-    }
-
-    static Tape WatcherSlams(Mulberry32 h)
-    {
-        var t = new Tape(1.1);
-        Knock(t, 0.0, 52 * h.Between(0.96, 1.04), 0.24, 1.0);
-        Knock(t, 0.004, 118, 0.11, 0.8);
-        Knock(t, 0.018, 236 * h.Between(0.94, 1.06), 0.05, 0.4);
-        Burst(t, 0.0, 0.07, 200, 2600, 0.7, h);
-        Grains(t, 0.04, 0.6, 30, 900, 3600, 0.22, h);
-        return t.Peak(-12);
-    }
-
-    static Tape WatcherFalls(Mulberry32 h)
-    {
-        var t = new Tape(1.7);
-        Burst(t, 0.0, 0.05, 700, 4200, 0.7, h);
-        Knock(t, 0.0, 168, 0.06, 0.8);
-        for (int k = 0; k < 9; k++) Knock(t, 0.10 + 0.075 * k + h.Between(0.0, 0.03), h.Between(66.0, 170.0), 0.07, 0.9 / (1 + 0.28 * k));
-        Grains(t, 0.06, 1.2, 80, 900, 4200, 0.26, h);
-        Swish(t, 0.08, 0.8, 620, 240, 0.4, h);
-        return t.Peak(-13);
-    }
-
-    // Six lamps, and a chord they make between them: each a step higher, and the last of them is all six.
-    static readonly double[] watchNotes = [220.0, 277.2, 329.6, 440.0, 554.4, 659.3];
-
-    static Tape WatchLamp(Mulberry32 h, int n)
-    {
-        var t = new Tape(n == 5 ? 3.0 : 1.5);
-        Swish(t, 0.0, 0.22, 1400, 420, 0.22, h);
-        Glassy(t, 0.02, watchNotes[n], 1.0, 0.5);
-        Glassy(t, 0.05, 2 * watchNotes[n], 0.5, 0.14);
-        if (n == 5)
-            for (int k = 0; k < 6; k++) Glassy(t, 0.30 + 0.09 * k, watchNotes[k], 2.1, 0.34);
-        return t.Peak(n == 5 ? -14 : -18);
-    }
-
-    static Tape WatchersWake(Mulberry32 h)
-    {
-        var t = new Tape(2.4);
-        Hum(t, 0.0, 2.0, 58, 0.5, h);
-        Hum(t, 0.1, 1.8, 87, 0.26, h);
-        for (int k = 0; k < 6; k++) Grinds(t, 0.30 + 0.17 * k, 0.24, 0.34, h);
-        return t.Peak(-16);
     }
 
     // Something large and wet moves in itself: low bubbles, that go up or down.

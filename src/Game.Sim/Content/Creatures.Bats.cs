@@ -5,7 +5,7 @@ namespace Game.Content;
 public static partial class Creatures
 {
     /// <summary>The bats, one number after another: of every cave, of the moss, of the ash, of the slate.</summary>
-    public const ushort CaveBat = Watcher + 1, LeafBat = CaveBat + 1, CinderBat = CaveBat + 2, SlateBat = CaveBat + 3;
+    public const ushort CaveBat = Slimelet + 1, LeafBat = CaveBat + 1, CinderBat = CaveBat + 2, SlateBat = CaveBat + 3;
 
     /// <summary>True for a bat of any land.</summary>
     public static bool IsBat(ushort kind) => kind is >= CaveBat and <= SlateBat;

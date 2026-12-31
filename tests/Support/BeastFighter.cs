@@ -30,7 +30,8 @@ public sealed class BeastFighter(double notices)
         double least = double.MaxValue;
         foreach (Mob mob in s.Mobs.All)
         {
-            if (!mob.Alive || mob.Side != Side.Wild) continue;
+            // (Nor can a blade get at whoever is up in a tower: that is left to a bow, or to a pick at its posts.)
+            if (!mob.Alive || mob.Side != Side.Wild || mob.Perched) continue;
             double dx = mob.Body.X - you.Body.X, dy = mob.Body.Y - you.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
             // What lies there as a stone or a puddle, and what has shut itself up, is left alone.
             if (far < least && mob.State != MobState.Idle && !mob.ShutUp) (near, least) = (mob, far);

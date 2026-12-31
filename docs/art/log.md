@@ -3,6 +3,11 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 31: the enemies of the wide world (2026-12-31, pinned)
+
+Small bats, five of the dead and nine goblins (decisions 0256 and 0257), sculpted on the bones of the little folk, each chosen by the owner from several rounds ("Really good!", "This is amazing!"), and since tonight seen from six sides (0261). They are of bone, leather and iron, and so have less strong
+colour in them than the references' creatures: the measure `colour` gives the rattler, the old guard and the goblin nothing, and the group falls from 0.96 to 0.91. All other measures stand: no outline, hard edges, light from the upper left.
+
 ## Round 30: walls with depth (2026-12-28, pinned)
 
 Every rock built one way (decision 0188): fronts eighteen rows high, six rows of top over each, the top always the lighter, black within by steps, and shapes of its own to each rock: upright stones, earth, dripstone, ledges with moss or ash on them, the coast's cream edges, turf. Chosen by the owner over an evening of

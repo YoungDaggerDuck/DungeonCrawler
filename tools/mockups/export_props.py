@@ -14,8 +14,8 @@ from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt", "props"); os.makedirs(SHELF, exist_ok=True)
-FROM = ("nook", "campkit", "tents", "palisade", "gulp", "watchers", "lake", "drowned", "boards", "trinketbits", "usefulbits", "leafwand", "stuckswords")
-BESIDE = {"stuckswords": ("sites.py", "swordart/s10.py", "swordart/s12.py", "swordart/lattice.py", "swordart/turn.py"), "usefulbits": ("usefuls.py", "trinkets.py", "sites.py", "newplaces.py", "smallplaces.py", "chests.py"), "nook": ("stoves.py",), "campkit": ("newplaces.py", "tavern_yard.py", "stoves.py"), "tents": ("newplaces.py", "stoves.py", "smallplaces.py", "solid.py"), "watchers": ("newplaces.py", "beds.py"), "gulp": ("newplaces.py", "chests.py", "smallplaces.py", "solid.py"), "palisade": ("newplaces.py", "stoves.py", "tents.py", "solid.py")}                                                    # what else a script draws with
+FROM = ("nook", "campkit", "tents", "palisade", "gulp", "lake", "drowned", "boards", "trinketbits", "usefulbits", "leafwand", "stuckswords", "goblincamp")
+BESIDE = {"goblincamp": ("foes/huts.py", "foes/sunk.py", "foes/towers.py", "foes/kin.py", "foes/gob.py", "foes/goblins.py", "stoves.py", "tents.py", "palisade.py", "newplaces.py"), "stuckswords": ("sites.py", "swordart/s10.py", "swordart/s12.py", "swordart/lattice.py", "swordart/turn.py"), "usefulbits": ("usefuls.py", "trinkets.py", "sites.py", "newplaces.py", "smallplaces.py", "chests.py"), "nook": ("stoves.py",), "campkit": ("newplaces.py", "tavern_yard.py", "stoves.py"), "tents": ("newplaces.py", "stoves.py", "smallplaces.py", "solid.py"), "watchers": ("newplaces.py", "beds.py"), "gulp": ("newplaces.py", "chests.py", "smallplaces.py", "solid.py"), "palisade": ("newplaces.py", "stoves.py", "tents.py", "solid.py")}                                                    # what else a script draws with
 
 
 def lit(s):
@@ -35,7 +35,7 @@ def drawn(script, mark, path):
 
 def plain(s):
     """A picture, and what of it shines, with nothing else hanging on it, so that it can be kept."""
-    o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.rgb[:], o.on[:] = np.clip(np.round(np.asarray(s.rgb, float)), 0, 255), s.on; o.cast = o.glow = None; o.lit = np.array(getattr(s, "lit", np.zeros(s.on.shape, bool))); return o
+    o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.rgb[:], o.on[:] = np.clip(np.round(np.asarray(s.rgb, float)), 0, 255), s.on; o.cast = o.glow = None; o.lit = np.array(getattr(s, "lit", np.zeros(s.on.shape, bool))); o.alpha = getattr(s, "alpha", None); return o
 
 
 if __name__ == "__main__":

@@ -20,10 +20,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import little_folk as L  # noqa: E402
 
 L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "foes"))
+import aslant  # noqa: E402
 import hermit as H  # noqa: E402,F401
 import ravenfolk as R  # noqa: E402,F401
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back", "U", "V")
 WALK = 6
 ACTS = ("Stand", "Shut") + tuple("Walk%d" % k for k in range(WALK)) + ("Ready", "Blow0", "Blow1", "Blow2", "Blow3", "Down", "Down1", "Sits", "Talks")
 NAMES = ("hermit", "thief", "bowman", "brute", "captain")
@@ -66,12 +68,13 @@ def one(name, way, act):
 
 def look(job):
     name, way, act = job
-    try: o, dress = one(name, way, act)
+    def draw(way): o, dress = one(name, way, act); return aslant.lit(o, o.draw(dress))
+    # (The hermit is nobody's enemy: up the screen he is seen as from a side.)
+    try: return job, aslant.seen(way, draw) if way in aslant.UP and name != "hermit" else draw({"U": "side", "V": "west"}.get(way, way))
     except Exception as e: raise RuntimeError("%s %s %s: %s" % (name, way, act, e))
-    return job, o.draw(dress)
 
 
-def mark(): return hashlib.sha1(b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("little_folk.py", "sculpt.py", "sculpt.c", "hermit.py", "oddfolk.py", "ravenfolk.py"))).hexdigest()
+def mark(): return hashlib.sha1(b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("little_folk.py", "sculpt.py", "sculpt.c", "hermit.py", "oddfolk.py", "ravenfolk.py", "foes/aslant.py"))).hexdigest()
 
 
 def drawn(names):

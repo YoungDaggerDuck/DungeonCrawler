@@ -25,8 +25,6 @@ public sealed record BodySounds(string Hurt, string Dies)
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),
-        // A watcher is stone (decision 0239): a chip of it, and all of it.
-        ["watcher"] = new("stone.chips", "watcher.falls"),
         // A straw man is straw (decision 0236): that he falls apart is the thing itself to say.
         ["straw"] = new("straw.hit", ""),
         // A critter is never hurt (decision 0074): it has no sound of a body struck.

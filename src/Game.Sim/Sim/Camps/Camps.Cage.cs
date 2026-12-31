@@ -31,20 +31,21 @@ public sealed partial class Camps
 
     void Cage(Camp c, bool open)
     {
+        if (c.Setting.Cage is not { } cage) return;
         for (int north = 0; north < 2; north++)
-            for (int east = 0; east < 3; east++) s.World.SetTile(TileLayer.Object, c.X + c.Layout.Cage.X + east, c.Y + c.Layout.Cage.Y - north, Tiles.CampCage, Tiles.PartState(Tiles.CampCage, east, north, open ? 1 : 0));
+            for (int east = 0; east < 3; east++) s.World.SetTile(TileLayer.Object, c.X + cage.X + east, c.Y + cage.Y - north, Tiles.CampCage, Tiles.PartState(Tiles.CampCage, east, north, open ? 1 : 0));
     }
 
     /// <summary>The cage, by any of its tiles: opened, if somebody is in it.</summary>
     internal bool OpensCage(int x, int y)
     {
-        Camp? c = all.Find(k => k.Here && k.Captive > 0 && x >= k.X + k.Layout.Cage.X && x < k.X + k.Layout.Cage.X + 3 && y <= k.Y + k.Layout.Cage.Y && y > k.Y + k.Layout.Cage.Y - 2);
-        if (c == null || freed != null) return false;
+        Camp? c = all.Find(k => k.Here && k.Captive > 0 && k.Setting.Cage is { } g && x >= k.X + g.X && x < k.X + g.X + 3 && y <= k.Y + g.Y && y > k.Y + g.Y - 2);
+        if (c?.Setting.Cage is not { } cage || freed != null) return false;
         int what = c.Captive;
         c.Captive = 0;
         c.Angry = true;
         Cage(c, open: true);
-        double px = (c.X + c.Layout.Cage.X + 1.5) * TS, py = (c.Y + c.Layout.Cage.Y + 1) * TS;
+        double px = (c.X + cage.X + 1.5) * TS, py = (c.Y + cage.Y + 1) * TS;
         freed = new Freed { Camp = c.Number, What = what };
         freed.Self.Put(px + 6, py + 5, SpotWay.South);
         s.Sounds.At(Cues.CageOpens, px, py - 10);

@@ -1,4 +1,4 @@
-// The pictures of one of the enemies of the wide world (decision 0256), unpacked from FoeDrawings.g.cs when it is first seen (ArtLibrary.Foe). Each is drawn from four sides (tools/mockups/foes), so none is another mirrored; what shines of it is its glow. A figure
+// The pictures of one of the enemies of the wide world (decision 0256), unpacked from FoeDrawings.g.cs when it is first seen (ArtLibrary.Foe). Each is drawn from four sides or six (tools/mockups/foes), so none is another mirrored; what shines of it is its glow. A figure
 // has only the poses it needs: for one it has not, the nearest to it is shown (Instead).
 
 using Engine;
@@ -9,7 +9,8 @@ namespace Game.Art;
 
 public sealed class FoePictures
 {
-    const int Ways = 4;
+    // South, east, west, north; and up the screen to the east and to the west, half from behind (tools/mockups/foes/aslant.py; decision 0261): whoever has no pictures from there has those from its side again.
+    const int Ways = 6;
 
     /// <summary>How many steps a walk has, and how many pictures a fall.</summary>
     public const int Steps = 8, Falls = 12;
@@ -74,7 +75,8 @@ public sealed class FoePictures
     // A tone of fire as one of a hexer's light, as bright as it was.
     static Rgba Cold(Rgba tone) => (0.299 * tone.R + 0.587 * tone.G + 0.114 * tone.B) switch { > 215 => Rgba.Hex("#e2fff8"), > 165 => Rgba.Hex("#a0f0de"), > 120 => Rgba.Hex("#58d4c4"), _ => Rgba.Hex("#26a8a2") };
 
-    public Picture Of(Heading way, FoePose pose) => looks[which[(way switch { Heading.South => 0, Heading.East => 1, Heading.West => 2, _ => 3 }) * poses + (int)pose]];
+    /// <summary>One of them. `up` is whether it looks up the screen while it looks to a side (Mob.Upward).</summary>
+    public Picture Of(Heading way, FoePose pose, bool up = false) => looks[which[(way switch { Heading.South => 0, Heading.East => up ? 4 : 1, Heading.West => up ? 5 : 2, _ => 3 }) * poses + (int)pose]];
 
     // What is shown for a pose a figure has no picture of.
     static FoePose Instead(FoePose pose) => pose switch

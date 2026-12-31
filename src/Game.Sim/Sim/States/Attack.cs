@@ -1,6 +1,6 @@
 // Attack: a creature's blow (engine guide §8.5). It winds up, standing still, which is the warning the player
 // reads. Then it lunges, the blow lands a moment in, and when the blow is over it must rest before the next.
-// The way it strikes is fixed as it begins: it cannot turn until it is done.
+// It is turned after them until just before it lands, and then it cannot be turned any more. Where it looks meanwhile is Gaze's.
 //
 // Three blows are more than that (decision 0114). One that leaps goes through the air to where the player stood as it left
 // the ground, and lands there; one that swallows takes them in if it comes down on them (Hold); and one that ends is the last
@@ -32,7 +32,7 @@ public static class Attack
         if (t < blow.Windup)
         {
             if (blow.Hovers > 0 && t < blow.Windup - blow.SetFor) Hover(mob, blow, s);
-            else if (blow.Leaps <= 0 && !blow.Round) Follows(mob, kind, blow, s, t, dt);
+            else if (blow.Leaps <= 0) Follows(mob, kind, blow, s, t, dt);
             return MobState.Attack;
         }
 
@@ -76,6 +76,15 @@ public static class Attack
         return Ploys.After(mob, kind, s, dt);
     }
 
+    /// <summary>Whether its blow, or what it shoots, is on its way: from when it can no longer be turned until a moment after it has landed. It looks where that goes (Gaze).</summary>
+    internal static bool IsSet(Mob mob)
+    {
+        double t = mob.StateTime;
+        if (mob.Kind.Shoots.Length > 0) return mob.Strike.Lunged && t < Aims + Gaze.LooksUpAfter;
+        if (Blows.Named(mob.Kind.Blow) is not { } blow || t < blow.Windup - blow.SetFor) return false;
+        return !mob.Strike.Landed || t < blow.Windup + (blow.Runs > 0 ? blow.Runs : blow.Leaps + blow.LandsAt) + Gaze.LooksUpAfter;
+    }
+
     // On its feet, with its arm up, it turns after them, and presses on; and once it has made up its mind it strikes to where they will be if they go on as they do. From then on whoever steps out of its reach is missed.
     static void Follows(Mob mob, CreatureKind kind, BlowKind blow, GameSession s, double t, double dt)
     {
@@ -86,8 +95,6 @@ public static class Attack
         double ahead = t < set ? 0 : blow.Leads * (blow.SetFor + blow.LandsAt), dx = to.X + to.VX * ahead - mob.Body.X, dy = to.Y + to.VY * ahead - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 1e-6) return;
         (mob.Strike.X, mob.Strike.Y) = (dx / far, dy / far);
-        if (t < set) mob.Turn(dx, dy);
-        else mob.Face(dx, dy);
         if (blow.Presses <= 0 || far < kind.KeepsOff * World.TS) return;
         double fast = kind.Speed * blow.Presses * Body.Drag;
         (mob.PushX, mob.PushY) = (dx / far * fast, dy / far * fast);
@@ -101,7 +108,6 @@ public static class Attack
         if (far < 1) return;
         double fast = Math.Min(blow.Hovers, far * 9) * Body.Drag;
         (mob.PushX, mob.PushY) = (dx / far * fast, dy / far * fast);
-        mob.Turn(dx, dy);
     }
 
     // The leap, as it leaves the ground: to where the player is now, or a share of the way on to where they are going, and never
@@ -114,7 +120,6 @@ public static class Attack
         double far = Math.Sqrt(dx * dx + dy * dy), most = kind.StrikesWithin + 0.5;
         if (far > most) (dx, dy) = (dx / far * most, dy / far * most);
         (mob.Strike.X, mob.Strike.Y) = (dx, dy);
-        mob.Face(dx, dy);
     }
 
     // It is gone in its own blast, and leaves nothing but fire: five patches round where it stood. Its dying has begun a tick
@@ -130,13 +135,7 @@ public static class Attack
 
     static MobState Shoot(Mob mob, CreatureKind kind, ShotKind shot, GameSession s, double dt)
     {
-        if (mob.StateTime < Aims)
-        {
-            // It turns after them as it aims.
-            Body at = s.Company.QuarryOf(mob, out _).Body;
-            mob.Turn(at.X - mob.Body.X, at.Y - mob.Body.Y);
-            return MobState.Attack;
-        }
+        if (mob.StateTime < Aims) return MobState.Attack;
         if (!mob.Strike.Lunged)
         {
             mob.Strike.Lunged = true;
@@ -148,7 +147,7 @@ public static class Attack
                 double flies = shot.Leads * Math.Sqrt(dx * dx + dy * dy) / (shot.Speed * World.TS);
                 (dx, dy) = (dx + to.VX * flies, dy + to.VY * flies);
             }
-            mob.Face(dx, dy);
+            (mob.Strike.X, mob.Strike.Y) = (dx, dy);
             s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx, dy);
         }
         if (mob.StateTime < Aims + Spent) return MobState.Attack;

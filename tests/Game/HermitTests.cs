@@ -85,7 +85,7 @@ public static class HermitTests
         Asks();
         Check.Equal(1, s.Chart.Told.Count, "The next time he tells of a place, and it goes on to the map.");
         ChartPlace place = s.Chart.Told[0];
-        Check.Equal(HermitLines.Of(place.Name)!, said[^1], "What he says is of that place.");
+        Check.Equal(HermitLines.Of(s.Camps.NameOf(place.Name, place.X, place.Y) ?? place.Name)!, said[^1], "What he says is of that place.");
         Asks();
         Check.Equal(1, s.Chart.Told.Count, "One a day.");
         Check.That(HermitLines.Besides.Contains(said[^1]), "Else he talks of something else.");

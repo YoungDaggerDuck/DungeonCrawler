@@ -116,7 +116,7 @@ public sealed partial class Hermit(GameSession session)
         {
             st.ToldOn = s.Tavern.DayNo;
             s.Chart.Tell(place);
-            Say(HermitLines.Of(place.Name)!);
+            Say(HermitLines.Of(s.Camps.NameOf(place.Name, place.X, place.Y) ?? place.Name)!);
             s.Sounds.At(Cues.HermitMarks, st.Self.X, st.Self.Y);
             Told?.Invoke(HermitMoment.Marks, st.Self.X, st.Self.Y, 0);
         }
@@ -134,7 +134,8 @@ public sealed partial class Hermit(GameSession session)
         {
             string name = plan.Structures.All[laid.Kind].Kind.Name;
             var place = new ChartPlace(name, laid.X, laid.Y, laid.Width, laid.Height);
-            if (CampPlan.Of(name) >= 0 ? s.Camps.At(laid.X, laid.Y) is not { Lived: true } : HermitLines.Of(name) == null) continue;
+            // (A clearing in which nobody lives is no secret.)
+            if (HermitLines.Of(s.Camps.NameOf(name, laid.X, laid.Y) ?? name) == null) continue;
             if (s.Chart.Knows(place)) continue;
             long dx = place.Middle.X - st.X, dy = place.Middle.Y - st.Y, far = dx * dx + dy * dy;
             if (far < least) (least, best) = (far, place);

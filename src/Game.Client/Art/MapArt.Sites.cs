@@ -12,21 +12,6 @@ public static partial class MapArt
     {
         var sites = new Dictionary<string, string[]>
         {
-            ["watchers"] =
-            [
-                "......iii......",
-                ".....iSSsi.....",
-                "....iSSSssi....",
-                "...iSSiiissi...",
-                "...iSikkkisi...",
-                "...iSkwkwksi...",
-                "...iSikkkisi...",
-                "..iSSSiiisssi..",
-                "..iSSSSssSssi..",
-                "..iSSSsSsSssi..",
-                "..iSSSsSsSssi..",
-                "..iiiiiiiiiii..",
-            ],
             ["drowned-room"] =
             [
                 "iiiiiiiiiiiiiii",
@@ -233,6 +218,22 @@ public static partial class MapArt
             "iTiTiTi.iTiTiTi",
             "iIIIIIi.iIIIIIi",
         ],
+        ["goblin-camp"] =
+        [
+            ".....i.i.i.....",
+            "......iIi......",
+            "....iiTItii....",
+            "...iTItTTIti...",
+            "..iTTItTTTIti..",
+            ".wiTItTTTTtItw.",
+            "wwiTItwwwtTItww",
+            ".wwwwwkwkwwwww.",
+            "..iTItwwwtTIti.",
+            ".iTTItkwktTIti.",
+            ".iTItikyyktTIti",
+            "iSTItiyRykitISi",
+            ".iiiiiiiiiiiii.",
+        ],
         ["camp-empty"] =
         [
             "....iiiiiii....",
@@ -262,14 +263,14 @@ public static partial class MapArt
         ],
         };
         foreach ((string name, string[] rows) in sites) pictures[name] = rows;
-        // A clearing of the raven thieves has one of four shapes, and one picture.
-        foreach (CampLayout layout in CampPlan.Layouts) pictures[layout.Name] = sites["raven-camp"];
+        // A clearing has one of several shapes, and is shown as what it was when the player was there last (AsSeen).
+        foreach (CampLayout layout in CampPlan.Layouts) pictures[layout.Name] = sites[EmptyCamp];
         return pictures;
     }
 
-    /// <summary>A clearing the raven thieves know and nobody lives in, on the map: its cold fireplace.</summary>
+    /// <summary>A clearing nobody lives in, on the map: its cold fireplace.</summary>
     public const string EmptyCamp = "camp-empty";
 
     /// <summary>What a place on the map is shown as: what it is, but for a clearing in which nobody was when the player was there last.</summary>
-    public static string AsSeen(GameSession session, ChartPlace place) => CampPlan.Of(place.Name) >= 0 && session.Camps.At(place.X, place.Y) is not { Stage: > 0 } ? EmptyCamp : place.Name;
+    public static string AsSeen(GameSession session, ChartPlace place) => CampPlan.Of(place.Name) < 0 ? place.Name : session.Camps.At(place.X, place.Y) is { Stage: > 0 } camp ? CampPlan.NameOf(camp.Folk) : EmptyCamp;
 }

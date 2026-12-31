@@ -1,6 +1,6 @@
 # 0225 · A slow lock, and the dark
 
-Status: in the game; the owner has not seen it yet
+Status: withdrawn by 0260
 Date: 30 December 2026
 Adds to: 0219
 

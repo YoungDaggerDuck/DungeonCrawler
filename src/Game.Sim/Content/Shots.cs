@@ -18,9 +18,9 @@ public static class Shots
         // A bone archer's rib, and the light a hexer throws after somebody, which finds its own way, and slowly (decision 0256); and what the player looses of the same.
         new() { Name = "rib", Sound = "loose.bow", Lands = "bone.lands", Leads = 0.85, Speed = 12.5, Life = 0.85, Radius = 2.5, Harm = 9, Push = 80 },
         new() { Name = "hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 6.2, Life = 2.0, Radius = 4, Harm = 13, Push = 70, Seeks = 2.2 },
-        // A goblin's arrow; the witch's green fire; and a coal out of the tongs of one from the ash, which burns where it comes down (decision 0257).
+        // A goblin's arrow; the witch's green fire, which goes after whoever it is for, but turns so slowly that a step aside at the last moment is enough, though running straight on is not (decision 0259); and a coal out of the tongs of one from the ash, which burns where it comes down (decision 0257).
         new() { Name = "goblin-arrow", Leads = 0.6, Sound = "loose.bow", Lands = "shot.lands", Speed = 11.5, Life = 0.85, Radius = 2, Harm = 8, Push = 80 },
-        new() { Name = "goblin-fire", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 6.2, Life = 1.5, Radius = 4, Harm = 9, Push = 60, Ails = Ailment.Poisoned, AilsFor = 4 },
+        new() { Name = "goblin-fire", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 5.8, Life = 1.6, Radius = 4, Harm = 8, Push = 60, Seeks = 2.0, Ails = Ailment.Poisoned, AilsFor = 2.5 },
         new() { Name = "hot-coal", Sound = "bomb.thrown", Bursts = "coal.bursts", Speed = 8.5, Leaps = 1, Leap = 7, Aimed = true, High = 20, Radius = 3, Burst = 0.75, Harm = 9, Push = 60, Burns = 0.5, BurnsFor = 2.2, Ails = Ailment.Burns, AilsFor = 1.5 },
         new() { Name = "own-hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 8, Life = 1.5, Radius = 4.5, Harm = 24, Push = 70, Seeks = 4.5 },
         new() { Name = "bone-arrow", Sound = "loose.bow", Lands = "bone.lands", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 7, Push = 80, Pierces = true },
@@ -40,7 +40,7 @@ public static class Shots
         new() { Name = "bomb", Sound = "bomb.thrown", Bursts = "bomb.lands", Speed = 9, Leaps = 1, Leap = 6, Aimed = true, High = 20, Radius = 4, Fuse = 1.3, Blasts = 2.4, Harm = 60, Push = 260 },
         new() { Name = "fire-jar", Sound = "bomb.thrown", Bursts = "jar.shatters", Speed = 10, Leaps = 1, Leap = 7, Aimed = true, High = 22, Radius = 3, Burst = 1.2, Harm = 12, Push = 60, Burns = 1.7, BurnsFor = 6 },
         new() { Name = "glow-berry", Sound = "bomb.thrown", Bursts = "berry.sticks", Speed = 11, Leaps = 1, Leap = 9, Aimed = true, High = 18, Radius = 2, Sets = "glow-berry" },
-        // From the swords there is only one of (decision 0238): the Stranger's feathers, a lump of the slime, the light of the watchers, what a geode bursts into, the captain's wave, and a bee.
+        // From the swords there is only one of (decision 0238): the Stranger's feathers, a lump of the slime, the light of the warden's lamp, what a geode bursts into, the captain's wave, and a bee.
         new() { Name = "quill", OfABlade = true, Sound = "feather.flies", Lands = "feather.lands", Speed = 11, Life = 1.25, Radius = 3.5, Harm = 13, Push = 60, Seeks = 7.5 },
         new() { Name = "jelly-blob", OfABlade = true, Sound = "jelly.slings", Bursts = "jelly.splats", Speed = 7.2, Leaps = 2, Leap = 1.7, High = 11, Burst = 0.85, Holds = 0.55, Harm = 15, Push = 30, Radius = 4 },
         new() { Name = "lamp-arc", OfABlade = true, Sound = "light.cuts", Lands = "light.breaks", Speed = 14, Life = 0.40, Radius = 9, Harm = 30, Push = 110, Pierces = true },

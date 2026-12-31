@@ -72,6 +72,6 @@ public sealed partial class Flight
         mob.Held = Math.Max(mob.Held, hangs);
         s.Sounds.At(Cues.BoltNails, mob.Body.X, mob.Body.Y);
         Nailed?.Invoke(new Nailing(mob.Id, mob.Body.X, mob.Body.Y, shot.DirX, shot.DirY, hangs));
-        s.Fighting.Land(mob, new Hit(kind.Against * Times(shot.Owner as Player, kind), 0, 0, shot.Owner, Slight: true));
+        s.Fighting.Land(mob, new Hit(kind.Against * Times(shot.Owner as Player, kind), 0, 0, shot.Owner, Slight: true, Flies: true));
     }
 }

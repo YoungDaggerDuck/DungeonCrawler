@@ -30,5 +30,6 @@ public static class HomeChests
         new("strong", "Strongbox", ("", 0), null, 60, ""),
         new("moon", "Moon chest", ("", 0), null, 50, ""),
         new("restless", "Chest with legs", ("", 0), null, 40, ""),
+        new("goblin", "Goblin chest", ("", 0), null, 40, ""),
     ];
 }

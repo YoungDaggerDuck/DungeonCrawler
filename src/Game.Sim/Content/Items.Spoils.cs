@@ -21,6 +21,10 @@ public static partial class Items
     public static ushort Rag => (ushort)(FirstSpoil + 4);
     public static ushort Bandage => (ushort)(FirstSpoil + 5);
 
+    /// <summary>What a goblin chief has about it: it opens their chest. And the witch's fire in its basket, to take home (decision 0258).</summary>
+    public static ushort GoblinKey => (ushort)(FirstSpoil + 6);
+    public static ushort WitchFire => (ushort)(FirstSpoil + 7);
+
     static ItemKind[] Spoils() =>
     [
         new() { Id = Bone, Name = "bone", Title = "Bone", Worth = 2, Says = "Good for arrows" },
@@ -29,5 +33,7 @@ public static partial class Items
         new() { Id = HexersStaff, Name = "hexers-staff", Title = "Hexer's staff", Plural = "Hexer's staffs", Stack = 1, Swing = 0.75, Shoots = "own-hex", Glow = 4, Worth = 420, Says = "A slow light that finds its own way to them" },
         new() { Id = Rag, Name = "rag", Title = "Rag", Worth = 2, Says = "Two of them and some moss make a bandage" },
         new() { Id = Bandage, Name = "bandage", Title = "Bandage", Stack = 20, Drinks = 25, Swing = 0.8, Worth = 9, Says = "Mends two and a half hearts" },
+        new() { Id = GoblinKey, Name = "goblin-key", Title = "Goblin key", Stack = 9, Worth = 30, Says = "Opens a goblin chief's chest, once" },
+        new() { Id = WitchFire, Name = "witch-fire", Title = "Witch's fire", Plural = "Witch's fires", Stack = 20, Places = "witch-fire", Worth = 35, Says = "Burns green, and never goes out" },
     ];
 }

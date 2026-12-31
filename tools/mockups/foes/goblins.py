@@ -2,6 +2,7 @@
 import os, sys
 sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if p not in sys.path]
 import math, os, sys
+import aslant
 import gob as G
 from gob import *
 ASHEN = ramp("26301f 3d4e33 5c7446 7f9a55 a6be70 cbd998 eef2cc"); GREYG = ramp("24272c 383e42 525a5a 707a74 929a8c b8bca8 dedfd0"); OCHREG = ramp("2c2620 443a2c 62543c 847250 a8946a ccb890 ebdfc0")
@@ -12,6 +13,7 @@ GREENF = ramp("0c4a34 14784c 28ac64 5cda84 a0f4ac d8ffd8 ffffff")
 def sharp(o, h_, x=2.6, y=5.6, z=.9, teeth=True, brow=True):
     """Eyes that slant, a nose of two pixels, a wide mouth with small teeth."""
     way = o.way
+    o.near = (x, y, z)
     if way == 'back': return
     for k in (-1, 1):
         far = way != 'front' and (k > 0) == (way == 'side')
@@ -28,6 +30,10 @@ def lean_head(o, skin='skin', ears=1.0, up=1.0, thin=1.0):
     s.group(h_, .4); s.bent((0, 5.0, 1.4, .8), (0, 6.6, -.4, 1.0), (0, 6.2, -1.5, .8), skin, tone=.55)
     if ears:
         v = o.wave(0, .8)
+        # Half from behind an ear that stands out to the side would point straight at us, and the other straight away: there both are laid back, and one sees them whole (aslant.py).
+        if aslant.drawing:
+            for k in (-1, 1): rise = 1.0 if h_((k * 5.0, 0, 0))[1] > h_((-k * 5.0, 0, 0))[1] else .25; s.group(h_, .5); s.bent((k * 5.4 * thin, -.6, 0.4, 2.0), (k * 7.8 * ears, -5.6, (2.4 + 3.6 * rise) * up, 1.9), (k * 8.6 * ears, (-12.0 - 2.6 * rise) * ears, (5.0 + 7.4 * rise) * up + v * k, .3), skin, tone=.3)
+            return
         for k in (-1, 1): s.group(h_, .5); s.bent((k * 5.0 * thin, -.6, 1.0, 2.0), (k * 9.2 * ears, -2.4, 3.6 * up, 1.7), (k * 14.0 * ears, -4.6, 7.0 * up + v * k, .3), skin, tone=.2); s.group(h_, .1); s.bent((k * 6.2 * thin, .8, 1.2, .7), (k * 9.0 * ears, -.8, 3.2 * up, .8), (k * 12.0 * ears, -2.8, 5.4 * up + v * k, .3), 'ear', tone=-.1)
 
 
@@ -98,4 +104,4 @@ def lean(way='front', pose=None, land='cave', job='club', half=False):
     brute, runt = job == 'brute', job == 'runt'; size = 1.0 if brute else .64 if runt else .88 if job == 'chief' else .82; P = pose or L.Pose(lean=9); o = One(way, (0, 4.6, 14.6 if not brute else 16.0), pose=P, size=size, big=.94 if not brute else .86, nod=-6); o.glows = .10; o.lit = []; w = 1.0 if not brute else 1.5; t = 0 if not brute else 1.8
     held(o, P, w, t); D = dict(sash=RUST, skin=ASHEN, ear=ramp("3a2226 583438 7a4e4c 9c6c62 c09484 dcbcaa f2e2d4"), leather=HIDED, belt=LEATH, iron=MAILC, rag=RAGS, wood=WOOD, bone=BONE, dark=DARK, brass=BRASS, copper=COPPER, fur=HIDED, hair=SOOT, steel=STEEL); LANDS2[land](o, D, w, t, job); return o, D
 def look2(way='front', **k):
-    o, D = lean(way, **k); im = o.draw(dict(D)); hot = {tuple(int(v) for v in q) for n in getattr(o, 'shines', ()) for q in D[n][3:]} | {L.hx(c) for c in AMB}; return im, {q: im[q] for q in im if tuple(int(v) for v in im[q][:3]) in hot}
+    o, D = lean(way, **k); im = aslant.lit(o, o.draw(dict(D))); hot = {tuple(int(v) for v in q) for n in getattr(o, 'shines', ()) for q in D[n][3:]} | {L.hx(c) for c in AMB}; return im, {q: im[q] for q in im if tuple(int(v) for v in im[q][:3]) in hot}

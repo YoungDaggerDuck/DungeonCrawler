@@ -156,8 +156,6 @@ public static partial class CreatureArt
             FolkPictures.Look look = new WildFolkPictures(WildFolk.Thief + (kind - Creatures.RavenThief)).Of(facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East }, WildPose.Stand);
             return new Picture(look.Colour, look.OriginX, look.OriginY) { ShadowWidth = 16 };
         }
-        // A watcher (decision 0239; WatcherPictures).
-        if (kind == Creatures.Watcher) return new WatcherPictures().Awake(WatcherPictures.Stands, facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East });
         // The enemies of the wide world have poses (decision 0256; FoePictures): this is one standing, or in the air.
         if (IsFoe(kind))
         {

@@ -83,7 +83,7 @@ public sealed partial class Plan
     /// 313: the first cave of a world grown out of its seed, with roots, loose stones and torches in it, and nobody (decision 0248).
     /// 314: no house of yesterday and no place of five fires (decision 0254).
     /// </summary>
-    public const int GenVersion = 314;
+    public const int GenVersion = 315;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -138,6 +138,9 @@ public sealed partial class Plan
 
     /// <summary>The masses of harder rock in its land (Masses.cs, decision 0181), laid as tiles ask after them, and kept; none in a world with no island or no masses.</summary>
     public Masses? Masses { get; }
+
+    /// <summary>Where goblins have come ashore (Landings.cs, decision 0258); none in a world that is no island.</summary>
+    public Landings? Landings { get; }
 
     /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
     public Washed? Washed { get; }
@@ -213,6 +216,7 @@ public sealed partial class Plan
         Landmarks = new Landmarks(this);
         Masses = Masses.Of(this);
         Washed = Washed.Of(this);
+        Landings = Landings.Of(this);
         Grottos = Grottos.Of(this);
         if (Rules.Ores.Any(o => o.Lumps.Length > 0)) Lumps = new Lumps(this);
         Caches = Caches.Of(this);

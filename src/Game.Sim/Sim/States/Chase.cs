@@ -40,6 +40,7 @@ public static class Chase
             mob.Calling = helped;
             return MobState.Calls;
         }
+        if (Blink.Wants(mob, kind, far, sees)) return MobState.Blinks;
         // In the middle of a hop it goes where the hop goes.
         bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
         bool shoots = kind.Shoots.Length > 0;
@@ -51,7 +52,6 @@ public static class Chase
         bool free = mob.Mind.Is switch { Ploy.Springs or Ploy.Dazed => false, Ploy.Backs or Ploy.Flees => !shoots && far > kind.Manner.From * World.TS, Ploy.Comes => mob.Mind.Off <= 0, _ => true };
         if (means && standing && free && far <= Within(mob, kind, shoots) * World.TS)
         {
-            mob.Turn(dx, dy);
             mob.Strike = (dx / far, dy / far, false, false);
             // Whatever it was at is over: it makes up its mind anew afterwards, or if it is put off.
             mob.Mind = (Ploy.Rounds, 0, mob.Mind.Way, 0);

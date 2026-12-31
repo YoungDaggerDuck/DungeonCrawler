@@ -52,7 +52,7 @@ public static class SiteFolkFilmTests
             // A strong camp of the raven thieves, by day: the guard before the gate, the bell, all of them; the cage; and what the captain's key opens.
             h.Say("/time 14").For(0.2);
             Camp c = s.Camps.All.First(k => k.Shape == 0);
-            (c.Since, c.Stage) = (s.Tavern.Hours - 24 * 7, 0);
+            (c.Folk, c.Since, c.Stage) = (CampFolk.Ravens, s.Tavern.Hours - 24 * 7, 0);
             Dressed(h, "bronze");
             film.Cut();
             h.Say($"/go {c.X + 9} {c.Y + 14}").For(1.6);
@@ -63,10 +63,10 @@ public static class SiteFolkFilmTests
             h.WalkTo(c.X + 9.0, c.Y + 16.4, 6);
             Fights(h, () => s.Mobs.All.Any(m => m.Camp == c.Number && m.Alive), 55);
             h.For(1.2);
-            double cage = c.X + c.Layout.Cage.X + 1.5;
-            h.Follow(Way(s, (int)cage, c.Y + c.Layout.Cage.Y + 1), secondsATile: 1.2);
+            double cage = c.X + c.Setting.Cage!.Value.X + 1.5;
+            h.Follow(Way(s, (int)cage, c.Y + c.Setting.Cage!.Value.Y + 1), secondsATile: 1.2);
             h.Tap(Keys.E).For(5.5);
-            (int chestX, int chestY) = CampPlan.ChestOf(c.Layout);
+            (int chestX, int chestY) = c.Setting.Chest;
             h.Follow(Way(s, c.X + chestX, c.Y + chestY + 1), secondsATile: 1.2);
             h.PointAtTile(c.X + chestX, c.Y + chestY).For(0.2);
             h.Tap(Keys.E).For(3.2);
@@ -107,29 +107,6 @@ public static class SiteFolkFilmTests
                 h.Tap(Keys.E).For(3.0);
                 break;
             }
-        }
-        if (v.Rolls("15"))
-        {
-            // The watchers: in between them, and nothing stirs; E at the chest; and then all of it, to the last lamp.
-            v.In("watchers");
-            WatchHall hall = s.Watchers.Halls.First(k => k.Here);
-            Dressed(h, "iron");
-            h.Player.MaxHealth = h.Player.Health = 160;
-            v.Stand(hall.X + 8, hall.Y + 14.4);
-            h.PointAt(hall.X + 8, hall.Y + 9).For(0.6);
-            film.Scene("15-watchers");
-            h.For(0.7);
-            h.WalkTo(hall.X + 8, hall.Y + 9.6, 3);
-            h.For(0.6);
-            h.WalkTo(hall.X + 8, hall.Y + 4.0, 3);
-            h.PointAtTile(hall.X + 8, hall.Y + WatcherPlan.ChestY).For(0.5);
-            h.Tap(Keys.E).For(0.7);
-            h.Tap(Keys.R).For(0.25);
-            h.Tap(Keys.E).For(0.1);
-            h.WalkTo(hall.X + 8, hall.Y + 7.6, 3);
-            h.PointAt(hall.X + 8, hall.Y + 3).For(1.4);
-            Fights(h, () => hall.Folk.Any(w => w.Is != WatcherIs.Fallen), 70);
-            h.For(2.6);
         }
         if (v.Rolls("18"))
         {

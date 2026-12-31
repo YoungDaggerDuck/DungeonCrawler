@@ -1,6 +1,6 @@
 # 0219: The watchers
 
-**Status:** decided, 30 December 2026 (milestone 29; how hard they are is the owner's to judge)
+**Status:** withdrawn by 0260 (31 December 2026: a large place one does one thing in, once); decided, 30 December 2026 (milestone 29; how hard they are is the owner's to judge)
 
 ## Context
 

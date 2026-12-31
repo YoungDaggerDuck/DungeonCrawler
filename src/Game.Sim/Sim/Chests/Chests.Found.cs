@@ -71,13 +71,13 @@ public sealed partial class Chests
         switch (FoundChests.All[line].Lock)
         {
             case ChestLock.Key:
-                if (s.Player.Bag.TakeOut(Items.RavenKey, 1, s.Player.Slot) > 0)
+                if (s.Player.Bag.TakeOut(Items.Named(FoundChests.All[line].Key)!.Id, 1, s.Player.Slot) > 0)
                 {
                     s.Sounds.At(Cues.LockOpens, fx, fy);
                     return true;
                 }
                 s.Sounds.At(Cues.LockHolds, fx, fy);
-                s.Note(new Note(NoteKind.Told, "It is locked. Their captain has the key"));
+                s.Note(new Note(NoteKind.Told, FoundChests.All[line].Holds));
                 Told?.Invoke(ChestMoment.Holds, fx, fy, s.World.GetTile(TileLayer.Object, x, y));
                 return false;
             case ChestLock.Night:

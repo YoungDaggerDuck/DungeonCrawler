@@ -48,9 +48,6 @@ public static partial class Creatures
     /// <summary>A small slime, off a large one that ate a chest (Game.Sim's Gulps, decision 0218).</summary>
     public const ushort Slimelet = RavenCaptain + 1;
 
-    /// <summary>One of the stone figures of a hall, awake (decision 0239).</summary>
-    public const ushort Watcher = Slimelet + 1;
-
     /// <summary>True for one of the raven thieves.</summary>
     public static bool IsRook(ushort kind) => kind is >= RavenThief and <= RavenCaptain;
 
@@ -153,9 +150,6 @@ public static partial class Creatures
         // Off the slime that ate a chest: as small as the petal slime's, and gone at a blow or two (decision 0218).
         new() { Id = Slimelet, Name = "slimelet", Title = "Slimelet", Family = "slime", Health = 11, Radius = 0.32, Speed = 46, Notices = 9,
             Hops = new() { Squats = 0.14, Air = 0.28, Rests = 0.18 }, Manner = Manners.SmallPetalSlime, Blow = "small-slam", StrikesWithin = 3.0, RestsFrom = 0.5, RestsTo = 1.6, Drops = "gel", DropsUpTo = 1 },
-        // The watchers (decision 0239): stone, slow, and heavy. Game.Sim's Watchers wakes them, two at a time, when the chest of their hall is opened; they never come of themselves.
-        new() { Id = Watcher, Name = "watcher", Title = "Watcher", Family = "watcher", Health = 80, Armour = 4, Radius = 0.42, Speed = 40, Notices = 13, KeepsOff = 1.05, Manner = Manners.Watcher, Steady = true,
-            Blow = "watcher-slam", StrikesWithin = 1.75, RestsFrom = 0.9, RestsTo = 1.9, Drops = "stone", DropsUpTo = 3, Also = "aquamarine", AlsoOneIn = 4 },
         // What comes of itself in the wide world (decision 0256): small bats, and the restless dead.
         .. Bats(),
         .. Bones(), .. Goblins(),
