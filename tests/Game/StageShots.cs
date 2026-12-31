@@ -137,11 +137,14 @@ public static class StageShots
             // A place in a cave says at its end what its floor and its walls lie on: `under j`, for loam. Else it is under the sky, on grass.
             char bed = '^';
             if (things.Length > 0 && things.FirstOrDefault(l => l.StartsWith("under ", StringComparison.Ordinal)) is { } said) (bed, things) = (said[6], [.. things.Where(l => l != said)]);
+            // (`let A turf-earth-wall`: a letter of this stage's own, in either map, for any kind of tile by its name; ` 3` after it, its state, and after that the ground it lies on.)
+            var own = things.Where(l => l.StartsWith("let ", StringComparison.Ordinal)).Select(l => l.Split(' ')).ToDictionary(q => q[1][0], q => (Kind: Tiles.Named(q[2])!, On: q.Length > 4 ? q[4] : Tiles.Named(q[2])!.Layer == TileLayer.Wall ? Tiles.Named(q[2])!.Under : "", State: q.Length > 3 ? byte.Parse(q[3], System.Globalization.CultureInfo.InvariantCulture) : (byte)0));
+            things = [.. things.Where(l => !l.StartsWith("let ", StringComparison.Ordinal))];
             int wide = ground[0].Length, high = ground.Length;
             const int past = 8;
-            World Made(Func<char, char> letter, bool built)
+            World Made(Func<char, char> letter, bool built, bool all = false)
             {
-                char At(int x, int y) => letter(ground[Math.Clamp(y - past, 0, high - 1)][Math.Clamp(x - past, 0, wide - 1)]);
+                char At(int x, int y) => ground[Math.Clamp(y - past, 0, high - 1)][Math.Clamp(x - past, 0, wide - 1)] is var c && all && own.ContainsKey(c) ? bed : letter(own.ContainsKey(c) ? bed : c);
                 string[] rows = [.. Enumerable.Range(0, high + 2 * past).Select(y => new string([.. Enumerable.Range(0, wide + 2 * past).Select(x => At(x, y))]))];
                 World world = new TextMap(rows).ToWorld(-past, -past);
                 for (int y = 0; y < high; y++)
@@ -152,17 +155,30 @@ public static class StageShots
                         if (ground[y][x] == 'w' && built) world.SetTile(TileLayer.Wall, x, y, Tiles.CastleWall);
                         if (ground[y][x] == 'x' && built && letter('x') == '^') world.SetTile(TileLayer.Floor, x, y, Tiles.OakFloor);
                     }
+                for (int y = -past; all && y < high + past; y++)
+                    for (int x = -past; x < wide + past; x++)
+                        if (own.TryGetValue(ground[Math.Clamp(y, 0, high - 1)][Math.Clamp(x, 0, wide - 1)], out var its))
+                        {
+                            // (Rock lies on its own ground: under the roof or open to the sky, as it does in the world.)
+                            if (its.On.Length > 0) world.SetTile(TileLayer.Ground, x, y, Tiles.Named(its.On)!.Id);
+                            world.SetTile(its.Kind.Layer, x, y, its.Kind.Id, its.State);
+                        }
                 return world;
             }
 
-            World lapped = Made(c => c is 'x' or 'v' ? ',' : c is 'w' or '*' or 'Z' ? bed : c, built: true);
+            World lapped = Made(c => c is 'x' or 'v' ? ',' : c is 'w' or '*' or 'Z' ? bed : c, built: true, all: true);
             PixelCanvas picture = Overview.Paint(lapped, art, 0, 0, wide, high);
+            World standing = Made(c => c is 'x' or 'v' ? ',' : c is 'w' or '*' or 'Z' ? bed : c, built: true, all: true);
+            for (int y = 0; y < things.Length; y++)
+                for (int x = 0; x < things[y].Length; x++)
+                    if (own.TryGetValue(things[y][x], out var stands)) standing.SetTile(stands.Kind.Layer, x, y, stands.Kind.Id, stands.State);
             int n = 0;
             for (int y = 0; y < things.Length; y++)
                 for (int x = 0; x < things[y].Length; x++)
                 {
-                    if (!Things.TryGetValue(things[y][x], out ushort kind)) continue;
-                    Picture p = art.Object(kind, ObjectArt.PictureAt(kind, x, y, 0));
+                    if (!(own.TryGetValue(things[y][x], out var thing) && (thing.Kind.Id is var kind) && kind != Tiles.None) && !Things.TryGetValue(things[y][x], out kind)) continue;
+                    // (A fence has its picture by what it goes on to.)
+                    Picture p = art.Object(kind, WorldRenderer.ObjectFrame(new StandingTile(x, y, kind, ObjectArt.ShapeAt(standing, kind, x, y)), 0));
                     int left = x * World.TS + World.TS / 2 - p.OriginX, top = (y + 1) * World.TS - p.OriginY + Look.TopRise;
                     if (p.Ground is { } under) picture.DrawImage(under, left, top);
                     if (p.Cast is { } cast) picture.DrawImage(cast, left, top);
@@ -177,7 +193,7 @@ public static class StageShots
             for (int y = -past; y < high + past; y++)
                 for (int x = -past; x < wide + past; x++) bare.SetTile(TileLayer.Ground, x, y, Tiles.SkyEarth);
             Repo.SaveShot($"stages/{name}/earth.png", Overview.Paint(bare, art, 0, 0, wide, high));
-            World day = Made(c => c is 'x' or 'v' or 'w' or '*' or 'Z' ? bed : c, built: true);
+            World day = Made(c => c is 'x' or 'v' or 'w' or '*' or 'Z' ? bed : c, built: true, all: true);
             foreach ((string what, Rgba tone) in new[] { ("light", new Rgba(128, 128, 128)), ("rays", new Rgba(0, 0, 0)) })
             {
                 var flat = new PixelCanvas(picture.Width, picture.Height);

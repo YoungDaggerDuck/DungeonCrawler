@@ -50,4 +50,7 @@ public enum Trick
 
     /// <summary>It calls a wren, that fights beside whoever called it.</summary>
     Wren,
+
+    /// <summary>Thrown up, three cranes of paper circle whoever threw them, and dive at whoever comes near (decision 0247).</summary>
+    Cranes,
 }

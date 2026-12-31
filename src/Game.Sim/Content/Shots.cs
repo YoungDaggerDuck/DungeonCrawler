@@ -43,6 +43,13 @@ public static class Shots
         new() { Name = "splinter", OfABlade = true, Sound = "splinters.fly", Lands = "splinter.lands", Speed = 13, Life = 0.30, Radius = 2.5, Harm = 20, Push = 70 },
         new() { Name = "tide", OfABlade = true, Sound = "water.flies", Bursts = "water.bursts", Speed = 9, Life = 0.62, Radius = 5, Harm = 30, Push = 210, Burst = 1.05 },
         new() { Name = "blade-bee", OfABlade = true, Sound = "bee.leaves", Speed = 7, Life = 3.2, Radius = 4, Harm = 8, Push = 15, Pierces = true, Seeks = 9, Again = 0.45 },
+        // Of the five shooters there is only one of (decision 0247): the captain's bolt; an arrow of light, and the moth it is once the bow is drawn full; the plate off the old shell; an arrow with silk on it, that winds itself round their legs. And a crane of paper, that is no shot (Kit.Cranes.cs) but hits as one.
+        new() { Name = "black-bolt", Sound = "crossbow.looses", Lands = "bolt.strikes", Speed = 24, Life = 0.55, Radius = 3, Harm = 50, Push = 60, Nails = 1.8, Carries = 7, Against = 22 },
+        new() { Name = "moon-arrow", Sound = "moon.looses", Lands = "moon.fades", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 20, Push = 70 },
+        new() { Name = "moon-moth", Sound = "moth.flies", Lands = "moth.breaks", Speed = 21, Life = 0.72, Radius = 8, Harm = 88, Push = 130, Pierces = true },
+        new() { Name = "skimmer", Sound = "skimmer.thrown", Lands = "skimmer.knocks", Speed = 15, Life = 0.95, Radius = 5, Harm = 27, Push = 80, Returns = true, Skips = 4, SkipsFar = 5.5 },
+        new() { Name = "silk-arrow", Sound = "silk.looses", Lands = "shot.lands", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 26, Push = 60, Binds = 2.4 },
+        new() { Name = "paper-crane", Speed = 20, Harm = 22, Push = 70, Burst = 1.0 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];
 

@@ -195,7 +195,7 @@ public sealed partial class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent,
+            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent, DrawnFor = DrawnFor,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
             Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry,
@@ -234,6 +234,7 @@ public sealed partial class Player : Being
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
         (inRow, rowOf) = (state.InRow, state.RowOf);
+        (DrawnFor, drawnWith) = (Math.Max(0, state.DrawnFor), Held.IsEmpty ? Items.None : Held.Item);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
         Airborne = IsRavens || Going.Kind is GoingKind.Hauled or GoingKind.Tossed;
     }
@@ -438,6 +439,7 @@ public sealed partial class Player : Being
         SinceUse += dt;
         // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
         if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
+        if (DrawnFor > 0) LetsGo(input);
         if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !IsGoing && !s.Rest.Holds && !s.OldShells.Holds)
         {
             bool had = !Held.IsEmpty;
@@ -466,7 +468,7 @@ public sealed partial class Player : Being
     const double AtItFor = 0.3;
 
     // Whether they are at something: until the next of it could follow, or a moment longer.
-    bool Busy => Wait > 0 || SinceUse < AtItFor;
+    bool Busy => Wait > 0 || SinceUse < AtItFor || DrawnFor > 0;
 
     /// <summary>True while they stand in water to the shins, with no boards under them: the sea's shallows, or a Starwell's.</summary>
     public bool InWater
@@ -578,9 +580,10 @@ public sealed partial class Player : Being
             return;
         }
         // What calls, sets up, rolls out or tells (Sim/Kit), once a press; some of it for a little Glow, and most of it once.
-        if (held.Trick is Trick.Draws or Trick.Bridges or Trick.Tells or Trick.Wren)
+        if (held.Trick is Trick.Draws or Trick.Bridges or Trick.Tells or Trick.Wren or Trick.Cranes)
         {
-            if (heldSince != s.TickNo || SwallowedBy != 0) return;
+            // (Cranes are thrown again and again while the button is held.)
+            if (heldSince != s.TickNo && held.Trick != Trick.Cranes || SwallowedBy != 0) return;
             if (held.Glow > Glow)
             {
                 s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
@@ -588,7 +591,7 @@ public sealed partial class Player : Being
             }
             if (!s.Kit.Use(held.Trick, input.AimX, input.AimY)) return;
             Glow -= held.Glow;
-            if (held.Trick != Trick.Wren) Bag.Take(Slot, 1);
+            if (held.Trick is not (Trick.Wren or Trick.Cranes)) Bag.Take(Slot, 1);
             Used(held.Swing, dirX, dirY);
             return;
         }
@@ -649,6 +652,11 @@ public sealed partial class Player : Being
             if (Target == null || Tiles.Of(s.World.GetTile(TileLayer.Object, tx, ty)).Name is not { } on || !on.StartsWith(held.Offered, StringComparison.Ordinal) || !s.Waking.Offer(tx, ty)) return;
             Bag.Take(Slot, 1);
             Used(PlaceTime, dirX, dirY);
+            return;
+        }
+        if (held.FullAfter > 0)
+        {
+            Draws(held);
             return;
         }
         if (Shots.Named(held.Shoots) is { } shot)

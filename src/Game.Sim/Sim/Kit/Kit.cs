@@ -4,6 +4,7 @@
 //   Kit.Wren.cs     the wren, that fights beside whoever called it
 //   Kit.Bridge.cs   a bridge that rolls out over water, or over nothing
 //   Kit.Map.cs      the torn map, and the chest it tells of
+//   Kit.Cranes.cs   three cranes of paper that go round whoever threw them up, and dive (decision 0247)
 //
 // It is one small state, saved and hashed, but for the bombs, which are only hashed.
 
@@ -33,6 +34,7 @@ public sealed partial class Kit(GameSession session)
         KitMoment.WrenComes => Cues.WrenComes, KitMoment.WrenPecks => Cues.WrenPecks, KitMoment.WrenGoes => Cues.WrenGoes,
         KitMoment.BridgeRolls => Cues.BridgeRolls, KitMoment.BridgeLies => Cues.BridgeLies, KitMoment.MapRead => Cues.MapRead,
         KitMoment.LeavesCling => Cues.LeavesCling, KitMoment.LeavesFly => Cues.LeavesFly, KitMoment.WearsOff => Cues.DraughtFades, KitMoment.WoreOff => Cues.DraughtEnds, KitMoment.Sinks => Cues.WashedOut,
+        KitMoment.CranesUp => Cues.CranesUp, KitMoment.CraneDives => Cues.CraneDives, KitMoment.CraneUnfolds => Cues.CraneUnfolds, KitMoment.CraneFolds => Cues.CraneFolds,
         _ => "",
     };
 
@@ -50,6 +52,7 @@ public sealed partial class Kit(GameSession session)
         Trick.Wren => Calls(),
         Trick.Bridges => Rolls(aimX, aimY),
         Trick.Tells => Reads(),
+        Trick.Cranes => ThrowsUp(),
         _ => false,
     };
 
@@ -61,11 +64,12 @@ public sealed partial class Kit(GameSession session)
         StepWren(dt);
         StepBridge(dt);
         StepMaps();
+        StepCranes(dt);
     }
 
     // ---- what is kept ----
 
-    public KitKept Keep() => new([.. straw.Select(static m => (m.Body.X, m.Body.Y, m.Health, m.Left))], Wren, Bridge, [.. buried]);
+    public KitKept Keep() => new([.. straw.Select(static m => (m.Body.X, m.Body.Y, m.Health, m.Left))], Wren, Bridge, [.. buried]) { Cranes = [.. cranes], CranesRest = cranesRest };
 
     internal void Resume(KitKept kept)
     {
@@ -75,6 +79,9 @@ public sealed partial class Kit(GameSession session)
         (Wren, Bridge) = (kept.Wren, kept.Bridge);
         buried.Clear();
         buried.AddRange(kept.Buried);
+        cranes.Clear();
+        cranes.AddRange(kept.Cranes);
+        cranesRest = kept.CranesRest;
     }
 
     internal ulong Mixed(ulong h)
@@ -84,6 +91,9 @@ public sealed partial class Kit(GameSession session)
         if (Wren is { } w)
             foreach (double v in (ReadOnlySpan<double>)[w.X, w.Y, w.VX, w.VY, w.Left, w.Up, w.After, w.Since]) h = Hashing.Mix(h, v);
         if (Bridge is { } b) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)b.X << 32) | (uint)b.Y), ((ulong)(uint)(b.WayX + 1) << 40) | ((ulong)(uint)(b.WayY + 1) << 32) | ((ulong)(uint)b.Laid << 16) | (uint)b.Long), b.Since);
+        foreach (PaperCrane c in cranes)
+            foreach (double v in (ReadOnlySpan<double>)[c.Place, c.X, c.Y, c.H, c.Since, c.Dives, c.After, c.FromX, c.FromY, c.FromH, c.ToX, c.ToY]) h = Hashing.Mix(h, v);
+        if (cranesRest != 0) h = Hashing.Mix(h, cranesRest);
         foreach (BuriedAt at in buried) h = Hashing.Mix(h, ((ulong)(uint)at.X << 33) ^ ((ulong)(uint)at.Y << 1) ^ (at.Marked ? 1UL : 0));
         return h;
     }

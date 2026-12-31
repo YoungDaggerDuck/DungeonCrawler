@@ -240,6 +240,10 @@ public sealed partial class ArtLibrary
     public RelicPictures Relics => relics ??= new RelicPictures();
     RelicPictures? relics;
 
+    /// <summary>The five things that shoot which there is only one of: held, and what flies from them (decision 0247).</summary>
+    public ShooterPictures Shooters => shooters ??= new ShooterPictures();
+    ShooterPictures? shooters;
+
     /// <summary>A bow in use, pointing a way, its string as it is just then (ToolArt.Bow).</summary>
     public PixelCanvas Bow(ushort item, int way, BowString is_)
     {

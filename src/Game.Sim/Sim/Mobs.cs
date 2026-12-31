@@ -96,8 +96,9 @@ public sealed class Mobs(GameSession s)
                 (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
             }
             else if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
-            // (What is slowed goes half as far in the same time, however it goes: on its feet, in a charge, in a hop.)
-            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, dt);
+            // (With silk round its legs it goes a third as far in the same time, however it goes: on its feet, in a charge, in a hop.)
+            mob.BoundFor = Math.Max(0, mob.BoundFor - dt);
+            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.BoundFor > 0 ? dt * (mob.Kind.Steady ? Mob.HeavyCrawls : Mob.Crawls) : dt);
             if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
         }
     }

@@ -155,10 +155,17 @@ public static class GroveStoryTests
         Check.Equal(3, play.Player.Bag.Armour, "With its armour.");
         Check.Equal(2.0, play.Player.Bag.Light, "And its light.");
 
-        // And another time he gives his tea to take along.
+        // The second time he has folded something out of lantern paper while the water was hot (decision 0247).
         play.Player.Bag.Add(Items.TeaLeaves, 4);
         UseThe(play, GroveSpot.Man);
-        Check.That(play.StepUntil(() => play.Session.Giving.Now is { Item: Items.TeaFlask }, 40), "The next time it is a flask of tea.");
+        Check.That(play.StepUntil(() => play.Session.Giving.Now is { } folded && folded.Item == Items.PaperCranes, 40), "The next time it is a string of paper cranes.");
+        Take(play);
+        Check.Equal(1, play.Player.Bag.CountInSlots(Items.PaperCranes), "They are in the bag.");
+
+        // And from then on he gives his tea to take along.
+        play.Player.Bag.Add(Items.TeaLeaves, 4);
+        UseThe(play, GroveSpot.Man);
+        Check.That(play.StepUntil(() => play.Session.Giving.Now is { Item: Items.TeaFlask }, 40), "After that it is a flask of tea.");
         Take(play);
         Check.Equal(1, play.Player.Bag.CountInSlots(Items.TeaFlask), "It is in the bag.");
         play.Player.Health = 30;

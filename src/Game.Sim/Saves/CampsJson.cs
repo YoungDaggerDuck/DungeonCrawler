@@ -40,6 +40,7 @@ static class CampsJson
         w.WriteEndArray();
         if (kept.Settles.Count > 0) w.WriteString("settles", string.Join(' ', kept.Settles.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture))));
         if (kept.Seized > 0) w.WriteNumber("seized", kept.Seized);
+        if (kept.Captains > 0) w.WriteNumber("captains", kept.Captains);
         if (kept.Freed is { } f)
         {
             w.WriteStartObject("freed");
@@ -58,7 +59,7 @@ static class CampsJson
 
     public static CampsKept Read(JsonFields f)
     {
-        f.OnlyKnown("all", "settles", "seized", "freed");
+        f.OnlyKnown("all", "settles", "seized", "freed", "captains");
         var all = new List<Camp>();
         foreach (JsonFields g in f.List("all"))
         {
@@ -82,7 +83,7 @@ static class CampsJson
             g.OnlyKnown("camp", "what", "self", "for", "leaves", "dx", "dy", "met");
             freed = new Freed { Camp = g.Whole("camp", 0), What = Math.Clamp(g.Whole("what", 1), 1, 2), Self = WalkerJson.Read(g.Object("self")), For = Math.Max(0, g.Number("for", 0)), Leaves = g.Flag("leaves", false), DX = g.Number("dx", 0), DY = g.Number("dy", 0), Met = Math.Max(0, g.Whole("met", 0)) };
         }
-        return new CampsKept(true, all, settles, freed, f.Has("seized") ? Math.Clamp(f.Whole("seized", 0), 0, 2) : 0);
+        return new CampsKept(true, all, settles, freed, f.Has("seized") ? Math.Clamp(f.Whole("seized", 0), 0, 2) : 0) { Captains = f.Has("captains") ? Math.Max(0, f.Whole("captains", 0)) : 0 };
     }
 
     static double N(JsonFields g, string name) => g.Has(name) ? Math.Max(0, g.Number(name, 0)) : 0;

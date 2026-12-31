@@ -58,6 +58,7 @@ public static class ThingsJson
         w.WriteNumber("farFor", mob.FarFor);
         if (mob.Held > 0) Number(w, "held", mob.Held);
         if (mob.Leafy > 0) Number(w, "leafy", mob.Leafy);
+        if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
         if (mob.StungFor > 0)
         {
             Number(w, "stungFor", mob.StungFor);
@@ -108,7 +109,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("ofWater", "leafy", "stungFor", "stings", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -140,6 +141,7 @@ public static class ThingsJson
         mob.OfWater = f.Has("ofWater") && f.Flag("ofWater", false);
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         mob.Leafy = f.Has("leafy") ? Math.Clamp(f.Number("leafy", 0), 0, 60) : 0;
+        if (f.Has("boundFor")) mob.BoundFor = Math.Clamp(f.Number("boundFor", 0), 0, 30);
         if (f.Has("stungFor")) (mob.StungFor, mob.Stings) = (Math.Clamp(f.Number("stungFor", 0), 0, FeatKinds.StungFor), Math.Clamp(f.Whole("stings", 1), 1, FeatKinds.StungMost));
         if (f.Has("mind"))
         {
@@ -308,6 +310,7 @@ public static class ThingsJson
             w.WriteString("rowOf", Items.Of(p.RowOf).Name);
         }
         if (p.HeldSpent) w.WriteBoolean("heldSpent", true);
+        if (p.DrawnFor > 0) Number(w, "drawnFor", p.DrawnFor);
         if (p.SwallowedBy != 0) w.WriteNumber("swallowedBy", p.SwallowedBy);
         if (p.Hearts != 0) w.WriteNumber("hearts", p.Hearts);
         if (p.Mending != 0) Number(w, "mending", p.Mending);
@@ -365,7 +368,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("inRow", "rowOf", "draughts", "dryX", "dryY", "going", "goingRest", "sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
+        f.OnlyKnown("inRow", "rowOf", "draughts", "dryX", "dryY", "going", "goingRest", "sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "drawnFor", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -457,6 +460,7 @@ public static class ThingsJson
             Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
             Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince, HeldFloor = f.Has("heldFloor") && f.Flag("heldFloor", false),
             InRow = f.Has("inRow") ? Math.Clamp(f.Whole("inRow", 0), 0, 2) : 0, RowOf = f.Has("rowOf") ? Items.Named(f.Text("rowOf", ""))?.Id ?? Items.None : Items.None, HeldSpent = f.Has("heldSpent") && f.Flag("heldSpent", false),
+            DrawnFor = f.Has("drawnFor") ? Math.Clamp(f.Number("drawnFor", 0), 0, 3600) : 0,
             SwallowedBy = f.Has("swallowedBy") ? Math.Max(0, f.Whole("swallowedBy", 0)) : 0,
             Hearts = f.Has("hearts") ? Math.Clamp(f.Whole("hearts", 0), 0, Player.MostGiven) : 0, Mending = f.Has("mending") ? Math.Max(0, f.Number("mending", 0)) : 0,
             RingMending = f.Has("ringMending") ? Math.Clamp(f.Number("ringMending", 0), 0, 1) : 0, Home = f.Has("homeX") && f.Has("homeY") ? (f.Number("homeX", wake.X), f.Number("homeY", wake.Y)) : null, Fed = f.Has("fed") ? Math.Max(0, f.Number("fed", 0)) : 0, Quick = f.Has("quick") ? Math.Max(0, f.Number("quick", 0)) : 0,

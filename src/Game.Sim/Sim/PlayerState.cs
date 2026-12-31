@@ -62,6 +62,9 @@ public readonly record struct PlayerState
     public int InRow { get; init; }
     public ushort RowOf { get; init; }
 
+    /// <summary>For how long they have been drawing a bow that is drawn as long as the button is held, in seconds (decision 0247); 0 while they draw none.</summary>
+    public double DrawnFor { get; init; }
+
     /// <summary>True if the last of what was in the hand as that hold began is used up: the rest of it does nothing (decision 0159).</summary>
     public bool HeldSpent { get; init; }
 

@@ -252,9 +252,9 @@ LETTERS = [chr(c) for c in range(33, 127) if chr(c) not in '.";\\']
 FINE = 3                                                                  # places to a pixel, each way, in what is written out
 
 
-def written(h):
-    """(how long it is, how far back and to which side its map reaches, its ramps, its faces, its rows): a letter to a place, a face to a letter. A row runs along it; there are as many as it is broad."""
-    long = h.long * h.size; a = (np.arange(int((long + 9) * FINE)) + .5) / FINE - 8; c = (np.arange(2 * h.wide * FINE) + .5) / FINE - h.wide; A, C = np.meshgrid(a, c, indexing="ij"); i = np.clip(np.floor((np.where(A > 4, 4 + (A - 4) / (h.size * h.long - 4) * (h.long - 4), A) + h.back) * Q).astype(int), 0, h.of.shape[0] - 1); j = np.clip(np.floor((C + h.wide) * Q).astype(int), 0, h.of.shape[1] - 1)
+def written(h, back=8):
+    """(how long it is, how far back and to which side its map reaches, its ramps, its faces, its rows): a letter to a place, a face to a letter. A row runs along it; there are as many as it is broad. `back`: how far behind the hand it is written, in pixels."""
+    long = h.long * h.size; a = (np.arange(int((long + 1 + back) * FINE)) + .5) / FINE - back; c = (np.arange(2 * h.wide * FINE) + .5) / FINE - h.wide; A, C = np.meshgrid(a, c, indexing="ij"); i = np.clip(np.floor((np.where(A > 4, 4 + (A - 4) / (h.size * h.long - 4) * (h.long - 4), A) + h.back) * Q).astype(int), 0, h.of.shape[0] - 1); j = np.clip(np.floor((C + h.wide) * Q).astype(int), 0, h.of.shape[1] - 1)
     of, own, lit = h.of[i, j], h.own[i, j], h.lit[i, j]; raw = [np.asarray(v[i, j], float) for v in (h.na, h.nc, h.up, h.keen)]; step = .10
     while True:
         q = [np.round(v / s_).astype(int) for v, s_ in zip(raw, (step, step, max(.15, step), max(.2, step)))]; q = [np.where(own >= 0, 0, v) for v in q]; keys = np.stack([of, *q, own, lit.astype(int)], -1).reshape(-1, 7); on = keys[:, 0] >= 0; faces, at, many = np.unique(keys[on], axis=0, return_inverse=True, return_counts=True)
@@ -262,4 +262,4 @@ def written(h):
         step *= 1.25
     text = np.full(len(keys), "."); text[on] = np.array(LETTERS)[at.reshape(-1)]; text = text.reshape(of.shape); full = (text != ".").any(1).nonzero()[0]; side = (text != ".").any(0).nonzero()[0]; rows = ["".join(text[full[0]:full[-1] + 1, k]) for k in range(side[0], side[-1] + 1)]
     said = ["%s %d %d %d %d %d %d %d" % (LETTERS[k], f[0], round(f[1] * step * 100), round(f[2] * step * 100), round(f[3] * max(.15, step) * 100), round(f[4] * max(.2, step) * 100), f[5], f[6]) for k, f in enumerate(faces)]
-    return long, full[0] - 8 * FINE, side[0] - h.wide * FINE, [" ".join("%02x%02x%02x" % c_ for c_ in r) for r in h.ramps], ";".join(said), rows
+    return long, full[0] - back * FINE, side[0] - h.wide * FINE, [" ".join("%02x%02x%02x" % c_ for c_ in r) for r in h.ramps], ";".join(said), rows

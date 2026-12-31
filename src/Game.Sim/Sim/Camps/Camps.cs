@@ -263,8 +263,27 @@ public sealed partial class Camps(GameSession session)
 
     void Tell(CampMoment moment, double x, double y, int number = 0) => Told?.Invoke(moment, x, y, number);
 
+    /// <summary>One captain in so many has his crossbow with him (decision 0247), and the last of so many always, if none before him had. There is one in a world.</summary>
+    public const int CaptainsToOne = 3;
+
+    // How many have fallen without it.
+    int captains;
+
+    /// <summary>A captain has fallen.</summary>
+    internal void CaptainFell(Mob mob)
+    {
+        if (s.Shore.Had(Items.Blackbeak)) return;
+        if (s.Random.Below(Math.Max(1, CaptainsToOne - captains)) != 0)
+        {
+            captains++;
+            return;
+        }
+        s.Shore.First(Items.Blackbeak);
+        s.Drops.Burst(Items.Blackbeak, 1, mob.Body.X, mob.Body.Y);
+    }
+
     /// <summary>What is saved of it: every clearing known, when others settle, and whoever has just been let out.</summary>
-    public CampsKept Keep() => new(begun, [.. all], [.. settles], freed, seized);
+    public CampsKept Keep() => new(begun, [.. all], [.. settles], freed, seized) { Captains = captains };
 
     internal void Resume(CampsKept kept)
     {
@@ -273,7 +292,7 @@ public sealed partial class Camps(GameSession session)
         all.AddRange(kept.All);
         settles.Clear();
         settles.AddRange(kept.Settles);
-        (freed, seized) = (kept.Freed, kept.Seized);
+        (freed, seized, captains) = (kept.Freed, kept.Seized, kept.Captains);
     }
 
     internal ulong Mixed(ulong h)
@@ -291,6 +310,7 @@ public sealed partial class Camps(GameSession session)
             foreach (double v in (ReadOnlySpan<double>)[f.For, f.DX, f.DY]) h = Hashing.Mix(h, v);
             h = Hashing.Mix(h, (uint)(f.Camp | f.What << 12 | f.Met << 16 | (f.Leaves ? 1 << 24 : 0)));
         }
+        if (captains > 0) h = Hashing.Mix(h, 0xCA97UL + (ulong)(uint)captains);
         return seized > 0 ? Hashing.Mix(h, (ulong)seized) : h;
     }
 }

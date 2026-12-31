@@ -36,4 +36,7 @@ public enum KitMoment
 
     /// <summary>Water has stopped bearing somebody.</summary>
     Sinks,
+
+    /// <summary>Cranes of paper are thrown up (decision 0247); one dives; it unfolds where it strikes; and one that found nobody folds itself away (the number is which of the three).</summary>
+    CranesUp, CraneDives, CraneUnfolds, CraneFolds,
 }

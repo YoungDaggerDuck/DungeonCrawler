@@ -47,6 +47,10 @@ public sealed record ItemKind
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
 
+    /// <summary>For a bow that is drawn for as long as the button is held (decision 0247): after how many seconds it is drawn full, and the shot it looses then instead, by name. 0 and "" for what is loosed at once.</summary>
+    public double FullAfter { get; init; }
+    public string FullShot { get; init; } = "";
+
     /// <summary>How much Glow one use of it takes (GlowStore, decision 0124). 0 for what takes none.</summary>
     public double Glow { get; init; }
 

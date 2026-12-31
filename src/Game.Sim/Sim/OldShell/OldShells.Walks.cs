@@ -88,6 +88,14 @@ public sealed partial class OldShells
         s.Sounds.At(Cues.ShellRises, o.AtX, o.AtY);
         LiesDown(o);
         o.Trips++;
+        // The first time it has been somewhere a plate comes off its back as it lies down (decision 0247): there is one in a world.
+        if (s.Shore.First(Items.Skimmer))
+        {
+            double dx = s.Player.Body.X - o.AtX, dy = s.Player.Body.Y - o.AtY, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+            Drop plate = s.Drops.Spawn(Items.Skimmer, 1, o.AtX + dx / far * (HalfWide - 4), o.AtY + dy / far * (HalfDeep + 2), dx / far * 70, dy / far * 70);
+            (plate.H, plate.VH) = (BackHigh * 0.6, 60);
+            s.Note(new Note(NoteKind.Told, "A plate has come off its back"));
+        }
         return true;
     }
 

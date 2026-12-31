@@ -198,7 +198,7 @@ public sealed partial class Scene(ArtLibrary art)
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
-            if (AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
+            if (AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);
@@ -252,6 +252,7 @@ public sealed partial class Scene(ArtLibrary art)
         // The hall of yesterday last: in the light of its lantern is seen whatever moves in the world as it is (Scene.Yesterday.cs).
         AddTrinkets(session, between);
         AddKit(session, between);
+        AddShooters(session, between);
         AddYesterday(session, session.Clock + (between - 1) * GameSession.Tick);
 
         // What is hurt has cracks in it.

@@ -120,6 +120,12 @@ public sealed class Mob : Being
 
     /// <summary>For how long it goes on hurting from the bees' own sword, and how many stings are in it (Feats.cs, decision 0238).</summary>
     public double StungFor { get; internal set; }
+
+    /// <summary>How much of its pace a creature has left with silk round its legs; and one that is heavy (CreatureKind.Steady), which tears at it.</summary>
+    public const double Crawls = 0.36, HeavyCrawls = 0.6;
+
+    /// <summary>For how long yet it has silk round its legs, in seconds (decision 0247; ShotKind.Binds); 0 for one that has none.</summary>
+    public double BoundFor { get; internal set; }
     public int Stings { get; internal set; }
 
     /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>

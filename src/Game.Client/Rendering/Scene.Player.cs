@@ -39,6 +39,7 @@ public sealed partial class Scene
         // What is blown or unrolled is held up before them for as long as that takes (decision 0168).
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (IsWand(held)) return CastAt(since, player.UseLasts, goesOn)?.Pose;
+        if (Items.IsShooter(held.Id) && !ToolArt.IsBow(held.Id)) return ShooterPose(held, since, player.UseLasts, goesOn);
         if (held.Shoots.Length > 0) return since >= Loosing ? null : FigurePose.Out;
         // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
         return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn, room);
@@ -103,7 +104,9 @@ public sealed partial class Scene
         FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld, RoomOf(player.Heading, west.Far, east.Far));
         // A bow points where they aim, and so do they, both arms along it.
         bool archer = session.Angling.State == null && !player.Held.IsEmpty && ToolArt.IsBow(player.Held.Item) && player.Grilled == Items.None;
-        (bool Drawn, BowString String)? bow = archer ? BowAt(since, player.UseLasts, session.Input.UseHeld) : null;
+        (bool Drawn, BowString String)? bow = !archer ? null : player.Held.Item == Items.Moonbow ? MothBowAt(player.DrawnFor, since) : BowAt(since, player.UseLasts, session.Input.UseHeld);
+        // The plate off the old shell is caught with a hand held out (Scene.Shooters.cs).
+        if (use == null && player.Held.Item == Items.Skimmer && now - shellBack is >= 0 and < ShellCaught) use = FigurePose.Out;
         if (archer) use = bow is { } b ? (b.Drawn ? FigurePose.Aim : FigurePose.Nock) + PlaceOf(WayTo(player, session.Input), player.Heading) : null;
         FigureLook look = LookOf(player);
         if (AddAsleep(session, between))
@@ -223,7 +226,8 @@ public sealed partial class Scene
         bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4;
         int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
         bool chops = pose is >= FigurePose.Chop and <= FigurePose.Chop4;
-        if ((chops ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
+        PixelCanvas? shines = null;
+        if ((chops ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } moth && ShooterArt.IsBow(item) ? Shooter(moth.String) : item == Items.Blackbeak ? CrossbowNow(way, player.Heading, since) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
         int originX = tool.Width / 2, originY = tool.Height / 2;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
@@ -234,11 +238,12 @@ public sealed partial class Scene
         // A thrust goes out along the way it points and comes back.
         double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
         if (holder == null && beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - originX, handY + (int)slidesY - up - originY);
+        if (holder == null && beyond && shines != null) shines = art.Behind(look, player.Heading, pose, legs, up, shines, handX - originX, handY - up - originY);
         // As a pick bites they lean a pixel into it.
         int leans = blow is { Stroke: BlowStroke.Chop } && !digs && Bites(since / player.UseLasts) ? 1 : 0;
         var held = new Mover
         {
-            Picture = tool, OriginX = originX, OriginY = originY, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
+            Picture = tool, Glow = shines, OriginX = originX, OriginY = originY, X = PlayerX + handX + slidesX, Y = y, H = h - handY - slidesY + up - sunk,
             Depth = holder != null && beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         };
         if (holder == null) held.InRock = InRock(player.Heading, held, west, east, leans);
@@ -253,6 +258,14 @@ public sealed partial class Scene
                 part.H += player.Heading == Heading.North ? 1 : player.Heading == Heading.South ? -1 : 0;
             }
         return;
+
+        // One of the two bows with strings of their own; what of it shines is laid over it.
+        PixelCanvas Shooter(BowString string_)
+        {
+            Picture seen = art.Shooters.Bow(item, way, string_);
+            shines = seen.Glow;
+            return seen.Colour;
+        }
 
         void AddFingers(Picture fist)
         {

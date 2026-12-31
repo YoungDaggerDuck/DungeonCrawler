@@ -33,6 +33,7 @@ public static class Hashing
         if (mob.Held > 0) h = Mix(h, mob.Held);
         if (mob.Leafy > 0) h = Mix(h, -300 - mob.Leafy);
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
+        if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);
         if (mob.OfEmber) h = Mix(h, 0xE3BE);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (ulong)(uint)mob.Purse << 32);
@@ -93,6 +94,7 @@ public static class Hashing
         if (p.HeldFloor) h = Mix(h, 0xF100);
         if (p.InRow != 0) h = Mix(h, (ulong)(0x20244 + p.InRow * 65536 + p.RowOf));
         if (p.HeldSpent) h = Mix(h, 0x59E47);
+        if (p.DrawnFor != 0) h = Mix(h, -500 - p.DrawnFor);
         if (p.Hearts != 0) h = Mix(h, 0x4EA27UL + (ulong)(uint)p.Hearts);
         if (p.Mending != 0) h = Mix(h, p.Mending);
         if (p.RingMending != 0) h = Mix(h, -2 - p.RingMending);
@@ -145,6 +147,9 @@ public static class Hashing
             h = Mix(h, shot.LeapFor);
             h = Mix(h, shot.LeapLasts);
         }
+        if (shot.Skipped != 0) h = Mix(h, 0x5C1BUL + (ulong)(uint)shot.Skipped);
+        if (shot.Carried != 0) h = Mix(h, shot.Carried);
+        if (shot.Caught is { } caught) h = Mix(h, 0xCA06UL + (ulong)(uint)caught.Id);
         foreach (Being struck in shot.Struck) h = Mix(h, (ulong)(uint)struck.Id);
         return h;
     }

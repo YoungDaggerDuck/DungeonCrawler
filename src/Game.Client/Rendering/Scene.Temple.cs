@@ -59,6 +59,7 @@ public sealed partial class Scene
         AttachOldShells(session);
         AttachTrinkets(session);
         AttachKit(session);
+        AttachShooters(session);
         AttachCamps(session);
         AttachTosses(session);
         AttachRest(session);

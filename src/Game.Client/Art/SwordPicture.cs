@@ -46,11 +46,11 @@ public sealed class SwordPicture
 
     /// <summary>
     /// Lays it into a picture, the pixel it is held at there, pointing so many degrees round (0 to the right, then as the clock turns), and what of it shines into another. `bend`: how many degrees further round its point is than its hilt. `size`: how long it is
-    /// seen, 1 as it is, less as it points away from us or toward us. `mirrored`: its other side is before. It gives back the box it lies in: left, top, right and bottom, all of them in it.
+    /// seen, 1 as it is, less as it points away from us or toward us. `mirrored`: its other side is before. `broad`: how much of its breadth is seen (of what is smaller than it was made, the same as `size`; for a sword all of it). It gives back the box it lies in: left, top, right and bottom, all of them in it.
     /// </summary>
-    public (int Left, int Top, int Right, int Bottom) Paint(PixelCanvas to, PixelCanvas alight, int x, int y, double degrees, double bend = 0, double size = 1, bool mirrored = false)
+    public (int Left, int Top, int Right, int Bottom) Paint(PixelCanvas to, PixelCanvas alight, int x, int y, double degrees, double bend = 0, double size = 1, bool mirrored = false, double broad = 1)
     {
-        double turn = degrees * Math.PI / 180, reach = (back + along) * size / Fine + 1, behind = 1 - back / (double)Fine, aside = Math.Max(-side, side + across) / (double)Fine + 1, slack = Math.Abs(bend) * Math.PI / 180 * 1.5 * reach;
+        double turn = degrees * Math.PI / 180, reach = (back + along) * size / Fine + 1, behind = 1 - back / (double)Fine, aside = Math.Max(-side, side + across) * broad / Fine + 1, slack = Math.Abs(bend) * Math.PI / 180 * 1.5 * reach;
         (double sin, double cos) = Math.SinCos(turn);
         // The box round all of it, turned.
         double left = 0, right = 0, top = 0, bottom = 0;
@@ -66,7 +66,7 @@ public sealed class SwordPicture
         Span<uint> tones = stackalloc uint[faces.Length], seen = stackalloc uint[Votes];
         Lit(tones, sin, cos, mirrored);
         Span<uint> out_ = to.Edit(), lit = alight.Edit();
-        double up = 1 / size;
+        double up = 1 / size, less = 1 / broad;
         for (int py = box.Top; py <= box.Bottom; py++)
             for (int px = box.Left; px <= box.Right; px++)
             {
@@ -78,7 +78,7 @@ public sealed class SwordPicture
                     double a = u + (k % 3 - 1) / 3.0, b = v + (k / 3 - 1) / 3.0;
                     (double s, double c) = bent.Length == 1 ? (sin, cos) : bent[Math.Min(Bends - 1, (int)(Math.Sqrt(a * a + b * b) * 2))];
                     double far = (a * c + b * s) * up, off = -a * s + b * c;
-                    int ix = (int)Math.Floor(far * Fine) - back, iy = (int)Math.Floor((mirrored ? -off : off) * Fine) - side;
+                    int ix = (int)Math.Floor(far * Fine) - back, iy = (int)Math.Floor((mirrored ? -off : off) * Fine * less) - side;
                     byte face = ix < 0 || iy < 0 || ix >= along || iy >= across ? (byte)0 : map[iy * along + ix];
                     seen[k] = tones[face];
                     if (face == 0) continue;

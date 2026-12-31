@@ -91,6 +91,20 @@ public sealed record ShotKind
     /// <summary>The item that lies where it ended, by name: what one can pick up and throw again. "" for all else.</summary>
     public string Litters { get; init; } = "";
 
+    // ---- What the five shooters there is only one of loose (decision 0247) ----
+
+    /// <summary>For a bolt that carries whoever it meets along with it (Flight.Nails.cs): for how many seconds it nails them to the rock it brings them to, how far it carries them at the most, in tiles, and how hard they are hit as they come against it.</summary>
+    public double Nails { get; init; }
+    public double Carries { get; init; }
+    public double Against { get; init; }
+
+    /// <summary>For one that goes on from whom it hits to the next, and off walls (Flight.Skips.cs): how many times, and how far off the next may be, in tiles. After the last it goes home (Returns), over everything.</summary>
+    public int Skips { get; init; }
+    public double SkipsFar { get; init; }
+
+    /// <summary>For one with silk on it: for how many seconds whoever it hits has that round their legs, and can only crawl (Mob.BoundFor).</summary>
+    public double Binds { get; init; }
+
     // ---- What flies from a sword there is only one of (decision 0238) ----
 
     /// <summary>True for what a blade throws: it hits as whoever strikes with it does (their melee), and not as an archer.</summary>

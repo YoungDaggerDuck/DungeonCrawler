@@ -88,9 +88,11 @@ public sealed partial class Blushgrove
             (double x, double y) = Pixel(st, BlushgrovePlan.Cup);
             if ((st.Gave & Hat) != 0)
             {
-                // Whoever has had his tea before takes it along.
+                // Whoever has had his tea before takes it along; but the second time he has folded something out of lantern paper while the water was hot (decision 0247).
                 (st.Tea, st.TeaFor) = (0, 0);
-                s.Giving.Give(Items.TeaFlask, x, y);
+                bool folded = (st.Gave & Cranes) == 0;
+                st.Gave |= Cranes;
+                s.Giving.Give(folded ? Items.PaperCranes : Items.TeaFlask, x, y);
                 return;
             }
             (st.Tea, st.TeaFor) = (2, 0);

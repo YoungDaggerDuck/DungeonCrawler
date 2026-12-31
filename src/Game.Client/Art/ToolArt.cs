@@ -41,6 +41,7 @@ public static partial class ToolArt
     {
         // Those there is only one of (decision 0238; SwordArt.cs).
         _ when SwordArt.Held(item) is { } only => only,
+        _ when ShooterArt.InTheBag(item) is { } shoots => shoots,
         // Swords, daggers and spears (decision 0237; ToolArt.Swords.g.cs).
         _ when Sword(item) is >= 0 and var stuff => Sprites.Sprite(SwordRows[stuff], Tones(stuff)),
         _ when Items.ArmOf(item) is (ArmKind.Dagger, var metal) => Sprites.Sprite(DaggerRows[(int)metal], Tones(OfMetals + (int)metal)),
@@ -90,11 +91,13 @@ public static partial class ToolArt
     }
 
     /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
-    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _);
+    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
     {
+        if (ShooterArt.IsBow(item)) return ShooterArt.Bow(item, way, BowString.Rests).Colour;
+        if (item == Items.Blackbeak) return ShooterArt.Crossbow(way, true);
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
         if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
