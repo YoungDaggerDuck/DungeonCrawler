@@ -336,7 +336,7 @@ public sealed partial class Flight(GameSession s)
                 Player? player = shot.Owner as Player;
                 double harm = shot.Kind.Harm * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
                 if (shot.Kind.Clings > 0 && met is Mob struck) Cling(shot, struck, player);
-                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0)))
+                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor)))
                     player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
                 if (shot.Kind.Reels)
                 {

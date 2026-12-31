@@ -48,6 +48,10 @@ public static class WalkTests
         foreach (CreatureKind kind in Creatures.All.Where(c => BackArt.Draws(c.Id)))
             foreach (Heading way in Enum.GetValues<Heading>())
                 all.Add(($"{kind.Name}, {way}", Walk(BackPictures.Steps, kind.Speed / BackArt.WayOf(kind.Id) * BackPictures.Steps, k => art.Back(kind.Id).Of(way, BackPose.Walk + k))));
+        // The enemies of the wide world that go on feet (decision 0256).
+        foreach (CreatureKind kind in Creatures.All.Where(c => CreatureArt.IsFoe(c.Id) && !c.Flies))
+            foreach (Heading way in Enum.GetValues<Heading>())
+                all.Add(($"{kind.Name}, {way}", Walk(FoePictures.Steps, kind.Speed / Scene.FoeWay * FoePictures.Steps, k => art.Foe(kind.Id).Of(way, FoePose.Walk0 + k))));
         foreach (Folk who in new[] { Folk.Tilde, Folk.Knud, Folk.Agnete })
         {
             var pictures = new FolkPictures(who);

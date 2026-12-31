@@ -28,13 +28,19 @@ public static class Attack
             mob.Met = false;
             s.Sounds.At(blow.Warns, mob.Body.X, mob.Body.Y);
         }
-        if (t < blow.Windup) return MobState.Attack;
+        if (blow.Hovers > 0) mob.Soars(t > 0.22 && t < blow.Windup + blow.Leaps - 0.02);
+        if (t < blow.Windup)
+        {
+            if (blow.Hovers > 0 && t < blow.Windup - blow.SetFor) Hover(mob, blow, s);
+            return MobState.Attack;
+        }
 
         double down = blow.Windup + blow.Leaps;
         if (!mob.Strike.Lunged)
         {
             mob.Strike.Lunged = true;
-            if (blow.Leaps > 0) Aim(mob, kind, blow, s);
+            if (blow.Hovers > 0) (mob.Strike.X, mob.Strike.Y, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
+            else if (blow.Leaps > 0) Aim(mob, kind, blow, s);
             mob.Body.VX += mob.Strike.X * blow.Lunge;
             mob.Body.VY += mob.Strike.Y * blow.Lunge;
             s.Sounds.At(blow.Sound, mob.Body.X, mob.Body.Y);
@@ -67,6 +73,17 @@ public static class Attack
         }
         if (t < down + blow.Lasts) return MobState.Attack;
         return Ploys.After(mob, kind, s, dt);
+    }
+
+    // It gets itself over whoever it is after, high up, and goes along with them until it lets go.
+    static void Hover(Mob mob, BlowKind blow, GameSession s)
+    {
+        Body to = s.Company.QuarryOf(mob, out _).Body;
+        double dx = to.X - mob.Body.X, dy = to.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+        if (far < 1) return;
+        double fast = Math.Min(blow.Hovers, far * 9) * Body.Drag;
+        (mob.PushX, mob.PushY) = (dx / far * fast, dy / far * fast);
+        mob.Turn(dx, dy);
     }
 
     // The leap, as it leaves the ground: to where the player is now, or a share of the way on to where they are going, and never

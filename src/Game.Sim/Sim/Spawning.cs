@@ -117,7 +117,8 @@ public sealed partial class Spawning
         IReadOnlyList<Mob> all = s.Mobs.All;
         for (int i = 0; i < all.Count; i++)
         {
-            if (!all[i].Roaming) continue;
+            // (A heap of bones that lies still is nobody: decision 0256.)
+            if (!all[i].Roaming || all[i].State == MobState.Fallen && !all[i].Lit) continue;
             roaming[all[i].Kind.Id]++;
             if (all[i].Kind.Critter) crittersAll++;
             else roamingAll++;

@@ -35,6 +35,8 @@ public static class Hashing
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
         if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
+        if (mob.Kind.Heaps && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
+            h = Mix(Mix(h, mob.Up), 0xB04EUL | (mob.Lit ? 1UL << 20 : 0) | (mob.Spent ? 1UL << 21 : 0) | (ulong)(uint)(mob.CalledBy ^ mob.Calling << 9) << 24);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (ulong)(uint)mob.Purse << 32);
         if (mob.Kind.Manner.Thinks)
         {
@@ -105,6 +107,9 @@ public static class Hashing
         if (p.Draughts is { } drunk)
             for (int k = 0; k < drunk.Length; k++)
                 if (drunk[k] > 0) h = Mix(Mix(h, 0xD4A6UL + (ulong)k), drunk[k]);
+        if (p.Ailing is { } ailing)
+            for (int k = 0; k < ailing.Length; k++)
+                if (ailing[k] > 0) h = Mix(Mix(h, 0xA117UL + (ulong)k), ailing[k]);
         if (p.LastDry is { } dry) h = Mix(Mix(h, dry.X), dry.Y);
         if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
         if (p.RavensSince is { } ravens)

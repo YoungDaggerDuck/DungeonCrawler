@@ -72,6 +72,9 @@ public sealed record BlowKind
     /// </summary>
     public double Leaps { get; init; }
 
+    /// <summary>For one that flies and lets itself fall (decision 0256): how fast it gets itself over whoever it is after while it makes ready, in art pixels a second; it falls where it is then. 0 for a leap from where one stands.</summary>
+    public double Hovers { get; init; }
+
     /// <summary>
     /// How far a leap or a run leads one who walks on, as a share of the way they go until it is there: 0 is where they were, 1 where they will be. It is reckoned anew each time, somewhere between these two (decision 0171).
     /// </summary>
@@ -106,6 +109,10 @@ public sealed record BlowKind
     /// <summary>True for a run that leaves the ground burning behind it, or a blow that leaves it burning all round (decision 0171); and for how long, in seconds.</summary>
     public bool Burns { get; init; }
     public double BurnsFor { get; init; } = 2.6;
+
+    /// <summary>What it leaves in the player when it meets them, and for how many seconds (decision 0256): they burn, or are poisoned, or slow.</summary>
+    public Ailment Ails { get; init; }
+    public double AilsFor { get; init; }
 
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }

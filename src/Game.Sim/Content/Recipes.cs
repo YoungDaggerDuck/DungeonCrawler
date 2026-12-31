@@ -87,6 +87,9 @@ public static partial class Recipes
         new() { Id = 47 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "palisades", Makes = "palisade", Count = 2, Needs = [("wood", 3)], Station = "workbench" },
         // And a bridge that rolls out (decisions 0236 and 0237), so that nobody need find one to get over to an island in the water.
         new() { Id = 48 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "roll-bridge", Makes = "roll-bridge", Needs = [("wood", 12), ("gel", 2)], Station = "workbench" },
+        // Of what the dead and the bats leave (decision 0256), by hand.
+        new() { Id = 49 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bone-arrows", Makes = "bone-arrow", Count = 12, Needs = [("bone", 2), ("wood", 1)] },
+        new() { Id = 50 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bat-drops", Makes = "night-drops", Needs = [("bat-wing", 2), ("mushroom", 1)] },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

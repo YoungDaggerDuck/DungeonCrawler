@@ -82,6 +82,10 @@ public static partial class ItemArt
         _ when item == Items.SilverCoin => SilverCoin(),
         _ when item == Items.GoldCoin => GoldCoin(),
         _ when item == Items.Arrow => Arrow(),
+        // What the creatures of the wide world leave (decision 0256; ItemArt.Spoils.g.cs).
+        _ when item == Items.Bone => Bone(),
+        _ when item == Items.BatWing => BatWing(),
+        _ when item == Items.BoneArrow => BoneArrow(),
         _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
         _ when OfJewels(item) is { } jewel => jewel,
         _ when OfTheLands(item) is { } found => found,

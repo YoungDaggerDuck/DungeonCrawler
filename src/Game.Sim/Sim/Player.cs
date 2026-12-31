@@ -195,7 +195,7 @@ public sealed partial class Player : Being
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent, DrawnFor = DrawnFor,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
-            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry,
+            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
         };
     }
 
@@ -219,6 +219,7 @@ public sealed partial class Player : Being
         (Going, goingRest) = (state.Going, state.GoingRest);
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         for (int k = 0; k < draughts.Length; k++) draughts[k] = state.Draughts != null && k < state.Draughts.Length ? Math.Clamp(state.Draughts[k], 0, 600) : 0;
+        for (int k = 0; k < ailing.Length; k++) ailing[k] = state.Ailing != null && k < state.Ailing.Length ? Math.Clamp(state.Ailing[k], 0, Ailments.Longest) : 0;
         lastDry = state.LastDry;
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
@@ -309,6 +310,7 @@ public sealed partial class Player : Being
         s.Angling.LetGo();
         MealFor = 0;
         Array.Clear(draughts);
+        Recovers();
         (lastDry, OnWater) = (null, false);
         s.Packs.Leaves();
     }
@@ -378,6 +380,7 @@ public sealed partial class Player : Being
             if (Math.Floor(was / Tavern.FedMends) != Math.Floor(Fed / Tavern.FedMends)) Mend(PerHeart);
         }
         if (Alive) StepDraughts(dt);
+        if (Alive) StepAilments(dt);
         if (!Alive)
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
@@ -494,7 +497,7 @@ public sealed partial class Player : Being
         if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0));
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace;
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)

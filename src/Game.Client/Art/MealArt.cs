@@ -41,6 +41,21 @@ public sealed class MealArt
         _ => ["G.......G", "GG.rrr.GG", ".GrRrrrG.", "..rrrrr..", "..rYrYr..", "...rrr...", "...rrr..."],
     }, tones);
 
+    static readonly IReadOnlyDictionary<char, Rgba> ailing = new Pal
+    {
+        { 'r', "#d8402c" }, { 'o', "#f08a2c" }, { 'y', "#ffcc48" }, { 'Y', "#fff6c4" }, { 'g', "#4a9e48" }, { 'G', "#86d85c" }, { 'L', "#d8ffb0" }, { 'k', "#2c5a34" }, { 's', "#8a68c0" }, { 'S', "#c8a8f0" }, { 'b', "#b4c8d8" }, { 'B', "#e8f2f8" },
+    };
+
+    readonly PixelCanvas?[] ails = new PixelCanvas?[Ailments.Count];
+
+    /// <summary>The sign of what ails somebody (decision 0256): a flame, a drop with bubbles in it, a snail.</summary>
+    public PixelCanvas Of(Ailment what) => ails[(int)what] ??= Sprites.Sprite(what switch
+    {
+        Ailment.Burns => ["....r....", "...ror...", "..rroo.r.", ".rrooorr.", ".royyoor.", ".ryYYyor.", "..ryYyr.."],
+        Ailment.Poisoned => ["....G....", "...GGg.L.", "..GLGgg..", ".GLGGggg.", ".GGGkgkg.", ".gGGgggg.", "..ggggg.."],
+        _ => ["..sss....", ".sSSSs.B.", "sSsssSsB.", "sSsSsSsBb", "sSssSSsbb", ".sSSSsbbb", "bbbbbbbb."],
+    }, ailing);
+
     /// <summary>The same for what is not a meal of its own: a bowl for somebody well fed, a pepper for somebody quick.</summary>
     public PixelCanvas Bowl => bowl ??= Sprites.Sprite(["..G...G..", "...G.G...", ".oyoroyo.", "rrrrrrrrr", "rRrrrrrrr", ".rrrrrrr.", "..rrrrr.."], tones);
     public PixelCanvas Pepper => pepper ??= Sprites.Sprite([".......nN", "......nn.", ".rrr.rr..", "rRrrrrr..", "rrrrrr...", ".rrrr....", "..rr....."], tones);

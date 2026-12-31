@@ -383,6 +383,18 @@ public sealed partial class ArtLibrary
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];
 
+    /// <summary>One of the enemies of the wide world, in all it does (FoePictures.cs, decision 0256); called up by a hexer it has another light in its eyes.</summary>
+    public FoePictures Foe(ushort kind, bool called = false) => (called ? calledUp : foes)[kind] ??= new FoePictures(Creatures.Of(kind) is { Figure.Length: > 0 } other ? other.Figure : Creatures.Of(kind).Name, called);
+    readonly FoePictures?[] foes = new FoePictures?[Creatures.All.Length], calledUp = new FoePictures?[Creatures.All.Length];
+
+    /// <summary>A hexer's light in the air, in one of three pictures of it (FoeArt.cs).</summary>
+    public Picture Hex(int frame) => hexes[frame % FoeArt.HexFrames] ??= FoeArt.Hex(frame % FoeArt.HexFrames);
+    readonly Picture?[] hexes = new Picture?[FoeArt.HexFrames];
+
+    /// <summary>A small flame on somebody who burns, in one of three pictures of it (FoeArt.cs).</summary>
+    public Picture Lick(int frame) => burning[frame % FoeArt.LickFrames] ??= FoeArt.Lick(frame % FoeArt.LickFrames);
+    readonly Picture?[] burning = new Picture?[FoeArt.LickFrames];
+
     /// <summary>One of the backs, in all it does (BackPictures.cs, decision 0170).</summary>
     public BackPictures Back(ushort kind) => backs[kind] ??= new BackPictures(Creatures.Of(kind).Name);
     readonly BackPictures?[] backs = new BackPictures?[Creatures.All.Length];

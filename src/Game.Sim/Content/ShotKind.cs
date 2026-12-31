@@ -40,6 +40,10 @@ public sealed record ShotKind
     /// <summary>For one that comes back, on a line (decision 0168): true if it turns as it hits a creature and brings it along, and whatever lies on its way with it.</summary>
     public bool Reels { get; init; }
 
+    /// <summary>What it leaves in the player when it meets them, and for how many seconds (decision 0256).</summary>
+    public Ailment Ails { get; init; }
+    public double AilsFor { get; init; }
+
     // ---- What a wand throws (decision 0124): it goes through the air in leaps, over whatever is low, and does what it does where it comes down. ----
 
     /// <summary>How many leaps it makes; 0 for a shot that flies straight. In the air it passes over everything but walls.</summary>

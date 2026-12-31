@@ -15,6 +15,11 @@ public static class Shots
         // The bone slime's own skull (decision 0114): eight tiles out at most, and back.
         // The raven bowman's, out of a crossbow (decision 0216).
         new() { Name = "rook-bolt", Sound = "bolt.loosed", Lands = "shot.lands", Speed = 12, Life = 0.85, Radius = 2, Harm = 10, Push = 90 },
+        // A bone archer's rib, and the light a hexer throws after somebody, which finds its own way, and slowly (decision 0256); and what the player looses of the same.
+        new() { Name = "rib", Sound = "loose.bow", Lands = "bone.lands", Speed = 11, Life = 0.9, Radius = 2.5, Harm = 9, Push = 80 },
+        new() { Name = "hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 5.4, Life = 2.1, Radius = 4, Harm = 12, Push = 70, Seeks = 1.5 },
+        new() { Name = "own-hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 8, Life = 1.5, Radius = 4.5, Harm = 24, Push = 70, Seeks = 4.5 },
+        new() { Name = "bone-arrow", Sound = "loose.bow", Lands = "bone.lands", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 7, Push = 80, Pierces = true },
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },
         // A harpoon on its line (decision 0168): eight tiles out at most, and back to the hand that threw it, with whatever it has hit.
         // A pirate's gun: five small balls in a fan, which do not get far.

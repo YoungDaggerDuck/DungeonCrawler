@@ -141,6 +141,9 @@ public static partial class CreatureArt
 
     static double Fraction(double x) => x - Math.Floor(x);
 
+    /// <summary>True for one of the enemies of the wide world (decision 0256), whose pictures are FoeDrawings' and which Scene.Foes.cs shows.</summary>
+    public static bool IsFoe(ushort kind) => Creatures.IsBat(kind) || Creatures.IsBones(kind);
+
     /// <summary>The picture of a creature by its kind: its figure's shape, in its own palette, in a frame of its own.</summary>
     public static Picture Paint(ushort kind, Facing facing, int frame = 0)
     {
@@ -155,6 +158,12 @@ public static partial class CreatureArt
         }
         // A watcher (decision 0239; WatcherPictures).
         if (kind == Creatures.Watcher) return new WatcherPictures().Awake(WatcherPictures.Stands, facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East });
+        // The enemies of the wide world have poses (decision 0256; FoePictures): this is one standing, or in the air.
+        if (IsFoe(kind))
+        {
+            Picture stands = new FoePictures(figure).Of(facing switch { Facing.Front => Heading.South, Facing.Back => Heading.North, _ => Heading.East }, FoePose.Stand);
+            return stands with { ShadowWidth = creature.Flies ? 7 : 14 };
+        }
         // A slime has poses, not frames, and is painted by SlimeArt (decision 0114); this is one standing.
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         // So has a back (decision 0170).

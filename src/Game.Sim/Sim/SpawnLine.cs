@@ -14,6 +14,9 @@ public sealed record SpawnLine
     /// <summary>The creature, by id.</summary>
     public required ushort Creature { get; init; }
 
+    /// <summary>Who comes along with it, by id; 0 for nobody (decision 0256).</summary>
+    public ushort With { get; init; }
+
     /// <summary>The felt biome, by its place in the tables; -1 for any.</summary>
     public required int Biome { get; init; }
 

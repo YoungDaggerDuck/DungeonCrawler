@@ -2,7 +2,7 @@
 
 namespace Game.Content;
 
-public static class Manners
+public static partial class Manners
 {
     /// <summary>None: straight on, and strike. The queen of the petal slimes, who has no need of any.</summary>
     public static readonly MannerKind None = new() { Thinks = false };

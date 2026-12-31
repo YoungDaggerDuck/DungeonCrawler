@@ -78,6 +78,25 @@ public sealed record CreatureKind
     /// <summary>True for one too heavy to be put off its blow by anything (decision 0170), not by a heavy weapon either (BlowKind.Breaks), and not while it gets its breath back: it is hurt as any is, and goes on.</summary>
     public bool Steady { get; init; }
 
+    /// <summary>For one that flies and never flies straight (decision 0256): how far aside it is thrown as it goes, in art pixels a second. 0 for what goes where it means to.</summary>
+    public double Flutters { get; init; }
+
+    /// <summary>
+    /// True for one of bones (decision 0256): killed, it falls apart where it stands and lies there as a heap of itself for a while (Game.Sim's Heap); and somebody may call it up again. For one that gets up by itself: after how many seconds, for as long as nobody
+    /// strikes the heap. 0 for one that lies still.
+    /// </summary>
+    public bool Heaps { get; init; }
+    public double GetsUpAfter { get; init; }
+
+    /// <summary>True for one that calls such heaps up again, one at a time (Game.Sim's Calling); all of them fall with it.</summary>
+    public bool CallsUp { get; init; }
+
+    /// <summary>True for one with a shield before it: what comes from where it looks does nothing to it, but while it strikes, or has just been knocked silly by something heavy (Mob.Wards).</summary>
+    public bool Shielded { get; init; }
+
+    /// <summary>How long it takes at the least from one turn to the next, in seconds: a heavy one can be got round.</summary>
+    public double TurnsEvery { get; init; } = 0.25;
+
     /// <summary>The creature it comes apart into when it is killed, by name, and how many (decision 0114). "" for none.</summary>
     public string Splits { get; init; } = "";
     public int SplitsInto { get; init; } = 2;

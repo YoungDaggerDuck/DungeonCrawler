@@ -29,6 +29,11 @@ public static class Chase
 
         double dx = quarry.X - mob.Body.X, dy = quarry.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 1e-9) return MobState.Chase;
+        if (sees && Calling.Wants(mob, s) is { } fallen)
+        {
+            mob.Calling = fallen.Id;
+            return MobState.Calls;
+        }
         // In the middle of a hop it goes where the hop goes.
         bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
         bool shoots = kind.Shoots.Length > 0;

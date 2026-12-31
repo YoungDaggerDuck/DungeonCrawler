@@ -82,12 +82,16 @@ public sealed class Mobs(GameSession s)
                 MobState.Stagger => Stagger.Step(mob, mob.Kind, s, dt),
                 MobState.Hold => Hold.Step(mob, mob.Kind, s, dt),
                 MobState.Bolt => Bolt.Step(mob, mob.Kind, s, dt),
+                MobState.Fallen => Heap.Step(mob, mob.Kind, s, dt),
+                MobState.Calls => Calling.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
             // Something a state did may have changed the state already: a blow can come back as a hit.
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
+            if (mob.Kind.Flutters > 0 && mob.State is MobState.Idle or MobState.Chase && !(mob.Kind.Hides && mob.State == MobState.Idle)) Flutter(mob);
 
+            if (mob.Airborne && mob.State != MobState.Attack) mob.Soars(false);
             Crowd.MakeRoom(mob, s);
             if (mob.Held > 0)
             {
@@ -99,8 +103,16 @@ public sealed class Mobs(GameSession s)
             // (With silk round its legs it goes a third as far in the same time, however it goes: on its feet, in a charge, in a hop.)
             mob.BoundFor = Math.Max(0, mob.BoundFor - dt);
             mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.BoundFor > 0 ? dt * (mob.Kind.Steady ? Mob.HeavyCrawls : Mob.Crawls) : dt);
-            if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
+            if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts || Heap.IsDust(mob)) all.RemoveAt(i);
         }
+    }
+
+    // One that flutters is thrown about as it goes (decision 0256): by the clock of the world and its own number, so that nothing of it need be kept.
+    void Flutter(Mob mob)
+    {
+        double t = s.TickNo * GameSession.Tick + mob.Id * 2.39, much = mob.Kind.Flutters * Body.Drag;
+        mob.PushX += much * (Engine.StableMath.Cos(t * 6.1) + 0.5 * Engine.StableMath.Sin(t * 13.7 + mob.Id));
+        mob.PushY += much * (Engine.StableMath.Sin(t * 7.9) + 0.5 * Engine.StableMath.Cos(t * 11.3 - mob.Id));
     }
 
     /// <summary>The creature that has the player inside it, by its number, or nothing if it no longer has.</summary>

@@ -30,6 +30,9 @@ public sealed partial class Fighting(GameSession s)
     /// <summary>Raised once for every hit that lands.</summary>
     public event Action<HitLanded>? Landed;
 
+    /// <summary>Raised for one that a shield has stopped (decision 0256).</summary>
+    public event Action<Mob>? Warded;
+
     /// <summary>Fills the buckets with every being that is alive. Done once at the start of each tick.</summary>
     public void Gather()
     {
@@ -143,7 +146,7 @@ public sealed partial class Fighting(GameSession s)
             double away = Math.Sqrt(tx * tx + ty * ty);
             if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
         }
-        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep))) return false;
+        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep, Ails: blow.Ails, AilsFor: blow.AilsFor))) return false;
         if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         return true;
     }
@@ -168,17 +171,26 @@ public sealed partial class Fighting(GameSession s)
     /// </summary>
     public bool Land(Being target, in Hit hit)
     {
-        if (!target.Alive || target.Airborne || target.SafeFor > 0) return false;
+        if (!target.Alive || !hit.Within && (target.Airborne || target.SafeFor > 0)) return false;
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
         // One in so many goes past whoever wears a dragonfly (decision 0211). Chance is asked only then, here as below.
-        if (target is Player { Bag.Misses: > 0 and var misses } quick && !hit.Slight && s.Random.Below(misses) == 0)
+        if (target is Player { Bag.Misses: > 0 and var misses } quick && !hit.Slight && !hit.Within && s.Random.Below(misses) == 0)
         {
             quick.SafeFor = Math.Max(quick.SafeFor, PlayerSafeFor / 2);
             s.Trinkets.Tell(TrinketMoment.Misses, quick.Body.X, quick.Body.Y);
             return false;
         }
 
-        double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
+        // What comes from where one with a shield looks does nothing to it (decision 0256), but ring.
+        if (target is Mob { Kind.Shielded: true } warded && warded.Wards(hit))
+        {
+            (warded.Body.VX, warded.Body.VY, warded.SafeFor) = (warded.Body.VX + 0.4 * hit.PushX, warded.Body.VY + 0.4 * hit.PushY, 0.12);
+            s.Sounds.At(Cues.ShieldRings, warded.Body.X, warded.Body.Y);
+            Warded?.Invoke(warded);
+            return false;
+        }
+
+        double harm = hit.Within ? hit.Harm : Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
         if (target is Mob { Camp: > 0 } thief) s.Camps.Angers(thief.Camp);
         // One hit in so many counts double for whoever wears a topaz (decision 0205). Chance is asked only then.
@@ -206,9 +218,13 @@ public sealed partial class Fighting(GameSession s)
         bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };
         target.WasHit(hit);
         if (target is Mob struck) Ploys.WasStruck(struck, s, hit);
-        if (target is Player { Alive: true } stung) s.Trinkets.Struck(stung, hit.By);
+        if (target is Player { Alive: true } stung)
+        {
+            if (!hit.Within) s.Trinkets.Struck(stung, hit.By);
+            stung.Suffer(hit.Ails, hit.AilsFor);
+        }
 
-        s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
+        s.Sounds.At(target.Alive ? hit.Within ? Cues.Smarts : target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive, hit.Deep || twice, putOff));
         if (!target.Alive && target is Mob gone) s.Herbal.Fell(gone);
         // The queen of the slimes sheds two small ones with each quarter of her that goes (decision 0158).

@@ -298,7 +298,8 @@ public static class MannerTests
                 Mob mob = play.Spawn(kind, Creatures.Of(kind).Notices < 3 ? 21.9 : 23, 15.5);
                 Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
                 BlowKind blow = Blows.Named(mob.Kind.Blow)!;
-                play.Ticks(2);
+                // (One with a shield has it down by then.)
+                play.Ticks(mob.Kind.Shielded ? 14 : 2);
                 double dx = mob.Body.X - play.Player.Body.X, dy = mob.Body.Y - play.Player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
                 mob.Health = mob.MaxHealth = 1000;
                 if (with == "pistol") play.Session.Flight.Loose(Shots.Named("small-ball")!, play.Player, mob.Body.X - dx / far * 10, mob.Body.Y - dy / far * 10, dx, dy);
@@ -541,6 +542,7 @@ public static class MannerTests
         ("a mossback", [Creatures.Mossback]), ("three mossbacks", [Creatures.Mossback, Creatures.Mossback, Creatures.Mossback]), ("five platebacks", [Creatures.Plateback, Creatures.Plateback, Creatures.Plateback, Creatures.Plateback, Creatures.Plateback]),
         ("a hornback", [Creatures.Hornback]), ("three cinderbacks", [Creatures.Cinderback, Creatures.Cinderback, Creatures.Cinderback]), ("four emberbacks", [Creatures.Emberback, Creatures.Emberback, Creatures.Emberback, Creatures.Emberback]),
         ("a scorchback", [Creatures.Scorchback]), ("three moss slimes", [Creatures.MossSlime, Creatures.MossSlime, Creatures.MossSlime]), ("two petal slimes", [Creatures.PetalSlime, Creatures.PetalSlime]), ("two bone slimes", [Creatures.BoneSlime, Creatures.BoneSlime]),
+        ("three cave bats", [Creatures.CaveBat, Creatures.CaveBat, Creatures.CaveBat]), ("two slate bats", [Creatures.SlateBat, Creatures.SlateBat]), ("three rattlers", [Creatures.Rattler, Creatures.Rattler, Creatures.Rattler]), ("an old guard", [Creatures.OldGuard]),
         ("one of each", [Creatures.Mossback, Creatures.Plateback, Creatures.Plateback, Creatures.Hornback, Creatures.MossSlime]),
     ];
 
@@ -584,7 +586,8 @@ public static class MannerTests
         if (Environment.GetEnvironmentVariable("SANDBOX_MEASURE") != "1") return;
         Console.WriteLine("  each against somebody with a stone sword and no armour: seconds, and hearts it costs (a careful one, a careless one)");
         foreach ((ushort kind, int many) in new[] { (Creatures.Mossback, 1), (Creatures.Mossback, 2), (Creatures.Mossback, 4), (Creatures.Stoneback, 1), (Creatures.Plateback, 3), (Creatures.Hornback, 1), (Creatures.Cinderback, 1), (Creatures.Cinderback, 2), (Creatures.Slagback, 1), (Creatures.Emberback, 3), (Creatures.Scorchback, 1),
-            (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1) })
+            (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1),
+            (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1) })
         {
             var told = new List<string>();
             foreach (double notices in new[] { 0.2, 0.75 })

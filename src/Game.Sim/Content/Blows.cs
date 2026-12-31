@@ -57,6 +57,8 @@ public static partial class Blows
         // A watcher lifts both arms over its hood and brings them down before it, with all it weighs (decision 0239).
         new() { Name = "watcher-slam", Warns = "watcher.heaves", Lands = "watcher.slams", Windup = 0.78, LandsAt = 0.10, Lasts = 0.62, Radius = 1.1, Ahead = 0.95, Harm = 21, Push = 270, Stroke = BlowStroke.Slam },
         new() { Name = "sting", Sound = "bees.sting", Windup = 0.10, LandsAt = 0.02, Lasts = 0.14, Radius = 0.5, Ahead = 0.2, Harm = 5, Push = 20 },
+        // The small bats' and the dead's (Blows.Caves.cs).
+        .. Caves(),
         // The queen of the petal slimes (decision 0158): a long leap, and a wide place that it is felt in.
         new() { Name = "queen-slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.62, Leaps = 0.66, LandsAt = 0.02, Lasts = 0.8, Radius = 1.75, Round = true, Harm = 24, Push = 300 },
         new() { Name = "swallow", Sound = "slime.leaps", Lands = "slime.gulps", Windup = 0.30, Leaps = 0.34, LandsAt = 0, Lasts = 0.7, Leads = 0.85, Radius = 0.5, Round = true, Swallows = true, Harm = 5 },

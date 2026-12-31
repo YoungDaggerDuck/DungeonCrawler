@@ -56,6 +56,8 @@ public static class WandArt
     {
         Items.BloomWand => Sprites.Sprite(BloomRows, new Pal { { 'p', "#c2508a" }, { 'P', "#f48cb4" }, { 'y', "#ffd25a" }, { 'Y', "#fff3b0" }, { 'g', "#2f7a4a" }, { 'G', "#6cc06a" }, { 'd', "#4b2c26" }, { 'w', "#6e4330" }, { 'm', "#9a6640" }, { 'l', "#c99355" } }),
         Items.BreachWand => Sprites.Sprite(BreachRows, new Pal { { 't', "#2652a6" }, { 'T', "#62a4e2" }, { 's', "#8fa8c8" }, { 'S', "#e2f2fc" }, { 'd', "#1d2348" }, { 'w', "#323c70" }, { 'm', "#4f5f9c" }, { 'l', "#7f93c8" } }),
+        // Out of a hexer's hand (decision 0256; ItemArt.Spoils.g.cs).
+        _ when item == Items.HexersStaff => ItemArt.HexersStaff(),
         _ => null,
     };
 

@@ -27,6 +27,8 @@ What each change added, newest first. Kept up to date with each change.
 - Nothing is made in the frame that first wants it, so walking from one place into another drops no frame (decision 0252).
 - Great foes have a bar at the head of the window: their face and name, what is left, what the last blow took, and where the fight changes (decision 0253).
 - A chest's window stands in the middle, right over the bag, in a window of any shape; hearts and droplets make room for it (decision 0255).
+- More who come of themselves in the wide world (decision 0256): small bats, of every cave, of the moss (a leaf until one is beside it), of the ash (they set one alight) and of the slate (they fall from under the roof); and five of the dead, who fall apart in a heap of their bones: one with a candle that gets up again, one with a shield, one that shoots its ribs, one with a crown that
+  calls the fallen up. One may burn, be poisoned or go slowly for a while. Arrows of bone, a hexer's staff. Slimes and beetles come less often.
 - Creatures may leave something worth coming for, one in so many, and for certain in the end: a scorchback the Last Ember (decision 0254).
 - Generation is version 314: worlds of milestone 28 are refused.
 

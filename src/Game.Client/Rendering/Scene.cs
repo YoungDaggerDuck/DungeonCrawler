@@ -110,6 +110,7 @@ public sealed partial class Scene(ArtLibrary art)
                 AddRook(mob, session, between);
                 continue;
             }
+            if (AddFoe(mob, session, between)) continue;
             if (mob.Kind.Id == Creatures.Watcher)
             {
                 AddWatcher(mob, session, between);
@@ -184,6 +185,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddGulp(session, between);
         AddWatchers(session, between);
         AddCamps(session, between);
+        AddCalls(session, between);
         AddTosses(session, between);
         AddPacks(session, between);
         AddFeats(session, between);
@@ -191,7 +193,7 @@ public sealed partial class Scene(ArtLibrary art)
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
-            if (AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
+            if (AddFoeShot(session, shot, between) || AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);
@@ -244,6 +246,7 @@ public sealed partial class Scene(ArtLibrary art)
 
         AddTrinkets(session, between);
         AddKit(session, between);
+        AddAils(session, session.Clock + (between - 1) * GameSession.Tick);
         AddShooters(session, between);
 
         // What is hurt has cracks in it.

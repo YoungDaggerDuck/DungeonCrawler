@@ -18,6 +18,9 @@ public sealed record BodySounds(string Hurt, string Dies)
         ["slime"] = new("hurt.slime", "die.slime"),
         // The raven thieves are people in masks: a grunt, and a bundle that falls (decision 0216).
         ["rook"] = new("hurt.rook", "die.rook"),
+        // A bat squeals, and is a flutter that stops; the dead are dry sticks (decision 0256).
+        ["bat"] = new("hurt.bat", "die.bat"),
+        ["bones"] = new("bones.knock", "bones.knock"),
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),

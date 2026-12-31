@@ -36,6 +36,11 @@ public sealed record SpawnRule
     public int GroupLeast { get; init; } = 1;
     public int GroupMost { get; init; } = 1;
 
+    /// <summary>Who comes along with it, by name, and how many of those: from WithLeast to WithMost, drawn (decision 0256). "" for nobody.</summary>
+    public string With { get; init; } = "";
+    public int WithLeast { get; init; } = 1;
+    public int WithMost { get; init; } = 1;
+
     /// <summary>Its roll: it comes at one place in this many that pass its conditions.</summary>
     public required int OneIn { get; init; }
 

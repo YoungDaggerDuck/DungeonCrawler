@@ -28,9 +28,15 @@ public enum MobState
 
     /// <summary>It is a chest, and runs from whoever would open it (decision 0212).</summary>
     Bolt,
+
+    /// <summary>It is a heap of bones (decision 0256): it lies there, and may get up again.</summary>
+    Fallen,
+
+    /// <summary>It calls such a heap up again (decision 0256).</summary>
+    Calls,
 }
 
-public sealed class Mob : Being
+public sealed partial class Mob : Being
 {
     public required CreatureKind Kind { get; init; }
 
@@ -198,7 +204,7 @@ public sealed class Mob : Being
     {
         (double hx, double hy) = Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
         double along = x * hx + y * hy, across = Math.Abs(x * hy) + Math.Abs(y * hx);
-        if (along > 0 && along >= 0.68 * across || SinceTurn < 0.25) return;
+        if (along > 0 && along >= 0.68 * across || SinceTurn < Kind.TurnsEvery) return;
         Heading was = Heading;
         Face(x, y);
         if (Heading != was) SinceTurn = 0;
@@ -225,6 +231,11 @@ public sealed class Mob : Being
     public override void WasHit(in Hit hit)
     {
         if (Alive && State == MobState.Hold && --Grip > 0) return;
+        if (State == MobState.Fallen || !Alive && Kind.Heaps)
+        {
+            Falls();
+            return;
+        }
         // One shut up in its shell hardly feels it. And one that has begun to make ready to strike goes through with it (decision 0171, the owner's word), unless what struck it is heavy, and it is not off yet, and is not too heavy itself (decision 0170).
         bool breaks = AtIt && hit.Breaks && WindingUp && !Kind.Steady;
         if (Alive && !breaks && (ShutUp || AtIt || State == MobState.Attack && Kind.Steady)) return;

@@ -88,6 +88,9 @@ public readonly record struct PlayerState
 
     /// <summary>For how many seconds each draught works yet, by its kind (Draught); null for none. And where they last stood on dry ground, while water bears them.</summary>
     public double[]? Draughts { get; init; }
+
+    /// <summary>For how many seconds each thing that ails them does so yet, by its kind (Ailment); null for nothing.</summary>
+    public double[]? Ailing { get; init; }
     public (double X, double Y)? LastDry { get; init; }
 
     /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>

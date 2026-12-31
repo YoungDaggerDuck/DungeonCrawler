@@ -3,7 +3,7 @@
 
 namespace Game.Content;
 
-public static class Creatures
+public static partial class Creatures
 {
     public const ushort None = 0;
     public const ushort Mossback = 1;
@@ -156,6 +156,9 @@ public static class Creatures
         // The watchers (decision 0239): stone, slow, and heavy. Game.Sim's Watchers wakes them, two at a time, when the chest of their hall is opened; they never come of themselves.
         new() { Id = Watcher, Name = "watcher", Title = "Watcher", Family = "watcher", Health = 80, Armour = 4, Radius = 0.42, Speed = 40, Notices = 13, KeepsOff = 1.05, Manner = Manners.Watcher, Steady = true,
             Blow = "watcher-slam", StrikesWithin = 1.75, RestsFrom = 0.9, RestsTo = 1.9, Drops = "stone", DropsUpTo = 3, Also = "aquamarine", AlsoOneIn = 4 },
+        // What comes of itself in the wide world (decision 0256): small bats, and the restless dead.
+        .. Bats(),
+        .. Bones(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);
