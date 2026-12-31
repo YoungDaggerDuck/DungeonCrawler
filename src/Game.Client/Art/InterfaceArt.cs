@@ -12,7 +12,7 @@ namespace Game.Art;
 public static class InterfaceArt
 {
     /// <summary>A slot's side, and the focus marks' (two pixels outside the slot all round), in art pixels.</summary>
-    public const int Slot = 20, FocusSide = Slot + 4, SmallSlot = 16;
+    public const int Slot = 20, FocusSide = Slot + 4, SmallSlot = 14;
 
     // ---- The tones of panels and buttons ----
 
@@ -42,11 +42,11 @@ public static class InterfaceArt
     /// <summary>Paints one of the interface's pictures.</summary>
     public static PixelCanvas Paint(InterfacePicture which) => which switch
     {
-        InterfacePicture.Well => Well(Palette.Ink.WithAlpha(200), Palette.Stone[1], Palette.Stone[3]),
-        InterfacePicture.SmallWell => Well(Palette.Ink.WithAlpha(200), Palette.Stone[1], Palette.Stone[3], SmallSlot),
-        InterfacePicture.SmallHoverWell => Well(Palette.Stone[1].WithAlpha(225), Palette.Stone[1], Palette.Stone[4], SmallSlot),
-        InterfacePicture.HeldWell => Well(Palette.Ink.WithAlpha(215), Palette.Bone[3], Palette.Bone[3]),
-        InterfacePicture.HoverWell => Well(Palette.Stone[1].WithAlpha(225), Palette.Stone[1], Palette.Stone[4]),
+        InterfacePicture.Well => Well(WellInside, Palette.Wood[0], Palette.Wood[3]),
+        InterfacePicture.SmallWell => Well(WellInside, Palette.Wood[0], Palette.Wood[3], SmallSlot),
+        InterfacePicture.SmallHoverWell => Well(WellLit, Palette.Wood[1], Palette.Wood[4], SmallSlot),
+        InterfacePicture.HeldWell => Well(WellInside, Palette.Bone[3], Palette.Bone[3]),
+        InterfacePicture.HoverWell => Well(WellLit, Palette.Wood[1], Palette.Wood[4]),
         InterfacePicture.Focus => Focus(FocusSide),
         InterfacePicture.SmallFocus => Focus(SmallSlot + FocusSide - Slot),
         InterfacePicture.Pointer => Pointer(),
@@ -66,8 +66,23 @@ public static class InterfaceArt
         InterfacePicture.Shield => Rows(ShieldRows, Palette.Stone[4], Palette.Stone[2], Palette.Stone[1], Palette.Stone[3]),
         InterfacePicture.Lines => Lines(["##.######", ".........", "##.######", ".........", "##.######", ".........", "##.######"]),
         InterfacePicture.Wells => Lines(["###...###", "###...###", ".........", ".........", "###...###", "###...###"]),
+        InterfacePicture.OakAcross => OakArt.Beam(across: true, OakArt.Thick),
+        InterfacePicture.OakDown => OakArt.Beam(across: false, OakArt.Thick),
+        InterfacePicture.OakCorner => OakArt.Corner(OakArt.Thick),
+        InterfacePicture.ThinAcross => OakArt.Beam(across: true, OakArt.Thin),
+        InterfacePicture.ThinDown => OakArt.Beam(across: false, OakArt.Thin),
+        InterfacePicture.ThinCorner => OakArt.Corner(OakArt.Thin),
+        InterfacePicture.Glass => OakArt.Glass(),
+        InterfacePicture.SortAll => Lines(["###.###", "###.###", "###.###", ".......", "###.###", "###.###", "###.###"]),
+        InterfacePicture.SortTools => Lines([".#####...", "...####..", ".....###.", "....#.##.", "...#...#.", "..#....#.", ".#.......", "#........"]),
+        InterfacePicture.SortWeapons => Lines([".......##", "......###", ".....###.", "....###..", "#..###...", ".####....", "..##.....", ".#..#....", "#........"]),
+        InterfacePicture.SortWear => Lines(["#..#..#", "#######", "#######", "#######", ".#####.", "..###..", "...#..."]),
+        InterfacePicture.SortBuild => Lines(["....#....", "...###...", "..#####..", ".#######.", "#########", ".#######.", ".##...##.", ".##...##."]),
         _ => throw new ArgumentOutOfRangeException(nameof(which)),
     };
+
+    // A slot is cut into oak (decision 0251): what is inside it, and the same under the pointer.
+    static readonly Rgba WellInside = Rgba.Hex("#22141c").WithAlpha(222), WellLit = Rgba.Hex("#4a2c34").WithAlpha(235);
 
     // A well: its inside, the rim along its top and left (in the shade of its own wall, being sunk), and the rim
     // along its bottom and right (the lip that catches the light from the upper left). Its corners are cut.

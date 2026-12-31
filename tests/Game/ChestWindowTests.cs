@@ -95,7 +95,8 @@ public static class ChestWindowTests
                             if (parts[i].Inside != parts[j].Name && parts[j].Inside != parts[i].Name)
                                 Check.That(!parts[i].Rect.Intersects(parts[j].Rect), $"At {w} by {h}, size {setting}, the {parts[i].Name} and the {parts[j].Name} do not overlap.");
                     // Over the bag's columns, or as far to the right as the hearts ask for and no farther.
-                    double aside = layout.ChestPanel.X - layout.BagPanel.X;
+                    // (The bag's frame of oak is a pixel broader to either side than a chest's own window.)
+                    double aside = layout.ChestPanel.X - layout.BagPanel.X - (Layout.FramePad - Layout.Pad) * layout.Scale;
                     Check.That(aside == 0 || aside > 0 && Math.Abs(layout.ChestPanel.X - layout.Hearts.X - (Layout.VitalsWide + hearts * (Layout.CellWide + Layout.CellGap) + Layout.Gap) * layout.Scale) < 0.01, $"At {w} by {h}, it stands over the bag or just beside the hearts ({aside}).");
                     for (int i = 0; i < Bag.ChestSlots; i++) Check.Near(layout.Slots[i % Bag.Columns].X + aside, layout.Slots[First + i].X, 0.01, $"At {w} by {h}, its columns are as far apart as the bag's.");
                     Check.That(layout.ChestPanel.Bottom < layout.BagPanel.Y - Layout.Gap * layout.Scale, $"At {w} by {h}, the world shows between it and the bag.");
@@ -211,7 +212,10 @@ public static class ChestWindowTests
         Check.That(h.Interface.AtChest, "A opens the chest one stands at.");
         Check.Equal(Spot.Slot(First), h.Interface.Focus, "The focus is on its first slot.");
         for (int k = 0; k < 3; k++) h.Press(Buttons.DPadDown).For(0.05);
-        Check.Equal(Spot.Slot(10), h.Interface.Focus, "Three down is the first slot of the bag's rows.");
+        Check.That(Bag.IsLoad(h.Interface.Focus.Index), $"Three down is the pocket for arrows ({h.Interface.Focus}),");
+        h.Press(Buttons.DPadDown).For(0.05);
+        Check.That(h.Interface.Focus.Index is >= 10 and < 20, $"and then the first of the bag's rows ({h.Interface.Focus}).");
+        while (h.Interface.Focus.Index > 10) h.Press(Buttons.DPadLeft).For(0.05);
         h.Press(Buttons.Y).For(0.05);
         Check.Equal(new ItemStack(Items.Stone, 8), bag[First], "Y sends a stack across.");
         h.Press(Buttons.LeftShoulder).For(0.05);

@@ -201,7 +201,8 @@ public static class NearbyChestTests
         // And with the gamepad.
         bag.Put(24, new ItemStack(Items.Moss, 1));
         h.Press(Buttons.Back).Frame();
-        for (int k = 0; k < 12 && h.Interface.Focus.Kind != SpotKind.PutAway; k++) h.Press(k < 5 ? Buttons.DPadUp : Buttons.DPadRight);
+        // (Up from the bag into the pocket for arrows, along it to the button before the coins.)
+        for (int k = 0; k < 16 && h.Interface.Focus.Kind != SpotKind.PutAway; k++) h.Press(Bag.IsLoad(h.Interface.Focus.Index) ? Buttons.DPadRight : Buttons.DPadUp);
         Check.Equal(SpotKind.PutAway, h.Interface.Focus.Kind, "The focus comes to it.");
         h.Press(Buttons.A).Frame().Frame();
         Check.That(bag[24].IsEmpty, "And A presses it.");

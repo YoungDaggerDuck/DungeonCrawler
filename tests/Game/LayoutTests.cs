@@ -224,19 +224,20 @@ public static class LayoutTests
         Goes(23, 0, -1, 13, "Up again goes up a row.");
         Goes(3, 1, 0, 4, "Right is the next slot in the row.");
         Goes(33, 0, 1, 3, "Down from the bag's bottom row is the hotbar.");
-        // From the end of a row it goes on to what stands to the right of the bag, level with it: ammunition in two columns, coins in the third.
-        Goes(19, 1, 0, Bag.FirstLoad, "From the end of the bag's first row, right is the first slot for arrows.");
-        Goes(29, 1, 0, Bag.FirstLoad + 2, "From the end of its second, that of the second row.");
+        // Up from the bag's first row are its two pockets, for arrows and for coins.
+        Goes(10, 0, -1, Bag.FirstLoad, "Up from the bag's first slot is the pocket for arrows.");
         Goes(Bag.FirstLoad, 1, 0, Bag.FirstLoad + 1, "Right again is the one beside it.");
-        Goes(Bag.FirstLoad + 1, 1, 0, Bag.FirstCoin, "And then gold.");
-        Goes(Bag.FirstCoin, 0, 1, Bag.FirstCoin + 1, "Down from gold is silver.");
-        Goes(Bag.FirstCoin + 1, 1, 0, Bag.FirstCoin + 1, "And from the end of the row, nothing wraps round.");
-        // Up from there is what is worn: head, body and legs one over the other, accessories beside them, and rings and artifacts in the last column.
-        Goes(Bag.FirstLoad, 0, -1, 42, "Up from the arrows are the legs.");
+        Goes(Bag.FirstLoad + Bag.LoadSlots - 1, 1, 0, Bag.FirstCoin, "And after the last of them, over to gold.");
+        Goes(19, 0, -1, Bag.FirstCoin + 2, "Up from the end of the first row is copper.");
+        Goes(Bag.FirstLoad, 0, 1, 10, "Down from the arrows is the bag again.");
+        // From the end of a row it goes on to the mirror: the accessories in a row, over them head, body and legs to one side of the glass, rings and artifacts to the other.
+        Goes(19, 1, 0, 43, "From the end of the bag's first row, right is the first accessory.");
+        Goes(43, 1, 0, 44, "And then the next.");
+        Goes(43, 0, -1, 42, "Up from the first of them are the legs.");
         Goes(42, 0, -1, 41, "Then the body.");
         Goes(41, 0, -1, 40, "And the head.");
-        Goes(40, 1, 0, 43, "Right of the head are the accessories.");
-        Goes(Bag.FirstCoin, 0, -1, 48, "Up from gold are the artifacts.");
+        Goes(40, 1, 0, Bag.FirstRingSlot, "Over the glass from the head is a ring.");
+        Goes(46, 0, -1, 48, "Up from the last accessory are the artifacts.");
         Goes(47, 0, -1, Bag.FirstRingSlot + 1, "And over those the rings.");
         // Left of the bag are the recipes, and only there is another window gone to.
         Spot left = Navigation.Next(Spot.Slot(10), -1, 0, layout, slots);

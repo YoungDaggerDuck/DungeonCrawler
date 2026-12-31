@@ -28,9 +28,9 @@ public sealed partial class Layout
                 if (Promises[i].Intersects(r)) return true;
         if ((open & Open.Trade) != 0) return ShelfPanel.Intersects(r) || BagPanel.Intersects(r) || CardPanel.Intersects(r);
         if ((open & Open.Talk) != 0) return TalkPanel.Intersects(r) || TalkLeans.Intersects(r) || DiceShown && DiceBox.Intersects(r);
-        if ((open & Open.Chest) != 0) return BagPanel.Intersects(r) || SmallPanel.Intersects(r) || ChestPanel.Intersects(r);
+        if ((open & Open.Chest) != 0) return BagPanel.Intersects(r) || LoadsPocket.Intersects(r) || CoinsPocket.Intersects(r) || ChestPanel.Intersects(r);
         if ((open & Open.Bag) != 0)
-            return BagPanel.Intersects(r) || SmallPanel.Intersects(r) || PagePanel.Intersects(r) || RecipesPanel.Intersects(r) || ChestsNear && PutAway.Intersects(r);
+            return BagPanel.Intersects(r) || LoadsPocket.Intersects(r) || CoinsPocket.Intersects(r) || PagePanel.Intersects(r) || RecipesPanel.Intersects(r) || ChestsNear && PutAway.Intersects(r);
         return HeldLine.Intersects(r) || Hotbar.Intersects(r);
     }
 

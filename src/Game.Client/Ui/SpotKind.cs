@@ -31,6 +31,9 @@ public enum SpotKind
     /// <summary>The button over the recipes that turns them into a list, or back.</summary>
     CraftFold,
 
+    /// <summary>A tab over the recipes that sorts them, by its place (RecipeSort); and what all that is worn adds up to, under the glass, which tells all of it.</summary>
+    CraftSort, Sums,
+
     /// <summary>One of the things that can be said in the window for talking, by its place among them.</summary>
     TalkChoice,
 

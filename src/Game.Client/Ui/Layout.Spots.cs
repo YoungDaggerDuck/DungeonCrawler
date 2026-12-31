@@ -65,7 +65,7 @@ public sealed partial class Layout
             for (int i = 0; picksLogo && i < LogoWells.Length; i++)
                 if (LogoWells[i].Contains(x, y)) return Spot.Logo(i);
             // Between the two windows is the world, with the player and the chest in it.
-            return ChestPanel.Contains(x, y) || BagPanel.Contains(x, y) || SmallPanel.Contains(x, y) || x >= BagPanel.Right && x < SmallPanel.X && y >= BagPanel.Y ? new Spot(SpotKind.Panel) : Spot.World;
+            return ChestPanel.Contains(x, y) || BagPanel.Contains(x, y) || LoadsPocket.Contains(x, y) || CoinsPocket.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
         }
         for (int t = 0; t < Tabs.Length; t++)
             if (Tabs[t].Contains(x, y)) return new Spot(SpotKind.Tab, t);
@@ -73,9 +73,12 @@ public sealed partial class Layout
         for (int i = 0; i < RecipeWells.Length; i++)
             if (RecipeShown(i) && RecipeWells[i].Contains(x, y)) return Spot.Recipe(i);
         if (CraftFold.Contains(x, y)) return new Spot(SpotKind.CraftFold);
+        for (int i = 0; sortsShown && i < Sorts.Length; i++)
+            if (Sorts[i].Contains(x, y)) return new Spot(SpotKind.CraftSort, i);
+        if ((open & Open.Skills) == 0 && Sums.Contains(x, y)) return new Spot(SpotKind.Sums);
         // The panels and the gaps between them are the interface's, so a click there throws nothing.
         int near = 0;
-        foreach (Rect panel in (ReadOnlySpan<Rect>)[BagPanel, SmallPanel, PagePanel, RecipesPanel])
+        foreach (Rect panel in (ReadOnlySpan<Rect>)[BagPanel, LoadsPocket, CoinsPocket, PagePanel, RecipesPanel])
         {
             if (panel.Contains(x, y)) return new Spot(SpotKind.Panel);
             if (panel.Inflate(Gap * Scale).Contains(x, y)) near++;
@@ -107,7 +110,7 @@ public sealed partial class Layout
     Spot[] BagFocus(Open open) =>
     [
         .. Enumerable.Range(0, Bag.AllSlots).Where(i => Shows(i, open)).Select(Spot.Slot), .. chestsNear ? [new Spot(SpotKind.PutAway)] : Array.Empty<Spot>(),
-        .. listed.Take(listedCount).Select(Spot.Recipe), new Spot(SpotKind.CraftFold),
+        .. listed.Take(listedCount).Select(Spot.Recipe), new Spot(SpotKind.CraftFold), .. sortsShown ? Enumerable.Range(0, Sorts.Length).Select(static i => new Spot(SpotKind.CraftSort, i)) : [],
     ];
 
     /// <summary>What the gamepad's focus can be on with these open, in the order of the layout.</summary>
@@ -135,6 +138,8 @@ public sealed partial class Layout
         SpotKind.ChatField => ChatField,
         SpotKind.Recipe => RecipeWells[spot.Index],
         SpotKind.CraftFold => CraftFold,
+        SpotKind.CraftSort => Sorts[spot.Index],
+        SpotKind.Sums => Sums,
         SpotKind.Tab => Tabs[spot.Index],
         SpotKind.PutAway => PutAway,
         SpotKind.TalkChoice => TalkChoices[spot.Index],
@@ -217,8 +222,12 @@ public sealed partial class Layout
         {
             yield return ("bag panel", BagPanel, null);
             for (int i = 0; i < Bag.Slots; i++) yield return ($"slot {i}", Slots[i], "bag panel");
-            yield return ("small panel", SmallPanel, null);
-            for (int i = Bag.FirstLoad; i < Bag.AllSlots; i++) yield return ($"slot {i}", Slots[i], "small panel");
+            yield return ("pocket for arrows", LoadsPocket, null);
+            yield return ("arrows' name", LoadsName, "pocket for arrows");
+            for (int i = Bag.FirstLoad; i < Bag.FirstCoin; i++) yield return ($"slot {i}", Slots[i], "pocket for arrows");
+            yield return ("pocket for coins", CoinsPocket, null);
+            yield return ("coins' name", CoinsName, "pocket for coins");
+            for (int i = Bag.FirstCoin; i < Bag.AllSlots; i++) yield return ($"slot {i}", Slots[i], "pocket for coins");
             if ((open & Open.Chest) != 0)
             {
                 yield return ("chest panel", ChestPanel, null);
@@ -239,9 +248,13 @@ public sealed partial class Layout
             {
                 for (int i = Bag.FirstGear; i < Bag.PastGear; i++) yield return ($"slot {i}", Slots[i], "page panel");
                 yield return ("armour sum", ArmourSum, "page panel");
+                yield return ("glass", Glass, "page panel");
+                yield return ("sums", Sums, "page panel");
             }
             yield return ("recipes panel", RecipesPanel, null);
-            yield return ("craft title", CraftTitle, "recipes panel");
+            if (sortsShown)
+                for (int i = 0; i < Sorts.Length; i++) yield return ($"sort {i}", Sorts[i], "recipes panel");
+            else yield return ("craft title", CraftTitle, "recipes panel");
             yield return ("craft fold", CraftFold, "recipes panel");
             for (int i = 0; i < RecipeWells.Length; i++)
                 if (RecipeShown(i)) yield return ($"recipe {i}", RecipeWells[i], "recipes panel");

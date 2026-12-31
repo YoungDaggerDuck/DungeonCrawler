@@ -57,4 +57,10 @@ public enum InterfacePicture
 
     /// <summary>The faint shape of an artifact: a small idol.</summary>
     ShapeArtifact,
+
+    /// <summary>Beams of oak round the bag's window, across and down, and the brass where two meet; the same thinner, for its pockets; and the glass one sees oneself in (OakArt.cs, decision 0251).</summary>
+    OakAcross, OakDown, OakCorner, ThinAcross, ThinDown, ThinCorner, Glass,
+
+    /// <summary>What the recipes are sorted by, on the tabs over them: all of them, tools and supplies, weapons, what is worn, what one builds with.</summary>
+    SortAll, SortTools, SortWeapons, SortWear, SortBuild,
 }

@@ -59,13 +59,14 @@ public static class CraftingWindowTests
                                     if (parts[i].Inside != parts[j].Name && parts[j].Inside != parts[i].Name)
                                         Check.That(!parts[i].Rect.Intersects(parts[j].Rect), $"{at_}, the {parts[i].Name} and the {parts[j].Name} do not overlap.");
                             Check.That(layout.BagFits, $"{at_}, all of it fits.");
-                            Check.That(layout.RecipesPanel.Right <= layout.BagPanel.X && layout.RecipesPanel.Bottom == layout.SmallPanel.Bottom && layout.RecipesPanel.Y == layout.PagePanel.Y,
-                                $"{at_}, crafting takes all of the left side, from the head of what is worn to the foot of the bag's three rows.");
-                            Check.That(layout.SmallPanel.X >= layout.BagPanel.Right && layout.SmallPanel.Y == layout.BagPanel.Y && layout.SmallPanel.Bottom > layout.Slots[Bag.Slots - 1].Bottom && layout.SmallPanel.Bottom < layout.Slots[0].Y, $"{at_}, arrows and coins stand to its right, and end over the hotbar's row.");
                             double foot = layout.Slots[Bag.Slots - 1].Bottom;
-                            Check.That(layout.Slots[Bag.FirstLoad + Bag.LoadSlots - 1].Bottom == foot && layout.Slots[Bag.AllSlots - 1].Bottom == foot && layout.Slots[Bag.FirstLoad].Y > layout.Slots[Bag.Hotbar].Y && layout.Slots[Bag.FirstLoad].W == Layout.SmallSlot * layout.Scale,
-                                $"{at_}, the smaller slots end where the bag's third row does, and leave room over them for their names.");
-                            Check.That(layout.PagePanel.Bottom < layout.SmallPanel.Y, $"{at_}, what is worn stands over them.");
+                            Check.That(layout.RecipesPanel.Right <= layout.BagPanel.X && layout.PagePanel.X >= layout.BagPanel.Right && layout.RecipesPanel.Y == layout.PagePanel.Y && layout.RecipesPanel.Bottom == layout.PagePanel.Bottom,
+                                $"{at_}, crafting stands to the left of the bag and the mirror to its right, as high as each other.");
+                            Check.That(layout.PagePanel.Bottom > foot && layout.PagePanel.Bottom < layout.Slots[0].Y, $"{at_}, both end over the hotbar's row.");
+                            foreach ((Rect pocket, int first, int many) in new[] { (layout.LoadsPocket, Bag.FirstLoad, Bag.LoadSlots), (layout.CoinsPocket, Bag.FirstCoin, Bag.CoinSlots) })
+                                Check.That(pocket.Bottom == layout.BagPanel.Y && pocket.X >= layout.BagPanel.X && pocket.Right <= layout.BagPanel.Right && Enumerable.Range(first, many).All(i => layout.Slots[i].W == Layout.SmallSlot * layout.Scale && layout.Slots[i].Y == layout.Slots[first].Y),
+                                    $"{at_}, the pockets for arrows and coins stand on the bag, their smaller slots in a row.");
+                            Check.That(layout.LoadsPocket.Right < layout.CoinsPocket.X, $"{at_}, and between them is room for whoever stands there.");
                             // The player, as the window draws them: in its middle.
                             int world = Camera.ScaleFor(w, h);
                             var player = new Rect(w / 2.0 - 13 * world, h / 2.0 - 33 * world, 26 * world, 39 * world);
@@ -114,8 +115,9 @@ public static class CraftingWindowTests
             }
         }
         Check.Equal(SpotKind.CraftFold, layout.At(layout.CraftFold.CenterX, layout.CraftFold.CenterY, Crafting).Kind, "The middle of the button over them is that button.");
-        Rect name = layout.CraftTitle;
-        Check.Equal(SpotKind.Panel, layout.At(name.CenterX, name.CenterY, Crafting).Kind, "The rest of the panel is the interface's, and does nothing.");
+        for (int i = 0; i < layout.Sorts.Length; i++)
+            Check.Equal(new Spot(SpotKind.CraftSort, i), layout.At(layout.Sorts[i].CenterX, layout.Sorts[i].CenterY, Crafting), "The middle of a tab that sorts them is that tab.");
+        Check.Equal(SpotKind.Panel, layout.At(layout.RecipesPanel.X + layout.Scale, layout.RecipesPanel.CenterY, Crafting).Kind, "The rest of the frame is the interface's, and does nothing.");
         Check.Equal(SpotKind.World, layout.At(layout.RecipeWells[0].CenterX, layout.RecipeWells[0].CenterY, Open.None).Kind, "With the bag shut, where it would be is the world.");
         Check.Equal(SpotKind.World, layout.At(layout.Width / 2, layout.Height / 2, Crafting).Kind, "With it open, the middle of the window is still the world.");
     }
@@ -170,7 +172,7 @@ public static class CraftingWindowTests
         h.Press(Buttons.RightShoulder);
         Check.That(h.Interface.Focus == Spot.Recipe(h.Interface.LastRecipe), "The right shoulder takes the focus to the recipe asked for last.");
         for (int i = 0; i < rows + 1 && h.Interface.Focus.Kind == SpotKind.Recipe; i++) h.Press(Buttons.DPadUp);
-        Check.That(h.Interface.Focus.Kind == SpotKind.CraftFold && h.Layout.RecipeTop == 0, "The d-pad goes up the recipes' column, row by row, to the button over them.");
+        Check.That(h.Interface.Focus.Kind is SpotKind.CraftFold or SpotKind.CraftSort && h.Layout.RecipeTop == 0, $"The d-pad goes up the recipes' column, row by row, to what stands over them ({h.Interface.Focus}).");
         h.Press(Buttons.DPadDown);
         Check.That(h.Interface.Focus.Kind == SpotKind.Recipe && h.Layout.RecipeShown(h.Interface.Focus.Index), "And down to them.");
         for (int i = 0; i < rows - 1; i++) h.Press(Buttons.DPadDown);
@@ -394,7 +396,7 @@ public static class CraftingWindowTests
         h.Tap(Keys.Tab).For(0.3);
         Layout l = h.Layout;
         Rect Between(Rect left, Rect right) => new(left.Right, right.Y, right.X - left.Right, right.H);
-        foreach ((string name, Rect gap) in new[] { ("the gap between the inventory and the recipes", Between(l.RecipesPanel, l.BagPanel)), ("the gap between the inventory and the coins", Between(l.BagPanel, l.SmallPanel)) })
+        foreach ((string name, Rect gap) in new[] { ("the gap between the inventory and the mirror", Between(l.BagPanel, l.PagePanel)) })
         {
             h.ClickAt(l.Slots[h.Player.Bag.SlotOf(Items.Stone)]);
             Check.That(!h.Player.Bag.Lifted.IsEmpty, "A stack of stone is lifted.");

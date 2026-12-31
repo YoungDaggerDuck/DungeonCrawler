@@ -67,7 +67,11 @@ public sealed partial class Interface
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (AtChest) ChestView.Draw(painter, lettering, art, layout, bag, chestKind, session.Chests.Logo, player.Slot, PadLast ? Spot.World : Hover, PadLast ? Focus : Spot.World, ChestFor, ChestIsNew, Clock);
-        else if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
+        else if (bagOpen)
+        {
+            sums.Read(player, bag);
+            BagView.Draw(painter, lettering, art, layout, bag, player, sums, player.Slot, PadLast ? Spot.World : Hover, SkillsPage, Clock);
+        }
         else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
         else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
         else if (Talks)
@@ -79,7 +83,7 @@ public sealed partial class Interface
         if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
         if (!bagOpen && !Chat.IsOpen && session.Dare is { On: true, State: { Act: not DareAct.Leaves } dare }) DareView.Draw(painter, art, layout, dare);
-        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, PadLast ? Spot.World : Hover, Focus, PadLast, RecipesTitle);
+        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, PadLast ? Spot.World : Hover, Focus, PadLast, RecipesTitle, Sort);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
         if (bagOpen && !bag.Lifted.IsEmpty)
@@ -100,6 +104,8 @@ public sealed partial class Interface
             else if (named.Kind == SpotKind.Slot && layout.SlotShown(named.Index) && bag[named.Index].IsEmpty && BagView.NameOf(named.Index) is { Length: > 0 } takes) Tell(painter, lettering, layout, takes, "", layout.RectOf(named), mouse);
             else if (ShownRecipe >= 0) CraftingView.Card(painter, lettering, art, layout, session.Crafting, bag, ShownRecipe, PadLast);
             else if (named.Kind == SpotKind.CraftFold) Tell(painter, lettering, layout, layout.AsList ? "Show as pictures" : "Show as a list", "", layout.RectOf(named), mouse);
+            else if (named.Kind == SpotKind.CraftSort) Tell(painter, lettering, layout, RecipeSorts.Names[named.Index], "", layout.RectOf(named), mouse);
+            else if (named.Kind == SpotKind.Sums) BagView.SumsCard(painter, lettering, layout, sums);
             else if (named.Kind == SpotKind.PutAway) Tell(painter, lettering, layout, BagView.PutAwayWords, BagView.PutAwaySays, layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.ChestLogo) Tell(painter, lettering, layout, "Logo", layout.PicksLogo ? "Back to what is in it" : "Choose one for its lid", layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.Logo) Tell(painter, lettering, layout, Game.Content.Logos.TitleOf(named.Index), "", layout.RectOf(named), mouse);
@@ -121,6 +127,9 @@ public sealed partial class Interface
             painter.DrawImage(arrow, mouse.X, mouse.Y, arrow.Width * s, arrow.Height * s);
         }
     }
+
+    // What all that is worn adds up to, read again each frame the mirror is there.
+    readonly GearSums sums = new();
 
     // Two lines on a plate of their own: under the pointer and to its right, or over what the gamepad's focus is on; and the other side of it where the window ends.
     void Tell(IPainter painter, Lettering lettering, Layout layout, string name, string says, Rect of, (int X, int Y) mouse)

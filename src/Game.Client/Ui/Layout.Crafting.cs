@@ -1,14 +1,15 @@
-// Crafting (Layout.cs is the hub; decisions 0039, 0205 and 0250), to the left of the inventory: one panel down all of that side, its head level with that of what is worn, its foot with that of the bag's three rows, and its own last three rows with those. The owner, 31 December 2026: "have crafting to the left of inventory - option to turn it
+// Crafting (Layout.cs is the hub; decisions 0039, 0205, 0250 and 0251), to the left of the inventory: one frame down all of that side, as high as the mirror to its right, and its own last three rows level with the bag's. The owner, 31 December 2026: "have crafting to the left of inventory - option to turn it
 // into a list (fold out and easier to see. Always craftable items top)"; and of the first of it, which had a card with two buttons under it: "I want crafting to always take up entire thing - remove the "make and make 5". So crafting takes up the vertical space and top aligns with gear on the
 // right. Then you can switch between grid and list format!"
 //
-//   the head      what the recipes are, and the button that turns the one format into the other
-//   the recipes   those that can be made where the player stands and no others, in the order the interface says (List): what can be made now first. A well each, four to a row; or a line each (AsList), with its name and what it needs. A click on one makes it. A bar beside them shows which rows are
+//   the head      five small tabs that sort the recipes (RecipeSort): all, tools and supplies, weapons, what is worn, what one builds with; or, the bag opened at a station, its name; and the button that turns the one format into the other
+//   the recipes   those that can be made where the player stands and no others, in the order the interface says (List): what can be made now first. A well each, four to a row; or a line each (AsList), with its name and what it needs. A click on one makes it. A bar beside them is
 //                 shown when there are more than there is room for (RecipeTop, moved by the interface: the wheel, or the gamepad's focus)
 //
 // What a recipe needs, in full, stands on a card beside the pointer (CraftingView.Card). A layout made for the bag (ForBag) is one whose scale leaves room for all of it (Layout.Scale.cs).
 
 using Engine;
+using Game.Art;
 using Game.Content;
 
 namespace Game.Ui;
@@ -18,11 +19,11 @@ public sealed partial class Layout
     /// <summary>Recipes to a row; the most things a recipe may need; the bar's width.</summary>
     public const int CraftColumns = 4, MostNeeds = 3, BarWide = 2;
 
-    /// <summary>In art pixels: how broad the panel is; how high the line over the recipes; how far one row of them is from the next; and the button that turns the one format into the other.</summary>
-    public const int CraftWide = CraftColumns * SlotSize + (CraftColumns - 1) * Gap + 2 * Pad + 1, CraftHead = 11, CraftStep = SlotSize + Gap, FoldWide = 15;
+    /// <summary>In art pixels: how high what stands over the recipes is; how far one row of them is from the next; how broad the button is that turns the one format into the other; and how broad a tab that sorts them.</summary>
+    public const int CraftHead = 13, CraftStep = SlotSize + Gap, FoldWide = 14, SortWide = 13;
 
-    /// <summary>The width, in art pixels, that the bag and what stands to either side of it need when the bag is in the middle of the window, as it always is; and the height: what is worn over the arrows and coins, and two rows of hearts over the recipes.</summary>
-    public const int BagNeedWide = RowWide + 2 * (Pad + Gap + CraftWide + Margin), BagNeedHigh = BagHigh + Gap + 2 * Pad + TabHigh + Gap + PageHigh + Edge + VitalsHigh + CellHigh + CellGap;
+    /// <summary>The width, in art pixels, that the bag and what stands to either side of it need when the bag is in the middle of the window, as it always is; and the height: the mirror and what it stands over, and two rows of hearts over the recipes.</summary>
+    public const int BagNeedWide = RowWide + 2 * (SideLeft + 2), BagNeedHigh = Foot + SlotSize + SideFoot + SideHigh + Edge + VitalsHigh + CellHigh + CellGap;
 
     /// <summary>The recipes as a list, a line each with its name and what it needs, and not as wells four to a row: said by the interface.</summary>
     public bool AsList
@@ -67,6 +68,18 @@ public sealed partial class Layout
     /// <summary>What stands over the recipes: what they are, and the button that turns them into a list and back.</summary>
     public Rect CraftTitle { get; private set; }
     public Rect CraftFold { get; private set; }
+
+    /// <summary>The tabs that sort the recipes, by RecipeSort; and whether they are there: not while the bag is open at a station, whose name stands in their place. Said by the interface.</summary>
+    public Rect[] Sorts { get; } = new Rect[RecipeSorts.Count];
+    public bool SortsShown
+    {
+        get => sortsShown;
+        set
+        {
+            if (value != sortsShown) (sortsShown, gearFocus, skillsFocus) = (value, null, null);
+        }
+    }
+    bool sortsShown = true;
 
     /// <summary>
     /// Each recipe's well, or its line in the list, by its place in the table, where it is drawn with the rows as they are scrolled
@@ -114,15 +127,15 @@ public sealed partial class Layout
 
     void PlaceCrafting()
     {
-        int left = rowLeft - Pad - Gap - CraftWide, x = left + Pad, inner = CraftWide - 2 * Pad - 1, top = (int)(PagePanel.Y / Scale), foot = (int)(SmallPanel.Bottom / Scale);
-        RecipesPanel = At(left, top, CraftWide, foot - top);
-        CraftTitle = At(x, top + Pad, inner - FoldWide - Gap, CraftHead);
-        CraftFold = At(x + inner - FoldWide, top + Pad, FoldWide, CraftHead);
+        int left = rowLeft - SideLeft, top = rowTop - SideFoot - SideHigh, foot = top + SideHigh - FramePad, head = top + FramePad + 1, x = left + OakArt.Thick;
+        RecipesPanel = At(left, top, SideWide, SideHigh);
+        for (int i = 0; i < Sorts.Length; i++) Sorts[i] = At(x + 1 + i * (SortWide + 1), head, SortWide, CraftHead);
+        CraftFold = At(left + SideWide - FramePad - FoldWide, head, FoldWide, CraftHead);
+        CraftTitle = At(x + 1, head, SideWide - 2 * FramePad - FoldWide - Gap, CraftHead);
         // As many rows as there is room for under that, from the foot up, so that they are level with the bag's.
-        RecipeRows = Math.Max(1, (foot - Pad - (top + Pad + CraftHead + Gap) + Gap) / CraftStep);
-        (recipesLeft, recipesTop, recipesWide) = (x, foot - Pad - RecipeRows * CraftStep + Gap, inner);
-        // (In the panel's own padding, a pixel off the recipes.)
-        RecipeBar = At(left + CraftWide - 1 - BarWide - 1, recipesTop, BarWide, RecipeRows * CraftStep - Gap);
+        RecipeRows = Math.Max(1, (foot - (head + CraftHead + Gap) + Gap) / CraftStep);
+        (recipesLeft, recipesTop, recipesWide) = (x, foot - RecipeRows * CraftStep + Gap, CraftColumns * (SlotSize + Gap) - Gap);
+        RecipeBar = At(x + recipesWide + 1, recipesTop, BarWide, RecipeRows * CraftStep - Gap);
         RecipeTop = recipeTop;
     }
 
@@ -138,7 +151,7 @@ public sealed partial class Layout
     {
         get
         {
-            foreach (Rect part in (ReadOnlySpan<Rect>)[RecipesPanel, BagPanel, SmallPanel, PagePanel])
+            foreach (Rect part in (ReadOnlySpan<Rect>)[RecipesPanel, BagPanel, LoadsPocket, CoinsPocket, PagePanel])
                 if (part.X < 0 || part.Y < 0 || part.Right > Width || part.Bottom > Height) return false;
             return true;
         }

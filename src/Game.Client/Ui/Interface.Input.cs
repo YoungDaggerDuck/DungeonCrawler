@@ -242,7 +242,7 @@ public sealed partial class Interface
         if (Hover.Kind == SpotKind.ChestButton) ChestPress(Hover.Index);
         else if (Hover.Kind == SpotKind.ChestLogo) PickLogo(!Layout.PicksLogo);
         else if (Hover.Kind == SpotKind.Logo) ChooseLogo(Hover.Index);
-        if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.CraftFold || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
+        if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.CraftFold or SpotKind.CraftSort || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
             Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.PutAway) PutAway();
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
@@ -252,7 +252,7 @@ public sealed partial class Interface
             else session!.Orders.Add(shift ? Order.QuickMove(Hover.Index) : Order.Click(Hover.Index));
         }
         else if (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw());
-        else if (Hover.Kind is SpotKind.Recipe or SpotKind.CraftFold) CraftingClick(Hover, five: shift);
+        else if (Hover.Kind is SpotKind.Recipe or SpotKind.CraftFold or SpotKind.CraftSort) CraftingClick(Hover, five: shift);
     }
 
     void PutAway()
@@ -278,7 +278,7 @@ public sealed partial class Interface
         // A recipe the focus moves to is scrolled into the rows shown; the wheel may scroll it out of them again.
         if (Focus != was && Focus.Kind == SpotKind.Recipe) Layout.ShowRecipe(Focus.Index);
         if (Focus != was && Focus.Kind == SpotKind.Slot) Layout.ShowSlot(Focus.Index);
-        if (Focus.Kind is SpotKind.Recipe or SpotKind.CraftFold)
+        if (Focus.Kind is SpotKind.Recipe or SpotKind.CraftFold or SpotKind.CraftSort)
         {
             CraftingPad(input);
             return Taken.Pad;

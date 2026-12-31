@@ -20,7 +20,7 @@ public sealed partial class Layout
     const int FigureUp = 33, FigureDown = 6;
 
     // How high the bag's window is from the foot of the window up, in art pixels.
-    const int BagHigh = Foot + SlotSize + RowsGap + (Bag.Rows - 1) * (SlotSize + Gap) - Gap + Pad;
+    const int BagHigh = Foot + SlotSize + RowsGap + (Bag.Rows - 1) * (SlotSize + Gap) - Gap + FramePad;
 
     static readonly int[] chestButtonsWide = [46, 42, 15, 15];
     const int ChestButtonHigh = 11, ChestNameIn = 17, LogoIn = 5, LogoWide = 15, LogoHigh = 13;
@@ -35,8 +35,8 @@ public sealed partial class Layout
         return scale;
     }
 
-    // (With the panel for arrows and coins to the bag's right.)
-    const int ChestWide = RowWide + 2 * Pad, ChestNeedWide = ChestWide + 2 * (Gap + SideWide + 1);
+    // (The bag under it is in a frame of oak, a little broader.)
+    const int ChestWide = RowWide + 2 * Pad, ChestNeedWide = RowWide + 2 * FramePad;
 
     // Where its top left corner goes at a scale, in the interface's art pixels: as near over the player's head as looks well, and never off the head of the window; over the bag, or beside the hearts where it would lie over them.
     static (int Left, int Top) ChestAt(int width, int height, int scale, int moreHearts)
@@ -67,7 +67,7 @@ public sealed partial class Layout
         {
             // What the game has to say meanwhile is said beside the player, between the two windows.
             int from = gridW / 2 + (int)Math.Ceiling(12.0 * Camera.ScaleFor(Width, Height) / Scale) + Gap, under = top + ChestHigh + Gap;
-            notices = At(from, under, Math.Max(0, gridW - Edge - from), Math.Max(0, (int)(BagPanel.Y / Scale) - Gap - under));
+            notices = At(from, under, Math.Max(0, gridW - Edge - from), Math.Max(0, (int)(CoinsPocket.Y / Scale) - Gap - under));
         }
         int x = left + wide - Pad;
         for (int i = ChestButtons.Length - 1; i >= 0; i--)

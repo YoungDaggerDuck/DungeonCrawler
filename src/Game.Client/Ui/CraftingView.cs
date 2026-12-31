@@ -1,8 +1,8 @@
-// Crafting beside the bag (Layout.Crafting.cs, Interface.Crafting.cs; decision 0250): one panel, with what the recipes are at its head and the button that turns them into a list and back. The recipes are those that can be made where the player stands, what can be made now first: a well for each, with what it
-// makes, how many if more than one, and a veil over those that cannot be made now, the one pointed at lighter; or a line for each, with its name and under it, small, what it needs, green what there is enough of and in the warning's colour what there is not. When there are more rows than are shown, a bar
+// Crafting beside the bag (Layout.Crafting.cs, Interface.Crafting.cs; decisions 0250 and 0251): one frame of oak, with small tabs at its head that sort the recipes (or the name of the station the bag was opened at) and the button that turns them into a list and back. The recipes are those that can be made where the
+// player stands: a well each with what it makes, how many if more than one, and a veil over those that cannot be made now, the one pointed at lighter; or a line for each, with its name and under it, small, what it needs, green what there is enough of and in the warning's colour what there is not. A bar
 // beside them has the part shown lit. A click makes one: so there are no buttons.
 //
-// Beside the recipe pointed at, or under the gamepad's focus, stands its card (Card): what it is good for, all it needs, a line each, with how many of it there are, and how it is made. What can be made is asked of the session's crafting against the bag as the orders waiting will leave it, so the window is never a tick behind a
+// Beside the recipe pointed at, or under the gamepad's focus, stands its card (Card): what it is good for, all it needs, a line each, with how many of it there are, and how it is made. What can be made is asked of the session's crafting against the bag as it is shown, so it answers at once to a
 // click.
 
 using Engine;
@@ -18,14 +18,29 @@ public static class CraftingView
     /// <summary>What the last line of a recipe's card says, to whoever has the mouse in hand, and to whoever has the gamepad.</summary>
     public const string ByMouse = "Click for 1, shift for 5", ByPad = "A for 1, X for 5";
 
-    public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Crafting crafting, Bag bag, Spot hover, Spot focus, bool padLast, string title)
+    /// <summary>What is said where nothing of the sort shown can be made here.</summary>
+    const string None = "Nothing of it here";
+
+    public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Crafting crafting, Bag bag, Spot hover, Spot focus, bool padLast, string title, RecipeSort sort)
     {
         int s = layout.Scale;
-        BagView.Panel(painter, layout.RecipesPanel, s);
-        lettering.Write(painter, title, layout.CraftTitle.X + s, layout.CraftTitle.Bottom - 3 * s, s, InterfaceArt.Answer);
-        PauseView.Button(painter, layout.CraftFold, s, lit: hover.Kind == SpotKind.CraftFold);
+        BagView.Frame(painter, art, layout.RecipesPanel, s);
+        if (layout.SortsShown)
+            for (int i = 0; i < layout.Sorts.Length; i++)
+            {
+                Rect at = layout.Sorts[i];
+                bool shown = (int)sort == i;
+                BagView.Plate(painter, at, s, lit: shown || hover == new Spot(SpotKind.CraftSort, i));
+                PixelCanvas sign = art.Interface(RecipeSorts.Pictures[i]);
+                painter.Alpha = shown ? 1 : 0.5;
+                painter.DrawImage(sign, at.X + (Layout.SortWide - sign.Width) / 2 * s, at.Y + (Layout.CraftHead - sign.Height) / 2 * s, sign.Width * s, sign.Height * s);
+                painter.Alpha = 1;
+            }
+        else lettering.Write(painter, title, layout.CraftTitle.X + s, layout.CraftTitle.Bottom - 4 * s, s, InterfaceArt.Letters);
+        BagView.Plate(painter, layout.CraftFold, s, lit: hover.Kind == SpotKind.CraftFold);
         PixelCanvas fold = art.Interface(layout.AsList ? InterfacePicture.Wells : InterfacePicture.Lines);
         painter.DrawImage(fold, layout.CraftFold.X + (Layout.FoldWide - fold.Width) / 2 * s, layout.CraftFold.Y + (Layout.CraftHead - fold.Height) / 2 * s, fold.Width * s, fold.Height * s);
+        if (layout.Listed.Length == 0) lettering.Write(painter, None, layout.CraftTitle.X + s, layout.RecipeBar.Y + 10 * s, s, InterfaceArt.Dim);
 
         if (layout.AsList) Lines(painter, lettering, art, layout, crafting, bag, hover);
         else Wells(painter, lettering, art, layout, crafting, bag, hover);
@@ -34,10 +49,10 @@ public static class CraftingView
         if (layout.RecipeRows < layout.RecipeRowCount)
         {
             Rect bar = layout.RecipeBar, lit = layout.RecipeBarShown;
-            painter.FillRect(bar.X, bar.Y, bar.W, bar.H, Palette.Stone[1]);
-            painter.FillRect(lit.X, Math.Round(lit.Y / s) * s, lit.W, Math.Round(lit.H / s) * s, InterfaceArt.Answer);
+            painter.FillRect(bar.X, bar.Y, bar.W, bar.H, Palette.Wood[0]);
+            painter.FillRect(lit.X, Math.Round(lit.Y / s) * s, lit.W, Math.Round(lit.H / s) * s, Palette.Wood[4]);
         }
-        if (padLast && (focus.Kind == SpotKind.CraftFold || focus.Kind == SpotKind.Recipe && layout.RecipeShown(focus.Index))) PauseView.Corners(painter, layout.RectOf(focus), s);
+        if (padLast && (focus.Kind is SpotKind.CraftFold or SpotKind.CraftSort || focus.Kind == SpotKind.Recipe && layout.RecipeShown(focus.Index))) PauseView.Corners(painter, layout.RectOf(focus), s);
     }
 
     // The recipes in wells: the wells, then what they make, then counts, then the veil over what cannot be made now.
@@ -65,7 +80,7 @@ public static class CraftingView
             Rect at = layout.RecipeWells[i];
             RecipeKind recipe = Recipes.Of(i);
             bool can = crafting.CanMake(recipe, bag, 1) > 0;
-            painter.FillRect(at.X, at.Y, at.W, at.H, hover == Spot.Recipe(i) ? Palette.Stone[2] : can ? Palette.Stone[1].WithAlpha(150) : Palette.Ink.WithAlpha(120));
+            painter.FillRect(at.X, at.Y, at.W, at.H, hover == Spot.Recipe(i) ? OakArt.RowLit : can ? OakArt.Row : OakArt.RowDim);
             PixelCanvas icon = art.Item(Made(recipe));
             painter.Alpha = can ? 1 : 0.4;
             painter.DrawImage(icon, at.X + (2 + (16 - icon.Width) / 2) * s, at.Y + (2 + (16 - icon.Height) / 2) * s, icon.Width * s, icon.Height * s);

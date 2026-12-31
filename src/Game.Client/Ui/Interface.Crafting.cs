@@ -51,13 +51,13 @@ public sealed partial class Interface
         (onlyAt, listedFor, listedOf) = (stations, null, 0);
         Relayout();
         ListRecipes(opening: true);
-        Focus = stations != 0 ? Spot.Recipe(LastRecipe) : Spot.Slot(session?.Player.Slot ?? 0);
+        Focus = stations != 0 && Layout.Listed.Length > 0 ? Spot.Recipe(LastRecipe) : Spot.Slot(session?.Player.Slot ?? 0);
         Layout.ShowRecipe(LastRecipe);
     }
 
     // The stations the bag was opened at, if at one; what its list was last made for: which stations it is of, and whether it has what is made by hand; and what of all that is carried and near it was last put in order for.
     uint onlyAt;
-    (uint Stations, bool ByHand)? listedFor;
+    (uint Stations, bool ByHand, RecipeSort Sort)? listedFor;
     ulong listedOf;
     readonly int[] list = new int[Recipes.Count];
 
@@ -68,7 +68,9 @@ public sealed partial class Interface
         Crafting crafting = session.Crafting;
         uint near = crafting.StationsNear();
         if ((near & onlyAt) == 0) onlyAt = 0;
-        (uint Stations, bool ByHand) wanted = onlyAt != 0 ? (near & onlyAt, false) : (near, true);
+        // (What is made at one station is few enough: only the whole list is sorted.)
+        (uint Stations, bool ByHand, RecipeSort Sort) wanted = onlyAt != 0 ? (near & onlyAt, false, RecipeSort.All) : (near, true, Sort);
+        Layout.SortsShown = onlyAt == 0;
         bool others = listedFor != wanted;
         Bag bag = ShownBag();
         ulong of = CarriedNow(bag);
@@ -77,9 +79,14 @@ public sealed partial class Interface
         int count = 0;
         for (int half = 0; half < 2; half++)
             foreach (RecipeKind recipe in Recipes.All)
-                if ((recipe.ByHand ? wanted.ByHand : (Game.Sim.Crafting.StationOf(recipe) & wanted.Stations) != 0) && crafting.CanMake(recipe, bag, 1) > 0 == (half == 0)) list[count++] = recipe.Id;
+                if (RecipeSorts.Has(wanted.Sort, recipe) && (recipe.ByHand ? wanted.ByHand : (Game.Sim.Crafting.StationOf(recipe) & wanted.Stations) != 0) && crafting.CanMake(recipe, bag, 1) > 0 == (half == 0)) list[count++] = recipe.Id;
         if (!others && Layout.Listed.SequenceEqual(list.AsSpan(0, count))) return;
         Layout.List(list.AsSpan(0, count), fromTop: others);
+        if (count == 0)
+        {
+            if (Focus.Kind == SpotKind.Recipe) Focus = new Spot(SpotKind.CraftSort, (int)Sort);
+            return;
+        }
         if (!Layout.RecipeListed(LastRecipe) || opening && crafting.CanMake(Recipes.Of(LastRecipe), bag, 1) == 0) LastRecipe = list[0];
         if (Focus.Kind == SpotKind.Recipe && !Layout.RecipeListed(Focus.Index)) Focus = Spot.Recipe(LastRecipe);
         if (others) Layout.ShowRecipe(LastRecipe);
@@ -97,7 +104,10 @@ public sealed partial class Interface
         return all;
     }
 
-    /// <summary>What is said over the recipes: at which station they are made, or that they are all that can be made here.</summary>
+    /// <summary>What the recipes are sorted by (RecipeSort.cs), kept for as long as the world is played.</summary>
+    public RecipeSort Sort { get; private set; }
+
+    /// <summary>What is said over the recipes while the bag is open at a station: which it is.</summary>
     public string RecipesTitle => onlyAt == 0 ? "Crafting" : openedAt;
     string openedAt = "Crafting";
 
@@ -113,6 +123,12 @@ public sealed partial class Interface
         {
             (RecipesAsList, ListChanged) = (!RecipesAsList, true);
             Layout.AsList = RecipesAsList;
+        }
+        else if (spot.Kind == SpotKind.CraftSort)
+        {
+            // Asked for once more, all of them again.
+            Sort = Sort == (RecipeSort)spot.Index ? RecipeSort.All : (RecipeSort)spot.Index;
+            ListRecipes();
         }
     }
 
@@ -152,13 +168,13 @@ public sealed partial class Interface
     {
         if (input.Pressed(Buttons.LeftShoulder)) SkillsPage = !SkillsPage;
         if (!input.Pressed(Buttons.RightShoulder)) return;
-        if (Focus.Kind is SpotKind.Recipe or SpotKind.CraftFold)
+        if (Focus.Kind is SpotKind.Recipe or SpotKind.CraftFold or SpotKind.CraftSort)
         {
             Focus = slotLeft;
             return;
         }
         if (Focus.Kind == SpotKind.Slot) slotLeft = Focus;
-        Focus = Spot.Recipe(LastRecipe);
+        Focus = Layout.Listed.Length == 0 ? new Spot(SpotKind.CraftSort, (int)Sort) : Spot.Recipe(LastRecipe);
     }
 
     // The slot of the bag the focus was on when the right shoulder took it to the recipes.
@@ -174,7 +190,7 @@ public sealed partial class Interface
     Layout Made(int width, int height)
     {
         Layout made = Layout.For(width, height, SizeSetting, Crafting, Wide, MoreHearts);
-        made.AsList = RecipesAsList;
+        (made.AsList, made.SortsShown) = (RecipesAsList, Layout.SortsShown);
         if (made.Listed.Length != Layout.Listed.Length || !made.Listed.SequenceEqual(Layout.Listed)) made.List(Layout.Listed);
         (made.RecipeTop, made.PromisesShown, made.FriendShown, made.HeartsShown) = (Layout.RecipeTop, Layout.PromisesShown, Layout.FriendShown, Layout.HeartsShown);
         made.ChestRoom = Layout.ChestRoom;

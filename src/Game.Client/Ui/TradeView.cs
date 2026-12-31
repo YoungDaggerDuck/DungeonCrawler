@@ -41,7 +41,7 @@ public static class TradeView
         }
 
         // The bag, as it always is; what they give nothing for is veiled.
-        BagView.Panel(painter, layout.BagPanel, s);
+        BagView.Frame(painter, art, layout.BagPanel, s);
         painter.FillRect(layout.BagDivider.X, layout.BagDivider.Y, layout.BagDivider.W, layout.BagDivider.H, InterfaceArt.PanelShade);
         SlotView.Draw(painter, lettering, art, layout, bag, 0, Bag.Slots, looked.Kind == SpotKind.Slot ? looked.Index : -1, hover);
         for (int i = 0; i < Bag.Slots; i++)
