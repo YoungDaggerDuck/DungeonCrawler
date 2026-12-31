@@ -34,16 +34,17 @@ public sealed partial class Scene
         if (!shot.Kind.OfABlade) return false;
         double x = Num.Lerp(shot.PreviousX, shot.X, between), y = Num.Lerp(shot.PreviousY, shot.Y, between), age = shot.Kind.Life - shot.Life + (between - 1) * GameSession.Tick, clock = session.Clock + (between - 1) * GameSession.Tick;
         int way = ((int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * ToolArt.Ways / Math.Tau) + ToolArt.Ways) & (ToolArt.Ways - 1);
+        (int side, double turn) = Tilt(shot.DirX, shot.DirY);
         switch (shot.Kind.Name)
         {
             case "quill":
-                Shown(art.Relics.Feather(way), x, y, 9 + 2 * Math.Sin(clock * 13 + shot.Id), 5);
+                Shown(art.Relics.Feather(side), x, y, 9 + 2 * Math.Sin(clock * 13 + shot.Id), 5);
                 Lights.Add(new MovingLight { X = x, Y = y, Reach = 1.7, Colour = InkLight, Strength = 0.5 });
                 if (fishChance.Below(3) == 0) Trails(x - shot.DirX * 6, y - shot.DirY * 5, 9, InkDrops, 0.3, shines: true);
                 break;
             case "splinter":
-                PixelCanvas splinter = art.Relics.Splinter(shot.Id & 1, way);
-                Movers.Add(new Mover { Picture = splinter, Glow = splinter, OriginX = splinter.Width / 2, OriginY = splinter.Height / 2, X = x, Y = y + 4, H = 9, Order = 5, Id = shot.Id });
+                PixelCanvas splinter = art.Relics.Splinter(shot.Id & 1, side);
+                Movers.Add(new Mover { Picture = splinter, Glow = splinter, OriginX = splinter.Width / 2, OriginY = splinter.Height / 2, X = x, Y = y + 4, H = 9, Turn = turn, Order = 5, Id = shot.Id });
                 if ((shot.Id & 1) == 0) Lights.Add(new MovingLight { X = x, Y = y, Reach = 1.6, Colour = GeodePink, Strength = 0.5 });
                 if (fishChance.Below(4) == 0) Trails(x, y, 6, GeodeDust, 0.22, shines: true);
                 break;
@@ -77,7 +78,7 @@ public sealed partial class Scene
         }
         return true;
 
-        void Shown(PixelCanvas picture, double atX, double atY, double h, int shadow) => Movers.Add(new Mover { Picture = picture, OriginX = picture.Width / 2, OriginY = picture.Height / 2, X = atX, Y = atY + 4, H = h, Order = 5, Id = shot.Id, ShadowWidth = shadow });
+        void Shown(PixelCanvas picture, double atX, double atY, double h, int shadow) => Movers.Add(new Mover { Turn = turn, Picture = picture, OriginX = picture.Width / 2, OriginY = picture.Height / 2, X = atX, Y = atY + 4, H = h, Order = 5, Id = shot.Id, ShadowWidth = shadow });
         void Trails(double atX, double atY, double h, Rgba[] tones, double lasts, bool shines) => Temple.Dust.Add(new Dust.Speck
         {
             X = atX + fishChance.Between(-1.5, 1.5), Y = atY + fishChance.Between(-1.5, 1.5) + 4, H = h, VX = -shot.DirX * 8, VY = -shot.DirY * 7, VH = fishChance.Between(-6.0, 6.0), Lasts = lasts * fishChance.Between(0.7, 1.2), Colour = tones[fishChance.Below(tones.Length)], Size = 1 + (fishChance.Below(3) == 0 ? 1 : 0), Shines = shines,

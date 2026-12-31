@@ -43,7 +43,7 @@ def LEGS_OF(n, way="front"):
         if n in STEPPED: return n
         side = -1 if n.startswith("Back") or n == "Raised" and way != "west" else 1; d = int("".join(c for c in n if c.isdigit()) or 0); on = side * ((d * 22.5 - E.HEADS[way] + 180) % 360 - 180); gone = n == "Raised" or n.startswith("Lunge") and d >= 10 or n.startswith("Smash") and d % 4 >= 2 or n.startswith(("Cut", "Back")) and 0 <= on <= 150
         return STEPPED[side < 0] if gone else "Stance"
-    return "Stance" if n.startswith(("Blow", "Chop", "Dig", "Nock", "Aim")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
+    return "Stance" if n.startswith(("Blow", "Chop", "Dig", "Peck", "Nock", "Aim")) or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
 
 
 HOME = {}                                                                                                                            # the set each piece was sculpted in: the first that has it
@@ -104,7 +104,7 @@ def look(job):
         touch = {k: piece[k][:2] if k in piece else (GONE, 0) for k in set(put) | set(piece) if put.get(k) != (piece[k][:2] if k in piece else None)}
         touch = {k: v for k, v in touch.items() if k not in over or max(put.get(k, (0, -1))[1], piece[k][1] if k in piece else -1) > over[k][1]}      # what a cloak hides needs none
         if touch: touches[family, which] = touch
-    k = E.hand(way); at = o.body(o.palms[k])
+    k = E.bow_hand(way) if name.startswith(("Nock", "Aim")) else E.hand(way); at = o.body(o.palms[k])
     if name.startswith(STROKES): at = o.wrist(k)((k * 7.5, 4.9, 5.0))                                                                 # the fist itself, which is a little further on than its joint: a sword's haft goes through it
     r, c = S.place(at); return way, name, alone, touches, (int(c), int(r), int(at[1] < -2.5)), sum(len(p) for p in sets.values())
 

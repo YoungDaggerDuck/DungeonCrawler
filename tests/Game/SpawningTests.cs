@@ -661,7 +661,7 @@ public static class SpawningTests
             {
                 Check.Equal(Creatures.Mossback, mob.Kind.Id, $"{where}: in the hollows a mossback comes ({x}, {y}).");
                 Check.That(ground is Tiles.EarthGround or Tiles.StoneGround, $"{where}: on earth or stone ({x}, {y}).");
-                Check.That((long)x * x + (long)y * y >= 24 * 24 && !StartRoom.Covers(x, y), $"{where}: beyond 24 tiles of the centre, never in the start room ({x}, {y}).");
+                Check.That((long)x * x + (long)y * y >= 24 * 24 && !plan.Room.Covers(x, y), $"{where}: beyond 24 tiles of the centre, never in the start room ({x}, {y}).");
             }
             else if (mob.Kind.Id == Creatures.BoneSlime && felt == mossdeep)
             {

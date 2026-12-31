@@ -15,7 +15,12 @@ public sealed partial class Scene
     static FigurePose? StrokeAt(Heading heading, ItemKind held, double lasts, double since, bool goesOn, RoomToDig room)
     {
         BlowKind? blow = Blows.Named(held.Blow);
-        if (blow is { Stroke: BlowStroke.Chop }) return room != RoomToDig.Plenty && heading is (Heading.East or Heading.West) ? DigAt(since / lasts, goesOn, room == RoomToDig.Tight ? 2 : 0) : PickAt(heading, since / lasts, goesOn);
+        if (blow is { Stroke: BlowStroke.Chop })
+        {
+            bool side = heading is Heading.East or Heading.West;
+            return !side ? PickAt(heading, since / lasts, goesOn) + (room == RoomToDig.Against ? FigurePose.Peck - FigurePose.Chop : 0)
+                : room == RoomToDig.Plenty ? PickAt(heading, since / lasts, goesOn) : DigAt(room is RoomToDig.Against or RoomToDig.Wedged ? FigurePose.Peck : FigurePose.Dig, since / lasts, goesOn, room is RoomToDig.Tight or RoomToDig.Wedged ? 2 : 0);
+        }
         if (blow is { Stroke: BlowStroke.Slam }) return SlamAt(heading, blow, since);
         if (blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust })
         {
@@ -60,14 +65,20 @@ public sealed partial class Scene
     // How high an arrow flies, and over how much of its way, in art pixels, it comes from the bow's own line to the one it is told to fly along (which begins in the middle of whoever shot it).
     const double ArrowHigh = 7, ComesOverFrom = 12, ComesOverBy = 76;
 
-    // How far beside its line an arrow is seen, across and up, that has just left the player's bow: beside as the bow is held beside them, less and less.
-    (double X, double Up) FromTheBow(Player player, Shot shot, double between, int way)
+    // What flies points where it flies (decision 0249): the picture of it that points to the right, or, going to the left, the one that points there, so that it is lit from above whichever way it goes; and how far that is turned.
+    static (int Way, double Turn) Tilt(double dx, double dy)
     {
+        double angle = Math.Atan2(dy, dx);
+        return Math.Abs(angle) <= Math.PI / 2 ? (0, angle) : (ToolArt.Ways / 2, angle > 0 ? angle - Math.PI : angle + Math.PI);
+    }
+
+    // How far beside its line an arrow is seen, across and up, that has just left the player's bow: beside as the bow is held beside them, less and less.
+    (double X, double Up) FromTheBow(Player player, Shot shot, double between)
+    {
+        int way = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * ToolArt.Ways / Math.Tau);
         double flown = (shot.Kind.Life - shot.Life + (between - 1) * GameSession.Tick) * shot.Kind.Speed * World.TS;
         if (flown >= ComesOverBy || shot.Bounced > 0) return (0, 0);
-        double across = Math.Abs(shot.DirX), down = Math.Abs(shot.DirY);
-        // (Shot right between two sides, they are turned to the one they were.)
-        Heading heading = Math.Abs(across - down) < 0.02 ? player.Heading : across > down ? shot.DirX > 0 ? Heading.East : Heading.West : shot.DirY > 0 ? Heading.South : Heading.North;
+        Heading heading = Player.Points(shot.DirX, shot.DirY, player.Heading);
         (int handX, int handY, _) = art.Figures.Hand(heading, FigurePose.Aim + PlaceOf((way + ToolArt.Ways) % ToolArt.Ways, heading));
         double x = handX, y = player.Body.HalfH + handY + ArrowHigh, along = x * shot.DirX + y * shot.DirY, left = 1 - Math.Clamp((flown - ComesOverFrom) / (ComesOverBy - ComesOverFrom), 0, 1);
         left = left * left * (3 - 2 * left);
@@ -102,15 +113,15 @@ public sealed partial class Scene
         return raised + lands - 1 - (int)Math.Round((lands - 1) * (up * up * (3 - 2 * up)));
     }
 
-    /// <summary>The same on rock close beside them (decision 0201): from the first of its places, where the pick is lifted, forward until its tip meets the side of the block; it goes in a little, comes loose, and is lifted.</summary>
-    static FigurePose? DigAt(double share, bool goesOn, int from)
+    /// <summary>The same on rock close before them (decisions 0201 and 0248), at the end of an arm or right before the chest: from the first of its places, where the pick is lifted, forward until its tip meets the side of the block; it goes in a little, comes loose, and is lifted.</summary>
+    static FigurePose? DigAt(FigurePose first, double share, bool goesOn, int from)
     {
         const int lands = 3;
-        if (share < PickFalls) return FigurePose.Dig + from + (int)Math.Round((lands - from) * Math.Pow(share / PickFalls, 1.6));
-        if (share < PickStays) return FigurePose.Dig + lands + (share < DigBites ? 1 : 0);
-        if (!goesOn) return share < PickPutAway ? FigurePose.Dig + lands - 1 : null;
+        if (share < PickFalls) return first + from + (int)Math.Round((lands - from) * Math.Pow(share / PickFalls, 1.6));
+        if (share < PickStays) return first + lands + (share < DigBites ? 1 : 0);
+        if (!goesOn) return share < PickPutAway ? first + lands - 1 : null;
         double up = Math.Clamp((share - PickStays) / (PickLifted - PickStays), 0, 1);
-        return FigurePose.Dig + lands - 1 - (int)Math.Round((lands - 1 - from) * (up * up * (3 - 2 * up)));
+        return first + lands - 1 - (int)Math.Round((lands - 1 - from) * (up * up * (3 - 2 * up)));
     }
 
     const double DigBites = 0.30;

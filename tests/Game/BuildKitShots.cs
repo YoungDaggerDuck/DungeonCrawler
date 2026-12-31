@@ -219,15 +219,15 @@ public static class BuildKitShots
         }
 
         Put(Items.Workbench, (-2, 0));
-        h.Tap(Keys.C).For(0.3);
+        h.Tap(Keys.Tab).For(0.3);
         int castle = Recipes.Named("castle-walls")!.Id;
         h.PointAtScreen(h.Layout.RecipeWells[4].CenterX, h.Layout.RecipeWells[4].CenterY);
         for (int i = 0; i < 12 && !h.Layout.RecipeShown(castle); i++) h.Turn(-1).Frame();
-        h.ClickAt(h.Layout.RecipeWells[castle]).Frame();
+        h.PointAtScreen(h.Layout.RecipeWells[castle].CenterX, h.Layout.RecipeWells[castle].CenterY).Frame();
         window.Save("20-recipes");
-        h.ClickAt(h.Layout.MakeButtons[0]).For(0.2);
+        h.ClickAt(h.Layout.RecipeWells[castle]).For(0.2);
         Check.Equal(2, h.Player.Bag.CountOf(Items.CastleWall), "Two castle walls are made of three stone.");
-        h.Tap(Keys.C).For(0.2);
+        h.Tap(Keys.Tab).For(0.2);
         h.Session.World.SetTile(TileLayer.Object, at.X - 2, at.Y, Tiles.None);
 
         (ushort, int)[] carried = [(Items.OakFloor, 40), (Items.TimberWall, 40), (Items.PicketFence, 20), (Items.Torch, 6), (Items.WattleFence, 9), (Items.CastleWall, 9)];

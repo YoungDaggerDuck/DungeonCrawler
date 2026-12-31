@@ -181,7 +181,7 @@ public sealed partial class Flight(GameSession s)
             // (One that bursts wets, or burns, whoever stands by; whom it hit has had theirs.)
             if (shot.Kind.Burst > 0) ComeDown(shot, last: true, Beside);
             // What can be picked up and thrown again lies where it ended, a little back from what stopped it (decision 0236).
-            if (Items.Named(shot.Kind.Litters) is { } litter) s.Drops.Burst(litter.Id, 1, shot.X - shot.DirX * 3, shot.Y - shot.DirY * 3);
+            if (Items.Named(shot.Kind.Litters) is { } litter && (shot.Kind.LittersOneIn <= 1 || shot.Owner is Player && shot.Struck.Count == 0 && Luck.One(s.Random, shot.Kind.LittersOneIn))) s.Drops.Burst(litter.Id, 1, shot.X - shot.DirX * 3, shot.Y - shot.DirY * 3);
         }
     }
 

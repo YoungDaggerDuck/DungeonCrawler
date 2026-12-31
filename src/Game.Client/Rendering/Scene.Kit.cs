@@ -98,15 +98,15 @@ public sealed partial class Scene
     bool AddKitShot(GameSession session, Shot shot, double between)
     {
         double x = Num.Lerp(shot.PreviousX, shot.X, between), y = Num.Lerp(shot.PreviousY, shot.Y, between), clock = session.Clock + (between - 1) * GameSession.Tick;
-        int way = (int)Math.Round((Math.Atan2(shot.DirY, shot.DirX) / (2 * Math.PI) + 1) * 16) & 15;
+        (int way, double tilt) = Tilt(shot.DirX, shot.DirY);
         Picture look;
-        double h = 9;
+        double h = 9, turn = 0;
         int wide = 5;
         switch (shot.Kind.Name)
         {
             case "throwing-stick": (look, wide) = (art.ThrownSticks[(int)(clock * 22) & 7], 10); break;
             case "pebble": look = art.Pebbles[(int)(clock * 16) & 1]; break;
-            case "throwing-knife": look = art.ThrownKnives[way]; break;
+            case "throwing-knife": (look, turn) = (art.ThrownKnives[way], tilt); break;
             case "leaf": AddLeaf(session, shot, x, y, clock); return true;
             case "bomb":
                 (look, h, wide) = (art.Bombs[(int)(clock * 14) % 3], shot.HighAt((between - 1) * GameSession.Tick) + 2, 8);
@@ -124,7 +124,7 @@ public sealed partial class Scene
                 break;
             default: return false;
         }
-        Movers.Add(new Mover { Picture = look.Colour, Glow = look.Glow, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y, H = h, Order = 5, Id = shot.Id, ShadowWidth = wide });
+        Movers.Add(new Mover { Picture = look.Colour, Glow = look.Glow, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y, H = h, Turn = turn, Order = 5, Id = shot.Id, ShadowWidth = wide });
         return true;
     }
 

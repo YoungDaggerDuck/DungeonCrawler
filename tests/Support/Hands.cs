@@ -120,6 +120,7 @@ public sealed class Hands
     {
         int slot = Player.Bag.SlotOf(item);
         if (slot < 0) throw new InvalidOperationException($"The player carries no '{Items.Of(item).Name}' to hold.");
+        Play.HasArrows(Player.Bag, item);
         return Tap(SlotKeys[slot]);
     }
 

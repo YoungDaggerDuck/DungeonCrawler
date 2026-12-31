@@ -19,6 +19,9 @@ public enum FigurePose
     /// <summary>A pick used on rock close beside them (decision 0201): from over the shoulder until its tip meets the side of the block, and a little deeper as it bites. Toward us and away from us it is a Chop.</summary>
     Dig, Dig1, Dig2, Dig3, Dig4,
 
+    /// <summary>The same on rock right before them, nearer than an arm is long (decision 0248): down close before the chest, their feet where they are. Toward us and away from us the hand is held nearer to the middle, for rock right beside it.</summary>
+    Peck, Peck1, Peck2, Peck3, Peck4,
+
     /// <summary>A hand held out, to put something down or point a wand; a rod pulled with both.</summary>
     Out, Draw,
 

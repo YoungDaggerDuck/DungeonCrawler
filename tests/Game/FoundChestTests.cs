@@ -49,7 +49,7 @@ public static class FoundChestTests
             Check.That(p.Session.Chests.Open is { X: 12, Y: 7 } && !Chests.IsUnopened(p.World, 12, 7) && p.Session.Chests.WasOpened(12, 7), $"{line.Name}: E opens it, and it has been opened from then on.");
             Bag bag = p.Player.Bag;
             var held = Enumerable.Range(First, Tiles.Of(p.World.GetTile(TileLayer.Object, 12, 7)).Room).Select(i => bag[i]).Where(i => !i.IsEmpty).ToList();
-            foreach (HoardLine sure in hoard.Sure) Check.That(held.Any(h => h.Item == Items.Named(sure.Item)!.Id), $"{line.Name}: there is always {sure.Item} in it.");
+            foreach (HoardLine sure in hoard.Sure) Check.That(held.Any(h => h.Item == Items.Named(sure.Item)!.Id || sure.Item == "coin" && Money.Is(h.Item)), $"{line.Name}: there is always {sure.Item} in it.");
             Check.That(held.Count >= hoard.Sure.Length + hoard.Some.Length, $"{line.Name}: and something of each of its lots ({held.Count} things).");
             Check.That(line.Lock != ChestLock.Key || bag.SlotOf(Items.RavenKey) < 0, "A key stays in its lock.");
             Array.Clear(p.Session.Chests.In(12, 7)!.Slots);

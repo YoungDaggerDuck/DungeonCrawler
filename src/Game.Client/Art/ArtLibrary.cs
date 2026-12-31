@@ -727,6 +727,25 @@ public sealed partial class ArtLibrary
         return strewn[key] = picture;
     }
 
+    /// <summary>An item as small as it stands beside a number, half as broad and as high as in its slot: of every four pixels the one that is most like them all.</summary>
+    public PixelCanvas SmallItem(ushort item)
+    {
+        if (!smallItems.TryGetValue(item, out PixelCanvas? picture)) smallItems[item] = picture = Halved.Of(Item(item));
+        return picture;
+    }
+    readonly Dictionary<ushort, PixelCanvas> smallItems = [], trimmedItems = [];
+
+    /// <summary>An item's picture with nothing round it, for a slot smaller than the others (decision 0250).</summary>
+    public PixelCanvas TrimmedItem(ushort item)
+    {
+        if (!trimmedItems.TryGetValue(item, out PixelCanvas? picture)) trimmedItems[item] = picture = Halved.Trimmed(Item(item));
+        return picture;
+    }
+
+    /// <summary>A coin as small as it stands beside a number (MoneyView.cs): of gold (0), of silver (1), of copper (2).</summary>
+    public PixelCanvas TinyCoin(int kind) => tinyCoins[kind] ??= kind switch { 0 => ItemArt.TinyGold(), 1 => ItemArt.TinySilver(), _ => ItemArt.TinyCopper() };
+    readonly PixelCanvas?[] tinyCoins = new PixelCanvas?[3];
+
     static Picture Plain(PixelCanvas canvas) => new(canvas, canvas.Width / 2, canvas.Height);
 
     /// <summary>An arrow in flight, for one of sixteen ways: 0 is east, 4 south, 8 west, 12 north. Its head is of copper (0), of bronze (1), of iron (2), of steel (3), or of stone.</summary>

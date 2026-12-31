@@ -19,7 +19,6 @@ public static class TalkIcons
         TalkIcon.Back => Sprites.Sprite(["...w.....", "..ww.....", ".wwwwww..", "..ww..ww.", "...w...w.", ".......w.", "......ww.", "...www..."], new Pal { { 'w', "#cfc6da" } }),
         TalkIcon.Heart => Sprites.Sprite([".mm...mm.", "mLmm.mmmm", "mLmmmmmmd", "mmmmmmmmd", ".mmmmmmd.", "..mmmmd..", "...mmd...", "....d...."], new Pal { { 'L', "#ff9a8a" }, { 'm', "#e2574a" }, { 'd', "#98283c" } }),
         TalkIcon.Moon => Sprites.Sprite(["..yyy.", ".yyy..", "yyy...", "yyy...", ".yyy.y", "..yyy."], new Pal { { 'y', "#ffd95a" } }),
-        TalkIcon.SmallCoin => Sprites.Sprite([".eLe.", "eLyyo", "eyydo", "eyddo", ".ooo."], new Pal { { 'e', "#e0a838" }, { 'L', "#fff2ae" }, { 'y', "#f6c648" }, { 'd', "#d99a34" }, { 'o', "#a8662a" } }),
         TalkIcon.Cup => Sprites.Sprite(["...w.....", "....w....", "...w.....", "ccccccc..", "cttttcccc", "cwccccc.c", ".cccccccc", "..cccc..."], new Pal { { 'w', "#e8e0ee" }, { 'c', "#f0e2cc" }, { 't', "#c0703a" } }),
         TalkIcon.Bowl => Sprites.Sprite(["..w...w..", "...w.w...", ".oGooRoo.", "oooRooGoo", "rrrrrrrrr", "rRrrrrrrd", ".rrrrrrd.", "..ddddd.."], new Pal { { 'w', "#e8e0ee" }, { 'o', "#e0964a" }, { 'G', "#6cae4a" }, { 'R', "#f0744a" }, { 'r', "#b84a40" }, { 'd', "#7c2c38" } }),
         TalkIcon.Slice => Sprites.Sprite([".......oo", ".....oooo", "...ooyooo", ".ooyoooyo", "ooooooooo", "ppppppppp", "cPpppPppp", "ccccccccc"], new Pal { { 'o', "#e6a850" }, { 'y', "#ffdc88" }, { 'p', "#8a3c74" }, { 'P', "#b85c98" }, { 'c', "#c07a3c" } }),

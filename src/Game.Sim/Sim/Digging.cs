@@ -32,6 +32,9 @@ public sealed class Digging
         s.World.TileChanged += change => struck.Remove((change.Layer, change.X, change.Y));
     }
 
+    /// <summary>Something has been struck and hurt, or broken: its layer, its tile, its kind, and whether it broke. For the client to show; it decides nothing.</summary>
+    public event Action<TileLayer, int, int, ushort, bool>? Met;
+
     /// <summary>How many struck tiles are being kept track of.</summary>
     public int Count => struck.Count;
 
@@ -121,6 +124,7 @@ public sealed class Digging
         if (!struck.TryGetValue((layer, x, y), out Struck? state)) struck[(layer, x, y)] = state = new Struck { Left = kind.Health };
         state.Left -= (int)Math.Round((harm - kind.Threshold) * times);
         state.Since = 0;
+        if (heard) Met?.Invoke(layer, x, y, kind.Id, state.Left <= 0);
         if (state.Left > 0)
         {
             Heard(heard, TileSounds.Of(kind).Dig, cx, cy);

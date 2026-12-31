@@ -61,7 +61,7 @@ public sealed partial class Scene
     public static FigureLook LookOf(Player player)
     {
         FigureLook look = FigureLook.Player;
-        for (int slot = Bag.FirstGear; slot < Bag.AllSlots; slot++) look = look.With(player.Bag[slot].Item);
+        for (int slot = Bag.FirstGear; slot < Bag.PastGear; slot++) look = look.With(player.Bag[slot].Item);
         return look;
     }
 
@@ -77,8 +77,6 @@ public sealed partial class Scene
         double high = Math.Round(session.Player.High);
         if (high > 0)
             foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..]) part.H += high;
-        // Whoever does nothing that wants room stands where they are again.
-        if (asideAt != now) StepAside(0, now);
         if (aside != 0)
             foreach (ref Mover part in CollectionsMarshal.AsSpan(Movers)[first..]) part.X += aside;
     }
@@ -101,7 +99,8 @@ public sealed partial class Scene
         double since = player.SinceUse + between * GameSession.Tick;
         // How far the rock is on either side of them, a tile and a half at the most.
         Rock west = RockBeside(session.World, PlayerX, PlayerY, -1), east = RockBeside(session.World, PlayerX, PlayerY, 1);
-        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld, RoomOf(player.Heading, west.Far, east.Far));
+        KeepsOff(west.Far, east.Far, now);
+        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld, RoomOf(player.Heading, west.Far + aside, east.Far - aside));
         // A bow points where they aim, and so do they, both arms along it.
         bool archer = session.Angling.State == null && !player.Held.IsEmpty && ToolArt.IsBow(player.Held.Item) && player.Grilled == Items.None;
         (bool Drawn, BowString String)? bow = !archer ? null : player.Held.Item == Items.Moonbow ? MothBowAt(player.DrawnFor, since) : BowAt(since, player.UseLasts, session.Input.UseHeld);
@@ -179,7 +178,6 @@ public sealed partial class Scene
             (_, y, h) = Rider(session.Riding.Now!, between);
             (figure, sunk) = (art.Wading(figure, whole.OriginY, RiderDeep), RiderDeep);
         }
-        if (use != null && !strikes && holder == null && !rides && !player.Held.IsEmpty && MakesRoom(player.Heading, Items.Of(player.Held.Item), archer)) StepAside(RoomFor(player.Heading, Items.Of(player.Held.Item), west.Far, east.Far), now);
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
         int wades = holder == null && within == null && sunk == 0 && !player.Drank(Draught.WaterWalk) ? Wades(PlayerX, y) : 0;
         y += wades / 2;
@@ -223,11 +221,11 @@ public sealed partial class Scene
             return;
         }
         BlowKind? blow = Blows.Named(Items.Of(item).Blow);
-        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4;
-        int way = digs ? FigureArt.DigWay(player.Heading, pose - FigurePose.Dig) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
-        bool chops = pose is >= FigurePose.Chop and <= FigurePose.Chop4;
+        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4 || pose is >= FigurePose.Peck and <= FigurePose.Peck4 && player.Heading is Heading.East or Heading.West;
+        int way = digs ? FigureArt.DigWay(player.Heading, pose) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        bool chops = pose is >= FigurePose.Chop and <= FigurePose.Chop4 || pose is >= FigurePose.Peck and <= FigurePose.Peck4 && !digs;
         PixelCanvas? shines = null;
-        if ((chops ? art.Chop(item, player.Heading == Heading.South, pose - FigurePose.Chop) : bow is { } moth && ShooterArt.IsBow(item) ? Shooter(moth.String) : item == Items.Blackbeak ? CrossbowNow(way, player.Heading, since) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
+        if ((chops ? art.Chop(item, player.Heading == Heading.South, pose - (pose >= FigurePose.Peck ? FigurePose.Peck : FigurePose.Chop)) : bow is { } moth && ShooterArt.IsBow(item) ? Shooter(moth.String) : item == Items.Blackbeak ? CrossbowNow(way, player.Heading, since) : bow is { } string_ ? art.Bow(item, way, string_.String) : art.Tool(item, way, player.Heading == Heading.West && !aimed && !thrust)) is not { } tool) return;
         int originX = tool.Width / 2, originY = tool.Height / 2;
         (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
         Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;

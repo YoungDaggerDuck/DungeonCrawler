@@ -29,13 +29,14 @@ public sealed partial class Layout
     public static int FitsChest(int width, int height, int moreHearts)
     {
         int world = Camera.ScaleFor(width, height);
-        double over = height / 2.0 - FigureUp * world, under = height / 2.0 - FigureDown * world;
-        int scale = Math.Max(1, (int)Math.Min(width / NeedWide, Math.Min(over / (ChestLeast + ChestHigh), under / BagHigh)));
+        double over = height / 2.0 - FigureUp * world, under = UnderFeet(width, height);
+        int scale = Math.Max(1, (int)Math.Min(width / ChestNeedWide, Math.Min(over / (ChestLeast + ChestHigh), under / BagHigh)));
         while (scale > 1 && ChestAt(width, height, scale, moreHearts).Left + ChestWide > width / scale) scale--;
         return scale;
     }
 
-    const int ChestWide = RowWide + 2 * Pad;
+    // (With the panel for arrows and coins to the bag's right.)
+    const int ChestWide = RowWide + 2 * Pad, ChestNeedWide = ChestWide + 2 * (Gap + SideWide + 1);
 
     // Where its top left corner goes at a scale, in the interface's art pixels: as near over the player's head as looks well, and never off the head of the window; over the bag, or beside the hearts where it would lie over them.
     static (int Left, int Top) ChestAt(int width, int height, int scale, int moreHearts)

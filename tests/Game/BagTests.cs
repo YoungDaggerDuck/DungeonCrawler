@@ -353,7 +353,7 @@ public static class BagTests
             $"The runs played {ticks} ticks of {orders} orders, {given} of them giving; died {deaths} times and were read back {reloaded} times; {onGear} orders were on gear, and gear was worn {worn} times over.");
     }
 
-    // The piece of the first gear to be worn in a slot of a kind; none for an enchantment's, which has none yet.
+    // The piece of the first gear to be worn in a slot of a kind; none for an artifact's, of which there are none yet.
     static ushort? Piece(Wear wear) => wear switch
     {
         Wear.Head => Items.MossHood,

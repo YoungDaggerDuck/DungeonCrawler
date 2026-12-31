@@ -25,7 +25,7 @@ public static class Navigation
             Rect there = layout.RectOf(spot);
             double ax = there.CenterX - here.CenterX, ay = there.CenterY - here.CenterY;
             double along = ax * dx + ay * dy, across = Math.Abs(ax * dy - ay * dx);
-            if (along <= 0.5) continue;
+            if (along <= 0.5 || along <= Overlap(here, there, dy != 0)) continue;
             double cost = along + 2 * across + (InCrafting(spot) != InCrafting(from) ? OtherWindow : 0);
             if (cost < bestCost - 1e-9)
             {
@@ -35,8 +35,11 @@ public static class Navigation
         return best;
     }
 
+    // A thing in the same row, a little higher or lower than another because it is smaller (the slots for arrows and coins beside the bag's), does not lie up or down from it: their middles are to be farther apart than half of the smaller.
+    static double Overlap(Rect a, Rect b, bool down) => (down ? Math.Min(a.H, b.H) : Math.Min(a.W, b.W)) / 2 + 0.5;
+
     // What going to another window costs more than any way within one.
     const double OtherWindow = 1e6;
 
-    static bool InCrafting(Spot spot) => spot.Kind is SpotKind.Recipe or SpotKind.MakeButton;
+    static bool InCrafting(Spot spot) => spot.Kind is SpotKind.Recipe or SpotKind.CraftFold;
 }

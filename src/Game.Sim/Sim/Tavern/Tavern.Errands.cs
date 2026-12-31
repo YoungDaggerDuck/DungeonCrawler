@@ -73,8 +73,7 @@ public sealed partial class Tavern
                 Gives(done.Gives);
                 if (done.Coins > 0)
                 {
-                    int over = s.Player.Bag.Add(Items.Coin, done.Coins);
-                    if (over > 0) s.Drops.Burst(Items.Coin, over, s.Player.Body.X, s.Player.Body.Y);
+                    s.Drops.Coins(s.Player.Bag.Earn(done.Coins), s.Player.Body.X, s.Player.Body.Y);
                     s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
                     Tell(TavernMoment.Paid, s.Player.Body.X, s.Player.Body.Y, Math.Min(9, done.Coins));
                 }

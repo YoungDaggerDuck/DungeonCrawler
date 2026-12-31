@@ -39,7 +39,7 @@ public sealed partial class Interface
         {
             if (Chat.IsOpen) ShutChat();
             (atChest, ChestFor, ChestIsNew, chestKind) = (true, 0, chests.First, session.World.GetTile(TileLayer.Object, at.X, at.Y));
-            open = open & ~Open.Crafting | Open.Bag;
+            open |= Open.Bag;
             Focus = Spot.Slot(Bag.FirstChest);
             Relayout();
             Layout.ChestRoom = session.Player.Bag.ChestRoom;
@@ -49,7 +49,7 @@ public sealed partial class Interface
         else if (!chests.Shown && atChest)
         {
             atChest = false;
-            open &= ~(Open.Bag | Open.Crafting);
+            open &= ~Open.Bag;
             Relayout();
         }
     }

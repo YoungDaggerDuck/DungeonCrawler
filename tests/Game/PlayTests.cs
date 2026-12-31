@@ -79,20 +79,17 @@ public static class PlayTests
     }
 
     [Test]
-    public static void AWeakToolDoesNothingToStoneAndThrowsThePlayerBack()
+    public static void AWeakToolDoesNothingToStoneAndNobodyIsPushedBack()
     {
-        // Leaning into the wall, so that being thrown back does not carry the player out of reach.
-        Play play = Digger().Stand(1.5, 1.5).PointAt(0, 1).Walk(-1, 0).Use();
+        // (The owner, 31 December 2026: "Pushed back when mining? Both stuff you can and cant mine". Decision 0248.)
+        Play play = Digger().Stand(1.5, 1.5).PointAt(0, 1).Use();
+        (double x, double y) = (play.Player.Body.X, play.Player.Body.Y);
         play.Step(3);
         Check.That(play.World.IsWall(0, 1), "Stone stands after three seconds of a wooden pick.");
         Check.Near(1, play.Session.Digging.HealthLeft(0, 1), 1e-9, "It has lost nothing: 50 is under its threshold of 81.");
         Check.That(play.Sounds.Count(s => s == "clank") >= 8, $"Each strike rings off it ({play.Sounds.Count(s => s == "clank")} in three seconds).");
         Check.That(!play.Sounds.Contains("dig.stone"), "None digs it.");
-
-        play.Walk(0, 0).Use(false).Stand(1.5, 1.5).Step(0.5);
-        double before = play.Player.Body.X;
-        play.Use().Step(GameSession.Tick * 6);
-        Check.That(play.Player.Body.X > before + 1, $"A strike that rings off throws the player back, away from the wall (from {before:0.0} to {play.Player.Body.X:0.0}).");
+        Check.That(play.Player.Body.X == x && play.Player.Body.Y == y, "And whoever strikes stands where they stood.");
     }
 
     [Test]

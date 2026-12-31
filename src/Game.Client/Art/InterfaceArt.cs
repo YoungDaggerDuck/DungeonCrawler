@@ -12,7 +12,7 @@ namespace Game.Art;
 public static class InterfaceArt
 {
     /// <summary>A slot's side, and the focus marks' (two pixels outside the slot all round), in art pixels.</summary>
-    public const int Slot = 20, FocusSide = Slot + 4;
+    public const int Slot = 20, FocusSide = Slot + 4, SmallSlot = 16;
 
     // ---- The tones of panels and buttons ----
 
@@ -43,9 +43,12 @@ public static class InterfaceArt
     public static PixelCanvas Paint(InterfacePicture which) => which switch
     {
         InterfacePicture.Well => Well(Palette.Ink.WithAlpha(200), Palette.Stone[1], Palette.Stone[3]),
+        InterfacePicture.SmallWell => Well(Palette.Ink.WithAlpha(200), Palette.Stone[1], Palette.Stone[3], SmallSlot),
+        InterfacePicture.SmallHoverWell => Well(Palette.Stone[1].WithAlpha(225), Palette.Stone[1], Palette.Stone[4], SmallSlot),
         InterfacePicture.HeldWell => Well(Palette.Ink.WithAlpha(215), Palette.Bone[3], Palette.Bone[3]),
         InterfacePicture.HoverWell => Well(Palette.Stone[1].WithAlpha(225), Palette.Stone[1], Palette.Stone[4]),
-        InterfacePicture.Focus => Focus(),
+        InterfacePicture.Focus => Focus(FocusSide),
+        InterfacePicture.SmallFocus => Focus(SmallSlot + FocusSide - Slot),
         InterfacePicture.Pointer => Pointer(),
         InterfacePicture.Heart => Rows(HeartRows, Palette.Flame[2], Palette.Flame[1], Palette.Flame[0], Palette.Flame[1]),
         InterfacePicture.HeartEmpty => Rows(HeartRows, Palette.Stone[2], Palette.Stone[1], Palette.Stone[0], Palette.Stone[2]),
@@ -56,23 +59,28 @@ public static class InterfaceArt
         InterfacePicture.ShapeLegs => Shape(["..########..", "..########..", "..###..###..", "..###..###..", "..###..###..", "..###..###..", "..###..###..", ".####..####."]),
         InterfacePicture.ShapeTrinket => Shape(["....####....", "...#....#...", "...#....#...", "....#..#....", ".....##.....", "....####....", "...######...", "....####...."]),
         InterfacePicture.ShapeRing => Shape(["....####....", "...######...", "....####....", "...#....#...", "..#......#..", "..#......#..", "..#......#..", "..#......#..", "...#....#...", "....####....", "............", "............"]),
-        InterfacePicture.ShapeEnchantment => Shape([".....##.....", "....####....", "...##..##...", "..##....##..", "..##....##..", "...##..##...", "....####....", ".....##....."]),
+        InterfacePicture.ShapeArtifact => Shape(["....####....", "...##..##...", "...######...", "....####....", "..########..", ".##.####.##.", ".##.####.##.", "....####....", "...##..##...", "..###..###.."]),
         InterfacePicture.FromChest => LittleChest(),
+        InterfacePicture.ShapeCoin => Shape(["..###..", ".#####.", "##...##", "##.#.##", "##...##", ".#####.", "..###.."]),
+        InterfacePicture.ShapeLoad => Shape([".......###", "......####", ".......##.", "......#...", ".....#....", "....#.....", "#..#......", "###.......", ".##.......", ".###......"]),
+        InterfacePicture.Shield => Rows(ShieldRows, Palette.Stone[4], Palette.Stone[2], Palette.Stone[1], Palette.Stone[3]),
+        InterfacePicture.Lines => Lines(["##.######", ".........", "##.######", ".........", "##.######", ".........", "##.######"]),
+        InterfacePicture.Wells => Lines(["###...###", "###...###", ".........", ".........", "###...###", "###...###"]),
         _ => throw new ArgumentOutOfRangeException(nameof(which)),
     };
 
     // A well: its inside, the rim along its top and left (in the shade of its own wall, being sunk), and the rim
     // along its bottom and right (the lip that catches the light from the upper left). Its corners are cut.
-    static PixelCanvas Well(Rgba inside, Rgba topLeft, Rgba bottomRight)
+    static PixelCanvas Well(Rgba inside, Rgba topLeft, Rgba bottomRight, int side = Slot)
     {
-        var picture = new PixelCanvas(Slot, Slot);
-        for (int y = 0; y < Slot; y++)
+        var picture = new PixelCanvas(side, side);
+        for (int y = 0; y < side; y++)
         {
-            for (int x = 0; x < Slot; x++)
+            for (int x = 0; x < side; x++)
             {
-                bool corner = (x == 0 || x == Slot - 1) && (y == 0 || y == Slot - 1);
+                bool corner = (x == 0 || x == side - 1) && (y == 0 || y == side - 1);
                 if (corner) continue;
-                bool rim = x == 0 || y == 0 || x == Slot - 1 || y == Slot - 1;
+                bool rim = x == 0 || y == 0 || x == side - 1 || y == side - 1;
                 picture.SetPixel(x, y, !rim ? inside : x == 0 || y == 0 ? topLeft : bottomRight);
             }
         }
@@ -80,11 +88,12 @@ public static class InterfaceArt
     }
 
     // Four corners, each two arms four pixels long, two pixels outside the slot: the world's target mark in a warm tone.
-    static PixelCanvas Focus()
+    static PixelCanvas Focus(int side)
     {
-        var picture = new PixelCanvas(FocusSide, FocusSide);
+        var picture = new PixelCanvas(side, side);
         Rgba warm = Palette.Flame[4];
-        const int arm = 4, far = FocusSide - 1;
+        const int arm = 4;
+        int far = side - 1;
         for (int i = 0; i < arm; i++)
         {
             foreach ((int x, int y) in new[] { (i, 0), (0, i), (far - i, 0), (far, i), (i, far), (0, far - i), (far - i, far), (far, far - i) })
@@ -122,6 +131,28 @@ public static class InterfaceArt
         "...ddd...",
     ];
 
+    // A shield with room in it for two figures: its rim lit along the top and the left.
+    static readonly string[] ShieldRows =
+    [
+        ".LLLLLLLLLLLLLLL.",
+        "LLmmmmmmmmmmmmmee",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "Lmmmmmmmmmmmmmmde",
+        "eLmmmmmmmmmmmmdee",
+        ".eLmmmmmmmmmmdee.",
+        ".eeLmmmmmmmmdee..",
+        "..eeLmmmmmmdee...",
+        "...eeLmmmmdee....",
+        "....eeedddee.....",
+        "......eeee.......",
+    ];
+
     static PixelCanvas Rows(string[] rows, Rgba light, Rgba body, Rgba shade, Rgba edge)
     {
         var picture = new PixelCanvas(rows[0].Length, rows.Length);
@@ -147,6 +178,15 @@ public static class InterfaceArt
             for (int x = 0; x < FromChestWide; x++)
                 if (littleChest[y][x] is not '.' and var c)
                     picture.SetPixel(x, y, Rgba.Hex(c switch { 'l' => "#c9955d", 'm' => "#a16b41", 'i' => "#8c91a2", 'b' => "#f0bc4c", _ => "#6b402d" }));
+        return picture;
+    }
+
+    static PixelCanvas Lines(string[] rows)
+    {
+        var picture = new PixelCanvas(rows[0].Length, rows.Length);
+        for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++)
+                if (rows[y][x] == '#') picture.SetPixel(x, y, Letters);
         return picture;
     }
 

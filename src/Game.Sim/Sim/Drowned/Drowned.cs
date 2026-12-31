@@ -168,7 +168,7 @@ public sealed class Drowned(GameSession session)
         }
         for (int k = 0; k < DrownedPlan.Pots.Length; k++)
             if (DrownedPlan.Pots[k] is var pot && (pot.X, pot.Y) == (i, j) && (r.Broken >> k & 1) == 0) Lays(x, y, Tiles.Named(pot.Tile)!.Id, 0);
-        if (!r.Strewn && Array.IndexOf(DrownedPlan.Coins, (i, j)) >= 0) s.Drops.Burst(Items.Named("coin")!.Id, 1 + Hash.Below(x, y, 0x9E63, 3), cx, cy);
+        if (!r.Strewn && Array.IndexOf(DrownedPlan.Coins, (i, j)) >= 0) s.Drops.Burst(Items.Coin, 1 + Hash.Below(x, y, 0x9E63, 3), cx, cy);
         int day = s.Tavern.DayNo;
         if (r.FishOn != day && Array.IndexOf(DrownedPlan.Fish, (i, j)) is >= 0 and var which) s.Drops.Burst(FishLeft(r, which, day), 1, cx, cy);
         if (Array.IndexOf(DrownedPlan.Slimes, (i, j)) is >= 0 and var slime && slime < r.Slimes)

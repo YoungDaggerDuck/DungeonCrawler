@@ -100,8 +100,8 @@ public sealed partial class Plan
     bool SiteFits(int biome, int x, int y, int width, int height, IReadOnlyList<Chamber> chambers, IReadOnlyList<Passage> passages, List<Laid> placed)
     {
         int x1 = x + width - 1, y1 = y + height - 1;
-        if (x1 >= StartRoom.OriginX - SitesFromStart && x < StartRoom.OriginX + StartRoom.Map.Width + SitesFromStart &&
-            y1 >= StartRoom.OriginY - SitesFromStart && y < StartRoom.OriginY + StartRoom.Map.Height + SitesFromStart) return false;
+        if (x1 >= StartRoom.OriginX - SitesFromStart && x < StartRoom.OriginX + StartRoom.Width + SitesFromStart &&
+            y1 >= StartRoom.OriginY - SitesFromStart && y < StartRoom.OriginY + StartRoom.Height + SitesFromStart) return false;
         foreach (Laid other in placed)
             if (x1 >= other.X - SitesApart && x < other.X + other.Width + SitesApart && y1 >= other.Y - SitesApart && y < other.Y + other.Height + SitesApart) return false;
         for (int i = x; i <= x1 && biome >= 0; i++)

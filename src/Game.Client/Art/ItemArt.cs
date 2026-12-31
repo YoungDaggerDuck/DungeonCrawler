@@ -61,7 +61,7 @@ public static partial class ItemArt
         Items.StoneMask => StoneMask(),
         Items.TeaLeaves => TeaLeaves(),
         Items.TeaFlask => TeaFlask(),
-        Items.Coin => Coin(),
+        Items.Coin => CopperCoin(),
         Items.Lantern => Lantern(),
         Items.FryingPan => FryingPan(),
         Items.Cheese => Cheese(),
@@ -79,6 +79,9 @@ public static partial class ItemArt
         Items.KoiPearl => KoiPearl(),
         Items.CherryHeart => CherryHeart(),
         // (Its numbers are counted on from the pots', so they are no constants.)
+        _ when item == Items.SilverCoin => SilverCoin(),
+        _ when item == Items.GoldCoin => GoldCoin(),
+        _ when item == Items.Arrow => Arrow(),
         _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
         _ when OfJewels(item) is { } jewel => jewel,
         _ when OfTheLands(item) is { } found => found,

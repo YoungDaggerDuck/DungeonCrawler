@@ -21,6 +21,9 @@ public static class Parts
     /// <summary>The salt of a chamber's cost to break ties: the seed alone.</summary>
     public const int ChamberCost = 0;
 
+    /// <summary>The generator the first cave of a world is grown with (StartRoom.cs, decision 0248), and the field its edge is uneven by, mixed with how often it was drawn.</summary>
+    public static readonly int StartRoom = Hash.Text("start-room"), StartRoomEdge = Hash.Text("start-room.edge");
+
     /// <summary>The salt of how far the edge of a chamber or a passage wanders.</summary>
     public const int Wander = 0x3A9D;
 
@@ -126,11 +129,11 @@ public static class Parts
 
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
-        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys), ("island", Island)];
+        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("start room", StartRoom), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys), ("island", Island)];
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1),
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("start room edge", StartRoomEdge, 2), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1),
          ("island ragged", IslandRagged, 1), ("island broad", IslandBroad, 1), ("island bays", IslandBays, 1), ("island coves", IslandCoves, 1), ("island shore", IslandShore, 2), ("island shore fine", IslandShoreFine, 1),
          ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island folds", IslandFolds, 2), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2),
          ("island rock", IslandRock, 2), ("island stacks", IslandStacks, 1), ("island stacks broad", IslandStacksBroad, 1),

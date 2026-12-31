@@ -26,7 +26,7 @@ public static class Bolt
         {
             mob.Health = mob.MaxHealth;
             mob.Grip++;
-            s.Drops.Burst(Items.Coin, 1 + s.Random.Below(3), mob.Body.X, mob.Body.Y);
+            s.Drops.Coins(1 + s.Random.Below(3), mob.Body.X, mob.Body.Y);
             (mob.Wander, mob.Rest) = ((0, 0, 0), 0.1);
         }
         if (mob.Grip >= kind.GivesUpAfter && GivesUp(mob, s)) return MobState.Bolt;

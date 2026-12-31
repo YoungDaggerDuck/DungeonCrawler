@@ -79,10 +79,7 @@ public static class BoardView
         }
         else SlotView.Icon(painter, art, layout, Items.Named(note.Wish.What)!.Id, new Rect(middle - 10 * s, at.Y + 5 * s, 20 * s, 20 * s));
         Scribble(painter, at.X + 7 * s, at.Y + from * s, (int)(at.W / s) - 14, written, note.Place, s);
-        string coins = Figures.Of(note.Coins);
-        double wide = 7 * s + lettering.Measure(coins, s), x = Math.Round((middle - wide / 2) / s) * s, foot = at.Bottom - 5 * s;
-        painter.DrawImage(art.Talk(TalkIcon.SmallCoin), x, foot - 6 * s, 5 * s, 5 * s);
-        Ink(painter, lettering, coins, x + 7 * s, foot, s, BoardSketches.Ink);
+        MoneyView.Draw(painter, lettering, art, note.Coins, Math.Round((middle - MoneyView.Measure(lettering, note.Coins, s) / 2) / s) * s, at.Bottom - 5 * s, s, BoardSketches.Ink, ringed: false);
         if (note.Taken) TalkView.Icon(painter, art, TalkIcon.Tick, at.Right - 13 * s, at.Bottom - 13 * s, s);
     }
 
@@ -132,8 +129,7 @@ public static class BoardView
         // What they give.
         Rect pays = layout.NotePays;
         double foot = pays.Bottom - 5 * s, x = pays.X;
-        painter.DrawImage(art.Talk(TalkIcon.SmallCoin), x, foot - 6 * s, 5 * s, 5 * s);
-        x = Row(painter, lettering, x + 7 * s, foot, s, BoardSketches.Ink, Figures.Of(note.Coins));
+        x = MoneyView.Draw(painter, lettering, art, note.Coins, x, foot, s, BoardSketches.Ink, ringed: false) + 5 * s;
         if (wish.Gift.Length > 0)
         {
             x = Row(painter, lettering, x, foot, s, BoardSketches.Faint, "and");

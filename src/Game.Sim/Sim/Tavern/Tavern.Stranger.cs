@@ -53,7 +53,7 @@ public sealed partial class Tavern
         double leaves = Math.Floor((Hours + 24 - GoesAt) / 24) * 24 + GoesAt;
         (st.StrangerStays, st.StrangerBack) = (leaves, leaves + BackAfter);
         TavernSpot chair = AmberhollowPlan.Spots[DareSeat], his = AmberhollowPlan.Spots[HisSeat];
-        s.Drops.Burst(Items.Coin, ForTheGlasses + MoreEachTime * Math.Min(5, st.Dared), st.X * TS + (chair.FromX + 0.5) * TS, st.Y * TS + (chair.FromY + 0.5) * TS - 6);
+        s.Drops.Coins(ForTheGlasses + MoreEachTime * Math.Min(5, st.Dared), st.X * TS + (chair.FromX + 0.5) * TS, st.Y * TS + (chair.FromY + 0.5) * TS - 6);
         // The first time he leaves something else as well: he has more than one pen.
         if (s.Shore.First(Items.StrangersQuill)) s.Giving.Give(Items.StrangersQuill, st.X * TS + his.X, st.Y * TS + his.Y - 20);
         st.Dared++;

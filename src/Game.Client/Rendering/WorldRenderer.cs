@@ -78,6 +78,10 @@ public sealed partial class WorldRenderer : IDisposable
         // How clearly it is seen through what stands before it (Mover.Seen).
         public double Seen;
 
+        // How far it is turned as it is drawn, about which of its pixels (Mover.Turn).
+        public double Turn;
+        public int PivotX, PivotY;
+
         // What of it is in the rock (Mover.InRock).
         public RockCut InRock;
 
@@ -586,7 +590,8 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Sunk > 0 ? Math.Clamp(mover.OriginY + 1 - mover.Sunk, 1, mover.Picture.Height) : mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen, InRock = mover.InRock,
+                Light = mover.Order == PlayerOrder ? AtLeast(LightOn(mover.X / TS, mover.Y / TS), LeastOfPlayer) : LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen, InRock = mover.InRock,
+                Turn = mover.Turn, PivotX = mover.OriginX, PivotY = mover.OriginY,
             };
             if (SeesThrough && (part.Clear = mover.Clear) > 0) SeenThrough++;
             if (mover.Broad && Lit)
@@ -638,7 +643,7 @@ public sealed partial class WorldRenderer : IDisposable
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
                 renderer.Alpha = (1 - item.Dims) * (1 - item.Clear);
-                if (item.Sh < item.Picture.Height || item.Bend != 0 || item.InRock.Cuts) DrawStanding(item.Glow, item, s);
+                if (item.Sh < item.Picture.Height || item.Bend != 0 || item.InRock.Cuts || item.Turn != 0) DrawStanding(item.Glow, item, s);
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
@@ -689,6 +694,15 @@ public sealed partial class WorldRenderer : IDisposable
     void DrawStanding(PixelCanvas picture, in Standing item, int s)
     {
         if (item.Bend != 0) DrawBent(picture, item, s);
+        else if (item.Turn != 0)
+        {
+            double pivotX = (item.PivotX + 0.5) * s, pivotY = (item.PivotY + 0.5) * s;
+            renderer.Save();
+            renderer.Translate(item.Dx + pivotX, item.Dy + pivotY);
+            renderer.Rotate(item.Turn);
+            renderer.DrawImage(picture, -pivotX, -pivotY, picture.Width * s, picture.Height * s);
+            renderer.Restore();
+        }
         else if (item.InRock.Cuts)
         {
             int from = Math.Clamp(item.InRock.From, 0, picture.Width), to = Math.Clamp(item.InRock.To, from, picture.Width);
@@ -712,6 +726,11 @@ public sealed partial class WorldRenderer : IDisposable
         DrawStanding(item.Picture, item, s);
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
     }
+
+    /// <summary>How little light the player is seen in at the least: in the dark one knows where one is, and the ground they stand on stays dark (decision 0248).</summary>
+    public static readonly Rgba LeastOfPlayer = new(66, 62, 84);
+
+    static Rgba AtLeast(Rgba light, Rgba least) => new(Math.Max(light.R, least.R), Math.Max(light.G, least.G), Math.Max(light.B, least.B));
 
     // The light on what stands at a place, in tiles. One whose foot lies past all the light worked out, and which reaches into the view all the same, has that of the nearest place there is.
     Rgba LightOn(double x, double y) => !Lit ? Rgba.White

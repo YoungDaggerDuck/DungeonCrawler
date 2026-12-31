@@ -181,10 +181,10 @@ public sealed partial class Camps
     /// <summary>One of them has struck the player: if it is one of light fingers, a few coins go with the blow, and it is off with them.</summary>
     internal void Snatches(Mob mob)
     {
-        int has = s.Player.Bag.CountOf(Items.Coin);
+        int has = s.Player.Bag.Coins;
         if (mob.Kind.Snatches == 0 || has == 0 || mob.OfEmber) return;
         int many = Math.Min(has, 1 + s.Random.Below(mob.Kind.Snatches));
-        s.Player.Bag.TakeOut(Items.Coin, many, s.Player.Slot);
+        s.Player.Bag.Pay(many);
         mob.Purse += many;
         s.Sounds.At(Cues.CoinsPaid, mob.Body.X, mob.Body.Y);
         Tell(CampMoment.Snatches, s.Player.Body.X, s.Player.Body.Y, many);

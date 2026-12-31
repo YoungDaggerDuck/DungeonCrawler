@@ -152,7 +152,9 @@ public static class ArmsTests
             foreach ((string worse, string better) in new[] { ("copper", "bronze"), ("bronze", "iron"), ("iron", "steel") })
                 Check.That(Blows.Named($"{better}-{kind}")!.Harm > Blows.Named($"{worse}-{kind}")!.Harm, $"A {kind} of {better} does more than one of {worse}.");
         Check.That(Blows.Named("copper-sword")!.Harm > Blows.Named("stone-sword")!.Harm, "And a sword of copper more than one of stone.");
-        Check.That(Shots.Named("steel-arrow")!.Harm > Shots.Named("iron-arrow")!.Harm && Shots.Named("iron-arrow")!.Harm > Shots.Named("bronze-arrow")!.Harm && Shots.Named("bronze-arrow")!.Harm > Shots.Named("copper-arrow")!.Harm && Shots.Named("copper-arrow")!.Harm > Shots.Named("arrow")!.Harm, "The same for bows.");
+        // What a bow does is the arrow's harm and what it adds (decision 0250), and how often.
+        double[] bows = [.. new[] { "wood-bow", "copper-bow", "bronze-bow", "iron-bow", "steel-bow" }.Select(static b => Items.Named(b)!).Select(static b => Bowshots.Looses(b, Items.Arrow)!.Harm / b.Swing)];
+        Check.That(bows.Zip(bows.Skip(1)).All(static p => p.Second > p.First * 1.15), $"The same for bows ({string.Join(", ", bows.Select(static b => $"{b:0}"))} harm a second).");
     }
 
     [Test]

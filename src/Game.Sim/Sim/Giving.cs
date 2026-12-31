@@ -88,7 +88,7 @@ public sealed class Giving(GameSession session)
         }
         s.Sounds.At(Cues.PutOn, player.Body.X, player.Body.Y);
         if (kind.Wear != Wear.None)
-            for (int slot = Bag.FirstGear; slot < Bag.AllSlots; slot++)
+            for (int slot = Bag.FirstGear; slot < Bag.PastGear; slot++)
                 if (Bag.WearOf(slot) == kind.Wear && player.Bag[slot].IsEmpty)
                 {
                     player.Bag.Put(slot, new ItemStack(item, 1));

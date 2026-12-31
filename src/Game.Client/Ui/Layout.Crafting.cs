@@ -1,19 +1,13 @@
-// The crafting window (Layout.cs is the hub): a panel in the strip kept for it to the right of the inventory
-// and its page (Beside, Layout.Bag.cs), as tall as the two, its top level with the page's and its foot with
-// the inventory's. The player is drawn left of the inventory (Free, Layout.World.cs), so the window never
-// covers them (decision 0039). The gap between the inventory and it is the interface's too (CraftingGap), so a
-// click there with a stack lifted throws nothing. It has no title, as the bag has none: it is what it is.
+// Crafting (Layout.cs is the hub; decisions 0039, 0205 and 0250), to the left of the inventory: one panel down all of that side, its head level with that of what is worn, its foot with that of the bag's three rows, and its own last three rows with those. The owner, 31 December 2026: "have crafting to the left of inventory - option to turn it
+// into a list (fold out and easier to see. Always craftable items top)"; and of the first of it, which had a card with two buttons under it: "I want crafting to always take up entire thing - remove the "make and make 5". So crafting takes up the vertical space and top aligns with gear on the
+// right. Then you can switch between grid and list format!"
 //
-// From the top: the recipes, a well each, three to a row, in the order of the table (Game.Content's Recipes), those
-// alone that can be made where the player stands (List, said by the interface; decision 0205), as many rows as there is
-// room for, with a bar beside them that shows which rows are shown when there are more (RecipeTop, moved by the
-// interface: the wheel, or the gamepad's focus); the name of the recipe the window speaks of, on up to two lines; what it
-// needs, a well each, with how many it takes; where it is made, on up to two lines; and the two buttons, "Make" and "Make 5", side by
-// side.
+//   the head      what the recipes are, and the button that turns the one format into the other
+//   the recipes   those that can be made where the player stands and no others, in the order the interface says (List): what can be made now first. A well each, four to a row; or a line each (AsList), with its name and what it needs. A click on one makes it. A bar beside them shows which rows are
+//                 shown when there are more than there is room for (RecipeTop, moved by the interface: the wheel, or the gamepad's focus)
 //
-// It is placed in every layout, but a layout made for the crafting window (ForCrafting) is one whose scale
-// leaves room for it beside the inventory (Layout.Scale.cs). At most sizes that is the scale the interface has
-// anyway; at a squarer or smaller window, the interface is drawn a step smaller while the window is open.
+// What a recipe needs, in full, stands on a card beside the pointer (CraftingView.Card). A layout made for the bag (ForBag) is one whose scale leaves room for all of it (Layout.Scale.cs).
+
 using Engine;
 using Game.Content;
 
@@ -21,20 +15,33 @@ namespace Game.Ui;
 
 public sealed partial class Layout
 {
-    /// <summary>Recipes and ingredients to a row, at most; the most ingredients a recipe may need; lines for its name, and for where it is made; the bar's width.</summary>
-    public const int CraftColumns = 3, MostNeeds = 3, NameLines = 2, StationLines = 2, BarWide = 2;
+    /// <summary>Recipes to a row; the most things a recipe may need; the bar's width.</summary>
+    public const int CraftColumns = 4, MostNeeds = 3, BarWide = 2;
 
-    /// <summary>The crafting panel's width (three recipes to a row and the bar beside them), and the gap between it and the bag's, in art pixels.</summary>
-    public const int CraftWide = CraftColumns * SlotSize + CraftColumns * Gap + BarWide + 2 * Pad, CraftGap = Gap;
+    /// <summary>In art pixels: how broad the panel is; how high the line over the recipes; how far one row of them is from the next; and the button that turns the one format into the other.</summary>
+    public const int CraftWide = CraftColumns * SlotSize + (CraftColumns - 1) * Gap + 2 * Pad + 1, CraftHead = 11, CraftStep = SlotSize + Gap, FoldWide = 15;
 
-    /// <summary>
-    /// The width, in art pixels, that the bag and the crafting window beside it need when the bag is in the middle of
-    /// the window, as it always is: the scale of a layout made for the crafting window leaves room for this.
-    /// </summary>
-    public const int CraftingNeedWide = RowWide + 2 * (Pad + CraftGap + CraftWide + Edge);
+    /// <summary>The width, in art pixels, that the bag and what stands to either side of it need when the bag is in the middle of the window, as it always is; and the height: what is worn over the arrows and coins, and two rows of hearts over the recipes.</summary>
+    public const int BagNeedWide = RowWide + 2 * (Pad + Gap + CraftWide + Margin), BagNeedHigh = BagHigh + Gap + 2 * Pad + TabHigh + Gap + PageHigh + Edge + VitalsHigh + CellHigh + CellGap;
+
+    /// <summary>The recipes as a list, a line each with its name and what it needs, and not as wells four to a row: said by the interface.</summary>
+    public bool AsList
+    {
+        get => asList;
+        set
+        {
+            if (value == asList) return;
+            asList = value;
+            RecipeTop = recipeTop;
+        }
+    }
+    bool asList;
+
+    /// <summary>Recipes to a row, as they are shown now.</summary>
+    public int Across => asList ? 1 : CraftColumns;
 
     /// <summary>The rows the recipes listed take, all told.</summary>
-    public int RecipeRowCount => (listedCount + CraftColumns - 1) / CraftColumns;
+    public int RecipeRowCount => (listedCount + Across - 1) / Across;
 
     /// <summary>The recipes the window lists, by their places in the table, in the order they are shown: all there are, until it is told (List).</summary>
     public ReadOnlySpan<int> Listed => listed.AsSpan(0, listedCount);
@@ -43,24 +50,26 @@ public sealed partial class Layout
     readonly int[] listed = [.. Enumerable.Range(0, Recipes.Count)], placed = [.. Enumerable.Range(0, Recipes.Count)];
     int listedCount = Recipes.Count;
 
-    /// <summary>Lists these recipes and no others, from the first row on.</summary>
-    public void List(ReadOnlySpan<int> recipes)
+    /// <summary>Lists these recipes and no others, in this order; from the first row on, unless the rows are to stay as they are scrolled.</summary>
+    public void List(ReadOnlySpan<int> recipes, bool fromTop = true)
     {
         recipes.CopyTo(listed);
         listedCount = recipes.Length;
         Array.Fill(placed, -1);
         for (int i = 0; i < listedCount; i++) placed[listed[i]] = i;
-        (craftingBagFocus, craftingGearFocus) = (null, null);
-        RecipeTop = 0;
+        (gearFocus, skillsFocus) = (null, null);
+        RecipeTop = fromTop ? 0 : recipeTop;
     }
 
-    public Rect CraftingPanel { get; private set; }
+    /// <summary>The panel with the recipes in it.</summary>
+    public Rect RecipesPanel { get; private set; }
 
-    /// <summary>The gap between the bag's panel and the crafting window's: the interface's, not the world's.</summary>
-    public Rect CraftingGap { get; private set; }
+    /// <summary>What stands over the recipes: what they are, and the button that turns them into a list and back.</summary>
+    public Rect CraftTitle { get; private set; }
+    public Rect CraftFold { get; private set; }
 
     /// <summary>
-    /// Each recipe's well, by its place in the table, where it is drawn with the rows as they are scrolled
+    /// Each recipe's well, or its line in the list, by its place in the table, where it is drawn with the rows as they are scrolled
     /// (RecipeTop): a recipe in a row not shown has its place above or below those shown, for the gamepad's
     /// focus to move towards, but is neither drawn nor pointed at (RecipeShown). One that is not listed has none.
     /// </summary>
@@ -80,10 +89,10 @@ public sealed partial class Layout
         }
     }
 
-    int recipeTop, recipesTop, recipesLeft;
+    int recipeTop, recipesTop, recipesLeft, recipesWide;
 
     /// <summary>True if a recipe is listed, and its row is one of those shown.</summary>
-    public bool RecipeShown(int recipe) => placed[recipe] is >= 0 and var at && at / CraftColumns >= recipeTop && at / CraftColumns < recipeTop + RecipeRows;
+    public bool RecipeShown(int recipe) => placed[recipe] is >= 0 and var at && at / Across >= recipeTop && at / Across < recipeTop + RecipeRows;
 
     /// <summary>True for a recipe that is listed, shown or not.</summary>
     public bool RecipeListed(int recipe) => placed[recipe] >= 0;
@@ -92,7 +101,7 @@ public sealed partial class Layout
     public void ShowRecipe(int recipe)
     {
         if (placed[recipe] < 0) return;
-        int row = placed[recipe] / CraftColumns;
+        int row = placed[recipe] / Across;
         if (row < recipeTop) RecipeTop = row;
         else if (row >= recipeTop + RecipeRows) RecipeTop = row - RecipeRows + 1;
     }
@@ -103,60 +112,35 @@ public sealed partial class Layout
     /// <summary>The part of the bar that stands for the rows shown.</summary>
     public Rect RecipeBarShown => new(RecipeBar.X, RecipeBar.Y + RecipeBar.H * recipeTop / RecipeRowCount, RecipeBar.W, RecipeBar.H * RecipeRows / RecipeRowCount);
 
-    /// <summary>The lines naming the recipe the window speaks of (CraftingView.Shown): a name of one line stands on the lower.</summary>
-    public Rect RecipeName { get; private set; }
-
-    /// <summary>A well for each thing that recipe needs, at most MostNeeds (RecipeTests holds every recipe to it).</summary>
-    public Rect[] Ingredients { get; } = new Rect[MostNeeds];
-
-    /// <summary>Where it is said where that recipe is made: up to two lines.</summary>
-    public Rect StationLine { get; private set; }
-
-    /// <summary>The buttons, side by side: 0 makes the chosen recipe once, 1 five times.</summary>
-    public Rect[] MakeButtons { get; } = new Rect[2];
-
-    /// <summary>How many times over each of the buttons makes the chosen recipe.</summary>
-    public static readonly int[] MakeTimes = [1, 5];
-
-    // What the window holds under the recipes, in art pixels: a gap, the name, the wells of what is needed, a
-    // gap, where it is made, a gap and the buttons.
-    const int UnderRecipes = 1 + NameLines * Line + SlotSize + 2 + StationLines * Line + 2 + ButtonHigh;
-
     void PlaceCrafting()
     {
-        int bagRight = rowLeft + RowWide + Pad, bottom = rowTop + SlotSize + Pad, besideTop = (int)(Beside.Y / Scale);
-        int room = bottom - besideTop - 2 * Pad - UnderRecipes;
-        RecipeRows = Math.Max(1, (room + Gap) / (SlotSize + Gap));
-        // As tall as the page and the bag whatever is listed, so that its top is level with the page's, and it does not grow and shrink as stations come near.
-        int high = bottom - besideTop;
-        int left = bagRight + CraftGap, top = bottom - high;
-        int inner = CraftWide - 2 * Pad, x = left + Pad;
-        CraftingPanel = At(left, top, CraftWide, high);
-        CraftingGap = At(bagRight, Math.Min(top, besideTop), CraftGap, bottom - Math.Min(top, besideTop));
-        (recipesLeft, recipesTop) = (x, top + Pad);
-        int rowsHigh = RecipeRows * SlotSize + (RecipeRows - 1) * Gap;
-        RecipeBar = At(x + CraftColumns * (SlotSize + Gap), recipesTop, BarWide, rowsHigh);
+        int left = rowLeft - Pad - Gap - CraftWide, x = left + Pad, inner = CraftWide - 2 * Pad - 1, top = (int)(PagePanel.Y / Scale), foot = (int)(SmallPanel.Bottom / Scale);
+        RecipesPanel = At(left, top, CraftWide, foot - top);
+        CraftTitle = At(x, top + Pad, inner - FoldWide - Gap, CraftHead);
+        CraftFold = At(x + inner - FoldWide, top + Pad, FoldWide, CraftHead);
+        // As many rows as there is room for under that, from the foot up, so that they are level with the bag's.
+        RecipeRows = Math.Max(1, (foot - Pad - (top + Pad + CraftHead + Gap) + Gap) / CraftStep);
+        (recipesLeft, recipesTop, recipesWide) = (x, foot - Pad - RecipeRows * CraftStep + Gap, inner);
+        // (In the panel's own padding, a pixel off the recipes.)
+        RecipeBar = At(left + CraftWide - 1 - BarWide - 1, recipesTop, BarWide, RecipeRows * CraftStep - Gap);
         RecipeTop = recipeTop;
-        // What is under the recipes stands at the panel's foot, the buttons' foot level with the hotbar's.
-        int y = bottom - Pad - UnderRecipes + 1;
-        RecipeName = At(x, y, inner, NameLines * Line);
-        y += NameLines * Line;
-        for (int i = 0; i < MostNeeds; i++) Ingredients[i] = At(x + i * (SlotSize + Gap), y, SlotSize, SlotSize);
-        y += SlotSize + 2;
-        StationLine = At(x, y, inner, StationLines * Line);
-        y += StationLines * Line + 2;
-        int half = (inner - Gap) / 2;
-        MakeButtons[0] = At(x, y, half, ButtonHigh);
-        MakeButtons[1] = At(x + inner - half, y, half, ButtonHigh);
     }
 
-    // Each recipe's well, as the rows are scrolled.
+    // Each recipe's well, or its line, as the rows are scrolled.
     void PlaceRecipes()
     {
         for (int i = 0; i < RecipeWells.Length; i++)
-            RecipeWells[i] = placed[i] is >= 0 and var at ? At(recipesLeft + at % CraftColumns * (SlotSize + Gap), recipesTop + (at / CraftColumns - recipeTop) * (SlotSize + Gap), SlotSize, SlotSize) : default;
+            RecipeWells[i] = placed[i] is >= 0 and var at ? At(recipesLeft + at % Across * (SlotSize + Gap), recipesTop + (at / Across - recipeTop) * CraftStep, asList ? recipesWide : SlotSize, SlotSize) : default;
     }
 
-    /// <summary>True if the crafting window lies wholly inside the window beside the bag: always, in a layout made for it.</summary>
-    public bool CraftingFits => CraftingPanel.X >= 0 && CraftingPanel.Y >= 0 && CraftingPanel.Right <= Width && CraftingPanel.Bottom <= Height;
+    /// <summary>True if all of the bag's window lies inside the window: always, in a layout made for it.</summary>
+    public bool BagFits
+    {
+        get
+        {
+            foreach (Rect part in (ReadOnlySpan<Rect>)[RecipesPanel, BagPanel, SmallPanel, PagePanel])
+                if (part.X < 0 || part.Y < 0 || part.Right > Width || part.Bottom > Height) return false;
+            return true;
+        }
+    }
 }

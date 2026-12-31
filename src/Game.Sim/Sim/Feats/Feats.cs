@@ -156,7 +156,7 @@ public sealed class Feats
     internal void Splats(double x, double y)
     {
         if (!s.Random.Chance(1.0 / CoinIn)) return;
-        s.Drops.Burst(Items.Coin, 1, x, y);
+        s.Drops.Coins(1, x, y);
         Tell(FeatMoment.Coin, x, y, 0, 0, 0);
     }
 

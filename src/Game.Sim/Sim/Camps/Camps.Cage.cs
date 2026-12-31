@@ -79,7 +79,7 @@ public sealed partial class Camps
                 w.Turn(s.Player.Body.X - w.X, s.Player.Body.Y - w.Y);
                 bool told = Marks(c);
                 Says?.Invoke(told ? "The post is late. I know. I saw a place as they carried me past it. There, on your map." : "The post is late. I know. You are the first who came to look.");
-                s.Drops.Burst(Items.Coin, 18, w.X, w.Y - 6);
+                s.Drops.Coins(18, w.X, w.Y - 6);
             }
             else if (f.For >= Breathes + Stands)
             {

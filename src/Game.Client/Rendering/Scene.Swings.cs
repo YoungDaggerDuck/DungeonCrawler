@@ -64,7 +64,8 @@ public sealed partial class Scene
         // As it meets the first of them it stands still for a moment, and all the rest of it comes that much later (decision 0246): it is where the rules have it, tick for tick.
         double t = blow.Now(since * Ticks, player.StruckMet);
         if (since > blow.Lasts + (player.StruckMet >= 0 ? blow.Stops / Ticks : 0)) return false;
-        swingPainter.Begin(PlayerX, PlayerY + player.Body.HalfH);
+        // (Where they are seen, which may be a little aside of where they stand: Scene.Player.Room.cs.)
+        swingPainter.Begin(PlayerX + aside, PlayerY + player.Body.HalfH);
         (int left, int top, int many) = swingPainter.Tiles;
         for (int y = top; y < top + many; y++)
             for (int x = left; x < left + many; x++)
@@ -114,7 +115,7 @@ public sealed partial class Scene
         float dims = (float)(0.6 * (1 - of.Shines));
         // (They have moved along with it a little: what is before them and what is behind goes by where they are now.)
         double foot = y, line = y + seen.Y, before = y + stroke.Reach + 2;
-        Temple.OnGround.Add(new TempleView.Laid(swingPainter.Ground, PlayerX, foot - SwingPainter.High));
+        Temple.OnGround.Add(new TempleView.Laid(swingPainter.Ground, PlayerX + aside, foot - SwingPainter.High));
         Mover Part(PixelCanvas picture, PixelCanvas glow, float dims, double depth, int id) => new()
         {
             Picture = picture, Glow = glow, Dims = dims, OriginX = SwingPainter.Far, OriginY = SwingPainter.Far, X = PlayerX, Y = foot, H = SwingPainter.High, Depth = depth, Order = WorldRenderer.PlayerOrder, Id = id,
@@ -122,8 +123,8 @@ public sealed partial class Scene
         Movers.Add(Part(swingPainter.Beyond, swingPainter.Beyond, dims, line - 0.2, StrokeId));
         Movers.Add(Part(swingPainter.Before, swingPainter.Before, dims, before, StrokeId + 1));
         // What one sees through is over all of it, and with a sword that shines there is light in it.
-        Temple.Soft.Add(new TempleView.Laid(swingPainter.Haze, PlayerX, foot - SwingPainter.High, 1, of.Shines, true));
-        if (of.Shines > 0.5) Temple.InAir.Add(new TempleView.Laid(swingPainter.Haze, PlayerX, foot - SwingPainter.High, 0.45 * of.Shines, Moves: true));
+        Temple.Soft.Add(new TempleView.Laid(swingPainter.Haze, PlayerX + aside, foot - SwingPainter.High, 1, of.Shines, true));
+        if (of.Shines > 0.5) Temple.InAir.Add(new TempleView.Laid(swingPainter.Haze, PlayerX + aside, foot - SwingPainter.High, 0.45 * of.Shines, Moves: true));
         // (While it flies it is at the head of its trail, and over it.)
         double blade = !seen.Before ? line - 0.1 : seen.Over ? before + 0.1 : line + 0.1;
         if (seen.Seen) Movers.Add(Part(swingPainter.Blade, swingPainter.BladeGlow, 0, blade, 1));

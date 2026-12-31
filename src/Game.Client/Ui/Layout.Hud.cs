@@ -117,7 +117,7 @@ public sealed partial class Layout
         friendFace = At(Edge + 1, Edge + VitalsHigh + 5, FriendSide, FriendSide);
         notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
         // Between the health bar and the notes, as near the middle of the window as it will go.
-        int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));
+        int from = Edge + VitalsWide + Math.Min(MoreHearts, HeartsInRow - VitalsCount) * (CellWide + CellGap) + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));
         int left = Math.Clamp((gridW - wide) / 2, from, Math.Max(from, to - wide));
         notices = At(left, Edge, wide, rowTop - Gap - Line - Gap - Edge);
     }
@@ -126,9 +126,13 @@ public sealed partial class Layout
     public double NoticeBottom(Open open)
     {
         double bottom = Notices.Bottom;
-        if ((open & Open.Bag) != 0) bottom = Math.Min(bottom, ((open & Open.Chest) != 0 ? BagPanel.Y : PagePanel.Y) - Gap * Scale);
+        if ((open & Open.Bag) != 0) bottom = Math.Min(bottom, BagPanel.Y - Gap * Scale);
         if ((open & Open.Chat) != 0 && ChatLog.X < Notices.Right && Notices.X < ChatLog.Right) bottom = Math.Min(bottom, ChatLog.Y - Gap * Scale);
-        if ((open & Open.Crafting) != 0 && CraftingPanel.X < Notices.Right && Notices.X < CraftingPanel.Right) bottom = Math.Min(bottom, CraftingPanel.Y - Gap * Scale);
+        if ((open & Open.Bag) != 0 && (open & Open.Chest) == 0)
+        {
+            if (RecipesPanel.X < Notices.Right && Notices.X < RecipesPanel.Right) bottom = Math.Min(bottom, RecipesPanel.Y - Gap * Scale);
+            if (PagePanel.X < Notices.Right && Notices.X < PagePanel.Right) bottom = Math.Min(bottom, PagePanel.Y - Gap * Scale);
+        }
         return bottom;
     }
 }

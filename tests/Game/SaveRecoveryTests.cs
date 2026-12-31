@@ -19,6 +19,7 @@ using Game.Gen;
 using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
+using Tests.Support;
 
 namespace Tests.Game;
 
@@ -48,18 +49,6 @@ public static class SaveRecoveryTests
             s.Step();
             polled?.Poll();
         }
-    }
-
-    // The earth in the hall of the start room.
-    static (int X, int Y) Earth(World world)
-    {
-        ushort earth = Tiles.Named("earth-wall")!.Id;
-        for (int r = 1; r < 9; r++)
-            for (int dy = -r; dy <= r; dy++)
-                for (int dx = -r; dx <= r; dx++)
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && world.GetTile(TileLayer.Wall, dx, dy) == earth &&
-                        world.IsOpen(dx - 1, dy) && world.IsOpen(dx, dy - 1) && world.IsOpen(dx, dy + 1)) return (dx, dy);
-        throw new InvalidOperationException("There is earth in the hall of the start room.");
     }
 
     static bool NoNumberTwice(GameSession s) =>
@@ -115,7 +104,7 @@ public static class SaveRecoveryTests
         using (OpenedWorld w = SavedGame.Begin(storage, 1, "w"))
         {
             GameSession s = w.Session;
-            (x, y) = Earth(s.World);
+            (x, y) = Beginning.Earth(s);
             s.World.SetTile(TileLayer.Wall, x, y, Tiles.None);
             Check.That(w.Saving.SaveNow() is { Done: true, Save: 2 }, "A tunnel is dug and saved: save 2.");
             atLast = s.Hash();
@@ -274,7 +263,7 @@ public static class SaveRecoveryTests
         using var temp = new TempFolder("recovery");
         var storage = new Storage(temp.Folder);
         OpenedWorld first = SavedGame.Begin(storage, 1, "w");
-        (int x, int y) = Earth(first.Session.World);
+        (int x, int y) = Beginning.Earth(first.Session);
         first.Session.World.SetTile(TileLayer.Wall, x, y, Tiles.None);
         Check.That(first.Saving.SaveNow().Done, "The world is saved with the earth dug.");
         first.Dispose();
@@ -306,7 +295,10 @@ public static class SaveRecoveryTests
     {
         using var temp = new TempFolder("recovery");
         var storage = new Storage(temp.Folder);
-        using (OpenedWorld begun = SavedGame.Begin(storage, 1, "w")) { }
+        (int X, int Y) earth = default;
+        using (OpenedWorld begun = SavedGame.Begin(storage, 1, "w"))
+            for (int i = 0; i < 1024 && earth == default; i++)
+                if (begun.Session.World.GetTile(TileLayer.Wall, i % 32, i / 32) == Tiles.EarthWall) earth = (i % 32, i / 32);
 
         // As a newer game might have written them: the earth walls of two regions, under a name not known here.
         foreach (var (rx, ry) in new[] { (0, 0), (-1, 0) })
@@ -320,7 +312,7 @@ public static class SaveRecoveryTests
         using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
         Check.Equal(1, opened.Notices.Count(n => n.Contains("not known to this version of the game", StringComparison.Ordinal)), $"The player is told, once, that some of the world is not known here: {string.Join(" | ", opened.Notices)}");
         Check.Equal(1, opened.Details.Count(d => d.Contains("'clay-wall'", StringComparison.Ordinal)), $"Each name not known is said once, for the console: {string.Join(" | ", opened.Details)}");
-        Check.That(!opened.Session.World.IsWall(7, 1), "And what it named became nothing.");
+        Check.That(earth != default && !opened.Session.World.IsWall(earth.X, earth.Y), $"And what it named became nothing ({earth}).");
     }
 
     [Test]
@@ -360,7 +352,10 @@ public static class SaveRecoveryTests
         var storage = new Storage(temp.Folder);
         int taken;
         using (OpenedWorld begun = SavedGame.Begin(storage, 1, "w"))
-            taken = begun.Session.Mobs.All.First(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS))).Id;
+        {
+            taken = Beginning.Creature(begun.Session).Id;
+            Check.That(begun.Saving.SaveNow().Done, "It is saved with somebody in it.");
+        }
 
         // A chunk not yet in the world, kept with a creature whose number the start room's creature has, as a
         // damaged or foreign file might hold it.
@@ -419,8 +414,9 @@ public static class SaveRecoveryTests
         using var temp = new TempFolder("recovery");
         var storage = new Storage(temp.Folder);
         OpenedWorld w = SavedGame.Begin(storage, 1, "w");
-        (int x, int y) = Earth(w.Session.World);
-        w.Session.World.SetTile(TileLayer.Wall, x, y, Tiles.None);
+        // (Of the region to the south-east of the world's middle: the first cave lies over four of them.)
+        (int x, int y) = Beginning.Room(w.Session).Open.First(static t => t.X > 1 && t.Y > 1);
+        w.Session.World.SetTile(TileLayer.Object, x, y, Tiles.Fence);
         Check.That(w.Saving.SaveNow().Done, "The start room's region file is written a second time, so it has a copy before.");
         w.Dispose();
         string region = RegionPath(storage, "w", 0, 0);
@@ -453,8 +449,8 @@ public static class SaveRecoveryTests
         OpenedWorld w = SavedGame.Begin(storage, 1, "w");
         GameSession s = w.Session;
         var regions = (Regions)s.Keeping.Keeper;
-        (int x, int y) = Earth(s.World);
-        Mob penned = s.Mobs.All.First(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS)));
+        (int x, int y) = Beginning.Earth(s);
+        Mob penned = Beginning.Creature(s);
         (int hx, int hy) = Keeping.ChunkOf(penned.Body.X, penned.Body.Y);
         Walk(s, 8 * Chunk.Size * TS + 8, 8);
         Check.That(s.World.GetChunk(hx, hy) == null && regions.IsChanged(hx, hy), "The start room's pen is put away with its creature, not yet written.");

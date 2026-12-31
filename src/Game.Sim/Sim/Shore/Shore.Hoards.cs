@@ -57,7 +57,7 @@ public sealed partial class Shore
         if (Deals(hoard) is { } treasure)
         {
             all.Add((treasure, 1));
-            if (Items.Named(Items.Of(treasure).Loads) is { } load) all.Add((load.Id, FoundLoads));
+            if (Items.LoadOf(Items.Of(treasure).Loads) is var load and not Items.None) all.Add((load, FoundLoads));
         }
         foreach (HoardShare share in hoard.Some)
         {
@@ -70,7 +70,13 @@ public sealed partial class Shore
                 left.RemoveAt(k);
             }
         }
-        foreach (HoardLine line in hoard.Sure) all.Add((Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up)));
+        foreach (HoardLine line in hoard.Sure)
+        {
+            (ushort item, int count) = (Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up));
+            // (Money in as few coins as make it: Money.cs.)
+            if (item != Items.Coin) all.Add((item, count));
+            else foreach ((ushort of, int many) in Money.Coined(count)) all.Add((of, many));
+        }
         return all;
     }
 
@@ -90,7 +96,7 @@ public sealed partial class Shore
         for (int k = things.Count - 1; k >= 0; k--)
         {
             (ushort item, int count) = things[k];
-            int heaps = item == Items.Coin ? Math.Min(CoinHeaps, count) : 1;
+            int heaps = Money.Is(item) ? Math.Min(CoinHeaps, count) : 1;
             if (heaps < 2) continue;
             things.RemoveAt(k);
             for (int n = 0; n < heaps; n++) things.Insert(Math.Min(k + 2 * n, things.Count), (item, count / heaps + (n < count % heaps ? 1 : 0)));

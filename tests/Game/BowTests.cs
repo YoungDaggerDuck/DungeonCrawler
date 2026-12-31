@@ -99,13 +99,13 @@ public static class BowTests
             var play = new Play(Field);
             play.Session.Spawning.Quiet = true;
             play.Give(Items.WoodBow).Hold(Items.WoodBow).Walk(wx * 0.6, wy * 0.6).Use();
-            for (int i = 0; i < 90; i++)
+            for (int i = 0; i < 170; i++)
             {
                 play.AimAt(play.Player.Body.X / World.TS + ax, play.Player.Body.Y / World.TS + ay).Ticks(1);
                 Check.Equal(faces, play.Player.Heading, $"Walking ({wx}, {wy}) and shooting ({ax}, {ay}), after {i + 1} ticks: they face what they shoot at.");
             }
-            Check.That(play.Session.Flight.NextId > 4, $"Arrows were shot all the while ({play.Session.Flight.NextId - 1}).");
-            play.Use(false).Step(0.7);
+            Check.That(play.Session.Flight.NextId > 3, $"Arrows were shot all the while ({play.Session.Flight.NextId - 1}).");
+            play.Use(false).Step(1.2);
             Check.Equal(walks, play.Player.Heading, "And then they look where they go.");
         }
     }
@@ -130,6 +130,7 @@ public static class BowTests
         var hands = new Hands(new Play(Field).Session, art);
         hands.Session.Spawning.Quiet = true;
         hands.Player.Bag.Put(0, new ItemStack(Items.WoodBow, 1));
+        hands.Player.Bag.Add(Items.Arrow, 99);
         hands.Hold(Items.WoodBow);
         double x = hands.Player.Body.X / World.TS, y = hands.Player.Body.Y / World.TS;
         for (int way = 0; way < ToolArt.Ways; way++)
@@ -140,7 +141,7 @@ public static class BowTests
             var seen = new List<BowString>();
             int before = hands.Session.Flight.NextId;
             bool left = false;
-            for (int frame = 0; frame < 40; frame++)
+            for (int frame = 0; frame < 64; frame++)
             {
                 hands.Frame();
                 Mover? bow = Held(hands);

@@ -141,8 +141,18 @@ public sealed record ItemKind
     /// <summary>For what calls something as it is used, once a press: "horn", what hunts the player stands still for a while; "gulls", three of them dive at what is pointed at; "chart", the coast round about is drawn on the map, and it is used up (Shore.Calls.cs). "" for all else.</summary>
     public string Calls { get; init; } = "";
 
-    /// <summary>The name of the item that goes into it for each shot (Shoots), one a time; with none left it only clicks (decision 0168). Empty for what needs none.</summary>
+    /// <summary>What goes into it for each shot (Shoots), one a time: a sort of thing (LoadFor), or one item by its name; with none left it only clicks (decisions 0168 and 0250). Empty for what needs none.</summary>
     public string Loads { get; init; } = "";
+
+    /// <summary>For what is shot out of something: which sort it is ("arrows", "bullets"), and so what takes it (Loads). It has slots of its own beside the bag (Bag.Purse.cs). Empty for all else.</summary>
+    public string LoadFor { get; init; } = "";
+
+    /// <summary>For an arrow: what flies when a bow looses it, by the name of its shot. A bow with a shot of its own (Shoots) makes that of any arrow.</summary>
+    public string Flies { get; init; } = "";
+
+    /// <summary>For a bow: how much harm it adds to an arrow's own, and how many times as fast it sends it (Bowshots.cs).</summary>
+    public double Pulls { get; init; }
+    public double PullsFaster { get; init; } = 1;
 
     /// <summary>True for what has a needle that points home, and whose use makes home the place where one stands (decision 0205).</summary>
     public bool Homes { get; init; }

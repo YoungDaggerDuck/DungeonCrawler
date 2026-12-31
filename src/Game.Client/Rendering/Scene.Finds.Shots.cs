@@ -37,9 +37,9 @@ public sealed partial class Scene
         }
         if (!shot.Kind.Reels) return false;
         double ax = x - PlayerX, ay = y - PlayerY, far = Math.Sqrt(ax * ax + ay * ay);
-        int way = far < 2 ? (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (2 * Math.PI) * ToolArt.Ways) : (int)Math.Round(Math.Atan2(ay, ax) / (2 * Math.PI) * ToolArt.Ways);
-        if (art.Tool(Items.Harpoon, (way % ToolArt.Ways + ToolArt.Ways) % ToolArt.Ways, false) is not { } iron) return true;
-        Movers.Add(new Mover { Picture = iron, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = x, Y = y, H = 7, Order = 5, Id = shot.Id, ShadowWidth = 8 });
+        (int way, double turn) = far < 2 ? Tilt(shot.DirX, shot.DirY) : Tilt(ax, ay);
+        if (art.Tool(Items.Harpoon, way, false) is not { } iron) return true;
+        Movers.Add(new Mover { Picture = iron, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = x, Y = y, H = 7, Turn = turn, Order = 5, Id = shot.Id, ShadowWidth = 8 });
         // The line: a pixel for each two of its way, hanging between the hand and the butt of it, slacker the nearer it is.
         int many = (int)Math.Min(far, 200);
         double slack = Math.Max(0, 9 - far * 0.05) * (shot.Bounced > 0 ? 0.35 : 1), fromX = PlayerX + (far > 0.1 ? ax / far * 6 : 0), fromY = PlayerY - 8;

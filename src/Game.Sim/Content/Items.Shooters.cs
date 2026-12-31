@@ -30,10 +30,10 @@ public static partial class Items
 
     static ItemKind[] Shooters() =>
     [
-        new() { Id = Blackbeak, Name = "blackbeak", Title = "Blackbeak", Plural = "Blackbeaks", Stack = 1, Swing = 1.05, Shoots = "black-bolt", Worth = 900, Says = "Its bolt carries them to the rock behind, and nails them there" },
-        new() { Id = Moonbow, Name = "moonbow", Title = "Moonbow", Stack = 1, Swing = 0.36, Shoots = "moon-arrow", FullAfter = 0.95, FullShot = "moon-moth", Worth = 1000, Says = "Hold to draw. Drawn full, it goes through them all" },
+        new() { Id = Blackbeak, Name = "blackbeak", Title = "Blackbeak", Plural = "Blackbeaks", Stack = 1, Swing = 1.25, Shoots = "black-bolt", Loads = Arrows, Worth = 900, Says = "Its bolt carries them to the rock behind, and nails them there" },
+        new() { Id = Moonbow, Name = "moonbow", Title = "Moonbow", Stack = 1, Swing = 0.45, Shoots = "moon-arrow", Loads = Arrows, FullAfter = 0.95, FullShot = "moon-moth", Worth = 1000, Says = "Hold to draw. Drawn full, it goes through them all" },
         new() { Id = Skimmer, Name = "skimmer", Title = "Skimmer", Stack = 1, Swing = 0.32, Shoots = "skimmer", Worth = 800, Says = "Leaps from one to the next, off rock too, and back to your hand" },
         new() { Id = PaperCranes, Name = "paper-cranes", Title = "Paper cranes", Plural = "Paper cranes", Stack = 1, Swing = 0.85, Trick = Trick.Cranes, Worth = 700, Says = "Three circle you, then dive one by one at whoever is near" },
-        new() { Id = WeaversBow, Name = "weavers-bow", Title = "Weaver's bow", Stack = 1, Swing = 0.5, Shoots = "silk-arrow", Worth = 800, Says = "Silk winds round the legs of whoever it hits. They can only crawl" },
+        new() { Id = WeaversBow, Name = "weavers-bow", Title = "Weaver's bow", Stack = 1, Swing = 0.85, Shoots = "silk-arrow", Loads = Arrows, Worth = 800, Says = "Silk winds round the legs of whoever it hits. They can only crawl" },
     ];
 }

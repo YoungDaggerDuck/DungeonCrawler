@@ -26,6 +26,9 @@ public sealed record Settings
     /// <summary>The interface's size, in steps from the world's own scale: −2 to 2.</summary>
     public int InterfaceSize { get; init; }
 
+    /// <summary>The recipes beside the bag folded out into a list (decision 0250).</summary>
+    public bool RecipesAsList { get; init; }
+
     /// <summary>The volumes, from 0 to 1, in tenths. The music sits under the sounds unless the player says otherwise.</summary>
     public double MusicVolume { get; init; } = DefaultMusic;
     public double SoundVolume { get; init; } = DefaultSounds;
@@ -91,6 +94,7 @@ public sealed record Settings
         {
             LastWorld = f.Text("lastWorld", ""), Calm = f.Flag("calm", false),
             InterfaceSize = Math.Clamp(f.Whole("interfaceSize", 0), -Ui.Layout.MostSize, Ui.Layout.MostSize),
+            RecipesAsList = f.Flag("recipesAsList", false),
             MusicVolume = Volume(Level(f.Number("musicVolume", DefaultMusic))),
             SoundVolume = Volume(Level(f.Number("soundVolume", DefaultSounds))),
         };
@@ -106,6 +110,7 @@ public sealed record Settings
             w.WriteString("lastWorld", LastWorld);
             w.WriteBoolean("calm", Calm);
             w.WriteNumber("interfaceSize", InterfaceSize);
+            w.WriteBoolean("recipesAsList", RecipesAsList);
             w.WriteNumber("musicVolume", MusicVolume);
             w.WriteNumber("soundVolume", SoundVolume);
             w.WriteEndObject();

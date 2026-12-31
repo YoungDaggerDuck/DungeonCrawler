@@ -9,7 +9,8 @@ public static class Ambience
 {
     public static readonly AmbientRule[] All =
     [
-        new() { Sound = "wind.grass", Family = "grass", Sky = true, Shortest = 1.6, Longest = 3.0, Full = 120 },
+        // (Wind is three long tapes over one another, so that it neither comes nor goes.)
+        new() { Sound = "wind.grass", Family = "grass", Sky = true, Shortest = 2.5, Longest = 2.8, Full = 120, Level = 0.28 },
         new() { Sound = "bird.far", Family = "grass", Sky = true, Shortest = 3, Longest = 8, Full = 120 },
         new() { Sound = "rustle.bough", Family = "bough", Shortest = 2, Longest = 5, Full = 6 },
         new() { Sound = "bird.song", Family = "bough", Shortest = 4, Longest = 9, Full = 6 },

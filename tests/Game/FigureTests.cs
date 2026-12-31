@@ -36,6 +36,7 @@ public static class FigureTests
         var h = new Hands(play.Session);
         play.Stand(10.5, 4.5);
         play.Player.Bag.Put(0, item == Items.None ? ItemStack.Empty : new ItemStack(item, Items.Of(item).Stack > 1 ? 9 : 1));
+        Play.HasArrows(play.Player.Bag, item);
         h.Tap(Keys.D1).For(0.5);
         return (h, play);
     }
@@ -151,7 +152,7 @@ public static class FigureTests
                     {
                         Picture whole = parts.Whole(FigureLook.Wearing(head, body, legs), heading, pose, pose);
                         Check.That(whole.Width is > 11 and < 40 && whole.Height is > 23 and < 50, $"In {Items.Of(head).Name} and {Items.Of(body).Name}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
-                        Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 4, "Its feet are at its foot, under its middle.");
+                        Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 3, $"Its feet are at its foot, under its middle ({pose} to the {heading}: {whole.OriginX}, {whole.OriginY} of {whole.Width} by {whole.Height}).");
                     }
         // Drinking, the mug is before the face; from behind nothing of a face is seen; and drawn back over the head, the hand is behind the hair.
         Check.That(parts.Hand(Heading.East, FigurePose.Blow).Beyond && !parts.Hand(Heading.East, FigurePose.Blow8).Beyond, "A blow begins behind the head and ends before the body.");

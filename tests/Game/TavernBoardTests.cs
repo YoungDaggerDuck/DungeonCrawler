@@ -91,14 +91,14 @@ public static class TavernBoardTests
         Check.That(tavern.Ready(mushrooms) && tavern.TakenBy(mushrooms) == Folk.Berit, "Nine are enough for eight, and Berit takes them.");
         Guest berit = tavern.Find(Folk.Berit)!;
         h.Player.StandAt(st.X * TS + berit.X, st.Y * TS + berit.Y + 46);
-        int coins = h.Player.Bag.CountInSlots(Items.Coin), jugs = h.Player.Bag.CountInSlots(Items.PlumJug);
+        int coins = h.Player.Bag.Coins, jugs = h.Player.Bag.CountInSlots(Items.PlumJug);
         TavernYouTests.Meet(h, st, Folk.Berit);
         h.For(1.6);
         window.Save("11-berit");
         TavernYouTests.Say(h, TavernAnswer.Deliver);
         h.For(0.4);
         window.Save("12-paid");
-        Check.Equal(coins + mushrooms.Coins, h.Player.Bag.CountInSlots(Items.Coin), "She pays what she wrote.");
+        Check.Equal(coins + mushrooms.Coins, h.Player.Bag.Coins, "She pays what she wrote.");
         Check.Equal(1, h.Player.Bag.CountInSlots(Items.Mushroom), "And takes eight, no more.");
         Check.That(st.Notes.Count == 5 && st.TieOf(Folk.Berit).Helped == 1, "The note is gone, and she remembers.");
         h.For(1.4).Tap(Keys.Escape).For(1.0);
@@ -125,10 +125,10 @@ public static class TavernBoardTests
         TavernYouTests.Meet(h, st, Folk.Holger);
         h.For(1.6);
         window.Save("15-for-signe");
-        coins = h.Player.Bag.CountInSlots(Items.Coin);
+        coins = h.Player.Bag.Coins;
         TavernYouTests.Say(h, TavernAnswer.Deliver);
         h.For(1.4);
-        Check.Equal(coins + bones.Coins, h.Player.Bag.CountInSlots(Items.Coin), "He pays what she left with him.");
+        Check.Equal(coins + bones.Coins, h.Player.Bag.Coins, "He pays what she left with him.");
         Check.That(tavern.Choices[0].Answer == TavernAnswer.Chat, "And there is nothing more to hand over.");
         h.Tap(Keys.Escape).Frame();
 

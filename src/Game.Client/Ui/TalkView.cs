@@ -60,10 +60,7 @@ public sealed class TalkView
         x += lettering.Measure("For it", s) + 5 * s;
         if (offer.Coins > 0)
         {
-            Icon(painter, art, TalkIcon.Coin, x, foot - 8 * s, s);
-            string many = Figures.Of(offer.Coins);
-            lettering.Write(painter, many, x + 10 * s, foot, s, InterfaceArt.Gain);
-            x += lettering.Measure(many, s) + 16 * s;
+            x = MoneyView.Draw(painter, lettering, art, offer.Coins, x, foot, s, InterfaceArt.Gain) + 6 * s;
         }
         foreach ((string item, int count) in offer.Gives)
         {
@@ -115,14 +112,8 @@ public sealed class TalkView
         }
     }
 
-    /// <summary>A coin and how many of them, its right end and its foot at a place.</summary>
-    public static void Purse(IPainter painter, Lettering lettering, ArtLibrary art, double right, double baseline, int coins, int s)
-    {
-        string many = Figures.Of(coins);
-        double wide = lettering.Measure(many, s);
-        lettering.Write(painter, many, right - wide, baseline, s, InterfaceArt.Gain);
-        Icon(painter, art, TalkIcon.Coin, right - wide - 11 * s, baseline - 8 * s, s);
-    }
+    /// <summary>What they have to pay with, its right end and its foot at a place.</summary>
+    public static void Purse(IPainter painter, Lettering lettering, ArtLibrary art, double right, double baseline, int coins, int s) => MoneyView.DrawTo(painter, lettering, art, coins, right, baseline, s, InterfaceArt.Gain);
 
     static void Choice(IPainter painter, Lettering lettering, ArtLibrary art, Rect at, in TavernChoice choice, int s, bool lit)
     {
@@ -136,10 +127,7 @@ public sealed class TalkView
         Rgba colour = !choice.Can ? Palette.Stone[3] : lit ? InterfaceArt.Letters : Palette.Stone[5];
         lettering.Write(painter, choice.Words, at.X + 16 * s, at.Bottom - 3 * s, s, colour);
         if (choice.Price <= 0) return;
-        string price = Figures.Of(choice.Price);
-        double wide = lettering.Measure(price, s);
-        lettering.Write(painter, price, at.Right - 4 * s - wide, at.Bottom - 3 * s, s, choice.Can ? InterfaceArt.Gain : InterfaceArt.Warning);
-        Icon(painter, art, TalkIcon.Coin, at.Right - 15 * s - wide, at.Y + s, s, choice.Can ? 1 : 0.4);
+        MoneyView.DrawTo(painter, lettering, art, choice.Price, at.Right - 4 * s, at.Bottom - 3 * s, s, choice.Can ? InterfaceArt.Gain : InterfaceArt.Warning, choice.Can ? 1 : 0.4);
     }
 
     static TalkIcon IconOf(in TavernChoice choice) => choice.Answer switch

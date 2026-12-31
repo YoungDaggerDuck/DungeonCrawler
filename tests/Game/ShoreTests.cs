@@ -85,7 +85,7 @@ public static class ShoreTests
         // The owner: "generally not just gold": something to eat, an ore, something of use and coins round the treasure, in every chest.
         Hoard chest = Hoards.Named("sea-chest")!;
         Check.That(chest.Some.Length >= 3 && chest.Sure.Any(l => l.Item == "coin") && chest.Treasures.Length >= 8, "A chest holds one treasure of many, an ore, something to eat, what is of use, and coins.");
-        foreach (ItemKind item in Items.All) Check.That(item.Loads.Length == 0 || (item.Shoots.Length > 0 && Items.Named(item.Loads) != null), $"The item '{item.Name}' fires with '{item.Loads}', which there is.");
+        foreach (ItemKind item in Items.All) Check.That(item.Loads.Length == 0 || (item.Shoots.Length > 0 && Items.LoadOf(item.Loads) != Items.None), $"The item '{item.Name}' fires with '{item.Loads}', which there is.");
     }
 
     // ---- where they lie ----
@@ -344,7 +344,7 @@ public static class ShoreTests
                 p.Session.Fighting.Land(mob, new Hit(500, 0, 0, p.Player));
                 p.Step(1);
             }
-            return p.Session.Drops.All.Where(d => d.Item == Items.Coin).Sum(d => d.Count) + p.Player.Bag.CountOf(Items.Coin);
+            return p.Session.Drops.All.Sum(static d => Money.Of(d.Item) * d.Count) + p.Player.Bag.Coins;
         }
         Check.Equal(0, Coins(false), "Whoever has no hat is paid nothing for what they beat.");
         Check.That(Coins(true) is > 12 and < 60, $"The captain is, every other time ({Coins(true)} coins for thirty).");

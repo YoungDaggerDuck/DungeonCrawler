@@ -6,13 +6,8 @@ public static class Shots
 {
     public static readonly ShotKind[] All =
     [
-        // Fifteen tiles a second for 0.8 s: a range of twelve tiles.
-        new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
-        // From a bow of copper, of bronze, of iron and of steel (decisions 0196 and 0204).
-        new() { Name = "copper-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 17, Life = 0.8, Radius = 2.5, Harm = 14, Push = 100 },
-        new() { Name = "bronze-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 19, Life = 0.8, Radius = 2.5, Harm = 19, Push = 110 },
-        new() { Name = "iron-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 20, Life = 0.8, Radius = 2.5, Harm = 24, Push = 120 },
-        new() { Name = "steel-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 21, Life = 0.8, Radius = 2.5, Harm = 30, Push = 130 },
+        // An arrow as it is of itself: what bow it leaves says how much harder it hits and how much faster it goes (Bowshots.cs, decision 0250). Fifteen tiles a second for 0.8 s: a range of twelve tiles. One in three that end in rock or on the ground can be picked up again.
+        new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 6, Push = 100, Litters = "arrow", LittersOneIn = 3 },
         // Rune's, truer than the player's; and what comes out of Villads' staff when it is a star, or three small ones (decision 0148).
         new() { Name = "hunter-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 18, Life = 0.8, Radius = 3, Harm = 24, Push = 110 },
         new() { Name = "stray-star", Sound = "star.flies", Lands = "shot.lands", Speed = 11, Life = 1.1, Radius = 4, Harm = 23, Push = 170, Bounces = 1 },
@@ -44,11 +39,11 @@ public static class Shots
         new() { Name = "tide", OfABlade = true, Sound = "water.flies", Bursts = "water.bursts", Speed = 9, Life = 0.62, Radius = 5, Harm = 30, Push = 210, Burst = 1.05 },
         new() { Name = "blade-bee", OfABlade = true, Sound = "bee.leaves", Speed = 7, Life = 3.2, Radius = 4, Harm = 8, Push = 15, Pierces = true, Seeks = 9, Again = 0.45 },
         // Of the five shooters there is only one of (decision 0247): the captain's bolt; an arrow of light, and the moth it is once the bow is drawn full; the plate off the old shell; an arrow with silk on it, that winds itself round their legs. And a crane of paper, that is no shot (Kit.Cranes.cs) but hits as one.
-        new() { Name = "black-bolt", Sound = "crossbow.looses", Lands = "bolt.strikes", Speed = 24, Life = 0.55, Radius = 3, Harm = 50, Push = 60, Nails = 1.8, Carries = 7, Against = 22 },
-        new() { Name = "moon-arrow", Sound = "moon.looses", Lands = "moon.fades", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 20, Push = 70 },
+        new() { Name = "black-bolt", Sound = "crossbow.looses", Lands = "bolt.strikes", Speed = 24, Life = 0.55, Radius = 3, Harm = 60, Push = 60, Nails = 1.8, Carries = 7, Against = 22 },
+        new() { Name = "moon-arrow", Sound = "moon.looses", Lands = "moon.fades", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 24, Push = 70 },
         new() { Name = "moon-moth", Sound = "moth.flies", Lands = "moth.breaks", Speed = 21, Life = 0.72, Radius = 8, Harm = 88, Push = 130, Pierces = true },
         new() { Name = "skimmer", Sound = "skimmer.thrown", Lands = "skimmer.knocks", Speed = 15, Life = 0.95, Radius = 5, Harm = 27, Push = 80, Returns = true, Skips = 4, SkipsFar = 5.5 },
-        new() { Name = "silk-arrow", Sound = "silk.looses", Lands = "shot.lands", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 26, Push = 60, Binds = 2.4 },
+        new() { Name = "silk-arrow", Sound = "silk.looses", Lands = "shot.lands", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 38, Push = 60, Binds = 2.4 },
         new() { Name = "paper-crane", Speed = 20, Harm = 22, Push = 70, Burst = 1.0 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];

@@ -113,11 +113,9 @@ public static partial class HomeFilmTests
         h.For(0.3).Tap(Keys.E).For(0.8);
         RecipeKind floors = Recipes.All.Single(r => r.Makes == "pine-floor");
         h.Interface.LayoutFor(h.Wide, h.High);
-        while (!h.Layout.RecipeShown(floors.Id)) h.PointAtScreen(h.Layout.CraftingPanel.CenterX, h.Layout.CraftingPanel.Y + 60).Turn(-1).For(0.12);
+        while (!h.Layout.RecipeShown(floors.Id)) h.PointAtScreen(h.Layout.RecipesPanel.CenterX, h.Layout.RecipesPanel.CenterY).Turn(-1).For(0.12);
         Moves(h.Layout.RecipeWells[floors.Id]);
-        h.ClickAt(h.Layout.RecipeWells[floors.Id]).For(0.6);
-        Moves(h.Layout.MakeButtons[1]);
-        h.ClickAt(h.Layout.MakeButtons[1]).For(1.1).ClickAt(h.Layout.MakeButtons[1]).For(1.4);
+        h.For(0.6).ClickAt(h.Layout.RecipeWells[floors.Id], shift: true).For(1.1).ClickAt(h.Layout.RecipeWells[floors.Id], shift: true).For(1.4);
         Check.That(bag.CountOf(Items.Named("pine-floor")!.Id) > 0, "Floors of pine, of the wood in the oak chest.");
         h.Tap(Keys.Escape).For(0.8);
         film.Cut();

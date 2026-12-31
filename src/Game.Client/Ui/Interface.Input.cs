@@ -4,14 +4,14 @@
 //
 //   Escape     ends the pause, else shuts the chat, else the bag (what is lifted goes back), else says goodbye, or turns from the board, else pauses
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
-//   Tab, I     open or shut the bag;  Back on the gamepad the same
+//   Tab, I, C  open or shut the bag, with crafting and all else beside it;  Back on the gamepad the same
 //   M          takes out the map or puts it away (Interface.Map.cs);  the left stick pressed down the same
 //   J          takes out the page behind it, of what people have asked for (Interface.Book.cs)
-//   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
+//   E at a workbench, or another station, opens the bag with what is made there (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
 //   E at a chest opens it, and its window with the bag;  E again shuts both;  R takes everything out of it (Interface.Chest.cs)
-//   a tab      shows the gear or the skills above the bag;  the gamepad's left shoulder swaps them (the right
-//              one goes to and from the crafting window)
+//   a tab      shows the gear or the skills beside the bag;  the gamepad's left shoulder swaps them (the right
+//              one goes to and from the recipes)
 //
 // A press belongs to where it began: one that began over the interface, or while a window is open, never
 // reaches the world, even dragged out over it; one that began in the world keeps using until it is let go,
@@ -45,7 +45,7 @@ public sealed partial class Interface
     /// </summary>
     public Taken Update(InputState input, double seconds, Func<string>? clipboard = null)
     {
-        (PauseBegan, SizeChanged, VolumeChanged) = (false, false, false);
+        (PauseBegan, SizeChanged, VolumeChanged, ListChanged) = (false, false, false, false);
         Age(seconds);
         if (session == null) return Taken.None;
         Place.Frame(seconds, session);
@@ -158,10 +158,10 @@ public sealed partial class Interface
         // What the bag holds put away into the chests nearby, wherever one stands (decision 0208).
         if (input.Pressed(Keys.Q) && player.Alive) PutAway();
 
-        // The crafting window, a chest's, and the bag.
+        // A chest's window, a station, and the bag.
         if (AtChest) taken |= ChestKeys(input);
-        taken |= CraftingKeys(input, player);
-        if (input.Pressed(Keys.Tab) || input.Pressed(Keys.I) || input.Pressed(Buttons.Back))
+        taken |= StationKeys(input, player);
+        if (input.Pressed(Keys.Tab) || input.Pressed(Keys.I) || input.Pressed(Keys.C) || input.Pressed(Buttons.Back))
         {
             if ((Open & Open.Bag) != 0) ShutBag();
             else if (player.Alive) OpenBag();
@@ -172,6 +172,7 @@ public sealed partial class Interface
         Hover = Layout.At(input.MouseX, input.MouseY, Open);
         taken |= PointerInput(input, bag);
         if ((Open & Open.Bag) != 0) taken |= PadInput(input) | Taken.Pointer | Taken.Pad;
+        GoOnMaking(input, seconds);
         return taken;
     }
 
@@ -226,8 +227,8 @@ public sealed partial class Interface
             taken |= Taken.Numbers;
         }
         if (bagOpen && Hover.IsInterface) taken |= Taken.Wheel;
-        // The wheel over the crafting window scrolls its recipes, a row a notch.
-        if (Crafting && Layout.CraftingPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
+        // The wheel over the recipes scrolls them, a row a notch.
+        if (Crafting && Layout.RecipesPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
             Layout.RecipeTop -= input.WheelNotches;
         // And over a chest that has more rows than are seen, those (decision 0207).
         if (AtChest && Layout.ChestPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
@@ -241,7 +242,7 @@ public sealed partial class Interface
         if (Hover.Kind == SpotKind.ChestButton) ChestPress(Hover.Index);
         else if (Hover.Kind == SpotKind.ChestLogo) PickLogo(!Layout.PicksLogo);
         else if (Hover.Kind == SpotKind.Logo) ChooseLogo(Hover.Index);
-        if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.MakeButton || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
+        if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.CraftFold || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
             Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.PutAway) PutAway();
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
@@ -251,7 +252,7 @@ public sealed partial class Interface
             else session!.Orders.Add(shift ? Order.QuickMove(Hover.Index) : Order.Click(Hover.Index));
         }
         else if (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw());
-        else if (Hover.Kind is SpotKind.Recipe or SpotKind.MakeButton) CraftingClick(Hover);
+        else if (Hover.Kind is SpotKind.Recipe or SpotKind.CraftFold) CraftingClick(Hover, five: shift);
     }
 
     void PutAway()
@@ -277,7 +278,7 @@ public sealed partial class Interface
         // A recipe the focus moves to is scrolled into the rows shown; the wheel may scroll it out of them again.
         if (Focus != was && Focus.Kind == SpotKind.Recipe) Layout.ShowRecipe(Focus.Index);
         if (Focus != was && Focus.Kind == SpotKind.Slot) Layout.ShowSlot(Focus.Index);
-        if (Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
+        if (Focus.Kind is SpotKind.Recipe or SpotKind.CraftFold)
         {
             CraftingPad(input);
             return Taken.Pad;
@@ -379,18 +380,20 @@ public sealed partial class Interface
         else Chat.Add("You: " + said, null, Clock);
     }
 
-    void OpenBag()
+    // Opens the bag, with all that stands round it: beside it what can be made where the player stands, or what is made at these stations alone (a bit each, Crafting.StationsNear).
+    void OpenBag(uint stations = 0)
     {
+        LeaveChest();
         Sound(UiSounds.Open);
         open |= Open.Bag;
-        Focus = Spot.Slot(session?.Player.Slot ?? 0);
+        OpenRecipes(stations);
     }
 
     void ShutBag()
     {
         if ((open & Open.Bag) != 0 && !atChest) Sound(UiSounds.Shut); // (a chest's lid is heard)
         LeaveChest();
-        open &= ~(Open.Bag | Open.Crafting);
+        open &= ~Open.Bag;
         Relayout();
     }
 

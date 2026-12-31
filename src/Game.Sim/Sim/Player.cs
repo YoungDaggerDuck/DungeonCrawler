@@ -29,9 +29,6 @@ public sealed partial class Player : Being
     /// <summary>The seconds between putting one tile down and the next.</summary>
     public const double PlaceTime = 0.18;
 
-    /// <summary>The speed a body is thrown back with when its tool is too weak for what it struck.</summary>
-    public const double Recoil = 60;
-
     /// <summary>Seconds the player lies dead before waking, and seconds of safety once awake.</summary>
     public const double WakesAfter = 2.5, SafeOnWaking = 1.5;
 
@@ -67,7 +64,7 @@ public sealed partial class Player : Being
     /// <summary>The slot of the hotbar held, counted from 0.</summary>
     public int Slot { get; private set; }
 
-    /// <summary>The tile aimed at, if it is within reach: what a use would work on. The client marks it.</summary>
+    /// <summary>The tile a use would work on, if there is one within reach: the one aimed at, or, for whatever is not to be set down, the first block in the way of it (Reaching.cs). The client marks it.</summary>
     public (int X, int Y)? Target { get; private set; }
 
     /// <summary>Seconds until the next use.</summary>
@@ -431,6 +428,14 @@ public sealed partial class Player : Being
         double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
         double reaches = Reaches;
         Target = ax * ax + ay * ay <= reaches * reaches ? (tx, ty) : null;
+        // What is behind another block is not got at: the one in the way is, however far off one points (Reaching.cs, decision 0248). Only what is set down goes wherever one can reach.
+        if (Held.IsEmpty || Items.Of(Held.Item).Places.Length == 0)
+        {
+            (int X, int Y) first = Reaching.First(s.World, Body.X, Body.Y, tx, ty, input.AimX, input.AimY);
+            (double fx, double fy) = ((first.X + 0.5) * World.TS - Body.X, (first.Y + 0.5) * World.TS - Body.Y);
+            Target = fx * fx + fy * fy <= reaches * reaches ? first : null;
+            if (Target != null) (tx, ty) = first;
+        }
         if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
 
         // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
@@ -438,7 +443,7 @@ public sealed partial class Player : Being
         Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
         SinceUse += dt;
         // And with what is pointed (a bow, a wand, a gun) they turn as they aim.
-        if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) LookTo(input.AimX - Body.X, input.AimY - Body.Y);
+        if (Busy && !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 && !s.Angling.Holds) Heading = Points(input.AimX - Body.X, input.AimY - Body.Y, Heading);
         if (DrawnFor > 0) LetsGo(input);
         if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens && !IsGoing && !s.Rest.Holds && !s.OldShells.Holds)
         {
@@ -467,8 +472,8 @@ public sealed partial class Player : Being
     /// <summary>For how long after it is begun something is being done, at the least, in seconds.</summary>
     const double AtItFor = 0.3;
 
-    // Whether they are at something: until the next of it could follow, or a moment longer.
-    bool Busy => Wait > 0 || SinceUse < AtItFor || DrawnFor > 0;
+    // Whether they are at something: until the next of it could follow, or a moment longer. (A bow takes long to be ready again, decision 0250: whoever has let go of it is done as soon as the arrow is away.)
+    bool Busy => SinceUse < AtItFor || DrawnFor > 0 || Wait > 0 && (s.Input.UseHeld || Items.Of(Held.Item).Loads.Length == 0);
 
     /// <summary>True while they stand in water to the shins, with no boards under them: the sea's shallows, or a Starwell's.</summary>
     public bool InWater
@@ -659,19 +664,19 @@ public sealed partial class Player : Being
             Draws(held);
             return;
         }
-        if (Shots.Named(held.Shoots) is { } shot)
+        int load = Bag.LoadOf(held);
+        if (Bowshots.Looses(held, load < 0 ? Items.None : Bag[load].Item) is { } shot)
         {
             // What comes back to the hand is thrown again once it is there (decision 0168).
             if (shot.Returns && s.Flight.IsOut(this)) return;
-            // A wand takes its Glow (decision 0124), a gun a bullet (decision 0168); with too little there is a small dry sound, once a press, and nothing else.
-            ushort load = Items.Named(held.Loads)?.Id ?? Items.None;
-            if (held.Glow > Glow || (load != Items.None && Bag.CountInSlots(load) == 0))
+            // A wand takes its Glow (decision 0124), a gun a bullet (decision 0168), a bow an arrow (decision 0250); with too little there is a small dry sound, once a press, and nothing else.
+            if (held.Glow > Glow || held.Loads.Length > 0 && load < 0)
             {
-                if (heldSince == s.TickNo) s.Sounds.At(load != Items.None ? Cues.GunEmpty : Cues.WandDry, Body.X, Body.Y, 0.7);
+                Dry(held);
                 return;
             }
             Glow -= held.Glow;
-            if (load != Items.None) Bag.TakeOut(load, 1, Slot);
+            if (load >= 0) Bag.Take(load, 1);
             // What is itself thrown leaves the hand: as many as fly, or as many as there are (decision 0236).
             int many = held.Throws ? Math.Min(shot.Many, Bag[Slot].Count) : shot.Many;
             if (held.Throws) Bag.Take(Slot, many);
@@ -699,10 +704,21 @@ public sealed partial class Player : Being
         swing = new Swing(blow, harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         (Struck, StruckX, StruckY, StruckMet) = (blow, dirX, dirY, -1);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
+        // Whoever works on a block turns to the block: the pointer lies on open floor beside their feet for a moment once one is gone, and would turn them to a side (decision 0248).
+        if (blow?.Blade == null && harm > 0) (dirX, dirY) = TowardsWork(tx, ty, dirX, dirY);
         // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
         Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
         // From their right as it is seen, and the second of a row the other way (Scene.Swings.cs).
         if (blow?.Blade != null) swing = swing!.Value with { Side = (Heading == Heading.West ? -1 : 1) * (blow.Stroke == BlowStroke.Back ? -1 : 1) };
+    }
+
+    // There is nothing to shoot with: a dry sound, once a press, and a word of what is missing.
+    void Dry(ItemKind held)
+    {
+        if (heldSince != s.TickNo) return;
+        bool wants = held.Loads.Length > 0 && Bag.LoadOf(held) < 0;
+        s.Sounds.At(wants && held.Loads == Items.Shot ? Cues.GunEmpty : Cues.WandDry, Body.X, Body.Y, 0.7);
+        if (wants) s.Note(new Note(NoteKind.Told, $"No {held.Loads} left"));
     }
 
     /// <summary>How long after a stroke is over the next of its row may still begin, in seconds (decision 0244).</summary>
@@ -813,14 +829,11 @@ public sealed partial class Player : Being
         if (struck == Strike.TooWeak) TooHard((tile.X + 0.5, tile.Y + 0.5));
     }
 
-    // The tool rings off what is at a place, in tiles, and the body is thrown back a little; the player is told why.
+    // The tool rings off what is at a place, in tiles; the player is told why. (It threw them back a little until decision 0248.)
     void TooHard((double X, double Y) at)
     {
         string tool = Held.IsEmpty ? "bare hands" : "the " + Items.Of(Held.Item).Title.ToLowerInvariant();
         s.Note(new Note(NoteKind.TooHard, $"Too hard for {tool}.", Held.Item, X: Num.FloorToInt(at.X), Y: Num.FloorToInt(at.Y)));
-        double ax = at.X * World.TS - Body.X, ay = at.Y * World.TS - Body.Y, far = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
-        Body.VX -= ax / far * Recoil;
-        Body.VY -= ay / far * Recoil;
     }
 
     /// <summary>
@@ -840,7 +853,25 @@ public sealed partial class Player : Being
         (Wait, UseLasts) = (wait, wait);
         SinceUse = 0;
         Grilled = Items.None;
-        if (towardsX != 0 || towardsY != 0) Heading = Towards(towardsX, towardsY, Heading);
+        if (towardsX != 0 || towardsY != 0) Heading = !Held.IsEmpty && Items.Of(Held.Item).Shoots.Length > 0 ? Points(towardsX, towardsY, Heading) : Towards(towardsX, towardsY, Heading);
+    }
+
+    /// <summary>
+    /// Which way whoever points something a way is turned (decision 0249): to a side but for what is nearly straight up or down. Half way between, seen from behind or from before, both arms are on one side of them: "looks like two right hands, one drawing one holding" (the owner, 31 December 2026).
+    /// </summary>
+    public static Heading Points(double dx, double dy, Heading now) => dx == 0 && dy == 0 ? now : Towards(dx, 0.66 * dy, now);
+
+    // Which way they turn who dig: to the nearest edge of what they work on; with nothing there to work on, where they point, but for a point beside their own feet, which turns nobody.
+    (double X, double Y) TowardsWork(int tx, int ty, double dirX, double dirY)
+    {
+        const double beside = 0.9 * World.TS;
+        if (Target == null || s.Digging.TargetAt(tx, ty) == null) return dirX * dirX + dirY * dirY > beside * beside ? (dirX, dirY) : (0, 0);
+        double left = tx * World.TS, top = ty * World.TS;
+        double toX = Math.Clamp(Body.X, left, left + World.TS) - Body.X, toY = Math.Clamp(Body.Y, top, top + World.TS) - Body.Y;
+        if (toX == 0 || toY == 0) return (toX, toY);
+        // Corner to corner with it they go on facing the one of the two ways they face already.
+        bool side = Heading == (toX > 0 ? Heading.East : Heading.West), front = Heading == (toY > 0 ? Heading.South : Heading.North);
+        return side ? (toX, 0) : front ? (0, toY) : (dirX, dirY);
     }
 
     /// <summary>Turns them to look some way.</summary>

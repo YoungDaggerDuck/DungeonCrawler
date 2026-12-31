@@ -104,17 +104,21 @@ public sealed class Running
         Settings kept = Settings.Peek(storage);
         (MusicLevel, SoundLevel) = (Settings.Level(kept.MusicVolume), Settings.Level(kept.SoundVolume));
         sound?.SetVolumes(kept.MusicVolume, kept.SoundVolume);
+        recipesAsList = kept.RecipesAsList;
         if (options.Seed != null || options.Continue) Continue();
         else ShowTitle();
     }
 
-    // The interface's size and the volumes, kept in the settings; a world of --seed writes nothing.
+    // Whether the recipes beside the bag are folded out into a list, as the player left them.
+    bool recipesAsList;
+
+    // The interface's size, the volumes and that, kept in the settings; a world of --seed writes nothing.
     void KeepSettings(Playing playing)
     {
         var told = new List<string>();
         (Settings.Load(storage, told, Details) with
         {
-            InterfaceSize = SizeSetting, MusicVolume = Settings.Volume(MusicLevel), SoundVolume = Settings.Volume(SoundLevel),
+            InterfaceSize = SizeSetting, MusicVolume = Settings.Volume(MusicLevel), SoundVolume = Settings.Volume(SoundLevel), RecipesAsList = recipesAsList,
         }).Save(storage, told, Details);
         foreach (string notice in told) playing.Notices.Add(notice);
     }
@@ -144,7 +148,8 @@ public sealed class Running
                 (MusicLevel, SoundLevel) = (playing.Interface.MusicLevel, playing.Interface.SoundLevel);
                 sound?.SetVolumes(Settings.Volume(MusicLevel), Settings.Volume(SoundLevel));
             }
-            if ((playing.Interface.SizeChanged || playing.Interface.VolumeChanged) && options.Seed == null) KeepSettings(playing);
+            if (playing.Interface.ListChanged) recipesAsList = playing.Interface.RecipesAsList;
+            if ((playing.Interface.SizeChanged || playing.Interface.VolumeChanged || playing.Interface.ListChanged) && options.Seed == null) KeepSettings(playing);
             if (playing.Interface.QuitAsked) QuitAsked = true;
             else if (playing.Interface.LeaveAsked) LeaveToTitle();
             return ticks;
@@ -253,7 +258,7 @@ public sealed class Running
         // A saved world is played at the size the data folder's settings keep, whatever a world of --seed was played at.
         if (saving != null) SizeSetting = App.InterfaceSizeIn(options);
         Playing.Interface.SizeSetting = SizeSetting;
-        (Playing.Interface.MusicLevel, Playing.Interface.SoundLevel) = (MusicLevel, SoundLevel);
+        (Playing.Interface.MusicLevel, Playing.Interface.SoundLevel, Playing.Interface.RecipesAsList) = (MusicLevel, SoundLevel, recipesAsList);
         foreach (string notice in told)
         {
             Playing.Notices.Add(notice);

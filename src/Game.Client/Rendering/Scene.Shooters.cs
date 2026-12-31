@@ -97,7 +97,7 @@ public sealed partial class Scene
     }
 
     static Heading Towards(double dirX, double dirY, Heading otherwise) =>
-        Math.Abs(Math.Abs(dirX) - Math.Abs(dirY)) < 0.02 ? otherwise : Math.Abs(dirX) > Math.Abs(dirY) ? dirX > 0 ? Heading.East : Heading.West : dirY > 0 ? Heading.South : Heading.North;
+        Player.Points(dirX, dirY, otherwise);
 
     // Which pose they had as they let go of a shot: a bow is held out along where it points.
     static FigurePose PoseFor(Shot shot, Player player)

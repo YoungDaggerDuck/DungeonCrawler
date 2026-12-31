@@ -168,8 +168,9 @@ public static class HermitTests
         h.Player.StandAt((st.X + HermitPlan.KettleAt.X + 0.5) * TS, (st.Y + HermitPlan.KettleAt.Y + 1.6) * TS);
         foreach ((ushort item, _) in three)
         {
-            h.Player.Bag.Add(item, 1);
-            h.Hold(item).For(0.1).Tap(Keys.E).For(0.1);
+            // (Coins go to their own slots: one of them is taken in hand.)
+            h.Player.Bag.Put(4, new ItemStack(item, 1));
+            h.Tap(Keys.D5).For(0.1).Tap(Keys.E).For(0.1);
         }
         h.For(Brews.Takes + 0.2).Tap(Keys.E).For(0.1);
         Check.Equal(MealKind.Sprouts, h.Player.Meal, "They have drunk it.");

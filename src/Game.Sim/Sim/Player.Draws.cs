@@ -21,6 +21,11 @@ public sealed partial class Player
     {
         if (DrawnFor == 0 || drawnWith != held.Id)
         {
+            if (Bag.LoadOf(held) < 0 && held.Loads.Length > 0)
+            {
+                Dry(held);
+                return;
+            }
             (DrawnFor, drawnWith) = (0, held.Id);
             s.Sounds.At(Cues.BowDrawn, Body.X, Body.Y, 0.8);
         }
@@ -40,6 +45,8 @@ public sealed partial class Player
         if (!still || Shots.Named(full ? held.FullShot : held.Shoots) is not { } shot) return;
         double dirX = input.AimX - Body.X, dirY = input.AimY - Body.Y;
         if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
+        // (It was there as they began to draw; if it is gone since, nothing flies.)
+        if (held.Loads.Length > 0 && Bag.Take(Math.Max(0, Bag.LoadOf(held)), Bag.LoadOf(held) < 0 ? 0 : 1) == 0) return;
         s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
         Used(held.Swing, dirX, dirY);
     }

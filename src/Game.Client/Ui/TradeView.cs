@@ -17,7 +17,7 @@ public static class TradeView
     public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, TalkView talk, Tavern tavern, Bag bag, int held, double letters, double clock, Spot looked, Spot hover, int lit)
     {
         if (tavern.State is not { } st || tavern.Shelf is not { } shelf) return;
-        int s = layout.Scale, coins = bag.CountInSlots(Items.Coin);
+        int s = layout.Scale, coins = bag.Coins;
 
         // Whoever sells.
         BagView.Panel(painter, layout.ShelfPanel, s);
@@ -36,13 +36,8 @@ public static class TradeView
             painter.Alpha = 1;
             if (left > 1) lettering.Write(painter, Figures.Of(left), at.Right - 2 * s - lettering.Measure(Figures.Of(left), s), at.Bottom - 2 * s, s, InterfaceArt.Letters);
             // Its price under it, in the middle.
-            string figures = Figures.Of(price);
-            double wide = lettering.Measure(figures, s) + 7 * s, x = Math.Round((at.CenterX - wide / 2) / s) * s;
             bool can = left > 0 && coins >= price;
-            painter.Alpha = can ? 1 : 0.45;
-            painter.DrawImage(art.Talk(TalkIcon.SmallCoin), x, at.Bottom + 3 * s, 5 * s, 5 * s);
-            painter.Alpha = 1;
-            lettering.Write(painter, figures, x + 7 * s, at.Bottom + 9 * s, s, can ? InterfaceArt.Gain : InterfaceArt.Dim);
+            MoneyView.Draw(painter, lettering, art, price, Math.Round((at.CenterX - MoneyView.Measure(lettering, price, s) / 2) / s) * s, at.Bottom + 9 * s, s, can ? InterfaceArt.Gain : InterfaceArt.Dim, can ? 1 : 0.45);
         }
 
         // The bag, as it always is; what they give nothing for is veiled.
@@ -50,7 +45,7 @@ public static class TradeView
         painter.FillRect(layout.BagDivider.X, layout.BagDivider.Y, layout.BagDivider.W, layout.BagDivider.H, InterfaceArt.PanelShade);
         SlotView.Draw(painter, lettering, art, layout, bag, 0, Bag.Slots, looked.Kind == SpotKind.Slot ? looked.Index : -1, hover);
         for (int i = 0; i < Bag.Slots; i++)
-            if (!bag[i].IsEmpty && bag[i].Item != Items.Coin && Tavern.Gives(shelf, bag[i].Item, bag[i].Count) == 0) painter.FillRect(layout.Slots[i].X + s, layout.Slots[i].Y + s, layout.Slots[i].W - 2 * s, layout.Slots[i].H - 2 * s, InterfaceArt.Veil);
+            if (!bag[i].IsEmpty && !Money.Is(bag[i].Item) && Tavern.Gives(shelf, bag[i].Item, bag[i].Count) == 0) painter.FillRect(layout.Slots[i].X + s, layout.Slots[i].Y + s, layout.Slots[i].W - 2 * s, layout.Slots[i].H - 2 * s, InterfaceArt.Veil);
 
         Card(painter, lettering, art, layout, shelf, bag, coins, looked, lit);
         TalkView.Purse(painter, lettering, art, layout.ShelfPanel.Right - 5 * s, layout.ShelfPanel.Y - 4 * s, coins, s);
@@ -113,7 +108,7 @@ public static class TradeView
             can = left >= count && coins >= price;
             return true;
         }
-        if (looked.Kind != SpotKind.Slot || looked.Index >= Bag.Slots || bag[looked.Index].IsEmpty || bag[looked.Index].Item == Items.Coin) return false;
+        if (looked.Kind != SpotKind.Slot || looked.Index >= Bag.Slots || bag[looked.Index].IsEmpty || Money.Is(bag[looked.Index].Item)) return false;
         ushort item = bag[looked.Index].Item;
         int least = Tavern.LeastOf(shelf, item), many = bag[looked.Index].Count;
         if (least == 0) return false;
@@ -129,12 +124,10 @@ public static class TradeView
         Plain(painter, at, s, lit && can);
         Rgba colour = !can ? Palette.Stone[3] : lit ? InterfaceArt.Letters : Palette.Stone[5];
         double x = at.X + 5 * s, y = at.Bottom - 4 * s;
-        string verb = buys ? "Buy" : "Sell", many = Figures.Of(count), fetches = Figures.Of(price);
+        string verb = buys ? "Buy" : "Sell", many = Figures.Of(count);
         lettering.Write(painter, verb, x, y, s, colour);
         lettering.Write(painter, many, x + lettering.Measure(verb, s) + 4 * s, y, s, colour);
-        double wide = lettering.Measure(fetches, s);
-        lettering.Write(painter, fetches, at.Right - 5 * s - wide, y, s, can ? InterfaceArt.Gain : InterfaceArt.Warning);
-        TalkView.Icon(painter, art, TalkIcon.Coin, at.Right - 16 * s - wide, at.Y + 2 * s, s, can ? 1 : 0.4);
+        MoneyView.DrawTo(painter, lettering, art, price, at.Right - 5 * s, y, s, can ? InterfaceArt.Gain : InterfaceArt.Warning, can ? 1 : 0.4);
     }
 
     /// <summary>A button with nothing on it.</summary>

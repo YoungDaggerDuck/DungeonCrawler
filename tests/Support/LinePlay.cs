@@ -57,7 +57,7 @@ public sealed class LinePlay
         Folk taker = Line.Taker;
         Back(11.2);
         h.Until(() => st.You.Gives.Count == 0 && s.Giving.Now == null, 20);
-        int coins = h.Player.Bag.CountInSlots(Items.Coin);
+        int coins = h.Player.Bag.Coins;
         int[] before = [.. now.Gives.Select(g => Carried(Items.Named(g.Item)!.Id))];
         Check.Equal(ErrandMark.Takes, s.Errands.MarkOf(taker), $"{now.Name}: {taker} waits to hear of it.");
         ErrandTests.TalkTo(h, taker);
@@ -65,7 +65,7 @@ public sealed class LinePlay
         while (s.Tavern.Choices[0].Answer == TavernAnswer.On) ErrandTests.Say(h, TavernAnswer.On);
         ErrandTests.Say(h, TavernAnswer.Bye);
         Check.That(h.Until(() => st.You.Gives.Count == 0 && s.Giving.Now == null, 60), $"{now.Name}: all of it is given.");
-        Check.Equal(coins + now.Coins, h.Player.Bag.CountInSlots(Items.Coin), $"{now.Name}: and the coins.");
+        Check.Equal(coins + now.Coins, h.Player.Bag.Coins, $"{now.Name}: and the coins.");
         for (int k = 0; k < now.Gives.Length; k++)
         {
             ItemKind item = Items.Named(now.Gives[k].Item)!;

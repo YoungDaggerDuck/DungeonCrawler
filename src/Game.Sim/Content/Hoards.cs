@@ -15,7 +15,7 @@ public static class Hoards
 
     /// <summary>And two of these.</summary>
     static readonly HoardShare useful = new(2,
-        new("torch", 6, 12, 4), new("salve", 2, 3, 4), new("tonic", 1, 2, 2), new("night-drops", 1, 2, 2), new("bullets", 6, 12, 3), new("pearl", 1, 2, 3), new("old-iron", 2, 4, 3), new("ember", 2, 4, 2),
+        new("torch", 6, 12, 4), new("arrow", 12, 24, 3), new("salve", 2, 3, 4), new("tonic", 1, 2, 2), new("night-drops", 1, 2, 2), new("bullets", 6, 12, 3), new("pearl", 1, 2, 3), new("old-iron", 2, 4, 3), new("ember", 2, 4, 2),
         new("float-green", 1, 2), new("float-amber", 1, 2), new("float-blue", 1, 2));
 
     // Of the lands (decision 0212). The plain accessories lie anywhere; those with a trick where they belong. What melts, burns, mends and is eaten goes with them, and some coins: something for whoever has everything.
@@ -28,7 +28,7 @@ public static class Hoards
     static readonly HoardShare draughts = new(1, new("miners-brew", 1, 2, 4), new("ore-sight", 1, 1, 4), new("stoneskin", 1, 1, 3), new("water-walking", 1, 1, 3), new("berserk", 1, 1, 2), new("salve", 1, 2, 4), new("night-drops", 1, 1, 2));
 
     static readonly HoardShare provisions = new(1, new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 2), new("red-pepper", 1, 2, 2), new("mushroom", 2, 4, 3), new("salve", 1, 2, 4), new("tonic", 1, 1, 2), new("night-drops", 1, 1, 2));
-    static readonly HoardShare tools = new(2, new("torch", 6, 14, 5), new("wood", 8, 16, 3), new("gel", 4, 8, 3), new("coal", 3, 6, 2), new("copper-bar", 2, 4, 2), new("bullets", 6, 12, 2), new("firefly-jar", 1, 1, 1), new("old-iron", 1, 3, 1));
+    static readonly HoardShare tools = new(2, new("torch", 6, 14, 5), new("arrow", 16, 36, 5), new("wood", 8, 16, 3), new("gel", 4, 8, 3), new("coal", 3, 6, 2), new("copper-bar", 2, 4, 2), new("bullets", 6, 12, 2), new("firefly-jar", 1, 1, 1), new("old-iron", 1, 3, 1));
 
     public static readonly Hoard[] All =
     [
@@ -48,7 +48,7 @@ public static class Hoards
             Name = "cask", Sure = [new("wood", 1, 2)],
             Some =
             [
-                new(2, new("ship-biscuit", 2, 3, 4), new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 3), new("red-pepper", 1, 2, 2), new("torch", 3, 6, 3), new("bullets", 4, 8, 2), new("salve", 1, 1, 2), new("night-drops", 1), new("gel", 3, 5), new("old-iron", 1, 2)),
+                new(2, new("ship-biscuit", 2, 3, 4), new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 3), new("red-pepper", 1, 2, 2), new("torch", 3, 6, 3), new("arrow", 8, 14, 3), new("bullets", 4, 8, 2), new("salve", 1, 1, 2), new("night-drops", 1), new("gel", 3, 5), new("old-iron", 1, 2)),
             ],
         },
         // A round stone out of deeprock (decision 0182): a gem of one colour or another, and now and then nothing but a few splinters of crystal.

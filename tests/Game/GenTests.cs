@@ -8,6 +8,7 @@ using Game.Content;
 using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
+using Tests.Support;
 
 namespace Tests.Game;
 
@@ -62,13 +63,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x7F994EA436906FD0UL), (-1, 0xC3E4865A16DE2E0CUL), (1, 0x94A11842B579C47FUL), (2, 0xD2615CACBD073CC0UL),
-        (3, 0xEC1872315BD8DBC0UL), (7, 0x3AA33CB40F007707UL), (42, 0x1B9CBA005BD9C489UL), (123, 0x1C6369DE18A5D89BUL),
-        (2026, 0x5DBAE74D3A63DFC1UL), (31337, 0xC584886E397CDEE1UL), (65536, 0x1B36F009A871083EUL), (int.MaxValue, 0x4F11D54330667A85UL),
+        (0, 0x963BA5E404D13771UL), (-1, 0xDEB1793212F4059BUL), (1, 0x1A9A120826058386UL), (2, 0xEF31768E04F7D869UL),
+        (3, 0x8CDB92117CC53455UL), (7, 0x9D062A7B3773ABE6UL), (42, 0x64336E560ADD141CUL), (123, 0xE1DC3F8C0B43CCE7UL),
+        (2026, 0x1D9F0EEF3806FED3UL), (31337, 0xEFA64F157CA2C7CDUL), (65536, 0x0C8D20E44D94260AUL), (int.MaxValue, 0xC0B6BB9846C402ABUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 312;
+    const int PinnedAt = 313;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -363,31 +364,19 @@ public static class GenTests
             var plan = new Plan(seed);
             World world = Whole(seed);
 
-            // The start room is as it is written.
-            for (int y = StartRoom.OriginY; y < StartRoom.OriginY + StartRoom.Map.Height; y++)
-                for (int x = StartRoom.OriginX; x < StartRoom.OriginX + StartRoom.Map.Width; x++)
-                {
-                    if (StartRoom.At(x, y) is not { } written) continue;
-                    Check.That(world.GetTile(TileLayer.Ground, x, y) == written.Ground && world.GetTile(TileLayer.Wall, x, y) == written.Wall && world.GetTile(TileLayer.Object, x, y) == written.Object,
-                        $"Seed {seed}: the start room's tile ({x}, {y}) is as it is written.");
-                }
             Check.That(world.IsOpen(plan.Start.X, plan.Start.Y), $"Seed {seed}: the player starts on open ground.");
 
-            // Everything that can be walked to from the start, and what could be if the low things that
-            // bar the way (the fence across the den's doorway) were taken down.
-            HashSet<(int, int)> reached = Walkable(world, plan.Start, lowThingsStop: true), opened = Walkable(world, plan.Start, lowThingsStop: false);
+            // Everything that can be walked to from the start.
+            HashSet<(int, int)> reached = Walkable(world, plan.Start, lowThingsStop: true);
             Check.Equal(10, plan.Chambers.Count, $"Seed {seed}: the plan has its ten chambers.");
             foreach (Chamber chamber in plan.Chambers)
                 Check.That(reached.Contains((chamber.X, chamber.Y)), $"Seed {seed}: the chamber at ({chamber.X}, {chamber.Y}) has a way in that can be walked from the start.");
             foreach (Spawn spawn in plan.Spawns)
             {
-                if (!StartRoom.Covers(spawn.X, spawn.Y))
-                    Check.That(reached.Contains((spawn.X, spawn.Y)), $"Seed {seed}: the creature at ({spawn.X}, {spawn.Y}) stands on ground that can be walked to.");
-                else
-                    Check.That(!reached.Contains((spawn.X, spawn.Y)) && opened.Contains((spawn.X, spawn.Y)),
-                        $"Seed {seed}: the start room's creature at ({spawn.X}, {spawn.Y}) is penned in its den until the fence is taken down.");
+                Check.That(reached.Contains((spawn.X, spawn.Y)), $"Seed {seed}: the creature at ({spawn.X}, {spawn.Y}) stands on ground that can be walked to.");
+                Check.That(!plan.Room.Covers(spawn.X, spawn.Y), $"Seed {seed}: and in no part of the cave a game begins in.");
             }
-            Check.That(plan.Spawns.Count >= 11, $"Seed {seed}: something lives in the start room and in every chamber ({plan.Spawns.Count}).");
+            Check.That(plan.Spawns.Count >= 10, $"Seed {seed}: something lives in every chamber ({plan.Spawns.Count}).");
             // Every structure of the first area is there, as it was laid, with a way in that can be walked from the start;
             // the golden area holds a gate's hall and a shrine.
             Check.That(plan.Keys.Count > 0 && plan.Keys.All(k => k.Laid.Go.X >= -Chunks * Chunk.Size && k.Laid.Go.Y >= -Chunks * Chunk.Size && k.Laid.Go.X < Chunks * Chunk.Size && k.Laid.Go.Y < Chunks * Chunk.Size),
@@ -469,8 +458,8 @@ public static class GenTests
             for (int i = 0; i < Chunk.Area; i++)
             {
                 int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
-                // What is laid as it is written keeps its own letters (StructureTests, GrottoTests): the start room, the structures and the grottos.
-                if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
+                // What is laid as it is written keeps its own letters (StructureTests, GrottoTests): the cave a game begins in, the structures and the grottos.
+                if (plan.Room.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
                 // Ore (decision 0187): a wall with ore in it is rock where a vein of that rock's ore runs, and is that rock to every rule here; and a lump on a floor is one of the plan's, bare floor beside it.
@@ -592,11 +581,9 @@ public static class GenTests
             }
             int roots = steps.Keys.Count(t => world.GetTile(TileLayer.Object, t.Item1, t.Item2) == Tiles.Roots);
             int stones = steps.Keys.Count(t => world.GetTile(TileLayer.Object, t.Item1, t.Item2) == Tiles.LooseStones);
-            // The start room alone holds a workbench and a stone pick (EveryWorldsStartRoomHoldsAWorkbenchAndAStonePick);
+            // The first cave alone holds a workbench and a stone pick (EveryWorldBeginsInACaveOfItsOwn);
             // more lies within a short walk of it, for torches, fences and a sword.
-            Check.That(roots >= 6 && stones >= 8, $"Seed {seed}: within {FirstLoopSteps} steps of the start lie roots ({roots}, 6 wanted: the start room's four and more) and loose stones ({stones}, 8: its five and more).");
-            Check.Equal(4, StartRoom.Marks('r').Count(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Roots), $"Seed {seed}: the start room has its four roots.");
-            Check.Equal(5, StartRoom.Marks('o').Count(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.LooseStones), $"Seed {seed}: and its five loose stones.");
+            Check.That(roots >= 5 && stones >= 8, $"Seed {seed}: within {FirstLoopSteps} steps of the start lie roots ({roots}, 5 wanted: the first cave's own) and loose stones ({stones}, 8: its six and more).");
 
             int lying = 0, besideRock = 0;
             foreach (Chunk chunk in world.Chunks)
@@ -606,7 +593,7 @@ public static class GenTests
                     int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
                     ushort obj = chunk.Tiles(TileLayer.Object)[i];
                     // In the first area; the ring's own rules are held by TheTilesAreTheirBiomes.
-                    if (obj is not (Tiles.Roots or Tiles.LooseStones) || StartRoom.Covers(x, y) || LaidAt(plan, x, y) || (long)x * x + (long)y * y >= (long)Plan.Radius * Plan.Radius) continue;
+                    if (obj is not (Tiles.Roots or Tiles.LooseStones) || plan.Room.Covers(x, y) || LaidAt(plan, x, y) || (long)x * x + (long)y * y >= (long)Plan.Radius * Plan.Radius) continue;
                     lying++;
                     Check.That(world.IsOpen(x, y), $"Seed {seed}: what lies loose at ({x}, {y}) lies on open ground.");
                     ushort wanted = obj == Tiles.Roots ? Tiles.EarthWall : Tiles.StoneWall;
@@ -620,30 +607,55 @@ public static class GenTests
         }
     }
 
+    // The owner, 31 December 2026: "Starting room should not have a fence? A little more random layout perhaps? But always some branches/roots and rocks." (decision 0248)
     [Test]
-    public static void EveryWorldsStartRoomHoldsAWorkbenchAndAStonePick()
+    public static void EveryWorldBeginsInACaveOfItsOwn()
     {
-        // What a workbench and a stone pick need, from the tables, against what the start room's roots and loose
-        // stones leave when struck: so a new player is never stuck, whatever the cave round the room holds.
+        // What a workbench and a stone pick need, from the tables, against what the roots and loose stones of the first cave leave when struck: so a new player is never stuck, whatever the cave round it holds (decision 0037).
         RecipeKind[] first = [Recipes.Named("workbench")!, Recipes.Named("stone-pick")!];
         int Needed(string item) => first.Sum(r => r.Needs.Where(n => n.Item == item).Sum(n => n.Count));
         int Left(ushort tile, string item) => Tiles.Of(tile).Drops == item ? Tiles.Of(tile).DropCount : 0;
-        (int X, int Y)[] roots = [.. StartRoom.Marks('r')], stones = [.. StartRoom.Marks('o')];
-        Check.That(roots.Length * Left(Tiles.Roots, "wood") >= Needed("wood"), $"The start room's roots leave the wood a workbench and a stone pick need ({Needed("wood")}).");
-        Check.That(stones.Length * Left(Tiles.LooseStones, "stone") >= Needed("stone"), $"Its loose stones leave the stone they need ({Needed("stone")}).");
-
-        // And every world has them: 600 seeds, each made only where the room stands.
+        var shapes = new HashSet<string>();
+        (int least, int most, double dimmest) = (int.MaxValue, 0, 0);
         for (int seed = 1; seed <= 600; seed++)
         {
             var plan = new Plan(seed);
             var world = new World(seed);
-            for (int cy = Floor(StartRoom.OriginY); cy <= Floor(StartRoom.OriginY + StartRoom.Map.Height - 1); cy++)
-                for (int cx = Floor(StartRoom.OriginX); cx <= Floor(StartRoom.OriginX + StartRoom.Map.Width - 1); cx++)
+            StartRoom room = plan.Room;
+            for (int cy = Floor(StartRoom.OriginY - 3); cy <= Floor(StartRoom.OriginY + StartRoom.Height + 2); cy++)
+                for (int cx = Floor(StartRoom.OriginX - 3); cx <= Floor(StartRoom.OriginX + StartRoom.Width + 2); cx++)
                     world.AddChunk(ChunkGen.Make(plan, cx, cy));
-            if (!roots.All(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Roots && world.IsOpen(t.X, t.Y))
-                || !stones.All(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.LooseStones && world.IsOpen(t.X, t.Y)))
-                Check.That(false, $"Seed {seed}: the start room has all its roots and loose stones, on open floor.");
+            void Fails(string what) => Check.That(false, $"Seed {seed}: {what}");
+            HashSet<(int, int)> open = [.. room.Open], within = Walkable(world, plan.Start, lowThingsStop: true);
+            if (room.Roots.Count * Left(Tiles.Roots, "wood") < Needed("wood")) Fails($"its roots ({room.Roots.Count}) leave the wood a workbench and a stone pick need ({Needed("wood")}).");
+            if (room.Stones.Count * Left(Tiles.LooseStones, "stone") < Needed("stone")) Fails($"its loose stones ({room.Stones.Count}) leave the stone they need ({Needed("stone")}).");
+            foreach ((IReadOnlyList<(int X, int Y)> places, ushort what) in new[] { (room.Roots, Tiles.Roots), (room.Stones, Tiles.LooseStones), (room.Torches, Tiles.Torch) })
+                foreach ((int x, int y) in places)
+                    if (world.GetTile(TileLayer.Object, x, y) != what || !within.Contains((x, y)) && what != Tiles.Torch) Fails($"what lies at ({x}, {y}) is there, and can be walked to.");
+            int dim = 0;
+            foreach ((int x, int y) in open)
+            {
+                if (world.IsWall(x, y)) Fails($"its floor is open ({x}, {y}).");
+                ushort lies = world.GetTile(TileLayer.Object, x, y);
+                if (lies != Tiles.None && !room.Roots.Contains((x, y)) && !room.Stones.Contains((x, y)) && !room.Torches.Contains((x, y))) Fails($"nothing else lies in it ({Tiles.Of(lies).Name} at ({x}, {y})).");
+                if (!room.Torches.Any(t => (t.X - x) * (t.X - x) + (t.Y - y) * (t.Y - y) <= 36)) dim++;
+            }
+            dimmest = Math.Max(dimmest, dim / (double)open.Count);
+            if (dim > open.Count / 5) Fails($"a torch burns within six tiles of nearly all of it, but for its ways out ({dim} of {open.Count} tiles have none).");
+            if (!room.Torches.Any(t => t.X * t.X + t.Y * t.Y <= 20)) Fails("and near where the player begins.");
+            for (int y = -1; y <= 1; y++)
+                for (int x = -1; x <= 1; x++)
+                    if (!open.Contains((x, y)) || world.GetTile(TileLayer.Object, x, y) != Tiles.None) Fails("the player begins on clear floor.");
+            if (room.Earth.Count == 0) Fails("earth stands in it, to dig.");
+            if (room.Doors.Count != 3) Fails("three ways lead out of it.");
+            foreach ((int x, int y) in room.Doors.Concat(room.Outside))
+                if (!within.Contains((x, y))) Fails($"the way out by ({x}, {y}) can be walked, and on past it into the cave.");
+            (least, most) = (Math.Min(least, open.Count), Math.Max(most, open.Count));
+            shapes.Add(string.Join(" ", open.OrderBy(t => t)));
         }
+        Console.WriteLine($"  the first cave of 600 worlds: {least} to {most} tiles of floor; the dimmest has {100 * dimmest:0} % of it farther than six tiles from a torch");
+        Check.Equal(600, shapes.Count, "No two worlds begin in the same cave.");
+        Check.That(least >= 100 && most <= 240, $"And none is small or large, its ways out with it ({least} to {most} tiles).");
     }
 
     // The chunk a tile is in, along one axis.
@@ -711,27 +723,6 @@ public static class GenTests
         Check.That(stood > 8000 && closed < stood / 10, $"Most planned torches stand ({stood}; {closed} in rock).");
         (ushort, ushort, ushort) ninetyTwo = ChunkGen.Tile(new Plan(92), 0, 52);
         Check.Equal(Tiles.Torch, ninetyTwo.Item3, "Seed 92's torch at (0, 52), where the pit noise is high, stands.");
-    }
-
-    [Test]
-    public static void TheStartRoomIsAsItIsWrittenAndNothingElseLiesInIt()
-    {
-        // Over 600 seeds, every tile of the room's rectangle is its text; where the text says '?', the cave is
-        // there, and nothing lies loose on it.
-        for (int seed = 1; seed <= 600; seed++)
-        {
-            var plan = new Plan(seed);
-            for (int y = StartRoom.OriginY; y < StartRoom.OriginY + StartRoom.Map.Height; y++)
-                for (int x = StartRoom.OriginX; x < StartRoom.OriginX + StartRoom.Map.Width; x++)
-                {
-                    var tile = ChunkGen.Tile(plan, x, y);
-                    if (StartRoom.At(x, y) is { } written)
-                    {
-                        if (tile != written) Check.That(false, $"Seed {seed}: the start room's tile ({x}, {y}) is as it is written.");
-                    }
-                    else if (tile.Object != Tiles.None) Check.That(false, $"Seed {seed}: nothing lies on the start room's '?' tile ({x}, {y}).");
-                }
-        }
     }
 
     // The members of Math, MathF, double and float that give the same bits on every machine: IEEE makes square
@@ -932,7 +923,7 @@ public static class GenTests
         GameSession session = NewGame.Start(1);
         int side = Generation.Around * 2 + 1;
         Check.Equal(side * side, session.World.ChunkCount, "A new game has made the chunks round the start and no more.");
-        Check.Equal(1, session.Mobs.All.Count(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / World.TS), Num.FloorToInt(m.Body.Y / World.TS))), "The start room's creature is in it.");
+        Check.That(!session.Mobs.All.Any(m => Beginning.Holds(session, m.Body)), "Nobody lives in the cave a game begins in.");
         int mobs = session.Mobs.All.Count;
         session.Step();
         Check.Equal(side * side, session.World.ChunkCount, "Standing still makes nothing more.");

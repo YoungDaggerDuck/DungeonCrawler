@@ -90,7 +90,7 @@ public sealed partial class Tavern
         choices.Clear();
         TavernVisit you = st.You;
         if (you.With == Folk.None) return;
-        int coins = s.Player.Bag.CountInSlots(Items.Coin);
+        int coins = s.Player.Bag.Coins;
         switch (you.Page)
         {
             case TavernPage.Menu:
@@ -233,7 +233,7 @@ public sealed partial class Tavern
         void Pay(int coins)
         {
             if (coins <= 0) return;
-            bag.TakeOut(Items.Coin, coins, s.Player.Slot);
+            bag.Pay(coins);
             s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
             Tell(TavernMoment.Pays, s.Player.Body.X, s.Player.Body.Y, coins);
         }

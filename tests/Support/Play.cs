@@ -108,8 +108,15 @@ public sealed class Play
         int slot = Player.Bag.SlotOf(item);
         if (slot < 0) throw new InvalidOperationException($"The player carries no '{Items.Of(item).Name}' to hold.");
         if (slot >= Bag.Hotbar) throw new InvalidOperationException($"The '{Items.Of(item).Name}' is in slot {slot}, not in the hotbar: only the hotbar's ten are held.");
+        HasArrows(Player.Bag, item);
         Session.Input.Slot = slot;
         return this;
+    }
+
+    /// <summary>Whoever takes a bow in hand in a test has arrows for it, if they had none (decision 0250). A test of having none takes them away again.</summary>
+    public static void HasArrows(Bag bag, ushort item)
+    {
+        if (Items.Of(item).Loads == Items.Arrows && bag.LoadOf(Items.Of(item)) < 0) bag.Add(Items.Arrow, 60);
     }
 
     /// <summary>Holds an empty slot: bare hands.</summary>

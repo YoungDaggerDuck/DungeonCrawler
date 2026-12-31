@@ -168,7 +168,7 @@ public static partial class Items
         new() { Id = Torch, Name = "torch", Title = "Torch", Plural = "Torches", Places = "torch", Worth = 3 },
         new() { Id = Fence, Name = "fence", Title = "Ranch fence", Places = "fence", Worth = 4 },
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword", Worth = 10 },
-        new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow", Worth = 10 },
+        new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.90, Shoots = "arrow", Loads = Arrows, Pulls = 17, Worth = 10, Says = "Takes an arrow for each shot" },
         // Planted on earth or loam, it grows into a glowcap (decision 0067).
         new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss", Places = "moss-sprout", Worth = 3 },
         // The first things to wear (decision 0034): moss felted thick, and a charm. Armour by feel.
@@ -222,15 +222,15 @@ public static partial class Items
         // The Blushgrove's (decision 0138). The numbers are proposed, the owner's to judge.
         new() { Id = TeaLeaves, Name = "tea-leaves", Title = "Tea leaves", Plural = "Tea leaves", Worth = 8 },
         new() { Id = TeaFlask, Name = "tea-flask", Title = "Flask of tea", Plural = "Flasks of tea", Stack = 9, Swing = 0.6, Drinks = 40, Says = "Drink it anywhere: four hearts back", Worth = 30 },
-        new() { Id = BlossomHat, Name = "blossom-hat", Title = "Blossom hat", Stack = 1, Wear = Wear.Head, Armour = 3, Light = 2, Set = "blossom", Says = "3 armour, and your light reaches 2 tiles further" },
+        new() { Id = BlossomHat, Name = "blossom-hat", Title = "Blossom hat", Stack = 1, Wear = Wear.Head, Armour = 3, Light = 2, Set = "blossom", Says = "3 armour, and it glows: you see five tiles about you" },
         new() { Id = BlossomRobe, Name = "blossom-robe", Title = "Blossom robe", Stack = 1, Wear = Wear.Body, Armour = 5, GlowSooner = 1, Set = "blossom", Says = "5 armour, and your Glow fills twice as fast" },
         new() { Id = BlossomSandals, Name = "blossom-sandals", Title = "Blossom sandals", Plural = "Blossom sandals", Stack = 1, Wear = Wear.Legs, Armour = 4, WalksFaster = 0.1, Set = "blossom", Says = "4 armour, and you walk a tenth faster" },
         new() { Id = KoiPearl, Name = "koi-pearl", Title = "Koi pearl", Stack = 1, Wear = Wear.Trinket, Draws = 4, Says = "What you dig and drop flies to you from 4 tiles" },
         new() { Id = CherryHeart, Name = "cherry-heart", Title = "Heart of the old cherry", Stack = 1, Hearts = 1, Says = "One more heart, for good" },
         // The Sleepy Mole's (decision 0145).
-        new() { Id = Coin, Name = "coin", Title = "Coin", Stack = 999, Says = "They take these at the Sleepy Mole" },
+        new() { Id = Coin, Name = "coin", Title = "Copper coin", Stack = 100, Says = "Ten make a silver one" },
         // What those who trade there have (decision 0146). The numbers are proposed, the owner's to judge.
-        new() { Id = Lantern, Name = "lantern", Title = "Travelling lantern", Stack = 1, Wear = Wear.Trinket, Light = 1.6, Says = "Your light reaches a tile and a half further", Worth = 240 },
+        new() { Id = Lantern, Name = "lantern", Title = "Travelling lantern", Stack = 1, Wear = Wear.Trinket, Light = 1.6, Says = "Lights five tiles about you as you go", Worth = 240 },
         new() { Id = FryingPan, Name = "frying-pan", Title = "Frying pan", Stack = 1, Swing = 0.7, Blow = "pan", Says = "Not sharp. One knock, and they forget their attack", Worth = 180 },
         new() { Id = Cheese, Name = "cheese", Title = "Red cheese", Stack = 9, Swing = 0.6, Drinks = 30, Says = "Eat it anywhere: three hearts back", Worth = 20 },
         new() { Id = RedPepper, Name = "red-pepper", Title = "Red pepper", Stack = 9, Swing = 0.6, Hurries = 60, Says = "You walk a third faster for a minute", Worth = 15 },
@@ -264,7 +264,7 @@ public static partial class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(), .. OfTheLands(), .. Useful(), .. Relics(), .. Shooters(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(), .. OfTheLands(), .. Useful(), .. Relics(), .. Shooters(), .. Small(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>
@@ -301,7 +301,7 @@ public static partial class Items
         new() { Id = SilverOre, Name = "silver-ore", Title = "Silver ore", Plural = "Silver ore", Worth = 80 },
         new() { Id = ShipBiscuit, Name = "ship-biscuit", Title = "Ship's biscuit", Plural = "Ship's biscuits", Stack = 20, Swing = 0.6, Drinks = 20, Worth = 10, Says = "Hard as a board, and keeps as long: two hearts back" },
         new() { Id = PiratesGun, Name = "pirates-gun", Title = "Pirate's gun", Stack = 1, Swing = 1.25, Shoots = "small-ball", Loads = "bullets", Worth = 400, Says = "Five small balls in a fan, for a bullet. Slow, and it knocks them back" },
-        new() { Id = Bullets, Name = "bullets", Title = "Bullet", Worth = 3 },
+        new() { Id = Bullets, Name = "bullets", Title = "Bullet", LoadFor = Shot, Worth = 3 },
         // The chests themselves, taken home to put things in (decision 0169).
         new() { Id = SeaChest, Name = "sea-chest", Title = "Chest", Places = "sea-chest", Stack = 20, Worth = 30 },
         new() { Id = CaptainsChest, Name = "captains-chest", Title = "Captain's chest", Places = "captains-chest", Stack = 20, Worth = 200 },

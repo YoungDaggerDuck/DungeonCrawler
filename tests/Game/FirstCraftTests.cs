@@ -3,19 +3,20 @@
 // roots are cut and loose stones taken up, found by walking the cave; a workbench is made by clicking in the
 // crafting window and set down by a torch; a stone pick is made at it, the window opened with E; the stone pillar a
 // wooden pick rang off is dug with it; and fences are made at the bench with the gamepad alone.
+using Engine;
 using Engine.Testing;
 using Game.Content;
 using Game.Sim;
 using Game.Ui;
 using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
+using Tests.Support;
 
 namespace Tests.Game;
 
 public static class FirstCraftTests
 {
     const int TS = World.TS;
-    static readonly (int X, int Y) Pillar = (7, -1);
 
     static int Id(string recipe) => Recipes.Named(recipe)!.Id;
 
@@ -32,17 +33,18 @@ public static class FirstCraftTests
         Gather(h, Tiles.Roots, Items.Wood, 11, moment);
         Gather(h, Tiles.LooseStones, Items.Stone, 5, moment);
 
-        // The crafting window by hand: C, the workbench's well, and Make.
-        h.Tap(Keys.C).For(0.8); // the camera eases the player into the part of the window left free
-        Check.That(h.Interface.Crafting && h.Interface.Open.HasFlag(Open.Bag), "C opens the crafting window, with the bag beside it.");
-        h.ClickAt(h.Layout.RecipeWells[Id("workbench")]);
-        Check.Equal(Id("workbench"), h.Interface.ChosenRecipe, "A click on the workbench's well chooses it.");
+        // The bag, and what can be made by hand beside it: a click on the workbench makes it.
+        h.Tap(Keys.Tab).For(0.2);
+        Check.That(h.Interface.Crafting && h.Interface.Open.HasFlag(Open.Bag), "Tab opens the bag, with crafting beside it.");
+        Rect bench = h.Layout.RecipeWells[Id("workbench")];
+        h.PointAtScreen(bench.CenterX, bench.CenterY).Frame();
+        Check.Equal(Id("workbench"), h.Interface.ShownRecipe, "Pointed at, the workbench's card says what it needs.");
         moment?.Invoke("02-the-crafting-window-by-hand");
-        h.ClickAt(h.Layout.MakeButtons[0]);
-        Check.Equal(1, bag.CountOf(Items.Workbench), "A click on Make makes a workbench.");
+        h.ClickAt(bench);
+        Check.Equal(1, bag.CountOf(Items.Workbench), "A click makes a workbench.");
         Check.That(h.Interface.Notes.Lines.Any(l => l.Kind == NoteKind.Made && l.Item == Items.Workbench), "And the player is told.");
-        h.Tap(Keys.C);
-        Check.That(!h.Interface.Crafting && !h.Interface.Open.HasFlag(Open.Bag), "C again shuts the crafting window and the bag.");
+        h.Tap(Keys.Tab);
+        Check.That(!h.Interface.Crafting && !h.Interface.Open.HasFlag(Open.Bag), "Tab again shuts it.");
 
         // Light the place with a torch set down on open floor near the player, and set the workbench beside it.
         int torches = bag.CountOf(Items.Torch);
@@ -60,20 +62,23 @@ public static class FirstCraftTests
 
         // At the workbench: E while aiming at it opens the window there, and the stone pick is made.
         h.PointAtTile(bx, by).Frame();
-        h.Tap(Keys.E).For(0.8); // and the workbench beside them
-        Check.That(h.Interface.Crafting, "E, aimed at the workbench, opens the crafting window.");
-        h.ClickAt(h.Layout.RecipeWells[Id("stone-pick")]);
+        h.Tap(Keys.E).For(0.2);
+        Check.That(h.Interface.Crafting && h.Interface.RecipesTitle == "Workbench", "E, aimed at the workbench, opens the bag with what is made there.");
+        Rect pick = h.Layout.RecipeWells[Id("stone-pick")];
+        h.PointAtScreen(pick.CenterX, pick.CenterY).Frame();
         moment?.Invoke("04-the-crafting-window-at-the-workbench");
-        h.ClickAt(h.Layout.MakeButtons[0]);
-        Check.Equal(1, bag.CountOf(Items.StonePick), "At the workbench, a click on Make makes a stone pick.");
+        h.ClickAt(pick);
+        Check.Equal(1, bag.CountOf(Items.StonePick), "At the workbench, a click makes a stone pick.");
         h.Tap(Keys.Escape);
-        Check.That(!h.Interface.Crafting && !h.Interface.Paused, "Escape shuts the crafting window, and does not pause.");
+        Check.That(!h.Interface.Crafting && !h.Interface.Paused, "Escape shuts it, and does not pause.");
 
         // Dig the pillar that a wooden pick rang off.
-        Check.That(h.WalkTo(Pillar.X - 0.5, Pillar.Y + 0.5, 20), "The player walks to the stone pillar.");
+        (int X, int Y) pillar = Beginning.Room(h.Session).Pillar[0];
+        List<(int X, int Y)>? there = Hands.WayTo(h.World, (TileOf(h.Player.Body.X), TileOf(h.Player.Body.Y)), (x, y) => Math.Abs(x - pillar.X) + Math.Abs(y - pillar.Y) == 1);
+        Check.That(there != null && h.Follow(there, secondsATile: 2), "The player walks to the stone pillar.");
         int stone = bag.CountOf(Items.Stone);
-        h.Hold(Items.StonePick).PointAtTile(Pillar.X, Pillar.Y).Button();
-        Check.That(h.Until(() => !h.World.IsWall(Pillar.X, Pillar.Y), 5), "The stone pick breaks the stone pillar.");
+        h.Hold(Items.StonePick).PointAtTile(pillar.X, pillar.Y).Button();
+        Check.That(h.Until(() => !h.World.IsWall(pillar.X, pillar.Y), 5), "The stone pick breaks the stone pillar.");
         h.Button(false);
         moment?.Invoke("05-the-pillar-dug");
         Check.That(h.Until(() => bag.CountOf(Items.Stone) == stone + 1, 4), "Its stone is taken up.");
@@ -87,20 +92,18 @@ public static class FirstCraftTests
         int fences = bag.CountOf(Items.Fence);
         h.Press(Buttons.Back);
         Check.That(h.Interface.Open.HasFlag(Open.Bag), "Back opens the bag.");
-        h.Press(Buttons.RightShoulder).For(0.8);
-        Check.That(h.Interface.Crafting && h.Interface.Focus == Spot.Recipe(Id("stone-pick")), "The right shoulder opens the crafting window, its focus on the recipe chosen last.");
-        h.Press(Buttons.DPadDown).Press(Buttons.DPadLeft);
+        h.Press(Buttons.RightShoulder).For(0.2);
+        Check.That(h.Interface.Crafting && h.Interface.Focus == Spot.Recipe(h.Interface.LastRecipe), "The right shoulder takes the focus to the recipes.");
+        // The d-pad to the fences, wherever among them they stand.
+        int at = h.Layout.Listed.IndexOf(h.Interface.Focus.Index), to = h.Layout.Listed.IndexOf(Id("fences"));
+        for (int k = 0; k < Math.Abs(to / h.Layout.Across - at / h.Layout.Across); k++) h.Press(to > at ? Buttons.DPadDown : Buttons.DPadUp);
+        for (int k = 0; k < Math.Abs(to % h.Layout.Across - at % h.Layout.Across); k++) h.Press(to % h.Layout.Across > at % h.Layout.Across ? Buttons.DPadRight : Buttons.DPadLeft);
         Check.Equal(Spot.Recipe(Id("fences")), h.Interface.Focus, "The d-pad moves the focus to the fences.");
-        h.Press(Buttons.A);
-        Check.Equal(Id("fences"), h.Interface.ChosenRecipe, "A chooses them.");
-        for (int i = 0; i < h.Layout.RecipeRowCount && h.Interface.Focus.Kind == SpotKind.Recipe; i++) h.Press(Buttons.DPadDown);
-        Check.Equal(Spot.MakeButton(0), h.Interface.Focus, "Down past the recipes is the Make button.");
-        Check.Equal(Id("fences"), h.Interface.ChosenRecipe, "Moving the focus chose nothing else.");
         moment?.Invoke("06-the-gamepad-at-the-workbench");
-        h.Press(Buttons.A);
+        h.Press(Buttons.A).Frame();
         Check.Equal(fences + 2, bag.CountOf(Items.Fence), "And A makes two fences.");
         h.Press(Buttons.B);
-        Check.That(!h.Interface.Crafting && !h.Interface.Open.HasFlag(Open.Bag), "B shuts the crafting window and the bag.");
+        Check.That(!h.Interface.Crafting && !h.Interface.Open.HasFlag(Open.Bag), "B shuts the bag.");
     }
 
     // Walks to the nearest tile with an object of a kind on it, strikes it with the wooden pick until it is

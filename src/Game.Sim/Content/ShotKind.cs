@@ -91,6 +91,9 @@ public sealed record ShotKind
     /// <summary>The item that lies where it ended, by name: what one can pick up and throw again. "" for all else.</summary>
     public string Litters { get; init; } = "";
 
+    /// <summary>And one time in how many it does: an arrow breaks oftener than not.</summary>
+    public int LittersOneIn { get; init; } = 1;
+
     // ---- What the five shooters there is only one of loose (decision 0247) ----
 
     /// <summary>For a bolt that carries whoever it meets along with it (Flight.Nails.cs): for how many seconds it nails them to the rock it brings them to, how far it carries them at the most, in tiles, and how hard they are hit as they come against it.</summary>

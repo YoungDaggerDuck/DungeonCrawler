@@ -88,7 +88,7 @@ public static class RingTests
         Bag bag = Broad().Player.Bag;
         ushort ruby = GemRings.Of(Gem(RingGift.Melee), Metal.Copper);
         Check.Equal(2, Bag.GearWear.Count(w => w == Wear.Ring), "Two slots are for rings.");
-        Check.Equal(Bag.AllSlots - 2, Bag.FirstRingSlot, "They are the last of the gear's.");
+        Check.Equal(Bag.PastGear - 2, Bag.FirstRingSlot, "They are the last of the gear's.");
         static bool Fits(int slot, ushort item) => Bag.Fits(slot, new ItemStack(item, 1));
         Check.That(Fits(Bag.FirstRingSlot, ruby) && Fits(Bag.FirstRingSlot + 1, ruby), "A ring goes into either.");
         Check.That(!Fits(Bag.FirstRingSlot, Items.LodeCharm) && !Fits(Bag.FirstGear + 3, ruby), "Nothing else goes there, and a ring goes nowhere else that is worn.");

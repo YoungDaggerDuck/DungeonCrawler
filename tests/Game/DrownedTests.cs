@@ -154,10 +154,10 @@ public static class DrownedTests
         For(s, 0.2);
         Check.Equal(DrownedPhase.Full, room.Phase, "it is full again");
         Check.That(s.Chests.Open == null && chest.Holds(Items.SnailShell), "what nobody took is in it yet, under the water");
-        int before = s.Drops.All.Sum(d => d.Item == Items.Coin ? d.Count : 0) + s.Player.Bag.CountInSlots(Items.Coin);
+        int before = s.Drops.All.Sum(static d => Money.Of(d.Item) * d.Count) + s.Player.Bag.Coins;
         Presses(s);
         For(s, Drowned.PullsFor + Drowned.SinksFor + 0.2);
-        Check.Equal(before, s.Drops.All.Sum(d => d.Item == Items.Coin ? d.Count : 0) + s.Player.Bag.CountInSlots(Items.Coin), "coins lie there once");
+        Check.Equal(before, s.Drops.All.Sum(static d => Money.Of(d.Item) * d.Count) + s.Player.Bag.Coins, "coins lie there once");
         Check.Equal(Tiles.None, At(s, p, px, py), "a pot that was broken is broken");
         Check.That(!s.Mobs.All.Any(m => m.OfWater), "and what was slain is gone");
         Check.Equal((byte)Drowned.LidTurns, s.World.GetState(TileLayer.Object, p.X + DrownedPlan.ChestX, p.Y + DrownedPlan.ChestY), "the chest stands open");

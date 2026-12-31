@@ -53,12 +53,12 @@ public static class TavernFriendTests
         TavernYouTests.Say(h, TavernAnswer.Hire);
         h.For(3);
         window.Save("02-what-it-costs");
-        int coins = h.Player.Bag.CountInSlots(Items.Coin);
+        int coins = h.Player.Bag.Coins;
         TavernChoice two = tavern.Choices.First(static c => c.Answer == TavernAnswer.Days && c.Index == 2);
         h.ClickAt(h.Layout.TalkChoices[tavern.Choices.ToList().IndexOf(two)]).Frame().Frame();
         Friend f = h.Session.Company.With!;
         Check.That(f is { Kind.Who: Folk.Signe }, "She comes along.");
-        Check.Equal(coins - 16, h.Player.Bag.CountInSlots(Items.Coin), "For two days, eight coins a day.");
+        Check.Equal(coins - 16, h.Player.Bag.Coins, "For two days, eight coins a day.");
         Check.That(tavern.Find(Folk.Signe) == null && Math.Abs(f.Until - tavern.Hours - 48) < 0.2, "And is no guest any more, for two days.");
         h.For(2.6);
         window.Save("03-hired");

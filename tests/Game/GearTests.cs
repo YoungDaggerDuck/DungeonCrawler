@@ -35,11 +35,11 @@ public static class GearTests
         Check.Equal(1, Count(Wear.Body), "One for the body.");
         Check.Equal(1, Count(Wear.Legs), "One for the legs.");
         Check.Equal(4, Count(Wear.Trinket), "Four for trinkets (decision 0211).");
-        Check.Equal(2, Count(Wear.Enchantment), "Two for enchantments.");
+        Check.Equal(2, Count(Wear.Artifact), "Two for artifacts.");
         Check.That(Enumerable.Range(0, Bag.FirstGear).All(s => Bag.WearOf(s) == Wear.None), "The hotbar and the bag are worn nowhere.");
         foreach (Wear wear in new[] { Wear.Head, Wear.Body, Wear.Legs, Wear.Trinket })
             Check.That(Items.All.Any(i => i.Wear == wear && i.Armour > 0), $"There is something to wear on the {wear.ToString().ToLowerInvariant()} that gives armour.");
-        Check.That(Items.All.All(i => i.Wear != Wear.Enchantment), "There are no enchantments yet: their slots stay empty.");
+        Check.That(Items.All.All(i => i.Wear != Wear.Artifact), "There are no artifacts yet: their slots stay empty.");
         Check.That(Items.All.Where(i => i.Wear != Wear.None).All(i => i.Stack == 1), "A thing worn does not stack.");
     }
 
@@ -49,12 +49,12 @@ public static class GearTests
         var play = new Play(Room).Give(Items.Stone, 5).Give(Items.MossHood);
         Bag bag = play.Player.Bag;
         int stone = bag.SlotOf(Items.Stone), hood = bag.SlotOf(Items.MossHood);
-        int head = GearSlot(Wear.Head), body = GearSlot(Wear.Body), enchantment = GearSlot(Wear.Enchantment);
+        int head = GearSlot(Wear.Head), body = GearSlot(Wear.Body), artifact = GearSlot(Wear.Artifact);
 
         play.Ask(Order.Click(stone)).Ask(Order.Click(head)).Step(GameSession.Tick);
         Check.That(bag[head].IsEmpty && bag.Lifted == new ItemStack(Items.Stone, 5), "Stone put on the head is refused: the slot stays empty and the stone stays lifted.");
-        play.Ask(Order.Click(enchantment)).Step(GameSession.Tick);
-        Check.That(bag[enchantment].IsEmpty && bag.Lifted.Count == 5, "An enchantment slot refuses it too.");
+        play.Ask(Order.Click(artifact)).Step(GameSession.Tick);
+        Check.That(bag[artifact].IsEmpty && bag.Lifted.Count == 5, "A slot for an artifact refuses it too.");
         play.Ask(Order.Click(stone)).Step(GameSession.Tick);
         Check.Equal(new ItemStack(Items.Stone, 5), bag[stone], "Put back where it came from.");
 

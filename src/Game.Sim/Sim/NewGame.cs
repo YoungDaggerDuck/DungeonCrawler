@@ -31,6 +31,7 @@ public static class NewGame
         session.Player.Bag.Add(Items.Torch, 8);
         session.Player.Bag.Add(Items.WoodSword, 1);
         session.Player.Bag.Add(Items.WoodBow, 1);
+        session.Player.Bag.Add(Items.Arrow, 40);
         return session;
     }
 }

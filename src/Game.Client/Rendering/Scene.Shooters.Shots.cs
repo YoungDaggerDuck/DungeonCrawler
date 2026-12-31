@@ -47,18 +47,18 @@ public sealed partial class Scene
         }
         double flown = Math.Sqrt((x - shot.LegX) * (x - shot.LegX) + (y - shot.LegY) * (y - shot.LegY));
         (double asideX, double asideUp) = player != null && of != OfShell && shot.Caught == null ? AsideOf(player, shot, pose, flown) : (0, 0);
-        int way = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * ToolArt.Ways / Math.Tau) + ToolArt.Ways;
+        (int way, double turn) = Tilt(shot.DirX, shot.DirY);
         switch (of)
         {
-            case OfIron: AddBolt(shot, x + asideX, y, ArrowHigh + asideUp, way, between, flown); break;
+            case OfIron: AddBolt(shot, x + asideX, y, ArrowHigh + asideUp, way, turn, between, flown); break;
             case OfMoth when shot.Kind.Pierces: AddMoth(player, shot, pose, x + asideX, y, ArrowHigh + 1 + asideUp, flown, clock); break;
             case OfMoth:
                 PixelCanvas ray = art.Shooters.Ray(way);
-                Movers.Add(new Mover { Picture = ray, Glow = ray, OriginX = ray.Width / 2, OriginY = ray.Height / 2, X = x + asideX, Y = y, H = ArrowHigh + asideUp, Order = 5, Id = shot.Id });
+                Movers.Add(new Mover { Picture = ray, Glow = ray, OriginX = ray.Width / 2, OriginY = ray.Height / 2, X = x + asideX, Y = y, H = ArrowHigh + asideUp, Turn = turn, Order = 5, Id = shot.Id });
                 Shines_(x + asideX, y, 1.8, MothLight, 0.5);
                 break;
             case OfShell: AddShell(shot, x, y, flown, clock); break;
-            case OfSilk: AddSilk(shot, pose, x + asideX, y, ArrowHigh + asideUp, way, clock); break;
+            case OfSilk: AddSilk(shot, pose, x + asideX, y, ArrowHigh + asideUp, way, turn, clock); break;
         }
         return true;
     }
@@ -80,7 +80,7 @@ public sealed partial class Scene
 
     // ---- the bolt ----
 
-    void AddBolt(Shot shot, double x, double y, double h, int way, double between, double flown)
+    void AddBolt(Shot shot, double x, double y, double h, int way, double turn, double between, double flown)
     {
         double depth = 0, long_ = Math.Min(62, flown - 6);
         if (shot.Caught is { } mob)
@@ -90,7 +90,7 @@ public sealed partial class Scene
             (depth, long_) = (y + mob.Body.HalfH + 0.6, Math.Min(46, shot.Carried));
         }
         PixelCanvas bolt = art.Shooters.Bolt(way);
-        Movers.Add(new Mover { Picture = bolt, OriginX = bolt.Width / 2, OriginY = bolt.Height / 2, X = x, Y = y, H = h, Depth = depth, Order = 5, Id = shot.Id, ShadowWidth = 6 });
+        Movers.Add(new Mover { Picture = bolt, OriginX = bolt.Width / 2, OriginY = bolt.Height / 2, X = x, Y = y, H = h, Turn = turn, Depth = depth, Order = 5, Id = shot.Id, ShadowWidth = 6 });
         // One pale line behind it, thin at its far end.
         for (int k = 0; k < (int)long_; k++)
         {
@@ -133,10 +133,10 @@ public sealed partial class Scene
             }
             // It shakes a moment, faster than one can count.
             double t = clock - at, shakes = t < 0.22 ? Math.Round(Math.Sin(t * 95) * (1 - t / 0.22)) : 0;
-            int way = (int)Math.Round(Math.Atan2(dy, dx) * ToolArt.Ways / Math.Tau) + ToolArt.Ways;
+            (int way, double turn) = Tilt(dx, dy);
             PixelCanvas bolt = art.Shooters.Bolt(way);
             double x = Num.Lerp(mob.PreviousX, mob.Body.X, between) + dx * 7 - dy * shakes, y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + dy * 5 + dx * shakes;
-            Movers.Add(new Mover { Picture = bolt, OriginX = bolt.Width / 2, OriginY = bolt.Height / 2, X = x, Y = y, H = ArrowHigh, Depth = y + mob.Body.HalfH + 0.6, Order = 5, Id = 7_780_000 + number % 8192 });
+            Movers.Add(new Mover { Picture = bolt, OriginX = bolt.Width / 2, OriginY = bolt.Height / 2, X = x, Y = y, H = ArrowHigh, Turn = turn, Depth = y + mob.Body.HalfH + 0.6, Order = 5, Id = 7_780_000 + number % 8192 });
         }
         for (int i = crashes.Count - 1; i >= 0; i--)
         {
@@ -257,10 +257,10 @@ public sealed partial class Scene
 
     // ---- the arrow with silk on it ----
 
-    void AddSilk(Shot shot, FigurePose pose, double x, double y, double h, int way, double clock)
+    void AddSilk(Shot shot, FigurePose pose, double x, double y, double h, int way, double turn, double clock)
     {
         PixelCanvas arrow = art.Shooters.Silk(way);
-        Movers.Add(new Mover { Picture = arrow, Glow = arrow, Dims = 0.35, OriginX = arrow.Width / 2, OriginY = arrow.Height / 2, X = x, Y = y, H = h, Order = 5, Id = shot.Id, ShadowWidth = 4 });
+        Movers.Add(new Mover { Picture = arrow, Glow = arrow, Dims = 0.35, OriginX = arrow.Width / 2, OriginY = arrow.Height / 2, X = x, Y = y, H = h, Turn = turn, Order = 5, Id = shot.Id, ShadowWidth = 4 });
         if (shot.Owner is not Player player) return;
         // Its thread, all the way from the bow, that waves.
         (double fromX, double fromY) = EndOf(player, pose, shot.DirX, shot.DirY, 3);

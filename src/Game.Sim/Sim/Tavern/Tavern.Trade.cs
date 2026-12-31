@@ -67,16 +67,16 @@ public sealed partial class Tavern
         bool any = false;
         for (int k = 0; k < count && left > 0; k++)
         {
-            if (bag.CountInSlots(Items.Coin) < price)
+            if (bag.Coins < price)
             {
                 if (!any) st.You.Says = TavernWares.TooDear;
                 break;
             }
             // The coins first, since they may leave the slot it needs.
-            bag.TakeOut(Items.Coin, price, -1);
+            bag.Pay(price);
             if (bag.Add(item, 1) > 0)
             {
-                bag.Add(Items.Coin, price);
+                bag.Earn(price);
                 if (!any) st.You.Says = TavernWares.NoRoom;
                 break;
             }
@@ -94,7 +94,7 @@ public sealed partial class Tavern
     /// <summary>So many of what is in a slot of the bag are sold. It says whether any were.</summary>
     public bool Sell(int slot, int count)
     {
-        if (State is not { } st || Shelf is not { } shelf || slot < 0 || slot >= Bag.Slots || s.Player.Bag[slot] is not { IsEmpty: false } stack) return false;
+        if (State is not { } st || Shelf is not { } shelf || slot < 0 || slot >= Bag.AllSlots || Bag.IsGear(slot) || s.Player.Bag[slot] is not { IsEmpty: false } stack || Money.Is(stack.Item)) return false;
         count = Math.Min(count, stack.Count);
         int coins = GivesPlayer(shelf, stack.Item, count);
         st.You.TalksFor = 0;
@@ -105,8 +105,7 @@ public sealed partial class Tavern
         }
         Bag bag = s.Player.Bag;
         bag.Take(slot, count);
-        int over = bag.Add(Items.Coin, coins);
-        if (over > 0) s.Drops.Burst(Items.Coin, over, s.Player.Body.X, s.Player.Body.Y);
+        s.Drops.Coins(bag.Earn(coins), s.Player.Body.X, s.Player.Body.Y);
         st.You.Says = One(st, TavernWares.Sold);
         s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
         Tell(TavernMoment.Paid, s.Player.Body.X, s.Player.Body.Y, Math.Min(9, coins));

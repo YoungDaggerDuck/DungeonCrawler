@@ -9,7 +9,7 @@
 // the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
 // time does not run. Then the hotbar and the name of what is held, or, open, the bag; the chat open; a stack
 // lifted, at the pointer or at the gamepad's focus; the name of what is pointed at; the focus's corners; and
-// over everything, paused, the menu. The crafting window (CraftingView.cs) is drawn with the bag, beside it.
+// over everything, paused, the menu. The recipes (CraftingView.cs) are drawn with the bag, beside it.
 
 using Engine;
 using Engine.Graphics;
@@ -56,7 +56,7 @@ public sealed partial class Interface
 
         VitalsView.Draw(painter, art, layout, player);
         MealsView.Draw(painter, lettering, art, layout, player, Clock);
-        if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
+        if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes, Open);
         if (layout.FriendShown && !layout.FriendWaits(Open)) FriendView.Draw(painter, lettering, art, layout, session, Clock);
         if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Pledges[..layout.PromisesShown]);
         double noticeBottom = layout.NoticeBottom(Open);
@@ -72,14 +72,14 @@ public sealed partial class Interface
         else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
         else if (Talks)
         {
-            talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.CountInSlots(Game.Content.Items.Coin), talkLetters, Clock, talkFocus, !Paused);
+            talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.Coins, talkLetters, Clock, talkFocus, !Paused);
             if (layout.DiceShown && session.Tavern.Dice is { } dice) DiceView.Draw(painter, lettering, art, layout, session.Tavern.State!.You, dice, Rendering.Scene.LookOf(player), Clock);
         }
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
         if (!bagOpen && !Chat.IsOpen && session.Dare is { On: true, State: { Act: not DareAct.Leaves } dare }) DareView.Draw(painter, art, layout, dare);
-        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
+        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, PadLast ? Spot.World : Hover, Focus, PadLast, RecipesTitle);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
         if (bagOpen && !bag.Lifted.IsEmpty)
@@ -97,9 +97,9 @@ public sealed partial class Interface
         if (bagOpen && !Paused && bag.Lifted.IsEmpty)
         {
             if (named.Kind == SpotKind.Slot && layout.SlotShown(named.Index) && !bag[named.Index].IsEmpty) Tell(painter, lettering, layout, Game.Content.Items.Of(bag[named.Index].Item).Title, Game.Content.Items.Of(bag[named.Index].Item).Says, layout.Slots[named.Index], mouse);
-            // What a recipe makes, where there is something to say of it: its name alone stands under the recipes already.
-            else if (named.Kind == SpotKind.Recipe && layout.RecipeShown(named.Index) && Game.Content.Items.Named(Game.Content.Recipes.Of(named.Index).Makes) is { Says.Length: > 0 } makes)
-                Tell(painter, lettering, layout, makes.Title, makes.Says, layout.RectOf(named), mouse);
+            else if (named.Kind == SpotKind.Slot && layout.SlotShown(named.Index) && bag[named.Index].IsEmpty && BagView.NameOf(named.Index) is { Length: > 0 } takes) Tell(painter, lettering, layout, takes, "", layout.RectOf(named), mouse);
+            else if (ShownRecipe >= 0) CraftingView.Card(painter, lettering, art, layout, session.Crafting, bag, ShownRecipe, PadLast);
+            else if (named.Kind == SpotKind.CraftFold) Tell(painter, lettering, layout, layout.AsList ? "Show as pictures" : "Show as a list", "", layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.PutAway) Tell(painter, lettering, layout, BagView.PutAwayWords, BagView.PutAwaySays, layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.ChestLogo) Tell(painter, lettering, layout, "Logo", layout.PicksLogo ? "Back to what is in it" : "Choose one for its lid", layout.RectOf(named), mouse);
             else if (named.Kind == SpotKind.Logo) Tell(painter, lettering, layout, Game.Content.Logos.TitleOf(named.Index), "", layout.RectOf(named), mouse);
@@ -108,7 +108,8 @@ public sealed partial class Interface
         if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot && layout.SlotShown(Focus.Index))
         {
             Rect slot = layout.Slots[Focus.Index];
-            painter.DrawImage(art.Interface(InterfacePicture.Focus), slot.X - 2 * s, slot.Y - 2 * s, InterfaceArt.FocusSide * s, InterfaceArt.FocusSide * s);
+            PixelCanvas corners = art.Interface(Game.Sim.Bag.IsSmall(Focus.Index) ? InterfacePicture.SmallFocus : InterfacePicture.Focus);
+            painter.DrawImage(corners, slot.X - 2 * s, slot.Y - 2 * s, corners.Width * s, corners.Height * s);
         }
         if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
         DrawPointer();
@@ -130,7 +131,7 @@ public sealed partial class Interface
         if (PadLast && y < 2 * s) y = of.Bottom + 3 * s;
         else if (!PadLast && y + high > layout.Height - 2 * s) y = mouse.Y - high - 3 * s;
         (x, y) = (Math.Max(2 * s, Math.Min(x, layout.Width - wide - 2 * s)), Math.Max(2 * s, y));
-        BagView.Panel(painter, new Rect(x, y, wide, high), s);
+        BagView.Card(painter, new Rect(x, y, wide, high), s);
         lettering.Write(painter, name, x + 4 * s, y + (Layout.Line - 1) * s, s, InterfaceArt.Letters);
         if (lines > 1) lettering.Write(painter, says, x + 4 * s, y + (2 * Layout.Line - 1) * s, s, InterfaceArt.Answer);
     }

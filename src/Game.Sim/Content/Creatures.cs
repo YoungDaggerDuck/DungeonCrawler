@@ -145,7 +145,7 @@ public static class Creatures
         new() { Id = RavenThief, Name = "raven-thief", Title = "Raven thief", Plural = "Raven thieves", Family = "rook", Health = 42, Armour = 1, Radius = 0.36, Speed = 58, Notices = 7.5, KeepsOff = 0.85, Manner = Manners.RavenThief,
             Blow = "rook-stab", StrikesWithin = 2.7, RestsFrom = 0.8, RestsTo = 1.9, Snatches = 5, Drops = "coin", DropsUpTo = 4, Also = "raven-feather", AlsoOneIn = 2 },
         new() { Id = RavenBowman, Name = "raven-bowman", Title = "Raven bowman", Plural = "Raven bowmen", Family = "rook", Health = 34, Radius = 0.36, Speed = 52, Notices = 9, KeepsOff = 2.6, Manner = Manners.RavenBowman,
-            Shoots = "rook-bolt", ShootsWithin = 8, RestsFrom = 1.0, RestsTo = 2.0, Drops = "coin", DropsUpTo = 3, Also = "raven-feather", AlsoOneIn = 2 },
+            Shoots = "rook-bolt", ShootsWithin = 8, RestsFrom = 1.0, RestsTo = 2.0, Drops = "arrow", DropsUpTo = 6, Also = "raven-feather", AlsoOneIn = 2 },
         new() { Id = RavenBrute, Name = "raven-brute", Title = "Raven brute", Family = "rook", Health = 130, Armour = 3, Radius = 0.5, Speed = 36, Notices = 7, KeepsOff = 1.2, Manner = Manners.RavenBrute, Steady = true,
             Blow = "rook-club", StrikesWithin = 2.0, RestsFrom = 1.1, RestsTo = 2.0, Drops = "coin", DropsUpTo = 8, Also = "raven-feather" },
         new() { Id = RavenCaptain, Name = "raven-captain", Title = "Raven captain", Family = "rook", Health = 170, Armour = 4, Radius = 0.4, Speed = 56, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,

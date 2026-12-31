@@ -73,7 +73,8 @@ public static class RelicPlaceTests
                 foreach ((ushort item, int count) in s.Shore.Draws(Hoards.Named(hoard)!))
                     if (item == sword) (found, at) = (found + 1, at < 0 ? n : at);
             Check.Equal(1, found, $"{Items.Of(sword).Title} comes out of a {hoard} once.");
-            Check.That(first || at == 0, $"And out of the first ({hoard}: number {at + 1}).");
+            // (A chest under the moon has two such, a sword and a bow: each comes out of one of the first two.)
+            Check.That(first || at <= (hoard == "moon-chest" ? 1 : 0), $"And out of the first ({hoard}: number {at + 1}).");
         }
     }
 

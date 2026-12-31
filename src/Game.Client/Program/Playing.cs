@@ -232,7 +232,7 @@ public sealed class Playing
     /// </summary>
     public void Compose(int width, int height, double frameSeconds)
     {
-        // How far the window reaches from the player: half of it, and as far as the camera is off them (it lags, looks on at something, or makes room for a window), and a tile and a half for how much that changes in a frame.
+        // How far the window reaches from the player: half of it, and as far as the camera is off them (it looks at something, or makes room for a window), and a tile and a half for how much that changes in a frame.
         int scale = Camera.ScaleFor(width, height, Camera.ZoomSteps);
         double across = width / (2.0 * scale) + Math.Abs(Camera.X - Scene.PlayerX) + Math.Abs(Camera.LeadX) / scale + 24, down = height / (2.0 * scale) + Math.Abs(Camera.Y - Scene.PlayerY) + Math.Abs(Camera.LeadY) / scale + 24;
         Scene.Shows(across, down);
@@ -253,23 +253,14 @@ public sealed class Playing
         Crabs.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH, across, down);
         Crabs.AddTo(Scene.Movers);
         foreach ((double x, double y) in CollectionsMarshal.AsSpan(Crabs.Thrown)) Scene.ThrowSand(x, y);
-        Camera.Follow(Scene.PlayerX + Scene.Looks.X, Scene.PlayerY + Scene.Looks.Y, frameSeconds);
+        Camera.Follow(Scene.PlayerX, Scene.PlayerY, Scene.Looks.X, Scene.Looks.Y, frameSeconds);
         (Camera.ShakeX, Camera.ShakeY) = Scene.Shake;
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there
         // and back; but on any frame the easing would leave them under a part of the interface (a window just
-        // opened over them), they are put there at once, so that no frame shows them covered (decision 0027).
+        // opened over them), they are put there at once, so that no frame shows them covered (decision 0027). (The bag, and a chest, stand round them, and move nothing: decision 0250.)
         Layout layout = Interface.LayoutFor(width, height);
         Rect free = layout.Free(Interface.Open);
         (double leadX, double leadY) = (free.CenterX - width / 2.0, free.CenterY - height / 2.0);
-        // At a station, the middle of that part goes half the way from the player to it, so that it is drawn there
-        // beside them, not under the crafting window or the bag (decision 0039): when both fit in it, the player's
-        // figure and the station's tile whole across, and a figure's height to spare up and down.
-        if (Interface.Crafting && Session.Crafting.NearestStation() is { } station)
-        {
-            int s = Camera.ScaleFor(width, height, Camera.ZoomSteps);
-            double dx = ((station.X + 0.5) * World.TS - Scene.PlayerX) * s / 2, dy = ((station.Y + 0.5) * World.TS - Scene.PlayerY) * s / 2;
-            if (Math.Abs(dx) + World.TS * s / 2.0 <= free.W / 2 && Math.Abs(dy) + FigureArt.FrameHeight * s <= free.H / 2) (leadX, leadY) = (leadX - dx, leadY - dy);
-        }
         Camera.Lead(leadX, leadY, frameSeconds);
         View = Camera.Frame(width, height);
         if (layout.Covers(PlayerOnScreen(View), Interface.Open))

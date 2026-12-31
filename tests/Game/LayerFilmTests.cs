@@ -122,10 +122,10 @@ public static class LayerFilmTests
         h.For(0.5).Hold(Items.StonePick).PointAtTile(bar.X, bar.Y).For(0.3).Button().For(1.5).Button(false);
         Check.That(w.IsWall(bar.X, bar.Y), "A stone pick does nothing to the seal.");
         Idle(h);
-        h.For(0.4).Tap(Keys.C).For(0.4);
+        h.For(0.4).Tap(Keys.Tab).For(0.4);
         int copper = Recipes.Named("copper-pick")!.Id;
-        for (int k = 0; k < 24 && !h.Layout.RecipeShown(copper); k++) h.PointAtScreen(h.Layout.CraftingPanel.CenterX, h.Layout.CraftingPanel.CenterY).Turn(-1).For(0.05);
-        h.ClickAt(h.Layout.RecipeWells[copper]).For(0.8).ClickAt(h.Layout.MakeButtons[0]).For(0.8).Tap(Keys.C);
+        for (int k = 0; k < 24 && !h.Layout.RecipeShown(copper); k++) h.PointAtScreen(h.Layout.RecipesPanel.CenterX, h.Layout.RecipesPanel.CenterY).Turn(-1).For(0.05);
+        h.PointAtScreen(h.Layout.RecipeWells[copper].CenterX, h.Layout.RecipeWells[copper].CenterY).For(0.8).ClickAt(h.Layout.RecipeWells[copper]).For(0.8).Tap(Keys.Tab);
         Idle(h);
         Check.Equal(1, h.Player.Bag.CountOf(Items.CopperPick), "A copper pick is made.");
         h.For(0.3).Hold(Items.CopperPick).PointAtTile(bar.X, bar.Y).For(0.2).Button();

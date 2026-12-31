@@ -31,7 +31,7 @@ public static class ViewTests
     // The interface's windows, opened from nothing by their keys.
     static readonly (string Name, Keys[] Keys, Open Open)[] States =
     [
-        ("nothing open", [], Open.None), ("the bag", [Keys.Tab], Open.Bag), ("the bag and the crafting window", [Keys.Tab, Keys.C], Open.Bag | Open.Crafting),
+        ("nothing open", [], Open.None), ("the bag", [Keys.Tab], Open.Bag), ("the bag and the crafting window", [Keys.Tab, Keys.C], Open.Bag),
         ("the chat", [Keys.Enter], Open.Chat), ("paused", [Keys.Escape], Open.Paused),
     ];
 

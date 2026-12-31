@@ -107,7 +107,7 @@ public static class ChestWindowTests
                         Check.That(r.W >= 8 * layout.Scale && r.H >= 8 * layout.Scale, $"What can be clicked is at least 8 of the interface's pixels each way: {spot} at {w} by {h}.");
                         Check.Equal(spot, layout.At(r.CenterX, r.CenterY, AtChest), $"What is clicked in the middle of {spot} is that, at {w} by {h}.");
                     }
-                    Check.Equal(SpotKind.World, layout.At(layout.PagePanel.X - 3, layout.ChestPanel.Y + 5, AtChest).Kind, "Beside it is the world.");
+                    Check.Equal(SpotKind.World, layout.At(layout.ChestPanel.X - 3, layout.ChestPanel.Bottom - 5, AtChest).Kind, "Beside it is the world.");
                     foreach (int gear in Enumerable.Range(Bag.FirstGear, Bag.GearSlots)) Check.That(!layout.Focusable(AtChest).Contains(Spot.Slot(gear)), "The gear is not shown with it.");
                 }
     }
@@ -125,7 +125,7 @@ public static class ChestWindowTests
         h.Tap(Keys.E).For(0.1);
         Check.That(!h.Interface.AtChest && h.Interface.Open == Open.None && h.Session.Chests.Open == null, "E again shuts both.");
         h.For(0.3);
-        foreach (Keys key in (Keys[])[Keys.Escape, Keys.Tab, Keys.I])
+        foreach (Keys key in (Keys[])[Keys.Escape, Keys.Tab, Keys.I, Keys.C])
         {
             h.Tap(Keys.E).For(0.1);
             Check.That(h.Interface.AtChest, "It is open again.");
@@ -133,10 +133,8 @@ public static class ChestWindowTests
             Check.That(h.Interface.Open == Open.None && h.Session.Chests.Open == null, $"{key} shuts both, and nothing else comes up.");
             h.For(0.3);
         }
-        // The crafting window in its place; the map; the chat.
-        h.Tap(Keys.E).For(0.1).Tap(Keys.C).For(0.2);
-        Check.That(!h.Interface.AtChest && h.Interface.Crafting && h.Session.Chests.Open == null, "C leaves the chest for the crafting window.");
-        h.Tap(Keys.C).For(0.3).Tap(Keys.E).For(0.1).Tap(Keys.M).For(0.2);
+        // The map; the chat.
+        h.Tap(Keys.E).For(0.1).Tap(Keys.M).For(0.2);
         Check.That(!h.Interface.AtChest && h.Interface.Open.HasFlag(Open.Map) && h.Session.Chests.Open == null || h.Interface.Still, "M leaves it for the map.");
         h.Tap(Keys.M).For(0.3).Tap(Keys.E).For(0.1).Tap(Keys.Enter).For(0.2);
         Check.That(!h.Interface.AtChest && h.Interface.Open.HasFlag(Open.Chat) && h.Session.Chests.Open == null, "And the chat shuts it.");

@@ -78,7 +78,7 @@ public static class SoundTests
                 Tape t = sound.Takes[i];
                 // A sound a place gives of itself is a swell, and may be a little longer (decision 0075); and what there is one take of, one at a time, is a moment that
                 // comes once (a great stone waking, decision 0122), and may ring out.
-                double longest = sound.Name == Cues.PlaysBox ? 10 /* a music box plays its song out (decision 0146) */ : Ambience.Names.Contains(sound.Name) ? 3 : sound.Name is Cues.FallRushes or Cues.FireCrackles ? 3.6 /* swells too, that never stop where they are heard (decision 0137) */ : sound is { Most: 1, Takes.Count: 1 } ? 4.5 : 2.5;
+                double longest = sound.Name == Cues.PlaysBox ? 10 /* a music box plays its song out (decision 0146) */ : sound.Name == "wind.grass" ? 7.5 /* wind goes on: three of them lie over each other (decision 0249) */ : Ambience.Names.Contains(sound.Name) ? 3 : sound.Name is Cues.FallRushes or Cues.FireCrackles ? 3.6 /* swells too, that never stop where they are heard (decision 0137) */ : sound is { Most: 1, Takes.Count: 1 } ? 4.5 : 2.5;
                 Check.That(t.Length > 100 && t.Seconds <= longest, $"Take {i} of \"{sound.Name}\" is a sound, and a short one ({t.Seconds:F2} s, {longest} at most).");
                 Check.That(t[0] == 0 && t[t.Length - 1] == 0, $"Take {i} of \"{sound.Name}\" starts and ends in silence.");
                 double peak = Levels.ToDb(t.PeakLevel());
@@ -106,7 +106,7 @@ public static class SoundTests
         }
         // (Seven for the natural places, decision 0075, and two for the sea's wash, decision 0162.)
         voices += ofSites;
-        Check.That(voices <= 14, $"The ambience holds at most 14 of the mixer's {Mixer.MostVoices} voices ({voices}).");
+        Check.That(voices <= 15, $"The ambience holds at most 15 of the mixer's {Mixer.MostVoices} voices ({voices}).");
     }
 
     // Plays a scripted run: digging, placing, a fight, walking. With a soundscape it is heard; without, it is not.
