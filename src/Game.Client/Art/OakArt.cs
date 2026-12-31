@@ -25,8 +25,8 @@ public static class OakArt
     /// <summary>A row cut into the board, and the same lit.</summary>
     public static readonly Rgba Row = Rgba.Hex("#33253a"), RowLit = Rgba.Hex("#54405a"), RowDim = Rgba.Hex("#261c2e");
 
-    // Of brass, from its shade to its glint.
-    static readonly Rgba[] brass = [Rgba.Hex("#5a3420"), Rgba.Hex("#96601f"), Rgba.Hex("#cf9434"), Rgba.Hex("#f4c95a"), Rgba.Hex("#fff0b0")];
+    /// <summary>Of brass, from its shade to its glint.</summary>
+    public static readonly Rgba[] Brass = [Rgba.Hex("#5a3420"), Rgba.Hex("#96601f"), Rgba.Hex("#cf9434"), Rgba.Hex("#f4c95a"), Rgba.Hex("#fff0b0")];
 
     // The wall behind the glass, from the dark at its edges to where the light falls; and the floor before it.
     static readonly Rgba[] deep = [Rgba.Hex("#20304e"), Rgba.Hex("#294064"), Rgba.Hex("#34547c"), Rgba.Hex("#42698f"), Rgba.Hex("#5681a4")], floor = [Rgba.Hex("#4c3242"), Rgba.Hex("#6b4650"), Rgba.Hex("#8a5f58")];
@@ -57,9 +57,9 @@ public static class OakArt
     {
         var picture = new PixelCanvas(thick, thick);
         for (int y = 0; y < thick; y++)
-            for (int x = 0; x < thick; x++) picture.SetPixel(x, y, brass[x == thick - 1 || y == thick - 1 ? 1 : x == 0 || y == 0 ? 3 : 2]);
-        picture.SetPixel(1, 1, brass[4]);
-        if (thick > Thin) picture.SetPixel(2, 2, brass[0]);
+            for (int x = 0; x < thick; x++) picture.SetPixel(x, y, Brass[x == thick - 1 || y == thick - 1 ? 1 : x == 0 || y == 0 ? 3 : 2]);
+        picture.SetPixel(1, 1, Brass[4]);
+        if (thick > Thin) picture.SetPixel(2, 2, Brass[0]);
         return picture;
     }
 
@@ -80,7 +80,7 @@ public static class OakArt
                     double rx = ax / (w * 0.46), ry = (y - (h - 7)) / 6.0;
                     c = floor[y == h - foot ? 2 : rx * rx + ry * ry < 1 ? 1 : 0];
                 }
-                picture.SetPixel(x, y, y < head + 0.6 || x == 0 || x == w - 1 ? brass[2] : c);
+                picture.SetPixel(x, y, y < head + 0.6 || x == 0 || x == w - 1 ? Brass[2] : c);
             }
         foreach ((int off, int wide) in ((int, int)[])[(-6, 3), (1, 1)])
             for (int y = 8; y < h - foot - 3; y++)

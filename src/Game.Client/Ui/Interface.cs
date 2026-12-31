@@ -133,11 +133,15 @@ public sealed partial class Interface
         session.Giving.Took += Gifts.Taken;
         Place.Reset();
         Gifts.Reset();
+        Bosses.Clear();
         (atChest, leftChest) = (false, false);
     }
 
     /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
     public PlaceName Place { get; } = new();
+
+    /// <summary>What is left of the great foes one fights (decision 0253).</summary>
+    public BossBars Bosses { get; } = new();
 
     /// <summary>The card of what was just given to the player (decision 0138).</summary>
     public GiftCards Gifts { get; } = new();
@@ -152,6 +156,8 @@ public sealed partial class Interface
         if (session != null) Layout.HeartsShown = VitalsView.HeartsFor(session.Player.MaxHealth);
         Layout.PromisesShown = GatherPledges();
         Layout.FriendShown = session?.Company.With != null;
+        // (A chest, the board and whoever trades have the head of the window to themselves, and the chat's lines may come up as far as a second bar.)
+        Layout.BossesShown = Wide != Open.None ? 0 : Chat.IsOpen ? Math.Min(1, Bosses.Count) : Bosses.Count;
         Layout.DiceShown = Talks && session!.Tavern.Dice != null;
         return Layout;
     }

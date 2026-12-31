@@ -105,13 +105,6 @@ public sealed partial class ArtLibrary
     /// <summary>A block of the floor so far up, with one of the four signs on it.</summary>
     public Picture FloorBlock(int sign, int high) => Kept(stones, (2, sign & 3, high), static k => StoneArt.Block(k.Item2, k.Item3));
 
-    /// <summary>One of the stones that bind it, as the corner of the screen shows them: a cuff (0 the west one, 1 the east) or the mask (2), by how far it is broken.</summary>
-    public Picture Binding(int which, int broken) => Kept(stones, (3, which, broken), static k =>
-    {
-        Drawing drawing = k.Item2 == 2 ? TempleDrawings.MaskTags[k.Item3] : TempleDrawings.CuffTags[k.Item2 * 3 + k.Item3];
-        return new Picture(drawing.Colour(), 0, 0);
-    });
-
     Picture Kept(Dictionary<(int, int, int), Picture> kept, (int, int, int) key, Func<(int, int, int), Picture> paint)
     {
         if (!kept.TryGetValue(key, out Picture? picture))
@@ -315,9 +308,9 @@ public sealed partial class ArtLibrary
     public KingArt King => king ??= new KingArt();
     KingArt? king;
 
-    /// <summary>A bird's skull, lit or dark: a third of what is left of him (SkullArt.cs).</summary>
-    public PixelCanvas Skull(bool lit, bool crowned = false) => skulls[(crowned ? 2 : 0) + (lit ? 1 : 0)] ??= SkullArt.Of(lit, crowned);
-    readonly PixelCanvas?[] skulls = new PixelCanvas?[4];
+    /// <summary>What stands at the head of a great foe's bar: its face on a round of brass (BossArt.cs).</summary>
+    public PixelCanvas Boss(BossLook look) => bosses[(int)look] ??= BossArt.Paint(look);
+    readonly PixelCanvas?[] bosses = new PixelCanvas?[Enum.GetValues<BossLook>().Length];
 
     /// <summary>A pair of eyes in the dark under a table (EyesArt.cs).</summary>
     public PixelCanvas Eyes(int looks) => eyes[looks & 3] ??= EyesArt.Of(looks & 3);
@@ -651,8 +644,8 @@ public sealed partial class ArtLibrary
     readonly Dictionary<(PixelCanvas, int), PixelCanvas> wading = [];
 
     /// <summary>What moves in the Blushgrove, and the light behind a gift (GroveArt.cs): made when it is first asked for.</summary>
-    public GroveArt Grove => grove ??= new GroveArt();
-    GroveArt? grove;
+    public GroveArt Grove => grove.Value;
+    readonly Lazy<GroveArt> grove = new(static () => new GroveArt());
 
     /// <summary>The water that falls out of springs in a rock, the steam over warm water, and the ash that is blown up out of silver grass: made when they are first asked for.</summary>
     public SpringArt Springs => springs ??= new SpringArt();
@@ -665,8 +658,11 @@ public sealed partial class ArtLibrary
     AirArt? dusts;
 
     /// <summary>What moves in Amberhollow and its tavern (TavernArt.cs): made when it is first asked for.</summary>
-    public TavernArt Tavern => tavern ??= new TavernArt();
-    TavernArt? tavern;
+    public TavernArt Tavern => tavern.Value;
+    readonly Lazy<TavernArt> tavern = new(static () => new TavernArt());
+
+    /// <summary>Makes the pictures of the two great places now, which are many and come all at once: asked on a thread of its own as the window opens (decision 0252). Whoever wants them in the meantime waits for them.</summary>
+    public void MakeReady() => _ = (grove.Value, tavern.Value);
 
     /// <summary>The tavern's people (FolkArt.cs).</summary>
     public FolkArt Folk { get; } = new();

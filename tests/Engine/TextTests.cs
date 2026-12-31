@@ -141,4 +141,41 @@ public static class TextTests
         PixelCanvas sheet = canvas.Read();
         Repo.SaveShot("m2/font-review.png", Pixels.Column(8, sheet, Pixels.Enlarged(sheet, 4)));
     }
+
+    // The ring as it was worked out before decision 0252: each place looks at all of the square round it.
+    static byte[] LookedForAllRound(byte[] ink, int w, int h, double reach)
+    {
+        int r = (int)Math.Ceiling(reach) + 1;
+        byte[] wide = new byte[ink.Length];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int best = int.MaxValue;
+                for (int v = Math.Max(0, y - r); v <= Math.Min(h - 1, y + r); v++)
+                    for (int u = Math.Max(0, x - r); u <= Math.Min(w - 1, x + r); u++)
+                        if (ink[v * w + u] >= 128) best = Math.Min(best, (u - x) * (u - x) + (v - y) * (v - y));
+                wide[y * w + x] = best == 0 ? (byte)255 : best == int.MaxValue ? ink[y * w + x] : (byte)Math.Max(ink[y * w + x], (int)(global::Engine.Num.Clamp(reach + 1 - Math.Sqrt(best), 0, 1) * 255 + 0.5));
+            }
+        return wide;
+    }
+
+    [Test]
+    public static void ALettersRingIsWhatItWasAndSoonMade()
+    {
+        var random = new global::Engine.Mulberry32(5);
+        for (int turn = 0; turn < 60; turn++)
+        {
+            int w = random.Between(1, 60), h = random.Between(1, 60);
+            double share = turn % 3 == 0 ? 0.004 : turn % 3 == 1 ? 0.05 : 0.5, reach = random.Between(0.5, 14.0);
+            byte[] ink = [.. Enumerable.Range(0, w * h).Select(_ => random.Chance(share) ? (byte)random.Between(100, 255) : (byte)random.Between(0, 90))];
+            Check.That(Widening.Of(ink, w, h, reach).AsSpan().SequenceEqual(LookedForAllRound(ink, w, h, reach)), $"A ring of {reach:F2} round {w} by {h} pixels is the same to the last bit.");
+        }
+        // A place's name as it comes up in a full-HD window: ten letters, eight times their size, with a ring as broad round them. It is written in the frame in which somebody walks over a border.
+        var fresh = Font.Load(Repo.PathOf("assets", "fonts", "Tiny5.ttf"));
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        fresh.Paint(new PixelCanvas(700, 90), "Cinderways", 10, 70, 64, Rgba.White, 8);
+        double took = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        Console.WriteLine($"    a place's name, written for the first time: {took:F1} ms");
+        Check.That(took < 60, $"A place's name is written for the first time in well under the tenth of a second it took ({took:F1} ms).");
+    }
 }

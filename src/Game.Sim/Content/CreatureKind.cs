@@ -123,6 +123,9 @@ public sealed record CreatureKind
     /// <summary>The sound it makes of itself now and then, heard by the client's soundscape; "" for none.</summary>
     public string Call { get; init; } = "";
 
+    /// <summary>True for a great foe: whoever fights it sees what is left of it (the client's BossBars, decision 0253).</summary>
+    public bool Boss { get; init; }
+
     /// <summary>The item it leaves when it dies, by name, and how many at most. "" for nothing.</summary>
     public string Drops { get; init; } = "";
     public int DropsUpTo { get; init; } = 1;

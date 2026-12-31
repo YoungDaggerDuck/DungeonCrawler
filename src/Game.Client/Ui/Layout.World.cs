@@ -19,7 +19,7 @@ public sealed partial class Layout
     {
         // The world stands still behind the pause menu and the map.
         if ((open & (Open.Paused | Open.Map)) != 0) return false;
-        if (Hearts.Intersects(r) || HeartsShown > HeartsInRow && HeartCell(HeartsInRow).Intersects(r) || Droplets.Intersects(r) || PlaceName.Intersects(r) || (!NotesWait(open) && NotesIn(open).Intersects(r))) return true;
+        if (Hearts.Intersects(r) || HeartsShown > HeartsInRow && HeartCell(HeartsInRow).Intersects(r) || Droplets.Intersects(r) || PlaceName.Intersects(r) || BossesShown > 0 && BossBar(0).Intersects(r) || BossesShown > 1 && BossBar(1).Intersects(r) || (!NotesWait(open) && NotesIn(open).Intersects(r))) return true;
         if ((open & Open.Chat) != 0 && (ChatLog.Intersects(r) || ChatField.Intersects(r))) return true;
         if (FriendShown && !FriendWaits(open) && Friend.Intersects(r)) return true;
         if ((open & Open.Board) != 0) return BoardPanel.Intersects(r);

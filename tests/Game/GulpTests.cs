@@ -21,7 +21,7 @@ public static class GulpTests
     }
 
     // Before one, in the world of a seed, with something in hand.
-    static (Hands H, GameSession S, int X, int Y) By(int seed, string holds = "stone-sword")
+    internal static (Hands H, GameSession S, int X, int Y) By(int seed, string holds = "stone-sword")
     {
         var h = new Hands(NewGame.Start(seed));
         GameSession s = h.Session;
@@ -44,7 +44,7 @@ public static class GulpTests
         throw new InvalidOperationException("There is no slime in its hollow.");
     }
 
-    static void Strikes(GameSession s, double harm)
+    internal static void Strikes(GameSession s, double harm)
     {
         s.Gulps.State!.Self.SafeFor = 0;
         s.Fighting.Land(s.Gulps.State.Self, new Hit(harm, 0, 0, s.Player));

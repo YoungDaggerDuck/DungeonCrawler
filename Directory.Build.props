@@ -11,6 +11,8 @@
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>true</InvariantGlobalization>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- What has a loop in it is compiled well at once, and not first badly: the first time through a painter's loop is a frame somebody sees (decision 0252). -->
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
     <!-- Everything that is built goes under build/, so the tree holds only what is written by hand. -->

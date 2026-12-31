@@ -3,7 +3,7 @@
 // lab. Everything is placed from the layout and drawn by its view, at the interface's scale. No part of it is
 // lit by the world's light.
 //
-// First the hearts and the droplets; the notes; while a waking stone is awake, the three stones that bind it (BindingsView.cs); what was just given (GiftCardView.cs); the name of a place come into, and the notices; the chat's last
+// First the hearts and the droplets; the notes; what is left of a great foe (BossView.cs); what was just given (GiftCardView.cs); the name of a place come into, and the notices; the chat's last
 // lines while it is shut. Then a
 // place /find found, blinking, where its tile is drawn (a wall's top TopRise up the screen): over the lines of
 // the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
@@ -81,8 +81,7 @@ public sealed partial class Interface
         }
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
-        if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
-        if (!bagOpen && !Chat.IsOpen && session.Dare is { On: true, State: { Act: not DareAct.Leaves } dare }) DareView.Draw(painter, art, layout, dare);
+        BossView.Draw(painter, lettering, art, layout, Bosses);
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, PadLast ? Spot.World : Hover, Focus, PadLast, RecipesTitle, Sort);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 

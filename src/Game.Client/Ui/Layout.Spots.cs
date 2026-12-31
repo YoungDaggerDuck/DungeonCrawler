@@ -170,6 +170,7 @@ public sealed partial class Layout
         yield return ("droplets", Droplets, null);
         if (MoreHearts > 0) yield return ("more hearts", MoreHeartsAt, null);
         if (HeartsShown > HeartsInRow) yield return ("second hearts", HeartCell(HeartsInRow), null);
+        for (int i = 0; i < BossesShown; i++) yield return ($"boss bar {i}", BossBar(i), null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", NotesIn(open), null);
         if (FriendShown && !FriendWaits(open))
@@ -263,7 +264,6 @@ public sealed partial class Layout
         else
         {
             yield return ("held line", HeldLine, null);
-            if ((open & Open.Chat) == 0) yield return ("bindings", Bindings, null);
             for (int i = 0; i < Bag.Hotbar; i++) yield return ($"slot {i}", Slots[i], null);
         }
         if ((open & Open.Chat) != 0)

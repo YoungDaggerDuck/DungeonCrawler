@@ -116,7 +116,7 @@ public static class Creatures
         new() { Id = BoneSlime, Name = "bone-slime", Title = "Bone slime", Family = "slime", Health = 60, Armour = 2, Radius = 0.42, Speed = 32, Notices = 9,
             Hops = new(), Manner = Manners.BoneSlime, Shoots = "skull", ShootsWithin = 6.2, RestsFrom = 0.5, RestsTo = 1.4, Drops = "gel", DropsUpTo = 3 },
         // The queen of the petal slimes (decision 0158): there is one, in a glade, for whoever is after the petal she wears (Herbal.Beasts.cs). She is far larger, leaps far and lands hard, and sheds two of her small ones with each quarter of her that is struck off.
-        new() { Id = PetalQueen, Name = "petal-queen", Title = "Queen of the petal slimes", Plural = "Queens of the petal slimes", Figure = "petal-slime", Family = "slime", Health = 260, Armour = 2, Radius = 0.8, Speed = 58, Notices = 8,
+        new() { Id = PetalQueen, Name = "petal-queen", Boss = true, Title = "Queen of the petal slimes", Plural = "Queens of the petal slimes", Figure = "petal-slime", Family = "slime", Health = 260, Armour = 2, Radius = 0.8, Speed = 58, Notices = 8,
             Hops = new() { Squats = 0.34, Air = 0.52, Rests = 0.40 }, Blow = "queen-slam", StrikesWithin = 4.2, RestsFrom = 0.9, RestsTo = 1.7, Drops = "gel", DropsUpTo = 6, Sheds = "small-petal-slime" },
         // The other backs (decision 0170). The stoneback lies among the rocks and is taken for one, moss, glowcaps and all, until somebody is beside it; then it gets up. It is slow and hard, and nothing stops it once it has begun to bite.
         new() { Id = Stoneback, Name = "stoneback", Title = "Stoneback", Health = 75, Armour = 5, Radius = 0.5, Speed = 32, KeepsOff = 1.1, Manner = Manners.Stoneback, Notices = 2.6, Hides = true, Rises = 0.45, Wakes = "back.wakes", Steady = true,
@@ -148,7 +148,7 @@ public static class Creatures
             Shoots = "rook-bolt", ShootsWithin = 8, RestsFrom = 1.0, RestsTo = 2.0, Drops = "arrow", DropsUpTo = 6, Also = "raven-feather", AlsoOneIn = 2 },
         new() { Id = RavenBrute, Name = "raven-brute", Title = "Raven brute", Family = "rook", Health = 130, Armour = 3, Radius = 0.5, Speed = 36, Notices = 7, KeepsOff = 1.2, Manner = Manners.RavenBrute, Steady = true,
             Blow = "rook-club", StrikesWithin = 2.0, RestsFrom = 1.1, RestsTo = 2.0, Drops = "coin", DropsUpTo = 8, Also = "raven-feather" },
-        new() { Id = RavenCaptain, Name = "raven-captain", Title = "Raven captain", Family = "rook", Health = 170, Armour = 4, Radius = 0.4, Speed = 56, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,
+        new() { Id = RavenCaptain, Name = "raven-captain", Boss = true, Title = "Raven captain", Family = "rook", Health = 170, Armour = 4, Radius = 0.4, Speed = 56, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,
             Blow = "rook-cut", StrikesWithin = 3.6, RestsFrom = 0.7, RestsTo = 1.5, Drops = "raven-key", Also = "raven-mask", AlsoOneIn = 5 },
         // Off the slime that ate a chest: as small as the petal slime's, and gone at a blow or two (decision 0218).
         new() { Id = Slimelet, Name = "slimelet", Title = "Slimelet", Family = "slime", Health = 11, Radius = 0.32, Speed = 46, Notices = 9,
