@@ -10,6 +10,10 @@ import sys
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import numpy as np  # noqa: E402
+import garden  # noqa: E402
+import giantsword  # noqa: E402
+from garden import ramp  # noqa: E402
+from kit import Sheet  # noqa: E402
 from space import Hull, Limb, Round, Stuff, board, colours, crystal, drum, see, shade, sheet, stone  # noqa: E402,F401
 
 STUFF = dict(
@@ -67,16 +71,37 @@ def skull(k):
     return see(S, STUFF, (-17, 18, -24, 9))
 
 
-def greatsword():
-    """A sword for somebody as high as a house, where it was left: point down in the fire, hot where it goes in."""
-    lean, roll, yaw = .16, -.05, .22; w, t, long = 7.2, 2.7, 64.0; bevel = 1 / math.hypot(w, t)
-    sides = [((t, w, 0), w * t * bevel), ((-t, w, 0), w * t * bevel), ((t, -w, 0), w * t * bevel), ((-t, -w, 0), w * t * bevel), ((0, 0, 1), long), ((0, 0, -1), 8)]
-    P, M = turned(sides, yaw, lean, roll); at = lambda x, y, z: tuple(M @ np.array([x, y, z], float)); own = lambda q: q @ M
-    S = [Hull((0, 0, 0), P, of='iron', marks=[('rust', lambda q, n: (np.sin(own(q)[:, 2] * .55 + own(q)[:, 0] * .9) + np.sin(own(q)[:, 2] * .23 - own(q)[:, 0] * .5) > 1.35) & (own(q)[:, 2] > 26)), ('iron', lambda q, n: np.zeros(len(q), bool)), ('hot0', lambda q, n: own(q)[:, 2] < 21 + 2.5 * np.sin(own(q)[:, 0])), ('hot1', lambda q, n: own(q)[:, 2] < 13 + 1.6 * np.sin(own(q)[:, 0] * 1.3)), ('hot2', lambda q, n: own(q)[:, 2] < 5.5)])]
-    g, _ = turned([((1, 0, 0), 15), ((-1, 0, 0), 15), ((0, 1, 0), 3.4), ((0, -1, 0), 3.4), ((0, 0, 1), 2.6), ((0, 0, -1), 2.6)], yaw, lean, roll); S += [Hull(at(0, 0, long + 2), g, of='gild')] + [Round(at(d * 15.6, 0, long + 2), 3.3, 3.3, 3.6, of='gild') for d in (-1, 1)]
-    S += [Limb(at(0, 0, long + 4), at(0, 0, long + 20), 2.5, 2.3, of='rust', marks=[('dark', lambda q, n: np.abs((q[:, 0] * 16) % 3.2) < .9)]), Round(at(0, 0, long + 23), 4.0, 3.7, 4.0, of='gild'), Round(at(0, 2.8, long + 2), 2.6, 1.9, 2.4, of='coal')]
-    S += [Round((.6, .4, -.4), 11.5, 7.6, 1.2, of='hot2'), Round((.4, 1.2, -.7), 15.5, 10.4, 1.2, of='hot1')]                  # (and round it the fire is the brighter for it)
-    return see(S, STUFF, (-22, 34, -98, 12))
+# Rocks that stand in the magma: the coast's own (garden.stone, the owner's kind of rock), of the isle's stuff. What looks up is dark and cool under the smoke; what looks at us has the fire's light on it, and the more the nearer it is to that.
+LAVA_ROCK = (ramp("#2f262f", "#3b2f39", "#5a3a3e", "#7c4a46", "#6f5f6c", "#88747f", "#a58f97", "#c2acb0"), ramp("#8f5650", "#ac6a58", "#c48266", "#d69c7c", "#e6bc9a"))
+LAVA_ROCKS = [
+    [(0, -5, 16, 8, 9)], [(-1, -6, 7, 7, 6)], [(-2, -6, 40, 6, 6), (4, -2, 1, 4, 3)], [(1, -6, 19, 7, 10)], [(2, -4, 28, 6, 5), (-4, -8, 13, 4, 4)], [(0, -5, 31, 8, 11)], [(-3, -4, 34, 5, 4), (3, -8, 22, 5, 5)], [(0, -5, 11, 8, 8)], [(-1, -6, 5, 6, 5)],
+]
+LAVA_CRAGS = [
+    [(-3, -6, 7, 13, 20), (7, -2, 10, 8, 8)], [(2, -5, 10, 14, 15), (-9, -2, 40, 6, 6)], [(-4, -5, 19, 12, 17), (6, -3, 52, 9, 9), (12, -1, 5, 4, 3)], [(1, -6, 22, 14, 18), (-8, -1, 55, 7, 6), (10, -2, 8, 5, 5)], [(-5, -4, 4, 11, 11), (5, -7, 13, 9, 14), (9, -1, 2, 5, 4)],
+]
+
+
+def in_magma(stones):
+    """The stones of one thing, the farther first, and along the foot of each the heat in it."""
+    s = Sheet(96, 128, 48, 108)
+    for (dx, dy, seed, r, high) in sorted(stones, key=lambda q: q[1]):
+        st = garden.stone(seed, r, high); a, b = s.ox + dx - st.ox, s.oy + dy - st.oy; h, w = st.on.shape; rgb = np.asarray(st.rgb, float); new = rgb.copy()
+        for old, to in ((garden.LAVENDER, LAVA_ROCK[0]), (garden.RIDGE, LAVA_ROCK[1]), (garden.WARMER, LAVA_ROCK[0]), (garden.RIDGE_WARM, LAVA_ROCK[1])):
+            for p, q in zip(np.asarray(old, float), np.asarray(to, float)): new[(np.abs(rgb - p) < 1.5).all(-1)] = q
+        for x in range(w):
+            on = np.where(st.on[:, x])[0]
+            if len(on) == 0: continue
+            low = on.max()
+            for k, (hot, much) in enumerate((("#ffb65e", .78), ("#e8743e", .62), ("#c8553a", .46), ("#b04c3c", .26), ("#9c4840", .12))):
+                if low - k in on: new[low - k, x] = new[low - k, x] * (1 - much) + np.array([int(hot[i:i + 2], 16) for i in (1, 3, 5)], float) * much
+        s.rgb[b:b + h, a:a + w][st.on] = new[st.on]; s.on[b:b + h, a:a + w] |= st.on
+    return s
+
+
+def lava_rocks(): return [in_magma(q) for q in LAVA_ROCKS]
+
+
+def lava_crags(): return [in_magma(q) for q in LAVA_CRAGS]
 
 
 # ------------------------------------------------------------------------------------------------------------ the isle of ruins
@@ -273,11 +298,12 @@ WRITTEN = [
     ("Banyans", lambda: [sheet(banyan(), STUFF)], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [sheet(corals(k), STUFF) for k in range(3)], "What grows on the bottom of the shallows."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
     ("Hibiscus", lambda: [blossoms(k) for k in range(3)] + [blossoms(k, "gold") for k in range(3)], "Hibiscus, three red and three gold."),
     ("Lighthouses", lambda: [sheet(lighthouse(), STUFF)], "A lighthouse, over three tiles at its foot."), ("Benches", lambda: [sheet(bench(), STUFF)], "A bench to look at the sea from, over two tiles."),
-    ("HornedSkulls", lambda: [sheet(skull(0), STUFF)], "A skull with horns."), ("GreatSwords", lambda: [sheet(greatsword(), STUFF)], "A sword for somebody as high as a house, over three tiles."),
+    ("LavaRocks", lava_rocks, "Rocks that stand in the magma."), ("LavaCrags", lava_crags, "And great ones, over two tiles."),
+    ("HornedSkulls", lambda: [sheet(skull(0), STUFF)], "A skull with horns."), ("GreatSwords", lambda: [giantsword.sword(False)], "A sword for somebody as high as a house, over three tiles."), ("GreatSwordsFull", lambda: [giantsword.sword(True)], "And as it is when the magma has climbed all the way up in it."),
 ]
 
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "fire"
-    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0), greatsword()], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)], palm=lambda: [banana(0), banana(1), leafy(0), leafy(1), pineapple(0), banyan(), corals(0), corals(1), corals(2), hammock()], quiet=lambda: [lighthouse(), bench()])
+    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0)], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)], palm=lambda: [banana(0), banana(1), leafy(0), leafy(1), pineapple(0), banyan(), corals(0), corals(1), corals(2), hammock()], quiet=lambda: [lighthouse(), bench()])
     print(board([colours(p, STUFF) for p in sets[which]()], "/tmp/probe/lands/i.png", 5, ground=dict(fire=(84, 74, 88), ruin=(136, 150, 84), palm=(226, 204, 150), quiet=(128, 168, 74))[which]))

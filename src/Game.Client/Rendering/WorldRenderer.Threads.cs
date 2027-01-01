@@ -31,8 +31,9 @@ public sealed partial class WorldRenderer
                 if (x + many <= tx0 || x > tx1 || y < ty0 || y > ty1 || (wall ? chunk.WallGlow : chunk.GroundGlow) is not { } glow) continue;
                 (int lx, int ly) = (x - chunk.Cx * Chunk.Size, y - chunk.Cy * Chunk.Size);
                 renderer.Z = (south - (y + 1) * TS) / span;
-                // (Lava is as bright by night as by day, and breathes slowly.)
-                renderer.Alpha = wall ? 0.86 : world.GetTile(TileLayer.Ground, x, y) == Tiles.Lava ? 0.90 + 0.10 * Math.Sin(clock * 1.1 + x * 0.33 + y * 0.21) : ThreadWave(clock, x + many / 2.0, y);
+                // (Magma that moves is painted whole by itself: OpenWater. This is for what of it lies still yet.)
+                if (!wall && world.GetTile(TileLayer.Ground, x, y) == Tiles.Lava && Moves(x, y)) continue;
+                renderer.Alpha = wall ? 0.86 : world.GetTile(TileLayer.Ground, x, y) == Tiles.Lava ? 1 : ThreadWave(clock, x + many / 2.0, y);
                 if (wall) renderer.DrawImage(glow, lx * TS, ly * TerrainPainter.BlockHeight, TS, TerrainPainter.BlockHeight, view.TileX(x), view.TileY(y) - Look.TopRise * s, TS * s, TerrainPainter.BlockHeight * s);
                 else renderer.DrawImage(glow, lx * TS, ly * TS, many * TS, TS, view.TileX(x), view.TileY(y), many * TS * s, TS * s);
             }

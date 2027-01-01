@@ -69,16 +69,16 @@ public sealed partial class Scene
                 water.Make();
                 break;
             }
-            water.Surface!.Step(clock);
+            water.Surface!.Step(clock * water.Pace);
         }
         Stirs(session);
         AddShoreLife(session, clock);
         // Something falls in now and then, or comes up from below (not in a sea, that has waves enough): a drop to every forty tiles each four seconds or so.
         foreach (OpenWater water in Waters)
-            if (water.Ready && !water.HasSurf && waterChance.Below(60 * 4 * 40) < water.Tiled)
+            if (water.Ready && !water.HasSurf && !water.Thick && waterChance.Below(60 * 4 * 40) < water.Tiled)
             {
                 double x = water.Left + waterChance.Between(0.0, 1.0) * water.Wide, y = water.Top + waterChance.Between(0.0, 1.0) * water.High;
-                if (water.Wet(x, y)) water.Surface!.Drop(clock, x, y, waterChance.Between(0.4, 0.8), 3);
+                if (water.Wet(x, y)) water.Surface!.Drop(clock * water.Pace, x, y, waterChance.Between(0.4, 0.8), 3);
             }
     }
 

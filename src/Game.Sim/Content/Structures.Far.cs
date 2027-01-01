@@ -133,7 +133,7 @@ public static partial class Structures
             Name = "giants-sword", Title = "A giant's sword", Form = StructureForm.Ringed, Small = true, Sites = [new() { Biome = "isle-of-fire", OnIsle = 1 }],
             Legend =
             [
-                new() { Letter = 'a', Ground = "cinder" }, new() { Letter = 'w', Ground = "lava" }, .. Parts("great-sword", "lava", "ABD"), new() { Letter = 'V', Ground = "cinder", Object = "vent" }, new() { Letter = 'z', Ground = "cinder", Object = "glass-spikes" }, new() { Letter = 'T', Ground = "cinder", Object = "burnt-tree" }, new() { Letter = 'H', Ground = "cinder", Object = "horned-skull" },
+                new() { Letter = 'a', Ground = "cinder" }, new() { Letter = 'w', Ground = "lava" }, .. Parts("great-sword", "lava", "ABD"), .. Parts("lava-crag", "lava", "MN"), new() { Letter = 'n', Ground = "lava", Object = "lava-rock" }, new() { Letter = 'V', Ground = "cinder", Object = "vent" }, new() { Letter = 'z', Ground = "cinder", Object = "glass-spikes" }, new() { Letter = 'T', Ground = "cinder", Object = "burnt-tree" }, new() { Letter = 'H', Ground = "cinder", Object = "horned-skull" },
             ],
             Ringed = new()
             {
@@ -141,7 +141,8 @@ public static partial class Structures
                 Pool = new() { Letter = 'w', On = 'a', BlobsLeast = 4, BlobsMost = 5, AcrossLeast = 4, AcrossMost = 5, DownLeast = 3, DownMost = 4, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 3, Least = 70, Middle = true, Always = true },
                 Strewn =
                 [
-                    new() { Letter = 'A', Rows = ["ABD"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Heart }, new() { Letter = 'V', On = 'a', Least = 2, Most = 3, Apart = 7 }, new() { Letter = 'H', On = 'a', Least = 1, Most = 2, Apart = 6, Off = "V", Clear = 1 },
+                    new() { Letter = 'A', Rows = ["ABD"], On = 'w', OneIn = 1, Most = 1, Where = RingWhere.Heart }, new() { Letter = 'M', Rows = ["MN"], On = 'w', OneIn = 1, Most = 2, Apart = 7, Off = "ABDa", Clear = 3 },
+                    new() { Letter = 'n', On = 'w', Least = 4, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 2, GroupsApart = 4, Off = "ABDMNa", Clear = 1 }, new() { Letter = 'V', On = 'a', Least = 2, Most = 3, Apart = 7 }, new() { Letter = 'H', On = 'a', Least = 1, Most = 2, Apart = 6, Near = "w", Within = 1, Off = "V", Clear = 1 },
                     new() { Letter = 'z', On = 'a', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 3, Spread = 1, GroupsApart = 4 }, new() { Letter = 'T', On = 'a', Least = 3, Most = 5, Apart = 5, Off = "VH", Clear = 1 },
                 ],
             },

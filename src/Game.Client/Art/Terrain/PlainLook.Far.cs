@@ -43,37 +43,6 @@ public sealed partial class PlainLook
         return sheet;
     }
 
-    // Lava: plates of crust that swim on it, large ones and small, nearly black in their middle and red toward their edges, where it is hotter; between them it is open, yellow in the middle of a gap; in one place the plates have closed over it and there is a hair of light between them, in another it runs in a stream
-    // with no crust at all but a few pieces that go with it.
-    byte[] PaintLava()
-    {
-        var sheet = new byte[Across * Across];
-        for (int y = 0; y < Across; y++)
-            for (int x = 0; x < Across; x++)
-            {
-                double sway = 11 * (Field(x, y, 14, 101) - 0.5) + 4 * (Field(x, y, 6, 109) - 0.5), swing = 11 * (Field(x, y, 14, 102) - 0.5) + 4 * (Field(x, y, 6, 110) - 0.5);
-                Weave.Near large = Shapes(x + sway, y + swing, 31, 0.95, 1.5, 103, 2), small = Shapes(x + swing, y + sway, 13, 0.95, 1.4, 104, 2);
-                double closed = Field(x, y, 52, 40, 111), stream = Math.Abs(Field(x, y, 78, 44, 105) - 0.5) * 2, runs = Smooth(0.30, 0.06, stream);
-                // Large plates lie whole where it is closed; elsewhere they have broken into small ones, by cracks that run out in them.
-                double cracked = small.Edge + 11 * (1 - Smooth(0.56, 0.45, closed) * Smooth(0.27, 0.45, Field(x, y, 19, 112)));
-                bool broken = cracked < large.Edge;
-                double edge = Math.Min(large.Edge, cracked), wide = 0.35 + 1.5 * Smooth(0.60, 0.30, closed) * (0.6 + 0.8 * Field(x, y, 9, 113)) + 5.5 * runs;
-                double gap = edge - wide;
-                int tone;
-                if (gap < -0.45) tone = gap < -3.0 && Field(x, y, 30, 5, 108) > 0.55 ? Steps + 3 : Steps + 2;
-                else if (gap < 0.25) tone = Steps + 1;
-                else if (gap < 0.95) tone = Steps;
-                else
-                {
-                    Weave.Near own = broken ? small : large;
-                    double t = (gap < 1.9 ? 6 : gap < 3.0 ? 4 : 2) + 1.2 * (own.Own - 0.5) - (own.U + own.V > 1.5 ? 1 : 0);
-                    tone = Tone(t);
-                }
-                sheet[y * Across + x] = (byte)tone;
-            }
-        return sheet;
-    }
-
     // Slabs in rows a tile high, each as long as it happened to be, one row's joints over the middles of the next one's: each its own tone, light along its upper left and shade along its lower right, a corner off here and a crack there; and now and then one that is gone, where grass has come up. Bits: two tones of grass, and its light.
     byte[] PaintPavers()
     {

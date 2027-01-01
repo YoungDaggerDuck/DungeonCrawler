@@ -449,6 +449,11 @@ public static partial class TerrainPainter
                         pixels[at] = tip ? Pack(over.Edge)
                             : over.Plain is { } sheet ? PlainColour(a, sheet, wx, wy)
                             : over.Bare > 0 && Earth(a, over, bankTexture, wx, wy) is { } bare ? bare : GroundColour(over, bankTexture, wx, wy);
+                        if (!tip && TerrainLooks.Ground(roundWater).Water! is { Warms: { } lit } glows)
+                        {
+                            Warmed(ref pixels[at], lit, round, wx, wy);
+                            if (glows.Bank is { } side) Banked(a, ref pixels[at], side, glows.RoundReach, round, bulge, tx, ty, lx, ly, wx, wy, false);
+                        }
                         what[ly * whatStride + lx] = tip ? (ushort)(TerrainLooks.Material(bank) | Shaded) : TerrainLooks.Material(bank);
                         continue;
                     }
@@ -532,7 +537,8 @@ public static partial class TerrainPainter
                     what[ly * whatStride + lx] = (ushort)(material | Shaded);
                     continue;
                 }
-                int dark = Math.Max(!look.Fringe && depth < EdgeWidth ? 1 : 0, inShadow);
+                // (Beside what shines its edge is lit, not dark.)
+                int dark = Math.Max(!look.Fringe && depth < EdgeWidth && !(round <= 0 && roundWater != Tiles.None && TerrainLooks.Ground(roundWater).Water!.Warms != null) ? 1 : 0, inShadow);
                 if (dark == 0 && based && look.Plain is { } hand)
                 {
                     int laid = mixed ? Laid(plains, lx, ly) : 0;
@@ -543,17 +549,12 @@ public static partial class TerrainPainter
                         continue;
                     }
                     if (mixed && hand.Rimes) laid += Rime(a, wx, wy);
-                    if (mixed && hand.Crusts && Crust(a, hand, wx, wy) is var crust and not 0)
-                    {
-                        pixels[at] = crust;
-                        what[ly * whatStride + lx] = (ushort)(material | Shaded);
-                        continue;
-                    }
                     pixels[at] = PlainColour(a, hand, wx, wy, patches, laid + joint);
                     if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
                     if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water! is { Wets: true } shores)
                     {
-                        if (shores.Bank is { } bankTones) Banked(a, ref pixels[at], bankTones, shores.RoundReach, round, bulge, tx, ty, lx, ly, wx, wy);
+                        if (shores.Warms is { } warm) Warmed(ref pixels[at], warm, round, wx, wy);
+                        if (shores.Bank is { } bankTones) Banked(a, ref pixels[at], bankTones, shores.RoundReach, round, bulge, tx, ty, lx, ly, wx, wy, shores.Warms == null);
                         else Wet(ref pixels[at], round, wx, wy);
                     }
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
@@ -587,7 +588,7 @@ public static partial class TerrainPainter
     }
 
     // Ground that ends at a water a little under it (WaterLook.Bank): where the water lies south of it one sees the side of the bank, four pixels of it, uneven as it has been washed out, with light along its brink; anywhere else it is only wet.
-    static void Banked(in Around a, ref uint pixel, Rgba[] bank, double reach, int round, int bulge, int tx, int ty, int lx, int ly, int wx, int wy)
+    static void Banked(in Around a, ref uint pixel, Rgba[] bank, double reach, int round, int bulge, int tx, int ty, int lx, int ly, int wx, int wy, bool wets)
     {
         for (int down = 1; down <= BankHigh; down++)
         {
@@ -597,12 +598,19 @@ public static partial class TerrainPainter
             else pixel = Pack(down == 1 ? bank[0] : rough > 0.66 ? bank[2] : rough < 0.28 ? bank[0] : bank[1]);
             return;
         }
-        if (round <= -(20 + 22 * Noise.VNoise(wx / 9.0, wy / 9.0, 0x3E75))) return;
+        if (!wets || round <= -(20 + 22 * Noise.VNoise(wx / 9.0, wy / 9.0, 0x3E75))) return;
         Rgba c = Rgba.Unpack(pixel);
         pixel = Pack(new Rgba((byte)(c.R * 0.76), (byte)(c.G * 0.78), (byte)(c.B * 0.80)));
     }
 
     const int BankHigh = 4;
+
+    // Ground lit by what lies beside it (WaterLook.Warms): three flat steps, each uneven at its edge.
+    static void Warmed(ref uint pixel, Rgba warm, int round, int wx, int wy)
+    {
+        double away = -round / 8.0 + 2.6 * (Noise.VNoise(wx / 7.0, wy / 7.0, 0x3E76) - 0.5);
+        if (away < 8.6) pixel = Pack(Palette.Between(Rgba.Unpack(pixel), warm, round > -9 ? 0.60 : away < 2.6 ? 0.40 : away < 5.4 ? 0.24 : 0.12));
+    }
 
     // True if a tile within two of (tx, ty) is water.
     static bool WaterWithin2(in Around a, int tx, int ty)

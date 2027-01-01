@@ -119,6 +119,9 @@ public static partial class Biomes
             Open = new NoiseRule(28, 2, 0.16) { Ridged = true, Ridges = true, Turned = true }, Breaks = new NoiseRule(12, 2, 0.57) { Turned = true },
             Loose =
             [
+                // (In the magma: rocks by handfuls, here and there a great one among them.)
+                new() { Object = "lava-crag", Ground = "lava", OneIn = 8, ClumpAcross = 5, ClumpOneIn = 7, ClumpsWith = "lava-rock" },
+                new() { Object = "lava-rock", Ground = "lava", Where = LooseWhere.Within, OneIn = 6, ClumpAcross = 5, ClumpOneIn = 4 },
                 new() { Object = "burnt-tree", Ground = "cinder", Where = LooseWhere.AwayFromWalls, Apart = 5, OneIn = 2, OffWays = true },
                 new() { Object = "vent", Ground = "cinder", Where = LooseWhere.AwayFromWalls, Apart = 8, OneIn = 3, OffWays = true },
                 new() { Object = "glass-spikes", Ground = "cinder", Where = LooseWhere.Beside, Beside = "obsidian-wall", OneIn = 9 },

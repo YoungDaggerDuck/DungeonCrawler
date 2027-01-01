@@ -46,8 +46,8 @@ public sealed partial class OpenWater
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
                 if (obj == Tiles.None || !Tiles.Of(obj).Blocks || world.GetTile(TileLayer.Ground, tx, ty) != Kind) continue;
-                Picture picture = art.Object(obj, ObjectArt.ByState(obj) ? ObjectArt.ShapeAt(world, obj, tx, ty) : ObjectArt.PictureAt(obj, tx, ty, 0));
-                Waterline line = Waterline.Of(picture.Colour, picture.OriginX, picture.OriginY);
+                Picture picture = art.Object(obj, ObjectArt.ByState(obj) ? ObjectArt.ShapeAt(world, obj, tx, ty) * ObjectArt.Frames(obj) : ObjectArt.PictureAt(obj, tx, ty, 0));
+                Waterline line = Waterline.Of(picture.Colour, picture.OriginX, picture.OriginY, picture.Wades);
                 int fx = tx * TS + TS / 2 - Left, fy = (ty + 1) * TS - Top;
                 for (int y = line.Top; y < line.Top + line.High; y++)
                     for (int x = line.Left; x < line.Left + line.Wide; x++)
@@ -65,6 +65,11 @@ public sealed partial class OpenWater
     // The water's own colour at a pixel of it, with what stands in it, lies in it or comes up through it.
     void Stirred(ref System.Numerics.Vector4 c, int i, int x, int y, float t)
     {
+        if (look.Thick && stone is { } hot)
+        {
+            if (hot[i] < 4) Heated(ref c, hot[i], x, y, t);
+            return;
+        }
         if (stone is { } from && from[i] is > 0 and < 14 and var f)
         {
             int wx = Left + x, wy = Top + y;

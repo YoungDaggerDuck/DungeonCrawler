@@ -45,6 +45,25 @@ public sealed record LivingLook
     /// <summary>How many bubbles come up through it at once, one by one, to a tile of it (OpenWater.Waders.cs): 0 for none.</summary>
     public double Bubbles { get; init; }
 
+    /// <summary>How far its depths wander from where they would lie by their shore, in pixels, over reaches of some forty pixels: 0 for a water, whose depth is its bed's.</summary>
+    public float Wanders { get; init; }
+
+    /// <summary>True for what is thick, as magma is: it goes slowly, its bubbles are domes that swell and burst, nothing falls into it with a splash, and what stands in it has a line of heat round its foot (Rendering/Water/OpenWater.Thick.cs).</summary>
+    public bool Thick { get; init; }
+
+    /// <summary>The darkest in it: the shade of its bubbles, by a little of this.</summary>
+    public Rgba Bank { get; init; }
+
+    /// <summary>How many times as long its small waves are, across, as a pool's: more for what is thick.</summary>
+    public int Long { get; init; } = 1;
+
+    /// <summary>Tongues of what is hotter that go through it: their tone, and how far they go in a second by its own clock, in pixels. Nothing for a water.</summary>
+    public Rgba? Tongues { get; init; }
+    public float TonguesGo { get; init; } = 7;
+
+    /// <summary>How fast all of it goes, beside water: what is thick goes slower.</summary>
+    public float Pace { get; init; } = 1;
+
     /// <summary>False for a water with rock over all of it: no opening overhead lies in it.</summary>
     public bool Overhead { get; init; } = true;
 

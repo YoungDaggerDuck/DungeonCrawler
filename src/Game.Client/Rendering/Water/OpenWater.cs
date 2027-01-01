@@ -7,6 +7,7 @@
 //   OpenWater.Shade.cs   what somebody fishes for
 //   OpenWater.Lights.cs  the blind lake, whose water shines where it is stirred
 //   OpenWater.Things.cs  what stands in it and lies in it, and what comes up from below: the warm lagoon's
+//   OpenWater.Thick.cs   magma: its bubbles, and the heat round what stands in it
 //   OpenWater.Waders.cs  whoever wades in one that is shallow, and the bubbles that come up through it
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
@@ -140,6 +141,12 @@ public sealed partial class OpenWater
     /// <summary>True if a tile lies in its rectangle.</summary>
     public bool Holds(int tx, int ty) => tx >= TileX && ty >= TileY && tx < TileX + TilesWide && ty < TileY + TilesHigh;
 
+    /// <summary>True for one that is thick, as magma: nothing falls into it with a splash.</summary>
+    public bool Thick => look.Thick;
+
+    /// <summary>How fast all of it goes, beside water: its own clock is the game's times that.</summary>
+    public double Pace => look.Pace;
+
     /// <summary>True for a tile of it.</summary>
     public bool Owns(int tx, int ty) => Holds(tx, ty) && mine[(ty - TileY) * TilesWide + tx - TileX];
 
@@ -221,7 +228,7 @@ public sealed partial class OpenWater
         Under.Edit().Clear();
         Stand();
         StandIn();
-        Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows };
+        Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows, Long = look.Long };
         Stock();
         StockKoi();
         StockLights();
@@ -337,7 +344,15 @@ public sealed partial class OpenWater
                 int i = y * Wide + x;
                 if (!water[i] && !Thin(i)) continue;
                 double wander = 5 * (Field(Left + x, Top + y, 22, 31) - 0.5);
-                float depth = MathF.Pow(Math.Clamp((float)(far[i] - 1 + wander) / look.Deepest, 0, 1), look.Deepens);
+                // (Its depths may be drawn out of place, as what is thick is when it is stirred: tongues of one tone reach into the next, and never as far as the shore.)
+                float deep = far[i];
+                if (look.Wanders > 0 && deep > 2)
+                {
+                    double much = look.Wanders * Math.Min(1, deep / 16), wx = Left + x + 0.3 * (Top + y), wy = Top + y - 0.3 * (Left + x);
+                    int fromX = x + (int)Math.Round(much * 1.5 * (Field(wx, wy, 46, 33) + 0.45 * Field(wx, wy, 21, 35) - 0.725)), fromY = y + (int)Math.Round(much * (Field(wx, wy, 41, 34) + 0.45 * Field(wx, wy, 19, 36) - 0.725));
+                    if ((uint)fromX < (uint)Wide && (uint)fromY < (uint)High) deep = MathF.Max(3, far[fromY * Wide + fromX]);
+                }
+                float depth = MathF.Pow(Math.Clamp((float)(deep - 1 + wander) / look.Deepest, 0, 1), look.Deepens);
                 Vector3 tone = Of(tints[Math.Clamp((int)MathF.Round(depth * (tints.Length - 1)), 0, tints.Length - 1)]);
                 float see = MathF.Floor(Math.Clamp(1.02f - depth * (1 - look.Show) * 1.35f, look.Show * 0.5f, 0.9f) * 12) / 12 * (look.Seen / 0.9f);
                 if (floor[i].W > 0) see = MathF.Max(see, 0.62f);

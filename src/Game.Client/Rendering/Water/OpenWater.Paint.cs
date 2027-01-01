@@ -29,6 +29,7 @@ public sealed partial class OpenWater
             Array.Copy(mirror, y * Wide + ax, shown, y * Wide + ax, bx - ax);
             Array.Copy(burns, y * Wide + ax, shownBurns, y * Wide + ax, bx - ax);
         }
+        clock *= look.Pace;
         float t = (float)clock;
         Swim(t);
         DrawShades();
@@ -107,6 +108,8 @@ public sealed partial class OpenWater
                 int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
                 float day = look.Overhead ? SkyAt(sx, sy) : 0;
                 if (day > 0) c = Vector4.Lerp(c, sky, day * Math.Min(1, out_ / 14));
+                // (Tongues of what is hotter that go through what glows, in two flat steps.)
+                if (look.Tongues is { } hot && out_ > 5 && TongueAt(sx - aside[i] - (int)(t * look.TonguesGo), Top + y + along[i] + (int)(t * look.TonguesGo * 0.22f)) is > 0 and var much) c = Vector4.Lerp(c, Wide4(hot), much == 2 && out_ > 9 ? 0.42f : 0.20f);
                 // What stands by it. Where a wave leans hard it is gone; the farther it hangs, the more it is pulled about.
                 int mu = Math.Clamp(x + aside[i] + (int)MathF.Round(0.8f * MathF.Sin((Top + y) * 0.55f + t * 1.7f)), ax, bx - 1), mv = Math.Clamp(y + along[i], ay, by - 1), at = mv * Wide + mu;
                 uint p = shown[at];
@@ -157,7 +160,8 @@ public sealed partial class OpenWater
                 shines |= self > 0;
             }
         if (Bathers.Count > 0 || wells.Count > 0) Stir(low, over, t);
-        if (look.Bubbles > 0) Bubble(low, over, t);
+        if (look.Bubbles > 0 && look.Thick) Domes(low, over, t);
+        else if (look.Bubbles > 0) Bubble(low, over, t);
         if (Wades) foreach (ref readonly Mover m in movers) Ripple(m, low, over, t);
         Shines = shines;
     }
@@ -191,6 +195,33 @@ public sealed partial class OpenWater
             {
                 double f = 0.75 * Fitted(x, y, 5, 51.2, 0x5C1) + 0.25 * Fitted(x, y, 12, 256 / 12.0, 0x5C2), k = Math.Clamp((f - 0.50) / 0.18, 0, 1);
                 sheet[y * 256 + x] = (byte)(17 * Math.Floor(k * k * (3 - 2 * k) * 3 + 0.3) / 3);
+            }
+        return sheet;
+    }
+
+    // The tongues: a sheet of 256 pixels that fits itself, long across and drawn out of line; 1 and 2 where there is one.
+    static readonly Lazy<byte[]> TongueSheet = new(MakeTongues);
+
+    static int TongueAt(int x, int y) => TongueSheet.Value[(y & 255) * 256 + (x & 255)];
+
+    static byte[] MakeTongues()
+    {
+        static double Two(double x, double y, int across, int down, int salt)
+        {
+            double u = x / 256 * across, v = y / 256 * down;
+            int i = (int)Math.Floor(u), j = (int)Math.Floor(v);
+            (u, v) = (u - i, v - j);
+            (u, v) = (u * u * (3 - 2 * u), v * v * (3 - 2 * v));
+            double At(int a, int b) => Engine.Hash.Hash2(Engine.Num.FloorMod(a, across), Engine.Num.FloorMod(b, down), salt);
+            double top = At(i, j) + (At(i + 1, j) - At(i, j)) * u, low = At(i, j + 1) + (At(i + 1, j + 1) - At(i, j + 1)) * u;
+            return top + (low - top) * v;
+        }
+        var sheet = new byte[256 * 256];
+        for (int y = 0; y < 256; y++)
+            for (int x = 0; x < 256; x++)
+            {
+                double wx = x + 34 * (Two(x, y, 4, 5, 0x5D1) - 0.5), wy = y + 26 * (Two(x, y, 3, 4, 0x5D2) - 0.5), f = 0.66 * Two(wx, wy, 4, 13, 0x5D3) + 0.34 * Two(wx, wy, 8, 24, 0x5D4);
+                sheet[y * 256 + x] = (byte)(f > 0.70 ? 2 : f > 0.60 ? 1 : 0);
             }
         return sheet;
     }

@@ -63,9 +63,7 @@ public static partial class TerrainLooks
         new(Tiles.Cinder, Plain(PlainHand.Clods, 0xA410,
             Tones("#48404e", "#544b59", "#605665", "#6f6473", "#877b89"), Tones("#3d3643", "#48404e", "#534a58", "#605665", "#766b7a"), Tones("#564c5a", "#635867", "#706473", "#807382", "#978a98"),
             "#40374a", "#322b3a", "#241f2c", Things(new Pal { { 'a', Rgba.Hex("#a294a2") }, { 'b', Rgba.Hex("#75697a") }, { 'c', Rgba.Hex("#3e3645") }, { 'd', Rgba.Hex("#322b3a") } }, ["ab..", "bc.a", ".d.b"], [".ab.ab", "bbc.bc", ".dd..d"]), casts: 2, even: true, banks: Tones("#8a4434", "#c65c30")) with { Foot = (1.10f, 0.94f, 0.92f, 0.8f), Sunless = (0.72f, 0.64f, 0.70f) }),
-        new(Tiles.Lava, Plain(PlainHand.Lava, 0xA420,
-            Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"),
-            "#8a3a2c", "#6a2c2a", "#4c2226", [], bits: Tones("#d4472a", "#f57e2c", "#ffb845", "#ffe08a"), even: true, crusts: true)),
+        new(Tiles.Lava, Magma()),
         // ---- The palm isle: the meadows' own grass where it rains every night.
         new(Tiles.JungleGrass, LushGrass()),
         // ---- The isle of ruins: the meadows' own grass, gone wild, a little deeper; what its streets were paved with, and the floors of its great houses.

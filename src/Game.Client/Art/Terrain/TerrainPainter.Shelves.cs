@@ -55,7 +55,7 @@ public static partial class TerrainPainter
             }
     }
 
-    // Lava shines all over, its crust too: all of it that is its own tone, as it has just been painted.
+    // Magma shines all over: all of it that is its own tone, as it has just been painted. (What moves of it is painted whole by OpenWater; this is for what lies still yet.)
     static void LavaShines(in Around a, ReadOnlySpan<uint> pixels, Span<uint> shining, int stride, int tx0, int ty0, int tx1, int ty1)
     {
         HashSet<uint> own = lavaTones.Value;
@@ -71,7 +71,7 @@ public static partial class TerrainPainter
             }
     }
 
-    static readonly Lazy<HashSet<uint>> lavaTones = new(() => TerrainLooks.Ground(Tiles.Lava).Plain is { } look ? [.. look.OwnTones()] : []);
+    static readonly Lazy<HashSet<uint>> lavaTones = new(() => TerrainLooks.Ground(Tiles.Lava).Water?.Living is { Tints: { } tints, Edge: { } edge } ? [.. tints.Select(Pack), Pack(edge)] : []);
 
     static readonly Rgba[] threadLight = Palette.Row("#34406a #4f74a6 #9ad4f2");
 }

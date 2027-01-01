@@ -47,6 +47,9 @@ public sealed class WaterSurface
     /// <summary>For a brook: how fast its small waves are carried south, in pixels a second.</summary>
     public float Flows { get; init; }
 
+    /// <summary>How many times as long its small waves are, across (LivingLook.Long).</summary>
+    public int Long { get; init; } = 1;
+
     /// <summary>Goes up each time it has moved, and so is to be painted again.</summary>
     public int Moment { get; private set; }
 
@@ -139,7 +142,7 @@ public sealed class WaterSurface
                 if (!water[i]) { Leans[i] = -1; continue; }
                 float gx = (height[i + 1] - height[i - 1]) * 0.5f, gy = (height[i + wide] - height[i - wide]) * 0.5f, steep = MathF.Abs(gx) + MathF.Abs(gy);
                 // The chop rides on the wave: it is carried along by it, and stands steeper on a slope. However steep the wave, it gives no slab of light by itself: past a slope the chop must lean with it.
-                int cx = left + x + (int)(gx * 40), cy = top + y + (int)(gy * 40);
+                int cx = (left + x) / Long + (int)(gx * 40), cy = top + y + (int)(gy * 40);
                 Vector2 one = DeepWater.Chop[((cy + oy1) & mask) * DeepWater.Sheet + ((cx + ox1) & mask)], other = DeepWater.Chop[((cy + oy2) & mask) * DeepWater.Sheet + ((ox2 - cx) & mask)];
                 var small = new Vector2(one.X - other.X, one.Y + other.Y); // the second sheet is laid the other way about, so the strokes of the two cross
                 float ride = Choppy * (1 + Math.Min(2, steep * 8)), held = 1 / (1 + steep * 5);

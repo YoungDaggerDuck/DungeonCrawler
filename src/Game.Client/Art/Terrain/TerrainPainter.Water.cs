@@ -185,6 +185,13 @@ public static partial class TerrainPainter
         body = false;
         // Clear water (decision 0108): its floor seen through it, no bank's cut, nothing for decals.
         if (water.Clear is { } clear) return ClearColour(clear, water.Rim ?? water.Shallow, @out, wx, wy, thing);
+        // What shines (milestone 30, magma), as it lies still: its living picture's own tones, by how far out (Rendering/Water/OpenWater.cs, LayBottom); two tiles out it is as deep as it gets.
+        if (water.Warms != null && water.Living is { Tints: { } tints, Edge: { } edge } living)
+        {
+            if (@out < 14) return Pack(edge);
+            double deepest = Math.Min(living.Deepest, 27), at = @out == int.MaxValue ? deepest : @out / 8.0 - 1 + 5 * (Noise.VNoise(wx / 22.0, wy / 22.0, 0x3E77) - 0.5);
+            return Pack(tints[Math.Clamp((int)Math.Round(at / deepest * (tints.Length - 1)), 0, tints.Length - 1)]);
+        }
         if (northBank != null && water.Cut is { } cut && below < 32)
         {
             // A cut of earth: the bank's own edge for a pixel, two pixels of earth in cells of two by two, one in five a

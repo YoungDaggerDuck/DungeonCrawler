@@ -57,9 +57,6 @@ public enum PlainHand
     /// <summary>Dark soft earth with pale threads all through it, that part and run together again, strong in one place and gone in the next (milestone 30).</summary>
     Threads,
 
-    /// <summary>Lava: a crust that has broken into plates, light in every gap between them, and where it runs nothing but light (milestone 30).</summary>
-    Lava,
-
     /// <summary>What a street was paved with: large slabs in rows, worn, some cracked and some gone, grass in the joints (milestone 30).</summary>
     Pavers,
 
@@ -114,9 +111,6 @@ public sealed partial class PlainLook
 
     /// <summary>True for ice: paler along its bank, where the rime is.</summary>
     public bool Rimes { get; init; }
-
-    /// <summary>True for lava: along its bank it has gone hard, a few pixels of crust, and glows just inside that; so nowhere does what is open of it end against cold ground.</summary>
-    public bool Crusts { get; init; }
 
     /// <summary>True if its patches end in a line, and not in teeth: snow and ice, which have no grains.</summary>
     public bool Even { get; init; }

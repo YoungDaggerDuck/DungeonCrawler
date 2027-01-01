@@ -6,6 +6,7 @@
 using System.Numerics;
 using Engine;
 using Engine.Graphics;
+using Game.Art;
 using Game.Content;
 using Game.Worlds;
 

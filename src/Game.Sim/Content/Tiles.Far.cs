@@ -49,6 +49,9 @@ public static partial class Tiles
     /// <summary>The middle of a gate of the ruined city, which one walks through: the gate's own picture, whose feet stand on the tiles to either side of it (CityGate).</summary>
     public const ushort CityArch = LastFarThing + 2;
 
+    /// <summary>Rocks that stand in the magma of the isle of fire, on one tile, and great ones over two.</summary>
+    public const ushort LavaRock = LastFarThing + 3, LavaCrag = LastFarThing + 4;
+
     public static bool IsLanding(ushort ground) => ground is Landing or BogLanding;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
@@ -157,5 +160,7 @@ public static partial class Tiles
         new() { Id = SeaBench, Name = "sea-bench", Title = "Bench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 100, Threshold = TreeThreshold, Drops = "wood" },
         new() { Id = BogLanding, Name = "bog-landing", Title = "Landing", Layer = TileLayer.Ground, Family = "wood", Sky = true, Rank = 5 },
         new() { Id = CityArch, Name = "city-arch", Title = "Gate", Layer = TileLayer.Object, Family = "stone", Wide = 3, Health = 0 },
+        new() { Id = LavaRock, Name = "lava-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
+        new() { Id = LavaCrag, Name = "lava-crag", Title = "Crag", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 2, Health = 700, Threshold = 60, Drops = "stone", DropCount = 3, DropsUpTo = 6 },
     ];
 }

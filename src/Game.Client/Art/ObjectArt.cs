@@ -137,7 +137,7 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OrePicture(kind, design, frame),
         _ when OfSites(kind) => SitePicture(kind, design, frame),
         _ when OfMine(kind) => MinePicture(kind, design),
-        _ when OfFar(kind) => FarPicture(kind, design),
+        _ when OfFar(kind) => FarPicture(kind, design, frame),
         _ when OfProps(kind) => PropPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
@@ -215,6 +215,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
+        Tiles.GreatSword => Climbs * Goes,
         _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : OfProps(kind) ? PropFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
     };
 
@@ -296,7 +297,7 @@ public static partial class ObjectArt
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
-        : OfFar(kind) && Tiles.IsBroad[kind] ? FarShape(kind, world.GetState(TileLayer.Object, x, y))
+        : OfFar(kind) && Tiles.IsBroad[kind] ? FarShape(kind, world.GetState(TileLayer.Object, x, y), x, y)
         : PropByState(kind) ? PropShape(kind, world.GetState(TileLayer.Object, x, y))
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
