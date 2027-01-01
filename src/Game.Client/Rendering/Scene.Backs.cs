@@ -62,7 +62,7 @@ public sealed partial class Scene
     static BackPose PoseOf(Mob mob, double x, double y, double clock, double t)
     {
         CreatureKind kind = mob.Kind;
-        if (mob.State == MobState.Attack && Blows.Named(kind.Blow) is { } blow)
+        if (mob.State == MobState.Attack && mob.Blow is { } blow)
         {
             double since = t - blow.Windup;
             // A bite is a short run: up to warn, forward as it goes, and its jaws together as it ends.

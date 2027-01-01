@@ -284,7 +284,7 @@ public sealed partial class Flight(GameSession s)
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
-        if (last) s.Kit.ComesDown(kind, shot.X, shot.Y);
+        if (last) s.Kit.ComesDown(kind, shot.X, shot.Y, wild: shot.Owner is Mob);
         if (last && kind is { OfABlade: true, Leaps: > 0 }) s.Feats.Splats(shot.X, shot.Y);
         CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }

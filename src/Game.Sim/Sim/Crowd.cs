@@ -33,11 +33,12 @@ public static class Crowd
         if (!m.Thinks) return true;
         IReadOnlyList<Mob> all = s.Mobs.All;
         double due = Due(mob, at, s);
-        int any = 0, own = 0;
+        int any = 0, own = 0, folk = 1;
         for (int i = 0; i < all.Count; i++)
         {
             Mob o = all[i];
             if (o == mob || !o.Alive || o.Perched || Far2(o, mob) > Near * World.TS * Near * World.TS) continue;
+            if (o.Kind.Family == mob.Kind.Family && o.State is MobState.Chase or MobState.Attack or MobState.Stagger or MobState.Calls) folk++;
             if (!o.AtIt)
             {
                 if (o.State != MobState.Chase || !o.Kind.Manner.Thinks || o.Rest > 0 || o.Unseen > 0 || o.Blind || o.Held > 0 || o.Mind.Is is not (Ploy.Comes or Ploy.Rounds or Ploy.Looks)) continue;
@@ -47,14 +48,16 @@ public static class Crowd
             any++;
             if (o.Kind == mob.Kind) own++;
         }
-        return any < Together && own < m.AtOnce;
+        // (In numbers they take heart, decision 0263.)
+        int more = m.Throng > 0 && folk >= m.Throng ? 1 : 0;
+        return any < Together + more && own < m.AtOnce + more;
     }
 
     static double Due(Mob mob, Body at, GameSession s)
     {
         CreatureKind kind = mob.Kind;
         double dx = mob.Body.X - at.X, dy = mob.Body.Y - at.Y, far = Math.Sqrt(dx * dx + dy * dy) / World.TS;
-        double due = Math.Min(Longest, -mob.Rest) - Tile * Math.Max(0, far - (kind.Shoots.Length > 0 ? kind.ShootsWithin : kind.StrikesWithin));
+        double due = Math.Min(Longest, -mob.Rest) - Tile * Math.Max(0, far - (mob.Shoots.Length > 0 ? mob.ShootsWithin : mob.StrikesWithin));
         if (mob.Mind.Is == Ploy.Comes) due += OnItsWay;
         if (kind.Manner.FromBehind)
         {

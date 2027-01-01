@@ -44,6 +44,15 @@ public sealed record CreatureKind
     public string Blow { get; init; } = "";
     public double StrikesWithin { get; init; } = 1.5;
 
+    /// <summary>For one that can do more than one thing when its turn comes (decision 0263): all of them; it picks one that fits. None for one with a single blow or shot.</summary>
+    public MoveKind[] Moves { get; init; } = [];
+
+    /// <summary>
+    /// For one that calls others to its help (decision 0263; Game.Sim's Mustering): at which shares of its health it does, one after another, and how many come each time. It roars, and whoever stands by is thrown back. None for one that fights alone.
+    /// </summary>
+    public double[] Musters { get; init; } = [];
+    public int[] MustersMany { get; init; } = [];
+
     /// <summary>How near it comes to whoever it is after before it stops pushing in, in tiles: a bigger one stops sooner, or it would stand on top of them; one that runs at them (decision 0170) wants room for that.</summary>
     public double KeepsOff { get; init; } = 0.6;
 
@@ -91,7 +100,7 @@ public sealed record CreatureKind
     /// <summary>True for one that calls such heaps up again, one at a time (Game.Sim's Calling); all of them fall with it.</summary>
     public bool CallsUp { get; init; }
 
-    /// <summary>For how long a blow stops it, in seconds: less for one that hardly minds (the dead, decision 0256).</summary>
+    /// <summary>For how long a blow stops it, in seconds: less for one that hardly minds (the dead, decision 0256); 0 for a great one that goes on as if nothing were (decision 0263).</summary>
     public double Reels { get; init; } = 0.3;
 
     /// <summary>For how long it is seen as it goes down for good, in seconds: longer for one that goes over on its back.</summary>

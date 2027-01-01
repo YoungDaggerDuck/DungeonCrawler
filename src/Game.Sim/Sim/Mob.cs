@@ -159,7 +159,7 @@ public sealed partial class Mob : Being
     public override double Suffers(in Hit hit) => Blind ? 2 : ShutUp ? 0.2 : 1;
 
     /// <summary>True for one that is dying of its own blow, and is not merely killed: an ember slime gone off.</summary>
-    public bool Bursting => State == MobState.Dying && Strike.Landed && Blows.Named(Kind.Blow) is { Ends: true };
+    public bool Bursting => State == MobState.Dying && Strike.Landed && Blow is { Ends: true };
 
     /// <summary>
     /// True for a creature the spawn director brought (decision 0062): it roams, and is let go far from the player
@@ -192,13 +192,13 @@ public sealed partial class Mob : Being
     public int FarFor { get; internal set; }
 
     /// <summary>True from the moment it makes ready to strike until that has landed, or missed, or is on its way.</summary>
-    public bool AtIt => State == MobState.Attack && !Strike.Landed && !(Strike.Lunged && Kind.Shoots.Length > 0);
+    public bool AtIt => State == MobState.Attack && !Strike.Landed && !(Strike.Lunged && Shoots.Length > 0);
 
     /// <summary>How impatient it is, from 0 to 1: it has been ready to strike for a while, and nothing has come of it. The more so, the farther off it lets fly.</summary>
     public double Itches => Rest >= 0 ? 0 : Math.Clamp((-Rest - 0.35) / 0.9, 0, 1);
 
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
-    public bool WindingUp => State == MobState.Attack && StateTime < (Kind.Shoots.Length > 0 ? Attack.Aims : Blows.Named(Kind.Blow)?.Windup ?? 0);
+    public bool WindingUp => State == MobState.Attack && StateTime < (Shoots.Length > 0 ? Attack.Aims : Blow?.Windup ?? 0);
 
     /// <summary>Puts back the state it was in, how long it had been in it, and how long it had still to rest.</summary>
     internal void Resume(MobState state, double stateTime, double rest) => (State, StateTime, Rest) = (state, stateTime, rest);
@@ -291,7 +291,7 @@ public sealed partial class Mob : Being
         }
         // One shut up in its shell hardly feels it. And one that has begun to make ready to strike goes through with it (decision 0171, the owner's word), unless what struck it is heavy, and it is not off yet, and is not too heavy itself (decision 0170).
         bool breaks = AtIt && hit.Breaks && WindingUp && !Kind.Steady;
-        if (Alive && !breaks && (ShutUp || AtIt || State == MobState.Blinks || State == MobState.Attack && Kind.Steady)) return;
+        if (Alive && !breaks && (Kind.Reels <= 0 || ShutUp || AtIt || State == MobState.Blinks || State is MobState.Calls or MobState.Attack && Kind.Steady)) return;
         Enter(Alive ? MobState.Stagger : MobState.Dying);
         if (Alive && breaks) (Mind, Rest) = ((Ploy.Dazed, Ploys.DazedFor, Mind.Way, Mind.Off), Math.Max(Rest, Ploys.DazedFor + 0.5));
     }

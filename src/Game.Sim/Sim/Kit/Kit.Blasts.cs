@@ -23,7 +23,7 @@ public sealed partial class Kit
     const double OneFire = 1;
 
     /// <summary>Something that was thrown has come down, and does there what it does beside a blow (Flight.cs).</summary>
-    internal void ComesDown(ShotKind kind, double x, double y)
+    internal void ComesDown(ShotKind kind, double x, double y, bool wild = false)
     {
         if (kind.Fuse > 0)
         {
@@ -36,7 +36,7 @@ public sealed partial class Kit
             s.Fires.Light(x, y, kind.BurnsFor);
             Tell(KitMoment.CoalBursts, x, y);
         }
-        else if (kind.Burns > 0) Burns(kind, x, y);
+        else if (kind.Burns > 0) Burns(kind, x, y, thrown: !wild);
         if (Tiles.Named(kind.Sets) is { } sets) Sticks(sets, x, y);
     }
 
@@ -99,16 +99,16 @@ public sealed partial class Kit
     }
 
     // Fires in a round about the place: one in the middle, and two rings, each a little out of line with the last.
-    void Burns(ShotKind kind, double x, double y)
+    void Burns(ShotKind kind, double x, double y, bool thrown)
     {
-        s.Fires.Light(x, y, kind.BurnsFor, thrown: true);
+        s.Fires.Light(x, y, kind.BurnsFor, thrown);
         for (int ring = 1; ring <= 2; ring++)
         {
             int many = ring * 5;
             for (int k = 0; k < many; k++)
             {
                 double turn = (k + 0.5 * (ring - 1)) * 2 * Math.PI / many, out_ = kind.Burns * TS * (ring == 1 ? 0.5 : 0.95), fx = x + StableMath.Cos(turn) * out_, fy = y + StableMath.Sin(turn) * out_ * 0.85;
-                if (Collision.Clear(s.World, x, y, fx, fy)) s.Fires.Light(fx, fy, kind.BurnsFor * (ring == 1 ? 0.95 : 0.8), thrown: true);
+                if (Collision.Clear(s.World, x, y, fx, fy)) s.Fires.Light(fx, fy, kind.BurnsFor * (ring == 1 ? 0.95 : 0.8), thrown);
             }
         }
         Tell(KitMoment.JarBursts, x, y);

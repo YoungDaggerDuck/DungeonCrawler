@@ -12,6 +12,9 @@ public readonly record struct CampPost(string Who, int Stage, double X, double Y
     /// <summary>How long after everybody else they come out of it, in seconds.</summary>
     public double Late { get; init; }
 
+    /// <summary>For one in a hut that lets the others go first (decision 0263): it comes out only once no more than so many of them are left on the ground. Nothing for one that comes with them all.</summary>
+    public int? Last { get; init; }
+
     /// <summary>Who it is for in the ash, if that is somebody else; "" if not.</summary>
     public string Ash { get; init; } = "";
 

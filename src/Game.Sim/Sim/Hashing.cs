@@ -38,6 +38,7 @@ public static class Hashing
         if (mob.BlinkRest > 0) h = Mix(h, -1100 - mob.BlinkRest);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Upward) h = Mix(h, 0x5A21);
+        if (mob.Kind.Moves.Length > 0) h = Mix(h, 0x3E50UL << 32 | (ulong)(uint)(mob.Move + 1) | (ulong)(uint)(mob.Before + 1) << 8 | (ulong)(uint)mob.Mustered << 16);
         if (mob.Kind.Heaps | mob.Kind.Mends | mob.Kind.Horn && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
             h = Mix(Mix(h, mob.Up), 0xB04EUL | (mob.Lit ? 1UL << 20 : 0) | (mob.Spent ? 1UL << 21 : 0) | (ulong)(uint)(mob.CalledBy ^ mob.Calling << 9) << 24);
         if (mob.Camp > 0) h = Mix(h, (ulong)(uint)mob.Camp | (ulong)(uint)mob.Post << 16 | (mob.Asleep ? 1UL << 24 : 0) | (mob.Inside ? 1UL << 25 : 0) | (mob.Perched ? 1UL << 26 : 0) | (ulong)(uint)mob.Purse << 32);

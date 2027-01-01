@@ -227,12 +227,20 @@ public static class GoblinCampTests
         {
             s.Player.Health = s.Player.MaxHealth;
             s.Step();
-            if (out_ < 0 && people.All(m => !m.Alive || !m.Inside)) out_ = k;
+            // (But their chief, who leaves it to them for as long as he can: decision 0263.)
+            if (out_ < 0 && people.All(m => !m.Alive || !m.Inside || m.Kind.Id == Creatures.GoblinChief)) out_ = k;
         }
         Check.That(told.Contains(CampMoment.Notices), "It has seen them.");
         Check.That(out_ > 0, $"And all of them are out of their huts after {out_ / 60.0:0.0} s.");
-        Check.That(told.Contains(CampMoment.Roars), "The chief lets everybody know.");
         Mob chief = people.First(m => m.Kind.Id == Creatures.GoblinChief);
+        Check.That(chief.Inside && !told.Contains(CampMoment.Roars), "The chief leaves it to them for as long as more than two are left.");
+        foreach (Mob mob in people.Where(m => m.Alive && m != chief).Skip(2).ToList()) s.Mobs.LetGo(mob);
+        for (int k = 0; k < 60 * 6 && !told.Contains(CampMoment.Roars); k++)
+        {
+            s.Player.Health = s.Player.MaxHealth;
+            s.Step();
+        }
+        Check.That(!chief.Inside && told.Contains(CampMoment.Roars), "With two of them left he comes out himself, and lets everybody know.");
         Check.That(!chief.Alive || chief.Boss(), "It is a foe with a bar of its own.");
     }
 

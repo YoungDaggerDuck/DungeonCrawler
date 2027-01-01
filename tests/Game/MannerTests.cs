@@ -180,7 +180,9 @@ public static class MannerTests
                 s.Player.Health = s.Player.MaxHealth;
                 foreach (Mob mob in s.Mobs.All)
                 {
-                    if (!mob.Alive || mob.State is MobState.Fallen or MobState.Idle) continue;
+                    // (Nor does one look anywhere that goes round and round, stands there dizzy from it, or is in the air.)
+                    bool leaps = mob is { State: MobState.Attack, Blow: { Leaps: > 0 } blow } && mob.StateTime >= blow.Windup - blow.SetFor && mob.StateTime < blow.Windup + blow.Leaps + Gaze.LooksUpAfter;
+                    if (!mob.Alive || mob.State is MobState.Fallen or MobState.Idle || mob.Whirls || leaps || mob.Does == Ploy.Dazed) continue;
                     mob.Health = Math.Max(mob.Health, mob.MaxHealth * 0.5);
                     double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
                     if (far < 6 || far > 10 * TS) continue;
@@ -358,7 +360,7 @@ public static class MannerTests
                 {
                     // Aside from each as it goes.
                     play.Player.Health = play.Player.MaxHealth;
-                    if (mob.WindingUp && mob.StateTime > Blows.Named(mob.Kind.Blow)!.Windup - 0.25) play.Player.StandAt(play.Player.Body.X - mob.Strikes.Y * 2.2, play.Player.Body.Y + mob.Strikes.X * 2.2);
+                    if (mob.WindingUp && mob.StateTime > mob.Blow!.Windup - 0.25) play.Player.StandAt(play.Player.Body.X - mob.Strikes.Y * 2.2, play.Player.Body.Y + mob.Strikes.X * 2.2);
                     play.Ticks(1);
                     if (Charge.Running(mob) && !running) runs++;
                     running = Charge.Running(mob);
@@ -393,7 +395,7 @@ public static class MannerTests
                 // (One that sleeps until somebody stands beside it has somebody beside it.)
                 Mob mob = play.Spawn(kind, Creatures.Of(kind).Notices < 3 ? 21.9 : 23, 15.5);
                 Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
-                BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+                BlowKind blow = mob.Blow!;
                 // (One with a shield has it down by then.)
                 play.Ticks(mob.Kind.Shielded ? 14 : 2);
                 double dx = mob.Body.X - play.Player.Body.X, dy = mob.Body.Y - play.Player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
@@ -458,7 +460,7 @@ public static class MannerTests
                     // It comes from the west, and they go south: all the while, or only once it has made up its mind.
                     Play play = Broad(seed).Stand(20.5, 10.5);
                     Mob mob = play.Spawn(kind, kind == Creatures.Hornback ? 15.5 : 17.4, 10.5);
-                    BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+                    BlowKind blow = mob.Blow!;
                     Check.That(play.StepUntil(() => { if (!mob.WindingUp) { play.Player.Health = play.Player.MaxHealth; play.Stand(mob.Body.X / TS + (kind == Creatures.Hornback ? 5 : 3.1), mob.Body.Y / TS); } return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
                     double had = play.Player.Health;
                     play.StepUntil(() =>
@@ -683,7 +685,8 @@ public static class MannerTests
         Console.WriteLine("  each against somebody with a stone sword and no armour: seconds, and hearts it costs (a careful one, a careless one)");
         foreach ((ushort kind, int many) in new[] { (Creatures.Mossback, 1), (Creatures.Mossback, 2), (Creatures.Mossback, 4), (Creatures.Stoneback, 1), (Creatures.Plateback, 3), (Creatures.Hornback, 1), (Creatures.Cinderback, 1), (Creatures.Cinderback, 2), (Creatures.Slagback, 1), (Creatures.Emberback, 3), (Creatures.Scorchback, 1),
             (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1),
-            (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1) })
+            (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1),
+            (Creatures.Goblin, 1), (Creatures.Goblin, 2), (Creatures.Goblin, 3), (Creatures.GoblinArcher, 1), (Creatures.GoblinBrute, 1), (Creatures.GoblinWitch, 1), (Creatures.SootGoblin, 2), (Creatures.MineGoblin, 2), (Creatures.ShoreGoblin, 2) })
         {
             var told = new List<string>();
             foreach (double notices in new[] { 0.2, 0.75 })

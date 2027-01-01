@@ -118,7 +118,7 @@ public sealed partial class Scene
                 Lights.Add(new MovingLight { X = x, Y = y, Reach = 1.6, Colour = FuseLight, Strength = 0.6 });
                 if (session.TickNo % 3 == 0) Temple.Dust.Add(new Dust.Speck { X = x + 3, Y = y, H = h + 10, VH = 8, Lasts = 0.35, Colour = FuseLight, Size = 1, Shines = true });
                 break;
-            case "fire-jar":
+            case "fire-jar" or "goblin-jar":
                 (look, h, wide) = (art.FireJars[(int)(clock * 11) & 1], shot.HighAt((between - 1) * GameSession.Tick) + 2, 7);
                 Lights.Add(new MovingLight { X = x, Y = y, Reach = 3, Colour = BlastFire, Strength = 0.75 });
                 if (session.TickNo % 2 == 0) Temple.Dust.Add(new Dust.Speck { X = x, Y = y, H = h + 9, VH = 10, VX = -shot.DirX * 10, VY = -shot.DirY * 8, Lasts = 0.4, Colour = FlameBits[(int)(session.TickNo / 2 % 3)], Size = 1, Shines = true });

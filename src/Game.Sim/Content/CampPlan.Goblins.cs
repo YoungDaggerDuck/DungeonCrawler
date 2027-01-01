@@ -19,7 +19,7 @@ public static partial class CampPlan
         new("goblin-archer", 3, 0, 0, SpotWay.South, CampAct.Perches, Awake: true) { Else = (201, 203), Ash = "soot-goblin" },
         new("goblin-brute", 3, 72, 186, SpotWay.East, CampAct.Watches) { Hut = 3 },
         new("goblin-witch", 3, 104, 98, SpotWay.South, CampAct.Watches) { Else = (120, 112), Hut = 3 },
-        new("goblin-chief", 3, 240, 109, SpotWay.South, CampAct.Within) { Hut = 3, Late = 1.6 },
+        new("goblin-chief", 3, 240, 109, SpotWay.South, CampAct.Within) { Hut = 3, Late = 0.9, Last = 2 },
     ], (11, 4));
 
     static CampSetting GoblinsLonger() => new(
@@ -37,7 +37,7 @@ public static partial class CampPlan
         new("goblin-archer", 3, 0, 0, SpotWay.South, CampAct.Perches, Awake: true) { Else = (104, 158), Ash = "soot-goblin" },
         new("goblin-brute", 3, 48, 141, SpotWay.South, CampAct.Watches) { Hut = 3 },
         new("goblin-witch", 3, 136, 80, SpotWay.South, CampAct.Watches) { Else = (124, 100), Hut = 3 },
-        new("goblin-chief", 3, 80, 109, SpotWay.South, CampAct.Within) { Hut = 3, Late = 1.6 },
+        new("goblin-chief", 3, 80, 109, SpotWay.South, CampAct.Within) { Hut = 3, Late = 0.9, Last = 2 },
     ], (14, 4));
 
     static CampSetting GoblinsRound() => new(
@@ -55,7 +55,7 @@ public static partial class CampPlan
         new("goblin-archer", 3, 0, 0, SpotWay.South, CampAct.Perches, Awake: true) { Else = (86, 140), Ash = "soot-goblin" },
         new("goblin-brute", 3, 212, 190, SpotWay.West, CampAct.Watches) { Hut = 3 },
         new("goblin-witch", 3, 152, 206, SpotWay.South, CampAct.Watches) { Else = (170, 180), Hut = 3 },
-        new("goblin-chief", 3, 96, 205, SpotWay.South, CampAct.Within) { Hut = 3, Late = 1.6 },
+        new("goblin-chief", 3, 96, 205, SpotWay.South, CampAct.Within) { Hut = 3, Late = 0.9, Last = 2 },
     ], (11, 3));
 
     // On the strand: half boats for huts, and no witch. The sea may lie on any side of it, so it is open all round.
@@ -73,6 +73,6 @@ public static partial class CampPlan
         new("shore-goblin", 2, 64, 139, SpotWay.South, CampAct.Watches) { Else = (112, 139) },
         new("goblin-archer", 3, 0, 0, SpotWay.South, CampAct.Perches, Awake: true) { Else = (146, 134) },
         new("goblin-brute", 3, 40, 111, SpotWay.South, CampAct.Watches) { Hut = 3 },
-        new("goblin-chief", 3, 96, 45, SpotWay.South, CampAct.Within) { Hut = 3, Late = 1.6 },
+        new("goblin-chief", 3, 96, 45, SpotWay.South, CampAct.Within) { Hut = 3, Late = 0.9, Last = 2 },
     ], (11, 2));
 }

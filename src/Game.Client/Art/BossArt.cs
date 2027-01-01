@@ -29,6 +29,8 @@ public static class BossArt
             [('g', "#5fb858"), ('G', "#2f7a44"), ('w', "#e4ffc0"), ('k', "#10301f"), ('b', "#aa6a34"), ('y', "#f4c95a")]),
         BossLook.Raven => (["...kkkk....", "..kkKKKk...", ".kkKKKKkk..", ".kKKrrKkkk.", ".kKKrRKkbbb", ".kkKKKkbbb.", "..kkkkkbb..", "..kKkkkk...", ".kKKkkkkk..", "kKKkkkkkkk.", ".kkkkkkkk.."],
             [('k', "#3a3450"), ('K', "#5d5678"), ('r', "#f26a1c"), ('R', "#ffd95a"), ('b', "#d9a24a")]),
+        BossLook.Goblin => (["h.........h", "hh..iii..hh", ".hhiIIIihh.", "..iIIIIIi..", "..iIIIIid..", "gg.iiidd.GG", ".ggggggggG.", "..gkkgkkG..", "..gyogyoG..", "...gggGG...", "...wGwG...."],
+            [('h', "#e8d4a8"), ('i', "#8a93a0"), ('I', "#c8cec9"), ('d', "#5c6472"), ('g', "#8fae5e"), ('G', "#5f7a45"), ('k', "#26241f"), ('y', "#ffd257"), ('o', "#e8842a"), ('w', "#fff6dc")]),
         BossLook.Skull => (["..aaaaaaa..", ".aabbbbbca.", ".abbbbbbbc.", ".abbbbbbbc.", ".bkkbbbkkc.", ".bkkkbkkkc.", ".bbkbbbkbc.", "..bbbkbbc..", "...bbkbc...", "....bbc....", "....bc....."],
             [('a', "#f6eedc"), ('b', "#d3c6b4"), ('c', "#9a8c90"), ('k', "#241836")]),
         BossLook.King => (["y...y...y..", "yy.yyy.yy..", "yyyyyyyyy..", ".abbbbbbc..", ".bkkbbkkc..", ".bkkbbkkc..", ".bbbbbbbc..", "..bbkkbc...", "...bkkc....", "....bbc....", "....bc....."],

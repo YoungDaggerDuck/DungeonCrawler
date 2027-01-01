@@ -114,21 +114,4 @@ public static partial class ObjectArt
             }
         return canvas;
     }
-
-    /// <summary>
-    /// The shade of a thing that is round itself, a hut or half a boat, as a tree's is: one soft round on the ground, to its right and a little down the screen, in the same steps. All of it is told in the picture's own pixels: its middle, and how far it goes to a side and to its near edge.
-    /// </summary>
-    public static PixelCanvas RoundShade(double x, double y, double across, double down, Rgba tone)
-    {
-        int wide = (int)Math.Ceiling(x + across) + 1, high = (int)Math.Ceiling(y + down) + 1;
-        var canvas = new PixelCanvas(wide, high);
-        for (int py = 0; py < high; py++)
-            for (int px = 0; px < wide; px++)
-            {
-                double dx = (px + 0.5 - x) / across, dy = (py + 0.5 - y) / down;
-                byte alpha = Math.Sqrt(dx * dx + dy * dy) switch { < 0.62 => CastLight, < 0.84 => CastEdge, < 1 => CastRim, _ => 0 };
-                if (alpha > 0) canvas.SetPixel(px, py, tone.WithAlpha(alpha));
-            }
-        return canvas;
-    }
 }

@@ -4,5 +4,5 @@ namespace Game.Art;
 
 public enum BossLook
 {
-    Queen, Gulp, Raven, Skull, King, Stone,
+    Queen, Gulp, Raven, Goblin, Skull, King, Stone,
 }

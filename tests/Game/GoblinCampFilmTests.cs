@@ -113,6 +113,7 @@ public static class GoblinCampFilmTests
         if (v.Rolls("5"))
         {
             // Where they have come ashore; and their chest, with the key the chief had about it.
+            v.Film.Cut();
             h.Say("/go shore-camp").For(1.6);
             Camp c = Grown(v, s.Camps.All.First(k => k.Layout.Ashore), 12);
             Stands(v, c, 6.5, 15.5);
@@ -129,6 +130,31 @@ public static class GoblinCampFilmTests
             h.PointAtTile(c.X + chestX, c.Y + chestY).For(0.2);
             h.Tap(Keys.E).For(3.4);
             h.RestPointer();
+        }
+        if (v.Rolls("6"))
+        {
+            // All of it in iron, and nobody mends anybody: first his folk, then the chief himself (decision 0263).
+            Camp c = Grown(v, s.Camps.All.First(k => k.Shape == 0), 12);
+            Outside(v, c, 2);
+            v.Film.Scene("6-in-iron");
+            h.For(0.6);
+            h.Follow(SiteFolkFilmTests.Way(s, c.X + c.Layout.WayIn.X, c.Y + c.Layout.WayIn.Y), secondsATile: 1.2);
+            Fights(h, c, 90, least: 0);
+            Console.WriteLine($"  in iron: {h.Player.Health / Player.PerHeart:0.0} hearts left, {Afoot(s, c).Count()} of them on their feet");
+            h.For(1.2);
+        }
+        if (v.Rolls("7"))
+        {
+            // And in copper.
+            SiteFolkFilmTests.Dressed(h, "copper");
+            Camp c = Grown(v, s.Camps.All.First(k => k.Shape == 0), 12);
+            Outside(v, c, 2);
+            v.Film.Scene("7-in-copper");
+            h.For(0.6);
+            h.Follow(SiteFolkFilmTests.Way(s, c.X + c.Layout.WayIn.X, c.Y + c.Layout.WayIn.Y), secondsATile: 1.2);
+            Fights(h, c, 90, least: 0);
+            Console.WriteLine($"  in copper: {h.Player.Health / Player.PerHeart:0.0} hearts left, {Afoot(s, c).Count()} of them on their feet");
+            h.For(2.6);
         }
     }
 
@@ -188,13 +214,13 @@ public static class GoblinCampFilmTests
     }
 
     // Fights with the stick and the button, by what can be seen, for as long as there is anybody of them on their feet.
-    static void Fights(Hands h, Camp c, double atMost)
+    static void Fights(Hands h, Camp c, double atMost, double least = 45)
     {
         var who = new BeastFighter(0.22);
         GameSession s = h.Session;
-        for (double t = 0; t < atMost && Afoot(s, c).Any(); t += 1 / 60.0)
+        for (double t = 0; t < atMost && Afoot(s, c).Any() && h.Player.Alive; t += 1 / 60.0)
         {
-            h.Player.Health = Math.Max(h.Player.Health, 45);
+            h.Player.Health = Math.Max(h.Player.Health, least);
             (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, 1 / 60.0);
             // Round whatever stands in the way of whoever is nearest, and to them if nobody comes.
             Mob? first = Afoot(s, c).Where(m => !m.Inside).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y));

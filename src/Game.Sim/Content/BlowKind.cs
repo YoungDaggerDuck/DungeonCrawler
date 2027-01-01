@@ -100,6 +100,18 @@ public sealed record BlowKind
     public double Runs { get; init; }
     public double RunsAt { get; init; }
 
+    /// <summary>True for a heavy one that says when: a glint runs over the blade in the moment from which it can no longer be turned. Whoever steps aside then is missed (decision 0263).</summary>
+    public bool Glints { get; init; }
+
+    /// <summary>
+    /// For a blow that is a whirl (decision 0263; Game.Sim's Whirl): how long the one who strikes goes round and round, in seconds, how fast it gets about meanwhile, in art pixels a second, how often it is felt all round, and how fast it can change its way: whoever steps aside in time
+    /// is passed. 0 for a blow that is over at once.
+    /// </summary>
+    public double Spins { get; init; }
+    public double SpinsAt { get; init; } = 70;
+    public double SpinsEvery { get; init; } = 0.22;
+    public double Steers { get; init; } = 2.4;
+
     /// <summary>How far past where it went for it runs if it has met nobody, in tiles; 0 for one that runs for as long as its breath lasts.</summary>
     public double Past { get; init; }
 

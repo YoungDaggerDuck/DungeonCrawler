@@ -19,9 +19,10 @@ public static class Attack
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        if (Shots.Named(kind.Shoots) is { } shot) return Shoot(mob, kind, shot, s, dt);
-        if (Blows.Named(kind.Blow) is not { } blow) return MobState.Chase;
+        if (Shots.Named(mob.Shoots) is { } shot) return Shoot(mob, kind, shot, s, dt);
+        if (mob.Blow is not { } blow) return MobState.Chase;
         if (blow.Runs > 0) return Charge.Step(mob, kind, blow, s, dt);
+        if (blow.Spins > 0) return Whirl.Step(mob, kind, blow, s, dt);
         double t = mob.StateTime;
         if (t == 0)
         {
@@ -80,13 +81,13 @@ public static class Attack
     internal static bool IsSet(Mob mob)
     {
         double t = mob.StateTime;
-        if (mob.Kind.Shoots.Length > 0) return mob.Strike.Lunged && t < Aims + Gaze.LooksUpAfter;
-        if (Blows.Named(mob.Kind.Blow) is not { } blow || t < blow.Windup - blow.SetFor) return false;
+        if (mob.Shoots.Length > 0) return mob.Strike.Lunged && t < Aims + Gaze.LooksUpAfter;
+        if (mob.Blow is not { } blow || t < blow.Windup - blow.SetFor) return false;
         return !mob.Strike.Landed || t < blow.Windup + (blow.Runs > 0 ? blow.Runs : blow.Leaps + blow.LandsAt) + Gaze.LooksUpAfter;
     }
 
     // On its feet, with its arm up, it turns after them, and presses on; and once it has made up its mind it strikes to where they will be if they go on as they do. From then on whoever steps out of its reach is missed.
-    static void Follows(Mob mob, CreatureKind kind, BlowKind blow, GameSession s, double t, double dt)
+    internal static void Follows(Mob mob, CreatureKind kind, BlowKind blow, GameSession s, double t, double dt)
     {
         double set = blow.Windup - blow.SetFor;
         if (t - dt >= set) return;
@@ -117,7 +118,7 @@ public static class Attack
         Body to = s.Company.QuarryOf(mob, out _).Body;
         double ahead = (blow.LeadsTo > blow.Leads ? s.Random.Between(blow.Leads, blow.LeadsTo) : blow.Leads) * blow.Leaps;
         double dx = (to.X + to.VX * ahead - mob.Body.X) / World.TS, dy = (to.Y + to.VY * ahead - mob.Body.Y) / World.TS;
-        double far = Math.Sqrt(dx * dx + dy * dy), most = kind.StrikesWithin + 0.5;
+        double far = Math.Sqrt(dx * dx + dy * dy), most = mob.StrikesWithin + 0.5;
         if (far > most) (dx, dy) = (dx / far * most, dy / far * most);
         (mob.Strike.X, mob.Strike.Y) = (dx, dy);
     }
@@ -148,7 +149,12 @@ public static class Attack
                 (dx, dy) = (dx + to.VX * flies, dy + to.VY * flies);
             }
             (mob.Strike.X, mob.Strike.Y) = (dx, dy);
-            s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx, dy);
+            // (More than one at once go in a fan, the middle one to where it aims.)
+            for (int k = 0; k < shot.Many; k++)
+            {
+                double aside = (k - (shot.Many - 1) / 2.0) * shot.Fan;
+                s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx - dy * aside, dy + dx * aside, heard: k == 0);
+            }
         }
         if (mob.StateTime < Aims + Spent) return MobState.Attack;
         return Ploys.After(mob, kind, s, dt);

@@ -60,7 +60,9 @@ public sealed partial class Scene
         double fell = tumbled.TryGetValue(mob.Id, out double fellAt) ? clock - fellAt : 9, outFor = cameOut.TryGetValue(mob.Id, out double outAt) ? clock - outAt : 9, comes = outFor is >= 0 and < 0.22 ? 1 - outFor / 0.22 : 0;
         if (!dying && fell is >= 0 and < 0.86) pose = fell < 0.24 ? FoePose.Strike2 : fell < 0.32 ? FoePose.Down2 : fell < 0.72 ? FoePose.Down3 : FoePose.Down1;
         feet -= 12 * comes;
-        Picture picture = own.Of(dying ? Heading.South : mob.Heading, pose, mob.Upward);
+        (Heading seen, bool up6) = (dying ? Heading.South : mob.Heading, mob.Upward);
+        if (mob.Whirls) (seen, up6) = Rounds[(int)Math.Floor(clock * ChiefTurns * Rounds.Length) % Rounds.Length];
+        Picture picture = own.Of(seen, pose, up6);
         double struck = StruckLeft(mob);
         (PixelCanvas colour, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, struck);
         double up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0, high = 20 * up * (1 - up);
@@ -69,6 +71,13 @@ public sealed partial class Scene
         // Out of reach it skips, backwards, its face to them.
         if (mob.Does == Ploy.Backs && Goes(mob)) high = 4.5 * Math.Abs(Math.Sin(clock * 12 + mob.Id));
         if (dying) high = 26 * Math.Max(0, (t / 0.3) * (1 - t / 0.3));
+        if (mob.State == MobState.Attack && mob.Blow is { } struckWith)
+        {
+            if (struckWith.Leaps > 0) high = AddLeap(mob, struckWith, x, feet, t);
+            else if (struckWith.Spins > 0) AddWhirl(mob, struckWith, x, feet, t, clock);
+            if (struckWith.Glints) AddGlint(picture, x, feet - high, t - (struckWith.Windup - struckWith.SetFor));
+        }
+        if (mob.State == MobState.Calls && mob.Kind.Musters.Length > 0) AddRoar(mob, x, feet, t);
         if (fell is >= 0 and < 0.24) high += Camps.TowerHigh * (1 - fell / 0.24 * (fell / 0.24));
         double? up_ = session.Camps.StandsOver(mob);
         int wades = dying ? 0 : Math.Min(Wades(x, feet), colour.Height / 4);
@@ -119,14 +128,18 @@ public sealed partial class Scene
     {
         CreatureKind kind = mob.Kind;
         if (mob.Asleep) return FoePose.Sits;
+        if (mob.State == MobState.Calls && kind.Musters.Length > 0) return t < 0.14 ? FoePose.Ready0 : t < Mustering.Throws - 0.1 ? FoePose.Ready : t < Mustering.Lasts - 0.12 ? Laughs(mob, clock) : FoePose.Stand;
         if (mob.State == MobState.Calls)
             return kind.Horn ? t < 0.16 ? FoePose.Ready0 : t < Helping.Blows_ - 0.15 ? FoePose.Ready : FoePose.Ready0 : t < 0.12 ? FoePose.Ready0 : t < Helping.DoneAt ? FoePose.Ready : t < Helping.DoneAt + 0.22 ? FoePose.Strike1 : FoePose.Strike2;
         if (mob.State == MobState.Attack)
         {
-            if (kind.Shoots.Length > 0) return t < 0.13 ? FoePose.Ready0 : t < Attack.Aims ? FoePose.Ready : t < Attack.Aims + 0.16 ? FoePose.Strike1 : FoePose.Strike2;
-            BlowKind blow = Blows.Named(kind.Blow)!;
+            if (mob.Shoots.Length > 0) return t < 0.13 ? FoePose.Ready0 : t < Attack.Aims ? FoePose.Ready : t < Attack.Aims + 0.16 ? FoePose.Strike1 : FoePose.Strike2;
+            BlowKind blow = mob.Blow!;
             double since = t - blow.Windup;
             if (since < 0) return t < 0.11 ? FoePose.Ready0 : FoePose.Ready;
+            // Round and round with its blade held out; up in the air with it over its head, and down with it as it lands.
+            if (blow.Spins > 0) return since < blow.Spins ? FoePose.Strike1 : FoePose.Strike2;
+            if (blow.Leaps > 0) return since < blow.Leaps * 0.72 ? FoePose.Ready : since < blow.Leaps ? FoePose.Strike0 : since < blow.Leaps + 0.30 ? FoePose.Strike1 : FoePose.Strike2;
             // In a run its blade comes down as it gets there.
             if (blow.Runs > 0) return Charge.Running(mob) ? since < blow.Runs * 0.35 ? FoePose.Ready : FoePose.Strike0 : since < blow.Runs + Gaze.LooksUpAfter ? FoePose.Strike1 : since < blow.Runs + Gaze.LooksUpAfter + 0.10 ? FoePose.Strike2 : FoePose.Stand;
             return since < blow.LandsAt * 0.7 ? FoePose.Strike0 : since < blow.LandsAt + Gaze.LooksUpAfter ? FoePose.Strike1 : since < blow.LandsAt + Gaze.LooksUpAfter + (kind.Steady ? 0.22 : 0.10) ? FoePose.Strike2 : FoePose.Stand;

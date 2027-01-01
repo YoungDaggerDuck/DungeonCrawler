@@ -37,7 +37,7 @@ public sealed partial class Scene
         if (lies) (pose, high) = (FoePose.Hides, 0);
         else if (kind.Hides && mob.State == MobState.Chase && mob.Held > 0) high *= Math.Clamp(1 - mob.Held / BatUp, 0, 1);
         if (mob.State == MobState.Dying) (flaps, pose, high) = (false, FoePose.Fly2, Math.Max(0, BatFlies * (1 - t / 0.22)));
-        else if (mob.State == MobState.Attack && Blows.Named(kind.Blow) is { } blow)
+        else if (mob.State == MobState.Attack && mob.Blow is { } blow)
         {
             if (blow.Hovers > 0)
             {

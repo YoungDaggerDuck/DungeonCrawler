@@ -1,6 +1,6 @@
 // What goblins do in a camp that the raven thieves do not (Camps.cs is the hub; decision 0258; what the owner was told of it with the pictures of 31 December 2026, of which he said "Much better!": "Whoever is up there sees you first, wakes the rest and shoots down").
 //
-// They sleep in their huts, where nobody sees them and nobody can touch them, and their chief is in his by day too. As soon as somebody gives the alarm they come out at the door, one after another, the chief last. With a hut broken over them they are out at once, and see stars.
+// They sleep in their huts, where nobody sees them and nobody can touch them, and their chief is in his by day too. As soon as somebody gives the alarm they come out at the door, one after another; the chief only once few of the others are left (decision 0263). With a hut broken over them they are out at once, and see stars.
 // One of them is up in the tower. No blade gets there, but an arrow does. It sees farther than the others, all of them know when it does, and it shoots down. With the tower broken under it, or an arrow in it, it comes down.
 
 using Engine;
@@ -65,8 +65,20 @@ public sealed partial class Camps
         double wait = 0.25 + 0.55 * Math.Abs(mob.Own(3)) + post.Late;
         bool loud = c.Rings > 0 && c.Rings < RingsFor - wait || c.Alarm > wait;
         if (!loud && (Night || post.Act == CampAct.Within)) return true;
+        // (A chief lets the others see to it, and comes when they have not managed it.)
+        if (post.Last is { } few && Left(c, mob) > few) return true;
         ComesOut(c, mob, loud ? 0.3 : 0);
         return true;
+    }
+
+    // How many of the others are left, but for whoever is up in the tower.
+    int Left(Camp c, Mob but)
+    {
+        int left = 0;
+        IReadOnlyList<Mob> mobs = s.Mobs.All;
+        for (int k = 0; k < mobs.Count; k++)
+            if (mobs[k] is { Alive: true, Perched: false } mob && mob != but && mob.Camp == c.Number) left++;
+        return left;
     }
 
     // Out at the door.

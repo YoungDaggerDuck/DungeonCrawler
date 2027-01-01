@@ -667,7 +667,14 @@ public sealed partial class ArtLibrary
     readonly Lazy<TavernArt> tavern = new(static () => new TavernArt());
 
     /// <summary>Makes the pictures of the two great places now, which are many and come all at once: asked on a thread of its own as the window opens (decision 0252). Whoever wants them in the meantime waits for them.</summary>
-    public void MakeReady() => _ = (grove.Value, tavern.Value);
+    public void MakeReady()
+    {
+        _ = (grove.Value, tavern.Value);
+        Warn.MakeReady();
+    }
+
+    /// <summary>What the floor says of something heavy that is about to come down on it (WarnArt.cs).</summary>
+    public WarnArt Warn { get; } = new();
 
     /// <summary>The tavern's people (FolkArt.cs).</summary>
     public FolkArt Folk { get; } = new();

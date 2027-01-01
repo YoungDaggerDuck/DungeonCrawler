@@ -102,8 +102,8 @@ public sealed partial class Scene
         if (mob.State == MobState.Attack)
         {
             // A crossbow comes up, is held, kicks, and comes down again.
-            if (kind.Shoots.Length > 0) return t < 0.16 ? WildPose.Ready : t < 0.30 ? WildPose.Blow0 : t < Attack.Aims ? WildPose.Blow1 : t < Attack.Aims + 0.12 ? WildPose.Blow2 : WildPose.Blow3;
-            BlowKind blow = Blows.Named(kind.Blow)!;
+            if (mob.Shoots.Length > 0) return t < 0.16 ? WildPose.Ready : t < 0.30 ? WildPose.Blow0 : t < Attack.Aims ? WildPose.Blow1 : t < Attack.Aims + 0.12 ? WildPose.Blow2 : WildPose.Blow3;
+            BlowKind blow = mob.Blow!;
             double since = t - blow.Windup, lands = blow.Runs > 0 ? 0 : blow.LandsAt;
             if (since < 0) return t < 0.09 ? WildPose.Ready : WildPose.Blow0;
             if (blow.Runs > 0) return Charge.Running(mob) ? since < 0.06 ? WildPose.Blow1 : WildPose.Blow2 : since < blow.Runs + 0.14 ? WildPose.Blow2 : since < blow.Runs + 0.24 ? WildPose.Blow3 : WildPose.Ready;

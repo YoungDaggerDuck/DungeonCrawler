@@ -322,7 +322,7 @@ public static class FoeTests
     {
         Play play = InRoom().Stand(6.5, 5.5);
         Mob mob = play.Spawn(Creatures.SlateBat, 9.5, 5.5);
-        BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+        BlowKind blow = mob.Blow!;
         Check.That(play.StepUntil(() => mob.State == MobState.Attack, 12), "It goes up.");
         play.Player.Health = 100;
         play.Ticks((int)(0.4 / GameSession.Tick));

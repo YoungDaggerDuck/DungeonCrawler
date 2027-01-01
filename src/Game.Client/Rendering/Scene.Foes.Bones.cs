@@ -52,8 +52,8 @@ public sealed partial class Scene
         if (mob.State == MobState.Attack)
         {
             // What it shoots comes up, is held, and is gone.
-            if (kind.Shoots.Length > 0) return t < 0.13 ? FoePose.Ready0 : t < Attack.Aims ? FoePose.Ready : t < Attack.Aims + 0.14 ? FoePose.Strike1 : FoePose.Strike2;
-            BlowKind blow = Blows.Named(kind.Blow)!;
+            if (mob.Shoots.Length > 0) return t < 0.13 ? FoePose.Ready0 : t < Attack.Aims ? FoePose.Ready : t < Attack.Aims + 0.14 ? FoePose.Strike1 : FoePose.Strike2;
+            BlowKind blow = mob.Blow!;
             double since = t - blow.Windup;
             if (since < 0) return t < 0.12 ? FoePose.Ready0 : FoePose.Ready;
             return since < blow.LandsAt * 0.7 ? FoePose.Strike0 : since < blow.LandsAt + Gaze.LooksUpAfter ? FoePose.Strike1 : since < blow.LandsAt + Gaze.LooksUpAfter + 0.10 ? FoePose.Strike2 : FoePose.Stand;
@@ -91,7 +91,7 @@ public sealed partial class Scene
         AddHelps(session, between);
         AddBlinks(session, between);
         for (int i = 0; i < session.Mobs.All.Count; i++)
-            if (session.Mobs.All[i] is { State: MobState.Calls } mob)
+            if (session.Mobs.All[i] is { State: MobState.Calls } mob && !Creatures.IsGoblin(mob.Kind.Id))
                 AddCall(session, mob, Num.Lerp(mob.PreviousX, mob.Body.X, between), Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH, session.Clock + (between - 1) * GameSession.Tick, mob.StateTime + (between - 1) * GameSession.Tick);
     }
 

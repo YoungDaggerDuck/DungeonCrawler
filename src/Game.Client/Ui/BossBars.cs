@@ -140,7 +140,7 @@ public sealed class BossBars
 
     void Read(Mob mob)
     {
-        if (Of(mob.Id, mob.Kind.Title, mob.Kind.Id == Creatures.PetalQueen ? BossLook.Queen : BossLook.Raven, 1) is not { } bar) return;
+        if (Of(mob.Id, mob.Kind.Title, mob.Kind.Id == Creatures.PetalQueen ? BossLook.Queen : mob.Kind.Id == Creatures.GoblinChief ? BossLook.Goblin : BossLook.Raven, 1) is not { } bar) return;
         Set(bar, 0, mob.Alive ? mob.Health / mob.MaxHealth : 0);
     }
 

@@ -60,7 +60,7 @@ public static class Charge
     }
 
     /// <summary>True while it runs.</summary>
-    public static bool Running(Mob mob) => mob.State == MobState.Attack && mob.Strike.Lunged && !mob.Strike.Landed && Blows.Named(mob.Kind.Blow) is { Runs: > 0 };
+    public static bool Running(Mob mob) => mob.State == MobState.Attack && mob.Strike.Lunged && !mob.Strike.Landed && mob.Blow is { Runs: > 0 };
 
     /// <summary>True for one with its head against rock, or anything else that is not open ground's edge: what it has run into, when it has.</summary>
     public static bool Crashes(Mob mob, World world)

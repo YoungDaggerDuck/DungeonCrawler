@@ -137,7 +137,7 @@ public static class Ploys
                     // As it comes in it goes from one side to the other, a while each; one that hops does so with each hop.
                     bool turns = hops ? mob.Hop.For < 0 : mob.Mind.For <= 0 || mob.Mind.Is != Ploy.Comes;
                     // (As it sets out it may mean only to pretend: then it is told how near it goes.)
-                    double only = mob.Mind.Is == Ploy.Comes ? mob.Mind.Off : means && m.Feints > 0 && mob.Itches == 0 && far > kind.StrikesWithin && s.Random.Chance(m.Feints) ? kind.StrikesWithin * 0.85 : 0;
+                    double only = mob.Mind.Is == Ploy.Comes ? mob.Mind.Off : means && m.Feints > 0 && mob.Itches == 0 && far > mob.StrikesWithin && s.Random.Chance(m.Feints) ? mob.StrikesWithin * 0.85 : 0;
                     if (mob.Mind.Is != Ploy.Comes || turns) mob.Mind = (Ploy.Comes, hops ? 0 : 0.4 + 0.12 * mob.Own(4), turns ? -mob.Mind.Way : mob.Mind.Way, only);
                     if (only > 0 && far <= only && onTheGround)
                     {
@@ -235,7 +235,7 @@ public static class Ploys
     {
         MannerKind m = kind.Manner;
         int again = m.Again + (mob.Wild ? 1 : 0);
-        mob.Heels = again > mob.Struck && !(m.AgainIfMissed && mob.Met) && (mob.Wild || s.Random.Chance(m.AgainChance));
+        mob.Heels = !mob.Once && again > mob.Struck && !(m.AgainIfMissed && mob.Met) && (mob.Wild || s.Random.Chance(m.AgainChance));
     }
 
     /// <summary>
@@ -250,7 +250,7 @@ public static class Ploys
             mob.Heels = false;
             Body to = s.Company.QuarryOf(mob, out bool sees).Body;
             double dx = to.X - mob.Body.X, dy = to.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
-            if (sees && far > 1e-6 && far <= (kind.StrikesWithin + 1.5) * World.TS && Blows.Named(kind.Blow) is { } blow)
+            if (sees && far > 1e-6 && far <= (mob.StrikesWithin + 1.5) * World.TS && mob.Blow is { } blow)
             {
                 // It wheels round, and does not warn for as long as the first time.
                 mob.Struck++;
@@ -258,13 +258,21 @@ public static class Ploys
                 mob.Strike = (dx / far, dy / far, false, false);
                 mob.Mind.Off = far / World.TS + blow.Past;
                 s.Sounds.At(blow.Warns, mob.Body.X, mob.Body.Y);
-                mob.StateTime = blow.Windup * (blow.Runs > 0.5 ? 0.35 : 0.5) - dt;
+                mob.StateTime = blow.Windup * (blow.Runs > 0.5 ? 0.35 : 1 - m.AgainWarns) - dt;
                 return MobState.Attack;
             }
         }
         (mob.Struck, mob.Roused) = (0, false);
-        mob.Rest = s.Random.Between(kind.RestsFrom, kind.RestsTo) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1) * (mob.Perched ? Camps.TowerRests : 1);
+        ((double from, double to_), double dazed) = (mob.Rests, mob.DazedAfter);
+        Repertoire.Over(mob);
+        mob.Rest = s.Random.Between(from, to_) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1) * (mob.Perched ? Camps.TowerRests : 1);
         if (!m.Thinks) return MobState.Chase;
+        if (dazed > 0)
+        {
+            // Its head goes round: it is worth going up to it now.
+            (mob.Mind, mob.Rest) = ((Ploy.Dazed, dazed, mob.Mind.Way, 0), Math.Max(mob.Rest, dazed + 0.25));
+            return MobState.Chase;
+        }
         if (m.Slinks && !mob.Met) mob.Mind = (Ploy.Flees, SlinksFor * (1 + 0.2 * mob.Own(6)), mob.Mind.Way, RunsTo);
         else if (m.BacksTo > 0) mob.Mind = (m.TurnsTail ? Ploy.Flees : Ploy.Backs, BacksFor, Way(mob, m, s, 0.5), Off(m.BacksFrom, m.BacksTo, s));
         else Changes(mob, m, s);

@@ -363,7 +363,7 @@ public static class CampTests
             double had = s.Player.Health;
             (double x, double y, double ax, double ay, bool strikes) = who.Tick(s, GameSession.Tick);
             // With nobody after them they go to whoever is nearest; and round whatever stands in the way.
-            if ((x == 0 && y == 0 || tick % 240 > 170) && !strikes && Of(s, c).Where(m => !m.Perched && !m.Inside).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
+            if ((x == 0 && y == 0 || tick % 240 > 170) && !strikes && !who.StepsAside && Of(s, c).Where(m => !m.Perched && !m.Inside).MinBy(m => Math.Abs(m.Body.X - s.Player.Body.X) + Math.Abs(m.Body.Y - s.Player.Body.Y)) is { } next)
             {
                 int tx = (int)Math.Floor(s.Player.Body.X / TS), ty = (int)Math.Floor((s.Player.Body.Y + half) / TS);
                 if (s.Wayfinding.Next(tx, ty, (int)Math.Floor(next.Body.X / TS), (int)Math.Floor((next.Body.Y + next.Body.HalfH) / TS), out (int X, int Y) to))

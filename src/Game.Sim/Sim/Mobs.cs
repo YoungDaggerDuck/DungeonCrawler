@@ -72,7 +72,7 @@ public sealed class Mobs(GameSession s)
             Mob mob = all[i];
             if (!s.Keeping.IsActive(mob.Body.X, mob.Body.Y)) continue;
             mob.BeginTick(dt);
-            if (mob.Kind.Shoots.Length > 0 && Shots.Named(mob.Kind.Shoots) is { Returns: true }) mob.Blind = s.Flight.IsOut(mob);
+            if (mob.Shoots.Length > 0 && Shots.Named(mob.Shoots) is { Returns: true }) mob.Blind = s.Flight.IsOut(mob);
             MobState next = mob.State switch
             {
                 MobState.Idle or MobState.Chase when mob.Perched => s.Camps.Watches(mob, dt), // up in the goblins' tower
@@ -85,7 +85,7 @@ public sealed class Mobs(GameSession s)
                 MobState.Bolt => Bolt.Step(mob, mob.Kind, s, dt),
                 MobState.Fallen => Heap.Step(mob, mob.Kind, s, dt),
                 MobState.Blinks => Blink.Step(mob, mob.Kind, s, dt),
-                MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
+                MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : mob.Kind.Musters.Length > 0 ? Mustering.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
             Gaze.Step(mob, s);

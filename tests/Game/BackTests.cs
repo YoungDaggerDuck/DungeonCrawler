@@ -74,7 +74,7 @@ public static class BackTests
             Check.That(play.Session.Fighting.Land(mob, new Hit(8, 0, 0, play.Player, Breaks: true)), "It is struck.");
             Check.Equal(steady ? MobState.Attack : MobState.Stagger, mob.State, $"The {mob.Kind.Name} {(steady ? "goes on" : "is put off its bite")}.");
             Check.That(mob.Health < mob.MaxHealth, "And hurt it is.");
-            BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+            BlowKind blow = mob.Blow!;
             Check.Equal(steady, play.StepUntil(() => play.Player.Health < had, blow.Windup + 0.15 + blow.Runs), $"So its blow {(steady ? "lands" : "does not land")}.");
             // Not in the middle of a blow, any of them is.
             Play other = InRoom().Stand(2.5, 5.5);
@@ -100,7 +100,7 @@ public static class BackTests
         foreach (ushort kind in new[] { Creatures.Hornback, Creatures.Scorchback })
         {
             (Play play, Mob mob) = Running(kind);
-            BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+            BlowKind blow = mob.Blow!;
             string it = $"The {mob.Kind.Name}";
             play.Ticks(1);
             Check.That(play.Sounds.Contains(blow.Warns), $"{it} snorts.");
@@ -139,7 +139,7 @@ public static class BackTests
     public static void ARunHitsOnceAndStops()
     {
         (Play play, Mob mob) = Running(Creatures.Hornback);
-        BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+        BlowKind blow = mob.Blow!;
         double had = play.Player.Health, from = mob.Body.X;
         Check.That(play.StepUntil(() => play.Player.Health < had, 2), "Whoever stands where it runs is hit.");
         double harm = had - play.Player.Health;
@@ -163,7 +163,7 @@ public static class BackTests
         double began = mob.StateTime;
         int ran = 0;
         while (Charge.Running(mob) && ran++ < 100) play.Ticks(1);
-        BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+        BlowKind blow = mob.Blow!;
         Check.That(ran * GameSession.Tick < blow.Runs - 0.1, $"The wall ends it before its breath does ({ran} ticks).");
         Check.That(play.Sounds.Contains(blow.Lands), "And it is heard.");
         Check.That(mob.Body.X < 2.2 * TS && Charge.Crashes(mob, play.World), $"It has its head against the rock ({mob.Body.X / TS:0.0}).");

@@ -43,7 +43,7 @@ public sealed partial class Scene
         }
         if (mob.State == MobState.Stagger && t < 0.25) AddDrops(kind, mob.Id, x, y, t / 0.25, 4, 11, 9);
         if (mob.State == MobState.Hold && t < 0.35) AddDrops(kind, mob.Id, x, y, t / 0.35, 9, 20, 12);
-        if (mob.State == MobState.Attack && Blows.Named(mob.Kind.Blow) is { Leaps: > 0, Swallows: false } blow && t >= blow.Windup + blow.Leaps)
+        if (mob.State == MobState.Attack && mob.Blow is { Leaps: > 0, Swallows: false } blow && t >= blow.Windup + blow.Leaps)
         {
             double since = t - blow.Windup - blow.Leaps;
             if (since < 0.4) AddDrops(kind, mob.Id, x, y, since / 0.4, 7, 16, 11);
@@ -96,7 +96,7 @@ public sealed partial class Scene
             case MobState.Hold:
                 return new(clock * 5 % 2 < 1 ? SlimePose.Holds : SlimePose.HoldsWide, SlimeMood.None, ToUs: true);
             case MobState.Attack:
-                return mob.Kind.Shoots.Length > 0 ? Spitting(t, mood) : Striking(mob, t, clock);
+                return mob.Shoots.Length > 0 ? Spitting(t, mood) : Striking(mob, t, clock);
             case MobState.Idle when mob.Kind.Hides:
                 // It sinks into a puddle, and lies there; every few seconds it looks about.
                 return t < 0.12 ? new(SlimePose.Stands, mood) : t < 0.24 ? new(SlimePose.Wells, mood) : new(SlimePose.Stand, mood, Lies: true, Looks: (clock + mob.Id * 1.3) % 6 < 0.35);
@@ -120,7 +120,7 @@ public sealed partial class Scene
 
     static SlimeLook Striking(Mob mob, double t, double clock)
     {
-        if (Blows.Named(mob.Kind.Blow) is not { } blow) return new(SlimePose.Stand, SlimeMood.Angry);
+        if (mob.Blow is not { } blow) return new(SlimePose.Stand, SlimeMood.Angry);
         double k = t / blow.Windup;
         if (blow.Ends)
         {

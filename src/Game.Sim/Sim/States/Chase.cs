@@ -40,15 +40,18 @@ public static class Chase
             mob.Calling = helped;
             return MobState.Calls;
         }
+        if (Mustering.Wants(mob)) return MobState.Calls;
         if (Blink.Wants(mob, kind, far, sees)) return MobState.Blinks;
+        // What it does when its turn comes, if it can do more than one thing.
+        if (kind.Moves.Length > 0 && sees && mob.Rest <= 0) Repertoire.Chooses(mob, far / World.TS, s);
         // In the middle of a hop it goes where the hop goes.
         bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
-        bool shoots = kind.Shoots.Length > 0;
+        bool shoots = mob.Shoots.Length > 0;
         if (kind.Manner.Dodges > 0 && player.SinceUse == 0 && standing && Swings(s, player, mob)) Ploys.Swung(mob, kind.Manner, s);
         // Somebody who comes too near makes it ready the sooner.
         if (sees && mob.Rest > 0 && kind.Manner.Thinks && far < Math.Min(kind.Manner.From, kind.KeepsOff + 0.9) * World.TS) mob.Rest -= kind.Manner.Bristles * dt;
         // Rested, and its turn: it means to strike, and does so once it is near enough, unless it is just getting away from its last blow and is not off yet, or only pretends.
-        bool means = sees && mob.Rest <= 0 && !mob.Blind && (shoots || Blows.Named(kind.Blow) != null) && Crowd.HasTurn(mob, quarry, s);
+        bool means = sees && mob.Rest <= 0 && !mob.Blind && (shoots || mob.Blow != null) && Crowd.HasTurn(mob, quarry, s);
         bool free = mob.Mind.Is switch { Ploy.Springs or Ploy.Dazed => false, Ploy.Backs or Ploy.Flees => !shoots && far > kind.Manner.From * World.TS, Ploy.Comes => mob.Mind.Off <= 0, _ => true };
         if (means && standing && free && far <= Within(mob, kind, shoots) * World.TS)
         {
@@ -62,7 +65,7 @@ public static class Chase
     }
 
     // How near is near enough, in tiles: farther off, the longer it has been ready and nothing has come of it. It may fall short then, but it tries.
-    static double Within(Mob mob, CreatureKind kind, bool shoots) => shoots ? kind.ShootsWithin : kind.StrikesWithin * (1 + (kind.Manner.Thinks ? 0.28 : 0) * mob.Itches);
+    static double Within(Mob mob, CreatureKind kind, bool shoots) => shoots ? mob.ShootsWithin : mob.StrikesWithin * (1 + (kind.Manner.Thinks ? 0.28 : 0) * mob.Itches);
 
     // The player has begun to use something this tick, near it and its way.
     static bool Swings(GameSession s, Player player, Mob mob)

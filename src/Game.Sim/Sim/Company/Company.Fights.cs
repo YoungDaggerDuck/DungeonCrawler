@@ -94,7 +94,7 @@ public sealed partial class Company
         double dx = foe.Body.X - f.Body.X, dy = foe.Body.Y - f.Body.Y, far = Math.Sqrt(dx * dx + dy * dy), touch = far - foe.HurtRadius;
         f.LookTo(dx, dy);
         // What is about to burst is left to do it by itself.
-        if (mob is { State: MobState.Attack } && Blows.Named(mob.Kind.Blow) is { Ends: true } && far < 3.2 * TS)
+        if (mob is { State: MobState.Attack } && mob.Blow is { Ends: true } && far < 3.2 * TS)
         {
             Back(f, dx, dy, far, dt);
             return true;

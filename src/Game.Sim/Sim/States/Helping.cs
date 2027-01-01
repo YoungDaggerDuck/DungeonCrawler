@@ -35,7 +35,7 @@ public static class Helping
             if (Collision.FirstTile(s.World, mob.Body.X, mob.Body.Y, o.Body.X, o.Body.Y, Layers.Terrain) != null) continue;
             double share = o.Health / o.MaxHealth, far = Crowd.Far2(o, mob);
             if (share < worst) (worst, hurt) = (share, o);
-            if (o.Fury <= 0 && o.Kind.Shoots.Length == 0 && far < least) (least, next) = (far, o);
+            if (o.Fury <= 0 && (o.Kind.Shoots.Length == 0 || o.Kind.Moves.Length > 0) && far < least) (least, next) = (far, o);
         }
         return (hurt ?? next)?.Id;
     }
