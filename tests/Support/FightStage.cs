@@ -111,6 +111,22 @@ public sealed class FightStage
         h.Button(false).RestPointer();
     }
 
+    /// <summary>Somebody walks after the nearest of them for so long, and strikes nobody: what flees is seen to flee.</summary>
+    public void WalksAfter(double seconds)
+    {
+        for (int tick = 0; tick < seconds * 60; tick++)
+        {
+            Mob? near = session.Mobs.All.Where(m => m.Alive).MinBy(m => Math.Pow(m.Body.X - h.Player.Body.X, 2) + Math.Pow(m.Body.Y - h.Player.Body.Y, 2));
+            (double x, double y) = near == null ? (0, 0) : (near.Body.X - h.Player.Body.X, near.Body.Y - h.Player.Body.Y);
+            double far = Math.Max(1, Math.Sqrt(x * x + y * y));
+            if (far < 2.2 * TS) (x, y) = (0, 0);
+            foreach ((Keys key, bool down) in new[] { (Keys.D, x / far > 0.38), (Keys.A, x / far < -0.38), (Keys.S, y / far > 0.38), (Keys.W, y / far < -0.38) })
+                if (down) h.Down(key); else h.Up(key);
+            h.Frame();
+        }
+        foreach (Keys key in new[] { Keys.W, Keys.A, Keys.S, Keys.D }) h.Up(key);
+    }
+
     public void Alone()
     {
         foreach (Mob mob in session.Mobs.All.ToList()) session.Mobs.LetGo(mob);

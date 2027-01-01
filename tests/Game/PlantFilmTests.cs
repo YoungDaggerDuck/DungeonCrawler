@@ -141,9 +141,21 @@ public static class PlantFilmTests
                 h.Player.Bag.Put(Bag.FirstGear + 3, ItemStack.Empty);
             }
         }
-        if (Wanted("44"))
+        if (Wanted("44", "4b"))
         {
             stage.Hollow("/go meadow", Tiles.SkyGrass, Tiles.None, Tiles.None);
+            if (Wanted("4b"))
+            {
+                // Whoever flees looks where they run (decision 0273).
+                stage.Stand(-4, 0.5);
+                stage.Bring(Creatures.RootlingBeet, 0.6, 0.4);
+                stage.Bring(Creatures.RootlingBeet, 2.4, -1.2);
+                stage.Bring(Creatures.RootlingCarrot, 2.8, 1.6);
+                film.Scene("4b-they-run");
+                h.For(0.8);
+                stage.WalksAfter(9);
+                h.For(0.8);
+            }
             Walks("44-rootlings", -5, 18, (Creatures.Rootling, 0.4, 0.6), (Creatures.RootlingCarrot, 3.6, -0.8), (Creatures.RootlingBeet, 4.4, 1.8));
         }
     }

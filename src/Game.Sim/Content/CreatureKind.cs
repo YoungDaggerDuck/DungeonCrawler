@@ -143,6 +143,9 @@ public sealed record CreatureKind
     /// </summary>
     public bool Brittle { get; init; }
 
+    /// <summary>For one that is so many things one on another: each of them goes with its share of its health, from the top, and with the last it is done for (Mob.Pieces). 0: it is one thing.</summary>
+    public int Stacked { get; init; }
+
     /// <summary>
     /// For one that strikes nobody and runs (decision 0265, States/Flee.cs): by stretches of FleeFor seconds at FleeSpeed, with a stop for breath after each, longer each time. And after how many seconds of it nobody has caught, and sees, it is gone for good; 0 for one that lies down again.
     /// </summary>

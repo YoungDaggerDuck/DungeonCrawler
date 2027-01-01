@@ -304,7 +304,7 @@ public static partial class ItemArt
         "..cfffhhhc..",
         "...chhhhc...",
         "....cccc....",
-    ], new Pal { { 'a', "#86cc5c" }, { 'b', "#3c8a44" }, { 'c', "#3c5a1c" }, { 'd', "#8a6a34" }, { 'e', "#f4ffa8" }, { 'f', "#c0e848" }, { 'g', "#ffffec" }, { 'h', "#84b428" } });
+    ], new Pal { { 'a', "#86cc5c" }, { 'b', "#3c8a44" }, { 'c', "#3c1c66" }, { 'd', "#8a6a34" }, { 'e', "#eec8ff" }, { 'f', "#b060ec" }, { 'g', "#fff4ff" }, { 'h', "#7a34bc" } });
 
     internal static PixelCanvas Silk() => Sprites.Sprite(
     [

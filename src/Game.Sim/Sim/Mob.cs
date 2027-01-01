@@ -173,6 +173,9 @@ public sealed partial class Mob : Being
     /// <summary>Twice as much while its skull is out (decision 0114); a fifth while it is shut up in its shell (decision 0171).</summary>
     public override double Suffers(in Hit hit) => Blind ? 2 : ShutUp ? 0.2 : Kind.Brittle && !hit.Within ? hit.Cracks ? CrackedBy : hit.Breaks ? 1.2 : Blunts : 1;
 
+    /// <summary>How many of the things it is made of still stand one on another (CreatureKind.Stacked); 0 for one that is a single thing.</summary>
+    public int Pieces => Kind.Stacked == 0 ? 0 : Math.Clamp((int)Math.Ceiling(Kind.Stacked * Health / MaxHealth - 1e-9), 1, Kind.Stacked);
+
     /// <summary>What a pick's stroke does to fired clay, times over, and what of any other blow gets through (CreatureKind.Brittle).</summary>
     public const double CrackedBy = 7, Blunts = 0.3;
 

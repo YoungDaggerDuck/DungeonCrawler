@@ -48,3 +48,4 @@
 - **06:00 to 07:00.** The third and fourth group: spiders (0268), the hare with antlers, the small cloud and rain (0269); `SpiderTests`, `SpiderFilmTests`. On the way: whoever lies in wait saw no farther awake than asleep, so that three steps back put a stoneback or a pot to sleep again; mended for all (`Hunts`).
 - **07:00 to 08:30.** Insects and small animals, the net, glass, Linnea and her book (0270; `NetTests`, `NetFilmTests`, film 298). The spawn director has a second round for them.
 - Next: the far lands and islands, drawn first; an overview for the owner in the morning.
+- **10:25 to 11:50.** The owner's four mends (0273, film 306): who flees looks where they run, piles come down pot by pot, new spirits in the pots, violet acid. Then the wraiths once more, from scratch, in the little folk's own make.

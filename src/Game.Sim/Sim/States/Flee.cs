@@ -39,8 +39,8 @@ public static class Flee
         if (mob.Wander.For <= 0 && (mob.Wander.X != 0 || mob.Wander.Y != 0)) (mob.Wander, mob.Rest, mob.Struck) = ((0, 0, 0), Breath + BreathMore * Math.Min(mob.Struck, TiresUntil) + s.Random.Between(0.0, 0.15), Math.Min(9, mob.Struck + 1));
         if (mob.Wander is { X: 0, Y: 0 })
         {
-            // It stands, its face to them, as long as it has the breath to get back. Nearly caught, it does not wait for that.
-            mob.Looks = (-ax, -ay);
+            // It stands, its back to them, as long as it has the breath to get back. Nearly caught, it does not wait for that.
+            mob.Looks = (ax, ay);
             if (mob.Rest > 0 && !(far < 1.1 * TS && mob.Rest < 0.15)) return MobState.Flees;
             mob.Wander = Bolt.Way(mob, s, ax / Math.Max(1e-6, far), ay / Math.Max(1e-6, far), kind.FleeFor);
             s.Sounds.At(kind.Runs, mob.Body.X, mob.Body.Y, 0.8);

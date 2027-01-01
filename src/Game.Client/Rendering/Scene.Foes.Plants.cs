@@ -11,11 +11,11 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    static readonly Rgba StoolieLight = new(112, 232, 216), SapLight = new(176, 224, 72);
+    static readonly Rgba StoolieLight = new(112, 232, 216), SapLight = new(184, 104, 255);
     static readonly Rgba[] EarthBits = [Rgba.Hex("#9c7656"), Rgba.Hex("#7c5840"), Rgba.Hex("#5e4030")];
     static readonly Rgba[] CactusBits = [Rgba.Hex("#aedc84"), Rgba.Hex("#46945a"), Rgba.Hex("#ffa8b4"), Rgba.Hex("#fffbe0")], SnapperBits = [Rgba.Hex("#dcf080"), Rgba.Hex("#78ae48"), Rgba.Hex("#d44450"), Rgba.Hex("#fffbe0")];
     static readonly Rgba[] CapBits = [Rgba.Hex("#e8623c"), Rgba.Hex("#fff0dc"), Rgba.Hex("#e4c89c")], GlowBits = [Rgba.Hex("#8cf0e0"), Rgba.Hex("#4cc4bc"), Rgba.Hex("#e0fff8")], RootlingBits = [Rgba.Hex("#7cc84c"), Rgba.Hex("#317c38"), Rgba.Hex("#e8d8d0")];
-    static readonly Rgba[] BarkBits = [Rgba.Hex("#d8ae6c"), Rgba.Hex("#926434"), Rgba.Hex("#6c4426"), Rgba.Hex("#7cc84c")], SapBits = [Rgba.Hex("#c8ec48"), Rgba.Hex("#9ccc2c"), Rgba.Hex("#6ea41e"), Rgba.Hex("#f2ffa8")];
+    static readonly Rgba[] BarkBits = [Rgba.Hex("#d8ae6c"), Rgba.Hex("#926434"), Rgba.Hex("#6c4426"), Rgba.Hex("#7cc84c")], SapBits = [Rgba.Hex("#cd8cfa"), Rgba.Hex("#a24ee2"), Rgba.Hex("#7430b8"), Rgba.Hex("#f8e4ff")];
     static readonly Rgba[] SporeBits = [Rgba.Hex("#fbe8b8"), Rgba.Hex("#e8c684"), Rgba.Hex("#cc9c58")], ThornBits = [Rgba.Hex("#fffbe0"), Rgba.Hex("#e4d49c")];
 
     void AttachPlants(GameSession session)

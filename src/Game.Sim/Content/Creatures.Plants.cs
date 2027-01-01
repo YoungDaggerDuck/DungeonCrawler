@@ -7,7 +7,7 @@ namespace Game.Content;
 public static partial class Creatures
 {
     /// <summary>The cactus in its three shapes; the snapper; the stoolies, old, small, and the one that glows; the rootling as a turnip, a carrot and a beet; the stumper of oak, of birch, and burnt; the pitcher.</summary>
-    public const ushort Cactus = Potling + 1, CactusBarrel = Cactus + 1, CactusPads = Cactus + 2, Snapper = Cactus + 3, Stoolie = Cactus + 4, StoolieSmall = Cactus + 5, StoolieGlow = Cactus + 6,
+    public const ushort Cactus = LidPotling + 1, CactusBarrel = Cactus + 1, CactusPads = Cactus + 2, Snapper = Cactus + 3, Stoolie = Cactus + 4, StoolieSmall = Cactus + 5, StoolieGlow = Cactus + 6,
         Rootling = Cactus + 7, RootlingCarrot = Cactus + 8, RootlingBeet = Cactus + 9, Stumper = Cactus + 10, StumperBirch = Cactus + 11, StumperBurnt = Cactus + 12, Pitcher = Cactus + 13;
 
     /// <summary>True for any of them.</summary>
