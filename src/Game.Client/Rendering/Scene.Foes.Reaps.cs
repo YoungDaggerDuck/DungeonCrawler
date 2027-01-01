@@ -1,5 +1,7 @@
-// What the gleaner takes of somebody, and how it goes over to him (decision 0275; Scene.Foes.Wraiths.cs has the rest of him). Where his blade has met somebody one of their hearts comes out of them, flies to him in a bow, and is gone in his hood,
-// and he is lit by it for a moment. While he holds out his hand a thread of it runs from them to the hand, with bright drops going along it, and lines on the floor draw in to where he stands. Of it there is one colour: what hearts are of.
+// How the gleaner lives off others (decision 0275; Scene.Foes.Wraiths.cs has the rest of him). He holds out a hand and something green gathers in it; a thread goes out of it, and takes hold of somebody. What it draws out of them goes along it to him, a swelling at a time. It sways while it is slack, and is
+// drawn thin as it is stretched, which is how one sees that it is about to part; and it parts in the middle, and each end goes its own way. That is all there is: no ring, nothing on the floor. What his blade takes goes the same way, in three drops.
+//
+// The ice that breaks out of the floor round the white cloak is here too, and what one sees of a cloak that rushes.
 
 using Engine;
 using Engine.Graphics;
@@ -12,130 +14,223 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    /// <summary>How long a heart is on its way to him, in seconds.</summary>
-    const double HeartFlies = 0.62;
+    // Life, from the light in the middle of it to its dark edge.
+    static readonly Rgba[] LifeTones = [Rgba.Hex("#f4ffdc"), Rgba.Hex("#9dff58"), Rgba.Hex("#3fd455"), Rgba.Hex("#126a3e")];
+    static readonly Rgba LifeLight = new(140, 255, 110), UnderLife = Rgba.Hex("#0a3b2c");
 
-    static readonly Rgba[] Lives = [Rgba.Hex("#fff0e4"), Rgba.Hex("#ffa494"), Rgba.Hex("#ee4c56"), Rgba.Hex("#a8243e")];
-    static readonly Rgba LifeLight = new(255, 84, 88);
+    // How far one swelling of the thread is from the next, in art pixels, and how fast they go; how long a thread that has parted is still seen; and how long a drop is on its way.
+    const double SwellsApart = 21, SwellsGo = 84, PartsFor = 0.30, DropFlies = 0.46;
 
-    // Each heart on its way: to whom, from where, since when, how far out its bow goes, and how high up it began.
-    readonly List<(int To, double X, double Feet, double At, double Bow)> taken = [];
+    // A thread as it was last seen: where his hand was, where its other end was, how slack it was, when that was, and whether it had hold of anybody.
+    readonly record struct Spun(double HandX, double HandY, double EndX, double EndY, double Slack, double At, bool Held);
 
-    // How much of a reaping has gone over since the last heart did: one goes for so much of it.
-    double reaped;
-    const double HeartFor = 16;
+    // Those out now, by whose each is and whom it holds; those that have parted; and drops on their way, to whom, from where, since when, and how far out each goes round.
+    readonly Dictionary<int, Spun> spun = [];
+    readonly List<Spun> parted = [];
+    readonly List<(int To, double X, double Feet, double At, double Bow)> drops = [];
 
-    void AttachReaping(GameSession session) => session.Fighting.Drained += (who, from, much) =>
+    void AttachReaping(GameSession session) => session.Fighting.Drained += (who, from, _) =>
     {
-        bool draws = Reap.Draws(who);
-        if (draws && (reaped += much) < HeartFor) return;
-        reaped = 0;
-        if (taken.Count > 8) taken.RemoveAt(0);
-        double side = ((taken.Count + who.Id) & 1) == 0 ? 1 : -1;
-        taken.Add((who.Id, from.Body.X, from.Body.Y + from.Body.HalfH, session.Clock, side * fishChance.Between(0.24, 0.40)));
-        if (!draws) Temple.Dust.Burst(from.Body.X, from.Body.Y + 2, 12, 52, 60, 0.45, Lives, 2, 4, shines: true);
+        if (Reap.Out(who)) return; // (that is seen on the thread)
+        for (int k = 0; k < 3; k++)
+        {
+            if (drops.Count > 11) drops.RemoveAt(0);
+            drops.Add((who.Id, from.Body.X, from.Body.Y + from.Body.HalfH, session.Clock + 0.055 * k, (k - 1) * 0.26));
+        }
     };
 
+    // Once a frame, after everybody: threads nobody holds any more part, and drops go on.
     void AddTaken(GameSession session, double between)
     {
         double clock = session.Clock + (between - 1) * GameSession.Tick;
-        for (int k = taken.Count - 1; k >= 0; k--)
+        foreach ((int key, Spun was) in spun)
         {
-            (int to, double x0, double feet0, double at, double bow) = taken[k];
-            double u = (clock - at) / HeartFlies;
+            if (was.At == clock) continue;
+            spun.Remove(key);
+            if (clock - was.At > 0.2) continue;
+            parted.Add(was with { At = clock });
+            // Some of it comes down where it was.
+            for (int k = 0; k < (was.Held ? 13 : 5); k++)
+            {
+                double u = fishChance.Between(0.0, 1.0);
+                Temple.Dust.Add(new Dust.Speck { X = Num.Lerp(was.EndX, was.HandX, u), Y = Num.Lerp(was.EndY, was.HandY, u) + 10, H = 10, VX = fishChance.Between(-16.0, 16.0), VY = fishChance.Between(-9.0, 9.0), VH = fishChance.Between(6.0, 30.0), Lasts = fishChance.Between(0.3, 0.6), Colour = LifeTones[fishChance.Below(3)], Size = k < 3 ? 2 : 1, Weight = 110, Shines = true });
+            }
+        }
+        for (int k = parted.Count - 1; k >= 0; k--)
+        {
+            Spun was = parted[k];
+            double u = (clock - was.At) / PartsFor;
+            if (u is < 0 or >= 1)
+            {
+                parted.RemoveAt(k);
+                continue;
+            }
+            // Each end flies back to where it is held, and curls as it does.
+            double back = 1 - (1 - u) * (1 - u);
+            Thread(was, clock, was.Held ? 0.5 + 0.5 * back : back, 1, 1 - 0.8 * u, 7 * u);
+            if (was.Held) Thread(was, clock, 0, 0.5 - 0.5 * back, 1 - 0.8 * u, 7 * u);
+        }
+        for (int k = drops.Count - 1; k >= 0; k--)
+        {
+            (int to, double x0, double feet0, double at, double bow) = drops[k];
+            double u = (clock - at) / DropFlies;
+            if (u < 0) continue;
             Mob? him = null;
             for (int i = 0; i < session.Mobs.All.Count && him == null; i++)
                 if (session.Mobs.All[i].Id == to) him = session.Mobs.All[i];
             if (him == null || u >= 1)
             {
-                taken.RemoveAt(k);
-                if (him != null)
-                {
-                    // It is his.
-                    Temple.Dust.Burst(him.Body.X, him.Body.Y + him.Body.HalfH - 2, 14, 34, 90, 0.55, Lives, 2, 6, shines: true);
-                    flares.Add(new Flare(him.Body.X, him.Body.Y - 8, session.Clock, 0.34, 3.2, LifeLight));
-                }
+                drops.RemoveAt(k);
+                if (him != null) flares.Add(new Flare(him.Body.X, him.Body.Y - 8, session.Clock, 0.26, 2.6, LifeLight));
                 continue;
             }
-            if (u < 0) continue;
-            // It hangs there for a moment, and then goes, faster and faster.
-            double v = u * u * (1.7 - 0.7 * u), x1 = Num.Lerp(him.PreviousX, him.Body.X, between), feet1 = Num.Lerp(him.PreviousY, him.Body.Y, between) + him.Body.HalfH, dx = x1 - x0, dy = feet1 - feet0, out_ = bow * Math.Sin(Math.PI * v);
-            double x = x0 + dx * v - dy * out_, feet = feet0 + dy * v + dx * out_ * 0.7, high = 15 + 6 * Math.Sin(Math.PI * Math.Min(1, u * 2.2)) * (1 - v) + 3 * v;
-            double swells = 1 + 0.5 * Math.Max(0, 0.2 - u);
-            PixelCanvas heart = art.Haunts.Heart;
-            Movers.Add(new Mover { Picture = heart, Glow = heart, OriginX = heart.Width / 2, OriginY = heart.Height / 2, X = x, Y = feet + 2, H = high * swells, Order = 6, Id = 7_790_000 + k, ShadowWidth = 5 });
-            Lights.Add(new MovingLight { X = x, Y = feet - 4, Reach = 1.7, Colour = LifeLight, Strength = 0.6 });
-            if (v > 0.03)
-                for (int n = 0; n < 2; n++) Temple.Dust.Add(new Dust.Speck { X = x + fishChance.Between(-2.0, 2.0), Y = feet, H = high + fishChance.Between(-2.0, 2.0), VX = -dx * 0.2, VY = -dy * 0.2, VH = -6, Lasts = 0.34, Colour = Lives[1 + fishChance.Below(3)], Shines = true });
+            double x1 = Num.Lerp(him.PreviousX, him.Body.X, between), feet1 = Num.Lerp(him.PreviousY, him.Body.Y, between) + him.Body.HalfH, dx = x1 - x0, dy = feet1 - feet0;
+            // (Its head, and five of where it has just been, each smaller.)
+            for (int n = 5; n >= 0; n--)
+            {
+                double w = Math.Max(0, u - 0.035 * n), v = w * w * (1.8 - 0.8 * w), out_ = bow * Math.Sin(Math.PI * v), px = x0 + dx * v - dy * out_, py = feet0 + dy * v + dx * out_ - 13 - 5 * Math.Sin(Math.PI * v);
+                int size = n == 0 ? 3 : n < 3 ? 2 : 1;
+                Temple.Lights.Add(new TempleView.Point(Math.Round(px) - size / 2, Math.Round(py) - size / 2, LifeTones[n == 0 ? 1 : n < 4 ? 2 : 3], n == 0 ? 1 : 0.9 - 0.13 * n, size));
+                if (n == 0) Temple.Lights.Add(new TempleView.Point(Math.Round(px) - 1, Math.Round(py) - 1, LifeTones[0], 1));
+                if (n == 0) Lights.Add(new MovingLight { X = px, Y = py + 9, Reach = 1.3, Colour = LifeLight, Strength = 0.5 });
+            }
         }
     }
 
     // He holds out his hand, and what there is of somebody goes over into it.
-    void Reaps(Mob mob, BlowKind blow, double x, double feet, double t, double clock, GameSession session, double between, ref FoePose pose)
+    void Reaps(Mob mob, BlowKind blow, double x, double feet, double high, double t, double clock, GameSession session, double between, ref FoePose pose)
     {
-        double since = t - blow.Windup, wide = blow.Radius * World.TS;
+        double since = t - blow.Windup;
         pose = since < 0 && t < 0.14 ? FoePose.Ready0 : ((int)Math.Floor(clock * 5) & 1) == 0 ? FoePose.Takes0 : FoePose.Takes1;
+        (double ox, double oy) = HandOut(mob, pose == FoePose.Takes1);
+        double hx = x + ox, hy = feet - high + oy;
         if (since < 0)
         {
-            // How far it will reach, before it does.
+            // It gathers there: small lights come in from round about.
             double near = Math.Clamp(t / blow.Windup, 0, 1);
-            Temple.Burning.Add(new TempleView.Laid(art.Takes.Round(Math.Max(3, wide * near)), x, feet, 0.10 + 0.12 * near));
-            Temple.Burning.Add(new TempleView.Laid(art.Takes.Ring(wide), x, feet, 0.45 + 0.45 * near));
+            for (int k = 0; k < 4; k++)
+            {
+                double v = (clock * 1.7 + k / 4.0) % 1, turn = k * Math.PI / 2 + clock * 2.4 + 1.8 * v, out_ = 13 * (1 - v) * (1 - v);
+                Temple.Lights.Add(new TempleView.Point(Math.Round(hx + out_ * Math.Cos(turn)), Math.Round(hy + 0.8 * out_ * Math.Sin(turn)), LifeTones[v > 0.6 ? 1 : 2], near * Math.Min(1, 2.2 * v), v > 0.75 ? 1 : 2));
+            }
+            InHand(hx, hy, 0.6 + 2.2 * near, near, x, feet);
             return;
         }
-        if (!Reap.Draws(mob))
+        if (!Reap.Out(mob))
         {
             pose = FoePose.Stand;
             return;
         }
-        Temple.Burning.Add(new TempleView.Laid(art.Takes.Round(wide), x, feet, 0.15 + 0.03 * Math.Sin(clock * 9)));
-        Temple.Burning.Add(new TempleView.Laid(art.Takes.Ring(wide), x, feet, 0.9));
-        // All of it draws in to where he stands.
-        for (int k = 0; k < 3; k++)
+        if (!Reap.Draws(mob))
         {
-            double v = (clock * 0.85 + k / 3.0) % 1;
-            Temple.Burning.Add(new TempleView.Laid(art.Takes.Ring(Math.Max(4, wide * (1 - v * (0.55 + 0.45 * v)))), x, feet, 0.75 * Math.Sin(Math.PI * Math.Min(1, v * 1.15))));
+            // On its way to whoever he is after, as far as it goes.
+            Being to = session.Company.QuarryOf(mob, out _);
+            (double ex, double ey) = Chest(to, between);
+            double dx = ex - hx, dy = ey - hy, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), u = Math.Clamp(since / blow.Throws, 0, 1), goes = Math.Min(1, (blow.Radius * World.TS + 10) / far) * u * (2 - u);
+            Holds(mob.Id * 2, new Spun(hx, hy, hx + dx * goes, hy + dy * goes, 0.4, clock, false), clock);
+            Temple.Lights.Add(new TempleView.Point(Math.Round(hx + dx * goes) - 2, Math.Round(hy + dy * goes) - 1, LifeTones[1], 1, 4));
+            Temple.Lights.Add(new TempleView.Point(Math.Round(hx + dx * goes) - 1, Math.Round(hy + dy * goes), LifeTones[0], 1, 2));
+            InHand(hx, hy, 3, 1, x, feet);
+            return;
         }
-        (double hx, double hy) = HandOut(mob);
-        if (Reap.Holds(mob, blow, session, session.Player)) Thread(Num.Lerp(session.Player.PreviousX, session.Player.Body.X, between), Num.Lerp(session.Player.PreviousY, session.Player.Body.Y, between) - 3, x + hx, feet + hy, clock);
-        if (session.Company.Fights && session.Company.With is { } friend && Reap.Holds(mob, blow, session, friend)) Thread(friend.Body.X, friend.Body.Y - 3, x + hx, feet + hy, clock);
-        Lights.Add(new MovingLight { X = x + hx, Y = feet + hy, Reach = 2.6, Colour = LifeLight, Strength = 0.75 + 0.1 * Math.Sin(clock * 17) });
+        if (Reap.Holds(mob, blow, session, session.Player)) Draws(mob.Id * 2, mob, blow, session.Player, hx, hy, clock, between);
+        if (session.Company.Fights && session.Company.With is { } friend && Reap.Holds(mob, blow, session, friend)) Draws(mob.Id * 2 + 1, mob, blow, friend, hx, hy, clock, between);
+        // Each time one gets there his hand is fuller for a moment.
+        double comes = (clock * SwellsGo / SwellsApart) % 1;
+        InHand(hx, hy, 2.6 + 1.5 * (1 - comes) * (1 - comes), 0.75 + 0.25 * (1 - comes), x, feet);
     }
 
-    // Where the hand is that he holds out, from where he stands, by which of his six sides is seen.
-    static (double X, double Y) HandOut(Mob mob) => (mob.Heading, mob.Upward) switch { (Heading.South, _) => (-6, -15), (Heading.East, false) => (10, -17), (Heading.West, false) => (-11, -19), (Heading.North, _) => (6, -33), (Heading.East, true) => (12, -24), _ => (-9, -29) };
+    // The middle of somebody, as they are seen.
+    static (double X, double Y) Chest(Being who, double between) => (Num.Lerp(who.PreviousX, who.Body.X, between), Num.Lerp(who.PreviousY, who.Body.Y, between) + who.Body.HalfH - 11);
 
-    // A thread from somebody to his hand, which sways, with bright drops on their way along it.
-    void Thread(double x0, double y0, double x1, double y1, double clock)
+    void Holds(int key, in Spun now, double clock)
     {
-        double dx = x1 - x0, dy = y1 - y0, long_ = Math.Sqrt(dx * dx + dy * dy);
-        if (long_ < 4) return;
-        double nx = -dy / long_, ny = dx / long_;
-        int many = (int)(long_ / 0.9);
-        (double X, double Y) At(double u)
-        {
-            double sways = Math.Sin(Math.PI * u) * (5.5 * Math.Sin(clock * 4.2) + 2.6 * Math.Sin(clock * 7.1 + u * 9)) ;
-            return (x0 + dx * u + nx * sways, y0 + dy * u + ny * sways - 4 * Math.Sin(Math.PI * u));
-        }
+        spun[key] = now;
+        Thread(now, clock, 0, 1, 1, 0);
+    }
+
+    // It is in somebody: the thread, what goes along it, and the end of it, which has three barbs and has hold of them.
+    void Draws(int key, Mob mob, BlowKind blow, Being who, double hx, double hy, double clock, double between)
+    {
+        (double ex, double ey) = Chest(who, between);
+        double far = Math.Sqrt((who.Body.X - mob.Body.X) * (who.Body.X - mob.Body.X) + (who.Body.Y - mob.Body.Y) * (who.Body.Y - mob.Body.Y)), slack = Math.Clamp(1 - far / (blow.Stretches * World.TS), 0, 1);
+        // (Where it goes into them, on the side of them it comes from.)
+        double way = Math.Atan2(ey - hy, ex - hx), beat = 1 - (clock * SwellsGo / SwellsApart) % 1;
+        (ex, ey) = (ex - 5 * Math.Cos(way), ey - 4 * Math.Sin(way));
+        Holds(key, new Spun(hx, hy, ex, ey, slack, clock, true), clock);
+        for (int k = -1; k <= 1; k++)
+            for (int n = 1; n <= 3; n++)
+            {
+                double turn = way + k * (0.60 + 0.16 * n), out_ = n * (0.95 + 0.20 * beat);
+                Temple.Lights.Add(new TempleView.Point(Math.Round(ex + out_ * Math.Cos(turn)), Math.Round(ey + out_ * Math.Sin(turn)), LifeTones[n < 2 ? 0 : 1], 1));
+            }
+        Lights.Add(new MovingLight { X = ex, Y = ey + 9, Reach = 1.6, Colour = LifeLight, Strength = 0.42 + 0.22 * beat });
+        Lights.Add(new MovingLight { X = (ex + hx) / 2, Y = (ey + hy) / 2 + 10, Reach = 1.5, Colour = LifeLight, Strength = 0.34 });
+    }
+
+    // What lies in his hand: a round of it with the light in its middle; and he is lit by it.
+    void InHand(double hx, double hy, double wide, double much, double x, double feet)
+    {
+        int most = (int)Math.Ceiling(wide);
+        for (int j = -most; j <= most; j++)
+            for (int i = -most; i <= most; i++)
+            {
+                double far = Math.Sqrt(i * i + j * j) - wide;
+                if (far > 0.25) continue;
+                Temple.Lights.Add(new TempleView.Point(Math.Round(hx) + i, Math.Round(hy) + j, LifeTones[far < -1.6 ? 0 : far < -0.7 || i + j < 0 ? 1 : 2], Math.Min(1, 0.35 + much)));
+            }
+        Lights.Add(new MovingLight { X = hx, Y = hy + 8, Reach = 1.6 + 0.9 * much, Colour = LifeLight, Strength = 0.7 * much });
+        Lights.Add(new MovingLight { X = x, Y = feet - 6, Reach = 1.9, Colour = LifeLight, Strength = 0.30 * much });
+    }
+
+    // The thread from somebody (0) to his hand (1), or a part of it. It is laid along whichever way is the longer, a pixel at a time, so that it is one clean line whichever way it runs: light above, dark under it, and where something goes along it, thicker, with the light in its middle.
+    void Thread(in Spun at, double clock, double from, double to, double strength, double curls)
+    {
+        double dx = at.HandX - at.EndX, dy = at.HandY - at.EndY, far = Math.Sqrt(dx * dx + dy * dy);
+        if (far < 3 || to - from < 0.01) return;
+        bool across = Math.Abs(dx) >= Math.Abs(dy);
+        int first = (int)Math.Round(across ? at.EndX : at.EndY), last = (int)Math.Round(across ? at.HandX : at.HandY), step = last >= first ? 1 : -1, many = Math.Abs(last - first);
+        double sways = 0.6 + 6.5 * at.Slack + curls, hangs = 7 * at.Slack;
+        int before = int.MinValue;
         for (int k = 0; k <= many; k++)
         {
-            double u = (double)k / many, runs = (u * 2.4 - clock * 2.2) % 1;
-            if (runs < 0) runs += 1;
-            (double px, double py) = At(u);
-            // (A fine bright line with a darker one under it, and thicker in its middle.)
-            Temple.Lights.Add(new TempleView.Point(Math.Round(px), Math.Round(py) + 1, Lives[3], 0.55));
-            if (Math.Sin(Math.PI * u) > 0.55) Temple.Lights.Add(new TempleView.Point(Math.Round(px), Math.Round(py) - 1, Lives[2], 0.5));
-            Temple.Lights.Add(new TempleView.Point(Math.Round(px), Math.Round(py), runs > 0.66 ? Lives[1] : Lives[2], runs > 0.66 ? 1 : 0.85));
+            double u = (double)k / Math.Max(1, many);
+            if (u < from || u > to) continue;
+            double along = u * far, side = Math.Sin(Math.PI * u) * sways * Math.Sin(along * 0.16 - clock * 11), y = Num.Lerp(at.EndY, at.HandY, u) + 4 * u * (1 - u) * hangs, x = Num.Lerp(at.EndX, at.HandX, u);
+            int a = first + k * step, b = (int)Math.Round(across ? y + side : x + side);
+            // What goes along it.
+            double swells = 0;
+            if (at.Held && curls == 0)
+            {
+                double n = (along - clock * SwellsGo) / SwellsApart, off = (n - Math.Floor(n + 0.5)) * SwellsApart;
+                swells = Math.Max(0, 1 - Math.Abs(off) / 5.2) * 4 * Math.Min(1, 6 * u);
+            }
+            int thick = (at.Slack < 0.14 ? 1 : at.Slack < 0.26 ? 2 : 3) + (int)Math.Round(swells), top = b - (thick - 1) / 2, bottom = top + thick - 1;
+            // (So that there is no gap where it runs steeply.)
+            if (before != int.MinValue && Math.Abs(b - before) > 1)
+            {
+                if (b > before) top = Math.Min(top, before + 1);
+                else bottom = Math.Max(bottom, before - 1);
+            }
+            before = b;
+            for (int c = top - 1; c <= bottom + 1; c++)
+            {
+                // (Over it lies a little of its light, and under it a little shade: so it stands off a bright meadow too.)
+                bool beside = c < top || c > bottom;
+                double v = bottom == top ? 0 : (double)(c - top) / (bottom - top);
+                Rgba tone = c > bottom ? UnderLife : beside ? LifeTones[2] : thick >= 4 ? v < 0.2 ? LifeTones[1] : v < 0.65 ? LifeTones[0] : v < 0.9 ? LifeTones[1] : LifeTones[3] : thick == 3 ? v < 0.3 ? LifeTones[1] : v < 0.7 ? LifeTones[0] : LifeTones[3] : c == bottom && bottom > top ? LifeTones[3] : LifeTones[1];
+                double much = strength * (c > bottom ? 0.42 : beside ? 0.34 : 1);
+                Temple.Lights.Add(across ? new TempleView.Point(a, c, tone, much) : new TempleView.Point(c, a, tone, much));
+            }
         }
-        for (int k = 0; k < 4; k++)
-        {
-            double u = (clock * 1.35 + k / 4.0) % 1;
-            (double px, double py) = At(u * u * (1.6 - 0.6 * u));
-            Temple.Lights.Add(new TempleView.Point(Math.Round(px) - 1, Math.Round(py) - 1, Lives[0], 1, 2));
-            Temple.Lights.Add(new TempleView.Point(Math.Round(px) - 1, Math.Round(py) + 1, Lives[2], 0.9, 1));
-        }
-        if (fishChance.Below(3) == 0) Temple.Dust.Add(new Dust.Speck { X = x0 + fishChance.Between(-4.0, 4.0), Y = y0 + 8, H = fishChance.Between(4.0, 14.0), VX = dx * 0.5, VY = dy * 0.5, VH = 10, Lasts = 0.4, Colour = Lives[1 + fishChance.Below(3)], Shines = true });
     }
+
+    // Where the hand is that he holds out, from where he stands, by which of his six sides is seen and in which of its two pictures.
+    static (double X, double Y) HandOut(Mob mob, bool other) => (mob.Heading, mob.Upward) switch
+    {
+        (Heading.South, _) => (other ? -5 : -6, -7), (Heading.East, false) => (other ? 8 : 7, -8), (Heading.West, false) => (-15, other ? -14 : -13),
+        (Heading.North, _) => (5, other ? -34 : -31), (Heading.East, true) => (16, other ? -25 : -23), _ => (-10, other ? -31 : -29),
+    };
 
     // Ice breaks out of the floor all round one that has come up out of it: it is there at once, stands for a moment, and is gone.
     void IceOut(Mob mob, BlowKind blow, double x, double feet, double since)

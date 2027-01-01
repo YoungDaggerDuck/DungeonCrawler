@@ -86,10 +86,13 @@ public static class HauntFilmTests
             stage.Hollow("/go white-marble-hall", Tiles.WhiteMarble, Tiles.WhiteMarbleWall, Tiles.None);
             Meets("54-white-cloak", 12, 26, (Creatures.SnowWraith, 4.5, -1.0));
         }
-        if (Wanted("55"))
+        if (Wanted("50"))
         {
-            stage.Hollow("/go meadow", Tiles.SkyGrass, Tiles.None, Tiles.None);
-            Meets("55-gleaner", 13, 34, (Creatures.Gleaner, 4.5, -1.0));
+            stage.Hollow("/go mossdeep", Tiles.Loam, Tiles.MossrockWall, Tiles.Glowcap);
+            Lit();
+            // (With less in hand, or he would be down before one has seen what he does.)
+            stage.Holds(Items.Named("copper-sword")!.Id);
+            Meets("50-gleaner", 17, 44, (Creatures.Gleaner, 4.5, -1.0));
         }
         if (Wanted("58", "59", "60", "61", "62"))
         {

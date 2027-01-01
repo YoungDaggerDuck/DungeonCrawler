@@ -67,7 +67,7 @@ public sealed partial class Scene
         else if (mob.State == MobState.Attack)
         {
             pose = StrikePose(mob, t);
-            if (mob.Blow is { Reaps: > 0 } reaps) Reaps(mob, reaps, x, feet, t, clock, session, between, ref pose);
+            if (mob.Blow is { Reaps: > 0 } reaps) Reaps(mob, reaps, x, feet, high, t, clock, session, between, ref pose);
             else if (mob.Blow is { } blow) Strikes(mob, kind, blow, x, feet, t, clock, ref pose);
         }
         else if (mob.State == MobState.Stagger || mob.Does == Ploy.Springs) pose = FoePose.Hurt;

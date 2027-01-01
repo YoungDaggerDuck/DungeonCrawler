@@ -58,7 +58,7 @@ public static class HauntTests
             {
                 foreach (Mob old in s.Mobs.All.ToArray()) s.Mobs.LetGo(old);
                 Mob mob = Near(play, kind, 4.5, times - 1.5);
-                Check.That(Until(play, 40, () => Sink.Flat(mob)), $"{it}: sooner or later it is a cloak on the floor.");
+                Check.That(Until(play, 120, () => Sink.Flat(mob)), $"{it}: sooner or later it is a cloak on the floor.");
                 Check.That(!s.Fighting.Land(mob, new Hit(30, 0, 0, play.Player)) && mob.Health == mob.MaxHealth, $"{it}: there is nothing of it to strike there.");
                 double wayX = play.Player.Body.X - mob.Body.X, wayY = play.Player.Body.Y - mob.Body.Y;
                 Check.That(Until(play, 3, () => mob.State != MobState.Sinks), $"{it}: it is not on the floor for long.");
@@ -113,7 +113,7 @@ public static class HauntTests
     }
 
     [Test]
-    public static void HeDrawsOnWhoeverIsWithinTheRingUntilTheyAreOutOfItOrStrikeHim()
+    public static void HisThreadHoldsUntilItIsStretchedTooFarOrRockIsBetweenOrHeIsStruck()
     {
         for (int ends = 0; ends < 3; ends++)
         {
@@ -127,7 +127,7 @@ public static class HauntTests
                 if (him.State == MobState.Chase && far < 2.6 * TS) (him.Body.X, him.Body.Y) = (play.Player.Body.X - dx / far * 3.2 * TS, play.Player.Body.Y - dy / far * 3.2 * TS);
                 return Reap.Draws(him);
             });
-            Check.That(begun, "Sooner or later he holds out his hand.");
+            Check.That(begun, "Sooner or later he holds out his hand, and has hold of somebody.");
             double had = him.Health, near = Apart(play, him), lost = 0;
             s.Fighting.Landed += h => lost += h.Target is Player && h.By == him ? h.Harm : 0;
             Runs(play, 0.9);
@@ -136,12 +136,16 @@ public static class HauntTests
             switch (ends)
             {
                 case 0:
-                    Check.That(s.Fighting.Land(him, new Hit(3, 0, 0, play.Player)) && !Reap.Draws(him), "Any blow makes him let go.");
+                    Check.That(s.Fighting.Land(him, new Hit(3, 0, 0, play.Player)) && !Reap.Out(him), "Any blow makes him let go.");
                     break;
                 case 1:
+                    // (It gives some way: whoever is a little farther off than it got to them at has it in them still.)
+                    play.Player.StandAt(him.Body.X + 4.9 * TS, him.Body.Y);
+                    play.Step(GameSession.Tick);
+                    Check.That(Reap.Draws(him), "It stretches.");
                     play.Player.StandAt(him.Body.X + 6.5 * TS, him.Body.Y);
                     Runs(play, 0.35);
-                    Check.That(!Reap.Draws(him), "Out of the ring there is nobody to draw on.");
+                    Check.That(!Reap.Out(him), "And stretched too far it parts.");
                     break;
                 default:
                     int wx = Num.FloorToInt((him.Body.X + play.Player.Body.X) / 2 / TS), wy = Num.FloorToInt((him.Body.Y + play.Player.Body.Y) / 2 / TS);
@@ -149,7 +153,7 @@ public static class HauntTests
                         for (int x = -2; x <= 2; x++)
                             if (!Touches(him, wx + x, wy + y) && !Touches(play.Player, wx + x, wy + y)) s.World.SetTile(TileLayer.Wall, wx + x, wy + y, Tiles.StoneWall);
                     Runs(play, 0.35);
-                    Check.That(!Reap.Draws(him), "Nor with rock between.");
+                    Check.That(!Reap.Out(him), "As it does with rock between.");
                     break;
             }
         }

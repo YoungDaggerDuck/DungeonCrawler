@@ -691,7 +691,6 @@ public sealed partial class ArtLibrary
     {
         _ = (grove.Value, tavern.Value);
         Warn.MakeReady();
-        Takes.MakeReady();
         Green.MakeReady();
         Webs.MakeReady();
         // (And everybody who may come round a corner: unpacked when they are first seen, they would be so in the middle of a frame.)
@@ -701,9 +700,6 @@ public sealed partial class ArtLibrary
 
     /// <summary>What the floor says of something heavy that is about to come down on it (WarnArt.cs).</summary>
     public WarnArt Warn { get; } = new();
-
-    /// <summary>And of somebody who draws on whoever is within it (decision 0275): the same in the colour of hearts.</summary>
-    public WarnArt Takes { get; } = new("#ff7c86", "#c22848");
 
     /// <summary>What the living plants let go of: spores, sap, thorns, and the vine of a snapper (GreenArt.cs).</summary>
     public GreenArt Green { get; } = new();

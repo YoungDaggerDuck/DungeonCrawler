@@ -257,7 +257,9 @@ public sealed partial class Fighting(GameSession s)
         if (!hit.Slight) target.SafeFor = Math.Max(target.SafeFor, target is Player safe ? PlayerSafeFor * (1 + safe.Bag.Of(static k => k.SafeLonger)) : target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor);
         target.LastHitBy = hit.By;
         bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };
+        bool drew = target is Mob holds && Reap.Out(holds);
         target.WasHit(hit);
+        if (drew && target is Mob lets && !Reap.Out(lets)) Reap.Parts(lets, s);
         if (target is Mob struck) Ploys.WasStruck(struck, s, hit);
         if (target is Mob { Kind.Rouses: > 0 } keeper) Rousing.GoesOut(keeper, s);
         if (target is Player { Alive: true } stung)

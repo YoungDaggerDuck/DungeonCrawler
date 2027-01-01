@@ -40,9 +40,6 @@ public sealed class HauntArt
         for (int way = 0; way < ToolArt.Ways; way++) needle[way] = ToolArt.Round(plain, 3.5, 4, ToolArt.UpPoints, way, 15);
     }
 
-    /// <summary>A heart that has come out of somebody (decision 0275), about its middle.</summary>
-    public PixelCanvas Heart { get; } = Sprites.Sprite([".hh...rr.", "hwwh.rrrr", "hwhhrrrrd", "hhhrrrrrd", ".hrrrrrd.", "..rrrrd..", "...rrd...", "....d...."], new Pal { { 'w', "#fff2e6" }, { 'h', "#ff8f88" }, { 'r', "#e63a4c" }, { 'd', "#9c1e3c" } });
-
     // Ice that breaks out of the floor: a tall spike, and two lower ones.
     static readonly string[][] spikes =
     [
