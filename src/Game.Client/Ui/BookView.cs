@@ -43,7 +43,7 @@ public sealed partial class BookView(ArtLibrary art)
         }
     }
 
-    public void Draw(IPainter painter, Lettering lettering, Layout layout, GameSession session, BookPage page, int looked, (int X, int Y)? pointer, double clock)
+    public void Draw(IPainter painter, Lettering lettering, Layout layout, GameSession session, BookPage page, int looked, int leaf, (int X, int Y)? pointer, double clock)
     {
         int s = layout.Scale;
         if (paper.Width != layout.MapWide || paper.Height != layout.MapHigh) MapSheet.Bare(paper = new PixelCanvas(layout.MapWide, layout.MapHigh));
@@ -52,7 +52,7 @@ public sealed partial class BookView(ArtLibrary art)
         painter.DrawImage(paper, sheet.X, sheet.Y, paper.Width * s, paper.Height * s);
         if (page == BookPage.Errands) Errands(painter, lettering, layout, session, looked, pointer, clock);
         else if (page == BookPage.Flowers) FlowerPages(painter, lettering, layout, session, looked);
-        else if (page == BookPage.Netted) NettedPage(painter, lettering, layout, session, looked);
+        else if (page == BookPage.Netted) NettedPage(painter, lettering, layout, session, looked, leaf, pointer);
         else Fish(painter, lettering, layout, session, looked);
         string hint = pointer == null ? PadHint : page == BookPage.Errands ? Hint : FishHint;
         if (lettering.Measure(hint, s) < layout.Width - 4 * s) lettering.Write(painter, hint, Snap((layout.Width - lettering.Measure(hint, s)) / 2, s), layout.MapHint.Y + (Layout.Line - 1) * s, s, InterfaceArt.Dim);

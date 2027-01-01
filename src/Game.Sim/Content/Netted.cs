@@ -46,6 +46,21 @@ public static class Netted
         new("grasshopper-gold", "Golden grasshopper", "Golden grasshoppers", 1000, "One in very many", "It rings when it lands", Golden: true),
         new("dragonfly-gold", "Golden dragonfly", "Golden dragonflies", 1200, "One in very many", "For a moment there were two suns", Golden: true),
         new("mouse-gold", "Golden mouse", "Golden mice", 1000, "One in very many", "It had a coin. I let it keep it", Golden: true),
+        // Of the far lands, and the isles.
+        new("penguin", "Penguin", "Penguins", 120, "The ponds of Whitefell", "They came in a row, looked at me one after another, and went on"),
+        new("snow-hare", "Snow hare", "Snow hares", 90, "Whitefell. Look for two ears", "White from end to end. It has thought of everything but the shade it throws"),
+        new("frosthorn", "Frosthorn", "Frosthorns", 90, "Whitefell", "A beetle that has put on ice. I do not know why one would"),
+        new("mere-strider", "Mere-strider", "Mere-striders", 110, "The water of Reedmere", "Stands for an hour. Then, once, it does not"),
+        new("lantern-frog", "Lantern frog", "Lantern frogs", 70, "Reedmere, and you will hear them first", "What it blows up to sing with is a lamp"),
+        new("cap-snail", "Cap snail", "Cap snails", 70, "The Underglow", "Found a mushroom. Moved in"),
+        new("cap-snail-rose", "Rose cap snail", "Rose cap snails", 80, "The Underglow, where it is pink", "The same, for going out"),
+        new("spore-mite", "Spore mite", "Spore mites", 60, "The Underglow, one behind another", "Ask the first one where they are going. It does not know either"),
+        new("parrot", "Parrot", "Parrots", 110, "The palm isle", "Said my name. I had not told it"),
+        new("parrot-blue", "Blue parrot", "Blue parrots", 110, "The palm isle", "Agrees with whatever was said last"),
+        new("parrot-green", "Green parrot", "Green parrots", 110, "The palm isle", "Laughs a moment too late"),
+        new("tortoise", "Tortoise", "Tortoises", 120, "The palm isle", "Older than the tavern. In no hurry to say so"),
+        new("sheep", "Sheep", "Sheep", 80, "The quiet isles", "It went into the net. I still do not see how"),
+        new("lamb", "Lamb", "Lambs", 70, "The quiet isles", "I let it go again. Do not tell anybody"),
     ];
 
     public static ReadOnlySpan<NettedKind> All => all;

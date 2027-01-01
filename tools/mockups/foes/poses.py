@@ -46,10 +46,12 @@ def skeleton(kind):
 BENT = 9; G_HELD = {1: (6.4, 7.9, 6.4), -1: (-6.4, 7.2, 6.4)}; WIDE = {1: (9.6, 7.9, 7.5), -1: (-9.6, 7.2, 7.5)}
 G_UP = dict(club=pose({1: (7.8, 1.0, 17.6)}, 1, {1: (-58, 0, 12)}), brute=pose({1: (4.6, 2.4, 22.4), -1: (-1.4, 3.6, 20.4)}, 0, {1: (-54, 0, 6)}), sling=pose({1: (3.2, 11.8, 9.6), -1: (.4, 4.4, 10.6)}, 5, {1: (0, -84, 0)}, nocked=True),
             witch=pose({1: (6.8, 5.4, 14.2), -1: (-8.0, 5.0, 13.4)}, 2, {1: (-6, 0, 4)}), runt=pose({1: (2.0, 9.0, 9.4), -1: (-1.2, 8.8, 9.0)}, -2, {1: (-30, 0, -20)}), chief=pose({1: (8.0, 1.0, 18.4), -1: (-7.6, 6.0, 9.0)}, 1, {1: (-58, 0, 12)}),
-            coal=pose({1: (8.0, -1.4, 16.4)}, 1, {1: (-70, 0, 10)}), pick=pose({1: (6.6, 1.4, 18.2), -1: (2.6, 2.8, 16.4)}, 0, {1: (-50, 0, 0)}))
+            coal=pose({1: (8.0, -1.4, 16.4)}, 1, {1: (-70, 0, 10)}), pick=pose({1: (6.6, 1.4, 18.2), -1: (2.6, 2.8, 16.4)}, 0, {1: (-50, 0, 0)}),
+            spear=pose({1: (8.6, 1.6, 11.4), -1: (-5.8, 8.8, 8.6)}, 0, {1: (74, 0, -6)}))
 G_HIT = dict(club=pose({1: (3.0, 12.0, 6.0)}, 22, {1: (88, 0, -26)}), brute=pose({1: (3.8, 13.6, 7.0), -1: (-1.6, 10.6, 7.4)}, 22, {1: (84, 0, -8)}), sling=pose({1: (3.2, 11.8, 9.6), -1: (-5.6, 1.8, 11.4)}, 4, {1: (0, -84, 0)}),
              witch=pose({1: (4.6, 10.8, 10.6), -1: (-5.4, 9.8, 10.4)}, 16, {1: (30, 0, 0)}), runt=pose({1: (2.0, 9.6, 10.6), -1: (-1.2, 9.4, 10.0)}, -6, {1: (-42, 0, -20)}), chief=pose({1: (3.2, 12.6, 6.6), -1: (-7.4, 3.8, 8.0)}, 22, {1: (88, 0, -24)}),
-             coal=pose({1: (3.4, 12.4, 9.4)}, 20, {1: (52, 0, -12)}), pick=pose({1: (3.2, 11.2, 7.6), -1: (-1.0, 8.8, 7.4)}, 20, {1: (74, 0, -12)}))
+             coal=pose({1: (3.4, 12.4, 9.4)}, 20, {1: (52, 0, -12)}), pick=pose({1: (3.2, 11.2, 7.6), -1: (-1.0, 8.8, 7.4)}, 20, {1: (74, 0, -12)}),
+             spear=pose({1: (4.6, 14.4, 9.0), -1: (-7.4, 3.2, 7.8)}, 20, {1: (82, 0, -8)}))
 
 
 G_HURT = pose({1: (9.8, 1.0, 11.2), -1: (-9.8, 1.6, 11.0)}, -13, {1: (-30, 0, 34)})
@@ -57,7 +59,7 @@ G_HURT = pose({1: (9.8, 1.0, 11.2), -1: (-9.8, 1.6, 11.0)}, -13, {1: (-30, 0, 34
 
 def goblin(what):
     """One of the goblins, (dress, trade): walks, makes ready, strikes; laughs; sits by the fire; falls on its back."""
-    land, job = what; how = dict(cinder='coal', mine='pick').get(land, job); bent = lambda p: p; out = {}; still = pose(lean=BENT)
+    land, job = what; how = dict(cinder='coal', mine='pick', marsh='spear').get(land, job); bent = lambda p: p; out = {}; still = pose(lean=BENT)
     laugh = [pose({1: (7.0, 7.4, 8.6 + q), -1: (-3.6, 7.6, 8.4 + q)}, -4 + 5 * q) for q in (0.0, 1.0)]
     for p in laugh: p.eyes = 'shut'
     sits = pose({1: (6.2, 8.4, 6.0), -1: (-3.4, 9.6, 6.6)}, 14); sits.sit, sits.low = True, 3.6
@@ -87,6 +89,6 @@ def bat(kind):
     return out
 
 
-FIGURES = {**{f'bat-{k}': (bat, k) for k in ('cave', 'leaf', 'cinder', 'slate')}, 'rattler': (skeleton, 'rattler'), 'candlebones': (skeleton, 'candle'), 'old-guard': (skeleton, 'guard'), 'bone-archer': (skeleton, 'archer'), 'hexbones': (skeleton, 'hexer'),
-           'goblin': (goblin, ('cave', 'club')), 'goblin-archer': (goblin, ('cave', 'sling')), **{f'goblin-{j}': (goblin, ('cave', j)) for j in ('brute', 'witch', 'runt', 'chief')}, 'soot-goblin': (goblin, ('cinder', 'club')), 'mine-goblin': (goblin, ('mine', 'club')), 'shore-goblin': (goblin, ('beach', 'club'))}
+FIGURES = {**{f'bat-{k}': (bat, k) for k in ('cave', 'leaf', 'cinder', 'slate', 'frost', 'marsh', 'glow', 'date')}, 'rattler': (skeleton, 'rattler'), 'candlebones': (skeleton, 'candle'), 'old-guard': (skeleton, 'guard'), 'bone-archer': (skeleton, 'archer'), 'hexbones': (skeleton, 'hexer'),
+           'goblin': (goblin, ('cave', 'club')), 'goblin-archer': (goblin, ('cave', 'sling')), **{f'goblin-{j}': (goblin, ('cave', j)) for j in ('brute', 'witch', 'runt', 'chief')}, 'soot-goblin': (goblin, ('cinder', 'club')), 'mine-goblin': (goblin, ('mine', 'club')), 'shore-goblin': (goblin, ('beach', 'club')), 'snow-goblin': (goblin, ('snow', 'club')), 'marsh-goblin': (goblin, ('marsh', 'club'))}
 FIGURES.update(poses_more.FIGURES)

@@ -170,6 +170,8 @@ public static partial class Creatures
         .. Smalls(), .. FarSmalls(),
         // Wraiths, ghosts and dragons of stone (decision 0274).
         .. Haunts(),
+        // Who one knows already, dressed for the far lands.
+        .. FarFoes(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

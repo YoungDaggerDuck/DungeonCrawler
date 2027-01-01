@@ -9,7 +9,7 @@ public static partial class Creatures
     public const ushort Goblin = Hexbones + 1, GoblinArcher = Goblin + 1, GoblinBrute = Goblin + 2, GoblinWitch = Goblin + 3, GoblinRunt = Goblin + 4, GoblinChief = Goblin + 5, SootGoblin = Goblin + 6, MineGoblin = Goblin + 7, ShoreGoblin = Goblin + 8;
 
     /// <summary>True for a goblin of any trade and land: they hear each other's horn, and mend their own.</summary>
-    public static bool IsGoblin(ushort kind) => kind is >= Goblin and <= ShoreGoblin;
+    public static bool IsGoblin(ushort kind) => kind is >= Goblin and <= ShoreGoblin or SnowGoblin or MarshGoblin;
 
     static CreatureKind[] Goblins() =>
     [

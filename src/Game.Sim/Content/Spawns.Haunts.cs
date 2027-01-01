@@ -27,8 +27,8 @@ public static partial class Spawns
         new() { Creature = "gargoyle", Biome = "temple", On = ["old-paving"], Light = SpawnLight.Any, After = 240, OneIn = 44, Cap = 2, Crowd = 1, PlaceMost = 2 },
         new() { Creature = "gargoyle-roof", Biome = "slate-hollows", On = ["slate-ground"], After = 240, OneIn = 150, Cap = 1, Crowd = 1 },
         new() { Creature = "gargoyle", Biome = "deeprock-hollows", On = ["deeprock-ground"], After = 240, OneIn = 120, Cap = 1, Crowd = 1 },
-        // (Until there is snow: halls as white as he is, and as cold.)
-        new() { Creature = "wraith-snow", Biome = "white-marble", On = ["white-marble-ground", "sky-white-marble"], Light = SpawnLight.Any, After = 240, OneIn = 110, Cap = 1, Crowd = 1 },
+        // (His land is the snow; but there are halls as white as he is, and as cold.)
+        new() { Creature = "wraith-snow", Biome = "white-marble", On = ["white-marble-ground", "sky-white-marble"], Light = SpawnLight.Any, After = 240, OneIn = 190, Cap = 1, Crowd = 1 },
         new() { Creature = "gargoyle", Biome = "navy-marble", On = ["navy-marble-ground", "sky-navy-marble"], Light = SpawnLight.Any, After = 240, OneIn = 110, Cap = 1, Crowd = 1 },
         new() { Creature = "wraith", Biome = "slate-hollows", On = ["slate-ground"], After = 240, OneIn = 160, Cap = 1, Crowd = 1 },
     ];

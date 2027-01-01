@@ -41,7 +41,7 @@ public static class NetTests
     [Test]
     public static void EveryPageIsACreatureAndAThingInTheBag()
     {
-        Check.Equal(40, Netted.Count, "The book has forty pages.");
+        Check.Equal(54, Netted.Count, "The book has fifty-four pages.");
         foreach (NettedKind kind in Netted.All)
         {
             CreatureKind creature = Creatures.Named(kind.Creature) ?? throw new InvalidOperationException(kind.Creature);
@@ -333,6 +333,17 @@ public static class NetTests
             {
                 Go(s, $"/go {px + dx} {py + dy}");
                 Look(place);
+            }
+        }
+        // The far lands, and the isles.
+        foreach (string land in new[] { "whitefell", "reedmere", "underglow", "isle-of-fire", "isle-of-ruins", "palm-isle", "quiet-isle" })
+        {
+            Go(s, $"/go {land}");
+            (int px, int py) = (Num.FloorToInt(s.Player.Body.X / TS), Num.FloorToInt(s.Player.Body.Y / TS));
+            foreach ((int dx, int dy) in new[] { (0, 0), (30, 10), (-30, 20), (10, -40) })
+            {
+                Go(s, $"/go {px + dx} {py + dy}");
+                Look(land);
             }
         }
         string[] kinds = [.. lines.SelectMany(l => new[] { l.Creature, l.With, l.Last }).Where(n => n.Length > 0).Distinct()];
