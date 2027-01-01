@@ -22,7 +22,7 @@ public static partial class ObjectArt
         Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds,
         Tiles.DrownedPost => PropDrawings.DrownedPosts, Tiles.DrownedChest => PropDrawings.DrownedChests, Tiles.DrownedChestSide or Tiles.OldShellSide or Tiles.MineBoardsSide => PropDrawings.CageBacks, Tiles.MineBoards => PropDrawings.MineBoards, Tiles.MineBoardsLeft => PropDrawings.MineBoardsLeft,
         Tiles.GlowBerry => PropDrawings.GlowBerries, Tiles.SandSword => PropDrawings.SandSwords, Tiles.HiveSword => PropDrawings.HiveSwords,
-        Tiles.GoblinHut => PropDrawings.GoblinHuts, Tiles.GoblinTower => PropDrawings.GoblinTowers, Tiles.GoblinRack => PropDrawings.GoblinRacks, Tiles.GoblinLoot => PropDrawings.GoblinLoots, Tiles.GoblinStake => PropDrawings.GoblinStakes, Tiles.WitchFire => PropDrawings.GoblinFires,
+        Tiles.GoblinHut => PropDrawings.GoblinHuts, Tiles.GoblinTower => PropDrawings.GoblinTowers, Tiles.GoblinRack => PropDrawings.GoblinRacks, Tiles.GoblinLoot => PropDrawings.GoblinLoots, Tiles.GoblinStake => PropDrawings.GoblinStakes, Tiles.WitchFire => PropDrawings.GoblinFires, Tiles.KeepersLantern => PropDrawings.KeepersLanterns,
         Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
@@ -106,6 +106,7 @@ public static partial class ObjectArt
         Tiles.HermitStove or Tiles.Kettle => (15, new Rgba(76, 36, 12)),
         Tiles.CampFire => (26, new Rgba(84, 38, 12)),
         Tiles.WitchFire => (20, new Rgba(14, 66, 34)),
+        Tiles.KeepersLantern => (20, new Rgba(74, 48, 16)),
         Tiles.CampGate => (20, new Rgba(70, 38, 12)),
         Tiles.HermitCandles => (17, new Rgba(70, 48, 18)),
         _ => (8, new Rgba(20, 20, 20)),

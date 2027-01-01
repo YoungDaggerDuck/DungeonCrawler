@@ -14,7 +14,8 @@ namespace Game.Sim;
 /// <param name="Within">True for harm that is in somebody already, fire or poison (decision 0256): neither armour nor a moment of safety keeps it off.</param>
 /// <param name="Ails">What it leaves in the player, and for how many seconds (decision 0256).</param>
 /// <param name="Flies">True for one out of the air, from a shot: it reaches whoever is up in a tower, and nothing else does (decision 0258).</param>
-public readonly record struct Hit(double Harm, double PushX, double PushY, Being? By, bool Slight = false, bool Breaks = false, bool Deep = false, bool Within = false, Ailment Ails = Ailment.None, double AilsFor = 0, bool Flies = false);
+/// <param name="Cracks">True for a pick's: it cracks what is brittle (decision 0265).</param>
+public readonly record struct Hit(double Harm, double PushX, double PushY, Being? By, bool Slight = false, bool Breaks = false, bool Deep = false, bool Within = false, Ailment Ails = Ailment.None, double AilsFor = 0, bool Flies = false, bool Cracks = false);
 
 /// <summary>Raised once for every hit that lands. The number that floats up, the sound and the loot of what dies all listen to it.</summary>
 /// <param name="Deep">It went deep, in a back; it put off the blow the target was making ready; it glanced off and did no harm: the client shows each (decision 0196).</param>

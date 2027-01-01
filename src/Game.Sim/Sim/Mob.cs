@@ -37,6 +37,12 @@ public enum MobState
 
     /// <summary>It is about to be somewhere else, is nowhere, and is there (decision 0259, Blink).</summary>
     Blinks,
+
+    /// <summary>It runs from whoever is near, and strikes nobody (decision 0265, Flee).</summary>
+    Flees,
+
+    /// <summary>It takes down the rock between it and whoever it is after (decision 0265, Tunnel).</summary>
+    Digs,
 }
 
 public sealed partial class Mob : Being
@@ -156,7 +162,10 @@ public sealed partial class Mob : Being
     public bool Blind { get; internal set; }
 
     /// <summary>Twice as much while its skull is out (decision 0114); a fifth while it is shut up in its shell (decision 0171).</summary>
-    public override double Suffers(in Hit hit) => Blind ? 2 : ShutUp ? 0.2 : 1;
+    public override double Suffers(in Hit hit) => Blind ? 2 : ShutUp ? 0.2 : Kind.Brittle && !hit.Within ? hit.Cracks ? CrackedBy : hit.Breaks ? 1.2 : Blunts : 1;
+
+    /// <summary>What a pick's stroke does to fired clay, times over, and what of any other blow gets through (CreatureKind.Brittle).</summary>
+    public const double CrackedBy = 7, Blunts = 0.3;
 
     /// <summary>True for one that is dying of its own blow, and is not merely killed: an ember slime gone off.</summary>
     public bool Bursting => State == MobState.Dying && Strike.Landed && Blow is { Ends: true };

@@ -93,6 +93,12 @@ public sealed record BlowKind
     /// <summary>True for a blow the one who strikes does not outlive.</summary>
     public bool Ends { get; init; }
 
+    /// <summary>True for a pick's: it cracks what is brittle (CreatureKind.Brittle).</summary>
+    public bool Cracks { get; init; }
+
+    /// <summary>For a run: for how long its striker does not know where it is when it has run into rock, in seconds (decision 0265).</summary>
+    public double Stuns { get; init; }
+
     /// <summary>
     /// For a blow that is a run (decision 0170; Game.Sim's Charge): how long it runs at the most, in seconds, and how fast, in art pixels a second. It goes straight on, and hits the first it meets; a wall ends it too. 0 for a blow struck where it stands. Lands is then the sound of the wall, and Lasts how long the one
     /// who ran must stand and get its breath back.

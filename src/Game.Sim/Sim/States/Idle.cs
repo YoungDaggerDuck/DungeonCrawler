@@ -25,7 +25,7 @@ public static class Idle
     {
         // One of the raven thieves may be asleep (decision 0216).
         if (mob.Camp > 0 && s.Camps.Sleeps(mob)) return MobState.Idle;
-        if (!kind.Critter && (Mobs.Sees(mob, s) || (mob.Camp > 0 ? s.Camps.Called(mob) : kind.Manner.Calls && Called(mob, s))))
+        if (!kind.Critter && (Mobs.Sees(mob, s) || Tunnel.Hears(mob, s) || (mob.Camp > 0 ? s.Camps.Called(mob) : kind.Manner.Calls && Called(mob, s))))
         {
             if (mob.Camp > 0) s.Camps.Notices(mob);
             Ploys.Notices(mob, s);
@@ -36,7 +36,7 @@ public static class Idle
                 s.Sounds.At(kind.Wakes, mob.Body.X, mob.Body.Y);
                 mob.Face(s.Player.Body.X - mob.Body.X, s.Player.Body.Y - mob.Body.Y);
             }
-            return kind.Bolts.Length > 0 ? MobState.Bolt : MobState.Chase;
+            return kind.Bolts.Length > 0 ? MobState.Bolt : kind.Flees ? MobState.Flees : MobState.Chase;
         }
 
         // One with a camp has a place in it.

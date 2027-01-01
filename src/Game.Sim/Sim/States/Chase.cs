@@ -14,10 +14,14 @@ public static class Chase
     {
         Player player = s.Player;
         if (!player.Alive) return MobState.Idle;
+        if (kind.Flees) return MobState.Flees;
         // The player, or whoever walks with them: whichever is nearer (decision 0148).
         Body quarry = s.Company.QuarryOf(mob, out bool sees).Body;
         mob.Unseen = sees ? 0 : mob.Unseen + dt;
         if (mob.Mind.Is == Ploy.Shut) return Shell.Step(mob, kind, s, dt);
+        // (One with its lantern out does nothing but see to that; and one that digs comes straight through what is between.)
+        if (mob.Out > 0) return MobState.Chase;
+        if (kind.Tunnels > 0 && !sees && mob.Held <= 0 && Tunnel.Goes(mob, kind, s) is { } digs) return digs;
         if (mob.Unseen >= (kind.Hides ? LiesDownAfter : GivesUpAfter))
         {
             mob.Unseen = 0;

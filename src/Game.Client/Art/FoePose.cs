@@ -30,4 +30,7 @@ public enum FoePose
 
     /// <summary>Struck, or springing back: thrown back with its arms flung out, its face to whoever it was.</summary>
     Hurt,
+
+    /// <summary>For one that can do two things: making ready for the other one, and doing it; and standing with what it carries out, or gone (decision 0265).</summary>
+    Other0, Other1, Empty,
 }

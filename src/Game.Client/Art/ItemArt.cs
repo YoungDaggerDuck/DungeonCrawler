@@ -88,6 +88,10 @@ public static partial class ItemArt
         _ when item == Items.BoneArrow => BoneArrow(),
         _ when item == Items.Rag => Rag(),
         _ when item == Items.Bandage => Bandage(),
+        _ when item == Items.Linen => Linen(),
+        _ when item == Items.Trident => Trident(),
+        _ when item == Items.Lens => Lens(),
+        _ when item == Items.GlassEye => GlassEye(),
         _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
         _ when OfJewels(item) is { } jewel => jewel,
         _ when OfTheLands(item) is { } found => found,

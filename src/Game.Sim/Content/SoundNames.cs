@@ -14,7 +14,7 @@ public static class SoundNames
             .Concat(Shots.All.SelectMany(s => new[] { s.Sound, s.Lands, s.Bursts }).Where(name => name.Length > 0))
             .Concat(Cues.Names)
             .Concat(Ambience.Names)
-            .Concat(Creatures.All.SelectMany(c => new[] { c.Call, c.Wakes, c.Manner.Shuts }))
+            .Concat(Creatures.All.SelectMany(c => new[] { c.Call, c.Wakes, c.Manner.Shuts, c.Flees ? c.Runs : "" }))
             .Concat(Creatures.All.Select(c => c.Hops?.Lands ?? ""))
             .Where(name => name.Length > 0)
             .Distinct();

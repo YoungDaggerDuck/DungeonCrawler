@@ -105,4 +105,72 @@ public static partial class ItemArt
         ".............gjh",
         "..............h.",
     ], new Pal { { 'a', "#fcd878" }, { 'b', "#26a8a2" }, { 'c', "#58d4c4" }, { 'd', "#ffffff" }, { 'e', "#a0f0de" }, { 'f', "#c98a30" }, { 'g', "#5c3a2a" }, { 'h', "#3a2420" }, { 'i', "#a8764c" }, { 'j', "#7c5236" } });
+
+    internal static PixelCanvas Linen() => Sprites.Sprite(
+    [
+        "............",
+        "..aaab......",
+        ".abbbbcb....",
+        ".abcccbbcb..",
+        "abbcddcbbbc.",
+        "abcddcbabbc.",
+        "abbccbbabbc.",
+        ".cbbbbabbcc.",
+        "..ccbbabbc..",
+        "....cabbc...",
+        "...abbbc.c..",
+        "...b.cb.c...",
+    ], new Pal { { 'a', "#fbf0d4" }, { 'b', "#dcc498" }, { 'c', "#b0946c" }, { 'd', "#7c6448" } });
+
+    internal static PixelCanvas Trident() => Sprites.Sprite(
+    [
+        "a...b...........",
+        ".ab.ab..........",
+        ".bab.ab.........",
+        "..babbab........",
+        "b..babbb........",
+        "ab..bbabc.......",
+        ".abbbbadc.......",
+        "..abbbcedc......",
+        ".......dedc.....",
+        "........dedc....",
+        ".........dfdc...",
+        "..........dedc..",
+        "...........dedc.",
+        "............dedc",
+        ".............dec",
+        "..............c.",
+    ], new Pal { { 'a', "#eef4f2" }, { 'b', "#9aa8b2" }, { 'c', "#4c3226" }, { 'd', "#8a5c3a" }, { 'e', "#c08a58" }, { 'f', "#5c9a98" } });
+
+    internal static PixelCanvas Lens() => Sprites.Sprite(
+    [
+        "............",
+        "............",
+        "....aaaa....",
+        "...abccda...",
+        "..abeecdda..",
+        "..acebfdda..",
+        "..accffdga..",
+        "..abcffdga..",
+        "..adbdfgga..",
+        "...addgga...",
+        "....aaaa....",
+        "............",
+    ], new Pal { { 'a', "#6a3c2c" }, { 'b', "#ffc048" }, { 'c', "#ffe48c" }, { 'd', "#f0962c" }, { 'e', "#fffbe0" }, { 'f', "#3a1a16" }, { 'g', "#b85a1c" } });
+
+    internal static PixelCanvas GlassEye() => Sprites.Sprite(
+    [
+        "..a......a..",
+        "...a....a...",
+        "....aaaa....",
+        "...bcccbd...",
+        "..bceffgdd..",
+        ".bcehhfggdi.",
+        ".bcfhejggdi.",
+        ".bdffjjgkdi.",
+        ".bdegjjkkdi.",
+        "..ddggkkdi..",
+        "...ddddii...",
+        ".....ii.....",
+    ], new Pal { { 'a', "#8a7468" }, { 'b', "#ffc49a" }, { 'c', "#f0956a" }, { 'd', "#c0603c" }, { 'e', "#ffc048" }, { 'f', "#ffe48c" }, { 'g', "#f0962c" }, { 'h', "#fffbe0" }, { 'i', "#7c3426" }, { 'j', "#3a1a16" }, { 'k', "#b85a1c" } });
 }

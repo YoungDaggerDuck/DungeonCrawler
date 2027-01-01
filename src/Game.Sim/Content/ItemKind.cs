@@ -5,6 +5,9 @@ namespace Game.Content;
 
 public sealed record ItemKind
 {
+    /// <summary>True for what shows whoever lies in wait (CreatureKind.Hides) to its wearer: they glint (decision 0265).</summary>
+    public bool Uncovers { get; init; }
+
     /// <summary>The number stacks of this kind are stored as. It may change between versions; the name never does.</summary>
     public required ushort Id { get; init; }
 

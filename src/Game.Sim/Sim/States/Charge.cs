@@ -48,6 +48,8 @@ public static class Charge
             (mob.Strike.Landed, mob.Met) = (true, met);
             if (met && kind.Snatches > 0) s.Camps.Snatches(mob);
             Ploys.Decides(mob, kind, s);
+            // (Run into rock, its head goes round for a while: see After.)
+            mob.Stunned = wall && blow.Stuns > 0 && Crashes(mob, s.World);
             (mob.Body.VX, mob.Body.VY) = (0, 0);
             // Whatever is left of the run is over with it.
             mob.StateTime = Math.Max(t, over);

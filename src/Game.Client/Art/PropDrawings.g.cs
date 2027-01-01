@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, lake.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py, stuckswords.py, goblincamp.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, lake.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py, stuckswords.py, goblincamp.py, lonelamps.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -10363,7 +10363,40 @@ static class PropDrawings
 
     public static Drawing[] GoblinStakes => [GoblinStakes0];
 
-    // In the bag: raven-feather, a palisade, light weed, something heavy, throwing stick, slingshot, throwing knives, leaf wand, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage, the goblin chief's key, the witch's fire.
+    // The keeper's lantern on its crook, set down.
+    public static readonly Drawing KeepersLanterns0 = new(7, 24,
+    [
+        ".....aab.....",
+        "....aabbb....",
+        "....cc..bc...",
+        "...dc...cc...",
+        "...dc....bc..",
+        "...be..fffffg",
+        "...be..hhhfff",
+        "...be..hihhff",
+        "...be..hiiiff",
+        "...be..fjjjjg",
+        "..dbe..fjjjjg",
+        "..dbe..fjjjjg",
+        "..dbe..fjjjjg",
+        "..dbk..fjjllg",
+        "..db...fffffg",
+        "..db.........",
+        "..db.........",
+        "..db.........",
+        "..db.........",
+        "..db.........",
+        "..db.........",
+        "..bc.........",
+        ".hbc.........",
+        "iihcih.......",
+        "ffffhhm......",
+        "...fmm.......",
+    ], "af4d08a bb88040 c8c5830 ddcaa5c e603828 f96a2b6 g6c7690 hbec8d2 ie2e8ea jffe08a k3c2129 lffc85a m474c66", "jl");
+
+    public static Drawing[] KeepersLanterns => [KeepersLanterns0];
+
+    // In the bag: raven-feather, a palisade, light weed, something heavy, throwing stick, slingshot, throwing knives, leaf wand, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage, the goblin chief's key, the witch's fire, the keeper's lantern.
     public static readonly Drawing Held0 = new(6, 14,
     [
         "...........aa",
@@ -10811,5 +10844,21 @@ static class PropDrawings
         "gf...h....fh",
     ], "affffff b46d488 c98f4b0 df0fff0 ed6dae0 f6d737b ga4aab6 h474c57", "");
 
-    public static Drawing[] Held => [Held0, Held1, Held2, Held3, Held4, Held5, Held6, Held7, Held8, Held9, Held10, Held11, Held12, Held13, Held14, Held15, Held16, Held17, Held18, Held19, Held20, Held21];
+    public static readonly Drawing Held22 = new(4, 12,
+    [
+        "..aaaa..",
+        ".a....a.",
+        "..abba..",
+        ".abccba.",
+        "aaaaaaaa",
+        "adeffeda",
+        "adfggfda",
+        "adfggfda",
+        "addeedda",
+        "ahddddha",
+        "aaaaaaaa",
+        ".abbbba.",
+    ], "a4a4e5c b7c8494 cb4bcc8 de88a2c effc048 fffe48c gfffbe0 ha85a1c", "");
+
+    public static Drawing[] Held => [Held0, Held1, Held2, Held3, Held4, Held5, Held6, Held7, Held8, Held9, Held10, Held11, Held12, Held13, Held14, Held15, Held16, Held17, Held18, Held19, Held20, Held21, Held22];
 }

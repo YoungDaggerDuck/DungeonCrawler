@@ -154,7 +154,7 @@ public sealed partial class Fighting(GameSession s)
             double away = Math.Sqrt(tx * tx + ty * ty);
             if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
         }
-        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep, Ails: blow.Ails, AilsFor: blow.AilsFor))) return false;
+        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep, Ails: blow.Ails, AilsFor: blow.AilsFor, Cracks: blow.Cracks))) return false;
         if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         return true;
     }
@@ -226,6 +226,7 @@ public sealed partial class Fighting(GameSession s)
         bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };
         target.WasHit(hit);
         if (target is Mob struck) Ploys.WasStruck(struck, s, hit);
+        if (target is Mob { Kind.Rouses: > 0 } keeper) Rousing.GoesOut(keeper, s);
         if (target is Player { Alive: true } stung)
         {
             if (!hit.Within) s.Trinkets.Struck(stung, hit.By);

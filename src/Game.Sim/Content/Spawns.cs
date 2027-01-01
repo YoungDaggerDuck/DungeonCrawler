@@ -25,6 +25,8 @@ public static partial class Spawns
         .. Caves(),
         // The goblins (decision 0257; Spawns.Goblins.cs).
         .. Goblins(),
+        // And the rest of the dead, the eyes, and the living pots (Spawns.Odd.cs, decision 0265).
+        .. Graves(),
         new() { Creature = "mossback", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 24, After = 120, OneIn = 200, Cap = 2, Crowd = 2 },
         // The backs (decision 0170), the rarest first, since the first line that passes wins: one hornback about at a time; stonebacks that lie among the rocks; platebacks by twos and threes; and the mossback, commonest still.
         new() { Creature = "hornback", Biome = "mossdeep", On = ["loam", "earth-ground"], OneIn = 300, Cap = 1, Crowd = 1 },

@@ -24,6 +24,9 @@ public static class Shots
         new() { Name = "goblin-arrow", Leads = 0.6, Sound = "loose.bow", Lands = "shot.lands", Speed = 12, Life = 0.85, Radius = 2, Harm = 12, Push = 80 },
         new() { Name = "goblin-fire", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 5.8, Life = 1.6, Radius = 4, Harm = 15, Push = 60, Seeks = 2.0, Ails = Ailment.Poisoned, AilsFor = 2.5 },
         new() { Name = "hot-coal", Sound = "bomb.thrown", Bursts = "coal.bursts", Speed = 8.5, Leaps = 1, Leap = 7, Aimed = true, High = 20, Radius = 3, Burst = 0.75, Harm = 16, Push = 60, Burns = 0.5, BurnsFor = 2.2, Ails = Ailment.Burns, AilsFor = 1.5 },
+        // One of the drowned has a trident, and throws it; and the player's own, which goes in and stays there until it is fetched (decision 0265).
+        new() { Name = "trident", Leads = 0.5, Sound = "trident.thrown", Lands = "trident.sticks", Speed = 10.5, Life = 0.85, Radius = 3, Harm = 21, Push = 170 },
+        new() { Name = "own-trident", Sound = "trident.thrown", Lands = "trident.sticks", Speed = 15, Life = 0.62, Radius = 3.5, Harm = 46, Push = 190, Pierces = true, Litters = "trident" },
         // What a goblin chief has in its belt (decision 0263): three jars at once, one at whoever it is for and one to either side.
         new() { Name = "goblin-jar", Sound = "bomb.thrown", Bursts = "jar.shatters", Speed = 9.5, Leaps = 1, Leap = 8.5, Aimed = true, High = 24, Radius = 3, Burst = 0.95, Harm = 17, Push = 90, Burns = 0.9, BurnsFor = 2.6, Ails = Ailment.Burns, AilsFor = 2, Many = 3, Fan = 0.40 },
         new() { Name = "own-hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 8, Life = 1.5, Radius = 4.5, Harm = 24, Push = 70, Seeks = 4.5 },

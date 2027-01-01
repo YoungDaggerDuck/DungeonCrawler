@@ -138,6 +138,26 @@ public sealed record CreatureKind
     /// <summary>The creature it sheds two of as each quarter of its health is gone, by name (decision 0158): the queen of the petal slimes. "" for none.</summary>
     public string Sheds { get; init; } = "";
 
+    /// <summary>
+    /// Of fired clay (decision 0265): what cuts or pricks slides off it, all but a little; something heavy does it harm, and a pick cracks it at a stroke or two (BlowKind.Cracks, Mob.Suffers).
+    /// </summary>
+    public bool Brittle { get; init; }
+
+    /// <summary>
+    /// For one that strikes nobody and runs (decision 0265, States/Flee.cs): by stretches of FleeFor seconds at FleeSpeed, with a stop for breath after each, longer each time. And after how many seconds of it nobody has caught, and sees, it is gone for good; 0 for one that lies down again.
+    /// </summary>
+    public bool Flees { get; init; }
+    public double FleesFor { get; init; }
+
+    /// <summary>What is heard as it sets off on a stretch of that.</summary>
+    public string Runs { get; init; } = Cues.PotRuns;
+
+    /// <summary>For one that digs (decision 0265, States/Tunnel.cs): through how much rock it hears whoever it is after, in tiles; it comes straight on through earth and stone. 0 for one that goes round.</summary>
+    public double Tunnels { get; init; }
+
+    /// <summary>For one with a lantern (decision 0265, Rousing.cs): how far its light falls, in tiles; heaps of bones in it get up again. Struck, it goes out for a while, and they lie down. 0 for one with none.</summary>
+    public double Rouses { get; init; }
+
     /// <summary>The seconds it waits after a blow before the next: somewhere from the first to the second.</summary>
     public double RestsFrom { get; init; } = 1;
     public double RestsTo { get; init; } = 3;

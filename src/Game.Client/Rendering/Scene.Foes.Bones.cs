@@ -89,6 +89,7 @@ public sealed partial class Scene
     {
         AddClangs(session.Clock + (between - 1) * GameSession.Tick);
         AddHelps(session, between);
+        AddForks(session.Clock + (between - 1) * GameSession.Tick);
         AddBlinks(session, between);
         for (int i = 0; i < session.Mobs.All.Count; i++)
             if (session.Mobs.All[i] is { State: MobState.Calls } mob && !Creatures.IsGoblin(mob.Kind.Id))

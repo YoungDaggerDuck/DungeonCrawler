@@ -1,7 +1,7 @@
 # What the enemies do, as the game shows it: for each of them the names of its poses (FoePose in the game's code) and how each is drawn. export_foes.py writes them out.
 import os, sys
 sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if p not in sys.path]
-import aslant, bats, bones, goblins, undead
+import aslant, bats, bones, goblins, poses_more, undead
 from little_folk import Pose
 
 SIX = 'SEWNUV'                                                                                                              # and whoever stands on two legs: up the screen to the east, and to the west (aslant.py)
@@ -89,3 +89,4 @@ def bat(kind):
 
 FIGURES = {**{f'bat-{k}': (bat, k) for k in ('cave', 'leaf', 'cinder', 'slate')}, 'rattler': (skeleton, 'rattler'), 'candlebones': (skeleton, 'candle'), 'old-guard': (skeleton, 'guard'), 'bone-archer': (skeleton, 'archer'), 'hexbones': (skeleton, 'hexer'),
            'goblin': (goblin, ('cave', 'club')), 'goblin-archer': (goblin, ('cave', 'sling')), **{f'goblin-{j}': (goblin, ('cave', j)) for j in ('brute', 'witch', 'runt', 'chief')}, 'soot-goblin': (goblin, ('cinder', 'club')), 'mine-goblin': (goblin, ('mine', 'club')), 'shore-goblin': (goblin, ('beach', 'club'))}
+FIGURES.update(poses_more.FIGURES)

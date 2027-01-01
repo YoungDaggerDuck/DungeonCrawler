@@ -161,6 +161,8 @@ public static partial class Creatures
         // What comes of itself in the wide world (decision 0256): small bats, and the restless dead.
         .. Bats(),
         .. Bones(), .. Goblins(),
+        // The rest of the dead, the eye, and the living pots (decision 0265).
+        .. Graves(), .. Pots(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

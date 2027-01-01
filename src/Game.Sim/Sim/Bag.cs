@@ -221,6 +221,9 @@ public sealed partial class Bag
     public bool Points => Worn(static k => k.Points);
     public bool Jelly => Worn(static k => k.Jelly);
 
+    /// <summary>Whether whatever lies in wait glints to them (decision 0265).</summary>
+    public bool Uncovers => Worn(static k => k.Uncovers);
+
     bool Worn(Func<ItemKind, bool> is_)
     {
         for (int i = FirstGear; i < PastGear; i++)

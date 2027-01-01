@@ -2,6 +2,7 @@
 //
 //   Scene.Foes.Bats.cs     small bats: in the air, darting, falling from under the roof
 //   Scene.Foes.Bones.cs    the dead: walking, striking, falling apart, lying there, getting up, calling each other up
+//   Scene.Foes.Odd.cs      the rest of the dead, the eye that flies, and the living pots
 //   Scene.Foes.Goblins.cs  the goblins: in and out, laughing, mending each other, blowing their horn, going over on their backs
 //
 // All of it is read from the creature: how far it has come, how long it has been in its state. Nothing is kept here that decides anything.
@@ -25,6 +26,7 @@ public sealed partial class Scene
     void AttachFoes(GameSession session)
     {
         AttachGoblins(session);
+        AttachOdd(session);
         session.Fighting.Warded += mob =>
         {
             // Sparks off its shield, on the side it is held.
@@ -77,6 +79,7 @@ public sealed partial class Scene
         if (Creatures.IsBat(kind)) AddBat(mob, session, between);
         else if (Creatures.IsBones(kind)) AddBones(mob, session, between);
         else if (Creatures.IsGoblin(kind)) AddGoblin(mob, session, between);
+        else if (Creatures.IsOfTheGraves(kind) || Creatures.IsPot(kind)) AddOdd(mob, session, between);
         else return false;
         return true;
     }
@@ -109,6 +112,7 @@ public sealed partial class Scene
     bool AddFoeShot(GameSession session, Shot shot, double between)
     {
         double x = Num.Lerp(shot.PreviousX, shot.X, between), y = Num.Lerp(shot.PreviousY, shot.Y, between), clock = session.Clock + (between - 1) * GameSession.Tick;
+        if (AddOddShot(shot, x, y)) return true;
         switch (shot.Kind.Name)
         {
             case "rib" or "bone-arrow":

@@ -302,6 +302,10 @@ public sealed partial class ArtLibrary
     public PixelCanvas Quill(int turn) => quills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1);
     public PixelCanvas DarkQuill(int turn) => darkQuills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1, QuillArt.Dark);
     readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns], darkQuills = new PixelCanvas?[QuillArt.Turns];
+    /// <summary>A trident on its way, in so many turns; and one that stands in the ground (ForkArt.cs).</summary>
+    public PixelCanvas Fork(int turn) => forks[turn & ForkArt.Turns - 1] ??= ForkArt.Of(turn & ForkArt.Turns - 1);
+    public PixelCanvas StuckFork(bool fromLeft) => stuckForks[fromLeft ? 1 : 0] ??= ForkArt.Stuck(fromLeft);
+    readonly PixelCanvas?[] forks = new PixelCanvas?[ForkArt.Turns], stuckForks = new PixelCanvas?[2];
     public PixelCanvas SmallQuill(int turn) => smallQuills[turn & 3] ??= QuillArt.Small(turn & 3);
     readonly PixelCanvas?[] smallQuills = new PixelCanvas?[4];
 

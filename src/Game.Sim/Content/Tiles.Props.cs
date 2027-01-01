@@ -94,6 +94,9 @@ public static partial class Tiles
     /// <summary>The witch's fire in an iron basket: it burns green, and can be taken home.</summary>
     public const ushort WitchFire = LastMine + 48;
 
+    /// <summary>The lantern of a lantern-keeper on its crook, set down (decision 0265).</summary>
+    public const ushort KeepersLantern = LastMine + 49;
+
     /// <summary>How many huts there are of each land's sort, in the order of their pictures: of hides over poles, of basalt, half a boat; and what a hut's state says more of one in which no fire burns.</summary>
     public const int HutsOfHides = 2, HutsOfBasalt = 2, HutsOfBoats = 3, HutsInAll = HutsOfHides + HutsOfBasalt + HutsOfBoats, HutCold = 8;
 
@@ -101,7 +104,7 @@ public static partial class Tiles
     public static int HutOf(CampLand land, int number) => land switch { CampLand.Ash => HutsOfHides + number % HutsOfBasalt, CampLand.Shore => HutsOfHides + HutsOfBasalt + number % HutsOfBoats, _ => number % HutsOfHides };
 
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = WitchFire;
+    public const ushort LastProp = KeepersLantern;
 
     /// <summary>True for what belongs to those who live in a camp.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut or >= GoblinHut and <= WitchFire;
@@ -159,5 +162,6 @@ public static partial class Tiles
         new() { Id = GoblinLoot, Name = "goblin-loot", Title = "What they took", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Wide = 2, Health = 24, Hoard = "goblin-loot" },
         new() { Id = GoblinStake, Name = "goblin-stake", Title = "Skull on a stake", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 30, Drops = "bone", DropsUpTo = 2 },
         new() { Id = WitchFire, Name = "witch-fire", Title = "Witch's fire", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Health = 20, Drops = "witch-fire", Light = new LightKind(8, new Rgba(92, 226, 140), Flicker: 0.08), Fire = true },
+        new() { Id = KeepersLantern, Name = "keepers-lantern", Title = "Keeper's lantern", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Health = 20, Drops = "keepers-lantern", Light = new LightKind(8.5, new Rgba(255, 190, 104), Flicker: 0.03) },
     ];
 }

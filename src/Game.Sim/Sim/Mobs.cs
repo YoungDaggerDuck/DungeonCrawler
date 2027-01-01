@@ -91,6 +91,8 @@ public sealed class Mobs(GameSession s)
                 MobState.Bolt => Bolt.Step(mob, mob.Kind, s, dt),
                 MobState.Fallen => Heap.Step(mob, mob.Kind, s, dt),
                 MobState.Blinks => Blink.Step(mob, mob.Kind, s, dt),
+                MobState.Flees => Flee.Step(mob, mob.Kind, s, dt),
+                MobState.Digs => Tunnel.Step(mob, mob.Kind, s, dt),
                 MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : mob.Kind.Musters.Length > 0 ? Mustering.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
@@ -98,6 +100,12 @@ public sealed class Mobs(GameSession s)
             // Something a state did may have changed the state already: a blow can come back as a hit.
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
+            if (mob.Gone)
+            {
+                all.RemoveAt(i);
+                continue;
+            }
+            if (mob.Kind.Rouses > 0) Rousing.Step(mob, s, dt);
             if (mob.Kind.Flutters > 0 && mob.State is MobState.Idle or MobState.Chase && !(mob.Kind.Hides && mob.State == MobState.Idle)) Flutter(mob);
 
             if (mob.Airborne && mob.State is not (MobState.Attack or MobState.Blinks)) mob.Soars(false);

@@ -245,7 +245,7 @@ public static class Ploys
     {
         MannerKind m = mob.Manner;
         if (m.ShutsAfter > 0 && mob.Taken >= m.ShutsAfter) return Shell.Shuts(mob, kind, s);
-        if (mob.Heels)
+        if (mob.Heels && !mob.Stunned)
         {
             mob.Heels = false;
             Body to = s.Company.QuarryOf(mob, out bool sees).Body;
@@ -263,7 +263,8 @@ public static class Ploys
             }
         }
         (mob.Struck, mob.Roused) = (0, false);
-        ((double from, double to_), double dazed) = (mob.Rests, mob.DazedAfter);
+        ((double from, double to_), double dazed) = (mob.Rests, mob.Stunned ? mob.Blow?.Stuns ?? 0 : mob.DazedAfter);
+        mob.Stunned = false;
         Repertoire.Over(mob);
         mob.Rest = s.Random.Between(from, to_) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1) * (mob.Perched ? Camps.TowerRests : 1);
         if (!m.Thinks) return MobState.Chase;

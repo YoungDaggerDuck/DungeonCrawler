@@ -43,3 +43,4 @@
 - Next: his answers to those; the picked enemies that are not built yet (42 to 67 of picture 277), each group a step; bait and Lure when he says yes.
 - **1 January 2027, 00:00 to 04:00.** Goblins and their chief much harder (0263), measured by metals; the chief has four moves, comes last, calls twice. Drawn for the owner to look at: five wraiths, a stone dragon, the ghost anew, all of them as true cloth or stone under the game's camera (`/home/claude/keep/own/re3`); see `/home/claude/keep/NOTES-world.md`.
 - **04:00.** The raven thieves and their captain the same way (0264).
+- **04:20 to 05:00.** The first group of the chosen enemies is in the game: five pots and who lives in them, the eye in three coats, mummy, drowned, old miner, keeper of the lantern (0265, `OddTests`, `OddFilmTests`, film 295).

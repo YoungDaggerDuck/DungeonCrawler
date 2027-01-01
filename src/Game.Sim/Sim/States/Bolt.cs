@@ -55,7 +55,7 @@ public static class Bolt
     }
 
     // The way it goes next: of sixteen, the one with the most room that leads away; and past the player rather than into a corner.
-    static (double, double, double) Way(Mob mob, GameSession s, double ax, double ay, double lasts)
+    internal static (double, double, double) Way(Mob mob, GameSession s, double ax, double ay, double lasts)
     {
         double best = double.NegativeInfinity;
         (double X, double Y) way = (ax, ay);

@@ -22,6 +22,15 @@ public sealed record BodySounds(string Hurt, string Dies)
         ["bat"] = new("hurt.bat", "die.bat"),
         ["bones"] = new("bones.knock", "bones.knock"),
         ["goblin"] = new("hurt.goblin", "die.goblin"),
+        // The rest of the dead, the eye, and the living pots (decision 0265).
+        ["shroud"] = new("hurt.shroud", "die.shroud"),
+        ["drowned"] = new("hurt.drowned", "die.drowned"),
+        ["miner"] = new("hurt.miner", "die.miner"),
+        ["keeper"] = new("hurt.keeper", "die.keeper"),
+        ["peeper"] = new("hurt.peeper", "die.peeper"),
+        ["pot"] = new("hurt.pot", "die.pot"),
+        ["crab"] = new("hurt.crab", "die.pot"),
+        ["potling"] = new("hurt.potling", "hurt.potling"),
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),

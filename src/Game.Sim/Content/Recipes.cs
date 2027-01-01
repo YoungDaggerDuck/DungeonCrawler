@@ -91,6 +91,9 @@ public static partial class Recipes
         new() { Id = 49 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bone-arrows", Makes = "bone-arrow", Count = 12, Needs = [("bone", 2), ("wood", 1)] },
         new() { Id = 50 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bat-drops", Makes = "night-drops", Needs = [("bat-wing", 2), ("mushroom", 1)] },
         new() { Id = 51 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "bandages", Makes = "bandage", Needs = [("rag", 2), ("moss", 1)] },
+        // Of what the rest of the dead leave (decision 0265): old linen makes a bandage by itself; and a jeweller sets two lenses in copper.
+        new() { Id = 52 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "linen-bandages", Makes = "bandage", Needs = [("linen", 1), ("moss", 1)] },
+        new() { Id = 53 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glass-eye", Makes = "glass-eye", Needs = [("lens", 2), ("copper-bar", 1)], Station = "jewellers-bench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

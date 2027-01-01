@@ -213,7 +213,10 @@ public static class Cues
     // The goblins (decision 0257): one laughs; the witch says something over somebody, who is mended, or furious; the horn; and a coal goes to pieces.
     public const string GoblinLaughs = "goblin.laughs", GoblinChants = "goblin.chants", GoblinMends = "goblin.mends", GoblinRages = "goblin.rages", GoblinHorn = "goblin.horn", GoblinYells = "goblin.yells", GoblinRoars = "goblin.roars", GoblinTumbles = "goblin.tumbles", GoblinVanishes = "goblin.vanishes", GoblinAppears = "goblin.appears";
     static readonly string[] goblins = [GoblinLaughs, GoblinChants, GoblinMends, GoblinRages, GoblinHorn, GoblinYells, GoblinRoars, GoblinTumbles, GoblinVanishes, GoblinAppears];
-    static readonly string[] bones = [BonesFall, BonesRise, HexCalls, ShieldRings, Smarts];
+    static readonly string[] bones = [BonesFall, BonesRise, HexCalls, ShieldRings, Smarts, PotRuns, LanternLit, LanternOut];
+
+    // The living pots, and the keeper of the lantern (decision 0265): small feet that run; its light is out, and is lit again.
+    public const string PotRuns = "pot.runs", LanternLit = "lantern.lit", LanternOut = "lantern.out";
 
     // The useful things out of the lands' chests (decision 0236; Game.Sim's Sim/Kit): a bomb goes off; a straw man is set up, and falls apart; a wren comes, pecks, and goes; a bridge rolls out by a tile, and lies; a torn map is read; leaves cling to somebody, and fly off them all at once; and a draught: drunk, of stone, of rage, soon over, over.
     public const string BombBursts = "bomb.bursts", StrawUp = "straw.up", StrawFalls = "straw.falls", WrenComes = "wren.comes", WrenPecks = "wren.pecks", WrenGoes = "wren.goes", BridgeRolls = "bridge.rolls", BridgeLies = "bridge.lies", MapRead = "map.read", LeavesCling = "leaves.cling", LeavesFly = "leaves.fly",

@@ -83,6 +83,8 @@ public sealed class FoePictures
     {
         FoePose.Ready0 => FoePose.Ready,
         FoePose.Strike0 or FoePose.Strike2 => FoePose.Strike1,
+        FoePose.Other0 => FoePose.Ready,
+        FoePose.Other1 => FoePose.Strike1,
         FoePose.Strike1 => FoePose.Ready,
         FoePose.Out => FoePose.Lies,
         FoePose.Lies => FoePose.Down11,

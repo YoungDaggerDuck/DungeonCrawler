@@ -82,7 +82,8 @@ public static class Attack
     {
         double t = mob.StateTime;
         if (mob.Shoots.Length > 0) return mob.Strike.Lunged && t < Aims + Gaze.LooksUpAfter;
-        if (mob.Blow is not { } blow || t < blow.Windup - blow.SetFor) return false;
+        // (One that leaps makes up its mind as it leaves the ground, and not before.)
+        if (mob.Blow is not { } blow || t < blow.Windup - blow.SetFor || blow is { Leaps: > 0, Hovers: <= 0 } && !mob.Strike.Lunged) return false;
         return !mob.Strike.Landed || t < blow.Windup + (blow.Runs > 0 ? blow.Runs : blow.Leaps + blow.LandsAt) + Gaze.LooksUpAfter;
     }
 
