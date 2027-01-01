@@ -132,6 +132,13 @@ def slides(way='E'):
     rows = dict(E=(".......kkkkk..", ".kk..kkKKkkkk.", "..kkkKKkkkwkww", "yykKKKkkkwwewe", ".yykkkkkkpwyyy", "yykwwwwwwwwwy.", "..wwwwwwwwww.."), S=("..yy...yy..", "...kkkkk...", "k.kKKkkkk.k", "kkKKkkkkkkk", ".kKkkkkkkk.", ".kwwwkwwwk.", ".kwewwwewk.", ".kpwyyywpk.", "..wwYywww.."), N=("...kkkkk...", "..kKKkkkk..", ".kKKkkkkkk.", "kkKKkkkkkkk", "k.kKkkkkk.k", "..kkkkkkk..", "...kkkkk...", "..yy...yy.."))['E' if way in 'EW' else way]
     return bug(rows, PENGUIN, 'W' if way == 'W' else 'E')
 def waddles(_): return {(w, n): f(w) for w in 'SEWN' for n, f in (('Stand', lambda w: penguin(0, w)), ('Walk0', lambda w: penguin(1, w)), ('Walk1', lambda w: penguin(2, w)), ('Hides', slides))}
+def parrot(pose='sit', way='E', of='red', low='blue', edge='yellow'):
+    """A parrot with a tail as long as itself: it sits, and it flies."""
+    rows = {'sit': ("....rrr...", "...rRRrr..", "...rwwekk.", "...rrrwkk.", "..rRRrr...", ".bRRRrrr..", ".bBrRrrr..", ".bBbrrr...", ".ybbrr....", "..yb.l....", "..bb......", ".bb.......", ".b........"), 'up': (".....yy.......", "....ybb.......", "...ybBb.......", "..ybBRr.......", ".ybBRRr..rrr..", "..bbRRrrrrwekk", "..bbrRRRrrrrk.", "bbbbrrrrrr....", "..............", ".............."), 'down': ("..............", "..............", ".........rrr..", "..bb.rrrrrwekk", "..bbrRRRrrrrk.", "bbbbrRRrrr....", "....bBRr......", ".....bBb......", ".....ybb......", "......yy......")}[pose]
+    return bug(rows, dict(r=of, b=low, y=edge, w=('white', 3), k='ink', e='#1c1a26', l=('ash', 1)), way)
+def flies(of, low, edge): return lambda _: sides(Stand=lambda w: parrot('sit', w, of, low, edge), Fly0=lambda w: parrot('up', w, of, low, edge), Fly1=lambda w: parrot('down', w, of, low, edge))
+def tortoise(k=0, way='E'):
+    rows = (("...ssss.....", "..sSSsss.hh.", ".sSsSSsshHh.", ".ssSSsssshe.", "sssssssssh..", ".ll.....ll.."), ("...ssss.....", "..sSSsss.hh.", ".sSsSSsshHh.", ".ssSSsssshe.", "sssssssssh..", "..ll...ll..."))[k]; return bug(rows, dict(s='moss', h='olive', e='#1c1a26', l=('olive', 1)), way)
 def hare(pose='sit', way='E'):
     """White all over but the tips of its ears."""
     rows = {'sit': ("......k.k..", "......WwW..", "......wpw..", "......WwWw.", "..www.wWWww", ".wWWWwwWewn", "wWWWWwwwww.", "swWWWWwwww.", ".wwwwwwww..", "..ss...ss.."), 'leap': ("......kk.....", "......wpWw...", "..wwwwwwWWww.", ".wWWWWwwWweww", "sWWWWWwwwwwwn", ".wWWWwwwwwww.", ".wwwww...www.", "ww.........ww")}[pose]
@@ -183,7 +190,7 @@ CRITTERS = {**{'butterfly' + ('' if k == 'sun' else '-' + k): (flutters, k) for 
             **{'dragonfly' + ('' if k == 'teal' else '-' + k): (hangs, k) for k in ('teal', 'blue', 'red', 'gold')}, 'hedgehog': (prickles, None), 'duck': (swims, lambda k, w: duck(k, w, 'mouse')), 'drake': (swims, duck), 'duckling': (swims, duckling), 'pond-skater': (goes, skater), 'newt': (goes, newt), 'lamp-moth': (moths, 'lamp'),
             'roller': (rolls, None), 'cave-cricket': (sings, None), 'glowworm': (goes, glowworm), 'mouse': (goes, mouse), 'mouse-gold': (goes, lambda k, w: mouse(k, w, 'gold')), 'firefly': (sparks, 'glow'), 'emberfly': (sparks, 'ember'), 'scorpling': (stings, None),
             **{'hermit-crab' + ('' if k == 'shell' else '-' + k): (shelters, k) for k in ('shell', 'cup', 'skull', 'helmet')}, 'skull-moth': (moths, 'skull'),
-            'penguin': (waddles, None), 'snow-hare': (hares, None), 'frosthorn': (goes, frosthorn), 'mere-strider': (wades, None), 'lantern-frog': (frogs, None), 'cap-snail': (goes, lambda k, w: capsnail(k, w, 'blue')), 'cap-snail-rose': (goes, lambda k, w: capsnail(k, w, 'pink')), 'spore-mite': (goes, sporemite)}
+            'penguin': (waddles, None), 'snow-hare': (hares, None), 'frosthorn': (goes, frosthorn), 'mere-strider': (wades, None), 'lantern-frog': (frogs, None), 'cap-snail': (goes, lambda k, w: capsnail(k, w, 'blue')), 'cap-snail-rose': (goes, lambda k, w: capsnail(k, w, 'pink')), 'spore-mite': (goes, sporemite), 'parrot': (flies('red', 'blue', 'yellow'), None), 'parrot-blue': (flies('blue', 'yellow', 'orange'), None), 'parrot-green': (flies('grass', 'red', 'yellow'), None), 'tortoise': (goes, tortoise)}
 
 
 if __name__ == '__main__':

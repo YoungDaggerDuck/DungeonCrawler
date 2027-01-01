@@ -29,14 +29,15 @@ public static partial class Tiles
     public const ushort GreatCap = FirstFarThing + 29, MiddlingCap = GreatCap + 4, SmallCaps = MiddlingCap + 4, Puffball = SmallCaps + 4, LanternStalk = Puffball + 1, LanternStalkViolet = LanternStalk + 1, PaleFern = LanternStalk + 2;
 
     /// <summary>The grounds and the rock of the islands that have a land of their own: cinder, lava and obsidian.</summary>
-    public const ushort IsleGrounds = 8, Cinder = FirstFar + 11, Lava = FirstFar + 12, ObsidianWall = FirstFar + 13, CityPaving = FirstFar + 14, Mosaic = FirstFar + 15, CityWall = FirstFar + 16, IvoryRock = FirstFar + 17, CityGrass = FirstFar + 18;
+    public const ushort IsleGrounds = 10, Cinder = FirstFar + 11, Lava = FirstFar + 12, ObsidianWall = FirstFar + 13, CityPaving = FirstFar + 14, Mosaic = FirstFar + 15, CityWall = FirstFar + 16, IvoryRock = FirstFar + 17, CityGrass = FirstFar + 18, JungleGrass = FirstFar + 19, JungleWall = FirstFar + 20;
 
     /// <summary>And what stands on them: burnt trees, black glass, a cone that breathes, a skull with horns, and a sword for somebody as high as a house.</summary>
     public const ushort BurntTree = PaleFern + 1, GlassSpikes = PaleFern + 2, Vent = PaleFern + 3, HornedSkull = PaleFern + 4, GreatSword = PaleFern + 5,
-        Column = PaleFern + 6, BrokenColumn = PaleFern + 7, FallenColumn = PaleFern + 8, CityGate = PaleFern + 9, StoneFace = PaleFern + 10, CityBasin = PaleFern + 11, Cypress = PaleFern + 12;
+        Column = PaleFern + 6, BrokenColumn = PaleFern + 7, FallenColumn = PaleFern + 8, CityGate = PaleFern + 9, StoneFace = PaleFern + 10, CityBasin = PaleFern + 11, Cypress = PaleFern + 12,
+        Banana = PaleFern + 13, ShieldLeaf = PaleFern + 14, Pineapple = PaleFern + 15, Banyan = PaleFern + 16, RedCoral = PaleFern + 17, BrainCoral = PaleFern + 18, TubeCoral = PaleFern + 19, Hammock = PaleFern + 20, Hibiscus = PaleFern + 21, GoldHibiscus = PaleFern + 22;
 
     /// <summary>The last of what stands in the far lands.</summary>
-    public const ushort LastFarThing = Cypress;
+    public const ushort LastFarThing = GoldHibiscus;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
     public static bool IsRuinIsle(ushort ground) => ground is CityPaving or Mosaic or CityGrass;
@@ -73,6 +74,8 @@ public static partial class Tiles
         new() { Id = CityWall, Name = "city-wall", Title = "City wall", Layer = TileLayer.Wall, Family = "stone", Built = true, Blocks = true, Health = 600, Threshold = 60, Drops = "stone" },
         new() { Id = IvoryRock, Name = "ivory-rock", Title = "Ivory stone", Layer = TileLayer.Wall, Family = "stone", Under = "city-paving", Blocks = true, Health = 500, Threshold = 60, Drops = "stone" },
         new() { Id = CityGrass, Name = "city-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
+        new() { Id = JungleGrass, Name = "jungle-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
+        new() { Id = JungleWall, Name = "jungle-wall", Title = "Overgrown rock", Layer = TileLayer.Wall, Family = "stone", Under = "jungle-grass", Blocks = true, Health = 500, Threshold = 60, Drops = "stone" },
     ];
 
     // One sort of mushroom in its four colours, each with the light it gives.
@@ -128,5 +131,15 @@ public static partial class Tiles
         new() { Id = StoneFace, Name = "stone-face", Title = "A great stone face", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0 },
         new() { Id = CityBasin, Name = "city-basin", Title = "Basin", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Wide = 3, Deep = 2, Health = 0 },
         new() { Id = Cypress, Name = "cypress", Title = "Cypress", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
+        new() { Id = Banana, Name = "banana", Title = "Banana plant", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Health = TreeHealth / 2, Threshold = TreeThreshold },
+        new() { Id = ShieldLeaf, Name = "shield-leaf", Title = "Shield leaf", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = Pineapple, Name = "pineapple", Title = "Pineapple", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = Banyan, Name = "banyan", Title = "Banyan", Layer = TileLayer.Object, Family = "wood", Blocks = true, Wide = 4, Deep = 2, Health = 0 },
+        new() { Id = RedCoral, Name = "red-coral", Title = "Red coral", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Sunk = true, Health = 100 },
+        new() { Id = BrainCoral, Name = "brain-coral", Title = "Brain coral", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Sunk = true, Health = 100 },
+        new() { Id = TubeCoral, Name = "tube-coral", Title = "Tube coral", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Sunk = true, Health = 100 },
+        new() { Id = Hammock, Name = "hammock", Title = "Hammock", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 3, Health = 0 },
+        new() { Id = Hibiscus, Name = "hibiscus", Title = "Hibiscus", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
+        new() { Id = GoldHibiscus, Name = "gold-hibiscus", Title = "Golden hibiscus", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
     ];
 }

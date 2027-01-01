@@ -5,15 +5,16 @@ namespace Game.Content;
 public static partial class Creatures
 {
     /// <summary>The first of them, and how many there are.</summary>
-    public const ushort FirstFarSmall = FirstSmall + SmallCount, FarSmallCount = 8;
+    public const ushort FirstFarSmall = FirstSmall + SmallCount, FarSmallCount = 12;
 
-    public const ushort Penguin = FirstFarSmall, SnowHare = FirstFarSmall + 1, Frosthorn = FirstFarSmall + 2, MereStrider = FirstFarSmall + 3, LanternFrog = FirstFarSmall + 4, CapSnail = FirstFarSmall + 5, CapSnailRose = FirstFarSmall + 6, SporeMite = FirstFarSmall + 7;
+    public const ushort Penguin = FirstFarSmall, SnowHare = FirstFarSmall + 1, Frosthorn = FirstFarSmall + 2, MereStrider = FirstFarSmall + 3, LanternFrog = FirstFarSmall + 4, CapSnail = FirstFarSmall + 5, CapSnailRose = FirstFarSmall + 6, SporeMite = FirstFarSmall + 7, Parrot = FirstFarSmall + 8, ParrotBlue = FirstFarSmall + 9, ParrotGreen = FirstFarSmall + 10, Tortoise = FirstFarSmall + 11;
 
     static string[] OnSnow => ["snow", "pond-ice", "frozen-earth"];
 
     static CreatureKind[] FarSmalls()
     {
         CreatureKind Each(ushort id, string name, string title, double radius = 0.2) => new() { Id = id, Name = name, Title = title, Family = "critter", Health = 1, Radius = radius, Speed = 40, Notices = 0, Critter = true, Small = true };
+        CreatureKind Bird(ushort id, string name, string title) => Each(id, name, title, 0.22) with { Flies = true, Speed = 46, Restless = 0.3, Shy = 2.8, FleeFor = 1.4, FleeSpeed = 110, Pauses = 0.8, Keeps = ["jungle-grass", "shore-sand"] };
         return
         [
             // A row of them, one behind another; on ice they lie down and slide. Whoever comes too near makes them slide away.
@@ -29,6 +30,9 @@ public static partial class Creatures
             // A snail that wears a mushroom; and a spore that has got legs.
             Each(CapSnail, "cap-snail", "Cap snail", 0.24) with { Speed = 8, Restless = 0.8, Keeps = ["threadsoil"] }, Each(CapSnailRose, "cap-snail-rose", "Rose cap snail", 0.24) with { Speed = 8, Restless = 0.8, Keeps = ["threadsoil"] },
             Each(SporeMite, "spore-mite", "Spore mite", 0.2) with { Speed = 34, Restless = 0.5, Files = true, Shy = 2.2, FleeFor = 0.9, FleeSpeed = 76, Pauses = 0.6, Keeps = ["threadsoil"] },
+            // They sit on the ground and talk, and are off over the trees when somebody comes.
+            Bird(Parrot, "parrot", "Parrot"), Bird(ParrotBlue, "parrot-blue", "Blue parrot"), Bird(ParrotGreen, "parrot-green", "Green parrot"),
+            Each(Tortoise, "tortoise", "Tortoise", 0.28) with { Speed = 7, Restless = 0.7, Keeps = ["jungle-grass", "shore-sand"] },
         ];
     }
 }

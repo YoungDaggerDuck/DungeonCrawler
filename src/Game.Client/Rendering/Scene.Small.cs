@@ -119,6 +119,9 @@ public sealed partial class Scene
             if (sings) Lights.Add(new MovingLight { X = x, Y = feet - 2, Reach = 2.1, Colour = FireflyLight, Strength = 0.5 });
         }
         else if (kind is Creatures.CapSnail or Creatures.CapSnailRose) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : FoePose.Walk0, 11);
+        else if (kind is Creatures.Parrot or Creatures.ParrotBlue or Creatures.ParrotGreen)
+            (pose, high, shadow) = goes ? ((int)(clock * 9 + own) % 2 == 0 ? FoePose.Fly0 : FoePose.Fly1, 15 + 2 * Math.Sin(clock * 5 + own), 8) : (FoePose.Stand, 0, 7);
+        else if (kind == Creatures.Tortoise) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : FoePose.Walk0, 11);
         else if (kind == Creatures.SporeMite)
         {
             (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 7);

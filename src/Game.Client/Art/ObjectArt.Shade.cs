@@ -28,6 +28,7 @@ public static partial class ObjectArt
         Tiles.YoungSnowFir => (9, 4),
         Tiles.Willow => (20, 9),
         Tiles.Cypress => (9, 4),
+        Tiles.Banana => (13, 6),
         Tiles.YoungTree => (13, 6),
         Tiles.YoungSpruce => (10, 5),
         _ => (0, 0),

@@ -180,6 +180,18 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light under the trees of the palm isle (milestone 30): a bright hot day, and standing pools of green shade in it.
+    /// </summary>
+    static readonly (float R, float G, float B) PalmSun = (1.00f, 0.985f, 0.915f), PalmShade = (0.72f, 0.80f, 0.74f), PalmRim = (0.40f, 0.50f, 0.50f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnPalms(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.5) / 6.5, down = (y + 0.5) * 1.2 / 6.5, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A15) + 0.3 * Engine.Noise.VNoise(across * 2.3, down * 2.3, 0x5A16), sun = Math.Clamp((field - 0.33) / 0.20, 0, 1);
+        return Towards(PalmRim, Towards(PalmShade, PalmSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

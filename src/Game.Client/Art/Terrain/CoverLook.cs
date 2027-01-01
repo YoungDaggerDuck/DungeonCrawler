@@ -57,6 +57,9 @@ public sealed record CoverLook
     /// <summary>The moss of the Underglow: as the one of Mossdeep, blue and cold (milestone 30).</summary>
     public static readonly CoverLook GlowMoss = Moss with { Tones = Palette.Row("#1d3f52 #27596a #367a82 #539f9b #86ccba"), Brim = 0.62f, Ledges = 0.26f };
 
+    /// <summary>What hangs down the rock of the palm isle: long, in strands, and on every ledge (milestone 30).</summary>
+    public static readonly CoverLook Vines = Turf with { Tones = Palette.Row("#1f5238 #2f6e42 #47904c #6bb358 #9dd46a"), Hangs = (4.0f, 13.0f), Teeth = 2.6f, Ledges = 0.34f, FromLedge = 0.7f };
+
     /// <summary>True for what lies soft and whole over the top of a wall: snow (TerrainPainter.Tops.cs).</summary>
     public bool Soft { get; init; }
 

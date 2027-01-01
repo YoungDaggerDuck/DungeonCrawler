@@ -20,6 +20,10 @@ STUFF = dict(
     ivory=Stuff("#6c6459 #8d8475 #ada38e #cbc1a9 #e5dcc6 #f8f2e0", base=.6, gain=4.5, dark=1.1, shut=1.2, vary=.3), groove=Stuff("#5f574e #7b7265 #978d7b #b2a892 #cbc2ac", base=.4, gain=3.9, dark=1.0, shut=1.0, vary=.3),
     ivy=Stuff("#21442f #2e5f39 #437e44 #649f53 #94c467 #c6e28c", base=.6, gain=4.2, dark=.9, shut=.9, vary=1.3), cypress=Stuff("#1d3a33 #27503f #376a4e #50875e #78a672 #a9ca92", base=.5, gain=4.4, dark=1.0, shut=1.2, vary=.7),
     water=Stuff("#2a7f8a #3c9ea2 #63c0b8 #a6e4d4", base=1.0, gain=1.0, dark=.8, shut=.2), deep=Stuff("#1f5f70 #2b7682", base=.6, gain=.6), bark=Stuff("#4a3c36 #66544a #857060", base=.5, gain=2.6),
+    frond=Stuff("#1b4a36 #28663e #3f8a46 #68ae4c #98cc58 #c9e67e", base=.6, gain=4.5, dark=1.2, shut=1.1, vary=.6), rib=Stuff("#5da04c #9ccb5a #d6ee92", base=.4, gain=2.4, dark=.7, shut=.5), young=Stuff("#3f7f3c #63a244 #90c24e #c0dc6a #e9f2a0", base=.6, gain=3.8, vary=.5),
+    pulp=Stuff("#5a6a34 #7c8a42 #a0aa56 #c4c878", base=.5, gain=3.0, vary=.4), fruit=Stuff("#b07a1e #dca42e #f6cc4a #ffe98a", base=.5, gain=3.0), jungle=Stuff("#1b4636 #27603f #3a7e46 #5a9f4e #84bd59 #b6d878", base=.55, gain=4.3, dark=1.1, shut=1.3, vary=1.0),
+    root=Stuff("#473a36 #63514a #836c5e #a58c76 #c6ae94", base=.5, gain=3.8, dark=1.0, shut=1.1, vary=.5), coral=Stuff("#8e2c48 #c04a58 #e8746a #ffa78e #ffd4bc", base=.6, gain=3.8, vary=.4), brain=Stuff("#8a6a2c #b8923c #dcb854 #f2dc88", base=.6, gain=3.0), ditch=Stuff("#7a5a28 #a07c34 #c29f48", base=.4, gain=2.4), sponge=Stuff("#4a3a86 #6c56b0 #947cd2 #c0aaec", base=.5, gain=3.2), mouth=Stuff("#2c2450 #3a3066", base=.3, gain=1),
+    cloth=Stuff("#8a3a34 #b8523e #dc7850 #f2a878", base=.6, gain=3.0), white=Stuff("#a89a86 #d2c6ae #f2e8d2", base=.5, gain=2.4), cord=Stuff("#8a7454 #b89c70 #dcc698", base=.5, gain=2.2),
     bone=Stuff("#6e625c #94877a #b9ac98 #dacfb8 #f4ecd8", base=.6, gain=3.9, dark=1.0, shut=1.1, vary=.2), dark=Stuff("#2a2328 #3a3036", base=.3, gain=1),
 )
 
@@ -152,15 +156,105 @@ def cypress(k):
     return o
 
 
+# ------------------------------------------------------------------------------------------------------------ the palm isle
+def blade(p0, way, long, rise, droop, wide, of='frond', own=.5, n=9, rib='rib'):
+    """A great leaf: from a place that way over the ground (an angle), so long, up first and then over; as broad in its middle as that. Flat, light down its middle."""
+    S, c, s_ = [], math.cos(way), math.sin(way); P = []
+    for k in range(n): u = k / (n - 1); P.append(np.array([p0[0] + c * long * u, p0[1] + s_ * long * u * .8, p0[2] + rise * math.sin(u * 1.9) - droop * u * u]))
+    for k in range(n - 1):
+        u = (k + .5) / (n - 1); d = P[k + 1] - P[k]; w = wide * (math.sin(math.pi * min(1, u * .84 + .13)) ** .8); S.append(Round((P[k] + P[k + 1]) / 2, np.linalg.norm(d) * .72, max(.7, w), .75, yaw=math.atan2(d[1], d[0]), pitch=-math.atan2(d[2], math.hypot(d[0], d[1])), of=of, own=own, marks=[(rib, lambda q, m: np.abs(q[:, 1]) < .17)] if rib else None))
+    return S
+
+
+def banana(k):
+    """A banana plant: a stem of old leaves, and the living ones from its head out over everything round it, each as long as a man; one of the three has fruit."""
+    rng = random.Random(310 + k); top = (19, 15, 17)[k]; S = [Limb((0, 0, -1), (.6, 0, top * .6), 3.1, 2.5, of='pulp'), Limb((.6, 0, top * .6), (0, 0, top), 2.5, 1.5, of='pulp')]
+    # Two that stand, behind; two that lie out to the sides; two that hang forward: each whole, and air between them.
+    for n, (w, l, r, d, b) in enumerate(((-2.0, 11, 20, 4, 4.0), (-1.0, 12, 19, 5, 4.2), (-3.0, 20, 15, 16, 4.6), (-.12, 20, 15, 16, 4.6), (2.25, 15, 10, 18, 4.6), (.85, 15, 10, 18, 4.6))[:6 - (k == 1)]): S += blade((0, 0, top - 1), w + rng.uniform(-.16, .16), l * rng.uniform(.92, 1.05), r, d, b, own=(.15, .6, .35, .85, .5, .95)[n], n=10)
+    if k == 0: S += [Limb((1, 3, top), (1.4, 6.2, top - 4), .8, .7, of='pulp')] + [Round((1.5 + 1.8 * math.cos(a), 6.6 + 1.3 * math.sin(a), top - 6.5 - 2.3 * (n // 5)), 1.15, 1.0, 2.2, of='fruit', own=rng.random()) for n in range(10) for a in [n * 1.2566 + .3]]
+    return see(S, STUFF, (-28, 29, -48, 15))
+
+
+def leafy(k):
+    """Low, its leaves as broad as shields, each held up on a stalk and slit from its edge toward its middle: one behind, two out to the sides, two that come forward."""
+    rng = random.Random(330 + k); S = []; slit = lambda q, m: (np.abs(np.sin(np.arctan2(q[:, 1], q[:, 0] + .25) * 4.5)) > .93) & (q[:, 0] ** 2 + q[:, 1] ** 2 > .40)
+    for n, (x, y, z, a, r) in enumerate(((-2.6, -4.5, 10.5, -2.1, 5.0), (3.4, -4.2, 11.5, -1.0, 4.8), (-7.6, .2, 7.4, 3.1, 5.4), (7.8, .6, 7.0, .05, 5.4), (-4.6, 5.6, 4.6, 2.4, 5.2), (5.0, 6.0, 4.2, .75, 5.2), (.2, 2.4, 9.0, 1.4, 4.6))[:7 - (k == 1)]):
+        x += rng.uniform(-.6, .6); z += rng.uniform(-.8, .8); S += [Limb((x * .15, y * .15, 0), (x * .8, y * .8, z), .7, .6, of='frond', own=.0), Round((x, y, z), r, r * .80, 1.0, yaw=a, pitch=.30, of='frond', own=(.2, .35, .6, .3, .8, .5, .95)[n], marks=[('rib', lambda q, m: (np.abs(q[:, 1]) < .10) & (q[:, 0] > -.75)), ('jungle', slit)])]
+    return see(S, STUFF, (-17, 18, -24, 13))
+
+
+def pineapple(k):
+    """A pineapple, where it grows: on the ground, in the middle of a rosette of swords."""
+    rng = random.Random(340 + k); S = []
+    for n in range(13): a = n * 2.39996 + k; S += blade((0, 0, .5), a, rng.uniform(7.0, 9.4), 7.5, 4.5, 1.35, of='young' if n % 3 else 'frond', own=rng.random(), n=5, rib=None)
+    eyes = lambda q, m: (np.cos(np.arctan2(q[:, 1], q[:, 0]) * 7 + q[:, 2] * 9) * np.cos(np.arctan2(q[:, 1], q[:, 0]) * 7 - q[:, 2] * 9)) < -.05
+    S += [Round((0, 0, 8.4), 3.5, 3.3, 4.6, of='fruit', marks=[('ditch', eyes)])] + [Limb((0, 0, 12), (math.cos(a) * 3.2, math.sin(a) * 2.6, 16.6 - 1.2 * (n % 2)), 1.0, .4, of='frond', own=n / 7) for n in range(7) for a in [n * .8976]]; return see(S, STUFF, (-13, 14, -22, 9))
+
+
+def banyan(k=0):
+    """An old fig that has walked: from its boughs roots came down and stood, and now it is a small wood of its own under one crown, as broad as six tiles."""
+    rng = random.Random(350); S = []
+    for x, y, r in ((0, 0, 6.4), (-15, 4, 3.0), (14, 5, 3.3), (-24, -2, 2.2), (25, -1, 2.3), (-7, 8, 1.8), (8, 9, 1.9), (19, 7, 1.5)):
+        S += [Limb((x, y, -1), (x * .93, y * .6, 16), r * 1.25, r * .9, of='root', own=rng.random()), Limb((x * .93, y * .6, 16), (x * .55, y * .2 - 2, 31), r * .9, r * .8, of='root', own=rng.random())] + [Limb((x + math.cos(a) * r, y + math.sin(a) * r * .8, .6), (x + math.cos(a) * r * 2.1, y + math.sin(a) * r * 1.6, -.6), r * .42, .5, of='root', own=rng.random()) for a in (.4, 1.5, 2.6)]
+    for x, y, r in ((0, -6, 15), (-17, -3, 12.5), (17, -4, 12.5), (-30, 0, 9), (30, 0, 9), (-9, 5, 11.5), (10, 6, 11.5), (-22, 7, 9), (23, 7, 9), (0, 9, 10)):
+        z = 37 + (8 if r > 12 else 3) - abs(x) * .17; S.append(Round((x, y, z), r, r * .86, r * .62, of='jungle', own=rng.random()))
+        for n in range(int(r * 1.9)): a, u = rng.uniform(0, 6.283), rng.uniform(.25, 1.0); S.append(Round((x + math.cos(a) * r * u, y + math.sin(a) * r * .84 * u, z + r * .56 * math.sqrt(max(0, 1 - u * u)) + rng.uniform(-.6, 1.2)), rng.uniform(3.0, 4.6), rng.uniform(2.6, 3.8), rng.uniform(1.8, 2.6), of='jungle', own=rng.random()))
+    for n in range(22): x = rng.uniform(-27, 27); y = rng.uniform(3, 11); z = 33 - abs(x) * .15; S.append(Limb((x, y, z), (x + rng.uniform(-1, 1), y + .6, z - rng.uniform(7, 19)), .8, .5, of='root' if n % 3 else 'jungle', own=rng.random()))
+    for p in S:                                                                 # (drawn at two thirds, and stood up to its full height here)
+        if isinstance(p, Limb): p.__init__(p.p * 1.34, p.q * 1.34, p.r0 * 1.24, p.r1 * 1.24, of=p.of, own=p.own)
+        else: p.__init__(p.c * 1.34, *(p.size * 1.34), of=p.of, own=p.own)
+    P = see(S, STUFF, (-58, 59, -88, 22)); o = dict(P)
+    for (r, c), (w, t, i) in P.items():
+        if w == 'jungle': f = ((r // 2) * 7 + ((c + (r // 2) % 2) // 2) * 13 + i * 5) % 9; o[r, c] = (w, max(0, min(5, t - 1 if f < 2 else t + 1 if f == 5 else t)), i)
+    return o
+
+
+def corals(k):
+    """What grows on the bottom of the shallows: a small tree of red, a round one with furrows, and tubes."""
+    rng = random.Random(360 + k); S = []
+    if k == 0:
+        def grow(p, d, r, n):
+            q = p + d * (4.4 if n > 1 else 3.2); S.append(Limb(p, q, r, r * .8, of='coral', own=rng.random()))
+            if n > 0:
+                for a in (-.55, .5): e = np.array([d[0] + a + rng.uniform(-.15, .15), d[1] * .6 + rng.uniform(-.2, .25), d[2]]); grow(q, e / np.linalg.norm(e), r * .8, n - 1)
+        for x, y, a in ((-3.4, 0, -.35), (2.6, .6, .30), (.2, 2.4, 0)): grow(np.array([x, y, -.5]), np.array([a, .05, .95]), 1.4, 2)
+    elif k == 1: S = [Round((-1.4, 0, 1.4), 6.4, 5.6, 5.6, of='brain', marks=[('ditch', lambda q, m: np.abs(np.sin(q[:, 0] * 7 + 2.2 * np.sin(q[:, 1] * 6 + q[:, 2] * 3))) < .34)]), Round((6, 3, .6), 3.1, 2.8, 2.8, of='brain', own=.9, marks=[('ditch', lambda q, m: np.abs(np.sin(q[:, 0] * 5 + 2 * np.sin(q[:, 1] * 5))) < .36)])]
+    else:
+        for x, y, h_, r in ((-4, 0, 9, 2.1), (0, -1, 12.5, 2.5), (4.4, .6, 8, 2.0), (-1.6, 3, 6, 1.8), (2.8, 3.6, 4.6, 1.6)): S.append(drum((x, y, -.5), r, h_, of='sponge', own=rng.random(), n=10, lean=-.05, top=None)); S[-1].marks = [('mouth', lambda q, m, r=r: (m[:, 2] > .9) & (np.hypot(q[:, 0], q[:, 1]) < r * .66))]
+    return see(S, STUFF, (-13, 14, -18, 9))
+
+
+def hammock(k=0):
+    """Somebody has found out how to live here: a hammock between two posts, over three tiles."""
+    S = [Limb((-21, 0, -1), (-22.6, 0, 19), 1.7, 1.4, of='root'), Limb((21, 0, -1), (22.6, 0, 19), 1.7, 1.4, of='root', own=.8)]; n = 15; P = [np.array([-14 + 28 * i / (n - 1), .6, 8.2 + 5.4 * ((i / (n - 1) - .5) * 2) ** 2]) for i in range(n)]
+    for a, b in ((np.array([-22.2, 0, 16]), P[0]), (np.array([22.2, 0, 16]), P[-1])):
+        for y in (-3.0, 0, 3.2): S.append(Limb(a, b + np.array([0, y, .8]), .45, .45, of='cord'))
+    for i in range(n - 1):
+        d = P[i + 1] - P[i]; w = 5.4 * (1 - .32 * abs((i + .5) / (n - 1) - .5) * 2); S.append(Round((P[i] + P[i + 1]) / 2, np.linalg.norm(d) * .8, w, 1.5, pitch=-math.atan2(d[2], d[0]), of=('cloth', 'cloth', 'white', 'cloth', 'white', 'cloth', 'cloth')[i % 7], own=.5))
+    S.append(Round((-9.6, .2, 12.4), 3.4, 3.9, 1.6, of='white', own=.9, pitch=.35)); return see(S, STUFF, (-28, 29, -24, 9))
+
+
+def blossoms(k, of="red"):
+    """Hibiscus: great open flowers over dark leaves."""
+    from greenery import Plant; import greenery as G; p = Plant(); rng = random.Random(380 + k); tones = lambda s_: [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in s_.split()]
+    for a, b, c in ((-6.6, 4, 7), (6.4, 3.6, 6.4), (-4.4, 8, 11.5), (4.6, 8, 11), (0, 9, 13.5), (-7, 1.6, 2.4), (7, 1.5, 2)): p.leaf([(a * .2, 0), (a * .6, b), (a, c)], 3, rng.uniform(-.3, .3), .9, dark=.16)
+    F = (["..aBa..", ".aBBCa.", "aBBoCCa", ".abYcb.", "aabYbba", ".aa.aa."], [".aBa.", "aBBCa", "abYCb", ".aYb.", "aa.ab"])
+    for n, (x, y) in enumerate([[(-3.6, 7.6), (3.4, 11.0)], [(2.8, 7.4), (-3.2, 11.4), (-5.6, 4.0)], [(0, 9.6), (5.2, 5.2)]][k % 3]): p.stamp(F[(n + k) % 2], x, y, {"a": 1, "b": 2, "c": 2, "B": 3, "C": 3, "o": 0, "Y": 6}, 1)
+    p.settle(); return p.sheet(tones("#17402f #1f5238 #2a683f #3c8447 #5da250 #92c466 #cfe79c"), tones(dict(red="#7c1830 #b02a3c #dc4846 #f77c64 #ffae92 #ffd24a #ffe88a", gold="#9a5a14 #cc8420 #f0b030 #ffd75a #ffeb9a #d8502e #f07a40")[of]))
+
+
 WRITTEN = [
     ("BurntTrees", lambda: [sheet(burnt(k), STUFF) for k in (1, 2, 4)], "Trees the fire has been through."), ("GlassSpikes", lambda: [sheet(spikes(k), STUFF) for k in range(3)], "Obsidian that broke up out of the ground."), ("Vents", lambda: [sheet(vent(0), STUFF)], "A small cone the ground breathes out through."),
     ("Columns", lambda: [sheet(column(k), STUFF) for k in range(3)], "A column that stands and two broken off, ivy up them."), ("FallenColumns", lambda: [sheet(fallen(0), STUFF)], "One that lies where it fell, over two tiles."), ("Arches", lambda: [sheet(arch(0), STUFF)], "A gate with nothing left behind it, over three tiles."),
     ("StoneFaces", lambda: [sheet(face(), STUFF)], "A head of stone on its back in the grass, over four tiles."), ("Basins", lambda: [sheet(basin(0), STUFF)], "A basin that still holds its water, over three tiles."), ("Cypresses", lambda: [sheet(cypress(k), STUFF) for k in range(3)], "Cypresses."),
+    ("Bananas", lambda: [sheet(banana(k), STUFF) for k in range(3)], "Banana plants, one with fruit."), ("ShieldLeaves", lambda: [sheet(leafy(k), STUFF) for k in range(3)], "Low, with leaves like shields."), ("Pineapples", lambda: [sheet(pineapple(k), STUFF) for k in range(2)], "Pineapples where they grow."),
+    ("Banyans", lambda: [sheet(banyan(), STUFF)], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [sheet(corals(k), STUFF) for k in range(3)], "What grows on the bottom of the shallows."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
+    ("Hibiscus", lambda: [blossoms(k) for k in range(3)] + [blossoms(k, "gold") for k in range(3)], "Hibiscus, three red and three gold."),
     ("HornedSkulls", lambda: [sheet(skull(0), STUFF)], "A skull with horns."), ("GreatSwords", lambda: [sheet(greatsword(), STUFF)], "A sword for somebody as high as a house, over three tiles."),
 ]
 
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "fire"
-    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0), greatsword()], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)])
+    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0), greatsword()], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)], palm=lambda: [banana(0), banana(1), leafy(0), leafy(1), pineapple(0), banyan(), corals(0), corals(1), corals(2), hammock()])
     print(board([colours(p, STUFF) for p in sets[which]()], "/tmp/probe/lands/i.png", 5, ground=dict(fire=(84, 74, 88), ruin=(136, 150, 84), palm=(226, 204, 150), quiet=(128, 168, 74))[which]))

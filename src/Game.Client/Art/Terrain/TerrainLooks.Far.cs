@@ -60,6 +60,8 @@ public static partial class TerrainLooks
         new(Tiles.Lava, Plain(PlainHand.Lava, 0xA420,
             Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"),
             "#8a3a2c", "#6a2c2a", "#4c2226", [], bits: Tones("#d4472a", "#f57e2c", "#ffb845", "#ffe08a"), even: true)),
+        // ---- The palm isle: the meadows' own grass where it rains every night.
+        new(Tiles.JungleGrass, LushGrass()),
         // ---- The isle of ruins: the meadows' own grass, gone wild, a little deeper; what its streets were paved with, and the floors of its great houses.
         new(Tiles.CityGrass, WildGrass()),
         new(Tiles.CityPaving, Plain(PlainHand.Pavers, 0xA510,
@@ -69,6 +71,14 @@ public static partial class TerrainLooks
             Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"), Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"), Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"),
             "#8a806e", "#6f6862", "#504c52", [], bits: Tones("#e6dcc2", "#d6caac", "#4f93b8", "#4584aa", "#2f5378", "#29496b", "#56aea0", "#4a9d91", "#e0b254", "#cf9f45", "#b85a44", "#a64e3c", "#8f8064", "#7f7158")) with { Sunless = (0.64f, 0.62f, 0.72f) }),
     ];
+
+    // The same tile, deep and wet.
+    static GroundLook LushGrass() => Grass([], 0) is var grass
+        ? grass with
+        {
+            Tones = Tones("#3f7f45", "#4b8e4a", "#589c50", "#69ac58"), Edge = Rgba.Hex("#397541"), Shadow = Rgba.Hex("#2c5f3e"), DeepShadow = Rgba.Hex("#214a38"),
+            Tile = grass.Tile! with { Ramp = Tones("#46884a", "#51954e", "#5da154", "#6cb05c", "#86c46a") },
+        } : grass;
 
     // The same tile, in the greens of a garden nobody has watered for some hundred years.
     static GroundLook WildGrass() => Grass([], 0) is var grass
@@ -92,5 +102,7 @@ public static partial class TerrainLooks
         new(Tiles.ObsidianWall, CarvedOf(new StuffLook { Own = Row("#3a3350 #443c5e #50476c"), Ramp = Tones("#1e1a2c", "#2d2742", "#40385a", "#5a5078", "#80749f", "#b3a8d0", "#efeafc"), Groove = (0.38f, 0.36f, 0.46f) }, "#8a7fae") with { Mass = MassLook.Ice }),
         // The stone the city was cut out of, grass over its brim; and its walls, where they stand.
         new(Tiles.IvoryRock, CarvedOf(new StuffLook { Own = Row("#8f8570 #a0957e #b0a58d"), Groove = (0.50f, 0.47f, 0.46f) }, "#cabfa6") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.TurfOnLedges }),
+        // Rock that everything grows on that can hold: green over its brim and far down its face.
+        new(Tiles.JungleWall, CarvedOf(new StuffLook { Own = Row("#5f5a54 #6c665d #7a7368"), Groove = (0.43f, 0.44f, 0.44f) }, "#948c7c") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.Vines }),
     ];
 }
