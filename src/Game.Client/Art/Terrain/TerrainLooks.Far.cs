@@ -12,7 +12,7 @@ public static partial class TerrainLooks
         // Snow the wind has been over, calm and nearly flat (PlainHand.Snow), two rows thick where one looks at its side.
         new(Tiles.Snow, Plain(PlainHand.Snow, 0xA110,
             Tones("#a9bfe2", "#cbdaf0", "#ebf1fa", "#fafdff", "#ffffff"), Tones("#a1b8de", "#c2d3ec", "#e3ebf8", "#f4f8fd", "#ffffff"), Tones("#afc3e5", "#d1def2", "#f0f5fc", "#fcfeff", "#ffffff"),
-            "#b4c6e6", "#a3b8de", "#7f97c6", [], casts: 3, even: true, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.825f, 0.89f, 0.98f) }),
+            "#b4c6e6", "#a3b8de", "#7f97c6", [], casts: 3, even: true, strays: 2.4, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.825f, 0.89f, 0.98f) }),
         // The ice of a pond: deep and clear, cracks in it, and rime along its bank.
         new(Tiles.PondIce, Plain(PlainHand.Ice, 0xA120,
             Tones("#3f7bac", "#5b99c3", "#7db6d8", "#aed7ea", "#eefafd"), Tones("#3771a2", "#5190bc", "#71abd0", "#a0cde4", "#e6f6fb"), Tones("#4b87b6", "#6aa6cd", "#8dc1de", "#bae0ef", "#f4fcfe"),
@@ -27,14 +27,14 @@ public static partial class TerrainLooks
             Tones = Tones("#717f48", "#7e8c50", "#8b9858", "#9aa664"), Edge = Rgba.Hex("#66734a"), Shadow = Rgba.Hex("#4f5b3c"), DeepShadow = Rgba.Hex("#3a4434"), Grain = 0, Patches = 0,
             Plain = new PlainLook
             {
-                Hand = PlainHand.Blades, Salt = 0xA210, Casts = 2, Grass = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4, Ramp = GrassRamp, Rows = GrassRows },
+                Hand = PlainHand.Blades, Salt = 0xA210, Casts = 2, Strays = 2.6, Grass = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4, Ramp = GrassRamp, Rows = GrassRows },
                 Ramp = Tones("#818e50", "#899657", "#919e5d", "#9ba766", "#a9b272"), Darker = Tones("#6f7d49", "#77854f", "#7f8d55", "#88965c", "#949f66"), Paler = Tones("#969b5c", "#9ea264", "#a7aa6b", "#b0b274", "#bdbe80"),
             },
         }),
         // Peat: what grew here before, pressed together and wet; bits of it still to be told.
         new(Tiles.Peat, Plain(PlainHand.Mould, 0xA220,
             Tones("#4c3c36", "#57453d", "#614e44", "#6e594c", "#82695a"), Tones("#41332f", "#4b3b35", "#55443b", "#604d42", "#705a4d"), Tones("#584740", "#645147", "#705b4f", "#7e6758", "#927867"),
-            "#45372f", "#372c2a", "#282123", [], bits: Tones("#8a7c4c", "#a8975c"), casts: 2)),
+            "#45372f", "#372c2a", "#282123", [], bits: Tones("#8a7c4c", "#a8975c"), casts: 2, strays: 2.2)),
         // The water of the channels: clear and brown as tea at its edge, and deep green farther out, the sky lying in it.
         new(Tiles.BogLanding, new GroundLook
         {
@@ -58,11 +58,11 @@ public static partial class TerrainLooks
         // ---- The Underglow. Earth that no sun has been on, pale threads all through it: they are what all the mushrooms there are, and they have light in them.
         new(Tiles.Threadsoil, Plain(PlainHand.Threads, 0xA310,
             Tones("#514b68", "#5d5676", "#696284", "#777093", "#8c85a8"), Tones("#474160", "#524b6b", "#5d5677", "#6a6385", "#7d7698"), Tones("#5c5575", "#696283", "#766f92", "#857ea1", "#9b94b6"),
-            "#4a4462", "#3a3552", "#2a2740", [], bits: Tones("#7f86ac", "#a3b3d6", "#d4e8fa"))),
+            "#4a4462", "#3a3552", "#2a2740", [], bits: Tones("#7980a6", "#97a7ca", "#bdd2ea"), strays: 2.4)),
         // ---- The isle of fire. What the fire spat out and let lie, black and rough; where it ends at the lava one sees its side, lit from under it.
         new(Tiles.Cinder, Plain(PlainHand.Clods, 0xA410,
             Tones("#48404e", "#544b59", "#605665", "#6f6473", "#877b89"), Tones("#3d3643", "#48404e", "#534a58", "#605665", "#766b7a"), Tones("#564c5a", "#635867", "#706473", "#807382", "#978a98"),
-            "#40374a", "#322b3a", "#241f2c", Things(new Pal { { 'a', Rgba.Hex("#a294a2") }, { 'b', Rgba.Hex("#75697a") }, { 'c', Rgba.Hex("#3e3645") }, { 'd', Rgba.Hex("#322b3a") } }, ["ab..", "bc.a", ".d.b"], [".ab.ab", "bbc.bc", ".dd..d"]), casts: 2, even: true, banks: Tones("#8a4434", "#c65c30")) with { Foot = (1.10f, 0.94f, 0.92f, 0.8f), Sunless = (0.72f, 0.64f, 0.70f) }),
+            "#40374a", "#322b3a", "#241f2c", Things(new Pal { { 'a', Rgba.Hex("#a294a2") }, { 'b', Rgba.Hex("#75697a") }, { 'c', Rgba.Hex("#3e3645") }, { 'd', Rgba.Hex("#322b3a") } }, ["ab..", "bc.a", ".d.b"], [".ab.ab", "bbc.bc", ".dd..d"]), casts: 2, even: true, banks: Tones("#8a4434", "#c65c30"), strays: 2.2) with { Foot = (1.10f, 0.94f, 0.92f, 0.8f), Sunless = (0.72f, 0.64f, 0.70f) }),
         new(Tiles.Lava, Magma()),
         // ---- The palm isle: the meadows' own grass where it rains every night.
         new(Tiles.JungleGrass, LushGrass()),

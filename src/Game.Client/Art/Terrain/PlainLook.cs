@@ -115,6 +115,9 @@ public sealed partial class PlainLook
     /// <summary>True if its patches end in a line, and not in teeth: snow and ice, which have no grains.</summary>
     public bool Even { get; init; }
 
+    /// <summary>How far the edge of a patch strays from the tiles it lies on, as a share of what the caves' grounds have: two pixels and a half either way. In the far lands, whose patches are broad and seen by day, twice that and more, or they look square.</summary>
+    public double Strays { get; init; } = 1;
+
     /// <summary>The tones of what lies in a sheet that is none of its ground: a bit of leaf, water in a cup and the light on it.</summary>
     public Rgba[] Bits { get; init; } = [];
 

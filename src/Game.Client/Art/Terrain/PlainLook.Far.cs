@@ -35,7 +35,7 @@ public sealed partial class PlainLook
         {
             x = Wrap(x, Across);
             y = Wrap(y, Across);
-            double deep = (0.68 * Field(x, y, 40, 32, 86) + 0.32 * Field(x, y, 14, 87) - 0.505) / 0.05;
+            double deep = (0.68 * Field(x, y, 40, 32, 86) + 0.32 * Field(x, y, 14, 87) - 0.585) / 0.05;
             if (deep <= 0 || deep >= 1) return deep >= 1;
             return Shapes(x + sway * 2 * (Field(x, y, 6, 3) - 0.5), y + sway * 2 * (Field(x, y, 6, 4) - 0.5), size, 0.86, 1, 10).Edge < 5.5 * deep;
         }

@@ -21,8 +21,9 @@ public static partial class ObjectArt
     /// the picture's, reaching past its right and lower edges as far as the shadow falls. Each column's foot is its lowest
     /// pixel; a pixel at height h over it falls to (x + 0.6 h, foot + 1 + 0.32 h). With a reach, only the pixels so high
     /// over the foot or lower cast: tall grass, which the light passes through. On stone the shade is plum, not green (`tone`).
+    /// `rooted`: of a bare tree only the trunk casts, and what is over it: a bough that hangs in the air has no foot on the ground, and its shade would lie in the air behind it.
     /// </summary>
-    public static PixelCanvas Cast(PixelCanvas picture, int reach = 0, Rgba? tone = null)
+    public static PixelCanvas Cast(PixelCanvas picture, int reach = 0, Rgba? tone = null, bool rooted = false)
     {
         int w = picture.Width, h = picture.Height;
         int tallest = 0;
@@ -38,6 +39,12 @@ public static partial class ObjectArt
                     feet[x] = y;
                 }
             if (feet[x] >= 0) tallest = Math.Max(tallest, feet[x] - tops[x]);
+        }
+        if (rooted)
+        {
+            int ground = feet.Max();
+            for (int x = 0; x < w; x++)
+                if (feet[x] < ground - 11) feet[x] = -1;
         }
         int cw = w + (int)Math.Ceiling(tallest * CastAcross) + 3, ch = h + (int)Math.Ceiling(tallest * CastDown) + 3;
         var deep = new bool[cw * ch];

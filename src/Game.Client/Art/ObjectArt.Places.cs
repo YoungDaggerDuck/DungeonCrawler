@@ -31,7 +31,7 @@ public static partial class ObjectArt
         const double r = 27, flat = 0.55;
         double cx = footX + 9, cy = footY + 2;
         var shade = new PixelCanvas(footX + 9 + 30, footY + 2 + 17);
-        Rgba tone = SandShade.WithAlpha(CastLight);
+        Rgba tone = ArtLibrary.ShadeGreen.WithAlpha(CastLight); // (on sand it is warm: ArtLibrary.OnSand)
         for (int y = Math.Max(0, (int)(cy - r * flat)); y < shade.Height; y++)
             for (int x = 0; x < shade.Width; x++)
             {

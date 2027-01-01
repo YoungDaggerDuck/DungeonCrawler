@@ -236,7 +236,7 @@ Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.c
 `Palette.cs`, named by ramp and step. A figure is parts laid on a fixed frame, in three facings.
 Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
 
-### A big thing that grows is painted by rule, from a design number
+### A thing that grows is a table of drawn designs
 
 A tree, and what grows low (plants, mushrooms, moss, roots, stubs), is a table of drawn designs: a palette and rows of
 letters, written by a script of `tools/mockups` from the drawing and never by hand (`ObjectArt.Trees.cs`,

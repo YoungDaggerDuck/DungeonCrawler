@@ -128,7 +128,7 @@ public static partial class TerrainPainter
     static double Restless(int wx, int wy, int salt) => 5.0 * (Noise.VNoise(wx / 17.0, wy / 17.0, salt) - 0.5) + 3.0 * (Noise.VNoise(wx / 6.0, wy / 6.0, salt + 1) - 0.5);
 
     // How far inside the patches of a line a pixel of the world lies.
-    static double InPatch(in Around a, byte line, int wx, int wy)
+    static double InPatch(in Around a, byte line, int wx, int wy, double strays = 1)
     {
         int tx = wx >> 4, ty = wy >> 4, u = 3 * ((wx & (TS - 1)) + Before), v = 3 * ((wy & (TS - 1)) + Before);
         double share = 0;
@@ -139,12 +139,12 @@ public static partial class TerrainPainter
                 if ((a.Patch(tx + ox - 1, ty + oy - 1) & line) != 0) row += brush[u + ox];
             share += row * brush[v + oy];
         }
-        return Inside(share) + Restless(wx, wy, 0xA400 + line);
+        return Inside(share) + strays * Restless(wx, wy, 0xA400 + line);
     }
 
     // The same with its edge toothed by a pixel or two, so that the grains of either lie in the other.
-    static bool InToothed(in Around a, byte line, int wx, int wy) =>
-        InPatch(a, line, wx, wy) + 3.4 * (Hash.Hash2(wx >> 1, wy, 0xA500 + line) - 0.5) + 1.6 * (Hash.Hash2(wx, wy >> 1, 0xA600 + line) - 0.5) > 0;
+    static bool InToothed(in Around a, byte line, int wx, int wy, double strays = 1) =>
+        InPatch(a, line, wx, wy, strays) + 3.4 * (Hash.Hash2(wx >> 1, wy, 0xA500 + line) - 0.5) + 1.6 * (Hash.Hash2(wx, wy >> 1, 0xA600 + line) - 0.5) > 0;
 
     // ---- The colour of a pixel ----
 
@@ -171,8 +171,8 @@ public static partial class TerrainPainter
         {
             if ((patches.All & line) != 0) return true;
             if ((patches.Any & line) == 0) return false;
-            if (look.Even) return InPatch(a, line, wx, wy) > 0;
-            if (!look.Whole) return InToothed(a, line, wx, wy);
+            if (look.Even) return InPatch(a, line, wx, wy, look.Strays) > 0;
+            if (!look.Whole) return InToothed(a, line, wx, wy, look.Strays);
             (int mx, int my, _) = look.PieceAt(wx, wy); // a plate is of it whole or not at all
             return InPatch(a, line, mx, my) > -1.0;
         }
@@ -256,7 +256,12 @@ public static partial class TerrainPainter
         for (int i = 1; i < many; i++)
             for (int j = i; j > 0 && (Tiles.Of(found[j]).Rank, found[j]).CompareTo((Tiles.Of(found[j - 1]).Rank, found[j - 1])) > 0; j--) (found[j], found[j - 1]) = (found[j - 1], found[j]);
         bool smooth = false; // (snow has no grains: its edge is a line)
-        foreach (ushort kind in found[..many]) smooth |= TerrainLooks.Ground(kind).Plain!.Even;
+        double strays = 1;
+        foreach (ushort kind in found[..many])
+        {
+            PlainLook look = TerrainLooks.Ground(kind).Plain!;
+            (smooth, strays) = (smooth || look.Even, Math.Max(strays, Math.Min(look.Strays, 1.7)));
+        }
         Span<float> share = stackalloc float[9];
         for (int ly = 0; ly < Meets; ly++)
             for (int lx = 0; lx < Meets; lx++)
@@ -271,7 +276,7 @@ public static partial class TerrainPainter
                     all += weighs;
                 }
                 int wx = tx * TS + lx - Before, wy = ty * TS + ly - Before, which = many - 1;
-                double moved = Math.Clamp(Restless(wx, wy, 0xA700) + (smooth ? 0 : 2.2 * (Hash.Hash2(wx >> 1, wy, 0xA702) - 0.5)), -4.2, 4.2); // (the middle of a tile that lies alone is 4.6 pixels inside it: so it is always its own)
+                double moved = Math.Clamp(strays * Restless(wx, wy, 0xA700) + (smooth ? 0 : 2.2 * (Hash.Hash2(wx >> 1, wy, 0xA702) - 0.5)), -4.2, 4.2); // (the middle of a tile that lies alone is 4.6 pixels inside it: so it is always its own)
                 float over = 0;
                 for (int i = 0; i < many - 1; i++)
                 {

@@ -10,8 +10,12 @@ import sys
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import numpy as np  # noqa: E402
+import ember  # noqa: E402
 import garden  # noqa: E402
 import giantsword  # noqa: E402
+import quietly  # noqa: E402
+import ruins  # noqa: E402
+import tropics  # noqa: E402
 from garden import ramp  # noqa: E402
 from kit import Sheet  # noqa: E402
 from space import Hull, Limb, Round, Stuff, board, colours, crystal, drum, see, shade, sheet, stone  # noqa: E402,F401
@@ -41,28 +45,6 @@ def turned(sides, yaw=0., lean=0., roll=0.):
 
 
 # ------------------------------------------------------------------------------------------------------------ the isle of fire
-def burnt(seed, high=27):
-    """A tree the fire has been through: black, its limbs short, and in the cracks of its trunk it is still hot."""
-    rng = random.Random(seed); lean = rng.uniform(-3, 3); hot = lambda q, n: (np.sin(q[:, 1] * 3 + q[:, 0] * 9 + seed) > .78) & (np.abs(np.sin(q[:, 0] * 23 + q[:, 1])) > .35) & (q[:, 0] < .9)
-    S = [Limb((0, 0, -1), (lean * .5, 0, high * .5), 4.0, 2.9, of='char', marks=[('coal', hot)]), Limb((lean * .5, 0, high * .5), (lean, 0, high), 2.9, 1.2, of='char', marks=[('coal', hot)])] + [Limb((a * 2.6, 2, -1), (a * 6.6, 3.8, -1.2), 1.9, .7, of='char') for a in (-1, 1)] + [Limb((lean + d * .5, 0, high - 1), (lean + d * 1.6, 0, high + u), 1.0, .4, of='char') for d, u in ((-1, 4.5), (.7, 3))]
-    for n, (side, at, out, up) in enumerate(((-1, .50, 9, 8), (1, .64, 10, 7), (-1, .84, 6, 6), (1, .92, 4, 7))[:3 + seed % 2]):
-        side *= -1 if seed % 2 else 1; z = high * at; x0 = lean * at; mid = (x0 + side * out * .6, rng.uniform(0, 2), z + up * .3); S += [Limb((x0, 0, z), mid, 1.6, 1.1, of='char'), Limb(mid, (x0 + side * out, rng.uniform(0, 3), z + up), 1.1, .5, of='char'), Limb(mid, (mid[0] + side * 4, mid[1] + 1, mid[2] + 1), .8, .4, of='char')]
-    return see(S, STUFF, (-18, 19, -high - 14, 10))
-
-
-def spikes(k):
-    """Obsidian that broke up out of the ground: black glass, each side of it one flat light."""
-    sets = [[(0, 0, 17, 3.4, 0, 0), (-4.6, 1, 11, 2.7, 2.9, .44), (4.6, 1.4, 12, 2.7, .3, .40), (1, 3.4, 7, 2.2, 1.4, .5)], [(-2, 0, 14, 3.2, 3.2, .20), (3.6, .4, 10, 2.6, .1, .34), (0, 3.4, 6.4, 2.1, 1.2, .55)], [(1, 0, 20, 3.8, .2, .12), (-4.4, 1, 12, 2.8, 3.0, .36), (5, 2, 8, 2.3, .6, .5), (-1.6, 3.6, 6, 2.0, 1.9, .5)]][k]
-    return see([crystal((x, y, -1), l, w, a, e, of='glass', own=.15 + .7 * (i % 2), turn=.2 + .6 * i) for i, (x, y, l, w, a, e) in enumerate(sets)], STUFF, (-16, 17, -30, 11))
-
-
-def vent(k):
-    """A small cone the ground has breathed out through; it is hot down there."""
-    S = [drum((0, 0, 0), 8.6, 5.4, of='cinder', n=11, lean=.62, top=None), Round((-6, 3.4, .6), 2.7, 2.2, 1.9, of='cinder', own=.9), Round((6.4, 2.6, .4), 2.2, 1.9, 1.5, of='cinder', own=.1)]; r = lambda q: np.hypot(q[:, 0], q[:, 1])
-    S[0].marks = [('dark', lambda q, n: (n[:, 2] > .9) & (r(q) < 4.3)), ('hot0', lambda q, n: (n[:, 2] > .9) & (r(q) < 3.4) & (q[:, 1] < 1.6)), ('hot1', lambda q, n: (n[:, 2] > .9) & (r(q) < 2.4) & (q[:, 1] < .9))]
-    return see(S, STUFF, (-13, 14, -13, 9))
-
-
 def skull(k):
     """What is left of something that had horns: its skull, half in the ash."""
     eye = lambda q, n: (n[:, 1] > .1) & (((np.abs(q[:, 0]) - .46) ** 2 / .050 + (q[:, 2] - .02) ** 2 / .085) < 1); nose = lambda q, n: (n[:, 1] > .2) & (np.abs(q[:, 0]) < .30) & (q[:, 2] < .05) & (q[:, 2] > -.35) & (np.abs(q[:, 0]) > .07)
@@ -110,42 +92,12 @@ def box(c, a, b, h, of='ivory', over=None, share=0., own=.5, marks=None, turn=0.
     u, v = (math.cos(turn), math.sin(turn), 0), (-math.sin(turn), math.cos(turn), 0); neg = lambda q: tuple(-w for w in q); return Hull((c[0], c[1], c[2] + h), [(u, a), (neg(u), a), (v, b), (neg(v), b), ((0, 0, 1), h), ((0, 0, -1), h)], of, over, share, own, marks)
 
 
-flutes = lambda many, at=0.: (lambda q, n: (np.cos(np.arctan2(n[:, 1], n[:, 0]) * many + at) < -.25) & (np.abs(n[:, 2]) < .5))
 def leaves(rng, where, many, r=(1.5, 2.6)):
     """Ivy: leaves in clumps along a line of places, some of them a little way off it."""
     S = []
     for k in range(many):
         t = rng.random() * (len(where) - 1); i = min(len(where) - 2, int(t)); p = np.array(where[i]) * (1 - t + i) + np.array(where[i + 1]) * (t - i); w = rng.uniform(*r); S.append(Round(p + np.array([rng.uniform(-1.6, 1.6), rng.uniform(-.6, 1.2), rng.uniform(-1.6, 1.6)]), w, w * .8, w * .7, of='ivy', own=rng.random()))
     return S
-
-
-def column(k):
-    """Columns: one that still stands, with what it held; two broken off; each with ivy up it."""
-    rng = random.Random(130 + k); high = (37, 21, 12)[k]; S = [box((0, 0, 0), 7.6, 7.2, 1.3), drum((0, 0, 2.6), 6.3, 1.8, of='ivory', n=16), drum((0, 0, 4.2), 5.1, high - 4, of='ivory', n=18, lean=.012)]
-    S[2].marks = [('groove', flutes(9)), ('groove', lambda q, n: (np.abs(q[:, 2] - 15.5) < .5) | (np.abs(q[:, 2] - 27) < .5))]
-    if k == 0: S += [drum((0, 0, high), 6.0, 1.8, of='ivory', n=16), box((0, 0, high + 1.8), 7.8, 7.2, 1.7)]
-    else: S[2].n = np.vstack([S[2].n, np.array([[.46 * (1 if k == 1 else -1), .12, .88]]) / np.linalg.norm([.46, .12, .88])]); S[2].d = np.append(S[2].d, (high - 6.5) * .88); S += [stone((8.5, 5.5, 1.2), 3.4, 2.8, 2.4, 3 + k, of='ivory'), stone((-8, 6.5, .9), 2.4, 2.0, 1.7, 8 + k, of='ivory')]
-    way = [(-5.2, 3.0, 1), (-3.4, 5.0, 6), (1.0, 5.6, 11), (4.6, 3.4, 15), (4.8, 1.4, 20)] if k != 1 else [(5.0, 3, 1), (3.0, 5, 5), (-1, 5.6, 9), (-4.6, 3.4, 13)]; S += leaves(rng, way[:3 if k == 2 else 9], (26, 20, 12)[k]); return see(S, STUFF, (-16, 17, -52, 12))
-
-
-def fallen(k):
-    """A column that lies where it fell, in two pieces, over two tiles."""
-    rng = random.Random(150 + k); ring = [((0, math.cos(6.283 * q / 16), math.sin(6.283 * q / 16)), 5.0) for q in range(16)]; fl = lambda q, n: (np.cos(np.arctan2(n[:, 2], n[:, 1]) * 9) < -.25) & (np.abs(n[:, 0]) < .5)
-    S = [Hull((-7.5, 0, 4.6), ring + [((1, .1, .12), 8.0), ((-1, .05, 0), 8.2)], of='ivory', marks=[('groove', fl)], over='ivy', share=.10), Hull((9.4, 1.4, 4.4), ring + [((1, -.06, 0), 5.4), ((-1, .12, -.1), 6.2)], of='ivory', marks=[('groove', fl)], own=.8), stone((1.4, 7, .9), 2.6, 2.1, 1.8, 5, of='ivory')]; return see(S + leaves(rng, [(-15, 3, 2), (-10, 3.6, 7), (-4, 4, 9)], 16), STUFF, (-21, 22, -16, 11))
-
-
-def arch(k):
-    """A gate with nothing left behind it: two piers, and the arch between them still up, all but one end."""
-    rng = random.Random(171 + k); S = []; joint = lambda q, n: (np.abs((q[:, 2] + 9) % 6.2) < .9) & (np.abs(n[:, 2]) < .5)
-    for d in (-1, 1): S += [box((d * 17, 0, 0), 6.0, 5.6, 1.6), box((d * 17, 0, 3.2), 4.9, 4.7, 11.4, marks=[('groove', joint)], own=.4 + .1 * d), box((d * 17, 0, 26), 5.9, 5.5, 1.5)]
-    many = 9
-    for n in range(many):
-        a = math.pi * (n + .5) / many
-        if n == 1: continue
-        x, z = math.cos(a) * 17, 29 + math.sin(a) * 15.5; c, s_ = math.cos(a), math.sin(a); S.append(Hull((x, 0, z), [((c, 0, s_), 4.7), ((-c, 0, -s_), 4.3), ((-s_, 0, c), 2.9 + .55), ((s_, 0, -c), 2.9 + .55), ((0, 1, 0), 4.5), ((0, -1, 0), 4.5)], of='ivory', own=rng.random()))
-    S += [stone((9, 7.5, 1.6), 4.4, 3.4, 3.2, 21, of='ivory'), stone((3, 9.5, .9), 2.4, 2.0, 1.7, 22, of='ivory')]
-    S += leaves(rng, [(-22, 4, 1), (-21, 5, 12), (-19, 5, 24), (-15, 5, 36), (-8, 5, 44), (0, 5, 48)], 74) + leaves(rng, [(-9, 5, 44), (-9.5, 5, 36), (-9, 5, 30)], 14, (1.2, 2.0)) + leaves(rng, [(1, 5, 47), (1.5, 5, 41)], 8, (1.2, 2.0)) + leaves(rng, [(20, 5, 1), (20, 5, 11)], 12)
-    return see(S, STUFF, (-28, 29, -60, 14))
 
 
 def face():
@@ -163,15 +115,6 @@ def face():
     return see(S, STUFF, (-33, 34, -44, 20))
 
 
-def basin(k):
-    """A basin of stone that still holds its water, a bowl in its middle, over three tiles."""
-    r = lambda q: np.hypot(q[:, 0], q[:, 1]); up = lambda n: n[:, 2] > .9; rng = random.Random(210)
-    S = [drum((0, 0, 0), 20.5, 2.4, of='ivory', n=12), drum((0, 0, 2.4), 18.6, 5.2, of='ivory', n=12, marks=None) if False else drum((0, 0, 2.4), 18.6, 5.2, of='ivory', n=12)]
-    S[1].marks = [('water', lambda q, n: up(n) & (r(q) < 15.4)), ('deep', lambda q, n: up(n) & (r(q) < 15.4) & (q[:, 1] < -7.4 + .010 * q[:, 0] ** 2)), ('groove', lambda q, n: up(n) & (r(q) >= 15.4) & (r(q) < 16.3)), ('groove', lambda q, n: (np.abs(n[:, 2]) < .5) & (np.abs(q[:, 2] - 1.0) < .5))]
-    S += [drum((0, 0, 6), 3.6, 7.5, of='ivory', n=12), drum((0, 0, 13.5), 3.2, 1.8, of='ivory', n=12, lean=-.9), drum((0, 0, 15.3), 7.2, 1.9, of='ivory', n=14, lean=-.3)]; S[4].marks = [('water', lambda q, n: up(n) & (r(q) < 5.7))]
-    return see(S + leaves(rng, [(-20, 4, 1), (-17, 10, 4), (-12, 14, 6)], 24, (1.6, 2.6)) + leaves(rng, [(17, 9, 2), (19, 2, 3)], 10, (1.6, 2.6)), STUFF, (-26, 27, -24, 17))
-
-
 def cypress(k):
     """A cypress: a flame of dark green."""
     rng = random.Random(230 + k); high = (50, 43, 56)[k % 3]; S = [Limb((0, 0, -1), (0, 0, 7), 2.0, 1.7, of='bark')]; many = int(high * 1.5)
@@ -184,40 +127,6 @@ def cypress(k):
 
 
 # ------------------------------------------------------------------------------------------------------------ the palm isle
-def blade(p0, way, long, rise, droop, wide, of='frond', own=.5, n=9, rib='rib'):
-    """A great leaf: from a place that way over the ground (an angle), so long, up first and then over; as broad in its middle as that. Flat, light down its middle."""
-    S, c, s_ = [], math.cos(way), math.sin(way); P = []
-    for k in range(n): u = k / (n - 1); P.append(np.array([p0[0] + c * long * u, p0[1] + s_ * long * u * .8, p0[2] + rise * math.sin(u * 1.9) - droop * u * u]))
-    for k in range(n - 1):
-        u = (k + .5) / (n - 1); d = P[k + 1] - P[k]; w = wide * (math.sin(math.pi * min(1, u * .84 + .13)) ** .8); S.append(Round((P[k] + P[k + 1]) / 2, np.linalg.norm(d) * .72, max(.7, w), .75, yaw=math.atan2(d[1], d[0]), pitch=-math.atan2(d[2], math.hypot(d[0], d[1])), of=of, own=own, marks=[(rib, lambda q, m: np.abs(q[:, 1]) < .17)] if rib else None))
-    return S
-
-
-def banana(k):
-    """A banana plant: a stem of old leaves, and the living ones from its head out over everything round it, each as long as a man; one of the three has fruit."""
-    rng = random.Random(310 + k); top = (19, 15, 17)[k]; S = [Limb((0, 0, -1), (.6, 0, top * .6), 3.1, 2.5, of='pulp'), Limb((.6, 0, top * .6), (0, 0, top), 2.5, 1.5, of='pulp')]
-    # Two that stand, behind; two that lie out to the sides; two that hang forward: each whole, and air between them.
-    for n, (w, l, r, d, b) in enumerate(((-2.0, 11, 20, 4, 4.0), (-1.0, 12, 19, 5, 4.2), (-3.0, 20, 15, 16, 4.6), (-.12, 20, 15, 16, 4.6), (2.25, 15, 10, 18, 4.6), (.85, 15, 10, 18, 4.6))[:6 - (k == 1)]): S += blade((0, 0, top - 1), w + rng.uniform(-.16, .16), l * rng.uniform(.92, 1.05), r, d, b, own=(.15, .6, .35, .85, .5, .95)[n], n=10)
-    if k == 0: S += [Limb((1, 3, top), (1.4, 6.2, top - 4), .8, .7, of='pulp')] + [Round((1.5 + 1.8 * math.cos(a), 6.6 + 1.3 * math.sin(a), top - 6.5 - 2.3 * (n // 5)), 1.15, 1.0, 2.2, of='fruit', own=rng.random()) for n in range(10) for a in [n * 1.2566 + .3]]
-    return see(S, STUFF, (-28, 29, -48, 15))
-
-
-def leafy(k):
-    """Low, its leaves as broad as shields, each held up on a stalk and slit from its edge toward its middle: one behind, two out to the sides, two that come forward."""
-    rng = random.Random(330 + k); S = []; slit = lambda q, m: (np.abs(np.sin(np.arctan2(q[:, 1], q[:, 0] + .25) * 4.5)) > .93) & (q[:, 0] ** 2 + q[:, 1] ** 2 > .40)
-    for n, (x, y, z, a, r) in enumerate(((-2.6, -4.5, 10.5, -2.1, 5.0), (3.4, -4.2, 11.5, -1.0, 4.8), (-7.6, .2, 7.4, 3.1, 5.4), (7.8, .6, 7.0, .05, 5.4), (-4.6, 5.6, 4.6, 2.4, 5.2), (5.0, 6.0, 4.2, .75, 5.2), (.2, 2.4, 9.0, 1.4, 4.6))[:7 - (k == 1)]):
-        x += rng.uniform(-.6, .6); z += rng.uniform(-.8, .8); S += [Limb((x * .15, y * .15, 0), (x * .8, y * .8, z), .7, .6, of='frond', own=.0), Round((x, y, z), r, r * .80, 1.0, yaw=a, pitch=.30, of='frond', own=(.2, .35, .6, .3, .8, .5, .95)[n], marks=[('rib', lambda q, m: (np.abs(q[:, 1]) < .10) & (q[:, 0] > -.75)), ('jungle', slit)])]
-    return see(S, STUFF, (-17, 18, -24, 13))
-
-
-def pineapple(k):
-    """A pineapple, where it grows: on the ground, in the middle of a rosette of swords."""
-    rng = random.Random(340 + k); S = []
-    for n in range(13): a = n * 2.39996 + k; S += blade((0, 0, .5), a, rng.uniform(7.0, 9.4), 7.5, 4.5, 1.35, of='young' if n % 3 else 'frond', own=rng.random(), n=5, rib=None)
-    eyes = lambda q, m: (np.cos(np.arctan2(q[:, 1], q[:, 0]) * 7 + q[:, 2] * 9) * np.cos(np.arctan2(q[:, 1], q[:, 0]) * 7 - q[:, 2] * 9)) < -.05
-    S += [Round((0, 0, 8.4), 3.5, 3.3, 4.6, of='fruit', marks=[('ditch', eyes)])] + [Limb((0, 0, 12), (math.cos(a) * 3.2, math.sin(a) * 2.6, 16.6 - 1.2 * (n % 2)), 1.0, .4, of='frond', own=n / 7) for n in range(7) for a in [n * .8976]]; return see(S, STUFF, (-13, 14, -22, 9))
-
-
 def banyan(k=0):
     """An old fig that has walked: from its boughs roots came down and stood, and now it is a small wood of its own under one crown, as broad as six tiles."""
     rng = random.Random(350); S = []
@@ -236,21 +145,6 @@ def banyan(k=0):
     return o
 
 
-def corals(k):
-    """What grows on the bottom of the shallows: a small tree of red, a round one with furrows, and tubes."""
-    rng = random.Random(360 + k); S = []
-    if k == 0:
-        def grow(p, d, r, n):
-            q = p + d * (4.4 if n > 1 else 3.2); S.append(Limb(p, q, r, r * .8, of='coral', own=rng.random()))
-            if n > 0:
-                for a in (-.55, .5): e = np.array([d[0] + a + rng.uniform(-.15, .15), d[1] * .6 + rng.uniform(-.2, .25), d[2]]); grow(q, e / np.linalg.norm(e), r * .8, n - 1)
-        for x, y, a in ((-3.4, 0, -.35), (2.6, .6, .30), (.2, 2.4, 0)): grow(np.array([x, y, -.5]), np.array([a, .05, .95]), 1.4, 2)
-    elif k == 1: S = [Round((-1.4, 0, 1.4), 6.4, 5.6, 5.6, of='brain', marks=[('ditch', lambda q, m: np.abs(np.sin(q[:, 0] * 7 + 2.2 * np.sin(q[:, 1] * 6 + q[:, 2] * 3))) < .34)]), Round((6, 3, .6), 3.1, 2.8, 2.8, of='brain', own=.9, marks=[('ditch', lambda q, m: np.abs(np.sin(q[:, 0] * 5 + 2 * np.sin(q[:, 1] * 5))) < .36)])]
-    else:
-        for x, y, h_, r in ((-4, 0, 9, 2.1), (0, -1, 12.5, 2.5), (4.4, .6, 8, 2.0), (-1.6, 3, 6, 1.8), (2.8, 3.6, 4.6, 1.6)): S.append(drum((x, y, -.5), r, h_, of='sponge', own=rng.random(), n=10, lean=-.05, top=None)); S[-1].marks = [('mouth', lambda q, m, r=r: (m[:, 2] > .9) & (np.hypot(q[:, 0], q[:, 1]) < r * .66))]
-    return see(S, STUFF, (-13, 14, -18, 9))
-
-
 def hammock(k=0):
     """Somebody has found out how to live here: a hammock between two posts, over three tiles."""
     S = [Limb((-21, 0, -1), (-22.6, 0, 19), 1.7, 1.4, of='root'), Limb((21, 0, -1), (22.6, 0, 19), 1.7, 1.4, of='root', own=.8)]; n = 15; P = [np.array([-14 + 28 * i / (n - 1), .6, 8.2 + 5.4 * ((i / (n - 1) - .5) * 2) ** 2]) for i in range(n)]
@@ -259,15 +153,6 @@ def hammock(k=0):
     for i in range(n - 1):
         d = P[i + 1] - P[i]; w = 5.4 * (1 - .32 * abs((i + .5) / (n - 1) - .5) * 2); S.append(Round((P[i] + P[i + 1]) / 2, np.linalg.norm(d) * .8, w, 1.5, pitch=-math.atan2(d[2], d[0]), of=('cloth', 'cloth', 'white', 'cloth', 'white', 'cloth', 'cloth')[i % 7], own=.5))
     S.append(Round((-9.6, .2, 12.4), 3.4, 3.9, 1.6, of='white', own=.9, pitch=.35)); return see(S, STUFF, (-28, 29, -24, 9))
-
-
-def blossoms(k, of="red"):
-    """Hibiscus: great open flowers over dark leaves."""
-    from greenery import Plant; import greenery as G; p = Plant(); rng = random.Random(380 + k); tones = lambda s_: [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in s_.split()]
-    for a, b, c in ((-6.6, 4, 7), (6.4, 3.6, 6.4), (-4.4, 8, 11.5), (4.6, 8, 11), (0, 9, 13.5), (-7, 1.6, 2.4), (7, 1.5, 2)): p.leaf([(a * .2, 0), (a * .6, b), (a, c)], 3, rng.uniform(-.3, .3), .9, dark=.16)
-    F = (["..aBa..", ".aBBCa.", "aBBoCCa", ".abYcb.", "aabYbba", ".aa.aa."], [".aBa.", "aBBCa", "abYCb", ".aYb.", "aa.ab"])
-    for n, (x, y) in enumerate([[(-3.6, 7.6), (3.4, 11.0)], [(2.8, 7.4), (-3.2, 11.4), (-5.6, 4.0)], [(0, 9.6), (5.2, 5.2)]][k % 3]): p.stamp(F[(n + k) % 2], x, y, {"a": 1, "b": 2, "c": 2, "B": 3, "C": 3, "o": 0, "Y": 6}, 1)
-    p.settle(); return p.sheet(tones("#17402f #1f5238 #2a683f #3c8447 #5da250 #92c466 #cfe79c"), tones(dict(red="#7c1830 #b02a3c #dc4846 #f77c64 #ffae92 #ffd24a #ffe88a", gold="#9a5a14 #cc8420 #f0b030 #ffd75a #ffeb9a #d8502e #f07a40")[of]))
 
 
 # ------------------------------------------------------------------------------------------------------------ the quiet isle
@@ -291,13 +176,13 @@ def bench(k=0):
 
 
 WRITTEN = [
-    ("BurntTrees", lambda: [sheet(burnt(k), STUFF) for k in (1, 2, 4)], "Trees the fire has been through."), ("GlassSpikes", lambda: [sheet(spikes(k), STUFF) for k in range(3)], "Obsidian that broke up out of the ground."), ("Vents", lambda: [sheet(vent(0), STUFF)], "A small cone the ground breathes out through."),
-    ("Columns", lambda: [sheet(column(k), STUFF) for k in range(3)], "A column that stands and two broken off, ivy up them."), ("FallenColumns", lambda: [sheet(fallen(0), STUFF)], "One that lies where it fell, over two tiles."), ("Arches", lambda: [sheet(arch(0), STUFF)], "A gate with nothing left behind it, over three tiles."),
-    ("StoneFaces", lambda: [sheet(face(), STUFF)], "A head of stone on its back in the grass, over four tiles."), ("Basins", lambda: [sheet(basin(0), STUFF)], "A basin that still holds its water, over three tiles."), ("Cypresses", lambda: [sheet(cypress(k), STUFF) for k in range(3)], "Cypresses."),
-    ("Bananas", lambda: [sheet(banana(k), STUFF) for k in range(3)], "Banana plants, one with fruit."), ("ShieldLeaves", lambda: [sheet(leafy(k), STUFF) for k in range(3)], "Low, with leaves like shields."), ("Pineapples", lambda: [sheet(pineapple(k), STUFF) for k in range(2)], "Pineapples where they grow."),
-    ("Banyans", lambda: [sheet(banyan(), STUFF)], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [sheet(corals(k), STUFF) for k in range(3)], "What grows on the bottom of the shallows."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
-    ("Hibiscus", lambda: [blossoms(k) for k in range(3)] + [blossoms(k, "gold") for k in range(3)], "Hibiscus, three red and three gold."),
-    ("Lighthouses", lambda: [sheet(lighthouse(), STUFF)], "A lighthouse, over three tiles at its foot."), ("Benches", lambda: [sheet(bench(), STUFF)], "A bench to look at the sea from, over two tiles."),
+    ("BurntTrees", lambda: [ember.tree(k) for k in range(4)], "Trees the fire has been through, and is in still: two that stand and two snapped off."), ("GlassSpikes", lambda: [ember.glass(k) for k in range(5)], "Obsidian that broke up out of the ground."), ("Vents", lambda: [ember.vent(k) for k in range(3)], "Mouths the ground breathes through, in a ring of stones."),
+    ("Columns", lambda: [ruins.column(k) for k in range(5)], "Two columns that stand and three broken off, ivy up them."), ("FallenColumns", lambda: [ruins.fallen()], "A length of one that lies, and a drum beside it, over two tiles."), ("Arches", lambda: [ruins.gate()], "The gate of the city, one shoulder of it down, over three tiles."), ("Cypresses", lambda: [sheet(cypress(k), STUFF) for k in range(3)], "Cypresses."),
+    ("StoneFaces", lambda: [sheet(face(), STUFF)], "A head of stone on its back in the grass, over four tiles."), ("Basins", lambda: [ruins.basin()], "A basin that still holds its water, over three tiles."),
+    ("Bananas", lambda: [tropics.banana(k) for k in range(3)], "Banana plants, two of them bearing."), ("ShieldLeaves", lambda: [tropics.shield(k) for k in range(3)], "Shield leaf: hearts on stalks of their own."), ("Pineapples", lambda: [tropics.pineapple(k) for k in range(3)], "Pineapples."),
+    ("Banyans", lambda: [sheet(banyan(), STUFF)], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [tropics.coral(k) for k in range(6)], "What grows on the bottom of the shallows: a fan of red twigs, a thing like a brain, a bundle of tubes; two of each."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
+    ("Hibiscus", lambda: [tropics.hibiscus(k) for k in range(3)] + [tropics.gold(k) for k in range(3)], "Hibiscus, three red and three gold."),
+    ("Lighthouses", lambda: [quietly.lighthouse()], "A lighthouse, over three tiles at its foot."), ("Benches", lambda: [quietly.bench()], "A bench to look at the sea from, over two tiles."),
     ("LavaRocks", lava_rocks, "Rocks that stand in the magma."), ("LavaCrags", lava_crags, "And great ones, over two tiles."),
     ("HornedSkulls", lambda: [sheet(skull(0), STUFF)], "A skull with horns."), ("GreatSwords", lambda: [giantsword.sword(False)], "A sword for somebody as high as a house, over three tiles."), ("GreatSwordsFull", lambda: [giantsword.sword(True)], "And as it is when the magma has climbed all the way up in it."),
 ]
@@ -305,5 +190,5 @@ WRITTEN = [
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "fire"
-    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0)], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)], palm=lambda: [banana(0), banana(1), leafy(0), leafy(1), pineapple(0), banyan(), corals(0), corals(1), corals(2), hammock()], quiet=lambda: [lighthouse(), bench()])
+    sets = dict(fire=lambda: [skull(0)], ruin=lambda: [face(), cypress(0), cypress(1)], palm=lambda: [banyan(), hammock()], quiet=lambda: [lighthouse(), bench()])
     print(board([colours(p, STUFF) for p in sets[which]()], "/tmp/probe/lands/i.png", 5, ground=dict(fire=(84, 74, 88), ruin=(136, 150, 84), palm=(226, 204, 150), quiet=(128, 168, 74))[which]))

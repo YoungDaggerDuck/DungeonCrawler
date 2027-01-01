@@ -11,10 +11,10 @@ public static partial class TerrainLooks
     static Rgba[] Tones(params string[] hex) => [.. hex.Select(Rgba.Hex)];
 
     // One of them: its three ramps, what it is at its rim and in a wall's shade, and the small things that lie in it, one to eighteen tiles or so.
-    static GroundLook Plain(PlainHand hand, int salt, Rgba[] own, Rgba[] darker, Rgba[] paler, string edge, string shadow, string deep, Decal[] things, PlainPatch has = PlainPatch.None, PlainLook? clay = null, Rgba[]? bits = null, Rgba[]? tinted = null, bool whole = false, int casts = 1, bool even = false, Rgba[]? banks = null, bool rimes = false) => new()
+    static GroundLook Plain(PlainHand hand, int salt, Rgba[] own, Rgba[] darker, Rgba[] paler, string edge, string shadow, string deep, Decal[] things, PlainPatch has = PlainPatch.None, PlainLook? clay = null, Rgba[]? bits = null, Rgba[]? tinted = null, bool whole = false, int casts = 1, bool even = false, Rgba[]? banks = null, bool rimes = false, double strays = 1) => new()
     {
         Tones = [Palette.Between(own[0], own[1], 0.6), own[1], own[2], own[3]], Edge = Rgba.Hex(edge), Shadow = Rgba.Hex(shadow), DeepShadow = Rgba.Hex(deep), Grain = 0, Patches = 0, Decals = things, DecalTiles = 110,
-        Plain = new PlainLook { Hand = hand, Salt = salt, Ramp = own, Darker = darker, Paler = paler, Has = has, Clay = clay, Bits = bits ?? [], Tinted = tinted, Whole = whole, Casts = casts, Even = even, Banks = banks ?? [], Rimes = rimes },
+        Plain = new PlainLook { Hand = hand, Salt = salt, Ramp = own, Darker = darker, Paler = paler, Has = has, Clay = clay, Bits = bits ?? [], Tinted = tinted, Whole = whole, Casts = casts, Even = even, Banks = banks ?? [], Rimes = rimes, Strays = strays },
     };
 
     static readonly PlainLook bakedClay = new()

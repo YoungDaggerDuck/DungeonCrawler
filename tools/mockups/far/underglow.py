@@ -1,7 +1,6 @@
-# What grows in the Underglow, the land of mushrooms (milestone 30), built in space (space.py): mushrooms as high as trees, in four colours and three shapes, each with light in its gills and in the spots of its cap; middling ones, small ones in rows and rings, puffballs, lanterns on bent stalks; and the shelves that grow out of the
-# rock's face. It is dark there, and nothing else gives light.
+# What grows in the Underglow, the land of mushrooms (milestone 30): small mushrooms in rows and rings, in four colours, lanterns on bent stalks, ferns with no green in them, and the shelves that grow out of the rock's face. The great ones, the middling ones and the puffballs are caps.py's. It is dark there, and nothing else gives light.
 #
-#   PYTHONDONTWRITEBYTECODE=1 python3 -W ignore tools/mockups/far/underglow.py        all of it on one board, /tmp/probe/lands/u1.png and u2.png; tools/mockups/export_far.py writes it out
+#   PYTHONDONTWRITEBYTECODE=1 python3 -W ignore tools/mockups/far/underglow.py        what is drawn here on a board, /tmp/probe/lands/u2.png; tools/mockups/export_far.py writes all of it out
 
 import math
 import os
@@ -11,6 +10,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import numpy as np  # noqa: E402
+import caps  # noqa: E402
 from space import Hull, Limb, Round, Stuff, board, colours, drum, see, shade, sheet, stone  # noqa: E402,F401
 
 CAPS = dict(blue="#1b2f60 #234580 #2f60a2 #4280c2 #62a2da #93c6ec", violet="#33245c #4a3484 #6549a6 #8365c4 #a587dc #c9b0ee", teal="#14404a #1b5c62 #287c7a #3e9e92 #66c0aa #9fe0c6", rose="#57244e #7c3468 #a24a82 #c66a9c #e292b4 #f6c0d0")
@@ -47,33 +47,12 @@ def mushroom(c, of, high, cap, tall, lean=(0, 0), stem=3.2, foot=1.35, seed=0, d
     S.append(Round(t, cap, cap * .90, tall, of=of, own=own, above=flat, marks=[(of + "-", lines), (of + "-", lambda q, m: q[:, 2] < edge + .11), (of + "*", spots(seed, dots, low=flat + .30)), (of + "*", lambda q, m: q[:, 2] < edge - .02)])); return S
 
 
-def dome(k, of):
-    """Three that stand as trees do: a great dome with a small one at its foot; a broad parasol; a bell on a high stalk."""
-    rng = random.Random(77 + k)
-    if k == 0: S = mushroom((1, 0), of, 30, 20, 17, (-1, 0), 4.6, 1.5, 5, 17) + mushroom((-14, 7), of, 11, 7.2, 6.4, (-1, 0), 2.1, 1.3, 9, 6, skirt=False, own=.8)
-    elif k == 1: S = mushroom((0, 0), of, 38, 23, 12, (1.5, 0), 4.0, 1.6, 15, 20) + mushroom((12, 7), of, 14, 8.5, 5.4, (1.5, 1), 1.9, 1.3, 19, 7, skirt=False, own=.3)
-    else: S = mushroom((0, 0), of, 32, 14.5, 21, (0, 0), 3.9, 1.6, 25, 15, flat=-.28) + mushroom((11, 6), of, 15, 7, 10, (1, 0), 2.0, 1.3, 29, 6, flat=-.28, skirt=False, own=.7) + mushroom((-10, 8), of, 8, 5, 7, (-1, 0), 1.6, 1.3, 31, 4, flat=-.28, skirt=False, own=.2)
-    return see(S, STUFF, (-30, 31, -62, 16))
-
-
-def middling(k, of):
-    sets = [[(-3, 0, 15, 9.5, 8.5, 0), (7, 4, 8, 5.6, 5.0, 0)], [(0, 0, 19, 10.5, 6.2, 0), (-8, 5, 9, 5.4, 4.0, 0), (8, 6, 6, 4.0, 3.4, 0)], [(2, 0, 16, 7.4, 11, -.28), (-7, 4, 9, 4.8, 7, -.28)]][k]; S = []
-    for n, (x, y, h_, r, t, f) in enumerate(sets): S += mushroom((x, y), of, h_, r, t, (0, 0), 2.3 - .4 * n, 1.35, 40 + 7 * k + n, 10 - 2 * n, flat=f, skirt=n == 0, own=.3 + .3 * n)
-    return see(S, STUFF, (-17, 18, -34, 12))
-
-
 def small(k, of):
     """Small ones that come up side by side, as broad together as a tile."""
     rng = random.Random(300 + k); S = []
     for n in range(4 + k % 2):
         x, y = (-5 + 2.9 * n + rng.uniform(-.8, .8), rng.uniform(-1.5, 3.2)); h_ = rng.uniform(3.4, 8.2); r = rng.uniform(2.5, 3.9); S += mushroom((x, y), of, h_, r, r * rng.uniform(.8, 1.15), (rng.uniform(-.6, .6), 0), 1.0, 1.15, 60 + 9 * k + n, 2, skirt=False, own=rng.random())
     return see(S, STUFF, (-11, 12, -18, 9))
-
-
-def puff(k):
-    """Puffballs: pale and round, one with its top burst open."""
-    S = [[Round((-3, 0, 4), 5.2, 4.8, 4.9, of='stem'), Round((4.6, 2.4, 2.5), 3.3, 3.1, 3.2, of='stem', own=.9)], [Round((1, 0, 4.6), 5.8, 5.3, 5.4, of='stem', marks=[('under', lambda q, m: (q[:, 2] > .80))]), Round((-6, 3, 2), 2.9, 2.7, 2.8, of='stem', own=.1)], [Round((-5, 1, 2.8), 3.6, 3.3, 3.5, of='stem'), Round((1.4, -1, 3.4), 4.2, 3.9, 4.2, of='stem', own=.8), Round((6, 2.6, 2.0), 2.7, 2.5, 2.6, of='stem', own=.2)]][k]
-    return see(S, STUFF, (-12, 13, -14, 9))
 
 
 def lantern(k, of):
@@ -106,16 +85,15 @@ def shelf(k, of):
 
 def fern(k):
     """A fern with no green in it: it has never seen the sun."""
-    import greenery as G; G.G.update(pale=[tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in "#3d4468 #515b84 #6b77a0 #8d9abc #b3bfd6 #d8e2ee #f6fbff".split()]); return G.fern(k, "pale", .9)
+    import greenery as G; G.G.update(pale=[tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in "#4a5380 #626f9c #8390b8 #a9b6d4 #cdd8ea #eaf1fa #ffffff".split()]); return G.fern(k, "pale", .9)
 
 
 COATS = ("blue", "violet", "teal", "rose")
-WRITTEN = [("GreatCaps", lambda: [sheet(dome(k, c), STUFF) for c in COATS for k in range(3)], "Mushrooms as high as trees: three to a colour, blue, violet, teal and rose."), ("MiddlingCaps", lambda: [sheet(middling(k, c), STUFF) for c in COATS for k in range(3)], "Middling ones, likewise."),
-           ("SmallCaps", lambda: [sheet(small(k, c), STUFF) for c in COATS for k in range(3)], "And small ones, a tile of them together."), ("Puffballs", lambda: [sheet(puff(k), STUFF) for k in range(3)], "Puffballs."), ("LanternStalks", lambda: [sheet(lantern(k, c), STUFF) for c in ("teal", "violet") for k in range(2)], "Lanterns on bent stalks, teal and violet."),
+WRITTEN = [("GreatCaps", lambda: [caps.great(k, c) for c in COATS for k in range(3)], "Mushrooms as high as trees: a parasol, a bell and a pair to a colour, blue, violet, teal and rose."), ("MiddlingCaps", lambda: [caps.middling(k, c) for c in COATS for k in range(3)], "Middling ones, likewise."),
+           ("SmallCaps", lambda: [sheet(small(k, c), STUFF) for c in COATS for k in range(3)], "And small ones, a tile of them together."), ("Puffballs", lambda: [caps.puff(k) for k in range(3)], "Puffballs, the largest torn open at the top."), ("LanternStalks", lambda: [sheet(lantern(k, c), STUFF) for c in ("teal", "violet") for k in range(2)], "Lanterns on bent stalks, teal and violet."),
            ("PaleFerns", lambda: [fern(k) for k in range(3)], "Ferns with no green in them."), ("Shelves", lambda: [shelf(k, c) for c in COATS for k in range(4)], "Shelves that grow out of a rock's face: four to a colour.")]
 
 
 if __name__ == "__main__":
-    one = [colours(dome(k, c), STUFF) for k, c in ((0, "blue"), (1, "violet"), (2, "teal"), (0, "rose"), (1, "blue"), (2, "violet"))]
-    two = [colours(middling(k, c), STUFF) for k, c in ((0, "teal"), (1, "blue"), (2, "rose"))] + [colours(small(k, c), STUFF) for k, c in ((0, "blue"), (1, "violet"), (2, "teal"), (3, "rose"))] + [colours(puff(k), STUFF) for k in range(3)] + [colours(lantern(k, c), STUFF) for k, c in ((0, "teal"), (1, "violet"))]
-    print(board(one, "/tmp/probe/lands/u1.png", 5, ground=(66, 60, 88)), board(two, "/tmp/probe/lands/u2.png", 6, ground=(66, 60, 88)))
+    two = [colours(small(k, c), STUFF) for k, c in ((0, "blue"), (1, "violet"), (2, "teal"), (3, "rose"))] + [colours(lantern(k, c), STUFF) for k, c in ((0, "teal"), (1, "violet"))]
+    print(board(two, "/tmp/probe/lands/u2.png", 6, ground=(66, 60, 88)))

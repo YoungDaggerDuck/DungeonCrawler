@@ -10,6 +10,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import numpy as np  # noqa: E402
+import mere  # noqa: E402
 from space import Hull, Limb, Round, Stuff, board, colours, drum, ragged, see, shade, sheet, stone  # noqa: E402,F401
 
 STUFF = dict(
@@ -54,46 +55,6 @@ def leafy(P, of, hangs, every=3):
     n = len(STUFF[of[0]].tones); return {q: (k, max(0, min(n - 1 if k in of else len(STUFF[k].tones) - 1, t)), i) for q, (k, t, i) in o.items()}
 
 
-def drowned(seed, high=30, beards=True):
-    """A tree that died standing: grey, its top broken off, a few crooked limbs, and moss hanging from them."""
-    rng = random.Random(seed); lean = rng.uniform(-3, 3); S = [Limb((0, 0, -1), (lean * .5, 0, high * .5), 3.7, 2.9, of='grey'), Limb((lean * .5, 0, high * .5), (lean, 0, high), 2.9, 1.5, of='grey'), Limb((-2.8, 2, -1), (-6.4, 4.0, -1.2), 1.9, .7, of='grey'), Limb((2.8, 2, -1), (6.6, 3.6, -1.2), 1.9, .7, of='grey')]
-    for dx, dy, up in ((-.9, .3, 5.5), (.6, -.2, 3.6), (1.2, .5, 2.2)): S.append(Limb((lean + dx * .6, dy, high - 1), (lean + dx * 1.3, dy, high + up), 1.0, .45, of='grey'))
-    arms = [(-1, .48, 11, 8), (1, .62, 12, 6), (-1, .80, 8, 7), (1, .90, 6, 8)]
-    for n, (side, at, out, up) in enumerate(arms[:3 + seed % 2]):
-        side *= -1 if seed % 2 else 1; z = high * at; x0 = lean * at; mid = (x0 + side * out * .55, rng.uniform(0, 3), z + up * .25); tip = (x0 + side * out, rng.uniform(0, 4), z + up); S += [Limb((x0, 0, z), mid, 1.7, 1.25, of='grey'), Limb(mid, tip, 1.25, .6, of='grey'), Limb(mid, (mid[0] + side * 4.5, mid[1] + 1, mid[2] - .5), .9, .5, of='grey')]
-        if beards:
-            for t in (.35, .6, .85, 1.1):
-                p = np.array(mid) * (1 - max(0, t - .5) * 2) + np.array(tip) * max(0, t - .5) * 2 if t > .5 else np.array((x0, 0, z)) * (1 - 2 * t) + np.array(mid) * 2 * t; long = rng.uniform(5, 11); S.append(Limb(tuple(p + (0, .6, -.4)), (p[0] + rng.uniform(-.5, .5), p[1] + 1, max(1, p[2] - long)), 1.35, .5, of='beard', own=rng.random()))
-    return see(S, STUFF, (-20, 21, -high - 14, 10))
-
-
-def log(k):
-    """A trunk half sunk in the mud, moss along its back."""
-    S = [Limb((-14, 0, 2.2), (12, 1.2, 2.6), 4.0, 3.5, of='bark', over='moss', share=.42), Hull((14.8, 1.4, 2.6), [((1, .1, 0), .6), ((-1, -.1, 0), 3)] + [((0, math.cos(6.283 * q / 12), math.sin(6.283 * q / 12)), 3.3) for q in range(12)], of='wood'), Limb((-3, 1, 5), (-6, 4, 10), 1.5, .8, of='bark', over='moss', share=.3)]
-    return see(S, STUFF, (-22, 24, -18, 10))
-
-
-def punt(k):
-    """A flat boat for shallow water, with a bench, a pole laid along it and a lamp at its bow: one looks down into it, past its near side, at its far one."""
-    L_, B_, H_ = 15.5, 6.4, 5.0
-    half = lambda x: B_ * np.sqrt(np.maximum(0, 1 - (np.abs(x) / L_) ** 3.2))                 # how broad it is, so far along it
-    sides = [((0, 0, 1), H_), ((0, 0, -1), 0)]
-    for a in np.linspace(0, 2 * math.pi, 36, endpoint=False):
-        x = L_ * math.copysign(abs(math.cos(a)) ** (2 / 3.2), math.cos(a)); y = float(half(x)) * (1 if math.sin(a) >= 0 else -1) if abs(x) < L_ * .999 else 0.
-        nx, ny = math.copysign(3.2 * (abs(x) / L_) ** 2.2 / L_, x), 2 * y / B_ ** 2; l = math.hypot(nx, ny); nx, ny = nx / l, ny / l; sides.append(((nx, ny, -.30), (nx * x + ny * y) / math.sqrt(1 + .09)))
-    top = lambda q, m: m[:, 2] > .9
-    into = lambda q, m, by: top(q, m) & (np.abs(q[:, 1]) < half(q[:, 0] * 1.09) + .8 - by) & (np.abs(q[:, 0]) < L_ * .91)
-    far = lambda q, m: into(q, m, 1.0) & (q[:, 1] < -half(q[:, 0] * 1.09) + 4.4)                                  # (the inside of its far side)
-    S = [Hull((0, 0, 0), sides, of='plank', marks=[('hold', lambda q, m: into(q, m, 1.0)), ('dark', lambda q, m: into(q, m, 1.0) & (q[:, 1] > half(q[:, 0] * 1.09) - 2.2)), ('inner', far), ('wood', lambda q, m: into(q, m, 1.0) & (np.abs(q[:, 0] + 5) < 1.7)), ('wood', lambda q, m: into(q, m, 1.0) & (np.abs(q[:, 0] - 5.5) < 1.7))]),
-         Limb((-13.5, 4.6, 5.6), (8, 1.0, 5.6), .7, .6, of='bark'), Limb((13.2, 0, 4), (13.2, 0, 11), .8, .7, of='bark'), Round((13.2, 1.0, 12.4), 2.2, 2.1, 2.6, of='lamp'), Round((13.2, .9, 15.4), 2.0, 1.8, .9, of='bark')]
-    return see(S, STUFF, (-20, 21, -22, 9))
-
-
-def stump(k):
-    S = [drum((0, 0, 0), 5.4, 7.5, of='bark', top='wood', lean=.10, over='moss', share=0)] + [Limb((math.cos(a) * 3, math.sin(a) * 3, 1.4), (math.cos(a) * 8.5, math.sin(a) * 7, -.4), 2.0, .8, of='bark', over='moss', share=.34) for a in (.35, 1.45, 2.75, 4.0, 5.6)] + [Round((-3.6, 1.8, 7.2), 2.9, 2.4, 1.3, of='moss'), Round((3.9, 2.9, 3.6), 2.0, 1.5, 2.6, of='moss')]
-    return see(S, STUFF, (-13, 14, -18, 10))
-
-
 # ------------------------------------------------------------------------------------------------------------ the low plants
 def tones(s_): return [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in s_.split()]
 
@@ -103,30 +64,6 @@ PALS = {"marsh": tones("#39462c #48582f #5c6e38 #768845 #96a457 #bcc278 #e0dfa4"
 
 def greens():
     import greenery as G; G.G.update(PALS); return G
-
-
-def spikes(k, bloom="loose"):
-    """Flowers in spikes, as loosestrife has them: two or three stalks, each a column of small blooms, darker below, a bud at the top."""
-    from greenery import Plant; G = greens(); p = Plant(); rng = random.Random(500 + k); at = [[(-4, 15), (3, 19), (0.6, 11)], [(-3, 18), (4, 14)], [(-5, 12), (0, 20), (5, 15)], [(1, 17), (-4, 12), (5, 10)]][k % 4]
-    for x, high in sorted(at, key=lambda q: -q[1]):
-        p.leaf([(x * .3, 0), (x * .7, high * .5), (x, high - 5)], 1, .2, .3, dark=.2)
-        for s_, y in ((-1, .30), (1, .38), (-1, .50)): p.leaf([(x * .5, high * y * .8), (x * .6 + s_ * 2.4, high * y + 2), (x * .6 + s_ * 4.6, high * y + 1.2)], 1, .3, .9, dark=.1)
-        for n in range(int(high * .52)):
-            y = high - n; w = 0 if n == 0 else 1
-            for c in range(-w, w + 1):
-                if w and abs(c) == 1 and (n + c + k) % 3 == 0: continue
-                a, b = p.oy - int(y), p.ox + int(round(x)) + c; p.on[a, b] = True; p.pal[a, b] = 1; p.t[a, b] = max(0, min(5, 4.3 - 2.6 * n / (high * .52) + (1 if c < 0 else -1 if c > 0 else .5)))
-    p.settle(); return p.sheet(PALS["rush"], tones(dict(loose="#6a2a66 #8e3a86 #b453a4 #d278bd #eaa6d4 #f9d3ea #ffffff", flag="#3c3c86 #5252ac #7070cc #9797e2 #bcc0f2 #dfe4fb #ffffff")[bloom]))
-
-
-def cups(k):
-    """Marsh marigolds: round leaves low on the ground, yellow cups over them."""
-    from greenery import Plant; G = greens(); p = Plant(); rng = random.Random(600 + k)
-    for x, y, r in ((-5, 2.6, 3.1), (5, 2.4, 3.2), (-1.6, 4.4, 3.2), (2.6, 5.0, 2.9), (0, 1.9, 2.8)): p.disc(x + rng.uniform(-.6, .6), y, r, 0, -.2)
-    at = [[(-3.6, 7.4), (1, 9.4), (4.6, 6.6)], [(-1, 8.6), (4, 7.4)], [(-4.2, 6.8), (-.4, 9.6), (4.4, 8.0)]][k % 3]
-    for x, y in at: p.leaf([(x * .4, 1), (x * .8, y * .5), (x, y)], 1, .2, .2, dark=.2)
-    for n, (x, y) in enumerate(at): p.stamp([(".yY.", "yYoY", "dyyd", ".dd."), (".Yy.", "YoYy", ".yd.")][(n + k) % 2], x, y, {"d": 1, "y": 3, "Y": 5, "o": 2}, 1)
-    p.settle(); return p.sheet(PALS["rush"], tones("#8a5a14 #b47a1a #d89c22 #f4c236 #ffdc5c #fff09c #fffad8"))
 
 
 def tufts(k):
@@ -141,9 +78,6 @@ def tufts(k):
 def cattails(k): G = greens(); return G.reeds(k, 1.0 + .06 * (k % 3), "marsh" if k % 3 else "rush", 3 - (k % 4 == 1))
 def grass(k): G = greens(); return G.tuft(k, "marsh" if k % 3 else "straw", .86)
 def tussock(k): G = greens(); return G.low(k, "marsh" if k % 2 else "straw", 9)
-def dock(k): G = greens(); return G.broad(k, "rush")
-
-
 def lily(k):
     """White water lilies: round leaves that lie flat, each with its slit, and a flower or two between them."""
     from kit import Sheet; s = Sheet(16, 16, 8, 16); T = tones("#41603a #587c40 #76994a #9ab85e #bdd27e"); rng = random.Random(820 + k)
@@ -176,16 +110,16 @@ def weed(k):
 
 WRITTEN = [
     ("Willows", lambda: [sheet(willow(3), STUFF), sheet(willow(8, 30, 18, strands=40), STUFF), sheet(willow(5, 32, 19, strands=42), STUFF), sheet(willow(12, 31, 19, of="gold", strands=42), STUFF)], "Willows: three green ones and one gone golden."),
-    ("Drowned", lambda: [sheet(drowned(k), STUFF) for k in (1, 2, 3, 6)], "Trees that died standing in the water, moss hanging from them."),
-    ("MarshLogs", lambda: [sheet(log(0), STUFF)], "A trunk half sunk, over two tiles."),
-    ("MarshStumps", lambda: [sheet(stump(0), STUFF)], "A stump with moss on it."),
-    ("Punts", lambda: [sheet(punt(0), STUFF)], "A flat boat with a lamp at its bow, over two tiles."),
+    ("Drowned", lambda: [mere.drowned(k) for k in range(4)], "Trees that drowned where they stood, moss hanging from them."),
+    ("MarshLogs", lambda: [mere.log(k) for k in range(3)], "Logs with moss along their backs, over two tiles."),
+    ("MarshStumps", lambda: [mere.stump(k) for k in range(3)], "Stumps, moss on them."),
+    ("Punts", lambda: [mere.punt()], "A flat boat with a lamp at its bow, over two tiles."),
     ("Cattails", lambda: [cattails(k) for k in range(5)], "Cattails."),
     ("MarshTufts", lambda: [grass(k) for k in range(4)] + [tussock(k) for k in range(4)], "Long grass and low tussocks, green and straw."),
-    ("Docks", lambda: [dock(k) for k in range(2)], "A plant with broad leaves."),
-    ("Loosestrife", lambda: [spikes(k) for k in range(4)], "Spikes of purple flowers."),
-    ("Flags", lambda: [spikes(k, "flag") for k in range(4)], "And of blue."),
-    ("Marigolds", lambda: [cups(k) for k in range(3)], "Yellow cups over round leaves."),
+    ("Docks", lambda: [mere.dock(k) for k in range(4)], "Great dock, two in seed."),
+    ("Loosestrife", lambda: [mere.loose(k) for k in range(4)], "Loosestrife."),
+    ("Flags", lambda: [mere.iris(k) for k in range(4)], "Blue flags."),
+    ("Marigolds", lambda: [mere.kingcup(k) for k in range(3)], "Kingcups."),
     ("CottonGrass", lambda: [tufts(k) for k in range(3)], "White tufts on thin stalks."),
     ("MereLilies", lambda: [lily(k) for k in range(6)], "White water lilies, which lie flat."),
     ("Duckweed", lambda: [weed(k) for k in range(4)], "Duckweed, which lies on the water."),
@@ -193,8 +127,5 @@ WRITTEN = [
 
 
 if __name__ == "__main__":
-    one = [colours(willow(3), STUFF), colours(willow(8, 30, 18, strands=40), STUFF), colours(willow(5, 32, 19, of='gold', strands=42), STUFF)]
-    two = [colours(drowned(k), STUFF) for k in (1, 2, 3)] + [colours(log(0), STUFF), colours(stump(0), STUFF), colours(punt(0), STUFF)]
     flat = lambda q: {(y - q.oy, x - q.ox): tuple(q.rgb[y, x]) for y in range(q.on.shape[0]) for x in range(q.on.shape[1]) if q.on[y, x]}
-    low = [flat(f(k)) for f, n in ((cattails, 4), (grass, 3), (tussock, 2), (dock, 2), (spikes, 3), (lambda k: spikes(k, "flag"), 2), (cups, 2), (tufts, 3)) for k in range(n)]; print(board(low[:11], "/tmp/probe/lands/r3.png", 6, ground=(150, 158, 90)), board(low[11:], "/tmp/probe/lands/r4.png", 6, ground=(150, 158, 90)))
-    print(board(one, "/tmp/probe/lands/r1.png", 6, ground=(128, 138, 86)), board(two, "/tmp/probe/lands/r2.png", 6, ground=(128, 138, 86)))
+    print(board([colours(willow(3), STUFF), colours(willow(8, 30, 18, strands=40), STUFF), colours(willow(5, 32, 19, of='gold', strands=42), STUFF)] + [flat(f(k)) for f, n in ((cattails, 4), (grass, 3), (tussock, 2), (tufts, 3)) for k in range(n)], "/tmp/probe/lands/r3.png", 6, ground=(150, 158, 90)))

@@ -44,7 +44,8 @@ def stem(seed=0, r=5.2, tall=20, strands=4, turn=1.1, lean=0.0, flare=1.0, roots
         return d
     def lines(x, y, z, n):
         R, th, up = about(x, y, z); ridge = np.abs(np.cos(strands / 2 * th)); low = smooth(4.5, 1.2, z); g = field(th * 5.2 + 60, up * .22 + 40 + seed, 1.5, 5 + seed); t = (.75 * (g > .66) - .9 * (g < .32) - 1.5 * np.clip(1 - ridge / .24, 0, 1)) * (1 - low); u, v = x, (y - y0) / .8; g2 = field(np.arctan2(v, u) * 5.5 + 60, np.hypot(u, v) * .2 + 40, 1.6, 7 + seed); return t + low * (.6 * (g2 > .68) - .8 * (g2 < .30)) - .7 * np.clip(1 - z / 1.0, 0, 1)
-    return f, lines, ends
+    def cleft(x, y, z): R, th, up = about(x, y, z); return np.abs(np.cos(strands / 2 * th)), R, th                        # (how deep between two strands a place lies, 0 the deepest; how far from the middle, and on which side)
+    return f, lines, ends, cleft, ax
 
 
 def look(made, tones, wide=46, high=40, front=12, back=12, base=.95, sun=3.9, fill=1.5, close=1.5, shade=.42, more=None):

@@ -32,7 +32,7 @@ def padded(rgb, on, up=6, side=5, down=4):
 def cooled(rgb): g = rgb @ np.array([.3, .59, .11]); return rgb * .72 + g[..., None] * .28 * np.array([.96, .96, 1.14])
 
 
-def laden(rgb, on, seed, deep=3.4, rise=1.6, steep=1.7):
+def laden(rgb, on, seed, deep=3.4, rise=1.6, steep=1.7, tones=SNOW):
     """Snow along whatever of a picture looks up: thicker where that is level, thin or none where it is steep, its under edge in drops; white, a cooler tone where it turns under, and blue along that."""
     H, W = on.shape; top = np.array([np.nonzero(on[:, x])[0].min() if on[:, x].any() else H for x in range(W)]); soft = np.array([np.median(top[max(0, x - 2):x + 3]) for x in range(W)]); stub = np.abs(top - soft) > 1.2; o, n = rgb.copy(), on.copy(); wave = lambda x, k, l: (h(int(x // l), seed, k) * (1 - (x % l) / l) + h(int(x // l) + 1, seed, k) * ((x % l) / l)); lay = {}
     for x in range(W):
@@ -43,7 +43,7 @@ def laden(rgb, on, seed, deep=3.4, rise=1.6, steep=1.7):
         y0, y1 = lay[x]
         for y in range(y0, y1):
             if not (0 <= y < H): continue
-            up, k = y - y0, y1 - 1 - y; s = (x - left) / max(1, right - left); t = 3 if k > 1 or (k == 1 and y1 - y0 > 2) else 2 if k == 1 else 1; t -= 1 if s > .80 and k < 3 else 0; t = 0 if k == 0 and (s > .35 or h(x, seed, 54) < .4) else max(0, t); o[y, x] = SNOW[t]; n[y, x] = True
+            up, k = y - y0, y1 - 1 - y; s = (x - left) / max(1, right - left); t = 3 if k > 1 or (k == 1 and y1 - y0 > 2) else 2 if k == 1 else 1; t -= 1 if s > .80 and k < 3 else 0; t = 0 if k == 0 and (s > .35 or h(x, seed, 54) < .4) else max(0, t); o[y, x] = tones[t]; n[y, x] = True
     return o, n
 
 

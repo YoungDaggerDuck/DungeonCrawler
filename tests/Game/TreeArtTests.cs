@@ -15,8 +15,8 @@ public static class TreeArtTests
     // Each kind of tree, and how broad and how high it may be.
     static readonly (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] kinds =
     [
-        (Tiles.LeafTree, 4, 54, 72, 62, 78), (Tiles.Birch, 4, 46, 64, 64, 82), (Tiles.GoldenBirch, 4, 46, 64, 64, 82), (Tiles.BlossomTree, 4, 54, 78, 62, 84), (Tiles.BareTree, 4, 58, 78, 74, 88), (Tiles.Greatfern, 8, 50, 60, 54, 64),
-        (Tiles.Spruce, 4, 30, 46, 56, 74), (Tiles.YoungTree, 4, 32, 50, 34, 48), (Tiles.YoungSpruce, 3, 22, 32, 30, 46), (Tiles.AmberTree, 4, 54, 72, 62, 78),
+        (Tiles.LeafTree, 4, 60, 78, 68, 84), (Tiles.Birch, 4, 44, 60, 72, 86), (Tiles.GoldenBirch, 4, 44, 60, 72, 86), (Tiles.BlossomTree, 4, 60, 82, 68, 86), (Tiles.BareTree, 4, 58, 78, 74, 88), (Tiles.Greatfern, 8, 50, 60, 54, 64),
+        (Tiles.Spruce, 4, 30, 46, 56, 74), (Tiles.YoungTree, 4, 28, 50, 34, 48), (Tiles.YoungSpruce, 3, 22, 32, 30, 46), (Tiles.AmberTree, 4, 60, 78, 68, 84),
     ];
 
     [Test]
