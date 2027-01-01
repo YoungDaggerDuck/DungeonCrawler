@@ -12,7 +12,7 @@ import numpy as np  # noqa: E402
 from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 
-LANDS = [f for f in ("whitefell", "reedmere", "underglow", "isles") if os.path.exists(os.path.join(HERE, "far", f + ".py"))]
+LANDS = [f for f in ("whitefell", "reedmere", "underglow", "isles", "rime") if os.path.exists(os.path.join(HERE, "far", f + ".py"))]
 
 
 def lit(s):

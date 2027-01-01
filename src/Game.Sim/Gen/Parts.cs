@@ -94,6 +94,9 @@ public static class Parts
     public static readonly int IslandFar = Hash.Text("island.far"), IslandFarBroad = Hash.Text("island.far.broad"), IslandFarFine = Hash.Text("island.far.fine"), IslandFarFolds = Hash.Text("island.far.folds"),
         IslandIsles = Hash.Text("island.isles"), IslandIsleBays = Hash.Text("island.isle.bays"), IslandIsleCoves = Hash.Text("island.isle.coves");
 
+    /// <summary>A far land's own shore (BiomeMap.ShoreOf, decision 0278): how broad it is, and how it ends, by lobes and by single tiles.</summary>
+    public static readonly int FarShore = Hash.Text("island.far.shore"), FarShoreFine = Hash.Text("island.far.shore.fine");
+
     /// <summary>Which walls of ice have something frozen in them, and what (Loose.cs, decision 0271).</summary>
     public static readonly int InIce = Hash.Text("in-ice"), InIceKind = Hash.Text("in-ice.kind");
 
@@ -154,7 +157,7 @@ public static class Parts
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
         [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("start room edge", StartRoomEdge, 2), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1),
-         ("city streets", CityStreets, 1), ("city rough", CityRough, 1), ("city lots", CityLots, 1), ("city gates", CityGates, 1), ("city left", CityLeft, 2), ("city stones", CityStones, 1), ("city holes", CityHoles, 1), ("city walls", CityWalls, 1), ("city columns", CityColumns, 1), ("mass far", MassFar, 1), ("in ice", InIce, 1), ("in ice, what", InIceKind, 1), ("necks across", Necks, 1), ("necks down", NecksDown, 1), ("island far broad", IslandFarBroad, 1), ("island far fine", IslandFarFine, 1), ("island far folds", IslandFarFolds, 2), ("island isle bays", IslandIsleBays, 1), ("island isle coves", IslandIsleCoves, 1),
+         ("city streets", CityStreets, 1), ("city rough", CityRough, 1), ("city lots", CityLots, 1), ("city gates", CityGates, 1), ("city left", CityLeft, 2), ("city stones", CityStones, 1), ("city holes", CityHoles, 1), ("city walls", CityWalls, 1), ("city columns", CityColumns, 1), ("mass far", MassFar, 1), ("in ice", InIce, 1), ("in ice, what", InIceKind, 1), ("necks across", Necks, 1), ("necks down", NecksDown, 1), ("island far broad", IslandFarBroad, 1), ("island far fine", IslandFarFine, 1), ("island far folds", IslandFarFolds, 2), ("far shore", FarShore, 1), ("far shore fine", FarShoreFine, 1), ("island isle bays", IslandIsleBays, 1), ("island isle coves", IslandIsleCoves, 1),
          ("island ragged", IslandRagged, 1), ("island broad", IslandBroad, 1), ("island bays", IslandBays, 1), ("island coves", IslandCoves, 1), ("island shore", IslandShore, 2), ("island shore fine", IslandShoreFine, 1),
          ("island rocky", IslandRocky, 2), ("island sand", IslandSand, 2), ("island beach", IslandBeach, 2), ("island shallows", IslandShallows, 2), ("island sea", IslandSea, 2), ("island lands", IslandLands, 1), ("island lands fine", IslandLandsFine, 1), ("island folds", IslandFolds, 2), ("island lands ragged", IslandLandsRagged, 2), ("island pockets", IslandPockets, 2),
          ("island rock", IslandRock, 2), ("island stacks", IslandStacks, 1), ("island stacks broad", IslandStacksBroad, 1),

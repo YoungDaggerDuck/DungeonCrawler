@@ -77,7 +77,7 @@ public static class IslandTests
                         (int x, int y) = down ? (line, k) : (k, line);
                         if (island.Home(x, y)) continue;
                         double far = island.Shore(x, y);
-                        if (far < -shape.RockOut - 2 || far > shape.RockMost + 40 || island.IsleAt(x, y) >= 0) continue; // (an isle has its own rock at the water, decision 0272)
+                        if (far < -shape.RockOut - 2 || far > shape.RockMost + 40 || island.IsleAt(x, y) >= 0 || plan.Map.OfAFarShore(x, y)) continue; // (an isle has its own rock at the water, decision 0272, and a far land a shore of its own, decision 0278)
                         BiomeAt at = plan.Map.At(x, y);
                         BiomeRule biome = plan.Rules.Biomes[at.Biome];
                         Cell cell = ChunkGen.Cell(plan, x, y);
@@ -129,8 +129,9 @@ public static class IslandTests
     {
         ZoneRule zone = plan.Rules.Zones[^1];
         int biome = plan.Map.At(x, y).Biome;
-        if (biome == zone.Strand) return -1;
-        if (zone.IsleShallows.Contains(biome)) return 0; // (round an isle the shallows may be of a kind of their own, decision 0272)
+        if (biome == zone.Strand || zone.FarShores.Any(s => s.Beach == biome)) return -1;
+        if (zone.FarShores.Any(s => s.Shelf == biome)) return 1; // (and off a far land's own shore the shelf too, decision 0278)
+        if (zone.IsleShallows.Contains(biome) || zone.FarShores.Any(s => s.Shallows == biome)) return 0; // (round an isle the shallows may be of a kind of their own, decision 0272)
         return Array.FindIndex(zone.Sea, k => k.Biome == biome) is >= 0 and int kind ? kind : -2;
     }
 
@@ -164,7 +165,9 @@ public static class IslandTests
                         (ushort ground, ushort wall, ushort thing) = ChunkGen.Tile(plan, x, y);
                         // (In the shallows rock of the coast may stand, a rock or a crag, a clam or a chest that sank: decisions 0163, 0164 and 0168. Nothing stands past them.)
                         bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.CoralClam or Tiles.VioletClam or Tiles.RedCoral or Tiles.BrainCoral or Tiles.TubeCoral : wall == zone.CoastWall && thing == Tiles.None);
-                        if (ground != plan.Rules.Biomes[zone.Sea[kind].Biome].Ground || !(bare || rocks))
+                        // (Off a far land's own shore ice swims, in the shallows and out on the shelf: decision 0278.)
+                        rocks |= kind <= 1 && wall == Tiles.None && thing is Tiles.Floe or Tiles.GreatFloe or Tiles.Iceberg && plan.Map.OfAFarShore(x, y);
+                        if (ground != plan.Rules.Biomes[plan.Map.At(x, y).Biome].Ground || !(bare || rocks))
                             Check.Fail($"Seed {seed}: the tile ({x}, {y}) of the sea's kind {kind} is its water, with nothing in it but rock and finds in the shallows.");
                     }
                 }

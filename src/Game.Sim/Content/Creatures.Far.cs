@@ -18,7 +18,7 @@ public static partial class Creatures
         return
         [
             // A row of them, one behind another; on ice they lie down and slide. Whoever comes too near makes them slide away.
-            Each(Penguin, "penguin", "Penguin", 0.3) with { Speed = 26, Restless = 0.7, Files = true, Shy = 1.1, FleeFor = 1.2, FleeSpeed = 84, Pauses = 1.5, Keeps = OnSnow },
+            Each(Penguin, "penguin", "Penguin", 0.3) with { Speed = 26, Restless = 0.7, Files = true, Shy = 1.1, FleeFor = 1.2, FleeSpeed = 84, Pauses = 1.5, Keeps = [.. OnSnow, "rime-sand"] },
             // White in the snow: one sees its ears first. Off in long leaps.
             Each(SnowHare, "snow-hare", "Snow hare", 0.24) with { Speed = 54, Restless = 0.35, Shy = 3.4, FleeFor = 1.1, FleeSpeed = 118, Pauses = 0.5, Keeps = OnSnow },
             // A beetle with ice on its back.

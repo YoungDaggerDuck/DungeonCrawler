@@ -17,6 +17,10 @@ public sealed partial class Island
     float[] farInto = [];
     sbyte[] farOf = [];
 
+    // The same of those alone that have a shore of their own and keep off sand (FarLand.Shore, decision 0278): one may lie behind another from where it is asked.
+    float[] coldInto = [];
+    sbyte[] coldOf = [];
+
     /// <summary>The middle each far land was grown from, in tiles, in the order of their lines.</summary>
     public IReadOnlyList<(int X, int Y)> FarMiddles
     {
@@ -103,6 +107,7 @@ public sealed partial class Island
             }
         }
         (farInto, farOf) = Into(of);
+        if (shape.Far.Any(f => f.Shore.Length > 0)) (coldInto, coldOf) = Into([.. of.Select(k => k >= 0 && shape.Far[k].Shore.Length > 0 ? k : (sbyte)-1)]);
     }
 
     /// <summary>How many cells out over the water a far land's side is told.</summary>
@@ -249,10 +254,22 @@ public sealed partial class Island
     public double Far(int x, int y, double ragged, out int which)
     {
         Field();
+        return Inside(farInto, farOf, x, y, ragged, out which);
+    }
+
+    /// <summary>The same, of the nearest far land that has a shore of its own (decision 0278), whatever other lies between.</summary>
+    public double Cold(int x, int y, out int which)
+    {
+        Field();
+        return Inside(coldInto, coldOf, x, y, 0, out which);
+    }
+
+    double Inside(float[] inside, sbyte[] of, int x, int y, double ragged, out int which)
+    {
         which = -1;
-        if (farOf.Length == 0 || CellAt(x + 0.5, y + 0.5) is var at && at < 0) return -100000;
-        which = farOf[at];
-        double into = which < 0 ? -100000 : Read(farInto, x, y, -100000);
+        if (of.Length == 0 || CellAt(x + 0.5, y + 0.5) is var at && at < 0) return -100000;
+        which = of[at];
+        double into = which < 0 ? -100000 : Read(inside, x, y, -100000);
         if (into is < -FarEdge or > FarEdge) return into;
         (double u, double v) = Turned(x, y, 62);
         return into + FarFolds * (Noise.Fbm(u, v, seed ^ Parts.IslandFarFolds, 2) - 0.5) + ragged;

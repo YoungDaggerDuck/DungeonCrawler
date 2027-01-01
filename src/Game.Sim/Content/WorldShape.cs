@@ -44,7 +44,7 @@ public static class WorldShape
             Island = new IslandShape
             {
                 // Out past the two lands round home, three far ones, each as large as a tenth of the island or so (decision 0271).
-                Far = [new() { Biome = "reedmere", Share = 0.11, Lies = FarLies.Shore, Masses = 34 }, new() { Biome = "whitefell", Share = 0.12, Lies = FarLies.End, Masses = 38 }, new() { Biome = "underglow", Share = 0.10, Lies = FarLies.Inland, Masses = 60 }],
+                Far = [new() { Biome = "reedmere", Share = 0.11, Lies = FarLies.Shore, Masses = 34 }, new() { Biome = "whitefell", Share = 0.12, Lies = FarLies.End, Masses = 38, Shore = "rimestrand", Shallows = "rime-sea", Shelf = "rime-shelf" }, new() { Biome = "underglow", Share = 0.10, Lies = FarLies.Inland, Masses = 60 }],
                 // And out at sea the isles, each a land of its own (decision 0272).
                 Isles =
                 [

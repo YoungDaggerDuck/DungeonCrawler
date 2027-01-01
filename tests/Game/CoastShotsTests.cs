@@ -21,10 +21,10 @@ public static class CoastShotsTests
 
     static (int X, int Y) TileOf(Hands h) => (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
 
-    // A game on a sandy shore of seed 1: the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
-    static Hands OnAShore(ArtLibrary art, int? bearing = null)
+    // A game on a sandy shore of a world (which one decides what stands there; the isles lie off some shores, and then the sea has no night there): the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
+    static Hands OnAShore(ArtLibrary art, int? bearing = null, int seed = 9)
     {
-        var h = new Hands(NewGame.Start(1), art);
+        var h = new Hands(NewGame.Start(seed), art);
         h.Session.Spawning.Quiet = true;
         if (bearing is not { } eighths) return h.Say("/go strand").For(2.5);
         Plan plan = h.Session.Generation.Plan!;
@@ -137,7 +137,7 @@ public static class CoastShotsTests
     {
         // Decision 0167. A crag in the open shallows, with a rock and a bit of wall by it, and one wave as it strikes the crag: eight frames of the window, an eighth of a second apart, side by side.
         var art = new ArtLibrary();
-        Hands h = OnAShore(art, 2);
+        Hands h = OnAShore(art, 2, seed: 7);
         World world = h.World;
         (int X, int Y) from = TileOf(h);
         // The nearest tile well out in the shallows with nothing standing round it.
@@ -195,7 +195,7 @@ public static class CoastShotsTests
     {
         // Round the island by sixtieths of a turn, to the first shore that has no sand: out into its shallows.
         var art = new ArtLibrary();
-        var h = new Hands(NewGame.Start(1), art);
+        var h = new Hands(NewGame.Start(9), art);
         h.Session.Spawning.Quiet = true;
         Plan plan = h.Session.Generation.Plan!;
         int shallows = h.Session.Rules.IndexOf("shallows"), found = 0;
@@ -224,7 +224,7 @@ public static class CoastShotsTests
         // Decision 0164. Round the island by sixtieths of a turn, the chunks where each line meets the shallows: the first few crags, a third of the way round from each other, each seen from the shallows
         // beside it; and the first handful of boulders on the strand.
         var art = new ArtLibrary();
-        var h = new Hands(NewGame.Start(1), art);
+        var h = new Hands(NewGame.Start(9), art);
         h.Session.Spawning.Quiet = true;
         Plan plan = h.Session.Generation.Plan!;
         int shallows = h.Session.Rules.IndexOf("shallows"), crags = 0, boulders = 0;

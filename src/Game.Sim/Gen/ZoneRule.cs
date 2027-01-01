@@ -27,6 +27,10 @@ public sealed record ZoneRule(Zone Kind, int Inner, int Outer, int Closing, int 
     public int[] Far { get; init; } = [];
     public int[] Isles { get; init; } = [];
 
+    /// <summary>And of each far land the biomes of a shore of its own, its beach, its shallows and its shelf; -1 for one that has the island's (decision 0278). Whether any has.</summary>
+    public (int Beach, int Shallows, int Shelf)[] FarShores { get; init; } = [];
+    public bool AnyFarShore { get; init; }
+
     /// <summary>And the biome of the shallows round each isle: the sea's own, if it names none.</summary>
     public int[] IsleShallows { get; init; } = [];
     public (int Biome, double To)[] Sea { get; init; } = [];

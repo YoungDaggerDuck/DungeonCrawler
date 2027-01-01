@@ -75,6 +75,10 @@ public sealed partial class SeaChunk
     public byte[] Tone { get; private set; } = [];
     public const int ToneStep = 16;
 
+    /// <summary>For every pixel the sea may cover: how far its water is of the colder shore (SeaLook.Cold), 255 wholly; only if any of it is.</summary>
+    public byte[] Chill { get; private set; } = [];
+    public bool Chills { get; private set; }
+
     /// <summary>For every corner of its tiles (one more than its tiles each way): which way the open sea lies from there, a length of 127.</summary>
     public sbyte[] WayX { get; } = new sbyte[(Size + 1) * (Size + 1)];
     public sbyte[] WayY { get; } = new sbyte[(Size + 1) * (Size + 1)];
@@ -97,6 +101,13 @@ public sealed partial class SeaChunk
         // And whether a thing stands in the sea there that is no wall and stops feet: a rock. The sea breaks at its foot, which is smaller than its tile. And how much of a wave comes to what stands there.
         public readonly bool[] Stone = new bool[Side * Side];
         public readonly ushort[] Things = new ushort[Side * Side];
+
+        // And whether its shallows are of the colder shore.
+        public readonly bool[] Cold = new bool[Side * Side];
+        public bool AnyCold;
+
+        // And by tile, its own and one more each way: how much of the shallows round it are, from 0 to 1.
+        public readonly float[] Colder = new float[(Size + 2) * (Size + 2)];
         public readonly float[] Front = new float[Side * Side];
 
         // By tile, its own and one more each way: how far its middle lies from the shore, as far as Outer tiles and as far as Offing; from the shelf's edge and from the deep's; in pixels. And by tile of all it reads: how many tiles east or
@@ -166,6 +177,8 @@ public sealed partial class SeaChunk
             Fields(work);
             Meets = AnyMet(work);
             if (Meets && Comers.Length == 0) (Comers, Late, Ahead, Farther, EdgeAt) = (new byte[Px * Px], new byte[Px * Px], new byte[Px * Px], new byte[Px * Px], new ushort[Px * Px]);
+            Chills = work.AnyCold;
+            if (Chills && Chill.Length == 0) Chill = new byte[Px * Px];
             step = anew == StaleWaves ? WavesFrom : anew == StaleThings ? RocksFrom : 1;
             if (!Meets && step == WavesFrom) Done();
             return true;
@@ -231,7 +244,7 @@ public sealed partial class SeaChunk
     bool Read(World world, SeaLook look, Work w)
     {
         if (world.GetChunk(Cx, Cy) is not { } own) return false;
-        Unsure = false;
+        (Unsure, w.AnyCold) = (false, false);
         bool any = false;
         for (int ly = -Margin; ly < Size + Margin; ly++)
         {
@@ -244,10 +257,12 @@ public sealed partial class SeaChunk
                 {
                     (Unsure, at) = (true, Chunk.Index(Math.Clamp(lx, 0, Size - 1), Math.Clamp(ly, 0, Size - 1)));
                     int edge = look.KindOf(own.Tiles(TileLayer.Ground)[at]);
-                    (w.Kind[k], w.Rock[k], w.Covered[k], w.Stone[k]) = ((sbyte)edge, false, false, false);
+                    (w.Kind[k], w.Rock[k], w.Covered[k], w.Stone[k], w.Cold[k]) = ((sbyte)edge, false, false, false, false);
                     continue;
                 }
-                int kind = look.KindOf(chunk.Tiles(TileLayer.Ground)[at]);
+                ushort ground = chunk.Tiles(TileLayer.Ground)[at];
+                int kind = look.KindOf(ground);
+                w.AnyCold |= w.Cold[k] = kind == 0 && ground == look.Cold.Shallows;
                 bool rock = chunk.Tiles(TileLayer.Wall)[at] != Tiles.None;
                 (w.Kind[k], w.Rock[k], w.Covered[k]) = ((sbyte)kind, rock, rock || chunk.Tiles(TileLayer.Floor)[at] != Tiles.None);
                 ushort thing = chunk.Tiles(TileLayer.Object)[at];
@@ -270,6 +285,9 @@ public sealed partial class SeaChunk
                 w.Shelf[C(lx, ly)] = Away(w, lx, ly, 1, 4);
                 w.Deep[C(lx, ly)] = Away(w, lx, ly, 2, 4);
             }
+        if (w.AnyCold)
+            for (int ly = -1; ly <= Size; ly++)
+                for (int lx = -1; lx <= Size; lx++) w.Colder[C(lx, ly)] = ColderAt(w, lx, ly);
         for (int j = 0; j <= Size; j++)
             for (int i = 0; i <= Size; i++)
             {

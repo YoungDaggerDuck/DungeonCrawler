@@ -478,7 +478,12 @@ public static partial class TerrainLooks
             Rgba.Hex("#c1ebdf"), Rgba.Hex("#97ded7"), Rgba.Hex("#6dcecf"), Rgba.Hex("#4cbac6"), Rgba.Hex("#34a0b9"), Rgba.Hex("#2888ab"),
             Rgba.Hex("#20719a"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
         ],
-        Bed = Tiles.ShoreSand,
+        Bed = Tiles.ShoreSand, Cold = (Tiles.RimeShallows, Tiles.RimeSand),
+        ColdTones =
+        [
+            Rgba.Hex("#a9dfea"), Rgba.Hex("#84cddd"), Rgba.Hex("#60b9cf"), Rgba.Hex("#44a6c1"), Rgba.Hex("#3093b4"), Rgba.Hex("#2681a6"),
+            Rgba.Hex("#1f6e98"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
+        ],
         Weed = [Rgba.Hex("#06262e"), Rgba.Hex("#0f3d3a"), Rgba.Hex("#1c5f4a"), Rgba.Hex("#3f9264"), Rgba.Hex("#7cc47a")],
         Things =
         [

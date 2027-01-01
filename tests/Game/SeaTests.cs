@@ -23,7 +23,7 @@ public static class SeaTests
     // A game at the strand of seed 1, a second on, so that its sea is made all round.
     static Hands AtTheStrand(out OpenSea sea)
     {
-        var h = new Hands(NewGame.Start(1));
+        var h = new Hands(NewGame.Start(3));
         h.Session.Spawning.Quiet = true;
         h.Say("/go strand").For(2);
         sea = h.Playing.Scene.Sea ?? throw new InvalidOperationException("A world that is played has a sea.");

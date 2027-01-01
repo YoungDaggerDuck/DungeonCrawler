@@ -4,7 +4,7 @@ using Engine;
 
 namespace Game.Gen;
 
-public sealed record Patch(ushort Ground, Field Where, bool Under, int Within)
+public sealed record Patch(ushort Ground, Field Where, bool Under, int Within, int Past = 0)
 {
     /// <summary>How far from the middle of a neck of land between two pieces of a water the land goes, in tiles; and how far such a neck winds.</summary>
     const double Neck = 1.25, Winds = 7;

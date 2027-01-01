@@ -93,14 +93,14 @@ public sealed class Gulls(ArtLibrary art, uint seed)
             {
                 if (world.ChunkAt(tx, ty) == null) continue;
                 ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
-                bool wet = ground is Tiles.SeaShallows or Tiles.SeaShelf;
+                bool wet = ground is Tiles.SeaShallows or Tiles.RimeShallows or Tiles.SeaShelf;
                 if (wet)
                 {
                     seaX += tx;
                     seaY += ty;
                     sea++;
                 }
-                if (!wet && ground != Tiles.ShoreSand) continue;
+                if (!wet && ground is not (Tiles.ShoreSand or Tiles.RimeSand)) continue;
                 ushort on = world.GetTile(TileLayer.Object, tx, ty);
                 if (on is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.StrandBoulder)
                 {
@@ -110,7 +110,7 @@ public sealed class Gulls(ArtLibrary art, uint seed)
                 if (wet || on != Tiles.None || Hash.Below(tx, ty, 0x6012, 5) != 0 || world.IsWall(tx, ty) || world.GetTile(TileLayer.Floor, tx, ty) != Tiles.None) continue;
                 bool near = false;
                 for (int oy = -3; oy <= 3 && !near; oy++)
-                    for (int ox = -3; ox <= 3 && !near; ox++) near = world.GetTile(TileLayer.Ground, tx + ox, ty + oy) == Tiles.SeaShallows;
+                    for (int ox = -3; ox <= 3 && !near; ox++) near = Tiles.IsShallows(world.GetTile(TileLayer.Ground, tx + ox, ty + oy));
                 if (near) places.Add(((tx + 0.5) * TS, (ty + 0.7) * TS, 0, null));
             }
         if (sea > 0) (seaX, seaY) = ((seaX / sea + 0.5) * TS, (seaY / sea + 0.5) * TS);
@@ -236,7 +236,7 @@ public sealed class Gulls(ArtLibrary art, uint seed)
         {
             double nx = g.X + (g.West ? -1 : 1) * 15 * dt;
             int tx = Num.FloorToInt((nx + (g.West ? -6 : 6)) / TS), ty = Num.FloorToInt(g.Y / TS);
-            bool goes = world.GetTile(TileLayer.Ground, tx, ty) is Tiles.ShoreSand && world.GetTile(TileLayer.Object, tx, ty) is Tiles.None or Tiles.ShorePebbles && !world.IsWall(tx, ty);
+            bool goes = world.GetTile(TileLayer.Ground, tx, ty) is Tiles.ShoreSand or Tiles.RimeSand && world.GetTile(TileLayer.Object, tx, ty) is Tiles.None or Tiles.ShorePebbles && !world.IsWall(tx, ty);
             if (!goes || g.LookLeft <= 0)
             {
                 (g.State, g.Look, g.LookLeft) = (GullState.Sits, goes && random.Next() < 0.6 ? GullArt.Pecks : GullArt.Stands, Uniform(0.35, 0.8));

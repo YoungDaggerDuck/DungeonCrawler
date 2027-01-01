@@ -44,6 +44,7 @@ public static class FeltTests
             for (int b = 0; b < plan.Rules.Biomes.Count; b++)
             {
                 if (!plan.Rules.Biomes[b].Stands) continue; // a band of rock, or the sea past its shallows: no one stands there
+                if (plan.Rules.Biomes[b] is { Flat: true, Felt: null }) continue; // (an isle's own shallows: what is felt there are the sea's)
                 // Where a place lies over the middle, great or small, or a mass of harder rock is near it, the nearest of its other middles that has none.
                 List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).SelectMany(m => Round(m, b, plan)).Where(m => plan.PlacedIn(m.X - 12, m.Y - 12, m.X + 12, m.Y + 12).Count() == 0 && !new[] { (0, 0), (-16, 0), (16, 0), (0, -16), (0, 16) }.Any(o => GenTests.InAVale(plan, m.X + o.Item1, m.Y + o.Item2))).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10) && plan.PlacedIn(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9).Count == 0 && !plan.Masses!.Touches(m.X - 9, m.Y - 9, m.X + 9, m.Y + 9, 0))];
                 if (free.Count == 0) continue;
@@ -51,7 +52,7 @@ public static class FeltTests
                 (int x, int y) = free[0];
                 (_, _, Felt felt) = Made(plan, [ChunkOf((x, y))]);
                 string name = plan.Rules.Biomes[b].Kind.Name;
-                Check.Equal(b, felt.Strongest(x, y), $"Seed {seed}: {name} is felt from its tiles at its middle ({x}, {y}).");
+                if (plan.Rules.Biomes[b].Felt != null) Check.Equal(b, felt.Strongest(x, y), $"Seed {seed}: {name} is felt from its tiles at its middle ({x}, {y})."); // (an isle of the meadows' own grass is felt by the map alone)
                 Check.Equal(b, felt.At(x, y), $"Seed {seed}: and is the biome felt there.");
             }
         }

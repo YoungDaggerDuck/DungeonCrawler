@@ -201,5 +201,47 @@ public static partial class Biomes
                 new() { Object = "brain-coral", Ground = "sea-shallows", Where = LooseWhere.Within, In = Drift(0.69, 3, 2), OneIn = 3 },
             ],
         },
+        // ---- Whitefell's own shore and the sea off it (decision 0278; the owner, 1 January 2027: "Maybe also some rules so snow biome never meets sand biome straight againts each other?"): black sand, some of the land's snow on it, and ice as clear as glass that
+        // the sea has thrown up, by handfuls; plates and hills of ice in the water. Past the land's edge the same sand goes on for some way with nothing of the cold on it, before the warm sand begins.
+        new()
+        {
+            Name = "rimestrand", Title = "Rimestrand", Zone = "ring", Flat = true, Ground = "rime-sand", Song = "daylight",
+            Grounds =
+            [
+                new() { Ground = "snow", Where = new NoiseRule(6.5, 2, 0.60) { Turned = true }, Past = 3 },
+                new() { Ground = "frozen-earth", Where = new NoiseRule(7.5, 2, 0.66) { Turned = true }, Past = 4 },
+            ],
+            Loose =
+            [
+                new() { Object = "great-ice", Ground = "rime-sand", OneIn = 18, ClumpAcross = 6, ClumpOneIn = 6, ClumpsWith = "ice-piece", Past = 1 },
+                new() { Object = "ice-piece", Ground = "rime-sand", OneIn = 11, ClumpAcross = 6, ClumpOneIn = 3, Past = 1 },
+                new() { Object = "shore-ice", Ground = "rime-sand", OneIn = 9, ClumpAcross = 6, ClumpOneIn = 3, ClumpsWith = "ice-piece", Past = 1 },
+                new() { Object = "shore-ice", Ground = "rime-sand", OneIn = 55, Past = 1 },
+                new() { Object = "rime-grass", Ground = "frozen-earth", In = Drift(0.46), OneIn = 2 },
+            ],
+            Felt = new() { Counts = [("rime-sand", 1), ("rime-shallows", 1)], AtLeast = 24, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["rime-sand"] },
+        },
+        new()
+        {
+            Name = "rime-sea", Title = "The Shallows", Zone = "ring", Flat = true, Ground = "rime-shallows", Song = "daylight",
+            Loose =
+            [
+                new() { Object = "iceberg", Ground = "rime-shallows", OneIn = 26, ClumpAcross = 7, ClumpOneIn = 5, ClumpsWith = "floe", Past = 4 },
+                new() { Object = "great-floe", Ground = "rime-shallows", OneIn = 20, ClumpAcross = 7, ClumpOneIn = 3, ClumpsWith = "floe", Past = 1 },
+                new() { Object = "floe", Ground = "rime-shallows", Where = LooseWhere.Within, OneIn = 14, ClumpAcross = 7, ClumpOneIn = 2, Past = 1 },
+                new() { Object = "sea-rock", Ground = "rime-shallows", Where = LooseWhere.Within, OneIn = 220 },
+            ],
+            Felt = new() { Counts = [("rime-shallows", 1), ("sea-shelf", 1)], AtLeast = 24, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["rime-shallows"] },
+        },
+        new()
+        {
+            Name = "rime-shelf", Title = "The Sea", Zone = "ring", Flat = true, Ground = "sea-shelf",
+            Loose =
+            [
+                new() { Object = "iceberg", Ground = "sea-shelf", OneIn = 30, ClumpAcross = 7, ClumpOneIn = 6, ClumpsWith = "floe", Past = 2 },
+                new() { Object = "great-floe", Ground = "sea-shelf", OneIn = 22, ClumpAcross = 7, ClumpOneIn = 4, ClumpsWith = "floe", Past = 1 },
+                new() { Object = "floe", Ground = "sea-shelf", Where = LooseWhere.Within, OneIn = 18, ClumpAcross = 7, ClumpOneIn = 3, Past = 1 },
+            ],
+        },
     ];
 }

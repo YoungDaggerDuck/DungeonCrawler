@@ -12,6 +12,9 @@ public sealed record Litter(ushort Object, ushort Ground, LooseWhere Where, usho
     public int ClumpAcross { get; init; }
     public int ClumpOneIn { get; init; }
 
+    /// <summary>How far inside a far land's edge it lies at the least (LooseRule.Past).</summary>
+    public int Past { get; init; }
+
     /// <summary>The salt its squares are chosen by: its own, or that of the rule it lies in handfuls with (LooseRule.ClumpsWith).</summary>
     public int ClumpSalt { get; init; } = Salt;
 

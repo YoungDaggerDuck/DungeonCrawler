@@ -74,7 +74,30 @@ public static partial class TerrainLooks
         new(Tiles.Mosaic, Plain(PlainHand.Mosaic, 0xA520,
             Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"), Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"), Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"),
             "#8a806e", "#6f6862", "#504c52", [], bits: Tones("#e6dcc2", "#d6caac", "#4f93b8", "#4584aa", "#2f5378", "#29496b", "#56aea0", "#4a9d91", "#e0b254", "#cf9f45", "#b85a44", "#a64e3c", "#8f8064", "#7f7158")) with { Sunless = (0.64f, 0.62f, 0.72f) }),
+        // ---- The cold shore. The beach's own sand (OasisSand), black: what the sea has made of rock that came up as fire, far back; pebbles in it, bleached wood, and splinters of ice.
+        new(Tiles.RimeSand, RimeSand()),
+        new(Tiles.RimeShallows, Sea("#4f97a8", "#5ba3b1", "#69afba", "#7cbcc5", "#3f8496", "#35748a", "#2b6480", line: "#8fb9c4", shallow: "#8cc0c8", deep: "#468ea2", rim: "#dfeef4")),
     ];
+
+    // (Darker by the tile here and there, where it is wet still; what the sea leaves lies in it: pebbles it has rounded, splinters of ice, wood it has bleached.)
+    static GroundLook RimeSand() => Plain(PlainHand.Sands, 0xA140,
+        Tones("#3e4252", "#484d5e", "#525768", "#5d6374", "#6d7385"), Tones("#383b4a", "#414555", "#4a4f60", "#545a6b", "#636979"), Tones("#434858", "#4e5364", "#595f70", "#656b7d", "#757c8f"),
+        "#3a3e4e", "#30333f", "#262833", RimeThings, bits: Tones("#98a1b3"), strays: 2.2) is var sand ? sand with { DecalTiles = 420, Sunless = (0.64f, 0.66f, 0.80f) } : sand;
+
+    static Decal[] RimeThings
+    {
+        get
+        {
+            Pal Of(string a, string b, string c, string d) => new() { { 'a', Rgba.Hex(a) }, { 'b', Rgba.Hex(b) }, { 'c', Rgba.Hex(c) }, { 'd', Rgba.Hex(d) }, { 's', Rgba.Hex("#33374a") } };
+            Pal pale = Of("#c9d0dc", "#9fa8b8", "#747d90", "#4c5366"), slate = Of("#8f99ae", "#6f788e", "#545c72", "#3a4052"), ice = Of("#ffffff", "#cdeefb", "#86c4e6", "#4b90c4"), wood = Of("#cdc6bd", "#a59c97", "#7a7278", "#4f4a56");
+            return
+            [
+                new("pebble", ["ab.", "cds", ".ss"], pale), new("pebbles", [".ab...", "bccs..", ".dsaab", "..bccd", "...sss"], slate), new("large stone", [".aab..", "abbbc.", "bbccds", ".cddss", "..sss."], slate),
+                new("splinter", [".a..", "abb.", ".bcs", "..ss"], ice), new("two pebbles", ["ab...", "cds..", ".s.ab", "...cd", "...ss"], pale), new("splinters", ["ab....", "bcs..a", ".s..bb", "....cs"], ice),
+                new("pebbles", ["ab..ab", "cdsbcs", ".ss.ss"], slate), new("a bit of ice", ["ab", "cs"], ice), new("pebbles", ["..ab..", "a.cdsb", "ds.s.d"], slate), new("splinters", ["..a...", ".bb..a", ".cs.bc", "....s."], ice), new("large stone", ["..aab.", ".abbcc", "abbccd", ".ccdds", "..sss."], pale), new("driftwood", ["aaaabbab.", "bbcbbccds", ".ddddddss", "..ssssss."], wood), new("pebble", [".ab", "bcd", ".ss"], slate),
+            ];
+        }
+    }
 
     // The same tile, deep and wet.
     static GroundLook LushGrass() => Grass([], 0) is var grass

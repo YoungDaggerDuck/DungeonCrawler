@@ -61,6 +61,9 @@ public sealed record LooseRule
     /// <summary>True if Object is the first of a row of four kinds that differ in colour: which lies there is the neighbourhood's (Tiles.UnderglowHue).</summary>
     public bool Coloured { get; init; }
 
+    /// <summary>On a far land's own shore and in the sea off it (FarLand.Shore): it lies only so many tiles or more inside that land's edge (BiomeAt.Inside): ice, which the warm shore beside it has none of.</summary>
+    public int Past { get; init; }
+
     /// <summary>The salt of its roll, xored with the seed. None: the hash of its role name ("hollows.loose.roots").</summary>
     public int? Salt { get; init; }
 }

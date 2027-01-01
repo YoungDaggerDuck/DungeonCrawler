@@ -301,7 +301,7 @@ public static class Fishes
         Tiles.StillWater => FishWater.Still,
         Tiles.PoolWater => FishWater.Pool,
         Tiles.SpringWater => FishWater.Spring,
-        Tiles.SeaWater or Tiles.SeaShallows or Tiles.SeaShelf or Tiles.SeaDeep => FishWater.Sea,
+        Tiles.SeaWater or Tiles.SeaShallows or Tiles.RimeShallows or Tiles.SeaShelf or Tiles.SeaDeep => FishWater.Sea,
         Tiles.BrookWater => FishWater.Brook,
         Tiles.BlindWater => FishWater.Blind,
         _ => Tiles.IsStarWater(ground) ? FishWater.Star : FishWater.None,

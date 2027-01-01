@@ -19,4 +19,7 @@ public sealed record GroundPatch
     /// For water that moves: no piece of it is farther across than about so many tiles, since a water is drawn whole (Rendering/Water). Between two pieces there is a neck of land, some two tiles broad, which is also how one goes dry-shod. 0: as far as it likes.
     /// </summary>
     public int Within { get; init; }
+
+    /// <summary>On a far land's own shore (FarLand.Shore): it lies only so many tiles or more from the water and from where that land ends (BiomeAt.Inside).</summary>
+    public int Past { get; init; }
 }

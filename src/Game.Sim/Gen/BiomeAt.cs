@@ -27,4 +27,7 @@ public readonly record struct BiomeAt(int Zone, int Biome, int Other, double Wei
     public byte State { get; init; }
     public bool Paved { get; init; }
     public float Room { get; init; }
+
+    /// <summary>On a far land's own shore (decision 0278): how many tiles it lies from the water, or from where that land ends if that is nearer; in the sea off it, how far inside that land's side; 0 past it.</summary>
+    public byte Inside { get; init; }
 }

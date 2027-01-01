@@ -46,7 +46,7 @@ public static class Loose
             if (!Bare(other) || other.Ground != rule.Ground || other.Biome.Biome != cell.Biome.Biome || other.Biome.Border != cell.Biome.Border || !Rolls(plan, rule, begins ? x : x - 1, y)) continue;
             if (rule.Blocks && (cell.Planned || other.Planned)) continue; // a way that was planned is not stood in
             byte state = begins ? cell.Biome.State : other.Biome.State;
-            if (!Warm(rule, state)) continue;
+            if (!Warm(rule, state) || Math.Min(cell.Biome.Inside, other.Biome.Inside) < rule.Past) continue;
             cell.Object = begins ? rule.Object : rule.East;
             if (Tiles.IsBroad[rule.Object]) cell.ObjectState = Tiles.PartState(rule.Object, begins ? 0 : 1, 0, Basalt.Green(state));
             return true;
@@ -63,7 +63,7 @@ public static class Loose
                 LooseWhere.Within => Of(west, cell.Ground) && Of(east, cell.Ground) && Of(north, cell.Ground) && Of(south, cell.Ground),
                 _ => true,
             };
-            if (!where || rule.OffWays && cell.Planned || !Rolls(plan, rule, x, y) || (rule.Blocks && cell.Planned && cell.Biome.Border != 0) || !Warm(rule, cell.Biome.State)) continue;
+            if (!where || cell.Biome.Inside < rule.Past || rule.OffWays && cell.Planned || !Rolls(plan, rule, x, y) || (rule.Blocks && cell.Planned && cell.Biome.Border != 0) || !Warm(rule, cell.Biome.State)) continue;
             cell.Object = rule.Coloured ? (ushort)(rule.Object + Tiles.UnderglowHue(x, y)) : rule.Object;
             if (Tiles.OfColumns(rule.Object)) cell.ObjectState = Tiles.PartState(rule.Object, 0, 0, Basalt.Green(cell.Biome.State));
             return true;

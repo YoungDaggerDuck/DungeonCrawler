@@ -35,6 +35,9 @@ public sealed record StructureRule
     /// <summary>What most of the rock along a hollow's walls is (StructureKind.Lined); none for the layer's own.</summary>
     public ushort Lined { get; init; }
 
+    /// <summary>True for one that has sand in it: none stands near snow (BiomeMap.OffSand, decision 0278).</summary>
+    public bool Sandy { get; init; }
+
     /// <summary>True for one that stands only where two lands run into each other (StructureSite.OnBorder).</summary>
     public bool OnBorder { get; init; }
 

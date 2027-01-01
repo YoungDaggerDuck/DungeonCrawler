@@ -28,10 +28,10 @@ def row(s): return [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in s.spl
 class Stuff:
     """
     What a thing is of: its tones, dark to light; the tone it has in no light at all (`base`), how many more in full light (`gain`), how many fewer in the shade of something (`dark`) and shut in (`shut`); how unlike its pieces are (`vary`).
-    `shines`: it gives light of its own, and is as light in the dark as by day.
+    `shines`: it gives light of its own, and is as light in the dark as by day. `soft`: under which tone a step counts only for so much of one (a pair), so that in the dark too one leaf is told from the next.
     """
-    def __init__(s, tones, base=1.2, gain=4.0, dark=1.3, shut=1.6, vary=.5, shines=False, edge=None):
-        s.tones, s.base, s.gain, s.dark, s.shut, s.vary, s.shines, s.edge = row(tones) if isinstance(tones, str) else tones, base, gain, dark, shut, vary, shines, edge
+    def __init__(s, tones, base=1.2, gain=4.0, dark=1.3, shut=1.6, vary=.5, shines=False, edge=None, soft=None):
+        s.tones, s.base, s.gain, s.dark, s.shut, s.vary, s.shines, s.edge, s.soft = row(tones) if isinstance(tones, str) else tones, base, gain, dark, shut, vary, shines, edge, soft
 
 
 class Round:
@@ -152,6 +152,7 @@ def see(shapes, stuffs, box, sub=2, far=.6, tidy=True, sunk=True):
             if len(k) * 2 < S * S: continue
             o = of[k]; s = np.bincount(o).argmax(); k = [q for q in k if of[q] == s]; u = stuffs[names[s]]
             t = u.base + u.gain * float(lit[k].mean()) - u.dark * float(shaded[k].mean()) * (.5 + .5 * float(shut[k].mean())) - u.shut * float(shut[k].mean()) + u.vary * (float(own[k].mean()) - .5)
+            if u.soft and t < u.soft[0]: t = u.soft[0] - (u.soft[0] - t) * u.soft[1]
             out[(r + r0, c + x0)] = (names[s], int(np.clip(round(t), 0, len(u.tones) - 1)), int(w[k[0]]))
     return tidied(out, stuffs) if tidy else out
 

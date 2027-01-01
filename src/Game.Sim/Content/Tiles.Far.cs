@@ -52,6 +52,18 @@ public static partial class Tiles
     /// <summary>Rocks that stand in the magma of the isle of fire, on one tile, and great ones over two.</summary>
     public const ushort LavaRock = LastFarThing + 3, LavaCrag = LastFarThing + 4;
 
+    /// <summary>Where Whitefell comes down to the sea (Biomes.Far.cs): black sand, and the shallows over it; on the sand ice the sea has thrown up, splinters, pieces, and great ones over two tiles; in the water plates of it, on one tile and over two, and hills of ice over two.</summary>
+    public const ushort RimeSand = LastFarThing + 5, RimeShallows = LastFarThing + 6, ShoreIce = LastFarThing + 7, IcePiece = LastFarThing + 8, GreatIce = LastFarThing + 9, Floe = LastFarThing + 10, GreatFloe = LastFarThing + 11, Iceberg = LastFarThing + 12;
+
+    /// <summary>True for a ground of the cold shore: of the coast as the warm one's are.</summary>
+    public static bool IsColdShore(ushort ground) => ground is RimeSand or RimeShallows;
+
+    /// <summary>True for a ground of warm sand, a beach's, a valley's, an oasis's or what lies under a coast's rock: where there is snow there is none (decision 0278).</summary>
+    public static bool IsWarmSand(ushort ground) => ground is ShoreSand or DriftSand or SkySilt or SkySandstone or BeachSand;
+
+    /// <summary>True for shallows of the open sea, over whichever sand.</summary>
+    public static bool IsShallows(ushort ground) => ground is SeaShallows or RimeShallows;
+
     public static bool IsLanding(ushort ground) => ground is Landing or BogLanding;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
@@ -162,5 +174,13 @@ public static partial class Tiles
         new() { Id = CityArch, Name = "city-arch", Title = "Gate", Layer = TileLayer.Object, Family = "stone", Wide = 3, Health = 0 },
         new() { Id = LavaRock, Name = "lava-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
         new() { Id = LavaCrag, Name = "lava-crag", Title = "Crag", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 2, Health = 700, Threshold = 60, Drops = "stone", DropCount = 3, DropsUpTo = 6 },
+        new() { Id = RimeSand, Name = "rime-sand", Title = "Black sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 5 },
+        new() { Id = RimeShallows, Name = "rime-shallows", Title = "Shallows", Layer = TileLayer.Ground, Family = "sea", Wade = true, Sky = true, Rank = -1 },
+        new() { Id = ShoreIce, Name = "shore-ice", Title = "Splinters of ice", Layer = TileLayer.Object, Family = "ice", Health = 1 },
+        new() { Id = IcePiece, Name = "ice-piece", Title = "Ice", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Health = 200, Threshold = 20 },
+        new() { Id = GreatIce, Name = "great-ice", Title = "Ice", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Wide = 2, Health = 400, Threshold = 20 },
+        new() { Id = Floe, Name = "floe", Title = "Floe", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Health = 200, Threshold = 20 },
+        new() { Id = GreatFloe, Name = "great-floe", Title = "Floe", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Wide = 2, Health = 400, Threshold = 20 },
+        new() { Id = Iceberg, Name = "iceberg", Title = "Iceberg", Layer = TileLayer.Object, Family = "ice", Blocks = true, Wide = 2, Health = 700, Threshold = 20 },
     ];
 }

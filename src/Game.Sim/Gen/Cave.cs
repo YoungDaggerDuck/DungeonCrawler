@@ -24,7 +24,14 @@ public static class Cave
         {
             // A beach, a sea (decision 0160): no rock, every tile its ground.
             cell.Floor = biome.Ground;
-            cell.OpenOnto(biome.Ground);
+            // (On a far land's own shore lies some of what that land is of: snow on its black sand.)
+            foreach (Patch more in biome.Grounds)
+                if (cell.Biome.Inside >= more.Past && more.Lies(x, y, seed))
+                {
+                    (cell.Floor, cell.Patch) = (more.Ground, more.Ground);
+                    break;
+                }
+            cell.OpenOnto(cell.Floor);
             // Rock of the coast that stands in the sea (decision 0163), on the sea's own ground.
             if (cell.Biome.Coast != 0) (cell.Wall, cell.Open) = (plan.Rules.Zones[cell.Biome.Zone].CoastWall, false);
             return;

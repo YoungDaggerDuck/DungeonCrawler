@@ -27,4 +27,15 @@ public sealed record FarLand
 
     /// <summary>Of the masses of harder rock that would lie in it, so many in a hundred do: an open land is to stay open.</summary>
     public int Masses { get; init; } = 100;
+
+    /// <summary>
+    /// A shore of its own (decision 0278; the owner, 1 January 2027: "Maybe also some rules so snow biome never meets sand biome straight againts each other?"), by the names of biomes with no rock: its beach, the shallows off it, and the shelf past those. "" for one that has the
+    /// island's. Such a land has a beach wherever it comes to the sea, no rock of the coast's, and it keeps off sand altogether: its shore goes on for ShoreOut tiles past its edge either way, it runs into the land beside it over a narrow belt (Meets, half of it to each side), and nothing
+    /// that is made of sand lies within ShoreOut of it (a valley's, an oasis's).
+    /// </summary>
+    public string Shore { get; init; } = "";
+    public string Shallows { get; init; } = "";
+    public string Shelf { get; init; } = "";
+    public int ShoreOut { get; init; } = 40;
+    public double Meets { get; init; } = 16;
 }

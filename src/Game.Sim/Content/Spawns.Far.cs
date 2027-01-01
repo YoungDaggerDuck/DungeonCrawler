@@ -36,7 +36,7 @@ public static partial class Spawns
         return
         [
             // Penguins by the ponds, a family at a time; hares where there is nothing to hide behind; a beetle with ice on its back.
-            Each("penguin", "whitefell", ["pond-ice"], 9, 12, 3, 6), Each("frosthorn", "whitefell", ["snow"], 60, 3), Each("snow-hare", "whitefell", ["snow"], 34, 4, 1, 2),
+            Each("penguin", "whitefell", ["pond-ice"], 9, 12, 3, 6), Each("penguin", "rimestrand", ["rime-sand"], 24, 12, 3, 6), Each("frosthorn", "whitefell", ["snow"], 60, 3), Each("snow-hare", "whitefell", ["snow"], 34, 4, 1, 2),
             // What walks on the water of the marsh, and what sings in it; and a few of those of the ponds at home.
             Each("lantern-frog", "reedmere", ["bog-water", "marsh-grass"], 16, 9, 2, 4), Each("mere-strider", "reedmere", ["bog-water"], 22, 3, 1, 2), Each("dragonfly-blue", "reedmere", ["bog-water"], 20, 4), Each("pond-skater", "reedmere", ["bog-water"], 22, 4, 1, 2), Each("newt", "reedmere", ["peat"], 24, 3, 1, 2),
             Each("firefly", "reedmere", ["marsh-grass"], 60, 9, 4, 7),

@@ -17,16 +17,17 @@ public sealed partial class SeaChunk
     int Lay(SeaLook look, Work w, int ly)
     {
         TileLook sand = TerrainLooks.Ground(look.Bed).Tile ?? throw new InvalidOperationException("A sea's bed is a ground that is a tile repeated.");
+        PlainLook? cold = w.AnyCold ? TerrainLooks.Ground(look.Cold.Bed).Plain : null;
         int wet = 0;
         for (int lx = 0; lx < Size; lx++)
         {
             if (w.Kind[T(lx, ly)] >= 0) wet++;
-            LayTile(look, sand, w, lx, ly);
+            LayTile(look, sand, cold, w, lx, ly);
         }
         return wet;
     }
 
-    void LayTile(SeaLook look, TileLook sand, Work w, int lx, int ly)
+    void LayTile(SeaLook look, TileLook sand, PlainLook? coldSand, Work w, int lx, int ly)
     {
         int k = T(lx, ly), tx = Cx * Size + lx, ty = Cy * Size + ly;
         // (Under rock that stands in it the sea is painted as anywhere: the rock's own picture is over it, and where that is rounded off at a corner there is water. Under boards it is not painted at all: they lie in the ground's picture.)
@@ -97,8 +98,22 @@ public sealed partial class SeaChunk
                 int dark = (edge[3] > 0 ? 1 : 0) + (edge[4] > 0 ? 1 : 0) + (edge[5] > 0 ? 1 : 0);
 
                 // The bed there.
-                uint p = sand.At(wx, wy);
+                float cold = 0;
+                if (coldSand != null)
+                {
+                    float cu = (px + 0.5f) / TS - 0.5f;
+                    int near = cu < 0 ? lx - 1 : lx;
+                    cold = Between(w.Colder, near, cy, cu - (near - lx), v);
+                    if (cold is > 0 and < 1) cold = Smooth(0.18f, 0.82f, cold + (0.34f * (Field((0.8f * wx + 0.6f * wy) / 37, (0.8f * wy - 0.6f * wx) / 29, 0x5EC7) - 0.5f) + 0.16f * (Field((0.6f * wx - 0.8f * wy) / 11, (0.8f * wx + 0.6f * wy) / 13, 0x5EC8) - 0.5f)) * MathF.Min(1, 5 * cold * (1 - cold)));
+                }
+                if (coldSand != null) Chill[i] = (byte)MathF.Round(255 * cold);
+                uint p = cold >= 1 ? coldSand!.At(wx, wy) : sand.At(wx, wy);
                 Vector3 bed = new Vector3(p & 255, (p >> 8) & 255, (p >> 16) & 255) * cast;
+                if (cold is > 0 and < 1)
+                {
+                    uint other = coldSand!.At(wx, wy);
+                    bed = Vector3.Lerp(bed, new Vector3(other & 255, (other >> 8) & 255, (other >> 16) & 255) * cast, cold);
+                }
                 if (look.Weed.Length > 0 && s > 46 && edge[1] < -10 && Weedy(look, wx, wy) is var weed && weed > look.WeedFrom)
                 {
                     int stalk = (wx >> 1) + (int)MathF.Round(2 * MathF.Sin(wy / 3f)), high = Num.FloorDiv(wy, 5), up = wy - high * 5;
@@ -126,7 +141,9 @@ public sealed partial class SeaChunk
                 if (edge[1] is > -5 and <= 0 && !stone) bed = Vector3.Min(bed * 1.08f, new Vector3(255));
 
                 // The water over it: its tone by its depth, and how much of the bed is seen through it, in steps.
-                Vector3 hue = Of(tones[Math.Clamp((int)MathF.Round(Math.Clamp(depth, 0, 1) * (tones.Length - 1)), 0, tones.Length - 1)]);
+                int at_ = Math.Clamp((int)MathF.Round(Math.Clamp(depth, 0, 1) * (tones.Length - 1)), 0, tones.Length - 1);
+                Vector3 hue = Of(tones[at_]);
+                if (cold > 0) hue = Vector3.Lerp(hue, Of(look.ColdTones[at_]), cold);
                 float see = MathF.Floor((Math.Clamp(look.Clear - 0.80f * depth, 0.06f, 0.66f) + 0.26f * Math.Clamp(1 - out_ / 14, 0, 1)) * 12) / 12;
                 if (lies) see = MathF.Max(see, 0.62f);
                 Vector3 wash = Vector3.One - Math.Clamp(depth * 2.2f, 0, 1) * new Vector3(0.34f, 0.06f, 0);
@@ -152,6 +169,23 @@ public sealed partial class SeaChunk
             }
         }
         Noted(lx, ly, comes);
+    }
+
+    // How much of the sea's shallows round a tile are of the colder shore, from 0 to 1, the nearer the more; so that the one water runs into the other over some tiles.
+    static float ColderAt(Work w, int lx, int ly)
+    {
+        const int reach = 5;
+        float cold = 0, all = 0;
+        for (int oy = -reach; oy <= reach; oy++)
+            for (int ox = -reach; ox <= reach; ox++)
+            {
+                int k = T(lx + ox, ly + oy), far = ox * ox + oy * oy;
+                if (w.Kind[k] != 0 || far > reach * reach) continue;
+                float near = 1 - far / (reach * reach + 1f);
+                all += near;
+                if (w.Cold[k]) cold += near;
+            }
+        return all == 0 ? 0 : cold / all;
     }
 
     static Vector3 Of(Rgba c) => new(c.R, c.G, c.B);

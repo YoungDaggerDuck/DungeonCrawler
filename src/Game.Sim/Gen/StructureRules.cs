@@ -112,7 +112,7 @@ public sealed class StructureRules
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
             if (kind.Lined.Length > 0 && (inMass < 0 || Tiles.Named(kind.Lined) is not { Layer: TileLayer.Wall } lining || Tiles.RockOf(lining.Id) != Tiles.Named(kind.Sites[0].InMass)!.Id))
                 throw Refused($"The structure '{kind.Name}' has '{kind.Lined}' along its walls, which is no rock of the layer it is a hollow in, or it is none.");
-            all.Add(new StructureRule(kind) { Lined = kind.Lined.Length > 0 ? Tiles.Named(kind.Lined)!.Id : Tiles.None, Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], OnIsle = [.. onIsle], ByShore = kind.Sites.Length > 0 ? kind.Sites[0].ByShore : (0, 0), InMass = inMass, Girdle = Girded(kind), ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
+            all.Add(new StructureRule(kind) { Sandy = kind.Legend.Any(static l => l.Ground.Length > 0 && Tiles.Named(l.Ground) is { } g && Tiles.IsWarmSand(g.Id)), Lined = kind.Lined.Length > 0 ? Tiles.Named(kind.Lined)!.Id : Tiles.None, Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], OnIsle = [.. onIsle], ByShore = kind.Sites.Length > 0 ? kind.Sites[0].ByShore : (0, 0), InMass = inMass, Girdle = Girded(kind), ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
         }
         All = all;
         AnyGirdle = all.Exists(r => r.Girdle != null);
