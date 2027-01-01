@@ -34,8 +34,8 @@ public static class IslandTests
             (smallest, largest) = (Math.Min(smallest, reach), Math.Max(largest, reach));
             (narrowest, broadest) = (Math.Min(narrowest, island.Broad), Math.Max(broadest, island.Broad));
             Check.That(island.Broad >= shape.Across * 0.8 && island.Broad <= shape.Across * 1.25, $"Seed {seed}: the island is {island.Broad} tiles across: about the {shape.Across} asked.");
-            Check.That(island.Reach >= shape.Across * 0.3 && island.Reach <= shape.Across * 0.8,
-                $"Seed {seed}: the island reaches {island.Reach} tiles from the centre at the most, across or down: it is about {shape.Across} tiles across.");
+            Check.That(island.Reach >= shape.Across * 0.3 && island.Reach <= shape.Across * 0.8 + shape.Isles.Max(i => i.Off + 1.3 * i.Across),
+                $"Seed {seed}: the island and the isles off it reach {island.Reach} tiles from the centre at the most, across or down: it is about {shape.Across} tiles across.");
             // Round the band's outer edge, and a screen further out: land, far from any shore.
             for (int b = 0; b < Bearing.Turn; b += Bearing.Turn / 256)
             {
@@ -77,7 +77,7 @@ public static class IslandTests
                         (int x, int y) = down ? (line, k) : (k, line);
                         if (island.Home(x, y)) continue;
                         double far = island.Shore(x, y);
-                        if (far < -shape.RockOut - 2 || far > shape.RockMost + 40) continue;
+                        if (far < -shape.RockOut - 2 || far > shape.RockMost + 40 || island.IsleAt(x, y) >= 0) continue; // (an isle has its own rock at the water, decision 0272)
                         BiomeAt at = plan.Map.At(x, y);
                         BiomeRule biome = plan.Rules.Biomes[at.Biome];
                         Cell cell = ChunkGen.Cell(plan, x, y);
@@ -103,14 +103,14 @@ public static class IslandTests
                             if (cell.Wall != Tiles.None)
                             {
                                 rock++;
-                                if ((cell.Wall != zone.CoastWall && Tiles.RockOf(cell.Wall) != biome.SeamWall) || cell.Ground != sand)
+                                if ((cell.Wall != zone.CoastWall && Tiles.RockOf(cell.Wall) != plan.Rules.Biomes[at.Of].SeamWall) || cell.Ground != sand)
                                     Check.Fail($"Seed {seed}: the rock at ({x}, {y}) is the coast's, or a seam in it, on its sand ({Tiles.Of(cell.Wall).Name} on {Tiles.Of(cell.Ground).Name}).");
                             }
                             else if (cell.Ground != Tiles.None)
                             {
                                 if (at.Coast == BiomeMap.CoastOpen) open++;
                                 else roofed++;
-                                if (cell.Ground != sand && cell.Ground != biome.PatchGround) Check.Fail($"Seed {seed}: the floor at ({x}, {y}) among the coast's rock is its sand ({Tiles.Of(cell.Ground).Name}).");
+                                if (cell.Ground != sand && cell.Ground != biome.PatchGround && !plan.Rules.Biomes[at.On].Grounds.Any(g => g.Ground == cell.Ground)) Check.Fail($"Seed {seed}: the floor at ({x}, {y}) among the coast's rock is its sand ({Tiles.Of(cell.Ground).Name}).");
                             }
                         }
                         if (beach > 0 || far >= 2) continue;
@@ -130,6 +130,7 @@ public static class IslandTests
         ZoneRule zone = plan.Rules.Zones[^1];
         int biome = plan.Map.At(x, y).Biome;
         if (biome == zone.Strand) return -1;
+        if (zone.IsleShallows.Contains(biome)) return 0; // (round an isle the shallows may be of a kind of their own, decision 0272)
         return Array.FindIndex(zone.Sea, k => k.Biome == biome) is >= 0 and int kind ? kind : -2;
     }
 
@@ -162,7 +163,7 @@ public static class IslandTests
                         if (kind < 0 || (k & 7) != 0) continue;
                         (ushort ground, ushort wall, ushort thing) = ChunkGen.Tile(plan, x, y);
                         // (In the shallows rock of the coast may stand, a rock or a crag, a clam or a chest that sank: decisions 0163, 0164 and 0168. Nothing stands past them.)
-                        bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.CoralClam or Tiles.VioletClam : wall == zone.CoastWall && thing == Tiles.None);
+                        bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.CoralClam or Tiles.VioletClam or Tiles.RedCoral or Tiles.BrainCoral or Tiles.TubeCoral : wall == zone.CoastWall && thing == Tiles.None);
                         if (ground != plan.Rules.Biomes[zone.Sea[kind].Biome].Ground || !(bare || rocks))
                             Check.Fail($"Seed {seed}: the tile ({x}, {y}) of the sea's kind {kind} is its water, with nothing in it but rock and finds in the shallows.");
                     }

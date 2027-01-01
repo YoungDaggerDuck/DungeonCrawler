@@ -157,10 +157,27 @@ public sealed partial class Island
     /// <summary>True for a tile so near the centre that it is land whatever the seed, with no shore near it: nothing of the coarse field is asked for it.</summary>
     public bool Home(int x, int y) => (long)x * x + (long)y * y < (long)shape.HomeLand * shape.HomeLand;
 
+    readonly Lock working = new();
+
+    /// <summary>
+    /// Has the coarse field worked out on a quiet thread ahead of the first who asks (the window does, as a world opens): it takes a tenth of a second, and would be missed as so many frames just as somebody comes near a far land. What it comes to is the same whoever works it out;
+    /// whoever asks before it is done waits for what is left of it.
+    /// </summary>
+    public void Foresee()
+    {
+        if (inland == null) Task.Run(Field);
+    }
+
     // Works out the coarse field, once, when the shore is first asked after: a plan that looks no further than home never does.
     void Field()
     {
-        if (inland != null) return;
+        if (Volatile.Read(ref inland) != null) return;
+        lock (working)
+            if (inland == null) Work();
+    }
+
+    void Work()
+    {
 
         // Its lobes in tiles: all of them made larger or smaller together until the island they make with the noise is
         // as broad as was asked. The first guess is by the lobes' own breadth.
@@ -296,7 +313,8 @@ public sealed partial class Island
                 bayed[j * side + i] = inside / (float)((2 * BayCells + 1) * (2 * BayCells + 1));
             }
         GrowFar(great, mainland, signed);
-        (bay, inland) = (bayed, signed);
+        bay = bayed;
+        Volatile.Write(ref inland, signed); // (last of all: it says that the rest is there)
     }
 
     /// <summary>How far round a cell its land is counted for how much of a bay it lies in, in cells.</summary>

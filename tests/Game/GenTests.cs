@@ -515,7 +515,7 @@ public static class GenTests
                     if (!rock) Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground, or the coast's on its sand or in its sea ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
-                if (ground != Tiles.None && ground != on.Ground && (ground != on.PatchGround || at.Strewn) && ground != coastSand && (border == null || ground != border.Ground))
+                if (ground != Tiles.None && ground != on.Ground && (ground != on.PatchGround && !on.Grounds.Any(g => g.Ground == ground && g.Lies(x, y, seed)) || at.Strewn) && ground != coastSand && (border == null || ground != border.Ground))
                     Check.That(false, $"Seed {seed}: the floor at ({x}, {y}) is {biome.Kind.Name}'s ground or its patch ({Tiles.Of(ground).Name}).");
                 if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
                 // What lies loose reads the four tiles beside it: at the edge of what was made, they are not all here.
@@ -538,10 +538,14 @@ public static class GenTests
                 ushort[] beside = [.. new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(d => Tiles.RockOf(world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2)))];
                 // By the rules of the land whose floor it is; and where a border has things of its own, by those too (decision 0173).
                 Litter[] loose = border != null ? [.. border.Loose, .. on.Loose] : on.Loose;
-                bool allowed = loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
+                ushort[] round = [.. new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(d => world.IsWall(x + d.Item1, y + d.Item2) ? Tiles.None : world.GetTile(TileLayer.Ground, x + d.Item1, y + d.Item2))];
+                bool allowed = loose.Any(rule => (rule.Coloured ? rule.Object + Tiles.UnderglowHue(x, y) : rule.Object) == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && (rule.In == null || rule.In.Over(x, y, seed)) && rule.Where switch
                 {
                     LooseWhere.Beside => beside.Contains(rule.Beside),
                     LooseWhere.AwayFromWalls => beside.All(w => w == Tiles.None),
+                    LooseWhere.AtWater => round.Contains(rule.Beside),
+                    LooseWhere.AtShore => round.Any(g => g != ground),
+                    LooseWhere.Within => round.All(g => g == ground),
                     _ => true,
                 });
                 // A thing two tiles long (decision 0164): its west piece with its east piece on the next tile, on the rule's ground both.

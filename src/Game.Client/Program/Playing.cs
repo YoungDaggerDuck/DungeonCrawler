@@ -81,6 +81,7 @@ public sealed class Playing
     public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null, Soundscape? sound = null)
     {
         Session = session;
+        session.Generation.Plan?.Map.Island?.Foresee();
         Saving = saving;
         Sound = sound;
         Scene = new Scene(art);
