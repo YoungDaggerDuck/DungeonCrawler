@@ -16,6 +16,9 @@ public enum TavernAnswer
     /// <summary>What they sell.</summary>
     Trade,
 
+    /// <summary>To show Linnea what one has caught that is not in her book (decision 0270).</summary>
+    Shows,
+
     /// <summary>To come along; for so many days (TavernChoice.Index); to wait, or come along again; and to part.</summary>
     Hire, Days, Wait, Part,
 

@@ -40,7 +40,9 @@ public static class MeadowCritterTests
     [Test]
     public static void TheMeadowsAnimalsAreCrittersAndWhatThereWasIsAsItWas()
     {
-        foreach (ushort id in Animals)
+        // (The butterfly is an insect, and has habits and tests of its own: decision 0270.)
+        ushort[] animals = [.. Animals.Where(id => id != Creatures.Butterfly)];
+        foreach (ushort id in animals)
         {
             CreatureKind kind = Creatures.Of(id);
             Check.That(kind.Critter && kind.Family == "critter" && kind.Keeps.Take(3).SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]) && kind.Keeps.Skip(3).All(g => g == "silver-grass"), $"A {kind.Name} is a critter that keeps to the meadow's ground under the sky: its grass, darker grass and bare earth (decision 0095).");
@@ -53,7 +55,7 @@ public static class MeadowCritterTests
             Check.That(Creatures.Of(id).Restless == 0.5 && Creatures.Of(id).Shy == 0, $"A {Creatures.Of(id).Name} wanders and stands as it did.");
 
         // A sword swung through each lands nothing.
-        foreach (ushort id in Animals)
+        foreach (ushort id in animals)
         {
             Play play = Meadow().Give(Items.StoneSword);
             play.Stand(10.5, 15.5);
@@ -145,7 +147,7 @@ public static class MeadowCritterTests
     }
 
     [Test]
-    public static void AButterflyIsRestlessAndAFawnStandsLong()
+    public static void AButterflyIsSeldomLongInOnePlaceAndAFawnStandsLong()
     {
         // Ten minutes each, far from the player: the share of ticks it is walking.
         double Moving(ushort id)
@@ -159,13 +161,13 @@ public static class MeadowCritterTests
             {
                 play.Session.Step();
                 if (mob.Wandering != (0, 0)) moving++;
-                if (t % 600 == 0 && !OnSkyGrass(play, mob)) Check.That(false, $"A {Creatures.Of(id).Name} keeps to the sky grass.");
+                if (t % 600 == 0 && !mob.Kind.Flies && !OnSkyGrass(play, mob)) Check.That(false, $"A {Creatures.Of(id).Name} keeps to the sky grass.");
             }
             return moving / (double)ticks;
         }
         double butterfly = Moving(Creatures.Butterfly), fawn = Moving(Creatures.Fawn), leafy = Moving(Creatures.LeafCreature);
         Console.WriteLine($"    walking: a butterfly {100 * butterfly:F0} % of the time, a fawn {100 * fawn:F0} %, the leaf creature {100 * leafy:F0} %");
-        Check.That(butterfly > 0.7, $"A butterfly is moving over seven tenths of the time ({butterfly:F2}).");
+        Check.That(butterfly is > 0.15 and < 0.7, $"A butterfly flies, and sits, and flies on ({butterfly:F2} of the time on the wing with no flower about).");
         Check.That(fawn < 0.45 && leafy < 0.45, $"A fawn and the leaf creature under 45 in a hundred ({fawn:F2}, {leafy:F2}).");
     }
 

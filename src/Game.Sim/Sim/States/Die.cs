@@ -14,6 +14,8 @@ public static class Die
         if (mob.StateTime == 0 && mob.Perched) s.Camps.Topples(mob);
         if (mob.StateTime == 0 && mob.OfWater) s.Drowned.Slain(mob);
         if (mob.StateTime == 0) Leaves(mob, kind, s);
+        // ("Struck, it sets fire to what is beside it": decision 0270.)
+        if (mob.StateTime == 0 && kind.Id == Creatures.Emberfly) s.Fires.Light(mob.Body.X, mob.Body.Y, 2.4);
         if (mob.StateTime == 0 && kind.Id == Creatures.RavenCaptain) s.Camps.CaptainFell(mob);
         if (mob.StateTime == 0 && mob.Purse > 0) s.Drops.Coins(mob.Purse, mob.Body.X, mob.Body.Y);
         if (mob.StateTime == 0 && Creatures.Named(kind.Splits) is { } half) Split(mob, half, kind.SplitsInto, s);

@@ -115,13 +115,15 @@ public sealed partial class Fighting(GameSession s)
         int hits = 0;
         foreach (Being target in Near(Math.Min(cx, ex) - radius, Math.Min(cy, ey) - radius, Math.Max(cx, ex) + radius, Math.Max(cy, ey) + radius).ToArray())
         {
-            if (target == striker || !Sides.Hostile(striker.Side, target.Side) || hit?.Contains(target.Id) == true) continue;
+            // (A net is for those of Netted.cs alone, and whatever else the player strikes with is the end of one: decision 0270.)
+            bool small = striker is Player && target is Mob thing && Nets.Holds(thing);
+            if (target == striker || (small || blow.Nets ? !small : !Sides.Hostile(striker.Side, target.Side)) || hit?.Contains(target.Id) == true) continue;
             if (far > ahead)
             {
                 double along = Math.Clamp((target.Body.X - striker.Body.X) * dirX + (target.Body.Y - striker.Body.Y) * dirY, ahead, far);
                 (cx, cy) = (striker.Body.X + dirX * along, striker.Body.Y + dirY * along);
             }
-            double tx = target.Body.X - cx, ty = target.Body.Y - cy, reach = radius + target.HurtRadius;
+            double tx = target.Body.X - cx, ty = target.Body.Y - cy, reach = radius + target.HurtRadius + (blow.Nets ? Nets.Wide : 0);
             if (tx * tx + ty * ty > reach * reach) continue;
             // In front of the striker: what is behind them is not hit, however wide the reach. A blow that hits all round
             // asks nothing of that, nor does the player's on what has them inside it, or has come down on top of them (decision 0114).
@@ -132,6 +134,18 @@ public sealed partial class Fighting(GameSession s)
             if (radius > ThroughNothing * World.TS && Collision.FirstTile(s.World, striker.Body.X, striker.Body.Y, target.Body.X, target.Body.Y, Layers.Terrain) != null) continue;
             // A blade that goes round has not come to everybody yet.
             if (on is { } at && !onTop && blow.Reaches <= 0 && ComesTo(sx, sy, dirX, dirY, side, blow.Blade!.From, target.HurtRadius) > at) continue;
+            if (small)
+            {
+                // No blade stops at a butterfly.
+                hit?.Add(target.Id);
+                if (!blow.Nets) Land(target, new Hit(1, dirX * 60, dirY * 60, striker));
+                else
+                {
+                    s.Nets.Catches((Player)striker, (Mob)target);
+                    hits++;
+                }
+                continue;
+            }
             if (!Strikes(striker, blow, target, dirX, dirY, tx, ty)) continue;
             hits++;
             hit?.Add(target.Id);
@@ -180,7 +194,7 @@ public sealed partial class Fighting(GameSession s)
     public bool Land(Being target, in Hit hit)
     {
         if (!target.Alive || !hit.Within && (target.Airborne || target.SafeFor > 0 || target is Mob { Perched: true } && !hit.Flies)) return false;
-        if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
+        if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side) && !(hit.By is Player && target is Mob mob && Nets.Holds(mob))) return false;
         // One in so many goes past whoever wears a dragonfly (decision 0211). Chance is asked only then, here as below.
         if (target is Player { Bag.Misses: > 0 and var misses } quick && !hit.Slight && !hit.Within && s.Random.Below(misses) == 0)
         {

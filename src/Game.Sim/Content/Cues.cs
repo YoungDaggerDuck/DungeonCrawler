@@ -232,7 +232,9 @@ public static class Cues
     public const string FireBursts = "fire.bursts", StarsCome = "stars.come", StarLands = "star.lands", PetalStep = "petal.step", PetalsCut = "petals.cut", GhostCart = "ghost.cart", GeodeBursts = "geode.bursts", StoneComes = "stone.comes", WhaleCalls = "whale.calls";
     /// <summary>A spider goes up its thread; a weaver's thread has somebody; a hare is off on its wings, and comes down on its belly; and fire that rain falls into (decisions 0268 and 0269).</summary>
     public const string SpiderClimbs = "spider.climbs", WeaverHauls = "weaver.hauls", HareGlides = "hare.glides", HareFlops = "hare.flops", FireHisses = "fire.hisses", RainFalls = "rain.falls";
-    static readonly string[] webs = [SpiderClimbs, WeaverHauls, HareGlides, HareFlops, FireHisses, RainFalls];
+    // A net has somebody in it; one is let go again; a golden one; and a dome of glass set down (decision 0270).
+    public const string NetCatches = "net.catches", NetLetsGo = "net.opens", GoldCaught = "gold.caught", GlassSet = "glass.set";
+    static readonly string[] webs = [SpiderClimbs, WeaverHauls, HareGlides, HareFlops, FireHisses, RainFalls, NetCatches, NetLetsGo, GoldCaught, GlassSet];
 
     /// <summary>A root comes up out of the ground; jaws that somebody has laid there shut (decision 0266).</summary>
     public const string RootComes = "root.comes", TrapSnaps = "trap.snaps";

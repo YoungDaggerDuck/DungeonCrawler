@@ -97,6 +97,8 @@ public sealed class SwingLook
         new("8a4516 d8821e ffb83c ffe28a fffbe0") { Edge = SwingEdge.Drops, Shines = 0.7, Bits = Of("ffc84c ffea98 ee9a2a") },
         new("6a4a3c 906248 a6b6cc dae4f0 ffffff") { Edge = SwingEdge.Track, Shines = 0.6, Light = new(255, 220, 130), Lights = 0.4, Bits = Of("ffe48c ffcc54 ffffff") },
         new("2a5ea8 4aa4e4 d8ccb8 f8f0dc ffffff") { Edge = SwingEdge.Spine, Shines = 0.6, Light = new(120, 188, 255), Lights = 0.4, Bits = Of("94d8f8 ffffff eee2ca") },
+        // And two nets: nothing but air and white mesh.
+        new("8c94a8 b4bccc d8e0e8 eef2f6 ffffff") { Shines = 0.25, Bits = Of("ffffff e6eef6 d4dce6") }, new("84aea4 a8ccc2 d0e8e0 ecf8f2 ffffff") { Shines = 0.35, Bits = Of("ffffff dcf4e6 c4e4d8") },
     ];
 
     /// <summary>What a sword's strokes look like; null for what is none.</summary>

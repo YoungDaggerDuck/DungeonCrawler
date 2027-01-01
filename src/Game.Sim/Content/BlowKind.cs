@@ -146,6 +146,9 @@ public sealed record BlowKind
     /// <summary>What a sword does that there is only one of, done by a creature (Feat.cs): what goes on from its blow over the ground, by itself.</summary>
     public Feat Drives { get; init; }
 
+    /// <summary>True for a net's: it harms nobody, and whoever of Netted.cs it comes to is in the bag (decision 0270).</summary>
+    public bool Nets { get; init; }
+
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }
 }

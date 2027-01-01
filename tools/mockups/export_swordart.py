@@ -17,8 +17,8 @@ import bag, hand  # noqa: E402,E401
 from lattice import rgb  # noqa: E402
 
 ART = os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "Game.Client", "Art"); LEAST = 41.0
-# In the order of SwordArt.cs: those anybody can make, and those there is only one of.
-EACH = ("wood", "stone", "copper", "bronze", "iron", "steel", "tooth", "quill", "gulper", "lamp", "ember", "geode", "star", "tide", "petal", "honey", "rail", "bone")
+# In the order of SwordArt.cs: those anybody can make, those there is only one of, and two nets (decision 0270).
+EACH = ("wood", "stone", "copper", "bronze", "iron", "steel", "tooth", "quill", "gulper", "lamp", "ember", "geode", "star", "tide", "petal", "honey", "rail", "bone", "net", "silknet")
 
 
 def lighter(c):

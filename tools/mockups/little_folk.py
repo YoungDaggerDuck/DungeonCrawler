@@ -1093,13 +1093,39 @@ def eske(way="front", pose=None):
     return o, dict(face=TAN, skin=TAN, hair=CHESTNUT, felt=ramp("2e2a30 45403f 5f5a50 7e7764 a09a7e c2bd9e e4e0c6"), hat=ramp("3a2a30 543d3e 72564e 927264 b3947e d2b89e eedcc4"), boot=BOOT, wood=WOOD, lamb=CREAM, dark=ramp("4a2f34 6a4844 8c665a ae8872 c8a68c dec4aa f2e2cc"), honey=MUSTARD)
 
 
+def linnea(way="front", pose=None, hold="net"):
+    """She counts everything that has legs. A hat like a sunshade with a beetle on it that has never left, glasses, a coat that is all pockets, a light in a jar at her belt, and the net."""
+    STRAWH = ramp("6a4a2c 94703e bf9852 dfbd74 f2dc9c fcefc4 fffbea"); SAGEC = ramp("26342e 3a5042 54705a 749074 9ab292 c4d2b4 ebf0d8"); COPPERH = ramp("4e2420 7a3a28 a85632 cf7a44 eaa062 f8c890 ffecc8"); PINKR = ramp("6a2440 983a54 c4566c e47e86 f6aaa2 fdd2c2 fff0e6"); GLASSJ = ramp("4a6a78 6a8e9a 8eb2ba b2d2d4 d2e8e6 eaf8f4 ffffff"); LAMPJ = ramp("8cb428 b4dc3c dcf864 f0ff9a fbffc8 ffffff ffffff"); MESH = ramp("7a7e88 9a9fa8 bcc1c6 d8dcdd ecefec f8f9f4 ffffff"); BEETLE = ramp("123c44 1c5e62 2a8a86 4cb8a8 8ae0cc ccf6ea ffffff"); POLEW = ramp("3a2624 583a30 7c563e a27650 c69a6c e2c094 f8e4c4"); PAPER = ramp("7a6a5c a08e7a c6b49c e4d4bc f6ecd8 fdf8ee ffffff"); SKINL = ramp("a8604a c47e60 dc9c78 eeb892 f8d0ac fde4c8 fff4e4")
+    def net(s, f, at, lean=(5.4, -1.0), long=16.5, r=4.9, low=-6.6):
+        """A pole, a hoop at its end, and the bag that hangs behind it."""
+        X, Y, Z = at; tx, ty, tz = X + lean[0], Y + lean[1], Z + long; s.group(f, .3); s.limb((X - lean[0] * .4, Y, Z + low, .75), (tx, ty, tz, .75), 'pole', tone=.5); cx, cz = tx + 1.2, tz + r - .4; grid = lambda p, n, a: np.where((np.mod(p[:, 0] * 1.0 + p[:, 2] * .55 + 60, 2.1) < .7) | (np.mod(p[:, 0] * 1.0 - p[:, 2] * .55 + 60, 2.1) < .7), .9, -1.1)
+        s.group(f, .2); s.bent((cx + .2, ty - 1.4, cz - .4, r * .80), (cx + 4.2, ty - 4.4, cz - 3.2, r * .50), (cx + 5.8, ty - 5.2, cz - 9.0, .7), 'mesh', tone=.2, tex=grid); s.group(f, .15); s.egg((cx, ty - .2, cz), (r * .86, 1.0, r * .92), 'mesh', tone=-.6, tex=grid); s.group(f, .15); s.ring((cx, ty + .5, cz), r, .62, 'brass', tone=.8, pitch=84)
+    o = One(way, (0, 1.6, 18.6), pose=pose, size=.84, big=1.02, nod=-15); s, b, h_, n_ = o.s, o.body, o.head, o.neck
+    if pose is not None and pose.sit: hold = "jar"                                                                              # at a table she has put the net away, and looks at what is in the jar
+    boots(o, 2.9, 1.8, 'boot', (2.6, 3.9, 2.1), 'boot', 6.0, 2.4); s.group(b, 2.2); s.turned((0, 0, 0), [(2.6, 7.4), (4.0, 7.2), (8.2, 5.9), (12.6, 4.9), (15.0, 3.0)], 'sage', tex=folds(6, .9, 9)); s.group(b, .4); s.ring((0, .1, 7.8), 6.0, .9, 'boot', tone=1.0); s.egg((0, 6.0, 7.8), (1.3, .7, 1.2), 'brass', tone=.9)
+    s.group(b, .4); [s.limb((0, 5.2 - .16 * (z - 8), z, .45), (0, 5.2 - .16 * (z - 8), z + .3, .5), 'brass', tone=.8) for z in (10.2, 12.4)]
+    s.group(b, .6); s.box((-3.6, 5.9, 4.9), (2.3, 1.0, 1.8), 'sage', tone=.5, soft=.4); s.group(b, .15); s.turned((-3.6, 6.4, 6.0), [(0, 1.0), (1.6, 1.0)], 'glass', tone=.6); s.egg((-3.6, 6.4, 8.0), (1.05, .9, .5), 'pole', tone=.6)
+    s.group(b, .3); s.turned((4.4, 5.4, 2.6), [(0, 1.7), (1.0, 2.1), (3.2, 2.1), (3.8, 1.5)], 'glass', tone=.4); s.group(b, .05); s.egg((4.4, 7.0, 4.2), (1.2, .8, 1.3), 'lamp', tone=1.2); s.group(b, .15); s.egg((4.4, 5.6, 6.8), (1.6, 1.5, .7), 'pole', tone=.8)
+    for x in (-1, 1): s.group(b, .9); o.sleeve(x, (x * 3.9, 0, 13.0, 2.4), (x * 7.6, 1.4, 10.0, 2.4), (x * 6.4, 5.4, 7.6, 1.9), 'sage', tex=cuff(.84), tone=.1)
+    s.group(b, .5); [s.at(o.wrist(x)).egg((x * 6.2, 6.8, 7.2), (1.8, 1.7, 1.7), 'skin', tone=.4) for x in (-1, 1)]; s.group(n_, .8); s.ring((0, .6, -5.4), 3.9, 1.3, 'pink', tone=.4); s.bent((1.6, 3.8, -5.8, 1.2), (2.8, 5.0, -8.0, 1.3), (2.2 + o.wave(0, .8), 5.2, -10.0, .6), 'pink', tone=.5)
+    skull(s, h_, (6.5, 6.2, 5.8), (1.0, .9, .8), -1.6, .9, 2.4); s.group(h_, .8); s.egg((0, -1.0, .8), (7.1, 6.4, 6.1), 'hair', tex=grain(1.1, .6)).egg((0, 6.7, -2.2), (6.0, 5.7, 5.5), 'hair', op=CUT, k=.6); [s.bent((x, 5.4, 4.2, 1.3), (x * 1.06, 6.6, 2.8, 1.2), (x * 1.25, 6.4, 1.4, .4), 'hair', tone=.5) for x in (-3.4, -1.2, 1.2, 3.4)]
+    for x in (-1, 1):                                                                                                          # two plaits, a ribbon at the end of each
+        P = [(x * 6.4, .6, -1.6, 1.7), (x * 7.6, 2.2, -4.2, 1.75), (x * 7.4, 3.6, -7.0, 1.6), (x * 6.8 + .5 * o.wave(0, 1.4), 4.4, -9.6, 1.3)]; [(s.group(h_, .25), s.egg(q[:3], (q[3], q[3], q[3] * .95), 'hair', tone=.5 - .35 * (i % 2))) for i, q in enumerate(P)]; s.group(h_, .15); s.egg((P[-1][0], P[-1][1] + .2, P[-1][2] - 1.0), (1.3, 1.1, .7), 'pink', tone=1.0); s.egg((P[-1][0], P[-1][1] + .1, P[-1][2] - 2.4), (.95, .9, 1.1), 'hair', tone=.6)
+    s.group(h_, .5); s.disc((0, -.8, 5.0), 11.2, .7, 'straw', hang=2.0, tone=.2, pitch=-7, tex=lambda p, n, a: np.where(np.mod(np.hypot(p[:, 0], p[:, 1]) * .52, 1.0) < .30, -.7, .15)); s.group(h_, .35); s.turned((0, -1.0, 5.0), [(0, 6.2), (2.8, 5.8), (4.6, 4.6), (5.4, 2.6)], 'straw', tone=.2, tex=rings(2.4, .5, .3), pitch=-7); s.group(h_, .2); s.ring((0, -.9, 6.0), 6.2, .9, 'pink', tone=.3, pitch=-7)
+    s.group(h_, .1); s.egg((-5.0, 4.8, 6.4), (2.0, 1.5, 1.2), 'beetle', tone=.6, yaw=30); s.egg((-6.8, 5.8, 6.2), (.9, .8, .7), 'boot', tone=.6)
+    if hold == 'net': net(s, o.grip(1), (6.6, 7.8, 7.4), **(dict(lean=(10.5, -6.0), long=15.5) if way == 'west' else {}))
+    if hold == 'jar': f = o.grip(1); s.group(f, .3); s.turned((6.4, 8.8, 7.6), [(0, 2.0), (1.0, 2.5), (4.4, 2.5), (5.2, 1.8)], 'glass', tone=.5); s.group(f, .05); s.egg((6.4, 10.8, 9.8), (1.4, .8, 1.5), 'lamp', tone=1.2); s.group(f, .15); s.egg((6.4, 9.0, 13.2), (2.0, 1.8, .8), 'pole', tone=.8)
+    o.eyes('glasses', 2.7, -.9, iris='#4e7a52', fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour='green', near=7.0, eye='round'); [o.spot('blush', x * 4.6, -3.4, '#f08c74') for x in (-1, 1)]; o.spot('smile', .4, -4.3, '#a04a42'); [o.spot('dot', x, z, '#d98a62') for x, z in ((-3.2, -2.8), (3.2, -2.8), (0, -.6))]
+    return o, dict(face=ROSY, skin=ROSY, hair=COPPERH, sage=SAGEC, straw=STRAWH, pink=PINKR, boot=BOOT, brass=BRASS, pole=POLEW, glass=GLASSJ, lamp=LAMPJ, mesh=MESH, beetle=BEETLE)
+
+
 def old(which):
     """The figures the game has today, to stand beside: the explorer from three sides (0 to 2) and the old man of the Blushgrove (3)."""
     import bases as B
     f = B.old_man() if which == 3 else B.explorer(which); R = max(r for r, c in f); m = (min(c for r, c in f) + max(c for r, c in f)) // 2; return {(r - R - 1, c - m): tuple(int(t[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(t, str) else t for (r, c), t in f.items()}
 
 
-PEOPLE = dict(explorer=explorer, holger=holger, liv=liv, ulf=ulf, gudrun=gudrun, villads=villads, knud=knud, rune=rune, stranger=stranger, tilde=tilde, ebbe=ebbe, rosa=rosa, signe=signe, mikkel=mikkel, birger=birger, agnete=agnete, magnus=magnus, nils=nils, dagny=dagny, berit=berit, frode=frode, freja=freja, pernille=pernille, yrsa=yrsa, bo=bo, torben=torben, odd=odd, jonas=jonas, ida=ida, emil=emil, lone=lone, asta=asta, kaj=kaj, balder=balder, edda=edda, osvald=osvald, mo=mo, viggo=viggo, alma=alma, theo=theo, hjalmar=hjalmar, nanna=nanna, eske=eske)
+PEOPLE = dict(explorer=explorer, holger=holger, liv=liv, ulf=ulf, gudrun=gudrun, villads=villads, knud=knud, rune=rune, stranger=stranger, tilde=tilde, ebbe=ebbe, rosa=rosa, signe=signe, mikkel=mikkel, birger=birger, agnete=agnete, magnus=magnus, nils=nils, dagny=dagny, berit=berit, frode=frode, freja=freja, pernille=pernille, yrsa=yrsa, bo=bo, torben=torben, odd=odd, jonas=jonas, ida=ida, emil=emil, lone=lone, asta=asta, kaj=kaj, balder=balder, edda=edda, osvald=osvald, mo=mo, viggo=viggo, alma=alma, theo=theo, hjalmar=hjalmar, nanna=nanna, eske=eske, linnea=linnea)
 
 
 def show(cells, path, k=12, cell=34, high=42, dim=0.8, across=9):
@@ -1167,7 +1193,7 @@ def hall(path, who=HALL, box=(322, 78, 662, 314), k=6):
 
 
 NAMES = dict(holger="Holger", liv="Liv", ulf="Ulf", gudrun="Gudrun", knud="Knud", villads="Villads", ebbe="Ebbe", rosa="Rosa", tilde="Tilde", rune="Rune", signe="Signe", mikkel="Mikkel", birger="Birger", agnete="Agnete", magnus="Magnus", nils="Nils", dagny="Dagny",
-             berit="Berit", frode="Frode", freja="Freja", pernille="Pernille", yrsa="Yrsa", bo="Bo", torben="Torben", odd="Odd", jonas="Jonas", ida="Ida", emil="Emil", lone="Lone", asta="Asta", kaj="Kaj", balder="Balder", edda="Edda", osvald="Osvald", mo="Mo", viggo="Viggo", alma="Alma", theo="Theo", hjalmar="Hjalmar", nanna="Nanna", eske="Eske")
+             berit="Berit", frode="Frode", freja="Freja", pernille="Pernille", yrsa="Yrsa", bo="Bo", torben="Torben", odd="Odd", jonas="Jonas", ida="Ida", emil="Emil", lone="Lone", asta="Asta", kaj="Kaj", balder="Balder", edda="Edda", osvald="Osvald", mo="Mo", viggo="Viggo", alma="Alma", theo="Theo", hjalmar="Hjalmar", nanna="Nanna", eske="Eske", linnea="Linnea")
 
 
 def sheet(path, names, k=7, cell=38, high=49, across=3, you=False):

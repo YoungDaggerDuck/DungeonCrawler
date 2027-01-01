@@ -15,11 +15,14 @@ public static class SwordArt
     const int Captains = 7, Tooth = 0, Ember = 4, Tide = 7;
     const double Burns = 14, Flows = 15;
 
+    // And after those the two nets, which go as a sword does (decision 0270).
+    const int Nets = Common + 12;
+
     // Made as they are first asked for.
     static readonly Lazy<SwordPicture>[][] all = [.. SwordDrawings.Reliefs.Select(static of => of.Select(static r => new Lazy<SwordPicture>(() => new SwordPicture(r))).ToArray())];
 
     /// <summary>Which sword an item is, or -1 for what is none.</summary>
-    public static int Of(ushort item) => Only(item) is >= 0 and var only ? Common + only : item == Items.WoodSword ? 0 : item == Items.StoneSword ? 1 : Items.ArmOf(item) is (ArmKind.Sword, var metal) ? 2 + (int)metal : -1;
+    public static int Of(ushort item) => item == Items.Net ? Nets : item == Items.SilkNet ? Nets + 1 : Only(item) is >= 0 and var only ? Common + only : item == Items.WoodSword ? 0 : item == Items.StoneSword ? 1 : Items.ArmOf(item) is (ArmKind.Sword, var metal) ? 2 + (int)metal : -1;
 
     /// <summary>Which of those there is only one of, or -1 for what is none of them.</summary>
     public static int Only(ushort item) => item == Items.Cutlass ? Captains : item < Items.FirstRelic || item >= Items.FirstRelic + Items.RelicKinds ? -1 : item - Items.FirstRelic is var k && k < Captains ? k : k + 1;

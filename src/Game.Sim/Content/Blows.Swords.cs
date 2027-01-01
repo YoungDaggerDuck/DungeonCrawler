@@ -30,6 +30,9 @@ public static partial class Blows
         .. Row("whalebone", 48, 7, 24, 43, 210, 0.2, "relic.heaves", BlowStroke.Round, 64),
     ];
 
+    // A net goes as a sword does, in a wider and slower arc (decision 0270), this way and then that.
+    static IEnumerable<BlowKind> Nets() => ((BlowKind[])[.. Row("net", 35, 7, 27, 0, 0, sound: "net.swishes"), .. Row("silk-net", 44, 6, 21, 0, 0, sound: "net.swishes")]).Select(static b => b with { Nets = true });
+
     const double Ticks = 60, Tile = 16;
 
     static BlowKind[] Row(string name, double reach, double lands, double lasts, double harm, double push, double heft = 0, string sound = "swing.blade", BlowStroke? own = null, double deep = 0, bool heavy = false)

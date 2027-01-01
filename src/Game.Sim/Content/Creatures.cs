@@ -84,8 +84,9 @@ public static partial class Creatures
             Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth", "silver-grass"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = Bluebird, Name = "bluebird", Title = "Bluebird", Family = "critter", Health = 1, Radius = 0.2, Speed = 30, Notices = 0,
             Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 120, Restless = 0.3 },
-        new() { Id = Butterfly, Name = "butterfly", Title = "Butterfly", Plural = "Butterflies", Family = "critter", Health = 1, Radius = 0.2, Speed = 44, Notices = 0,
-            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Restless = 0.85 },
+        // (From flower to flower since decision 0270, and one coat of several: Creatures.Small.cs.)
+        new() { Id = Butterfly, Name = "butterfly", Title = "Sun butterfly", Plural = "Sun butterflies", Family = "critter", Health = 1, Radius = 0.2, Speed = 78, Notices = 0,
+            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth", "sky-petalfall", "grove-grass", "grove-dark-grass"], Fancies = Fancy.Flowers, Golden = "butterfly-gold" },
         // The little creature of leaves the owner drew (18 December): a shy thing of the meadow that wanders slowly and
         // stops often. Its name is a placeholder: the owner's to give.
         new() { Id = LeafCreature, Name = "leaf-creature", Title = "Leafling", Family = "critter", Health = 1, Radius = 0.3, Speed = 28, Notices = 0,
@@ -165,6 +166,8 @@ public static partial class Creatures
         .. Graves(), .. Pots(), .. Plants(),
         // The spiders, the hare with antlers and the small cloud (decisions 0268 and 0269).
         .. Webs(),
+        // Insects and small animals (decision 0270).
+        .. Smalls(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);
@@ -188,6 +191,12 @@ public static partial class Creatures
 
     /// <summary>By tile id, the grounds a creature keeps to; null if it keeps to none (it goes anywhere).</summary>
     public static bool[]? KeepsTo(ushort id) => keeps[id];
+
+    // By creature id: which page of Linnea's book it is on (Netted.cs, decision 0270), or -1.
+    static readonly int[] pages = [.. All.Select(static k => Netted.PageOf(k.Name))];
+
+    /// <summary>Which page of Linnea's book a creature is on, or -1: one that is on any can be caught with a net, and struck.</summary>
+    public static int PageOf(ushort id) => pages[id];
 
     public static int Count => All.Length;
 

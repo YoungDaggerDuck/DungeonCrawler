@@ -157,7 +157,11 @@ public static class TavernSavingTests
             for (int k = 0; k < 60 * 20 && Math.Abs(S().Company.With!.Body.X - S().Player.Body.X) + Math.Abs(S().Company.With!.Body.Y - S().Player.Body.Y) > 40; k++) S().Step();
             St().People.RemoveAll(g => dice.Contains(g.Spot));
             S().Tavern.Use(new TavernUse(TavernThing.Seat, dice[1], laid.X * TS + spots[dice[1]].X, laid.Y * TS + spots[dice[1]].Y, 16, 14));
-            for (int k = 0; k < 60 * 30 && S().Tavern.Find(Folk.Signe) is not { There: true }; k++) S().Step();
+            for (int k = 0; k < 60 * 30 && S().Tavern.Find(Folk.Signe) is not { There: true }; k++)
+            {
+                St().People.RemoveAll(g => g.Who != Folk.Signe && dice.Contains(g.Spot)); // (the dice are kept for the two of them, whoever fancies a game just then)
+                S().Step();
+            }
             S().Tavern.Use(new TavernUse(TavernThing.Person, (int)Folk.Signe, laid.X * TS + spots[dice[0]].X, laid.Y * TS + spots[dice[0]].Y, 18, 34));
             S().Step();
             Say(TavernAnswer.Play);

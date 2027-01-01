@@ -20,6 +20,8 @@ public static class TavernWares
         Folk.Agnete => [new("salve", 5, 4, 8), new("tonic", 6, 3, 6), new("night-drops", 7, 3, 6), new("pot-shybell", 24, 1, 2, 6), new("pot-nightlamp", 30, 1, 2, 6), new("pot-emberwort", 30, 1, 2, 6), new("pot-skypad", 26, 1, 2, 5), new("pot-queens-petal", 28, 1, 1, 5), new("pot-crab-thrift", 24, 1, 2, 5), new("pot-echo-lily", 30, 1, 2, 5), new("pot-rockheart", 34, 1, 1, 4)],
         Folk.Kaj => [new("stone-pick", 14, 1, 1, 8), new("stone-sword", 14, 1, 1, 8), new("frying-pan", 34, 1, 1, 6), new("lantern", 46, 1, 1, 6), new("music-box", 56, 1, 1, 5), new("oak-door", 4, 1, 2, 8), new("castle-door", 5, 1, 2, 6), new("timber-wall", 1, 12, 30, 7),
             new("castle-wall", 1, 12, 30, 7), new("oak-floor", 1, 12, 30, 7), new("torch", 1, 8, 16), new("arrow", 1, 40, 80)],
+        // (Nets, glass, and somewhere to keep what one has caught: decision 0270.)
+        Folk.Linnea => [new("net", 8, 1, 1), new("glass-dome", 9, 1, 3), new("glass", 2, 3, 8), new("firefly-lamp", 14, 1, 1, 6), new("torch", 1, 6, 12), new("bloom", 1, 3, 8, 6)],
         _ => [],
     };
 

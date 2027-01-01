@@ -76,7 +76,7 @@ public sealed class SpawnRules
             }
             all.Add(new SpawnLine
             {
-                Rule = rule, Creature = creature.Id, With = with, Last = last, Biome = biome, On = [.. on], Beside = beside, Structure = structure, Critter = creature.Critter, OfPlace = ofPlace,
+                Rule = rule, Creature = creature.Id, With = with, Last = last, Biome = biome, On = [.. on], Beside = beside, Structure = structure, Small = creature.Small, Golden = creature.Golden.Length == 0 ? Creatures.None : Creatures.Named(creature.Golden)?.Id ?? throw Refused($"{line} brings a creature that is golden as '{creature.Golden}', which is no creature."), Critter = creature.Critter, OfPlace = ofPlace,
                 PlaceReach = placeReach,
             });
         }

@@ -19,4 +19,7 @@ public enum Folk
 
     /// <summary>He who sits alone.</summary>
     Stranger,
+
+    /// <summary>She who counts everything that has legs (decision 0270). She lives near, as those further up do, and stands last since the others' chances go by their numbers.</summary>
+    Linnea,
 }

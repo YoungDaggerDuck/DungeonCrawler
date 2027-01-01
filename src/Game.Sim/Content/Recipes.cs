@@ -98,6 +98,11 @@ public static partial class Recipes
         new() { Id = 54 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "silk-ball", Makes = "silk-ball", Needs = [("silk", 2)] },
         new() { Id = 55 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "silk-string", Makes = "silk-string", Needs = [("silk", 8), ("wood", 1)], Station = "workbench" },
         new() { Id = 56 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "weavers-gloves", Makes = "weavers-gloves", Needs = [("fine-silk", 4), ("silk", 2)], Station = "workbench" },
+        // Glass, out of the stone of the desert; a dome of it; a net of silk; and three fireflies in a jar (decision 0270).
+        new() { Id = 57 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glass", Makes = "glass", Needs = [("sandstone", 2), ("wood", 1)], Station = "furnace" },
+        new() { Id = 58 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glass-dome", Makes = "glass-dome", Needs = [("glass", 2), ("wood", 2)], Station = "workbench" },
+        new() { Id = 59 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "silk-net", Makes = "silk-net", Needs = [("silk", 6), ("wood", 3)], Station = "workbench" },
+        new() { Id = 60 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "firefly-lamp", Makes = "firefly-lamp", Needs = [("glass", 1), ("caught-firefly", 3)] },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

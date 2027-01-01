@@ -10,7 +10,7 @@ namespace Game.Ui;
 
 public sealed partial class BookView(ArtLibrary art)
 {
-    static readonly IReadOnlyList<string> titles = ["Map", "Asked for", "Fish", "Flowers"];
+    static readonly IReadOnlyList<string> titles = ["Map", "Asked for", "Fish", "Flowers", "Insects"];
     static readonly Rgba veil = Palette.Ink.WithAlpha(172), shade = Palette.Ink.WithAlpha(90), chosen = MapInks.PaperDark, good = Rgba.Hex("#4f8a34");
 
     const string Hint = "M: the map     J: what was asked for     E: show at the corner, or not     Tab: turn over", FishHint = "M: the map     J: what was asked for     Tab: turn over",
@@ -22,15 +22,18 @@ public sealed partial class BookView(ArtLibrary art)
     readonly Dictionary<int, string> lengths = [];
 
     /// <summary>The tabs: those behind first, before the sheet is drawn over their feet, and then the one that is open.</summary>
-    public void Tabs(IPainter painter, Lettering lettering, Layout layout, BookPage page, (int X, int Y)? pointer, bool before, bool flowers)
+    public void Tabs(IPainter painter, Lettering lettering, Layout layout, BookPage page, (int X, int Y)? pointer, bool before, bool flowers, bool netted)
     {
         int s = layout.Scale;
         if (before) painter.FillRect(0, 0, layout.Width, layout.Height, veil);
+        int slot = 0;
         for (int k = 0; k < layout.BookTabs.Length; k++)
         {
+            // (Side by side, with no gap for a page there is not: Interface.Slot says the same.)
             bool open = k == (int)page;
-            if (k == (int)BookPage.Flowers && !flowers || open == before) continue;
-            Rect at = layout.BookTabs[k];
+            if (k == (int)BookPage.Flowers && !flowers || k == (int)BookPage.Netted && !netted) continue;
+            Rect at = layout.BookTabs[slot++];
+            if (open == before) continue;
             bool over = pointer is var (mx, my) && at.Contains(mx, my);
             Rgba face = open ? MapInks.Paper : over ? MapInks.PaperDark : MapInks.PaperStain;
             painter.FillRect(at.X + s, at.Y, at.W - 2 * s, s, MapInks.PaperEdge);
@@ -49,6 +52,7 @@ public sealed partial class BookView(ArtLibrary art)
         painter.DrawImage(paper, sheet.X, sheet.Y, paper.Width * s, paper.Height * s);
         if (page == BookPage.Errands) Errands(painter, lettering, layout, session, looked, pointer, clock);
         else if (page == BookPage.Flowers) FlowerPages(painter, lettering, layout, session, looked);
+        else if (page == BookPage.Netted) NettedPage(painter, lettering, layout, session, looked);
         else Fish(painter, lettering, layout, session, looked);
         string hint = pointer == null ? PadHint : page == BookPage.Errands ? Hint : FishHint;
         if (lettering.Measure(hint, s) < layout.Width - 4 * s) lettering.Write(painter, hint, Snap((layout.Width - lettering.Measure(hint, s)) / 2, s), layout.MapHint.Y + (Layout.Line - 1) * s, s, InterfaceArt.Dim);

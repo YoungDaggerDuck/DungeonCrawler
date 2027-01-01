@@ -64,6 +64,9 @@ public sealed record SavedWorld
     /// <summary>The line in the water, if one is out, and what has been caught (decision 0157).</summary>
     public SavedAngling Angling { get; init; } = SavedAngling.None;
 
+    /// <summary>What has been caught with a net: a page of Linnea's book each, how many, and whether she has drawn it (decision 0270).</summary>
+    public IReadOnlyList<(int Page, int Count, bool Drawn)> Netted { get; init; } = [];
+
     /// <summary>The flowers of the green book that are out in the world (decision 0158).</summary>
     public IReadOnlyList<FlowerState> Flowers { get; init; } = [];
 

@@ -137,6 +137,9 @@ public sealed partial class Tavern
             case Folk.Liv or Folk.Berit:
                 choices.Add(new(TavernAnswer.Menu, "Something to eat or drink"));
                 break;
+            case Folk.Linnea when s.Nets.New() >= 0:
+                choices.Insert(0, new(TavernAnswer.Shows, "Look what I caught"));
+                break;
         }
         if (Friends.Of(you.With) != null) choices.Add(new(TavernAnswer.Hire, "Come along with me"));
         if (Deals(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
@@ -203,6 +206,9 @@ public sealed partial class Tavern
                 break;
             case TavernAnswer.Menu:
                 (you.Page, you.Says) = (TavernPage.Menu, One(st, TavernTalk.Slate));
+                break;
+            case TavernAnswer.Shows:
+                Draws(st);
                 break;
             case TavernAnswer.Trade:
                 (you.Page, you.Says) = (TavernPage.Trade, One(st, TavernWares.Shows));

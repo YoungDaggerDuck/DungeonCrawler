@@ -9,6 +9,7 @@ using Engine;
 using Engine.Audio;
 using Game.Content;
 using Game.Sim;
+using Game.Worlds;
 
 namespace Game.Audio;
 
@@ -55,6 +56,8 @@ public sealed partial class Soundscape
             double wait = CallWait(mob.Id), at = CallPhase(mob.Id) * wait;
             if (Math.Floor((listened + at) / wait) == Math.Floor((before + at) / wait)) continue;
             if (Placed(mob.Body.X - ear.X, mob.Body.Y - ear.Y) is not { } from) continue;
+            // (Some are quiet while somebody is beside them: decision 0270.)
+            if (mob.Kind.Hushes > 0 && (mob.Body.X - ear.X) * (mob.Body.X - ear.X) + (mob.Body.Y - ear.Y) * (mob.Body.Y - ear.Y) < mob.Kind.Hushes * World.TS * mob.Kind.Hushes * World.TS) continue;
             double gain = from.Gain * CallLevel;
             if (gain < AmbientFloor) continue;
             Calls++;

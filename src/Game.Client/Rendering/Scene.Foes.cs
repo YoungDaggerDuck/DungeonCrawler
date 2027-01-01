@@ -32,6 +32,7 @@ public sealed partial class Scene
         AttachOdd(session);
         AttachPlants(session);
         AttachSky(session);
+        AttachSmall(session);
         session.Fighting.Warded += mob =>
         {
             // Sparks off its shield, on the side it is held.
@@ -89,6 +90,7 @@ public sealed partial class Scene
         else if (Creatures.IsSpider(kind)) AddSpider(mob, session, between);
         else if (kind == Creatures.Wolpertinger) AddHare(mob, session, between);
         else if (kind == Creatures.Drizzle) AddCloudlet(mob, session, between);
+        else if (Creatures.IsSmall(kind)) AddSmall(mob, session, between);
         else return false;
         return true;
     }

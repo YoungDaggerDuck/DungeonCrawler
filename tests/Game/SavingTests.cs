@@ -50,7 +50,7 @@ public static class SavingTests
             s.Mobs.Spawn(Creatures.Mossback, 4.5 * TS, -2.5 * TS);
             s.Mobs.Spawn(Creatures.Mossback, -4.5 * TS, 3.5 * TS);
             // And critters (decision 0074), which wander by the session's chance and are struck by nothing.
-            s.Mobs.Spawn(Creatures.Motewing, 2.5 * TS, 2.5 * TS);
+            s.Mobs.Spawn(Creatures.Bluebird, 2.5 * TS, 2.5 * TS);
             s.Mobs.Spawn(Creatures.Mudhop, -2.5 * TS, -1.5 * TS);
             s.Player.Bag.Add(Items.Moss, 30);
         }

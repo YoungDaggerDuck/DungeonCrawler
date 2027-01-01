@@ -269,10 +269,18 @@ public sealed partial class ArtLibrary
         if (item == Items.Compass) return needles[Needle & 15] ??= ItemArt.Pointing(Needle & 15);
         if (!items.TryGetValue(item, out PixelCanvas? picture))
         {
-            items[item] = picture = ItemArt.Paint(item);
+            items[item] = picture = Items.Of(item).Frees.Length > 0 ? Netted(Creatures.Named(Items.Of(item).Frees)!.Id) : ItemArt.Paint(item);
             Painted++;
         }
         return picture;
+    }
+
+    // An insect or a small animal in the bag is its own picture (decision 0270).
+    PixelCanvas Netted(ushort kind)
+    {
+        if (!Creatures.IsSmall(kind)) return Creature(kind, Facing.Side).Colour;
+        (Heading way, FoePose pose) = NetArt.InTheBag(kind);
+        return Foe(kind).Of(way, pose).Colour;
     }
 
     /// <summary>An item as large as a card shows it: a picture of its own where there is one, else its small one twice as large (`times`).</summary>
@@ -686,7 +694,7 @@ public sealed partial class ArtLibrary
         Green.MakeReady();
         Webs.MakeReady();
         // (And everybody who may come round a corner: unpacked when they are first seen, they would be so in the middle of a frame.)
-        foreach (CreatureKind kind in Creatures.All) if (CreatureArt.IsFoe(kind.Id)) Foe(kind.Id);
+        foreach (CreatureKind kind in Creatures.All) if (CreatureArt.IsFoe(kind.Id) || Creatures.IsSmall(kind.Id)) Foe(kind.Id);
         foreach (string name in Apart) FoeCalled(name);
     }
 

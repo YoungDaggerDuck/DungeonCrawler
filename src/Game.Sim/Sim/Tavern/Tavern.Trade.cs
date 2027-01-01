@@ -30,7 +30,7 @@ public sealed partial class Tavern
         if (shelf != null) return shelf;
         // Its own chance, from the world's number and the stay: whenever it is first looked at, it is the same shelf.
         var chance = new Mulberry32(st.Seed ^ (uint)who * 0x9E3779B1u ^ (uint)(long)Math.Floor(since * 16));
-        shelf = new TavernShelf { Who = who, Since = since, Wants = Items.Named(TavernWares.Wanted[chance.Below(TavernWares.Wanted.Length)])!.Id };
+        shelf = new TavernShelf { Who = who, Since = since, Wants = who == Folk.Linnea ? (ushort)(Items.FirstNetted + chance.Below(Netted.Plain)) : Items.Named(TavernWares.Wanted[chance.Below(TavernWares.Wanted.Length)])!.Id };
         foreach (TavernWare ware in TavernWares.Of(who))
             if (chance.Below(10) < ware.Of && shelf.Wares.Count < TavernWares.Most) shelf.Wares.Add((Items.Named(ware.Item)!.Id, ware.Price, chance.Between(ware.Least, ware.Most)));
         st.Shelves.Add(shelf);

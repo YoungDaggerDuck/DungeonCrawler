@@ -69,6 +69,8 @@ public static class TavernWishes
         new("theo-boards", Folk.Theo, Bring, "oak-floor", 8, 8, 6, "Boards to practise on", "Somewhere nobody can see. Eight will do. I only go to the side.", "*Thank you! If you hear a noise behind the stable tonight, it is the donkey."),
         new("hjalmar-cinderbacks", Folk.Hjalmar, Slay, "cinderback", 2, 3, 14, "{0} cinderbacks", "They rub themselves on my trees. Then I have fewer trees.", "The trees stood straighter this morning. I wondered why."),
         new("nanna-egg", Folk.Nanna, Visit, "glade", 1, 1, 5, "An egg", "Fru Hansen laid one in a glade on the way here. She will not say where. Step on nothing round.", "*You did not find it? Then it is well hidden. She is so proud.", "wool-ball", Sketch: Egg),
+        new("linnea-hoppers", Folk.Linnea, Bring, "caught-grasshopper", 2, 3, 9, "{0} grasshoppers", "Mine left by the window. I had not opened it yet.", "*Four legs to walk with, two to leave with. Thank you. I shall keep the lid on."),
+        new("linnea-glass", Folk.Linnea, Bring, "glass", 2, 3, 9, "{0} panes of glass", "Somebody sat on my best jar. He says he did not. He still clinks.", "*Clear as a pond. I shall put it where nobody sits."),
         new("eske-sheep", Folk.Eske, Visit, "meadow", 1, 1, 8, "Number thirty-two", "She likes grass, and being looked for. If you see nothing at all, that is her. She hides well.", "*Nothing at all? That is her! She is fine, then.", Sketch: Sheep),
     ];
 

@@ -151,6 +151,7 @@ public sealed class Digging
         // with the tile.
         TileKind? left = Tiles.Named(kind.Leaves);
         FishKind? swam = kind.Id == Tiles.FishBowl ? Bowls.In(s.World.GetState(layer, x, y)) : null;
+        int lived = layer == TileLayer.Object && Nets.IsDome(kind.Id) ? Nets.In(s.World.GetState(layer, x, y)) : -1;
         if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id]) TakeAll(kind, x, y);
         else s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
         Heard(heard, TileSounds.Of(kind).Break, cx, cy);
@@ -161,6 +162,7 @@ public sealed class Digging
         if (kind.Id == Tiles.Hive) s.Sites.HiveBroken(x, y);
         if (kind.Id == Tiles.MineBoards) s.Riding.BoardsBreak(x, y, 0);
         if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
+        if (lived >= 0) s.Drops.Burst((ushort)(Items.FirstNetted + lived), 1, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
     }

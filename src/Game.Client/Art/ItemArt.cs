@@ -109,6 +109,7 @@ public static partial class ItemArt
         _ when item == Items.Antler => Antler(),
         _ when item == Items.LuckyFoot => LuckyFoot(),
         _ when item == Items.RainBottle => RainBottle(),
+        _ when NetArt.Held(item) is { } net => net,
         _ when OfOres(item) is { } metal => metal, // (before the shore's, which had copper and tin first)
         _ when OfJewels(item) is { } jewel => jewel,
         _ when OfTheLands(item) is { } found => found,

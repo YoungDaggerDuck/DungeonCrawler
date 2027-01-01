@@ -50,8 +50,9 @@ public sealed record BodySounds(string Hurt, string Dies)
         ["bees"] = new("bees.hit", "bees.hit"),
         // A straw man is straw (decision 0236): that he falls apart is the thing itself to say.
         ["straw"] = new("straw.hit", ""),
-        // A critter is never hurt (decision 0074): it has no sound of a body struck.
-        ["critter"] = new("", ""),
+        // A critter is never hurt (decision 0074), but for those a net holds (decision 0270), which are gone at a stroke.
+        ["critter"] = new("", "die.small"),
+        ["duck"] = new("", "die.small"),
     };
 
     /// <summary>The player's.</summary>

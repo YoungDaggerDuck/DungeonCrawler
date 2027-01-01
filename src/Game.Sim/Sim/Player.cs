@@ -563,6 +563,14 @@ public sealed partial class Player : Being
             if (heldSince == s.TickNo && SwallowedBy == 0 && s.Angling.Throw(held, input.AimX, input.AimY)) Used(held.Swing, dirX, dirY);
             return;
         }
+        // An insect or a small animal is let go again, once a press (decision 0270).
+        if (held.Frees.Length > 0)
+        {
+            if (heldSince != s.TickNo || SwallowedBy != 0 || !s.Nets.Frees(held, input.AimX, input.AimY)) return;
+            Bag.Take(Slot, 1);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
         // What is to be grilled, over any fire that is pointed at.
         if (held.Grills.Length > 0)
         {

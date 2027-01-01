@@ -632,7 +632,7 @@ public static class SpawningTests
     public static void TheGamesLinesBringTheirCreaturesWhereTheySay()
     {
         // The game's own lines with no wait, and rolls by which each of a land has the same chance: what they say is tested, not how often. (The first line that passes wins: so the first of five rolls one in five, the next one in four.)
-        int After(int k) => Spawns.All.Skip(k).Count(l => l.Biome == Spawns.All[k].Biome && l.Structure == Spawns.All[k].Structure);
+        int After(int k) => Spawns.All.Skip(k).Count(l => l.Biome == Spawns.All[k].Biome && l.Structure == Spawns.All[k].Structure && !Creatures.Named(l.Creature)!.Small);
         WorldTables eager = WorldTables.Game with { Spawns = [.. Spawns.All.Select((r, k) => r with { OneIn = Creatures.Named(r.Creature)!.Critter ? 1 : After(k), After = 0 })] };
         GameSession s = NewGame.Start(1, tables: eager);
         Plan plan = s.Generation.Plan!;
@@ -641,6 +641,7 @@ public static class SpawningTests
         var seen = new Dictionary<string, int>();
         void Came(Mob mob, string where)
         {
+            if (mob.Kind.Small) return; // (insects and small animals have a round of their own, and NetTests plays their lines: decision 0270)
             (int x, int y) = TileOf(mob);
             int felt = s.Felt.At(x, y);
             ushort ground = s.World.GetTile(TileLayer.Ground, x, y);
@@ -701,7 +702,7 @@ public static class SpawningTests
         // Of each of the three lands under the roof most have come in that time.
         foreach (string land in new[] { "hollows", "mossdeep", "cinderways" })
         {
-            string[] lines = [.. Spawns.All.Where(l => l.Biome == land && l.Structure.Length == 0).Select(l => l.Creature).Distinct()];
+            string[] lines = [.. Spawns.All.Where(l => l.Biome == land && l.Structure.Length == 0 && !Creatures.Named(l.Creature)!.Small).Select(l => l.Creature).Distinct()];
             int came = lines.Count(l => seen.ContainsKey($"{l} in {land}"));
             Check.That(came >= 0.6 * lines.Length, $"Of the {lines.Length} that come in {land} most have come ({came}).");
         }
@@ -723,7 +724,7 @@ public static class SpawningTests
                 if (where != "start") Go(s, $"/go {where}");
                 double from = s.Clock;
                 var at = new List<int>();
-                int most = 0, mostCritters = 0, critters = 0;
+                int most = 0, mostCritters = 0, mostSmall = 0, critters = 0;
                 for (int t = 0; t < minutes * 3600; t++)
                 {
                     s.Player.Health = s.Player.MaxHealth;
@@ -736,7 +737,8 @@ public static class SpawningTests
                             else at.Add((int)(s.Clock - from));
                         }
                     most = Math.Max(most, s.Mobs.All.Count(m => m.Roaming && !m.Kind.Critter));
-                    mostCritters = Math.Max(mostCritters, s.Mobs.All.Count(m => m.Roaming && m.Kind.Critter));
+                    mostCritters = Math.Max(mostCritters, s.Mobs.All.Count(m => m.Roaming && m.Kind.Critter && !m.Kind.Small));
+                    mostSmall = Math.Max(mostSmall, s.Mobs.All.Count(m => m.Roaming && m.Kind.Small));
                 }
                 int roaming = s.Mobs.All.Count(m => m.Roaming && !m.Kind.Critter);
                 string kinds = string.Join(", ", s.Mobs.All.Where(m => m.Roaming && m.Kind.Critter).GroupBy(m => (m.Kind.Name, Felt: s.Felt.At(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS))))
@@ -746,6 +748,7 @@ public static class SpawningTests
                 if (where == "start") Check.That(at.All(second => second >= 120), $"At the start nothing comes in the two minutes of calm (seed {seed}).");
                 Check.That(most <= Spawning.Most, $"Never more than {Spawning.Most} roaming that are not critters ({most}).");
                 Check.That(mostCritters <= Spawning.MostCritters, $"Never more than {Spawning.MostCritters} roaming critters ({mostCritters}).");
+                Check.That(mostSmall <= Spawning.MostSmall, $"Nor more than {Spawning.MostSmall} insects and small animals ({mostSmall}).");
             }
     }
 

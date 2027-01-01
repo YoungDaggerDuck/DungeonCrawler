@@ -22,7 +22,7 @@ public sealed partial class Interface
     (int Tab, int One, bool Button) BookAt(int x, int y)
     {
         for (int k = 0; k < Layout.BookTabs.Length; k++)
-            if (Pages(k) && Layout.BookTabs[k].Contains(x, y)) return (k, -1, false);
+            if (Pages(k) && Layout.BookTabs[Slot(k)].Contains(x, y)) return (k, -1, false);
         if (Page == BookPage.Errands && Layout.ErrandShows.Contains(x, y)) return (-1, -1, true);
         Rect[] cells = Page switch { BookPage.Errands => Layout.ErrandRows, BookPage.Flowers => Layout.FlowerCells, _ => Layout.FishCells };
         if (Page != BookPage.Map)
@@ -35,7 +35,15 @@ public sealed partial class Interface
     }
 
     /// <summary>True for a page there is: the flowers' are there once Agnete has lent the player her book.</summary>
-    public bool Pages(int page) => page is (int)BookPage.Map or (int)BookPage.Errands or (int)BookPage.Fish || page == (int)BookPage.Flowers && session is { Herbal.Lent: true };
+    public bool Pages(int page) => page is (int)BookPage.Map or (int)BookPage.Errands or (int)BookPage.Fish || page == (int)BookPage.Flowers && session is { Herbal.Lent: true } || page == (int)BookPage.Netted && session is { Nets.Kinds: > 0 };
+
+    /// <summary>Which tab from the left is a page's: they stand side by side, with no gap for one there is not.</summary>
+    public int Slot(int page)
+    {
+        int slot = 0;
+        for (int k = 0; k < page; k++) if (Pages(k)) slot++;
+        return slot;
+    }
 
     void TurnTo(BookPage page)
     {
@@ -58,7 +66,7 @@ public sealed partial class Interface
             TurnTo((BookPage)to);
         }
         for (int k = 0; k < Layout.BookTabs.Length; k++)
-            if (Pages(k) && input.Pressed(NumberKeys[k])) TurnTo((BookPage)k);
+            if (Pages(k) && input.Pressed(NumberKeys[Slot(k)])) TurnTo((BookPage)k);
         if (tab >= 0)
         {
             if (input.Pressed(MouseButton.Left)) TurnTo((BookPage)tab);
@@ -67,7 +75,7 @@ public sealed partial class Interface
 
         if (Page != BookPage.Map)
         {
-            int many = Page switch { BookPage.Errands => session!.Errands.Lines.Count, BookPage.Flowers => Layout.FlowerCells.Length, _ => Layout.FishCells.Length + Layout.TackleCells.Length };
+            int many = Page switch { BookPage.Errands => session!.Errands.Lines.Count, BookPage.Flowers => Layout.FlowerCells.Length, BookPage.Netted => Game.Content.Netted.Count, _ => Layout.FishCells.Length + Layout.TackleCells.Length };
             int across = Page switch { BookPage.Errands => 1, BookPage.Flowers => Layout.FlowerColumns, _ => Layout.FishColumns }, was = bookChosen;
             if (one >= 0 && one < many && (input.MouseMoved || input.Pressed(MouseButton.Left))) bookChosen = one;
             int dx = Step(Keys.Right, Keys.D, Buttons.DPadRight) - Step(Keys.Left, Keys.A, Buttons.DPadLeft), dy = Step(Keys.Down, Keys.S, Buttons.DPadDown) - Step(Keys.Up, Keys.W, Buttons.DPadUp);

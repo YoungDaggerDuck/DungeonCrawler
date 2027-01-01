@@ -192,6 +192,34 @@ public sealed record CreatureKind
     /// <summary>For one that rains (Rain.cs): how far about it, in tiles. Fires go out in it. 0 for what is dry.</summary>
     public double Rains { get; init; }
 
+    // ---- Insects and small animals (decision 0270) ----
+
+    /// <summary>True for an insect or another small animal: a critter with a purse of its own (Spawning.Small.cs). Whether a net holds it, and a stroke is the end of it, is Netted.cs's to say, which has others too.</summary>
+    public bool Small { get; init; }
+
+    /// <summary>The kind that comes in its place once in so many times (Spawning.GoldenOneIn), by name: the same in gold; "" for none.</summary>
+    public string Golden { get; init; } = "";
+
+    /// <summary>For one on small wings (States/Flit.cs): what it goes to and where it settles; and for how long it sits there, in seconds, from and to.</summary>
+    public Fancy Fancies { get; init; }
+    public double SitsFrom { get; init; } = 2;
+    public double SitsTo { get; init; } = 5;
+
+    /// <summary>For one that stands stock still, or shuts itself up, while somebody is near: from how far off, in tiles. 0 for one that minds nobody.</summary>
+    public double Curls { get; init; }
+
+    /// <summary>For one that hangs where it is and is suddenly elsewhere: for how long it goes, in seconds. 0 for one that ambles.</summary>
+    public double Darts { get; init; }
+
+    /// <summary>For a shy one: for how long it gets its breath back between one flight and the next, in seconds.</summary>
+    public double Pauses { get; init; }
+
+    /// <summary>For one that calls: how near somebody must be before it is quiet, in tiles (Soundscape.Calls.cs). 0 for one that minds nobody.</summary>
+    public double Hushes { get; init; }
+
+    /// <summary>For one that comes to whoever has something to eat in their hand: from how far off, in tiles.</summary>
+    public double Begs { get; init; }
+
     /// <summary>For one that shoots: how long it makes ready, in seconds; 0 for as long as the others do (Attack.Aims).</summary>
     public double AimsFor { get; init; }
 

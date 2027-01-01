@@ -272,6 +272,7 @@ public static class SavedGame
         session.Angling.Gain(saved.Angling.Tackle);
         foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
         foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
+        foreach ((int page, int count, bool drawn) in saved.Netted) session.Nets.Resume(page, count, drawn);
         session.Herbal.Resume(saved.Flowers);
         session.Shore.Resume(saved.Shore);
         session.Rest.Resume(saved.Rest);

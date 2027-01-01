@@ -242,10 +242,21 @@ MAKERS = dict(tooth=tooth, quill=quill, gulper=gulper, lamp=lamp, ember=ember, g
 def made(name, frame=0):
     """One of them, at its size, and in one of its pictures."""
     if name in LONG: return common(name, LONG[name])
+    if name in NETS: return NETS[name]()
     h = MAKERS[name](FRAMES[name][frame]) if name in FRAMES else MAKERS[name](); h.size = SIZE[name]; return h
 
 
 ALL = {**{k: (lambda k=k: made(k)) for k in (*LONG, *MAKERS)}}
+
+# ------------------------------------------------------------------------------------------------ and two nets, which go the same way (decision 0270)
+def net(silk=False):
+    """A pole, a hoop at its end, and the bag of mesh behind it, which hangs to one side."""
+    long = 30 if silk else 26; r = 6.6 if silk else 5.2; h = Hand(long); A, C = h.A, h.C; P = ramp("6a4630 8a6040 b08458 d4ac78" if not silk else "8a6238 b48a4e d8b270 f0d69c"); H = ramp("7a4c1a ae7224 dc9c38 f6c864 fff0b4" if not silk else "5a8078 84aea4 b4dacb dcf4e6 ffffff"); M = ramp("7c8496 b2bac8 dde4ec ffffff")
+    a0 = long - r; q = C + .0; cell = (np.floor((A + q) / 1.45) + np.floor((A - q) / 1.45)) % 2 < 1; reach = np.clip((A - (a0 - 9.5)) / 9.5, 0, 1); bag = (A > a0 - 9.5) & (A < a0 + r * .7) & (C > 0) & (C < 1.2 + (r + 1.2) * reach ** .8)
+    h.lay(bag, M, own=np.where(cell, 2, 1)); d = np.hypot(A - a0, C); h.lay(d < r, M, own=np.where(cell, 3, 1)); h.rod(-4.5, a0 - r + .6, 1.0, P); u = (d - r) / 1.05; h.lay(np.abs(u) <= 1, H, na=(A - a0) / np.maximum(d, .1) * u * .9, nc=C / np.maximum(d, .1) * u * .9, up=.25); h.ball(a0 - r, 0, 1.45, H); return h
+
+
+NETS = dict(net=lambda: net(), silknet=lambda: net(True))
 
 # ------------------------------------------------------------------------------------------------ as the game keeps them
 LETTERS = [chr(c) for c in range(33, 127) if chr(c) not in '.";\\']

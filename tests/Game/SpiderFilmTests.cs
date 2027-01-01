@@ -29,7 +29,7 @@ public static class SpiderFilmTests
         (int X, int Y, int Wide) Pond()
         {
             film.Cut();
-            h.Say("/go pond").For(11);
+            h.Say("/go start").For(2).Say("/go pond").For(11);
             bool Water(int x, int y) => h.World.GetTile(TileLayer.Ground, x, y) is var g && g != Tiles.None && Tiles.IsEdge[g];
             (int px, int py) = (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
             (int X, int Y, int Wide) best = default;

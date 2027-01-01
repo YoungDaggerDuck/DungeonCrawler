@@ -35,6 +35,12 @@ public sealed record SpawnLine
     /// <summary>True if its creature is a critter: it is counted in the critters' purse, and its crowd counts critters (decision 0074).</summary>
     public bool Critter { get; init; }
 
+    /// <summary>True if its creature is an insect or another small animal: a purse and a round of their own (Spawning.Small.cs, decision 0270).</summary>
+    public bool Small { get; init; }
+
+    /// <summary>The same in gold, by id; 0 for one that is never golden.</summary>
+    public ushort Golden { get; init; }
+
     /// <summary>True for a line of a place: its biome is a biome of places, and the director aims a try at its grounds (decision 0074).</summary>
     public bool OfPlace { get; init; }
 

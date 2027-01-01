@@ -27,10 +27,10 @@ public static class CritterTests
     [Test]
     public static void ACritterIsNeverHitNeverChasesAndKeepsToItsGround()
     {
-        // A sword swung through a motewing lands nothing, takes nothing and trains nothing.
-        var play = new Play(new TextMap(Field('^'))).Give(Items.StoneSword);
+        // A sword swung through a mudhop lands nothing, takes nothing and trains nothing. (A motewing is an insect, and a blade is its end: decision 0270, NetTests.)
+        var play = new Play(new TextMap(Field('_'))).Give(Items.StoneSword);
         play.Stand(5.5, 10.5);
-        Mob wing = play.Spawn(Creatures.Motewing, 6.4, 10.5);
+        Mob wing = play.Spawn(Creatures.Mudhop, 6.4, 10.5);
         int landed = 0;
         play.Session.Fighting.Landed += _ => landed++;
         int melee = play.Player.ExperienceIn(Skill.Melee);

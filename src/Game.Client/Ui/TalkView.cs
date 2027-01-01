@@ -139,7 +139,7 @@ public sealed class TalkView
         TavernAnswer.Trade => TalkIcon.Coin,
         TavernAnswer.Hire or TavernAnswer.Days => TalkIcon.Sword,
         TavernAnswer.Part => TalkIcon.Heart,
-        TavernAnswer.Deliver or TavernAnswer.Hand or TavernAnswer.Yes => TalkIcon.Note,
+        TavernAnswer.Deliver or TavernAnswer.Hand or TavernAnswer.Yes or TavernAnswer.Shows => TalkIcon.Note,
         TavernAnswer.Errand or TavernAnswer.About => TalkIcon.Errand,
         TavernAnswer.Later => TalkIcon.Back,
         TavernAnswer.Play or TavernAnswer.Throw => TalkIcon.Die,

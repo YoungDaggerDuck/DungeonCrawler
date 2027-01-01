@@ -4,7 +4,7 @@
 import math, os, sys
 sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if p not in sys.path]
 import numpy as np
-import aslant, graves, peeper, potfolk, undead
+import aslant, critters, graves, peeper, potfolk, undead
 from living import dark, shot
 from little_folk import Pose
 
@@ -289,3 +289,4 @@ SPIDERS = {'cave-spider': (cavern, None), 'white-weaver': (spinner, None), 'skat
 FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, None), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
 FIGURES.update(PLANTS)
 FIGURES.update(SPIDERS)
+FIGURES.update(critters.CRITTERS)                                                                                           # insects and small animals (decision 0270)

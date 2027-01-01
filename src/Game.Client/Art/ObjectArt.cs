@@ -145,6 +145,7 @@ public static partial class ObjectArt
         Tiles.Waystone => WaystonePicture(design),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
+        Tiles.GlassDome or Tiles.GlassDomeLit => NetArt.Dome(design), Tiles.FireflyLamp => NetArt.Jar,
         Tiles.FishBowl => new Picture(PackedPicture.Of(FishDrawings.Glass(0)), 9, 18) { ShadowWidth = 14 },   // what swims in it: Scene.Bowls.cs
         >= Tiles.FirstPot and < Tiles.FirstPot + 8 => FlowerArt.Potted(kind - Tiles.FirstPot),
         Tiles.StoneChips => StoneChips(),
@@ -265,6 +266,7 @@ public static partial class ObjectArt
         Tiles.GoldTree => GoldTrees,
         Tiles.Waystone => waystones,
         Tiles.Tent => TravellersTents,
+        Tiles.GlassDome or Tiles.GlassDomeLit => Netted.Count + 1, // nobody, or whoever lives there
         _ => 1,
     };
 

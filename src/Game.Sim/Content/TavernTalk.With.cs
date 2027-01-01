@@ -69,6 +69,12 @@ public static partial class TavernTalk
             ["Signe says I hold it too low. Signe is very tall.", "I beat the straw man eleven times. He never gives up. I respect him.", "~I put a frog in Balder's helmet. He thanked it for its service.",
              "Slimes go flat before they jump. Step aside, THEN hit them. I have thought about it a lot.", "When I grow up I will go down first. Dagny said I could have her old lamp."]),
 
+        new(Folk.Linnea, "Stand still. There is one on your sleeve. Seven spots. Good.",
+            ["*Anything with legs today? More than two, I mean.", "Do not move. No. It was a crumb.", "I counted the ones in the garden. Then they moved."],
+            ["I draw every one I meet, and I give it back. Bring me new ones and I will pay you for the page.", "Moths come to any light. Set down a torch where it is dark, and wait. That is the whole trick.", "A mouse lives near other people's chests. If you see one, look around.",
+             "Once in a very long while one of them is gold. I saw one. I dropped my tea.", "Stand still and a cricket sings again. It is the walking they mind.", "Never hit an emberfly. I did, once. My hair was longer then.",
+             "~Villads wanted a dragon. I brought him a newt. He is still thinking about it.", "Silk makes the best net. You would have to ask a spider. Quickly."]),
+
         // Those who travel.
         new(Folk.Signe, "Signe. Guard for hire. You look like you walk into things.",
             ["You are still alive. Good technique.", "Anything out there worth my time?", "*Come on, tell me somebody needs hitting."],

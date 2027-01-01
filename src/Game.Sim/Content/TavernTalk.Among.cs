@@ -70,6 +70,12 @@ public static partial class TavernTalk
         From(Folk.Torben, "One of these coins is false.", "Which?", "~That is what makes it exciting."),
         From(Folk.Pernille, "This one is for you.", "*What for?", "It looked at you first."),
         From(Folk.Yrsa, "Red for courage, gold for sleep.", "And orange?", "~Orange is for the soup."),
+        // Linnea, who counts.
+        Two(Folk.Linnea, Folk.Nils, "How many legs does the donkey have?", "Four.", "*Good. That is what I wrote."),
+        Two(Folk.Linnea, Folk.Villads, "Is it a dragon yet?", "It is a newt.", "~Yet."),
+        Two(Folk.Agnete, Folk.Linnea, "There is a beetle on your hat.", "It lives there.", "*Good morning, then."),
+        From(Folk.Linnea, "Nobody move.", "What is it?", "~It is on the cheese. It has no legs. False alarm."),
+        From(Folk.Linnea, "I have counted them all.", "All of what?", "They were different ones yesterday."),
         // Odd and his eye.
         Two(Folk.Odd, Folk.Asta, "You knew I would say that.", "And you knew I would know.", "So who begins?"),
         From(Folk.Odd, "I lost the eye to a swan.", "Yesterday it was a spoon.", "~The swan had the spoon."),

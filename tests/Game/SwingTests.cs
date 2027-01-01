@@ -31,7 +31,7 @@ public static class SwingTests
     [Test]
     public static void ASwordIsTheSameWhicheverWayItPoints()
     {
-        Check.Equal(18, All.Length, "every sword has a picture for the hand");
+        Check.Equal(20, All.Length, "every sword has a picture for the hand, and both nets (decision 0270)");
         var sheet = new PixelCanvas(12 * 120, All.Length * 120);
         sheet.FillRect(0, 0, sheet.Width, sheet.Height, new Rgba(98, 90, 92));
         for (int j = 0; j < All.Length; j++)

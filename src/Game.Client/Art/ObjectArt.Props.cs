@@ -9,7 +9,7 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not (Tiles.WetTorch or Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.RollBridge or Tiles.HallPaving or Tiles.HallPavingBroken or Tiles.ScaldWater);
+    static bool OfProps(ushort kind) => kind is > Tiles.LastMine and <= Tiles.LastProp and not (Tiles.WetTorch or Tiles.GlassDome or Tiles.GlassDomeLit or Tiles.FireflyLamp or Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.RollBridge or Tiles.HallPaving or Tiles.HallPavingBroken or Tiles.ScaldWater);
 
     // What it looks like is its tile's state: what is in a kettle, which part of a rug a tile is.
     static bool PropByState(ushort kind) => kind is Tiles.Kettle or Tiles.HermitRug or Tiles.CampBell or Tiles.DrownedPost or Tiles.DrownedChest or Tiles.MineBoards or Tiles.MineBoardsLeft || OfProps(kind) && Tiles.IsBroad[kind];

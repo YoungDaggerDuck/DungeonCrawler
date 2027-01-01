@@ -109,8 +109,11 @@ public static partial class Tiles
     /// <summary>What a hut's state says over its part: which picture, for the so-manieth hut of a camp in a land.</summary>
     public static int HutOf(CampLand land, int number) => land switch { CampLand.Ash => HutsOfHides + number % HutsOfBasalt, CampLand.Shore => HutsOfHides + HutsOfBasalt + number % HutsOfBoats, _ => number % HutsOfHides };
 
+    /// <summary>A dome of glass for an insect or a small animal, whose state is who is in it, one more than its page (Netted.cs), or 0 with nobody (decision 0270): the second for one that shines; and a lamp of three fireflies.</summary>
+    public const ushort GlassDome = WetTorch + 1, GlassDomeLit = WetTorch + 2, FireflyLamp = WetTorch + 3;
+
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = WetTorch;
+    public const ushort LastProp = FireflyLamp;
 
     /// <summary>True for what belongs to those who live in a camp.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut or >= GoblinHut and <= WitchFire;
@@ -172,5 +175,8 @@ public static partial class Tiles
         new() { Id = SnapTrap, Name = "snap-trap", Title = "Snapper's jaws", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "snap-trap" },
         new() { Id = SnapTrapShut, Name = "snap-trap-shut", Title = "Snapper's jaws", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "snap-trap" },
         new() { Id = WetTorch, Name = "wet-torch", Title = "Wet torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch" },
+        new() { Id = GlassDome, Name = "glass-dome", Title = "Glass dome", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 1, Drops = "glass-dome" },
+        new() { Id = GlassDomeLit, Name = "glass-dome-lit", Title = "Glass dome", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 1, Drops = "glass-dome", Light = new LightKind(3.4, new Rgba(206, 246, 150), Flicker: 0.05) },
+        new() { Id = FireflyLamp, Name = "firefly-lamp", Title = "Firefly lamp", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 1, Drops = "firefly-lamp", Light = new LightKind(5.4, new Rgba(214, 250, 140), Flicker: 0.05) },
     ];
 }

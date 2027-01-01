@@ -67,6 +67,9 @@ public sealed record SpawnRule
     /// </summary>
     public int AtLeast { get; init; }
 
+    /// <summary>True for one that comes only where something that holds things stands near (a chest, a sack; Spawning.Small.cs, decision 0270).</summary>
+    public bool ByAChest { get; init; }
+
     /// <summary>Inside the rectangle of a structure of this kind only, by name; "" for anywhere.</summary>
     public string Structure { get; init; } = "";
 }

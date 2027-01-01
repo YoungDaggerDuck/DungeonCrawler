@@ -227,6 +227,18 @@ public sealed partial class Bag
     /// <summary>Whether their head is in air of its own (decision 0268).</summary>
     public bool Breathes => Worn(static k => k.Breathes);
 
+    /// <summary>The luck that something in the bag brings without being worn (ItemKind.Lucky, decision 0270): of several the most.</summary>
+    public double Lucky
+    {
+        get
+        {
+            double most = 0;
+            for (int k = 0; k < Slots; k++)
+                if (!this[k].IsEmpty) most = Math.Max(most, Items.Of(this[k].Item).Lucky);
+            return most;
+        }
+    }
+
     bool Worn(Func<ItemKind, bool> is_)
     {
         for (int i = FirstGear; i < PastGear; i++)

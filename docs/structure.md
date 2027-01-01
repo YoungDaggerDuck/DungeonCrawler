@@ -821,6 +821,10 @@ Shown by: `src/Game.Sim/Gen/Grottos.cs`, `GrottoLook.cs`, `Generation.cs`, `test
 **What one does that no other does is a habit on its line** (decisions 0170, 0256, 0265), and a file of its own in `States/` or beside it: `Hides` with `Rises` and `Wakes`, `Brittle` (a blade slides off, `BlowKind.Cracks` breaks it), `Flees` with `FleeFor`, `FleeSpeed` and `FleesFor` (`States/Flee.cs`), `Tunnels` (`States/Tunnel.cs`), `Rouses` (`Sim/Rousing.cs`). A new one that needs to remember something keeps it in `Mob.<Subject>.cs`, in `ThingsJson` and in `Hashing`, and a test saves it in the middle of it. Shown by: `tests/Game/OddTests.cs`.
 
 **What is so at a place for a while and many things ask about** (decision 0269) is a question of the session's with one answer: `s.Rain.At(x, y)` is asked by fires, torches, whoever is on fire, the growth table and the angler, and says yes under a cloud that rains and where a bottle of it was broken. Nothing is told that it rains; it asks. A
+
+**What is small comes in a round of its own** (decision 0270): the spawn director has two rounds in turn, and a line is in one of them by its creature. Both ask the same of a place (`Spawning.Places.cs`); what differs is the purse, how many tries, and where they are aimed. A third sort would be a third round with a purse, never a cap shared by more.
+
+**A thing that is another thing, caught or put away, is made from its line** (decision 0270): the forty things in the bag are written by `Items.Netted.cs` out of `Netted.All`, as the bowls' fish are out of `Fishes.All`: a name, a worth and a page are said once.
 growth line that waits for dry weather says `Dry`. `src/Game.Sim/Sim/Rain.cs`.
 
 **What hangs in the air, or lies on the ground, for a while** (decision 0266) is a cloud: a line of `Content/CloudKinds.cs` (how far it reaches, how long, what it does and how often), begun by `s.Clouds.Begins(kind, x, y, of)`, by a blow or by a shot that `Clouds`. `Sim/Clouds.cs` asks each tick who is in one. It is hashed and not saved. What of it is seen is `Scene.Foes.Plants.cs`. What grows and

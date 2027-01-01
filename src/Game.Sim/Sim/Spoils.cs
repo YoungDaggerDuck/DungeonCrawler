@@ -15,7 +15,7 @@ public sealed class Spoils(GameSession session)
     public IReadOnlyDictionary<string, int> InVain => inVain;
 
     /// <summary>One time in how many, with what the player wears (ItemKind.Lucks, decision 0269): what is left every time is left every time.</summary>
-    public int Oftener(int oneIn) => oneIn <= 1 ? oneIn : Math.Max(1, (int)Math.Round(oneIn / (1 + session.Player.Bag.Of(static k => k.Lucks))));
+    public int Oftener(int oneIn) => oneIn <= 1 ? oneIn : Math.Max(1, (int)Math.Round(oneIn / (1 + (session.Player.Bag.Of(static k => k.Lucks) + session.Player.Bag.Lucky))));
 
     /// <summary>A creature has just died: its treasure is thrown down beside it, if it had one.</summary>
     internal void Falls(Mob mob)

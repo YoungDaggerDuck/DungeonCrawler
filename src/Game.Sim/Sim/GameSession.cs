@@ -94,6 +94,9 @@ public sealed class GameSession
     /// <summary>Fish bowls that stand about, and what swims in them (decision 0159).</summary>
     public Bowls Bowls { get; }
 
+    /// <summary>What has been caught with a net (Nets.cs, decision 0270).</summary>
+    public Nets Nets { get; }
+
     /// <summary>What lies along the shore to be found, and what comes of it (decision 0168).</summary>
     public Shore Shore { get; }
 
@@ -230,6 +233,7 @@ public sealed class GameSession
         Herbal = new Herbal(this);
         Wild = new Wild(this);
         Bowls = new Bowls(this);
+        Nets = new Nets(this);
         Shore = new Shore(this);
         Chests = new Chests(this);
         Rest = new Rest(this);
@@ -357,6 +361,7 @@ public sealed class GameSession
         h = Company.Mixed(h);
         h = Giving.Mixed(h);
         h = Angling.Mixed(h);
+        h = Nets.Mixed(h);
         h = Errands.Mixed(h);
         h = Herbal.Mixed(h);
         h = Shore.Mixed(h);

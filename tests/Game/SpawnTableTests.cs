@@ -31,7 +31,7 @@ public static class SpawnTableTests
         foreach (string place in places)
         {
             // (What comes to a place and is no critter, the petal slime and the living plants, has a purse and a cap as the others have: decisions 0114 and 0266.)
-            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place) && l.Critter)];
+            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place) && l.Critter && !l.Small)]; // (insects have a round and a purse of their own: decision 0270)
             Check.That(of.Length >= 1 && of.All(l => l.OfPlace && l.Critter && l.On.Length > 0), $"The {place} has a line or more, each of a place, bringing a critter on grounds it names.");
             Check.Equal(SpawnLight.Any, of[0].Light, $"The {place}'s critters may come on a lit tile: a place under the sky is lit all over.");
             Check.That(of[0].After >= 120, $"The {place}'s critters keep the two minutes of calm.");

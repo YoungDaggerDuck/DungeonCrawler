@@ -55,7 +55,7 @@ public sealed partial class Spawning
 
     // Roaming creatures in the world, by kind, then all but critters, then critters: counted afresh at each beat.
     readonly int[] roaming = new int[Creatures.Count];
-    int roamingAll, crittersAll;
+    int roamingAll, crittersAll, smallAll;
 
     // The biomes felt, or that the map may say, in some chunk a place of the band could be in: worked out afresh.
     readonly bool[] near;
@@ -82,6 +82,7 @@ public sealed partial class Spawning
     public void Step()
     {
         LetGoFar();
+        if (s.TickNo % Every == (Offset + Every / 2) % Every) Smalls();
         if (s.TickNo % Every != Offset) return;
         Beat();
     }
@@ -92,15 +93,15 @@ public sealed partial class Spawning
         int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
         CountRoaming();
         if (roamingAll >= Most && crittersAll >= MostCritters) return;
-        GroundsNear(px, py);
-        if (!AnyCouldPass(px, py)) return;
+        GroundsNear(px, py, small: false);
+        if (!AnyCouldPass(px, py, small: false)) return;
 
         for (int i = 0; i < Tries; i++)
         {
             Tried++;
             int x = px + s.Random.Between(-Far, Far), y = py + s.Random.Between(-Far, Far);
             if (!InBand(x, y, px, py) || !Standable(x, y)) continue;
-            if (Choose(x, y) is not { } line) continue;
+            if (Choose(x, y, small: false) is not { } line) continue;
             // The beat ends at its first flood, whatever it found.
             if (!InLitHome(x, y)) Bring(line, x, y, px, py);
             return;
@@ -113,20 +114,21 @@ public sealed partial class Spawning
     void CountRoaming()
     {
         Array.Clear(roaming);
-        roamingAll = crittersAll = 0;
+        roamingAll = crittersAll = smallAll = 0;
         IReadOnlyList<Mob> all = s.Mobs.All;
         for (int i = 0; i < all.Count; i++)
         {
             // (A heap of bones that lies still is nobody: decision 0256.)
             if (!all[i].Roaming || all[i].State == MobState.Fallen && !all[i].Lit) continue;
             roaming[all[i].Kind.Id]++;
-            if (all[i].Kind.Critter) crittersAll++;
+            if (all[i].Kind.Small) smallAll++;
+            else if (all[i].Kind.Critter) crittersAll++;
             else roamingAll++;
         }
     }
 
     // How many more a line's purse lets roam: the critters' for a critter's line, the other creatures' for the rest.
-    int Room(SpawnLine line) => line.Critter ? MostCritters - crittersAll : Most - roamingAll;
+    int Room(SpawnLine line) => line.Small ? MostSmall - smallAll : line.Critter ? MostCritters - crittersAll : Most - roamingAll;
 
     // Whether a line could pass on its wait, its cap and its purse alone.
     bool Ready(SpawnLine line) => s.Clock >= line.After && roaming[line.Creature] < line.Cap && Room(line) > 0;
@@ -137,13 +139,13 @@ public sealed partial class Spawning
     // first): a chunk's corner says nothing of a place. Only a beat no line could pass is skipped, so skipping changes
     // nothing but what is drawn: in the first area's first two minutes, where only the ring's lines have no wait,
     // nothing is.
-    bool AnyCouldPass(int px, int py)
+    bool AnyCouldPass(int px, int py, bool small)
     {
         IReadOnlyList<SpawnLine> lines = s.SpawnRules.All;
         bool waiting = false;
         for (int i = 0; i < lines.Count; i++)
         {
-            if (!Ready(lines[i])) continue;
+            if (lines[i].Small != small || !Ready(lines[i])) continue;
             if (lines[i].OfPlace)
             {
                 if (placeNear[i]) return true;
@@ -155,7 +157,7 @@ public sealed partial class Spawning
         if (!waiting) return false;
         FeltNear(px, py);
         for (int i = 0; i < lines.Count; i++)
-            if (!lines[i].OfPlace && Ready(lines[i]) && near[lines[i].Biome]) return true;
+            if (!lines[i].OfPlace && lines[i].Small == small && Ready(lines[i]) && near[lines[i].Biome]) return true;
         return false;
     }
 

@@ -117,6 +117,16 @@ public sealed record ItemKind
     /// <summary>In hand (a rod) or worn: how much oftener a rare fish bites, as a share (Angling.Luck).</summary>
     public double FishLuck { get; init; }
 
+    /// <summary>For an insect or a small animal: what it is once it is let go, a creature by name (decision 0270). "" for all else.</summary>
+    public string Frees { get; init; } = "";
+
+    /// <summary>For one that brings luck in the bag, worn or not: how much oftener what is rare is left, as a share (Spoils.Oftener). One counts, however many there are.</summary>
+    public double Lucky { get; init; }
+
+    /// <summary>Worn: how much nearer small animals let one come, as a share of what they would; and how many times as often a golden one comes (decision 0270).</summary>
+    public double Calms { get; init; }
+    public double Gilds { get; init; }
+
     /// <summary>For what is tied on to the player's line for good, and goes with the book (decision 0159).</summary>
     public Tackle Tackle { get; init; }
 
