@@ -1,0 +1,78 @@
+// The sheets of the far lands' grounds (milestone 30; the hub is PlainLook.cs, the other hands are in PlainLook.Hands.cs): snow, and the ice of a pond.
+
+using Engine;
+
+namespace Game.Art.Terrain;
+
+public sealed partial class PlainLook
+{
+    // Snow the wind has been over (tools/mockups, the lands' own round): flat and calm, a shade darker over broad places; and here and there ridges one under another. The crest of one is a band of light, under it, in its lee, lies a crisp line of blue that fades out below;
+    // they grow thin and end where the wind has not been. Thirty-four ridges down the sheet and ten across it, so that it fits itself: fifteen pixels from one to the next. A glint here and there.
+    byte[] PaintSnow()
+    {
+        const double apart = Across / 34.0;
+        var sheet = new byte[Across * Across];
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                double broad = 0.72 * Field(x, y, 84, 66, 61) + 0.28 * Field(x, y, 21, 17, 62), way = y * 34.0 / Across + x * 10.0 / Across + (40 * (Field(x, y, 60, 63) - 0.5) + 13 * (Field(x, y, 21, 64) - 0.5)) / apart;
+                double below = (way - Math.Floor(way)) * apart, above = apart - below;
+                double much = Smooth(0.53, 0.68, 0.66 * Field(x, y, 40, 30, 65) + 0.34 * Field(x, y, 18, 14, 66)) * (0.55 + 0.45 * Smooth(0.35, 0.65, Field(x, y, 50, 40, 67)));
+                double t = Body + (broad < 0.40 ? -1 : broad > 0.66 ? 1 : 0);
+                if (above < 3.4 * much) t += 1.6;
+                else if (below < 1.9 * much && much > 0.28) t -= 2;
+                else if (below < 5.4 * much && much > 0.44) t -= 1;
+                double glint = Hash.Hash2(x, y, Salt + 68);
+                sheet[y * Across + x] = glint > 0.9982 ? (byte)(Steps - 1) : glint < 0.0016 ? Tone(t - 1) : Tone(t);
+            }
+        return sheet;
+    }
+
+    // What snow the wind has left on clods (the same as PaintClods lays, by the same numbers): a line of it in the joints, and over them where it has gathered; its near side a tone bluer.
+    byte[] WithSnow(byte[] sheet, double size, double sway)
+    {
+        bool Lies(int x, int y)
+        {
+            Weave.Near at = Shapes(x + sway * 2 * (Field(x, y, 6, 3) - 0.5), y + sway * 2 * (Field(x, y, 6, 4) - 0.5), size, 0.86, 1, 10);
+            double much = 0.66 * Field(x, y, 21, 86) + 0.34 * Field(x, y, 7, 87);
+            return at.Edge < 7.5 * (much - 0.50);
+        }
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+                if (Lies(x, y)) sheet[y * Across + x] = (byte)(Lies(x, Wrap(y + 1, Across)) ? Steps + 1 : Steps);
+        return sheet;
+    }
+
+    // Ice: lighter and darker over broad places, as the water under it is shallow or deep; long cracks that part it in great pieces, white with a shade beside them, worn away in some places; finer ones in a few; a sheen across it here and there; and a few bubbles that were caught in it.
+    byte[] PaintIce()
+    {
+        var sheet = new byte[Across * Across];
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                double sway = 7 * (Field(x, y, 23, 71) - 0.5), swing = 7 * (Field(x, y, 23, 72) - 0.5);
+                Weave.Near great = Shapes(x + sway, y + swing, 51, 0.9, 1.25, 73), fine = Shapes(x + 0.7 * swing, y + 0.7 * sway, 17, 0.9, 1.2, 74);
+                double there = Field(x, y, 31, 75), few = Field(x, y, 44, 33, 76), t = Body + 3.4 * (0.65 * Field(x, y, 70, 54, 77) + 0.35 * Field(x, y, 27, 22, 78) - 0.5);
+                t = Math.Round(t);
+                // The sheen of it, in slanting bands that come and go.
+                double band = (x + 1.7 * y + 30 * (Field(x, y, 64, 79) - 0.5)) / 128.0;
+                band -= Math.Floor(band);
+                if (few > 0.52 && (band < 0.05 || band is > 0.075 and < 0.095)) t += 1;
+                // (A crack runs on for some way and ends: where it is young it is a hair, and white where it is open.)
+                double open = Smooth(0.46, 0.60, 0.6 * there + 0.4 * Field(x, y, 15, 82));
+                if (open > 0.15 && great.Edge < 0.30 + 0.42 * open) t += open > 0.55 ? 3 : 2;
+                else if (open > 0.55 && great.Edge < 1.5 && great.U + great.V < 0) t -= 1;
+                else if (fine.Edge < 0.42 && few > 0.60 && open > 0.35) t += 2;
+                sheet[y * Across + x] = Tone(t);
+            }
+        // Bubbles, in strings of two or three.
+        int k = 0;
+        foreach ((int x, int y) in Spread(26, 80))
+        {
+            double own = Hash.Hash2(k++, 1, Salt + 81);
+            if (own > 0.5) continue;
+            for (int n = 0; n < 2 + (own < 0.2 ? 1 : 0); n++) sheet[Wrap(y - 3 * n, Across) * Across + Wrap(x + (n & 1), Across)] = 7;
+        }
+        return sheet;
+    }
+}

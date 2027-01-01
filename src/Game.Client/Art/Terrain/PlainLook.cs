@@ -48,6 +48,15 @@ public enum PlainHand
     /// <summary>Plates of sandstone of every shape and size, nearly everywhere; here and there a joint worn away whole.</summary>
     Plates,
 
+    /// <summary>Snow the wind has been over: calm, nearly flat, and in places ridges one under another, the crest of each light and a crisp line of blue in its lee (milestone 30).</summary>
+    Snow,
+
+    /// <summary>Clods frozen hard, snow lying in the joints between them and here and there over one (milestone 30).</summary>
+    Frozen,
+
+    /// <summary>The ice of a pond: deep and clear, long white cracks in it, a dust of white here and there.</summary>
+    Ice,
+
     /// <summary>Marble: one flat light stone, small broken veins in it (MarbleVeins.cs), a speck now and then, and nothing else.</summary>
     Marble,
 }
@@ -87,6 +96,15 @@ public sealed partial class PlainLook
 
     /// <summary>For ground that lies in plates: true if a plate is of a patch whole or not at all.</summary>
     public bool Whole { get; init; }
+
+    /// <summary>The tones of its side, a row each, from its edge down, where it lies over a lower ground that is nearer to us: snow is as thick as that.</summary>
+    public Rgba[] Banks { get; init; } = [];
+
+    /// <summary>True for ice: paler along its bank, where the rime is.</summary>
+    public bool Rimes { get; init; }
+
+    /// <summary>True if its patches end in a line, and not in teeth: snow and ice, which have no grains.</summary>
+    public bool Even { get; init; }
 
     /// <summary>The tones of what lies in a sheet that is none of its ground: a bit of leaf, water in a cup and the light on it.</summary>
     public Rgba[] Bits { get; init; } = [];

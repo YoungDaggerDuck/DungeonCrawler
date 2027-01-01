@@ -695,6 +695,8 @@ public static partial class TerrainLooks
         // The rock that lies in layers, wall and ground (TerrainLooks.Layers.cs).
         foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
+        foreach (var (kind, look) in FarGrounds()) groundById[kind] = look;
+        foreach (var (kind, look) in FarWalls()) wallById[kind] = look;
         foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);

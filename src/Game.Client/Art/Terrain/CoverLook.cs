@@ -51,6 +51,23 @@ public sealed record CoverLook
         Pitch = 4.6f, Broad = (2.3f, 4.0f), Hangs = (2.5f, 6.0f), Over = 1.5f, Brim = 1.2f, Ledges = 0, FromLedge = 0.5f, Patch = 14, Teeth = 1.7f,
     };
 
+    /// <summary>True for what lies soft and whole over the top of a wall: snow (TerrainPainter.Tops.cs).</summary>
+    public bool Soft { get; init; }
+
+    /// <summary>The share of the brim from which ice hangs in spikes, and how long those are (milestone 30).</summary>
+    public float Icicles { get; init; }
+    public (float From, float To) Spikes { get; init; } = (2, 6);
+
+    /// <summary>Snow: thick and soft, whole over the back of the rock and heaped on its ledges, ice hanging from its edge.</summary>
+    public static readonly CoverLook Snow = new()
+    {
+        Tones = Palette.Row("#8ba3d2 #b0c4e6 #d3e0f3 #ecf2fb #fdfeff"), Step = 0.30f, Vary = 0.15f, Low = 0.05f,
+        Pitch = 7.5f, Broad = (4.4f, 7.2f), Hangs = (1.8f, 5.2f), Over = 2.0f, Brim = 1.3f, Ledges = 0.46f, FromLedge = 0.55f, Patch = 22, Icicles = 0.34f, Soft = true,
+    };
+
+    /// <summary>The same on ice: only on its back.</summary>
+    public static readonly CoverLook SnowOnIce = Snow with { Ledges = 0.15f, Icicles = 0.5f, Hangs = (1.2f, 3.6f) };
+
     /// <summary>The same on rock that is broken across more: some of it on its ledges too.</summary>
     public static readonly CoverLook TurfOnLedges = Turf with { Ledges = 0.30f };
 }

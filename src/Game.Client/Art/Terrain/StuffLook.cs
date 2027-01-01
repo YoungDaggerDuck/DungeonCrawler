@@ -19,6 +19,10 @@ public sealed record StuffLook
     public Rgba[] Rim { get; init; } = [];
     public Rgba[] Pale { get; init; } = [];
 
+    /// <summary>A row of tones, dark to light, for what is clear and hard and has no colour between them: ice. One to each RampStep of light. Empty for none.</summary>
+    public Rgba[] Ramp { get; init; } = [];
+    public float RampStep { get; init; } = 0.26f;
+
     /// <summary>How light a groove is beside the stuff to either side of it, from red to blue.</summary>
     public required (float R, float G, float B) Groove { get; init; }
 }

@@ -97,8 +97,8 @@ public static partial class TerrainPainter
     // How broad the soft brush is that tiles are weighed with, in pixels: a corner is rounded by about as much.
     const double Brush = 4.6;
 
-    // How much of the brush, laid on each pixel across a tile, falls on the tile before it, on it and on the one after; the first is the pixel before the tile's first.
-    static readonly float[] brush = [.. Enumerable.Range(0, 3 * (TS + 1)).Select(i => (float)(Under(((i % 3) * TS - (i / 3 - 0.5)) / Brush) - Under(((i % 3 - 1) * TS - (i / 3 - 0.5)) / Brush)))];
+    // How much of the brush, laid on each pixel across a tile, falls on the tile before it, on it and on the one after; the first is so many pixels before the tile's first (Before).
+    static readonly float[] brush = [.. Enumerable.Range(0, 3 * (TS + Before)).Select(i => (float)(Under(((i % 3) * TS - (i / 3 - (Before - 0.5))) / Brush) - Under(((i % 3 - 1) * TS - (i / 3 - (Before - 0.5))) / Brush)))];
 
     // How far inside an edge that is straight a pixel lies, in pixels, by how much of the brush falls inside it: from none, −12, to all, 12.
     static readonly float[] inside = [.. Enumerable.Range(0, 257).Select(i => (float)Math.Clamp(Brush * Over(i / 256.0), -12, 12))];
@@ -130,7 +130,7 @@ public static partial class TerrainPainter
     // How far inside the patches of a line a pixel of the world lies.
     static double InPatch(in Around a, byte line, int wx, int wy)
     {
-        int tx = wx >> 4, ty = wy >> 4, u = 3 * ((wx & (TS - 1)) + 1), v = 3 * ((wy & (TS - 1)) + 1);
+        int tx = wx >> 4, ty = wy >> 4, u = 3 * ((wx & (TS - 1)) + Before), v = 3 * ((wy & (TS - 1)) + Before);
         double share = 0;
         for (int oy = 0; oy < 3; oy++)
         {
@@ -171,6 +171,7 @@ public static partial class TerrainPainter
         {
             if ((patches.All & line) != 0) return true;
             if ((patches.Any & line) == 0) return false;
+            if (look.Even) return InPatch(a, line, wx, wy) > 0;
             if (!look.Whole) return InToothed(a, line, wx, wy);
             (int mx, int my, _) = look.PieceAt(wx, wy); // a plate is of it whole or not at all
             return InPatch(a, line, mx, my) > -1.0;
@@ -229,11 +230,11 @@ public static partial class TerrainPainter
 
     // ---- Where two of them meet ----
 
-    // A tile's pixels, a row over it and a column before it.
-    const int Meets = TS + 1;
+    // A tile's pixels, three rows over it and three columns before it: a ground as thick as snow shows its side, and throws a shade past that.
+    const int Before = 3, Meets = TS + Before;
 
     /// <summary>
-    /// Which plain ground each pixel of a tile of plain ground is of, a row over it and a column before it too, if another lies on an open tile beside it; else false, and nothing is written. A wall's tile, and one of any other ground, weighs nothing: the edge
+    /// Which plain ground each pixel of a tile of plain ground is of, some rows over it and columns before it too (Before), if another lies on an open tile beside it; else false, and nothing is written. A wall's tile, and one of any other ground, weighs nothing: the edge
     /// runs on to it as it would have.
     /// </summary>
     static bool PlainRound(in Around a, int tx, int ty, Span<ushort> kinds)
@@ -254,6 +255,8 @@ public static partial class TerrainPainter
         // The higher first: it lies over the rest. (Of two of one rank always the same one, whichever tile asks.)
         for (int i = 1; i < many; i++)
             for (int j = i; j > 0 && (Tiles.Of(found[j]).Rank, found[j]).CompareTo((Tiles.Of(found[j - 1]).Rank, found[j - 1])) > 0; j--) (found[j], found[j - 1]) = (found[j - 1], found[j]);
+        bool smooth = false; // (snow has no grains: its edge is a line)
+        foreach (ushort kind in found[..many]) smooth |= TerrainLooks.Ground(kind).Plain!.Even;
         Span<float> share = stackalloc float[9];
         for (int ly = 0; ly < Meets; ly++)
             for (int lx = 0; lx < Meets; lx++)
@@ -267,8 +270,8 @@ public static partial class TerrainPainter
                     share[found[..many].IndexOf(round[k])] += weighs;
                     all += weighs;
                 }
-                int wx = tx * TS + lx - 1, wy = ty * TS + ly - 1, which = many - 1;
-                double moved = Math.Clamp(Restless(wx, wy, 0xA700) + 2.2 * (Hash.Hash2(wx >> 1, wy, 0xA702) - 0.5), -4.2, 4.2); // (the middle of a tile that lies alone is 4.6 pixels inside it: so it is always its own)
+                int wx = tx * TS + lx - Before, wy = ty * TS + ly - Before, which = many - 1;
+                double moved = Math.Clamp(Restless(wx, wy, 0xA700) + (smooth ? 0 : 2.2 * (Hash.Hash2(wx >> 1, wy, 0xA702) - 0.5)), -4.2, 4.2); // (the middle of a tile that lies alone is 4.6 pixels inside it: so it is always its own)
                 float over = 0;
                 for (int i = 0; i < many - 1; i++)
                 {
@@ -288,10 +291,44 @@ public static partial class TerrainPainter
     // How a pixel's own ground lies to the one over it and the one before it: 1 if it lies over either, its rim toward the light; under 0 if it lies under either, as many half steps in its shade as that one casts (PlainLook.Casts); else 0.
     static int Laid(ReadOnlySpan<ushort> kinds, int lx, int ly)
     {
-        int at = (ly + 1) * Meets + lx + 1, rank = Tiles.Of(kinds[at]).Rank, over = Tiles.Of(kinds[at - Meets]).Rank, before = Tiles.Of(kinds[at - 1]).Rank;
+        int at = (ly + Before) * Meets + lx + Before, rank = Tiles.Of(kinds[at]).Rank, over = Tiles.Of(kinds[at - Meets]).Rank, before = Tiles.Of(kinds[at - 1]).Rank;
         if (over > rank) return -TerrainLooks.Ground(kinds[at - Meets]).Plain!.Casts;
         if (before > rank) return -Math.Max(1, TerrainLooks.Ground(kinds[at - 1]).Plain!.Casts - 1);
         return over < rank || before < rank ? 1 : 0;
+    }
+
+    // The side of a ground as thick as snow, where one looks at it over a lower one: the tone of the row a pixel is in of it, or none, and then how many half steps it is in its shade.
+    static uint Side(ReadOnlySpan<ushort> kinds, int lx, int ly, out int shaded)
+    {
+        int at = (ly + Before) * Meets + lx + Before, rank = Tiles.Of(kinds[at]).Rank;
+        shaded = 0;
+        for (int k = 1; k <= Before; k++)
+        {
+            ushort over = kinds[at - k * Meets];
+            if (Tiles.Of(over).Rank <= rank) continue;
+            if (TerrainLooks.Ground(over).Plain is not { Banks.Length: > 0 } thick) return 0;
+            if (k <= thick.Banks.Length) return thick.Banks[k - 1].Packed;
+            shaded = -thick.Casts;
+            return 0;
+        }
+        return 0;
+    }
+
+    // How much paler ice is toward its bank, in half steps: rime along it, and some way out in places.
+    static int Rime(in Around a, int wx, int wy)
+    {
+        int tx = wx >> 4, ty = wy >> 4, u = 3 * ((wx & (TS - 1)) + Before), v = 3 * ((wy & (TS - 1)) + Before);
+        ushort own = TerrainLooks.Material(a.Ground(tx, ty));
+        float share = 0, all = 0;
+        for (int k = 0; k < 9; k++)
+        {
+            if (a.IsWall(tx + k % 3 - 1, ty + k / 3 - 1)) continue;
+            float weighs = brush[u + k % 3] * brush[v + k / 3];
+            all += weighs;
+            if (TerrainLooks.Material(a.Ground(tx + k % 3 - 1, ty + k / 3 - 1)) == own) share += weighs;
+        }
+        double into = Inside(share / all) + 5 * (Noise.VNoise(wx / 7.0, wy / 7.0, 0xA7D0) - 0.5);
+        return into < 1.6 ? 3 : into < 4.2 ? 2 : into < 8 && Noise.VNoise(wx / 5.0, wy / 5.0, 0xA7D1) > 0.42 ? 1 : 0;
     }
 
     // ---- Moss that lies in patches in a ground ----

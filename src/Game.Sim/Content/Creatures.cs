@@ -167,7 +167,7 @@ public static partial class Creatures
         // The spiders, the hare with antlers and the small cloud (decisions 0268 and 0269).
         .. Webs(),
         // Insects and small animals (decision 0270).
-        .. Smalls(),
+        .. Smalls(), .. FarSmalls(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

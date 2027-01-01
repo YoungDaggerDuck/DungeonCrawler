@@ -131,6 +131,19 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light of Whitefell, the snow land (milestone 30): a bright cold day, its shade blue: under a passing cloud, and under the rock at its edge.
+    /// </summary>
+    static readonly (float R, float G, float B) SnowSun = (0.985f, 0.99f, 1.00f), SnowCloud = (0.80f, 0.865f, 0.97f), SnowRim = (0.44f, 0.54f, 0.76f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnSnow(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed) / 10, down = (y + 0.5) * 1.25 / 10, field = 0.72 * Engine.Noise.VNoise(across, down, 0x5A0B) + 0.28 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A0C);
+        double sun = Math.Clamp((field - 0.26) / 0.24, 0, 1);
+        return Towards(SnowRim, Towards(SnowCloud, SnowSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

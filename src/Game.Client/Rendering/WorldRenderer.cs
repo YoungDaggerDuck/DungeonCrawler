@@ -456,7 +456,9 @@ public sealed partial class WorldRenderer : IDisposable
             }
             if (picture.Cast is { } cast)
             {
-                if (ObjectArt.IsSand(world.GetTile(TileLayer.Ground, obj.X, obj.Y))) cast = art.OnSand(cast);
+                ushort under = world.GetTile(TileLayer.Ground, obj.X, obj.Y);
+                if (ObjectArt.IsSand(under)) cast = art.OnSand(cast);
+                else if (Tiles.IsWhitefell(under)) cast = art.OnSnow(cast);
                 renderer.DrawImage(cast, stander.Dx, stander.Dy, cast.Width * s, cast.Height * s);
                 renderer.Alpha = 1;
                 continue;

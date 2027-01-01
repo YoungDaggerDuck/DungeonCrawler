@@ -17,6 +17,7 @@ S_ = dict(
     teal=T5('144850 1e6e70 2e9a90 62c8b0 b8f0d4'), pink=T5('8e3458 c0507a ea7c9c ffb0be ffe2e2'), violet=T5('3c2a66 5a4494 7e68be aa98de dccff6'), white=T5('8a96ae b4c0d2 dbe4ec f6fafc ffffff'), ash=T5('302c38 48424e 666068 8c868a bab4b2'), slate=T5('28344a 3c4e68 587088 829cae b4ccd4'),
     ice=T5('4676a8 6ca4cc 9ccfe6 cdeef6 ffffff'), sand=T5('8a6238 b48a4e d8b270 f0d69c fff2cc'), gold=T5('8a5a1c c08a28 eebc3c ffe272 fffcd0'), clay=T5('6a2e22 9c4c30 cc7448 eea070 ffd0a4'), moss=T5('24402c 366038 508444 74aa50 a8d470'), wing=T5('6a8a9a 8cb0bc b4d4da d8f0f0 ffffff'), glow=T5('a8c832 d0e84a f0ff86 fbffc4 ffffff'), ember=T5('c43a14 f0641c ff9c34 ffcc62 fff4c0'), aqua=T5('2aa0a0 58d0c4 96f0de d0fff2 ffffff'))
 S_['mouse'] = T5('6a5448 8e7460 b29678 d4b998 f0dcc0'); S_['navy'] = T5('232a44 343e5e 4a5880 6c7ea4 9cb0cc')
+S_['snow'] = T5('8296bc a9badb d3def0 f2f6fc ffffff')
 LIT = ('glow', 'ember', 'aqua')
 
 
@@ -118,6 +119,23 @@ def net_item():
 
 # ------------------------------------------------------------------------------------------------------------------------------ in all they do in the game
 GOLD = dict(up='gold', low='gold', rim='gold')
+def penguin(k=0, way='S'):
+    """Small and round (the owner, 31 December: "cute penguins too! Not tall clumsy! Small cute"). It leans from one foot to the other."""
+    w = 'E' if way in 'EW' else way
+    rows = dict(S=("...kkkkk...", "..kKKkkkk..", ".kKKkkkkkk.", ".kwwwkwwwk.", ".kwewwwewk.", ".kpwyyywpk.", "kKkwYywwkkk", "kKwWWWwwwkk", "kkwWWWwwwkk", ".kwWWwwwwk.", ".kkwwwwwkk.", "..yyy.yyy.."), E=("...kkkkk...", "..kKKkkkk..", ".kKKkkkkkk.", ".kKkkkwkww.", ".kKkkwwewwe", ".kkkkpwwyyy", "kKkkkkwwwy.", "kKkkkwWWww.", "kKKkkwWWww.", ".kkkkwWwww.", "..kkkwwww..", "...yyy.yy.."), N=("...kkkkk...", "..kKKkkkk..", ".kKKKkkkkk.", ".kKKKkkkkk.", ".kKKkkkkkk.", ".kKkkkkkkk.", "kKkKKkkkkkk", "kKkKKkkkkkk", "kkkKkkkkkkk", ".kkkkkkkkk.", "..kkkkkkk..", "..yy...yy.."))[w]
+    if k: rows = rows[:-1] + (dict(S="..yyy......", N="..yy.......", E="...yyy.....")[w] if k == 1 else dict(S="......yyy..", N=".......yy..", E=".......yy..")[w],)
+    return bug(rows, PENGUIN, 'W' if way == 'W' else 'E')
+PENGUIN = dict(k='navy', w='white', y=('orange', 2), Y=('orange', 3), e='#1c1a26', p=('pink', 3))
+def slides(way='E'):
+    """On its belly over the ice, its feet behind it and its wings back."""
+    rows = dict(E=(".......kkkkk..", ".kk..kkKKkkkk.", "..kkkKKkkkwkww", "yykKKKkkkwwewe", ".yykkkkkkpwyyy", "yykwwwwwwwwwy.", "..wwwwwwwwww.."), S=("..yy...yy..", "...kkkkk...", "k.kKKkkkk.k", "kkKKkkkkkkk", ".kKkkkkkkk.", ".kwwwkwwwk.", ".kwewwwewk.", ".kpwyyywpk.", "..wwYywww.."), N=("...kkkkk...", "..kKKkkkk..", ".kKKkkkkkk.", "kkKKkkkkkkk", "k.kKkkkkk.k", "..kkkkkkk..", "...kkkkk...", "..yy...yy.."))['E' if way in 'EW' else way]
+    return bug(rows, PENGUIN, 'W' if way == 'W' else 'E')
+def waddles(_): return {(w, n): f(w) for w in 'SEWN' for n, f in (('Stand', lambda w: penguin(0, w)), ('Walk0', lambda w: penguin(1, w)), ('Walk1', lambda w: penguin(2, w)), ('Hides', slides))}
+def hare(pose='sit', way='E'):
+    """White all over but the tips of its ears."""
+    rows = {'sit': ("......k.k..", "......WwW..", "......wpw..", "......WwWw.", "..www.wWWww", ".wWWWwwWewn", "wWWWWwwwww.", "swWWWWwwww.", ".wwwwwwww..", "..ss...ss.."), 'leap': ("......kk.....", "......wpWw...", "..wwwwwwWWww.", ".wWWWWwwWweww", "sWWWWWwwwwwwn", ".wWWWwwwwwww.", ".wwwww...www.", "ww.........ww")}[pose]
+    return bug(rows, dict(w='snow', s='snow', k=('slate', 1), p=('pink', 3), n=('pink', 2), e='#1c1a26'), way)
+def hares(_): return sides(Stand=lambda w: hare('sit', w), Fly1=lambda w: down(hare('leap', w), 1))
 E_W = dict(S='E', E='E', W='W', N='W')                                                                                       # which side is shown for each of the four ways
 
 
@@ -151,7 +169,8 @@ def down(p, rows): return {(r + rows, c): q for (r, c), q in p[0].items()}, {(r 
 CRITTERS = {**{'butterfly' + ('' if k == 'sun' else '-' + k): (flutters, k) for k in ('sun', 'blue', 'rose', 'moon', 'ash', 'gold')}, **{'ladybird' + ('' if k == 'red' else '-' + k): (spotted, k) for k in ('red', 'gold')}, **{'grasshopper' + ('' if k == 'grass' else '-' + k): (leaps, k) for k in ('grass', 'gold')},
             **{'dragonfly' + ('' if k == 'teal' else '-' + k): (hangs, k) for k in ('teal', 'blue', 'red', 'gold')}, 'hedgehog': (prickles, None), 'duck': (swims, lambda k, w: duck(k, w, 'mouse')), 'drake': (swims, duck), 'duckling': (swims, duckling), 'pond-skater': (goes, skater), 'newt': (goes, newt), 'lamp-moth': (moths, 'lamp'),
             'roller': (rolls, None), 'cave-cricket': (sings, None), 'glowworm': (goes, glowworm), 'mouse': (goes, mouse), 'mouse-gold': (goes, lambda k, w: mouse(k, w, 'gold')), 'firefly': (sparks, 'glow'), 'emberfly': (sparks, 'ember'), 'scorpling': (stings, None),
-            **{'hermit-crab' + ('' if k == 'shell' else '-' + k): (shelters, k) for k in ('shell', 'cup', 'skull', 'helmet')}, 'skull-moth': (moths, 'skull')}
+            **{'hermit-crab' + ('' if k == 'shell' else '-' + k): (shelters, k) for k in ('shell', 'cup', 'skull', 'helmet')}, 'skull-moth': (moths, 'skull'),
+            'penguin': (waddles, None), 'snow-hare': (hares, None), 'frosthorn': (goes, frosthorn)}
 
 
 if __name__ == '__main__':

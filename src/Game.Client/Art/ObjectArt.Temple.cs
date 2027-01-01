@@ -19,7 +19,7 @@ public static partial class ObjectArt
     public const int ThicketDesigns = 3;
 
     /// <summary>True for a kind whose picture is chosen by its tile's state (ShapeAt).</summary>
-    public static bool ByState(ushort kind) => PropByState(kind) || IsGreatLump(kind) || BySmithy(kind) || kind is Tiles.GlassDome or Tiles.GlassDomeLit or Tiles.TempleStub or Tiles.MossThicket or Tiles.SunGlass or Tiles.WhaleSkull or Tiles.WhaleRib or Tiles.WhaleBone or Tiles.Waystone or Tiles.GreatFossil || Loosely(kind) || FindByState(kind) || MineByState(kind) || kind is Tiles.BlackBoulder or Tiles.IsleStone || OfBasalt(kind) || OfGrove(kind) || OfTavern(kind);
+    public static bool ByState(ushort kind) => PropByState(kind) || OfFar(kind) && Tiles.IsBroad[kind] || IsGreatLump(kind) || BySmithy(kind) || kind is Tiles.GlassDome or Tiles.GlassDomeLit or Tiles.TempleStub or Tiles.MossThicket or Tiles.SunGlass or Tiles.WhaleSkull or Tiles.WhaleRib or Tiles.WhaleBone or Tiles.Waystone or Tiles.GreatFossil || Loosely(kind) || FindByState(kind) || MineByState(kind) || kind is Tiles.BlackBoulder or Tiles.IsleStone || OfBasalt(kind) || OfGrove(kind) || OfTavern(kind);
 
     /// <summary>True for a kind of the temple's, whose pictures are here.</summary>
     static bool OfTemple(ushort kind) => kind is >= Tiles.TempleStub and <= Tiles.PotOfTorches && Tiles.Of(kind).Layer == TileLayer.Object;

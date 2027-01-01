@@ -20,7 +20,7 @@ public static class SettleKinds
     public static readonly SettleKind[] All = [Ash, Snow, Petals, Sand, Pollen];
 
     /// <summary>What a step on a ground throws up, or nothing.</summary>
-    public static SettleKind? ThrownUpBy(ushort ground) => ground == Tiles.SilverGrass ? Ash : null;
+    public static SettleKind? ThrownUpBy(ushort ground) => ground == Tiles.SilverGrass ? Ash : Tiles.IsWhitefell(ground) ? Snow : null;
 
     static Rgba[] Ramp(params string[] tones) => [.. tones.Select(Rgba.Hex)];
 }

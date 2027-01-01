@@ -144,6 +144,7 @@ public static partial class TerrainPainter
                 if (part == CoverPart) Ramped(look.Cover!.Tones, hewn, look.Cover.Step, look.Cover.Vary * (c.Tone[at] - 0.5f) - look.Cover.Low, true, out cell[to], out form[to]);
                 else if (c.Mark[at] == Pale) Ramped(stuff.Pale, hewn, 0.36f, -0.6f, true, out cell[to], out form[to]);
                 else if (stuff.Rim.Length > 0 && (part == CapPart || c.South[at] < LooksUp)) Ramped(stuff.Rim, hewn, 0.34f, -0.8f, true, out cell[to], out form[to]);
+                else if (stuff.Ramp.Length > 0) Ramped(stuff.Ramp, hewn, stuff.RampStep, 1.3f * (c.Tone[at] - 0.5f) - 0.7f, true, out cell[to], out form[to]);
                 else (cell[to], form[to]) = (Pack(Raw(tone)), hewn);
                 // What looks up over the brim is top, and takes the light of tops.
                 if (part == CapPart || part == CoverPart && row < 2 && c.South[at] < LooksUp) form[to] &= ~Relief.FrontBit;

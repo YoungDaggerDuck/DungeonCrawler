@@ -53,10 +53,30 @@ public static partial class TerrainPainter
                     if (part >= SunkPart && part != CoverPart || part == NoPart && (q > 0 || v > lines[0])) continue;
                     if (Cushion(k, ty * 8 + q, x, v - lines[q] + 0.5f, share, shorter, out float east, out float south, out float tone, out bool shade))
                         c.Set(at, CoverPart, Math.Max(c.Out[at], 2) + 1.2f, east, south, tone);
+                    else if (k.Icicles > 0 && q == 0 && Spike(k, ty * 8 + q, x, v - lines[q] + 0.5f, out east, out south, out tone))
+                        c.Set(at, CoverPart, Math.Max(c.Out[at], 2) + 1.2f, east, south, tone);
                     else if (shade && part is BlockPart or StuckPart) c.Mark[at] = Shady;
                 }
             }
         }
+    }
+
+    // Ice that hangs from the brim: spikes three pixels broad that end in one, each from where the cushion over it ends; light on the side the light is on.
+    static bool Spike(CoverLook k, int line, int x, float down, out float east, out float south, out float tone)
+    {
+        (east, south, tone) = (0, 0, 0);
+        for (int mid = x - 1; mid <= x + 1; mid++)
+        {
+            if (Of(mid, line, 3311) >= k.Icicles / 3 || Of(mid - 1, line, 3311) < k.Icicles / 3 || Of(mid - 2, line, 3311) < k.Icicles / 3) continue;
+            float ends = 0;
+            for (float q = 0.5f; q < CoverDown - 2; q++)
+                if (Cushion(k, line, mid, q, k.Brim, 1, out _, out _, out _, out _)) ends = q + 0.5f;
+            float length = Of(mid, line, 3312, k.Spikes), into = (down - ends) / length, wide = into < 0.45f ? 1.5f : 0.5f;
+            if (into is < 0 or >= 1 || Math.Abs(x - mid) >= wide) continue;
+            (east, south, tone) = (x < mid ? -0.9f : x > mid ? 0.9f : -0.1f, into < 0.45f ? -0.1f : -0.5f, 0.4f);
+            return true;
+        }
+        return false;
     }
 
     // What of a cushion is at a place `down` under its line, and which way that faces. If none is: whether the place lies right under one.

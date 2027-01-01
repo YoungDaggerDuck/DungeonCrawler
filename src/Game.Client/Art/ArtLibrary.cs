@@ -899,7 +899,17 @@ public sealed partial class ArtLibrary
         return warm;
     });
 
-    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas> onSand = [];
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas> onSand = [], onSnow = [];
+
+    /// <summary>The same on snow: blue, and four fifths as deep.</summary>
+    public PixelCanvas OnSnow(PixelCanvas cast) => onSnow.GetValue(cast, static of =>
+    {
+        var cold = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A is > 0 and var deep) cold.SetPixel(x, y, ObjectArt.SnowShade.WithAlpha((byte)(deep * 4 / 5)));
+        return cold;
+    });
 
     /// <summary>The soft shadow on the ground under a picture that stands (its ShadowWidth and ShadowHigh).</summary>
     public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh, of.ShadowTone);

@@ -529,6 +529,13 @@ public static partial class TerrainPainter
                 if (dark == 0 && based && look.Plain is { } hand)
                 {
                     int laid = mixed ? Laid(plains, lx, ly) : 0;
+                    if (mixed && Side(plains, lx, ly, out int shaded) is var side && (side != 0 || shaded != 0))
+                    {
+                        pixels[at] = side != 0 ? side : PlainColour(a, hand, wx, wy, patches, shaded);
+                        what[ly * whatStride + lx] = (ushort)(material | Shaded);
+                        continue;
+                    }
+                    if (mixed && hand.Rimes) laid += Rime(a, wx, wy);
                     pixels[at] = PlainColour(a, hand, wx, wy, patches, laid + joint);
                     if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
                     if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water!.Wets) Wet(ref pixels[at], round, wx, wy);

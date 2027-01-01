@@ -41,6 +41,9 @@ public sealed partial class PlainLook
             PlainHand.Agate => PaintAgate(),
             PlainHand.Plates => PaintPlates(out pieces),
             PlainHand.Marble => PaintMarble(),
+            PlainHand.Snow => PaintSnow(),
+            PlainHand.Frozen => WithSnow(PaintClods(size: 11.0, vary: 1.1, dark: 1.8, light: 1.4, there: 0.42, sway: 2.8), 11.0, 2.8),
+            PlainHand.Ice => PaintIce(),
             _ => PaintClay(out pieces),
         };
     }

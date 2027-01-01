@@ -93,6 +93,18 @@ public sealed partial class Scene
             shadow = 5;
             Lights.Add(new MovingLight { X = x, Y = feet - 1, Reach = 1.9, Colour = WormLight, Strength = 0.55 + 0.06 * Math.Sin(clock * 2 + own) });
         }
+        else if (kind == Creatures.Penguin)
+        {
+            // On ice it lies down and slides; on snow it walks, from one foot to the other.
+            bool slides = goes && session.World.GetTile(TileLayer.Ground, Num.FloorToInt(x / World.TS), Num.FloorToInt((feet - 1) / World.TS)) == Tiles.PondIce;
+            (pose, shadow) = slides ? (FoePose.Hides, 13) : (goes ? SmallStep(mob, x, feet, 6) : FoePose.Stand, 10);
+        }
+        else if (kind == Creatures.SnowHare)
+        {
+            double leap = goes ? WalkedOf(mob, x, feet, mob.Fleeing ? 30 : 18) : 0;
+            (pose, high, shadow) = (leap is > 0.08 and < 0.86 ? FoePose.Fly1 : FoePose.Stand, goes ? (mob.Fleeing ? 7 : 4) * Math.Sin(Math.PI * Math.Clamp((leap - 0.08) / 0.78, 0, 1)) : 0, 10);
+        }
+        else if (kind == Creatures.Frosthorn) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 11);
         else if (mob.Kind.Family == "duck") (high, shadow) = (-Math.Round(0.5 + 0.5 * Math.Sin(clock * 2.8 + own)), 0);
 
         Picture picture = art.Foe(kind).Of(mob.Heading, pose);
