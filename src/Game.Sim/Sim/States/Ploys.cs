@@ -263,10 +263,18 @@ public static class Ploys
             }
         }
         (mob.Struck, mob.Roused) = (0, false);
+        bool glides = Glide.Begins(mob, kind, s), fetches = mob.Met && Shots.Named(mob.Shoots) is { Hauls: true };
         ((double from, double to_), double dazed) = (mob.Rests, mob.Stunned ? mob.Blow?.Stuns ?? 0 : mob.DazedAfter);
         mob.Stunned = false;
         Repertoire.Over(mob);
         mob.Rest = s.Random.Between(from, to_) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1) * (mob.Perched ? Camps.TowerRests : 1);
+        if (glides) return MobState.Glides;
+        if (fetches)
+        {
+            mob.Met = false;
+            Fetched(mob, s);
+            return MobState.Chase;
+        }
         if (!m.Thinks) return MobState.Chase;
         if (dazed > 0)
         {
@@ -278,6 +286,27 @@ public static class Ploys
         else if (m.BacksTo > 0) mob.Mind = (m.TurnsTail ? Ploy.Flees : Ploy.Backs, BacksFor, Way(mob, m, s, 0.5), Off(m.BacksFrom, m.BacksTo, s));
         else Changes(mob, m, s);
         return MobState.Chase;
+    }
+
+    /// <summary>Its thread has somebody: it stays where it is until they are there, and bites them, the first thing on its list.</summary>
+    internal static void Fetches(Mob mob, GameSession s)
+    {
+        s.Sounds.At(Cues.WeaverHauls, mob.Body.X, mob.Body.Y);
+        // (She is still at the throw: it is seen to once that is over, in After.)
+        if (mob.State == MobState.Attack && mob.Shoots.Length > 0)
+        {
+            mob.Met = true;
+            return;
+        }
+        Fetched(mob, s);
+    }
+
+    static void Fetched(Mob mob, GameSession s)
+    {
+        Repertoire.Over(mob);
+        // (As they get there, and not before: farther off she would think of something else to do.)
+        double gets = s.Player.Going is { Kind: GoingKind.Drawn } going ? going.Lasts - going.Since : 0;
+        (mob.Move, mob.Rest, mob.Mind) = (mob.Kind.Moves.Length > 0 ? 0 : -1, Math.Max(0.02, gets), (Ploy.Comes, gets + 0.5, mob.Mind.Way, 0));
     }
 
     /// <summary>It has been struck, and it or its like take it as they do: one of a pack runs, and all of them as one falls; one with a shell counts, and shuts it.</summary>

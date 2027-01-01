@@ -38,7 +38,7 @@ public static class SpawnTableTests
             Check.Equal(Spawning.MostCritters, of[0].Cap, $"The {place}'s cap is the critters' whole purse, so no other place's critters shut its line.");
         }
         foreach (SpawnLine l in rules.All)
-            Check.That(l.OfPlace == (places.Contains(l.Rule.Biome) || l.Rule.Biome is "slate-hollows" or "deeprock-hollows" or "temple") && l.Critter == Creatures.Of(l.Creature).Critter,
+            Check.That(l.OfPlace == (places.Contains(l.Rule.Biome) || l.Rule.Biome is "slate-hollows" or "deeprock-hollows" or "temple" or "white-marble" or "rose-marble" or "navy-marble") && l.Critter == Creatures.Of(l.Creature).Critter,
                 $"Only the lines of places are of places, and a line is a critter's where its creature is one ({l.Rule.Creature} in '{l.Rule.Biome}').");
     }
 

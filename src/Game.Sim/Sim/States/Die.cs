@@ -30,7 +30,7 @@ public static class Die
             for (int i = 0; i < count; i++) s.Drops.Burst(item.Id, 1, mob.Body.X, mob.Body.Y);
         }
         // What else it had about it (decision 0216): one time in so many.
-        if (Items.Named(kind.Also) is { } also && Luck.One(s.Random, kind.AlsoOneIn)) s.Drops.Burst(also.Id, 1, mob.Body.X, mob.Body.Y);
+        if (Items.Named(kind.Also) is { } also && Luck.One(s.Random, s.Spoils.Oftener(kind.AlsoOneIn))) s.Drops.Burst(also.Id, 1, mob.Body.X, mob.Body.Y);
         s.Spoils.Falls(mob);
     }
 

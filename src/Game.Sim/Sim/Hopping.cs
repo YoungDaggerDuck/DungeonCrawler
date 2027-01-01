@@ -44,6 +44,12 @@ public static class Hopping
         if (t < up)
         {
             if (wants) (mob.Hop.X, mob.Hop.Y) = (wantX / Body.Drag, wantY / Body.Drag);
+            // (One that zigzags goes now to one side of its way and now to the other.)
+            if (t + dt >= up && hops.Zigs > 0 && mob.State == MobState.Chase)
+            {
+                mob.Zig = -mob.Zig;
+                mob.Hop = (mob.Hop.For, mob.Hop.X - mob.Hop.Y * hops.Zigs * mob.Zig, mob.Hop.Y + mob.Hop.X * hops.Zigs * mob.Zig);
+            }
             // As it leaves the ground it looks where it will come down.
             if (t + dt >= up && mob.State == MobState.Chase) Aside(mob, hops, s);
         }

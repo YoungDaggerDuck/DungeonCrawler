@@ -26,6 +26,10 @@ public sealed partial class Player
     /// <summary>True while they stand on water that bears them.</summary>
     public bool OnWater { get; private set; }
 
+    /// <summary>True while they go along the bottom of water that is over their heads, with air about them (Bag.Breathes, decision 0268); and how fast, as a share of their walk.</summary>
+    public bool Under => OnWater && !Drank(Draught.WaterWalk);
+    public const double UnderPace = 0.62;
+
     /// <summary>They drink one. It says whether it was any good to them: not if the last of its kind has hardly begun.</summary>
     public bool Drinks(Draught what)
     {
@@ -49,7 +53,9 @@ public sealed partial class Player
             if (draughts[k] <= 0) s.Kit.Tell(KitMoment.WoreOff, Body.X, Body.Y, k);
             else if (was > Draughts.Warns && draughts[k] <= Draughts.Warns) s.Kit.Tell(KitMoment.WearsOff, Body.X, Body.Y, k);
         }
-        bool bears = Drank(Draught.WaterWalk);
+        // (With air about their head they go through it on its bottom, decision 0268: not through the sea, which is too deep for anybody.)
+        bool wades = Alive && Bag.Breathes && !Tiles.IsCoast(s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt((Body.Y + Body.HalfH - 1) / World.TS)));
+        bool bears = Drank(Draught.WaterWalk) || wades;
         Body.Crosses = Layers.None;
         bool dry = !Body.Overlaps(s.World, Body.X, Body.Y);
         OnWater = !dry && s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt((Body.Y + Body.HalfH - 1) / World.TS)) is var under && under != Tiles.None && Tiles.IsEdge[under] && (bears || lastDry != null);

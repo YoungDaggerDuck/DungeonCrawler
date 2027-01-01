@@ -731,7 +731,7 @@ public static class FoeTests
     [Test]
     public static void EveryOneOfThemIsThereFromEverySideInAllItDoes()
     {
-        Check.Equal(45, Kinds.Length, "Four small bats, five of the dead and nine goblins; four more of the dead, three eyes, and six who have to do with pots; and fourteen plants.");
+        Check.Equal(54, Kinds.Length, "Four small bats, five of the dead and nine goblins; four more of the dead, three eyes, and six who have to do with pots; fourteen plants; seven spiders, a hare and a cloud.");
         var art = new ArtLibrary();
         foreach (ushort kind in Kinds)
         {

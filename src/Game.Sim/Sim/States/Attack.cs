@@ -23,6 +23,7 @@ public static class Attack
         if (mob.Blow is not { } blow) return MobState.Chase;
         if (blow.Runs > 0) return Charge.Step(mob, kind, blow, s, dt);
         if (blow.Spins > 0) return Whirl.Step(mob, kind, blow, s, dt);
+        if (blow.Above) return Thunder.Step(mob, kind, blow, s, dt);
         double t = mob.StateTime;
         if (t == 0)
         {
@@ -85,7 +86,7 @@ public static class Attack
         double t = mob.StateTime;
         if (mob.Shoots.Length > 0) return mob.Strike.Lunged && t < mob.AimsFor + Gaze.LooksUpAfter;
         // (One that leaps makes up its mind as it leaves the ground, and not before.)
-        if (mob.Blow is not { } blow || t < blow.Windup - blow.SetFor || blow is { Leaps: > 0, Hovers: <= 0 } && !mob.Strike.Lunged) return false;
+        if (mob.Blow is not { Above: false } blow || t < blow.Windup - blow.SetFor || blow is { Leaps: > 0, Hovers: <= 0 } && !mob.Strike.Lunged) return false;
         return !mob.Strike.Landed || t < blow.Windup + (blow.Runs > 0 ? blow.Runs : blow.Leaps + blow.LandsAt) + Gaze.LooksUpAfter;
     }
 
@@ -139,7 +140,11 @@ public static class Attack
 
     static MobState Shoot(Mob mob, CreatureKind kind, ShotKind shot, GameSession s, double dt)
     {
-        if (mob.StateTime == 0) s.Sounds.At(shot.Readies, mob.Body.X, mob.Body.Y);
+        if (mob.StateTime == 0)
+        {
+            mob.Met = false;
+            s.Sounds.At(shot.Readies, mob.Body.X, mob.Body.Y);
+        }
         if (mob.StateTime < mob.AimsFor) return MobState.Attack;
         if (!mob.Strike.Lunged)
         {

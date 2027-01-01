@@ -25,12 +25,15 @@ public sealed class GearSums
         Share("Melee", bag.FromRings(RingGift.Melee) + bag.Of(static k => k.Melee));
         Share("Ranged", bag.FromRings(RingGift.Ranged) + bag.Of(static k => k.Ranged));
         Share("Magic", bag.FromRings(RingGift.Magic) + bag.Of(static k => k.Magic));
+        Share("Bow speed", bag.Of(static k => k.BowsSooner));
+        Share("Spells cost", bag.Of(static k => k.CastsCheaper), less: true);
         Share("Double hits", bag.FromRings(RingGift.Twice), plain: true);
         Share("Digging", bag.Shore.Swings + bag.Of(static k => k.DigsFaster));
         Share("Glow", glow + bag.FromRings(RingGift.Glow));
         if (bag.FromRings(RingGift.Mends) + bag.Of(static k => k.HeartEvery > 0 ? 1 / k.HeartEvery : 0) is > 0 and var mends) Line("A heart in", Figures.Seconds((int)Math.Round(1 / mends)));
         if (bag.Of(static k => k.Reaches) is > 0 and var reach) Line("Reach", Figures.More((int)Math.Round(reach)));
         if (bag.Misses is > 0 and var misses) Share("Missed", 1.0 / misses, plain: true);
+        Share("Rare finds", bag.Of(static k => k.Lucks));
     }
 
     void Line(string word, string says)
@@ -38,10 +41,10 @@ public sealed class GearSums
         if (Count < lines.Length) lines[Count++] = (word, says);
     }
 
-    // A share more, in the hundred; nothing for none.
-    void Share(string word, double share, bool plain = false)
+    // A share more, in the hundred, or less; nothing for none.
+    void Share(string word, double share, bool plain = false, bool less = false)
     {
         int much = (int)Math.Round(share * 100);
-        if (much > 0) Line(word, plain ? Figures.InTheHundred(much) : Figures.Share(much));
+        if (much > 0) Line(word, plain ? Figures.InTheHundred(much) : less ? Figures.Less(much) : Figures.Share(much));
     }
 }

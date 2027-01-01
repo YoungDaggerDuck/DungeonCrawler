@@ -11,6 +11,10 @@ public static class CloudKinds
         // What a pitcher spits, where it came down.
         new() { Name = "sap", Sound = "sap.splashes", Lasts = 3.0, Thins = 0.4, From = 0.5, Reach = 0.85, Spreads = 0.12, Harm = 2, Every = 0.5, Ails = Ailment.Poisoned, AilsFor = 4, Lies = true },
         // And the same out of a bulb that somebody throws: there is more of it.
+        // A weaver's web, where she stood: whoever wades in it goes at half their pace.
+        new() { Name = "web", Lasts = 13, Thins = 1.0, From = 0.25, Reach = 1.35, Spreads = 0.45, Ails = Ailment.Slowed, AilsFor = 0.3, Every = 0.2, Lies = true },
+        // Rain out of a bottle.
+        new() { Name = "own-rain", Sound = "rain.begins", Lasts = 30, Thins = 2.5, From = 0.8, Reach = 3.4, Spreads = 1.6, Rains = true },
         new() { Name = "own-sap", Sound = "sap.splashes", Lasts = 5.5, Thins = 0.5, From = 0.6, Reach = 1.35, Spreads = 0.14, Harm = 11, Every = 0.5, Slows = 0.6, Lies = true },
     ];
 

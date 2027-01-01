@@ -166,6 +166,32 @@ public sealed record CreatureKind
     /// <summary>True for those that go one behind the other (States/Line.cs). They are after nobody: who comes too near has it coming, and they walk on.</summary>
     public bool Files { get; init; }
 
+    // ---- The spiders, the hare, the cloud (decisions 0268 and 0269) ----
+
+    /// <summary>True for one that waits up under the roof, on a thread: nobody reaches it there. Rises is how long it takes to come down.</summary>
+    public bool Hangs { get; init; }
+
+    /// <summary>For one that goes up its thread when it is hurt and comes down somewhere else (States/Climb.cs): down to what share of its health it stays; 0 for one that never does. How long until it can again is BlinksFrom and BlinksTo.</summary>
+    public double Climbs { get; init; }
+
+    /// <summary>For one that runs, stops dead, and runs: for what share of the time it runs, so much the faster; 0 for one that goes evenly.</summary>
+    public double Scuttles { get; init; }
+
+    /// <summary>How far one that lies in wait sees once it is up, in tiles, if that is farther than it notices at (Company.QuarryOf): whoever woke it does not get rid of it with three steps back.</summary>
+    public double Hunts { get; init; } = 5.5;
+
+    /// <summary>For how long it is after somebody it no longer sees, in seconds; 0 for as long as the others are (Chase).</summary>
+    public double Forgets { get; init; }
+
+    /// <summary>True for one that runs over water and would rather be on it than on land (States/Skim.cs): it goes round on that, and comes ashore for a bite.</summary>
+    public bool Skims { get; init; }
+
+    /// <summary>For one that is off over one's head when it has struck (States/Glide.cs): how far it gets, in tiles; where it comes down it lies a moment, and that is the time to strike it. 0 for one that stays.</summary>
+    public double Glides { get; init; }
+
+    /// <summary>For one that rains (Rain.cs): how far about it, in tiles. Fires go out in it. 0 for what is dry.</summary>
+    public double Rains { get; init; }
+
     /// <summary>For one that shoots: how long it makes ready, in seconds; 0 for as long as the others do (Attack.Aims).</summary>
     public double AimsFor { get; init; }
 

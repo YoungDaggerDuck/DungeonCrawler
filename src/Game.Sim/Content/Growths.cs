@@ -9,14 +9,14 @@ public static class Growths
     public static readonly GrowthRule[] All =
     [
         // At the sites (decision 0213): a day until a hive has honey again, two minutes until a lamp in the old mine is out, half a minute until a fire poppy is ripe.
-        new() { Tile = "hive-empty", Becomes = "hive", After = 20 * 60, Within = 26 * 60 },
-        new() { Tile = "mine-prop-lit", Becomes = "mine-prop", After = 110, Within = 170 },
-        new() { Tile = "mine-beam-lit", Becomes = "mine-beam", After = 110, Within = 170 },
+        new() { Tile = "hive-empty", Dry = true, Becomes = "hive", After = 20 * 60, Within = 26 * 60 },
+        new() { Tile = "mine-prop-lit", Dry = true, Becomes = "mine-prop", After = 110, Within = 170 },
+        new() { Tile = "mine-beam-lit", Dry = true, Becomes = "mine-beam", After = 110, Within = 170 },
         new() { Tile = "fire-poppy-shut", Becomes = "fire-poppy", After = 28, Within = 55 },
         // What a place gives back (decision 0066): roots cut grow back from their stump, and stones are found again
         // where stones were taken.
         new() { Tile = "root-stump", Becomes = "roots", After = 6 * 60, Within = 12 * 60 },
-        new() { Tile = "stone-chips", Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },
+        new() { Tile = "stone-chips", Dry = true, Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },
         // The plant (decision 0067): moss planted on soft ground is a sprout, then a clump, then a glowcap, which is ripe.
         new() { Tile = "moss-sprout", Becomes = "moss-clump", After = 2 * 60, Within = 3 * 60, On = ["earth-ground", "loam"] },
         new() { Tile = "moss-clump", Becomes = "glowcap", After = 3 * 60, Within = 5 * 60 },
@@ -56,16 +56,18 @@ public static class Growths
         new() { Tile = "cut-cupleaf", Becomes = "cupleaf", After = 4 * 60, Within = 8 * 60 },
         new() { Tile = "cut-coral-cup", Becomes = "coral-cup", After = 8 * 60, Within = 14 * 60 },
         new() { Tile = "cut-curlfern", Becomes = "curlfern", After = 6 * 60, Within = 10 * 60 },
-        new() { Tile = "pearl-nest", Becomes = "cave-pearls", After = 30 * 60, Within = 50 * 60 },
-        .. Hues.Names.Select(hue => new GrowthRule { Tile = "crystal-seed-" + hue, Becomes = "crystal-small-" + hue, After = 10 * 60, Within = 18 * 60, On = Tiles.RockGrounds }),
+        new() { Tile = "pearl-nest", Dry = true, Becomes = "cave-pearls", After = 30 * 60, Within = 50 * 60 },
+        .. Hues.Names.Select(hue => new GrowthRule { Tile = "crystal-seed-" + hue, Dry = true, Becomes = "crystal-small-" + hue, After = 10 * 60, Within = 18 * 60, On = Tiles.RockGrounds }),
         // A snapper's jaws let go of whatever they had, and open again (decision 0266).
-        new() { Tile = "snap-trap-shut", Becomes = "snap-trap", After = 12, Within = 18 },
+        new() { Tile = "snap-trap-shut", Dry = true, Becomes = "snap-trap", After = 12, Within = 18 },
+        // A torch that rain has put out is dry after a while, and burns again by itself (decision 0269).
+        new() { Tile = "wet-torch", Dry = true, Becomes = "torch", After = 14, Within = 24 },
         // A furnace burns out, and what lay on the anvil is taken away, some seconds after the last thing was made there (decision 0189).
-        new() { Tile = "furnace-lit", Becomes = "furnace", After = 6, Within = 6 },
-        new() { Tile = "anvil-lit", Becomes = "anvil", After = 2.4, Within = 2.4 },
-        new() { Tile = "bellows-at-work", Becomes = "bellows", After = 6, Within = 6 },
+        new() { Tile = "furnace-lit", Dry = true, Becomes = "furnace", After = 6, Within = 6 },
+        new() { Tile = "anvil-lit", Dry = true, Becomes = "anvil", After = 2.4, Within = 2.4 },
+        new() { Tile = "bellows-at-work", Dry = true, Becomes = "bellows", After = 6, Within = 6 },
         // A clam makes another pearl (decision 0168), the violet one taking its time.
-        new() { Tile = "coral-clam-bare", Becomes = "coral-clam", After = 14 * 60, Within = 24 * 60 },
-        new() { Tile = "violet-clam-bare", Becomes = "violet-clam", After = 40 * 60, Within = 60 * 60 },
+        new() { Tile = "coral-clam-bare", Dry = true, Becomes = "coral-clam", After = 14 * 60, Within = 24 * 60 },
+        new() { Tile = "violet-clam-bare", Dry = true, Becomes = "violet-clam", After = 40 * 60, Within = 60 * 60 },
     ];
 }

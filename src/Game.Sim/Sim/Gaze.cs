@@ -19,7 +19,7 @@ public static class Gaze
 
     internal static void Step(Mob mob, GameSession s)
     {
-        if (mob.State is not (MobState.Chase or MobState.Attack or MobState.Stagger or MobState.Calls or MobState.Blinks) || !s.Player.Alive) return;
+        if (mob.State is not (MobState.Chase or MobState.Attack or MobState.Stagger or MobState.Calls or MobState.Blinks or MobState.Climbs) || !s.Player.Alive) return;
         if (mob.Blind || mob.ShutUp || mob.Does == Ploy.Dazed) return;
         if (mob.State == MobState.Attack && Attack.IsSet(mob)) mob.Face(mob.Strike.X, mob.Strike.Y);
         else if (mob.Looks is { } way) mob.Turn(way.X, way.Y);

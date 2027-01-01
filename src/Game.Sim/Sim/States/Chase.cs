@@ -23,7 +23,7 @@ public static class Chase
         // (One with its lantern out does nothing but see to that; and one that digs comes straight through what is between.)
         if (mob.Out > 0) return MobState.Chase;
         if (kind.Tunnels > 0 && !sees && mob.Held <= 0 && Tunnel.Goes(mob, kind, s) is { } digs) return digs;
-        if (mob.Unseen >= (kind.Hides ? LiesDownAfter : GivesUpAfter))
+        if (mob.Unseen >= (kind.Forgets > 0 ? kind.Forgets : kind.Hides ? LiesDownAfter : GivesUpAfter))
         {
             mob.Unseen = 0;
             return MobState.Idle;
@@ -47,6 +47,7 @@ public static class Chase
         }
         if (Mustering.Wants(mob)) return MobState.Calls;
         if (Blink.Wants(mob, kind, far, sees)) return MobState.Blinks;
+        if (Climb.Wants(mob, kind, sees)) return MobState.Climbs;
         // What it does when its turn comes, if it can do more than one thing.
         if (kind.Moves.Length > 0 && sees && mob.Rest <= 0) Repertoire.Chooses(mob, far / World.TS, s);
         // In the middle of a hop it goes where the hop goes.

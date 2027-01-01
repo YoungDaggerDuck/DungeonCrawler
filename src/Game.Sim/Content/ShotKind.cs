@@ -121,6 +121,12 @@ public sealed record ShotKind
     /// <summary>For one with silk on it: for how many seconds whoever it hits has that round their legs, and can only crawl (Mob.BoundFor).</summary>
     public double Binds { get; init; }
 
+    /// <summary>True for a thread: the player, if it meets them, is drawn in to whoever cast it (Player.Drawn.cs, decision 0268).</summary>
+    public bool Hauls { get; init; }
+
+    /// <summary>For one that comes home (Returns): how much harder it hits on its way back; 1 for as hard.</summary>
+    public double HomeHarder { get; init; } = 1;
+
     // ---- What flies from a sword there is only one of (decision 0238) ----
 
     /// <summary>True for what a blade throws: it hits as whoever strikes with it does (their melee), and not as an archer.</summary>

@@ -41,6 +41,18 @@ public sealed class Fires(GameSession s)
         all.Add(new Fire { Id = nextId++, X = x, Y = y, Lasts = lasts, Thrown = thrown });
     }
 
+    /// <summary>Rain falls round a place, so far in tiles: what burns there is out (decision 0269).</summary>
+    internal void Douses(double x, double y, double reach)
+    {
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            double dx = all[i].X - x, dy = all[i].Y - y;
+            if (dx * dx + dy * dy >= reach * World.TS * reach * World.TS) continue;
+            s.Sounds.At(Cues.FireHisses, all[i].X, all[i].Y, 0.6);
+            all.RemoveAt(i);
+        }
+    }
+
     /// <summary>What one out of a jar does to a creature that stands in it, each time it burns it (decision 0236): that burns whoever is in it, the one who threw it too.</summary>
     public const double ThrownHarm = 7;
 

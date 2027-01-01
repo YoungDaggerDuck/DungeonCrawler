@@ -57,6 +57,7 @@ public static class Hashing
             h = Mix(h, mob.Hop.For);
             h = Mix(h, mob.Hop.X);
             h = Mix(h, mob.Hop.Y);
+            if (mob.Zig != 1) h = Mix(h, 0x216UL);
             h = Mix(h, (ulong)(uint)mob.Grip);
         }
         return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0) | (mob.Roaming ? 4UL : 0));

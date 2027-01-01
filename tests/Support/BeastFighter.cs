@@ -22,6 +22,9 @@ public sealed class BeastFighter(double notices)
     public double Nears { get; init; } = 1.1;
     public bool Bold { get; init; }
 
+    /// <summary>True for one who goes up to what lies in wait, when nobody is up: for what nobody is meant to see beforehand (a spider in a flower, one under the roof).</summary>
+    public bool Wakes { get; init; }
+
     /// <summary>True while they are stepping aside from something: whoever tells them where else to go waits for that.</summary>
     public bool StepsAside => asideFor > 0;
 
@@ -81,7 +84,19 @@ public sealed class BeastFighter(double notices)
             // (And strike as they go, if somebody is near enough for it.)
             return (sx, sy, near?.Body.X ?? you.Body.X, near?.Body.Y ?? you.Body.Y + 9, near != null && !Wary && least < Reach * TS);
         }
-        if (near == null) return (0, 0, you.Body.X, you.Body.Y + 9, false);
+        if (near == null)
+        {
+            // Nobody is up. Whoever goes about picking flowers goes up to the next.
+            if (!Wakes) return (0, 0, you.Body.X, you.Body.Y + 9, false);
+            foreach (Mob mob in s.Mobs.All)
+            {
+                if (!mob.Alive || mob.Side != Side.Wild || mob.State != MobState.Idle) continue;
+                double dx = mob.Body.X - you.Body.X, dy = mob.Body.Y - you.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+                if (far < least) (near, least) = (mob, far);
+            }
+            if (near == null || least < 8) return (0, 0, you.Body.X, you.Body.Y + 9, false);
+            return ((near.Body.X - you.Body.X) / least, (near.Body.Y - you.Body.Y) / least, near.Body.X, near.Body.Y, false);
+        }
         double tx = near.Body.X - you.Body.X, ty = near.Body.Y - you.Body.Y, off = Math.Max(1, least);
         if (Wary)
         {

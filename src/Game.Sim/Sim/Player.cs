@@ -421,7 +421,7 @@ public sealed partial class Player : Being
         if (IsGoing && SwallowedBy != 0) (Going, Airborne) = (default, false);
         if (IsGoing)
         {
-            if (!Tosses(dt)) Goes(dt);
+            if (!Tosses(dt) && !IsDrawn(dt)) Goes(dt);
             (Walking, Striding) = (false, false);
         }
         else if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
@@ -474,6 +474,9 @@ public sealed partial class Player : Being
     // How much of a heart a second a warm stone gives, beside a fire.
     double Warmth => Bag.Of(static k => k.WarmsEvery > 0 ? 1 / k.WarmsEvery : 0) is > 0 and var warms && s.Trinkets.ByFire ? warms : 0;
 
+    /// <summary>What it takes of Glow to cast that, with what is worn.</summary>
+    double CostOf(ItemKind held) => held.Glow * (1 - Math.Min(0.6, Bag.Of(static k => k.CastsCheaper)));
+
     /// <summary>For how long after it is begun something is being done, at the least, in seconds.</summary>
     const double AtItFor = 0.3;
 
@@ -499,7 +502,7 @@ public sealed partial class Player : Being
         if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace;
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace * (Under ? UnderPace : 1);
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -594,13 +597,13 @@ public sealed partial class Player : Being
         {
             // (Cranes are thrown again and again while the button is held.)
             if (heldSince != s.TickNo && held.Trick != Trick.Cranes || SwallowedBy != 0) return;
-            if (held.Glow > Glow)
+            if (CostOf(held) > Glow)
             {
                 s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
                 return;
             }
             if (!s.Kit.Use(held.Trick, input.AimX, input.AimY)) return;
-            Glow -= held.Glow;
+            Glow -= CostOf(held);
             if (held.Trick is not (Trick.Wren or Trick.Cranes)) Bag.Take(Slot, 1);
             Used(held.Swing, dirX, dirY);
             return;
@@ -635,13 +638,13 @@ public sealed partial class Player : Being
         if (held.Calls.Length > 0)
         {
             if (heldSince != s.TickNo) return;
-            if (held.Glow > Glow)
+            if (CostOf(held) > Glow)
             {
                 s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
                 return;
             }
             if (!s.Shore.Calls(held, input.AimX, input.AimY)) return;
-            Glow -= held.Glow;
+            Glow -= CostOf(held);
             Used(held.Swing, dirX, dirY);
             return;
         }
@@ -675,12 +678,12 @@ public sealed partial class Player : Being
             // What comes back to the hand is thrown again once it is there (decision 0168).
             if (shot.Returns && s.Flight.IsOut(this)) return;
             // A wand takes its Glow (decision 0124), a gun a bullet (decision 0168), a bow an arrow (decision 0250); with too little there is a small dry sound, once a press, and nothing else.
-            if (held.Glow > Glow || held.Loads.Length > 0 && load < 0)
+            if (CostOf(held) > Glow || held.Loads.Length > 0 && load < 0)
             {
                 Dry(held);
                 return;
             }
-            Glow -= held.Glow;
+            Glow -= CostOf(held);
             if (load >= 0) Bag.Take(load, 1);
             // What is itself thrown leaves the hand: as many as fly, or as many as there are (decision 0236).
             int many = held.Throws ? Math.Min(shot.Many, Bag[Slot].Count) : shot.Many;
@@ -692,7 +695,7 @@ public sealed partial class Player : Being
                 double aside = (k - (many - 1) / 2.0) * shot.Fan;
                 s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * aside, dirY + dirX * aside, heard: k == 0);
             }
-            Used(held.Swing, dirX, dirY);
+            Used(held.Swing / (1 + (held.Loads == Items.Arrows ? Bag.Of(static k => k.BowsSooner) : 0)), dirX, dirY);
             return;
         }
         BlowKind? blow = Blows.Named(held.Blow);

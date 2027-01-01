@@ -38,6 +38,13 @@ public sealed record BodySounds(string Hurt, string Dies)
         ["rootling"] = new("hurt.rootling", "die.rootling"),
         ["stumper"] = new("hurt.stumper", "die.stumper"),
         ["pitcher"] = new("hurt.pitcher", "die.pitcher"),
+        // The spiders, the hare with antlers, and the small cloud (decisions 0268 and 0269).
+        ["spider"] = new("hurt.spider", "die.spider"),
+        ["weaver"] = new("hurt.weaver", "die.weaver"),
+        ["skater"] = new("hurt.skater", "die.skater"),
+        ["petalspider"] = new("hurt.petal", "die.petal"),
+        ["hare"] = new("hurt.hare", "die.hare"),
+        ["cloud"] = new("hurt.cloud", "die.cloud"),
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),

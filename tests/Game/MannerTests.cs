@@ -394,7 +394,7 @@ public static class MannerTests
                 Play play = Broad(5);
                 // (One that sleeps until somebody stands beside it has somebody beside it.)
                 Mob mob = play.Spawn(kind, Creatures.Of(kind).Notices < 3 ? 21.9 : 23, 15.5);
-                Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
+                Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp && mob.Blow != null; }, 14), $"{it} makes ready to strike.");
                 BlowKind blow = mob.Blow!;
                 // (One with a shield has it down by then.)
                 play.Ticks(mob.Kind.Shielded ? 14 : 2);
@@ -605,7 +605,7 @@ public static class MannerTests
             foreach (Mob grows in play.Session.Mobs.All.ToList()) play.Session.Mobs.LetGo(grows);
             for (int k = 0; k < many; k++) play.Spawn(kind, 22.5, 14 + 1.6 * k);
         }
-        var who = new BeastFighter(notices);
+        var who = new BeastFighter(notices) { Wakes = Creatures.Of(kind).Hides };
         double lost = 0;
         int tick = 0;
         for (; tick < 60 * 60 && play.Session.Mobs.All.Any(m => m.Alive); tick++)
@@ -718,6 +718,7 @@ public static class MannerTests
             (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1),
             (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1),
             (Creatures.Crockling, 1), (Creatures.Crockling, 2), (Creatures.Flowerpot, 1), (Creatures.PotPile, 1), (Creatures.CrabJar, 1), (Creatures.Shroud, 1), (Creatures.Shroud, 2), (Creatures.Drowned, 1), (Creatures.Drowned, 2), (Creatures.DeadMiner, 1), (Creatures.LanternKeeper, 1), (Creatures.Peeper, 1), (Creatures.Peeper, 2),
+            (Creatures.CaveSpider, 1), (Creatures.CaveSpider, 2), (Creatures.WhiteWeaver, 1), (Creatures.Skater, 1), (Creatures.Skater, 2), (Creatures.PetalSpider, 1), (Creatures.PetalSpider, 2), (Creatures.Wolpertinger, 1), (Creatures.Drizzle, 1),
             (Creatures.Cactus, 1), (Creatures.Cactus, 2), (Creatures.Snapper, 1), (Creatures.Snapper, 2), (Creatures.Stoolie, 1), (Creatures.Stoolie, 3), (Creatures.Stumper, 1), (Creatures.Pitcher, 1), (Creatures.Pitcher, 2),
             (Creatures.Goblin, 1), (Creatures.Goblin, 2), (Creatures.Goblin, 3), (Creatures.GoblinArcher, 1), (Creatures.GoblinBrute, 1), (Creatures.GoblinWitch, 1), (Creatures.SootGoblin, 2), (Creatures.MineGoblin, 2), (Creatures.ShoreGoblin, 2) })
         {

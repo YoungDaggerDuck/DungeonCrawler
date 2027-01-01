@@ -27,6 +27,9 @@ public sealed record CloudKind
     /// <summary>True for what lies on the ground: a pool.</summary>
     public bool Lies { get; init; }
 
+    /// <summary>True for a rain (Rain.cs, decision 0269): what burns in it goes out, fish bite sooner, and what grows, grows.</summary>
+    public bool Rains { get; init; }
+
     /// <summary>The sound of its beginning.</summary>
     public string Sound { get; init; } = "";
 

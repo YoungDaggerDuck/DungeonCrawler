@@ -42,6 +42,19 @@ public static partial class Items
     public static ushort StumpersBranch => (ushort)(FirstSpoil + 19);
     public static ushort SourSap => (ushort)(FirstSpoil + 20);
 
+    /// <summary>Off the spiders (decision 0268): silk, a ball of it to throw, and a bowstring of it; the weaver's fine silk, and gloves of that; and a skater's bubble of air.</summary>
+    public static ushort Silk => (ushort)(FirstSpoil + 21);
+    public static ushort SilkBall => (ushort)(FirstSpoil + 22);
+    public static ushort SilkString => (ushort)(FirstSpoil + 23);
+    public static ushort FineSilk => (ushort)(FirstSpoil + 24);
+    public static ushort WeaversGloves => (ushort)(FirstSpoil + 25);
+    public static ushort AirBubble => (ushort)(FirstSpoil + 26);
+
+    /// <summary>Off the hare with antlers, one of them, and its foot; and off the small cloud, some of it in a bottle (decision 0269).</summary>
+    public static ushort Antler => (ushort)(FirstSpoil + 27);
+    public static ushort LuckyFoot => (ushort)(FirstSpoil + 28);
+    public static ushort RainBottle => (ushort)(FirstSpoil + 29);
+
     static ItemKind[] Spoils() =>
     [
         new() { Id = Bone, Name = "bone", Title = "Bone", Worth = 2, Says = "Good for arrows" },
@@ -65,5 +78,14 @@ public static partial class Items
         new() { Id = LeafCap, Name = "leaf-cap", Title = "Leaf cap", Stack = 1, Wear = Wear.Trinket, Trick = Trick.Leafs, Worth = 380, Says = "Stand quite still, and nothing sees you" },
         new() { Id = StumpersBranch, Name = "stumpers-branch", Title = "Stumper's branch", Plural = "Stumper's branches", Stack = 1, Swing = 0.95, Blow = "branch", Feat = Feat.Roots, Worth = 340, Says = "Heavy. Where it comes down, roots come up" },
         new() { Id = SourSap, Name = "sour-sap", Title = "Sour sap", Plural = "Sour sap", Stack = 20, Swing = 0.5, Shoots = "own-sap", Throws = true, Worth = 18, Says = "Throw it: a pool that burns whatever wades in it" },
+        new() { Id = Silk, Name = "silk", Title = "Spider silk", Plural = "Spider silk", Worth = 7, Says = "Stronger than it looks. Good for bowstrings, and for tying somebody up" },
+        new() { Id = SilkBall, Name = "silk-ball", Title = "Ball of silk", Plural = "Balls of silk", Stack = 20, Swing = 0.55, Shoots = "silk-ball", Throws = true, Worth = 18, Says = "Throw it. Whoever it hits hardly gets anywhere for some seconds" },
+        new() { Id = SilkString, Name = "silk-string", Title = "Silk bowstring", Stack = 1, Wear = Wear.Trinket, BowsSooner = 0.18, Worth = 150, Says = "Bows are ready a sixth sooner" },
+        new() { Id = FineSilk, Name = "fine-silk", Title = "Fine silk", Plural = "Fine silk", Worth = 60, Says = "A white weaver's own. Four of them make a pair of gloves" },
+        new() { Id = WeaversGloves, Name = "weavers-gloves", Title = "Weaver's gloves", Plural = "Weaver's gloves", Stack = 1, Wear = Wear.Trinket, CastsCheaper = 0.25, Worth = 380, Says = "Wands and staves take a quarter less Glow" },
+        new() { Id = AirBubble, Name = "air-bubble", Title = "Skater's bubble", Stack = 1, Wear = Wear.Trinket, Breathes = true, Worth = 360, Says = "Your head is in its air. You can wade through deep still water, and bad air does nothing to you" },
+        new() { Id = Antler, Name = "antler", Title = "Wolpertinger's antler", Plural = "Wolpertinger's antlers", Stack = 1, Swing = 0.35, Shoots = "antler", Worth = 320, Says = "Throw it. It comes back, and hits twice as hard on its way home" },
+        new() { Id = LuckyFoot, Name = "lucky-foot", Title = "Lucky foot", Plural = "Lucky feet", Stack = 1, Wear = Wear.Trinket, Lucks = 0.5, Worth = 420, Says = "What creatures leave only now and then, they leave half again as often" },
+        new() { Id = RainBottle, Name = "rain-bottle", Title = "Rain in a bottle", Plural = "Bottles of rain", Stack = 9, Swing = 0.6, Shoots = "rain-bottle", Throws = true, Worth = 70, Says = "Throw it, and it rains there for half a minute. Fire goes out, fish bite, what grows grows" },
     ];
 }

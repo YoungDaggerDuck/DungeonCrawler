@@ -684,6 +684,7 @@ public sealed partial class ArtLibrary
         _ = (grove.Value, tavern.Value);
         Warn.MakeReady();
         Green.MakeReady();
+        Webs.MakeReady();
         // (And everybody who may come round a corner: unpacked when they are first seen, they would be so in the middle of a frame.)
         foreach (CreatureKind kind in Creatures.All) if (CreatureArt.IsFoe(kind.Id)) Foe(kind.Id);
         foreach (string name in Apart) FoeCalled(name);
@@ -694,6 +695,9 @@ public sealed partial class ArtLibrary
 
     /// <summary>What the living plants let go of: spores, sap, thorns, and the vine of a snapper (GreenArt.cs).</summary>
     public GreenArt Green { get; } = new();
+
+    /// <summary>What belongs to the spiders: webs, a ball of silk, and a bubble of air (WebArt.cs).</summary>
+    public WebArt Webs { get; } = new();
 
     /// <summary>The tavern's people (FolkArt.cs).</summary>
     public FolkArt Folk { get; } = new();

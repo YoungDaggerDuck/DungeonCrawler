@@ -94,6 +94,8 @@ public sealed class Mobs(GameSession s)
                 MobState.Blinks => Blink.Step(mob, mob.Kind, s, dt),
                 MobState.Flees => Flee.Step(mob, mob.Kind, s, dt),
                 MobState.Digs => Tunnel.Step(mob, mob.Kind, s, dt),
+                MobState.Climbs => Climb.Step(mob, mob.Kind, s, dt),
+                MobState.Glides => Glide.Step(mob, mob.Kind, s, dt),
                 MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : mob.Kind.Musters.Length > 0 ? Mustering.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
@@ -109,7 +111,11 @@ public sealed class Mobs(GameSession s)
             if (mob.Kind.Rouses > 0) Rousing.Step(mob, s, dt);
             if (mob.Kind.Flutters > 0 && mob.State is MobState.Idle or MobState.Chase && !(mob.Kind.Hides && mob.State == MobState.Idle)) Flutter(mob);
 
-            if (mob.Airborne && mob.State is not (MobState.Attack or MobState.Blinks)) mob.Soars(false);
+            // (One that waits on its thread is up there until it comes down.)
+            if (mob.Kind.Hangs && mob.State == MobState.Idle) mob.Soars(true);
+            else if (mob.Airborne && mob.State is not (MobState.Attack or MobState.Blinks or MobState.Climbs or MobState.Glides)) mob.Soars(false);
+            if (mob.Kind.Skims) Skim.Steers(mob, s);
+            if (mob.Kind.Scuttles > 0 && mob.State is MobState.Idle or MobState.Chase) Scuttle(mob);
             if (mob.Inside || mob.Perched)
             {
                 (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
@@ -141,6 +147,13 @@ public sealed class Mobs(GameSession s)
         double t = s.TickNo * GameSession.Tick + mob.Id * 2.39, much = mob.Kind.Flutters * Body.Drag;
         mob.PushX += much * (Engine.StableMath.Cos(t * 6.1) + 0.5 * Engine.StableMath.Sin(t * 13.7 + mob.Id));
         mob.PushY += much * (Engine.StableMath.Sin(t * 7.9) + 0.5 * Engine.StableMath.Cos(t * 11.3 - mob.Id));
+    }
+
+    // One that scuttles runs for a while and stops dead, and gets as far as if it had gone evenly (decision 0268): by the clock of the world and its own number, no two alike.
+    void Scuttle(Mob mob)
+    {
+        double beat = 0.52 + 0.06 * (mob.Id % 4), at = (s.TickNo * GameSession.Tick + mob.Id * 0.37) % beat / beat, runs = mob.Kind.Scuttles, much = at < runs ? 1 / runs : 0;
+        (mob.PushX, mob.PushY) = (mob.PushX * much, mob.PushY * much);
     }
 
     /// <summary>The creature that has the player inside it, by its number, or nothing if it no longer has.</summary>

@@ -43,6 +43,12 @@ public enum MobState
 
     /// <summary>It takes down the rock between it and whoever it is after (decision 0265, Tunnel).</summary>
     Digs,
+
+    /// <summary>It goes up its thread, is gone under the roof, and comes down before them (decision 0268, Climb).</summary>
+    Climbs,
+
+    /// <summary>It is off through the air, having struck (decision 0269, Glide).</summary>
+    Glides,
 }
 
 public sealed partial class Mob : Being
@@ -129,6 +135,9 @@ public sealed partial class Mob : Being
     /// makes over the whole of it.
     /// </summary>
     internal (double For, double X, double Y) Hop = (-1, 0, 0);
+
+    /// <summary>For one that zigzags: to which side its last hop went (HopKind.Zigs).</summary>
+    internal int Zig = 1;
 
     /// <summary>Seconds into its hop, or under 0 while it stands: what it is drawn by.</summary>
     public double HopFor => Hop.For;

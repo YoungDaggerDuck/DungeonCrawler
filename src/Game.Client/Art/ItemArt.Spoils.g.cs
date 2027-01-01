@@ -305,4 +305,156 @@ public static partial class ItemArt
         "...chhhhc...",
         "....cccc....",
     ], new Pal { { 'a', "#86cc5c" }, { 'b', "#3c8a44" }, { 'c', "#3c5a1c" }, { 'd', "#8a6a34" }, { 'e', "#f4ffa8" }, { 'f', "#c0e848" }, { 'g', "#ffffec" }, { 'h', "#84b428" } });
+
+    internal static PixelCanvas Silk() => Sprites.Sprite(
+    [
+        "..aaa.......",
+        ".abbba......",
+        ".ab.bba.....",
+        ".ab.cbba....",
+        ".cbbbacbd...",
+        "..cbbbdedb..",
+        "...ccdedbba.",
+        "....ddbabbba",
+        "....ccbbb.bb",
+        "......cbb.bc",
+        ".......cbbbc",
+        "........ccc.",
+    ], new Pal { { 'a', "#ffffff" }, { 'b', "#ecebf4" }, { 'c', "#c6c8e0" }, { 'd', "#7c96d8" }, { 'e', "#4c62a4" } });
+
+    internal static PixelCanvas SilkBall() => Sprites.Sprite(
+    [
+        "............",
+        "....aabb....",
+        "..aaacbbbb..",
+        "..aacbbbcbc.",
+        ".aacbbbcbbc.",
+        ".acbbbcbbcd.",
+        ".cbbbcbbcbd.",
+        ".bbbcbbcbbd.",
+        "..bcbbcbbd..",
+        "..ccbcbbdd.b",
+        "....cddd..b.",
+        ".........bc.",
+    ], new Pal { { 'a', "#ffffff" }, { 'b', "#ecebf4" }, { 'c', "#c6c8e0" }, { 'd', "#9698bc" } });
+
+    internal static PixelCanvas SilkString() => Sprites.Sprite(
+    [
+        "............",
+        "..aaaaaaa...",
+        ".abbbbbbbc..",
+        "..ccccccc...",
+        "...deeef....",
+        "...efffg....",
+        "...deeef..e.",
+        "...efffg.e..",
+        "...deeefe...",
+        "..aaaaaaa...",
+        ".abbbbbbbc..",
+        "..ccccccc...",
+    ], new Pal { { 'a', "#dca468" }, { 'b', "#b07840" }, { 'c', "#7c4e30" }, { 'd', "#ffffff" }, { 'e', "#ecebf4" }, { 'f', "#c6c8e0" }, { 'g', "#9698bc" } });
+
+    internal static PixelCanvas FineSilk() => Sprites.Sprite(
+    [
+        "............",
+        "...aaaaaaa..",
+        "..aabbbbbbc.",
+        "..abdbbbdbc.",
+        ".abdbdbdbdc.",
+        ".abbbdbdbbc.",
+        ".abbbbdbbbc.",
+        "aabbbbbbbcc.",
+        "ccccccccce..",
+        "dddddddddf..",
+        "bbbbbbbbbe..",
+        "ccccccccee..",
+    ], new Pal { { 'a', "#ffffff" }, { 'b', "#ecebf4" }, { 'c', "#c6c8e0" }, { 'd', "#5a7cc4" }, { 'e', "#9698bc" }, { 'f', "#3f5796" } });
+
+    internal static PixelCanvas WeaversGloves() => Sprites.Sprite(
+    [
+        "......aa.aa.....",
+        "...aa.ab.ab.....",
+        "...ab.ab.ab.....",
+        "...ab.ab.ab.aa..",
+        "...bb.bb.bb.ab..",
+        "...bbcbbcbb.bb..",
+        ".a.bbbbbbbbcbb..",
+        ".ab.bbbbbbbbbc..",
+        ".bbbbbdbbdbbbc..",
+        "..bbbdbddbdbcc..",
+        "...cbbbddbbbc...",
+        "....cbbbbbbbc...",
+        ".....bbbbbbc....",
+        ".....dddddde....",
+        ".....abbbbbc....",
+        ".....dddddde....",
+    ], new Pal { { 'a', "#ffffff" }, { 'b', "#ecebf4" }, { 'c', "#b0b2d0" }, { 'd', "#5a7cc4" }, { 'e', "#3f5796" } });
+
+    internal static PixelCanvas AirBubble() => Sprites.Sprite(
+    [
+        "....aaaa....",
+        "..aabbcaaa..",
+        ".abd.....ca.",
+        ".abb......a.",
+        "acb.......ea",
+        "ab........ea",
+        "a.........fa",
+        "a........ffa",
+        ".ae......fa.",
+        ".agg..h.ffa.",
+        "..aggghhaa..",
+        "....aaaa....",
+    ], new Pal { { 'a', "#78c4dc" }, { 'b', "#ffffff" }, { 'c', "#a8e6f0" }, { 'd', "#e4fbff" }, { 'e', "#fce898" }, { 'f', "#f0a0dc" }, { 'g', "#b8a8f4" }, { 'h', "#96e8d0" } });
+
+    internal static PixelCanvas Antler() => Sprites.Sprite(
+    [
+        "..a.....a...",
+        ".ab....ab...",
+        ".bb.a..bc...",
+        ".bc.ab.bc...",
+        ".bbaabbbc..a",
+        "..bbbbbc..ab",
+        "....bbbbaabb",
+        ".....bbbbbc.",
+        "......cbbc..",
+        ".......bbc..",
+        ".......cbbd.",
+        "........dde.",
+    ], new Pal { { 'a', "#fffaea" }, { 'b', "#f0deb8" }, { 'c', "#c8aa88" }, { 'd', "#a07c64" }, { 'e', "#74584c" } });
+
+    internal static PixelCanvas LuckyFoot() => Sprites.Sprite(
+    [
+        "...........aaa..",
+        "..........a...a.",
+        "..........a...a.",
+        ".........abbaac.",
+        "........abbbbc..",
+        "........bbbbc...",
+        ".......deeeec...",
+        "......ddeeeef...",
+        ".....ddeeeeef...",
+        "....ddeeeeef....",
+        "..dddeeeeef.....",
+        ".dddeeeeeef.....",
+        "ggdggdggeef.....",
+        "gghgghggef......",
+        "gghgghggf.......",
+        ".ii.ii.ii.......",
+    ], new Pal { { 'a', "#fff0a8" }, { 'b', "#f0c040" }, { 'c', "#b07c20" }, { 'd', "#f6c890" }, { 'e', "#d88c50" }, { 'f', "#9a5434" }, { 'g', "#fff6e8" }, { 'h', "#a86a4c" }, { 'i', "#dcb8a0" } });
+
+    internal static PixelCanvas RainBottle() => Sprites.Sprite(
+    [
+        ".....aab....",
+        ".....abc....",
+        "....ddde....",
+        "....d..e....",
+        "..dd....ee..",
+        ".df.gggh..e.",
+        ".dfgghhhii.e",
+        ".d.hhiiii..e",
+        ".d.j..j..j.e",
+        ".djj.j..j.je",
+        "..ekkkkkkl..",
+        "...elllll...",
+    ], new Pal { { 'a', "#d8a468" }, { 'b', "#a87444" }, { 'c', "#74482c" }, { 'd', "#c8f0f8" }, { 'e', "#74acc8" }, { 'f', "#ffffff" }, { 'g', "#a8b4d0" }, { 'h', "#7484ac" }, { 'i', "#4c5a86" }, { 'j', "#a0dcfc" }, { 'k', "#5cb0e4" }, { 'l', "#3878b4" } });
 }

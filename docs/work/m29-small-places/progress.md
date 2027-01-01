@@ -45,3 +45,5 @@
 - **04:00.** The raven thieves and their captain the same way (0264).
 - **04:20 to 05:00.** The first group of the chosen enemies is in the game: five pots and who lives in them, the eye in three coats, mummy, drowned, old miner, keeper of the lantern (0265, `OddTests`, `OddFilmTests`, film 295).
 - **05:00 to 06:00.** The second group: the living plants (0266, `LivingPlantTests`, `PlantFilmTests`). While measuring what each creature costs somebody with a stone sword: a brute cost nothing. A fast sword began each creature's reeling anew; mended for all (0267), the dead and the pots made milder for it. Camps measured again: lost in copper, mostly in bronze, won in iron.
+- **06:00 to 07:00.** The third and fourth group: spiders (0268), the hare with antlers, the small cloud and rain (0269); `SpiderTests`, `SpiderFilmTests`. On the way: whoever lies in wait saw no farther awake than asleep, so that three steps back put a stoneback or a pot to sleep again; mended for all (`Hunts`).
+- Next: insects and critters with the net and Linnea; then the far lands and islands, drawn first; an overview for the owner in the morning.

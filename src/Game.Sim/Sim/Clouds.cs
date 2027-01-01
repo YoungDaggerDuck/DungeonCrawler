@@ -48,7 +48,15 @@ public sealed class Clouds(GameSession s)
                 all.RemoveAt(i);
                 continue;
             }
-            if (!cloud.Bites) continue;
+            if (!cloud.Bites || cloud.Kind.Rains) continue;
+            // (A web harms nobody: it only holds them up.)
+            if (cloud.Kind.Harm <= 0)
+            {
+                if (player.Alive && !player.Airborne && Sides.Hostile(cloud.Of.Side, player.Side) && Holds(cloud, player)) player.Suffer(cloud.Kind.Ails, cloud.Kind.AilsFor);
+                continue;
+            }
+            // (Whoever has air about their head breathes none of it, decision 0268; what lies on the ground is another matter.)
+            if (!cloud.Kind.Lies && player.Bag.Breathes && cloud.Of.Side != Side.Player) continue;
             if (yours <= 0 && Sides.Hostile(cloud.Of.Side, player.Side) && Holds(cloud, player)
                 && s.Fighting.Land(player, new Hit(cloud.Kind.Harm, 0, 0, null, Slight: true, Ails: cloud.Kind.Ails, AilsFor: cloud.Kind.AilsFor))) yours = cloud.Kind.Every;
             if (!them || cloud.Of.Side != Side.Player) continue;

@@ -94,6 +94,10 @@ public static partial class Recipes
         // Of what the rest of the dead leave (decision 0265): old linen makes a bandage by itself; and a jeweller sets two lenses in copper.
         new() { Id = 52 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "linen-bandages", Makes = "bandage", Needs = [("linen", 1), ("moss", 1)] },
         new() { Id = 53 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glass-eye", Makes = "glass-eye", Needs = [("lens", 2), ("copper-bar", 1)], Station = "jewellers-bench" },
+        // Of what the spiders leave (decision 0268): a ball of silk by hand; a bowstring, and gloves of the white weaver's own.
+        new() { Id = 54 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "silk-ball", Makes = "silk-ball", Needs = [("silk", 2)] },
+        new() { Id = 55 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "silk-string", Makes = "silk-string", Needs = [("silk", 8), ("wood", 1)], Station = "workbench" },
+        new() { Id = 56 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "weavers-gloves", Makes = "weavers-gloves", Needs = [("fine-silk", 4), ("silk", 2)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

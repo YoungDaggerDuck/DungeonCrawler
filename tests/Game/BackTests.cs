@@ -55,8 +55,10 @@ public static class BackTests
             while (mob.Held > 0 && up++ < 200) { play.Ticks(1); if (mob.Held > 0) Check.Equal(x, mob.Body.X, $"{it} goes nowhere until it stands."); }
             Check.That(Math.Abs(up * GameSession.Tick - mob.Kind.Rises) < 0.05, $"{it} is up after {mob.Kind.Rises} s ({up} ticks).");
             Check.That(play.StepUntil(() => mob.State == MobState.Attack, 3), $"{it} comes, and rears up to bite.");
-            // Left alone it lies down where it is.
+            // Left alone it lies down where it is. (In the open it would have come after them for a while: behind rock nobody sees them.)
             play.Stand(21.5, 1.5);
+            for (int y = 1; y <= 3; y++) play.World.SetTile(TileLayer.Wall, 19, y, Tiles.StoneWall);
+            for (int across = 19; across <= 22; across++) play.World.SetTile(TileLayer.Wall, across, 3, Tiles.StoneWall);
             Check.That(play.StepUntil(() => mob.State == MobState.Idle, 14), $"{it} gives up on somebody who has gone, and is a stone again.");
         }
     }

@@ -45,6 +45,11 @@ public static class Shots
         // off in three leaps, and splashes at the end of each.
         new() { Name = "bloom-seed", Magic = true, Sound = "wand.bloom", Bursts = "bloom.opens", Speed = 13, Leaps = 1, Leap = 7, Aimed = true, High = 26, Burst = 1.35, Holds = 1.2, Harm = 9, Push = 0, Radius = 3 },
         // Out of the lands' chests (decision 0236): thrown and lobbed.
+        // The weaver's thread; a ball of silk somebody throws; the antler, which hits harder on its way home; and rain, in a bottle (decisions 0268 and 0269).
+        new() { Name = "weaver-thread", Sound = "weaver.casts", Readies = "weaver.winds", Speed = 14.5, Life = 0.50, Radius = 3, Harm = 4, Push = 0, Leads = 0.3, Hauls = true },
+        new() { Name = "silk-ball", Sound = "bomb.thrown", Lands = "shot.lands", Speed = 12.5, Life = 0.62, Radius = 4, Harm = 3, Push = 0, Binds = 2.6 },
+        new() { Name = "antler", Sound = "stick.thrown", Lands = "stick.knocks", Speed = 14.5, Life = 1.10, Radius = 5, Harm = 26, Push = 130, Pierces = true, Returns = true, HomeHarder = 2 },
+        new() { Name = "rain-bottle", Sound = "bomb.thrown", Bursts = "bottle.breaks", Speed = 9, Leaps = 1, Leap = 6, Aimed = true, High = 24, Radius = 3, Burst = 0.3, Harm = 1, Push = 0, Clouds = "own-rain" },
         new() { Name = "throwing-stick", Sound = "stick.thrown", Lands = "stick.knocks", Speed = 13, Life = 1.15, Radius = 4.5, Harm = 13, Push = 120, Pierces = true, Returns = true },
         new() { Name = "pebble", Sound = "sling.looses", Lands = "pebble.knocks", Speed = 17, Life = 0.75, Radius = 2.5, Harm = 11, Push = 110, Bounces = 1 },
         new() { Name = "throwing-knife", Sound = "knife.thrown", Lands = "knife.sticks", Speed = 18, Life = 0.5, Radius = 2.5, Harm = 9, Push = 45, Many = 3, Fan = 0.16, Litters = "throwing-knife" },

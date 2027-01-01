@@ -201,5 +201,91 @@ def roots(_): return {('S', f'Down{k}'): shot(stumper.root_up(k)) for k in range
 PLANTS = {**{'cactus' + ('' if f == 'tall' else '-' + f): (prickles, f) for f in ('tall', 'barrel', 'pads')}, **{'stoolie' + n: (stoolie, a) for n, a in (('', 'old'), ('-small', 'young'), ('-glow', 'glow'))}, **{'rootling' + ('' if k == 'turnip' else '-' + k): (rooty, k) for k in ('turnip', 'carrot', 'beet')},
           **{'stumper' + ('' if k == 'oak' else '-' + k): (stumpy, k) for k in ('oak', 'birch', 'burnt')}, 'pitcher': (jug, None), 'snapper': (snaps, None), 'snapper-head': (jaws, None), 'stump-root': (roots, None), 'leaf-hat': (leafhat, None)}
 
+# ---- the spiders (decision 0268) ----
+
+import drizzle, hare, webfolk
+
+WEB = dict(room=(110, 90, 62, 55))
+STEP = [(math.cos(2 * math.pi * k / 8), math.sin(2 * math.pi * k / 8)) for k in range(8)]                                  # of the legs that go first: how far before the hip, and how high
+
+
+def hard(p, under=(86, 92, 74)):
+    """The same with every pixel wholly there or wholly not: what is mostly there is mixed with a ground of a middle tone, what is hardly there is left out, and one sees through it."""
+    im, sh = p; return {k: q[:3] if len(q) < 4 else tuple(int(q[i] * q[3] + under[i] * (1 - q[3])) for i in range(3)) for k, q in im.items() if len(q) < 4 or q[3] >= .5}, {k: q[:3] for k, q in sh.items() if k in im and (len(im[k]) < 4 or im[k][3] >= .5)}
+
+
+def few(p, step=22):
+    """The same in fewer tones: what a bubble's skin and what lies behind it make together is rounded; everything else of it is as it was."""
+    own = {tuple(int(v) for v in t) for r in (webfolk.SKAT, webfolk.ABD) for t in r}; im, sh = p; near = lambda q: tuple(min(255, int(round(v / step)) * step) for v in q)
+    return {k: q if tuple(int(v) for v in q[:3]) in own or k in sh else near(q) for k, q in im.items()}, sh
+
+
+def spider(make, far=3.2, high=2.4, hides=None, turns=False, **how):
+    """One of them: standing; its walk, four legs and four; drawn back with its forelegs up, and down on somebody; struck; and dead on its back with its legs drawn in. turns: its sculpture is turned as a whole (the weaver's); the others turn by their own painter."""
+    def draw(w, tip=(0, 0), off=0.0, **k):
+        made = make(ROUND[w], **{**how, **k}); p = hard(shot(made, (ROUND[w] % 360) if turns else 180 if w == 'N' else 0, tip=tip, up=off, **WEB)); return few(p) if make is webfolk.skater else p
+    rear = 'up' if turns else 'rear'; out = {}
+    for w in WAYS:
+        out[w, 'Stand'] = draw(w)
+        for k, (go, air) in enumerate(STEP): out[w, f'Walk{k}'] = draw(w, (0, 1.5 * air), .25 * abs(air), step=far * go, air=high * air)
+        for name, tip, up, r in (('Ready0', (0, -3), .0, .45), ('Ready', (0, -7), .3, 1.0), ('Strike0', (0, 5), .8, .5), ('Strike1', (0, 9), .0, .0), ('Strike2', (0, 3), .0, .0), ('Hurt', (7, -11), .4, .35)): out[w, name] = draw(w, tip, up, **{rear: r})
+    if hides: out['S', 'Hides'] = draw('S', **hides)
+    if not turns:
+        for i, (roll, curl, up) in enumerate(((28, .25, 1.5), (80, .55, 7.0), (140, .8, 12.5), (180, .9, 14.0))): a = draw('S', (roll, 0), up, curl=curl, **(dict(glass=False) if make is webfolk.skater and i else {})); out['S', f'Down{i}'] = dark(a, (40, 30, 30)) if i else a
+    return out
+
+
+def cavern(_):
+    """The plain one also hangs on its thread with its legs drawn in, head down, and comes down it with all eight of them spread."""
+    out = spider(webfolk.cave)
+    for w in WAYS:
+        turned = 180 if w == 'N' else 0; out[w, 'Hides'] = shot(webfolk.cave(ROUND[w], curl=.7), turned, tip=(0, 72 if w != 'N' else 62), up=15, **WEB); out[w, 'Other0'] = shot(webfolk.cave(ROUND[w], rear=.6), turned, tip=(0, 34), up=9, **WEB)
+    return out
+
+
+def spinner(_):
+    """The white weaver: besides, her hind part up as she spins, and her forelegs out as her thread goes. Dead she lies as she falls, her long legs under her."""
+    out = spider(webfolk.weaver, far=3.4, high=2.8, turns=True); draw = lambda w, tip, off=0.0, **k: shot(webfolk.weaver(ROUND[w], **k), ROUND[w] % 360, tip=tip, up=off, **WEB)
+    for w in WAYS: out[w, 'Other0'] = draw(w, (0, 12), .8); out[w, 'Other1'] = draw(w, (0, -6), .0)
+    for i, (roll, up) in enumerate(((24, 1.5), (70, 6.0), (128, 12.0), (172, 15.0))): a = draw('S', (roll, 0), up); out['S', f'Down{i}'] = dark(a, (52, 50, 84)) if i else a
+    return out
+
+
+def skates(_):
+    """The one on the water: besides, its legs laid back as it shoots along; and the bubble wobbles as it stops."""
+    out = spider(webfolk.skater, far=3.0, high=1.6)
+    for w in WAYS:
+        for name, sweep, wob in (('Fly0', 9, .6), ('Fly1', 18, -1.0)): out[w, name] = few(hard(shot(webfolk.skater(ROUND[w], sweep=sweep, wob=wob), 180 if w == 'N' else 0, tip=(0, 5), **WEB)))
+        for name, wob in (('Other0', 1.0), ('Other1', -1.0)): out[w, name] = few(hard(shot(webfolk.skater(ROUND[w], wob=wob), 180 if w == 'N' else 0, **WEB)))
+    return out
+
+
+def blooms(coat): return spider(webfolk.petal, far=2.4, high=1.8, hides=dict(shut=True), coat=coat)
+
+
+# ---- two of their own kind ----
+
+def jackalope(_):
+    """The hare with antlers: sitting; drawn together; off the ground three ways; kicking; gliding on its small wings; coming down flat on its belly, which is when one gets at it; and over."""
+    draw = lambda w, tip=(0, 0), up=0.0, **k: shot(hare.hare(SQUARE[w] if w != 'W' else -90, v=2, **k), SQUARE[w], tip=tip, up=up, room=(110, 90, 62, 55)); out = {}
+    for w in WAYS:
+        for name, tip, up, leap, step in (('Stand', (0, 0), 0, 0, 0), ('Walk0', (0, 5), 0, 0, .8), ('Walk1', (0, -5), 1.0, .30, 0), ('Walk2', (0, 0), 1.5, .45, 0), ('Walk3', (0, 7), .6, .15, 0), ('Ready0', (0, 6), 0, 0, 0), ('Ready', (0, 11), -.6, 0, 0), ('Fly0', (0, -9), 0, .6, 0), ('Fly1', (0, 0), 0, 1.0, 0), ('Fly2', (0, 9), 0, .6, 0),
+                                          ('Strike0', (0, -16), 0, .8, 0), ('Strike1', (0, -24), 0, 1.0, 0), ('Strike2', (0, -6), 0, .3, 0), ('Other0', (0, 3), 0, 1.0, 0), ('Other1', (0, 13), -1.2, 0, 1.0), ('Hurt', (7, -12), .3, .2, 0)): out[w, name] = draw(w, tip, up, leap=leap, step=step)
+    for i, roll in enumerate((22, 50, 74, 84)): a = whole(draw('S', (roll, 0), .6 * i)); out['S', f'Down{i}'] = dark(a, (52, 28, 34)) if i else a
+    return out
+
+
+def cloudlet(_):
+    """The small cloud: in its two tempers, leaning as it goes, letting go of its bolt; and less and less of it. Its rain is the game's own."""
+    draw = lambda w, tip=(0, 0), up=0.0, mood='rains', **k: shot(drizzle.drizzle(ROUND[w], mood, **{'falls': False, 'bolt': False, **k}), 180 if w == 'N' else 0, tip=tip, up=up, room=(110, 90, 62, 55)); out = {}
+    for w in WAYS:
+        for name, tip, mood in (('Stand', (0, 0), 'rains'), ('Walk0', (2.5, 3), 'rains'), ('Walk1', (-2.5, 3), 'rains'), ('Ready0', (0, -3), 'storms'), ('Ready', (0, -5), 'storms'), ('Strike0', (0, 8), 'storms'), ('Hurt', (8, -10), 'rains')): out[w, name] = draw(w, tip, mood=mood)
+    for i, big in enumerate((.94, .80, .64, .48)): out['S', f'Down{i}'] = dark(draw('S', up=12.5 * (1 - big), big=big), (70, 80, 112))
+    return out
+
+
+SPIDERS = {'cave-spider': (cavern, None), 'white-weaver': (spinner, None), 'skater': (skates, None), **{'petal-spider' + ('' if k == 'rose' else '-' + k): (blooms, k) for k in ('rose', 'gold', 'white', 'violet')}, 'wolpertinger': (jackalope, None), 'drizzle': (cloudlet, None)}
+
 FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, None), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
 FIGURES.update(PLANTS)
+FIGURES.update(SPIDERS)

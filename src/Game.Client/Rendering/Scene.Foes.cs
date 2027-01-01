@@ -4,6 +4,8 @@
 //   Scene.Foes.Bones.cs    the dead: walking, striking, falling apart, lying there, getting up, calling each other up
 //   Scene.Foes.Odd.cs      the rest of the dead, the eye that flies, and the living pots
 //   Scene.Foes.Plants.cs   the living plants, and the spores, pools and roots that come of them
+//   Scene.Foes.Webs.cs     the spiders, their threads and webs
+//   Scene.Foes.Sky.cs      the hare with antlers, and the small cloud and its rain
 //   Scene.Foes.Goblins.cs  the goblins: in and out, laughing, mending each other, blowing their horn, going over on their backs
 //
 // All of it is read from the creature: how far it has come, how long it has been in its state. Nothing is kept here that decides anything.
@@ -29,6 +31,7 @@ public sealed partial class Scene
         AttachGoblins(session);
         AttachOdd(session);
         AttachPlants(session);
+        AttachSky(session);
         session.Fighting.Warded += mob =>
         {
             // Sparks off its shield, on the side it is held.
@@ -83,6 +86,9 @@ public sealed partial class Scene
         else if (Creatures.IsGoblin(kind)) AddGoblin(mob, session, between);
         else if (Creatures.IsOfTheGraves(kind) || Creatures.IsPot(kind)) AddOdd(mob, session, between);
         else if (Creatures.IsPlant(kind)) AddPlant(mob, session, between);
+        else if (Creatures.IsSpider(kind)) AddSpider(mob, session, between);
+        else if (kind == Creatures.Wolpertinger) AddHare(mob, session, between);
+        else if (kind == Creatures.Drizzle) AddCloudlet(mob, session, between);
         else return false;
         return true;
     }
@@ -115,7 +121,7 @@ public sealed partial class Scene
     bool AddFoeShot(GameSession session, Shot shot, double between)
     {
         double x = Num.Lerp(shot.PreviousX, shot.X, between), y = Num.Lerp(shot.PreviousY, shot.Y, between), clock = session.Clock + (between - 1) * GameSession.Tick;
-        if (AddOddShot(shot, x, y) || AddPlantShot(session, shot, x, y, clock, between)) return true;
+        if (AddOddShot(shot, x, y) || AddPlantShot(session, shot, x, y, clock, between) || AddWebShot(session, shot, x, y, clock, between)) return true;
         switch (shot.Kind.Name)
         {
             case "rib" or "bone-arrow":

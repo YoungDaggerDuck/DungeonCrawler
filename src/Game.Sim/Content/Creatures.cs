@@ -163,6 +163,8 @@ public static partial class Creatures
         .. Bones(), .. Goblins(),
         // The rest of the dead, the eye, and the living pots (decision 0265).
         .. Graves(), .. Pots(), .. Plants(),
+        // The spiders, the hare with antlers and the small cloud (decisions 0268 and 0269).
+        .. Webs(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

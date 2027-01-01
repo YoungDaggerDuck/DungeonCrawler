@@ -157,6 +157,9 @@ public sealed class GameSession
 
     /// <summary>Spores that hang in the air, and pools of sour sap (decision 0266).</summary>
     public Clouds Clouds { get; }
+
+    /// <summary>What rain does where it falls (decision 0269): it keeps nothing of its own.</summary>
+    public Rain Rain { get; }
     public Digging Digging { get; }
     public Building Building { get; }
     public Doors Doors { get; }
@@ -207,6 +210,7 @@ public sealed class GameSession
         Flight = new Flight(this);
         Fires = new Fires(this);
         Clouds = new Clouds(this);
+        Rain = new Rain(this);
         Digging = new Digging(this);
         Building = new Building(this);
         Doors = new Doors(this);
@@ -299,6 +303,7 @@ public sealed class GameSession
         Flight.Step(dt);
         Fires.Step(dt);
         Clouds.Step(dt);
+        Rain.Step();
         Digging.Step(dt);
         Drops.Step(dt);
         Growth.Step();       // what is due this tick: what grows and what comes back

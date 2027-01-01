@@ -100,6 +100,9 @@ public static partial class Tiles
     /// <summary>A snapper's jaws, laid out: open, and shut on something, from which they open again by themselves (decision 0266; Traps.cs).</summary>
     public const ushort SnapTrap = LastMine + 50, SnapTrapShut = LastMine + 51;
 
+    /// <summary>A torch that rain has put out (decision 0269): it burns again once it is dry.</summary>
+    public const ushort WetTorch = LastMine + 52;
+
     /// <summary>How many huts there are of each land's sort, in the order of their pictures: of hides over poles, of basalt, half a boat; and what a hut's state says more of one in which no fire burns.</summary>
     public const int HutsOfHides = 2, HutsOfBasalt = 2, HutsOfBoats = 3, HutsInAll = HutsOfHides + HutsOfBasalt + HutsOfBoats, HutCold = 8;
 
@@ -107,7 +110,7 @@ public static partial class Tiles
     public static int HutOf(CampLand land, int number) => land switch { CampLand.Ash => HutsOfHides + number % HutsOfBasalt, CampLand.Shore => HutsOfHides + HutsOfBasalt + number % HutsOfBoats, _ => number % HutsOfHides };
 
     /// <summary>The last of these tiles.</summary>
-    public const ushort LastProp = SnapTrapShut;
+    public const ushort LastProp = WetTorch;
 
     /// <summary>True for what belongs to those who live in a camp.</summary>
     public static bool IsOfACamp(ushort tile) => tile is >= RavenTent and <= CampGateOut or >= GoblinHut and <= WitchFire;
@@ -168,5 +171,6 @@ public static partial class Tiles
         new() { Id = KeepersLantern, Name = "keepers-lantern", Title = "Keeper's lantern", Layer = TileLayer.Object, Family = "metal", Blocks = true, Low = true, Health = 20, Drops = "keepers-lantern", Light = new LightKind(8.5, new Rgba(255, 190, 104), Flicker: 0.03) },
         new() { Id = SnapTrap, Name = "snap-trap", Title = "Snapper's jaws", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "snap-trap" },
         new() { Id = SnapTrapShut, Name = "snap-trap-shut", Title = "Snapper's jaws", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "snap-trap" },
+        new() { Id = WetTorch, Name = "wet-torch", Title = "Wet torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch" },
     ];
 }

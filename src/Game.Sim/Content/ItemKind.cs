@@ -126,6 +126,14 @@ public sealed record ItemKind
     /// <summary>Worn, how much sooner its wearer can swing again, as a share: a tool or a blade, not what is thrown, drunk or set down (decision 0168).</summary>
     public double SwingsFaster { get; init; }
 
+    /// <summary>How much sooner a bow is ready again, as a share; how much less Glow what one casts takes; how much oftener creatures leave what they leave only now and then (decisions 0268 and 0269).</summary>
+    public double BowsSooner { get; init; }
+    public double CastsCheaper { get; init; }
+    public double Lucks { get; init; }
+
+    /// <summary>True for what has air in it for its wearer's head: still water is waded through, however deep, and what hangs in the air does nothing to them.</summary>
+    public bool Breathes { get; init; }
+
     /// <summary>Worn, one in so many of those its wearer beats drops coins (Fighting.Land); 0 for none.</summary>
     public int Coins { get; init; }
 

@@ -73,6 +73,16 @@ public sealed class Growth
         Set++;
     }
 
+    /// <summary>It rains on a tile (Rain.cs, decision 0269): if something grows there its time comes so many ticks sooner, but never at once.</summary>
+    internal void Hastens(int x, int y, int ticks)
+    {
+        if (s.World.ChunkAt(x, y) is not { } chunk) return;
+        int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
+        if (chunk.TimerAt(index, TileLayer.Object) is not { } timer || s.GrowthRules.For(chunk.Tiles(TileLayer.Object)[index]) is not { Rule.Dry: false } || timer.Due <= s.TickNo + 1) return;
+        chunk.DropTimer(index, TileLayer.Object);
+        chunk.SetTimer(timer with { Due = Math.Max(s.TickNo + 1, timer.Due - ticks) });
+    }
+
     /// <summary>
     /// The tick a tile's time began, if it is timed: when it came through the one door, or when the tile before it in a
     /// chain came due. Worked out from its timer (its due tick less what its lot gives), so nothing more is kept.

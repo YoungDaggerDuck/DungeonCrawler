@@ -140,6 +140,9 @@ public sealed record BlowKind
     /// <summary>What hangs about the one who strikes once it has landed, by name (CloudKinds.cs; decision 0266); "" for nothing. Such a blow with no harm of its own touches nobody.</summary>
     public string Clouds { get; init; } = "";
 
+    /// <summary>True for one that comes down from above on the place where whoever it is after was, as it made up its mind (States/Thunder.cs, decision 0269): a ring on the ground says where.</summary>
+    public bool Above { get; init; }
+
     /// <summary>What a sword does that there is only one of, done by a creature (Feat.cs): what goes on from its blow over the ground, by itself.</summary>
     public Feat Drives { get; init; }
 

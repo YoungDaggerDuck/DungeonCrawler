@@ -42,7 +42,9 @@ public sealed partial class Company
     bool Seen(Mob mob, Being being)
     {
         // (Whoever stands still under a cap of leaves is leaves, to all but those right beside them: decision 0266.)
-        double far = (being is Player { Leafy: true } ? Math.Min(Player.SeenWithin, mob.Kind.Notices) : mob.Kind.Notices) * TS;
+        // (And one that has been lying in wait sees farther once it is up: decision 0268.)
+        double notices = mob.Kind.Hides && mob.State != MobState.Idle ? Math.Max(mob.Kind.Notices, mob.Kind.Hunts) : mob.Kind.Notices;
+        double far = (being is Player { Leafy: true } ? Math.Min(Player.SeenWithin, notices) : notices) * TS;
         return being.Alive && Far2(mob, being) <= far * far && Collision.Clear(s.World, mob.Body.X, mob.Body.Y, being.Body.X, being.Body.Y);
     }
 

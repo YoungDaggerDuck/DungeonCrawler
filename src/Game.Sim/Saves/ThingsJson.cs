@@ -99,6 +99,7 @@ public static class ThingsJson
             Number(w, "for", mob.Hop.For);
             Number(w, "x", mob.Hop.X);
             Number(w, "y", mob.Hop.Y);
+            if (mob.Zig != 1) w.WriteNumber("zig", mob.Zig);
             w.WriteEndObject();
         }
         if (mob.Kind.Hops != null || mob.Grip != 0) w.WriteNumber("grip", mob.Grip);
@@ -194,7 +195,8 @@ public static class ThingsJson
         if (f.Has("hop"))
         {
             JsonFields hop = f.Object("hop");
-            hop.OnlyKnown("for", "x", "y");
+            hop.OnlyKnown("for", "x", "y", "zig");
+            mob.Zig = hop.Whole("zig", 1) < 0 ? -1 : 1;
             mob.Hop = (hop.Number("for", -1), hop.Number("x", 0), hop.Number("y", 0));
         }
         if (f.Has("lived")) mob.Lived = Math.Max(0, f.Number("lived", 0));

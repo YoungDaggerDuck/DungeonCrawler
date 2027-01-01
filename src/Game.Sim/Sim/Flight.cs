@@ -335,7 +335,7 @@ public sealed partial class Flight(GameSession s)
                 shot.Struck.Add(met);
                 // The player's shots harm more as their ranged skill goes up, and teach it when they land (decision 0035).
                 Player? player = shot.Owner as Player;
-                double harm = shot.Kind.Harm * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
+                double harm = shot.Kind.Harm * (shot.Kind.Returns && shot.Bounced > 0 ? shot.Kind.HomeHarder : 1) * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
                 if (shot.Kind.Clings > 0 && met is Mob struck) Cling(shot, struck, player);
                 if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor, Flies: true)))
                     player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
@@ -352,6 +352,8 @@ public sealed partial class Flight(GameSession s)
                     bound.BoundFor = Math.Max(bound.BoundFor, shot.Kind.Binds);
                     s.Sounds.At(Cues.SilkBinds, bound.Body.X, bound.Body.Y);
                 }
+                // (A thread that has met the player draws them in to whoever cast it: she means to bite them as they get there.)
+                if (shot.Kind.Hauls && met is Player caught && shot.Owner is Mob { Alive: true } weaver && caught.DrawnTo(weaver)) Ploys.Fetches(weaver, s);
                 // (Through whoever falls of it a bolt goes on.)
                 if (shot.Kind.Nails > 0 && !met.Alive) continue;
                 if (shot.Kind.Nails > 0 && TakesAlong(shot, met)) return false;

@@ -180,6 +180,8 @@ public sealed partial class Scene
         }
         // In the open sea they stand in it to the shins (decision 0162): a little lower, with no shadow, and what of them is under the water is seen in it (OpenSea.Sink).
         int wades = holder == null && within == null && sunk == 0 && !player.Drank(Draught.WaterWalk) ? Wades(PlayerX, y) : 0;
+        // (On the bottom of a pond with a skater's bubble about their head it is up to their chest, decision 0268.)
+        if (player.Under) wades = UnderTo + (Math.Sin(session.Clock * 2.6) > 0.3 ? 1 : 0);
         y += wades / 2;
         var body = new Mover
         {
@@ -191,6 +193,7 @@ public sealed partial class Scene
         // (An arm that goes round them goes into the rock beside them as what is in it does.)
         if (strikes) body.InRock = InRock(heading, body, west, east, 0);
         Movers.Add(body);
+        if (player.Under) AddBubble(PlayerX, y, session.Clock);
         SettleOnPlayer(session, look, heading, pose, legs, up, shows: !flash && holder == null && within == null && sunk == 0 && !rides);
         if (strikes) AddStroke(swung, look, legs, y, up, west, east);
         if (strikes || use == null || player.Held.IsEmpty) return;

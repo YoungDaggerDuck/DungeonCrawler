@@ -171,10 +171,13 @@ public sealed partial class Scene
         {
             Cloud cloud = session.Clouds.All[i];
             double age = Math.Max(0, cloud.Age + (between - 1) * GameSession.Tick), left = cloud.Kind.Lasts - age, goes = Math.Clamp(left / cloud.Kind.Thins, 0, 1);
-            if (cloud.Kind.Lies) Lies(cloud, age, goes, clock);
+            if (cloud.Kind.Rains) AddRainCloud(cloud, age, goes, clock);
+            else if (cloud.Kind.Name == "web") AddWeb(cloud, age, goes, clock);
+            else if (cloud.Kind.Lies) Lies(cloud, age, goes, clock);
             else Hangs(cloud, age, goes, clock);
         }
         AddStill(session, between, clock);
+        AddDrawn(session.Player, clock);
     }
 
     // A pool: it runs out flat, bubbles, and dries up from its edge.

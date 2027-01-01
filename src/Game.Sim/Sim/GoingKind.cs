@@ -13,4 +13,7 @@ public enum GoingKind
 
     /// <summary>Thrown through the air, by something very large, or by water.</summary>
     Tossed,
+
+    /// <summary>On a weaver's thread, over the ground to her (decision 0268).</summary>
+    Drawn,
 }

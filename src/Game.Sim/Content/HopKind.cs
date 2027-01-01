@@ -11,6 +11,9 @@ public sealed record HopKind
     public double Air { get; init; } = 0.34;
     public double Rests { get; init; } = 0.24;
 
+    /// <summary>For one that zigzags (decision 0269): how far to a side of its way each hop goes, as a share of how far it goes on; one hop to one side and the next to the other.</summary>
+    public double Zigs { get; init; }
+
     /// <summary>The sound of its coming down.</summary>
     public string Lands { get; init; } = "slime.plops";
 

@@ -120,7 +120,7 @@ public static partial class ObjectArt
     static Picture Design(ushort kind, int design, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
-        Tiles.SpentTorch => SpentTorch(),
+        Tiles.SpentTorch or Tiles.WetTorch => SpentTorch(),
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FencePicture(kind, design),
         _ when IsPlant(kind) => PlantPicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),

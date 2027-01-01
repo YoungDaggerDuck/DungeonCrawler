@@ -179,7 +179,7 @@ public sealed partial class Angling(GameSession session)
     void Comes(AnglingState st, ItemKind rod, bool scared)
     {
         Chooses(st);
-        double wait = s.Random.Between(3.6, 8.5) * (Bubbles(st.X, st.Y) ? 0.42 : 1) / (1 + rod.RodSooner + (Has(Tackle.CorkFloat) ? 0.25 : 0)) / s.Player.Times(Skill.Fishing);
+        double wait = s.Random.Between(3.6, 8.5) * (Bubbles(st.X, st.Y) ? 0.42 : 1) / (1 + rod.RodSooner + (Has(Tackle.CorkFloat) ? 0.25 : 0) + (s.Rain.At(st.X, st.Y) ? Rain.BitesSooner : 0)) / s.Player.Times(Skill.Fishing);
         st.Next = Math.Max(Seen + 0.2, wait + (scared ? 2.5 : 0));
         st.Nibbles = st.Fish is { } fish ? s.Random.Between(0, fish.Nibbles) : 0;
     }

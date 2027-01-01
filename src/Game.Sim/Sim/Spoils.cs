@@ -14,6 +14,9 @@ public sealed class Spoils(GameSession session)
     /// <summary>How many of each kind have fallen in vain since its treasure was last left.</summary>
     public IReadOnlyDictionary<string, int> InVain => inVain;
 
+    /// <summary>One time in how many, with what the player wears (ItemKind.Lucks, decision 0269): what is left every time is left every time.</summary>
+    public int Oftener(int oneIn) => oneIn <= 1 ? oneIn : Math.Max(1, (int)Math.Round(oneIn / (1 + session.Player.Bag.Of(static k => k.Lucks))));
+
     /// <summary>A creature has just died: its treasure is thrown down beside it, if it had one.</summary>
     internal void Falls(Mob mob)
     {
@@ -22,7 +25,7 @@ public sealed class Spoils(GameSession session)
         bool once = Items.IsRelic(item.Id);
         if (once && session.Shore.Had(item.Id)) return;
         int fell = inVain.GetValueOrDefault(kind.Name) + 1;
-        if (fell < 2 * kind.TreasureOneIn && !Luck.One(session.Random, kind.TreasureOneIn))
+        if (fell < 2 * kind.TreasureOneIn && !Luck.One(session.Random, Oftener(kind.TreasureOneIn)))
         {
             inVain[kind.Name] = fell;
             return;

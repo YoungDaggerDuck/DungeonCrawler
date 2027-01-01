@@ -49,7 +49,11 @@ public static class WalkTests
             foreach (Heading way in Enum.GetValues<Heading>())
                 all.Add(($"{kind.Name}, {way}", Walk(BackPictures.Steps, kind.Speed / BackArt.WayOf(kind.Id) * BackPictures.Steps, k => art.Back(kind.Id).Of(way, BackPose.Walk + k))));
         // The enemies of the wide world that go on feet (decision 0256).
-        foreach (CreatureKind kind in Creatures.All.Where(c => CreatureArt.IsFoe(c.Id) && !c.Flies))
+        // (The hare goes by hops, four pictures to one, decision 0269.)
+        foreach (CreatureKind kind in Creatures.All.Where(c => CreatureArt.IsFoe(c.Id) && c.Hops != null))
+            foreach (Heading way in Enum.GetValues<Heading>())
+                all.Add(($"{kind.Name}, {way}", Walk(4, 4 / (kind.Hops!.Squats + kind.Hops.Air + kind.Hops.Rests), k => art.Foe(kind.Id).Of(way, k == 0 ? FoePose.Ready0 : FoePose.Fly0 + k - 1))));
+        foreach (CreatureKind kind in Creatures.All.Where(c => CreatureArt.IsFoe(c.Id) && !c.Flies && c.Hops == null))
             foreach (Heading way in Enum.GetValues<Heading>())
                 foreach (bool up in way is Heading.East or Heading.West ? new[] { false, true } : [false])
                     all.Add(($"{kind.Name}, {way}{(up ? ", up" : "")}", Walk(FoePictures.Steps, kind.Speed / (Creatures.IsGoblin(kind.Id) ? Scene.GoblinWay : Scene.FoeWay) * FoePictures.Steps, k => art.Foe(kind.Id).Of(way, FoePose.Walk0 + k, up))));
