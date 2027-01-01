@@ -30,6 +30,8 @@ public sealed partial class OpenWater
             int cx = (int)(Hash.Hash2(n, turn, 0x3E62) * Wide), cy = (int)(Hash.Hash2(n, turn, 0x3E63) * High);
             double size = Hash.Hash2(n, turn, 0x3E64);
             int most = 1 + (int)(5.99 * Math.Pow(size, 1.15));
+            // (None where another square begins: half of it would be missing there.)
+            if (Vast && (cx < (CoreX - TileX) * TS + 3 * most || cy < (CoreY - TileY) * TS + 3 * most + 5 || cx >= (CoreX - TileX + CoreWide) * TS - 3 * most || cy >= (CoreY - TileY + CoreHigh) * TS - 3 * most)) continue;
             if ((uint)cx >= (uint)Wide || (uint)cy >= (uint)High || far[cy * Wide + cx] < most + 5 || stone != null && stone[cy * Wide + cx] < most + 4) continue;
             if (u < Swells)
             {
@@ -116,7 +118,7 @@ public sealed partial class OpenWater
     bool Shown(int x, int y, out int i)
     {
         i = y * Wide + x;
-        return x > ax && x < bx - 1 && y > ay && y < by - 1 && water[i];
+        return x >= fromX && x < toX && y >= fromY && y < toY && water[i];
     }
 
     static void Solid(Span<uint> low, Span<uint> over, int i, Rgba tone) => (low[i], over[i]) = (tone.Packed, tone.Packed);

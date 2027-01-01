@@ -21,7 +21,7 @@ public static partial class TerrainLooks
                 Living = new LivingLook
                 {
                     Tints = tints, Bottom = Tiles.Cinder, Deepest = 36, Deepens = 1, Show = 0, Seen = 0, Calm = 0.72f, Overhead = false, Mirrors = 0,
-                    Thick = true, Pace = 0.34f, Long = 2, Wanders = 30, Tongues = tints[1], Bubbles = 0.17, Bank = Rgba.Hex("#6a2030"),
+                    Thick = true, Vast = true, Pace = 0.34f, Long = 2, Wanders = 30, Tongues = tints[1], Bubbles = 0.17, Bank = Rgba.Hex("#6a2030"),
                     Edge = gold, EdgeWithin = Rgba.Hex("#ffc078"), EdgeBroad = 1.6f, EdgeFar = 3.6f, Breaks = gold, Glint = Rgba.Hex("#f8a464"), Bright = Rgba.Hex("#ffe4ac"), Sky = tints[2], Shines = 1, ShinesDeep = 0.92f,
                 },
             },

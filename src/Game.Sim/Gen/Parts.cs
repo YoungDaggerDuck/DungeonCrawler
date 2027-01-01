@@ -120,7 +120,7 @@ public static class Parts
     public static readonly int WashedUp = Hash.Text("washed.up"), WashedOut = Hash.Text("washed.out"), WashedKind = Hash.Text("washed.kind"), WashedWhere = Hash.Text("washed.where"), WashedAgain = Hash.Text("washed.again");
 
     /// <summary>Where goblins have come ashore (Landings.cs, decision 0258): which squares of the shore have such a place, and where in the square it is.</summary>
-    public static readonly int LandingSquares = Hash.Text("landing.squares"), LandingWhere = Hash.Text("landing.where");
+    public static readonly int LandingSquares = Hash.Text("landing.squares"), LandingWhere = Hash.Text("landing.where"), LandingRanks = Hash.Text("landing.ranks");
 
     /// <summary>The grottos' (Grottos.cs, decision 0169): which squares of the shore have one, where in the square and how it is dug, and the unevenness of its walls.</summary>
     public static readonly int GrottoSquares = Hash.Text("grotto.squares"), GrottoWhere = Hash.Text("grotto.where"), GrottoShape = Hash.Text("grotto.shape");
@@ -161,7 +161,7 @@ public static class Parts
          ("vale gates", ValeGates, 1), ("vale squares", ValeSquares, 1), ("vale begins x", ValeBeginsX, 1), ("vale begins y", ValeBeginsY, 1), ("vale way", ValeWay, 1), ("vale length", ValeLength, 1),
          ("vale to sea", ValeToSea, 1), ("vale turns", ValeTurns, 1), ("vale broad", ValeBroad, 1), ("vale worn", ValeWorn, 1), ("vale strewn", ValeStrewn, 1),
          ("washed up", WashedUp, 1), ("washed out", WashedOut, 1), ("washed kind", WashedKind, 1), ("washed where", WashedWhere, 1), ("washed again", WashedAgain, 1),
-         ("landing squares", LandingSquares, 1), ("landing where", LandingWhere, 1),
+         ("landing squares", LandingSquares, 1), ("landing where", LandingWhere, 1), ("landing ranks", LandingRanks, 1),
          ("cache squares", CacheSquares, 1), ("cache where", CacheWhere, 1), ("cache kind", CacheKind, 1),
          ("grotto squares", GrottoSquares, 1), ("grotto where", GrottoWhere, 1), ("grotto shape", GrottoShape, 1),
          ("meeting broad", MeetingBroad, 1), ("meeting lobes", MeetingLobes, 2), ("meeting rock", MeetingRock, 2), ("meeting floor", MeetingFloor, 1),

@@ -51,6 +51,9 @@ public sealed record LivingLook
     /// <summary>True for what is thick, as magma is: it goes slowly, its bubbles are domes that swell and burst, nothing falls into it with a splash, and what stands in it has a line of heat round its foot (Rendering/Water/OpenWater.Thick.cs).</summary>
     public bool Thick { get; init; }
 
+    /// <summary>True for what may go on and on, one piece as broad as a land: it is kept in squares (Rendering/Water/OpenWater.cs, Square), where any other is kept whole.</summary>
+    public bool Vast { get; init; }
+
     /// <summary>The darkest in it: the shade of its bubbles, by a little of this.</summary>
     public Rgba Bank { get; init; }
 

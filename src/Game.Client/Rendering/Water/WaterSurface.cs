@@ -25,23 +25,25 @@ public sealed class WaterSurface
     double steppedTo = double.NaN;
     readonly int left, top, wide, high;
     readonly bool[] water;
-    readonly float[] height, rows;
+    readonly WaterScratch room;
+    readonly int rowsLong;
 
     /// <summary>How far each pixel leans to the light: wave and chop together, and the wave alone.</summary>
-    public float[] Leans { get; }
-    public float[] Broads { get; }
+    public float[] Leans => room.Leans;
+    public float[] Broads => room.Broads;
 
     /// <summary>How far aside what lies under a pixel is seen, in whole pixels.</summary>
-    public sbyte[] Aside { get; }
-    public sbyte[] Along { get; }
+    public sbyte[] Aside => room.Aside;
+    public sbyte[] Along => room.Along;
 
-    /// <summary>A surface over a rectangle of the world's art pixels, and which of them are water.</summary>
-    public WaterSurface(int left, int top, int wide, int high, bool[] water)
+    /// <summary>A surface over a rectangle of the world's art pixels, and which of them are water; and the room it works in, if it shares that with others: what it has worked out is then there only until the next of them does.</summary>
+    public WaterSurface(int left, int top, int wide, int high, bool[] water, WaterScratch? shared = null)
     {
         (this.left, this.top, this.wide, this.high, this.water) = (left, top, wide, high, water);
         sheet = new DeepWater(wide, high, (x, y) => water[y * Cell * wide + x * Cell] && water[(y * Cell + 1) * wide + x * Cell + 1]);
-        (height, rows) = (new float[wide * high], new float[wide * (high / Cell + 8)]);
-        (Leans, Broads, Aside, Along) = (new float[wide * high], new float[wide * high], new sbyte[wide * high], new sbyte[wide * high]);
+        rowsLong = wide * (high / Cell + 8);
+        room = shared ?? new WaterScratch();
+        room.Fit(wide * high, rowsLong);
     }
 
     /// <summary>For a brook: how fast its small waves are carried south, in pixels a second.</summary>
@@ -106,12 +108,12 @@ public sealed class WaterSurface
     {
         const float a0 = -0.0234375f, a1 = 0.8671875f, a2 = 0.2265625f, a3 = -0.0703125f;
         const int Round = DeepWater.Round;
-        float[] now = sheet.Heights;
+        float[] now = sheet.Heights, rows = room.Rows, height = room.Height;
         int w = sheet.CellsWide, cellsHigh = sheet.CellsHigh, y0 = ay / Cell - 2, y1 = by / Cell + 2, x0 = ax / Cell - 1, x1 = bx / Cell + 1;
         for (int y = Math.Max(-Round + 2, y0); y <= Math.Min(cellsHigh - Round - 3, y1); y++)
         {
             int row = (y + Round) * w + Round, to = (y + 3) * wide;
-            if (to < 0 || to + wide > rows.Length) continue;
+            if (to < 0 || to + wide > rowsLong) continue;
             for (int x = Math.Max(0, x0); x <= Math.Min(wide / Cell - 1, x1); x++)
             {
                 float m = now[row + x - 1], h = now[row + x], p = now[row + x + 1];
@@ -135,6 +137,8 @@ public sealed class WaterSurface
         // Two sheets of the chop, each on its own way.
         int ox1 = (int)MathF.Floor(t * 5.1f), oy1 = (int)MathF.Floor(t * (2.3f - Flows)), ox2 = (int)MathF.Floor(-t * 3.7f), oy2 = (int)MathF.Floor(t * (3.1f - Flows * 0.75f));
         const int mask = DeepWater.Sheet - 1;
+        float[] height = room.Height, Leans = room.Leans, Broads = room.Broads;
+        sbyte[] Aside = room.Aside, Along = room.Along;
         for (int y = ay; y < by; y++)
             for (int x = ax; x < bx; x++)
             {

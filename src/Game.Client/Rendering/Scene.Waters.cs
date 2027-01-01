@@ -18,7 +18,9 @@ public sealed partial class Scene
 
     // How far off a water is looked for, and past which it is let go, in tiles across and down; and how many there are at once, the nearest.
     const int WatersFrom = Rings.Ready, WatersTo = Rings.Leaves;
-    public const int WatersMost = 12;
+    public const int WatersMost = 20;
+
+    readonly WaterScratch waterRoom = new();
 
     /// <summary>How many rows of whoever stands at a place are under the water there, up from their feet: none on dry land nor on boards laid over the water, more the farther in, to the shins; in the open sea (decision 0162), and in a spring one walks into (decision 0237).</summary>
     public int Wades(double x, double y)
@@ -110,7 +112,7 @@ public sealed partial class Scene
         World world = session.World;
         int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS), come = session.Generation.Made + session.Keeping.BroughtBack;
         for (int k = Waters.Count - 1; k >= 0; k--)
-            if (WaterAway(Waters[k], px, py) > WatersTo) Waters.RemoveAt(k);
+            if (Waters[k].Away(px, py) > WatersTo) Waters.RemoveAt(k);
         foreach (OpenWater water in Waters) if (water.Ready) water.Look();
         if (come != notWholeAt) notWhole.Clear();
         notWholeAt = come;
@@ -125,18 +127,14 @@ public sealed partial class Scene
                         // The farthest makes room for one that is nearer.
                         int far = 0;
                         for (int k = 1; k < Waters.Count; k++)
-                            if (WaterAway(Waters[k], px, py) > WaterAway(Waters[far], px, py)) far = k;
-                        if (WaterAway(Waters[far], px, py) <= ring) return;
+                            if (Waters[k].Away(px, py) > Waters[far].Away(px, py)) far = k;
+                        if (Waters[far].Away(px, py) <= ring) return;
                         Waters.RemoveAt(far);
                     }
-                    if (OpenWater.Of(world, art, tx, ty, out var found) is { } water) Waters.Add(water);
+                    if (OpenWater.Of(world, art, tx, ty, out var found, waterRoom) is { } water) Waters.Add(water);
                     else notWhole.Add(found);
                 }
     }
-
-    // How far a water lies from a tile, across or down.
-    static int WaterAway(OpenWater water, int px, int py) =>
-        Math.Max(Math.Max(water.TileX - px, px - water.TileX - water.TilesWide + 1), Math.Max(water.TileY - py, py - water.TileY - water.TilesHigh + 1));
 
     bool Known(int tx, int ty)
     {

@@ -11,7 +11,9 @@ public sealed partial class OpenWater
     Vector4[] under = [];
     uint[] shown = [];
     bool[] shownBurns = [];
-    int ax, ay, bx, by;
+
+    // The part of it that is worked out, and the part of that which is painted: the same but for a pixel's edge, or for what of a square is another's to paint.
+    int ax, ay, bx, by, fromX, fromY, toX, toY;
 
     /// <summary>Paints the part of it inside a rectangle of the world's art pixels, as it is at a moment of the clock; `movers` what goes by it, which lies in it too.</summary>
     public void Paint(double clock, double left, double top, double right, double bottom, ReadOnlySpan<Mover> movers)
@@ -19,8 +21,16 @@ public sealed partial class OpenWater
         const int pad = 8;
         (ax, ay) = (Math.Max(2, (int)Math.Floor(left) - Left - pad), Math.Max(2, (int)Math.Floor(top) - Top - pad));
         (bx, by) = (Math.Min(Wide - 2, (int)Math.Ceiling(right) - Left + pad), Math.Min(High - 2, (int)Math.Ceiling(bottom) - Top + pad));
+        if (Vast)
+        {
+            // (Of a square no more than its own and a tile about it.)
+            (ax, ay, bx, by) = (Math.Max(ax, (CoreX - TileX - 1) * TS), Math.Max(ay, (CoreY - TileY - 1) * TS), Math.Min(bx, (CoreX - TileX + CoreWide + 1) * TS), Math.Min(by, (CoreY - TileY + CoreHigh + 1) * TS));
+        }
         if (ax >= bx || ay >= by || Surface is not { } surface) return;
-        if (under.Length == 0) (under, shown, shownBurns) = (new Vector4[Wide * High], new uint[Wide * High], new bool[Wide * High]);
+        (fromX, fromY, toX, toY) = (ax + 1, ay + 1, bx - 1, by - 1);
+        if (Vast) (fromX, fromY, toX, toY) = (Math.Max(fromX, (CoreX - TileX) * TS), Math.Max(fromY, (CoreY - TileY) * TS), Math.Min(toX, (CoreX - TileX + CoreWide) * TS), Math.Min(toY, (CoreY - TileY + CoreHigh) * TS));
+        room.Fit(Wide * High, 0);
+        (under, shown, shownBurns) = (room.Under, room.Shown, room.ShownBurns);
         for (int y = ay; y < by; y++)
         {
             if (evening != null && Dusk > 0)
@@ -84,8 +94,8 @@ public sealed partial class OpenWater
             if (rimLight is { } whole) rimLight = Vector4.Lerp(whole, new Vector4(206, 166, 190, 0), late);
         }
         bool shines = false;
-        for (int y = ay + 1; y < by - 1; y++)
-            for (int x = ax + 1; x < bx - 1; x++)
+        for (int y = fromY; y < toY; y++)
+            for (int x = fromX; x < toX; x++)
             {
                 int i = y * Wide + x;
                 if (!water[i])
