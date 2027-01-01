@@ -207,7 +207,10 @@ public sealed partial class Mob : Being
     public double Itches => Rest >= 0 ? 0 : Math.Clamp((-Rest - 0.35) / 0.9, 0, 1);
 
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
-    public bool WindingUp => State == MobState.Attack && StateTime < (Shoots.Length > 0 ? Attack.Aims : Blow?.Windup ?? 0);
+    public bool WindingUp => State == MobState.Attack && StateTime < (Shoots.Length > 0 ? AimsFor : Blow?.Windup ?? 0);
+
+    /// <summary>For one that shoots: how long it makes ready, in seconds.</summary>
+    public double AimsFor => Kind.AimsFor > 0 ? Kind.AimsFor : Attack.Aims;
 
     /// <summary>Puts back the state it was in, how long it had been in it, and how long it had still to rest.</summary>
     internal void Resume(MobState state, double stateTime, double rest) => (State, StateTime, Rest) = (state, stateTime, rest);
@@ -301,6 +304,8 @@ public sealed partial class Mob : Being
         // One shut up in its shell hardly feels it. And one that has begun to make ready to strike goes through with it (decision 0171, the owner's word), unless what struck it is heavy, and it is not off yet, and is not too heavy itself (decision 0170).
         bool breaks = AtIt && hit.Breaks && WindingUp && !Kind.Steady;
         if (Alive && !breaks && (Kind.Reels <= 0 || ShutUp || AtIt || State == MobState.Blinks || State is MobState.Calls or MobState.Attack && Kind.Steady)) return;
+        // (Struck again while it still reels from the last, it does not begin to reel anew: or whoever only strikes fast enough holds anybody where they stand, a brute too, and is never struck back.)
+        if (Alive && State == MobState.Stagger && !breaks) return;
         Enter(Alive ? MobState.Stagger : MobState.Dying);
         if (Alive && breaks) (Mind, Rest) = ((Ploy.Dazed, Ploys.DazedFor, Mind.Way, Mind.Off), Math.Max(Rest, Ploys.DazedFor + 0.5));
     }

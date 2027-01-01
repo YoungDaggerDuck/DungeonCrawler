@@ -73,7 +73,7 @@ public static class Crowd
     internal static void MakeRoom(Mob mob, GameSession s)
     {
         CreatureKind kind = mob.Kind;
-        if (kind.Critter || !mob.Alive || mob.Held > 0 || mob.State is not (MobState.Idle or MobState.Chase or MobState.Stagger) || kind.Hides && mob.State == MobState.Idle) return;
+        if (kind.Critter || kind.Rooted || kind.Tether > 0 || !mob.Alive || mob.Held > 0 || mob.State is not (MobState.Idle or MobState.Chase or MobState.Stagger) || kind.Hides && mob.State == MobState.Idle) return;
         IReadOnlyList<Mob> all = s.Mobs.All;
         bool waits = mob.Does is Ploy.Rounds or Ploy.Looks;
         double ax = 0, ay = 0;

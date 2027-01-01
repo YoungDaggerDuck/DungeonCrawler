@@ -418,6 +418,31 @@ public static class MannerTests
     }
 
     [Test]
+    public static void NobodyIsHeldWhereTheyStandByAFastSword()
+    {
+        // Decision 0267: somebody stands before each of them and does nothing but strike, as fast as a stone sword goes. Before, each stroke began their reeling anew, and a goblin brute was cut down without once lifting its maul.
+        // (One whose blow is the end of it strikes once.)
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k) is { Blow.Length: > 0, Boss: false } of && k != Creatures.PuddleSlime && !Blows.Named(of.Blow)!.Ends))
+        {
+            Play play = Broad(11).Give(Items.StoneSword).Hold(Items.StoneSword).Stand(20.5, 15.5);
+            Mob mob = play.Spawn(kind, 22.2, 15.5);
+            int struck = 0, strikes = 0;
+            bool was = false;
+            for (int tick = 0; tick < 12 * 60; tick++)
+            {
+                double had = play.Player.Health = play.Player.MaxHealth;
+                if (mob.Alive) mob.Health = mob.MaxHealth = 4000;
+                (play.Session.Input.AimX, play.Session.Input.AimY, play.Session.Input.UseHeld) = (mob.Body.X, mob.Body.Y, true);
+                play.Ticks(1);
+                if (play.Player.Health < had) struck++;
+                if (mob.WindingUp && !was) strikes++;
+                was = mob.WindingUp;
+            }
+            Check.That(strikes >= 3, $"The {Creatures.Of(kind).Name} gets to strike in spite of a fast sword ({strikes} times in twelve seconds, {struck} of them land).");
+        }
+    }
+
+    [Test]
     public static void OneThatIsStruckSpringsBackOrStrikesBack()
     {
         int roused = 0, sprang = 0;
@@ -573,7 +598,13 @@ public static class MannerTests
         Play play = Broad(seed).Give(Items.StoneSword);
         for (int k = 0; k < many; k++) play.Spawn(kind, 25.5 + k % 2, 14 + 1.6 * k);
         // One that lies in wait has been walked up to.
-        if (Creatures.Of(kind).Hides) play.Session.Mobs.All[0].Body.X = 22 * TS;
+        if (Creatures.Of(kind) is { Hides: true } or { Files: true }) play.Session.Mobs.All[0].Body.X = 22 * TS;
+        if (Creatures.Of(kind).Tether > 0)
+        {
+            // (What grows stays where it is brought.)
+            foreach (Mob grows in play.Session.Mobs.All.ToList()) play.Session.Mobs.LetGo(grows);
+            for (int k = 0; k < many; k++) play.Spawn(kind, 22.5, 14 + 1.6 * k);
+        }
         var who = new BeastFighter(notices);
         double lost = 0;
         int tick = 0;
@@ -686,6 +717,8 @@ public static class MannerTests
         foreach ((ushort kind, int many) in new[] { (Creatures.Mossback, 1), (Creatures.Mossback, 2), (Creatures.Mossback, 4), (Creatures.Stoneback, 1), (Creatures.Plateback, 3), (Creatures.Hornback, 1), (Creatures.Cinderback, 1), (Creatures.Cinderback, 2), (Creatures.Slagback, 1), (Creatures.Emberback, 3), (Creatures.Scorchback, 1),
             (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1),
             (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1),
+            (Creatures.Crockling, 1), (Creatures.Crockling, 2), (Creatures.Flowerpot, 1), (Creatures.PotPile, 1), (Creatures.CrabJar, 1), (Creatures.Shroud, 1), (Creatures.Shroud, 2), (Creatures.Drowned, 1), (Creatures.Drowned, 2), (Creatures.DeadMiner, 1), (Creatures.LanternKeeper, 1), (Creatures.Peeper, 1), (Creatures.Peeper, 2),
+            (Creatures.Cactus, 1), (Creatures.Cactus, 2), (Creatures.Snapper, 1), (Creatures.Snapper, 2), (Creatures.Stoolie, 1), (Creatures.Stoolie, 3), (Creatures.Stumper, 1), (Creatures.Pitcher, 1), (Creatures.Pitcher, 2),
             (Creatures.Goblin, 1), (Creatures.Goblin, 2), (Creatures.Goblin, 3), (Creatures.GoblinArcher, 1), (Creatures.GoblinBrute, 1), (Creatures.GoblinWitch, 1), (Creatures.SootGoblin, 2), (Creatures.MineGoblin, 2), (Creatures.ShoreGoblin, 2) })
         {
             var told = new List<string>();

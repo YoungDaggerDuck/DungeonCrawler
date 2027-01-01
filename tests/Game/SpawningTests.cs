@@ -645,15 +645,17 @@ public static class SpawningTests
             int felt = s.Felt.At(x, y);
             ushort ground = s.World.GetTile(TileLayer.Ground, x, y);
             string name = Creatures.Of(mob.Kind.Id).Name;
+            // What is no critter comes to a place by a line of that place, as it does to a land (decision 0266: the living plants of the meadows, the woods and the sand).
+            bool critter = mob.Kind.Critter;
             // The critters of places (decision 0074), which may come on a lit tile.
-            if (felt == meadow || felt == grove || felt == forest)
+            if (critter && (felt == meadow || felt == grove || felt == forest))
             {
                 // A grove's is the motewing; a meadow's are its animals (decision 0083), critters all, that keep to sky grass.
                 if (felt == grove) Check.Equal(Creatures.Motewing, mob.Kind.Id, $"{where}: under the sky of a grove a motewing comes ({x}, {y}).");
                 else Check.That(mob.Kind.Critter && mob.Kind.Keeps.Take(3).SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"{where}: under the sky of a meadow or a wood one of its animals comes, not a {name} ({x}, {y}).");
                 Check.That(felt != grove ? ground is Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.SkyEarth : ground is Tiles.SkyGrass or Tiles.SkyPetalfall, $"{where}: on a meadow's own ground, or on a grove's sky grass or petalfall ({x}, {y}), not {Tiles.Of(ground).Name}.");
             }
-            else if (felt == pond || felt == skywell)
+            else if (critter && (felt == pond || felt == skywell))
             {
                 Check.Equal(Creatures.Mudhop, mob.Kind.Id, $"{where}: on the bank of a pond or a skywell a mudhop comes ({x}, {y}).");
                 Check.That(felt == pond ? ground == Tiles.Silt : ground is Tiles.SkySilt or Tiles.SkyGrass, $"{where}: on silt, or a skywell's sky silt or grass ({x}, {y}).");
@@ -663,7 +665,7 @@ public static class SpawningTests
                 // Everywhere else: some line of the land that is felt there says that it comes, itself or along with another, on that ground, so far from the centre, in that light, in that structure.
                 string land = plan.Rules.Biomes[felt].Kind.Name, on = Tiles.Of(ground).Name;
                 bool lit = s.Census.Lit(x, y);
-                SpawnRule? says = Spawns.All.FirstOrDefault(l => (l.Creature == name || l.With == name) && l.Biome == land && l.On.Contains(on) && (long)x * x + (long)y * y >= (long)l.Beyond * l.Beyond && (l.Light == SpawnLight.Any || !lit)
+                SpawnRule? says = Spawns.All.FirstOrDefault(l => (l.Creature == name || l.With == name || l.Last == name) && l.Biome == land && l.On.Contains(on) && (long)x * x + (long)y * y >= (long)l.Beyond * l.Beyond && (l.Light == SpawnLight.Any || !lit)
                     && (l.Structure.Length == 0 || plan.PlacedIn(x, y, x, y).Any(p => plan.Structures.All[p.Kind].Kind.Name == l.Structure)));
                 Check.That(says != null, $"{where}: some line says that a {name} comes in {land}, on {on}, {(lit ? "lit" : "in the dark")} ({x}, {y}).");
                 Check.That(!plan.Room.Covers(x, y), $"{where}: never in the start room ({x}, {y}).");

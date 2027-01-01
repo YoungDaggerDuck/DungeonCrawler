@@ -285,6 +285,7 @@ public sealed partial class Flight(GameSession s)
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
         if (last) s.Kit.ComesDown(kind, shot.X, shot.Y, wild: shot.Owner is Mob);
+        if (last && CloudKinds.Named(kind.Clouds) is { } cloud) s.Clouds.Begins(cloud, shot.X, shot.Y, shot.Owner);
         if (last && kind is { OfABlade: true, Leaps: > 0 }) s.Feats.Splats(shot.X, shot.Y);
         CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }
@@ -342,7 +343,7 @@ public sealed partial class Flight(GameSession s)
                 {
                     // It has it, and comes home with it.
                     TurnBack(shot);
-                    shot.Caught = met as Mob;
+                    shot.Caught = met is Mob { Kind: { Rooted: false, Tether: <= 0 } } ? met as Mob : null;
                     return false;
                 }
                 Met?.Invoke(shot, met);

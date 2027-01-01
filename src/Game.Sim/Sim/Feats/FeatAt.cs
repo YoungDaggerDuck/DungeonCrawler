@@ -9,6 +9,9 @@ public sealed class FeatAt
     public required int Id { get; init; }
     public required FeatKind Of { get; init; }
 
+    /// <summary>Whose it is; nobody for the player's own.</summary>
+    public Mob? By { get; init; }
+
     /// <summary>Where it begins (a call, where whoever called is now) and which way it goes (a length of 1), in art pixels; and how far.</summary>
     public required double X { get; set; }
     public required double Y { get; set; }

@@ -388,6 +388,13 @@ public sealed partial class ArtLibrary
     public FoePictures Foe(ushort kind, bool called = false) => (called ? calledUp : foes)[kind] ??= new FoePictures(Creatures.Of(kind) is { Figure.Length: > 0 } other ? other.Figure : Creatures.Of(kind).Name, called);
     readonly FoePictures?[] foes = new FoePictures?[Creatures.All.Length], calledUp = new FoePictures?[Creatures.All.Length];
 
+    /// <summary>What belongs to one of them and is drawn apart from it, by the name of its drawings: a snapper's head on its vine, a stump's roots, a rootling's leaves (decision 0266).</summary>
+    public FoePictures FoeCalled(string name) => apart[Array.IndexOf(Apart, name)] ??= new FoePictures(name);
+    readonly FoePictures?[] apart = new FoePictures?[Apart.Length];
+
+    /// <summary>The names of those.</summary>
+    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat"];
+
     /// <summary>A hexer's light in the air, or a witch's green one, in one of three pictures of it; and a hot coal, in one of four (FoeArt.cs).</summary>
     public Picture Hex(int frame, bool green = false) => hexes[frame % FoeArt.HexFrames + (green ? FoeArt.HexFrames : 0)] ??= FoeArt.Hex(frame % FoeArt.HexFrames, green);
     public Picture Coal(int frame) => coals[frame % FoeArt.CoalFrames] ??= FoeArt.Coal(frame % FoeArt.CoalFrames);
@@ -676,10 +683,17 @@ public sealed partial class ArtLibrary
     {
         _ = (grove.Value, tavern.Value);
         Warn.MakeReady();
+        Green.MakeReady();
+        // (And everybody who may come round a corner: unpacked when they are first seen, they would be so in the middle of a frame.)
+        foreach (CreatureKind kind in Creatures.All) if (CreatureArt.IsFoe(kind.Id)) Foe(kind.Id);
+        foreach (string name in Apart) FoeCalled(name);
     }
 
     /// <summary>What the floor says of something heavy that is about to come down on it (WarnArt.cs).</summary>
     public WarnArt Warn { get; } = new();
+
+    /// <summary>What the living plants let go of: spores, sap, thorns, and the vine of a snapper (GreenArt.cs).</summary>
+    public GreenArt Green { get; } = new();
 
     /// <summary>The tavern's people (FolkArt.cs).</summary>
     public FolkArt Folk { get; } = new();

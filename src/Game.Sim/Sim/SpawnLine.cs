@@ -17,6 +17,9 @@ public sealed record SpawnLine
     /// <summary>Who comes along with it, by id; 0 for nobody (decision 0256).</summary>
     public ushort With { get; init; }
 
+    /// <summary>And who is the last of those, by id, if that is somebody else; 0 if not (decision 0266).</summary>
+    public ushort Last { get; init; }
+
     /// <summary>The felt biome, by its place in the tables; -1 for any.</summary>
     public required int Biome { get; init; }
 

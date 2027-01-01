@@ -65,7 +65,7 @@ public sealed class Feats
             case Feat.Light: Fan(p, of, dx, dy, 1, 0, from: AtTheEdge); break;
             case Feat.Tide: Fan(p, of, dx, dy, 1, 0, from: FromTheHand); break;
             case Feat.Sting: if (hits > 0) Fan(p, of, dx, dy, 1, 0); break;
-            case Feat.Fire: Begins(p, of, x, y, dx, dy, 0); break;
+            case Feat.Fire or Feat.Roots: Begins(p, of, x, y, dx, dy, 0); break;
             case Feat.Stars:
                 double at = Math.Min(far, of.Far * TS);
                 Begins(p, of, x + dx * at, y + dy * at, dx, dy, 0);
@@ -104,6 +104,12 @@ public sealed class Feats
 
     void Begins(Player p, FeatKind of, double x, double y, double dx, double dy, double far, double since = 0) =>
         all.Add(new FeatAt { Id = nextId++, Of = of, X = x, Y = y, DirX = dx, DirY = dy, Far = far, Since = since, Harm = of.Harm * p.Strikes });
+
+    /// <summary>A creature does what a sword does (BlowKind.Drives; decision 0266).</summary>
+    internal void Drives(Mob by, Feat what, double dx, double dy)
+    {
+        if (FeatKinds.Of(what) is { } of) all.Add(new FeatAt { Id = nextId++, Of = of, By = by, X = by.Body.X, Y = by.Body.Y, DirX = dx, DirY = dy, Harm = of.Harm });
+    }
 
     static (double X, double Y) Turned(double x, double y, double by)
     {
@@ -173,7 +179,7 @@ public sealed class Feats
             if (f.Since < 0) continue;
             switch (f.Of.Feat)
             {
-                case Feat.Stones or Feat.Fire: Comes(f); break;
+                case Feat.Stones or Feat.Fire or Feat.Roots or Feat.StumpRoots: Comes(f); break;
                 case Feat.Cart: Runs(f, dt); break;
                 case Feat.Stars: Falls(f); break;
                 case Feat.Petals: Petals(f, dt); break;
@@ -195,9 +201,14 @@ public sealed class Feats
         {
             (double x, double y) = f.At(of.Row[f.Steps] * TS);
             if (Collision.FirstTile(s.World, f.X, f.Y, x, y, Layers.Terrain) != null || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, Num.FloorToInt(x / TS), Num.FloorToInt(y / TS)))) { f.Stopped = true; break; }
-            bool stone = of.Feat == Feat.Stones;
-            s.Sounds.At(stone ? Cues.StoneComes : Cues.FireBursts, x, y, stone ? 0.75 + 0.08 * f.Steps : 1 - 0.18 * f.Steps);
-            Tell(stone ? FeatMoment.StoneComes : FeatMoment.FireBursts, x, y, f.DirX, f.DirY, f.Steps++);
+            (string sound, double loud, FeatMoment moment) = of.Feat switch
+            {
+                Feat.Stones => (Cues.StoneComes, 0.75 + 0.08 * f.Steps, FeatMoment.StoneComes),
+                Feat.Fire => (Cues.FireBursts, 1 - 0.18 * f.Steps, FeatMoment.FireBursts),
+                _ => (Cues.RootComes, 0.8, FeatMoment.RootComes),
+            };
+            s.Sounds.At(sound, x, y, loud);
+            Tell(moment, x, y, f.DirX, f.DirY, f.Steps++);
         }
         while (f.Landed < f.Steps && f.Since >= f.Landed * of.Each + of.Strikes)
         {
@@ -289,13 +300,14 @@ public sealed class Feats
     // All that is hostile about a place is hit by it, once, and thrown away from there and on along its way.
     void Bites(FeatAt f, double x, double y, double reach, double much)
     {
+        Being by = (Being?)f.By ?? s.Player;
         foreach (Being target in s.Fighting.Near(x - reach, y - reach, x + reach, y + reach).ToArray())
         {
-            if (!Sides.Hostile(Side.Player, target.Side) || f.Struck.Contains(target)) continue;
+            if (!Sides.Hostile(by.Side, target.Side) || f.Struck.Contains(target)) continue;
             double dx = target.Body.X - x, dy = target.Body.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far * 0.5 + f.DirX * 0.7, dy / far * 0.5 + f.DirY * 0.7) : (f.DirX, f.DirY);
-            if (s.Fighting.Land(target, new Hit(f.Harm * much, px * f.Of.Push, py * f.Of.Push, s.Player, Breaks: true, Slight: true))) f.Struck.Add(target);
+            if (s.Fighting.Land(target, new Hit(f.Harm * much, px * f.Of.Push, py * f.Of.Push, by, Breaks: f.By == null, Slight: f.By == null))) f.Struck.Add(target);
         }
     }
 
@@ -321,7 +333,9 @@ public sealed class Feats
     {
         foreach (FeatAt f in all)
         {
-            hash = Hashing.Mix(Hashing.Mix(hash, (ulong)(uint)f.Id << 32 | (uint)((int)f.Of.Feat | f.Steps << 8 | f.Landed << 16 | (f.Stopped ? 1 << 29 : 0) | (f.Over ? 1 << 30 : 0))), f.Since);
+            // (Its number is for its picture alone, and is counted from the opening of the world: it is not in it.)
+            hash = Hashing.Mix(Hashing.Mix(hash, (uint)((int)f.Of.Feat | f.Steps << 8 | f.Landed << 16 | (f.Stopped ? 1 << 29 : 0) | (f.Over ? 1 << 30 : 0))), f.Since);
+            if (f.By != null) hash = Hashing.Mix(hash, 0xB7UL + (ulong)(uint)f.By.Id);
             foreach (double v in (ReadOnlySpan<double>)[f.X, f.Y, f.DirX, f.DirY, f.Far, f.Harm]) hash = Hashing.Mix(hash, v);
         }
         return hash;

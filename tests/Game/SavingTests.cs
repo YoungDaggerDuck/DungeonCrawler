@@ -42,6 +42,8 @@ public static class SavingTests
     {
         (int X, int Y) roots = firstRoots ??= new Plan(1).Room.Roots[0];
         Player player = s.Player;
+        // (Hurt, but never felled: whoever falls leaves their bag where they fell, and there is no more script then.)
+        player.Health = Math.Max(player.Health, 40);
         // Two creatures come for the player, so that there is a fight; and moss to plant, in the hotbar's fifth slot.
         if (tick == 1)
         {
@@ -77,6 +79,18 @@ public static class SavingTests
             if (tick == 600) player.StandAt((rx + 0.5) * TS, (ry + 0.5) * TS);
             (moveX, moveY, use, slot) = (0, 0, true, 0);
             (aimX, aimY) = ((rx + 0.5) * TS - player.Body.X, (ry + 0.5) * TS - player.Body.Y);
+        }
+        // And then at a wall beside them, where nobody is: where a fight drives them is no place to count on for that.
+        if (tick is >= 690 and < 810)
+        {
+            (int rx, int ry) = roots;
+            if (tick == 690)
+            {
+                player.StandAt((rx + 0.5) * TS, (ry + 0.5) * TS);
+                s.World.SetTile(TileLayer.Wall, rx + 1, ry, Tiles.EarthWall);
+            }
+            (moveX, moveY, use, slot) = (0, 0, true, 0);
+            (aimX, aimY) = ((rx + 1.5) * TS - player.Body.X, (ry + 0.5) * TS - player.Body.Y);
         }
         s.Input = new PlayerInput
         {

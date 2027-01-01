@@ -19,6 +19,7 @@ public static class Chase
         Body quarry = s.Company.QuarryOf(mob, out bool sees).Body;
         mob.Unseen = sees ? 0 : mob.Unseen + dt;
         if (mob.Mind.Is == Ploy.Shut) return Shell.Step(mob, kind, s, dt);
+        if (kind.Files) return Line.Minds(mob, kind, s, quarry, sees, dt);
         // (One with its lantern out does nothing but see to that; and one that digs comes straight through what is between.)
         if (mob.Out > 0) return MobState.Chase;
         if (kind.Tunnels > 0 && !sees && mob.Held <= 0 && Tunnel.Goes(mob, kind, s) is { } digs) return digs;
@@ -49,7 +50,8 @@ public static class Chase
         // What it does when its turn comes, if it can do more than one thing.
         if (kind.Moves.Length > 0 && sees && mob.Rest <= 0) Repertoire.Chooses(mob, far / World.TS, s);
         // In the middle of a hop it goes where the hop goes.
-        bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
+        // (And one whose head is out on its vine has it home first.)
+        bool standing = kind.Tether > 0 ? mob.IsHome : kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
         bool shoots = mob.Shoots.Length > 0;
         if (mob.Manner.Dodges > 0 && player.SinceUse == 0 && standing && Swings(s, player, mob)) Ploys.Swung(mob, mob.Manner, s);
         // Somebody who comes too near makes it ready the sooner.

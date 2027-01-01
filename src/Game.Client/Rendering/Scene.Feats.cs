@@ -50,6 +50,7 @@ public sealed partial class Scene
                 case FeatMoment.Met:
                     impacts.Add((x + fishChance.Between(-3.0, 3.0), y + fishChance.Between(-2.0, 2.0), now, (Feat)number, fishChance.Below(RelicPictures.ImpactLooks)));
                     break;
+                case FeatMoment.RootComes: Temple.Dust.Burst(x, y + 3, 6, 34, 44, 0.45, EarthBits, 1, 3); break;
                 case FeatMoment.StoneComes: if (number == 3) Shaking(1.5, 0.16); break;
                 case FeatMoment.StarLands:
                     dust.Burst(x, y, 9, 74, 96, 0.5, StarDust, 1, 3, shines: true);
@@ -90,6 +91,7 @@ public sealed partial class Scene
             {
                 case Feat.Stones: AddStones(session, f, since); break;
                 case Feat.Fire: AddBursts(f, since); break;
+                case Feat.Roots or Feat.StumpRoots: AddRoots(f, since); break;
                 case Feat.Stars: AddFallingStar(f, since, clock); break;
                 case Feat.Petals: AddPetalStep(session, f, since, clock); break;
                 case Feat.Cart: AddGhostCart(f, since, clock); break;

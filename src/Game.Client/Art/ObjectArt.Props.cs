@@ -22,7 +22,7 @@ public static partial class ObjectArt
         Tiles.Palisade => PropDrawings.Palisades, Tiles.CampGate => PropDrawings.CampGates[..1], Tiles.Gulp or Tiles.GulpSide or Tiles.SunkenChest => PropDrawings.CageBacks, Tiles.LightWeed => PropDrawings.LightWeeds,
         Tiles.DrownedPost => PropDrawings.DrownedPosts, Tiles.DrownedChest => PropDrawings.DrownedChests, Tiles.DrownedChestSide or Tiles.OldShellSide or Tiles.MineBoardsSide => PropDrawings.CageBacks, Tiles.MineBoards => PropDrawings.MineBoards, Tiles.MineBoardsLeft => PropDrawings.MineBoardsLeft,
         Tiles.GlowBerry => PropDrawings.GlowBerries, Tiles.SandSword => PropDrawings.SandSwords, Tiles.HiveSword => PropDrawings.HiveSwords,
-        Tiles.GoblinHut => PropDrawings.GoblinHuts, Tiles.GoblinTower => PropDrawings.GoblinTowers, Tiles.GoblinRack => PropDrawings.GoblinRacks, Tiles.GoblinLoot => PropDrawings.GoblinLoots, Tiles.GoblinStake => PropDrawings.GoblinStakes, Tiles.WitchFire => PropDrawings.GoblinFires, Tiles.KeepersLantern => PropDrawings.KeepersLanterns,
+        Tiles.GoblinHut => PropDrawings.GoblinHuts, Tiles.GoblinTower => PropDrawings.GoblinTowers, Tiles.GoblinRack => PropDrawings.GoblinRacks, Tiles.GoblinLoot => PropDrawings.GoblinLoots, Tiles.GoblinStake => PropDrawings.GoblinStakes, Tiles.WitchFire => PropDrawings.GoblinFires, Tiles.KeepersLantern => PropDrawings.KeepersLanterns, Tiles.SnapTrap => PropDrawings.SnapTraps[..1], Tiles.SnapTrapShut => PropDrawings.SnapTraps[1..],
         Tiles.CampGateOut => PropDrawings.CampGates[1..], Tiles.RavenBanner => PropDrawings.CampBanners, Tiles.CampBell => PropDrawings.CampBells, Tiles.CampLoot => PropDrawings.CampLoots, Tiles.CampDice => PropDrawings.CampDice, _ => PropDrawings.CageFronts,
     };
 
@@ -71,7 +71,7 @@ public static partial class ObjectArt
         Drawing drawn = all[((cold ? of - Tiles.HutCold : of) * frames + frame % frames) % all.Length];
         PixelCanvas colour = drawn.Colour();
         // (A hut is round and hollow: by the rule for everything else its door would throw a shade of its own, a dark band before it. So what it throws is worked out from its shape, by tools/mockups/foes/sunk.py.)
-        PixelCanvas cast = kind == Tiles.GoblinHut && PropDrawings.GoblinShades[of % Tiles.HutCold] is var shade ? Placed(shade.Colour(), Math.Max(colour.Width, drawn.OriginX - shade.OriginX + shade.Width), Math.Max(colour.Height, drawn.OriginY - shade.OriginY + shade.Height), drawn.OriginX - shade.OriginX, drawn.OriginY - shade.OriginY) : Cast(colour, 7, ShadePlum);
+        PixelCanvas cast = kind == Tiles.GoblinHut && PropDrawings.GoblinShades[of % Tiles.HutCold % PropDrawings.GoblinShades.Length] is var shade ? Placed(shade.Colour(), Math.Max(colour.Width, drawn.OriginX - shade.OriginX + shade.Width), Math.Max(colour.Height, drawn.OriginY - shade.OriginY + shade.Height), drawn.OriginX - shade.OriginX, drawn.OriginY - shade.OriginY) : Cast(colour, 7, ShadePlum);
         PixelCanvas? ground = null;
         // A cage's floor and back lie under whoever is in it: they are its ground (Scene.Camps.cs draws who that is).
         if (kind == Tiles.CampCage)

@@ -195,7 +195,7 @@ public sealed partial class Player : Being
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent, DrawnFor = DrawnFor,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
-            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
+            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, StillFor = StillFor, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
         };
     }
 
@@ -219,6 +219,7 @@ public sealed partial class Player : Being
         (Going, goingRest) = (state.Going, state.GoingRest);
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         for (int k = 0; k < draughts.Length; k++) draughts[k] = state.Draughts != null && k < state.Draughts.Length ? Math.Clamp(state.Draughts[k], 0, 600) : 0;
+        StillFor = state.StillFor;
         for (int k = 0; k < ailing.Length; k++) ailing[k] = state.Ailing != null && k < state.Ailing.Length ? Math.Clamp(state.Ailing[k], 0, Ailments.Longest) : 0;
         lastDry = state.LastDry;
         Health = Math.Min(state.Health, MaxHealth);
@@ -318,7 +319,7 @@ public sealed partial class Player : Being
     public void Step(in PlayerInput input, double dt)
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
-        Armour = Bag.Armour + (Ate(MealKind.Stout) ? Meals.Armour : 0); // what is worn now, the orders of this tick carried out
+        Armour = Bag.Armour + (Ate(MealKind.Stout) ? Meals.Armour : 0) + (Braced ? BracedBy : 0); // what is worn now, the orders of this tick carried out
         // Hearts there are for as long as a ring is worn: they come empty, and what was in them goes with them.
         if ((int)Bag.FromRings(RingGift.Hearts) is var hearts && hearts != heartsWorn)
         {
@@ -425,6 +426,7 @@ public sealed partial class Player : Being
         }
         else if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
         else (Walking, Striding) = (false, false);
+        StandsStill(dt);
 
         // What is aimed at, if it is within reach.
         int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);

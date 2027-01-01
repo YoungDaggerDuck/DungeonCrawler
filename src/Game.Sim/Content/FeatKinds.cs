@@ -17,6 +17,8 @@ public static class FeatKinds
         new() { Feat = Feat.Petals, Harm = 48, Push = 60, Far = 2.9, Broad = 0.8, Fast = 21 },
         new() { Feat = Feat.Sting, Shot = "blade-bee" },
         new() { Feat = Feat.Cart, Harm = 56, Push = 340, Far = 8, Broad = 0.85, Fast = 12 },
+        new() { Feat = Feat.Roots, Harm = 26, Push = 190, Row = [1.5, 2.2, 2.9, 3.6, 4.3], Each = 4 / 60.0, Strikes = 5 / 60.0, Broad = 0.5, Stays = 0.75 },
+        new() { Feat = Feat.StumpRoots, Harm = 18, Push = 170, Row = [1.1, 1.78, 2.46, 3.14, 3.82], Each = 0.09, Strikes = 9 / 60.0, Broad = 0.4, Stays = 0.75 },
         new() { Feat = Feat.Call, Harm = 40, Push = 430, Far = 3.9, Fast = 0.37 },
     ];
 

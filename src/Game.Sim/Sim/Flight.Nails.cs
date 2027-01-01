@@ -21,7 +21,7 @@ public sealed partial class Flight
     // Whether it takes along whom it has met: a creature that is still alive, and has nobody inside it.
     static bool TakesAlong(Shot shot, Being met)
     {
-        if (met is not Mob { Alive: true, State: not MobState.Hold } mob) return false;
+        if (met is not Mob { Alive: true, State: not MobState.Hold } mob || mob.Kind.Rooted || mob.Kind.Tether > 0) return false;
         (shot.Caught, shot.Carried) = (mob, 0);
         mob.Held = Math.Max(mob.Held, 0.1);
         return true;

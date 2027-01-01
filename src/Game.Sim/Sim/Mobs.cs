@@ -42,6 +42,7 @@ public sealed class Mobs(GameSession s)
             HurtRadius = kind.Radius * World.TS,
             // A creature that flies crosses what stops only feet: still water and pits, fences (decision 0074).
             Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Flies ? Layers.Edge | Layers.Water | Layers.Low : Layers.None },
+            Root = (x, y),
         };
     }
 
@@ -123,9 +124,13 @@ public sealed class Mobs(GameSession s)
                 (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
             }
             else if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
+            // (What grows goes nowhere, whatever pushes it; and a head on a vine goes where that takes it: decision 0266.)
+            if (mob.Kind.Rooted) (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
+            else if (mob.Kind.Tether > 0 && !Charge.Running(mob)) mob.GoesHome(mob.Held > 0 ? 0 : dt);
             // (With silk round its legs it goes a third as far in the same time, however it goes: on its feet, in a charge, in a hop.)
             mob.BoundFor = Math.Max(0, mob.BoundFor - dt);
             mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.BoundFor > 0 ? dt * (mob.Kind.Steady ? Mob.HeavyCrawls : Mob.Crawls) : dt);
+            Traps.Steps(mob, s);
             if (mob.State == MobState.Dying && mob.StateTime >= mob.Kind.GoesIn || Heap.IsDust(mob)) all.RemoveAt(i);
         }
     }

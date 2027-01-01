@@ -49,6 +49,13 @@ public static class Idle
         // One that hides lies where it is and draws nothing (decision 0114).
         if (kind.Hides) return MobState.Idle;
 
+        if (!(kind.Files && Line.Goes(mob, s))) Ambles(mob, kind, s, dt);
+        return MobState.Idle;
+    }
+
+    /// <summary>A tick of its own way, with nobody to go after: it stands a while, and goes a while.</summary>
+    internal static void Ambles(Mob mob, CreatureKind kind, GameSession s, double dt)
+    {
         mob.Wander.For -= dt;
         if (mob.Wander.For <= 0)
         {
@@ -106,7 +113,8 @@ public static class Idle
             }
         }
         mob.Face(mob.Wander.X, mob.Wander.Y);
+        // (Said too, for one that has somebody near and minds them, and would look at them else: Line.cs.)
+        if (kind.Files && (mob.Wander.X != 0 || mob.Wander.Y != 0)) mob.Looks = (mob.Wander.X, mob.Wander.Y);
         (mob.PushX, mob.PushY) = (mob.Wander.X * kind.Speed * 0.4 * Body.Drag, mob.Wander.Y * kind.Speed * 0.4 * Body.Drag);
-        return MobState.Idle;
     }
 }

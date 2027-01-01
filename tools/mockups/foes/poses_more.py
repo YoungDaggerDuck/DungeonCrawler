@@ -188,11 +188,18 @@ def jaws(_):
     return out
 
 
+def leafhat(_):
+    """What somebody has over their head who stands still under a rootling's cap: its leaves, and nothing under them."""
+    im, _ = shot(rootling.rootling(0, 'turnip', 'still')); three = lambda q: tuple(int(q[k:k + 2], 16) for k in (1, 3, 5)) if isinstance(q, str) else tuple(int(v) for v in q[:3])
+    keep = {k: q for k, q in im.items() if three(q)[1] > max(three(q)[0], three(q)[2]) + 8}; low = max(k[0] for k in keep)
+    return {('S', 'Stand'): ({(r - low, c): q for (r, c), q in keep.items()}, {})}
+
+
 def roots(_): return {('S', f'Down{k}'): shot(stumper.root_up(k)) for k in range(4)}
 
 
 PLANTS = {**{'cactus' + ('' if f == 'tall' else '-' + f): (prickles, f) for f in ('tall', 'barrel', 'pads')}, **{'stoolie' + n: (stoolie, a) for n, a in (('', 'old'), ('-small', 'young'), ('-glow', 'glow'))}, **{'rootling' + ('' if k == 'turnip' else '-' + k): (rooty, k) for k in ('turnip', 'carrot', 'beet')},
-          **{'stumper' + ('' if k == 'oak' else '-' + k): (stumpy, k) for k in ('oak', 'birch', 'burnt')}, 'pitcher': (jug, None), 'snapper': (snaps, None), 'snapper-head': (jaws, None), 'stump-root': (roots, None)}
+          **{'stumper' + ('' if k == 'oak' else '-' + k): (stumpy, k) for k in ('oak', 'birch', 'burnt')}, 'pitcher': (jug, None), 'snapper': (snaps, None), 'snapper-head': (jaws, None), 'stump-root': (roots, None), 'leaf-hat': (leafhat, None)}
 
 FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, None), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
 FIGURES.update(PLANTS)

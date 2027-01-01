@@ -91,6 +91,10 @@ public readonly record struct PlayerState
 
     /// <summary>For how many seconds each thing that ails them does so yet, by its kind (Ailment); null for nothing.</summary>
     public double[]? Ailing { get; init; }
+
+    /// <summary>For how long they have stood where they are (decision 0266).</summary>
+    public double StillFor { get; init; }
+
     public (double X, double Y)? LastDry { get; init; }
 
     /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>

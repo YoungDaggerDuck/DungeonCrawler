@@ -140,6 +140,8 @@ public static class WorldWalkTests
                 int nextMob = s.Mobs.NextId;
                 watch.Restart();
                 s.Player.StandAt(x0 + dx * i / steps, y0 + dy * i / steps);
+                // (Nobody walks so far among so many unhurt: whoever fell would wake at home, and that is a leap and no walk.)
+                s.Player.Health = s.Player.MaxHealth;
                 s.Input = default;
                 s.Step();
                 ticks.Add(watch.Elapsed.TotalMilliseconds);

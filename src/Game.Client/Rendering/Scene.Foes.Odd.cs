@@ -143,6 +143,13 @@ public sealed partial class Scene
                 case Creatures.Potling: dust.Burst(x, feet - 4, 14, 52, 50, 0.45, DarkBits, 2, 4); break;
                 case Creatures.Vase: dust.Burst(x, feet - 8, 22, 92, 96, 0.55, PorcBits, 2, 6); break;
                 case Creatures.Flowerpot: dust.Burst(x, feet - 7, 22, 86, 90, 0.55, TerraBits, 2, 6); break;
+                case Creatures.Cactus or Creatures.CactusBarrel or Creatures.CactusPads: dust.Burst(x, feet - 8, 26, 70, 84, 0.6, CactusBits, 2, 7); break;
+                case Creatures.Snapper: dust.Burst(x, feet - 6, 20, 56, 66, 0.6, SnapperBits, 2, 6); break;
+                case Creatures.Stoolie or Creatures.StoolieSmall: dust.Burst(x, feet - 8, 18, 56, 70, 0.6, CapBits, 2, 6); break;
+                case Creatures.StoolieGlow: dust.Burst(x, feet - 8, 18, 56, 70, 0.7, GlowBits, 2, 6, shines: true); break;
+                case Creatures.Rootling or Creatures.RootlingCarrot or Creatures.RootlingBeet: dust.Burst(x, feet - 5, 14, 52, 62, 0.5, RootlingBits, 2, 5); break;
+                case Creatures.Stumper or Creatures.StumperBirch or Creatures.StumperBurnt: dust.Burst(x, feet - 6, 30, 66, 74, 0.7, BarkBits, 2, 9); break;
+                case Creatures.Pitcher: dust.Burst(x, feet - 8, 26, 72, 90, 0.6, SapBits, 2, 6); break;
                 default: dust.Burst(x, feet - 7, 22, 88, 90, 0.55, ClayBits_, 2, 6); break;
             }
         }

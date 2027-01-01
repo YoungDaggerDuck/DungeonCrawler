@@ -26,6 +26,9 @@ public static partial class ToolArt
     internal const int ToolPoints = 10;
     const int BowPoints = 0;
 
+    /// <summary>The way of a picture that points up the screen.</summary>
+    internal const int UpPoints = 12;
+
     // A pirate's gun lies flatter than that, three pixels up for five across; and what of it is in the hand: its grip.
     const double GunPoints = 9.33;
     const int GunX = 13, GunY = 12;
@@ -101,7 +104,7 @@ public static partial class ToolArt
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
         if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
-        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : kind switch
         {
             ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };

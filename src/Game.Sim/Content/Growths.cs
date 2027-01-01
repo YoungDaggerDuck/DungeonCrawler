@@ -58,6 +58,8 @@ public static class Growths
         new() { Tile = "cut-curlfern", Becomes = "curlfern", After = 6 * 60, Within = 10 * 60 },
         new() { Tile = "pearl-nest", Becomes = "cave-pearls", After = 30 * 60, Within = 50 * 60 },
         .. Hues.Names.Select(hue => new GrowthRule { Tile = "crystal-seed-" + hue, Becomes = "crystal-small-" + hue, After = 10 * 60, Within = 18 * 60, On = Tiles.RockGrounds }),
+        // A snapper's jaws let go of whatever they had, and open again (decision 0266).
+        new() { Tile = "snap-trap-shut", Becomes = "snap-trap", After = 12, Within = 18 },
         // A furnace burns out, and what lay on the anvil is taken away, some seconds after the last thing was made there (decision 0189).
         new() { Tile = "furnace-lit", Becomes = "furnace", After = 6, Within = 6 },
         new() { Tile = "anvil-lit", Becomes = "anvil", After = 2.4, Within = 2.4 },

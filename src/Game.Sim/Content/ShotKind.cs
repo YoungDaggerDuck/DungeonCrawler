@@ -92,6 +92,12 @@ public sealed record ShotKind
     public double Burns { get; init; }
     public double BurnsFor { get; init; }
 
+    /// <summary>The sound of a creature making ready to loose it.</summary>
+    public string Readies { get; init; } = "";
+
+    /// <summary>What lies or hangs where it comes down, by name (CloudKinds.cs; decision 0266); "" for nothing.</summary>
+    public string Clouds { get; init; } = "";
+
     /// <summary>The tile it is where it comes down, by name: what sticks where it was thrown. "" for all else.</summary>
     public string Sets { get; init; } = "";
 

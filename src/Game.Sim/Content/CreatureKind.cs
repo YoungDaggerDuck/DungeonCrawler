@@ -155,6 +155,20 @@ public sealed record CreatureKind
     /// <summary>For one that digs (decision 0265, States/Tunnel.cs): through how much rock it hears whoever it is after, in tiles; it comes straight on through earth and stone. 0 for one that goes round.</summary>
     public double Tunnels { get; init; }
 
+    // ---- What grows (decision 0266) ----
+
+    /// <summary>True for one that stands where it grows: it goes nowhere, and nothing moves it.</summary>
+    public bool Rooted { get; init; }
+
+    /// <summary>For one whose head is on a vine: how far from its root that gets, in tiles. Its body is its head; where it grows is Mob.Root, and there it goes home to.</summary>
+    public double Tether { get; init; }
+
+    /// <summary>True for those that go one behind the other (States/Line.cs). They are after nobody: who comes too near has it coming, and they walk on.</summary>
+    public bool Files { get; init; }
+
+    /// <summary>For one that shoots: how long it makes ready, in seconds; 0 for as long as the others do (Attack.Aims).</summary>
+    public double AimsFor { get; init; }
+
     /// <summary>For one with a lantern (decision 0265, Rousing.cs): how far its light falls, in tiles; heaps of bones in it get up again. Struck, it goes out for a while, and they lie down. 0 for one with none.</summary>
     public double Rouses { get; init; }
 

@@ -1,4 +1,4 @@
-// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, lake.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py, stuckswords.py, goblincamp.py, lonelamps.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
+// Written by tools/mockups/export_props.py from nook.py, campkit.py, tents.py, palisade.py, gulp.py, lake.py, drowned.py, boards.py, trinketbits.py, usefulbits.py, leafwand.py, stuckswords.py, goblincamp.py, lonelamps.py, laidjaws.py. Never edited by hand: change those and run it again. ObjectArt.Props.cs says what each is.
 
 namespace Game.Art;
 
@@ -10395,6 +10395,40 @@ static class PropDrawings
     ], "af4d08a bb88040 c8c5830 ddcaa5c e603828 f96a2b6 g6c7690 hbec8d2 ie2e8ea jffe08a k3c2129 lffc85a m474c66", "jl");
 
     public static Drawing[] KeepersLanterns => [KeepersLanterns0];
+
+    // A snapper's jaws, laid out: open, and shut.
+    public static readonly Drawing SnapTraps0 = new(11, 8,
+    [
+        "..a..a..........a..a..",
+        "..a..b..........a..b..",
+        "c.aadef........dddgb.c",
+        ".adhdiijk.df.diiidhda.",
+        ".bhhiiijjfdeeiiliihhc.",
+        "cchhiilljjdeillllihhcc",
+        ".cdhhillijdeillllhhdm.",
+        "..bdhiiiijdeillllhda..",
+        "..mchdiinededlllhham..",
+        "...edadddededhhhgef...",
+        ".....kkkffffddddf.....",
+    ], "afbf2d8 bf0deb4 cdcc090 daed458 e78ae48 f4a8440 gfffbee hdcf080 if47c74 ja4243c k2c5a34 lffb09c mb89468 nd44450", "");
+
+    public static readonly Drawing SnapTraps1 = new(7, 10,
+    [
+        "...abbbbaac...",
+        "..bbbbbbbaad..",
+        ".abeeeefbaadd.",
+        "abgfghhihhfjfk",
+        "fhcillllllidim",
+        "idnlgnoonhlnkp",
+        "nggggggghhhjjn",
+        "ccbbaaaaacccdk",
+        "dcaaaccccddddp",
+        ".kpcccccddddp.",
+        "..ppkkddkkpp..",
+        ".....pppp.....",
+    ], "aaed458 bdcf080 c78ae48 d4a8440 efafcc4 fe0cca0 ge0f090 hb8d864 iffffff j88b84c k2c5a34 l3a0c22 m3c6c36 nfffaea o20060f p1c3a2c", "");
+
+    public static Drawing[] SnapTraps => [SnapTraps0, SnapTraps1];
 
     // In the bag: raven-feather, a palisade, light weed, something heavy, throwing stick, slingshot, throwing knives, leaf wand, wren staff, bomb, fire jar, straw man, glow berries, roll-out bridge, torn map, stoneskin, miner's brew, ore sight, water-walking, horn of rage, the goblin chief's key, the witch's fire, the keeper's lantern.
     public static readonly Drawing Held0 = new(6, 14,

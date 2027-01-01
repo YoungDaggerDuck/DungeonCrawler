@@ -162,7 +162,7 @@ public static partial class Creatures
         .. Bats(),
         .. Bones(), .. Goblins(),
         // The rest of the dead, the eye, and the living pots (decision 0265).
-        .. Graves(), .. Pots(),
+        .. Graves(), .. Pots(), .. Plants(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

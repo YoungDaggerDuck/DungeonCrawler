@@ -41,6 +41,9 @@ public sealed record SpawnRule
     public int WithLeast { get; init; } = 1;
     public int WithMost { get; init; } = 1;
 
+    /// <summary>And one of these in the place of the last of them (decision 0266); "" for no such.</summary>
+    public string Last { get; init; } = "";
+
     /// <summary>Its roll: it comes at one place in this many that pass its conditions.</summary>
     public required int OneIn { get; init; }
 

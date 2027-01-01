@@ -31,6 +31,13 @@ public sealed record BodySounds(string Hurt, string Dies)
         ["pot"] = new("hurt.pot", "die.pot"),
         ["crab"] = new("hurt.crab", "die.pot"),
         ["potling"] = new("hurt.potling", "hurt.potling"),
+        // The living plants (decision 0266): wet green stuff, a cap, a root, and bark.
+        ["cactus"] = new("hurt.cactus", "die.cactus"),
+        ["snapper"] = new("hurt.snapper", "die.snapper"),
+        ["stoolie"] = new("hurt.stoolie", "die.stoolie"),
+        ["rootling"] = new("hurt.rootling", "die.rootling"),
+        ["stumper"] = new("hurt.stumper", "die.stumper"),
+        ["pitcher"] = new("hurt.pitcher", "die.pitcher"),
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),

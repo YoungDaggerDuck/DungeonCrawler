@@ -45,7 +45,7 @@ public static class BossBarTests
         double was = bars[0].Left[0];
         Check.Near(captain.Health / captain.MaxHealth, was, 1e-9, "And how much is left.");
         captain.SafeFor = 0;
-        s.Fighting.Land(captain, new Hit(60, 0, 0, s.Player));
+        s.Fighting.Land(captain, new Hit(captain.MaxHealth * 0.3, 0, 0, s.Player));
         h.Frame();
         Check.That(bars[0].Left[0] < was - 0.2 && bars[0].Pale[0] == was, "What a blow takes is gone at once, and pale for a moment,");
         h.For(1.2);
@@ -55,7 +55,7 @@ public static class BossBarTests
         for (int i = 0; i < 20 && captain.Alive; i++)
         {
             captain.SafeFor = 0;
-            s.Fighting.Land(captain, new Hit(60, 0, 0, s.Player));
+            s.Fighting.Land(captain, new Hit(captain.MaxHealth * 0.1, 0, 0, s.Player));
         }
         h.Frame();
         Check.That(!captain.Alive && bars.Count == 1 && bars[0].Left[0] == 0, "Beaten, its bar is empty,");

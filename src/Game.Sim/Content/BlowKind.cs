@@ -137,6 +137,12 @@ public sealed record BlowKind
     public Ailment Ails { get; init; }
     public double AilsFor { get; init; }
 
+    /// <summary>What hangs about the one who strikes once it has landed, by name (CloudKinds.cs; decision 0266); "" for nothing. Such a blow with no harm of its own touches nobody.</summary>
+    public string Clouds { get; init; } = "";
+
+    /// <summary>What a sword does that there is only one of, done by a creature (Feat.cs): what goes on from its blow over the ground, by itself.</summary>
+    public Feat Drives { get; init; }
+
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }
 }

@@ -39,6 +39,10 @@ public enum Feat
     /// <summary>The mine's: as it comes down a cart sets off along a line there is not.</summary>
     Cart,
 
+    /// <summary>A stumper's, and what somebody makes of one of its branches: roots come up out of the ground before it, one after another (decision 0266).</summary>
+    Roots,
+    StumpRoots,
+
     /// <summary>The hidden beach's: as it goes round the old whale is heard to call, and a ring runs out from it that drives them all away.</summary>
     Call,
 }

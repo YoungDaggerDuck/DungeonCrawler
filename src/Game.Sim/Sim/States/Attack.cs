@@ -65,7 +65,9 @@ public static class Attack
                 // Whoever walks with the player is too much of a mouthful: they are only knocked.
                 if (s.Company.Fights) s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y);
             }
-            else mob.Met = s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y) > 0;
+            else if (blow.Harm > 0) mob.Met = s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y) > 0;
+            if (CloudKinds.Named(blow.Clouds) is { } cloud) s.Clouds.Begins(cloud, mob.Body.X, mob.Body.Y + mob.Body.HalfH, mob);
+            if (blow.Drives != Feat.None) s.Feats.Drives(mob, blow.Drives, mob.Strike.X, mob.Strike.Y);
             if (blow.Ends)
             {
                 Burst(mob, s);
@@ -81,7 +83,7 @@ public static class Attack
     internal static bool IsSet(Mob mob)
     {
         double t = mob.StateTime;
-        if (mob.Shoots.Length > 0) return mob.Strike.Lunged && t < Aims + Gaze.LooksUpAfter;
+        if (mob.Shoots.Length > 0) return mob.Strike.Lunged && t < mob.AimsFor + Gaze.LooksUpAfter;
         // (One that leaps makes up its mind as it leaves the ground, and not before.)
         if (mob.Blow is not { } blow || t < blow.Windup - blow.SetFor || blow is { Leaps: > 0, Hovers: <= 0 } && !mob.Strike.Lunged) return false;
         return !mob.Strike.Landed || t < blow.Windup + (blow.Runs > 0 ? blow.Runs : blow.Leaps + blow.LandsAt) + Gaze.LooksUpAfter;
@@ -137,7 +139,8 @@ public static class Attack
 
     static MobState Shoot(Mob mob, CreatureKind kind, ShotKind shot, GameSession s, double dt)
     {
-        if (mob.StateTime < Aims) return MobState.Attack;
+        if (mob.StateTime == 0) s.Sounds.At(shot.Readies, mob.Body.X, mob.Body.Y);
+        if (mob.StateTime < mob.AimsFor) return MobState.Attack;
         if (!mob.Strike.Lunged)
         {
             mob.Strike.Lunged = true;
@@ -157,7 +160,7 @@ public static class Attack
                 s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx - dy * aside, dy + dx * aside, heard: k == 0);
             }
         }
-        if (mob.StateTime < Aims + Spent) return MobState.Attack;
+        if (mob.StateTime < mob.AimsFor + Spent) return MobState.Attack;
         return Ploys.After(mob, kind, s, dt);
     }
 }

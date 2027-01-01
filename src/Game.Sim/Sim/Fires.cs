@@ -97,7 +97,8 @@ public sealed class Fires(GameSession s)
         if (thrownWait > 0) h = Hashing.Mix(h, -40 - thrownWait);
         foreach (Fire fire in all)
         {
-            h = Hashing.Mix(h, ((ulong)(uint)fire.Id << 32) | 0xF12EUL);
+            // (Its number is for its picture alone, and is counted from the opening of the world: it is not in it.)
+            h = Hashing.Mix(h, 0xF12EUL);
             h = Hashing.Mix(h, fire.X);
             h = Hashing.Mix(h, fire.Y);
             h = Hashing.Mix(h, fire.Age);

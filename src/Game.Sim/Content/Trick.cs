@@ -28,6 +28,12 @@ public enum Trick
     /// <summary>The raven thieves take its wearer for one of theirs.</summary>
     Masks,
 
+    /// <summary>Whoever stands still has more armour (decision 0266).</summary>
+    Braces,
+
+    /// <summary>Whoever stands quite still is seen by nobody who is not right beside them.</summary>
+    Leafs,
+
     /// <summary>Thrown at a wall it pulls whoever threw it there, over holes and water.</summary>
     Hauls,
 

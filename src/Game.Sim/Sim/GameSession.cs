@@ -154,6 +154,9 @@ public sealed class GameSession
     public Mobs Mobs { get; }
     public Flight Flight { get; }
     public Fires Fires { get; }
+
+    /// <summary>Spores that hang in the air, and pools of sour sap (decision 0266).</summary>
+    public Clouds Clouds { get; }
     public Digging Digging { get; }
     public Building Building { get; }
     public Doors Doors { get; }
@@ -203,6 +206,7 @@ public sealed class GameSession
         Mobs = new Mobs(this);
         Flight = new Flight(this);
         Fires = new Fires(this);
+        Clouds = new Clouds(this);
         Digging = new Digging(this);
         Building = new Building(this);
         Doors = new Doors(this);
@@ -294,6 +298,7 @@ public sealed class GameSession
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
+        Clouds.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
         Growth.Step();       // what is due this tick: what grows and what comes back
@@ -337,6 +342,7 @@ public sealed class GameSession
         foreach (Mob mob in Mobs.All) h = Hashing.Mob(h, mob);
         foreach (Shot shot in Flight.All) h = Hashing.Shot(h, shot);
         h = Fires.Hash(h);
+        h = Clouds.Hash(h);
         h = Waking.Mixed(h);
         h = Starwell.Mixed(h);
         h = Keepers.Mixed(h);

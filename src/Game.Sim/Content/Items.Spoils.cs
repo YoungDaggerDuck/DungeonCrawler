@@ -32,6 +32,16 @@ public static partial class Items
     public static ushort GlassEye => (ushort)(FirstSpoil + 11);
     public static ushort KeepersLantern => (ushort)(FirstSpoil + 12);
 
+    /// <summary>Off the living plants (decision 0266): needles to shoot, and a cactus's flower; the jaws of a snapper, to lay out; a rootling, and one off the fire, and the cap of leaves it wears; a stumper's branch; a bulb of a pitcher's sap.</summary>
+    public static ushort Needles => (ushort)(FirstSpoil + 13);
+    public static ushort CactusFlower => (ushort)(FirstSpoil + 14);
+    public static ushort SnapTrap => (ushort)(FirstSpoil + 15);
+    public static ushort Rootling => (ushort)(FirstSpoil + 16);
+    public static ushort RoastRootling => (ushort)(FirstSpoil + 17);
+    public static ushort LeafCap => (ushort)(FirstSpoil + 18);
+    public static ushort StumpersBranch => (ushort)(FirstSpoil + 19);
+    public static ushort SourSap => (ushort)(FirstSpoil + 20);
+
     static ItemKind[] Spoils() =>
     [
         new() { Id = Bone, Name = "bone", Title = "Bone", Worth = 2, Says = "Good for arrows" },
@@ -47,5 +57,13 @@ public static partial class Items
         new() { Id = Lens, Name = "lens", Title = "Lens", Plural = "Lenses", Worth = 14, Says = "It still looks at you. A jeweller makes something of two" },
         new() { Id = GlassEye, Name = "glass-eye", Title = "Glass eye", Stack = 1, Wear = Wear.Trinket, Uncovers = true, Worth = 160, Says = "Whatever lies in wait for you glints" },
         new() { Id = KeepersLantern, Name = "keepers-lantern", Title = "Keeper's lantern", Stack = 20, Places = "keepers-lantern", Worth = 220, Says = "Burns for ever. Nobody gets up by it now" },
+        new() { Id = Needles, Name = "needles", Title = "Cactus needle", Stack = 99, LoadFor = Arrows, Flies = "needles", Worth = 2, Says = "For any bow. Three fly at once" },
+        new() { Id = CactusFlower, Name = "cactus-flower", Title = "Cactus flower", Stack = 1, Wear = Wear.Trinket, Trick = Trick.Braces, Worth = 320, Says = "While you stand still you have 10 more armour" },
+        new() { Id = SnapTrap, Name = "snap-trap", Title = "Snapper's jaws", Plural = "Snapper's jaws", Stack = 9, Places = "snap-trap", Worth = 45, Says = "Lay it down. It bites whatever steps on it, holds on, and opens again by itself" },
+        new() { Id = Rootling, Name = "rootling", Title = "Rootling", Stack = 20, Drinks = 20, Swing = 0.7, Grills = "roast-rootling", Worth = 16, Says = "Two hearts, raw. Hold it to a fire" },
+        new() { Id = RoastRootling, Name = "roast-rootling", Title = "Roast rootling", Stack = 20, Drinks = 60, Feeds = 60, Swing = 0.7, Worth = 34, Says = "Six hearts, and more by themselves for a minute" },
+        new() { Id = LeafCap, Name = "leaf-cap", Title = "Leaf cap", Stack = 1, Wear = Wear.Trinket, Trick = Trick.Leafs, Worth = 380, Says = "Stand quite still, and nothing sees you" },
+        new() { Id = StumpersBranch, Name = "stumpers-branch", Title = "Stumper's branch", Plural = "Stumper's branches", Stack = 1, Swing = 0.95, Blow = "branch", Feat = Feat.Roots, Worth = 340, Says = "Heavy. Where it comes down, roots come up" },
+        new() { Id = SourSap, Name = "sour-sap", Title = "Sour sap", Plural = "Sour sap", Stack = 20, Swing = 0.5, Shoots = "own-sap", Throws = true, Worth = 18, Says = "Throw it: a pool that burns whatever wades in it" },
     ];
 }

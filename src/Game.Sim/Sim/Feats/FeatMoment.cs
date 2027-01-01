@@ -10,6 +10,9 @@ public enum FeatMoment
     /// <summary>The ground moves there, and a stone comes up; which of its row it is, from 0.</summary>
     StoneComes,
 
+    /// <summary>A root comes up there, the so-manieth.</summary>
+    RootComes,
+
     /// <summary>Fire bursts there; which of its row it is, from 0.</summary>
     FireBursts,
 

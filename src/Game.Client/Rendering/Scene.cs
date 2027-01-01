@@ -159,6 +159,7 @@ public sealed partial class Scene(ArtLibrary art)
         }
 
         AddFires(session);
+        AddClouds(session, between);
         AddTemple(session, between);
         AddHouse(session, between);
         AddSplashes(session, between);

@@ -1,0 +1,20 @@
+// The table of clouds (decision 0266; CloudKind.cs says what each number does). Starting numbers, by feel.
+
+namespace Game.Content;
+
+public static class CloudKinds
+{
+    public static readonly CloudKind[] All =
+    [
+        // What a stoolie lets go of: it goes out all round it, and hangs there. ("Getting too close and they release shroom spores slowing you and damaging you!")
+        new() { Name = "spores", Sound = "spores.puff", Lasts = 2.1, Thins = 0.55, From = 0.5, Reach = 2.0, Spreads = 0.8, Harm = 5, Every = 0.5, Ails = Ailment.Slowed, AilsFor = 1.4 },
+        // What a pitcher spits, where it came down.
+        new() { Name = "sap", Sound = "sap.splashes", Lasts = 3.0, Thins = 0.4, From = 0.5, Reach = 0.85, Spreads = 0.12, Harm = 2, Every = 0.5, Ails = Ailment.Poisoned, AilsFor = 4, Lies = true },
+        // And the same out of a bulb that somebody throws: there is more of it.
+        new() { Name = "own-sap", Sound = "sap.splashes", Lasts = 5.5, Thins = 0.5, From = 0.6, Reach = 1.35, Spreads = 0.14, Harm = 11, Every = 0.5, Slows = 0.6, Lies = true },
+    ];
+
+    static readonly Dictionary<string, CloudKind> byName = All.ToDictionary(static c => c.Name);
+
+    public static CloudKind? Named(string name) => byName.GetValueOrDefault(name);
+}

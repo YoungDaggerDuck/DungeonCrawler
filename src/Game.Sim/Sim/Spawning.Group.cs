@@ -40,7 +40,7 @@ public sealed partial class Spawning
         for (int m = 1; m < count + along && left > 0; m++)
         {
             int pick = left == 1 ? 0 : s.Random.Below(left);
-            Put(m < count ? line.Creature : line.With, memberTiles[pick].X, memberTiles[pick].Y);
+            Put(m < count ? line.Creature : line.Last != Creatures.None && m == count + along - 1 ? line.Last : line.With, memberTiles[pick].X, memberTiles[pick].Y);
             Array.Copy(memberTiles, pick + 1, memberTiles, pick, left - pick - 1);
             left--;
         }
