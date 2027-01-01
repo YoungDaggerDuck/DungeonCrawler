@@ -1,5 +1,6 @@
 // The far lands (milestone 30; Tiles.cs is the hub): what the ground and the rock are of in Whitefell, the snow land; in Reedmere, the marsh; and in the Underglow, the land of mushrooms. What grows and stands there is in the files named for each.
 
+using Engine;
 using Engine.Graphics;
 
 namespace Game.Content;
@@ -35,6 +36,9 @@ public static partial class Tiles
     public const ushort BurntTree = PaleFern + 1, GlassSpikes = PaleFern + 2, Vent = PaleFern + 3, HornedSkull = PaleFern + 4, GreatSword = PaleFern + 5,
         Column = PaleFern + 6, BrokenColumn = PaleFern + 7, FallenColumn = PaleFern + 8, CityGate = PaleFern + 9, StoneFace = PaleFern + 10, CityBasin = PaleFern + 11, Cypress = PaleFern + 12,
         Banana = PaleFern + 13, ShieldLeaf = PaleFern + 14, Pineapple = PaleFern + 15, Banyan = PaleFern + 16, RedCoral = PaleFern + 17, BrainCoral = PaleFern + 18, TubeCoral = PaleFern + 19, Hammock = PaleFern + 20, Hibiscus = PaleFern + 21, GoldHibiscus = PaleFern + 22, Lighthouse = PaleFern + 23, SeaBench = PaleFern + 24;
+
+    /// <summary>Which of its four colours the Underglow has at a tile, blue, violet, teal or rose: a neighbourhood's, some nine tiles across, so that what grows there, the threads in the ground and the light are of one.</summary>
+    public static int UnderglowHue(int tx, int ty) => Math.Clamp((int)(Noise.VNoise(tx / 9.0, ty / 9.0, 0x3EA1) * 5.2 - 0.6), 0, 3);
 
     /// <summary>The last of what stands in the far lands.</summary>
     public const ushort LastFarThing = SeaBench;
@@ -88,7 +92,7 @@ public static partial class Tiles
         new() { Id = SnowFir, Name = "snow-fir", Title = "Fir", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 5, DropsUpTo = 7 },
         new() { Id = YoungSnowFir, Name = "young-snow-fir", Title = "Young fir", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth / 2, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 2, DropsUpTo = 3 },
         new() { Id = SnowBoulder, Name = "snow-boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
-        new() { Id = IceSpikes, Name = "ice-spikes", Title = "Ice", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Threshold = 20, Drops = "stone", Light = new LightKind(2.2, new Rgba(70, 120, 170)) },
+        new() { Id = IceSpikes, Name = "ice-spikes", Title = "Ice", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Threshold = 20, Drops = "stone", Light = new LightKind(1.8, new Rgba(16, 36, 56)) },
         new() { Id = SnowLog, Name = "snow-log", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 200, Threshold = TreeThreshold, Drops = "pine-wood", DropCount = 2, DropsUpTo = 4 },
         new() { Id = SnowStump, Name = "snow-stump", Title = "Stump", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "pine-wood" },
         new() { Id = RimeGrass, Name = "rime-grass", Title = "Frosted grass", Layer = TileLayer.Object, Family = "leaf", Health = 1 },

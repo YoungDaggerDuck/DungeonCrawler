@@ -10,6 +10,7 @@
 //   2  Cave     the biome's rock and floor, and whether its noise leaves the tile open (Cave.cs)
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
+//   4b City     on the isle of ruins, streets and what is left of houses (City.cs, decision 0272)
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
 //   6  Grottos  in the rock behind an island's beaches, small rooms with a chest in them (Grottos.cs, decision 0169)
 //   6b Landings on an island's strand, the places where goblins camp are kept bare (Landings.cs, decision 0258)
@@ -17,7 +18,7 @@
 //   8  Veins    ore in what is natural rock (Veins.cs, decision 0187); in a mass of harder rock it is told with the mass
 //   9  Lumps    groups of lumps of ore that have come up through the floor (Lumps.cs)
 //   9b Caches   a chest with its back to the rock, where one has to look for it (Caches.cs, decision 0212)
-//   10 Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
+//   10 Loose    what lies loose, from the four tiles beside it (Loose.cs)
 // The first nine read nothing past their tile: Cell runs them. (Grottos, Washed, Lumps and Caches look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
 // first nine over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
@@ -51,7 +52,7 @@ public static class ChunkGen
             {
                 int i = Chunk.Index(lx, ly), at = (ly + Apron) * Side + lx + Apron;
                 Cell cell = cells[at];
-                Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1], cells[at + 1], cells[at - Side].Wall, cells[at + Side].Wall);
+                Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1], cells[at + 1], cells[at - Side], cells[at + Side]);
                 (ground[i], wall[i], obj[i]) = cell.Layers;
                 // What few structures lay with a state of their own, and over their floor (decisions 0120 and 0121).
                 if (cell.StateOf(cell.Ground, cell.GroundState) is var lies and not 0) chunk.States(TileLayer.Ground)[i] = lies;
@@ -67,7 +68,7 @@ public static class ChunkGen
     public static (ushort Ground, ushort Wall, ushort Object) Tile(Plan plan, int x, int y)
     {
         Cell cell = Cell(plan, x, y);
-        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y), Cell(plan, x + 1, y), Cell(plan, x, y - 1).Wall, Cell(plan, x, y + 1).Wall);
+        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y), Cell(plan, x + 1, y), Cell(plan, x, y - 1), Cell(plan, x, y + 1));
         return cell.Layers;
     }
 
@@ -150,6 +151,7 @@ public static class ChunkGen
         Ways.Apply(plan, x, y, ref cell);
         Vales.Apply(plan, x, y, ref cell);
         Pits.Apply(plan, x, y, ref cell);
+        City.Apply(plan, x, y, ref cell);
         Lay.Apply(plan, x, y, ref cell);
         Girdles.Apply(plan, x, y, ref cell);
         return cell;

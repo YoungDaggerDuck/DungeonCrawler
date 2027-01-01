@@ -117,6 +117,16 @@ public sealed record IslandShape
     public double BeltLeast { get; init; } = 20;
     public double BeltMost { get; init; } = 60;
 
+    /// <summary>
+    /// The far lands (decision 0271): each one great piece of the island out past the lands that share the rest, no nearer to the middle of the world than so many tiles, and so many tiles of those lands between any two. None: an island of its lands alone.
+    /// </summary>
+    public FarLand[] Far { get; init; } = [];
+    public int FarFrom { get; init; } = 470;
+    public int FarApart { get; init; } = 120;
+
+    /// <summary>The islands out at sea, each a land of its own (decision 0272). None: nothing but sea past the shore.</summary>
+    public IsleShape[] Isles { get; init; } = [];
+
     /// <summary>Its valleys: ways nobody built, open to the sky (decision 0165). None: an island of caves alone.</summary>
     public ValeShape? Vales { get; init; }
 

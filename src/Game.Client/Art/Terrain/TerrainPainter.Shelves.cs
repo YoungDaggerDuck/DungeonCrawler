@@ -13,7 +13,7 @@ public static partial class TerrainPainter
     static readonly Lazy<(PixelCanvas Colour, PixelCanvas? Shines)[]> shelves = new(() => [.. FarDrawings.Shelves.Select(d => (d.Colour(), d.Shining()))]);
 
     /// <summary>Which of the four colours what grows at a place of the Underglow has: one over some eight tiles each way.</summary>
-    public static int UnderglowHue(int tx, int ty) => Math.Clamp((int)(Noise.VNoise(tx / 9.0, ty / 9.0, 0x3EA1) * 5.2 - 0.6), 0, 3);
+    public static int UnderglowHue(int tx, int ty) => Tiles.UnderglowHue(tx, ty);
 
     /// <summary>Whether a block of its rock has shelves in its face: two in five.</summary>
     public static bool HasShelves(int tx, int ty) => Hash.Hash2(tx, ty, 0x3EA2) < 0.40;

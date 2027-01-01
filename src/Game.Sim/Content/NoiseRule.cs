@@ -14,6 +14,12 @@ public sealed record NoiseRule(double Scale, int Octaves, double Threshold)
     /// </summary>
     public int? Salt { get; init; }
 
+    /// <summary>For open ground alone: it is open where the field is over its threshold, and not under it. So with a ridged field what stands is rock in narrow ridges, as an open land has it (decision 0271), where a cave is open in narrow ways.</summary>
+    public bool Ridges { get; init; }
+
+    /// <summary>True if the field is read turned out of line with the tiles, so that nothing it lays runs along a row or down a column for long (decision 0271: what lies in an open land, where there is no rock to hide it).</summary>
+    public bool Turned { get; init; }
+
     /// <summary>True if the field is folded at its middle, |f − 0.5|·2: under a low threshold, narrow winding ways.</summary>
     public bool Ridged { get; init; }
 }

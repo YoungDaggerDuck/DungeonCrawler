@@ -30,8 +30,17 @@ public sealed record BiomeRule
     public ushort PatchGround { get; init; }
     public Field? Patch { get; init; }
 
+    /// <summary>More grounds that lie in its floor (BiomeKind.Grounds).</summary>
+    public Patch[] Grounds { get; init; } = [];
+
     /// <summary>Open where its margin is over 0; none for solid rock, and for a flat biome, which has no rock to open.</summary>
     public Field? Open { get; init; }
+
+    /// <summary>Where its rock is open all the same (BiomeKind.Breaks).</summary>
+    public Field? Breaks { get; init; }
+
+    /// <summary>How far a tile is open by its own noise: open where it is over 0. Nothing for a biome that opens nowhere.</summary>
+    public double? Margin(int x, int y, int seed) => Open is not { } open ? null : Breaks is not { } breaks ? open.Margin(x, y, seed) : Math.Max(open.Margin(x, y, seed), breaks.At(x, y, seed) - breaks.Threshold);
 
     /// <summary>
     /// True if feet stand somewhere in it: a cave opens in its rock, or it is flat and its ground is one feet stand on
@@ -40,6 +49,9 @@ public sealed record BiomeRule
     public bool Stands => Flat ? !Tiles.NoFooting(Ground) : Open != null;
 
     public Field? Pits { get; init; }
+
+    /// <summary>True for a land that a city stood on (City.cs).</summary>
+    public bool City => Kind.City;
 
     public Litter[] Loose { get; init; } = [];
 

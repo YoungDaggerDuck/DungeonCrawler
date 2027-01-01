@@ -43,6 +43,14 @@ public static class WorldShape
             Name = "ring", Ways = new NoiseRule(26, 2, 0.08) { Ridged = true },
             Island = new IslandShape
             {
+                // Out past the two lands round home, three far ones, each as large as a tenth of the island or so (decision 0271).
+                Far = [new() { Biome = "reedmere", Share = 0.11, Lies = FarLies.Shore, Masses = 34 }, new() { Biome = "whitefell", Share = 0.12, Lies = FarLies.End, Masses = 38 }, new() { Biome = "underglow", Share = 0.10, Lies = FarLies.Inland, Masses = 60 }],
+                // And out at sea the isles, each a land of its own (decision 0272).
+                Isles =
+                [
+                    new() { Biome = "isle-of-ruins", Across = 460, Beach = 5 }, new() { Biome = "isle-of-fire", Across = 400, Beach = 0 },
+                    new() { Biome = "palm-isle", Across = 380, Beach = 11, Shallows = "coral-shallows" }, new() { Biome = "quiet-isle", Across = 230, Count = 2, Beach = 7 },
+                ],
                 Strand = "strand", Rock = "saltstone-wall", Vales = new ValeShape(), Masses = new MassShape(),
                 Sea = [("shallows", 10), ("shelf", 18), ("deep", 26), ("dusk", 30), ("dark", 34), ("night", IslandShape.Endless)],
             },

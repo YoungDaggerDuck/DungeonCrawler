@@ -22,6 +22,13 @@ public sealed record Litter(ushort Object, ushort Ground, LooseWhere Where, usho
     public int HeatFrom { get; init; }
     public int HeatTo { get; init; } = Basalt.MostHeat;
 
+    /// <summary>The field it lies in drifts by, its own or another rule's with its own threshold (LooseRule.In); the squares it stands apart in and the salt they are told by (LooseRule.Apart); whether it keeps off planned ways; and whether its colour is the neighbourhood's.</summary>
+    public Field? In { get; init; }
+    public int Apart { get; init; }
+    public int ApartSalt { get; init; } = Salt;
+    public bool OffWays { get; init; }
+    public bool Coloured { get; init; }
+
     /// <summary>True for a thing that stops feet: it lies on no way that was planned.</summary>
     public bool Blocks { get; } = Tiles.Of(Object).Blocks;
 }

@@ -30,6 +30,7 @@ public sealed class Masses
     readonly Island island;
     readonly int seed;
     readonly double least, home;
+    readonly FarLand[] far;
     readonly long none;
     readonly MassRule[] rules;
     readonly Dictionary<(int Size, int X, int Y), Mass?> made = [];
@@ -47,6 +48,7 @@ public sealed class Masses
         (this.plan, seed, island, shape) = (plan, plan.Seed, plan.Map.Island!, z.Kind.Island!.Masses!);
         least = z.Inner + WorldShape.Warp + shape.OffHome;
         home = z.Kind.Island!.HomeLand;
+        far = z.Kind.Island!.Far;
         none = (long)((least - Over) * (least - Over));
         rules = [.. plan.Tables.Masses.Select(Resolved)];
         Held = new HeldPlots(plan);
@@ -324,6 +326,12 @@ public sealed class Masses
             if (room > best.room) best = (x, y, room);
         }
         if (best.room < of.Least * shape.RoomFor) return null;
+        // In a far land only some of them lie, and none on an isle (decisions 0271 and 0272).
+        if (!inner && !island.Home((int)best.x, (int)best.y))
+        {
+            if (island.IsleAt((int)best.x, (int)best.y) >= 0) return null;
+            if (island.Far((int)best.x, (int)best.y, 0, out int which) > -best.room && which >= 0 && Hash.Below(sx, sy, seed ^ Parts.MassFar ^ size, 100) >= far[which].Masses) return null;
+        }
         var discs = new List<Mass.Disc> { new(best.x, best.y, best.room) };
         // Others run into it, and into those, each in the room it has: so a mass sends arms out between what it has to keep off, and none is round.
         for (int k = random.Between(of.ArmsLeast, of.ArmsMost + 1); k > 0; k--)

@@ -22,6 +22,13 @@ public sealed record ZoneRule(Zone Kind, int Inner, int Outer, int Closing, int 
     public int[] Lands { get; init; } = [];
     public int[] LandShares { get; init; } = [];
     public int Strand { get; init; } = -1;
+
+    /// <summary>For an island: the biome of each of its far lands and of each of the isles out at sea, in the order of its shape's lists (decisions 0271 and 0272).</summary>
+    public int[] Far { get; init; } = [];
+    public int[] Isles { get; init; } = [];
+
+    /// <summary>And the biome of the shallows round each isle: the sea's own, if it names none.</summary>
+    public int[] IsleShallows { get; init; } = [];
     public (int Biome, double To)[] Sea { get; init; } = [];
 
     /// <summary>For an island: the rock of its coast (IslandShape.Rock, decision 0163) and the ground under it (that rock's own), or none.</summary>
