@@ -189,16 +189,14 @@ def drawn(path, table):
     body = text[text.index(" " + table + " ="):]
     body = body[:body.index("\n    ];")]
     out = []
-    for m in re.finditer(r"new\(\[(.*?)\],\s*\[\n(.*?)\n\s*\],\s*\[(.*?)\]([^\n]*)", body, re.S):
+    for m in re.finditer(r"new\(\[(.*?)\],\s*\[\n(.*?)\n\s*\],\s*\[(.*?)\],?\s*([^\n]*)", body, re.S):
         colours = {a: hexc(b) for a, b in re.findall(r"\('(.)', \"(#[0-9a-fA-F]{6})\"\)", m.group(1))}
         rows, ground = (re.findall(r'"([^"]*)"', m.group(k)) for k in (2, 3))
         nums = [int(v) for v in re.findall(r"-?\d+", m.group(4))]
         if len(nums) >= 2:
             ox, oy = nums[0], nums[1]
-        else:                                       # a tree: its foot is the middle of the lowest row of bark
-            low = max(j for j, r in enumerate(rows) if any(c.isupper() for c in r))
-            bark = [i for i, c in enumerate(rows[low]) if c.isupper()]
-            ox, oy = (bark[0] + bark[-1]) // 2, low
+        else:                                       # a tree: the column of its foot is told, and its foot is the lowest row that has bark
+            ox, oy = nums[0], max(j for j, r in enumerate(rows) if any(c.isupper() for c in r))
         s = Sheet(len(rows[0]) + 2, len(rows) + 2, ox, oy)
         for part in (ground, rows):
             s.rows(-ox, -oy, part, colours)

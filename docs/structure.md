@@ -238,20 +238,14 @@ Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
 
 ### A big thing that grows is painted by rule, from a design number
 
-A tree is too big and comes in too many designs to write out as rows of letters. Its crown is a list of lumps, grown
-from a design number by a rule (`ObjectArt.BroadLumps`), and one painter lays them (`PaintCrown`): each a rosette of
-leaves lit from the upper left, back to front, a lump shading the one behind, the whole crown's edge dark only away
-from the light. The trunk, its boughs and the grass at its foot are painters of their own (`PaintTrunk`, `PaintBough`,
-`PaintFootGrass`). No angle is taken: leaves are found by slopes, and the rest is sums, products and square roots of
-doubles, which every machine works out alike (and a picture decides nothing in the simulation).
-The painter gives back each pixel's tone, which is what tests measure a crown by. Other things that grow (the
-meadow's other trees, its bushes) use the same painters with numbers of their own; a fern is blades by slopes, as broad
-across their own line as anywhere, and what grows low
-(plants, mushrooms, moss, roots, stubs) is a table of drawn designs (`ObjectArt.Plants.cs`, decisions 0132 to 0134).
+A tree, and what grows low (plants, mushrooms, moss, roots, stubs), is a table of drawn designs: a palette and rows of
+letters, written by a script of `tools/mockups` from the drawing and never by hand (`ObjectArt.Trees.cs`,
+`ObjectArt.Plants.cs`, decisions 0132 to 0134 and 0276). What is leaf and what is wood is told by the letter's case, so that
+the wind, a leaf that falls and a test can ask.
 A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
 piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
 `TileKind.Piece`, decision 0084).
-Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `ObjectArt.Logs.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0078 and 0084.
+Shown by: `src/Game.Client/Art/ObjectArt.Trees.cs`, `ObjectArt.Logs.cs`, `tests/Game/TreeArtTests.cs`, decisions 0084 and 0276.
 
 ### A part of a place with a generator of its own
 

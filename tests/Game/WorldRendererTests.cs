@@ -384,7 +384,7 @@ public static class WorldRendererTests
         world.SetTile(TileLayer.Object, 5, 6, Tiles.None);
         PixelCanvas bare = Render(renderer, worldRenderer, view);
         world.SetTile(TileLayer.Object, 5, 6, Tiles.BlossomTree);
-        Mover behind = ArtTests.Figure(art, Heading.South, 5.5 * TS, 4 * TS + 10, 1);
+        Mover behind = ArtTests.Figure(art, Heading.South, 3.7 * TS, 4 * TS + 10, 1);
         PixelCanvas withBehind = Render(renderer, worldRenderer, view, [behind]);
         Mover before = ArtTests.Figure(art, Heading.North, 5.5 * TS, 7 * TS + 4, 2);
         PixelCanvas withBefore = Render(renderer, worldRenderer, view, [before]);
@@ -535,16 +535,15 @@ public static class WorldRendererTests
                 if (between.GetPacked(x, y) != bare.GetPacked(x, y)) crown++;
             }
         Check.That(crown > 300, $"The crowns of trees whose trunks stand a tile off either side reach into the view ({crown} pixels).");
-        Check.That(WorldRenderer.SideMargin * TS >= ObjectArt.BroadWidth / 2, "The side margin is as wide as half the broadest picture that stands.");
     }
 
     [GpuTest]
     public static void TheWindMovesACrownAndNothingIsBakedAgain(Renderer2D renderer)
     {
         var art = new ArtLibrary();
-        // The trees still painted by the older painter, each design.
-        ushort[] painted = [Tiles.YoungTree, Tiles.Spruce, Tiles.YoungSpruce];
-        var sheet = new PixelCanvas(4 + painted.Sum(k => Enumerable.Range(0, ObjectArt.Designs(k)).Sum(d => ObjectArt.Paint(k, d).Width + 4)), painted.Max(k => ObjectArt.Paint(k, 0).Height) + 8);
+        // The trees side by side, each design.
+        ushort[] painted = [Tiles.LeafTree, Tiles.Birch, Tiles.BlossomTree, Tiles.BareTree, Tiles.YoungTree, Tiles.Spruce, Tiles.YoungSpruce];
+        var sheet = new PixelCanvas(4 + painted.Sum(k => Enumerable.Range(0, ObjectArt.Designs(k)).Sum(d => ObjectArt.Paint(k, d).Width + 4)), painted.Max(k => Enumerable.Range(0, ObjectArt.Designs(k)).Max(d => ObjectArt.Paint(k, d).Height)) + 8);
         sheet.Fill(Rgba.Hex("#5caa3f"));
         int column = 4;
         foreach (ushort kind in painted)

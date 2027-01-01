@@ -17,19 +17,19 @@ public static partial class ObjectArt
     /// <summary>How broad the shade of a tree is under the open sky, from its middle to a side and to its near edge, in art pixels; nothing for what is no tree. (A palm's lies on sand and has the shape of its fronds; the trees of the Blushgrove have the shade that was painted with their place.)</summary>
     public static (int Across, int Down) CrownShade(ushort kind) => kind switch
     {
-        Tiles.LeafTree or Tiles.GoldTree => (22, 10),
+        Tiles.LeafTree or Tiles.GoldTree => (26, 12),
         Tiles.DeepTree => (30, 14),   // (in a wood they stand so close that its floor is dim, and lighter only where there is room between them)
-        Tiles.Birch or Tiles.GoldenBirch => (20, 9),
-        Tiles.BlossomTree => (22, 10),
+        Tiles.Birch or Tiles.GoldenBirch => (22, 10),
+        Tiles.BlossomTree => (28, 12),
         Tiles.BareTree or Tiles.SnowTree => (12, 5),
-        Tiles.AmberTree => (21, 9),
+        Tiles.AmberTree => (26, 12),
         Tiles.SilverTree or Tiles.SilverBirch => (20, 9),
         Tiles.Spruce or Tiles.SnowFir => (17, 8),
         Tiles.YoungSnowFir => (9, 4),
         Tiles.Willow => (20, 9),
         Tiles.Cypress => (9, 4),
         Tiles.Banana => (13, 6),
-        Tiles.YoungTree => (13, 6),
+        Tiles.YoungTree => (16, 7),
         Tiles.YoungSpruce => (10, 5),
         _ => (0, 0),
     };

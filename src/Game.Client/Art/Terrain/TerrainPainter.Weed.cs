@@ -19,7 +19,8 @@ public static partial class TerrainPainter
         for (int k = 0; k < 9; k++)
         {
             int x = tx + k % 3 - 1, y = ty + k / 3 - 1;
-            there[k] = world.GetTile(TileLayer.Object, x, y) == Tiles.Duckweed ? 1 : TerrainLooks.Ground(world.GetTile(TileLayer.Ground, x, y)).Water == null ? 0.62 : 0;
+            ushort ground = world.GetTile(TileLayer.Ground, x, y);                       // (none where a hole is, or where the world is not made yet)
+            there[k] = world.GetTile(TileLayer.Object, x, y) == Tiles.Duckweed ? 1 : ground == Tiles.None || TerrainLooks.Ground(ground).Water == null ? 0.62 : 0;
         }
         int left = tx * TS, top = ty * TS;
         for (int cy = Num.FloorDiv(top, LeafEvery); cy <= Num.FloorDiv(top + TS - 1, LeafEvery); cy++)

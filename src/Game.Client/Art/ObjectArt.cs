@@ -154,11 +154,11 @@ public static partial class ObjectArt
         Tiles.BlueSpikes => BlueSpikes(design),
         Tiles.BlossomTree => BlossomTree(design),
         Tiles.BareTree => BareTree(design),
-        Tiles.Greatfern => DrawnPalm(design),
-        Tiles.LeafTree => DrawnLeafTree(design),
+        Tiles.Greatfern => Palm(design),
+        Tiles.LeafTree => Broadleaf(design),
         Tiles.Boulder => Boulder(design),
-        Tiles.Birch => DrawnBirch(design, false),
-        Tiles.GoldenBirch => DrawnBirch(design, true),
+        Tiles.Birch => Birch(design, false),
+        Tiles.GoldenBirch => Birch(design, true),
         Tiles.Spruce => Spruce(design),
         Tiles.YoungTree => YoungTree(design),
         Tiles.YoungSpruce => YoungSpruce(design),
@@ -234,7 +234,7 @@ public static partial class ObjectArt
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
         Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
         Tiles.LeafTree => BroadleafDesigns,
-        Tiles.Birch => DrawnBirchDesigns,
+        Tiles.Birch => BirchDesigns,
         Tiles.GoldenBirch => GoldenBirchDesigns,
         Tiles.Greatfern => PalmDesigns,
         Tiles.Spruce => SpruceDesigns,
@@ -316,7 +316,7 @@ public static partial class ObjectArt
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
-        if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
+        if (kind is Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch) design = DrawnTreeDesignAt(kind, x, y);
         else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
         else if (kind == Tiles.Bush) design = BushDesignAt(x, y);
         else if (IsFungus(kind)) design = FungusDesignAt(kind, x, y);

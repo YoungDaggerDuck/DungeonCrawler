@@ -138,10 +138,10 @@ def flowers(p, n, low, high, pal=0):
 
 
 def broadleaf():
-    """The owner's own tree as the game has it (ObjectArt.Trees.g.cs): how light each of its leaves is (0 to 1; -1 for none), how light its bark, and the middle of its foot."""
+    """The owner's own tree as the game had it (before/trees.txt): how light each of its leaves is (0 to 1; -1 for none), how light its bark, and the middle of its foot."""
     import re
     from wonderkit import REPO
-    src = open(os.path.join(REPO, "src", "Game.Client", "Art", "ObjectArt.Trees.g.cs")).read(); src = src[src.index("BroadleafDesignsTable"):]; tones = {k: np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)]) @ np.array([0.3, 0.59, 0.11]) for k, c in re.findall(r"\('(.)', \"#([0-9a-f]{6})\"\)", src[:src.index("[", src.index("Rows") if "Rows" in src[:4000] else 0) + 3000])}
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "before", "trees.txt")).read(); src = src[src.index("BroadleafDesignsTable"):]; tones = {k: np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)]) @ np.array([0.3, 0.59, 0.11]) for k, c in re.findall(r"\('(.)', \"#([0-9a-f]{6})\"\)", src[:src.index("[", src.index("Rows") if "Rows" in src[:4000] else 0) + 3000])}
     rows = []
     for q in re.findall(r'"([^"]+)"', src):
         if q.startswith("#"): continue

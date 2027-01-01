@@ -4,6 +4,10 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 30: far lands (in hand)
+
+- The trees of the whole world anew (decision 0276): broadleaf, birch and cherry with the owner's own leaves and the day on the whole of a crown, trunks of strands on roots that run out, spruces in tiers, palms as a star of thick leaves with dates and coconuts under them, all seen from high up and with no line round them.
+
 ### Milestone 29: small places (in hand)
 
 - Chests out in the lands (decision 0212): five kinds that just open, a kind to a land, and three rare ones with a catch: a strongbox with a key, one that opens at night, one with legs. Each holds one treasure, ore, food, useful things and coins. Every chest in the world opens a window with slots, those of a place too; nothing is thrown out of one (decision 0242). Accessories are worn, four at once (decision 0211).
