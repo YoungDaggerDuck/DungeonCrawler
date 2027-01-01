@@ -205,7 +205,7 @@ public sealed class Generation
     }
 
     // An isle somebody is on their way to: what it has a number of (IsleMarks), two tries a tick.
-    bool LookAtIsles() => Plan!.IsleMarks.Further(Engine.Num.FloorToInt(s.Player.Body.X / World.TS), Engine.Num.FloorToInt(s.Player.Body.Y / World.TS), 2);
+    bool LookAtIsles() => Plan is { } plan && plan.IsleMarks.Further(Engine.Num.FloorToInt(s.Player.Body.X / World.TS), Engine.Num.FloorToInt(s.Player.Body.Y / World.TS), 2);
 
     /// <summary>Asks for the plots round one to be planned, one every other tick and only when no chunk waits for one: for whoever will look for something there soon. It changes how long a tick takes, never what a tick does.</summary>
     public void ForeseeAround(int px, int py, int rings) => foreseen = Plan == null ? null : (px, py, rings);

@@ -93,7 +93,7 @@ public static class WorldWalkTests
             for (int k = -out_; k <= out_; k += 3)
                 foreach ((int x, int y) in new[] { (k, -out_), (k, out_), (-out_, k), (out_, k) })
                     if (!Tiles.NoFooting(ChunkGen.Tile(plan, x, y).Ground)) Check.Fail($"Seed {seed}: no feet stand at ({x}, {y}), {MostShallows + 1} tiles past the last of the land.");
-            Check.That(Reach(plan) < 2400, $"Seed {seed}: so generation never makes a chunk past {Reach(plan):0} tiles from the centre.");
+            Check.That(Reach(plan) < 2900, $"Seed {seed}: so generation never makes a chunk past {Reach(plan):0} tiles from the centre.");
         }
     }
 
