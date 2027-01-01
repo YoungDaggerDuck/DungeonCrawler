@@ -88,7 +88,8 @@ public static class HauntFilmTests
         }
         if (Wanted("50"))
         {
-            stage.Hollow("/go meadow", Tiles.SkyGrass, Tiles.None, Tiles.None);
+            stage.Hollow("/go mossdeep", Tiles.Loam, Tiles.MossrockWall, Tiles.Glowcap);
+            Lit();
             // (With less in hand, or he would be down before one has seen what he does.)
             stage.Holds(Items.Named("copper-sword")!.Id);
             Meets("50-gleaner", 17, 44, (Creatures.Gleaner, 4.5, -1.0));

@@ -323,7 +323,7 @@ public sealed partial class Mob : Being
             return;
         }
         // Somebody who draws on others lets go of them as soon as he is struck himself (decision 0275).
-        if (Alive && Reap.Draws(this))
+        if (Alive && Reap.Out(this))
         {
             if (hit.Slight || hit.Within) return;
             Repertoire.Over(this);

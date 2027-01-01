@@ -21,7 +21,7 @@ public static partial class Blows
         new() { Name = "scythe", Sound = "scythe.sweeps", Warns = "scythe.lifts", Windup = 0.68, SetFor = 0.26, Leads = 0.5, Presses = 0.9, LandsAt = 0.10, Lasts = 0.54, Radius = 1.30, Ahead = 0.90, Harm = 34, Push = 210, Lunge = 130, Glints = true, Drains = 0.9 },
         new() { Name = "scythe-rises", Sound = "scythe.sweeps", Warns = "scythe.lifts", Windup = 0.52, SetFor = 0.22, Leads = 0.3, LandsAt = 0.10, Lasts = 0.54, Radius = 1.30, Ahead = 0.85, Harm = 34, Push = 210, Lunge = 100, Glints = true, Drains = 0.9 },
         // And he need not come near for it: he holds out a hand.
-        new() { Name = "reaps", Sound = "gleaner.takes", Warns = "gleaner.reaps", Windup = 0.72, SetFor = 0.1, Lasts = 0.34, Radius = 4.4, Round = true, Harm = 3, Reaps = 2.6, ReapsEvery = 0.26, Draws = 24, Drains = 1.6 },
+        new() { Name = "reaps", Sound = "gleaner.takes", Warns = "gleaner.reaps", Windup = 0.72, SetFor = 0.1, Lasts = 0.34, Radius = 4.4, Round = true, Harm = 3, Reaps = 2.7, Throws = 0.16, Stretches = 5.4, ReapsEvery = 0.26, Draws = 24, Drains = 1.6 },
         // Out of the floor all round it, as it comes up out of it.
         new() { Name = "frost-bursts", Sound = "ice.bursts", Warns = "wraith.gathers", Windup = 0.46, SetFor = 0.16, LandsAt = 0.05, Lasts = 0.50, Radius = 1.55, Round = true, Harm = 30, Push = 190, Ails = Ailment.Slowed, AilsFor = 1.6 },
 

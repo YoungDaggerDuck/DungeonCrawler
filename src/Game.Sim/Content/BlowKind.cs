@@ -153,10 +153,12 @@ public sealed record BlowKind
     public double Drains { get; init; }
 
     /// <summary>
-    /// For a blow that goes on for as long as somebody is near (decision 0275; Game.Sim's Reap): for how long at the most, in seconds, how often it takes something of whoever is within its Radius, and how fast
-    /// it draws them in, in art pixels a second. Any blow puts it off. 0 for a blow that is over at once.
+    /// For a blow that goes on for as long as it has hold of somebody (decision 0275; Game.Sim's Reap), by a thread: for how long at the most, in seconds, how often it takes something of them, and how fast it draws them in, in art
+    /// pixels a second. The thread needs Throws seconds to get there, goes as far as the blow's Radius, and once it is in them parts at Stretches tiles. Any blow makes whoever holds it let go. 0 for a blow that is over at once.
     /// </summary>
     public double Reaps { get; init; }
+    public double Throws { get; init; } = 0.16;
+    public double Stretches { get; init; }
     public double ReapsEvery { get; init; } = 0.3;
     public double Draws { get; init; }
 

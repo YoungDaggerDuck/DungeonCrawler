@@ -29,8 +29,6 @@ public static class Shots
         // A cactus's thorns, three in a fan; what a pitcher spits; and both of them in the hands of somebody (decision 0266).
         // A cold flame's: what it throws burns on where it comes down. A sleepwalker's candle; and ice, three at a time (decision 0274).
         new() { Name = "cold-flame", Magic = true, Sound = "coldfire.flies", Readies = "coldfire.gathers", Lands = "coldfire.lands", Speed = 8.6, Life = 1.0, Radius = 3.5, Harm = 20, Push = 90, Leads = 0.5, Ails = Ailment.Slowed, AilsFor = 1.2, Clouds = "cold-fire" },
-        // Three of them, one to either side of where it aims (decision 0275).
-        new() { Name = "cold-flames", Magic = true, Sound = "coldfire.flies", Readies = "coldfire.gathers", Lands = "coldfire.lands", Speed = 7.8, Life = 0.95, Radius = 3.5, Harm = 20, Push = 90, Many = 3, Fan = 0.36, Leads = 0.3, Ails = Ailment.Slowed, AilsFor = 1.2, Clouds = "cold-fire" },
         new() { Name = "candle-flame", Magic = true, Sound = "coldfire.flies", Readies = "sleeper.starts", Lands = "coldfire.lands", Speed = 8.2, Life = 0.9, Radius = 2.5, Harm = 11, Push = 70, Leads = 0.4, Ails = Ailment.Burns, AilsFor = 1.4 },
         new() { Name = "ice-needles", Sound = "ice.flies", Readies = "wraith.gathers", Lands = "ice.breaks", Speed = 11, Life = 0.74, Radius = 2, Harm = 18, Push = 60, Many = 5, Fan = 0.20, Leads = 0.35, Ails = Ailment.Slowed, AilsFor = 1.4 },
         new() { Name = "cactus-thorns", Sound = "thorns.fly", Readies = "cactus.trembles", Lands = "thorn.sticks", Speed = 8.8, Life = 0.74, Radius = 2, Harm = 9, Push = 60, Many = 3, Fan = 0.26, Leads = 0.35 },

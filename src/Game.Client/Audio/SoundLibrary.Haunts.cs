@@ -36,7 +36,9 @@ public static partial class SoundLibrary
         new("gleaner.hums", 3, GleanerHums, Stray: 0.5, Most: 1, What: "he hums at his work: an old tune, and very low (heard of itself)"),
         new("scythe.lifts", 3, ScytheLifts, Stray: 0.5, Most: 2, What: "a long blade goes up, and sings"),
         new("scythe.sweeps", 3, ScytheSweeps, Stray: 0.6, Most: 2, What: "and comes round"),
-        new("gleaner.reaps", 2, GleanerReaps, Stray: 0.4, Most: 1, What: "he holds out a hand, and draws breath: what there is about one goes his way"),
+        new("gleaner.reaps", 2, GleanerReaps, Stray: 0.4, Most: 1, What: "he holds out a hand, and draws breath: something gathers in it"),
+        new(Cues.ThreadGoes, 3, ThreadGoes, Stray: 0.7, Most: 2, What: "a thread goes out of it, and into somebody"),
+        new(Cues.ThreadParts, 3, ThreadParts, Stray: 0.8, Most: 2, What: "and parts"),
         new("gleaner.takes", 4, GleanerTakes, Stray: 0.5, Most: 2, What: "a heart beats, and not for oneself"),
         new(Cues.LifeGoes, 3, LifeGoes, Stray: 0.6, Most: 2, What: "what his blade has taken of somebody goes over to him"),
         new("wraith.rushes", 3, WraithRushes, Stray: 0.7, Most: 2, What: "a cloak comes at one, and through one"),
@@ -330,6 +332,27 @@ public static partial class SoundLibrary
         Knock(t, 0.11, hz * 1.16, 0.09, 0.6, (1, 1, 1), (2.1, 0.25, 0.5));
         Air(t, 0.03, 0.34, 700, 2600, 0.14, h);
         return t.Peak(-19);
+    }
+
+    static Tape ThreadGoes(Mulberry32 h)
+    {
+        var t = new Tape(0.62);
+        Swish(t, 0.0, 0.18, 700, 3400, 0.7, h);
+        Silk(t, 0.02, 0.30, 330, 990, 0.5);
+        Knock(t, 0.15, 118 * h.Between(0.96, 1.04), 0.07, 0.8, (1, 1, 1), (2.2, 0.35, 0.5));
+        Glassy(t, 0.16, 659, 0.24, 0.22);
+        return t.Peak(-17);
+    }
+
+    static Tape ThreadParts(Mulberry32 h)
+    {
+        // A string under load, and what is left of it.
+        var t = new Tape(0.6);
+        double hz = 520 * h.Between(0.95, 1.05);
+        Knock(t, 0.0, hz, 0.05, 1, (1, 1, 1), (2.02, 0.7, 0.7), (3.05, 0.4, 0.5), (5.1, 0.2, 0.3));
+        Silk(t, 0.01, 0.34, 980, 240, 0.45);
+        for (int k = 0; k < 5; k++) Glassy(t, 0.07 + 0.055 * k, 1318 * Math.Pow(2, -(k * 3 % 7) / 12.0) * h.Between(0.99, 1.01), 0.10, 0.13 - 0.015 * k);
+        return t.Peak(-17.5);
     }
 
     static Tape LifeGoes(Mulberry32 h)
