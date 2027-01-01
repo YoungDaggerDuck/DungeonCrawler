@@ -73,6 +73,73 @@ public sealed partial class PlainLook
         return sheet;
     }
 
+    // Slabs in rows a tile high, each as long as it happened to be, one row's joints over the middles of the next one's: each its own tone, light along its upper left and shade along its lower right, a corner off here and a crack there; and now and then one that is gone, where grass has come up. Bits: two tones of grass, and its light.
+    byte[] PaintPavers()
+    {
+        const int high = 16;
+        var sheet = new byte[Across * Across];
+        for (int row = 0; row < Across / high; row++)
+        {
+            // How the row is divided: lengths of 13 to 26 pixels that add up to all of it.
+            var ends = new List<int> { 0 };
+            for (int n = 0; ends[^1] < Across; n++) ends.Add(ends[^1] + 13 + Hash.Below(n, row, Salt + 120, 14));
+            double fits = (double)Across / ends[^1];
+            int turn = Hash.Below(row, 3, Salt + 121, Across);
+            for (int n = 0; n + 1 < ends.Count; n++)
+            {
+                int from = (int)Math.Round(ends[n] * fits), to = (int)Math.Round(ends[n + 1] * fits), wide = to - from;
+                double own = Hash.Hash2(n, row, Salt + 122), gone = Hash.Hash2(n, row, Salt + 123), cracked = Hash.Hash2(n, row, Salt + 124), leans = 0.5 + Hash.Hash2(n, row, Salt + 125), corner = Hash.Hash2(n, row, Salt + 126);
+                for (int v = 0; v < high; v++)
+                    for (int u = 0; u < wide; u++)
+                    {
+                        int x = Wrap(from + u + turn, Across), y = row * high + v;
+                        double rough = Field(x, y, 5, 127) - 0.5;
+                        // How far in from its edge, worn round at its corners.
+                        double l = u + 0.5, r = wide - u - 0.5, t = v + 0.5, b = high - v - 0.5, side = Math.Min(l, r), end = Math.Min(t, b), edge = Math.Min(side, end) + 1.1 * rough;
+                        if (side < 3.2 && end < 3.2) edge = Math.Min(edge, 3.2 - Math.Sqrt((3.2 - side) * (3.2 - side) + (3.2 - end) * (3.2 - end)) + rough);
+                        if (corner < 0.16) edge = Math.Min(edge, (l + t) * 0.7 - 4.2 + rough);
+                        else if (corner > 0.86) edge = Math.Min(edge, (r + b) * 0.7 - 4.2 + rough);
+                        double green = 0.7 * Field(x, y, 33, 27, 128) + 0.3 * Field(x, y, 9, 129);
+                        int tone;
+                        if (gone < 0.06 && edge > 1.6 + 3.4 * (Field(x, y, 6, 134) - 0.35) || edge < 0.9 && (green > 0.56 || gone < 0.06)) tone = Steps + (Hash.Hash2(x, y, Salt + 130) < 0.30 ? 1 : Hash.Hash2(x, y, Salt + 131) < 0.16 ? 2 : 0);
+                        else if (edge < 0.9) tone = 0;
+                        else
+                        {
+                            double s = Body + 1.8 * (own - 0.5) + 0.9 * (Field(x, y, 21, 132) - 0.5);
+                            if (edge < 1.9) s += Math.Min(l, t) < Math.Min(r, b) ? 1.3 : -1.1;
+                            if (cracked < 0.20 && Math.Abs(u - wide / 2.0 - (v - high / 2.0) * (leans - 1) * 1.6 - 5 * (Field(x, y, 7, 133) - 0.5)) < 0.55) s -= 2.4;
+                            tone = Tone(s);
+                        }
+                        sheet[y * Across + x] = (byte)tone;
+                    }
+            }
+        }
+        return sheet;
+    }
+
+    // Small stones, two pixels each, each of its own tone by a little: a flower with eight petals in a ring, a smaller one where four of those meet, and a wave between; where they have come out there is earth. Bits: pairs of cream, blue, deep blue, teal, gold, red, and two of the earth under it.
+    byte[] PaintMosaic()
+    {
+        var sheet = new byte[Across * Across];
+        for (int j = 0; j < Across / 2; j++)
+            for (int i = 0; i < Across / 2; i++)
+            {
+                double u = i % 32 - 15.5, v = j % 32 - 15.5, r = Math.Sqrt(u * u + v * v), a = Math.Atan2(v, u);
+                double cu = (i + 16) % 32 - 15.5, cv = (j + 16) % 32 - 15.5, cr = Math.Sqrt(cu * cu + cv * cv), ca = Math.Atan2(cv, cu);
+                double petal = 4.6 + 5.9 * Math.Pow(Math.Abs(Math.Cos(4 * a)), 0.55), small = 2.4 + 2.9 * Math.Pow(Math.Abs(Math.Cos(2 * ca)), 0.6);
+                int of = r < 2.3 ? 4 : r < 3.6 ? 2 : r < petal ? (r < petal - 1.5 ? ((int)Math.Floor((a + Math.PI) / (Math.PI / 4) + 0.5) & 1) == 0 ? 3 : 1 : 2) : r < 11.0 ? 0 : r < 12.3 ? 2 : r < 13.4 ? 4 : r < 14.4 ? 2
+                    : cr < 1.5 ? 4 : cr < small ? 5 : cr < 6.3 ? 0 : cr < 7.3 ? 1 : 0;
+                int x = 2 * i, y = 2 * j;
+                double worn = 0.62 * Field(x, y, 41, 35, 141) + 0.26 * Field(x, y, 11, 142) + 0.12 * Hash.Hash2(i, j, Salt + 143);
+                bool gone = worn > 0.585;
+                int tone = Steps + (gone ? 12 + (Field(x, y, 6, 144) > 0.5 ? 1 : 0) : 2 * of + (Hash.Hash2(i, j, Salt + 145) < 0.42 ? 1 : 0));
+                for (int k = 0; k < 4; k++) sheet[(y + k / 2) * Across + x + k % 2] = (byte)tone;
+                // (Here and there the joint beside one is to be told.)
+                if (!gone && Hash.Hash2(i, j, Salt + 146) < 0.22) sheet[(y + 1) * Across + x + 1] = (byte)(Steps + 2 * of + 1);
+            }
+        return sheet;
+    }
+
     // Threads in the earth: one broad net of them whose lines wind, and a finer one within it where it is strong; a knot of light where several meet.
     byte[] WithThreads(byte[] sheet)
     {

@@ -709,6 +709,7 @@ public static partial class TerrainLooks
         groundById[Tiles.DrownedFloor] = groundById[Tiles.DrownedWater] = groundById[Tiles.OldPaving]; // a floor of small stones, one picture (DrownedFloor.g.cs); the water over it is laid on it afterwards (Rendering/Water/DrownedWater.cs)
         groundById[Tiles.HallPaving] = groundById[Tiles.HallPavingBroken] = groundById[Tiles.OldPaving];
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
+        wallById[Tiles.CityWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#5f574c #786f60 #938975 #aca28b #c3b9a0 #d8cfb7 #ebe3cd"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });

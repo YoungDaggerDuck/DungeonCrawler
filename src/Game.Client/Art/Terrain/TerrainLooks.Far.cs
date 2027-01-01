@@ -60,7 +60,23 @@ public static partial class TerrainLooks
         new(Tiles.Lava, Plain(PlainHand.Lava, 0xA420,
             Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"),
             "#8a3a2c", "#6a2c2a", "#4c2226", [], bits: Tones("#d4472a", "#f57e2c", "#ffb845", "#ffe08a"), even: true)),
+        // ---- The isle of ruins: the meadows' own grass, gone wild, a little deeper; what its streets were paved with, and the floors of its great houses.
+        new(Tiles.CityGrass, WildGrass()),
+        new(Tiles.CityPaving, Plain(PlainHand.Pavers, 0xA510,
+            Tones("#7a7163", "#968c7a", "#aa9f8a", "#bbb099", "#cfc5af"), Tones("#6e665a", "#887f6f", "#9b917e", "#aca28d", "#bfb5a1"), Tones("#867c6d", "#a29885", "#b6ab95", "#c6bba5", "#dad0bb"),
+            "#7a7163", "#645d58", "#48444b", [], bits: Tones("#6f8744", "#829b50", "#9db364")) with { Sunless = (0.64f, 0.62f, 0.72f) }),
+        new(Tiles.Mosaic, Plain(PlainHand.Mosaic, 0xA520,
+            Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"), Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"), Tones("#8c8270", "#a99e88", "#bfb49c", "#d2c8b0", "#e8e0ca"),
+            "#8a806e", "#6f6862", "#504c52", [], bits: Tones("#e6dcc2", "#d6caac", "#4f93b8", "#4584aa", "#2f5378", "#29496b", "#56aea0", "#4a9d91", "#e0b254", "#cf9f45", "#b85a44", "#a64e3c", "#8f8064", "#7f7158")) with { Sunless = (0.64f, 0.62f, 0.72f) }),
     ];
+
+    // The same tile, in the greens of a garden nobody has watered for some hundred years.
+    static GroundLook WildGrass() => Grass([], 0) is var grass
+        ? grass with
+        {
+            Tones = Tones("#6c8540", "#7b944a", "#88a052", "#99ae5e"), Edge = Rgba.Hex("#657d3c"), Shadow = Rgba.Hex("#50683a"), DeepShadow = Rgba.Hex("#3a5036"),
+            Tile = grass.Tile! with { Ramp = Tones("#738c44", "#7f984c", "#8ba455", "#9bb160", "#b0c272") },
+        } : grass;
 
     static IEnumerable<KeyValuePair<ushort, WallLook>> FarWalls() =>
     [
@@ -74,5 +90,7 @@ public static partial class TerrainLooks
         new(Tiles.GillrockWall, CarvedOf(new StuffLook { Own = Row("#544e6c #5f597a #6b6588"), Groove = (0.44f, 0.42f, 0.50f) }, "#8d86ac") with { Mass = MassLook.Stone, Cover = CoverLook.GlowMoss }),
         // Black glass, as the fire left it: broad faces with a hard light on them.
         new(Tiles.ObsidianWall, CarvedOf(new StuffLook { Own = Row("#3a3350 #443c5e #50476c"), Ramp = Tones("#1e1a2c", "#2d2742", "#40385a", "#5a5078", "#80749f", "#b3a8d0", "#efeafc"), Groove = (0.38f, 0.36f, 0.46f) }, "#8a7fae") with { Mass = MassLook.Ice }),
+        // The stone the city was cut out of, grass over its brim; and its walls, where they stand.
+        new(Tiles.IvoryRock, CarvedOf(new StuffLook { Own = Row("#8f8570 #a0957e #b0a58d"), Groove = (0.50f, 0.47f, 0.46f) }, "#cabfa6") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.TurfOnLedges }),
     ];
 }

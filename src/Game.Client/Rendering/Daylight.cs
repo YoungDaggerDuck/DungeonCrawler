@@ -168,6 +168,18 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light on the isle of ruins (milestone 30): late, warm and low, as if it had been the last hour of the day there ever since; its shade is violet.
+    /// </summary>
+    static readonly (float R, float G, float B) LateSun = (1.00f, 0.945f, 0.80f), LateCloud = (0.80f, 0.745f, 0.765f), LateRim = (0.44f, 0.40f, 0.52f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnRuins(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed) / 12, down = (y + 0.5) * 1.25 / 12, field = 0.72 * Engine.Noise.VNoise(across, down, 0x5A13) + 0.28 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A14), sun = Math.Clamp((field - 0.30) / 0.26, 0, 1);
+        return Towards(LateRim, Towards(LateCloud, LateSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

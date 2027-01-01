@@ -29,15 +29,19 @@ public static partial class Tiles
     public const ushort GreatCap = FirstFarThing + 29, MiddlingCap = GreatCap + 4, SmallCaps = MiddlingCap + 4, Puffball = SmallCaps + 4, LanternStalk = Puffball + 1, LanternStalkViolet = LanternStalk + 1, PaleFern = LanternStalk + 2;
 
     /// <summary>The grounds and the rock of the islands that have a land of their own: cinder, lava and obsidian.</summary>
-    public const ushort IsleGrounds = 3, Cinder = FirstFar + 11, Lava = FirstFar + 12, ObsidianWall = FirstFar + 13;
+    public const ushort IsleGrounds = 8, Cinder = FirstFar + 11, Lava = FirstFar + 12, ObsidianWall = FirstFar + 13, CityPaving = FirstFar + 14, Mosaic = FirstFar + 15, CityWall = FirstFar + 16, IvoryRock = FirstFar + 17, CityGrass = FirstFar + 18;
 
     /// <summary>And what stands on them: burnt trees, black glass, a cone that breathes, a skull with horns, and a sword for somebody as high as a house.</summary>
-    public const ushort BurntTree = PaleFern + 1, GlassSpikes = PaleFern + 2, Vent = PaleFern + 3, HornedSkull = PaleFern + 4, GreatSword = PaleFern + 5;
+    public const ushort BurntTree = PaleFern + 1, GlassSpikes = PaleFern + 2, Vent = PaleFern + 3, HornedSkull = PaleFern + 4, GreatSword = PaleFern + 5,
+        Column = PaleFern + 6, BrokenColumn = PaleFern + 7, FallenColumn = PaleFern + 8, CityGate = PaleFern + 9, StoneFace = PaleFern + 10, CityBasin = PaleFern + 11, Cypress = PaleFern + 12;
 
     /// <summary>The last of what stands in the far lands.</summary>
-    public const ushort LastFarThing = GreatSword;
+    public const ushort LastFarThing = Cypress;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
+    public static bool IsRuinIsle(ushort ground) => ground is CityPaving or Mosaic or CityGrass;
+
+    /// <summary>True for a ground of the isle of fire.</summary>
     public static bool IsFireIsle(ushort ground) => ground is Cinder or Lava;
 
     /// <summary>True for a ground of Reedmere.</summary>
@@ -64,6 +68,11 @@ public static partial class Tiles
         new() { Id = Cinder, Name = "cinder", Title = "Cinder", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
         new() { Id = Lava, Name = "lava", Title = "Lava", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 1, Sky = true },
         new() { Id = ObsidianWall, Name = "obsidian-wall", Title = "Obsidian", Layer = TileLayer.Wall, Family = "stone", Under = "cinder", Blocks = true, Health = 900, Threshold = 140, Drops = "stone" },
+        new() { Id = CityPaving, Name = "city-paving", Title = "City paving", Layer = TileLayer.Ground, Family = "stone", Rank = 5, Sky = true },
+        new() { Id = Mosaic, Name = "mosaic", Title = "Mosaic", Layer = TileLayer.Ground, Family = "stone", Rank = 4, Sky = true },
+        new() { Id = CityWall, Name = "city-wall", Title = "City wall", Layer = TileLayer.Wall, Family = "stone", Built = true, Blocks = true, Health = 600, Threshold = 60, Drops = "stone" },
+        new() { Id = IvoryRock, Name = "ivory-rock", Title = "Ivory stone", Layer = TileLayer.Wall, Family = "stone", Under = "city-paving", Blocks = true, Health = 500, Threshold = 60, Drops = "stone" },
+        new() { Id = CityGrass, Name = "city-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
     ];
 
     // One sort of mushroom in its four colours, each with the light it gives.
@@ -112,5 +121,12 @@ public static partial class Tiles
         new() { Id = Vent, Name = "vent", Title = "Vent", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Light = new LightKind(3.0, new Rgba(140, 56, 22)) },
         new() { Id = HornedSkull, Name = "horned-skull", Title = "Horned skull", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200 },
         new() { Id = GreatSword, Name = "great-sword", Title = "A giant's sword", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Health = 0 },
+        new() { Id = Column, Name = "column", Title = "Column", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 800, Threshold = 100, Drops = "stone", DropCount = 3, DropsUpTo = 5 },
+        new() { Id = BrokenColumn, Name = "broken-column", Title = "Broken column", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 100, Drops = "stone", DropCount = 2, DropsUpTo = 3 },
+        new() { Id = FallenColumn, Name = "fallen-column", Title = "Fallen column", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Wide = 2, Health = 400, Threshold = 100, Drops = "stone", DropCount = 2, DropsUpTo = 3 },
+        new() { Id = CityGate, Name = "city-gate", Title = "Gate", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Health = 0 },
+        new() { Id = StoneFace, Name = "stone-face", Title = "A great stone face", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0 },
+        new() { Id = CityBasin, Name = "city-basin", Title = "Basin", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Wide = 3, Deep = 2, Health = 0 },
+        new() { Id = Cypress, Name = "cypress", Title = "Cypress", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
     ];
 }

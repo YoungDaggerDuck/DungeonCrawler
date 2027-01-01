@@ -60,6 +60,12 @@ public enum PlainHand
     /// <summary>Lava: a crust that has broken into plates, light in every gap between them, and where it runs nothing but light (milestone 30).</summary>
     Lava,
 
+    /// <summary>What a street was paved with: large slabs in rows, worn, some cracked and some gone, grass in the joints (milestone 30).</summary>
+    Pavers,
+
+    /// <summary>A floor of small stones of many colours, in flowers and rings; where they have come out there is earth (milestone 30).</summary>
+    Mosaic,
+
     /// <summary>The ice of a pond: deep and clear, long white cracks in it, a dust of white here and there.</summary>
     Ice,
 

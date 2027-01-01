@@ -36,6 +36,7 @@ public static partial class ObjectArt
         Tiles.LanternStalk or Tiles.LanternStalkViolet => (0, 0.90f, 0.10f, 1.0f),
         Tiles.PaleFern => (0, 0.95f, 0.10f, 1.0f),
         Tiles.Willow => (2.6f, 0.70f, 0.20f, 1.0f),
+        Tiles.Cypress => (1.9f, 0.45f, 0.15f, 1.0f),
         Tiles.DrownedTree => (0.7f, 0.35f, 0.35f, 1.0f),
         Tiles.Cattails or Tiles.MarshTuft => (2.2f, 1.00f, 0.08f, 1.0f),
         Tiles.Loosestrife or Tiles.BlueFlag or Tiles.CottonGrass => (2.2f, 0.95f, 0.06f, 1.0f),
