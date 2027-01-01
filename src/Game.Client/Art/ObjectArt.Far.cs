@@ -21,7 +21,7 @@ public static partial class ObjectArt
         Tiles.BurntTree => FarDrawings.BurntTrees, Tiles.GlassSpikes => FarDrawings.GlassSpikes, Tiles.Vent => FarDrawings.Vents, Tiles.HornedSkull => FarDrawings.HornedSkulls, Tiles.GreatSword => FarDrawings.GreatSwords,
         Tiles.Column => FarDrawings.Columns[..1], Tiles.BrokenColumn => FarDrawings.Columns[1..], Tiles.FallenColumn => FarDrawings.FallenColumns, Tiles.CityGate => FarDrawings.Arches, Tiles.StoneFace => FarDrawings.StoneFaces, Tiles.CityBasin => FarDrawings.Basins, Tiles.Cypress => FarDrawings.Cypresses,
         Tiles.Banana => FarDrawings.Bananas, Tiles.ShieldLeaf => FarDrawings.ShieldLeaves, Tiles.Pineapple => FarDrawings.Pineapples, Tiles.Banyan => FarDrawings.Banyans, Tiles.RedCoral => FarDrawings.Corals[..1], Tiles.BrainCoral => FarDrawings.Corals[1..2], Tiles.TubeCoral => FarDrawings.Corals[2..],
-        Tiles.Hammock => FarDrawings.Hammocks, Tiles.Hibiscus => FarDrawings.Hibiscus[..3], Tiles.GoldHibiscus => FarDrawings.Hibiscus[3..],
+        Tiles.Hammock => FarDrawings.Hammocks, Tiles.Hibiscus => FarDrawings.Hibiscus[..3], Tiles.GoldHibiscus => FarDrawings.Hibiscus[3..], Tiles.Lighthouse => FarDrawings.Lighthouses, Tiles.SeaBench => FarDrawings.Benches,
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),
     };
 
@@ -47,7 +47,7 @@ public static partial class ObjectArt
     static int FarShape(ushort kind, byte state) => Math.Min(Tiles.OwnOf(state), FarDrawingsOf(kind).Length - 1) * Tiles.Of(kind).Wide + Tiles.PartOf(kind, state).East;
 
     // How far over its tile's near edge a thing's foot is drawn: a tree stands in the middle of its tile, what is low near the edge.
-    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind == Tiles.Banyan ? 12 : kind == Tiles.Igloo ? 16 : 3;
+    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 16 : 3;
 
     static readonly Rgba[] snowTones = [Rgba.Hex("#b9cbe8"), Rgba.Hex("#e2eaf7"), Rgba.Hex("#fbfdff")];
 

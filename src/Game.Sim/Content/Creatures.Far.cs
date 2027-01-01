@@ -5,9 +5,9 @@ namespace Game.Content;
 public static partial class Creatures
 {
     /// <summary>The first of them, and how many there are.</summary>
-    public const ushort FirstFarSmall = FirstSmall + SmallCount, FarSmallCount = 12;
+    public const ushort FirstFarSmall = FirstSmall + SmallCount, FarSmallCount = 14;
 
-    public const ushort Penguin = FirstFarSmall, SnowHare = FirstFarSmall + 1, Frosthorn = FirstFarSmall + 2, MereStrider = FirstFarSmall + 3, LanternFrog = FirstFarSmall + 4, CapSnail = FirstFarSmall + 5, CapSnailRose = FirstFarSmall + 6, SporeMite = FirstFarSmall + 7, Parrot = FirstFarSmall + 8, ParrotBlue = FirstFarSmall + 9, ParrotGreen = FirstFarSmall + 10, Tortoise = FirstFarSmall + 11;
+    public const ushort Penguin = FirstFarSmall, SnowHare = FirstFarSmall + 1, Frosthorn = FirstFarSmall + 2, MereStrider = FirstFarSmall + 3, LanternFrog = FirstFarSmall + 4, CapSnail = FirstFarSmall + 5, CapSnailRose = FirstFarSmall + 6, SporeMite = FirstFarSmall + 7, Parrot = FirstFarSmall + 8, ParrotBlue = FirstFarSmall + 9, ParrotGreen = FirstFarSmall + 10, Tortoise = FirstFarSmall + 11, Sheep = FirstFarSmall + 12, Lamb = FirstFarSmall + 13;
 
     static string[] OnSnow => ["snow", "pond-ice", "frozen-earth"];
 
@@ -33,6 +33,8 @@ public static partial class Creatures
             // They sit on the ground and talk, and are off over the trees when somebody comes.
             Bird(Parrot, "parrot", "Parrot"), Bird(ParrotBlue, "parrot-blue", "Blue parrot"), Bird(ParrotGreen, "parrot-green", "Green parrot"),
             Each(Tortoise, "tortoise", "Tortoise", 0.28) with { Speed = 7, Restless = 0.7, Keeps = ["jungle-grass", "shore-sand"] },
+            // They eat, and go on a little, and eat.
+            Each(Sheep, "sheep", "Sheep", 0.34) with { Plural = "Sheep", Speed = 12, Restless = 0.6, Keeps = OnGrass }, Each(Lamb, "lamb", "Lamb", 0.24) with { Speed = 22, Restless = 0.7, Files = true, Keeps = OnGrass },
         ];
     }
 }

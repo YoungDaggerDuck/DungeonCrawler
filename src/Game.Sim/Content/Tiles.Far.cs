@@ -34,10 +34,10 @@ public static partial class Tiles
     /// <summary>And what stands on them: burnt trees, black glass, a cone that breathes, a skull with horns, and a sword for somebody as high as a house.</summary>
     public const ushort BurntTree = PaleFern + 1, GlassSpikes = PaleFern + 2, Vent = PaleFern + 3, HornedSkull = PaleFern + 4, GreatSword = PaleFern + 5,
         Column = PaleFern + 6, BrokenColumn = PaleFern + 7, FallenColumn = PaleFern + 8, CityGate = PaleFern + 9, StoneFace = PaleFern + 10, CityBasin = PaleFern + 11, Cypress = PaleFern + 12,
-        Banana = PaleFern + 13, ShieldLeaf = PaleFern + 14, Pineapple = PaleFern + 15, Banyan = PaleFern + 16, RedCoral = PaleFern + 17, BrainCoral = PaleFern + 18, TubeCoral = PaleFern + 19, Hammock = PaleFern + 20, Hibiscus = PaleFern + 21, GoldHibiscus = PaleFern + 22;
+        Banana = PaleFern + 13, ShieldLeaf = PaleFern + 14, Pineapple = PaleFern + 15, Banyan = PaleFern + 16, RedCoral = PaleFern + 17, BrainCoral = PaleFern + 18, TubeCoral = PaleFern + 19, Hammock = PaleFern + 20, Hibiscus = PaleFern + 21, GoldHibiscus = PaleFern + 22, Lighthouse = PaleFern + 23, SeaBench = PaleFern + 24;
 
     /// <summary>The last of what stands in the far lands.</summary>
-    public const ushort LastFarThing = GoldHibiscus;
+    public const ushort LastFarThing = SeaBench;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
     public static bool IsRuinIsle(ushort ground) => ground is CityPaving or Mosaic or CityGrass;
@@ -141,5 +141,7 @@ public static partial class Tiles
         new() { Id = Hammock, Name = "hammock", Title = "Hammock", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 3, Health = 0 },
         new() { Id = Hibiscus, Name = "hibiscus", Title = "Hibiscus", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
         new() { Id = GoldHibiscus, Name = "gold-hibiscus", Title = "Golden hibiscus", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
+        new() { Id = Lighthouse, Name = "lighthouse", Title = "Lighthouse", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0 },
+        new() { Id = SeaBench, Name = "sea-bench", Title = "Bench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 100, Threshold = TreeThreshold, Drops = "wood" },
     ];
 }

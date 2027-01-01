@@ -24,6 +24,8 @@ STUFF = dict(
     pulp=Stuff("#5a6a34 #7c8a42 #a0aa56 #c4c878", base=.5, gain=3.0, vary=.4), fruit=Stuff("#b07a1e #dca42e #f6cc4a #ffe98a", base=.5, gain=3.0), jungle=Stuff("#1b4636 #27603f #3a7e46 #5a9f4e #84bd59 #b6d878", base=.55, gain=4.3, dark=1.1, shut=1.3, vary=1.0),
     root=Stuff("#473a36 #63514a #836c5e #a58c76 #c6ae94", base=.5, gain=3.8, dark=1.0, shut=1.1, vary=.5), coral=Stuff("#8e2c48 #c04a58 #e8746a #ffa78e #ffd4bc", base=.6, gain=3.8, vary=.4), brain=Stuff("#8a6a2c #b8923c #dcb854 #f2dc88", base=.6, gain=3.0), ditch=Stuff("#7a5a28 #a07c34 #c29f48", base=.4, gain=2.4), sponge=Stuff("#4a3a86 #6c56b0 #947cd2 #c0aaec", base=.5, gain=3.2), mouth=Stuff("#2c2450 #3a3066", base=.3, gain=1),
     cloth=Stuff("#8a3a34 #b8523e #dc7850 #f2a878", base=.6, gain=3.0), white=Stuff("#a89a86 #d2c6ae #f2e8d2", base=.5, gain=2.4), cord=Stuff("#8a7454 #b89c70 #dcc698", base=.5, gain=2.2),
+    chalk=Stuff("#8f94a6 #b4b9c6 #d5d9de #edefec #fbfbf5", base=.6, gain=3.9, dark=1.0, shut=1.0, vary=.1), brick=Stuff("#6e2230 #94303a #b8443f #d4624c #ec8c6c", base=.5, gain=3.9, dark=1.0, shut=1.0, vary=.1), slate=Stuff("#4c5566 #66728a #8592a8 #a9b5c6 #cdd6e0", base=.5, gain=3.7, vary=.3), seams=Stuff("#414a5a #58637a #748197 #94a1b4", base=.4, gain=3.0),
+    lamp=Stuff("#f6b84a #ffdd84 #fff6cf", base=.5, gain=2.0, dark=.2, shut=.1, shines=True), pane=Stuff("#3a4660 #4d5c7c", base=.5, gain=1), plank=Stuff("#5a4232 #7c5c42 #a07c56 #c49e72", base=.5, gain=3.2),
     bone=Stuff("#6e625c #94877a #b9ac98 #dacfb8 #f4ecd8", base=.6, gain=3.9, dark=1.0, shut=1.1, vary=.2), dark=Stuff("#2a2328 #3a3036", base=.3, gain=1),
 )
 
@@ -243,6 +245,26 @@ def blossoms(k, of="red"):
     p.settle(); return p.sheet(tones("#17402f #1f5238 #2a683f #3c8447 #5da250 #92c466 #cfe79c"), tones(dict(red="#7c1830 #b02a3c #dc4846 #f77c64 #ffae92 #ffd24a #ffe88a", gold="#9a5a14 #cc8420 #f0b030 #ffd75a #ffeb9a #d8502e #f07a40")[of]))
 
 
+# ------------------------------------------------------------------------------------------------------------ the quiet isle
+def lighthouse(k=0):
+    """A lighthouse, red and white, six tiles high: a foot of grey stone, a gallery with a rail, a lamp behind glass under a red cap. Seen from far out on the sea of a night."""
+    taper = .082; tower = drum((0, 0, 5), 15.4, 76, n=26, lean=taper, of='chalk'); z = lambda q: q[:, 2]; front = lambda q, x, w: (np.abs(q[:, 0] - x) < w) & (q[:, 1] > 0)
+    tower.marks = [('brick', lambda q, n: ((z(q) + 1) // 15.4).astype(int) % 2 == 1), ('pane', lambda q, n: front(q, -2.5, 2.1) & (np.abs(z(q) - 24) < 3.4)), ('lamp', lambda q, n: front(q, -2.5, 1.3) & (np.abs(z(q) - 24) < 2.5)), ('pane', lambda q, n: front(q, 2.5, 2.0) & (np.abs(z(q) - 54.5) < 3.2)), ('lamp', lambda q, n: front(q, 2.5, 1.2) & (np.abs(z(q) - 54.5) < 2.3))]
+    blocks = lambda q, n: (np.abs(n[:, 2]) < .6) & ((np.abs(z(q) % 3.4) < .55) | (np.cos(np.arctan2(q[:, 1], q[:, 0]) * 15 + 3.14 * (z(q) // 3.4)) > .93))
+    S = [drum((0, 0, 0), 19.0, 6.8, n=18, lean=.10, of='slate'), tower, drum((0, 0, 79), 12.6, 2.6, n=22, of='slate'), drum((0, 0, 81.6), 7.0, 11.0, n=14, of='lamp'), drum((0, 0, 92.6), 9.4, 1.4, n=18, of='brick'), drum((0, 0, 94), 8.6, 8.4, n=18, lean=.92, of='brick'), Round((0, 0, 102.4), 1.7, 1.7, 1.9, of='chalk')]
+    S[0].marks = [('seams', blocks)]; S[3].marks = [('pane', lambda q, n: (np.cos(np.arctan2(q[:, 1], q[:, 0]) * 7) > .90) | (np.abs(z(q) - 5.4) < .5))]
+    for n in range(16): a = 6.2832 * n / 16; S.append(Limb((math.cos(a) * 11.6, math.sin(a) * 11.6, 81), (math.cos(a) * 11.6, math.sin(a) * 11.6, 86.2), .45, .45, of='seams'))
+    for n in range(40): a, b = 6.2832 * n / 40, 6.2832 * (n + 1) / 40; S.append(Limb((math.cos(a) * 11.6, math.sin(a) * 11.6, 86.4), (math.cos(b) * 11.6, math.sin(b) * 11.6, 86.4), .55, .55, of='slate', own=.9))
+    return see(S, STUFF, (-26, 27, -112, 15))
+
+
+def bench(k=0):
+    """A bench to look at the sea from, over two tiles."""
+    S = []
+    for x in (-10, 10): S += [box((x, 2.4, 0), .9, .9, 2.4, of='plank'), box((x, -2.2, 0), .9, .9, 5.6, of='plank')]
+    S += [box((0, 1.8, 4.8), 12.4, 1.0, .5, of='plank', own=.9), box((0, -.4, 4.8), 12.4, 1.0, .5, of='plank', own=.3), box((0, -2.2, 7.6), 12.4, .5, .9, of='plank', own=.7), box((0, -2.2, 10.6), 12.4, .5, .9, of='plank', own=.4)]; return see(S, STUFF, (-17, 18, -18, 8))
+
+
 WRITTEN = [
     ("BurntTrees", lambda: [sheet(burnt(k), STUFF) for k in (1, 2, 4)], "Trees the fire has been through."), ("GlassSpikes", lambda: [sheet(spikes(k), STUFF) for k in range(3)], "Obsidian that broke up out of the ground."), ("Vents", lambda: [sheet(vent(0), STUFF)], "A small cone the ground breathes out through."),
     ("Columns", lambda: [sheet(column(k), STUFF) for k in range(3)], "A column that stands and two broken off, ivy up them."), ("FallenColumns", lambda: [sheet(fallen(0), STUFF)], "One that lies where it fell, over two tiles."), ("Arches", lambda: [sheet(arch(0), STUFF)], "A gate with nothing left behind it, over three tiles."),
@@ -250,11 +272,12 @@ WRITTEN = [
     ("Bananas", lambda: [sheet(banana(k), STUFF) for k in range(3)], "Banana plants, one with fruit."), ("ShieldLeaves", lambda: [sheet(leafy(k), STUFF) for k in range(3)], "Low, with leaves like shields."), ("Pineapples", lambda: [sheet(pineapple(k), STUFF) for k in range(2)], "Pineapples where they grow."),
     ("Banyans", lambda: [sheet(banyan(), STUFF)], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [sheet(corals(k), STUFF) for k in range(3)], "What grows on the bottom of the shallows."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
     ("Hibiscus", lambda: [blossoms(k) for k in range(3)] + [blossoms(k, "gold") for k in range(3)], "Hibiscus, three red and three gold."),
+    ("Lighthouses", lambda: [sheet(lighthouse(), STUFF)], "A lighthouse, over three tiles at its foot."), ("Benches", lambda: [sheet(bench(), STUFF)], "A bench to look at the sea from, over two tiles."),
     ("HornedSkulls", lambda: [sheet(skull(0), STUFF)], "A skull with horns."), ("GreatSwords", lambda: [sheet(greatsword(), STUFF)], "A sword for somebody as high as a house, over three tiles."),
 ]
 
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "fire"
-    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0), greatsword()], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)], palm=lambda: [banana(0), banana(1), leafy(0), leafy(1), pineapple(0), banyan(), corals(0), corals(1), corals(2), hammock()])
+    sets = dict(fire=lambda: [burnt(1), burnt(2), burnt(4), spikes(0), spikes(1), spikes(2), vent(0), skull(0), greatsword()], ruin=lambda: [column(0), column(1), column(2), fallen(0), arch(0), face(), basin(0), cypress(0), cypress(1)], palm=lambda: [banana(0), banana(1), leafy(0), leafy(1), pineapple(0), banyan(), corals(0), corals(1), corals(2), hammock()], quiet=lambda: [lighthouse(), bench()])
     print(board([colours(p, STUFF) for p in sets[which]()], "/tmp/probe/lands/i.png", 5, ground=dict(fire=(84, 74, 88), ruin=(136, 150, 84), palm=(226, 204, 150), quiet=(128, 168, 74))[which]))

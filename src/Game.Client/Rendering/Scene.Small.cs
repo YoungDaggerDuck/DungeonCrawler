@@ -122,6 +122,12 @@ public sealed partial class Scene
         else if (kind is Creatures.Parrot or Creatures.ParrotBlue or Creatures.ParrotGreen)
             (pose, high, shadow) = goes ? ((int)(clock * 9 + own) % 2 == 0 ? FoePose.Fly0 : FoePose.Fly1, 15 + 2 * Math.Sin(clock * 5 + own), 8) : (FoePose.Stand, 0, 7);
         else if (kind == Creatures.Tortoise) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : FoePose.Walk0, 11);
+        else if (kind == Creatures.Sheep) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : (clock * 0.13 + own) % 1 < 0.66 ? FoePose.Other0 : FoePose.Walk0, 13);
+        else if (kind == Creatures.Lamb)
+        {
+            (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 9);
+            if (goes) high = 2.2 * Math.Abs(Math.Sin(clock * 9 + own)); // (it does not walk, it hops)
+        }
         else if (kind == Creatures.SporeMite)
         {
             (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 7);
