@@ -6,6 +6,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import winter  # noqa: E402
 from space import Hull, Limb, Round, Stuff, board, colours, crystal, drum, ragged, see, shade, sheet, stone  # noqa: E402,F401
 
 STUFF = dict(
@@ -83,6 +84,21 @@ def box(c, a, b, h, of='x', over=None, share=0., own=.5, marks=None, turn=0.):
     return Hull((c[0], c[1], c[2] + h), [(u, a), (neg(u), a), (v, b), (neg(v), b), ((0, 0, 1), h), ((0, 0, -1), h)], of, over, share, own, marks)
 
 
+MOUTH = (
+    "......s.......s......",
+    "....WWsWWWWWWWsBB....",
+    "...WWWWddddddddBBb...",
+    "..sWWdddrrrrrdddBbs..",
+    "..WsddrrrooooorddsB..",
+    "..WWddrroooooorrdBB..",
+    ".sWddrrooyyyyoorrdBs.",
+    ".WWddroooyyyyyoordBB.",
+    ".WWdrrooyyyyyyoorrBb.",
+    ".WWdrrooyyyyyyyoorBb.",
+)
+MOUTHS = dict(W=('block', 5, 0), B=('block', 3, 0), b=('block', 2, 0), s=('block', 1, 0), d=('deep', 0, 0), r=('low', 0, 0), o=('low', 1, 0), y=('fire', 1, 0))
+
+
 def igloo(k=0):
     """A house of snow: blocks laid in rings, each ring smaller and its joints over the middles of those under it; a low way in, and a fire inside."""
     import numpy as np; A, B, H, ring = 21.0, 18.5, 20.0, 5.0
@@ -91,18 +107,27 @@ def igloo(k=0):
         return ((z - at * ring < 1.0) & (at > 0)) | (f < 1.35 / (r * 6.2832 / many))
     def seams(q, n): y = q[:, 1] + 8; f = y / 5.5 - np.floor(y / 5.5); return (n[:, 1] < .5) & ((f < .19))
     inside = lambda r: (lambda q, n: (n[:, 1] > .9) & (q[:, 0] ** 2 + (q[:, 2] * .92) ** 2 < r * r))
-    arch = [((math.cos(w), 0, math.sin(w)), 8.6) for w in np.linspace(.0, math.pi, 11)]
-    S = [Round((0, 0, 0), A, B, H, of='block', marks=[('seam', joints)]), Hull((0, B - 1, 0), arch + [((0, 1, 0), 8.5), ((0, -1, 0), 10), ((0, 0, -1), 0)], of='block', marks=[('seam', seams), ('deep', inside(6.4)), ('low', inside(4.9)), ('fire', inside(3.1))]),
-         Round((-17, 10, -1), 9, 5, 3, of='snow'), Round((17, 9, -1), 9, 5, 3, of='snow'), Round((-11, 22, -1.4), 6, 3, 2.2, of='snow'), Round((11.5, 22, -1.4), 6, 3, 2.2, of='snow')]
-    return shade(S[:2], (-26, 40, -16, 34)) if k == "shade" else see(S, STUFF, (-28, 29, -26, 24))
+    # The way in comes out of it a good way, with a ring of blocks set on edge round its mouth.
+    ring_ = lambda q, n: (n[:, 1] > .9) & (q[:, 0] ** 2 + (q[:, 2] * .92) ** 2 >= 6.6 ** 2) & (np.abs(np.mod(np.arctan2(q[:, 2] * .92, q[:, 0]), .628) - .314) > .255)
+    arch = [((math.cos(w), 0, math.sin(w)), 9.4) for w in np.linspace(.0, math.pi, 13)]
+    S = [Round((0, 0, 0), A, B, H, of='block', marks=[('seam', joints)]), Hull((0, B - 1, 0), arch + [((0, 1, 0), 12.5), ((0, -1, 0), 10), ((0, 0, -1), 0)], of='block', own=.9, marks=[('seam', seams), ('seam', ring_), ('deep', inside(6.8)), ('low', inside(5.3)), ('fire', inside(3.5))]),
+         Round((-17, 10, -1), 9, 5, 3, of='snow'), Round((17, 9, -1), 9, 5, 3, of='snow'), Round((-13, 26, -1.2), 5, 4, 2.6, of='snow'), Round((13, 26.5, -1.2), 5, 4, 2.6, of='snow')]
+    if k == "shade": return shade(S[:2], (-26, 40, -16, 38))
+    P = dict(see(S, STUFF, (-28, 29, -26, 28))); rows = [r for r, c in P if P[r, c][0] in ('fire', 'low', 'deep')]; cols = [c for r, c in P if P[r, c][0] in ('fire', 'low', 'deep')]; low, mid = max(rows), (min(cols) + max(cols)) // 2
+    for (r, c) in list(P):                                                                                 # the mouth by hand: an arch with a fire behind it, and a ring of blocks on edge about that
+        if r > low - 11 and abs(c - mid) < 9 and P[r, c][0] in ('fire', 'low', 'deep', 'seam'): P[r, c] = ('block', 4, 0)
+    for j, row in enumerate(MOUTH):
+        for i, ch in enumerate(row):
+            if ch != '.': P[low - len(MOUTH) + 1 + j, mid - len(row) // 2 + i] = MOUTHS[ch]
+    return P
 
 
 def sled(k=0):
     """A sled that somebody has loaded for the day: a sack, a box, a blanket over it."""
     import numpy as np; S = []
-    for y in (-4.4, 4.4): S += [Limb((-13, y, 1.0), (9, y, 1.0), .95, .95, of='wood'), Limb((9, y, 1.0), (13.5, y, 4.0), .95, .8, of='wood'), Limb((13.5, y, 4.0), (13.6, y, 7.2), .8, .7, of='wood'), Limb((-8, y, 1), (-8, y, 4), .8, .8, of='bark'), Limb((5, y, 1), (5, y, 4), .8, .8, of='bark')]
-    S += [box((-1.5, 0, 3.6), 12, 5.6, .7, of='wood', marks=[('bark', lambda q, n: (n[:, 2] > .9) & (np.abs((q[:, 1] + 5.6) % 2.9) < .6))]), box((-6.5, -.4, 5), 4.4, 3.8, 3.4, of='crate', marks=[('bark', lambda q, n: (np.abs(np.abs(q[:, 0]) - 2.9) < .5) & (n[:, 1] > .9))]),
-          Round((3.6, 0, 8.0), 5.2, 4.4, 4.6, of='sack', yaw=.2), Limb((6.4, .6, 11), (7.6, .9, 13.4), 1.3, 1.7, of='sack'), Round((-6.5, -.2, 11.4), 5.0, 4.6, 1.7, of='red', marks=[('cream', lambda q, n: np.abs(np.abs(q[:, 0]) - .55) < .11)])]
+    for y in (-4.4, 5.4): S += [Limb((-14, y, .9), (9, y, .9), .9, .9, of='wood'), Limb((9, y, .9), (13.4, y, 3.4), .9, .8, of='wood'), Limb((13.4, y, 3.4), (14.0, y, 8.0), .8, .7, of='wood')] + [Limb((x, y, 1), (x, y, 6), .75, .75, of='bark') for x in (-10.5, -2, 6.5)]
+    S += [Limb((14, -4.4, 8), (14, 5.4, 8), .7, .7, of='wood'), box((-1.5, 0, 6.4), 12, 4.9, .6, of='wood', marks=[('bark', lambda q, n: (n[:, 2] > .9) & (np.abs((q[:, 1] + 4.9) % 3.2) < .6))]), box((-7.0, -.4, 7.2), 4.4, 3.6, 2.7, of='crate', marks=[('bark', lambda q, n: (np.abs(np.abs(q[:, 0]) - 2.9) < .5) & (n[:, 1] > .9))]),
+          Round((3.4, 0, 10.6), 5.0, 4.2, 4.4, of='sack', yaw=.2), Limb((6.0, .6, 13.4), (7.2, .9, 15.8), 1.3, 1.7, of='sack'), Round((-7.0, -.2, 12.6), 5.0, 4.3, 1.7, of='red', marks=[('cream', lambda q, n: np.abs(np.abs(q[:, 0]) - .55) < .11)])]
     return see(S, STUFF, (-20, 22, -24, 10))
 
 
@@ -149,10 +174,11 @@ def plants(f, *a, **k):
 WRITTEN = [
     ("SnowFirs", lambda: [sheet(fir(s, **k), STUFF) for s, k in FIRS], "Firs bowed under snow: three tall and two middling."),
     ("YoungSnowFirs", lambda: [sheet(fir(s, **k), STUFF) for s, k in YOUNG], "And young ones."),
-    ("SnowBoulders", lambda: [sheet(boulder(k), STUFF) for k in range(4)], "Rocks with snow on their backs."),
-    ("IceSpikes", lambda: [sheet(ice(k), STUFF) for k in range(3)], "Ice that stands up out of the snow."),
-    ("SnowLogs", lambda: [sheet(log(0), STUFF)], "A trunk that fell long ago, over two tiles."),
-    ("SnowStumps", lambda: [sheet(stump(0), STUFF)], "A stump with snow on it."),
+    ("SnowBoulders", lambda: [winter.boulder(k) for k in range(5)], "Rocks with snow on their backs."),
+    ("IceSpikes", lambda: [winter.ice(k) for k in range(4)], "Ice that grew up out of the ground in blades."),
+    ("SnowLogs", lambda: [winter.log(k) for k in range(3)], "Trunks that fell long ago, over two tiles."),
+    ("SnowStumps", lambda: [winter.stump(k) for k in range(3)], "Stumps with snow on them."),
+    ("SnowTrees", lambda: [winter.tree(k) for k in range(6)], "Trees that have dropped their leaves, snow along their boughs."),
     ("Igloos", lambda: [sheet(igloo(), STUFF)], "A house of snow with a fire inside, over three tiles."),
     ("IglooShades", lambda: [igloo("shade")], "And the shade it throws."),
     ("Sleds", lambda: [sheet(sled(), STUFF)], "A loaded sled, over two tiles."),
@@ -160,7 +186,7 @@ WRITTEN = [
     ("IceHoles", lambda: [hole(k) for k in range(2)], "A hole somebody cut in the ice."),
     ("RimeGrass", lambda: plants(lambda G: [G.tuft(k, "rime", .72) for k in range(3)] + [G.low(k, "rime") for k in range(3)]), "Dead grass with rime on it, long and short."),
     ("Crocuses", lambda: [crocus(k) for k in range(4)] + [crocus(k, "blue") for k in range(3)], "Crocuses that come up through the snow: four of violet, three of blue."),
-    ("Frostberries", lambda: [berries(k) for k in range(3)], "A sprig with red berries."),
+    ("Frostberries", lambda: [winter.holly(k) for k in range(4)], "Holly."),
 ]
 
 

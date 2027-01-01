@@ -12,15 +12,15 @@ public static partial class TerrainLooks
         // Snow the wind has been over, calm and nearly flat (PlainHand.Snow), two rows thick where one looks at its side.
         new(Tiles.Snow, Plain(PlainHand.Snow, 0xA110,
             Tones("#a9bfe2", "#cbdaf0", "#ebf1fa", "#fafdff", "#ffffff"), Tones("#a1b8de", "#c2d3ec", "#e3ebf8", "#f4f8fd", "#ffffff"), Tones("#afc3e5", "#d1def2", "#f0f5fc", "#fcfeff", "#ffffff"),
-            "#b4c6e6", "#a3b8de", "#7f97c6", [], casts: 3, even: true, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.75f, 0.835f, 0.965f) }),
+            "#b4c6e6", "#a3b8de", "#7f97c6", [], casts: 3, even: true, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.825f, 0.89f, 0.98f) }),
         // The ice of a pond: deep and clear, cracks in it, and rime along its bank.
         new(Tiles.PondIce, Plain(PlainHand.Ice, 0xA120,
             Tones("#3f7bac", "#5b99c3", "#7db6d8", "#aed7ea", "#eefafd"), Tones("#3771a2", "#5190bc", "#71abd0", "#a0cde4", "#e6f6fb"), Tones("#4b87b6", "#6aa6cd", "#8dc1de", "#bae0ef", "#f4fcfe"),
             "#4b86b4", "#3d6fa0", "#2d5684", [], even: true, rimes: true) with { Foot = (0.90f, 0.97f, 1.10f, 0.8f), Sunless = (0.70f, 0.79f, 0.94f) }),
         // Earth frozen hard where the wind has swept the snow away: brown and cold, rime in every joint of it.
         new(Tiles.FrozenEarth, Plain(PlainHand.Frozen, 0xA130,
-            Tones("#77646a", "#867178", "#947e82", "#a38d8e", "#bca8a5"), Tones("#6c5b62", "#7a676f", "#887378", "#978284", "#b09c9a"), Tones("#827076", "#927d83", "#a08a8d", "#af9a9a", "#c8b6b2"),
-            "#85727c", "#6e6a88", "#525476", [], bits: Tones("#c3d2ea", "#eef3fb"), casts: 3, even: true) with { Foot = (0.90f, 0.97f, 1.08f, 0.9f), Sunless = (0.70f, 0.77f, 0.90f) }),
+            Tones("#584b53", "#67585f", "#736468", "#817173", "#978785"), Tones("#4f444c", "#5d5057", "#695b60", "#76676a", "#8b7b7a"), Tones("#63565d", "#73646a", "#807074", "#8f7f7f", "#a59593"),
+            "#63565f", "#565069", "#414059", [], bits: Tones("#b4c6e6", "#e6edf9", "#fafcff"), casts: 3, even: true) with { Foot = (0.90f, 0.97f, 1.08f, 0.9f), Sunless = (0.70f, 0.77f, 0.90f) }),
         // ---- Reedmere. Grass that has stood in water half the year: olive, and straw where it is drier.
         new(Tiles.MarshGrass, new GroundLook
         {

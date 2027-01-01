@@ -12,7 +12,7 @@ public static partial class ObjectArt
 
     static Drawing[] FarDrawingsOf(ushort kind) => kind switch
     {
-        Tiles.SnowFir => FarDrawings.SnowFirs, Tiles.YoungSnowFir => FarDrawings.YoungSnowFirs, Tiles.SnowBoulder => FarDrawings.SnowBoulders, Tiles.IceSpikes => FarDrawings.IceSpikes, Tiles.SnowLog => FarDrawings.SnowLogs, Tiles.SnowStump => FarDrawings.SnowStumps,
+        Tiles.SnowFir => FarDrawings.SnowFirs, Tiles.YoungSnowFir => FarDrawings.YoungSnowFirs, Tiles.SnowBoulder => FarDrawings.SnowBoulders, Tiles.IceSpikes => FarDrawings.IceSpikes, Tiles.SnowLog => FarDrawings.SnowLogs, Tiles.SnowStump => FarDrawings.SnowStumps, Tiles.SnowTree => FarDrawings.SnowTrees,
         Tiles.RimeGrass => FarDrawings.RimeGrass, Tiles.Crocus => FarDrawings.Crocuses[..4], Tiles.BlueCrocus => FarDrawings.Crocuses[4..], Tiles.Frostberry => FarDrawings.Frostberries, Tiles.IceHole => FarDrawings.IceHoles, Tiles.Igloo => FarDrawings.Igloos, Tiles.LoadedSled => FarDrawings.Sleds, Tiles.Snowman => FarDrawings.Snowmen,
         Tiles.Willow => FarDrawings.Willows, Tiles.DrownedTree => FarDrawings.Drowned, Tiles.MarshLog => FarDrawings.MarshLogs, Tiles.MarshStump => FarDrawings.MarshStumps, Tiles.Cattails => FarDrawings.Cattails, Tiles.MarshTuft => FarDrawings.MarshTufts, Tiles.MarshDock => FarDrawings.Docks,
         Tiles.Loosestrife => FarDrawings.Loosestrife, Tiles.BlueFlag => FarDrawings.Flags, Tiles.MarshMarigold => FarDrawings.Marigolds, Tiles.CottonGrass => FarDrawings.CottonGrass, Tiles.Duckweed => FarDrawings.Duckweed, Tiles.MereLily => FarDrawings.MereLilies, Tiles.Punt => FarDrawings.Punts,
@@ -28,7 +28,7 @@ public static partial class ObjectArt
     // Counted once: the drawings are made anew each time they are asked for.
     static class FarCounts
     {
-        public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => k == Tiles.SnowTree ? TreeDesigns : OfFar((ushort)k) ? FarDrawingsOf((ushort)k).Length * Tiles.Of((ushort)k).Wide : 0)];
+        public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => OfFar((ushort)k) ? FarDrawingsOf((ushort)k).Length * Tiles.Of((ushort)k).Wide : 0)];
     }
 
     // The glow in the air round what gives light there: little, or its own colours wash out to white; none round what is large and shines all over.
@@ -43,15 +43,15 @@ public static partial class ObjectArt
         _ => (0, Rgba.Black),
     };
 
-    // Which picture a tile of a broad thing shows, by its state: first which it is, then which piece. Which crag it is, its west tile's place says.
+    // Which picture a tile of a broad thing shows, by its state: first which it is, then which piece. Which crag it is, or which log, its west tile's place says.
     static int FarShape(ushort kind, byte state, int x, int y)
     {
         int east = Tiles.PartOf(kind, state).East, all = FarCounts.Of[kind] / Tiles.Of(kind).Wide;
-        return (kind == Tiles.LavaCrag ? Hash.Below(x - east, y, 0xD364, all) : Math.Min(Tiles.OwnOf(state), all - 1)) * Tiles.Of(kind).Wide + east;
+        return (kind is Tiles.LavaCrag or Tiles.SnowLog ? Hash.Below(x - east, y, 0xD364, all) : Math.Min(Tiles.OwnOf(state), all - 1)) * Tiles.Of(kind).Wide + east;
     }
 
     // How far over its tile's near edge a thing's foot is drawn: a tree stands in the middle of its tile, what is low near the edge.
-    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 16 : 3;
+    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.SnowTree or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 19 : 3;
 
     /// <summary>The giant's sword: the magma climbs up in the groove of its blade, mark by mark, until the stone in its guard takes fire; stays so a while, and sinks again. As it goes it shines in places, and those go up in it. So many heights, and so many pictures of its going at each.</summary>
     const int Climbs = 10, Goes = 3;
@@ -87,39 +87,9 @@ public static partial class ObjectArt
         return all;
     });
 
-    static readonly Rgba[] snowTones = [Rgba.Hex("#b9cbe8"), Rgba.Hex("#e2eaf7"), Rgba.Hex("#fbfdff")];
-
-    // The cherry's bark as it is in winter: grey and cold, each tone by how light it was.
-    static PixelCanvas Wintry(PixelCanvas of)
-    {
-        PixelCanvas into = of.Clone();
-        for (int y = 0; y < of.Height; y++)
-            for (int x = 0; x < of.Width; x++)
-                if (of.GetPixel(x, y) is { A: > 0 } c && (c.R * 30 + c.G * 59 + c.B * 11) / 100 is var light) into.SetPixel(x, y, light < 52 ? Rgba.Hex("#33303f") : light < 74 ? Rgba.Hex("#4b4454") : light < 100 ? Rgba.Hex("#66596a") : Rgba.Hex("#8a7a88"));
-        return into;
-    }
-
-    /// <summary>A thing with snow on it: along whatever of it looks up, a line of white on the edge itself and now and then one over it, bluer where it ends toward the right. Any picture will do.</summary>
-    static PixelCanvas Snowed(PixelCanvas of, int own)
-    {
-        PixelCanvas into = of.Clone();
-        bool On(int x, int y) => x >= 0 && y >= 0 && x < of.Width && y < of.Height && of.GetPixel(x, y).A > 0;
-        for (int y = 1; y < of.Height; y++)
-            for (int x = 0; x < of.Width; x++)
-            {
-                if (!On(x, y) || On(x, y - 1) || Hash.Hash2(x >> 1, y, 0xA1F0 + own) < 0.12) continue;
-                bool ends = !On(x + 1, y) && !On(x + 1, y - 1) && !On(x + 1, y + 1);
-                into.SetPixel(x, y, snowTones[ends ? 1 : 2]);
-                // (Where there is something under it for it to lie on, it is two thick.)
-                if (On(x, y + 1) && On(x - 1, y) | On(x + 1, y)) { into.SetPixel(x, y - 1, snowTones[2]); into.SetPixel(x, y, snowTones[1]); if (!On(x - 1, y + 1) || !On(x + 1, y + 1)) into.SetPixel(x, y, snowTones[0]); }
-            }
-        return into;
-    }
-
     static Picture FarPicture(ushort kind, int design, int frame)
     {
         const int TS = Look.TS;
-        if (kind == Tiles.SnowTree) return BareTree(design) is var bare ? bare with { Colour = Snowed(Wintry(bare.Colour), design), Ground = null } : bare;
         if (kind == Tiles.Duckweed) return Flat(FarDrawings.Duckweed[design % FarDrawings.Duckweed.Length].Colour());
         if (kind == Tiles.MereLily) return Flat(FarDrawings.MereLilies[design % FarDrawings.MereLilies.Length].Colour());
         if (kind == Tiles.IceHole) return Flat(FarDrawings.IceHoles[design % FarDrawings.IceHoles.Length].Colour());

@@ -28,18 +28,27 @@ public sealed partial class PlainLook
         return sheet;
     }
 
-    // What snow the wind has left on clods (the same as PaintClods lays, by the same numbers): a line of it in the joints, and over them where it has gathered; its near side a tone bluer.
+    // Snow that has lain down in drifts on clods (the same as PaintClods lays, by the same numbers): whole where it is deep, and at its edge first in the joints between them, so that a clod or two stands out of it there. Its upper edge is lit, its lower one blue, and the earth under that in its shade. Three bits: the blue, its body, its light.
     byte[] WithSnow(byte[] sheet, double size, double sway)
     {
         bool Lies(int x, int y)
         {
-            Weave.Near at = Shapes(x + sway * 2 * (Field(x, y, 6, 3) - 0.5), y + sway * 2 * (Field(x, y, 6, 4) - 0.5), size, 0.86, 1, 10);
-            double much = 0.66 * Field(x, y, 21, 86) + 0.34 * Field(x, y, 7, 87);
-            return at.Edge < 7.5 * (much - 0.50);
+            x = Wrap(x, Across);
+            y = Wrap(y, Across);
+            double deep = (0.68 * Field(x, y, 40, 32, 86) + 0.32 * Field(x, y, 14, 87) - 0.505) / 0.05;
+            if (deep <= 0 || deep >= 1) return deep >= 1;
+            return Shapes(x + sway * 2 * (Field(x, y, 6, 3) - 0.5), y + sway * 2 * (Field(x, y, 6, 4) - 0.5), size, 0.86, 1, 10).Edge < 5.5 * deep;
         }
+        var lies = new bool[Across * Across];
+        for (int y = 0; y < Across; y++) for (int x = 0; x < Across; x++) lies[y * Across + x] = Lies(x, y);
+        bool At(int x, int y) => lies[Wrap(y, Across) * Across + Wrap(x, Across)];
         for (int y = 0; y < Across; y++)
             for (int x = 0; x < Across; x++)
-                if (Lies(x, y)) sheet[y * Across + x] = (byte)(Lies(x, Wrap(y + 1, Across)) ? Steps + 1 : Steps);
+            {
+                int at = y * Across + x;
+                if (lies[at]) sheet[at] = (byte)(!At(x, y + 1) ? Steps : !At(x, y - 1) || !At(x - 1, y) && At(x, y + 2) ? Steps + 2 : Steps + 1);
+                else if (At(x, y - 1) && sheet[at] > 0) sheet[at]--;
+            }
         return sheet;
     }
 

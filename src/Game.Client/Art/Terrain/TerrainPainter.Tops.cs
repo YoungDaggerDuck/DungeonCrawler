@@ -66,7 +66,7 @@ public static partial class TerrainPainter
                 if (faced && v >= line[lx]) continue;
                 int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
                 float length = MathF.Sqrt(towardX * towardX + towardY * towardY) + 0.001f, ex = towardX / length, ey = towardY / length, seen = Shown(far / 8f + 0.7f * Waver(wx / 6.0f, wy / 6.0f, 0x71D1), thin);
-                if (soft && thin) seen = 1; // (snow on a wall one block broad lies over all of it)
+                if (soft && (thin || !TwoBroad(a, tx, ty))) seen = 1; // (snow on a wall one block broad lies over all of it, round its corners too)
                 Slab(wx, wy, out int slab, out float joint);
 
                 // Clear, past the outline: what is behind shows. It goes in and out, and in where two slabs meet; and grass ends in blades.
@@ -84,7 +84,7 @@ public static partial class TerrainPainter
                 }
                 // Its own edge: over a front, or where it falls off toward open ground.
                 bool over = line[lx] != FarAway && v == line[lx] - 1, brim = !over && Math.Min(clear, Depth(lx, v, opens, CornerRadius)) is var into && into < 12;
-                TopPixel(look, wx, wy, over ? 0.5f : brim ? 1 : 9, over ? 0 : ex, over ? 1 : ey, over, brim, slab, joint, out cell[at], out form[at]);
+                TopPixel(look, wx, wy, over ? 0.5f : soft ? far / 8f + 0.9f * Waver(wx / 5.0f, wy / 5.0f, 0x71D2) : brim ? 1 : 9, over ? 0 : ex, over ? 1 : ey, over, brim, slab, joint, out cell[at], out form[at]);
                 if (seen < 1) cell[at] = Pack(soft ? Chilled(Rgba.Unpack(cell[at]), seen) : Dimmed(Rgba.Unpack(cell[at]), seen));
             }
         }
@@ -93,6 +93,13 @@ public static partial class TerrainPainter
     // How much of a top's own light is left so many pixels in from its edge: all of it for some five; then it goes down by steps, a pixel each, to the black. So broad rock is black within, and in a thin wall there is no more than a dark seam.
     // (`thin`: the wall is one block broad here, with open ground on two sides that face each other. It never gets darker than a seam.)
     static float Shown(float far, bool thin) => thin && far > 6.2f ? 0.60f : far < 5.2f ? 1 : far < 6.2f ? 0.76f : far < 7.2f ? 0.55f : far < 8.2f ? 0.38f : far < 9.2f ? 0.24f : far < 10.2f ? 0.13f : 0;
+
+    // Whether a wall is of rock two blocks broad each way.
+    static bool TwoBroad(in Around a, int tx, int ty)
+    {
+        for (int dy = -1; dy <= 0; dy++) for (int dx = -1; dx <= 0; dx++) if (a.IsWall(tx + dx, ty + dy) && a.IsWall(tx + dx + 1, ty + dy) && a.IsWall(tx + dx, ty + dy + 1) && a.IsWall(tx + dx + 1, ty + dy + 1)) return true;
+        return false;
+    }
 
     static bool OneBroad(in Around a, int tx, int ty) => !a.IsWall(tx - 1, ty) && !a.IsWall(tx + 1, ty) || !a.IsWall(tx, ty - 1) && !a.IsWall(tx, ty + 1);
 
@@ -138,18 +145,15 @@ public static partial class TerrainPainter
         (colour, form) = (Pack(Worn(tone, light)), Relief.Drawn(tiltEast, tiltSouth, front: false));
     }
 
-    // Snow on the top of a wall: one soft back, lit along the edges that look to the light, blue along those that fall away from it, and hardly anything between.
+    // Snow on the top of a wall: one round back, white where it looks to the light and bluer step by step toward the side that falls away from it, its edges worn; a hollow or a low ridge here and there.
     static void OnTop(CoverLook k, int wx, int wy, float into, float ex, float ey, bool over, bool brim, out uint colour, out uint form)
     {
-        float broad = 0.5f + 0.5f * Waver(wx / 11.0f, wy / 8.0f, 0x71E1);
-        int tone = over ? 4 : broad > 0.68f ? 4 : 3;
-        if (brim)
-        {
-            bool away = ex > 0.35f, toward = ex < -0.35f || ey < -0.35f;
-            if (away) tone = into < 1.7f ? 1 : into < 3.4f ? 2 : tone;
-            else if (toward && into < 1.5f) tone = 4;
-        }
-        (colour, form) = (Pack(k.Tones[tone]), Relief.Drawn(brim ? 0.30f * ex : 0, brim ? 0.20f * ey : 0, front: false));
+        float broad = 0.5f + 0.5f * Waver(wx / 9.0f, wy / 6.5f, 0x71E1);
+        bool away = ex > 0.35f && into < 5.2f + 2.2f * Waver(wx / 7.0f, wy / 4.5f, 0x71E2), toward = ex < -0.35f || ey < -0.35f;
+        int tone = over ? 4 : away ? into < 1.6f ? 1 : into < 3.6f ? 2 : 3 : toward ? into < 1.2f ? 3 : 4 : 4;
+        if (!over && into > 2.5f && broad < 0.30f) tone--;
+        else if (!over && away && into > 2.2f && broad > 0.74f) tone++;
+        (colour, form) = (Pack(k.Tones[tone]), Relief.Drawn(into < 2.5f ? 0.30f * ex : 0, into < 2.5f ? 0.20f * ey : 0, front: false));
     }
 
     // A white thing that goes down into the dark of a rock's inside is blue on its way.
