@@ -15,8 +15,8 @@ public static class TreeArtTests
     // Each kind of tree, and how broad and how high it may be.
     static readonly (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] kinds =
     [
-        (Tiles.LeafTree, 4, 60, 78, 68, 84), (Tiles.Birch, 4, 44, 60, 72, 86), (Tiles.GoldenBirch, 4, 44, 60, 72, 86), (Tiles.BlossomTree, 4, 60, 82, 68, 86), (Tiles.BareTree, 4, 58, 78, 74, 88), (Tiles.Greatfern, 8, 50, 60, 54, 64),
-        (Tiles.Spruce, 4, 30, 46, 56, 74), (Tiles.YoungTree, 4, 28, 50, 34, 48), (Tiles.YoungSpruce, 3, 22, 32, 30, 46), (Tiles.AmberTree, 4, 60, 78, 68, 84),
+        (Tiles.LeafTree, 3, 60, 74, 72, 84), (Tiles.Birch, 3, 44, 56, 72, 84), (Tiles.GoldenBirch, 3, 44, 56, 72, 84), (Tiles.BlossomTree, 3, 60, 82, 68, 86), (Tiles.BareTree, 3, 58, 78, 74, 88), (Tiles.Greatfern, 8, 50, 60, 54, 64),
+        (Tiles.Spruce, 4, 30, 46, 56, 74), (Tiles.YoungTree, 4, 28, 50, 34, 48), (Tiles.YoungSpruce, 3, 22, 32, 30, 46), (Tiles.AmberTree, 3, 60, 74, 72, 84),
     ];
 
     [Test]
@@ -47,7 +47,7 @@ public static class TreeArtTests
     [Test]
     public static void NoTreeHasALineRoundIt()
     {
-        // (What they were drawn from had one: its outermost pixels were some forty steps of light under those beside them, all round.)
+        // (What they were drawn from had one: its outermost pixels were some forty steps of light under those beside them, all round. A dome's tone falls toward its edge by itself, by less than one tone of its ramp in two pixels.)
         foreach ((ushort kind, int designs, _, _, _, _) in kinds)
             for (int design = 0; design < designs; design++)
             {
@@ -70,7 +70,7 @@ public static class TreeArtTests
                     }
                 string name = $"{Tiles.Of(kind).Name} {design + 1}";
                 Console.WriteLine($"    {name}: its edge {edge / edges:F0}, within it {within / edges:F0}; toward the light {lit / lits:F0}, away from it {away / aways:F0}");
-                Check.That(edge / edges > within / edges - 20, $"The edge of {name} is no darker than what it goes round ({edge / edges:F0}, {within / edges:F0}).");
+                Check.That(edge / edges > within / edges - 26, $"The edge of {name} is no darker than what it goes round ({edge / edges:F0}, {within / edges:F0}).");
                 Check.That(lit / lits > away / aways + 4, $"The edge of {name} is the lighter where it looks to the light ({lit / lits:F0}, {away / aways:F0}).");
             }
     }

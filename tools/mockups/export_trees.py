@@ -1,4 +1,4 @@
-# Writes every tree into the game as code: src/Game.Client/Art/ObjectArt.Trees.g.cs and ObjectArt.Blossom.g.cs (decision 0276, which amends 0090, 0103 and 0135). They are drawn in oldleaf_trees.py out of the leaves of the owner's own trees (docs/art/licensed/07-trees.png and 08-palms.png, kept as the game had them in before/), the spruces in crowns.py.
+# Writes every tree into the game as code: src/Game.Client/Art/ObjectArt.Trees.g.cs and ObjectArt.Blossom.g.cs (decision 0276, which amends 0090, 0103 and 0135). Their crowns are drawn in leafcrowns.py, their trunks in stems.py, palms, spruces and bare trees in trees.py.
 #
 # A design is a palette, its rows of letters (leaves, flowers and buds in lower case and digits, wood and fruit in upper case, '.' for nothing), the rows of its ground (the petals under a cherry) and in which column the middle of its foot is. Run it again when those scripts change; never edit what it writes.
 #
@@ -61,6 +61,6 @@ def write(file, tables):
 if __name__ == "__main__":
     tall, small = T.pines()
     write("ObjectArt.Trees.g.cs", {
-        "Broadleaf": [L.broadleaf(k) for k in range(4)], "Birch": [L.slender(k) for k in range(4)], "GoldenBirch": [L.slender(k, L.GOLD) for k in range(4)], "Amber": [L.autumn(k) for k in range(4)], "YoungTree": [L.sapling(k) for k in range(4)],
+        "Broadleaf": [L.tree("oak", k) for k in range(3)], "Birch": [L.tree("birch", k) for k in range(3)], "GoldenBirch": [L.tree("birch", k, L.GOLD) for k in range(3)], "Amber": [L.autumn(k) for k in range(3)], "YoungTree": [L.tree("young", k) for k in range(4)],
         "Palm": [T.fan(0), T.fan(1), T.fan(2), T.fan(3, fruit="nut"), T.fan(0, fruit="date"), T.fan(2, T.OLIVE), T.fan(1, T.OLIVE, fruit="nut"), T.fan(3, T.OLIVE)], "Spruce": tall, "YoungSpruce": small})
-    write("ObjectArt.Blossom.g.cs", {"Blossom": [(s, fallen(s, k + 5)) for k, s in ((k, L.blooming(k)) for k in range(4))], "Bare": [T.bare(k) for k in range(4)]})
+    write("ObjectArt.Blossom.g.cs", {"Blossom": [(s, fallen(s, k + 5)) for k, s in ((k, L.tree("cherry", k)) for k in range(3))], "Bare": [T.bare(trunk) for _, trunk, _ in L.CHERRIES]})
