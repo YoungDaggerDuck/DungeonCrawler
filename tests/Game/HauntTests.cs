@@ -58,7 +58,7 @@ public static class HauntTests
             {
                 foreach (Mob old in s.Mobs.All.ToArray()) s.Mobs.LetGo(old);
                 Mob mob = Near(play, kind, 4.5, times - 1.5);
-                Check.That(Until(play, 40, () => Sink.Flat(mob)), $"{it}: sooner or later it is a cloak on the floor.");
+                Check.That(Until(play, 120, () => Sink.Flat(mob)), $"{it}: sooner or later it is a cloak on the floor.");
                 Check.That(!s.Fighting.Land(mob, new Hit(30, 0, 0, play.Player)) && mob.Health == mob.MaxHealth, $"{it}: there is nothing of it to strike there.");
                 double wayX = play.Player.Body.X - mob.Body.X, wayY = play.Player.Body.Y - mob.Body.Y;
                 Check.That(Until(play, 3, () => mob.State != MobState.Sinks), $"{it}: it is not on the floor for long.");

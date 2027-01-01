@@ -37,7 +37,7 @@ public static partial class Creatures
         // What others leave standing he comes for. He takes his time over a stroke, and it goes wide.
         new() { Id = Gleaner, Name = "gleaner", Title = "Gleaner", Family = "wraith", Call = "gleaner.hums", GoesIn = 1.0, Health = 430, Armour = 3, Radius = 0.4, Speed = 50, KeepsOff = 1.5, Notices = 9, Reels = 0.08, Flies = true, Sinks = true, Rises = 0.46, Manner = Manners.Gleaner,
             RestsFrom = 0.35, RestsTo = 0.8, Drops = "bone", DropsUpTo = 3, Also = "silver-coin", Treasure = "gold-coin", TreasureOneIn = 4,
-            Moves = [new() { Blow = "scythe-rises", Within = 2.5, Often = 0, Dazes = 0.6 }, new() { Blow = "scythe", Within = 2.6, Often = 1.6 }, new() { Blow = "reaps", From = 1.6, Within = 4.2, Often = 1.3, Once = true }, Under(1.1)] },
+            Moves = [new() { Blow = "scythe-rises", Within = 2.5, Often = 0, Dazes = 0.6 }, new() { Blow = "scythe", Within = 2.6, Often = 1.6 }, new() { Blow = "reaps", From = 1.5, Within = 4.3, Often = 2.6, Once = true }, Under(1.1)] },
 
         // It comes out of the wall, right through one, and into the other. Cold goes with it.
         new() { Id = Ghost, Name = "ghost", Title = "Ghost", Family = "ghost", Call = "ghost.sighs", GoesIn = 0.9, Health = 92, Radius = 0.36, Speed = 40, KeepsOff = 0.6, Notices = 7.5, Reels = 0.2, Flies = true, Haunts = true, Hunts = 13, Manner = Manners.Ghost,
