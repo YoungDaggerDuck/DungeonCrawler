@@ -67,7 +67,8 @@ public sealed partial class Scene
         else if (mob.State == MobState.Attack)
         {
             pose = StrikePose(mob, t);
-            if (mob.Blow is { } blow) Strikes(mob, kind, blow, x, feet, t, clock, ref pose);
+            if (mob.Blow is { Reaps: > 0 } reaps) Reaps(mob, reaps, x, feet, t, clock, session, between, ref pose);
+            else if (mob.Blow is { } blow) Strikes(mob, kind, blow, x, feet, t, clock, ref pose);
         }
         else if (mob.State == MobState.Stagger || mob.Does == Ploy.Springs) pose = FoePose.Hurt;
         else if (mob.Dazed) pose = FoePose.Out;
@@ -78,6 +79,7 @@ public sealed partial class Scene
         double struck = StruckLeft(mob), up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0;
         (PixelCanvas colour, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, struck);
         high += 12 * up * (1 - up);
+        if (Charge.Running(mob)) Rushes(mob, picture, x, feet, high);
         // (Flat on the floor it is under whoever it goes under.)
         Movers.Add(new Mover { Picture = colour, Glow = glows, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet, H = high, Depth = flat ? feet - 15 : 0, Order = 3, Id = mob.Id, ShadowWidth = flat ? 0 : dying ? 18 : 15 });
         if (dying) return;
@@ -177,6 +179,11 @@ public sealed partial class Scene
             case Creatures.MothWraith when blow.Runs > 0:
                 if (Charge.Running(mob)) for (int k = 0; k < 2; k++) Temple.Dust.Add(new Dust.Speck { X = x + fishChance.Between(-9.0, 9.0), Y = feet, H = fishChance.Between(4.0, 22.0), VH = -7, Lasts = 0.7, Colour = WingDust[fishChance.Below(3)], Shines = fishChance.Below(2) == 0 });
                 break;
+            case Creatures.Wraith when blow.Runs > 0:
+                // Both sleeves before it; what there is of it in the air streams after.
+                if (Charge.Running(mob)) for (int k = 0; k < 2; k++) Temple.Dust.Add(new Dust.Speck { X = x + fishChance.Between(-8.0, 8.0), Y = feet, H = fishChance.Between(2.0, 20.0), VX = -40 * dx, VY = -40 * dy, VH = 4, Lasts = 0.5, Colour = ColdBits[fishChance.Below(3)], Shines = true });
+                break;
+            case Creatures.SnowWraith when blow.Round: IceOut(mob, blow, x, feet, since); break;
             case Creatures.FlameWraith:
                 // It burns up, and out: a ring of it, along the floor.
                 if (since is >= 0 and < 0.34)
@@ -242,20 +249,22 @@ public sealed partial class Scene
     void ColdFire(Cloud cloud, double age, double goes, double clock)
     {
         double wide = cloud.Kind.ReachAt(age) * World.TS;
-        const int Many = 6;
-        for (int k = 0; k < Many; k++)
+        // (Of what it leaves along the floor as it slides there is less.)
+        bool trail = cloud.Kind.Name == "cold-trail";
+        int many = trail ? 2 : 6;
+        for (int k = 0; k < many; k++)
         {
-            double own = Engine.Hash.Hash2(cloud.Id, k, 0xC01D), turn = k * 2 * Math.PI / (Many - 1), out_ = k == 0 ? 0 : wide * (0.55 + 0.35 * own);
+            double own = Engine.Hash.Hash2(cloud.Id, k, 0xC01D), turn = k * 2 * Math.PI / (many - 1), out_ = k == 0 ? 0 : wide * (0.55 + 0.35 * own);
             if (goes < 0.9 * own) continue;
             Picture lick = art.Haunts.Flame((int)Math.Floor(clock * (9 + 4 * own)) + k);
             Movers.Add(new Mover { Picture = lick.Colour, Glow = lick.Glow, OriginX = lick.OriginX, OriginY = lick.OriginY, X = cloud.X + out_ * Math.Cos(turn + own), Y = cloud.Y + 2 + 0.7 * out_ * Math.Sin(turn + own), Order = 3, Id = 7_770_000 + cloud.Id * 8 + k });
         }
-        for (int k = 0; k < 26; k++)
+        for (int k = 0; k < (trail ? 14 : 26); k++)
         {
-            double own = Engine.Hash.Hash2(k, cloud.Id, 0xC01E), turn = k * 2 * Math.PI / 26, out_ = wide * (0.95 + 0.35 * own) * Math.Min(1, age / 0.25);
+            double own = Engine.Hash.Hash2(k, cloud.Id, 0xC01E), turn = k * 2 * Math.PI / (trail ? 14 : 26), out_ = wide * (0.95 + 0.35 * own) * Math.Min(1, age / 0.25);
             Temple.OnFloor.Add(new TempleView.Point(Math.Round(cloud.X + out_ * Math.Cos(turn)), Math.Round(cloud.Y + 0.72 * out_ * Math.Sin(turn)), SnowBits[k % 3], 0.7 * goes * (0.5 + 0.5 * own), own > 0.6 ? 2 : 1));
         }
-        Lights.Add(new MovingLight { X = cloud.X, Y = cloud.Y, Reach = 2.6, Colour = FlameLight, Strength = (0.62 + 0.08 * Math.Sin(clock * 15 + cloud.Id)) * goes });
+        Lights.Add(new MovingLight { X = cloud.X, Y = cloud.Y, Reach = trail ? 1.7 : 2.6, Colour = FlameLight, Strength = (0.62 + 0.08 * Math.Sin(clock * 15 + cloud.Id)) * goes });
         if (fishChance.Below(4) == 0) Temple.Dust.Add(new Dust.Speck { X = cloud.X + fishChance.Between(-0.6, 0.6) * wide, Y = cloud.Y, H = 6, VH = 26, Lasts = 0.5, Colour = ColdFlames[fishChance.Below(3)], Shines = true });
     }
 }

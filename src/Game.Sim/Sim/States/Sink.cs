@@ -19,6 +19,9 @@ public static class Sink
     /// <summary>For how long whoever it goes under has cold in their legs, in seconds.</summary>
     public const double Chills = 1.1;
 
+    // How often what burns leaves some of itself behind, in seconds.
+    const double TrailsEvery = 0.12;
+
     // How near somebody it must be to go under them, in art pixels; and how near for where it is going to be settled, in tiles.
     const double Beneath = 9, Settles = 1.9;
 
@@ -40,11 +43,14 @@ public static class Sink
             mob.Root = Past(mob, to, s.World);
             mob.Strike.Lunged = Far2(mob.Body, to.X, to.Y) < Settles * TS * Settles * TS;
         }
-        // Cold, for whoever it goes under.
+        // What burns leaves some of itself along the floor (decision 0275).
+        if (kind.Trails.Length > 0 && Math.Floor((t - Falls) / TrailsEvery) != Math.Floor((t - Falls - dt) / TrailsEvery)) s.Clouds.Begins(CloudKinds.Named(kind.Trails)!, mob.Body.X, mob.Body.Y + mob.Body.HalfH, mob);
+        // Cold, for whoever it goes under; and what is a great many small things goes through them.
         if (!mob.Strike.Landed && s.Player is { Alive: true, Airborne: false } player && Far2(mob.Body, player.Body.X, player.Body.Y) < Beneath * Beneath)
         {
             mob.Strike.Landed = true;
             player.Suffer(Ailment.Slowed, Chills);
+            if (kind.Stings > 0) s.Fighting.Land(player, new Hit(kind.Stings, 0, 0, mob, Slight: true));
         }
         double dx = mob.Root.X - mob.Body.X, dy = mob.Root.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far > 4 && t < Falls + Longest)

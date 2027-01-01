@@ -13,7 +13,7 @@ def fields(s, room):
     return q[..., 0] > 0, np.where(q[..., 0] > 0, q[..., 1].astype(int), -1), q[..., 2:5].astype(float), q[..., 5:8].astype(float), q[..., 8].astype(float), q[..., 9].astype(float), q[..., 10].astype(float)
 
 
-def shot(made, yaw=0, room=(80, 84, 62, 40), least=42.0, clean=2, contrast=1.0, tip=(0.0, 0.0), up=0.0):
+def shot(made, yaw=0, room=(80, 84, 62, 40), least=42.0, clean=2, contrast=1.0, tip=(0.0, 0.0), up=0.0, fill=0.0):
     """
     One as the game sees it, turned so far: {(row, column): colour}, and which of its pixels shine. made = (sculpture, stuffs[, looks]); looks: {stuff: dict(gloss=how much, sharp=how sharp, back=light from below, soft=how smooth, contrast=..., paint=f(p, n, tone) -> [(where, another stuff, a step of tone)])},
     p and n told in the one's own frame, so that what is painted turns with it; the last thing it is given is where all that lies as it is seen.
@@ -32,6 +32,7 @@ def shot(made, yaw=0, room=(80, 84, 62, 40), least=42.0, clean=2, contrast=1.0, 
         if 'cast' in looks.get(w_[0], {}): takes[who == i] = looks[w_[0]]['cast']
     sun = 1 - takes * (1 - sun); open_ = 1 - (.35 + .65 * takes) * (1 - open_)
     light = 0.75 + 3.1 * np.maximum(0, N @ S.SUN) * sun + 1.55 * (0.5 + 0.5 * N[..., 2]) * (0.35 + 0.65 * open_) + 0.6 * np.maximum(0, N[..., 1]) - 1.35 * (1 - open_) * np.clip(0.4 + p[..., 2] / 16, 0.4, 1)
+    if fill: light += fill * np.maximum(0, N @ np.array((.62, .62, .48)))                                                     # (some light from the other side, for whoever turns a face away from the sun that is to be seen)
     light = 3.0 + (light - 3.0) * contrast; names = sorted({w[0] for w in s.what} | {q for l in looks.values() for q in l.get('also', ())}); of = np.array([names.index(w[0]) for w in s.what] + [-1])[who]; hard = np.zeros(light.shape)
     for i, (stuff, tone, tex, frame) in enumerate(s.what):
         m = who == i

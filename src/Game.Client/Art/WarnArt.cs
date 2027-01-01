@@ -7,13 +7,13 @@ using Engine.Graphics;
 
 namespace Game.Art;
 
-public sealed class WarnArt
+public sealed class WarnArt(string edge = "#ff9c58", string fill = "#d9532a")
 {
     /// <summary>The largest round there is, in art pixels from its middle; and how deep one is for its width.</summary>
     public const int Largest = 72;
     public const double Deep = 0.66;
 
-    static readonly Rgba line = Rgba.Hex("#ff9c58"), within = Rgba.Hex("#d9532a");
+    readonly Rgba line = Rgba.Hex(edge), within = Rgba.Hex(fill);
 
     readonly PixelCanvas?[] rings = new PixelCanvas?[Largest + 1], rounds = new PixelCanvas?[Largest + 1];
 
@@ -31,7 +31,7 @@ public sealed class WarnArt
         for (int k = 1; k <= Largest; k++) (rings[k], rounds[k]) = (rings[k] ?? Paint(k, true), rounds[k] ?? Paint(k, false));
     }
 
-    static PixelCanvas Paint(int radius, bool edge)
+    PixelCanvas Paint(int radius, bool line_)
     {
         int high = (int)Math.Ceiling(radius * Deep);
         var picture = new PixelCanvas(2 * radius + 1, 2 * high + 1);
@@ -42,7 +42,7 @@ public sealed class WarnArt
         }
         for (int y = 0; y < picture.Height; y++)
             for (int x = 0; x < picture.Width; x++)
-                if (In(x, y) && (!edge || !In(x - 1, y) || !In(x + 1, y) || !In(x, y - 1) || !In(x, y + 1))) picture.SetPixel(x, y, edge ? line : within);
+                if (In(x, y) && (!line_ || !In(x - 1, y) || !In(x + 1, y) || !In(x, y - 1) || !In(x, y + 1))) picture.SetPixel(x, y, line_ ? line : within);
         return picture;
     }
 }

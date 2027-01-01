@@ -38,6 +38,17 @@ public sealed partial class Fighting(GameSession s)
     public event Action<Mob, double, double>? Blinked;
     internal void Went(Mob mob, double fromX, double fromY) => Blinked?.Invoke(mob, fromX, fromY);
 
+    /// <summary>Raised for one that has just got some of somebody's life (decision 0275): who, whose, and how much.</summary>
+    public event Action<Mob, Being, double>? Drained;
+
+    /// <summary>What has been taken from somebody goes to whoever took it.</summary>
+    internal void Gives(Mob taker, Being from, double much)
+    {
+        if (!taker.Alive || much <= 0) return;
+        taker.Health = Math.Min(taker.MaxHealth, taker.Health + much);
+        Drained?.Invoke(taker, from, much);
+    }
+
     /// <summary>Raised for one that a shield has stopped (decision 0256).</summary>
     public event Action<Mob>? Warded;
 
@@ -168,7 +179,13 @@ public sealed partial class Fighting(GameSession s)
             double away = Math.Sqrt(tx * tx + ty * ty);
             if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
         }
+        double had = target.Health;
         if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep, Ails: blow.Ails, AilsFor: blow.AilsFor, Cracks: blow.Cracks))) return false;
+        if (blow.Drains > 0 && striker is Mob taker)
+        {
+            Gives(taker, target, (had - target.Health) * blow.Drains);
+            s.Sounds.At(Cues.LifeGoes, target.Body.X, target.Body.Y);
+        }
         if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         return true;
     }
@@ -235,7 +252,8 @@ public sealed partial class Fighting(GameSession s)
             target.Body.VX += hit.PushX;
             target.Body.VY += hit.PushY;
         }
-        target.FlashFor = FlashFor;
+        // (What comes again and again and is within them already reddens them, and no more: or they would be white all the while.)
+        target.FlashFor = hit.Slight && hit.Within ? FlashFor * 0.55 : FlashFor;
         if (!hit.Slight) target.SafeFor = Math.Max(target.SafeFor, target is Player safe ? PlayerSafeFor * (1 + safe.Bag.Of(static k => k.SafeLonger)) : target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor);
         target.LastHitBy = hit.By;
         bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };

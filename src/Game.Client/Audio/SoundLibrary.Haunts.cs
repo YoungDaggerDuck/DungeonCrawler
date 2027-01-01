@@ -36,6 +36,11 @@ public static partial class SoundLibrary
         new("gleaner.hums", 3, GleanerHums, Stray: 0.5, Most: 1, What: "he hums at his work: an old tune, and very low (heard of itself)"),
         new("scythe.lifts", 3, ScytheLifts, Stray: 0.5, Most: 2, What: "a long blade goes up, and sings"),
         new("scythe.sweeps", 3, ScytheSweeps, Stray: 0.6, Most: 2, What: "and comes round"),
+        new("gleaner.reaps", 2, GleanerReaps, Stray: 0.4, Most: 1, What: "he holds out a hand, and draws breath: what there is about one goes his way"),
+        new("gleaner.takes", 4, GleanerTakes, Stray: 0.5, Most: 2, What: "a heart beats, and not for oneself"),
+        new(Cues.LifeGoes, 3, LifeGoes, Stray: 0.6, Most: 2, What: "what his blade has taken of somebody goes over to him"),
+        new("wraith.rushes", 3, WraithRushes, Stray: 0.7, Most: 2, What: "a cloak comes at one, and through one"),
+        new("ice.bursts", 3, IceBursts, Stray: 0.7, Most: 2, What: "ice breaks out of the floor on all sides"),
 
         new("ghost.sighs", 4, GhostSighs, Stray: 1.0, Most: 2, What: "somebody who is not there any more, near (heard of itself)"),
         new("ghost.gasps", 3, GhostGasps, Stray: 0.8, Most: 2, What: "it takes heart"),
@@ -304,6 +309,55 @@ public static partial class SoundLibrary
         Swish(t, 0.0, 0.36, 700, 3600, 1, h);
         Swish(t, 0.10, 0.34, 2800, 420, 0.7, h);
         Knock(t, 0.06, 1650, 0.24, 0.22, (1, 1, 1), (2.76, 0.5, 0.7));
+        return t.Peak(-15.5);
+    }
+
+    static Tape GleanerReaps(Mulberry32 h)
+    {
+        var t = new Tape(1.1);
+        Air(t, 0.0, 0.85, 260, 3200, 0.8, h);
+        Haunted(t, 0.05, 0.9, 98, 147, 0.5, h);
+        Haunted(t, 0.10, 0.85, 147, 220, 0.3, h);
+        return t.Peak(-17.5);
+    }
+
+    static Tape GleanerTakes(Mulberry32 h)
+    {
+        // Twice, as hearts do, and something drawn after it.
+        var t = new Tape(0.5);
+        double hz = 58 * h.Between(0.97, 1.03);
+        Knock(t, 0.0, hz, 0.10, 0.9, (1, 1, 1), (2.1, 0.3, 0.5));
+        Knock(t, 0.11, hz * 1.16, 0.09, 0.6, (1, 1, 1), (2.1, 0.25, 0.5));
+        Air(t, 0.03, 0.34, 700, 2600, 0.14, h);
+        return t.Peak(-19);
+    }
+
+    static Tape LifeGoes(Mulberry32 h)
+    {
+        var t = new Tape(0.95);
+        Swish(t, 0.06, 0.5, 380, 2600, 0.5, h);
+        for (int k = 0; k < 4; k++) Glassy(t, 0.08 + 0.13 * k * (1 - 0.12 * k), 392 * Math.Pow(2, (k * 5 % 12) / 12.0) * h.Between(0.995, 1.005), 0.20, 0.26 + 0.05 * k);
+        Knock(t, 0.60, 74, 0.14, 0.7, (1, 1, 1), (2.0, 0.3, 0.5));
+        return t.Peak(-17.5);
+    }
+
+    static Tape WraithRushes(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Swish(t, 0.0, 0.26, 360, 2600, 1, h);
+        Swish(t, 0.20, 0.42, 2600, 300, 0.8, h);
+        Haunted(t, 0.0, 0.6, 294, 196, 0.20, h);
+        for (int k = 0; k < 6; k++) Burst(t, 0.03 + 0.06 * k, 0.03, 260, 1600, 0.25, h);
+        return t.Peak(-16);
+    }
+
+    static Tape IceBursts(Mulberry32 h)
+    {
+        var t = new Tape(0.9);
+        Knock(t, 0.0, 92, 0.12, 0.8, (1, 1, 1), (2.7, 0.4, 0.5));
+        Burst(t, 0.0, 0.05, 900, 7600, 0.8, h);
+        for (int k = 0; k < 9; k++) Glassy(t, 0.01 + 0.03 * k + h.Between(0.0, 0.02), h.Between(1800.0, 5200.0), 0.11, 0.42 - 0.035 * k);
+        Frost(t, 0.25, 0.5, 8, 0.05, h);
         return t.Peak(-15.5);
     }
 

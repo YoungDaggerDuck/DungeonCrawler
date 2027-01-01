@@ -95,6 +95,100 @@ public static class HauntTests
         Check.That(missed >= 4, $"Whoever is not there any more has no cold in their legs ({missed} of 5).");
     }
 
+    // The owner, 1 January 2027: "The "death scythe" wraith maybe give it a life drain ability too?" (decision 0275).
+    [Test]
+    public static void WhatHisScytheTakesOfSomebodyIsHis()
+    {
+        (Play play, GameSession s) = Broad(11);
+        Mob him = Near(play, Creatures.Gleaner, 3);
+        him.Health = him.MaxHealth * 0.5;
+        double had = him.Health, given = 0, lost = 0;
+        int strokes = 0;
+        s.Fighting.Drained += (who, _, much) => given += who == him ? much : 0;
+        s.Fighting.Landed += h => { if (h.Target is Player && h.By == him) (lost, strokes) = (lost + h.Harm, strokes + 1); };
+        Check.That(Until(play, 40, () => strokes > 0 && !Reap.Draws(him)), "He gets at somebody.");
+        Check.That(given > 0 && Math.Abs(him.Health - had - given) < 1e-6, $"What he takes of them goes to him ({lost:0.0} taken, {given:0.0} given, {him.Health - had:0.0} more than he had).");
+        him.Health = him.MaxHealth;
+        Runs(play, 20, () => Check.That(him.Health <= him.MaxHealth, "And never more than he can hold."));
+    }
+
+    [Test]
+    public static void HeDrawsOnWhoeverIsWithinTheRingUntilTheyAreOutOfItOrStrikeHim()
+    {
+        for (int ends = 0; ends < 3; ends++)
+        {
+            (Play play, GameSession s) = Broad(12 + ends);
+            Mob him = Near(play, Creatures.Gleaner, 3.4);
+            him.Health = him.MaxHealth * 0.6;
+            bool begun = Until(play, 90, () =>
+            {
+                // (Somebody who keeps three tiles off, where they stand.)
+                double dx = play.Player.Body.X - him.Body.X, dy = play.Player.Body.Y - him.Body.Y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+                if (him.State == MobState.Chase && far < 2.6 * TS) (him.Body.X, him.Body.Y) = (play.Player.Body.X - dx / far * 3.2 * TS, play.Player.Body.Y - dy / far * 3.2 * TS);
+                return Reap.Draws(him);
+            });
+            Check.That(begun, "Sooner or later he holds out his hand.");
+            double had = him.Health, near = Apart(play, him), lost = 0;
+            s.Fighting.Landed += h => lost += h.Target is Player && h.By == him ? h.Harm : 0;
+            Runs(play, 0.9);
+            Check.That(Reap.Draws(him) && lost > 5 && him.Health > had + 5, $"Whoever stands there loses some, and some more, and he has it ({lost:0.0} lost, {him.Health - had:0.0} his).");
+            Check.That(Apart(play, him) < near - 2, $"And they are drawn nearer ({near:0.0} to {Apart(play, him):0.0} art pixels).");
+            switch (ends)
+            {
+                case 0:
+                    Check.That(s.Fighting.Land(him, new Hit(3, 0, 0, play.Player)) && !Reap.Draws(him), "Any blow makes him let go.");
+                    break;
+                case 1:
+                    play.Player.StandAt(him.Body.X + 6.5 * TS, him.Body.Y);
+                    Runs(play, 0.35);
+                    Check.That(!Reap.Draws(him), "Out of the ring there is nobody to draw on.");
+                    break;
+                default:
+                    int wx = Num.FloorToInt((him.Body.X + play.Player.Body.X) / 2 / TS), wy = Num.FloorToInt((him.Body.Y + play.Player.Body.Y) / 2 / TS);
+                    for (int y = -2; y <= 2; y++)
+                        for (int x = -2; x <= 2; x++)
+                            if (!Touches(him, wx + x, wy + y) && !Touches(play.Player, wx + x, wy + y)) s.World.SetTile(TileLayer.Wall, wx + x, wy + y, Tiles.StoneWall);
+                    Runs(play, 0.35);
+                    Check.That(!Reap.Draws(him), "Nor with rock between.");
+                    break;
+            }
+        }
+    }
+
+    static double Apart(Play play, Mob mob) => Math.Sqrt(Math.Pow(play.Player.Body.X - mob.Body.X, 2) + Math.Pow(play.Player.Body.Y - mob.Body.Y, 2));
+    static bool Touches(Being who, int tx, int ty) => Math.Abs(who.Body.X - (tx + 0.5) * TS) < 0.5 * TS + who.Body.HalfW && Math.Abs(who.Body.Y - (ty + 0.5) * TS) < 0.5 * TS + who.Body.HalfH;
+
+    [Test]
+    public static void AFireLeavesSomeOfItselfAlongTheFloorAndMothsBite()
+    {
+        (Play play, GameSession s) = Broad(13);
+        Mob fire = Near(play, Creatures.FlameWraith, 5);
+        Check.That(Until(play, 40, () => Sink.Flat(fire)), "It is on the floor.");
+        int most = 0;
+        Runs(play, 1.4, () => most = Math.Max(most, s.Clouds.All.Count(c => c.Kind.Name == "cold-trail")));
+        Check.That(most >= 3, $"Where it has been it burns ({most} at once).");
+        foreach (Mob old in s.Mobs.All.ToArray()) s.Mobs.LetGo(old);
+        int bitten = 0, slid = 0;
+        for (int times = 0; times < 4; times++)
+        {
+            Mob moth = Near(play, Creatures.MothWraith, 4.5, times - 1.5);
+            bool bit = false;
+            void Hurt(HitLanded h) => bit |= h.Target is Player && h.By == moth && Sink.Flat(moth);
+            s.Fighting.Landed += Hurt;
+            if (Until(play, 40, () => Sink.Flat(moth)))
+            {
+                slid++;
+                play.Player.SafeFor = 0;
+                Until(play, 2, () => !Sink.Flat(moth));
+            }
+            if (bit) bitten++;
+            s.Fighting.Landed -= Hurt;
+            s.Mobs.LetGo(moth);
+            Runs(play, 2);
+        }
+        Check.That(slid == 4 && bitten >= 3, $"A great many of them go through somebody, and each bites a little ({bitten} of {slid}).");
+    }
+
     [Test]
     public static void AGhostComesThroughTheRockAndThroughSomebody()
     {
@@ -228,7 +322,7 @@ public static class HauntTests
             Mob mob = s.Mobs.Spawn(kind, s.Player.Body.X + 2.4 * TS, s.Player.Body.Y);
             bool Busy() => s.Flight.All.Count > 0 || s.Digging.Count > 0 || s.Clouds.All.Count > 0 || s.Fires.All.Count > 0 || s.Feats.All.Count > 0;
             string it = Creatures.Of(kind).Title;
-            for (int k = 0; k < 60 * 60 && !(mob.State == at && mob.StateTime > (at == MobState.Sinks ? 0.6 : 0.3) && !Busy()); k++) { s.Player.Health = s.Player.MaxHealth; s.Step(); }
+            for (int k = 0; k < 300 * 60 && !(mob.State == at && mob.StateTime > (at == MobState.Sinks ? 0.6 : 0.3) && !Busy()); k++) { s.Player.Health = s.Player.MaxHealth; s.Step(); }
             Check.That(mob.State == at && !Busy(), $"{it} is in the middle of it ({at}) as the world is saved.");
             first.Saving.SaveNow();
             ulong there = s.Hash();

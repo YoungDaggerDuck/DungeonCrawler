@@ -40,6 +40,19 @@ public sealed class HauntArt
         for (int way = 0; way < ToolArt.Ways; way++) needle[way] = ToolArt.Round(plain, 3.5, 4, ToolArt.UpPoints, way, 15);
     }
 
+    /// <summary>A heart that has come out of somebody (decision 0275), about its middle.</summary>
+    public PixelCanvas Heart { get; } = Sprites.Sprite([".hh...rr.", "hwwh.rrrr", "hwhhrrrrd", "hhhrrrrrd", ".hrrrrrd.", "..rrrrd..", "...rrd...", "....d...."], new Pal { { 'w', "#fff2e6" }, { 'h', "#ff8f88" }, { 'r', "#e63a4c" }, { 'd', "#9c1e3c" } });
+
+    // Ice that breaks out of the floor: a tall spike, and two lower ones.
+    static readonly string[][] spikes =
+    [
+        ["...w...", "...w...", "..wc...", "..wcb..", "..wcb..", "..ccb..", ".wccba.", ".wcbba.", ".wcbba.", ".ccbba.", "wccbba.", "wcbbbaa", "wcbbaaa"],
+        ["....w..", "...wc..", "...wc..", "..wccb.", "..wcb..", "..ccb..", ".wcbba.", ".wcbba.", "wccbba.", "wcbbaa."],
+        ["..w....", "..wc...", ".wcb...", ".wcb...", ".ccba..", ".wcbb..", "wcbba..", "wcbbaa."],
+    ];
+    readonly PixelCanvas[] spike = [.. spikes.Select(static rows => Sprites.Sprite(rows, new Pal { { 'w', "#ffffff" }, { 'c', "#c4effa" }, { 'b', "#78c4e8" }, { 'a', "#3f86c4" } }))];
+    public PixelCanvas Spike(int which) => spike[which % spikes.Length];
+
     static Picture Of(string[] rows, bool stands)
     {
         PixelCanvas canvas = Sprites.Sprite(rows, new Pal { { 'a', "#2660cc" }, { 'b', "#4aa4ee" }, { 'c', "#98e6fd" }, { 'w', "#f2feff" } });

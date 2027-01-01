@@ -153,9 +153,9 @@ def eye(kind):
 import cactus, pitcher, rootling, snapper, stumper, toadstool
 
 
-def green(make, moods, walks=0.0, hides=None, **how):
+def green(make, moods, walks=0.0, hides=None, fills=0.0, **how):
     """One of the living plants: lying in wait as what grows there; standing; walking, if it does, by so much; making ready, doing it, struck; and going over. moods: what it is like as it stands, makes ready, and does it."""
-    draw = lambda w, tip=(0, 0), up=0.0, **k: shot(make(ROUND[w], **{**how, **k}), 180 if w == 'N' else 0, tip=tip, up=up); out = {}; stands, ready, does = moods
+    draw = lambda w, tip=(0, 0), up=0.0, **k: shot(make(ROUND[w], **{**how, **k}), 180 if w == 'N' else 0, tip=tip, up=up, fill=fills if w == 'E' else 0.0); out = {}; stands, ready, does = moods
     for w in WAYS:
         out[w, 'Stand'] = draw(w, mood=stands)
         for k, g in enumerate(GO if walks else ()): out[w, f'Walk{k}'] = draw(w, (3.0 * g, 3), .7 * abs(g), mood=stands, step=walks * math.cos(2 * math.pi * k / 8))
@@ -167,7 +167,7 @@ def green(make, moods, walks=0.0, hides=None, **how):
 
 def prickles(form): return green(cactus.cactus, ('stands', 'swells', 'stands'), hides='still', form=form)
 def stoolie(age): return green(toadstool.toadstool, ('stands', 'swells', 'puffs'), walks=.9, age=age)
-def rooty(kind): return green(rootling.rootling, ('stands', 'bawls', 'bawls'), walks=1.0, hides='still', kind=kind)
+def rooty(kind): return green(rootling.rootling, ('stands', 'bawls', 'bawls'), walks=1.0, hides='still', fills=.9, kind=kind)                                # (running to the right they had the sun behind them: the owner, 1 January 2027)
 def stumpy(wood): return green(stumper.stump, ('stands', 'slams', 'stands'), walks=.9, hides='still', wood=wood)
 def jug(_): return green(pitcher.pitcher, ('waits', 'full', 'spits'))
 

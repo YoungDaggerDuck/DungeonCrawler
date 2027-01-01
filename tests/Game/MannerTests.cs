@@ -207,7 +207,7 @@ public static class MannerTests
             CreatureKind c = Creatures.Of(kind);
             // (One that runs for it, with its horn blown or its hand in a pocket, shows its back; and whoever has somebody to mend looks at them.)
             // (And one that goes right through somebody has them behind it until it stops.)
-            bool runs = c.Horn || c.Manner.TurnsTail || c.Mends || Blows.Named(c.Blow) is { Through: true };
+            bool runs = c.Horn || c.Manner.TurnsTail || c.Mends || Blows.Named(c.Blow) is { Through: true } || c.Moves.Any(static m => Blows.Named(m.Blow) is { Through: true });
             Console.WriteLine($"  {c.Name} looks elsewhere {100 * share:0.0} % of a fight, {longest:0.00} s at a stretch");
             Check.That(share < (runs ? 0.15 : 0.08) && longest < (runs ? 1.8 : 0.75), $"A {c.Name} has its eyes on whoever it fights: elsewhere {100 * share:0.0} % of the time, {longest:0.00} s at a stretch.");
         }
@@ -600,9 +600,11 @@ public static class MannerTests
     }
 
     // How a fight goes for somebody with a stone sword and nothing on, who notices a warning so late: how long it takes, and how much it costs them, in hearts.
-    static (double Seconds, double Hearts, int Left) Fought(ushort kind, int many, double notices, int seed)
+    static (double Seconds, double Hearts, int Left) Fought(ushort kind, int many, double notices, int seed, string metal = "stone")
     {
-        Play play = Broad(seed).Give(Items.StoneSword);
+        Play play = Broad(seed).Give(Items.Named($"{metal}-sword")!.Id);
+        foreach (string piece in new[] { "helmet", "breastplate", "leggings" })
+            if (Items.Named($"{metal}-{piece}") is { } worn) play.Player.Bag.Put(Bag.FirstGear + Array.IndexOf(Bag.GearWear, worn.Wear), new ItemStack(worn.Id, 1));
         for (int k = 0; k < many; k++) play.Spawn(kind, 25.5 + k % 2, 14 + 1.6 * k);
         // One that lies in wait has been walked up to.
         if (Creatures.Of(kind) is { Hides: true } or { Files: true }) play.Session.Mobs.All[0].Body.X = 22 * TS;
@@ -713,6 +715,28 @@ public static class MannerTests
             }
             Console.WriteLine($"  {name,-18} {string.Join("    ", told)}");
         }
+    }
+
+    [Test]
+    public static void HowHardAWraithIs()
+    {
+        // For the owner, and whoever changes a number: SANDBOX_MEASURE=1 tools/check.sh MannerTests (decision 0275: "generally make all wraiths substantially harder, hitting more often etc.!").
+        if (Environment.GetEnvironmentVariable("SANDBOX_MEASURE") != "1") return;
+        Console.WriteLine("  one of them against somebody with a sword of a metal and all its armour: seconds, and hearts it costs of ten (a careful one, a careless one)");
+        foreach (ushort kind in new[] { Creatures.Wraith, Creatures.FlameWraith, Creatures.MothWraith, Creatures.SnowWraith, Creatures.Gleaner })
+            foreach (string metal in new[] { "stone", "copper", "bronze", "iron" })
+            {
+                var told = new List<string>();
+                foreach (double notices in new[] { 0.2, 0.75 })
+                {
+                    var all = Enumerable.Range(1, 12).Select(seed => Fought(kind, 1, notices, seed, metal)).ToList();
+                    told.Add($"{all.Average(f => f.Seconds),5:0.0} s {all.Average(f => f.Hearts),5:0.0} hearts{(all.Sum(f => f.Left) > 0 ? $" ({all.Sum(f => f.Left)} left)" : "")}");
+                }
+                Console.WriteLine($"  {Creatures.Of(kind).Name,-13} {metal,-7} {string.Join("   ", told)}");
+            }
+        Console.WriteLine("  seconds from one making ready to the next, with somebody who stands, walks about, fights: half are shorter than, nine of ten, the longest");
+        foreach (ushort kind in new[] { Creatures.Wraith, Creatures.FlameWraith, Creatures.MothWraith, Creatures.SnowWraith, Creatures.Gleaner })
+            Console.WriteLine($"  {Creatures.Of(kind).Name,-13} " + string.Join("    ", new[] { Bears.Stands, Bears.Walks, Bears.Fights }.Select(b => Enumerable.Range(1, 8).SelectMany(seed => Quiet([kind], b, seed)).Order().ToList()).Select(g => g.Count == 0 ? "none" : $"{g[g.Count / 2],4:0.0} {g[g.Count * 9 / 10],4:0.0} {g[^1],4:0.0}")));
     }
 
     [Test]

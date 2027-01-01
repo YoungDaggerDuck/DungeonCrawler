@@ -23,6 +23,7 @@ public static class Attack
         if (mob.Blow is not { } blow) return MobState.Chase;
         if (blow.Runs > 0) return Charge.Step(mob, kind, blow, s, dt);
         if (blow.Spins > 0) return Whirl.Step(mob, kind, blow, s, dt);
+        if (blow.Reaps > 0) return Reap.Step(mob, kind, blow, s, dt);
         if (blow.Above) return Thunder.Step(mob, kind, blow, s, dt);
         double t = mob.StateTime;
         if (t == 0)
@@ -86,7 +87,8 @@ public static class Attack
         double t = mob.StateTime;
         if (mob.Shoots.Length > 0) return mob.Strike.Lunged && t < mob.AimsFor + Gaze.LooksUpAfter;
         // (One that leaps makes up its mind as it leaves the ground, and not before.)
-        if (mob.Blow is not { Above: false } blow || t < blow.Windup - blow.SetFor || blow is { Leaps: > 0, Hovers: <= 0 } && !mob.Strike.Lunged) return false;
+        // (And whoever draws on somebody keeps his eyes on them, and his hand.)
+        if (mob.Blow is not { Above: false, Reaps: <= 0 } blow || t < blow.Windup - blow.SetFor || blow is { Leaps: > 0, Hovers: <= 0 } && !mob.Strike.Lunged) return false;
         return !mob.Strike.Landed || t < blow.Windup + (blow.Runs > 0 ? blow.Runs : blow.Leaps + blow.LandsAt) + Gaze.LooksUpAfter;
     }
 

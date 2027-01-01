@@ -85,6 +85,9 @@ public sealed class FightStage
         h.RestPointer().For(1.6);
     }
 
+    /// <summary>What they fight with from here on: for whom a stone sword would take all evening.</summary>
+    public void Holds(ushort sword) => h.Player.Bag.Put(0, new ItemStack(sword, 1));
+
     public Mob Bring(ushort kind, double x, double y) => session.Mobs.Spawn(kind, (X + x) * TS, (Y + y) * TS);
 
     /// <summary>Somebody of a kind, or several, from wherever they stand; the player keeps off for so long, and then fights them until all are dead or the time is up.</summary>

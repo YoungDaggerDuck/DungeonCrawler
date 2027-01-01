@@ -23,6 +23,8 @@ public static class HauntFilmTests
         using var film = new Film(renderer, session, false, ["haunts", "film"]);
         var stage = new FightStage(film, session) { Keeps = 3 };
         Hands h = film.Hands;
+        // (They last longer than a stone sword does, decision 0275.)
+        stage.Holds(Items.Named("iron-sword")!.Id);
 
         // More light than such a hollow has: one is to see how each of them is made.
         void Lit()
@@ -58,8 +60,8 @@ public static class HauntFilmTests
         {
             stage.Hollow("/go mossdeep", Tiles.Loam, Tiles.MossrockWall, Tiles.Glowcap);
             Lit();
-            Meets("51-hollow-cloak", 15, 22, (Creatures.Wraith, 4.5, -1.0));
-            Meets("53-moth-cloak", 15, 20, (Creatures.MothWraith, 4.5, -1.0));
+            Meets("51-hollow-cloak", 12, 26, (Creatures.Wraith, 4.5, -1.0));
+            Meets("53-moth-cloak", 12, 26, (Creatures.MothWraith, 4.5, -1.0));
             Meets("56-ghost", 13, 16, (Creatures.Ghost, 7.5, -4.5), (Creatures.Ghost, -7.0, 4.0));
             if (Wanted("57"))
             {
@@ -77,17 +79,17 @@ public static class HauntFilmTests
         {
             stage.Hollow("/go cinderways", Tiles.Ash, Tiles.BasaltWall, Tiles.None);
             Lit();
-            Meets("52-cold-flame", 15, 22, (Creatures.FlameWraith, 4.5, -1.0));
+            Meets("52-cold-flame", 12, 26, (Creatures.FlameWraith, 4.5, -1.0));
         }
         if (Wanted("54"))
         {
             stage.Hollow("/go white-marble-hall", Tiles.WhiteMarble, Tiles.WhiteMarbleWall, Tiles.None);
-            Meets("54-white-cloak", 15, 24, (Creatures.SnowWraith, 4.5, -1.0));
+            Meets("54-white-cloak", 12, 26, (Creatures.SnowWraith, 4.5, -1.0));
         }
         if (Wanted("55"))
         {
             stage.Hollow("/go meadow", Tiles.SkyGrass, Tiles.None, Tiles.None);
-            Meets("55-gleaner", 15, 26, (Creatures.Gleaner, 4.5, -1.0));
+            Meets("55-gleaner", 13, 34, (Creatures.Gleaner, 4.5, -1.0));
         }
         if (Wanted("58", "59", "60", "61", "62"))
         {

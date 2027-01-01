@@ -149,6 +149,17 @@ public sealed record BlowKind
     /// <summary>What a sword does that there is only one of, done by a creature (Feat.cs): what goes on from its blow over the ground, by itself.</summary>
     public Feat Drives { get; init; }
 
+    /// <summary>How much life the one who strikes gets for each bit of it that is taken (decision 0275): 0 for most.</summary>
+    public double Drains { get; init; }
+
+    /// <summary>
+    /// For a blow that goes on for as long as somebody is near (decision 0275; Game.Sim's Reap): for how long at the most, in seconds, how often it takes something of whoever is within its Radius, and how fast
+    /// it draws them in, in art pixels a second. Any blow puts it off. 0 for a blow that is over at once.
+    /// </summary>
+    public double Reaps { get; init; }
+    public double ReapsEvery { get; init; } = 0.3;
+    public double Draws { get; init; }
+
     /// <summary>True for a net's: it harms nobody, and whoever of Netted.cs it comes to is in the bag (decision 0270).</summary>
     public bool Nets { get; init; }
 

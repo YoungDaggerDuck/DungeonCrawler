@@ -201,6 +201,10 @@ public sealed record CreatureKind
     /// <summary>For one that is a cloak with nobody in it (decision 0274): to be behind somebody (MoveKind.Behind) it falls to the floor and goes along it, under them (States/Sink.cs). How long it takes to fill again is its Rises.</summary>
     public bool Sinks { get; init; }
 
+    /// <summary>What a cloak that goes along the floor leaves behind it there, by a cloud's name ("" for nothing), and the harm it does to whoever it goes under (decision 0275).</summary>
+    public string Trails { get; init; } = "";
+    public double Stings { get; init; }
+
     /// <summary>True for a ghost (decision 0274): it goes through rock, and knows through it where somebody is. In rock nothing reaches it, and it strikes nobody.</summary>
     public bool Haunts { get; init; }
 
