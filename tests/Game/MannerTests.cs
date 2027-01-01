@@ -401,6 +401,8 @@ public static class MannerTests
                 Play play = Broad(5);
                 // (One that sleeps until somebody stands beside it has somebody beside it.)
                 Mob mob = play.Spawn(kind, Creatures.Of(kind).Notices < 3 ? 21.9 : 23, 15.5);
+                // (One that is after nobody until it is struck has been struck.)
+                if (mob.Kind.LetsBe) mob.Health = mob.MaxHealth - 1;
                 Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp && mob.Blow != null; }, 14), $"{it} makes ready to strike.");
                 BlowKind blow = mob.Blow!;
                 // (One with a shield has it down by then.)
