@@ -50,6 +50,9 @@ public sealed record WaterLook
     /// <summary>True for a water that wets the ground at its shore, some six pixels of it, and leaves a little chalk there where it has dried (decision 0176): the warm lagoon.</summary>
     public bool Wets { get; init; }
 
+    /// <summary>For a water that wets its shore and lies a little under it (milestone 30, the marsh): its bank as one sees it north of the water, four pixels high: its foot, two tones of its face, and the light along its brink. Nothing for a shore that goes down flat.</summary>
+    public Rgba[]? Bank { get; init; }
+
     /// <summary>For a water that moves and mirrors what stands by it (decision 0128): how it shows. Rendering/Water/OpenWater.cs draws it.</summary>
     public LivingLook? Living { get; init; }
 

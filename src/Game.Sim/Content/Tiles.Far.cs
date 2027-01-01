@@ -21,10 +21,17 @@ public static partial class Tiles
     public const ushort FirstFarThing = FirstFar + 11, SnowFir = FirstFarThing, YoungSnowFir = FirstFarThing + 1, SnowBoulder = FirstFarThing + 2, IceSpikes = FirstFarThing + 3, SnowLog = FirstFarThing + 4, SnowStump = FirstFarThing + 5, RimeGrass = FirstFarThing + 6,
         Crocus = FirstFarThing + 7, BlueCrocus = FirstFarThing + 8, Frostberry = FirstFarThing + 9, SnowTree = FirstFarThing + 10, IceHole = FirstFarThing + 11, Igloo = FirstFarThing + 12, LoadedSled = FirstFarThing + 13, Snowman = FirstFarThing + 14;
 
+    /// <summary>And in Reedmere: willows, drowned trees, a log and a stump, cattails, long grass, broad leaves, flowers of four sorts, and duckweed on the water.</summary>
+    public const ushort Willow = FirstFarThing + 15, DrownedTree = FirstFarThing + 16, MarshLog = FirstFarThing + 17, MarshStump = FirstFarThing + 18, Cattails = FirstFarThing + 19, MarshTuft = FirstFarThing + 20, MarshDock = FirstFarThing + 21, Loosestrife = FirstFarThing + 22,
+        BlueFlag = FirstFarThing + 23, MarshMarigold = FirstFarThing + 24, CottonGrass = FirstFarThing + 25, Duckweed = FirstFarThing + 26, MereLily = FirstFarThing + 27, Punt = FirstFarThing + 28;
+
     /// <summary>The last of what stands in the far lands.</summary>
-    public const ushort LastFarThing = Snowman;
+    public const ushort LastFarThing = Punt;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
+    public static bool IsReedmere(ushort ground) => ground is MarshGrass or Peat or BogWater;
+
+    /// <summary>True for a ground of Whitefell.</summary>
     public static bool IsWhitefell(ushort ground) => ground is Snow or PondIce or FrozenEarth;
 
     static TileKind[] FarKinds() =>
@@ -62,5 +69,19 @@ public static partial class Tiles
         new() { Id = Igloo, Name = "igloo", Title = "Snow house", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0, Light = new LightKind(3.4, new Rgba(190, 120, 60)) },
         new() { Id = LoadedSled, Name = "loaded-sled", Title = "Sled", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 200, Drops = "pine-wood" },
         new() { Id = Snowman, Name = "snowman", Title = "Snowman", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 120 },
+        new() { Id = Willow, Name = "willow", Title = "Willow", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
+        new() { Id = DrownedTree, Name = "drowned-tree", Title = "Dead tree", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5 },
+        new() { Id = MarshLog, Name = "marsh-log", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, DropsUpTo = 4 },
+        new() { Id = MarshStump, Name = "marsh-stump", Title = "Stump", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood" },
+        new() { Id = Cattails, Name = "cattails", Title = "Cattails", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = MarshTuft, Name = "marsh-tuft", Title = "Marsh grass", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = MarshDock, Name = "marsh-dock", Title = "Dock", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = Loosestrife, Name = "loosestrife", Title = "Loosestrife", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
+        new() { Id = BlueFlag, Name = "blue-flag", Title = "Blue flag", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
+        new() { Id = MarshMarigold, Name = "marsh-marigold", Title = "Marsh marigold", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
+        new() { Id = CottonGrass, Name = "cotton-grass", Title = "Cotton grass", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = Duckweed, Name = "duckweed", Title = "Duckweed", Layer = TileLayer.Object, Family = "leaf", Flat = true, Health = 0 },
+        new() { Id = MereLily, Name = "mere-lily", Title = "Water lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Health = 0 },
+        new() { Id = Punt, Name = "punt", Title = "Punt", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 0, Light = new LightKind(3.0, new Rgba(210, 160, 80)) },
     ];
 }

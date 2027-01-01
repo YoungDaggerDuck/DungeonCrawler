@@ -110,13 +110,13 @@ public static partial class TerrainPainter
     }
 
     /// <summary>How many pixels above its tile a pixel's shore may be asked (the cut of earth under a north bank).</summary>
-    const int RoundAbove = 4;
+    const int RoundAbove = 4, RoundBelow = 4;
 
     static int[,] MakeRoundWeights(double reach)
     {
-        var weights = new int[RoundAbove + TS, 5];
+        var weights = new int[RoundAbove + TS + RoundBelow, 5];
         var w = new double[5];
-        for (int l = -RoundAbove; l < TS; l++)
+        for (int l = -RoundAbove; l < TS + RoundBelow; l++)
         {
             double sum = 0;
             for (int o = -2; o <= 2; o++)
@@ -139,7 +139,7 @@ public static partial class TerrainPainter
     /// <summary>
     /// For a water whose shore is drawn round: how far inside the water the pixel (lx, ly) of the tile (tx, ty) lies, in
     /// eighths of a pixel, measured by the water's tiles weighed round it; under 0 for a pixel on the bank. The tile may
-    /// be water or beside it; ly may be up to RoundAbove pixels above the tile, weighed by the tiles round it.
+    /// be water or beside it; ly may be up to RoundAbove pixels above the tile and RoundBelow under it, weighed by the tiles round it.
     /// </summary>
     static int RoundShore(in Around a, int tx, int ty, int lx, int ly, double reach)
     {

@@ -104,6 +104,20 @@ public sealed partial class Scene
             double leap = goes ? WalkedOf(mob, x, feet, mob.Fleeing ? 30 : 18) : 0;
             (pose, high, shadow) = (leap is > 0.08 and < 0.86 ? FoePose.Fly1 : FoePose.Stand, goes ? (mob.Fleeing ? 7 : 4) * Math.Sin(Math.PI * Math.Clamp((leap - 0.08) / 0.78, 0, 1)) : 0, 10);
         }
+        else if (kind == Creatures.MereStrider)
+        {
+            // It stands for long; now and then it strikes down, and stands again.
+            double turn = (clock * 0.11 + own) % 1;
+            (pose, shadow) = (goes ? SmallStep(mob, x, feet, 12) : turn is > 0.90 and < 0.93 ? FoePose.Strike1 : FoePose.Stand, 9);
+        }
+        else if (kind == Creatures.LanternFrog)
+        {
+            // One begins, the ones beside it join in, and it goes through all of them.
+            double wave = (clock * 0.19 + x * 0.0021 + feet * 0.0029 + own * 0.012) % 1, air = mob.Fleeing ? Math.Clamp(1 - mob.WanderLeft / mob.Kind.FleeFor, 0, 1) : 0;
+            bool sings = !goes && wave < 0.55 && wave * 7 % 1 < 0.62;
+            (pose, high, shadow) = (goes ? FoePose.Fly1 : sings ? FoePose.Other0 : FoePose.Stand, air > 0 ? 40 * air * (1 - air) : 0, 9);
+            if (sings) Lights.Add(new MovingLight { X = x, Y = feet - 2, Reach = 2.1, Colour = FireflyLight, Strength = 0.5 });
+        }
         else if (kind == Creatures.Frosthorn) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 11);
         else if (mob.Kind.Family == "duck") (high, shadow) = (-Math.Round(0.5 + 0.5 * Math.Sin(clock * 2.8 + own)), 0);
 

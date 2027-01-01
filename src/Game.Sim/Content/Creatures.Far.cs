@@ -5,9 +5,9 @@ namespace Game.Content;
 public static partial class Creatures
 {
     /// <summary>The first of them, and how many there are.</summary>
-    public const ushort FirstFarSmall = FirstSmall + SmallCount, FarSmallCount = 3;
+    public const ushort FirstFarSmall = FirstSmall + SmallCount, FarSmallCount = 5;
 
-    public const ushort Penguin = FirstFarSmall, SnowHare = FirstFarSmall + 1, Frosthorn = FirstFarSmall + 2;
+    public const ushort Penguin = FirstFarSmall, SnowHare = FirstFarSmall + 1, Frosthorn = FirstFarSmall + 2, MereStrider = FirstFarSmall + 3, LanternFrog = FirstFarSmall + 4;
 
     static string[] OnSnow => ["snow", "pond-ice", "frozen-earth"];
 
@@ -22,6 +22,10 @@ public static partial class Creatures
             Each(SnowHare, "snow-hare", "Snow hare", 0.24) with { Speed = 54, Restless = 0.35, Shy = 3.4, FleeFor = 1.1, FleeSpeed = 118, Pauses = 0.5, Keeps = OnSnow },
             // A beetle with ice on its back.
             Each(Frosthorn, "frosthorn", "Frosthorn", 0.24) with { Speed = 18, Restless = 0.7, Keeps = OnSnow },
+            // A bird on legs as long as reeds that walks on the water. It does not stir until something swims by.
+            Each(MereStrider, "mere-strider", "Mere-strider", 0.3) with { Flies = true, Speed = 16, Restless = 0.25, Shy = 2.6, FleeFor = 1.4, FleeSpeed = 96, Pauses = 1.5, Keeps = ["bog-water", "marsh-grass", "peat"] },
+            // They sing together, and what they blow up to sing is a light.
+            Each(LanternFrog, "lantern-frog", "Lantern frog", 0.2) with { Flies = true, Speed = 20, Restless = 0.15, Shy = 1.7, FleeFor = 0.5, FleeSpeed = 84, Pauses = 1.0, Keeps = ["bog-water", "marsh-grass", "peat"] },
         ];
     }
 }

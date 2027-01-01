@@ -124,6 +124,11 @@ public static partial class TerrainPainter
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
                 if (obj == Tiles.None || flat[obj] is not { } pictures || world.IsWall(tx, ty)) continue;
+                if (obj == Tiles.Duckweed)
+                {
+                    WeedOver(world, into, originTx, originTy, tx, ty);
+                    continue;
+                }
                 Picture picture = pictures[ObjectArt.ByState(obj) ? ObjectArt.ShapeAt(world, obj, tx, ty) : ObjectArt.PictureAt(obj, tx, ty, 0)];
                 // A tile with no ground under it (the unseen) has no shadow to lie in.
                 ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
@@ -538,7 +543,11 @@ public static partial class TerrainPainter
                     if (mixed && hand.Rimes) laid += Rime(a, wx, wy);
                     pixels[at] = PlainColour(a, hand, wx, wy, patches, laid + joint);
                     if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
-                    if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water!.Wets) Wet(ref pixels[at], round, wx, wy);
+                    if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water! is { Wets: true } shores)
+                    {
+                        if (shores.Bank is { } bankTones) Banked(a, ref pixels[at], bankTones, shores.RoundReach, round, bulge, tx, ty, lx, ly, wx, wy);
+                        else Wet(ref pixels[at], round, wx, wy);
+                    }
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
                     continue;
                 }
@@ -568,6 +577,24 @@ public static partial class TerrainPainter
         if (round is <= -10 and > -44 && Noise.VNoise(wx / 4.5, wy / 4.5, 0x3E71) > 0.66 && Hash.Hash2(wx, wy, 0x3E72) < 0.75) (r, g, b) = (r * 0.62 + 64.6, g * 0.62 + 73, b * 0.62 + 71.4);
         pixel = Pack(new Rgba((byte)r, (byte)g, (byte)b));
     }
+
+    // Ground that ends at a water a little under it (WaterLook.Bank): where the water lies south of it one sees the side of the bank, four pixels of it, uneven as it has been washed out, with light along its brink; anywhere else it is only wet.
+    static void Banked(in Around a, ref uint pixel, Rgba[] bank, double reach, int round, int bulge, int tx, int ty, int lx, int ly, int wx, int wy)
+    {
+        for (int down = 1; down <= BankHigh; down++)
+        {
+            if (RoundShore(a, tx, ty, lx, ly + down, reach) - bulge <= 0) continue;
+            double rough = Noise.VNoise(wx / 3.1, wy / 2.2, 0x3E74);
+            if (down == BankHigh) pixel = Pack(Palette.Between(Rgba.Unpack(pixel), bank[3], 0.62));
+            else pixel = Pack(down == 1 ? bank[0] : rough > 0.66 ? bank[2] : rough < 0.28 ? bank[0] : bank[1]);
+            return;
+        }
+        if (round <= -(20 + 22 * Noise.VNoise(wx / 9.0, wy / 9.0, 0x3E75))) return;
+        Rgba c = Rgba.Unpack(pixel);
+        pixel = Pack(new Rgba((byte)(c.R * 0.76), (byte)(c.G * 0.78), (byte)(c.B * 0.80)));
+    }
+
+    const int BankHigh = 4;
 
     // True if a tile within two of (tx, ty) is water.
     static bool WaterWithin2(in Around a, int tx, int ty)

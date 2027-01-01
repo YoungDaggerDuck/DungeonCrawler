@@ -481,7 +481,8 @@ public sealed partial class WorldRenderer : IDisposable
                 renderer.DrawImage(cast, view.MoverX(mover.X) + mover.CastX * s, view.MoverY(mover.Y) + mover.CastY * s, cast.Width * s, cast.Height * s);
             if (mover.ShadowWidth <= 0) continue;
             if (CaveOn(mover.X / TS, mover.Y / TS) is > 0 and var cave) ThrowShade(view, mover.X, mover.Y + 2, Math.Clamp(mover.ShadowWidth * 3 / 8, 1, ThrownShade.MostHalf), HighOf(mover), WalkersShade * cave, contact: false);
-            PixelCanvas shadow = art.Shadow(mover.ShadowWidth);
+            // (On snow all shade is blue.)
+            PixelCanvas shadow = Tiles.IsWhitefell(world.GetTile(TileLayer.Ground, Num.FloorToInt(mover.X / TS), Num.FloorToInt(mover.Y / TS))) ? art.Shadow(mover.ShadowWidth, 0, ObjectArt.SnowShade) : art.Shadow(mover.ShadowWidth);
             // Centred by a whole number of art pixels, so that the shadow sits on the art-pixel grid at every scale.
             renderer.DrawImage(shadow, view.MoverX(mover.X) - shadow.Width / 2 * s, view.MoverY(mover.Y) - shadow.Height / 2 * s, shadow.Width * s, shadow.Height * s);
         }

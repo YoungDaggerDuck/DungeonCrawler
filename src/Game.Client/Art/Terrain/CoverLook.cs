@@ -51,6 +51,9 @@ public sealed record CoverLook
         Pitch = 4.6f, Broad = (2.3f, 4.0f), Hangs = (2.5f, 6.0f), Over = 1.5f, Brim = 1.2f, Ledges = 0, FromLedge = 0.5f, Patch = 14, Teeth = 1.7f,
     };
 
+    /// <summary>The marsh's own: longer, and the colour of straw at its tips (milestone 30).</summary>
+    public static readonly CoverLook MarshTurf = Turf with { Tones = Palette.Row("#3f4c2c #57683a #748447 #97a35c #c2c680"), Hangs = (3.0f, 8.0f), Teeth = 2.2f, Ledges = 0.16f };
+
     /// <summary>True for what lies soft and whole over the top of a wall: snow (TerrainPainter.Tops.cs).</summary>
     public bool Soft { get; init; }
 

@@ -144,6 +144,18 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light of Reedmere, the marsh (milestone 30): a sky grey and green with mist, the sun in it somewhere, so that it is soft and nothing throws a hard shade; gold where the mist is thin.
+    /// </summary>
+    static readonly (float R, float G, float B) MarshSun = (0.985f, 0.965f, 0.84f), MarshCloud = (0.77f, 0.83f, 0.76f), MarshRim = (0.38f, 0.45f, 0.42f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnMarsh(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.6) / 13, down = (y + 0.5) * 1.25 / 13, field = 0.75 * Engine.Noise.VNoise(across, down, 0x5A0D) + 0.25 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A0E), sun = Math.Clamp((field - 0.34) / 0.36, 0, 1);
+        return Towards(MarshRim, Towards(MarshCloud, MarshSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

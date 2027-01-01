@@ -41,6 +41,7 @@ public sealed partial class Scene
         SilverStepsSeen = 0;
         if (silverNear || snowNear) TreadSilver(session, world, clock);
         AddSnow(world, clock);
+        AddMarsh(world, clock);
         for (int k = 0; k < StepsKept; k++)
         {
             SilverStep step = silverSteps[k];

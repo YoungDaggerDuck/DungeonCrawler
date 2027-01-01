@@ -21,6 +21,34 @@ public static partial class TerrainLooks
         new(Tiles.FrozenEarth, Plain(PlainHand.Frozen, 0xA130,
             Tones("#77646a", "#867178", "#947e82", "#a38d8e", "#bca8a5"), Tones("#6c5b62", "#7a676f", "#887378", "#978284", "#b09c9a"), Tones("#827076", "#927d83", "#a08a8d", "#af9a9a", "#c8b6b2"),
             "#85727c", "#6e6a88", "#525476", [], bits: Tones("#c3d2ea", "#eef3fb"), casts: 3, even: true) with { Foot = (0.90f, 0.97f, 1.08f, 0.9f), Sunless = (0.70f, 0.77f, 0.90f) }),
+        // ---- Reedmere. Grass that has stood in water half the year: olive, and straw where it is drier.
+        new(Tiles.MarshGrass, new GroundLook
+        {
+            Tones = Tones("#717f48", "#7e8c50", "#8b9858", "#9aa664"), Edge = Rgba.Hex("#66734a"), Shadow = Rgba.Hex("#4f5b3c"), DeepShadow = Rgba.Hex("#3a4434"), Grain = 0, Patches = 0,
+            Plain = new PlainLook
+            {
+                Hand = PlainHand.Blades, Salt = 0xA210, Casts = 2, Grass = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4, Ramp = GrassRamp, Rows = GrassRows },
+                Ramp = Tones("#818e50", "#899657", "#919e5d", "#9ba766", "#a9b272"), Darker = Tones("#6f7d49", "#77854f", "#7f8d55", "#88965c", "#949f66"), Paler = Tones("#969b5c", "#9ea264", "#a7aa6b", "#b0b274", "#bdbe80"),
+            },
+        }),
+        // Peat: what grew here before, pressed together and wet; bits of it still to be told.
+        new(Tiles.Peat, Plain(PlainHand.Mould, 0xA220,
+            Tones("#4c3c36", "#57453d", "#614e44", "#6e594c", "#82695a"), Tones("#41332f", "#4b3b35", "#55443b", "#604d42", "#705a4d"), Tones("#584740", "#645147", "#705b4f", "#7e6758", "#927867"),
+            "#45372f", "#372c2a", "#282123", [], bits: Tones("#8a7c4c", "#a8975c"), casts: 2)),
+        // The water of the channels: clear and brown as tea at its edge, and deep green farther out, the sky lying in it.
+        new(Tiles.BogWater, new GroundLook
+        {
+            Tones = Tones("#3d5346", "#466050", "#506c59", "#5c7a62"), Edge = Rgba.Hex("#3a4c40"), Shadow = Rgba.Hex("#2f4238"), DeepShadow = Rgba.Hex("#253530"), Grain = 0, Patches = 0,
+            Water = new WaterLook
+            {
+                Line = Rgba.Hex("#8f9a68"), Shallow = Rgba.Hex("#6f7a54"), Deep = Rgba.Hex("#35493f"), DeepFrom = 14, Rim = Rgba.Hex("#8f9a68"), Round = true, RoundReach = 0.9, Wets = true, Bank = Tones("#2c2422", "#42342d", "#58463a", "#a89a6c"),
+                Living = new LivingLook
+                {
+                    Tints = Tones("#8c8456", "#76784f", "#62704e", "#52674d", "#465d4b", "#3d5247", "#364a43"), Bottom = Tiles.Peat, Deepest = 36, Deepens = 0.9f, Show = 0.10f, Seen = 0.55f, Calm = 0.55f,
+                    Edge = Rgba.Hex("#a9ac76"), EdgeWithin = Rgba.Hex("#8a9162"), Glint = Rgba.Hex("#8fa583"), Bright = Rgba.Hex("#e6efcf"), Sky = Rgba.Hex("#87a08a"), Mirrors = 0.55f, Breaks = Rgba.Hex("#b6c29a"), FishOneTo = 30,
+                },
+            },
+        }),
     ];
 
     static IEnumerable<KeyValuePair<ushort, WallLook>> FarWalls() =>
@@ -29,5 +57,7 @@ public static partial class TerrainLooks
         new(Tiles.SnowRockWall, CarvedOf(new StuffLook { Own = Row("#465272 #505d7e #5b698b"), Top = Row("#505d7e #5a688a #657497"), Groove = (0.42f, 0.44f, 0.54f) }, "#8b9cc0") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.Snow }),
         // Ice as rock is: great clear blocks, pale along their edges.
         new(Tiles.IceWall, CarvedOf(new StuffLook { Own = Row("#5f9fce #73b2dc #8ac4e8"), Ramp = Tones("#2f6aa6", "#4488c2", "#63a8d9", "#8cc6ea", "#b9e2f6", "#e4f6fd", "#ffffff"), Groove = (0.42f, 0.58f, 0.74f) }, "#c9eafa") with { Mass = MassLook.Ice, Cover = CoverLook.SnowOnIce }),
+        // A bank of peat, in layers, roots in it, and the marsh's grass hanging over its brim.
+        new(Tiles.PeatWall, CarvedOf(new StuffLook { Own = Row("#54423a #5f4b41 #6a5448"), Other = Row("#7c6a54 #8a775e #98856a"), Groove = (0.44f, 0.42f, 0.42f) }, "#8a7658") with { Mass = MassLook.TurfEarth, Cover = CoverLook.MarshTurf }),
     ];
 }
