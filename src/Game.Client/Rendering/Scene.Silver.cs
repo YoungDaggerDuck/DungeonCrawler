@@ -43,6 +43,7 @@ public sealed partial class Scene
         AddSnow(world, clock);
         AddMarsh(world, clock);
         AddSpores(world, clock);
+        AddSparks(world, clock);
         for (int k = 0; k < StepsKept; k++)
         {
             SilverStep step = silverSteps[k];

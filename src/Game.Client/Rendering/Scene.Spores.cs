@@ -14,7 +14,36 @@ public sealed partial class Scene
     const int SporeEvery = 21;
     static readonly Rgba[] sporeTones = [Rgba.Hex("#9fe6ff"), Rgba.Hex("#d0b4ff"), Rgba.Hex("#98ffdc"), Rgba.Hex("#ffb4d8")];
 
-    bool glowNear;
+    bool glowNear, fireNear;
+
+    // Over the isle of fire it is sparks: out of the lava, fast at first, gone in three seconds. And smoke out of every cone.
+    static readonly Rgba[] sparkTones = [Rgba.Hex("#ffe08a"), Rgba.Hex("#ffb045"), Rgba.Hex("#f57e2c")];
+    const int SparkEvery = 26;
+
+    void AddSparks(World world, double clock)
+    {
+        if (!fireNear) return;
+        for (int cy = Num.FloorToInt((PlayerY - seenY) / SparkEvery); cy <= Num.FloorToInt((PlayerY + seenY + 60) / SparkEvery); cy++)
+            for (int cx = Num.FloorToInt((PlayerX - seenX - 20) / SparkEvery); cx <= Num.FloorToInt((PlayerX + seenX + 20) / SparkEvery); cx++)
+            {
+                double takes = 2.2 + 1.8 * Hash.Hash2(cx, cy, 0x5E41), at = clock / takes + Hash.Hash2(cx, cy, 0x5E42), round = Math.Floor(at), u = at - round;
+                int one = (int)round * 7919 + cx * 31 + cy;
+                double x0 = (cx + Hash.Hash2(one, cy, 0x5E43)) * SparkEvery, y0 = (cy + Hash.Hash2(one, cx, 0x5E44)) * SparkEvery;
+                int tx = Num.FloorToInt(x0 / World.TS), ty = Num.FloorToInt(y0 / World.TS);
+                if (world.GetTile(TileLayer.Ground, tx, ty) != Tiles.Lava || world.GetTile(TileLayer.Wall, tx, ty) != Tiles.None) continue;
+                double x = x0 + 10 * u + 4 * Math.Sin(u * 9 + one % 7), y = y0 - (30 + 34 * Hash.Hash2(one, cy, 0x5E45)) * Math.Sqrt(u);
+                if (OffScreen(x, y, 2)) continue;
+                Temple.Lights.Add(new TempleView.Point(x, y, sparkTones[Math.Min(2, (int)(u * 3.4))], Math.Min(1, 8 * u) * Math.Pow(1 - u, 0.6), Hash.Hash2(one, cx + cy, 0x5E46) < 0.2 && u < 0.5 ? 2 : 1));
+            }
+        foreach ((int tx, int ty) in vents)
+            for (int k = 0; k < 5; k++)
+            {
+                double u = Wrapped(clock * 0.22 + k / 5.0 + Hash.Hash2(tx, ty, 0x5E47)), x = (tx + 0.5) * World.TS + 9 * u * u + 2 * Math.Sin(u * 7 + k), y = (ty + 1) * World.TS - 12 - 34 * u;
+                if (!OffScreen(x, y, 16)) Puff(art.BlastSmokes, x, y, 2.4 + 6.5 * u, 0.42 * Math.Pow(Math.Sin(Math.PI * Math.Min(1, u + 0.08)), 0.8), k + 7 * tx);
+            }
+    }
+
+    readonly List<(int X, int Y)> vents = [];
 
     void AddSpores(World world, double clock)
     {

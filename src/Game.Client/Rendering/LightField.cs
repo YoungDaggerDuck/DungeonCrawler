@@ -134,7 +134,7 @@ public sealed partial class LightField
                 ushort ground = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[index];
                 bool open = Tiles.IsSky[ground];
                 sky[j * skyWidth + i] = open;
-                grove[j * skyWidth + i] = (byte)(ground == Tiles.SkySilt || ground == Tiles.SkySandstone ? 11 : Tiles.IsWhitefell(ground) ? 12 : Tiles.IsReedmere(ground) ? 13 : Tiles.IsHall(ground) ? 8 + ground - Tiles.WhiteMarbleHall : ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : Tiles.IsCoast(ground) ? 5 : ground == Tiles.SilverGrass ? 6 : Tiles.IsLagoon(ground) ? 7 : 0);
+                grove[j * skyWidth + i] = (byte)(ground == Tiles.SkySilt || ground == Tiles.SkySandstone ? 11 : Tiles.IsWhitefell(ground) ? 12 : Tiles.IsReedmere(ground) ? 13 : Tiles.IsFireIsle(ground) ? 14 : Tiles.IsHall(ground) ? 8 + ground - Tiles.WhiteMarbleHall : ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : Tiles.IsCoast(ground) ? 5 : ground == Tiles.SilverGrass ? 6 : Tiles.IsLagoon(ground) ? 7 : 0);
                 skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }
@@ -180,6 +180,7 @@ public sealed partial class LightField
                         11 => Daylight.OnSand(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
                         12 => Daylight.OnSnow(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
                         13 => Daylight.OnMarsh(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
+                        14 => Daylight.OnFire(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
                         _ => Daylight.InHall(depth[s] / (double)Straight, grove[s] - 8),
                     };
                     // The tavern's own rooms, when somebody in there has put the lights out.
@@ -196,7 +197,7 @@ public sealed partial class LightField
                 else if (outside[s] <= most)
                 {
                     // Kept apart and laid after the bounce (Finish), so that it is not carried further than Deep tiles.
-                    (r, g, b) = grove[s] == 12 ? Daylight.OnSnow(1, X0 + i, Y0 + j, clock) : grove[s] == 13 ? Daylight.OnMarsh(1, X0 + i, Y0 + j, clock) : grove[s] > 10 ? Daylight.OnSand(1, X0 + i, Y0 + j, clock) : grove[s] > 7 ? Daylight.InHall(1, grove[s] - 8) : grove[s] > 5 ? Daylight.OnBorder(1, grove[s] == 7) : Daylight.At(1, X0 + i, Y0 + j, clock);
+                    (r, g, b) = grove[s] == 12 ? Daylight.OnSnow(1, X0 + i, Y0 + j, clock) : grove[s] == 13 ? Daylight.OnMarsh(1, X0 + i, Y0 + j, clock) : grove[s] == 14 ? Daylight.OnFire(1, X0 + i, Y0 + j, clock) : grove[s] > 10 ? Daylight.OnSand(1, X0 + i, Y0 + j, clock) : grove[s] > 7 ? Daylight.InHall(1, grove[s] - 8) : grove[s] > 5 ? Daylight.OnBorder(1, grove[s] == 7) : Daylight.At(1, X0 + i, Y0 + j, clock);
                     float share = OutShare[outside[s]] * k;
                     (dayOut[at * 3], dayOut[at * 3 + 1], dayOut[at * 3 + 2]) = (r * share, g * share, b * share);
                 }

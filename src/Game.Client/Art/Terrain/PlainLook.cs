@@ -57,6 +57,9 @@ public enum PlainHand
     /// <summary>Dark soft earth with pale threads all through it, that part and run together again, strong in one place and gone in the next (milestone 30).</summary>
     Threads,
 
+    /// <summary>Lava: a crust that has broken into plates, light in every gap between them, and where it runs nothing but light (milestone 30).</summary>
+    Lava,
+
     /// <summary>The ice of a pond: deep and clear, long white cracks in it, a dust of white here and there.</summary>
     Ice,
 
@@ -164,6 +167,9 @@ public sealed partial class PlainLook
                     tones.Add(InSteps([.. from.Select((c, i) => Palette.Between(c, to[i], k / (double)Tiles.MostGreens))]));
         return new Made([.. tones], sheet, Has == PlainPatch.Pools ? PaintPools(sheet) : null, pieces);
     }
+
+    /// <summary>Every tone it is painted in where it is its own ground, its Bits too.</summary>
+    public uint[] OwnTones() => InSteps(Ramp);
 
     uint[] InSteps(Rgba[] ramp)
     {

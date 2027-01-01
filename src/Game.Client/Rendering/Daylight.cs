@@ -156,6 +156,18 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light on the isle of fire (milestone 30): a sky full of smoke, red under it; what one sees by there is the lava.
+    /// </summary>
+    static readonly (float R, float G, float B) SmokeThin = (0.50f, 0.445f, 0.49f), SmokeThick = (0.34f, 0.30f, 0.36f), SmokeRim = (0.22f, 0.19f, 0.25f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnFire(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 1.4) / 9, down = (y + 0.5) * 1.25 / 9, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A11) + 0.3 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A12), thin = Math.Clamp((field - 0.32) / 0.34, 0, 1);
+        return Towards(SmokeRim, Towards(SmokeThick, SmokeThin, thin * thin * (3 - 2 * thin)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

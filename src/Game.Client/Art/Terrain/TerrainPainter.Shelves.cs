@@ -55,5 +55,23 @@ public static partial class TerrainPainter
             }
     }
 
+    // Lava shines all over, its crust too: all of it that is its own tone, as it has just been painted.
+    static void LavaShines(in Around a, ReadOnlySpan<uint> pixels, Span<uint> shining, int stride, int tx0, int ty0, int tx1, int ty1)
+    {
+        HashSet<uint> own = lavaTones.Value;
+        for (int ty = ty0; ty <= ty1; ty++)
+            for (int tx = tx0; tx <= tx1; tx++)
+            {
+                if (a.Ground(tx, ty) != Tiles.Lava || a.IsWall(tx, ty)) continue;
+                for (int k = 0; k < TS * TS; k++)
+                {
+                    int at = ((ty - ty0) * TS + k / TS) * stride + (tx - tx0) * TS + k % TS;
+                    if (own.Contains(pixels[at])) shining[at] = pixels[at];
+                }
+            }
+    }
+
+    static readonly Lazy<HashSet<uint>> lavaTones = new(() => TerrainLooks.Ground(Tiles.Lava).Plain is { } look ? [.. look.OwnTones()] : []);
+
     static readonly Rgba[] threadLight = Palette.Row("#34406a #4f74a6 #9ad4f2");
 }

@@ -18,7 +18,7 @@ public static partial class Tiles
     public const ushort Threadsoil = FirstFar + 9, GillrockWall = FirstFar + 10;
 
     /// <summary>What grows and stands in Whitefell: firs bowed under snow, old and young; rocks, a log (two tiles) and a stump with snow on them; ice in spikes; dead grass with rime on it, crocuses of two colours, and a sprig with berries.</summary>
-    public const ushort FirstFarThing = FirstFar + 11, SnowFir = FirstFarThing, YoungSnowFir = FirstFarThing + 1, SnowBoulder = FirstFarThing + 2, IceSpikes = FirstFarThing + 3, SnowLog = FirstFarThing + 4, SnowStump = FirstFarThing + 5, RimeGrass = FirstFarThing + 6,
+    public const ushort FirstFarThing = FirstFar + 11 + IsleGrounds, SnowFir = FirstFarThing, YoungSnowFir = FirstFarThing + 1, SnowBoulder = FirstFarThing + 2, IceSpikes = FirstFarThing + 3, SnowLog = FirstFarThing + 4, SnowStump = FirstFarThing + 5, RimeGrass = FirstFarThing + 6,
         Crocus = FirstFarThing + 7, BlueCrocus = FirstFarThing + 8, Frostberry = FirstFarThing + 9, SnowTree = FirstFarThing + 10, IceHole = FirstFarThing + 11, Igloo = FirstFarThing + 12, LoadedSled = FirstFarThing + 13, Snowman = FirstFarThing + 14;
 
     /// <summary>And in Reedmere: willows, drowned trees, a log and a stump, cattails, long grass, broad leaves, flowers of four sorts, and duckweed on the water.</summary>
@@ -28,10 +28,19 @@ public static partial class Tiles
     /// <summary>And in the Underglow, each in four colours, blue, violet, teal and rose: mushrooms as high as trees, middling ones, small ones; and puffballs, lanterns on bent stalks (teal, violet) and pale ferns.</summary>
     public const ushort GreatCap = FirstFarThing + 29, MiddlingCap = GreatCap + 4, SmallCaps = MiddlingCap + 4, Puffball = SmallCaps + 4, LanternStalk = Puffball + 1, LanternStalkViolet = LanternStalk + 1, PaleFern = LanternStalk + 2;
 
+    /// <summary>The grounds and the rock of the islands that have a land of their own: cinder, lava and obsidian.</summary>
+    public const ushort IsleGrounds = 3, Cinder = FirstFar + 11, Lava = FirstFar + 12, ObsidianWall = FirstFar + 13;
+
+    /// <summary>And what stands on them: burnt trees, black glass, a cone that breathes, a skull with horns, and a sword for somebody as high as a house.</summary>
+    public const ushort BurntTree = PaleFern + 1, GlassSpikes = PaleFern + 2, Vent = PaleFern + 3, HornedSkull = PaleFern + 4, GreatSword = PaleFern + 5;
+
     /// <summary>The last of what stands in the far lands.</summary>
-    public const ushort LastFarThing = PaleFern;
+    public const ushort LastFarThing = GreatSword;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
+    public static bool IsFireIsle(ushort ground) => ground is Cinder or Lava;
+
+    /// <summary>True for a ground of Reedmere.</summary>
     public static bool IsReedmere(ushort ground) => ground is MarshGrass or Peat or BogWater;
 
     /// <summary>True for a ground of Whitefell.</summary>
@@ -52,6 +61,9 @@ public static partial class Tiles
 
         new() { Id = Threadsoil, Name = "threadsoil", Title = "Threadsoil", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
         new() { Id = GillrockWall, Name = "gillrock-wall", Title = "Gillrock", Layer = TileLayer.Wall, Family = "stone", Under = "threadsoil", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
+        new() { Id = Cinder, Name = "cinder", Title = "Cinder", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
+        new() { Id = Lava, Name = "lava", Title = "Lava", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 1, Sky = true },
+        new() { Id = ObsidianWall, Name = "obsidian-wall", Title = "Obsidian", Layer = TileLayer.Wall, Family = "stone", Under = "cinder", Blocks = true, Health = 900, Threshold = 140, Drops = "stone" },
     ];
 
     // One sort of mushroom in its four colours, each with the light it gives.
@@ -95,5 +107,10 @@ public static partial class Tiles
         new() { Id = LanternStalk, Name = "lantern-stalk", Title = "Lantern stalk", Layer = TileLayer.Object, Family = "leaf", Health = 1, Light = new LightKind(4.4, new Rgba(90, 240, 200)) },
         new() { Id = LanternStalkViolet, Name = "lantern-stalk-violet", Title = "Violet lantern stalk", Layer = TileLayer.Object, Family = "leaf", Health = 1, Light = new LightKind(4.4, new Rgba(186, 140, 255)) },
         new() { Id = PaleFern, Name = "pale-fern", Title = "Pale fern", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = BurntTree, Name = "burnt-tree", Title = "Burnt tree", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, DropsUpTo = 4, Light = new LightKind(2.2, new Rgba(120, 48, 20)) },
+        new() { Id = GlassSpikes, Name = "glass-spikes", Title = "Obsidian", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone" },
+        new() { Id = Vent, Name = "vent", Title = "Vent", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Light = new LightKind(3.0, new Rgba(140, 56, 22)) },
+        new() { Id = HornedSkull, Name = "horned-skull", Title = "Horned skull", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200 },
+        new() { Id = GreatSword, Name = "great-sword", Title = "A giant's sword", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Health = 0 },
     ];
 }

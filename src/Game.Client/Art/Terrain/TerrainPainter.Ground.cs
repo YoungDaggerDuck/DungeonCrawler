@@ -76,6 +76,7 @@ public static partial class TerrainPainter
                 for (int y = 0; y < high; y++) shining.Slice(first + y * into.Width, wide).Clear();
                 ColumnFloors(world, around, pixels[first..], shining[first..], into.Width, tx0, ty0, tx1, ty1);
                 ThreadsShine(around, pixels[first..], shining[first..], into.Width, tx0, ty0, tx1, ty1);
+                LavaShines(around, pixels[first..], shining[first..], into.Width, tx0, ty0, tx1, ty1);
             }
             else ColumnFloors(world, around, pixels[first..], default, into.Width, tx0, ty0, tx1, ty1);
             Landings(world, into, originTx, originTy, tx0, ty0, tx1, ty1);

@@ -18,6 +18,7 @@ public static partial class ObjectArt
         Tiles.Loosestrife => FarDrawings.Loosestrife, Tiles.BlueFlag => FarDrawings.Flags, Tiles.MarshMarigold => FarDrawings.Marigolds, Tiles.CottonGrass => FarDrawings.CottonGrass, Tiles.Duckweed => FarDrawings.Duckweed, Tiles.MereLily => FarDrawings.MereLilies, Tiles.Punt => FarDrawings.Punts,
         >= Tiles.GreatCap and < Tiles.MiddlingCap => FarDrawings.GreatCaps[((kind - Tiles.GreatCap) * 3)..((kind - Tiles.GreatCap) * 3 + 3)], < Tiles.SmallCaps and >= Tiles.MiddlingCap => FarDrawings.MiddlingCaps[((kind - Tiles.MiddlingCap) * 3)..((kind - Tiles.MiddlingCap) * 3 + 3)],
         < Tiles.Puffball and >= Tiles.SmallCaps => FarDrawings.SmallCaps[((kind - Tiles.SmallCaps) * 3)..((kind - Tiles.SmallCaps) * 3 + 3)], Tiles.Puffball => FarDrawings.Puffballs, Tiles.LanternStalk => FarDrawings.LanternStalks[..2], Tiles.LanternStalkViolet => FarDrawings.LanternStalks[2..], Tiles.PaleFern => FarDrawings.PaleFerns,
+        Tiles.BurntTree => FarDrawings.BurntTrees, Tiles.GlassSpikes => FarDrawings.GlassSpikes, Tiles.Vent => FarDrawings.Vents, Tiles.HornedSkull => FarDrawings.HornedSkulls, Tiles.GreatSword => FarDrawings.GreatSwords,
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),
     };
 
@@ -35,6 +36,7 @@ public static partial class ObjectArt
         Tiles.LanternStalk => (13, new Rgba(34, 120, 96)),
         Tiles.LanternStalkViolet => (13, new Rgba(84, 52, 132)),
         >= Tiles.SmallCaps and < Tiles.Puffball => (9, new[] { new Rgba(16, 48, 72), new Rgba(42, 26, 74), new Rgba(14, 62, 50), new Rgba(74, 30, 54) }[kind - Tiles.SmallCaps]),
+        Tiles.Vent => (11, new Rgba(170, 70, 24)),
         _ => (0, Rgba.Black),
     };
 
@@ -42,7 +44,7 @@ public static partial class ObjectArt
     static int FarShape(ushort kind, byte state) => Math.Min(Tiles.OwnOf(state), FarDrawingsOf(kind).Length - 1) * Tiles.Of(kind).Wide + Tiles.PartOf(kind, state).East;
 
     // How far over its tile's near edge a thing's foot is drawn: a tree stands in the middle of its tile, what is low near the edge.
-    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.Igloo ? 16 : 3;
+    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.Igloo ? 16 : 3;
 
     static readonly Rgba[] snowTones = [Rgba.Hex("#b9cbe8"), Rgba.Hex("#e2eaf7"), Rgba.Hex("#fbfdff")];
 
@@ -90,7 +92,9 @@ public static partial class ObjectArt
         int down = drawn.OriginY + FarFoot(kind);
         // (A tree's shade is one round on the ground: CrownShade.)
         if (broad == 1) return new Picture(colour, drawn.OriginX, down, shines) { Cast = CrownShade(kind).Across > 0 ? null : cast };
-        int part = design % broad, west = drawn.OriginX - broad * TS / 2 + part * TS, left = part == 0 ? 0 : west, right = part == broad - 1 ? colour.Width : west + TS;
-        return new Picture(Crop(colour, left, right - left), west + TS / 2 - left, down, shines == null ? null : Crop(shines, left, right - left)) { Cast = Crop(cast, left, (part == broad - 1 ? cast.Width : right) - left) };
+        int part = design % broad, west = drawn.OriginX - broad * TS / 2 + part * TS, left = part == 0 ? 0 : Math.Clamp(west, 0, colour.Width), right = part == broad - 1 ? colour.Width : Math.Clamp(west + TS, 0, colour.Width);
+        // (A thing that is narrower than its foot has nothing to show over one of its tiles.)
+        if (right <= left) return new Picture(new PixelCanvas(1, 1), 0, 1);
+        return new Picture(Crop(colour, left, right - left), west + TS / 2 - left, down, shines == null ? null : Crop(shines, left, right - left)) { Cast = kind == Tiles.GreatSword ? null : Crop(cast, left, (part == broad - 1 ? cast.Width : right) - left) };
     }
 }

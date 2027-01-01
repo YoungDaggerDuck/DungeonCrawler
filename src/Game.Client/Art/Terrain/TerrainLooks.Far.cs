@@ -53,6 +53,13 @@ public static partial class TerrainLooks
         new(Tiles.Threadsoil, Plain(PlainHand.Threads, 0xA310,
             Tones("#514b68", "#5d5676", "#696284", "#777093", "#8c85a8"), Tones("#474160", "#524b6b", "#5d5677", "#6a6385", "#7d7698"), Tones("#5c5575", "#696283", "#766f92", "#857ea1", "#9b94b6"),
             "#4a4462", "#3a3552", "#2a2740", [], bits: Tones("#7f86ac", "#a3b3d6", "#d4e8fa"))),
+        // ---- The isle of fire. What the fire spat out and let lie, black and rough; where it ends at the lava one sees its side, lit from under it.
+        new(Tiles.Cinder, Plain(PlainHand.Clods, 0xA410,
+            Tones("#48404e", "#544b59", "#605665", "#6f6473", "#877b89"), Tones("#3d3643", "#48404e", "#534a58", "#605665", "#766b7a"), Tones("#564c5a", "#635867", "#706473", "#807382", "#978a98"),
+            "#40374a", "#322b3a", "#241f2c", Things(new Pal { { 'a', Rgba.Hex("#a294a2") }, { 'b', Rgba.Hex("#75697a") }, { 'c', Rgba.Hex("#3e3645") }, { 'd', Rgba.Hex("#322b3a") } }, ["ab..", "bc.a", ".d.b"], [".ab.ab", "bbc.bc", ".dd..d"]), casts: 2, even: true, banks: Tones("#8a4434", "#c65c30")) with { Foot = (1.10f, 0.94f, 0.92f, 0.8f), Sunless = (0.72f, 0.64f, 0.70f) }),
+        new(Tiles.Lava, Plain(PlainHand.Lava, 0xA420,
+            Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"),
+            "#8a3a2c", "#6a2c2a", "#4c2226", [], bits: Tones("#d4472a", "#f57e2c", "#ffb845", "#ffe08a"), even: true)),
     ];
 
     static IEnumerable<KeyValuePair<ushort, WallLook>> FarWalls() =>
@@ -65,5 +72,7 @@ public static partial class TerrainLooks
         new(Tiles.PeatWall, CarvedOf(new StuffLook { Own = Row("#54423a #5f4b41 #6a5448"), Other = Row("#7c6a54 #8a775e #98856a"), Groove = (0.44f, 0.42f, 0.42f) }, "#8a7658") with { Mass = MassLook.TurfEarth, Cover = CoverLook.MarshTurf }),
         // Rock that mushrooms have got into: violet and grey, soft moss of a blue green over it, and shelves that grow out of its face (TerrainPainter.Shelves.cs).
         new(Tiles.GillrockWall, CarvedOf(new StuffLook { Own = Row("#544e6c #5f597a #6b6588"), Groove = (0.44f, 0.42f, 0.50f) }, "#8d86ac") with { Mass = MassLook.Stone, Cover = CoverLook.GlowMoss }),
+        // Black glass, as the fire left it: broad faces with a hard light on them.
+        new(Tiles.ObsidianWall, CarvedOf(new StuffLook { Own = Row("#3a3350 #443c5e #50476c"), Ramp = Tones("#1e1a2c", "#2d2742", "#40385a", "#5a5078", "#80749f", "#b3a8d0", "#efeafc"), Groove = (0.38f, 0.36f, 0.46f) }, "#8a7fae") with { Mass = MassLook.Ice }),
     ];
 }

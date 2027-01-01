@@ -55,7 +55,7 @@ public static class ChunkBaker
     {
         for (int y = y0 - 1; y <= y0 + Chunk.Size; y++)
             for (int x = x0 - 1; x <= x0 + Chunk.Size; x++)
-                if (world.GetTile(TileLayer.Ground, x, y) == Tiles.Threadsoil || world.GetTile(TileLayer.Wall, x, y) == Tiles.GillrockWall || (world.GetTile(TileLayer.Ground, x, y) == Tiles.ColumnGround && Basalt.Heat(world.GetState(TileLayer.Ground, x, y)) > 0)
+                if (world.GetTile(TileLayer.Ground, x, y) is Tiles.Threadsoil or Tiles.Lava || world.GetTile(TileLayer.Wall, x, y) == Tiles.GillrockWall || (world.GetTile(TileLayer.Ground, x, y) == Tiles.ColumnGround && Basalt.Heat(world.GetState(TileLayer.Ground, x, y)) > 0)
                     || (world.GetTile(TileLayer.Wall, x, y) == Tiles.ColumnWall && Basalt.Heat(world.GetState(TileLayer.Wall, x, y)) > 0)) return true;
         return false;
     }
@@ -88,7 +88,7 @@ public static class ChunkBaker
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
                     if (Tiles.IsOre(walls[at])) TerrainPainter.OreStars(world, x, y, baked.Stars); // (whether it has a face is read of the tile south of it, as above)
                     if (walls[at] == Tiles.GillrockWall && world.GetTile(TileLayer.Wall, x, y + 1) == Tiles.None && TerrainPainter.HasShelves(x, y)) baked.Threads.Add((x, y, 1, true));
-                    else if (walls[at] == Tiles.None && ground[at] == Tiles.Threadsoil)
+                    else if (walls[at] == Tiles.None && ground[at] is Tiles.Threadsoil or Tiles.Lava)
                     {
                         // (In runs of four at the most: what goes through them goes by their place.)
                         if (lx % 4 != 0 && baked.Threads.Count > 0 && baked.Threads[^1] is { Wall: false } before && before.Y == y && before.X + before.Many == x) baked.Threads[^1] = before with { Many = before.Many + 1 };
@@ -120,6 +120,7 @@ public static class ChunkBaker
                         baked.Lights.Add(new StandingTile(x, y, walls[at]));
                         baked.Objects.Add(new StandingTile(x, y, walls[at]));
                     }
+                    if (ground[at] == Tiles.Lava && walls[at] == Tiles.None && Num.FloorMod(x, 3) == 1 && Num.FloorMod(y, 3) == 1) baked.WaterLights.Add((x, y, LavaLight));
                     if (ground[at] == Tiles.RimstonePool && walls[at] == Tiles.None && ((x ^ y) & 1) == 0) baked.WaterLights.Add((x, y, PoolLight));
                     if (ground[at] is Tiles.HotSpring or Tiles.ScaldWater && walls[at] == Tiles.None && ((x | y) & 1) == 0) baked.WaterLights.Add((x, y, SpringLight));
                     ushort obj = objects[at];
@@ -145,7 +146,7 @@ public static class ChunkBaker
     public const int PoolLight = -1;
 
     /// <summary>And one of a hot spring's (decision 0220), whose colour goes with what somebody threw in.</summary>
-    public const int SpringLight = -2;
+    public const int SpringLight = -2, LavaLight = -9;
 
     static bool Warm(World world, int x, int y) => Tiles.IsWarm(world.GetTile(TileLayer.Ground, x, y));
 
