@@ -121,6 +121,9 @@ public sealed record BlowKind
     /// <summary>How far past where it went for it runs if it has met nobody, in tiles; 0 for one that runs for as long as its breath lasts.</summary>
     public double Past { get; init; }
 
+    /// <summary>True for a run that does not stop at whom it meets, but goes through them (decision 0274): each once.</summary>
+    public bool Through { get; init; }
+
     /// <summary>How long before it goes it has made up its mind where to, in seconds: from then on whoever steps aside is missed.</summary>
     public double SetFor { get; init; } = 0.16;
 

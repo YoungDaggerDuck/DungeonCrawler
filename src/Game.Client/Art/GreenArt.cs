@@ -11,7 +11,8 @@ public sealed class GreenArt
     public const int LargestPuff = 6, LargestPool = 25, PuffLooks = 3, PoolFrames = 4, OrbFrames = 4;
 
     static readonly Rgba[] spores = [Rgba.Hex("#a8763c"), Rgba.Hex("#cc9c58"), Rgba.Hex("#e8c684"), Rgba.Hex("#fbe8b8")];
-    static readonly Rgba[] sap = [Rgba.Hex("#4a7c18"), Rgba.Hex("#6ea41e"), Rgba.Hex("#9ccc2c"), Rgba.Hex("#c8ec48"), Rgba.Hex("#f2ffa8")];
+    // (Violet, as the owner asked, 1 January 2027: "Purple acid blobs from acid shooter plant".)
+    static readonly Rgba[] sap = [Rgba.Hex("#4c1f86"), Rgba.Hex("#7430b8"), Rgba.Hex("#a24ee2"), Rgba.Hex("#cd8cfa"), Rgba.Hex("#f8e4ff")];
     static readonly Rgba[] vine = [Rgba.Hex("#1f4638"), Rgba.Hex("#40803e"), Rgba.Hex("#68a84a"), Rgba.Hex("#9ccc5c")];
     static readonly Rgba[] thorn = [Rgba.Hex("#a8804c"), Rgba.Hex("#e4d49c"), Rgba.Hex("#fffbe0")];
 
@@ -72,7 +73,7 @@ public sealed class GreenArt
 
     // Where a pool has run to: a few rounds that flow together, and two drops beside them, in shares of its breadth.
     static readonly (double X, double Y, double R)[] lobes = [(-0.06, 0.02, 0.66), (-0.48, 0.14, 0.42), (0.46, -0.10, 0.44), (0.16, 0.34, 0.44), (-0.20, -0.34, 0.40), (-0.92, -0.30, 0.10), (0.90, 0.40, 0.12), (0.62, 0.44, 0.07)];
-    static readonly Rgba[] pool = [Rgba.Hex("#34501f"), Rgba.Hex("#4e7524"), Rgba.Hex("#6c982c"), Rgba.Hex("#8fb63a"), Rgba.Hex("#d6ec86")];
+    static readonly Rgba[] pool = [Rgba.Hex("#33184f"), Rgba.Hex("#56287f"), Rgba.Hex("#7a3cab"), Rgba.Hex("#a064d0"), Rgba.Hex("#ecc8ff")];
 
     // A pool, flat: its near edge a tone darker and its far edge lit, lighter and darker streaks where it runs together, a gleam, and rings where a bubble has just come up.
     static PixelCanvas PaintPool(int radius, int frame)

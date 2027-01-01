@@ -43,9 +43,10 @@ public sealed partial class Company
     {
         // (Whoever stands still under a cap of leaves is leaves, to all but those right beside them: decision 0266.)
         // (And one that has been lying in wait sees farther once it is up: decision 0268.)
-        double notices = mob.Kind.Hides && mob.State != MobState.Idle ? Math.Max(mob.Kind.Notices, mob.Kind.Hunts) : mob.Kind.Notices;
+        // (So does a ghost, which would else be lost in the rock: decision 0274.)
+        double notices = (mob.Kind.Hides || mob.Kind.Haunts) && mob.State != MobState.Idle ? Math.Max(mob.Kind.Notices, mob.Kind.Hunts) : mob.Kind.Notices;
         double far = (being is Player { Leafy: true } ? Math.Min(Player.SeenWithin, notices) : notices) * TS;
-        return being.Alive && Far2(mob, being) <= far * far && Collision.Clear(s.World, mob.Body.X, mob.Body.Y, being.Body.X, being.Body.Y);
+        return being.Alive && Far2(mob, being) <= far * far && (mob.Kind.Haunts || Collision.Clear(s.World, mob.Body.X, mob.Body.Y, being.Body.X, being.Body.Y));
     }
 
     static double Far2(Being a, Being b) => (a.Body.X - b.Body.X) * (a.Body.X - b.Body.X) + (a.Body.Y - b.Body.Y) * (a.Body.Y - b.Body.Y);

@@ -34,6 +34,9 @@ public static class Repertoire
         }
     }
 
+    /// <summary>What it does next is to be somewhere else, whatever it meant to do.</summary>
+    internal static void Slips(Mob mob) => mob.Move = Array.FindIndex(mob.Kind.Moves, static m => m.Behind > 0);
+
     /// <summary>What it was at is over.</summary>
     internal static void Over(Mob mob)
     {

@@ -14,7 +14,8 @@ public sealed partial class Scene
     static readonly Rgba MinersLamp = new(255, 214, 130), KeepersLight = new(255, 186, 96), EyeGlow = new(255, 186, 74);
     static readonly Rgba[] LinenBits = [Rgba.Hex("#ecdfbc"), Rgba.Hex("#d6c49c"), Rgba.Hex("#b4a07e")], SeaDrops = [Rgba.Hex("#b4dccc"), Rgba.Hex("#80bcb4"), Rgba.Hex("#52989a")], CloakBits = [Rgba.Hex("#8a90b4"), Rgba.Hex("#5a6090"), Rgba.Hex("#3a4070")];
     static readonly Rgba[] ClayBits_ = [Rgba.Hex("#f4ae6a"), Rgba.Hex("#dc8646"), Rgba.Hex("#48b09c")], PorcBits = [Rgba.Hex("#ffffff"), Rgba.Hex("#bfcde5"), Rgba.Hex("#5484e0")], TerraBits = [Rgba.Hex("#e89a70"), Rgba.Hex("#cc7450"), Rgba.Hex("#5e4642")], JellyBits = [Rgba.Hex("#ffd050"), Rgba.Hex("#a89ac0"), Rgba.Hex("#584a70")];
-    static readonly Rgba[] DarkBits = [Rgba.Hex("#5c3664"), Rgba.Hex("#4c2a54"), Rgba.Hex("#d6b8d4")];
+    static readonly Rgba[] SpiritBits = [Rgba.Hex("#d4f4e8"), Rgba.Hex("#a2d8d6"), Rgba.Hex("#6eb0c0")];
+    static readonly Rgba SpiritLight = new(120, 214, 220);
 
     // How high an eye flies over its shadow.
     const double EyeFlies = 15;
@@ -49,7 +50,7 @@ public sealed partial class Scene
     static (double Way, int Shade) GaitOf(ushort kind) => kind switch
     {
         Creatures.Shroud => (19, 15), Creatures.Drowned => (21, 17), Creatures.DeadMiner => (21, 18), Creatures.LanternKeeper => (26, 17),
-        Creatures.Crockling or Creatures.Flowerpot => (15, 12), Creatures.Vase => (17, 11), Creatures.PotPile => (14, 12), Creatures.CrabJar => (15, 20), _ => (12, 8),
+        Creatures.Crockling or Creatures.Flowerpot => (15, 12), Creatures.Vase => (17, 11), Creatures.PotPile => (14, 12), Creatures.CrabJar => (15, 20), Creatures.LidPotling => (34, 9), Creatures.Potling or Creatures.TerraPotling => (15, 9), _ => (12, 8),
     };
 
     void AddOdd(Mob mob, GameSession session, double between)
@@ -96,10 +97,12 @@ public sealed partial class Scene
         else if (kind == Creatures.Drowned && mob.Before == 1 && mob.Rest > 0.7 && !Goes(mob)) pose = FoePose.Strike2;
         else pose = Goes(mob) ? FoeStep(mob, x, y, way) : FoePose.Stand;
 
-        Picture picture = art.Foe(kind).Of(dying || waits ? Heading.South : mob.Heading, pose, mob.Upward);
+        FoePictures own = kind == Creatures.PotPile ? PileOf(mob, x, feet, dying) : art.Foe(kind);
+        Picture picture = own.Of(dying || waits ? Heading.South : mob.Heading, pose, mob.Upward);
         double struck = StruckLeft(mob), up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0;
         (PixelCanvas colour, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, struck);
         high += 16 * up * (1 - up);
+        if (Creatures.IsPotling(kind) && mob.Lived < 0.42 && !dying) high += 34 * (mob.Lived / 0.42) * (1 - mob.Lived / 0.42);
         int wades = dying ? 0 : Math.Min(water, colour.Height / 4);
         // It lies in the shallows with its weed out, and comes up out of them.
         if (kind == Creatures.Drowned && water > 0) wades = waits ? 15 + (int)Math.Round(Math.Sin(clock * 1.9 + mob.Id)) : Math.Max(wades, (int)(15 * (1 - rises)));
@@ -108,13 +111,39 @@ public sealed partial class Scene
         if (dying) return;
         if (waits) Glints(session, mob, x, feet, clock);
         else if (mob.Kind.Manner.Eyes) SettleOn(mob.Id, session.World, art.Foe(kind).Of(mob.Heading, FoePose.Stand, mob.Upward), picture, session.Clock, shows: struck <= 0 && wades == 0);
-        Stars(mob, x, feet, clock, art.Foe(kind).Top + 2, pot ? 7 : 9);
+        Stars(mob, x, feet, clock, own.Top + 2, pot ? 7 : 9);
         (double lx, double ly) = mob.LooksAlong;
         if (kind == Creatures.DeadMiner) Lights.Add(new MovingLight { X = x + lx * 13, Y = feet - 6 + ly * 10, Reach = 4.2, Colour = MinersLamp, Strength = 0.86 + 0.04 * Math.Sin(clock * 7 + mob.Id) });
         else if (kind == Creatures.LanternKeeper && mob.Out <= 0) Lights.Add(new MovingLight { X = x + (mob.Heading == Heading.West ? -9 : 9), Y = feet - 8, Reach = mob.Kind.Rouses, Colour = KeepersLight, Strength = 0.95 + 0.04 * Math.Sin(clock * 6.3) + 0.03 * Math.Sin(clock * 17) });
         else if (kind == Creatures.LanternKeeper && mob.Out < Rousing.LightsFor && fishChance.Below(3) == 0) Temple.Dust.Add(new Dust.Speck { X = x + 9 + fishChance.Between(-2.0, 2.0), Y = feet, H = 12, VH = 14, Lasts = 0.4, Colour = BatSparks[fishChance.Below(3)], Size = 1, Shines = true });
-        if (pot && (mob.State == MobState.Flees || Charge.Running(mob)) && Goes(mob) && fishChance.Below(5) == 0) Temple.Dust.Burst(x, feet, 1, 18, 12, 0.35, PaleDust, 2, 3);
+        else if (Creatures.IsPotling(kind))
+        {
+            // A little light goes with it, and some of its mist stays behind. Out of its pot it comes with a leap.
+            Lights.Add(new MovingLight { X = x, Y = feet - 6, Reach = 2.6, Colour = SpiritLight, Strength = 0.62 + 0.05 * Math.Sin(clock * 5 + mob.Id) });
+            if (Goes(mob) && fishChance.Below(3) == 0) Temple.Dust.Add(new Dust.Speck { X = x + fishChance.Between(-3.0, 3.0), Y = feet - 1, H = fishChance.Between(1.0, 7.0), VH = 7, Lasts = fishChance.Between(0.3, 0.6), Colour = SpiritBits[fishChance.Below(3)], Size = fishChance.Below(3) == 0 ? 2 : 1, Shines = true });
+        }
+        if (pot && !Creatures.IsPotling(kind) && (mob.State == MobState.Flees || Charge.Running(mob)) && Goes(mob) && fishChance.Below(5) == 0) Temple.Dust.Burst(x, feet, 1, 18, 12, 0.35, PaleDust, 2, 3);
     }
+
+    // How many pots of each pile stood when it was last seen.
+    readonly Dictionary<int, int> stoodOf = [];
+
+    // A pile as high as it still is; and the moment one of its pots is struck off, the pieces of that fly from where it was.
+    FoePictures PileOf(Mob mob, double x, double feet, bool dying)
+    {
+        int stands = dying ? 1 : mob.Pieces;
+        if (stoodOf.Count > 64) stoodOf.Clear();
+        if (stoodOf.TryGetValue(mob.Id, out int before) && before > stands && !dying)
+        {
+            // (The top one is of red clay, the one under it of slate.)
+            Rgba[] of = stands == 2 ? TerraBits : SlateBits;
+            for (int k = 0; k < 16; k++) Temple.Dust.Add(new Dust.Speck { X = x + fishChance.Between(-5.0, 5.0), Y = feet, H = fishChance.Between(1.0, 9.0) + 9 * stands, VX = fishChance.Between(-70.0, 70.0), VH = fishChance.Between(10.0, 90.0), Lasts = fishChance.Between(0.45, 0.8), Colour = of[fishChance.Below(of.Length)], Size = fishChance.Below(3) == 0 ? 3 : 2, Weight = 300 });
+        }
+        stoodOf[mob.Id] = stands;
+        return stands == 3 ? art.Foe(mob.Kind.Id) : art.FoeCalled(stands == 2 ? "pile-of-two" : "pile-of-one");
+    }
+
+    static readonly Rgba[] SlateBits = [Rgba.Hex("#dfe4ee"), Rgba.Hex("#8fa0c0"), Rgba.Hex("#56688e")];
 
     // It is in the air, and a ring on the floor says where it comes down.
     double Springs(Mob mob, BlowKind blow, double x, double feet, double t)
@@ -140,7 +169,15 @@ public sealed partial class Scene
                 case Creatures.Drowned: dust.Burst(x, feet - 8, 34, 84, 96, 0.6, SeaDrops, 2, 7); break;
                 case Creatures.DeadMiner: dust.Burst(x, feet, 12, 40, 30, 0.6, RockMotes, 2, 9); break;
                 case Creatures.LanternKeeper: dust.Burst(x, feet - 8, 24, 40, 70, 0.9, CloakBits, 2, 9); break;
-                case Creatures.Potling: dust.Burst(x, feet - 4, 14, 52, 50, 0.45, DarkBits, 2, 4); break;
+                case >= Creatures.Wraith and <= Creatures.Gleaner:
+                    dust.Burst(x, feet - 8, 22, 46, 64, 0.8, ClothOf(kind), 2, 9);
+                    dust.Burst(x, feet - 12, 16, 30, 86, 1.0, AirOf(kind), 2, 6, shines: true);
+                    break;
+                case Creatures.Potling or Creatures.TerraPotling or Creatures.LidPotling:
+                    // Mist that comes apart, and the bit of a pot it had.
+                    dust.Burst(x, feet - 6, 16, 44, 62, 0.55, SpiritBits, 2, 5, shines: true);
+                    dust.Burst(x, feet - 3, 7, 60, 56, 0.5, kind == Creatures.LidPotling ? PorcBits : kind == Creatures.TerraPotling ? TerraBits : ClayBits_, 2, 4);
+                    break;
                 case Creatures.Vase: dust.Burst(x, feet - 8, 22, 92, 96, 0.55, PorcBits, 2, 6); break;
                 case Creatures.Flowerpot: dust.Burst(x, feet - 7, 22, 86, 90, 0.55, TerraBits, 2, 6); break;
                 case Creatures.Cactus or Creatures.CactusBarrel or Creatures.CactusPads: dust.Burst(x, feet - 8, 26, 70, 84, 0.6, CactusBits, 2, 7); break;

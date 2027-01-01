@@ -1,4 +1,4 @@
-# The pitcher, which fills and spits (the owner chose it on 31 December 2026, and as it was drawn once more: change it only at his word). living.py is its kit; poses_more.py says what it does.
+# The pitcher, which fills and spits (the owner chose it on 31 December 2026, and as it was drawn once more: change it only at his word; what is in it is violet at his word of 1 January 2027: "Purple acid blobs"). living.py is its kit; poses_more.py says what it does.
 import os, sys
 sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if p not in sys.path]
 import math
@@ -6,7 +6,7 @@ import numpy as np
 from living import *
 
 from snapper import leaf_, LEAFS
-JUG = ramp("1e3428 345434 567c3c 82a84a b4d060 dcec90 f8fccc"); WINE = ramp("2c0e2c 501a3c 7c2a4c a8425c d06a70 f0a08c ffd4bc"); LIPR = ramp("4a1034 7e1e48 b43458 dc5868 f48c84 ffc0a8 ffeedc"); BREW = ramp("4a7c18 6ea41e 9ccc2c c8ec48 e8fc7c f8ffb8 ffffff"); INSIDE = ramp("24102a 321634 42203e 562c4a 6e3c58 8a5068 a86a7c")
+JUG = ramp("1e3428 345434 567c3c 82a84a b4d060 dcec90 f8fccc"); WINE = ramp("2c0e2c 501a3c 7c2a4c a8425c d06a70 f0a08c ffd4bc"); LIPR = ramp("4a1034 7e1e48 b43458 dc5868 f48c84 ffc0a8 ffeedc"); BREW = ramp("4c1f86 7430b8 a24ee2 cd8cfa e4b8ff f8e4ff ffffff"); INSIDE = ramp("24102a 321634 42203e 562c4a 6e3c58 8a5068 a86a7c")
 
 
 def blotches(seed=4, low=5.0, many=26):

@@ -64,7 +64,7 @@ public static class ThingsJson
         if (mob.Upward) w.WriteBoolean("upward", true);
         if (mob.Out > 0) Number(w, "out", mob.Out);
         if (mob.Stunned) w.WriteBoolean("stunned", true);
-        if (mob.Kind.Tether > 0 || mob.Kind.Fancies != Fancy.None) { Number(w, "rootX", mob.Root.X); Number(w, "rootY", mob.Root.Y); }
+        if (mob.Kind.Tether > 0 || mob.Kind.Sinks || mob.Kind.Fancies != Fancy.None) { Number(w, "rootX", mob.Root.X); Number(w, "rootY", mob.Root.Y); }
         if (mob.Kind.Moves.Length > 0)
         {
             // Which of the things it can do it is at, and which it did last (decision 0263).

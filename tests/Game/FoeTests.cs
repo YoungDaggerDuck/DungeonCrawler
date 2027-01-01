@@ -731,12 +731,12 @@ public static class FoeTests
     [Test]
     public static void EveryOneOfThemIsThereFromEverySideInAllItDoes()
     {
-        Check.Equal(54, Kinds.Length, "Four small bats, five of the dead and nine goblins; four more of the dead, three eyes, and six who have to do with pots; fourteen plants; seven spiders, a hare and a cloud.");
+        Check.Equal(68, Kinds.Length, "Four small bats, five of the dead and nine goblins; four more of the dead, three eyes, and eight who have to do with pots; fourteen plants; seven spiders, a hare and a cloud; five wraiths, five ghosts and two dragons of stone.");
         var art = new ArtLibrary();
         foreach (ushort kind in Kinds)
         {
             FoePictures pictures = art.Foe(kind);
-            bool bat = Creatures.IsBat(kind), small = Creatures.Of(kind).Radius < 0.37, flies = bat || Creatures.IsPeeper(kind);
+            bool wide = Creatures.IsHaunt(kind), bat = Creatures.IsBat(kind), small = Creatures.Of(kind).Radius < 0.37, flies = bat || Creatures.IsPeeper(kind);
             // (Whoever fights on two feet is drawn from six: to either side half toward us, and half from behind.)
             (Heading Way, bool Up)[] sides = !Creatures.Of(kind).Manner.Eyes ? [.. Enum.GetValues<Heading>().Select(static way => (way, false))] : [.. Enum.GetValues<Heading>().Select(static way => (way, false)), (Heading.East, true), (Heading.West, true)];
             foreach ((Heading way, bool up) in sides)
@@ -744,7 +744,7 @@ public static class FoeTests
                 {
                     Picture picture = pictures.Of(way, pose, up);
                     string which = $"The {Creatures.Of(kind).Name} ({way}{(up ? ", up" : "")}, {pose})";
-                    Check.That(picture.Width >= (bat || small ? 6 : 10) && picture.Width <= (bat ? 24 : 42) && picture.Height >= 4 && picture.Height <= (bat ? 20 : 46), $"{which} is of a size ({picture.Width} by {picture.Height}).");
+                    Check.That(picture.Width >= (bat || small ? 6 : 10) && picture.Width <= (bat ? 24 : wide ? 58 : 42) && picture.Height >= 4 && picture.Height <= (bat ? 20 : wide ? 54 : 46), $"{which} is of a size ({picture.Width} by {picture.Height}).");
                     int dark = 0, edge = 0;
                     for (int y = 0; y < picture.Height; y++)
                         for (int x = 0; x < picture.Width; x++)
@@ -826,7 +826,7 @@ public static class FoeTests
     public static void EachComesSomewhereAndAHexerNeverAlone()
     {
         // (A chief sits in its camp and comes nowhere of itself; and who lives in the pots comes out of them.)
-        foreach (ushort kind in Kinds.Where(k => k is not (Creatures.GoblinChief or Creatures.Potling)))
+        foreach (ushort kind in Kinds.Where(k => k is not Creatures.GoblinChief && !Creatures.IsPotling(k)))
         {
             string name = Creatures.Of(kind).Name;
             SpawnRule[] lines = [.. Spawns.All.Where(l => l.Creature == name || l.With == name || l.Last == name)];

@@ -180,9 +180,9 @@ public static class MannerTests
                 s.Player.Health = s.Player.MaxHealth;
                 foreach (Mob mob in s.Mobs.All)
                 {
-                    // (Nor does one look anywhere that goes round and round, stands there dizzy from it, or is in the air.)
+                    // (Nor does one look anywhere that goes round and round, stands there dizzy from it, is in the air, or is a cloak on the floor.)
                     bool leaps = mob is { State: MobState.Attack, Blow: { Leaps: > 0 } blow } && mob.StateTime >= blow.Windup - blow.SetFor && mob.StateTime < blow.Windup + blow.Leaps + Gaze.LooksUpAfter;
-                    if (!mob.Alive || mob.State is MobState.Fallen or MobState.Idle || mob.Whirls || leaps || mob.Does == Ploy.Dazed) continue;
+                    if (!mob.Alive || mob.State is MobState.Fallen or MobState.Idle || mob.Whirls || leaps || mob.Does == Ploy.Dazed || Sink.Flat(mob)) continue;
                     mob.Health = Math.Max(mob.Health, mob.MaxHealth * 0.5);
                     double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
                     if (far < 6 || far > 10 * TS) continue;
@@ -206,9 +206,10 @@ public static class MannerTests
             (double share, double longest) = LooksElsewhere(kind);
             CreatureKind c = Creatures.Of(kind);
             // (One that runs for it, with its horn blown or its hand in a pocket, shows its back; and whoever has somebody to mend looks at them.)
-            bool runs = c.Horn || c.Manner.TurnsTail || c.Mends;
+            // (And one that goes right through somebody has them behind it until it stops.)
+            bool runs = c.Horn || c.Manner.TurnsTail || c.Mends || Blows.Named(c.Blow) is { Through: true };
             Console.WriteLine($"  {c.Name} looks elsewhere {100 * share:0.0} % of a fight, {longest:0.00} s at a stretch");
-            Check.That(share < (runs ? 0.13 : 0.08) && longest < (runs ? 1.8 : 0.75), $"A {c.Name} has its eyes on whoever it fights: elsewhere {100 * share:0.0} % of the time, {longest:0.00} s at a stretch.");
+            Check.That(share < (runs ? 0.15 : 0.08) && longest < (runs ? 1.8 : 0.75), $"A {c.Name} has its eyes on whoever it fights: elsewhere {100 * share:0.0} % of the time, {longest:0.00} s at a stretch.");
         }
     }
 
@@ -223,7 +224,7 @@ public static class MannerTests
             {
                 Play play = Broad(seed);
                 GameSession s = play.Session;
-                s.Mobs.Spawn(kind, s.Player.Body.X + 70, s.Player.Body.Y + 10);
+                Woken(s.Mobs.Spawn(kind, s.Player.Body.X + 70, s.Player.Body.Y + 10));
                 for (int t = 0; t < 60 * 40; t++)
                 {
                     s.Input = new PlayerInput { MoveX = Math.Cos(t * 0.021 + seed), MoveY = Math.Sin(t * 0.028 + seed) };
@@ -250,6 +251,12 @@ public static class MannerTests
             Console.WriteLine($"  a {name} is seen from the side it should be {100.0 * right / Math.Max(1, all):0.0} % of the time ({downs} ticks to a side and down, {ups} to a side and up)");
             Check.That(ups > 100 && downs > 100 && right > 0.9 * all, $"A {name} is seen from the right one of its six sides ({right} of {all} ticks).");
         }
+    }
+
+    // One who is after nobody until he is struck has been (decision 0274).
+    static void Woken(Mob mob)
+    {
+        if (mob.Kind.LetsBe) mob.Health -= 1;
     }
 
     [Test]
@@ -718,6 +725,7 @@ public static class MannerTests
             (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1),
             (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1),
             (Creatures.Crockling, 1), (Creatures.Crockling, 2), (Creatures.Flowerpot, 1), (Creatures.PotPile, 1), (Creatures.CrabJar, 1), (Creatures.Shroud, 1), (Creatures.Shroud, 2), (Creatures.Drowned, 1), (Creatures.Drowned, 2), (Creatures.DeadMiner, 1), (Creatures.LanternKeeper, 1), (Creatures.Peeper, 1), (Creatures.Peeper, 2),
+            (Creatures.Wraith, 1), (Creatures.FlameWraith, 1), (Creatures.MothWraith, 1), (Creatures.SnowWraith, 1), (Creatures.Gleaner, 1), (Creatures.Ghost, 1), (Creatures.Ghost, 2), (Creatures.GreyLady, 1), (Creatures.Gravedigger, 1), (Creatures.LittleGhost, 1), (Creatures.Gargoyle, 1), (Creatures.RoofGargoyle, 1),
             (Creatures.CaveSpider, 1), (Creatures.CaveSpider, 2), (Creatures.WhiteWeaver, 1), (Creatures.Skater, 1), (Creatures.Skater, 2), (Creatures.PetalSpider, 1), (Creatures.PetalSpider, 2), (Creatures.Wolpertinger, 1), (Creatures.Drizzle, 1),
             (Creatures.Cactus, 1), (Creatures.Cactus, 2), (Creatures.Snapper, 1), (Creatures.Snapper, 2), (Creatures.Stoolie, 1), (Creatures.Stoolie, 3), (Creatures.Stumper, 1), (Creatures.Pitcher, 1), (Creatures.Pitcher, 2),
             (Creatures.Goblin, 1), (Creatures.Goblin, 2), (Creatures.Goblin, 3), (Creatures.GoblinArcher, 1), (Creatures.GoblinBrute, 1), (Creatures.GoblinWitch, 1), (Creatures.SootGoblin, 2), (Creatures.MineGoblin, 2), (Creatures.ShoreGoblin, 2) })

@@ -27,6 +27,8 @@ public static partial class Spawns
         .. Goblins(),
         // And the rest of the dead, the eyes, and the living pots (Spawns.Odd.cs, decision 0265).
         .. Webs(), .. Plants(), .. Graves(),
+        // Wraiths, ghosts and dragons of stone (Spawns.Haunts.cs, decision 0274).
+        .. Haunts(),
         // Insects and small animals, in a round of their own (Spawns.Small.cs, decision 0270).
         .. Small(),
         new() { Creature = "mossback", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 24, After = 120, OneIn = 200, Cap = 2, Crowd = 2 },

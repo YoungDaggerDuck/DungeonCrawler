@@ -33,9 +33,10 @@ def over(a, b): """One picture laid over another."""; return {**a[0], **b[0]}, {
 
 # ---- the pots ----
 
-POTS = dict(crockling=(potfolk.crock, True, 1.8), vase=(potfolk.vase, True, 1.6), flowerpot=(potfolk.flowerpot, False, 1.5), pile=(potfolk.pile, False, 1.4))
+POTS = dict(crockling=(potfolk.crock, True, 1.8), vase=(potfolk.vase, True, 1.6), flowerpot=(potfolk.flowerpot, False, 1.5), pile=(potfolk.pile, False, 1.4),
+            **{'pile-of-two': (lambda way=0, **k: potfolk.pile(way, stands=2, **k), False, 1.5), 'pile-of-one': (lambda way=0, **k: potfolk.pile(way, stands=1, **k), False, 1.6)})    # (what is left of a pile as it is struck down)
 SHARDS = dict(crockling=(dict(clay=potfolk.CLAY, glaze=potfolk.GLAZE), ('clay', 'clay', 'glaze', 'clay')), vase=(dict(porc=potfolk.PORC, blue=potfolk.COB, gold=potfolk.GOLDP), ('porc', 'porc', 'blue', 'porc', 'porc', 'gold')), flowerpot=(dict(terra=potfolk.TERRA, soil=potfolk.SOIL), ('terra', 'terra', 'soil')),
-              pile=(dict(clay=potfolk.CLAY4, slate=potfolk.SLATEU, terra=potfolk.TERRA), ('clay', 'slate', 'terra')), crabjar=(dict(clay=potfolk.JARC, glaze=potfolk.JARG), ('clay', 'clay', 'glaze', 'clay')))
+              pile=(dict(clay=potfolk.CLAY4, slate=potfolk.SLATEU, terra=potfolk.TERRA), ('clay', 'slate', 'terra')), **{n: (dict(clay=potfolk.CLAY4, glaze=potfolk.GLAZE4), ('clay', 'clay', 'glaze', 'clay')) for n in ('pile-of-two', 'pile-of-one')}, crabjar=(dict(clay=potfolk.JARC, glaze=potfolk.JARG), ('clay', 'clay', 'glaze', 'clay')))
 
 
 def broken(out, kind):
@@ -64,13 +65,14 @@ def crab(_):
     out['S', 'Hides'] = draw('S', mood='hides'); broken(out, 'crabjar'); return out
 
 
-def potling(_):
-    """Who lives in them, without a pot: it runs."""
-    out = {}
+def potling(kind):
+    """Who lives in them, without a pot: it runs, in the lower half of it, or with its lid on."""
+    make, how = dict(half=(potfolk.halfpot, {}), terra=(potfolk.halfpot, dict(clay=potfolk.TERRA, glaze=potfolk.SOIL)), lid=(potfolk.lidded, dict(lid=('porc', 'blue'))))[kind]; out = {}
+    draw = lambda w, tip=(0, 0), up=0.0, **k: shot(make(ROUND[w], **{**how, **k}), 180 if w == 'N' else 0, tip=tip, up=up)
     for w in WAYS:
-        out[w, 'Stand'] = potfolk.seen(potfolk.bare, SQUARE[w], step=0.0)
-        for k, g in enumerate(GO): out[w, f'Walk{k}'] = potfolk.seen(potfolk.bare, SQUARE[w], (5 * g, 6), 1.2 * abs(g), step=2.2 * math.cos(2 * math.pi * k / 8))
-        out[w, 'Ready'] = potfolk.seen(potfolk.bare, SQUARE[w], (0, -8), 1.4); out[w, 'Hurt'] = potfolk.seen(potfolk.bare, SQUARE[w], (10, -14), 1.0)
+        out[w, 'Stand'] = draw(w, t=0.0, runs=False)
+        for k in range(8): out[w, f'Walk{k}'] = draw(w, (0, 4), t=k / 8)
+        out[w, 'Ready'] = draw(w, (0, -6), 1.4, t=.25, runs=False); out[w, 'Hurt'] = draw(w, (9, -13), 1.2, t=.6, runs=False)
     return out
 
 
@@ -286,7 +288,28 @@ def cloudlet(_):
 
 SPIDERS = {'cave-spider': (cavern, None), 'white-weaver': (spinner, None), 'skater': (skates, None), **{'petal-spider' + ('' if k == 'rose' else '-' + k): (blooms, k) for k in ('rose', 'gold', 'white', 'violet')}, 'wolpertinger': (jackalope, None), 'drizzle': (cloudlet, None)}
 
-FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, None), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
+import wraiths
+
+
+def wraith(which):
+    """A cloak with nobody in it: it hovers, comes on, lifts two empty sleeves and brings them down; falls flat to the floor, goes along it, and is up again behind somebody."""
+    return wraiths.poses(which, seen)
+
+
+import ghosts, stonedragons
+
+
+def ghost(which):
+    """One who is still about: hovering, coming on, making ready, doing it, struck; and what each has beside that: a laugh, a spade in the ground."""
+    return ghosts.poses(which, seen)
+
+
+def dragon(which):
+    """One of stone: asleep; awake; its wings up; in the air; coming down; wrapped in its wings, stone again; and in pieces."""
+    return stonedragons.poses(which)
+
+
+FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, 'half'), 'potling-terra': (potling, 'terra'), 'potling-lid': (potling, 'lid'), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), 'wraith': (wraith, 'hollow'), 'wraith-flame': (wraith, 'flame'), 'wraith-moth': (wraith, 'moth'), 'wraith-snow': (wraith, 'snowed'), 'gleaner': (wraith, 'gleaner'), 'ghost': (ghost, 'sheet'), 'bone-hand': (lambda _: ghosts.hands(), None), 'sleepwalker': (ghost, 'sleeper'), 'grey-lady': (ghost, 'lady'), 'gravedigger': (ghost, 'digger'), 'little-ghost': (ghost, 'little'), 'gargoyle': (dragon, 'gate'), 'gargoyle-roof': (dragon, 'roof'), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
 FIGURES.update(PLANTS)
 FIGURES.update(SPIDERS)
 FIGURES.update(critters.CRITTERS)                                                                                           # insects and small animals (decision 0270)

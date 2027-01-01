@@ -45,6 +45,14 @@ public sealed record BodySounds(string Hurt, string Dies)
         ["petalspider"] = new("hurt.petal", "die.petal"),
         ["hare"] = new("hurt.hare", "die.hare"),
         ["cloud"] = new("hurt.cloud", "die.cloud"),
+        // Cloth with nobody in it, and wings; the dead who are still about; and stone (decision 0274).
+        ["wraith"] = new("hurt.wraith", "die.wraith"),
+        ["mothwraith"] = new("hurt.moth", "die.moth"),
+        ["ghost"] = new("hurt.ghost", "die.ghost"),
+        ["lady"] = new("hurt.lady", "die.ghost"),
+        ["digger"] = new("hurt.digger", "die.ghost"),
+        ["little"] = new("hurt.little", "die.ghost"),
+        ["gargoyle"] = new("hurt.gargoyle", "die.gargoyle"),
         // A chest with legs is wood and bronze; bees are a hum that is cut off (decisions 0212 and 0213).
         ["chest"] = new("chest.hit", "chest.hit"),
         ["bees"] = new("bees.hit", "bees.hit"),

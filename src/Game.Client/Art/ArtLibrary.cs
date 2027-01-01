@@ -401,7 +401,7 @@ public sealed partial class ArtLibrary
     readonly FoePictures?[] apart = new FoePictures?[Apart.Length];
 
     /// <summary>The names of those.</summary>
-    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat"];
+    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat", "pile-of-two", "pile-of-one", "bone-hand"];
 
     /// <summary>A hexer's light in the air, or a witch's green one, in one of three pictures of it; and a hot coal, in one of four (FoeArt.cs).</summary>
     public Picture Hex(int frame, bool green = false) => hexes[frame % FoeArt.HexFrames + (green ? FoeArt.HexFrames : 0)] ??= FoeArt.Hex(frame % FoeArt.HexFrames, green);
@@ -703,6 +703,9 @@ public sealed partial class ArtLibrary
 
     /// <summary>What the living plants let go of: spores, sap, thorns, and the vine of a snapper (GreenArt.cs).</summary>
     public GreenArt Green { get; } = new();
+
+    /// <summary>What belongs to the wraiths: cold flames, icicles, small moths (HauntArt.cs).</summary>
+    public HauntArt Haunts { get; } = new();
 
     /// <summary>What belongs to the spiders: webs, a ball of silk, and a bubble of air (WebArt.cs).</summary>
     public WebArt Webs { get; } = new();

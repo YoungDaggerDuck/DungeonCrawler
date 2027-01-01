@@ -47,9 +47,29 @@ public static class OddFilmTests
             h.For(1.4);
         }
 
-        if (Wanted("31", "32", "33", "34", "38", "39", "40"))
+        if (Wanted("30", "31", "32", "33", "34", "38", "39", "40"))
         {
             stage.Hollow("/go mossdeep", Tiles.Loam, Tiles.MossrockWall, Tiles.Glowcap);
+            if (Wanted("30"))
+            {
+                // Who lives in them: each pot is broken, and one watches what comes out of it run off (decision 0273).
+                stage.Stand(-2.5, 0.5);
+                film.Scene("30-who-lives-in-them");
+                foreach ((ushort kind, double x, double y) in new[] { (Creatures.Crockling, 1.0, 0.4), (Creatures.Flowerpot, 1.4, -0.4), (Creatures.PotPile, 1.0, 0.6) })
+                {
+                    // (Where there is room to run to: on the side that is open.)
+                    double side = h.Player.Body.X / TS - stage.X > 2 ? -1 : 1;
+                    Mob pot = stage.Bring(kind, h.Player.Body.X / TS - stage.X + side * (x + 1.6), h.Player.Body.Y / TS - stage.Y + y * 0.5);
+                    Keys way = side > 0 ? Keys.D : Keys.A;
+                    h.For(0.5).Down(way);
+                    h.Until(() => pot.State != MobState.Idle, 4);
+                    h.Up(way);
+                    stage.Fights(22, 0, () => session.Mobs.All.Any(m => m.Alive && Creatures.IsPotling(m.Kind.Id)));
+                    h.Button(false).For(2.6);
+                    foreach (Mob mob in session.Mobs.All.ToArray()) session.Mobs.LetGo(mob);
+                    h.For(0.5);
+                }
+            }
             Walks("31-crocklings", 24, (Creatures.Crockling, 2.0, 0.6), (Creatures.Crockling, 3.0, -0.6), (Creatures.Crockling, 5.2, 1.4));
             if (Wanted("32"))
             {

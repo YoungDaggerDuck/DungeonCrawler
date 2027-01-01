@@ -19,6 +19,7 @@ public static class FeatKinds
         new() { Feat = Feat.Cart, Harm = 56, Push = 340, Far = 8, Broad = 0.85, Fast = 12 },
         new() { Feat = Feat.Roots, Harm = 26, Push = 190, Row = [1.5, 2.2, 2.9, 3.6, 4.3], Each = 4 / 60.0, Strikes = 5 / 60.0, Broad = 0.5, Stays = 0.75 },
         new() { Feat = Feat.StumpRoots, Harm = 18, Push = 170, Row = [1.1, 1.78, 2.46, 3.14, 3.82], Each = 0.09, Strikes = 9 / 60.0, Broad = 0.4, Stays = 0.75 },
+        new() { Feat = Feat.BoneHands, Harm = 16, Push = 90, Row = [1.2, 2.0, 2.8, 3.6, 4.4, 5.2], Each = 0.11, Strikes = 11 / 60.0, Broad = 0.42, Stays = 0.9 },
         new() { Feat = Feat.Call, Harm = 40, Push = 430, Far = 3.9, Fast = 0.37 },
     ];
 

@@ -40,7 +40,7 @@ public static class Hashing
         if (mob.Upward) h = Mix(h, 0x5A21);
         if (mob.Out > 0) h = Mix(h, -1300 - mob.Out);
         if (mob.Stunned) h = Mix(h, 0x57A1);
-        if (mob.Kind.Tether > 0 || mob.Kind.Fancies != Fancy.None) h = Mix(Mix(h, mob.Root.X), mob.Root.Y);
+        if (mob.Kind.Tether > 0 || mob.Kind.Sinks || mob.Kind.Fancies != Fancy.None) h = Mix(Mix(h, mob.Root.X), mob.Root.Y);
         if (mob.Kind.Moves.Length > 0) h = Mix(h, 0x3E50UL << 32 | (ulong)(uint)(mob.Move + 1) | (ulong)(uint)(mob.Before + 1) << 8 | (ulong)(uint)mob.Mustered << 16);
         if (mob.Kind.Heaps | mob.Kind.Mends | mob.Kind.Horn && (mob.State == MobState.Fallen || mob.Spent || mob.CalledBy != 0 || mob.Calling != 0))
             h = Mix(Mix(h, mob.Up), 0xB04EUL | (mob.Lit ? 1UL << 20 : 0) | (mob.Spent ? 1UL << 21 : 0) | (ulong)(uint)(mob.CalledBy ^ mob.Calling << 9) << 24);

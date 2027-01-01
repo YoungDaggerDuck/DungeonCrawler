@@ -247,7 +247,7 @@ SPOILS = {
                  ".kyyyyyoook.",
                  "..kyyyoook..",
                  "...kooook...",
-                 "....kkkk...."), dict(g="#3c8a44", G="#86cc5c", m="#8a6a34", k="#3c5a1c", Y="#f4ffa8", W="#ffffec", y="#c0e848", o="#84b428")),
+                 "....kkkk...."), dict(g="#3c8a44", G="#86cc5c", m="#8a6a34", k="#3c1c66", Y="#eec8ff", W="#fff4ff", y="#b060ec", o="#7a34bc")),
     # A spider's silk as it is gathered: a hank of it, twisted once, its end loose. (Decision 0268, as all down to the gloves.)
     "Silk": (("..aaa.......",
               ".abbba......",

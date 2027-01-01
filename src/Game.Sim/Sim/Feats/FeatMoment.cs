@@ -13,6 +13,9 @@ public enum FeatMoment
     /// <summary>A root comes up there, the so-manieth.</summary>
     RootComes,
 
+    /// <summary>A hand of bone comes up out of the ground (decision 0274).</summary>
+    HandComes,
+
     /// <summary>Fire bursts there; which of its row it is, from 0.</summary>
     FireBursts,
 

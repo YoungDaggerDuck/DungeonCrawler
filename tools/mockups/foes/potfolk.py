@@ -158,24 +158,57 @@ def flowerpot(way=0, mood='peeks', step=0.0):
     return s, dict(terra=TERRA, soil=SOIL, leaf=LEAFG, bloom=ramp("5a2a7a 7e46a4 a46cc8 c898e4 e4c4f6 f6e6fe ffffff"), gold=GOLD, dark=DARK, mitt=MITT4)
 
 
-def pile(way=0, mood='totters', lean=1.0, step=0.0):
-    """Three of them have only one pair of feet."""
+def pile(way=0, mood='totters', lean=1.0, step=0.0, stands=3):
+    """Three of them have only one pair of feet. stands: how many of them are still there, from the lowest; the lid is on whichever is the topmost."""
     s = new(); f = Frame((0, 0, TIP[2]), turn(yaw=half(way)) @ turn(pitch=TIP[1], roll=TIP[0])); s.part = 'body'; hid = mood == 'hides'; up = -.2 if hid else 1.6; g = 0 if hid else 2.4; z = up; s.marks = []; x = 0.0
     if not hid: feet(s, f, 2.6, 1.6, (1.9, 2.5, 1.3), 'mitt', step=step)
-    for i, (of, band, r) in enumerate((('clay', 'glaze', 5.6), ('slate', 'silver', 4.9), ('terra', 'gold', 4.2))):
+    for i, (of, band, r) in enumerate((('clay', 'glaze', 5.6), ('slate', 'silver', 4.9), ('terra', 'gold', 4.2))[:stands]):
         x = 0 if hid else lean * (0, 1.3, -.6)[i]; h = Frame((x, 0, z), turn(roll=0 if hid else lean * (0, -5, 6)[i]), within=f); s.group(h, .3); s.turned((0, 0, 0), [(0, r * .72), (1.2, r * .94), (3.0, r), (4.8, r * .88), (5.4, r * .92)], of, tone=.1); s.group(h, .05); s.turned((0, 0, 2.2), [(0, r * 1.01), (1.0, r * 1.01)], band, tone=.2)
-        if g: s.group(h, .2); s.egg((0, -.2, 6.6), (r * .78, r * .72, 1.7), 'dark'); s.marks.append(PotEyes(h, r * .72, 7.2)) if i < 2 else None
+        if g: s.group(h, .2); s.egg((0, -.2, 6.6), (r * .78, r * .72, 1.7), 'dark'); s.marks.append(PotEyes(h, r * .72, 7.2)) if i < stands - 1 else None
         z += 5.4 + g
-    h = Frame((x, -.2, z - (0 if hid else .4)), turn(roll=0 if hid else lean * 8), within=f); s.group(h, .2); s.turned((0, 0, 0), [(0, 4.0), (.8, 3.8), (1.6, 1.9), (2.0, .8)], 'terra', tone=.6); s.group(h, .2); s.egg((0, 0, 2.7), (1.1, 1.1, .9), 'terra', tone=.9)
-    if g: s.marks.append(PotEyes(Frame((x, 0, 0), within=f), 3.0, z - 1.2))
+    h = Frame((x, -.2, z - (0 if hid else .4 if stands == 3 else -.7)), turn(roll=0 if hid else lean * 8), within=f); k = r / 4.2; s.group(h, .2); s.turned((0, 0, 0), [(0, 4.0 * k), (.8, 3.8 * k), (1.6, 1.9 * k), (2.0, .8)], of, tone=.6); s.group(h, .2); s.egg((0, 0, 2.7), (1.1, 1.1, .9), of, tone=.9)
+    if g: s.marks.append(PotEyes(Frame((x, 0, 0), within=f), 3.0 if stands == 3 else r * .72, z - 1.2))
     return s, dict(clay=CLAY4, glaze=GLAZE4, slate=SLATEU, silver=PALEST, terra=TERRA, gold=GOLD, dark=DARK, mitt=MITT4)
 
 
-def bare(way=0, mood='runs', step=0.0):
-    """What lives in them, when the pot is broken: it runs for the next."""
-    s = new(); f = Frame((0, 0, TIP[2]), turn(pitch=8 + TIP[1], roll=TIP[0])); s.part = 'body'; feet(s, f, 2.0, 1.2, (1.7, 2.3, 1.2), 'mitt', step=step); s.group(f, .9); s.egg((0, 0, 4.6), (3.9, 3.5, 3.7), 'shade', tone=.6); s.group(f, .5); s.bent((0, -.6, 7.6, 1.5), (-.8, -1.4, 10.0, .9), (.8, -2.0, 11.6, .4), 'shade', tone=.8)
-    for k in (-1, 1): s.group(f, .4); s.bent((k * 3.2, .2, 5.4, 1.0), (k * 5.6, .8, 7.2, .9), (k * 6.2, 1.4, 9.6, .8), 'shade', tone=.8); s.group(f, .3); s.egg((k * 6.3, 1.5, 10.2), (1.4, 1.3, 1.3), 'mitt', tone=.7)
-    s.marks = [EYES2(f, 3.4, 6.6)]; return s, dict(shade=SHADE, mitt=MITT4)
+# Who lives in them (decision 0273; the owner, 1 January 2027: "Redesign the spirit in the pots when it's released"; up to then it was a small dark thing with pale hands): a little mist with a light in it, and each of them has kept something of the pot it lived in.
+MIST = ramp("1d3350 2c5478 447f9e 6eb0c0 a2d8d6 d4f4e8 ffffff"); MURK = ramp("120e1e 1a142a 241a38 302446 403054 54406a 6c5682")
+
+
+def small_eyes(f, x, y, z): return Lights3(f, [(k * x, y, z) for k in (-1, 1)], '#fff0a8 #ffc24a #ffb43c #e8842c')
+
+
+def lidded(way=0, t=0.0, holds=True, of=MIST, lid=('clay', 'glaze'), runs=True):
+    """It saved its lid: a little mist with the lid of its pot pulled down to its eyes, both hands on the brim as it goes."""
+    s = new(); w = 2 * math.pi * t; f = Frame((0, 0, 2.0 + .5 * math.sin(w)), turn(yaw=half(way), pitch=7 if runs else 0)); s.part = 'body'; s.marks = []; far = 1.0 if runs else .35
+    # the body: a round belly, and from under it three ends of mist, the middle one the longest, that stream out behind and wave one after another
+    s.group(f, 1.2); s.turned((0, 0, 0), [(1.0, 1.9), (2.6, 3.4), (5.2, 4.3), (8.2, 4.2), (10.6, 3.6)], 'mist', tone=.15)
+    for x, long, k, r in ((-.6, 6.4, 0, 2.0), (-2.6, 3.6, 1.1, 1.3), (2.2, 4.4, 2.2, 1.35)):
+        a = math.sin(w + k); s.group(f, .9); s.bent((x, -.2, 2.2, r), (x * 1.2 + .8 * a, -.5 * long * far - .4, .3 + .3 * a, r * .8), (x * 1.3 - 1.3 * a, -long * far, .6 + .7 * a, .3), 'mist', tone=-.1)
+    # under the brim it is dark, and looks out
+    s.group(f, .25); s.egg((0, .8, 10.4), (4.0, 3.45, 1.7), 'deep', tone=-.3)
+    if way != 180: s.marks.append(small_eyes(f, 1.7, 3.9, 10.0))
+    h = Frame((0, 0, 11.9), turn(pitch=-10, roll=5 * math.sin(w)), within=f)
+    s.group(h, .15); s.turned((0, 0, 0), [(0, 5.1), (.5, 5.3), (.9, 4.9)], lid[1], tone=.5)
+    s.group(h, .15); s.turned((0, 0, 1.0), [(0, 4.7), (.8, 4.1), (1.5, 2.5), (1.8, 1.3)], lid[0], tone=.35); s.group(h, .15); s.turned((0, 0, 3.0), [(-.3, .9), (.2, 1.4), (1.0, 1.4), (1.5, .8)], lid[0], tone=1.0)
+    for k in (-1, 1):
+        up = (k * 5.4, 1.6, 11.2) if holds else (k * 6.2, 1.2, 6.4 + 1.0 * math.sin(w + k))
+        s.group(f, .5); s.bent((k * 3.2, .4, 6.6, 1.05), (k * 5.6, .9, 7.6, .9), (*up, 1.0), 'mist', tone=.3); s.group(f, .3); s.egg(up, (1.35, 1.3, 1.25), 'mist', tone=1.1)
+    return s, dict(mist=of, deep=MURK, clay=CLAY, glaze=GLAZE, terra=TERRA, porc=PORC, blue=COB), dict(mist=dict(soft=7, back=.8, contrast=.95, edge=.5), clay=dict(gloss=1.2), glaze=dict(gloss=1.0, edge=.5))
+
+
+def halfpot(way=0, t=0.0, of=MIST, clay=None, glaze=None, runs=True):
+    """Its pot is broken, and the lower half of it is still on: it runs in that, as in a pair of trousers, its hands in the air."""
+    s = new(); w = 2 * math.pi * t; f = Frame((0, 0, .8 + .9 * abs(math.sin(w))), turn(yaw=half(way), roll=5 * math.sin(w), pitch=4)); s.part = 'body'; s.marks = []
+    for k in (-1, 1): s.group(f, .3); s.egg((k * 2.2, .8 + 2.2 * math.sin(w) * k, .6 + .9 * max(0, math.sin(w) * k)), (1.6, 2.2, 1.2), 'mist', tone=.4)
+    s.group(f, .2); s.turned((0, 0, 1.6), [(0, 3.9), (1.0, 5.0), (2.6, 5.6), (3.6, 5.5)], 'clay', tone=.15); s.group(f, .05); s.turned((0, 0, 2.7), [(0, 5.5), (1.0, 5.75)], 'glaze', tone=.3)
+    for a, h in ((-.35, 1.7), (.55, .7), (1.35, 1.9), (2.3, .9), (3.2, 1.8), (4.1, .7), (5.0, 1.9)): q = Frame((5.1 * math.sin(a), 4.8 * math.cos(a), 5.1), turn(yaw=-math.degrees(a)), within=f); s.group(q, .05); s.limb((-.6, 0, 0, .7), (.3, 0, h, .25), 'clay', tone=.6)
+    s.group(f, .15); s.egg((0, 0, 5.2), (4.7, 4.5, .7), 'deep', tone=-.6)
+    s.group(f, 1.1); s.turned((0, 0, 0), [(5.4, 2.6), (7.2, 3.3)], 'mist', tone=-.3); s.egg((0, .2, 11.0), (4.3, 3.9, 3.9), 'mist', tone=.2); s.bent((0, -.4, 13.8, 1.9), (-1.1, -1.5, 15.9, 1.2), (1.2, -2.6, 16.8, .3), 'mist', tone=.35)
+    for k in (-1, 1): s.group(f, .5); q = (k * 6.5, .9, 12.9 + .9 * math.sin(w * 2 + k)); s.bent((k * 3.0, .3, 8.2, 1.0), (k * 5.8, .6, 9.6, .9), (*q, .95), 'mist', tone=.3); s.group(f, .3); s.egg(q, (1.35, 1.3, 1.35), 'mist', tone=1.0)
+    s.group(f, .2); s.egg((0, 3.0, 11.0), (3.3, 1.6, 1.5), 'deep', tone=-.3)
+    if way != 180: s.marks.append(small_eyes(f, 1.65, 4.3, 10.9))
+    return s, dict(mist=of, deep=MURK, clay=CLAY if clay is None else clay, glaze=GLAZE if glaze is None else glaze), dict(mist=dict(soft=7, back=.8, edge=.55), clay=dict(gloss=1.0))
 
 
 def seen(make, way, tip=(0.0, 0.0), up=0.0, **how):

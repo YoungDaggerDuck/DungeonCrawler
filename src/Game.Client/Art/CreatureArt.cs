@@ -140,7 +140,7 @@ public static partial class CreatureArt
     static double Fraction(double x) => x - Math.Floor(x);
 
     /// <summary>True for one of the enemies of the wide world (decision 0256), whose pictures are FoeDrawings' and which Scene.Foes.cs shows.</summary>
-    public static bool IsFoe(ushort kind) => Creatures.IsBat(kind) || Creatures.IsBones(kind) || Creatures.IsGoblin(kind) || Creatures.IsOfTheGraves(kind) || Creatures.IsPot(kind) || Creatures.IsPlant(kind) || kind is >= Creatures.CaveSpider and <= Creatures.Drizzle;
+    public static bool IsFoe(ushort kind) => Creatures.IsHaunt(kind) || Creatures.IsBat(kind) || Creatures.IsBones(kind) || Creatures.IsGoblin(kind) || Creatures.IsOfTheGraves(kind) || Creatures.IsPot(kind) || Creatures.IsPlant(kind) || kind is >= Creatures.CaveSpider and <= Creatures.Drizzle;
 
     /// <summary>The picture of a creature by its kind: its figure's shape, in its own palette, in a frame of its own.</summary>
     public static Picture Paint(ushort kind, Facing facing, int frame = 0)

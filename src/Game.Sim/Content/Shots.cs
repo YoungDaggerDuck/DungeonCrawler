@@ -27,6 +27,10 @@ public static class Shots
         // One of the drowned has a trident, and throws it; and the player's own, which goes in and stays there until it is fetched (decision 0265).
         new() { Name = "trident", Leads = 0.5, Sound = "trident.thrown", Lands = "trident.sticks", Speed = 10.5, Life = 0.85, Radius = 3, Harm = 14, Push = 170 },
         // A cactus's thorns, three in a fan; what a pitcher spits; and both of them in the hands of somebody (decision 0266).
+        // A cold flame's: what it throws burns on where it comes down. A sleepwalker's candle; and ice, three at a time (decision 0274).
+        new() { Name = "cold-flame", Magic = true, Sound = "coldfire.flies", Readies = "coldfire.gathers", Lands = "coldfire.lands", Speed = 7.6, Life = 1.05, Radius = 3.5, Harm = 13, Push = 90, Leads = 0.5, Ails = Ailment.Slowed, AilsFor = 1.2, Clouds = "cold-fire" },
+        new() { Name = "candle-flame", Magic = true, Sound = "coldfire.flies", Readies = "sleeper.starts", Lands = "coldfire.lands", Speed = 8.2, Life = 0.9, Radius = 2.5, Harm = 11, Push = 70, Leads = 0.4, Ails = Ailment.Burns, AilsFor = 1.4 },
+        new() { Name = "ice-needles", Sound = "ice.flies", Readies = "wraith.gathers", Lands = "ice.breaks", Speed = 10.5, Life = 0.72, Radius = 2, Harm = 11, Push = 60, Many = 3, Fan = 0.25, Leads = 0.35, Ails = Ailment.Slowed, AilsFor = 1.4 },
         new() { Name = "cactus-thorns", Sound = "thorns.fly", Readies = "cactus.trembles", Lands = "thorn.sticks", Speed = 8.8, Life = 0.74, Radius = 2, Harm = 9, Push = 60, Many = 3, Fan = 0.26, Leads = 0.35 },
         new() { Name = "needles", Sound = "loose.bow", Lands = "thorn.sticks", Speed = 15, Life = 0.62, Radius = 2, Harm = 1, Push = 50, Many = 3, Fan = 0.17, Litters = "needles", LittersOneIn = 9 },
         new() { Name = "pitcher-orb", Sound = "pitcher.spits", Readies = "pitcher.fills", Bursts = "orb.bursts", Speed = 7.6, Leaps = 1, Leap = 7.2, Aimed = true, High = 30, Radius = 3, Burst = 0.75, Harm = 11, Push = 50, Leads = 0.6, Ails = Ailment.Poisoned, AilsFor = 4, Clouds = "sap" },

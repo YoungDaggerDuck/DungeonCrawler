@@ -214,6 +214,7 @@ public sealed partial class Fighting(GameSession s)
 
         double harm = hit.Within ? hit.Harm : Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
+        int stood = target is Mob { Kind.Stacked: > 0 } stack ? stack.Pieces : 0;
         if (target is Mob { Camp: > 0 } thief) s.Camps.Angers(thief.Camp);
         // One hit in so many counts double for whoever wears a topaz (decision 0205). Chance is asked only then.
         bool twice = hit.By is Player { Bag: var rings } && rings.FromRings(RingGift.Twice) is > 0 and var share && s.Random.Between(0.0, 1.0) < share;
@@ -247,7 +248,9 @@ public sealed partial class Fighting(GameSession s)
             stung.Suffer(hit.Ails, hit.AilsFor);
         }
 
-        s.Sounds.At(target.Alive ? hit.Within ? Cues.Smarts : target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
+        // (What one on another is struck off it goes as it would itself.)
+        bool less = target is Mob { Alive: true } still && still.Pieces < stood;
+        s.Sounds.At(target.Alive ? hit.Within ? Cues.Smarts : less ? target.Voice.Dies : target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive, hit.Deep || twice, putOff));
         if (!target.Alive && target is Mob gone) s.Herbal.Fell(gone);
         // The queen of the slimes sheds two small ones with each quarter of her that goes (decision 0158).

@@ -179,7 +179,7 @@ public sealed class Feats
             if (f.Since < 0) continue;
             switch (f.Of.Feat)
             {
-                case Feat.Stones or Feat.Fire or Feat.Roots or Feat.StumpRoots: Comes(f); break;
+                case Feat.Stones or Feat.Fire or Feat.Roots or Feat.StumpRoots or Feat.BoneHands: Comes(f); break;
                 case Feat.Cart: Runs(f, dt); break;
                 case Feat.Stars: Falls(f); break;
                 case Feat.Petals: Petals(f, dt); break;
@@ -205,6 +205,7 @@ public sealed class Feats
             {
                 Feat.Stones => (Cues.StoneComes, 0.75 + 0.08 * f.Steps, FeatMoment.StoneComes),
                 Feat.Fire => (Cues.FireBursts, 1 - 0.18 * f.Steps, FeatMoment.FireBursts),
+                Feat.BoneHands => (Cues.HandComes, 0.8, FeatMoment.HandComes),
                 _ => (Cues.RootComes, 0.8, FeatMoment.RootComes),
             };
             s.Sounds.At(sound, x, y, loud);

@@ -64,23 +64,55 @@ public static class OddTests
         while (pot.Alive && blows < 10) { pot.SafeFor = 0; s.Fighting.Land(pot, new Hit(Blows.Named("pick")!.Harm, 0, 0, play.Player, Cracks: true)); blows++; }
         Check.That(blows <= 2, $"A stroke or two of a pick, and it is in pieces ({blows}).");
         Runs(play, 0.3);
-        Check.Equal(1, s.Mobs.All.Count(m => m.Alive && m.Kind.Id == Creatures.Potling), "Who lived in it is out.");
+        Check.Equal(1, s.Mobs.All.Count(m => m.Alive && Creatures.IsPotling(m.Kind.Id)), "Who lived in it is out.");
         // And it runs, and strikes nobody, and is gone in the end.
         int hits = 0;
         s.Fighting.Landed += h => { if (h.Target is Player) hits++; };
         Runs(play, 30);
         Check.Equal(0, hits, "It strikes nobody.");
-        Check.Equal(0, s.Mobs.All.Count(m => m.Kind.Id == Creatures.Potling), "And after a while it has slipped away.");
+        Check.Equal(0, s.Mobs.All.Count(m => Creatures.IsPotling(m.Kind.Id)), "And after a while it has slipped away.");
     }
 
     [Test]
-    public static void ThreePotsAreThreeOnceTheyComeDown()
+    public static void APileComesDownPotByPot()
     {
+        // (The owner, 1 January 2027: "Stacked pots shouldn't turn into many large when killed.")
         (Play play, GameSession s) = Broad();
         Mob pile = Near(play, Creatures.PotPile, 2);
-        while (pile.Alive) { pile.SafeFor = 0; s.Fighting.Land(pile, new Hit(20, 0, 0, play.Player, Cracks: true)); }
+        Check.Equal(3, pile.Pieces, "Three pots stand one on another.");
+        var seen = new List<int>();
+        while (pile.Alive)
+        {
+            pile.SafeFor = 0;
+            s.Fighting.Land(pile, new Hit(12, 0, 0, play.Player));
+            if (pile.Alive && (seen.Count == 0 || seen[^1] != pile.Pieces)) seen.Add(pile.Pieces);
+        }
+        Check.That(seen.SequenceEqual([3, 2, 1]), $"It comes down pot by pot ({string.Join(", ", seen)}).");
         Runs(play, 0.4);
-        Check.Equal(3, s.Mobs.All.Count(m => m.Alive && m.Kind.Id == Creatures.Crockling), "Three of them stand there.");
+        Check.Equal(1, s.Mobs.All.Count(m => m.Alive), "And one of those who lived in them is out, and nobody else.");
+        Check.That(s.Mobs.All.Any(m => m.Alive && Creatures.IsPotling(m.Kind.Id)), "It is a potling.");
+    }
+
+    [Test]
+    public static void WhoeverRunsShowsTheirBack()
+    {
+        // (The owner, 1 January 2027: "Beets looking at the player when fleeing - fix.") Whoever flees looks where they run, or, standing to get their breath, away from whoever they fled from: never at them.
+        foreach (ushort kind in new[] { Creatures.Rootling, Creatures.RootlingCarrot, Creatures.RootlingBeet, Creatures.Vase, Creatures.Potling, Creatures.TerraPotling, Creatures.LidPotling })
+        {
+            (Play play, GameSession s) = Broad();
+            Mob mob = Near(play, kind, 1.6);
+            int fled = 0, faced = 0;
+            Runs(play, 5, () =>
+            {
+                if (mob.State != MobState.Flees || mob.Held > 0 || mob.StateTime < 0.25) return;
+                fled++;
+                (double lx, double ly) = mob.LooksAlong;
+                double dx = play.Player.Body.X - mob.Body.X, dy = play.Player.Body.Y - mob.Body.Y, far = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy));
+                if ((lx * dx + ly * dy) / far > 0.75) faced++;
+            });
+            Check.That(fled > 60, $"The {Creatures.Of(kind).Name} runs ({fled} ticks).");
+            Check.That(faced * 12 < fled, $"And while it does the {Creatures.Of(kind).Name} does not look at whoever it runs from ({faced} of {fled} ticks).");
+        }
     }
 
     [Test]

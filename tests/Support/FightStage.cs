@@ -18,6 +18,9 @@ public sealed class FightStage
     readonly Hands h;
     readonly GameSession session;
 
+    /// <summary>How far from its middle whoever plays lets themselves be driven, in tiles, while they only keep off: what is filmed stays in the light. 0 for as far as there is ground.</summary>
+    public double Keeps { get; set; }
+
     /// <summary>The middle of it, in tiles.</summary>
     public int X { get; private set; }
     public int Y { get; private set; }
@@ -102,6 +105,8 @@ public sealed class FightStage
             bool held = h.Player.SwallowedBy != 0;
             (double x, double y, double ax, double ay, bool strikes) = who.Tick(session, 1 / 60.0);
             if (held) (x, y, strikes) = (0, 0, true);
+            double outX = X * TS - h.Player.Body.X, outY = (Y + 0.5) * TS - h.Player.Body.Y, out_ = Math.Sqrt(outX * outX + 2.2 * outY * outY);
+            if (Keeps > 0 && who.Wary && out_ > Keeps * TS && x * outX + y * outY <= 0) (x, y) = (outX / out_, outY / out_);
             foreach ((Keys key, bool down) in new[] { (Keys.D, x > 0.38), (Keys.A, x < -0.38), (Keys.S, y > 0.38), (Keys.W, y < -0.38) })
                 if (down) h.Down(key); else h.Up(key);
             h.PointAt(ax / TS, ay / TS).Button(strikes);
@@ -109,6 +114,22 @@ public sealed class FightStage
         }
         foreach (Keys key in new[] { Keys.W, Keys.A, Keys.S, Keys.D }) h.Up(key);
         h.Button(false).RestPointer();
+    }
+
+    /// <summary>Somebody walks after the nearest of them for so long, and strikes nobody: what flees is seen to flee.</summary>
+    public void WalksAfter(double seconds)
+    {
+        for (int tick = 0; tick < seconds * 60; tick++)
+        {
+            Mob? near = session.Mobs.All.Where(m => m.Alive).MinBy(m => Math.Pow(m.Body.X - h.Player.Body.X, 2) + Math.Pow(m.Body.Y - h.Player.Body.Y, 2));
+            (double x, double y) = near == null ? (0, 0) : (near.Body.X - h.Player.Body.X, near.Body.Y - h.Player.Body.Y);
+            double far = Math.Max(1, Math.Sqrt(x * x + y * y));
+            if (far < 2.2 * TS) (x, y) = (0, 0);
+            foreach ((Keys key, bool down) in new[] { (Keys.D, x / far > 0.38), (Keys.A, x / far < -0.38), (Keys.S, y / far > 0.38), (Keys.W, y / far < -0.38) })
+                if (down) h.Down(key); else h.Up(key);
+            h.Frame();
+        }
+        foreach (Keys key in new[] { Keys.W, Keys.A, Keys.S, Keys.D }) h.Up(key);
     }
 
     public void Alone()
