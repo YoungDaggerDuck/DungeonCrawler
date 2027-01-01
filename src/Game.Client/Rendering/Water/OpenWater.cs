@@ -61,6 +61,9 @@ public sealed partial class OpenWater
     readonly WaterLook shore;
     readonly bool[] water;
 
+    // Which tiles of its rectangle are its own: another water may reach into that, and is that one's to draw. (Each drew all there was in its rectangle once, and a pool was cut where the rectangle of one beside it ended.)
+    readonly bool[] mine;
+
     // How far each pixel lies from the shore; and its bottom, seen through the water over it.
     readonly float[] far;
     readonly Vector4[] floor;
@@ -79,12 +82,14 @@ public sealed partial class OpenWater
     /// <summary>True once it is whole, and may be drawn.</summary>
     public bool Ready => Surface != null;
 
-    OpenWater(World world, ArtLibrary art, ushort kind, LivingLook look, int x0, int y0, int x1, int y1, int tiled)
+    OpenWater(World world, ArtLibrary art, ushort kind, LivingLook look, int x0, int y0, int x1, int y1, HashSet<(int X, int Y)> own)
     {
-        (this.world, this.art, Kind, this.look, Tiled) = (world, art, kind, look, tiled);
+        (this.world, this.art, Kind, this.look, Tiled) = (world, art, kind, look, own.Count);
         shore = TerrainLooks.Ground(kind).Water!;
         int shoreTiles = look.Surf ? ShoreTiles : 0;
         (TileX, TileY, TilesWide, TilesHigh) = (x0 - 1, y0 - 1 - shoreTiles, x1 - x0 + 3, y1 - y0 + 3 + shoreTiles);
+        mine = new bool[TilesWide * TilesHigh];
+        foreach ((int x, int y) in own) mine[(y - TileY) * TilesWide + x - TileX] = true;
         (Under, Over) = (new PixelCanvas(Wide, High), new PixelCanvas(Wide, High));
         (water, far, floor, mirror, burns) = (new bool[Wide * High], new float[Wide * High], new Vector4[Wide * High], new uint[Wide * High], new bool[Wide * High]);
     }
@@ -129,11 +134,23 @@ public sealed partial class OpenWater
         for (int y = y0 - 3; y <= y1 + 3; y++)
             for (int x = x0 - 3; x <= x1 + 3; x++)
                 if (world.ChunkAt(x, y) == null) return null;
-        return new OpenWater(world, art, kind, look, x0, y0, x1, y1, seen.Count);
+        return new OpenWater(world, art, kind, look, x0, y0, x1, y1, seen);
     }
 
     /// <summary>True if a tile lies in its rectangle.</summary>
     public bool Holds(int tx, int ty) => tx >= TileX && ty >= TileY && tx < TileX + TilesWide && ty < TileY + TilesHigh;
+
+    /// <summary>True for a tile of it.</summary>
+    public bool Owns(int tx, int ty) => Holds(tx, ty) && mine[(ty - TileY) * TilesWide + tx - TileX];
+
+    // True for a tile of it, and for one beside one, where its shore may run.
+    bool Touches(int tx, int ty)
+    {
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                if (Owns(tx + i, ty + j)) return true;
+        return false;
+    }
 
     /// <summary>True for a place that is its water, in the world's art pixels.</summary>
     public bool Wet(double x, double y)
@@ -162,7 +179,9 @@ public sealed partial class OpenWater
             ReadOnlySpan<uint> painted = Under.Pixels;
             for (int t = 0; t < TilesWide; t++)
             {
-                if (shore.Sunken != null)
+                bool others = !look.Surf && (TerrainPainter.WaterUnder(world.GetTile(TileLayer.Ground, TileX + t, ty)) == Kind ? !Owns(TileX + t, ty) : !Touches(TileX + t, ty));
+                if (others) tile.Clear();
+                else if (shore.Sunken != null)
                 {
                     tile.Clear();
                     if (world.GetTile(TileLayer.Ground, TileX + t, ty) == Kind) TerrainPainter.SunkenWater(world, TileX + t, ty, tile);
@@ -403,7 +422,7 @@ public sealed partial class OpenWater
     }
 
     // How much lower in the water what stands at a place is seen: on a landing, as high as that is over it.
-    int Raised(double x, double y) => world.GetTile(TileLayer.Ground, (int)Math.Floor(x / TS), (int)Math.Floor(y / TS)) == Tiles.Landing ? TerrainPainter.LandingThick : 0;
+    int Raised(double x, double y) => Tiles.IsLanding(world.GetTile(TileLayer.Ground, (int)Math.Floor(x / TS), (int)Math.Floor(y / TS))) ? TerrainPainter.LandingThick : 0;
 
     // A picture whose top left is at a place in the world, laid in the mirror under the line of its foot.
     void Turn(PixelCanvas picture, int left, int foot, int top, bool glows)

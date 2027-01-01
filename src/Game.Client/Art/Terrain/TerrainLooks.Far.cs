@@ -36,6 +36,12 @@ public static partial class TerrainLooks
             Tones("#4c3c36", "#57453d", "#614e44", "#6e594c", "#82695a"), Tones("#41332f", "#4b3b35", "#55443b", "#604d42", "#705a4d"), Tones("#584740", "#645147", "#705b4f", "#7e6758", "#927867"),
             "#45372f", "#372c2a", "#282123", [], bits: Tones("#8a7c4c", "#a8975c"), casts: 2)),
         // The water of the channels: clear and brown as tea at its edge, and deep green farther out, the sky lying in it.
+        new(Tiles.BogLanding, new GroundLook
+        {
+            // (Its boards are TerrainPainter.Landing.cs's; these are its tones on a map.)
+            Tones = [Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64")],
+            Edge = Rgba.Hex("#7c5236"), Shadow = Rgba.Hex("#5a3a2c"), DeepShadow = Rgba.Hex("#3c2622"), Grain = 0, Patches = 0,
+        }),
         new(Tiles.BogWater, new GroundLook
         {
             Tones = Tones("#3d5346", "#466050", "#506c59", "#5c7a62"), Edge = Rgba.Hex("#3a4c40"), Shadow = Rgba.Hex("#2f4238"), DeepShadow = Rgba.Hex("#253530"), Grain = 0, Patches = 0,
@@ -59,7 +65,7 @@ public static partial class TerrainLooks
             "#40374a", "#322b3a", "#241f2c", Things(new Pal { { 'a', Rgba.Hex("#a294a2") }, { 'b', Rgba.Hex("#75697a") }, { 'c', Rgba.Hex("#3e3645") }, { 'd', Rgba.Hex("#322b3a") } }, ["ab..", "bc.a", ".d.b"], [".ab.ab", "bbc.bc", ".dd..d"]), casts: 2, even: true, banks: Tones("#8a4434", "#c65c30")) with { Foot = (1.10f, 0.94f, 0.92f, 0.8f), Sunless = (0.72f, 0.64f, 0.70f) }),
         new(Tiles.Lava, Plain(PlainHand.Lava, 0xA420,
             Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"), Tones("#33202a", "#40262c", "#532c2e", "#6f3530", "#984230"),
-            "#8a3a2c", "#6a2c2a", "#4c2226", [], bits: Tones("#d4472a", "#f57e2c", "#ffb845", "#ffe08a"), even: true)),
+            "#8a3a2c", "#6a2c2a", "#4c2226", [], bits: Tones("#d4472a", "#f57e2c", "#ffb845", "#ffe08a"), even: true, crusts: true)),
         // ---- The palm isle: the meadows' own grass where it rains every night.
         new(Tiles.JungleGrass, LushGrass()),
         // ---- The isle of ruins: the meadows' own grass, gone wild, a little deeper; what its streets were paved with, and the floors of its great houses.

@@ -157,6 +157,9 @@ public sealed partial class Plan
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
 
+    /// <summary>And those each isle has a number of (IsleMarks.cs).</summary>
+    public IsleMarks IsleMarks { get; }
+
     /// <summary>
     /// What generation placed that lies in a rectangle of tiles, from (x0, y0) to (x1, y1) inclusive: the plan's own
     /// first, in its order, then each plot's the rectangle touches, plot by plot in reading order. It plans those
@@ -214,6 +217,7 @@ public sealed partial class Plan
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
+        IsleMarks = new IsleMarks(this);
         Masses = Masses.Of(this);
         Washed = Washed.Of(this);
         Landings = Landings.Of(this);

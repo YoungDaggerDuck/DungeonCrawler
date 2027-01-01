@@ -131,9 +131,9 @@ public static partial class SoundLibrary
 
     static Tape ReedsHush(Mulberry32 h)
     {
-        var t = new Tape(3.2);
-        Air(t, 0, 3.1, 900, 2600, 0.5, h);
-        Blades(t, 0.2, 2.7, 4200 * h.Between(0.9, 1.1), 0.34, h);
+        var t = new Tape(3.0);
+        Air(t, 0, 2.85, 900, 2600, 0.5, h);
+        Blades(t, 0.15, 2.5, 4200 * h.Between(0.9, 1.1), 0.34, h);
         return t.Peak(-24.6);
     }
 

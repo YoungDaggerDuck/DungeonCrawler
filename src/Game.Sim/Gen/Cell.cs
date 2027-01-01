@@ -30,6 +30,9 @@ public struct Cell
     /// <summary>The ground the tile has when it is open: its floor, or a patch of another ground (Cave), or a slate chamber's (Ways).</summary>
     public ushort Floor;
 
+    /// <summary>Which of a far land's more grounds its floor is (Cave, decision 0271); none for the land's own. Where rock has left less than a square of four of it, it is filled (Puddles.cs).</summary>
+    public ushort Patch;
+
     /// <summary>True if the tile is open ground: by the cave's own noise (Cave) or by a planned way (Ways). A pit is open, with no ground.</summary>
     public bool Open;
 

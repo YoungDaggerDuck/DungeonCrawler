@@ -8,7 +8,7 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfFar(ushort kind) => kind is >= Tiles.FirstFarThing and <= Tiles.LastFarThing;
+    static bool OfFar(ushort kind) => kind is >= Tiles.FirstFarThing and <= Tiles.LastFarThing or Tiles.CityArch;
 
     static Drawing[] FarDrawingsOf(ushort kind) => kind switch
     {
@@ -19,7 +19,7 @@ public static partial class ObjectArt
         >= Tiles.GreatCap and < Tiles.MiddlingCap => FarDrawings.GreatCaps[((kind - Tiles.GreatCap) * 3)..((kind - Tiles.GreatCap) * 3 + 3)], < Tiles.SmallCaps and >= Tiles.MiddlingCap => FarDrawings.MiddlingCaps[((kind - Tiles.MiddlingCap) * 3)..((kind - Tiles.MiddlingCap) * 3 + 3)],
         < Tiles.Puffball and >= Tiles.SmallCaps => FarDrawings.SmallCaps[((kind - Tiles.SmallCaps) * 3)..((kind - Tiles.SmallCaps) * 3 + 3)], Tiles.Puffball => FarDrawings.Puffballs, Tiles.LanternStalk => FarDrawings.LanternStalks[..2], Tiles.LanternStalkViolet => FarDrawings.LanternStalks[2..], Tiles.PaleFern => FarDrawings.PaleFerns,
         Tiles.BurntTree => FarDrawings.BurntTrees, Tiles.GlassSpikes => FarDrawings.GlassSpikes, Tiles.Vent => FarDrawings.Vents, Tiles.HornedSkull => FarDrawings.HornedSkulls, Tiles.GreatSword => FarDrawings.GreatSwords,
-        Tiles.Column => FarDrawings.Columns[..1], Tiles.BrokenColumn => FarDrawings.Columns[1..], Tiles.FallenColumn => FarDrawings.FallenColumns, Tiles.CityGate => FarDrawings.Arches, Tiles.StoneFace => FarDrawings.StoneFaces, Tiles.CityBasin => FarDrawings.Basins, Tiles.Cypress => FarDrawings.Cypresses,
+        Tiles.Column => FarDrawings.Columns[..1], Tiles.BrokenColumn => FarDrawings.Columns[1..], Tiles.FallenColumn => FarDrawings.FallenColumns, Tiles.CityGate or Tiles.CityArch => FarDrawings.Arches, Tiles.StoneFace => FarDrawings.StoneFaces, Tiles.CityBasin => FarDrawings.Basins, Tiles.Cypress => FarDrawings.Cypresses,
         Tiles.Banana => FarDrawings.Bananas, Tiles.ShieldLeaf => FarDrawings.ShieldLeaves, Tiles.Pineapple => FarDrawings.Pineapples, Tiles.Banyan => FarDrawings.Banyans, Tiles.RedCoral => FarDrawings.Corals[..1], Tiles.BrainCoral => FarDrawings.Corals[1..2], Tiles.TubeCoral => FarDrawings.Corals[2..],
         Tiles.Hammock => FarDrawings.Hammocks, Tiles.Hibiscus => FarDrawings.Hibiscus[..3], Tiles.GoldHibiscus => FarDrawings.Hibiscus[3..], Tiles.Lighthouse => FarDrawings.Lighthouses, Tiles.SeaBench => FarDrawings.Benches,
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),

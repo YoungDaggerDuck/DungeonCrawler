@@ -40,7 +40,7 @@ public static class Cave
             foreach (Patch more in under.Grounds)
                 if (more.Lies(x, y, seed))
                 {
-                    cell.Floor = more.Ground;
+                    (cell.Floor, cell.Patch) = (more.Ground, more.Ground);
                     break;
                 }
         // And along stretches of such a border the rock is the border's own, and most of the floor.

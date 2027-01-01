@@ -43,6 +43,14 @@ public static partial class Tiles
     /// <summary>The last of what stands in the far lands.</summary>
     public const ushort LastFarThing = SeaBench;
 
+    /// <summary>Boards out into the water of Reedmere: a landing as the oasis has one (Tiles.Landing), that stands in another water.</summary>
+    public const ushort BogLanding = LastFarThing + 1;
+
+    /// <summary>The middle of a gate of the ruined city, which one walks through: the gate's own picture, whose feet stand on the tiles to either side of it (CityGate).</summary>
+    public const ushort CityArch = LastFarThing + 2;
+
+    public static bool IsLanding(ushort ground) => ground is Landing or BogLanding;
+
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
     public static bool IsRuinIsle(ushort ground) => ground is CityPaving or Mosaic or CityGrass;
 
@@ -50,7 +58,7 @@ public static partial class Tiles
     public static bool IsFireIsle(ushort ground) => ground is Cinder or Lava;
 
     /// <summary>True for a ground of Reedmere.</summary>
-    public static bool IsReedmere(ushort ground) => ground is MarshGrass or Peat or BogWater;
+    public static bool IsReedmere(ushort ground) => ground is MarshGrass or Peat or BogWater or BogLanding;
 
     /// <summary>True for a ground of Whitefell.</summary>
     public static bool IsWhitefell(ushort ground) => ground is Snow or PondIce or FrozenEarth;
@@ -147,5 +155,7 @@ public static partial class Tiles
         new() { Id = GoldHibiscus, Name = "gold-hibiscus", Title = "Golden hibiscus", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2 },
         new() { Id = Lighthouse, Name = "lighthouse", Title = "Lighthouse", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0 },
         new() { Id = SeaBench, Name = "sea-bench", Title = "Bench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 100, Threshold = TreeThreshold, Drops = "wood" },
+        new() { Id = BogLanding, Name = "bog-landing", Title = "Landing", Layer = TileLayer.Ground, Family = "wood", Sky = true, Rank = 5 },
+        new() { Id = CityArch, Name = "city-arch", Title = "Gate", Layer = TileLayer.Object, Family = "stone", Wide = 3, Health = 0 },
     ];
 }

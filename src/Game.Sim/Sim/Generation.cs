@@ -177,7 +177,7 @@ public sealed class Generation
             planned++;
         }
         // Never beside others in the same tick: those it asked for wait for a tick with nothing else to plan.
-        if (planned == 0 && plotsAhead.Count == 0 && !LookForGrottos() && s.TickNo % 2 == 0) Foresee();
+        if (planned == 0 && plotsAhead.Count == 0 && !LookForGrottos() && !LookAtIsles() && s.TickNo % 2 == 0) Foresee();
     }
 
     // A square of the shore a little way ahead: first the plots that reach over it, one a tick, then whether it has a grotto, a little a tick. It says whether it did anything.
@@ -203,6 +203,9 @@ public sealed class Generation
         }
         return false;
     }
+
+    // An isle somebody is on their way to: what it has a number of (IsleMarks), two tries a tick.
+    bool LookAtIsles() => Plan!.IsleMarks.Further(Engine.Num.FloorToInt(s.Player.Body.X / World.TS), Engine.Num.FloorToInt(s.Player.Body.Y / World.TS), 2);
 
     /// <summary>Asks for the plots round one to be planned, one every other tick and only when no chunk waits for one: for whoever will look for something there soon. It changes how long a tick takes, never what a tick does.</summary>
     public void ForeseeAround(int px, int py, int rings) => foreseen = Plan == null ? null : (px, py, rings);

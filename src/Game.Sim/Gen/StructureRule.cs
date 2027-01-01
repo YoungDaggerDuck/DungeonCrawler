@@ -23,6 +23,12 @@ public sealed record StructureRule
     /// <summary>Those there are a set number of in the world (StructureSite.InWorld): the biome by its place in the tables, how many, and how many plots apart.</summary>
     public (int Biome, int Many, int Apart)[] InWorld { get; init; } = [];
 
+    /// <summary>Those each isle of a land has a number of (StructureSite.OnIsle): the biome by its place in the tables, and how many.</summary>
+    public (int Biome, int Many)[] OnIsle { get; init; } = [];
+
+    /// <summary>From how near the sea to how far off its middle may lie, in tiles; (0, 0) for anywhere.</summary>
+    public (int From, int To) ByShore { get; init; }
+
     /// <summary>True for one that lies as near as it can to where a gate's way out ends (StructureSite.ByTheGate).</summary>
     public bool ByTheGate { get; init; }
 

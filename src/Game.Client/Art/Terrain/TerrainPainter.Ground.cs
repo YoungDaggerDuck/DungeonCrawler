@@ -543,6 +543,12 @@ public static partial class TerrainPainter
                         continue;
                     }
                     if (mixed && hand.Rimes) laid += Rime(a, wx, wy);
+                    if (mixed && hand.Crusts && Crust(a, hand, wx, wy) is var crust and not 0)
+                    {
+                        pixels[at] = crust;
+                        what[ly * whatStride + lx] = (ushort)(material | Shaded);
+                        continue;
+                    }
                     pixels[at] = PlainColour(a, hand, wx, wy, patches, laid + joint);
                     if (wets != Tiles.None) round = RoundShore(a, tx, ty, lx, ly, TerrainLooks.Ground(wets).Water!.RoundReach) - bulge;
                     if (round is <= 0 and > WetMost && TerrainLooks.Ground(wets != Tiles.None ? wets : roundWater).Water! is { Wets: true } shores)

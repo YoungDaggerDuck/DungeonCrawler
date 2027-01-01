@@ -21,13 +21,23 @@ public sealed partial class Commands
     static (ushort Id, string Name, string Title)[] StructureNames(Plan plan) =>
         [.. plan.Structures.All.Select((r, i) => ((ushort)i, r.Kind.Name, r.Kind.Title))];
 
-    /// <summary>The nearest structure of a kind to a tile that generation placed, by where it stands the player; or none within reach.</summary>
-    static Laid? NearestStructure(Plan plan, int kind, int px, int py)
+    /// <summary>The nearest structure of a kind to a tile that generation placed, by where it stands the player; or none within reach: and then the nearest to the nearest tile of a land it stands in, for a far land's are not to be found from home.</summary>
+    public static Laid? NearestStructure(Plan plan, int kind, int px, int py)
+    {
+        if (NearestPlaced(plan, kind, px, py) is { } near) return near;
+        foreach ((int biome, _, _) in plan.Structures.All[kind].Sites)
+            if (plan.Rules.Biomes[biome] is { OfPlaces: false } && plan.Rules.Biomes[biome].Zone > 0)
+                foreach ((int x, int y) in plan.Map.MiddlesOf(biome).OrderBy(m => Nearest.Far(m.X, m.Y, px, py)))
+                    if (NearestPlaced(plan, kind, x, y) is { } far) return far;
+        return null;
+    }
+
+    static Laid? NearestPlaced(Plan plan, int kind, int px, int py)
     {
         int reach = FindsPlotsWithin * Plots.Size;
         int x0 = (Plots.Of(px) - FindsPlotsWithin) * Plots.Size, y0 = (Plots.Of(py) - FindsPlotsWithin) * Plots.Size;
         // The plan's own and those there are a set number of in the world, wherever they are, and the plots' near: each once (PlacedIn lists those it covers too).
-        IEnumerable<Laid> placed = plan.Placed.Union(plan.Landmarks.Everywhere()).Union(plan.PlacedIn(x0, y0, x0 + 2 * reach + Plots.Size - 1, y0 + 2 * reach + Plots.Size - 1));
+        IEnumerable<Laid> placed = plan.Placed.Union(plan.Landmarks.Everywhere()).Union(plan.Structures.All[kind].OnIsle.Length > 0 ? plan.IsleMarks.Everywhere() : []).Union(plan.PlacedIn(x0, y0, x0 + 2 * reach + Plots.Size - 1, y0 + 2 * reach + Plots.Size - 1));
         (Laid Laid, long Far)? best = null;
         foreach (Laid laid in placed)
         {

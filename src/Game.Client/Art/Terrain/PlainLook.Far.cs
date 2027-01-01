@@ -52,11 +52,12 @@ public sealed partial class PlainLook
             for (int x = 0; x < Across; x++)
             {
                 double sway = 11 * (Field(x, y, 14, 101) - 0.5) + 4 * (Field(x, y, 6, 109) - 0.5), swing = 11 * (Field(x, y, 14, 102) - 0.5) + 4 * (Field(x, y, 6, 110) - 0.5);
-                Weave.Near large = Shapes(x + sway, y + swing, 31, 0.95, 1.5, 103), small = Shapes(x + swing, y + sway, 13, 0.95, 1.4, 104);
+                Weave.Near large = Shapes(x + sway, y + swing, 31, 0.95, 1.5, 103, 2), small = Shapes(x + swing, y + sway, 13, 0.95, 1.4, 104, 2);
                 double closed = Field(x, y, 52, 40, 111), stream = Math.Abs(Field(x, y, 78, 44, 105) - 0.5) * 2, runs = Smooth(0.30, 0.06, stream);
-                // Large plates lie whole where it is closed; elsewhere they have broken into small ones.
-                bool broken = closed < 0.50 && Field(x, y, 19, 112) > 0.36;
-                double edge = broken ? Math.Min(large.Edge, small.Edge) : large.Edge, wide = 0.35 + 1.5 * Smooth(0.60, 0.30, closed) * (0.6 + 0.8 * Field(x, y, 9, 113)) + 5.5 * runs;
+                // Large plates lie whole where it is closed; elsewhere they have broken into small ones, by cracks that run out in them.
+                double cracked = small.Edge + 11 * (1 - Smooth(0.56, 0.45, closed) * Smooth(0.27, 0.45, Field(x, y, 19, 112)));
+                bool broken = cracked < large.Edge;
+                double edge = Math.Min(large.Edge, cracked), wide = 0.35 + 1.5 * Smooth(0.60, 0.30, closed) * (0.6 + 0.8 * Field(x, y, 9, 113)) + 5.5 * runs;
                 double gap = edge - wide;
                 int tone;
                 if (gap < -0.45) tone = gap < -3.0 && Field(x, y, 30, 5, 108) > 0.55 ? Steps + 3 : Steps + 2;
@@ -64,7 +65,7 @@ public sealed partial class PlainLook
                 else if (gap < 0.95) tone = Steps;
                 else
                 {
-                    Weave.Near own = broken && small.Edge < large.Edge ? small : large;
+                    Weave.Near own = broken ? small : large;
                     double t = (gap < 1.9 ? 6 : gap < 3.0 ? 4 : 2) + 1.2 * (own.Own - 0.5) - (own.U + own.V > 1.5 ? 1 : 0);
                     tone = Tone(t);
                 }
@@ -148,7 +149,7 @@ public sealed partial class PlainLook
             {
                 double sway = 15 * (Field(x, y, 15, 91) - 0.5) + 5 * (Field(x, y, 6, 92) - 0.5), swing = 15 * (Field(x, y, 15, 93) - 0.5) + 5 * (Field(x, y, 6, 94) - 0.5);
                 double much = 0.68 * Field(x, y, 46, 38, 95) + 0.32 * Field(x, y, 17, 14, 96);
-                Weave.Near great = Shapes(x + sway, y + swing, 34, 0.95, 1.1, 97), fine = Shapes(x + 0.8 * swing, y + 0.8 * sway, 13, 0.95, 1.1, 98);
+                Weave.Near great = Shapes(x + sway, y + swing, 34, 0.95, 1.1, 97, 2), fine = Shapes(x + 0.8 * swing, y + 0.8 * sway, 13, 0.95, 1.1, 98, 2);
                 double own = Field(x, y, 9, 99);
                 if (much > 0.44 && great.Edge < 0.30 + 0.9 * (much - 0.44)) sheet[y * Across + x] = (byte)(great.Edge < 0.22 && own > 0.62 ? Steps + 2 : Steps + 1);
                 else if (much > 0.53 && fine.Edge < 0.34 && own > 0.40) sheet[y * Across + x] = Steps;
@@ -164,7 +165,7 @@ public sealed partial class PlainLook
             for (int x = 0; x < Across; x++)
             {
                 double sway = 7 * (Field(x, y, 23, 71) - 0.5), swing = 7 * (Field(x, y, 23, 72) - 0.5);
-                Weave.Near great = Shapes(x + sway, y + swing, 51, 0.9, 1.25, 73), fine = Shapes(x + 0.7 * swing, y + 0.7 * sway, 17, 0.9, 1.2, 74);
+                Weave.Near great = Shapes(x + sway, y + swing, 51, 0.9, 1.25, 73, 2), fine = Shapes(x + 0.7 * swing, y + 0.7 * sway, 17, 0.9, 1.2, 74, 2);
                 double there = Field(x, y, 31, 75), few = Field(x, y, 44, 33, 76), t = Body + 3.4 * (0.65 * Field(x, y, 70, 54, 77) + 0.35 * Field(x, y, 27, 22, 78) - 0.5);
                 t = Math.Round(t);
                 // The sheen of it, in slanting bands that come and go.

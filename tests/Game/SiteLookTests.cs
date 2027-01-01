@@ -15,12 +15,18 @@ namespace Tests.Game;
 public static class SiteLookTests
 {
     /// <summary>Every site, by its name in the table: those there are a set number of near home, and those that lie in harder rock.</summary>
-    internal static readonly string[] All = [.. Structures.All.Where(k => k.Small || k.Name is "mother-lode" or "blind-lake").Select(k => k.Name)];
+    internal static readonly string[] All = [.. Structures.All.Where(k => (k.Small || k.Name is "mother-lode" or "blind-lake") && !FarOff(k)).Select(k => k.Name)];
+
+    /// <summary>And those of the far lands and the isles (decisions 0271 and 0272), which lie nowhere near it.</summary>
+    internal static readonly string[] Far = [.. Structures.All.Where(FarOff).Select(k => k.Name)];
+
+    static bool FarOff(StructureKind kind) => WorldShape.Zones[^1].Island is { } island && kind.Sites.Length > 0 && kind.Sites.All(s => island.Far.Any(f => f.Biome == s.Biome) || island.Isles.Any(i => i.Biome == s.Biome));
 
     /// <summary>One of a kind near home, wherever the plan has it.</summary>
     internal static Laid In(Plan plan, string name)
     {
         int kind = plan.Structures.IndexOf(name);
+        if (Far.Contains(name)) return Commands.NearestStructure(plan, kind, 0, 0) ?? throw new InvalidOperationException($"There is no {name} in this world.");
         if (plan.Structures.All[kind].InMass < 0) return plan.Landmarks.Everywhere().First(l => l.Kind == kind);
         return plan.Masses!.Nearest(kind, 0, 0, 1200) is { } hollow ? hollow.Laid(plan) : throw new InvalidOperationException($"There is no {name} near home.");
     }

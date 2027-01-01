@@ -115,6 +115,9 @@ public sealed partial class PlainLook
     /// <summary>True for ice: paler along its bank, where the rime is.</summary>
     public bool Rimes { get; init; }
 
+    /// <summary>True for lava: along its bank it has gone hard, a few pixels of crust, and glows just inside that; so nowhere does what is open of it end against cold ground.</summary>
+    public bool Crusts { get; init; }
+
     /// <summary>True if its patches end in a line, and not in teeth: snow and ice, which have no grains.</summary>
     public bool Even { get; init; }
 

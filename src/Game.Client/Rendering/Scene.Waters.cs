@@ -134,7 +134,7 @@ public sealed partial class Scene
 
     bool Known(int tx, int ty)
     {
-        foreach (OpenWater water in Waters) if (water.Holds(tx, ty)) return true;
+        foreach (OpenWater water in Waters) if (water.Owns(tx, ty)) return true;
         foreach ((int x0, int y0, int x1, int y1) in notWhole) if (tx >= x0 && ty >= y0 && tx <= x1 && ty <= y1) return true;
         return false;
     }

@@ -48,6 +48,7 @@ public sealed class StructureRules
             if (!names.Add(kind.Name)) throw Refused($"Two structures are named '{kind.Name}'.");
             var sites = new List<(int, int, int)>();
             var inWorld = new List<(int, int, int)>();
+            var onIsle = new List<(int, int)>();
             int inMass = -1;
             foreach (StructureSite site in kind.Sites)
             {
@@ -64,6 +65,15 @@ public sealed class StructureRules
                 if (biomes.Biomes[biome].OfPlaces) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', a biome of places, which no map has: it is felt where a place is, never where one stands.");
                 if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
                 bool first = biomes.Biomes[biome].Zone == 0;
+                if (site.ByShore != kind.Sites[0].ByShore || site.ByShore.To < site.ByShore.From) throw Refused($"The structure '{kind.Name}' lies so near the sea in all its sites alike.");
+                if (site.OnIsle > 0)
+                {
+                    // So many of it on each isle of a land (IsleMarks.cs), a small place, and nothing else said of how many there are.
+                    if (first || !kind.Small || site.OneIn != 0 || site.InWorld != 0 || site.Count != 0) throw Refused($"The structure '{kind.Name}' stands so many times on each isle of '{site.Biome}': it is a small one, and nothing else says how many there are.");
+                    onIsle.Add((biome, site.OnIsle));
+                    sites.Add((biome, 0, 0));
+                    continue;
+                }
                 bool counted = !first && site.InWorld > 0;
                 if (counted && ((site.OneIn != 0 && !site.OnBorder && !kind.Small) || site.Count != 0 || site.Apart < 1))
                     throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}' so many times in the world (InWorld), at least a plot apart, and then not one plot in so many (but on a border, or for a small place), nor so many times in the first area.");
@@ -98,11 +108,11 @@ public sealed class StructureRules
                 if (kind.Form != StructureForm.Stamp || kind.Turns || inWorld.Count == 0 || inWorld.Count != sites.Count) throw Refused($"The structure '{kind.Name}' lies over {kind.PlotsAcross} plots: it is a stamp that is not turned, and there are so many of it in the world (InWorld).");
                 if (kind.Rows[0].Length > kind.PlotsAcross * Plots.Size - 2 * Plots.Reach || kind.Rows.Length > room) throw Refused($"The structure '{kind.Name}' is broader than {kind.PlotsAcross} plots hold, or higher than one.");
             }
-            else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
+            else if ((inWorld.Count > 0 || onIsle.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
             if (kind.Lined.Length > 0 && (inMass < 0 || Tiles.Named(kind.Lined) is not { Layer: TileLayer.Wall } lining || Tiles.RockOf(lining.Id) != Tiles.Named(kind.Sites[0].InMass)!.Id))
                 throw Refused($"The structure '{kind.Name}' has '{kind.Lined}' along its walls, which is no rock of the layer it is a hollow in, or it is none.");
-            all.Add(new StructureRule(kind) { Lined = kind.Lined.Length > 0 ? Tiles.Named(kind.Lined)!.Id : Tiles.None, Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], InMass = inMass, Girdle = Girded(kind), ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
+            all.Add(new StructureRule(kind) { Lined = kind.Lined.Length > 0 ? Tiles.Named(kind.Lined)!.Id : Tiles.None, Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], OnIsle = [.. onIsle], ByShore = kind.Sites.Length > 0 ? kind.Sites[0].ByShore : (0, 0), InMass = inMass, Girdle = Girded(kind), ByTheGate = kind.Sites.Any(s => s.ByTheGate), OnBorder = kind.Sites.Any(s => s.OnBorder), Floor = floor });
         }
         All = all;
         AnyGirdle = all.Exists(r => r.Girdle != null);
@@ -390,7 +400,7 @@ public sealed class StructureRules
                         continue;
                     }
                     if (kind.Legend.Any(l => l.Letter == letter && l.Life.Length > 0) && ground == onGround) continue; // a creature, on nothing
-                    if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !Tiles.NoFooting(onGround) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
+                    if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !(Tiles.NoFooting(onGround) || Tiles.IsWade[onGround]) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
                         throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
                 }
             // A stamp never closes in a tile of its own that feet stand on (review 3, N1): each such tile is joined to the

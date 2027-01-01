@@ -317,6 +317,13 @@ public static partial class TerrainPainter
     // How much paler ice is toward its bank, in half steps: rime along it, and some way out in places.
     static int Rime(in Around a, int wx, int wy)
     {
+        double into = IntoIt(a, wx, wy) + 5 * (Noise.VNoise(wx / 7.0, wy / 7.0, 0xA7D0) - 0.5);
+        return into < 1.6 ? 3 : into < 4.2 ? 2 : into < 8 && Noise.VNoise(wx / 5.0, wy / 5.0, 0xA7D1) > 0.42 ? 1 : 0;
+    }
+
+    // How far in from the line where its ground ends a place of it lies, in pixels; rock does not count as an end.
+    static double IntoIt(in Around a, int wx, int wy)
+    {
         int tx = wx >> 4, ty = wy >> 4, u = 3 * ((wx & (TS - 1)) + Before), v = 3 * ((wy & (TS - 1)) + Before);
         ushort own = TerrainLooks.Material(a.Ground(tx, ty));
         float share = 0, all = 0;
@@ -327,8 +334,14 @@ public static partial class TerrainPainter
             all += weighs;
             if (TerrainLooks.Material(a.Ground(tx + k % 3 - 1, ty + k / 3 - 1)) == own) share += weighs;
         }
-        double into = Inside(share / all) + 5 * (Noise.VNoise(wx / 7.0, wy / 7.0, 0xA7D0) - 0.5);
-        return into < 1.6 ? 3 : into < 4.2 ? 2 : into < 8 && Noise.VNoise(wx / 5.0, wy / 5.0, 0xA7D1) > 0.42 ? 1 : 0;
+        return Inside(share / all);
+    }
+
+    // Lava's bank: hard and black at the very edge, red where that is thin, and bright just inside it; as broad as it happens to be. 0 farther in.
+    static uint Crust(in Around a, PlainLook hand, int wx, int wy)
+    {
+        double into = IntoIt(a, wx, wy) + 3.4 * (Noise.VNoise(wx / 5.0, wy / 5.0, 0xA7D2) - 0.5);
+        return into < 1.7 ? Pack(hand.Ramp[0]) : into < 2.7 ? Pack(hand.Ramp[3]) : into < 3.6 ? Pack(hand.Bits[0]) : into < 4.5 ? Pack(hand.Bits[1]) : 0;
     }
 
     // ---- Moss that lies in patches in a ground ----

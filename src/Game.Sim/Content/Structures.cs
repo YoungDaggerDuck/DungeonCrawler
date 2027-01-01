@@ -398,7 +398,7 @@ public static partial class Structures
         SilverMeadow(),
         Lagoon(),
         .. Hollows(),
-        .. WildSites(),
+        .. WildSites(), .. FarPlaces(),
         .. FolkSites(),
         .. HallSites(),
         OldMine(),

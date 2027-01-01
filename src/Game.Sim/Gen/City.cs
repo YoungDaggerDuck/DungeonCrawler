@@ -24,7 +24,7 @@ public static class City
         if (cell.Biome.Zone == 0 || !plan.Rules.Biomes[cell.Biome.Biome].City || plan.Map.Island is not { } island) return;
         int seed = plan.Seed;
         // Right at the water there is none of it; and how much of it is left.
-        double shore = island.Shore(x, y), left = Num.Clamp((shore - 10) / 60, 0, 1) * 0.75 + 0.5 * (Noise.Fbm(x / 26.0, y / 24.0, seed ^ Parts.CityLeft, 2) - 0.22);
+        double left = Left(plan, island, x, y);
         if (left <= 0.12) return;
         int k = Before(x, Across, 0, seed), j = Before(y, Down, 1, seed);
         // Off which of the four streets round it a tile lies, and how far.
@@ -36,6 +36,12 @@ public static class City
             if (off + rough > 0) continue;
             street = true;
             broad |= half > 2;
+        }
+        if (street && GateAt(plan, island, x, y, k, j) is >= 0 and var part)
+        {
+            Put(ref cell, Tiles.CityPaving);
+            Broad(ref cell, part == 1 ? Tiles.CityArch : Tiles.CityGate, part, 0);
+            return;
         }
         if (street)
         {
@@ -73,6 +79,21 @@ public static class City
             case Lot.Square: Square(plan, x, y, x0, y0, x1, y1, left, own, ref cell); break;
             default: Face(plan, x, y, x0, y0, x1, y1, own, ref cell); break;
         }
+    }
+
+    // How much of it is left at a place: most in the middle of the isle.
+    static double Left(Plan plan, Island island, int x, int y) => Num.Clamp((island.Shore(x, y) - 10) / 60, 0, 1) * 0.75 + 0.5 * (Noise.Fbm(x / 26.0, y / 24.0, plan.Seed ^ Parts.CityLeft, 2) - 0.22);
+
+    // A gate over a broad street that runs north and south, half way between two that cross it, over one stretch in three where enough of the city is left: which of its three tiles this is, or none. One walks through the middle of it, or round it.
+    static int GateAt(Plan plan, Island island, int x, int y, int k, int j)
+    {
+        for (int line = k; line <= k + 1; line++)
+        {
+            int at = Line(line, Across, 0, plan.Seed), gate = (Line(j, Down, 1, plan.Seed) + Line(j + 1, Down, 1, plan.Seed)) / 2;
+            if (Num.FloorMod(line, BroadOne) != 0 || Math.Abs(x - at) > 1 || y != gate) continue;
+            return Hash.Below(line, j, plan.Seed ^ Parts.CityGates, 3) == 0 && Left(plan, island, at, gate) > 0.40 ? x - at + 1 : -1;
+        }
+        return -1;
     }
 
     static BiomeRule rules(Plan plan, in Cell cell) => plan.Rules.Biomes[cell.Biome.Biome];

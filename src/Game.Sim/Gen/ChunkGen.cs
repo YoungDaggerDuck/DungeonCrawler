@@ -18,6 +18,7 @@
 //   8  Veins    ore in what is natural rock (Veins.cs, decision 0187); in a mass of harder rock it is told with the mass
 //   9  Lumps    groups of lumps of ore that have come up through the floor (Lumps.cs)
 //   9b Caches   a chest with its back to the rock, where one has to look for it (Caches.cs, decision 0212)
+//   9c Puddles  a tile of a far land's pool that rock has left by itself is filled, from the eight tiles round it (Puddles.cs, decision 0271)
 //   10 Loose    what lies loose, from the four tiles beside it (Loose.cs)
 // The first nine read nothing past their tile: Cell runs them. (Grottos, Washed, Lumps and Caches look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
@@ -32,7 +33,7 @@ namespace Game.Gen;
 
 public static class ChunkGen
 {
-    /// <summary>How far past its tile any pass reads: Loose reads the four tiles beside it.</summary>
+    /// <summary>How far past its tile any pass reads: Puddles the eight tiles round it, Loose the four beside it.</summary>
     public const int Apron = 1;
 
     /// <summary>A finished chunk for a place, not yet in any world.</summary>
@@ -42,10 +43,23 @@ public static class ChunkGen
         ushort[] ground = chunk.Tiles(TileLayer.Ground), wall = chunk.Tiles(TileLayer.Wall), obj = chunk.Tiles(TileLayer.Object);
         // The tiles of the chunk and of an apron round it, worked out once up to the pass that reads past its tile.
         const int Side = Chunk.Size + 2 * Apron;
-        var cells = new Cell[Side * Side];
+        Cell[] cells = new Cell[Side * Side], around = new Cell[9];
         for (int by = 0; by < Side; by++)
             for (int bx = 0; bx < Side; bx++)
                 cells[by * Side + bx] = Cell(plan, chunk.TileX + bx - Apron, chunk.TileY + by - Apron);
+        // (Every one is told by what its neighbours were before any was filled; those past the apron are worked out, where there is a pool at its edge.)
+        List<(int At, Cell Cell)>? filled = null;
+        for (int at = 0; at < cells.Length; at++)
+        {
+            if (!Puddles.MayBe(cells[at])) continue;
+            Cell cell = cells[at];
+            int bx = at % Side, by = at / Side;
+            for (int b = -1; b <= 1; b++)
+                for (int a = -1; a <= 1; a++)
+                    around[3 * b + a + 4] = (uint)(bx + a) < Side && (uint)(by + b) < Side ? cells[at + b * Side + a] : Cell(plan, chunk.TileX + bx + a - Apron, chunk.TileY + by + b - Apron);
+            if (Puddles.Fills(plan, ref cell, around)) (filled ??= []).Add((at, cell));
+        }
+        if (filled != null) foreach ((int at, Cell cell) in filled) cells[at] = cell;
         for (int ly = 0; ly < Chunk.Size; ly++)
         {
             for (int lx = 0; lx < Chunk.Size; lx++)
@@ -67,9 +81,21 @@ public static class ChunkGen
     /// <summary>What generation puts at a tile: every pass, its neighbours worked out again for the one that reads them.</summary>
     public static (ushort Ground, ushort Wall, ushort Object) Tile(Plan plan, int x, int y)
     {
-        Cell cell = Cell(plan, x, y);
-        Loose.Apply(plan, x, y, ref cell, Cell(plan, x - 1, y), Cell(plan, x + 1, y), Cell(plan, x, y - 1), Cell(plan, x, y + 1));
+        Cell cell = Filled(plan, x, y);
+        Loose.Apply(plan, x, y, ref cell, Filled(plan, x - 1, y), Filled(plan, x + 1, y), Filled(plan, x, y - 1), Filled(plan, x, y + 1));
         return cell.Layers;
+    }
+
+    // A tile as Loose reads it: with what rock has left of a pool filled.
+    static Cell Filled(Plan plan, int x, int y)
+    {
+        Cell cell = Cell(plan, x, y);
+        if (!Puddles.MayBe(cell)) return cell;
+        var around = new Cell[9];
+        for (int b = -1; b <= 1; b++)
+            for (int a = -1; a <= 1; a++) around[3 * b + a + 4] = (a, b) == (0, 0) ? cell : Cell(plan, x + a, y + b);
+        Puddles.Fills(plan, ref cell, around);
+        return cell;
     }
 
     /// <summary>
