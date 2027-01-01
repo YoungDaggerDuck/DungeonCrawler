@@ -54,6 +54,9 @@ public enum PlainHand
     /// <summary>Clods frozen hard, snow lying in the joints between them and here and there over one (milestone 30).</summary>
     Frozen,
 
+    /// <summary>Dark soft earth with pale threads all through it, that part and run together again, strong in one place and gone in the next (milestone 30).</summary>
+    Threads,
+
     /// <summary>The ice of a pond: deep and clear, long white cracks in it, a dust of white here and there.</summary>
     Ice,
 

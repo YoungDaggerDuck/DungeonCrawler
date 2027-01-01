@@ -85,7 +85,7 @@ public sealed partial class Scene
         if (!fallsUnpainted) (falls, fellBefore) = (fellBefore, falls);
         falls.Clear();
         emberTrees.Clear();
-        silverNear = snowNear = marshNear = false;
+        silverNear = snowNear = marshNear = glowNear = false;
         int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS);
         for (int cy = Num.FloorDiv(py - BordersDown, Chunk.Size); cy <= Num.FloorDiv(py + BordersDown, Chunk.Size); cy++)
             for (int cx = Num.FloorDiv(px - BordersAcross, Chunk.Size); cx <= Num.FloorDiv(px + BordersAcross, Chunk.Size); cx++)
@@ -98,6 +98,7 @@ public sealed partial class Scene
                     silverNear |= ground[at] == Tiles.SilverGrass;
                     snowNear |= ground[at] == Tiles.Snow;
                     marshNear |= Tiles.IsReedmere(ground[at]);
+                    glowNear |= ground[at] == Tiles.Threadsoil;
                     if (objects[at] == Tiles.EmberTree) emberTrees.Add((chunk.TileX + at % Chunk.Size, chunk.TileY + at / Chunk.Size));
                 }
             }

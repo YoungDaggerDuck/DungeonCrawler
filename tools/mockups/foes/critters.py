@@ -183,7 +183,7 @@ CRITTERS = {**{'butterfly' + ('' if k == 'sun' else '-' + k): (flutters, k) for 
             **{'dragonfly' + ('' if k == 'teal' else '-' + k): (hangs, k) for k in ('teal', 'blue', 'red', 'gold')}, 'hedgehog': (prickles, None), 'duck': (swims, lambda k, w: duck(k, w, 'mouse')), 'drake': (swims, duck), 'duckling': (swims, duckling), 'pond-skater': (goes, skater), 'newt': (goes, newt), 'lamp-moth': (moths, 'lamp'),
             'roller': (rolls, None), 'cave-cricket': (sings, None), 'glowworm': (goes, glowworm), 'mouse': (goes, mouse), 'mouse-gold': (goes, lambda k, w: mouse(k, w, 'gold')), 'firefly': (sparks, 'glow'), 'emberfly': (sparks, 'ember'), 'scorpling': (stings, None),
             **{'hermit-crab' + ('' if k == 'shell' else '-' + k): (shelters, k) for k in ('shell', 'cup', 'skull', 'helmet')}, 'skull-moth': (moths, 'skull'),
-            'penguin': (waddles, None), 'snow-hare': (hares, None), 'frosthorn': (goes, frosthorn), 'mere-strider': (wades, None), 'lantern-frog': (frogs, None)}
+            'penguin': (waddles, None), 'snow-hare': (hares, None), 'frosthorn': (goes, frosthorn), 'mere-strider': (wades, None), 'lantern-frog': (frogs, None), 'cap-snail': (goes, lambda k, w: capsnail(k, w, 'blue')), 'cap-snail-rose': (goes, lambda k, w: capsnail(k, w, 'pink')), 'spore-mite': (goes, sporemite)}
 
 
 if __name__ == '__main__':

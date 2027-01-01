@@ -25,8 +25,11 @@ public static partial class Tiles
     public const ushort Willow = FirstFarThing + 15, DrownedTree = FirstFarThing + 16, MarshLog = FirstFarThing + 17, MarshStump = FirstFarThing + 18, Cattails = FirstFarThing + 19, MarshTuft = FirstFarThing + 20, MarshDock = FirstFarThing + 21, Loosestrife = FirstFarThing + 22,
         BlueFlag = FirstFarThing + 23, MarshMarigold = FirstFarThing + 24, CottonGrass = FirstFarThing + 25, Duckweed = FirstFarThing + 26, MereLily = FirstFarThing + 27, Punt = FirstFarThing + 28;
 
+    /// <summary>And in the Underglow, each in four colours, blue, violet, teal and rose: mushrooms as high as trees, middling ones, small ones; and puffballs, lanterns on bent stalks (teal, violet) and pale ferns.</summary>
+    public const ushort GreatCap = FirstFarThing + 29, MiddlingCap = GreatCap + 4, SmallCaps = MiddlingCap + 4, Puffball = SmallCaps + 4, LanternStalk = Puffball + 1, LanternStalkViolet = LanternStalk + 1, PaleFern = LanternStalk + 2;
+
     /// <summary>The last of what stands in the far lands.</summary>
-    public const ushort LastFarThing = Punt;
+    public const ushort LastFarThing = PaleFern;
 
     /// <summary>True for a ground of Whitefell, which has a cold day of its own.</summary>
     public static bool IsReedmere(ushort ground) => ground is MarshGrass or Peat or BogWater;
@@ -50,6 +53,10 @@ public static partial class Tiles
         new() { Id = Threadsoil, Name = "threadsoil", Title = "Threadsoil", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
         new() { Id = GillrockWall, Name = "gillrock-wall", Title = "Gillrock", Layer = TileLayer.Wall, Family = "stone", Under = "threadsoil", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
     ];
+
+    // One sort of mushroom in its four colours, each with the light it gives.
+    static IEnumerable<TileKind> Caps(ushort first, string name, string title, double reach, int health, int threshold, bool blocks) => new[] { ("blue", new Rgba(128, 202, 252)), ("violet", new Rgba(192, 154, 255)), ("teal", new Rgba(118, 240, 208)), ("rose", new Rgba(255, 156, 206)) }
+        .Select((c, k) => new TileKind { Id = (ushort)(first + k), Name = $"{c.Item1}-{name}", Title = $"{char.ToUpperInvariant(c.Item1[0])}{c.Item1[1..]} {title.ToLowerInvariant()}", Layer = TileLayer.Object, Family = blocks ? "wood" : "leaf", Blocks = blocks, Health = health, Threshold = threshold, Light = new LightKind(reach, c.Item2) });
 
     // What stands there, in the order of their numbers.
     static TileKind[] FarThings() =>
@@ -83,5 +90,10 @@ public static partial class Tiles
         new() { Id = Duckweed, Name = "duckweed", Title = "Duckweed", Layer = TileLayer.Object, Family = "leaf", Flat = true, Health = 0 },
         new() { Id = MereLily, Name = "mere-lily", Title = "Water lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Health = 0 },
         new() { Id = Punt, Name = "punt", Title = "Punt", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 0, Light = new LightKind(3.0, new Rgba(210, 160, 80)) },
+        .. Caps(GreatCap, "great-cap", "Great cap", 6.2, TreeHealth, TreeThreshold, blocks: true), .. Caps(MiddlingCap, "cap", "Cap", 4.2, 200, 20, blocks: true), .. Caps(SmallCaps, "small-caps", "Small caps", 2.8, 1, 0, blocks: false),
+        new() { Id = Puffball, Name = "puffball", Title = "Puffballs", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = LanternStalk, Name = "lantern-stalk", Title = "Lantern stalk", Layer = TileLayer.Object, Family = "leaf", Health = 1, Light = new LightKind(4.4, new Rgba(90, 240, 200)) },
+        new() { Id = LanternStalkViolet, Name = "lantern-stalk-violet", Title = "Violet lantern stalk", Layer = TileLayer.Object, Family = "leaf", Health = 1, Light = new LightKind(4.4, new Rgba(186, 140, 255)) },
+        new() { Id = PaleFern, Name = "pale-fern", Title = "Pale fern", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
     ];
 }

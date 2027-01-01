@@ -118,6 +118,12 @@ public sealed partial class Scene
             (pose, high, shadow) = (goes ? FoePose.Fly1 : sings ? FoePose.Other0 : FoePose.Stand, air > 0 ? 40 * air * (1 - air) : 0, 9);
             if (sings) Lights.Add(new MovingLight { X = x, Y = feet - 2, Reach = 2.1, Colour = FireflyLight, Strength = 0.5 });
         }
+        else if (kind is Creatures.CapSnail or Creatures.CapSnailRose) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : FoePose.Walk0, 11);
+        else if (kind == Creatures.SporeMite)
+        {
+            (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 7);
+            Lights.Add(new MovingLight { X = x, Y = feet - 2, Reach = 1.6, Colour = WormLight, Strength = 0.4 });
+        }
         else if (kind == Creatures.Frosthorn) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 11);
         else if (mob.Kind.Family == "duck") (high, shadow) = (-Math.Round(0.5 + 0.5 * Math.Sin(clock * 2.8 + own)), 0);
 

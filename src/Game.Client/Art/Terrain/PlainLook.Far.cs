@@ -43,6 +43,22 @@ public sealed partial class PlainLook
         return sheet;
     }
 
+    // Threads in the earth: one broad net of them whose lines wind, and a finer one within it where it is strong; a knot of light where several meet.
+    byte[] WithThreads(byte[] sheet)
+    {
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                double sway = 15 * (Field(x, y, 15, 91) - 0.5) + 5 * (Field(x, y, 6, 92) - 0.5), swing = 15 * (Field(x, y, 15, 93) - 0.5) + 5 * (Field(x, y, 6, 94) - 0.5);
+                double much = 0.68 * Field(x, y, 46, 38, 95) + 0.32 * Field(x, y, 17, 14, 96);
+                Weave.Near great = Shapes(x + sway, y + swing, 34, 0.95, 1.1, 97), fine = Shapes(x + 0.8 * swing, y + 0.8 * sway, 13, 0.95, 1.1, 98);
+                double own = Field(x, y, 9, 99);
+                if (much > 0.44 && great.Edge < 0.30 + 0.9 * (much - 0.44)) sheet[y * Across + x] = (byte)(great.Edge < 0.22 && own > 0.62 ? Steps + 2 : Steps + 1);
+                else if (much > 0.53 && fine.Edge < 0.34 && own > 0.40) sheet[y * Across + x] = Steps;
+            }
+        return sheet;
+    }
+
     // Ice: lighter and darker over broad places, as the water under it is shallow or deep; long cracks that part it in great pieces, white with a shade beside them, worn away in some places; finer ones in a few; a sheen across it here and there; and a few bubbles that were caught in it.
     byte[] PaintIce()
     {

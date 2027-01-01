@@ -49,6 +49,10 @@ public static partial class TerrainLooks
                 },
             },
         }),
+        // ---- The Underglow. Earth that no sun has been on, pale threads all through it: they are what all the mushrooms there are, and they have light in them.
+        new(Tiles.Threadsoil, Plain(PlainHand.Threads, 0xA310,
+            Tones("#514b68", "#5d5676", "#696284", "#777093", "#8c85a8"), Tones("#474160", "#524b6b", "#5d5677", "#6a6385", "#7d7698"), Tones("#5c5575", "#696283", "#766f92", "#857ea1", "#9b94b6"),
+            "#4a4462", "#3a3552", "#2a2740", [], bits: Tones("#7f86ac", "#a3b3d6", "#d4e8fa"))),
     ];
 
     static IEnumerable<KeyValuePair<ushort, WallLook>> FarWalls() =>
@@ -59,5 +63,7 @@ public static partial class TerrainLooks
         new(Tiles.IceWall, CarvedOf(new StuffLook { Own = Row("#5f9fce #73b2dc #8ac4e8"), Ramp = Tones("#2f6aa6", "#4488c2", "#63a8d9", "#8cc6ea", "#b9e2f6", "#e4f6fd", "#ffffff"), Groove = (0.42f, 0.58f, 0.74f) }, "#c9eafa") with { Mass = MassLook.Ice, Cover = CoverLook.SnowOnIce }),
         // A bank of peat, in layers, roots in it, and the marsh's grass hanging over its brim.
         new(Tiles.PeatWall, CarvedOf(new StuffLook { Own = Row("#54423a #5f4b41 #6a5448"), Other = Row("#7c6a54 #8a775e #98856a"), Groove = (0.44f, 0.42f, 0.42f) }, "#8a7658") with { Mass = MassLook.TurfEarth, Cover = CoverLook.MarshTurf }),
+        // Rock that mushrooms have got into: violet and grey, soft moss of a blue green over it, and shelves that grow out of its face (TerrainPainter.Shelves.cs).
+        new(Tiles.GillrockWall, CarvedOf(new StuffLook { Own = Row("#544e6c #5f597a #6b6588"), Groove = (0.44f, 0.42f, 0.50f) }, "#8d86ac") with { Mass = MassLook.Stone, Cover = CoverLook.GlowMoss }),
     ];
 }

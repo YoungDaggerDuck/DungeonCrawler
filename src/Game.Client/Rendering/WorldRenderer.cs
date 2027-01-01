@@ -522,6 +522,7 @@ public sealed partial class WorldRenderer : IDisposable
             DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
             DrawEmbers(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawThreads(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
@@ -815,7 +816,7 @@ public sealed partial class WorldRenderer : IDisposable
                             : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
                         (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);
                         if (turned > 0.5) colour = ColdArt.Light;
-                        halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
+                        if (radius > 0) halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
                     }
                 }
             }

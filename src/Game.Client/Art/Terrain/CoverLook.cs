@@ -54,6 +54,9 @@ public sealed record CoverLook
     /// <summary>The marsh's own: longer, and the colour of straw at its tips (milestone 30).</summary>
     public static readonly CoverLook MarshTurf = Turf with { Tones = Palette.Row("#3f4c2c #57683a #748447 #97a35c #c2c680"), Hangs = (3.0f, 8.0f), Teeth = 2.2f, Ledges = 0.16f };
 
+    /// <summary>The moss of the Underglow: as the one of Mossdeep, blue and cold (milestone 30).</summary>
+    public static readonly CoverLook GlowMoss = Moss with { Tones = Palette.Row("#1d3f52 #27596a #367a82 #539f9b #86ccba"), Brim = 0.62f, Ledges = 0.26f };
+
     /// <summary>True for what lies soft and whole over the top of a wall: snow (TerrainPainter.Tops.cs).</summary>
     public bool Soft { get; init; }
 

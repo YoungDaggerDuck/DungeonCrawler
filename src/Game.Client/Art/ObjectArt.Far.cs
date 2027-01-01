@@ -16,6 +16,8 @@ public static partial class ObjectArt
         Tiles.RimeGrass => FarDrawings.RimeGrass, Tiles.Crocus => FarDrawings.Crocuses[..4], Tiles.BlueCrocus => FarDrawings.Crocuses[4..], Tiles.Frostberry => FarDrawings.Frostberries, Tiles.IceHole => FarDrawings.IceHoles, Tiles.Igloo => FarDrawings.Igloos, Tiles.LoadedSled => FarDrawings.Sleds, Tiles.Snowman => FarDrawings.Snowmen,
         Tiles.Willow => FarDrawings.Willows, Tiles.DrownedTree => FarDrawings.Drowned, Tiles.MarshLog => FarDrawings.MarshLogs, Tiles.MarshStump => FarDrawings.MarshStumps, Tiles.Cattails => FarDrawings.Cattails, Tiles.MarshTuft => FarDrawings.MarshTufts, Tiles.MarshDock => FarDrawings.Docks,
         Tiles.Loosestrife => FarDrawings.Loosestrife, Tiles.BlueFlag => FarDrawings.Flags, Tiles.MarshMarigold => FarDrawings.Marigolds, Tiles.CottonGrass => FarDrawings.CottonGrass, Tiles.Duckweed => FarDrawings.Duckweed, Tiles.MereLily => FarDrawings.MereLilies, Tiles.Punt => FarDrawings.Punts,
+        >= Tiles.GreatCap and < Tiles.MiddlingCap => FarDrawings.GreatCaps[((kind - Tiles.GreatCap) * 3)..((kind - Tiles.GreatCap) * 3 + 3)], < Tiles.SmallCaps and >= Tiles.MiddlingCap => FarDrawings.MiddlingCaps[((kind - Tiles.MiddlingCap) * 3)..((kind - Tiles.MiddlingCap) * 3 + 3)],
+        < Tiles.Puffball and >= Tiles.SmallCaps => FarDrawings.SmallCaps[((kind - Tiles.SmallCaps) * 3)..((kind - Tiles.SmallCaps) * 3 + 3)], Tiles.Puffball => FarDrawings.Puffballs, Tiles.LanternStalk => FarDrawings.LanternStalks[..2], Tiles.LanternStalkViolet => FarDrawings.LanternStalks[2..], Tiles.PaleFern => FarDrawings.PaleFerns,
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),
     };
 
@@ -25,11 +27,22 @@ public static partial class ObjectArt
         public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => k == Tiles.SnowTree ? TreeDesigns : OfFar((ushort)k) ? FarDrawingsOf((ushort)k).Length * Tiles.Of((ushort)k).Wide : 0)];
     }
 
+    // The glow in the air round what gives light there: little, or its own colours wash out to white; none round what is large and shines all over.
+    static (int Radius, Rgba Colour) FarHalo(ushort kind) => kind switch
+    {
+        Tiles.Igloo => (9, new Rgba(120, 66, 26)),
+        Tiles.Punt => (13, new Rgba(190, 120, 46)),
+        Tiles.LanternStalk => (13, new Rgba(34, 120, 96)),
+        Tiles.LanternStalkViolet => (13, new Rgba(84, 52, 132)),
+        >= Tiles.SmallCaps and < Tiles.Puffball => (9, new[] { new Rgba(16, 48, 72), new Rgba(42, 26, 74), new Rgba(14, 62, 50), new Rgba(74, 30, 54) }[kind - Tiles.SmallCaps]),
+        _ => (0, Rgba.Black),
+    };
+
     // Which picture a tile of a broad thing shows, by its state: first which it is, then which piece.
     static int FarShape(ushort kind, byte state) => Math.Min(Tiles.OwnOf(state), FarDrawingsOf(kind).Length - 1) * Tiles.Of(kind).Wide + Tiles.PartOf(kind, state).East;
 
     // How far over its tile's near edge a thing's foot is drawn: a tree stands in the middle of its tile, what is low near the edge.
-    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree ? 4 : kind == Tiles.Igloo ? 16 : 3;
+    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.Willow or Tiles.DrownedTree or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.Igloo ? 16 : 3;
 
     static readonly Rgba[] snowTones = [Rgba.Hex("#b9cbe8"), Rgba.Hex("#e2eaf7"), Rgba.Hex("#fbfdff")];
 
@@ -70,7 +83,7 @@ public static partial class ObjectArt
         int broad = Tiles.Of(kind).Wide;
         Drawing[] all = FarDrawingsOf(kind);
         Drawing drawn = all[design / broad % all.Length];
-        PixelCanvas colour = drawn.Colour(), cast = Cast(colour, 0, kind >= Tiles.Willow ? ArtLibrary.ShadeGreen : ShadePlum);
+        PixelCanvas colour = drawn.Colour(), cast = Cast(colour, 0, kind is >= Tiles.Willow and < Tiles.GreatCap ? ArtLibrary.ShadeGreen : ShadePlum);
         // (A house of snow is round and broad: what it throws is worked out from its shape, as a hut's is, by space.py.)
         if (kind == Tiles.Igloo && FarDrawings.IglooShades[0] is var shade) cast = Placed(shade.Colour(), Math.Max(colour.Width, drawn.OriginX - shade.OriginX + shade.Width), Math.Max(colour.Height, drawn.OriginY - shade.OriginY + shade.Height), drawn.OriginX - shade.OriginX, drawn.OriginY - shade.OriginY);
         PixelCanvas? shines = drawn.Shining();
