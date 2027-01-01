@@ -29,6 +29,7 @@ public sealed partial class Scene
     void AttachFoes(GameSession session)
     {
         AttachGoblins(session);
+        AttachReaping(session);
         AttachOdd(session);
         AttachPlants(session);
         AttachSky(session);

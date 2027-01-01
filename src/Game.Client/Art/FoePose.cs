@@ -33,4 +33,7 @@ public enum FoePose
 
     /// <summary>For one that can do two things: making ready for the other one, and doing it; and standing with what it carries out, or gone (decision 0265).</summary>
     Other0, Other1, Empty,
+
+    /// <summary>A hand held out, and something coming into it: two pictures of it (decision 0275).</summary>
+    Takes0, Takes1,
 }

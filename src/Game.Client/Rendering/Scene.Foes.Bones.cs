@@ -91,6 +91,7 @@ public sealed partial class Scene
         AddHelps(session, between);
         AddForks(session.Clock + (between - 1) * GameSession.Tick);
         AddBlinks(session, between);
+        AddTaken(session, between);
         for (int i = 0; i < session.Mobs.All.Count; i++)
             if (session.Mobs.All[i] is { State: MobState.Calls } mob && !Creatures.IsGoblin(mob.Kind.Id))
                 AddCall(session, mob, Num.Lerp(mob.PreviousX, mob.Body.X, between), Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH, session.Clock + (between - 1) * GameSession.Tick, mob.StateTime + (between - 1) * GameSession.Tick);

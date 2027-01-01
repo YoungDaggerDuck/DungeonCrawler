@@ -19,25 +19,25 @@ public static partial class Creatures
     static CreatureKind[] Haunts() =>
     [
         // It hangs there and goes round one. Near, two sleeves come up that were not there, and down. Then it is a cloak on the floor: turn round.
-        new() { Id = Wraith, Name = "wraith", Title = "Hollow cloak", Family = "wraith", Call = "wraith.breathes", GoesIn = 1.0, Health = 190, Radius = 0.38, Speed = 40, KeepsOff = 1.1, Notices = 8.5, Reels = 0.14, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.Wraith,
-            RestsFrom = 1.0, RestsTo = 1.9, Drops = "linen", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
-            Moves = [new() { Blow = "wraith-rises", Within = 2.1, Often = 0, Dazes = 1.0 }, new() { Blow = "wraith-sweep", Within = 2.1, Often = 1.1 }, Under(1.5)] },
+        new() { Id = Wraith, Name = "wraith", Title = "Hollow cloak", Family = "wraith", Call = "wraith.breathes", GoesIn = 1.0, Health = 360, Radius = 0.38, Speed = 54, KeepsOff = 1.1, Notices = 8.5, Reels = 0.14, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.Wraith,
+            RestsFrom = 0.35, RestsTo = 0.8, Drops = "linen", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
+            Moves = [new() { Blow = "wraith-rises", Within = 2.1, Often = 0, Dazes = 0.6 }, new() { Blow = "wraith-sweep", Within = 2.1, Often = 1.3 }, new() { Blow = "wraith-rushes", From = 1.7, Within = 5.2, Often = 1.5 }, Under(1.1)] },
         // A fire that found a cloak. It throws of itself what it has most of, and where that comes down it burns on, cold.
-        new() { Id = FlameWraith, Name = "wraith-flame", Title = "Cold flame", Family = "wraith", Call = "coldfire.burns", GoesIn = 1.0, Health = 175, Radius = 0.38, Speed = 42, KeepsOff = 1.4, Notices = 9, Reels = 0.14, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.FlameWraith,
-            RestsFrom = 1.0, RestsTo = 1.8, Drops = "coal", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
-            Moves = [new() { Blow = "flame-rises", Within = 2.0, Often = 0, Dazes = 1.0 }, new() { Shoots = "cold-flame", From = 2.2, Within = 8, Often = 1.6 }, new() { Blow = "flame-flares", Within = 1.9, Often = 1.0 }, Under(0.9)] },
+        new() { Id = FlameWraith, Name = "wraith-flame", Title = "Cold flame", Family = "wraith", Call = "coldfire.burns", GoesIn = 1.0, Health = 320, Radius = 0.38, Speed = 52, KeepsOff = 1.4, Notices = 9, Reels = 0.14, Flies = true, Sinks = true, Trails = "cold-trail", Rises = 0.42, Manner = Manners.FlameWraith,
+            RestsFrom = 0.35, RestsTo = 0.8, Drops = "coal", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
+            Moves = [new() { Blow = "flame-rises", Within = 2.0, Often = 0, Dazes = 0.6 }, new() { Shoots = "cold-flame", From = 1.8, Within = 8, Often = 1.2, RestsFrom = 0.25, RestsTo = 0.5 }, new() { Shoots = "cold-flames", From = 1.8, Within = 7, Often = 1.1 }, new() { Blow = "flame-flares", Within = 1.9, Often = 1.4 }, Under(0.9)] },
         // His cloak is two wings. He opens them, and what comes off them makes one slow; and he comes apart into as many moths as he is made of.
-        new() { Id = MothWraith, Name = "wraith-moth", Title = "Moth cloak", Family = "mothwraith", Call = "moth.whirrs", GoesIn = 1.0, Health = 185, Radius = 0.38, Speed = 48, KeepsOff = 1.0, Notices = 9, Reels = 0.16, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.MothWraith,
-            RestsFrom = 0.6, RestsTo = 1.3, Drops = "silk", DropsUpTo = 3, Also = "silver-coin", AlsoOneIn = 3, Treasure = "gold-coin", TreasureOneIn = 7,
-            Moves = [new() { Blow = "moth-strikes", Within = 2.0, Often = 0, Dazes = 0.8 }, new() { Blow = "moth-opens", Within = 2.3, Often = 1.3, Once = true }, new() { Blow = "moth-rushes", From = 1.2, Within = 4.6, Often = 1.1 }, Under(1.0)] },
+        new() { Id = MothWraith, Name = "wraith-moth", Title = "Moth cloak", Family = "mothwraith", Call = "moth.whirrs", GoesIn = 1.0, Health = 390, Radius = 0.38, Speed = 60, KeepsOff = 1.0, Notices = 9, Reels = 0.16, Flies = true, Sinks = true, Stings = 16, Rises = 0.42, Manner = Manners.MothWraith,
+            RestsFrom = 0.25, RestsTo = 0.55, Drops = "silk", DropsUpTo = 3, Also = "silver-coin", AlsoOneIn = 3, Treasure = "gold-coin", TreasureOneIn = 7,
+            Moves = [new() { Blow = "moth-strikes", Within = 2.0, Often = 0, Dazes = 0.45 }, new() { Blow = "moth-opens", Within = 2.3, Often = 1.3, Once = true }, new() { Blow = "moth-rushes", From = 1.2, Within = 5.2, Often = 1.7 }, Under(1.0)] },
         // Ice where others have rags. It breathes it at one, three at a time.
-        new() { Id = SnowWraith, Name = "wraith-snow", Title = "White cloak", Family = "wraith", Call = "wraith.breathes", GoesIn = 1.0, Health = 205, Armour = 2, Radius = 0.38, Speed = 38, KeepsOff = 1.2, Notices = 9, Reels = 0.12, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.Wraith,
-            RestsFrom = 0.7, RestsTo = 1.4, Drops = "linen", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
-            Moves = [new() { Blow = "wraith-rises", Within = 2.1, Often = 0, Dazes = 1.0 }, new() { Shoots = "ice-needles", From = 2.0, Within = 7, Often = 1.5 }, new() { Blow = "wraith-sweep", Within = 2.1, Often = 1.0 }, Under(1.1)] },
+        new() { Id = SnowWraith, Name = "wraith-snow", Title = "White cloak", Family = "wraith", Call = "wraith.breathes", GoesIn = 1.0, Health = 370, Armour = 2, Radius = 0.38, Speed = 50, KeepsOff = 1.2, Notices = 9, Reels = 0.12, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.SnowWraith,
+            RestsFrom = 0.35, RestsTo = 0.8, Drops = "linen", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
+            Moves = [new() { Blow = "frost-bursts", Within = 2.1, Often = 0, Dazes = 0.6 }, new() { Shoots = "ice-needles", From = 1.6, Within = 7, Often = 1.5 }, new() { Blow = "wraith-sweep", Within = 2.1, Often = 1.3 }, Under(1.1)] },
         // What others leave standing he comes for. He takes his time over a stroke, and it goes wide.
-        new() { Id = Gleaner, Name = "gleaner", Title = "Gleaner", Family = "wraith", Call = "gleaner.hums", GoesIn = 1.0, Health = 190, Armour = 3, Radius = 0.4, Speed = 36, KeepsOff = 1.5, Notices = 9, Reels = 0.08, Flies = true, Sinks = true, Rises = 0.46, Manner = Manners.Gleaner,
-            RestsFrom = 0.9, RestsTo = 1.7, Drops = "bone", DropsUpTo = 3, Also = "silver-coin", Treasure = "gold-coin", TreasureOneIn = 4,
-            Moves = [new() { Blow = "scythe-rises", Within = 2.5, Often = 0, Dazes = 1.1 }, new() { Blow = "scythe", Within = 2.5, Often = 1.5 }, Under(1.1)] },
+        new() { Id = Gleaner, Name = "gleaner", Title = "Gleaner", Family = "wraith", Call = "gleaner.hums", GoesIn = 1.0, Health = 430, Armour = 3, Radius = 0.4, Speed = 50, KeepsOff = 1.5, Notices = 9, Reels = 0.08, Flies = true, Sinks = true, Rises = 0.46, Manner = Manners.Gleaner,
+            RestsFrom = 0.35, RestsTo = 0.8, Drops = "bone", DropsUpTo = 3, Also = "silver-coin", Treasure = "gold-coin", TreasureOneIn = 4,
+            Moves = [new() { Blow = "scythe-rises", Within = 2.5, Often = 0, Dazes = 0.6 }, new() { Blow = "scythe", Within = 2.6, Often = 1.6 }, new() { Blow = "reaps", From = 1.6, Within = 4.2, Often = 1.3, Once = true }, Under(1.1)] },
 
         // It comes out of the wall, right through one, and into the other. Cold goes with it.
         new() { Id = Ghost, Name = "ghost", Title = "Ghost", Family = "ghost", Call = "ghost.sighs", GoesIn = 0.9, Health = 92, Radius = 0.36, Speed = 40, KeepsOff = 0.6, Notices = 7.5, Reels = 0.2, Flies = true, Haunts = true, Hunts = 13, Manner = Manners.Ghost,

@@ -310,6 +310,9 @@ public sealed partial class Mob : Being
     // A creature that is hit can do nothing for a moment; one that is killed is dying.
     public override BodySounds Voice => BodySounds.Of(Kind.Family);
 
+    // How long he takes, in seconds, to think of something else once he has been made to let go.
+    const double LetGoRests = 0.3;
+
     // One that holds the player keeps its hold until it has been struck often enough.
     public override void WasHit(in Hit hit)
     {
@@ -317,6 +320,15 @@ public sealed partial class Mob : Being
         if (State == MobState.Fallen || !Alive && Kind.Heaps)
         {
             Falls();
+            return;
+        }
+        // Somebody who draws on others lets go of them as soon as he is struck himself (decision 0275).
+        if (Alive && Reap.Draws(this))
+        {
+            if (hit.Slight || hit.Within) return;
+            Repertoire.Over(this);
+            Rest = Math.Max(Rest, LetGoRests);
+            Enter(MobState.Stagger);
             return;
         }
         // One shut up in its shell hardly feels it. And one that has begun to make ready to strike goes through with it (decision 0171, the owner's word), unless what struck it is heavy, and it is not off yet, and is not too heavy itself (decision 0170).

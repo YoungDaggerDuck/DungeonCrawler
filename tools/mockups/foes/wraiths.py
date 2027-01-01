@@ -220,7 +220,7 @@ def gleaner(way="front", pose=None, swing="hold"):
     o, s, b, h = start(way, pose, (0, 3.0, 19.4)); skirt(o, turned_=17); mantle(o, hem=None, low=8.8, R=(9.4, 9.3, 8.4, 5.6), n=6, phase=.4, notches=8, high=(2.0, 1.2)); (r, re, rd), (l, le, ld), (foot, mid, head), (neck, over, tip) = SWINGS[swing]
     for k, at, elbow, to in ((1, r, re, rd), (-1, l, le, ld)): hand(o, k, (k * at[0], *at[1:]), (k * to[0], *to[1:]), (k * elbow[0], *elbow[1:]), grip=True)
     f = o.grip(1); s.group(f, .3); s.bent((*foot, .8), (*mid, .85), (*head, .8), "wood", tone=.5); s.group(f, .2); s.bent((*neck, 1.35), (*over, 1.45), (*tip, .2), "blade", tone=.5); m = lambda p, q, v: tuple(np.array(p) * (1 - v) + np.array(q) * v); s.group(f, .15); s.bent((*(np.array(neck) + (0, .5, -.6)), .5), (*(np.array(over) + (0, .6, -.9)), .5), (*tip, .15), "edge", tone=.9)
-    s.group(b, .8); s.ring((0, .6, 16.4), 5.0, 2.0, "red", tone=.3); s.group(b, .5); far = dict(hold=0, ready0=1, ready=2, strike0=-1, strike1=-3, strike2=-2, hurt=3)[swing]; s.bent((-3.0, 5.6, 15.8, 1.7), (-4.4 + o.wave(.1, .5) + far * .4, 7.4, 11.0, 1.6), (-4.0 + o.wave(.25, 1.0) + far, 7.8, 6.4 + abs(far) * .8, .7), "red", tone=.1)
+    s.group(b, .8); s.ring((0, .6, 16.4), 5.0, 2.0, "red", tone=.3); s.group(b, .5); far = dict(hold=0, ready0=1, ready=2, strike0=-1, strike1=-3, strike2=-2, hurt=3, takes0=1.4, takes1=2.2)[swing]; s.bent((-3.0, 5.6, 15.8, 1.7), (-4.4 + o.wave(.1, .5) + far * .4, 7.4, 11.0, 1.6), (-4.0 + o.wave(.25, 1.0) + far, 7.8, 6.4 + abs(far) * .8, .7), "red", tone=.1)
     hooded(o, tone=-.05); eyes(o, 2.2, 5.0, -1.0, ROSY); return o, dict(cloak=UMBER, red=RED, bone=BONE, wood=WOOD, blade=BLADE, edge=BLADE, dark=DARK), None
 
 
@@ -232,7 +232,10 @@ SWINGS = dict(
     strike0=(((8.0, 9.2, 11.4), (10.6, 3.4, 11.4), (-.1, .95, 0)), ((-3.4, 9.8, 9.8), (-8.8, 4.2, 10.8), (.5, .8, 0)), ((-12.0, 8.8, 10.0), (3.0, 11.0, 10.8), (18.4, 13.6, 8.2)), ((18.4, 13.6, 8.0), (16.0, 20.4, 7.4), (7.6, 23.4, 6.6))),
     strike1=(((2.6, 11.4, 9.4), (9.0, 6.0, 11.0), (-.7, .7, 0)), ((-9.0, 6.4, 9.0), (-10.4, 1.4, 10.6), (-.1, .9, 0)), ((-12.8, -2.0, 10.4), (-4.4, 10.0, 9.0), (-3.4, 23.4, 5.6)), ((-3.4, 23.6, 5.4), (-11.4, 24.6, 4.6), (-18.2, 19.0, 4.2))),
     strike2=(((-1.4, 11.0, 9.0), (7.6, 7.4, 10.8), (-.9, .5, 0)), ((-10.4, 3.4, 9.0), (-10.6, -.8, 10.8), (-.4, .8, 0)), ((-6.0, -6.0, 11.6), (-9.4, 6.0, 9.2), (-18.6, 15.6, 6.0)), ((-18.8, 15.6, 5.8), (-24.0, 9.4, 5.4), (-24.4, 1.6, 5.6))),
-    hurt=(((12.4, .6, 15.4), (10.8, -1.2, 11.8), (.7, .6, .4)), ((-11.4, .6, 15.0), (-10.4, -1.0, 11.8), (-.7, .6, .4)), ((13.0, 4.0, 2.0), (13.6, 3.2, 15.4), (15.6, 1.0, 29.0)), ((15.8, .8, 28.6), (9.0, 1.4, 32.4), (1.2, 2.2, 29.0))))
+    hurt=(((12.4, .6, 15.4), (10.8, -1.2, 11.8), (.7, .6, .4)), ((-11.4, .6, 15.0), (-10.4, -1.0, 11.8), (-.7, .6, .4)), ((13.0, 4.0, 2.0), (13.6, 3.2, 15.4), (15.6, 1.0, 29.0)), ((15.8, .8, 28.6), (9.0, 1.4, 32.4), (1.2, 2.2, 29.0))),
+    # (he has set it down beside him, and holds out the other hand)
+    takes0=(((10.2, 3.6, 12.6), (10.8, .6, 11.2), (.3, .85, .3)), ((-6.4, 13.6, 17.0), (-9.6, 6.6, 13.6), (.1, .9, .35)), ((11.0, 5.4, -2.4), (11.6, 5.2, 12.0), (12.6, 3.4, 28.6)), ((12.8, 3.2, 28.2), (6.4, 3.6, 32.2), (-1.6, 3.8, 28.6))),
+    takes1=(((10.2, 3.6, 12.8), (10.8, .6, 11.3), (.3, .85, .3)), ((-6.0, 14.8, 18.8), (-9.6, 7.2, 14.4), (.1, .85, .5)), ((11.0, 5.4, -2.2), (11.6, 5.2, 12.2), (12.6, 3.4, 28.8)), ((12.8, 3.2, 28.4), (6.4, 3.6, 32.4), (-1.6, 3.8, 28.8))))
 
 
 ALL = dict(hollow=hollow, great=great, opened=opened, flame=flame, reaching=reaching, masked=masked, moth=moth, burnt=burnt, snowed=snowed, gleaner=gleaner)
@@ -301,6 +304,8 @@ def poses(name, seen):
             if name == "gleaner": out[w, n] = draw(P(lean=lean * .8), swing=n.lower())
             elif name == "moth": out[w, n] = draw(P(lean=lean * .7), open_=dict(Ready0=.45, Ready=1, Strike0=.8, Strike1=.55, Strike2=.3, Hurt=.7)[n])
             else: out[w, n] = draw(P(lean=lean), up=up)
+        if name == "gleaner":
+            for n, lean, beat in (("Takes0", 7, .0), ("Takes1", 9, .5)): out[w, n] = draw(P(lean=lean, nod=5, beat=beat, lift=3.8), swing=n.lower())
         for n, f in (("Other0", .30), ("Other1", .62)): out[w, n] = draw(P(lift=3.2 * (1 - f)), fall=f)
     # falling for good, its eyes out; and flat on the floor with them alight, as it goes along it
     for i, f in enumerate((.34, .66, .90, 1.0)): out["S", "Down%d" % i] = posed(make, "front", P(lift=3.2 * (1 - f), eyes="shut"), fall=f)
