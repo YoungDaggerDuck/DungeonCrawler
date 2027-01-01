@@ -56,6 +56,13 @@ public sealed record CreatureKind
     /// <summary>How near it comes to whoever it is after before it stops pushing in, in tiles: a bigger one stops sooner, or it would stand on top of them; one that runs at them (decision 0170) wants room for that.</summary>
     public double KeepsOff { get; init; } = 0.6;
 
+    /// <summary>It leaves the fighting to the others of its camp for as long as more than so many of them are on their feet and it is hardly hurt: until then it keeps off, by this manner, and does only what it can do from there (decision 0264). 0 for none.</summary>
+    public int LetsOthers { get; init; }
+    public MannerKind? Aside { get; init; }
+
+    /// <summary>What is heard as it calls the others (Musters).</summary>
+    public string Roars { get; init; } = Cues.GoblinRoars;
+
     /// <summary>How it bears itself between its blows (decision 0171, Manners.cs): who it is in a fight.</summary>
     public MannerKind Manner { get; init; } = Manners.None;
 

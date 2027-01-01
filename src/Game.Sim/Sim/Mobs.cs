@@ -64,9 +64,15 @@ public sealed class Mobs(GameSession s)
         return taken;
     }
 
+    /// <summary>The share of its health down to which one leaves the fighting to the others (CreatureKind.LetsOthers).</summary>
+    public const double AsideUntil = 0.85;
+
     /// <summary>One tick: each creature's state says what it does, it looks where it looks (Gaze), then its body moves.</summary>
     public void Step(double dt)
     {
+        // (First of all, so that whoever asks another of them in this tick is told what is so now.)
+        for (int i = 0; i < all.Count; i++)
+            if (all[i] is { Kind.LetsOthers: > 0 } leads) leads.StandsAside = leads.Camp > 0 && leads.Health > AsideUntil * leads.MaxHealth && s.Camps.OthersAfoot(leads) > leads.Kind.LetsOthers;
         for (int i = all.Count - 1; i >= 0; i--)
         {
             Mob mob = all[i];

@@ -14,7 +14,9 @@ public static class Shots
         new() { Name = "small-star", Sound = "star.flies", Lands = "shot.lands", Speed = 11, Life = 0.9, Radius = 3.5, Harm = 12, Push = 90 },
         // The bone slime's own skull (decision 0114): eight tiles out at most, and back.
         // The raven bowman's, out of a crossbow (decision 0216).
-        new() { Name = "rook-bolt", Sound = "bolt.loosed", Lands = "shot.lands", Speed = 12, Life = 0.85, Radius = 2, Harm = 10, Push = 90 },
+        new() { Name = "rook-bolt", Leads = 0.5, Sound = "bolt.loosed", Lands = "shot.lands", Speed = 12, Life = 0.85, Radius = 2, Harm = 13, Push = 90 },
+        // A captain's, out of his cloak (decision 0264): five at once in a fan, with room between them for one who stands right.
+        new() { Name = "rook-feathers", Sound = "feather.flies", Lands = "feather.lands", Speed = 9, Life = 1.0, Radius = 2.5, Harm = 13, Push = 60, Many = 5, Fan = 0.24 },
         // A bone archer's rib, and the light a hexer throws after somebody, which finds its own way, and slowly (decision 0256); and what the player looses of the same.
         new() { Name = "rib", Sound = "loose.bow", Lands = "bone.lands", Leads = 0.85, Speed = 12.5, Life = 0.85, Radius = 2.5, Harm = 9, Push = 80 },
         new() { Name = "hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 6.2, Life = 2.0, Radius = 4, Harm = 13, Push = 70, Seeks = 2.2 },

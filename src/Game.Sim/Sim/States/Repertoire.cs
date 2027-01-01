@@ -10,7 +10,7 @@ public static class Repertoire
     /// <summary>How much less often it does what it has just done.</summary>
     const double Again = 0.25;
 
-    static bool Fits(MoveKind move, Mob mob, double far) => far >= move.From && far <= move.Within && mob.Health <= move.Under * mob.MaxHealth;
+    static bool Fits(MoveKind move, Mob mob, double far) => far >= move.From && far <= move.Within && mob.Health <= move.Under * mob.MaxHealth && (!mob.StandsAside || move.Shoots.Length > 0);
 
     /// <summary>Its turn may have come, and whoever it is after is so far off, in tiles: it makes up its mind what to do, unless it has.</summary>
     internal static void Chooses(Mob mob, double far, GameSession s)

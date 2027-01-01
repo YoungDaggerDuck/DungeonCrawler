@@ -29,7 +29,7 @@ public static class Crowd
     /// <summary>True if it may strike now at somebody: not too many others are at a blow about it, or more due for one than it is. One that does not think does not wait either.</summary>
     public static bool HasTurn(Mob mob, Body at, GameSession s)
     {
-        MannerKind m = mob.Kind.Manner;
+        MannerKind m = mob.Manner;
         if (!m.Thinks) return true;
         IReadOnlyList<Mob> all = s.Mobs.All;
         double due = Due(mob, at, s);
@@ -41,7 +41,7 @@ public static class Crowd
             if (o.Kind.Family == mob.Kind.Family && o.State is MobState.Chase or MobState.Attack or MobState.Stagger or MobState.Calls) folk++;
             if (!o.AtIt)
             {
-                if (o.State != MobState.Chase || !o.Kind.Manner.Thinks || o.Rest > 0 || o.Unseen > 0 || o.Blind || o.Held > 0 || o.Mind.Is is not (Ploy.Comes or Ploy.Rounds or Ploy.Looks)) continue;
+                if (o.State != MobState.Chase || !o.Manner.Thinks || o.Rest > 0 || o.Unseen > 0 || o.Blind || o.Held > 0 || o.Mind.Is is not (Ploy.Comes or Ploy.Rounds or Ploy.Looks)) continue;
                 double its = Due(o, at, s);
                 if (its < due || its == due && o.Id > mob.Id) continue;
             }
@@ -59,7 +59,7 @@ public static class Crowd
         double dx = mob.Body.X - at.X, dy = mob.Body.Y - at.Y, far = Math.Sqrt(dx * dx + dy * dy) / World.TS;
         double due = Math.Min(Longest, -mob.Rest) - Tile * Math.Max(0, far - (mob.Shoots.Length > 0 ? mob.ShootsWithin : mob.StrikesWithin));
         if (mob.Mind.Is == Ploy.Comes) due += OnItsWay;
-        if (kind.Manner.FromBehind)
+        if (mob.Manner.FromBehind)
         {
             double ax = s.Input.AimX - s.Player.Body.X, ay = s.Input.AimY - s.Player.Body.Y;
             if (dx * ax + dy * ay < 0) due += Back;
@@ -81,7 +81,7 @@ public static class Crowd
         {
             Mob o = all[i];
             if (o == mob || !o.Alive || o.Kind.Critter || o.Inside || o.Perched) continue;
-            double touch = (mob.HurtRadius + o.HurtRadius) * Broad, reach = waits && o.Does is Ploy.Rounds or Ploy.Looks ? Math.Max(touch, 0.5 * (kind.Manner.Apart + o.Kind.Manner.Apart) * World.TS) : touch;
+            double touch = (mob.HurtRadius + o.HurtRadius) * Broad, reach = waits && o.Does is Ploy.Rounds or Ploy.Looks ? Math.Max(touch, 0.5 * (mob.Manner.Apart + o.Manner.Apart) * World.TS) : touch;
             double dx = mob.Body.X - o.Body.X, dy = mob.Body.Y - o.Body.Y;
             if (Math.Abs(dx) >= reach || Math.Abs(dy) >= reach) continue;
             double far = Math.Sqrt(dx * dx + dy * dy);

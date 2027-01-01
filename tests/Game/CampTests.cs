@@ -45,6 +45,22 @@ public static class CampTests
         return c;
     }
 
+    /// <summary>A camp of the thieves that has stood for some days, all of them awake and after the player, who stands at its edge.</summary>
+    internal static (GameSession Session, Camp Camp) Roused(int seed)
+    {
+        GameSession s = Begun(seed);
+        Camp c = Aged(s, 8);
+        Goes(s, c);
+        for (int k = 0; k < 60 * 6 && Of(s, c).Any(m => m.State is MobState.Idle); k++)
+        {
+            s.Player.Health = s.Player.MaxHealth;
+            foreach (Mob mob in Of(s, c))
+                if (mob.State == MobState.Idle) s.Fighting.Land(mob, new Hit(1, 0, 0, s.Player));
+            s.Step();
+        }
+        return (s, c);
+    }
+
     static List<Mob> Of(GameSession s, Camp c) => [.. s.Mobs.All.Where(m => m.Camp == c.Number && m.Alive)];
 
     [Test]

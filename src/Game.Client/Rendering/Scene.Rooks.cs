@@ -64,6 +64,7 @@ public sealed partial class Scene
     void AddRook(Mob mob, GameSession session, double between)
     {
         if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) return;
+        if (mob.State == MobState.Blinks && mob.StateTime is >= Blink.Goes and < Blink.There) return;
         double clock = session.Clock + between * GameSession.Tick, t = mob.StateTime + between * GameSession.Tick;
         double x = Num.Lerp(mob.PreviousX, mob.Body.X, between), y = Num.Lerp(mob.PreviousY, mob.Body.Y, between), feet = y + mob.Body.HalfH;
         WildFolkPictures own = art.Wild(WildFolk.Thief + (mob.Kind.Id - Creatures.RavenThief));
@@ -75,6 +76,8 @@ public sealed partial class Scene
         (PixelCanvas colour, PixelCanvas? glows) = Struck(look.Colour, null, StruckLeft(mob));
         double up = mob.Does == Ploy.Springs ? Math.Clamp(mob.MindFor / Ploys.SpringsFor, 0, 1) : 0, lift = 20 * up * (1 - up);
         int wades = Math.Min(Wades(x, feet), colour.Height / 4);
+        if (mob is { State: MobState.Attack, Blow: { Glints: true } glints }) AddGlint(look.Colour, look.OriginX, look.OriginY, x, feet - lift, t - (glints.Windup - glints.SetFor));
+        if (mob.State == MobState.Calls && mob.Kind.Musters.Length > 0) AddRoar(mob, x, feet, t);
         Movers.Add(new Mover { Picture = colour, Glow = glows, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = feet + wades / 2, H = lift, Sunk = wades, Order = 3, Id = mob.Id, ShadowWidth = wades > 0 ? 0 : Math.Min(26, own.Wide - 2) });
         Stars(mob, x, feet, clock, own.Top + 2, 9);
         if (mob.Asleep) Snores(x + 5, feet - own.Top + 4, clock + mob.Id * 0.7);
@@ -98,10 +101,14 @@ public sealed partial class Scene
     {
         CreatureKind kind = mob.Kind;
         if (mob.State == MobState.Dying) return WildPose.Down;
+        // He has come up behind somebody with his blade drawn back already; and calls with his head up.
+        if (mob.State == MobState.Blinks) return t < Blink.Goes ? WildPose.Ready : WildPose.Blow0;
+        if (mob.State == MobState.Calls) return t is > 0.16 and < 1.2 ? WildPose.Talks : WildPose.Ready;
         if (mob.Asleep) return (clock + mob.Id * 0.7) % 3.2 < 1.5 ? WildPose.Down : WildPose.Down1;
         if (mob.State == MobState.Attack)
         {
-            // A crossbow comes up, is held, kicks, and comes down again.
+            // A captain draws back and flings; a crossbow comes up, is held, kicks, and comes down again.
+            if (mob.Shoots == "rook-feathers") return t < 0.10 ? WildPose.Ready : t < Attack.Aims ? WildPose.Blow0 : t < Attack.Aims + 0.06 ? WildPose.Blow1 : t < Attack.Aims + 0.24 ? WildPose.Blow2 : WildPose.Blow3;
             if (mob.Shoots.Length > 0) return t < 0.16 ? WildPose.Ready : t < 0.30 ? WildPose.Blow0 : t < Attack.Aims ? WildPose.Blow1 : t < Attack.Aims + 0.12 ? WildPose.Blow2 : WildPose.Blow3;
             BlowKind blow = mob.Blow!;
             double since = t - blow.Windup, lands = blow.Runs > 0 ? 0 : blow.LandsAt;

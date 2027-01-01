@@ -16,10 +16,20 @@ public sealed partial class Mob
     public int Mustered { get; internal set; }
 
     // The one it is at, or, before it has picked one, the first of them: that is what it comes near for.
-    MoveKind? Its => Kind.Moves.Length == 0 ? null : Kind.Moves[Move < 0 || Move >= Kind.Moves.Length ? 0 : Move];
+    MoveKind? Its => Kind.Moves.Length == 0 ? null : Kind.Moves[Move < 0 || Move >= Kind.Moves.Length ? StandsAside ? FromAfar : 0 : Move];
+
+    // The first of them it can do from where it stands aside.
+    int FromAfar => Math.Max(0, Array.FindIndex(Kind.Moves, m => m.Shoots.Length > 0));
 
     /// <summary>The blow it is at, or means to strike with; nothing for one that shoots.</summary>
     public BlowKind? Blow => Blows.Named(Its is { } m ? m.Blow : Kind.Blow);
+
+    /// <summary>True while it leaves the fighting to the others of its camp (CreatureKind.LetsOthers); worked out afresh each tick. And how it bears itself now.</summary>
+    public bool StandsAside { get; internal set; }
+    public MannerKind Manner => StandsAside && Kind.Aside is { } aside ? aside : Kind.Manner;
+
+    /// <summary>True if what it means to do next is to be somewhere else at once.</summary>
+    internal double Behind => Move >= 0 && Its is { } m ? m.Behind : 0;
 
     /// <summary>The shot it is at, or means to loose, by name; "" for none.</summary>
     public string Shoots => Its is { } m ? m.Shoots : Kind.Shoots;

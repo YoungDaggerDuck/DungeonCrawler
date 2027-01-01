@@ -300,7 +300,8 @@ public sealed partial class ArtLibrary
     readonly PixelCanvas?[] bees = new PixelCanvas?[4];
 
     public PixelCanvas Quill(int turn) => quills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1);
-    readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns];
+    public PixelCanvas DarkQuill(int turn) => darkQuills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1, QuillArt.Dark);
+    readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns], darkQuills = new PixelCanvas?[QuillArt.Turns];
     public PixelCanvas SmallQuill(int turn) => smallQuills[turn & 3] ??= QuillArt.Small(turn & 3);
     readonly PixelCanvas?[] smallQuills = new PixelCanvas?[4];
 

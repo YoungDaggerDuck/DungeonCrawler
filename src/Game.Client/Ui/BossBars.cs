@@ -142,6 +142,8 @@ public sealed class BossBars
     {
         if (Of(mob.Id, mob.Kind.Title, mob.Kind.Id == Creatures.PetalQueen ? BossLook.Queen : mob.Kind.Id == Creatures.GoblinChief ? BossLook.Goblin : BossLook.Raven, 1) is not { } bar) return;
         Set(bar, 0, mob.Alive ? mob.Health / mob.MaxHealth : 0);
+        // (Where it calls others to its help.)
+        for (int k = 0; k < mob.Kind.Musters.Length; k++) Mark(bar, mob.Kind.Musters[k]);
     }
 
     // Roused, or hurt already, and not far off.

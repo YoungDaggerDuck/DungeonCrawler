@@ -21,7 +21,7 @@ public static class Mustering
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
         double t = mob.StateTime;
-        if (t == 0) s.Sounds.At(Cues.GoblinRoars, mob.Body.X, mob.Body.Y);
+        if (t == 0) s.Sounds.At(kind.Roars, mob.Body.X, mob.Body.Y);
         if (t < Throws && t + dt >= Throws)
         {
             Player player = s.Player;

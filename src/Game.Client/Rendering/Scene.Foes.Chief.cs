@@ -28,16 +28,18 @@ public sealed partial class Scene
     readonly Dictionary<PixelCanvas, (int X, int Y)> tips = [];
 
     // Light runs over a blade that is up, in the moment from which it can no longer be turned (BlowKind.Glints): step aside now.
-    void AddGlint(Picture of, double x, double feet, double since)
+    void AddGlint(Picture of, double x, double feet, double since) => AddGlint(of.Colour, of.OriginX, of.OriginY, x, feet, since);
+
+    void AddGlint(PixelCanvas of, int originX, int originY, double x, double feet, double since)
     {
         if (since is < -0.03 or > 0.17) return;
-        if (!tips.TryGetValue(of.Colour, out (int X, int Y) tip))
+        if (!tips.TryGetValue(of, out (int X, int Y) tip))
         {
-            ReadOnlySpan<uint> pixels = of.Colour.Pixels;
+            ReadOnlySpan<uint> pixels = of.Pixels;
             int at = 0;
             while (at < pixels.Length && pixels[at] >> 24 == 0) at++;
             if (tips.Count > 128) tips.Clear();
-            tips[of.Colour] = tip = (at % of.Colour.Width - of.OriginX, at / of.Colour.Width - of.OriginY);
+            tips[of] = tip = (at % of.Width - originX, at / of.Width - originY);
         }
         double u = (since + 0.03) / 0.20, far = 5.5 * Math.Sin(Math.PI * u), gx = Math.Round(x) + tip.X, gy = Math.Round(feet) + tip.Y + 2;
         Temple.Lights.Add(new TempleView.Point(gx, gy, Rgba.White, 1, 2));

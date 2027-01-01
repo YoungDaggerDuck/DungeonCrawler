@@ -19,6 +19,7 @@ public static partial class SoundLibrary
         new(Cues.RookCaws, 3, RookCaws, Stray: 1.0, Most: 2, What: "one of the raven thieves has seen somebody: a caw, out of a mask"),
         new("hurt.rook", 4, HurtRook, Stray: 1.0, Most: 3, What: "a raven thief is struck: a grunt behind a beak"),
         new("die.rook", 3, DieRook, Stray: 0.8, Most: 2, What: "and falls, cloak and all"),
+        new(Cues.RookVanishes, 2, RookVanishes, Stray: 0.6, Most: 2, What: "a raven captain goes, or comes, in a burst of feathers: wings, close by"),
         new("rook.heaves", 2, RookHeaves, Stray: 0.4, Most: 1, What: "a brute lifts its club"),
         new("rook.draws", 2, RookDraws, Stray: 0.5, Most: 1, What: "a captain draws back for a cut: steel along steel"),
         new("bolt.loosed", 3, BoltLoosed, Stray: 0.7, Most: 2, What: "a crossbow: a click, a string, and it is gone"),
@@ -454,6 +455,20 @@ public static partial class SoundLibrary
         Swish(t, 0.16, 0.34, 700, 240, 0.6, h);
         Knock(t, 0.36, 92, 0.09, 0.9);
         return t.Peak(-16.5);
+    }
+
+    // Wings that open all at once and beat a few times, quicker and softer: cloth and air, and no voice.
+    static Tape RookVanishes(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        for (int k = 0; k < 6; k++)
+        {
+            double at = 0.012 + 0.068 * k - 0.004 * k * k, much = 0.9 * Math.Pow(0.78, k);
+            Swish(t, at, 0.085, 900 * h.Between(0.9, 1.1), 320, 0.55 * much, h);
+            Knock(t, at, 118 * h.Between(0.94, 1.06), 0.022, 0.5 * much);
+        }
+        Swish(t, 0.10, 0.42, 2600, 1300, 0.10, h);
+        return t.Peak(-19);
     }
 
     static Tape RookHeaves(Mulberry32 h)

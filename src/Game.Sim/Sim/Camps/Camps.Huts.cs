@@ -71,6 +71,9 @@ public sealed partial class Camps
         return true;
     }
 
+    /// <summary>How many others of somebody's camp are still on their feet.</summary>
+    internal int OthersAfoot(Mob mob) => Of(mob.Camp) is { } c ? Left(c, mob) : 0;
+
     // How many of the others are left, but for whoever is up in the tower.
     int Left(Camp c, Mob but)
     {

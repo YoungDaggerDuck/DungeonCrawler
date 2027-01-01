@@ -117,6 +117,7 @@ public sealed partial class Scene
                 (double asideX, double asideUp) = shot.Owner == session.Player ? FromTheBow(session.Player, shot, between) : (0, 0);
                 Movers.Add(new Mover { Picture = bone, OriginX = bone.Width / 2, OriginY = bone.Height / 2, X = x + asideX, Y = y, H = ArrowHigh + asideUp, Turn = turn, Order = 5, Id = shot.Id, ShadowWidth = 4 });
                 return true;
+            case "rook-feathers": AddFeatherShot(shot, x, y); return true;
             case "hot-coal":
                 Picture coal = art.Coal((int)Math.Floor(clock * 14 + shot.Id));
                 double high = shot.HighAt((between - 1) * GameSession.Tick) + 5;

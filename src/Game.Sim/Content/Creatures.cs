@@ -139,14 +139,22 @@ public static partial class Creatures
             Blow = "maul", StrikesWithin = 2.5, RestsFrom = 0.7, RestsTo = 1.6, Drops = "iron-ore", DropsUpTo = 14 },
 
         // The raven thieves (decision 0216; tools/mockups/ravenfolk.py). They come of their camps alone (Game.Sim's Camps), never of themselves.
-        new() { Id = RavenThief, Name = "raven-thief", Title = "Raven thief", Plural = "Raven thieves", Family = "rook", Health = 42, Armour = 1, Radius = 0.36, Speed = 58, Notices = 7.5, KeepsOff = 0.85, Manner = Manners.RavenThief,
-            Blow = "rook-stab", StrikesWithin = 2.7, RestsFrom = 0.8, RestsTo = 1.9, Snatches = 5, Drops = "coin", DropsUpTo = 4, Also = "raven-feather", AlsoOneIn = 2 },
-        new() { Id = RavenBowman, Name = "raven-bowman", Title = "Raven bowman", Plural = "Raven bowmen", Family = "rook", Health = 34, Radius = 0.36, Speed = 52, Notices = 9, KeepsOff = 2.6, Manner = Manners.RavenBowman,
-            Shoots = "rook-bolt", ShootsWithin = 8, RestsFrom = 1.0, RestsTo = 2.0, Drops = "arrow", DropsUpTo = 6, Also = "raven-feather", AlsoOneIn = 2 },
-        new() { Id = RavenBrute, Name = "raven-brute", Title = "Raven brute", Family = "rook", Health = 130, Armour = 3, Radius = 0.5, Speed = 36, Notices = 7, KeepsOff = 1.2, Manner = Manners.RavenBrute, Steady = true,
-            Blow = "rook-club", StrikesWithin = 2.0, RestsFrom = 1.1, RestsTo = 2.0, Drops = "coin", DropsUpTo = 8, Also = "raven-feather" },
-        new() { Id = RavenCaptain, Name = "raven-captain", Boss = true, Title = "Raven captain", Family = "rook", Health = 170, Armour = 4, Radius = 0.4, Speed = 56, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,
-            Blow = "rook-cut", StrikesWithin = 3.6, RestsFrom = 0.7, RestsTo = 1.5, Drops = "raven-key", Also = "raven-mask", AlsoOneIn = 5 },
+        new() { Id = RavenThief, Name = "raven-thief", Title = "Raven thief", Plural = "Raven thieves", Family = "rook", Health = 66, Armour = 1, Radius = 0.36, Speed = 60, Notices = 8, KeepsOff = 0.85, Manner = Manners.RavenThief,
+            Blow = "rook-stab", StrikesWithin = 2.7, RestsFrom = 0.6, RestsTo = 1.5, Snatches = 5, Drops = "coin", DropsUpTo = 4, Also = "raven-feather", AlsoOneIn = 2 },
+        new() { Id = RavenBowman, Name = "raven-bowman", Title = "Raven bowman", Plural = "Raven bowmen", Family = "rook", Health = 50, Radius = 0.36, Speed = 54, Notices = 9, KeepsOff = 2.6, Manner = Manners.RavenBowman,
+            Shoots = "rook-bolt", ShootsWithin = 8, RestsFrom = 0.9, RestsTo = 1.7, Drops = "arrow", DropsUpTo = 6, Also = "raven-feather", AlsoOneIn = 2 },
+        new() { Id = RavenBrute, Name = "raven-brute", Title = "Raven brute", Family = "rook", Health = 240, Armour = 4, Radius = 0.5, Speed = 38, Notices = 7.5, KeepsOff = 1.2, Manner = Manners.RavenBrute, Steady = true,
+            Blow = "rook-club", StrikesWithin = 2.0, RestsFrom = 0.9, RestsTo = 1.7, Drops = "coin", DropsUpTo = 8, Also = "raven-feather" },
+        new() { Id = RavenCaptain, Name = "raven-captain", Boss = true, Title = "Raven captain", Family = "rook", Health = 850, Armour = 5, Radius = 0.4, Speed = 60, Notices = 9, KeepsOff = 0.95, Manner = Manners.RavenCaptain,
+            Blow = "rook-cut", StrikesWithin = 3.6, RestsFrom = 0.7, RestsTo = 1.4, Steady = true, Reels = 0, LetsOthers = 2, Aside = Manners.RavenCaptainAside, Roars = Cues.RookCaws,
+            Moves =
+            [
+                new() { Blow = "rook-cut", Within = 3.6, Often = 1.2 },
+                new() { Blow = "rook-lunge", From = 2.6, Within = 5.6, RestsFrom = 1.1, RestsTo = 1.7 },
+                new() { Shoots = "rook-feathers", From = 2.8, Within = 8.5, RestsFrom = 0.9, RestsTo = 1.6 },
+                new() { Behind = 1.7, Within = 8, Often = 1.0, Under = 0.75 },
+            ],
+            Musters = [0.5], MustersMany = [2], Drops = "raven-key", Also = "raven-mask", AlsoOneIn = 5 },
         // Off the slime that ate a chest: as small as the petal slime's, and gone at a blow or two (decision 0218).
         new() { Id = Slimelet, Name = "slimelet", Title = "Slimelet", Family = "slime", Health = 11, Radius = 0.32, Speed = 46, Notices = 9,
             Hops = new() { Squats = 0.14, Air = 0.28, Rests = 0.18 }, Manner = Manners.SmallPetalSlime, Blow = "small-slam", StrikesWithin = 3.0, RestsFrom = 0.5, RestsTo = 1.6, Drops = "gel", DropsUpTo = 1 },

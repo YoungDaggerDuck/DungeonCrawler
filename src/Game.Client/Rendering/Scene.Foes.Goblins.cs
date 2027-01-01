@@ -26,6 +26,11 @@ public sealed partial class Scene
         session.Fighting.Helped += Helps;
         session.Fighting.Blinked += (mob, fromX, fromY) =>
         {
+            if (mob.Kind.Family == "rook")
+            {
+                GoneInFeathers(mob, fromX, fromY, session.Clock);
+                return;
+            }
             if (blinks.Count > 6) blinks.RemoveAt(0);
             blinks.Add((fromX, fromY + mob.Body.HalfH, mob.Body.X, mob.Body.Y + mob.Body.HalfH, session.Clock));
             Temple.Dust.Burst(fromX, fromY + mob.Body.HalfH - 8, 14, 58, 60, 0.45, GreenMotes, 2, 5, shines: true);
@@ -207,6 +212,11 @@ public sealed partial class Scene
         for (int i = 0; i < session.Mobs.All.Count; i++)
         {
             if (session.Mobs.All[i] is not { State: MobState.Blinks } mob) continue;
+            if (mob.Kind.Family == "rook")
+            {
+                AddFeathered(mob, mob.StateTime + (between - 1) * GameSession.Tick);
+                continue;
+            }
             double t = mob.StateTime + (between - 1) * GameSession.Tick, u = t / Blink.Goes, x = mob.Body.X, feet = mob.Body.Y + mob.Body.HalfH;
             if (u is <= 0 or >= 1) continue;
             FloorRing(x, feet - 1, 15 - 10 * u, Math.Min(1, 2.4 * u));

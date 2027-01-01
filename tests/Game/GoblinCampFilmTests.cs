@@ -156,6 +156,20 @@ public static class GoblinCampFilmTests
             Console.WriteLine($"  in copper: {h.Player.Health / Player.PerHeart:0.0} hearts left, {Afoot(s, c).Count()} of them on their feet");
             h.For(2.6);
         }
+        if (v.Rolls("8"))
+        {
+            // The raven thieves in theirs, by somebody in iron (decision 0264): their captain leaves it to them first, and then he comes himself.
+            SiteFolkFilmTests.Dressed(h, "iron");
+            Camp c = Grown(v, s.Camps.All.First(k => k.Shape == 1), 12, CampFolk.Ravens);
+            Outside(v, c, 2);
+            v.Film.Scene("8-the-thieves");
+            h.For(0.6);
+            h.Follow(SiteFolkFilmTests.Way(s, c.X + c.Layout.WayIn.X, c.Y + c.Layout.WayIn.Y), secondsATile: 1.2);
+            Fights(h, c, 90, least: 0);
+            Console.WriteLine($"  the thieves, in iron: {h.Player.Health / Player.PerHeart:0.0} hearts left, {Afoot(s, c).Count()} of them on their feet");
+            h.For(1.6);
+        }
+        v.Film.Cut();
     }
 
     static IEnumerable<Mob> Afoot(GameSession s, Camp c) => s.Mobs.All.Where(m => m.Camp == c.Number && m.Alive && !m.Perched);
@@ -163,12 +177,12 @@ public static class GoblinCampFilmTests
     static void Whole(Hands h) => h.Player.Health = h.Player.MaxHealth;
 
     // A week old, at an hour, with all that belongs to it.
-    static Camp Grown(SiteFilmTests.Visit v, Camp c, int hour)
+    static Camp Grown(SiteFilmTests.Visit v, Camp c, int hour, CampFolk folk = CampFolk.Goblins)
     {
         v.Film.Cut();
         v.H.Say("/go start").For(0.4);
         v.H.Say($"/time {hour}").For(0.4);
-        (c.Folk, c.Since, c.Beaten, c.Stage, c.Alive) = (CampFolk.Goblins, v.Session.Tavern.Hours - 24 * 7, null, 0, 0);
+        (c.Folk, c.Since, c.Beaten, c.Stage, c.Alive) = (folk, v.Session.Tavern.Hours - 24 * 7, null, 0, 0);
         return c;
     }
 

@@ -16,6 +16,9 @@ public sealed record MoveKind
     /// <summary>How often it is picked, beside the others that fit: 1 for most.</summary>
     public double Often { get; init; } = 1;
 
+    /// <summary>For one that is no blow at all: it is gone, and there again so many tiles behind whoever it is after, and at once does the first thing on its list (States/Blink.cs); 0 for none.</summary>
+    public double Behind { get; init; }
+
     /// <summary>The share of its health it must have come down to before it does it at all; 1 for one it does from the beginning.</summary>
     public double Under { get; init; } = 1;
 

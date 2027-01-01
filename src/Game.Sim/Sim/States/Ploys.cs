@@ -40,7 +40,7 @@ public static class Ploys
     /// <summary>As it notices somebody: what it is at first, and how long it waits before its first blow.</summary>
     internal static void Notices(Mob mob, GameSession s)
     {
-        MannerKind m = mob.Kind.Manner;
+        MannerKind m = mob.Manner;
         (mob.Struck, mob.Taken, mob.Met, mob.Heels, mob.Roused) = (0, 0, false, false, false);
         mob.Mind = (Ploy.Comes, 0, (mob.Id & 1) == 0 ? 1 : -1, 0);
         if (!m.Thinks) return;
@@ -84,7 +84,7 @@ public static class Ploys
     /// <summary>One tick of it. (ux, uy) is the way to whoever it is after and `far` how far they are, in tiles; `means`: it is rested and has its turn.</summary>
     internal static MobState Step(Mob mob, CreatureKind kind, GameSession s, double ux, double uy, double far, bool sees, bool means, double dt)
     {
-        MannerKind m = kind.Manner;
+        MannerKind m = mob.Manner;
         bool hops = kind.Hops != null, onTheGround = !hops || mob.Hop.For < 0;
         if (!m.Thinks)
         {
@@ -203,7 +203,7 @@ public static class Ploys
         int way = mob.Mind.Way;
         double wx = ux * on - uy * round * way, wy = uy * on + ux * round * way;
         // Something is in its way as it goes round or back: the other way about; and if that is no better it stands and looks a while. (Coming on, it slides along what is in its way, as every body does.)
-        if ((round != 0 || on < 0) && kind.Manner.Thinks && mob.Mind.Is != Ploy.Comes && Barred(mob, kind, s, wx, wy))
+        if ((round != 0 || on < 0) && mob.Manner.Thinks && mob.Mind.Is != Ploy.Comes && Barred(mob, kind, s, wx, wy))
         {
             (wx, wy) = (ux * on + uy * round * way, uy * on - ux * round * way);
             mob.Mind.Way = -way;
@@ -215,10 +215,10 @@ public static class Ploys
         }
         double much = Math.Sqrt(wx * wx + wy * wy);
         if (much > 1) (wx, wy) = (wx / much, wy / much);
-        double fast = kind.Speed * pace * (kind.Manner.Thinks ? 1 + 0.07 * mob.Own(2) : 1) * Body.Drag;
+        double fast = kind.Speed * pace * (mob.Manner.Thinks ? 1 + 0.07 * mob.Own(2) : 1) * Body.Drag;
         (mob.PushX, mob.PushY) = (wx * fast, wy * fast);
         // A beast looks where it goes, and so does whoever runs away; all others have their eyes on whoever they are after (Gaze).
-        if (!towards && much >= 0.05 && (!kind.Manner.Eyes || mob.Mind.Is == Ploy.Flees)) mob.Looks = (wx, wy);
+        if (!towards && much >= 0.05 && (!mob.Manner.Eyes || mob.Mind.Is == Ploy.Flees)) mob.Looks = (wx, wy);
     }
 
     // No room that way: as far as its next hop, or half a tile for one that walks.
@@ -233,7 +233,7 @@ public static class Ploys
     /// <summary>Its blow has landed, or missed: whether it means to strike again on the heels of it. One beside itself always does.</summary>
     internal static void Decides(Mob mob, CreatureKind kind, GameSession s)
     {
-        MannerKind m = kind.Manner;
+        MannerKind m = mob.Manner;
         int again = m.Again + (mob.Wild ? 1 : 0);
         mob.Heels = !mob.Once && again > mob.Struck && !(m.AgainIfMissed && mob.Met) && (mob.Wild || s.Random.Chance(m.AgainChance));
     }
@@ -243,7 +243,7 @@ public static class Ploys
     /// </summary>
     internal static MobState After(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        MannerKind m = kind.Manner;
+        MannerKind m = mob.Manner;
         if (m.ShutsAfter > 0 && mob.Taken >= m.ShutsAfter) return Shell.Shuts(mob, kind, s);
         if (mob.Heels)
         {
@@ -282,7 +282,7 @@ public static class Ploys
     /// <summary>It has been struck, and it or its like take it as they do: one of a pack runs, and all of them as one falls; one with a shell counts, and shuts it.</summary>
     internal static void WasStruck(Mob mob, GameSession s, in Hit hit)
     {
-        MannerKind m = mob.Kind.Manner;
+        MannerKind m = mob.Manner;
         if (!m.Thinks || hit.Slight || mob.Dazed) return;
         if (!mob.Alive)
         {
