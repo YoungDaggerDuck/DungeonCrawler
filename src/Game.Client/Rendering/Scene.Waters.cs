@@ -32,6 +32,12 @@ public sealed partial class Scene
     /// <summary>How deep anybody wades, in rows of their picture; and how much lower they stand for each two of those.</summary>
     public const int WadesTo = 4;
 
+    // Whether a rectangle of the world, in its art pixels, is seen in this frame or may be in the next second: a water where nobody looks need not go on (its waves are taken up again as it comes near), which is a millisecond a frame where there are many.
+    const double SoonSeen = 5 * World.TS;
+
+    bool Watching(double left, double top, double wide, double high) =>
+        left < PlayerX + seenX + SoonSeen && left + wide > PlayerX - seenX - SoonSeen && top < PlayerY + seenY + SoonSeen && top + high > PlayerY - seenY - SoonSeen;
+
     World? seaOf;
 
     // The open sea of the world that is shown, kept round the player: before anybody is put into the frame, since whoever stands in it is seen in it.
@@ -69,7 +75,7 @@ public sealed partial class Scene
                 water.Make();
                 break;
             }
-            water.Surface!.Step(clock);
+            if (Watching(water.Left, water.Top, water.Wide, water.High)) water.Surface!.Step(clock);
         }
         Stirs(session);
         AddShoreLife(session, clock);

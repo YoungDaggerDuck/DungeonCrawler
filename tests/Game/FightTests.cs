@@ -52,8 +52,11 @@ public static class FightTests
                 Check.That(creature.Blow == "" && creature.Shoots == "", $"'{creature.Name}' runs, and strikes nobody.");
                 continue;
             }
-            // One that shoots has a shot for a blow (decision 0114); one with a horn has that alone (decision 0257).
-            Check.That(creature.Horn && creature.Blow == "" && creature.Shoots == "" || Blows.Named(creature.Blow) != null || Shots.Named(creature.Shoots) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
+            // One with several moves (decision 0263) has each of them in a table; to be gone and there again behind somebody is no blow.
+            foreach (MoveKind move in creature.Moves)
+                Check.That(move.Behind > 0 || Blows.Named(move.Blow) != null || Shots.Named(move.Shoots) != null, $"A move of the creature '{creature.Name}' is '{move.Blow}{move.Shoots}', which is a blow or a shot.");
+            // One that shoots has a shot for a blow (decision 0114); one with a horn has that alone (decision 0257); one whose moves are all it does has no other.
+            Check.That(creature.Moves.Length > 0 && creature.Blow == "" && creature.Shoots == "" || creature.Horn && creature.Blow == "" && creature.Shoots == "" || Blows.Named(creature.Blow) != null || Shots.Named(creature.Shoots) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
             if (creature.Drops.Length > 0) Check.That(Items.Named(creature.Drops) != null, $"The creature '{creature.Name}' leaves '{creature.Drops}', which is an item.");
         }
     }

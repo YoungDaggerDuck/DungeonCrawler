@@ -88,8 +88,11 @@ public sealed partial class Scene
             pool.Surface.Press(mx + 16 * cos, my + 11 * sin, room.Phase == DrownedPhase.Sinks ? 0.22 : -0.7, 8);
             if (room.Phase == DrownedPhase.Rises && fishChance.Below(3) == 0) Temple.Dust.Burst(mx + fishChance.Between(-10.0, 10.0), my, 2, 30, 80, 0.5, WaterDrops, 1, 2, shines: false);
         }
-        pool.Surface.Step(clock);
-        pool.Paint(clock);
+        if (Watching(left, top, DrownedWater.Across, DrownedWater.Down))
+        {
+            pool.Surface.Step(clock);
+            pool.Paint(clock);
+        }
         // The stone beside the drain while it is out of it, and the chain over the floor to the post, taut as it is pulled.
         double pulled = room.Phase switch { DrownedPhase.Full => 0, DrownedPhase.Pulled => room.Since / Drowned.PullsFor, _ => 1 };
         Picture stone = art.Drowned.Stopper;

@@ -21,7 +21,8 @@ public static class CoastFilmTests
     [GpuTest]
     public static void DownTheStrandAndOutIntoTheSea(Renderer2D renderer)
     {
-        GameSession session = NewGame.Start(1);
+        // (In world 1 goblins have come ashore there.)
+        GameSession session = NewGame.Start(3);
         session.Spawning.Quiet = true;
         using var film = new Film(renderer, session, false, ["coast", "film"]);
         Hands h = film.Hands;

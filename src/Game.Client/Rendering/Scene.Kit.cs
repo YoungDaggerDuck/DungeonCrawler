@@ -145,8 +145,8 @@ public sealed partial class Scene
             PixelCanvas thing = art.Item(item);
             look = new Picture(thing, thing.Width / 2, thing.Height / 2 + 2);
         }
-        // (What is itself thrown has left the hand; a draught is drunk, a bridge and a straw man are set down.)
-        else return Items.Of(item) is { Throws: true } or { Draught: not Draught.None } or { Trick: Trick.Draws or Trick.Bridges or Trick.Cranes } || item == Items.ThrowingStick || item == Items.Skimmer;
+        // (What is itself thrown has left the hand, and so has what comes back to it; a draught is drunk, a bridge and a straw man are set down.)
+        else return Items.Of(item) is { Throws: true } or { Draught: not Draught.None } or { Trick: Trick.Draws or Trick.Bridges or Trick.Cranes } || Shots.Named(Items.Of(item).Shoots)?.Returns == true || item == Items.Skimmer;
         (int atX, int atY, bool behind) = art.Figures.Hand(player.Heading, pose);
         Movers.Add(new Mover { Picture = look.Colour, Glow = look.Glow, OriginX = look.OriginX, OriginY = look.OriginY, X = PlayerX + atX, Y = y, H = h - atY, Depth = behind ? y - 0.1 : y + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1 });
         return true;

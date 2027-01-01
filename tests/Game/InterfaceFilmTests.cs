@@ -84,8 +84,8 @@ public static class InterfaceFilmTests
         h.PointAtScreen(l.Slots[sword].X + l.Slots[sword].W * 0.3, l.Slots[sword].Y + l.Slots[sword].H * 0.3).For(0.2);
         Check.That(h.Player.Armour == 6, "The hood and the tunic are worn: 6 armour.");
         window.Save("02-the-bag-open");
-        // (Pictures and letters are on two textures, and every number on a stack is a change from one to the other and back; since decision 0251 there are the recipes and the gear beside the bag.)
-        Check.That(window.InterfaceBatches <= 48, $"The open bag, with crafting and gear beside it, is drawn in few batches ({window.InterfaceBatches}).");
+        // (Pictures and letters are on two textures, and every number on a stack is a change from one to the other and back; since decision 0251 there are the recipes and the gear beside the bag, and since 0250 what is shot and coins.)
+        Check.That(window.InterfaceBatches <= 54, $"The open bag, with crafting and gear beside it, is drawn in few batches ({window.InterfaceBatches}).");
 
         // The other page: the skills, after a little digging and walking.
         h.Player.Train(Skill.Digging, 34);

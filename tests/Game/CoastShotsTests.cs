@@ -21,10 +21,10 @@ public static class CoastShotsTests
 
     static (int X, int Y) TileOf(Hands h) => (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
 
-    // A game on a sandy shore of seed 1: the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
-    static Hands OnAShore(ArtLibrary art, int? bearing = null)
+    // A game on a sandy shore of a world (which one decides what stands there): the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
+    static Hands OnAShore(ArtLibrary art, int? bearing = null, int seed = 9)
     {
-        var h = new Hands(NewGame.Start(1), art);
+        var h = new Hands(NewGame.Start(seed), art);
         h.Session.Spawning.Quiet = true;
         if (bearing is not { } eighths) return h.Say("/go strand").For(2.5);
         Plan plan = h.Session.Generation.Plan!;
@@ -137,7 +137,7 @@ public static class CoastShotsTests
     {
         // Decision 0167. A crag in the open shallows, with a rock and a bit of wall by it, and one wave as it strikes the crag: eight frames of the window, an eighth of a second apart, side by side.
         var art = new ArtLibrary();
-        Hands h = OnAShore(art, 2);
+        Hands h = OnAShore(art, 2, seed: 7);
         World world = h.World;
         (int X, int Y) from = TileOf(h);
         // The nearest tile well out in the shallows with nothing standing round it.
