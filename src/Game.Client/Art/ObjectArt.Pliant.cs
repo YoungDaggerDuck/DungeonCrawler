@@ -27,8 +27,8 @@ public static partial class ObjectArt
         Tiles.Agave or Tiles.DwarfPalm => (1.0f, 0.55f, 0.15f, 1.0f),
         // Trees: the trunk stands, the crown leans; a pick shakes it.
         Tiles.Greatfern => (2.3f, 0.55f, 0.18f, 1.0f),
-        Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch or Tiles.BlossomTree or Tiles.DeepTree or Tiles.GoldTree or Tiles.AmberTree or Tiles.SilverTree or Tiles.SilverBirch => (2.0f, 0.60f, 0.30f, 1.0f),
-        Tiles.SnowFir or Tiles.YoungSnowFir => (0.9f, 0.45f, 0.25f, 1.0f), // (heavy with snow)
+        Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch or Tiles.BlossomTree or Tiles.DeepTree or Tiles.GoldTree or Tiles.AmberTree or Tiles.SilverTree or Tiles.SilverBirch or Tiles.MossyTree or Tiles.AppleTree or Tiles.PearTree or Tiles.PlumTree => (2.0f, 0.60f, 0.30f, 1.0f),
+        Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.SnowyTree => (0.9f, 0.45f, 0.25f, 1.0f), // (heavy with snow)
         Tiles.RimeGrass => (1.6f, 0.80f, 0.10f, 1.0f),
         Tiles.Crocus or Tiles.BlueCrocus => (1.2f, 0.80f, 0.08f, 0.6f),
         Tiles.Frostberry => (0, 0.50f, 0.15f, 1.0f),

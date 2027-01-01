@@ -127,22 +127,24 @@ def cypress(k):
 
 
 # ------------------------------------------------------------------------------------------------------------ the palm isle
+FIG = [(-8, 84, 15, 9, -26), (18, 82, 15, 9, -24), (-34, 70, 16, 11.5, -12), (36, 69, 16, 11.5, -11), (1, 73, 24, 14, -10), (-52, 57, 11, 9, 0), (53, 56, 11, 9, 1), (-22, 58, 18, 13, 6), (21, 57, 19, 13, 7), (-42, 45, 14, 10.5, 16), (43, 44, 14, 10.5, 17), (0, 47, 20, 12.5, 20), (-22, 40, 13, 9, 26), (23, 40, 13, 9, 26)]
+BEARDS = [(-50, 42, 4, 13), (-41, 36, 6, 20), (-34, 35, 4, 11), (-24, 33, 5, 15), (-9, 35, 4, 10), (10, 35, 5, 12), (25, 33, 4, 13), (37, 35, 6, 19), (44, 36, 4, 12), (52, 42, 4, 11)]
+
+
 def banyan(k=0):
-    """An old fig that has walked: from its boughs roots came down and stood, and now it is a small wood of its own under one crown, as broad as six tiles."""
+    """An old fig that has walked: from its boughs roots came down and stood, and now it is a small wood of its own under one crown, as broad as six tiles. A Sheet: its crown is built as all leaf trees' are (leafcrowns.py), and what stands under it lies in its shade."""
+    import leafcrowns as C
     rng = random.Random(350); S = []
     for x, y, r in ((0, 0, 6.4), (-15, 4, 3.0), (14, 5, 3.3), (-24, -2, 2.2), (25, -1, 2.3), (-7, 8, 1.8), (8, 9, 1.9), (19, 7, 1.5)):
-        S += [Limb((x, y, -1), (x * .93, y * .6, 16), r * 1.25, r * .9, of='root', own=rng.random()), Limb((x * .93, y * .6, 16), (x * .55, y * .2 - 2, 31), r * .9, r * .8, of='root', own=rng.random())] + [Limb((x + math.cos(a) * r, y + math.sin(a) * r * .8, .6), (x + math.cos(a) * r * 2.1, y + math.sin(a) * r * 1.6, -.6), r * .42, .5, of='root', own=rng.random()) for a in (.4, 1.5, 2.6)]
-    for x, y, r in ((0, -6, 15), (-17, -3, 12.5), (17, -4, 12.5), (-30, 0, 9), (30, 0, 9), (-9, 5, 11.5), (10, 6, 11.5), (-22, 7, 9), (23, 7, 9), (0, 9, 10)):
-        z = 37 + (8 if r > 12 else 3) - abs(x) * .17; S.append(Round((x, y, z), r, r * .86, r * .62, of='jungle', own=rng.random()))
-        for n in range(int(r * 1.9)): a, u = rng.uniform(0, 6.283), rng.uniform(.25, 1.0); S.append(Round((x + math.cos(a) * r * u, y + math.sin(a) * r * .84 * u, z + r * .56 * math.sqrt(max(0, 1 - u * u)) + rng.uniform(-.6, 1.2)), rng.uniform(3.0, 4.6), rng.uniform(2.6, 3.8), rng.uniform(1.8, 2.6), of='jungle', own=rng.random()))
-    for n in range(22): x = rng.uniform(-27, 27); y = rng.uniform(3, 11); z = 33 - abs(x) * .15; S.append(Limb((x, y, z), (x + rng.uniform(-1, 1), y + .6, z - rng.uniform(7, 19)), .8, .5, of='root' if n % 3 else 'jungle', own=rng.random()))
-    for p in S:                                                                 # (drawn at two thirds, and stood up to its full height here)
-        if isinstance(p, Limb): p.__init__(p.p * 1.34, p.q * 1.34, p.r0 * 1.24, p.r1 * 1.24, of=p.of, own=p.own)
-        else: p.__init__(p.c * 1.34, *(p.size * 1.34), of=p.of, own=p.own)
-    P = see(S, STUFF, (-58, 59, -88, 22)); o = dict(P)
-    for (r, c), (w, t, i) in P.items():
-        if w == 'jungle': f = ((r // 2) * 7 + ((c + (r // 2) % 2) // 2) * 13 + i * 5) % 9; o[r, c] = (w, max(0, min(5, t - 1 if f < 2 else t + 1 if f == 5 else t)), i)
-    return o
+        S += [Limb((x, y, -1), (x * .93, y * .6, 16), r * 1.25, r * .9, of='root', own=rng.random()), Limb((x * .93, y * .6, 16), (x * .55, y * .2 - 2, 31), r * .9, r * .8, of='root', own=rng.random())]
+        S += [Limb((x + math.cos(a) * r, y + math.sin(a) * r * .8, .6), (x + math.cos(a) * r * 2.1, y + math.sin(a) * r * 1.6, -.6), r * .42, .5, of='root', own=rng.random()) for a in (.4, 1.5, 2.6)]
+    for n in range(16): x = rng.uniform(-27, 27); y = rng.uniform(3, 11); z = 33 - abs(x) * .15; S.append(Limb((x, y, z), (x + rng.uniform(-1, 1), y + .6, z - rng.uniform(7, 19)), .8, .5, of='root', own=rng.random()))
+    for p in S: p.__init__(p.p * 1.34, p.q * 1.34, p.r0 * 1.24, p.r1 * 1.24, of=p.of, own=p.own)        # (drawn at two thirds, and stood up to its full height here)
+    r = sheet(see(S, STUFF, (-58, 59, -88, 22)), STUFF); c = C.Canvas([d[:4] for d in FIG], 7, across=140, high=130, foot=24).lay(C.crown(FIG, 7, C.JUNGLE))
+    for n, (x, y, wide, long) in enumerate(BEARDS): c.beard(x, y, wide, long, 7 + n * 3)
+    o = Sheet(c.W, c.H, c.ox, c.oy); rgb = np.zeros(o.rgb.shape); i0, j0 = np.nonzero(r.on); i, j = i0 - r.oy + c.oy, j0 - r.ox + c.ox; ok = (i >= 0) & (i < c.H) & (j >= 0) & (j < c.W); o.on[i[ok], j[ok]] = True; rgb[i[ok], j[ok]] = np.asarray(r.rgb, float)[i0[ok], j0[ok]]; far = np.full(c.on.shape, 99)
+    for d in range(12, 0, -1): far[np.roll(c.on, d, 0) & ~c.on] = d
+    m = o.on & ~c.on; rgb[m] *= np.where(far[m][:, None] < 99, (.52 + .04 * far[m])[:, None] * np.array([1, 1, 1.06]), 1); o.rgb[:] = np.clip(np.round(rgb), 0, 255); T = np.asarray(C.ramp(*C.JUNGLE.split()), float); o.rgb[c.on] = T[np.clip(np.round(c.t[c.on]).astype(int), 0, 6)]; o.on |= c.on; return o
 
 
 def hammock(k=0):
@@ -180,7 +182,7 @@ WRITTEN = [
     ("Columns", lambda: [ruins.column(k) for k in range(5)], "Two columns that stand and three broken off, ivy up them."), ("FallenColumns", lambda: [ruins.fallen()], "A length of one that lies, and a drum beside it, over two tiles."), ("Arches", lambda: [ruins.gate()], "The gate of the city, one shoulder of it down, over three tiles."), ("Cypresses", lambda: [sheet(cypress(k), STUFF) for k in range(3)], "Cypresses."),
     ("StoneFaces", lambda: [sheet(face(), STUFF)], "A head of stone on its back in the grass, over four tiles."), ("Basins", lambda: [ruins.basin()], "A basin that still holds its water, over three tiles."),
     ("Bananas", lambda: [tropics.banana(k) for k in range(3)], "Banana plants, two of them bearing."), ("ShieldLeaves", lambda: [tropics.shield(k) for k in range(3)], "Shield leaf: hearts on stalks of their own."), ("Pineapples", lambda: [tropics.pineapple(k) for k in range(3)], "Pineapples."),
-    ("Banyans", lambda: [sheet(banyan(), STUFF)], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [tropics.coral(k) for k in range(6)], "What grows on the bottom of the shallows: a fan of red twigs, a thing like a brain, a bundle of tubes; two of each."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
+    ("Banyans", lambda: [banyan()], "An old fig that is a small wood of its own, over four tiles at its foot."), ("Corals", lambda: [tropics.coral(k) for k in range(6)], "What grows on the bottom of the shallows: a fan of red twigs, a thing like a brain, a bundle of tubes; two of each."), ("Hammocks", lambda: [sheet(hammock(), STUFF)], "A hammock between two posts, over three tiles."),
     ("Hibiscus", lambda: [tropics.hibiscus(k) for k in range(3)] + [tropics.gold(k) for k in range(3)], "Hibiscus, three red and three gold."),
     ("Lighthouses", lambda: [quietly.lighthouse()], "A lighthouse, over three tiles at its foot."), ("Benches", lambda: [quietly.bench()], "A bench to look at the sea from, over two tiles."),
     ("LavaRocks", lava_rocks, "Rocks that stand in the magma."), ("LavaCrags", lava_crags, "And great ones, over two tiles."),

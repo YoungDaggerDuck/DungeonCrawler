@@ -27,7 +27,6 @@ public static class Loose
     /// <summary>Lays what lies loose on a tile, from the four tiles beside it, as the passes before left them.</summary>
     public static void Apply(Plan plan, int x, int y, ref Cell cell, in Cell west, in Cell east, in Cell north, in Cell south)
     {
-        InTheIce(plan, x, y, ref cell, south);
         if (!Bare(cell)) return;
         // What a border has of its own lies there before what the land does whose floor it is (decision 0173).
         if (cell.Biome.Border != 0 && Lays(plan, plan.Rules.Borders[cell.Biome.Border - 1].Loose, x, y, ref cell, west, east, north, south)) return;
@@ -78,13 +77,6 @@ public static class Loose
     static bool Bare(in Cell cell) => !cell.Laid && !cell.Vale && cell.Ground != Tiles.None && cell.Wall == Tiles.None && cell.Object == Tiles.None;
 
     static bool Of(in Cell beside, ushort ground) => beside.Wall == Tiles.None && beside.Ground == ground;
-
-    // What is frozen in a wall of ice that one can look into: open ground lies south of it (decision 0271).
-    static void InTheIce(Plan plan, int x, int y, ref Cell cell, in Cell south)
-    {
-        if (cell.Wall != Tiles.IceWall || cell.WallState != 0 || cell.Laid || south.Wall != Tiles.None || Hash.Below(x, y, plan.Seed ^ Parts.InIce, InIce.OneIn) != 0) return;
-        cell.WallState = InIce.Drawn(Hash.Below(y, x, plan.Seed ^ Parts.InIceKind, InIce.Shares));
-    }
 
     // A rule's roll at a tile; by handfuls, only in the squares its chance picks; in drifts, only where its field is high; and of what stands apart, only on the one tile of its square.
     static bool Rolls(Plan plan, Litter rule, int x, int y) =>

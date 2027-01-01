@@ -55,6 +55,9 @@ public static partial class Tiles
     /// <summary>Where Whitefell comes down to the sea (Biomes.Far.cs): black sand, and the shallows over it; on the sand ice the sea has thrown up, splinters, pieces, and great ones over two tiles; in the water plates of it, on one tile and over two, and hills of ice over two.</summary>
     public const ushort RimeSand = LastFarThing + 5, RimeShallows = LastFarThing + 6, ShoreIce = LastFarThing + 7, IcePiece = LastFarThing + 8, GreatIce = LastFarThing + 9, Floe = LastFarThing + 10, GreatFloe = LastFarThing + 11, Iceberg = LastFarThing + 12;
 
+    /// <summary>More trees of the far lands, built as the broadleaf is (decision 0276): one that snow lies on, one that moss hangs from, and three that bear fruit.</summary>
+    public const ushort SnowyTree = LastFarThing + 13, MossyTree = LastFarThing + 14, AppleTree = LastFarThing + 15, PearTree = LastFarThing + 16, PlumTree = LastFarThing + 17;
+
     /// <summary>True for a ground of the cold shore: of the coast as the warm one's are.</summary>
     public static bool IsColdShore(ushort ground) => ground is RimeSand or RimeShallows;
 
@@ -182,5 +185,8 @@ public static partial class Tiles
         new() { Id = Floe, Name = "floe", Title = "Floe", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Health = 200, Threshold = 20 },
         new() { Id = GreatFloe, Name = "great-floe", Title = "Floe", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Wide = 2, Health = 400, Threshold = 20 },
         new() { Id = Iceberg, Name = "iceberg", Title = "Iceberg", Layer = TileLayer.Object, Family = "ice", Blocks = true, Wide = 2, Health = 700, Threshold = 20 },
+        FarTree(SnowyTree, "snowy-tree", "Tree under snow"), FarTree(MossyTree, "mossy-tree", "Mossy tree"), FarTree(AppleTree, "apple-tree", "Apple tree"), FarTree(PearTree, "pear-tree", "Pear tree"), FarTree(PlumTree, "plum-tree", "Plum tree"),
     ];
+
+    static TileKind FarTree(ushort id, string name, string title) => new() { Id = id, Name = name, Title = title, Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 };
 }

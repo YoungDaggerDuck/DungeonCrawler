@@ -41,6 +41,10 @@ public static partial class ObjectArt
     public static Picture YoungSpruce(int design) => Drawn(YoungSpruceDesignsTable[design % YoungSpruceDesigns], 20, 8);
     public static Picture BlossomTree(int design) => Drawn(BlossomDesignsTable[design % TreeDesigns], 40, 12);
 
+    /// <summary>Trees built as the broadleaf is, in other leaves (decision 0276): under snow, hung with moss, and bearing fruit, of which there are so many to each fruit.</summary>
+    const int FruitsEach = 2;
+    static Picture Crowned(DrawnTree[] table, int design) => Drawn(table[design % table.Length], 40, 12);
+
     /// <summary>A cherry whose blossoms were gathered (decision 0076): the same trunk, its boughs bare, buds at their ends.</summary>
     public static Picture BareTree(int design) => Drawn(BareDesignsTable[design % TreeDesigns], 26, 9);
 

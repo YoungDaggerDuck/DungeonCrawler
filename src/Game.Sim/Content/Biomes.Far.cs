@@ -33,6 +33,7 @@ public static partial class Biomes
                 new() { Object = "snow-stump", Ground = "snow", Where = LooseWhere.AwayFromWalls, In = Drift(0.50), InWith = "snow-fir", Apart = 7, OneIn = 3, OffWays = true },
                 new() { Object = "snow-fir", Ground = "snow", Where = LooseWhere.AwayFromWalls, Apart = 8, OneIn = 4, OffWays = true },
                 new() { Object = "snow-tree", Ground = "snow", Where = LooseWhere.AwayFromWalls, Apart = 10, OneIn = 4, OffWays = true },
+                new() { Object = "snowy-tree", Ground = "snow", Where = LooseWhere.AwayFromWalls, Apart = 11, OneIn = 3, OffWays = true },
                 new() { Object = "snow-boulder", Ground = "snow", Where = LooseWhere.AwayFromWalls, OneIn = 6, ClumpAcross = 4, ClumpOneIn = 30, OffWays = true },
                 new() { Object = "ice-spikes", Where = LooseWhere.Beside, Beside = "ice-wall", OneIn = 7 },
                 new() { Object = "ice-spikes", Ground = "snow", Where = LooseWhere.AwayFromWalls, OneIn = 330 },
@@ -63,6 +64,7 @@ public static partial class Biomes
                 new() { Object = "marsh-log", Ground = "marsh-grass", OneIn = 9, ClumpAcross = 5, ClumpOneIn = 24 },
                 new() { Object = "willow", Ground = "marsh-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(14, 2, 0.56) { Turned = true }, Apart = 4, OneIn = 2, OffWays = true },
                 new() { Object = "willow", Ground = "marsh-grass", Where = LooseWhere.AwayFromWalls, Apart = 9, OneIn = 4, OffWays = true },
+                new() { Object = "mossy-tree", Ground = "marsh-grass", Where = LooseWhere.AwayFromWalls, Apart = 11, OneIn = 4, OffWays = true },
                 new() { Object = "drowned-tree", Ground = "bog-water", Apart = 6, OneIn = 5 },
                 new() { Object = "drowned-tree", Ground = "marsh-grass", Where = LooseWhere.AwayFromWalls, Apart = 10, OneIn = 4, OffWays = true },
                 new() { Object = "marsh-stump", Ground = "peat", Where = LooseWhere.AwayFromWalls, Apart = 8, OneIn = 5, OffWays = true },
@@ -161,6 +163,7 @@ public static partial class Biomes
             Loose =
             [
                 new() { Object = "greatfern", Ground = "jungle-grass", Where = LooseWhere.AwayFromWalls, Apart = 5, OneIn = 2, OffWays = true },
+                new() { Object = "mossy-tree", Ground = "jungle-grass", Where = LooseWhere.AwayFromWalls, Apart = 11, OneIn = 3, OffWays = true },
                 new() { Object = "banana", Ground = "jungle-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(9, 2, 0.56) { Turned = true }, Apart = 3, OneIn = 3, OffWays = true },
                 new() { Object = "shield-leaf", Ground = "jungle-grass", In = Drift(0.70), OneIn = 3 },
                 new() { Object = "fern", Ground = "jungle-grass", In = Drift(0.71), OneIn = 3 },
@@ -180,6 +183,10 @@ public static partial class Biomes
             Open = new NoiseRule(27, 2, 0.10) { Ridged = true, Ridges = true, Turned = true }, Breaks = new NoiseRule(12, 2, 0.52) { Turned = true },
             Loose =
             [
+                // An orchard gone wild, here and there: apples, pears and plums among each other.
+                new() { Object = "apple-tree", Ground = "sky-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(11, 2, 0.67) { Turned = true }, Apart = 4, OneIn = 2, OffWays = true },
+                new() { Object = "pear-tree", Ground = "sky-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(11, 2, 0.67) { Turned = true }, InWith = "apple-tree", Apart = 4, ApartWith = "apple-tree", OneIn = 2, OffWays = true },
+                new() { Object = "plum-tree", Ground = "sky-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(11, 2, 0.67) { Turned = true }, InWith = "apple-tree", Apart = 4, ApartWith = "apple-tree", OneIn = 2, OffWays = true },
                 new() { Object = "leaf-tree", Ground = "sky-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(14, 2, 0.57) { Turned = true }, Apart = 4, OneIn = 2, OffWays = true },
                 new() { Object = "birch", Ground = "sky-grass", Where = LooseWhere.AwayFromWalls, In = new NoiseRule(14, 2, 0.60) { Turned = true }, Apart = 4, OneIn = 2, OffWays = true },
                 new() { Object = "leaf-tree", Ground = "sky-grass", Where = LooseWhere.AwayFromWalls, Apart = 10, OneIn = 4, OffWays = true },

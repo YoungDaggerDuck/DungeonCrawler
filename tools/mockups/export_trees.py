@@ -61,6 +61,7 @@ def write(file, tables):
 if __name__ == "__main__":
     tall, small = T.pines()
     write("ObjectArt.Trees.g.cs", {
-        "Broadleaf": [L.tree("oak", k) for k in range(3)], "Birch": [L.tree("birch", k) for k in range(3)], "GoldenBirch": [L.tree("birch", k, L.GOLD) for k in range(3)], "Amber": [L.autumn(k) for k in range(3)], "YoungTree": [L.tree("young", k) for k in range(4)],
+        "Broadleaf": [L.oak(k) for k in range(3)], "Birch": [L.birch(k) for k in range(3)], "GoldenBirch": [L.birch(k, L.GOLD) for k in range(3)], "Amber": [L.autumn(k) for k in range(3)], "YoungTree": [L.young(k) for k in range(4)],
+        "FruitTree": [L.fruit(k, of) for k, of in ((0, 0), (1, 0), (1, 1), (2, 1), (2, 2), (0, 2))], "MossTree": [L.moss(k) for k in range(3)], "SnowTree": [L.snow(k) for k in range(3)],
         "Palm": [T.fan(0), T.fan(1), T.fan(2), T.fan(3, fruit="nut"), T.fan(0, fruit="date"), T.fan(2, T.OLIVE), T.fan(1, T.OLIVE, fruit="nut"), T.fan(3, T.OLIVE)], "Spruce": tall, "YoungSpruce": small})
-    write("ObjectArt.Blossom.g.cs", {"Blossom": [(s, fallen(s, k + 5)) for k, s in ((k, L.tree("cherry", k)) for k in range(3))], "Bare": [T.bare(trunk) for _, trunk, _ in L.CHERRIES]})
+    write("ObjectArt.Blossom.g.cs", {"Blossom": [(s, fallen(s, k + 5)) for k, s in ((k, L.cherry(k)) for k in range(3))], "Bare": [T.bare(trunk) for trunk in L.TRUNKS]})

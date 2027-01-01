@@ -15,8 +15,9 @@ public static class TreeArtTests
     // Each kind of tree, and how broad and how high it may be.
     static readonly (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] kinds =
     [
-        (Tiles.LeafTree, 3, 60, 74, 72, 84), (Tiles.Birch, 3, 44, 56, 72, 84), (Tiles.GoldenBirch, 3, 44, 56, 72, 84), (Tiles.BlossomTree, 3, 60, 82, 68, 86), (Tiles.BareTree, 3, 58, 78, 74, 88), (Tiles.Greatfern, 8, 50, 60, 54, 64),
-        (Tiles.Spruce, 4, 30, 46, 56, 74), (Tiles.YoungTree, 4, 28, 50, 34, 48), (Tiles.YoungSpruce, 3, 22, 32, 30, 46), (Tiles.AmberTree, 3, 60, 74, 72, 84),
+        (Tiles.LeafTree, 3, 64, 80, 74, 86), (Tiles.Birch, 3, 44, 56, 76, 88), (Tiles.GoldenBirch, 3, 44, 56, 76, 88), (Tiles.BlossomTree, 3, 66, 82, 80, 92), (Tiles.BareTree, 3, 58, 78, 74, 88), (Tiles.Greatfern, 8, 50, 60, 54, 64),
+        (Tiles.Spruce, 4, 30, 46, 56, 74), (Tiles.YoungTree, 4, 28, 50, 34, 48), (Tiles.YoungSpruce, 3, 22, 32, 30, 46), (Tiles.AmberTree, 3, 64, 80, 74, 86),
+        (Tiles.SnowyTree, 3, 64, 80, 74, 86), (Tiles.MossyTree, 3, 64, 80, 74, 86), (Tiles.AppleTree, 2, 64, 80, 74, 86), (Tiles.PearTree, 2, 64, 80, 74, 86), (Tiles.PlumTree, 2, 64, 80, 74, 86),
     ];
 
     [Test]
@@ -47,7 +48,7 @@ public static class TreeArtTests
     [Test]
     public static void NoTreeHasALineRoundIt()
     {
-        // (What they were drawn from had one: its outermost pixels were some forty steps of light under those beside them, all round. A dome's tone falls toward its edge by itself, by less than one tone of its ramp in two pixels.)
+        // (What they were drawn from had one: its outermost pixels were some forty steps of light under those beside them, all round. Theirs is one tone of its own ramp deeper than what it goes round, and only away from the light: the owner, 1 January 2027, "a subtle outline (where it makes sense!)".)
         foreach ((ushort kind, int designs, _, _, _, _) in kinds)
             for (int design = 0; design < designs; design++)
             {
@@ -70,7 +71,7 @@ public static class TreeArtTests
                     }
                 string name = $"{Tiles.Of(kind).Name} {design + 1}";
                 Console.WriteLine($"    {name}: its edge {edge / edges:F0}, within it {within / edges:F0}; toward the light {lit / lits:F0}, away from it {away / aways:F0}");
-                Check.That(edge / edges > within / edges - 26, $"The edge of {name} is no darker than what it goes round ({edge / edges:F0}, {within / edges:F0}).");
+                Check.That(edge / edges > within / edges * 0.68, $"The edge of {name} is no darker than what it goes round ({edge / edges:F0}, {within / edges:F0}).");
                 Check.That(lit / lits > away / aways + 4, $"The edge of {name} is the lighter where it looks to the light ({lit / lits:F0}, {away / aways:F0}).");
             }
     }
@@ -82,19 +83,21 @@ public static class TreeArtTests
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
             {
                 PixelCanvas tree = ObjectArt.Paint(kind, design).Colour;
-                int crown = tree.Height * (kind == Tiles.Spruce ? 9 : 6) / 10;
+                Picture whole = ObjectArt.Paint(kind, design);
                 (double over, double under, double west, double east) = (0, 0, 0, 0);
                 (int overs, int unders, int wests, int easts) = (0, 0, 0, 0);
-                for (int y = 0; y < crown; y++)
-                    for (int x = 0; x < tree.Width; x++)
-                    {
-                        if (!On(tree, x, y)) continue;
-                        double light = Light(tree.GetPixel(x, y));
-                        if (y < crown / 2) (over, overs) = (over + light, overs + 1);
-                        else (under, unders) = (under + light, unders + 1);
-                        if (x < tree.Width * 2 / 5) (west, wests) = (west + light, wests + 1);
-                        else if (x > tree.Width * 3 / 5) (east, easts) = (east + light, easts + 1);
-                    }
+                for (int x = 0; x < tree.Width; x++)
+                {
+                    // To the sides of its trunk: the first twelve pixels of a column from above, and the last four of it, where leaves hang out of the crown.
+                    if (Math.Abs(x - whole.OriginX) < 11) continue;
+                    int[] rows = [.. Enumerable.Range(0, tree.Height).Where(y => On(tree, x, y))];
+                    if (rows.Length < 20) continue;
+                    foreach (int y in rows[..12]) (over, overs) = (over + Light(tree.GetPixel(x, y)), overs + 1);
+                    foreach (int y in rows[^4..]) (under, unders) = (under + Light(tree.GetPixel(x, y)), unders + 1);
+                    foreach (int y in rows)
+                        if (x < tree.Width * 2 / 5) (west, wests) = (west + Light(tree.GetPixel(x, y)), wests + 1);
+                        else if (x > tree.Width * 3 / 5) (east, easts) = (east + Light(tree.GetPixel(x, y)), easts + 1);
+                }
                 string name = $"{Tiles.Of(kind).Name} {design + 1}";
                 Console.WriteLine($"    {name}: above {over / overs:F0}, below {under / unders:F0}; west {west / wests:F0}, east {east / easts:F0}");
                 Check.That(west / wests > east / easts + 6, $"The side of {name} that looks to the light is the lighter.");
