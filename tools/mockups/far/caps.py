@@ -1,7 +1,9 @@
-# The mushrooms of the Underglow (the owner, 1 January 2027: "I think the big mushrooms in the shroom land can be a little better! A little more plumb and fitting!"). Plump, as the small ones beside them are: a round cap whose edge rolls in under it, on a thick stalk that swells at its foot; a few broad pale patches, or folds that run down to a hem; skin that does not shine.
-# Their light is under them: it shows as a line where the gills look at us, falls on the upper end of the stalk, and gathers at the hem of a bonnet in drops. A bun, a bonnet and three together, as high as trees; the same in little. And puffballs.
+# The mushrooms of the Underglow (the owner, 1 January 2027: "I think the big mushrooms in the shroom land can be a little better! A little more plumb and fitting!"; then, of a first round: "I like the "tall" shrooms in the underglow - but the round ball ones
+# are maybe too round now - maybe those we go back to old ones? Or something in between?", and of three in between: "mix a b c, (SOME OF EACH). For the tall one, it has "groove shading" but no actual grooves on the buttom! Just add some small here please - very small").
+# Thick stalks that swell at their foot, and caps of a few kinds: high and soft, as of cloth, its hem nicked where a fold comes down to it; and broad hats whose edge goes up and down, pleated to a boss, sunk in their middle with the edge rolled over, or flat with
+# pale patches. Their light is under them: it shows as a line where the gills look at us, falls on the upper end of the stalk, and gathers at a hem in drops. One with a small one beside it, or three together, as high as trees; the same in little. And puffballs.
 #
-#   PYTHONDONTWRITEBYTECODE=1 python3 -W ignore tools/mockups/far/caps.py <out.png> [great|middling|puff]
+#   PYTHONDONTWRITEBYTECODE=1 python3 -W ignore tools/mockups/far/caps.py <out.png> [great|middling|puff] [colour]
 
 import math
 import os
@@ -38,8 +40,8 @@ def spots(seed, many, least, most, low=.05):
     return S
 
 
-def cap(c, R, H, seed, above, patches=None, folds=0, own=.5, whole=None):
-    """A round of a cap, its edge rolled in under it, with patches on it or so many folds. `whole`: the middle and the size of all of the cap, which is put together of more than one round, so that what lies on it runs over from one to the next."""
+def cap(c, R, H, seed, above, patches=None, folds=0, own=.5, whole=None, nick=0.):
+    """A round of a cap, its edge rolled in under it, with patches on it or so many folds. `whole`: the middle and the size of all of the cap, which is put together of more than one round, so that what lies on it runs over from one to the next. `nick`: how many pixels its hem goes up where a fold comes down to it."""
     c = np.asarray(c, F); size = np.array([R, R * .90, H], F); C0, S0 = whole or (c, size); C0, S0 = np.asarray(C0, F), np.asarray(S0, F); P = spots(seed, *patches) if patches else []
     def unit(q): v = ((c + q * size) - C0) / S0; return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
     def up(q): return ((c + q * size)[:, 2] - C0[2]) / S0[2]
@@ -48,12 +50,13 @@ def cap(c, R, H, seed, above, patches=None, folds=0, own=.5, whole=None):
         for d, r, a in P: e = d + np.array([.50, -.34, -.50]) * shift; e = e / np.linalg.norm(e); t = np.arctan2(u[:, 1] - e[1], u[:, 0] - e[0]); m |= np.arccos(np.clip(u @ e, -1, 1)) < r * (1 + .08 * np.cos(3 * t + a) + .05 * np.cos(5 * t + 2 * a))
         return m
     def run(q): u = unit(q); th = np.arctan2(u[:, 1], u[:, 0]); return np.cos(th * folds + seed + .5 * np.sin(th * 2 + seed)), u[:, 2]
+    def hem(q): return nick / H * np.clip((-.10 - run(q)[0]) / .55, 0, 1) if nick else 0.
     def deep(q, n): w, z = run(q); return w < -.50 - .25 * np.clip((z - .3) * 2, 0, 1.6)
     def light(q, n): w, z = run(q); return (w > .45) & (z < .62)
     def lip(q, n): u = unit(q); return (up(q) < above + .30) & (np.cos(np.arctan2(u[:, 1], u[:, 0]) * max(9, int(S0[0] * .9)) + seed) > -.35)
     def mott(q, n): u = unit(q); return field(u[:, 0] * S0[0] * .9 + 60 + seed * 7, u[:, 1] * S0[0] * .9 + 60, 7.5, seed) > .62
-    M = [("mott", mott)] + ([("lip", light), ("fold", deep)] if folds else [("lip", lip)]) + ([("under", lambda q, n: on(q, .10) & ~on(q)), ("patch", lambda q, n: on(q))] if P else []) + [("glow", lambda q, n: (up(q) < above + 1.7 / S0[2]) & (q[:, 1] > -.05))]
-    return Round(c, R, R * .90, H, of="skin", own=own, marks=M, above=above)
+    M = [("mott", mott)] + ([("lip", light), ("fold", deep)] if folds else [("lip", lip)]) + ([("under", lambda q, n: on(q, .10) & ~on(q)), ("patch", lambda q, n: on(q))] if P else []) + [("glow", lambda q, n: (up(q) < above + hem(q) + 1.7 / S0[2]) & (q[:, 1] > -.05))]
+    return Round(c, R, R * .90, H, of="skin", own=own, marks=M, above=above, wave=hem if nick else None)
 
 
 def stalk(x, y, top, r0, r1, bend=0., own=.4):
@@ -62,41 +65,153 @@ def stalk(x, y, top, r0, r1, bend=0., own=.4):
     return [Round((x, y, r0 * .30), r0 * 1.10, r0, r0 * .62, of="stem", own=own), Limb(a, b, r0 * 1.02, r, of="stem", own=own, marks=[grain, ("dim", lambda q, n: q[:, 0] > .40), ("lit", lambda q, n: q[:, 0] > .72)]), Limb(b, c, r, r1, of="lit", own=own)]
 
 
-def bun(x, y, z, R, H, seed, patches, own=.5):
-    """Plump: a broad cap with a rounder one sunk into it, a little to the side, so that it is no ball."""
-    W = ((x, y, z), (R, R * .90, H * .94)); return [cap((x, y, z), R, H * .86, seed, -.34, patches, own=own, whole=W), cap((x - R * .07, y - R * .06, z + H * .10), R * .80, H * .94, seed, .10, patches, own=own, whole=W)]
-
-
 def bonnet(x, y, z, R, H, seed, folds, own=.5):
-    """High and soft, as of cloth, with a hem that stands out."""
-    return [cap((x, y, z), R, H * .46, seed, -.36, folds=folds, own=own), cap((x, y - R * .03, z + H * .06), R * .90, H, seed, -.02, folds=folds, own=own, whole=((x, y, z), (R, R * .90, H)))]
+    """High and soft, as of cloth, with a hem that stands out, and is nicked where a fold comes down to it."""
+    return [cap((x, y, z), R, H * .46, seed, -.36, folds=folds, own=own, nick=1.9 if R > 12 else 1.5 if R > 7 else 1.), cap((x, y - R * .03, z + H * .06), R * .90, H, seed, -.02, folds=folds, own=own, whole=((x, y, z), (R, R * .90, H)))]
 
 
-SETS = dict(
-    great=[lambda: [*stalk(0, 0, 26, 8.6, 6.6), *bun(0, 0, 25, 21.5, 18, 11, (8, .17, .27)), *stalk(-16, 7, 9, 4.6, 3.4, bend=-1.2, own=.7), *bun(-17.2, 7, 9.4, 9.6, 8.4, 23, (5, .24, .36), own=.7)],
-           lambda: [*stalk(0, 0, 22, 8.2, 6.4, bend=.6), *bonnet(.6, 0, 23, 18.5, 23, 12, 9), *stalk(14.5, 6.5, 8, 4.4, 3.2, bend=1.0, own=.7), *bonnet(15.6, 6.5, 8.6, 8.6, 10.4, 25, 7, own=.7)],
-           lambda: [*stalk(-5, -2, 33, 7.4, 5.6, bend=-3), *bun(-8, -2, 31, 17, 14.5, 31, (7, .19, .29)), *stalk(6.4, 1, 18, 6.6, 5.0, bend=4.6, own=.6), *bun(11, 1, 17.6, 13.8, 11.8, 37, (6, .20, .31), own=.6), *stalk(-14, 8, 5.4, 3.8, 2.8, bend=-1, own=.3), *bun(-15, 8, 5.8, 7.0, 6.2, 41, (4, .26, .40), own=.3)]],
-    middling=[lambda: [*stalk(-1, 0, 12, 4.8, 3.7, bend=-.6), *bun(-1.6, 0, 12.4, 11.4, 9.6, 51, (7, .22, .34)), *stalk(8.6, 4.4, 4.6, 3.0, 2.2, bend=.6, own=.7), *bun(9.2, 4.4, 5, 6.0, 5.2, 53, (4, .28, .40), own=.7)],
-              lambda: [*stalk(0, 0, 11, 4.7, 3.7, bend=.4), *bonnet(.4, 0, 11.8, 9.8, 12.2, 55, 7), *stalk(-8.6, 4.4, 4.4, 2.8, 2.1, bend=-.6, own=.7), *bonnet(-9.2, 4.4, 4.9, 5.2, 6.2, 57, 5, own=.7)],
-              lambda: [*stalk(-3.4, -1, 16, 4.5, 3.3, bend=-2), *bun(-5.4, -1, 15.6, 9.0, 7.8, 61, (6, .24, .36)), *stalk(4.6, 1, 8.8, 4.1, 3.1, bend=2.4, own=.6), *bun(7, 1, 9, 7.6, 6.6, 63, (5, .26, .38), own=.6), *stalk(-9, 5.4, 3, 2.5, 1.8, bend=-.4, own=.3), *bun(-9.4, 5.4, 3.5, 4.3, 3.9, 67, (3, .32, .46), own=.3)]])
-DROPS = dict(great=((-12, 3), (-9, 5), (-5, 2), (1, 3), (5, 5), (10, 3)), middling=((-5, 3), (-1, 2), (5, 3)))            # of a bonnet: (across, how long)
+class Hat:
+    """A broad cap whose edge goes up and down and in and out. How high its skin lies is told for every place of it, by how far out it is and which way; a ray is walked to it in steps of half a pixel."""
+    over, share = None, 0.
+
+    def __init__(s, c, R, H, seed, sag=3.2, roll=2.6, boss=(2.2, .22), full=(2.3, .58), wavy=1., folds=0, own=.5, patches=None, deep=.9):
+        s.of, s.c, s.R, s.H, s.seed, s.sag, s.roll, s.boss, s.full, s.wavy, s.folds, s.own, s.deep = "skin", np.array(c, F), R, H, seed, sag, roll, boss, full, wavy, folds, own, deep
+        s.j = [h(seed, k, 31) * 6.2832 for k in range(5)]; s.P = spots(seed, *patches) if patches else []; s.marks = s.drawn()
+
+    def polar(s, x, y): u, v = x - s.c[0], (y - s.c[1]) / .92; return np.hypot(u, v) + 1e-6, np.arctan2(v, u)
+    def edge(s, th): return s.R * (1 + s.wavy * (.035 * np.cos(3 * th + s.j[0]) + .028 * np.cos(5 * th + s.j[1]) + .016 * np.cos(8 * th + s.j[2])))
+    def run(s, th): return np.cos(th * s.folds + s.seed + .5 * np.sin(th * 2 + s.seed)) if s.folds else np.cos(th * 5 + s.j[1])
+    def hem(s, th): return s.c[2] - s.sag * (.5 + .32 * np.cos(4 * th + s.j[3]) + .18 * np.cos(7 * th + s.j[1])) * s.wavy
+    def low(s, q, th): return s.hem(th) - s.roll * np.clip(1 - np.clip(q, 0, 1) ** 6, 0, 1) ** .5
+
+    def top(s, q, th):
+        k = np.clip(1 - np.clip(q, 0, 1) ** s.full[0], 0, 1) ** s.full[1]
+        return s.hem(th) * (1 - k) + (s.c[2] + s.H) * k + s.boss[0] * np.exp(-(q / s.boss[1]) ** 2) + s.deep * s.run(th) * np.clip((q - .25) / .75, 0, 1) * np.clip(k * 2, 0, 1)
+
+    def inside(s, Q): r, th = s.polar(Q[:, 0], Q[:, 1]); q = r / s.edge(th); return (q < 1) & (Q[:, 2] < s.top(q, th)) & (Q[:, 2] > s.low(q, th))
+
+    def hit(s, P, way):
+        big = Round(s.c + np.array([0, 0, s.H * .3]), s.R * 1.12, s.R * 1.08, s.H * 1.05 + s.sag + s.roll + abs(s.boss[0])); q = (P - big.c) @ big.M.T; d = big.M @ way; A = d @ d; B = q @ d; disc = B * B - A * ((q * q).sum(-1) - 1); root = np.sqrt(np.maximum(disc, 0))
+        out = np.full(len(P), -1e9); live = np.where(disc > 0)[0]; step = .5 / np.linalg.norm(way); t, end = ((-B + root) / A)[live], ((-B - root) / A)[live]
+        while len(live):
+            at = s.inside(P[live] + t[:, None] * way)
+            if at.any():
+                k = live[at]; a, b = t[at], t[at] + step
+                for _ in range(5): m = (a + b) / 2; into = s.inside(P[k] + m[:, None] * way); a, b = np.where(into, m, a), np.where(into, b, m)
+                out[k] = a
+            on = ~at & (t > end); live, t, end = live[on], t[on] - step, end[on]
+        return out
+
+    def normal(s, P):
+        r, th = s.polar(P[:, 0], P[:, 1]); q = r / s.edge(th); up = P[:, 2] > np.minimum((s.top(q, th) + s.low(q, th)) / 2, s.hem(th)) - .05; e = .35; N = []
+        def z(x, y, f): r_, th_ = s.polar(x, y); return f(np.minimum(r_ / s.edge(th_), .999), th_)
+        for f, sign in ((s.top, 1), (s.low, -1)):
+            n = np.stack([(z(P[:, 0] - e, P[:, 1], f) - z(P[:, 0] + e, P[:, 1], f)) / (2 * e), (z(P[:, 0], P[:, 1] - e, f) - z(P[:, 0], P[:, 1] + e, f)) / (2 * e), np.ones(len(P))], -1) * sign; N.append(n / np.linalg.norm(n, axis=1, keepdims=True))
+        return np.where(up[:, None], *N)
+
+    def local(s, P): r, th = s.polar(P[:, 0], P[:, 1]); return np.stack([r / s.edge(th), th, P[:, 2] - s.hem(th)], -1)
+
+    def drawn(s):
+        """What is drawn on it, by how far out a place is, which way, and how far over the hem: blotches, pleats, patches, the dark of its pit, and its light."""
+        def on(l, shift=0.):
+            u = np.stack([l[:, 0] * np.cos(l[:, 1]), l[:, 0] * np.sin(l[:, 1]), np.sqrt(np.clip(1 - l[:, 0] ** 2, 0, 1))], -1); m = np.zeros(len(u), bool)
+            for d, r, a in s.P: e = d + np.array([.5, -.34, -.5]) * shift; e = e / np.linalg.norm(e); t = np.arctan2(u[:, 1] - e[1], u[:, 0] - e[0]); m |= np.arccos(np.clip(u @ e, -1, 1)) < r * (1 + .08 * np.cos(3 * t + a) + .05 * np.cos(5 * t + 2 * a))
+            return m
+        M = [("mott", lambda l, n: field(l[:, 0] * np.cos(l[:, 1]) * s.R * .9 + 60 + s.seed * 7, l[:, 0] * np.sin(l[:, 1]) * s.R * .9 + 60, 7.5, s.seed) > .62)]
+        if s.folds: M += [("lip", lambda l, n: (s.run(l[:, 1]) > .50) & (l[:, 0] > .46) & (l[:, 0] < .93)), ("fold", lambda l, n: (s.run(l[:, 1]) < -.58 - .9 * np.clip(.62 - l[:, 0], 0, 1)) & (l[:, 0] > .26))]
+        if s.P: M += [("under", lambda l, n: on(l, .10) & ~on(l)), ("patch", lambda l, n: on(l))]
+        if s.boss[0] < 0: M += [("fold", lambda l, n: l[:, 0] < .30), ("under", lambda l, n: l[:, 0] < .17)]
+        return M + [("glow", lambda l, n: (l[:, 2] < (.60 if s.R > 12 else .12 if s.R > 7 else -.10)) & (np.sin(l[:, 1]) > -.25))]
+
+
+def pleated(x, y, z, R, H, seed, own=.5):
+    """Folds run from a boss in its middle down to its hem."""
+    k = R / 22.; return [Hat((x, y, z), R, H * (1 if R > 13 else .82), seed, folds=max(5, int(round(4.6 + R * .29))), sag=5. * k + .9, boss=(2.6 * k + .5, .20), full=(2., .74), own=own, deep=.9 if R > 13 else .7)]
+
+
+def dish(x, y, z, R, H, seed, own=.5):
+    """Its middle has sunk in, and its edge is rolled over."""
+    k = R / 22.; return [Hat((x, y, z - .8 * k), R, H * (1.05 if R > 13 else .92), seed, folds=max(6, int(round(3.4 + R * .25))), sag=5.4 * k + .4, roll=3.1 * k + .5, boss=(-7. * k, .36), full=(3.1, .50), wavy=1.2, deep=1.1 * k + .25, own=own)]
+
+
+def spotted(x, y, z, R, H, seed, own=.5):
+    """Flat and smooth, a few pale patches round a low boss."""
+    k = R / 22.; return [Hat((x, y, z), R * 1.03, H * .80, seed, sag=5.8 * k + .7, boss=(2.4 * k + .5, .30), full=(2., .80), own=own, patches=(11, .11, .20) if R > 16 else (8, .14, .24) if R > 11 else (5, .22, .32))]
+
+
+def pair(way, a, b, seeds, flip=1):
+    """One of them with a small one at its foot: (how high, how broad, how deep its cap; its stalk, below and above) of each."""
+    (z, R, H, r0, r1), (z2, R2, H2, q0, q1, x2, y2) = a, b; return [*stalk(0, 0, z - 1, r0, r1, bend=-.03 * R * flip), *way(-.03 * R * flip, 0, z, R, H, seeds[0]), *stalk(-x2 * flip, y2, z2 - .8, q0, q1, bend=-.08 * x2 * flip, own=.7), *way(-1.09 * x2 * flip, y2, z2, R2, H2, seeds[1], own=.7)]
+
+
+def three(way, by, seeds):
+    """Three together, each (where its foot is, across and toward us; how high, broad and deep; its stalk, below and above; how far it leans)."""
+    return [p for (x, y, z, R, H, r0, r1, lean), seed, own in zip(by, seeds, (.5, .6, .3)) for p in (*stalk(x, y, z - .6, r0, r1, bend=lean, own=own), *way(x + lean, y, z, R, H, seed, own=own))]
+
+
+def tall(k, big):
+    """The high soft ones: one with a small one to its right, one higher with one to its left, and two beside each other."""
+    if big: return ([*stalk(0, 0, 22, 8.2, 6.4, bend=.6), *bonnet(.6, 0, 23, 18.5, 23, 12, 9), *stalk(14.5, 6.5, 8, 4.4, 3.2, bend=1., own=.7), *bonnet(15.6, 6.5, 8.6, 8.6, 10.4, 25, 7, own=.7)],
+                    [*stalk(1, 0, 25, 7.6, 5.8, bend=-.8), *bonnet(.2, 0, 26, 16.6, 25, 15, 8), *stalk(-13.5, 5.5, 10, 4.8, 3.6, bend=-1., own=.7), *bonnet(-14.5, 5.5, 10.8, 9.6, 12.4, 27, 7, own=.7)],
+                    [*stalk(-7, -3, 23, 7., 5.4, bend=-1.4), *bonnet(-8.4, -3, 24, 15.2, 21.5, 19, 8), *stalk(9, 3, 15, 6.2, 4.8, bend=1.6, own=.65), *bonnet(10.6, 3, 15.8, 12.6, 16.6, 29, 8, own=.65)])[k]
+    return ([*stalk(0, 0, 11, 4.7, 3.7, bend=.4), *bonnet(.4, 0, 11.8, 9.8, 12.2, 55, 7), *stalk(-8.6, 4.4, 4.4, 2.8, 2.1, bend=-.6, own=.7), *bonnet(-9.2, 4.4, 4.9, 5.2, 6.2, 57, 5, own=.7)],
+            [*stalk(.6, 0, 12.6, 4.3, 3.3, bend=-.4), *bonnet(.2, 0, 13.4, 8.8, 13, 58, 7), *stalk(8.2, 3.8, 5.4, 3., 2.3, bend=.6, own=.7), *bonnet(8.8, 3.8, 6, 5.8, 7.2, 59, 5, own=.7)],
+            [*stalk(-4, -1.6, 11.4, 4., 3.1, bend=-.8), *bonnet(-4.8, -1.6, 12.2, 8.2, 11.2, 62, 7), *stalk(5, 1.6, 7.4, 3.5, 2.7, bend=.9, own=.65), *bonnet(5.9, 1.6, 8, 7., 8.8, 64, 6, own=.65)])[k]
+
+
+ONE = dict(great=((29.5, 22.5, 12.5, 8.2, 6.0), (8.8, 9.8, 6.4, 4.4, 3.2, 15, 8)), middling=((14, 11.8, 7.0, 4.6, 3.5), (4.8, 6.2, 4.2, 2.9, 2.1, 8.6, 4.4)))
+ALL = dict(great=((-5, -2, 31.5, 17.6, 10.4, 7.2, 5.4, -3), (6.4, 1, 17.4, 14.2, 8.6, 6.4, 4.8, 4.6), (-14, 8, 5.4, 7.2, 4.8, 3.6, 2.7, -1)), middling=((-3.4, -1, 15.6, 9.4, 5.8, 4.3, 3.2, -2), (4.6, 1, 8.8, 8.0, 5.0, 3.9, 3.0, 2.4), (-9, 5.4, 3.0, 4.3, 3.0, 2.4, 1.7, -.4)))
+# Nine of each: three high ones, one with a small one at its foot of each kind of hat, and three together of each. (Each with the numbers its edge and its pleats are drawn by.)
+SEEDS = dict(great=((11, 23), (17, 27), (14, 23), (31, 37, 43), (33, 41, 43), (35, 39, 43)), middling=((51, 53), (59, 53), (55, 53), (61, 63, 69), (67, 63, 69), (65, 63, 69)))
+DROPS = dict(great=[((-12, 3), (-9, 5), (-5, 2), (1, 3), (5, 5), (10, 3)), ((-10, 4), (-4, 2), (3, 4), (9, 2)), ((-18, 2), (-11, 4), (-4, 3), (7, 2), (13, 3)), ((-13, 3), (-7, 2), (4, 4), (11, 2)), (), (), ((-16, 2), (-4, 3), (9, 3), (17, 2)), (), ()],
+             middling=[((-5, 3), (-1, 2), (5, 3)), ((-4, 2), (3, 3)), ((-8, 2), (-2, 2), (8, 2)), ((-6, 2), (2, 3)), (), (), ((-8, 2), (6, 2)), (), ()])
+MANY = 9
+
+
+def parts(kind, k):
+    if k < 3: return tall(k, kind == "great")
+    way = (pleated, dish, spotted)[k % 3]; seeds = SEEDS[kind][k - 3]; return pair(way, *ONE[kind], seeds, flip=-1 if k == 4 else 1) if k < 6 else three(way, ALL[kind], seeds)
+
+
+def hemmed(o):
+    """The light along a nicked hem is a line of one pixel that goes up and down with it: deep where a stalk, which is light, is behind it, so that the nicks are seen there too."""
+    new = dict(o); STALK = ("stem", "lit", "grain", "dim")
+    for (r, c), (s, t, i) in o.items():
+        if s != "glow": continue
+        below = o.get((r + 1, c), ("", 0, -1)); sides = [o.get((r, c + d), ("", 0, -1))[2] != i and o.get((r - 1, c + d), ("", 0, -1))[2] != i for d in (-1, 1)]
+        if below[2] == i and not any(sides):                                # (not its lowest pixel: skin, as what is over it)
+            a = r - 1
+            while o.get((a, c), ("",))[0] == "glow": a -= 1
+            over = o.get((a, c)); new[r, c] = (over[0], over[1], i) if over and over[2] == i else ("skin", 2, i)
+        else: new[r, c] = ("glow", 0 if below[0] in STALK else t, i)
+    for (r, c), (s, t, i) in o.items():
+        if s in STALK and o.get((r - 1, c), ("",))[0] == "glow": new[r, c] = ("lit", 2, i)
+    # And over a nick the fold is a tone deeper: what comes down to it is a groove, no stripe.
+    low = {}
+    for (r, c), (s, t, i) in new.items():
+        if s == "glow": low[i, c] = max(r, low.get((i, c), -999))
+    for (i, c), r in low.items():
+        left, right = (max((low.get((i, c + d * n), -999) for n in (1, 2, 3)), default=-999) for d in (-1, 1)); over = new.get((r - 1, c))
+        if left > r and right > r and over and over[2] == i and over[0] != "glow": new[r - 1, c] = ("fold", max(0, over[1] - 1), i)
+    return new
 
 
 def made(kind, k, of):
-    U = stuffs(of); big = kind == "great"; P = see(SETS[kind][k](), U, (-36, 37, -66, 14) if big else (-20, 21, -36, 10), sub=2 if big else 3, far=.8); o = {}
+    U = stuffs(of); big = kind == "great"; P = see(parts(kind, k), U, (-38, 39, -72, 14) if big else (-21, 22, -42, 10), sub=2 if big else 3, far=.8); o = {}
     for (r, c), (s, t, i) in P.items():
         down, side, up, left = (q not in P for q in ((r + 1, c), (r, c + 1), (r - 1, c), (r, c - 1)))
         if s != "glow":
             if s in ("stem", "lit", "grain") and P.get((r - 1, c), ("",))[0] == "glow": s, t = "lit", 3             # (right under its edge)
             if (down or side) and not (up or left): t = max(0, t - 1)
         o[r, c] = (s, t, i)
-    for x, long in DROPS[kind] if k == 1 else ():
+    if k < 3: o = hemmed(o)
+    for x, long in DROPS[kind][k]:
         at = [r for (r, c), v in o.items() if c == x and v[0] == "glow"]
         if not at: continue
         r = min(at)
         while o.get((r + 1, x), ("",))[0] == "glow": r += 1
         for n in range(1, long + 1):
-            if o.get((r + n, x), ("",))[0] in ("skin", "lip", "fold", "mott"): break
+            if o.get((r + n, x), ("",))[0] in ("skin", "lip", "fold", "mott", "patch", "under"): break
             o[r + n, x] = ("glow", 0 if n < long - 1 else 1 if n < long else 2, -1)
     return sheet(o, U)
 
@@ -132,5 +247,5 @@ def puff(k):
 
 if __name__ == "__main__":
     from crowns import board
-    what = sys.argv[2] if len(sys.argv) > 2 else "great"; big = what == "great"; L = [(puff(k), .1) for k in range(3)] if what == "puff" else [(globals()[what](k, of), .1) for of in (("blue", "violet") if big else SKIN) for k in range(3)]
-    print(board(L, sys.argv[1], ground="/tmp/edit/trees/thread.png", apart=66 if big else 40 if what == "middling" else 26, zoom=4 if big else 5, high=92 if big else 52 if what == "middling" else 32))
+    what = sys.argv[2] if len(sys.argv) > 2 else "great"; big = what == "great"; of = sys.argv[3] if len(sys.argv) > 3 else "blue"; L = [(puff(k), .1) for k in range(3)] if what == "puff" else [(globals()[what](k, of), .1) for k in range(MANY)]
+    print(board(L, sys.argv[1], ground="/tmp/edit/trees/thread.png", apart=70 if big else 44 if what == "middling" else 26, zoom=4 if big else 5, high=92 if big else 52 if what == "middling" else 32))

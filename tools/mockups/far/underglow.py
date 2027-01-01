@@ -89,7 +89,7 @@ def fern(k):
 
 
 COATS = ("blue", "violet", "teal", "rose")
-WRITTEN = [("GreatCaps", lambda: [caps.great(k, c) for c in COATS for k in range(3)], "Mushrooms as high as trees: a parasol, a bell and a pair to a colour, blue, violet, teal and rose."), ("MiddlingCaps", lambda: [caps.middling(k, c) for c in COATS for k in range(3)], "Middling ones, likewise."),
+WRITTEN = [("GreatCaps", lambda: [caps.great(k, c) for c in COATS for k in range(caps.MANY)], "Mushrooms as high as trees: blue, violet, teal and rose, and of each colour three high ones, a broad one with a small one at its foot of each of three kinds, and three together of each."), ("MiddlingCaps", lambda: [caps.middling(k, c) for c in COATS for k in range(caps.MANY)], "Middling ones, likewise."),
            ("SmallCaps", lambda: [sheet(small(k, c), STUFF) for c in COATS for k in range(3)], "And small ones, a tile of them together."), ("Puffballs", lambda: [caps.puff(k) for k in range(3)], "Puffballs, the largest torn open at the top."), ("LanternStalks", lambda: [sheet(lantern(k, c), STUFF) for c in ("teal", "violet") for k in range(2)], "Lanterns on bent stalks, teal and violet."),
            ("PaleFerns", lambda: [fern(k) for k in range(3)], "Ferns with no green in them."), ("Shelves", lambda: [shelf(k, c) for c in COATS for k in range(4)], "Shelves that grow out of a rock's face: four to a colour.")]
 

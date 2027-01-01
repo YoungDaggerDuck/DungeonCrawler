@@ -16,8 +16,8 @@ public static partial class ObjectArt
         Tiles.RimeGrass => FarDrawings.RimeGrass, Tiles.Crocus => FarDrawings.Crocuses[..4], Tiles.BlueCrocus => FarDrawings.Crocuses[4..], Tiles.Frostberry => FarDrawings.Frostberries, Tiles.IceHole => FarDrawings.IceHoles, Tiles.Igloo => FarDrawings.Igloos, Tiles.LoadedSled => FarDrawings.Sleds, Tiles.Snowman => FarDrawings.Snowmen,
         Tiles.Willow => FarDrawings.Willows, Tiles.DrownedTree => FarDrawings.Drowned, Tiles.MarshLog => FarDrawings.MarshLogs, Tiles.MarshStump => FarDrawings.MarshStumps, Tiles.Cattails => FarDrawings.Cattails, Tiles.MarshTuft => FarDrawings.MarshTufts, Tiles.MarshDock => FarDrawings.Docks,
         Tiles.Loosestrife => FarDrawings.Loosestrife, Tiles.BlueFlag => FarDrawings.Flags, Tiles.MarshMarigold => FarDrawings.Marigolds, Tiles.CottonGrass => FarDrawings.CottonGrass, Tiles.Duckweed => FarDrawings.Duckweed, Tiles.MereLily => FarDrawings.MereLilies, Tiles.Punt => FarDrawings.Punts,
-        >= Tiles.GreatCap and < Tiles.MiddlingCap => FarDrawings.GreatCaps[((kind - Tiles.GreatCap) * 3)..((kind - Tiles.GreatCap) * 3 + 3)], < Tiles.SmallCaps and >= Tiles.MiddlingCap => FarDrawings.MiddlingCaps[((kind - Tiles.MiddlingCap) * 3)..((kind - Tiles.MiddlingCap) * 3 + 3)],
-        < Tiles.Puffball and >= Tiles.SmallCaps => FarDrawings.SmallCaps[((kind - Tiles.SmallCaps) * 3)..((kind - Tiles.SmallCaps) * 3 + 3)], Tiles.Puffball => FarDrawings.Puffballs, Tiles.LanternStalk => FarDrawings.LanternStalks[..2], Tiles.LanternStalkViolet => FarDrawings.LanternStalks[2..], Tiles.PaleFern => FarDrawings.PaleFerns,
+        >= Tiles.GreatCap and < Tiles.MiddlingCap => InAColour(FarDrawings.GreatCaps, kind - Tiles.GreatCap), < Tiles.SmallCaps and >= Tiles.MiddlingCap => InAColour(FarDrawings.MiddlingCaps, kind - Tiles.MiddlingCap),
+        < Tiles.Puffball and >= Tiles.SmallCaps => InAColour(FarDrawings.SmallCaps, kind - Tiles.SmallCaps), Tiles.Puffball => FarDrawings.Puffballs, Tiles.LanternStalk => FarDrawings.LanternStalks[..2], Tiles.LanternStalkViolet => FarDrawings.LanternStalks[2..], Tiles.PaleFern => FarDrawings.PaleFerns,
         Tiles.BurntTree => FarDrawings.BurntTrees, Tiles.GlassSpikes => FarDrawings.GlassSpikes, Tiles.Vent => FarDrawings.Vents, Tiles.HornedSkull => FarDrawings.HornedSkulls, Tiles.GreatSword => FarDrawings.GreatSwords, Tiles.LavaRock => FarDrawings.LavaRocks, Tiles.LavaCrag => FarDrawings.LavaCrags,
         Tiles.ShoreIce => FarDrawings.ShoreIce, Tiles.IcePiece => FarDrawings.IcePieces, Tiles.GreatIce => FarDrawings.GreatIces, Tiles.Floe => FarDrawings.Floes, Tiles.GreatFloe => FarDrawings.GreatFloes, Tiles.Iceberg => FarDrawings.Icebergs,
         Tiles.Column => FarDrawings.Columns[..2], Tiles.BrokenColumn => FarDrawings.Columns[2..], Tiles.FallenColumn => FarDrawings.FallenColumns, Tiles.CityGate or Tiles.CityArch => FarDrawings.Arches, Tiles.StoneFace => FarDrawings.StoneFaces, Tiles.CityBasin => FarDrawings.Basins, Tiles.Cypress => FarDrawings.Cypresses,
@@ -25,6 +25,9 @@ public static partial class ObjectArt
         Tiles.Hammock => FarDrawings.Hammocks, Tiles.Hibiscus => FarDrawings.Hibiscus[..3], Tiles.GoldHibiscus => FarDrawings.Hibiscus[3..], Tiles.Lighthouse => FarDrawings.Lighthouses, Tiles.SeaBench => FarDrawings.Benches,
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),
     };
+
+    // Mushrooms are of four colours, each with as many designs as the others, one colour after the other.
+    static Drawing[] InAColour(Drawing[] all, int colour) => all[(colour * all.Length / 4)..((colour + 1) * all.Length / 4)];
 
     // Counted once: the drawings are made anew each time they are asked for.
     static class FarCounts

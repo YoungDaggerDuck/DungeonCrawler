@@ -35,9 +35,9 @@ class Stuff:
 
 
 class Round:
-    """An ellipsoid: its middle, half as long, broad and thick as it is, which way it goes (`yaw`) and how far its far end hangs down (`pitch`)."""
-    def __init__(s, c, a, b, h, yaw=0., pitch=0., roll=0., of='x', over=None, share=0., own=.5, marks=None, above=None):
-        s.c, s.of, s.over, s.share, s.own, s.marks, s.above = np.array(c, F), of, over, share, own, marks, above
+    """An ellipsoid: its middle, half as long, broad and thick as it is, which way it goes (`yaw`) and how far its far end hangs down (`pitch`). `above`: only what of it lies over that height is there; `wave` how much higher or lower that is, place by place."""
+    def __init__(s, c, a, b, h, yaw=0., pitch=0., roll=0., of='x', over=None, share=0., own=.5, marks=None, above=None, wave=None):
+        s.c, s.of, s.over, s.share, s.own, s.marks, s.above, s.wave = np.array(c, F), of, over, share, own, marks, above, wave
         cy, sy, cp, sp, cr, sr = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch), math.cos(roll), math.sin(roll)
         u = np.array([cy * cp, sy * cp, -sp]); v = np.array([-sy, cy, 0.]); w = np.cross(u, v); v, w = v * cr + w * sr, w * cr - v * sr
         s.axes = np.stack([u, v, w]); s.size = np.array([a, b, h], F); s.M = s.axes / s.size[:, None]
@@ -45,9 +45,9 @@ class Round:
     def hit(s, P, way):
         q = (P - s.c) @ s.M.T; d = s.M @ way; A = d @ d; B = q @ d; C = (q * q).sum(-1) - 1; disc = B * B - A * C; root = np.sqrt(np.maximum(disc, 0)); t = np.where(disc >= 0, (-B + root) / A, -1e9)
         if s.above is not None:                                                # only what of it lies over a height of its own (a cap is half a round)
-            z = (P + t[:, None] * way - s.c) @ s.axes[2]; low = (t > -1e8) & (z < s.above * s.size[2]); e = s.axes[2] @ way
+            least = (s.above + (s.wave(s.local(P + np.maximum(t, -1e6)[:, None] * way)) if s.wave else 0)) * s.size[2]; z = (P + t[:, None] * way - s.c) @ s.axes[2]; low = (t > -1e8) & (z < least); e = s.axes[2] @ way
             if abs(e) > 1e-6:                                                  # the flat underside
-                f = ((s.above * s.size[2]) - (P - s.c) @ s.axes[2]) / e; Q = (P + f[:, None] * way - s.c) @ s.M.T; t = np.where(low, np.where(((Q * Q).sum(-1) <= 1) & (disc >= 0), f, -1e9), t)
+                f = (least - (P - s.c) @ s.axes[2]) / e; Q = (P + f[:, None] * way - s.c) @ s.M.T; t = np.where(low, np.where(((Q * Q).sum(-1) <= 1) & (disc >= 0), f, -1e9), t)
             else: t = np.where(low, -1e9, t)
         return t
 
