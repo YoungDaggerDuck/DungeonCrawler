@@ -144,10 +144,10 @@ public static partial class Tiles
     /// violet, magenta and peach, and blue spikes; all stand and are walked through (decision 0091). A patch of one colour is a group of one
     /// kind, and what is picked comes back from stems of its own kind, the colour it was.
     /// </summary>
-    public static readonly ushort[] FlowerKinds = [Flowers, WhiteFlowers, PinkFlowers, VioletFlowers, MagentaFlowers, PeachFlowers, BlueSpikes];
+    public static readonly ushort[] FlowerKinds = [Flowers, WhiteFlowers, PinkFlowers, VioletFlowers, MagentaFlowers, PeachFlowers, BlueSpikes, Daisies];
 
     /// <summary>The stems each kind of flowers leaves, in the order of FlowerKinds.</summary>
-    public static readonly ushort[] StemKinds = [FlowerStems, WhiteStems, PinkStems, VioletStems, MagentaStems, PeachStems, SpikeStems];
+    public static readonly ushort[] StemKinds = [FlowerStems, WhiteStems, PinkStems, VioletStems, MagentaStems, PeachStems, SpikeStems, DaisyStems];
 
 
     /// <summary>
@@ -243,7 +243,7 @@ public static partial class Tiles
         new() { Id = Boulder, Name = "boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
         new() { Id = TallGrass, Name = "tall-grass", Title = "Tall grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-grass" },
         // The skywell's own plant at the water's edge: broad fans of leaf on short stems, walked through.
-        new() { Id = Fanleaf, Name = "fanleaf", Title = "Fanleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-fanleaf" },
+        new() { Id = Fanleaf, Name = "fanleaf", Title = "Heartleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-fanleaf" },
         // The meadow's other trees (decision 0078; the owner's pictures): a birch on a white trunk, alone or in twos and
         // threes; a stand of birches turned gold, a kind of its own so that a stand agrees; a spruce, dark, in tiers; and
         // the young of the broad tree and of the spruce, which stand beside the old. Each is felled as a tree is; a
@@ -275,13 +275,13 @@ public static partial class Tiles
         new() { Id = VioletFlowers, Name = "flowers-violet", Title = "Violet flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-violet" },
         new() { Id = MagentaFlowers, Name = "flowers-magenta", Title = "Magenta flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-magenta" },
         new() { Id = PeachFlowers, Name = "flowers-peach", Title = "Peach flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-peach" },
-        new() { Id = BlueSpikes, Name = "blue-spikes", Title = "Blue spikes", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "spike-stems" },
+        new() { Id = BlueSpikes, Name = "blue-spikes", Title = "Aurora lotus", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "spike-stems" },
         new() { Id = WhiteStems, Name = "flower-stems-white", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = PinkStems, Name = "flower-stems-pink", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = VioletStems, Name = "flower-stems-violet", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = MagentaStems, Name = "flower-stems-magenta", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = PeachStems, Name = "flower-stems-peach", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
-        new() { Id = SpikeStems, Name = "spike-stems", Title = "Spike stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = SpikeStems, Name = "spike-stems", Title = "Lotus stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // A fallen log (decision 0084): three tiles in a row, or two for a short one, each piece stopping feet and
         // letting a shot over. A pick breaks it; the stroke that breaks one piece takes the whole log, two wood a piece.
         new() { Id = LogWest, Name = "log-west", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 0 },
@@ -295,7 +295,7 @@ public static partial class Tiles
         new() { Id = LilyPads, Name = "lily-pads", Title = "Lily pads", Layer = TileLayer.Object, Family = "leaf", Flat = true },
         // What reeds and a fanleaf pulled leave (decision 0086): their stubble, from which each grows back.
         new() { Id = CutReeds, Name = "cut-reeds", Title = "Cut reeds", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
-        new() { Id = CutFanleaf, Name = "cut-fanleaf", Title = "Cut fanleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutFanleaf, Name = "cut-fanleaf", Title = "Cut heartleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // Amber caps (decision 0085): mushrooms that glow warm on the dim grass round a meadow, its warm light against
         // its cool edge. They lie flat and are a light; picked, they leave their own spawn and fruit again.
         new() { Id = AmberCaps, Name = "amber-caps", Title = "Amber caps", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "mushroom", DropsUpTo = 2, Flat = true, Leaves = "amber-spawn", Light = new LightKind(3, new Rgba(255, 170, 80)) },

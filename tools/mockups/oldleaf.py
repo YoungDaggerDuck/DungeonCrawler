@@ -10,7 +10,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fungi import CAPS, over, old, paste, glow, grounds, stalk  # noqa: E402
-from greenery import CAT, G, HEART, Plant, put, smooth  # noqa: E402
+from greenery import CAT, G, HEART, Plant, put, rooted, smooth  # noqa: E402
 from kit import h, ramp  # noqa: E402
 
 PLUME = ramp("#a98a7c", "#c2a590", "#d8bfa4", "#e9d5b8", "#f5e8cf", "#fdf6e4", "#ffffff")
@@ -32,14 +32,14 @@ def head(p, x, y, high, wide, lean, pal, feather=True):
 
 def headed(seed, look, kind):
     """A tall grass with heads. A: a full clump, its heads standing close over it. B: a loose one, long stalks that part and hang, a few blades at the foot."""
-    p = Plant(44, 52, 10); j = lambda k, n: h(k, n, seed) - 0.5; body, pal, (hh, w), feather = {"pampas": ("deep", PLUME, (9, 4), True), "foxtails": ("leaf", TAN, (8, 3), True), "seed-grass": ("leaf", RUST, (6, 3), True), "sedge": ("teal", CAT, (6, 2), False)}[kind]; tall = {"pampas": 13, "foxtails": 12, "seed-grass": 13, "sedge": 11}[kind]; turn = -1 if seed % 2 else 1
+    p = Plant(44, 52, 10); j = lambda k, n: h(k, n, seed) - 0.5; body, pal, (hh, w), feather = {"pampas": ("rush", PLUME, (9, 4), True), "foxtails": ("meadow", TAN, (8, 3), True), "seed-grass": ("meadow", RUST, (6, 3), True), "sedge": ("brook", CAT, (6, 2), False)}[kind]; tall = {"pampas": 13, "foxtails": 12, "seed-grass": 13, "sedge": 11}[kind]; turn = -1 if seed % 2 else 1
     if look == "A":
         for k, (x, y) in enumerate(((-5.0, tall - 4.5), (5.0, tall - 3.0), (0.0, tall + 1.5))): y = int(round(y + 1.6 * j(k, 1))); p.leaf([(x * 0.4, 0), (x * 0.7, y * 0.5), (x, y)], 1, 0.2, 0.2, dark=0.3); head(p, x, y, hh, w, 0.9 * np.sign(x), 1, feather)
         for k, (x, y, hx) in enumerate(((-2.2, 12, -2), (2.4, 11, 2), (-4.6, 9, -2.2), (4.8, 8.4, 2.2), (0.2, 9.5, 0.6), (-3.8, 5, -3.0), (4.0, 4.6, 3.0))): p.leaf([(x * 0.4, 0), (x * 0.6, y * 0.6), (x, y + 0.8 * j(k, 2)), (x + hx, y - 1.2 - 0.25 * abs(x))], 2, 0.1 - 0.4 * (k < 2), 1.2, dark=0.28, thin=0.62)
     else:
         for k, (x, y, lean) in enumerate((x * turn, y, l * turn) for x, y, l in (((-4.4, tall - 3, -2.8), (4.2, tall - 0.5, 2.8), (-0.8, tall + 3, 1.6)) if seed < 2 else ((-3.6, tall + 0.5, -2.4), (4.6, tall - 4, 2.6), (0.6, tall + 2.4, 1.2)))): y = int(round(y + 1.8 * j(k, 1))); p.leaf([(x * 0.15, 0), (x * 0.35, y * 0.6), (x, y)], 1, 0.6, 0.3, dark=0.2); head(p, x, y, hh, max(2, w - 1), lean, 1, feather)
         for k, (x, y, hx) in enumerate((x * turn, y, l * turn) for x, y, l in ((-3.2, 6.6, -3.2), (3.4, 6.0, 3.2), (0.6, 8.0, 1.4), (-2.0, 3.6, -3.4), (2.4, 3.2, 3.2))): p.leaf([(x * 0.3, 0), (x * 0.6, y * 0.7), (x, y + 0.8 * j(k, 2)), (x + hx, y - 1.6)], 2, 0.15, 1.2, dark=0.25, thin=0.55)
-    return p.rim().sheet(G[body], pal)
+    return rooted(p.bare().sheet(G[body], pal), seed)
 
 
 TREFOIL = ["..lbl..", "..bwm..", "lb.d.lm", "bwldbwm", ".lm.lm."]
@@ -61,7 +61,7 @@ def clump(seed, look):
         for k, (a, r) in enumerate(((95, 5.6), (150, 5.8), (35, 5.6), (195, 5.2), (-15, 5.2), (240, 3.8), (300, 3.8), (90, 1.2))):
             a = np.radians(a + 16 * j(k, 1)); x, y = np.cos(a) * r * 1.02, 5.2 + np.sin(a) * r * 0.82; R = 2.7 + 0.4 * j(k, 2); u, v = p.X - x, p.Y - y; q = np.hypot(u, v * 1.1); rib = np.abs(u * np.sin(a) - v * np.cos(a)) < 0.55
             over(p, q < R, 3.7 - 0.32 * u + 0.36 * v + (0.9 if k == 7 else 0) - 1.0 * (rib & (q < R - 0.8)) + 0.3 * j(k, 3), 0, 1.5)
-    return p.rim().sheet(G["deep" if seed % 2 else "leaf"])
+    return p.bare().sheet(G["rush" if seed % 2 else "meadow"])
 
 
 def pad(p, x, y, w, hh, cut, t=0.0):
@@ -104,7 +104,7 @@ def roots(seed, look="A"):
 
 def stub(kind):
     """What is left of a plant that is cut: its foot, a few short stalks with pale cut ends, in the plant's own colours. It lies in its tile, low."""
-    p = Plant(40, 36, 12); pal, n, tall, w = {"cut-grass": ("leaf", 6, 4.2, 1), "cut-fern": ("deep", 5, 3.6, 2), "cut-reeds": ("deep", 4, 5.4, 2), "cut-fanleaf": ("teal", 4, 3.4, 2), "cut-bush": ("leaf", 5, 5.0, 2), "mushroom-spawn": ("leaf", 0, 0, 1)}[kind]
+    p = Plant(40, 36, 12); pal, n, tall, w = {"cut-grass": ("meadow", 6, 4.2, 1), "cut-fern": ("fern", 5, 3.6, 2), "cut-reeds": ("brook", 4, 5.4, 2), "cut-fanleaf": ("rush", 4, 3.4, 2), "cut-bush": ("leaf", 5, 5.0, 2), "mushroom-spawn": ("leaf", 0, 0, 1)}[kind]
     if kind == "mushroom-spawn":
         for (x, y, r) in ((-3, 1.4, 1.7), (1.2, 2.8, 2.0), (4.4, 1.0, 1.5)): over(p, np.hypot(p.X - x, (p.Y - y) * 1.2) < r, 4.4 - 0.5 * (p.X - x) + 0.4 * (p.Y - y), 1)
         return p.rim().sheet(G["leaf"], ramp("#8a5a44", "#a8765a", "#c49676", "#dab494", "#ecd0b2", "#f8e6d0", "#ffffff"))
@@ -128,7 +128,7 @@ def stems(seed):
     for x, y, top in places:
         p.leaf([(x, y), (x + 1.4, y + 2.4), (x + 3.4, y + 1.6)], 2, 0.1, 0.8, dark=0.1); p.leaf([(x, y), (x - 1.2, y + 1.8), (x - 3.0, y + 1.0)], 2, 0.6, 0.6, dark=0.1)
         for r in range(top): a, b = p.oy - y - 1 - r, p.ox + x; p.on[a, b] = True; p.t[a, b] = 5.4 if r == top - 1 else 2.6; p.pal[a, b] = 1 if r == top - 1 else 0
-    return p.sheet(G["deep" if seed % 2 else "leaf"], PALEGREEN)
+    return p.sheet(G["rush" if seed % 2 else "meadow"], PALEGREEN)
 
 
 def rootstump(seed=0):

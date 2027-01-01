@@ -151,7 +151,6 @@ public static partial class ObjectArt
         >= Tiles.FirstPot and < Tiles.FirstPot + 8 => FlowerArt.Potted(kind - Tiles.FirstPot),
         Tiles.StoneChips => StoneChips(),
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
-        Tiles.BlueSpikes => BlueSpikes(design),
         Tiles.BlossomTree => BlossomTree(design),
         Tiles.BareTree => BareTree(design),
         Tiles.Greatfern => Palm(design),
@@ -230,7 +229,6 @@ public static partial class ObjectArt
     public static int Designs(ushort kind) => kind switch
     {
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesignsOf(kind),
-        Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.LilyPads => LilyPadsDesigns,
         Tiles.TreeStump => TreeStumpDesigns,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,

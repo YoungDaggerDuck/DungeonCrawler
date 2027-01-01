@@ -124,20 +124,9 @@ def loose(k):
     return p.bare().sheet(RUSH, LOOSE)
 
 
-RUST = ramp("#4e2a22", "#733c29", "#9a5330", "#be713c", "#dc9652", "#f0bc7c", "#fbe0b0")
-
-
 def dock(k):
-    """Great dock: leaves as long as an arm that stand up out of one foot and bend over, a pale rib down each; in some a rusty spike of seed."""
-    p = Plant(); flip = -1 if k % 2 else 1; sets = [[((-.6, 0), (-1.4, 15), (-4.6, 20.5), -.2), ((.8, 0), (2.2, 13), (6.0, 18.5), -.6), ((-1.0, 0), (-4.4, 13.5), (-10.4, 10.0), .1), ((1.0, 0), (4.8, 12), (10.4, 8.4), -.4), ((0, 0), (.2, 9), (.9, 13.6), .5), ((-.6, 0), (-3.4, 7.2), (-8.6, 3.0), .6), ((.8, 0), (3.6, 6.4), (8.6, 2.2), .2)],
-                                                    [((.2, 0), (.8, 15), (1.6, 21.5), -.3), ((-.8, 0), (-3.0, 15), (-7.8, 16.0), 0), ((1.0, 0), (4.4, 14), (9.8, 12.4), -.5), ((-1.0, 0), (-4.2, 9.5), (-10.0, 5.2), .5), ((1.0, 0), (4.0, 8.0), (9.2, 3.6), .1), ((-.2, 0), (-.8, 7.4), (-2.2, 12.0), .6)]][k // 2]
-    if k in (1, 2):
-        x = 2.0 if k == 1 else -2.0; p.leaf([(0, 0), (x * .6, 14), (x, 25)], 1, 0, .2, pal=1, dark=.1)
-        for n in range(15): y = 26 - n; w = 0 if n < 2 else 1; [(p.on.__setitem__((p.oy - y, p.ox + int(round(x * (1 - .01 * n))) + c), True), p.pal.__setitem__((p.oy - y, p.ox + int(round(x * (1 - .01 * n))) + c), 1), p.t.__setitem__((p.oy - y, p.ox + int(round(x * (1 - .01 * n))) + c), np.clip(3.9 - .10 * n + (.9 if c < 0 else -1 if c > 0 else 0) - (n % 3 == 1) * .9, 0, 6))) for c in range(-w, w + 1) if not (w and abs(c) == 1 and (n + (c > 0)) % 4 == 0)]
-    for P0, P1, P2, back in sets:
-        P = [(x * flip, y) for x, y in (P0, P1, P2)]; p.leaf(P, 3, back - .1, .9, dark=.34, thin=.80, gap=.3); u = np.linspace(.18, .86, 40)[:, None]; P = np.asarray(P, F); C = (1 - u) ** 2 * P[0] + 2 * u * (1 - u) * P[1] + u * u * P[2]                # (its rib)
-        for x, y in C: a, b = int(np.floor(p.oy - y)), int(np.floor(p.ox + x)); p.t[a, b] = min(6, 4.6 + back)
-    return p.bare().sheet(RUSH, RUST)
+    """Great dock, in the marsh's greens (greenery.dock)."""
+    import greenery; return greenery.dock(k, RUSH)
 
 
 PLANK = ramp("#3a2a28", "#54392f", "#704d39", "#8f6746", "#b08558", "#d0a874", "#ebcd9c")

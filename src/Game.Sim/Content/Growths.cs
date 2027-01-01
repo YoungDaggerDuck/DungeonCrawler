@@ -29,6 +29,7 @@ public static class Growths
         new() { Tile = "flower-stems-magenta", Becomes = "flowers-magenta", After = 5 * 60, Within = 9 * 60 },
         new() { Tile = "flower-stems-peach", Becomes = "flowers-peach", After = 5 * 60, Within = 9 * 60 },
         new() { Tile = "spike-stems", Becomes = "blue-spikes", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "daisy-stems", Becomes = "daisies", After = 5 * 60, Within = 9 * 60 },
         new() { Tile = "bare-tree", Becomes = "blossom-tree", After = 8 * 60, Within = 14 * 60 },
         // What grows in the grass comes back (decision 0086): tall grass and a fern from their stubble, a bush from what
         // was cut of it, mushrooms from their spawn. Each stops feet exactly as what it grows into.
@@ -46,6 +47,7 @@ public static class Growths
         new() { Tile = "cut-moonheart", Becomes = "moonheart", After = 8 * 60, Within = 14 * 60 },
         new() { Tile = "cut-reeds", Becomes = "reeds", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-fanleaf", Becomes = "fanleaf", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-long-leaf", Becomes = "long-leaf", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-bush", Becomes = "bush", After = 8 * 60, Within = 14 * 60 },
         new() { Tile = "mushroom-spawn", Becomes = "mushrooms", After = 6 * 60, Within = 10 * 60 },
         new() { Tile = "amber-spawn", Becomes = "amber-caps", After = 6 * 60, Within = 10 * 60 },

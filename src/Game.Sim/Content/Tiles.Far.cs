@@ -58,6 +58,9 @@ public static partial class Tiles
     /// <summary>More trees of the far lands, built as the broadleaf is (decision 0276): one that snow lies on, one that moss hangs from, and three that bear fruit.</summary>
     public const ushort SnowyTree = LastFarThing + 13, MossyTree = LastFarThing + 14, AppleTree = LastFarThing + 15, PearTree = LastFarThing + 16, PlumTree = LastFarThing + 17;
 
+    /// <summary>And what grows low under the sky, in the meadows at home as on the isles (decision 0279): dock, long leaves each with a pale rib, and daisies; and what is left of each that is taken.</summary>
+    public const ushort LongLeaf = LastFarThing + 18, CutLongLeaf = LastFarThing + 19, Daisies = LastFarThing + 20, DaisyStems = LastFarThing + 21;
+
     /// <summary>True for a ground of the cold shore: of the coast as the warm one's are.</summary>
     public static bool IsColdShore(ushort ground) => ground is RimeSand or RimeShallows;
 
@@ -186,6 +189,10 @@ public static partial class Tiles
         new() { Id = GreatFloe, Name = "great-floe", Title = "Floe", Layer = TileLayer.Object, Family = "ice", Blocks = true, Low = true, Wide = 2, Health = 400, Threshold = 20 },
         new() { Id = Iceberg, Name = "iceberg", Title = "Iceberg", Layer = TileLayer.Object, Family = "ice", Blocks = true, Wide = 2, Health = 700, Threshold = 20 },
         FarTree(SnowyTree, "snowy-tree", "Tree under snow"), FarTree(MossyTree, "mossy-tree", "Mossy tree"), FarTree(AppleTree, "apple-tree", "Apple tree"), FarTree(PearTree, "pear-tree", "Pear tree"), FarTree(PlumTree, "plum-tree", "Plum tree"),
+        new() { Id = LongLeaf, Name = "long-leaf", Title = "Dock", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-long-leaf" },
+        new() { Id = CutLongLeaf, Name = "cut-long-leaf", Title = "Cut dock", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = Daisies, Name = "daisies", Title = "Daisies", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", Leaves = "daisy-stems" },
+        new() { Id = DaisyStems, Name = "daisy-stems", Title = "Daisy stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
     ];
 
     static TileKind FarTree(ushort id, string name, string title) => new() { Id = id, Name = name, Title = title, Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 };

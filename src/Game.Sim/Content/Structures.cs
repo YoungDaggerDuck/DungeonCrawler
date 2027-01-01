@@ -58,6 +58,9 @@ public static partial class Structures
                 new() { Letter = '7', Ground = "sky-grass", Object = "pampas" },
                 new() { Letter = '8', Ground = "sky-grass", Object = "foxtails" },
                 new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" },
+                new() { Letter = 'Q', Ground = "sky-grass", Object = "long-leaf" },
+                new() { Letter = '$', Ground = "sky-grass", Object = "fanleaf" },
+                new() { Letter = '!', Ground = "sky-grass", Object = "daisies" },
             ],
             // A meadow in small (decision 0080; the plan's §3.4): a broadleaf or two and a birch or a few, each kind to a
             // side of its own (decision 0090). Trees first, then what grows among them: at most a short log, a boulder with its
@@ -84,6 +87,8 @@ public static partial class Structures
                     // Its tall grasses as the meadow's, in small (decision 0093).
                     new() { Letter = 'i', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4 },
                     new() { Letter = '0', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4 },
+                    new() { Letter = 'Q', On = 'a', Least = 0, Most = 1, GroupLeast = 1, GroupMost = 2 },
+                    new() { Letter = '!', On = 'a', Least = 1, Most = 1, GroupLeast = 2, GroupMost = 3 },
                     new() { Letter = 'K', On = 'a', OneIn = 8, Most = 8, Near = "uBNnYy54", Within = 3 },
                     new() { Letter = 'q', On = 'a', OneIn = 3, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = '6', On = 'a', OneIn = 2, Most = 5, Where = RingWhere.AtWater },
@@ -183,6 +188,9 @@ public static partial class Structures
                 new() { Letter = '7', Ground = "sky-grass", Object = "pampas" },
                 new() { Letter = '8', Ground = "sky-grass", Object = "foxtails" },
                 new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" },
+                new() { Letter = 'Q', Ground = "sky-grass", Object = "long-leaf" },
+                new() { Letter = '$', Ground = "sky-grass", Object = "fanleaf" },
+                new() { Letter = '!', Ground = "sky-grass", Object = "daisies" },
                 new() { Letter = 'y', Ground = "sky-grass", Object = "young-tree" },
                 new() { Letter = 'B', Ground = "sky-grass", Object = "birch" },
                 new() { Letter = 'D', Ground = "sky-grass", Object = "golden-birch" },
@@ -249,7 +257,11 @@ public static partial class Structures
                     // overcrowded"): in groups of two kinds or three, with open grass between. Bushes by ones and twos towards the rim,
                     // ferns in the shade of trees and logs, tall grass out in the open, reeds at the pond.
                     new() { Letter = 'F', On = 'a', OneIn = 5, Most = 10, Apart = 2, Near = "uB54T", Within = 2, Off = "w", Clear = 1 },
-                    new() { Letter = 'i', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "uBw", Clear = 1 },
+                    new() { Letter = 'i', On = 'a', Least = 2, Most = 4, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "uBw", Clear = 1 },
+                    // (Decision 0279: dock, heartleaf and daisies among it, each in groups of its own.)
+                    new() { Letter = 'Q', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 6, Off = "uBwi", Clear = 1 },
+                    new() { Letter = '$', On = 'a', Least = 1, Most = 2, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 6, Off = "wiQ", Clear = 1 },
+                    new() { Letter = '!', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, GroupsApart = 5, Off = "uBwiQ$", Clear = 1 },
                     new() { Letter = 'M', On = 'a', OneIn = 8, Most = 3, Near = "54T", Within = 1 },
                     new() { Letter = 'q', On = 'a', OneIn = 4, Most = 5, Apart = 2, Where = RingWhere.AtWater },
                     new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },

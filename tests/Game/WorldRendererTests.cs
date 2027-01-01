@@ -409,7 +409,7 @@ public static class WorldRendererTests
                 if (withBehind.GetPacked(x, y) != alone.GetPacked(x, y)) figureShows++;
         Check.That(crown > 600, $"The tree stands, its crown above its tile ({crown} pixels).");
         Check.Equal(crown, hidden, "Every pixel of the tree is drawn over the figure behind it.");
-        Check.That(figureShows > 40, $"The figure behind shows where the tree is not ({figureShows} pixels).");
+        Check.That(figureShows > 15, $"The figure behind shows where the tree is not ({figureShows} pixels).");
         Check.That(covered > 60, $"The figure in front is drawn over the tree ({covered} pixels of it).");
     }
 

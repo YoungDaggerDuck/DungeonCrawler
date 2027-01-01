@@ -49,7 +49,6 @@ KINDS = {
     "VioletFlowers": [(0, "nightshade", "v0"), (0, "nightshade", "v1"), (0, "nightshade", "v2"), (0, "nightshade", "v3")],
     "MagentaFlowers": [(0, "bloodthorn", "v0"), (0, "bloodthorn", "v1"), (0, "bloodthorn", "v2"), (0, "bloodthorn", "v3")],
     "PeachFlowers": [(0, "dewbud", "v0"), (0, "dewbud", "v1"), (0, "dewbud", "v2"), (0, "dewbud", "v3")],
-    "BlueSpikes": [(0, "auroralotus", "v0"), (0, "auroralotus", "v1"), (0, "auroralotus", "v2"), (0, "auroralotus", "v3")],
     "Lanternflower": [(0, "lanternflower", "v0"), (0, "lanternflower", "v1"), (0, "lanternflower", "v2"), (0, "lanternflower", "v3")],
     # The tall grasses the owner chose (19 December 2026, 15:51 and 15:58: the five they circled, grown out of the meadow's
     # own green), each drawn four ways ("g" and its variant): short-dense is the tall grass that was.

@@ -28,7 +28,6 @@ public static partial class ObjectArt
     /// <summary>How many designs each of the small things has.</summary>
     public static int BoulderDesigns => BoulderTable.Length;
     public static int PebblesDesigns => PebblesTable.Length;
-    public static int BlueSpikesDesigns => BlueSpikesTable.Length;
     public static int TreeStumpDesigns => TreeStumpTable.Length;
     public static int ShortLogDesigns => ShortLogTable.Length;
 
@@ -54,9 +53,6 @@ public static partial class ObjectArt
 
     /// <summary>A flower of a kind (decisions 0087 and 0091): one of the owner's single blooms, a species to a kind.</summary>
     public static Picture Flowers(ushort kind, int design) => Standing(FlowerTable(kind)[design % FlowerDesignsOf(kind)]);
-
-    /// <summary>The aurora lotus, drawn for the kind once called blue spikes (decision 0091). A figure walks through it.</summary>
-    public static Picture BlueSpikes(int design) => Standing(BlueSpikesTable[design % BlueSpikesDesigns]);
 
     /// <summary>
     /// The lanternflower (decision 0091), one of LanternflowerDesigns: an amber lantern hung from an arching stem, one of

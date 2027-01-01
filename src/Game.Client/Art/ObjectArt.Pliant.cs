@@ -13,7 +13,7 @@ public static partial class ObjectArt
         // Grasses, tall and thin: all of them bends.
         Tiles.TallGrass or Tiles.SeedGrass or Tiles.Pampas or Tiles.Foxtails or Tiles.Sedge or Tiles.Reeds or Tiles.DryGrass => (2.4f, 1.00f, 0.08f, 1.0f),
         // Ferns, broad and springy.
-        Tiles.Fern or Tiles.GoldFern or Tiles.SilverFern or Tiles.Fanleaf or Tiles.Curlfern => (1.8f, 0.95f, 0.10f, 1.0f),
+        Tiles.Fern or Tiles.GoldFern or Tiles.SilverFern or Tiles.Fanleaf or Tiles.LongLeaf or Tiles.Curlfern => (1.8f, 0.95f, 0.10f, 1.0f),
         // Flowers: the head goes as one, and the stalk bends.
         _ when Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 => (2.0f, 0.95f, 0.05f, 0.62f),
         Tiles.PaleLily or Tiles.Emberheart or Tiles.Moonheart => (1.8f, 0.80f, 0.10f, 0.7f),

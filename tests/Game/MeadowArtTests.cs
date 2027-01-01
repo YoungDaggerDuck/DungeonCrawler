@@ -272,11 +272,14 @@ public static class MeadowArtTests
         [
             // The low plants (decisions 0132 and 0133), with the shade under them. What stands of each is held to its tile below.
             (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 18, 26, 18, 26),
-            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 18, 27, 18, 30),
-            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 16, 26, 15, 28),
-            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 16, 26, 15, 28),
-            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 18, 26, 17, 26),
-            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 18, 26, 28, 40),
+            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 16, 27, 14, 30),
+            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 16, 26, 10, 28),
+            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 16, 26, 10, 28),
+            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 18, 26, 16, 26),
+            (Tiles.LongLeaf, ObjectArt.Designs(Tiles.LongLeaf), 18, 26, 16, 30),
+            (Tiles.Daisies, ObjectArt.Designs(Tiles.Daisies), 16, 26, 18, 30),
+            (Tiles.BlueSpikes, ObjectArt.Designs(Tiles.BlueSpikes), 16, 26, 18, 30),
+            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 16, 26, 28, 40),
             (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 17, 26, 19, 40),
             (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 19, 28, 19, 30),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
@@ -319,8 +322,8 @@ public static class MeadowArtTests
     [Test]
     public static void ALowPlantKeepsToItsOwnTile()
     {
-        // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by two pixels a side; what is large is tall.
-        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm,
+        // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by three pixels a side, as the great dock's do, which they held up as the one to draw the others by (1 January 2027); what is large is tall.
+        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.LongLeaf, Tiles.Daisies, Tiles.BlueSpikes, Tiles.CutLongLeaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm,
             Tiles.Mushrooms, Tiles.AmberCaps, Tiles.Glowcap, Tiles.LeafClump, Tiles.Pampas, Tiles.Foxtails, Tiles.SeedGrass, Tiles.Sedge, Tiles.PaleLily, Tiles.MossClump, Tiles.MossSprout, Tiles.Roots, Tiles.RootStump, .. Tiles.StemKinds,
             Tiles.CutGrass, Tiles.CutFern, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.CutBush, Tiles.MushroomSpawn];
         foreach (ushort kind in plants)
@@ -337,7 +340,7 @@ public static class MeadowArtTests
                     last = Math.Max(last, at % picture.Width);
                 }
                 int left = picture.OriginX - first - (Look.TS / 2), right = last + 1 - picture.OriginX - (Look.TS / 2);
-                Check.That(left <= 2 && right <= 2, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
+                Check.That(left <= 3 && right <= 3, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
             }
         }
     }
@@ -385,7 +388,8 @@ public static class MeadowArtTests
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
         // The owner's rocks and the stumps (decision 0097) stand in a skirt of grass a little wider, and cast none.
-        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds];
+        // (The aurora lotus and the daisies are of the low plants' make since 1 January 2027, and held to their tile with them.)
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds.Where(k => !ObjectArt.IsPlant(k))];
         foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;
