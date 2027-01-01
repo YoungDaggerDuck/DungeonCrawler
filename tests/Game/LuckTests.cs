@@ -74,6 +74,8 @@ public static class LuckTests
             foreach (Chunk chunk in s.World.Chunks)
             {
                 if (atOpening.Contains((chunk.Cx, chunk.Cy))) continue;
+                // (A clearing with a camp in it has what whoever sits there has put up as they came: decisions 0216 and 0258.)
+                if (s.Camps.All.Any(c => c.X < (chunk.Cx + 1) * Chunk.Size && c.X + c.Layout.Wide > chunk.Cx * Chunk.Size && c.Y < (chunk.Cy + 1) * Chunk.Size && c.Y + c.Layout.High > chunk.Cy * Chunk.Size)) continue;
                 made++;
                 Chunk expected = ChunkGen.Make(fresh, chunk.Cx, chunk.Cy);
                 Check.Equal(expected.Hash(), chunk.Hash(), $"Opened with a stir of {stir}, chunk ({chunk.Cx}, {chunk.Cy}) is what the seed makes.");

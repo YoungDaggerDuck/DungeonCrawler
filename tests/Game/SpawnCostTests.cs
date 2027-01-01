@@ -45,6 +45,12 @@ public static class SpawnCostTests
                 if (triedNow > Spawning.Tries || aimedNow > 1 || floodedNow > 1)
                     Check.That(false, $"A beat tries at most {Spawning.Tries} places ({triedNow}) and one aimed ({aimedNow}), and floods at most once ({floodedNow}).");
             }
+            else if (s.TickNo % Spawning.Every == (Spawning.Offset + Spawning.Every / 2) % Spawning.Every)
+            {
+                // The round of the insects and small animals (decision 0270), halfway between two beats.
+                others += ms;
+                if (triedNow != 0 || aimedNow != 0 || floodedNow > Spawning.SmallAimed + Spawning.SmallTries) Check.That(false, $"The small ones' round floods no more than once a try ({floodedNow}).");
+            }
             else
             {
                 others += ms;

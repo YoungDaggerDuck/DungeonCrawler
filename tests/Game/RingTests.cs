@@ -113,7 +113,7 @@ public static class RingTests
             Check.Near(gift == RingGift.Ranged ? 0.25 : 0, a, 0.002, $"What it adds to an arrow ({name}).");
             Check.Near(gift == RingGift.Magic ? 0.25 : 0, w, 0.002, $"What it adds to a wand's star ({name}).");
         }
-        Check.Equal("hex, goblin-fire, own-hex, bloom-seed, leaf, star-calf", string.Join(", ", Shots.All.Where(k => k.Magic).Select(k => k.Name)), "Six shots are magic: what the three wands and a hexer's staff loose, and what a hexer and a goblin witch throw.");
+        Check.Equal("hex, goblin-fire, cold-flame, candle-flame, own-hex, bloom-seed, leaf, star-calf", string.Join(", ", Shots.All.Where(k => k.Magic).Select(k => k.Name)), "Eight shots are magic: what the three wands and a hexer's staff loose, and what a hexer, a goblin witch and two of the wraiths throw.");
     }
 
     [Test]

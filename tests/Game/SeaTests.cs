@@ -20,7 +20,7 @@ public static class SeaTests
 {
     const int TS = World.TS, Wide = 427, High = 240;
 
-    // A game at the strand of seed 1, a second on, so that its sea is made all round.
+    // A game at the strand of world 3 (in world 1 goblins have come ashore there), a second on, so that its sea is made all round.
     static Hands AtTheStrand(out OpenSea sea)
     {
         var h = new Hands(NewGame.Start(3));

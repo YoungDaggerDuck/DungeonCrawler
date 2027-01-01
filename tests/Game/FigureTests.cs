@@ -83,8 +83,8 @@ public static class FigureTests
     public static void WhateverOneStrikesOrShootsWithIsSeenInTheHand()
     {
         // (The frying pan was not, for six days: nobody had looked at one being swung.)
-        // (What comes out of the lands' chests has pictures of its own, and half of it is thrown: the next test.)
-        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Id < Items.ThrowingStick || i.Id > Items.BerserkHorn) && (i.Blow.Length > 0 || i.Shoots.Length > 0))];
+        // (What comes out of the lands' chests has pictures of its own, and half of it is thrown: the next test. The harpoon is thrown on a line, and is held.)
+        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Id < Items.ThrowingStick || i.Id > Items.BerserkHorn) && (i.Blow.Length > 0 || i.Shoots.Length > 0) && (!Thrown(i) || i.Id == Items.Harpoon))];
         var sheet = new PixelCanvas(ToolArt.Side * 8, ToolArt.Side * used.Length);
         sheet.Fill(Rgba.Hex("#5b6a4a"));
         int row = 0;
@@ -97,10 +97,13 @@ public static class FigureTests
         Repo.SaveShot("figure/tools.png", Pixels.Enlarged(sheet, 4));
     }
 
+    // What is thrown is out of the hand that threw it, whether or not it comes back.
+    static bool Thrown(ItemKind item) => item.Throws || Shots.Named(item.Shoots)?.Returns == true;
+
     [Test]
     public static void WhatIsThrownLeavesTheHandAndTheRestIsSeenInIt()
     {
-        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry])
+        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry, Items.Trident, Items.Antler])
         {
             (Hands h, Play play) = Standing(item);
             string name = Items.Of(item).Name;
@@ -114,7 +117,7 @@ public static class FigureTests
                 flies |= h.Playing.Scene.Movers.Any(m => m.Order == 5 && m.X > h.Player.Body.X);
             }
             h.Button(false).For(0.2);
-            bool thrown = Items.Of(item).Throws || item == Items.ThrowingStick;
+            bool thrown = Thrown(Items.Of(item));
             Check.Equal(!thrown, held, $"A {name} is {(thrown ? "out of" : "in")} the hand that uses it.");
             if (item != Items.WrenStaff) Check.That(flies, $"And what a {name} throws or shoots is seen in the air.");
         }

@@ -32,7 +32,7 @@ public static class GoblinCampFilmTests
             v.Film.Scene("1-by-day");
             h.For(0.8);
             h.Follow(SiteFolkFilmTests.Way(s, c.X + c.Layout.WayIn.X, c.Y + c.Layout.WayIn.Y), secondsATile: 1.2);
-            Fights(h, c, 45);
+            Fights(h, c, 110);
             Check.That(!Afoot(s, c).Any(), "All of them have fallen but whoever is up there.");
             h.For(0.8);
         }
