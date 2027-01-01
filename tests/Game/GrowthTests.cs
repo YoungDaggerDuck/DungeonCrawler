@@ -375,7 +375,7 @@ public static class GrowthTests
         Refused([good with { Within = 30 }], "which is less than its least");
         Refused([good with { Within = 90000 }], "takes more than a day of play");
         Refused([good with { After = double.NaN }], "takes a time that is not a number");
-        Refused([good with { On = ["earth-ground", "lava"] }], "is planted on 'lava', which is no ground");
+        Refused([good with { On = ["earth-ground", "cheese"] }], "is planted on 'cheese', which is no ground");
         Refused([good with { On = ["stone-wall"] }], "is planted on 'stone-wall', which is no ground");
         Refused([good, Line("loose-stones", "torch", 10, 20)], "'loose-stones' has two lines");
         Refused([good, Line("roots", "loose-stones", 10, 20)], "it does not end");

@@ -252,7 +252,7 @@ def lighthouse(k=0):
     tower.marks = [('brick', lambda q, n: ((z(q) + 1) // 15.4).astype(int) % 2 == 1), ('pane', lambda q, n: front(q, -2.5, 2.1) & (np.abs(z(q) - 24) < 3.4)), ('lamp', lambda q, n: front(q, -2.5, 1.3) & (np.abs(z(q) - 24) < 2.5)), ('pane', lambda q, n: front(q, 2.5, 2.0) & (np.abs(z(q) - 54.5) < 3.2)), ('lamp', lambda q, n: front(q, 2.5, 1.2) & (np.abs(z(q) - 54.5) < 2.3))]
     blocks = lambda q, n: (np.abs(n[:, 2]) < .6) & ((np.abs(z(q) % 3.4) < .55) | (np.cos(np.arctan2(q[:, 1], q[:, 0]) * 15 + 3.14 * (z(q) // 3.4)) > .93))
     S = [drum((0, 0, 0), 19.0, 6.8, n=18, lean=.10, of='slate'), tower, drum((0, 0, 79), 12.6, 2.6, n=22, of='slate'), drum((0, 0, 81.6), 7.0, 11.0, n=14, of='lamp'), drum((0, 0, 92.6), 9.4, 1.4, n=18, of='brick'), drum((0, 0, 94), 8.6, 8.4, n=18, lean=.92, of='brick'), Round((0, 0, 102.4), 1.7, 1.7, 1.9, of='chalk')]
-    S[0].marks = [('seams', blocks)]; S[3].marks = [('pane', lambda q, n: (np.cos(np.arctan2(q[:, 1], q[:, 0]) * 7) > .90) | (np.abs(z(q) - 5.4) < .5))]
+    S[0].marks = [('seams', blocks)]; S[3].marks = [('pane', lambda q, n: (np.abs(n[:, 2]) < .5) & ((np.abs(np.abs(q[:, 0]) - 2.6) < .5) | (np.abs(np.abs(q[:, 0]) - 6.0) < .45)))]
     for n in range(16): a = 6.2832 * n / 16; S.append(Limb((math.cos(a) * 11.6, math.sin(a) * 11.6, 81), (math.cos(a) * 11.6, math.sin(a) * 11.6, 86.2), .45, .45, of='seams'))
     for n in range(40): a, b = 6.2832 * n / 40, 6.2832 * (n + 1) / 40; S.append(Limb((math.cos(a) * 11.6, math.sin(a) * 11.6, 86.4), (math.cos(b) * 11.6, math.sin(b) * 11.6, 86.4), .55, .55, of='slate', own=.9))
     return see(S, STUFF, (-26, 27, -112, 15))

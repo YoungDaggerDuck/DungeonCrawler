@@ -457,7 +457,7 @@ public static partial class TerrainPainter
                 // The ground here is this tile's own, unless a higher-ranking one beside it bulges in; a ground that
                 // ends in blades reaches further by its teeth (Teeth, TerrainPainter.Grass.cs). `towards` is the way
                 // from this pixel to the lower ground at the edge it is nearest: for the light on a blade's tip.
-                ushort basis = mixed ? plains[(ly + 1) * Meets + lx + 1] : own;
+                ushort basis = mixed ? plains[(ly + Before) * Meets + lx + Before] : own;
                 int joint = 0;
                 if (blown && (!mixed || basis == bared))
                 {

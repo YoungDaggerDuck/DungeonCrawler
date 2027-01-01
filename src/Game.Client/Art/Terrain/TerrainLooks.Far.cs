@@ -12,7 +12,7 @@ public static partial class TerrainLooks
         // Snow the wind has been over, calm and nearly flat (PlainHand.Snow), two rows thick where one looks at its side.
         new(Tiles.Snow, Plain(PlainHand.Snow, 0xA110,
             Tones("#a9bfe2", "#cbdaf0", "#ebf1fa", "#fafdff", "#ffffff"), Tones("#a1b8de", "#c2d3ec", "#e3ebf8", "#f4f8fd", "#ffffff"), Tones("#afc3e5", "#d1def2", "#f0f5fc", "#fcfeff", "#ffffff"),
-            "#dbe6f5", "#a3b8de", "#7f97c6", [], casts: 3, even: true, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.75f, 0.835f, 0.965f) }),
+            "#b4c6e6", "#a3b8de", "#7f97c6", [], casts: 3, even: true, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.75f, 0.835f, 0.965f) }),
         // The ice of a pond: deep and clear, cracks in it, and rime along its bank.
         new(Tiles.PondIce, Plain(PlainHand.Ice, 0xA120,
             Tones("#3f7bac", "#5b99c3", "#7db6d8", "#aed7ea", "#eefafd"), Tones("#3771a2", "#5190bc", "#71abd0", "#a0cde4", "#e6f6fb"), Tones("#4b87b6", "#6aa6cd", "#8dc1de", "#bae0ef", "#f4fcfe"),
@@ -99,10 +99,10 @@ public static partial class TerrainLooks
         // Rock that mushrooms have got into: violet and grey, soft moss of a blue green over it, and shelves that grow out of its face (TerrainPainter.Shelves.cs).
         new(Tiles.GillrockWall, CarvedOf(new StuffLook { Own = Row("#544e6c #5f597a #6b6588"), Groove = (0.44f, 0.42f, 0.50f) }, "#8d86ac") with { Mass = MassLook.Stone, Cover = CoverLook.GlowMoss }),
         // Black glass, as the fire left it: broad faces with a hard light on them.
-        new(Tiles.ObsidianWall, CarvedOf(new StuffLook { Own = Row("#3a3350 #443c5e #50476c"), Ramp = Tones("#1e1a2c", "#2d2742", "#40385a", "#5a5078", "#80749f", "#b3a8d0", "#efeafc"), Groove = (0.38f, 0.36f, 0.46f) }, "#8a7fae") with { Mass = MassLook.Ice }),
+        new(Tiles.ObsidianWall, CarvedOf(new StuffLook { Own = Row("#3a3350 #443c5e #50476c"), Top = Row("#5f5480 #6c618f #7a6fa0"), Ramp = Tones("#1e1a2c", "#2d2742", "#40385a", "#5a5078", "#80749f", "#b3a8d0", "#efeafc"), Groove = (0.38f, 0.36f, 0.46f) }, "#8a7fae") with { Mass = MassLook.Ice }),
         // The stone the city was cut out of, grass over its brim; and its walls, where they stand.
-        new(Tiles.IvoryRock, CarvedOf(new StuffLook { Own = Row("#8f8570 #a0957e #b0a58d"), Groove = (0.50f, 0.47f, 0.46f) }, "#cabfa6") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.TurfOnLedges }),
+        new(Tiles.IvoryRock, CarvedOf(new StuffLook { Own = Row("#827864 #92886f #a2977e"), Groove = (0.50f, 0.47f, 0.46f) }, "#cabfa6") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.TurfOnLedges }),
         // Rock that everything grows on that can hold: green over its brim and far down its face.
-        new(Tiles.JungleWall, CarvedOf(new StuffLook { Own = Row("#5f5a54 #6c665d #7a7368"), Groove = (0.43f, 0.44f, 0.44f) }, "#948c7c") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.Vines }),
+        new(Tiles.JungleWall, CarvedOf(new StuffLook { Own = Row("#4a4643 #55504b #625b53"), Groove = (0.43f, 0.44f, 0.44f) }, "#948c7c") with { Mass = MassLook.TurfBlocks, Cover = CoverLook.Vines }),
     ];
 }

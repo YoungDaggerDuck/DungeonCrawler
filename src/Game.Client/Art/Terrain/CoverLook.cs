@@ -58,7 +58,7 @@ public sealed record CoverLook
     public static readonly CoverLook GlowMoss = Moss with { Tones = Palette.Row("#1d3f52 #27596a #367a82 #539f9b #86ccba"), Brim = 0.62f, Ledges = 0.26f };
 
     /// <summary>What hangs down the rock of the palm isle: long, in strands, and on every ledge (milestone 30).</summary>
-    public static readonly CoverLook Vines = Turf with { Tones = Palette.Row("#1f5238 #2f6e42 #47904c #6bb358 #9dd46a"), Hangs = (4.0f, 13.0f), Teeth = 2.6f, Ledges = 0.34f, FromLedge = 0.7f };
+    public static readonly CoverLook Vines = Turf with { Tones = Palette.Row("#1f5238 #2f6e42 #47924c #70ba5a #a8de74"), Hangs = (4.0f, 13.0f), Teeth = 2.6f, Ledges = 0.34f, FromLedge = 0.7f };
 
     /// <summary>True for what lies soft and whole over the top of a wall: snow (TerrainPainter.Tops.cs).</summary>
     public bool Soft { get; init; }
@@ -78,5 +78,5 @@ public sealed record CoverLook
     public static readonly CoverLook SnowOnIce = Snow with { Ledges = 0.15f, Icicles = 0.5f, Hangs = (1.2f, 3.6f) };
 
     /// <summary>The same on rock that is broken across more: some of it on its ledges too.</summary>
-    public static readonly CoverLook TurfOnLedges = Turf with { Ledges = 0.30f };
+    public static readonly CoverLook TurfOnLedges = Turf with { Tones = Palette.Row("#4a6c36 #668e41 #86b04e #a8cd64 #d0ea8c"), Ledges = 0.30f };
 }

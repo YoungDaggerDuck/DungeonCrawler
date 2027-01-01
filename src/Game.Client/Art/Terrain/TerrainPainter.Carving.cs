@@ -146,8 +146,8 @@ public static partial class TerrainPainter
                 else if (stuff.Rim.Length > 0 && (part == CapPart || c.South[at] < LooksUp)) Ramped(stuff.Rim, hewn, 0.34f, -0.8f, true, out cell[to], out form[to]);
                 else if (stuff.Ramp.Length > 0) Ramped(stuff.Ramp, hewn, stuff.RampStep, 1.3f * (c.Tone[at] - 0.5f) - 0.7f, true, out cell[to], out form[to]);
                 else (cell[to], form[to]) = (Pack(Raw(tone)), hewn);
-                // What looks up over the brim is top, and takes the light of tops.
-                if (part == CapPart || part == CoverPart && row < 2 && c.South[at] < LooksUp) form[to] &= ~Relief.FrontBit;
+                // What looks up over the brim is top, and takes the light of tops; and so is all of a bank of snow that lies over the brim.
+                if (part == CapPart || part == CoverPart && (row < 2 && c.South[at] < LooksUp || row < 0 && look.Cover!.Soft)) form[to] &= ~Relief.FrontBit;
             }
     }
 
