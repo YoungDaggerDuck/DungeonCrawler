@@ -46,9 +46,9 @@ public sealed partial class Commands
             }
             if (nearest >= 0) text.Append(CultureInfo.InvariantCulture, $" Nearest: {biomes[nearest].Kind.Title}, {Scored(nearest, x, y)}.");
         }
-        // What the spawn table could bring in the biome felt here, each creature once, in the table's order.
+        // What the spawn table could bring in the biome felt here, each creature once, in the table's order. (Who comes by a chest alone is not said: one may be near, or none.)
         int here = s.Felt.At(x, y);
-        string[] could = [.. s.SpawnRules.All.Where(l => l.Biome < 0 || l.Biome == here).Select(l => Creatures.Of(l.Creature).Title).Distinct()];
+        string[] could = [.. s.SpawnRules.All.Where(l => (l.Biome < 0 || l.Biome == here) && !l.Rule.ByAChest).Select(l => Creatures.Of(l.Creature).Title).Distinct()];
         text.Append(could.Length == 0 ? " Nothing would come here." : $" Could come: {string.Join(", ", could)}.");
         Reply(text.ToString());
     }
