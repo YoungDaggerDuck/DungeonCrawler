@@ -43,6 +43,9 @@ public enum Feat
     Roots,
     StumpRoots,
 
+    /// <summary>A gravedigger's: hands of bone come up out of the ground where he digs, one after another, toward whoever he is after (decision 0274).</summary>
+    BoneHands,
+
     /// <summary>The hidden beach's: as it goes round the old whale is heard to call, and a ring runs out from it that drives them all away.</summary>
     Call,
 }

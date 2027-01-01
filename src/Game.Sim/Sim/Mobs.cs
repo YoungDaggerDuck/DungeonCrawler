@@ -5,6 +5,7 @@
 // Only creatures near the player are stepped (Keeping.IsActive); the rest stand as they were. Those in a chunk
 // put away go with it (TakeIn), and come back into the list when it is brought back or loaded (Resume).
 
+using Engine;
 using Game.Content;
 using Game.Worlds;
 
@@ -41,7 +42,7 @@ public sealed class Mobs(GameSession s)
             Id = id, Kind = kind, Side = kind.Critter ? Side.Critter : Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
             HurtRadius = kind.Radius * World.TS,
             // A creature that flies crosses what stops only feet: still water and pits, fences (decision 0074).
-            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Flies ? Layers.Edge | Layers.Water | Layers.Low : Layers.None },
+            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Haunts ? Layers.Feet : kind.Flies ? Layers.Edge | Layers.Water | Layers.Low : Layers.None },
             Root = (x, y),
         };
     }
@@ -96,6 +97,7 @@ public sealed class Mobs(GameSession s)
                 MobState.Digs => Tunnel.Step(mob, mob.Kind, s, dt),
                 MobState.Climbs => Climb.Step(mob, mob.Kind, s, dt),
                 MobState.Glides => Glide.Step(mob, mob.Kind, s, dt),
+                MobState.Sinks => Sink.Step(mob, mob.Kind, s, dt),
                 MobState.Calls => mob.Kind.CallsUp ? Calling.Step(mob, mob.Kind, s, dt) : mob.Kind.Musters.Length > 0 ? Mustering.Step(mob, mob.Kind, s, dt) : Helping.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
@@ -113,7 +115,9 @@ public sealed class Mobs(GameSession s)
 
             // (One that waits on its thread is up there until it comes down.)
             if (mob.Kind.Hangs && mob.State == MobState.Idle) mob.Soars(true);
-            else if (mob.Airborne && mob.State is not (MobState.Attack or MobState.Blinks or MobState.Climbs or MobState.Glides)) mob.Soars(false);
+            // (And in rock nothing reaches whoever goes through it: decision 0274.)
+            else if (mob.Kind.Haunts) mob.Soars(s.World.IsWall(Num.FloorToInt(mob.Body.X / World.TS), Num.FloorToInt(mob.Body.Y / World.TS)));
+            else if (mob.Airborne && mob.State is not (MobState.Attack or MobState.Blinks or MobState.Climbs or MobState.Glides or MobState.Sinks)) mob.Soars(false);
             if (mob.Kind.Skims) Skim.Steers(mob, s);
             if (mob.Kind.Scuttles > 0 && mob.State is MobState.Idle or MobState.Chase) Scuttle(mob);
             if (mob.Inside || mob.Perched)

@@ -48,6 +48,12 @@ public static class Chase
         if (Mustering.Wants(mob)) return MobState.Calls;
         if (Blink.Wants(mob, kind, far, sees)) return MobState.Blinks;
         if (Climb.Wants(mob, kind, sees)) return MobState.Climbs;
+        // In rock it does not stay, unless it is just getting away: it comes out of it where they are (decision 0274).
+        if (kind.Haunts && mob.Airborne && sees && mob.Mind.Is is not (Ploy.Backs or Ploy.Flees or Ploy.Springs))
+        {
+            (mob.PushX, mob.PushY) = (dx / far * kind.Speed * 1.2 * Body.Drag, dy / far * kind.Speed * 1.2 * Body.Drag);
+            return MobState.Chase;
+        }
         // What it does when its turn comes, if it can do more than one thing.
         if (kind.Moves.Length > 0 && sees && mob.Rest <= 0) Repertoire.Chooses(mob, far / World.TS, s);
         // In the middle of a hop it goes where the hop goes.
@@ -60,8 +66,9 @@ public static class Chase
         // Rested, and its turn: it means to strike, and does so once it is near enough, unless it is just getting away from its last blow and is not off yet, or only pretends.
         bool means = sees && mob.Rest <= 0 && !mob.Blind && (shoots || mob.Blow != null) && Crowd.HasTurn(mob, quarry, s);
         bool free = mob.Mind.Is switch { Ploy.Springs or Ploy.Dazed => false, Ploy.Backs or Ploy.Flees => !shoots && far > mob.Manner.From * World.TS, Ploy.Comes => mob.Mind.Off <= 0, _ => true };
-        if (mob.Behind > 0 && sees && mob.Rest <= 0 && free && mob.Held <= 0 && mob.BoundFor <= 0 && Crowd.HasTurn(mob, quarry, s)) return MobState.Blinks;
-        if (means && standing && free && far <= Within(mob, kind, shoots) * World.TS)
+        if (mob.Behind > 0 && sees && mob.Rest <= 0 && free && mob.Held <= 0 && mob.BoundFor <= 0 && Crowd.HasTurn(mob, quarry, s)) return kind.Sinks ? MobState.Sinks : MobState.Blinks;
+        // (Out of the rock first, whoever goes through it.)
+        if (means && standing && free && !(kind.Haunts && mob.Airborne) && far <= Within(mob, kind, shoots) * World.TS)
         {
             mob.Strike = (dx / far, dy / far, false, false);
             // Whatever it was at is over: it makes up its mind anew afterwards, or if it is put off.

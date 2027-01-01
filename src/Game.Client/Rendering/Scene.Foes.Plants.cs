@@ -173,6 +173,7 @@ public sealed partial class Scene
             double age = Math.Max(0, cloud.Age + (between - 1) * GameSession.Tick), left = cloud.Kind.Lasts - age, goes = Math.Clamp(left / cloud.Kind.Thins, 0, 1);
             if (cloud.Kind.Rains) AddRainCloud(cloud, age, goes, clock);
             else if (cloud.Kind.Name == "web") AddWeb(cloud, age, goes, clock);
+            else if (cloud.Kind.Name == "cold-fire") ColdFire(cloud, age, goes, clock);
             else if (cloud.Kind.Lies) Lies(cloud, age, goes, clock);
             else Hangs(cloud, age, goes, clock);
         }

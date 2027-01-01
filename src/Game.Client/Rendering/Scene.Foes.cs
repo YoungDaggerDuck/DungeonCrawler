@@ -87,6 +87,9 @@ public sealed partial class Scene
         else if (Creatures.IsGoblin(kind)) AddGoblin(mob, session, between);
         else if (Creatures.IsOfTheGraves(kind) || Creatures.IsPot(kind)) AddOdd(mob, session, between);
         else if (Creatures.IsPlant(kind)) AddPlant(mob, session, between);
+        else if (Creatures.IsWraith(kind)) AddWraith(mob, session, between);
+        else if (Creatures.IsGhost(kind)) AddGhost(mob, session, between);
+        else if (Creatures.IsGargoyle(kind)) AddGargoyle(mob, session, between);
         else if (Creatures.IsSpider(kind)) AddSpider(mob, session, between);
         else if (kind == Creatures.Wolpertinger) AddHare(mob, session, between);
         else if (kind == Creatures.Drizzle) AddCloudlet(mob, session, between);
@@ -123,7 +126,7 @@ public sealed partial class Scene
     bool AddFoeShot(GameSession session, Shot shot, double between)
     {
         double x = Num.Lerp(shot.PreviousX, shot.X, between), y = Num.Lerp(shot.PreviousY, shot.Y, between), clock = session.Clock + (between - 1) * GameSession.Tick;
-        if (AddOddShot(shot, x, y) || AddPlantShot(session, shot, x, y, clock, between) || AddWebShot(session, shot, x, y, clock, between)) return true;
+        if (AddHauntShot(shot, x, y, clock) || AddOddShot(shot, x, y) || AddPlantShot(session, shot, x, y, clock, between) || AddWebShot(session, shot, x, y, clock, between)) return true;
         switch (shot.Kind.Name)
         {
             case "rib" or "bone-arrow":

@@ -97,6 +97,9 @@ public sealed record MannerKind
     public string Shuts { get; init; } = "";
     public string Opens { get; init; } = "";
 
+    /// <summary>For one that is a cloak with nobody in it (CreatureKind.Sinks): after how many blows taken it lets go of itself at once, and is behind whoever struck it (decision 0274); 0 for one that only does so when it likes.</summary>
+    public int SlipsAfter { get; init; }
+
     /// <summary>True for one that lies in wait: if its blow met nobody it goes off and lies down again somewhere else.</summary>
     public bool Slinks { get; init; }
 

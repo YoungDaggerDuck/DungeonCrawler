@@ -35,7 +35,9 @@ public static class Charge
         if (!mob.Strike.Landed)
         {
             // Met by somebody, by a wall or a pit, or out of breath: it stops dead.
-            bool met = s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y) > 0, wall = !met && Barred(mob, s);
+            // (One that goes through somebody has met them once, and goes on: decision 0274.)
+            bool hits = !(blow.Through && mob.Met) && s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y) > 0, met = hits && !blow.Through, wall = !met && Barred(mob, s);
+            if (hits) mob.Met = true;
             if (wall && Crashes(mob, s.World)) s.Sounds.At(blow.Lands, mob.Body.X + mob.Strike.X * 8, mob.Body.Y + mob.Strike.Y * 8);
             if (!met && !wall && t < over && (blow.Past <= 0 || mob.Mind.Off > 0))
             {
@@ -45,7 +47,7 @@ public static class Charge
                 if (blow.Burns) Burn(mob, blow, s);
                 return MobState.Attack;
             }
-            (mob.Strike.Landed, mob.Met) = (true, met);
+            (mob.Strike.Landed, mob.Met) = (true, met || mob.Met);
             if (met && kind.Snatches > 0) s.Camps.Snatches(mob);
             Ploys.Decides(mob, kind, s);
             // (Run into rock, its head goes round for a while: see After.)

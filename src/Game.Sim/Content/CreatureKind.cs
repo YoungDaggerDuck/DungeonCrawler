@@ -63,6 +63,9 @@ public sealed record CreatureKind
     /// <summary>What is heard as it calls the others (Musters).</summary>
     public string Roars { get; init; } = Cues.GoblinRoars;
 
+    /// <summary>The sound of its laughing at somebody (MannerKind.Jeers).</summary>
+    public string Laughs { get; init; } = Cues.GoblinLaughs;
+
     /// <summary>How it bears itself between its blows (decision 0171, Manners.cs): who it is in a fight.</summary>
     public MannerKind Manner { get; init; } = Manners.None;
 
@@ -194,6 +197,18 @@ public sealed record CreatureKind
 
     /// <summary>For one that rains (Rain.cs): how far about it, in tiles. Fires go out in it. 0 for what is dry.</summary>
     public double Rains { get; init; }
+
+    /// <summary>For one that is a cloak with nobody in it (decision 0274): to be behind somebody (MoveKind.Behind) it falls to the floor and goes along it, under them (States/Sink.cs). How long it takes to fill again is its Rises.</summary>
+    public bool Sinks { get; init; }
+
+    /// <summary>True for a ghost (decision 0274): it goes through rock, and knows through it where somebody is. In rock nothing reaches it, and it strikes nobody.</summary>
+    public bool Haunts { get; init; }
+
+    /// <summary>True for one that is after nobody until it has been struck (decision 0274).</summary>
+    public bool LetsBe { get; init; }
+
+    /// <summary>True for one of stone (decision 0274): while it lies in wait, and while it is shut up, a fifth of what strikes it gets through; but a pick does to it what a pick does to stone.</summary>
+    public bool OfStone { get; init; }
 
     // ---- Insects and small animals (decision 0270) ----
 

@@ -25,7 +25,7 @@ public static class Idle
     {
         // One of the raven thieves may be asleep (decision 0216).
         if (mob.Camp > 0 && s.Camps.Sleeps(mob)) return MobState.Idle;
-        if (!kind.Critter && (Mobs.Sees(mob, s) || Tunnel.Hears(mob, s) || (mob.Camp > 0 ? s.Camps.Called(mob) : kind.Manner.Calls && Called(mob, s))))
+        if (!kind.Critter && !(kind.LetsBe && mob.Health >= mob.MaxHealth) && (Mobs.Sees(mob, s) || Tunnel.Hears(mob, s) || (mob.Camp > 0 ? s.Camps.Called(mob) : kind.Manner.Calls && Called(mob, s))))
         {
             if (mob.Camp > 0) s.Camps.Notices(mob);
             Ploys.Notices(mob, s);

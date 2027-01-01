@@ -168,6 +168,8 @@ public static partial class Creatures
         .. Webs(),
         // Insects and small animals (decision 0270).
         .. Smalls(),
+        // Wraiths, ghosts and dragons of stone (decision 0274).
+        .. Haunts(),
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

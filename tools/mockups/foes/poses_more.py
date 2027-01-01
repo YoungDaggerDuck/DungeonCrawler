@@ -288,7 +288,28 @@ def cloudlet(_):
 
 SPIDERS = {'cave-spider': (cavern, None), 'white-weaver': (spinner, None), 'skater': (skates, None), **{'petal-spider' + ('' if k == 'rose' else '-' + k): (blooms, k) for k in ('rose', 'gold', 'white', 'violet')}, 'wolpertinger': (jackalope, None), 'drizzle': (cloudlet, None)}
 
-FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, 'half'), 'potling-terra': (potling, 'terra'), 'potling-lid': (potling, 'lid'), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
+import wraiths
+
+
+def wraith(which):
+    """A cloak with nobody in it: it hovers, comes on, lifts two empty sleeves and brings them down; falls flat to the floor, goes along it, and is up again behind somebody."""
+    return wraiths.poses(which, seen)
+
+
+import ghosts, stonedragons
+
+
+def ghost(which):
+    """One who is still about: hovering, coming on, making ready, doing it, struck; and what each has beside that: a laugh, a spade in the ground."""
+    return ghosts.poses(which, seen)
+
+
+def dragon(which):
+    """One of stone: asleep; awake; its wings up; in the air; coming down; wrapped in its wings, stone again; and in pieces."""
+    return stonedragons.poses(which)
+
+
+FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, 'half'), 'potling-terra': (potling, 'terra'), 'potling-lid': (potling, 'lid'), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), 'wraith': (wraith, 'hollow'), 'wraith-flame': (wraith, 'flame'), 'wraith-moth': (wraith, 'moth'), 'wraith-snow': (wraith, 'snowed'), 'gleaner': (wraith, 'gleaner'), 'ghost': (ghost, 'sheet'), 'bone-hand': (lambda _: ghosts.hands(), None), 'sleepwalker': (ghost, 'sleeper'), 'grey-lady': (ghost, 'lady'), 'gravedigger': (ghost, 'digger'), 'little-ghost': (ghost, 'little'), 'gargoyle': (dragon, 'gate'), 'gargoyle-roof': (dragon, 'roof'), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
 FIGURES.update(PLANTS)
 FIGURES.update(SPIDERS)
 FIGURES.update(critters.CRITTERS)                                                                                           # insects and small animals (decision 0270)

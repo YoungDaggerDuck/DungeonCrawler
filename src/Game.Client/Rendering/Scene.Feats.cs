@@ -92,6 +92,7 @@ public sealed partial class Scene
                 case Feat.Stones: AddStones(session, f, since); break;
                 case Feat.Fire: AddBursts(f, since); break;
                 case Feat.Roots or Feat.StumpRoots: AddRoots(f, since); break;
+                case Feat.BoneHands: AddHands(f, since); break;
                 case Feat.Stars: AddFallingStar(f, since, clock); break;
                 case Feat.Petals: AddPetalStep(session, f, since, clock); break;
                 case Feat.Cart: AddGhostCart(f, since, clock); break;

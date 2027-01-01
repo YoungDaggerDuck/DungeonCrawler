@@ -169,6 +169,10 @@ public sealed partial class Scene
                 case Creatures.Drowned: dust.Burst(x, feet - 8, 34, 84, 96, 0.6, SeaDrops, 2, 7); break;
                 case Creatures.DeadMiner: dust.Burst(x, feet, 12, 40, 30, 0.6, RockMotes, 2, 9); break;
                 case Creatures.LanternKeeper: dust.Burst(x, feet - 8, 24, 40, 70, 0.9, CloakBits, 2, 9); break;
+                case >= Creatures.Wraith and <= Creatures.Gleaner:
+                    dust.Burst(x, feet - 8, 22, 46, 64, 0.8, ClothOf(kind), 2, 9);
+                    dust.Burst(x, feet - 12, 16, 30, 86, 1.0, AirOf(kind), 2, 6, shines: true);
+                    break;
                 case Creatures.Potling or Creatures.TerraPotling or Creatures.LidPotling:
                     // Mist that comes apart, and the bit of a pot it had.
                     dust.Burst(x, feet - 6, 16, 44, 62, 0.55, SpiritBits, 2, 5, shines: true);

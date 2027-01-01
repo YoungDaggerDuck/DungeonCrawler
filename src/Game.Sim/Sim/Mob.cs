@@ -49,6 +49,9 @@ public enum MobState
 
     /// <summary>It is off through the air, having struck (decision 0269, Glide).</summary>
     Glides,
+
+    /// <summary>It is a cloak on the floor, and goes along it (decision 0274, Sink).</summary>
+    Sinks,
 }
 
 public sealed partial class Mob : Being
@@ -171,13 +174,16 @@ public sealed partial class Mob : Being
     public bool Blind { get; internal set; }
 
     /// <summary>Twice as much while its skull is out (decision 0114); a fifth while it is shut up in its shell (decision 0171).</summary>
-    public override double Suffers(in Hit hit) => Blind ? 2 : ShutUp ? 0.2 : Kind.Brittle && !hit.Within ? hit.Cracks ? CrackedBy : hit.Breaks ? 1.2 : Blunts : 1;
+    public override double Suffers(in Hit hit) => Blind ? 2 : Kind.OfStone && (ShutUp || State == MobState.Idle) ? hit.Cracks ? StoneBy : 0.2 : ShutUp ? 0.2 : Kind.Brittle && !hit.Within ? hit.Cracks ? CrackedBy : hit.Breaks ? 1.2 : Blunts : 1;
 
     /// <summary>How many of the things it is made of still stand one on another (CreatureKind.Stacked); 0 for one that is a single thing.</summary>
     public int Pieces => Kind.Stacked == 0 ? 0 : Math.Clamp((int)Math.Ceiling(Kind.Stacked * Health / MaxHealth - 1e-9), 1, Kind.Stacked);
 
     /// <summary>What a pick's stroke does to fired clay, times over, and what of any other blow gets through (CreatureKind.Brittle).</summary>
     public const double CrackedBy = 7, Blunts = 0.3;
+
+    /// <summary>What a pick's stroke does to one of stone, times over, while it is stone (CreatureKind.OfStone).</summary>
+    public const double StoneBy = 3;
 
     /// <summary>True for one that is dying of its own blow, and is not merely killed: an ember slime gone off.</summary>
     public bool Bursting => State == MobState.Dying && Strike.Landed && Blow is { Ends: true };

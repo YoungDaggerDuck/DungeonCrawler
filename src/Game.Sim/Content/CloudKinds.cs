@@ -13,6 +13,9 @@ public static class CloudKinds
         // And the same out of a bulb that somebody throws: there is more of it.
         // A weaver's web, where she stood: whoever wades in it goes at half their pace.
         new() { Name = "web", Lasts = 13, Thins = 1.0, From = 0.25, Reach = 1.35, Spreads = 0.45, Ails = Ailment.Slowed, AilsFor = 0.3, Every = 0.2, Lies = true },
+        // What a cold flame has thrown, where it came down; and what comes off a moth's wings as it opens them (decision 0274).
+        new() { Name = "cold-fire", Lasts = 3.4, Thins = 0.5, From = 0.35, Reach = 0.75, Spreads = 0.2, Harm = 4, Every = 0.5, Ails = Ailment.Slowed, AilsFor = 0.9, Lies = true },
+        new() { Name = "moth-dust", Sound = "moth.dusts", Lasts = 2.6, Thins = 0.7, From = 0.6, Reach = 2.3, Spreads = 0.9, Harm = 4, Every = 0.5, Ails = Ailment.Slowed, AilsFor = 1.5 },
         // Rain out of a bottle.
         new() { Name = "own-rain", Sound = "rain.begins", Lasts = 30, Thins = 2.5, From = 0.8, Reach = 3.4, Spreads = 1.6, Rains = true },
         new() { Name = "own-sap", Sound = "sap.splashes", Lasts = 5.5, Thins = 0.5, From = 0.6, Reach = 1.35, Spreads = 0.14, Harm = 11, Every = 0.5, Slows = 0.6, Lies = true },

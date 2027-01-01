@@ -58,7 +58,7 @@ public static partial class Blows
         new() { Name = "rook-lunge", Sound = "swing.blade", Warns = "rook.draws", Windup = 0.58, SetFor = 0.28, LeadsTo = 0.7, Runs = 0.44, RunsAt = 335, Past = 1.6, Lasts = 0.42, Radius = 0.55, Ahead = 0.6, Harm = 30, Push = 230, Glints = true },
         new() { Name = "sting", Sound = "bees.sting", Windup = 0.10, LandsAt = 0.02, Lasts = 0.14, Radius = 0.5, Ahead = 0.2, Harm = 5, Push = 20 },
         // The small bats' and the dead's (Blows.Caves.cs).
-        .. Caves(), .. Goblins(), .. Graves(), .. Webs(),
+        .. Caves(), .. Goblins(), .. Graves(), .. Webs(), .. Haunts(),
         // The queen of the petal slimes (decision 0158): a long leap, and a wide place that it is felt in.
         new() { Name = "queen-slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.62, Leaps = 0.66, LandsAt = 0.02, Lasts = 0.8, Radius = 1.75, Round = true, Harm = 24, Push = 300 },
         new() { Name = "swallow", Sound = "slime.leaps", Lands = "slime.gulps", Windup = 0.30, Leaps = 0.34, LandsAt = 0, Lasts = 0.7, Leads = 0.85, Radius = 0.5, Round = true, Swallows = true, Harm = 5 },

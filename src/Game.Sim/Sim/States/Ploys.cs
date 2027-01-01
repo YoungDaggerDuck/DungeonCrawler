@@ -116,7 +116,7 @@ public static class Ploys
                     if (s.Random.Chance(m.Jeers))
                     {
                         (mob.Mind, mob.Rest) = ((Ploy.Jeers, JeersFor, mob.Mind.Way, mob.Mind.Off), Math.Max(mob.Rest, JeersFor + 0.15));
-                        s.Sounds.At(Cues.GoblinLaughs, mob.Body.X, mob.Body.Y);
+                        s.Sounds.At(kind.Laughs, mob.Body.X, mob.Body.Y);
                         break;
                     }
                 }
@@ -327,7 +327,14 @@ public static class Ploys
             mob.Taken++;
             if (mob.Taken >= m.ShutsAfter && mob.State != MobState.Attack) mob.Enter(Shell.Shuts(mob, mob.Kind, s));
         }
-        else if (mob.State == MobState.Attack) mob.Taken++;
+        // (A cloak that is struck again and again lets go of itself.)
+        else if (m.SlipsAfter > 0 && mob.State != MobState.Sinks && ++mob.Taken >= m.SlipsAfter && mob.Held <= 0 && mob.BoundFor <= 0)
+        {
+            (mob.Taken, mob.Roused) = (0, false);
+            Repertoire.Slips(mob);
+            mob.Enter(MobState.Sinks);
+        }
+        else if (mob.State == MobState.Attack) mob.Taken += m.SlipsAfter > 0 ? 0 : 1;
         else if (mob.State == MobState.Stagger && m.Springs + m.Answers + m.Scatters > 0)
         {
             // Struck again and again before it has struck itself, it has had enough: the oftener, the surer it strikes back.
