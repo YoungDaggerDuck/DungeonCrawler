@@ -15,6 +15,9 @@ import chests as C  # noqa: E402
 from beds import GOLD  # noqa: E402
 from block import field, ramp  # noqa: E402
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "far"))
+import landchests  # noqa: E402
+
 MOSSWOOD = ramp("#1a1712", "#33291c", "#50402a", "#6f5a3a", "#927a50", "#b89f70", "#dccaa0")
 MOSS = ramp("#14301c", "#1f4a22", "#33692a", "#4f8c34", "#77b144", "#a8d364", "#dcf29a")
 BASALT = ramp("#16151c", "#26242e", "#393643", "#504c5a", "#6d6875", "#928c97", "#c4bdc4")
@@ -50,8 +53,9 @@ def pelt(lid, x, arc, z):
 
 KINDS = dict(oak=C.KINDS["oak"], mossy=dict(tones=MOSSWOOD, bands=C.VERDIGRIS, lock=C.BRASS, over=(MOSS, grown)), ember=dict(tones=BASALT, bands=C.WROUGHT, lock=EMBERS, over=(EMBERS, cracked), rim=EMBERS),
              deep=dict(tones=DEEP, bands=C.STEEL, lock=C.STEEL, lining=VIOLET), golden=dict(tones=np.asarray(GOLD), bands=C.CHERRY, lock=C.GEM, lining=C.SILK), strong=dict(tones=C.WROUGHT, bands=C.BRASS, lock=C.BRASS, held="rivets", iron=True),
-             moon=dict(tones=NIGHT, bands=SILVER, lock=SILVER, lining=MOONLIGHT), restless=dict(tones=C.OAK, bands=C.BRONZE, lock=C.BRASS), goblin=dict(tones=GREY, bands=RUSTED, lock=RUSTED, held="rivets", over=(PELT, pelt), rim=RUSTED))
-SEALED = [("oak", {}), ("mossy", {}), ("ember", {}), ("deep", {}), ("golden", {}), ("strong", {}), ("moon", {}), ("moon", dict(night=True)), ("restless", {}), ("goblin", dict(locked=False)), ("goblin", {})]          # in the order of Content's FoundChests
+             moon=dict(tones=NIGHT, bands=SILVER, lock=SILVER, lining=MOONLIGHT), restless=dict(tones=C.OAK, bands=C.BRONZE, lock=C.BRASS), goblin=dict(tones=GREY, bands=RUSTED, lock=RUSTED, held="rivets", over=(PELT, pelt), rim=RUSTED),
+             **{k: dict(tones=of, bands=with_) for k, (_, of, with_) in landchests.LOOKS.items()})             # (those of the far lands: far/landchests.py)
+SEALED = [("oak", {}), ("mossy", {}), ("ember", {}), ("deep", {}), ("golden", {}), ("strong", {}), ("moon", {}), ("moon", dict(night=True)), ("restless", {}), ("goblin", dict(locked=False)), ("goblin", {}), *((k, {}) for k in landchests.LOOKS)]          # in the order of Content's FoundChests
 LOCK = ("..eee..", ".e...d.", ".e...d.", "eddddcb", "edckcdb", "edckcdb", "dcckccb", "cbbbbba")
 CRESCENT = ("...eeee.", "..eeed..", ".eeed...", ".eeed...", ".eeed...", ".eeedd..", "..eeeddd", "...eedd.")
 
@@ -64,6 +68,7 @@ HORNED_SMALL = ("i.......h", "hh.tts.gg", ".hhktkgg.", "...ttr...", "...srq...")
 
 
 def chest(kind, turn=0.0, locked=True, night=False, small=False):
+    if kind in landchests.LOOKS: return landchests.chest(kind, turn, small, home=not locked)
     s = C.chest(turn=turn, small=small, **KINDS[kind]); s.lit = np.zeros(s.on.shape, bool)
     if kind == "ember": s.lit = s.on & (np.abs(s.rgb.astype(float) - np.asarray(EMBERS, float)[:, None, None]).sum(-1).min(0) < 3)
     if kind == "goblin":

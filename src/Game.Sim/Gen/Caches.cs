@@ -77,7 +77,8 @@ public sealed class Caches
         return null;
     }
 
-    static bool Bare(in Cell cell) => cell.Open && !cell.Laid && !cell.Vale && cell.Wall == Tiles.None && cell.Object == Tiles.None && !Tiles.NoFooting(cell.Ground) && cell.Biome.Border == 0;
+    // (Nobody puts a chest down in water.)
+    static bool Bare(in Cell cell) => cell.Open && !cell.Laid && !cell.Vale && cell.Wall == Tiles.None && cell.Object == Tiles.None && !Tiles.NoFooting(cell.Ground) && !Tiles.IsWade[cell.Ground] && cell.Biome.Border == 0;
 
     // Room for a chest: two tiles of one bare floor with rock behind both, open floor before them, no lump of ore beside, nobody who lives there, no way of somebody's along it.
     bool Fits(int x, int y, ushort floor)

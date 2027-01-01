@@ -11,5 +11,9 @@ public sealed record ChestLies(string Biome, int In, (string Chest, int Share)[]
         new("hollows", 30, [("cave", 100)]),
         new("mossdeep", 32, [("cave", 44), ("mossy", 43), ("moon-day", 7), ("restless", 4), ("golden", 2)]),
         new("cinderways", 32, [("cave", 36), ("ember", 51), ("moon-day", 7), ("restless", 4), ("golden", 2)]),
+        // The far lands (milestone 30), each with its own, and now and then a golden one or one with a catch.
+        OfAFarLand("whitefell"), OfAFarLand("reedmere"), OfAFarLand("underglow"), OfAFarLand("isle-of-fire"), OfAFarLand("isle-of-ruins"), OfAFarLand("palm-isle"), OfAFarLand("quiet-isle"),
     ];
+
+    static ChestLies OfAFarLand(string name) => new(name, 36, [(name, 86), ("moon-day", 6), ("restless", 4), ("golden", 4)]);
 }
