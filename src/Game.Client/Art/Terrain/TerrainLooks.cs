@@ -478,11 +478,20 @@ public static partial class TerrainLooks
             Rgba.Hex("#c1ebdf"), Rgba.Hex("#97ded7"), Rgba.Hex("#6dcecf"), Rgba.Hex("#4cbac6"), Rgba.Hex("#34a0b9"), Rgba.Hex("#2888ab"),
             Rgba.Hex("#20719a"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
         ],
-        Bed = Tiles.ShoreSand, Cold = (Tiles.RimeShallows, Tiles.RimeSand),
-        ColdTones =
+        Bed = Tiles.ShoreSand,
+        Coasts =
         [
-            Rgba.Hex("#a9dfea"), Rgba.Hex("#84cddd"), Rgba.Hex("#60b9cf"), Rgba.Hex("#44a6c1"), Rgba.Hex("#3093b4"), Rgba.Hex("#2681a6"),
-            Rgba.Hex("#1f6e98"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
+            new()
+            {
+                Shallows = Tiles.RimeShallows, Bed = Tiles.RimeSand, Film = Rgba.Hex("#c2dbe8"), Pale = Rgba.Hex("#dcecf5"), Back = Rgba.Hex("#93c0d6"),
+                Tones = Tones("#a9dfea", "#84cddd", "#60b9cf", "#44a6c1", "#3093b4", "#2681a6", "#1f6e98", "#1b5d89", "#184d77", "#143e65", "#103054", "#0d2544"),
+            },
+            // (Over black sand with fire under it: a dark clear blue, and its foam warm.)
+            new()
+            {
+                Shallows = Tiles.CinderShallows, Bed = Tiles.CinderSand, Film = Rgba.Hex("#c2c9cc"), Pale = Rgba.Hex("#e4e0da"), Back = Rgba.Hex("#7ba3ae"),
+                Tones = Tones("#8fd6d2", "#5dc0c6", "#36a6b6", "#228ea5", "#1b7a98", "#1a6a8e", "#195f86", "#18557e", "#174a74", "#143e65", "#103054", "#0d2544"),
+            },
         ],
         Weed = [Rgba.Hex("#06262e"), Rgba.Hex("#0f3d3a"), Rgba.Hex("#1c5f4a"), Rgba.Hex("#3f9264"), Rgba.Hex("#7cc47a")],
         Things =

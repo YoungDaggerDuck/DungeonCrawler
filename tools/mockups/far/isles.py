@@ -186,6 +186,7 @@ WRITTEN = [
     ("Hibiscus", lambda: [tropics.hibiscus(k) for k in range(3)] + [tropics.gold(k) for k in range(3)], "Hibiscus, three red and three gold."),
     ("Lighthouses", lambda: [quietly.lighthouse()], "A lighthouse, over three tiles at its foot."), ("Benches", lambda: [quietly.bench()], "A bench to look at the sea from, over two tiles."),
     ("LavaRocks", lava_rocks, "Rocks that stand in the magma."), ("LavaCrags", lava_crags, "And great ones, over two tiles."),
+    ("Pumices", lambda: [ember.pumice(k) for k in range(4)], "Pale stones so light that they float."),
     ("HornedSkulls", lambda: [sheet(skull(0), STUFF)], "A skull with horns."), ("GreatSwords", lambda: [giantsword.sword(False)], "A sword for somebody as high as a house, over three tiles."), ("GreatSwordsFull", lambda: [giantsword.sword(True)], "And as it is when the magma has climbed all the way up in it."),
 ]
 

@@ -15,6 +15,9 @@ public sealed record IsleShape
     /// <summary>At the least so many tiles of sea lie between it and the great island, and between it and any other.</summary>
     public int Off { get; init; } = 150;
 
+    /// <summary>The biome of its beach, by name, in place of the great island's: another sand, with other things on it. "" for that.</summary>
+    public string Strand { get; init; } = "";
+
     /// <summary>The biome of its shallows, by name, in place of the great island's: the same water with other things in it. "" for that.</summary>
     public string Shallows { get; init; } = "";
 

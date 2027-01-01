@@ -36,6 +36,7 @@ public static class Hashing
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
         if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);
         if (mob.BlinkRest > 0) h = Mix(h, -1100 - mob.BlinkRest);
+        if (mob.Slipping > 0) h = Mix(h, -1500 - mob.Slipping);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Upward) h = Mix(h, 0x5A21);
         if (mob.Out > 0) h = Mix(h, -1300 - mob.Out);

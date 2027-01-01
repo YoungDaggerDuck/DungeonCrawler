@@ -26,7 +26,7 @@ public static class Cave
             cell.Floor = biome.Ground;
             // (On a far land's own shore lies some of what that land is of: snow on its black sand.)
             foreach (Patch more in biome.Grounds)
-                if (cell.Biome.Inside >= more.Past && more.Lies(x, y, seed))
+                if (more.LiesAshore(x, y, seed, cell.Biome.Inside))
                 {
                     (cell.Floor, cell.Patch) = (more.Ground, more.Ground);
                     break;

@@ -50,7 +50,9 @@ public sealed partial class Scene
     bool Far(double x, double y) => Math.Abs(x - placeX) > Rings.Ready * World.TS || Math.Abs(y - placeY) > Rings.Ready * World.TS;
 
     // Off this frame's screen by more than so much: for what is small, soft and many (a petal, a puff, a spark), and costs something to work out.
-    bool OffScreen(double x, double y, double by = 0) => Math.Abs(x - placeX) > seenX + by || Math.Abs(y - placeY) > seenY + by;
+    // The first is asked in the place's own pixels, the second in the world's: asked the wrong way round, nothing of it is ever seen, and nothing says so.
+    bool PlaceOffScreen(double x, double y, double by = 0) => Math.Abs(x - placeX) > seenX + by || Math.Abs(y - placeY) > seenY + by;
+    bool OffScreen(double x, double y, double by = 0) => Math.Abs(x - PlayerX) > seenX + by || Math.Abs(y - PlayerY) > seenY + by;
 
     static double Smooth(double t)
     {
@@ -409,7 +411,7 @@ public sealed partial class Scene
     // A thread of water, a pixel wide.
     void Trickle(int x, int from, int to)
     {
-        if (OffScreen(x, from, 40)) return;
+        if (PlaceOffScreen(x, from, 40)) return;
         for (int y = from; y < to; y++)
             if ((y * 3 + (int)(placeNow * 60)) % 5 != 0) Temple.Lights.Add(new TempleView.Point(placeLeft + x, placeTop + y, new Rgba(206, 236, 240), 0.65, 1, true));
     }

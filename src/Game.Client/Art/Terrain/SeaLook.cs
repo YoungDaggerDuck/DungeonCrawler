@@ -79,13 +79,16 @@ public sealed record SeaLook
     public Rgba Foam { get; init; } = Rgba.Hex("#fffffa");
     public Rgba Back { get; init; } = Rgba.Hex("#96d6c8");
 
-    /// <summary>Shallows that are of a colder shore, if it has one, and the plain ground that is their bed; its tones there, as many as Tones, which they run into as the water deepens; and its foam, thin, pale, and the blue of a wave's back.</summary>
-    public (ushort Shallows, ushort Bed) Cold { get; init; }
-    public Rgba[] ColdTones { get; init; } = [];
-    public Rgba ColdFilm { get; init; } = Rgba.Hex("#c2dbe8");
-    public Rgba ColdPale { get; init; } = Rgba.Hex("#dcecf5");
-    public Rgba ColdBack { get; init; } = Rgba.Hex("#93c0d6");
+    /// <summary>Its coasts that are not as the rest: the cold shore's, and that of the isle of fire. No two of them lie within sight of each other.</summary>
+    public SeaCoast[] Coasts { get; init; } = [];
+
+    /// <summary>Which of those coasts a ground is the shallows of, or -1.</summary>
+    public int CoastOf(ushort ground)
+    {
+        for (int k = 0; k < Coasts.Length; k++) if (ground == Coasts[k].Shallows) return k;
+        return -1;
+    }
 
     /// <summary>The place of a ground among its kinds, or -1 for a ground that is none of this sea's.</summary>
-    public int KindOf(ushort ground) => ground != Game.Content.Tiles.None && ground == Cold.Shallows ? 0 : Array.IndexOf(Kinds, ground);
+    public int KindOf(ushort ground) => CoastOf(ground) >= 0 ? 0 : Array.IndexOf(Kinds, ground);
 }

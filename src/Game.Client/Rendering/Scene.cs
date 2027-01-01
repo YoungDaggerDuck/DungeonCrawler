@@ -65,6 +65,7 @@ public sealed partial class Scene(ArtLibrary art)
         Temple.OnFloor.Clear();
         Temple.OnGround.Clear();
         Temple.Trodden.Clear();
+        Temple.Rings.Clear();
         Temple.Burning.Clear();
         Temple.InAir.Clear();
         Temple.Soft.Clear();

@@ -16,14 +16,32 @@ public sealed record Mirror(PixelCanvas Picture, int Left, int Foot)
     const double MarbleFlat = 0.80, RockFlat = 0.86, RockStrong = 0.40, Fire = 0.8;
 
     /// <summary>What a polished floor shows of a picture; nothing for one with nothing in it.</summary>
-    public static Mirror? Of(PixelCanvas thing, bool marble)
+    public static Mirror? Of(PixelCanvas thing, int polish)
     {
         int low = -1;
         for (int y = thing.Height - 1; y >= 0 && low < 0; y--)
             for (int x = 0; x < thing.Width && low < 0; x++)
                 if (thing.GetPixel(x, y).A > 127) low = y;
         if (low < 0) return null;
-        return marble ? InMarble(thing, low) : InRock(thing, low);
+        return polish switch { 1 => InMarble(thing, low), 3 => InIce(thing, low), _ => InRock(thing, low) };
+    }
+
+    // Ice has it darker than it is and blue, near its foot most, in four clear steps.
+    const int IceSees = 30;
+    const double IceFlat = 0.86;
+
+    static Mirror InIce(PixelCanvas thing, int low)
+    {
+        var picture = new PixelCanvas(thing.Width, (int)Math.Round((IceSees - 1) * IceFlat) + 1);
+        for (int up = Math.Min(IceSees - 1, low); up >= 0; up--)
+            for (int x = 0; x < thing.Width; x++)
+            {
+                Rgba c = thing.GetPixel(x, low - up);
+                if (c.A <= 127) continue;
+                double strong = up < 7 ? 0.46 : up < 15 ? 0.36 : up < 23 ? 0.25 : 0.14;
+                picture.SetPixel(x, (int)Math.Round(up * IceFlat), new Rgba((byte)(c.R * 0.44), (byte)(c.G * 0.66), (byte)Math.Min(255, 18 + 0.86 * c.B)).WithAlpha((byte)Math.Round(255 * strong)));
+            }
+        return new Mirror(picture, 0, low);
     }
 
     static Mirror InMarble(PixelCanvas thing, int low)

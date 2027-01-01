@@ -12,13 +12,16 @@ public sealed partial class Scene
 {
     // For how long a print is seen, and how many are kept; one flake to a square so many pixels across.
     const double PrintFor = 34;
-    const int PrintsKept = 96, FlakeEvery = 27;
+    const int PrintsKept = 96, FlakeEvery = 21;
 
     record struct Print(double At, double X, double Y, bool Large, bool Across);
 
     readonly Print[] inSnow = new Print[PrintsKept];
     int inSnowMade;
     bool snowNear;
+
+    // (White on white is not seen: over snow a flake has its own shade under it, and the small ones are as blue as that.)
+    static readonly Rgba FlakeShade = Rgba.Hex("#9db4dc"), FlakeFar = Rgba.Hex("#a9bfe3");
 
     static readonly Rgba PrintDeep = Rgba.Hex("#93aad6"), PrintFloor = Rgba.Hex("#b6c8e8"), PrintRim = Rgba.Hex("#ffffff");
 
@@ -54,13 +57,15 @@ public sealed partial class Scene
                 double takes = 5.5 + 3.5 * Hash.Hash2(cx, cy, 0x5E01), at = clock / takes + Hash.Hash2(cx, cy, 0x5E02), round = Math.Floor(at), u = at - round;
                 int one = (int)round * 7919 + cx * 31 + cy;
                 double landsX = (cx + Hash.Hash2(one, cy, 0x5E03)) * FlakeEvery, landsY = (cy + Hash.Hash2(one, cx, 0x5E04)) * FlakeEvery, high = (64 + 44 * Hash.Hash2(one, cy, 0x5E05)) * (1 - u);
-                double x = landsX - (14 + 16 * Hash.Hash2(one, cx, 0x5E06)) * (1 - u) + 3.2 * Math.Sin(u * 10 + one % 7), y = landsY - high;
+                double blown = 34 * Breeze.Gust(Num.FloorToInt(landsX / World.TS), Num.FloorToInt(landsY / World.TS), clock), x = landsX - (14 + 16 * Hash.Hash2(one, cx, 0x5E06) + blown) * (1 - u) + 3.2 * Math.Sin(u * 10 + one % 7), y = landsY - high;
                 if (OffScreen(x, y, 2) || !Tiles.IsWhitefell(world.GetTile(TileLayer.Ground, Num.FloorToInt(landsX / World.TS), Num.FloorToInt(landsY / World.TS)))) continue;
                 // (None before rock that is not seen: a white speck there would say there is a sky over it.)
                 int tx = Num.FloorToInt(x / World.TS), ty = Num.FloorToInt((y + 8) / World.TS);
                 if (world.GetTile(TileLayer.Wall, tx, ty) != Tiles.None && world.GetTile(TileLayer.Wall, tx, ty + 1) != Tiles.None) continue;
                 double seen = Math.Min(1, 7 * u) * Math.Min(1, 12 * (1 - u));
-                Temple.Lights.Add(new TempleView.Point(x, y, Rgba.White, 0.95 * seen, Hash.Hash2(one, cx + cy, 0x5E07) < 0.28 ? 2 : 1, Lit: true));
+                bool large = Hash.Hash2(one, cx + cy, 0x5E07) < 0.30, onSnow = world.GetTile(TileLayer.Ground, tx, Num.FloorToInt(y / World.TS)) == Tiles.Snow;
+                if (onSnow && large) Temple.Lights.Add(new TempleView.Point(x, y + 1, FlakeShade, 0.62 * seen, 2, Lit: true));
+                Temple.Lights.Add(new TempleView.Point(x, y, onSnow && !large ? FlakeFar : Rgba.White, 0.95 * seen, large ? 2 : 1, Lit: true));
                 if (high < 26) floor.Add(new TempleView.Point(landsX, landsY, PrintDeep, 0.35 * (1 - high / 26) * seen));
             }
     }

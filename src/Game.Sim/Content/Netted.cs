@@ -47,7 +47,7 @@ public static class Netted
         new("dragonfly-gold", "Golden dragonfly", "Golden dragonflies", 1200, "One in very many", "For a moment there were two suns", Golden: true),
         new("mouse-gold", "Golden mouse", "Golden mice", 1000, "One in very many", "It had a coin. I let it keep it", Golden: true),
         // Of the far lands, and the isles.
-        new("penguin", "Penguin", "Penguins", 120, "The ponds of Whitefell", "They came in a row, looked at me one after another, and went on"),
+        new("penguin", "Penguin", "Penguins", 120, "The ponds of Whitefell", "One of them slipped on the ice, and looked round who had seen it"),
         new("snow-hare", "Snow hare", "Snow hares", 90, "Whitefell. Look for two ears", "White from end to end. It has thought of everything but the shade it throws"),
         new("frosthorn", "Frosthorn", "Frosthorns", 90, "Whitefell", "A beetle that has put on ice. I do not know why one would"),
         new("mere-strider", "Mere-strider", "Mere-striders", 110, "The water of Reedmere", "Stands for an hour. Then, once, it does not"),

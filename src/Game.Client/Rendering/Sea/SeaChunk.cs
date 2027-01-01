@@ -75,7 +75,8 @@ public sealed partial class SeaChunk
     public byte[] Tone { get; private set; } = [];
     public const int ToneStep = 16;
 
-    /// <summary>For every pixel the sea may cover: how far its water is of the colder shore (SeaLook.Cold), 255 wholly; only if any of it is.</summary>
+    /// <summary>For every pixel the sea may cover: how far its water is of a coast of its own (SeaLook.Coasts), 255 wholly; only if any of it is. And which of them it is.</summary>
+    public int Coast { get; private set; } = -1;
     public byte[] Chill { get; private set; } = [];
     public bool Chills { get; private set; }
 
@@ -104,7 +105,8 @@ public sealed partial class SeaChunk
 
         // And whether its shallows are of the colder shore.
         public readonly bool[] Cold = new bool[Side * Side];
-        public bool AnyCold;
+        public int Coast = -1;
+        public bool AnyCold => Coast >= 0;
 
         // And by tile, its own and one more each way: how much of the shallows round it are, from 0 to 1.
         public readonly float[] Colder = new float[(Size + 2) * (Size + 2)];
@@ -177,7 +179,7 @@ public sealed partial class SeaChunk
             Fields(work);
             Meets = AnyMet(work);
             if (Meets && Comers.Length == 0) (Comers, Late, Ahead, Farther, EdgeAt) = (new byte[Px * Px], new byte[Px * Px], new byte[Px * Px], new byte[Px * Px], new ushort[Px * Px]);
-            Chills = work.AnyCold;
+            (Chills, Coast) = (work.AnyCold, work.Coast);
             if (Chills && Chill.Length == 0) Chill = new byte[Px * Px];
             step = anew == StaleWaves ? WavesFrom : anew == StaleThings ? RocksFrom : 1;
             if (!Meets && step == WavesFrom) Done();
@@ -244,7 +246,7 @@ public sealed partial class SeaChunk
     bool Read(World world, SeaLook look, Work w)
     {
         if (world.GetChunk(Cx, Cy) is not { } own) return false;
-        (Unsure, w.AnyCold) = (false, false);
+        (Unsure, w.Coast) = (false, -1);
         bool any = false;
         for (int ly = -Margin; ly < Size + Margin; ly++)
         {
@@ -262,7 +264,9 @@ public sealed partial class SeaChunk
                 }
                 ushort ground = chunk.Tiles(TileLayer.Ground)[at];
                 int kind = look.KindOf(ground);
-                w.AnyCold |= w.Cold[k] = kind == 0 && ground == look.Cold.Shallows;
+                int coast = kind == 0 ? look.CoastOf(ground) : -1;
+                if (coast >= 0 && w.Coast < 0) w.Coast = coast;
+                w.Cold[k] = coast >= 0;
                 bool rock = chunk.Tiles(TileLayer.Wall)[at] != Tiles.None;
                 (w.Kind[k], w.Rock[k], w.Covered[k]) = ((sbyte)kind, rock, rock || chunk.Tiles(TileLayer.Floor)[at] != Tiles.None);
                 ushort thing = chunk.Tiles(TileLayer.Object)[at];

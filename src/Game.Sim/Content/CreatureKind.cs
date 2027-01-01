@@ -230,6 +230,12 @@ public sealed record CreatureKind
     /// <summary>For one that stands stock still, or shuts itself up, while somebody is near: from how far off, in tiles. 0 for one that minds nobody.</summary>
     public double Curls { get; init; }
 
+    /// <summary>For one that goes its own way and yet not alone: farther than this from the next of its kind, in tiles, and it goes back to it. 0 for one that minds nobody.</summary>
+    public double Flocks { get; init; }
+
+    /// <summary>For one that goes upright over ice: after how many seconds of that it slips and falls, as a rule (States/Slip.cs). 0 for one that never does.</summary>
+    public double Slips { get; init; }
+
     /// <summary>For one that hangs where it is and is suddenly elsewhere: for how long it goes, in seconds. 0 for one that ambles.</summary>
     public double Darts { get; init; }
 

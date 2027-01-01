@@ -121,6 +121,9 @@ public sealed partial class Mob : Being
     /// <summary>For how many seconds yet it is furious, because somebody of its own has made it so (decision 0257, Helping): it is beside itself, and hits harder.</summary>
     public double Fury { get; set; }
 
+    /// <summary>For how long yet it is at having slipped, in seconds (States/Slip.cs): 0 for one that is on its feet.</summary>
+    public double Slipping { get; internal set; }
+
     /// <summary>For how long yet it cannot be somewhere else again, in seconds (CreatureKind.Blinks).</summary>
     public double BlinkRest { get; internal set; }
 

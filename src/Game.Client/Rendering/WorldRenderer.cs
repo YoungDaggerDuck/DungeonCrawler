@@ -94,6 +94,9 @@ public sealed partial class WorldRenderer : IDisposable
         // How it bends, if it does, and how far its top is bent just now, in art pixels (WorldRenderer.Bending.cs).
         public Pliant? Ply;
         public float Bend;
+
+        // How much brighter it shines for a moment (TempleView.Answer).
+        public float Shines;
     }
 
     // Something that stands and can be seen this frame: its tile, which of its pictures it shows, and where the picture's corner goes on the screen.
@@ -550,6 +553,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Dims = obj.Kind == Tiles.LightWeed ? 1 - (Temple?.WeedGlow?.Invoke(obj.X, obj.Y) ?? 0.12) : picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
                 Ply = picture.Ply, Bend = picture.Ply is { } ply ? BendOf(obj, ply, clock) : 0,
             };
+            if (picture.Glow != null && Temple is { Rings.Count: > 0 } && Scene.Answers(obj.Kind)) stands.Shines = (float)Temple.Answer((obj.X + 0.5) * TS, (obj.Y + 0.8) * TS);
             if (figure && (obj.Y + 1) * TS > figureY && HidesThem(obj.Kind, picture) && (stands.Clear = ClearFor(obj, picture, figureX, figureY)) > 0) SeenThrough++;
             if (Lit && Tiles.Of(obj.Kind).Light == null && HasSides(obj.Kind))
             {
@@ -650,6 +654,7 @@ public sealed partial class WorldRenderer : IDisposable
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
+            DrawAnswers(south, span, s);
             DrawFurnaceSparks(view, clock, south, span);
 
             // Pass 7, halos: the glow in the air round each light.

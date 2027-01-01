@@ -95,8 +95,13 @@ public sealed partial class Scene
         }
         else if (kind == Creatures.Penguin)
         {
-            // On ice it lies down and slides; on snow it walks, from one foot to the other.
-            bool slides = goes && session.World.GetTile(TileLayer.Ground, Num.FloorToInt(x / World.TS), Num.FloorToInt((feet - 1) / World.TS)) == Tiles.PondIce;
+            if (mob.Slipping > 0)
+            {
+                Slips(mob, x, feet, clock, Slip.Lasts - mob.Slipping - (1 - between) * GameSession.Tick);
+                return;
+            }
+            // It walks, from one foot to the other; on ice one that flees lies down and slides.
+            bool slides = goes && Slip.Smooth(session.World, x, feet - 1) && !Slip.Upright(mob);
             (pose, shadow) = slides ? (FoePose.Hides, 13) : (goes ? SmallStep(mob, x, feet, 6) : FoePose.Stand, 10);
         }
         else if (kind == Creatures.SnowHare)
@@ -139,6 +144,44 @@ public sealed partial class Scene
         Picture picture = art.Foe(kind).Of(mob.Heading, pose);
         Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet, H = high, Order = 3, Id = mob.Id, ShadowWidth = shadow });
         if (mob.Kind.Golden.Length == 0 && Creatures.PageOf(kind) is >= 0 and var page && Netted.All[page].Golden) Glitters(x, feet - high - 5, clock, mob.Id);
+    }
+
+    // Its feet go, it comes down on its back and turns as it slides, its feet in the air; it sits there and shakes its head, little lights going round that; and is up again, and looks whether anybody saw (Sim/States/Slip.cs).
+    readonly Dictionary<int, double> slipsSeen = [];
+
+    void Slips(Mob mob, double x, double feet, double clock, double since)
+    {
+        const double down = 0.30, sits = 2.75;
+        (Heading way, FoePose pose, double high, int shadow) = (mob.Heading, FoePose.Hurt, 0.0, 11);
+        if (since < 0.15) high = 4 * Math.Sin(Math.PI * since / 0.30);
+        else if (since < down) high = 4 * (1 - (since - 0.15) * (since - 0.15) / (0.15 * 0.15));
+        else if (since < Slip.Slides)
+        {
+            // (Nearly twice round, fast at first.)
+            double u = (since - down) / (Slip.Slides - down);
+            way = (Heading)(((int)mob.Heading + (int)(7.5 * (1 - (1 - u) * (1 - u)))) & 3);
+            (pose, shadow) = (((int)(since * 9) & 3) switch { 0 => FoePose.Down0, 2 => FoePose.Down1, _ => FoePose.Lies }, 13);
+            if (since < down + 0.16) high = 2 * Math.Sin(Math.PI * (since - down) / 0.16);
+        }
+        else if (since < sits)
+        {
+            (way, pose) = (Heading.South, FoePose.Sits);
+            if (since < Slip.Slides + 0.55) x += (int)(since * 15) % 2 == 0 ? 0.6 : -0.6;
+            for (int k = 0; k < 3; k++)
+            {
+                double a = clock * 5.2 + k * 2 * Math.PI / 3;
+                Temple.Lights.Add(new TempleView.Point(Math.Round(x + 6.5 * Math.Cos(a)), Math.Round(feet - 13 + 2 * Math.Sin(a)), GoldBits[1], 0.95 * Math.Clamp((sits - since) / 0.3, 0, 1), 2));
+            }
+        }
+        else (way, pose) = (since < 3.05 ? Heading.East : since < 3.4 ? Heading.West : Heading.South, FoePose.Stand);
+        // A puff of what lies on the ice as it lands, and some more behind it as it slides.
+        double before = slipsSeen.TryGetValue(mob.Id, out double was) && was <= since ? was : 0;
+        if (slipsSeen.Count > 40) slipsSeen.Clear();
+        slipsSeen[mob.Id] = since;
+        if (before < down && since >= down) Temple.Dust.Burst(x, feet - 2, 8, 34, 26, 0.4, FlutterBits, 1, 4);
+        else if (since is > down and < 1.2 && (int)(before * 14) != (int)(since * 14)) Temple.Dust.Burst(x - 4 * (mob.Body.X - mob.PreviousX), feet - 1 - 4 * (mob.Body.Y - mob.PreviousY), 1, 14, 12, 0.35, FlutterBits, 1, 2);
+        Picture picture = art.Foe(mob.Kind.Id).Of(way, pose);
+        Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet, H = high, Order = 3, Id = mob.Id, ShadowWidth = shadow });
     }
 
     // A golden one glints: a small star here and there on it, one after another.

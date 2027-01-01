@@ -218,6 +218,7 @@ public static partial class ObjectArt
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
         Tiles.GreatSword => Climbs * Goes,
+        Tiles.Igloo => FarDrawings.IglooFires.Length,
         _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : OfProps(kind) ? PropFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
     };
 

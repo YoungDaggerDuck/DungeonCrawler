@@ -30,6 +30,18 @@ public static partial class ObjectArt
     /// <summary>Pebbles that lie on sand, a handful to a tile, one of ShorePebblesDesigns: the boulders' own stone, small. Feet go over them.</summary>
     public static Picture ShorePebbles(int design) => Stone(CoastDrawings.Pebbles[design % shorePebbles], SandShade);
 
+    // The isle of fire's rock, dark to light: its sea rocks are the coast's own shapes in it.
+    static readonly Rgba[] Black = [Rgba.Hex("#2b232c"), Rgba.Hex("#362b35"), Rgba.Hex("#463843"), Rgba.Hex("#584855"), Rgba.Hex("#6a5966"), Rgba.Hex("#83707c"), Rgba.Hex("#9f8b95")];
+
+    static PixelCanvas Blackened(PixelCanvas of)
+    {
+        PixelCanvas black = of.Clone();
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y) is { A: > 0 } p) black.SetPixel(x, y, Black[Math.Clamp((int)((0.2126 * p.R + 0.7152 * p.G + 0.0722 * p.B - 52) / 24), 0, Black.Length - 1)]);
+        return black;
+    }
+
     static Picture Stone(Drawing drawn, Rgba shade)
     {
         PixelCanvas colour = drawn.Colour();

@@ -234,7 +234,13 @@ public static class Cues
     public const string SpiderClimbs = "spider.climbs", WeaverHauls = "weaver.hauls", HareGlides = "hare.glides", HareFlops = "hare.flops", FireHisses = "fire.hisses", RainFalls = "rain.falls";
     // A net has somebody in it; one is let go again; a golden one; and a dome of glass set down (decision 0270).
     public const string NetCatches = "net.catches", NetLetsGo = "net.opens", GoldCaught = "gold.caught", GlassSet = "glass.set";
-    static readonly string[] webs = [SpiderClimbs, WeaverHauls, HareGlides, HareFlops, FireHisses, RainFalls, NetCatches, NetLetsGo, GoldCaught, GlassSet];
+
+    /// <summary>A penguin's feet go from under it on the ice (Sim/States/Slip.cs).</summary>
+    public const string Slips = "penguin.slips";
+
+    /// <summary>A cap of the Underglow is brushed, and nods.</summary>
+    public const string CapNods = "cap.nods";
+    static readonly string[] webs = [SpiderClimbs, WeaverHauls, HareGlides, HareFlops, FireHisses, RainFalls, NetCatches, NetLetsGo, GoldCaught, GlassSet, Slips, CapNods];
 
     /// <summary>A root comes up out of the ground; jaws that somebody has laid there shut (decision 0266).</summary>
     public const string RootComes = "root.comes", TrapSnaps = "trap.snaps";

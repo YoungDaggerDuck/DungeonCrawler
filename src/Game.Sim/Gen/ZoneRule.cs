@@ -33,6 +33,9 @@ public sealed record ZoneRule(Zone Kind, int Inner, int Outer, int Closing, int 
 
     /// <summary>And the biome of the shallows round each isle: the sea's own, if it names none.</summary>
     public int[] IsleShallows { get; init; } = [];
+
+    /// <summary>And which biome the beach of each is: the island's own, or one of the isle's.</summary>
+    public int[] IsleStrands { get; init; } = [];
     public (int Biome, double To)[] Sea { get; init; } = [];
 
     /// <summary>For an island: the rock of its coast (IslandShape.Rock, decision 0163) and the ground under it (that rock's own), or none.</summary>

@@ -134,6 +134,34 @@ public static partial class Biomes
             Hollows = new() { Count = 3, Smallest = 5, Largest = 8 },
             Felt = new() { Counts = [("cinder", 1), ("lava", 1), ("obsidian-wall", 1)], AtLeast = 480, Rank = 2 },
         },
+        // Where the isle of fire comes down to the sea (decision 0280; the owner, 1 January 2027: "Can you confirm if fire biome goes out into water any places/can happen? If so maybe we have a blend biome there too?"): a beach of black sand, the isle's
+        // own lava running down onto it and giving out before the water, rock of it on the sand and in the shallows, and pale stones the sea has carried up.
+        new()
+        {
+            Name = "cinderstrand", Title = "Cinderstrand", Zone = "ring", Flat = true, Ground = "cinder-sand",
+            Grounds = [new() { Ground = "lava", Goes = "isle-of-fire", Past = 4, Thins = 0.055 }, new() { Ground = "cinder", Where = new NoiseRule(6.5, 2, 0.63) { Turned = true }, Past = 4 }],
+            Loose =
+            [
+                new() { Object = "lava-crag", Ground = "lava", OneIn = 8, ClumpAcross = 5, ClumpOneIn = 7, ClumpsWith = "lava-rock", Past = 4 },
+                new() { Object = "black-crag", Ground = "cinder-sand", OneIn = 26, ClumpAcross = 6, ClumpOneIn = 9, ClumpsWith = "black-rock", Past = 1 },
+                new() { Object = "lava-rock", Ground = "lava", Where = LooseWhere.Within, OneIn = 6, ClumpAcross = 5, ClumpOneIn = 4, Past = 4 },
+                new() { Object = "black-rock", Ground = "cinder-sand", OneIn = 9, ClumpAcross = 6, ClumpOneIn = 7, Past = 1 },
+                new() { Object = "pumice", Ground = "cinder-sand", OneIn = 7, ClumpAcross = 6, ClumpOneIn = 4, Past = 1 },
+                new() { Object = "burnt-tree", Ground = "cinder", Where = LooseWhere.Within, Apart = 6, OneIn = 3, Past = 4 },
+                new() { Object = "fire-poppy", Ground = "cinder", Where = LooseWhere.Within, OneIn = 7, Past = 4 },
+            ],
+            Felt = new() { Counts = [("cinder-sand", 1), ("cinder-shallows", 1)], AtLeast = 24, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["cinder-sand"] },
+        },
+        new()
+        {
+            Name = "cinder-sea", Title = "The Shallows", Zone = "ring", Flat = true, Ground = "cinder-shallows",
+            Loose =
+            [
+                new() { Object = "black-crag", Ground = "cinder-shallows", OneIn = 14, ClumpAcross = 6, ClumpOneIn = 7, ClumpsWith = "black-rock", Past = 1 },
+                new() { Object = "black-rock", Ground = "cinder-shallows", OneIn = 7, ClumpAcross = 6, ClumpOneIn = 5, Past = 1 },
+            ],
+            Felt = new() { Counts = [("cinder-shallows", 1), ("sea-shelf", 1)], AtLeast = 24, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["cinder-shallows"] },
+        },
         // The isle of ruins: a city stood on all of it (Game.Gen's City), and grass has come up through it.
         new()
         {

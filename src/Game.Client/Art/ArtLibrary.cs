@@ -64,25 +64,21 @@ public sealed partial class ArtLibrary
     }
 
     // What a polished floor shows of a picture, in marble and in deeprock, for as long as there is the picture.
-    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, BothMirrors> mirrors = [];
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, FloorMirrors> mirrors = [];
 
-    sealed class BothMirrors
+    // Of a picture, by which floor it is seen in (WorldRenderer.Polish.cs).
+    sealed class FloorMirrors
     {
-        public Mirror? InMarble, InRock;
-        public bool MarbleMade, RockMade;
+        public readonly (bool Made, Mirror? Of)[] In = new (bool, Mirror?)[4];
     }
 
     /// <summary>What a polished floor shows of a picture (Mirror.cs), made once: in marble, or in deeprock. Nothing for a picture with nothing in it.</summary>
-    public Mirror? Mirrored(PixelCanvas picture, bool marble)
+    public Mirror? Mirrored(PixelCanvas picture, int polish)
     {
-        if (!mirrors.TryGetValue(picture, out BothMirrors? both)) mirrors.Add(picture, both = new BothMirrors());
-        if (marble)
-        {
-            if (!both.MarbleMade) (both.InMarble, both.MarbleMade) = (Mirror.Of(picture, true), true);
-            return both.InMarble;
-        }
-        if (!both.RockMade) (both.InRock, both.RockMade) = (Mirror.Of(picture, false), true);
-        return both.InRock;
+        if (!mirrors.TryGetValue(picture, out FloorMirrors? all)) mirrors.Add(picture, all = new FloorMirrors());
+        ref (bool Made, Mirror? Of) mirror = ref all.In[polish];
+        if (!mirror.Made) mirror = (true, Mirror.Of(picture, polish));
+        return mirror.Of;
     }
 
     /// <summary>What can shine in a tile of the temple's floor, white, for the renderer to tint (TerrainPainter.SlabLight); nothing for any other ground.</summary>

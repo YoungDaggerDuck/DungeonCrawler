@@ -91,14 +91,16 @@ public static class IslandTests
                                 Check.Fail($"Seed {seed}: the rock in the sea at ({x}, {y}) is the coast's, in the shallows, within {shape.RockOut} tiles of a shore with no beach ({Tiles.Of(cell.Wall).Name} on {Tiles.Of(cell.Ground).Name}, {-far:0.0} tiles out, a beach of {island.Beach(x, y):0.0}).");
                             continue;
                         }
-                        double beach = island.Beach(x, y), from = far - beach;
+                        // (A beach's back goes in and out by lobes; and so does the coast's sand in a land that is open to the sky itself.)
+                        double beach = plan.Map.BackOf(x, y), from = far - beach;
+                        bool sky = Tiles.IsSky[biome.Ground];
                         if (at.Coast == 0)
                         {
-                            if (from < shape.RockLeast - 0.01) Check.Fail($"Seed {seed}: ({x}, {y}), {from:0.0} tiles from the water or the beach's back, has the coast's rock: it goes in {shape.RockLeast} at the least.");
+                            if (from < (sky ? 2 : shape.RockLeast) - 0.01) Check.Fail($"Seed {seed}: ({x}, {y}), {from:0.0} tiles from the water or the beach's back, has the coast's rock: it goes in {shape.RockLeast} at the least.");
                         }
                         else
                         {
-                            if (from >= shape.RockMost) Check.Fail($"Seed {seed}: ({x}, {y}), {from:0.0} tiles in, has the land's own rock: the coast's goes in {shape.RockMost} at the most.");
+                            if (from >= shape.RockMost + (sky ? 0.75 * BiomeMap.Lobes : 0)) Check.Fail($"Seed {seed}: ({x}, {y}), {from:0.0} tiles in, has the land's own rock: the coast's goes in {shape.RockMost} at the most.");
                             ushort sand = at.Coast == BiomeMap.CoastOpen ? beachSand : zone.CoastGround;
                             if (cell.Wall != Tiles.None)
                             {
@@ -167,6 +169,8 @@ public static class IslandTests
                         bool bare = wall == Tiles.None && thing == Tiles.None, rocks = kind == 0 && (wall == Tiles.None ? thing is Tiles.SeaRock or Tiles.SeaCragWest or Tiles.SeaCragEast or Tiles.CoralClam or Tiles.VioletClam or Tiles.RedCoral or Tiles.BrainCoral or Tiles.TubeCoral : wall == zone.CoastWall && thing == Tiles.None);
                         // (Off a far land's own shore ice swims, in the shallows and out on the shelf: decision 0278.)
                         rocks |= kind <= 1 && wall == Tiles.None && thing is Tiles.Floe or Tiles.GreatFloe or Tiles.Iceberg && plan.Map.OfAFarShore(x, y);
+                        // (And off the isle of fire its own black rock stands: decision 0280.)
+                        rocks |= kind == 0 && wall == Tiles.None && ground == Tiles.CinderShallows && thing is Tiles.BlackRock or Tiles.BlackCrag;
                         if (ground != plan.Rules.Biomes[plan.Map.At(x, y).Biome].Ground || !(bare || rocks))
                             Check.Fail($"Seed {seed}: the tile ({x}, {y}) of the sea's kind {kind} is its water, with nothing in it but rock and finds in the shallows.");
                     }

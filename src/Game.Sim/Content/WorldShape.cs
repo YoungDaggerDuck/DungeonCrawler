@@ -48,7 +48,7 @@ public static class WorldShape
                 // And out at sea the isles, each a land of its own (decision 0272).
                 Isles =
                 [
-                    new() { Biome = "isle-of-ruins", Across = 460, Beach = 5 }, new() { Biome = "isle-of-fire", Across = 400, Beach = 0 },
+                    new() { Biome = "isle-of-ruins", Across = 460, Beach = 5 }, new() { Biome = "isle-of-fire", Across = 400, Beach = 8, Strand = "cinderstrand", Shallows = "cinder-sea" },
                     new() { Biome = "palm-isle", Across = 380, Beach = 11, Shallows = "coral-shallows" }, new() { Biome = "quiet-isle", Across = 230, Count = 2, Beach = 7 },
                 ],
                 Strand = "strand", Rock = "saltstone-wall", Vales = new ValeShape(), Masses = new MassShape(),

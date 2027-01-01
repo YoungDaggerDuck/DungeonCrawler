@@ -131,7 +131,27 @@ def slides(way='E'):
     """On its belly over the ice, its feet behind it and its wings back."""
     rows = dict(E=(".......kkkkk..", ".kk..kkKKkkkk.", "..kkkKKkkkwkww", "yykKKKkkkwwewe", ".yykkkkkkpwyyy", "yykwwwwwwwwwy.", "..wwwwwwwwww.."), S=("..yy...yy..", "...kkkkk...", "k.kKKkkkk.k", "kkKKkkkkkkk", ".kKkkkkkkk.", ".kwwwkwwwk.", ".kwewwwewk.", ".kpwyyywpk.", "..wwYywww.."), N=("...kkkkk...", "..kKKkkkk..", ".kKKkkkkkk.", "kkKKkkkkkkk", "k.kKkkkkk.k", "..kkkkkkk..", "...kkkkk...", "..yy...yy.."))['E' if way in 'EW' else way]
     return bug(rows, PENGUIN, 'W' if way == 'W' else 'E')
-def waddles(_): return {(w, n): f(w) for w in 'SEWN' for n, f in (('Stand', lambda w: penguin(0, w)), ('Walk0', lambda w: penguin(1, w)), ('Walk1', lambda w: penguin(2, w)), ('Hides', slides))}
+def whoops(way='S'):
+    """Its feet have gone from under it: it leans back, its wings flung out and its beak open."""
+    rows = dict(S=("kk..kkkkk..kk", ".kkkKKkkkkkk.", "..kKKkkkkkk..", "..kwwwkwwwk..", "..kwewwwewk..", "..kpwYYYwpk..", "...kwyyywk...", "...wWWwwww...", "...wWWwwww...", "..yywwwwwyy..", ".yYy.....yYy."),
+                E=("...kkkkk.......", "..kKKkkwww.....", ".kKKkkwewwyy...", ".kKkkkwwpwwyy..", ".kkkkkkwwwww...", "kk.kKkkwWWww...", "kk.kkkwwWWwww..", "....kkwWWwwwyy.", "....kkkwwwwyYy.", ".....kkkkwwyyy."),
+                N=("kk..kkkkk..kk", ".kkkKKkkkkkk.", "..kKKkkkkkk..", "..kKKkkkkkk..", "..kKkkkkkkk..", "..kkkkkkkkk..", "...kKkkkkk...", "...kkkkkkk...", "...kkkkkkk...", "..yy.....yy.."))['E' if way in 'EW' else way]
+    return bug(rows, PENGUIN, 'W' if way == 'W' else 'E')
+def onback(way='S', k=0):
+    """On its back, looking up; its feet are the way it is said to lie, and one of them kicks, then the other."""
+    S = ["...kkkkk...", "..kkkkkkk..", ".kwwwkwwwk.", ".kwewwwewk.", ".kpwyYywpk.", "kkwwwwwwwkk", "kkwWWWwwwkk", "k.wWWWwwwk.", "..wWWwwww..", "..kwwwwwk..", "..yy...yy..", ".yYy...yYy."]
+    N = [".yYy...yYy.", "..yy...yy..", "..kwwwwwk..", "..wWWwwww..", "k.wWWWwww.k", "kkwWWWwwwkk", "kkwwwwwwwkk", ".kpwyYywpk.", ".kwewwwewk.", ".kwwwkwwwk.", "..kkkkkkk..", "...kkkkk..."]
+    E = ["...............", "..kkk....kk.yy.", ".kwwpwwwwwwkyYy", "kkwewwwWWwwwy..", "kkkwyYwWWWwww..", "kkwewwwWWwwwy..", ".kwwpwwwwwwkyYy", "..kkk....kk.yy."]
+    if k: S[10:] = ["..yy...yy..", ".yYy......."] if k == 1 else ["..yy...yy..", ".......yYy."]
+    if k: N[:2] = ([".yYy.......", "..yy...yy.."] if k == 1 else [".......yYy.", "..yy...yy.."])
+    if k == 1: E[1] = "..kkk....kkyy.."; E[2] = ".kwwpwwwwwwyYy."
+    if k == 2: E[6] = ".kwwpwwwwwwyYy."; E[7] = "..kkk....kkyy.."
+    return bug(tuple(dict(S=S, N=N, E=E)['E' if way in 'EW' else way]), PENGUIN, 'W' if way == 'W' else 'E')
+def sitsdown(way='S'):
+    """And sits there, its feet before it."""
+    rows = dict(S=("...kkkkk...", "..kKKkkkk..", ".kKKkkkkkk.", ".kwwwkwwwk.", ".kwewwwewk.", ".kpwyyywpk.", ".kkwYywwkk.", "kkwWWwwwwkk", "kyykwwwkyyk", ".yYy...yYy."), E=("...kkkkk....", "..kKKkkkk...", ".kKKkkkkkk..", ".kKkkkwkww..", ".kKkkwwewwe.", ".kkkkpwwyyy.", ".kKkkkwwwy..", "kKKkkwWWww..", "kkkkkwwwwyy.", ".kkkkkwwyYYy"), N=("...kkkkk...", "..kKKkkkk..", ".kKKKkkkkk.", ".kKKKkkkkk.", ".kKKkkkkkk.", ".kKkkkkkkk.", ".kKKkkkkkk.", "kKKkkkkkkkk", "kkkkkkkkkkk", "..kkkkkkk.."))['E' if way in 'EW' else way]
+    return bug(rows, PENGUIN, 'W' if way == 'W' else 'E')
+def waddles(_): return {(w, n): f(w) for w in 'SEWN' for n, f in (('Stand', lambda w: penguin(0, w)), ('Walk0', lambda w: penguin(1, w)), ('Walk1', lambda w: penguin(2, w)), ('Hides', slides), ('Hurt', whoops), ('Lies', onback), ('Down0', lambda w: onback(w, 1)), ('Down1', lambda w: onback(w, 2)), ('Sits', sitsdown))}
 def parrot(pose='sit', way='E', of='red', low='blue', edge='yellow'):
     """A parrot with a tail as long as itself: it sits, and it flies."""
     rows = {'sit': ("....rrr...", "...rRRrr..", "...rwwekk.", "...rrrwkk.", "..rRRrr...", ".bRRRrrr..", ".bBrRrrr..", ".bBbrrr...", ".ybbrr....", "..yb.l....", "..bb......", ".bb.......", ".b........"), 'up': (".....yy.......", "....ybb.......", "...ybBb.......", "..ybBRr.......", ".ybBRRr..rrr..", "..bbRRrrrrwekk", "..bbrRRRrrrrk.", "bbbbrrrrrr....", "..............", ".............."), 'down': ("..............", "..............", ".........rrr..", "..bb.rrrrrwekk", "..bbrRRRrrrrk.", "bbbbrRRrrr....", "....bBRr......", ".....bBb......", ".....ybb......", "......yy......")}[pose]

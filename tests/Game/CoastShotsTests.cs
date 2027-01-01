@@ -179,7 +179,8 @@ public static class CoastShotsTests
                 {
                     Rgba c = shot.GetPixel(left + x, top + y);
                     crop.SetPixel(x, y, c);
-                    if (c.R > 215 && c.G > 220 && c.B > 210) white++;
+                    // (Round the crag alone: the rock beside it has waves of its own.)
+                    if (x < 8 * TS * s && c.R > 215 && c.G > 220 && c.B > 210) white++;
                 }
             frames.Add(crop);
             whites.Add(white / (s * s));
@@ -187,7 +188,8 @@ public static class CoastShotsTests
         }
         Repo.SaveShot("coast/11-a-wave-on-a-crag.png", Pixels.Column(6, Pixels.Row(6, [.. frames.Take(4)]), Pixels.Row(6, [.. frames.Skip(4)])));
         Console.WriteLine($"    white round a crag, an eighth of a second apart: {string.Join(' ', whites)}");
-        Check.That(whites.Max() > 1.6 * whites[0] && whites.IndexOf(whites.Max()) is > 0 and < 7, $"The wave breaks white on it, and is spent again ({string.Join(' ', whites)}).");
+        int whitest = whites.IndexOf(whites.Max());
+        Check.That(whitest is > 0 and < 7 && whites.Max() > 1.6 * whites.Take(whitest).Min(), $"The wave breaks white on it, and is spent again ({string.Join(' ', whites)}).");
     }
 
     [GpuTest]

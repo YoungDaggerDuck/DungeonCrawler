@@ -49,6 +49,8 @@ public static class Idle
         // One that hides lies where it is and draws nothing (decision 0114).
         if (kind.Hides) return MobState.Idle;
 
+        if (kind.Slips > 0 && Slip.Step(mob, kind, s, dt)) return MobState.Idle;
+
         if (kind.Fancies != Fancy.None) Flit.Step(mob, kind, s, dt);
         else if (!(kind.Files && Line.Goes(mob, s))) Ambles(mob, kind, s, dt);
         return MobState.Idle;
@@ -71,6 +73,22 @@ public static class Idle
         if (far < 1.1 * World.TS || keeps != null && !keeps[s.World.GetTile(TileLayer.Ground, Num.FloorToInt((mob.Body.X + dx / far * 11) / World.TS), Num.FloorToInt((mob.Body.Y + dy / far * 11) / World.TS))]) return true;
         (mob.PushX, mob.PushY) = (dx / far * kind.Speed * 0.55 * Body.Drag, dy / far * kind.Speed * 0.55 * Body.Drag);
         return true;
+    }
+
+    // The way to the next of its kind, for one that has strayed from all of them (CreatureKind.Flocks); null while it is among them, or alone. It draws no chance.
+    static (double X, double Y)? Back(Mob mob, CreatureKind kind, GameSession s)
+    {
+        const double looks = 20 * World.TS;
+        (double least, double dx, double dy) = (looks * looks, 0, 0);
+        IReadOnlyList<Mob> all = s.Mobs.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] == mob || all[i].Kind != kind || !all[i].Alive) continue;
+            double x = all[i].Body.X - mob.Body.X, y = all[i].Body.Y - mob.Body.Y, far = x * x + y * y;
+            if (far < least) (least, dx, dy) = (far, x, y);
+        }
+        double away = Math.Sqrt(least);
+        return away <= kind.Flocks * World.TS || least >= looks * looks ? null : (dx / away, dy / away);
     }
 
     /// <summary>A tick of its own way, with nobody to go after: it stands a while, and goes a while.</summary>
@@ -97,6 +115,7 @@ public static class Idle
             {
                 double turn = s.Random.Next() * Math.PI * 2;
                 mob.Wander = (Engine.StableMath.Cos(turn), Engine.StableMath.Sin(turn), kind.Darts > 0 ? kind.Darts * s.Random.Between(0.6, 1.2) : s.Random.Between(0.6, 1.6));
+                if (kind.Flocks > 0 && Back(mob, kind, s) is { } way) mob.Wander = (way.X, way.Y, mob.Wander.For);
             }
         }
         // A shy critter with the player near takes flight (decision 0083): straight away from them, for its kind's

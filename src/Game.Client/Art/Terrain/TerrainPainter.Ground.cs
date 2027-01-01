@@ -264,7 +264,7 @@ public static partial class TerrainPainter
         int higherCount = 0, lowerCount = 0;
         GroundLook? ownLook = own == Tiles.None ? null : TerrainLooks.Ground(own);
         // Among the caves' plain grounds there is no bulge: which of them a pixel is of is worked out for the whole tile (PlainRound).
-        bool plainOwn = ownLook?.Plain != null;
+        bool sands = own != Tiles.None && (IsCoastSand(own) || ownLook!.Plain != null || MeetsSand(own)) && GrassOnSand(a, tx, ty), plainOwn = ownLook?.Plain != null || sands;
         // Nor between sand and the plates it is blown over: which of the two a pixel is of goes by whole plates (TerrainPainter.Blown.cs).
         bool blown = Blown(a, tx, ty, out ushort sand, out ushort bared);
         for (int oy = -1; oy <= 1; oy++)
@@ -275,7 +275,7 @@ public static partial class TerrainPainter
                 int nx = tx + ox, ny = ty + oy;
                 if (a.Wall(nx, ny) != Tiles.None) continue;
                 ushort ground = a.Ground(nx, ny);
-                if (plainOwn && ground != Tiles.None && TerrainLooks.Ground(ground).Plain != null) continue;
+                if (plainOwn && ground != Tiles.None && (TerrainLooks.Ground(ground).Plain != null || sands && (IsCoastSand(ground) || MeetsSand(ground)))) continue;
                 if (blown && ground != Tiles.None && (TerrainLooks.Material(ground) == bared || TerrainLooks.Ground(ground).Over == bared)) continue;
                 int other = Tiles.Of(ground).Rank;
                 if (other > rank) higher[higherCount++] = new Near(ox, oy, ground, other, TerrainLooks.Ground(ground).Fringe);
@@ -332,7 +332,7 @@ public static partial class TerrainPainter
 
         // Grounds drawn as a tile lap over this one by the autotile's rules (TerrainPainter.Autotile.cs), not by the bulge;
         // and a ground drawn as a tile draws no rim of its own where it lies over a lower one: the lap is its edge.
-        bool laps = own != Tiles.None && AnyLaps(a, tx, ty);
+        bool laps = own != Tiles.None && !sands && AnyLaps(a, tx, ty);
         if (laps)
         {
             int kept = 0;
@@ -349,7 +349,7 @@ public static partial class TerrainPainter
         }
 
         Span<ushort> plains = stackalloc ushort[plainOwn ? Meets * Meets : 0];
-        bool mixed = plainOwn && PlainRound(a, tx, ty, plains);
+        bool mixed = plainOwn && PlainRound(a, tx, ty, plains, sands);
         (byte, byte) patches = plainOwn || blown ? PatchesRound(a, tx, ty) : default;
         PlainLook? slabs = blown ? TerrainLooks.Ground(bared).Plain : null;
 
@@ -558,6 +558,15 @@ public static partial class TerrainPainter
                         else Wet(ref pixels[at], round, wx, wy);
                     }
                     what[ly * whatStride + lx] = laid != 0 ? (ushort)(material | Shaded) : material;
+                    continue;
+                }
+                if (dark == 0 && mixed && look.Plain == null)
+                {
+                    // (Sand that grass hangs over: in its shade, a pixel or so.)
+                    uint sandy = GroundColour(look, texture, wx, wy);
+                    int under = Laid(plains, lx, ly);
+                    pixels[at] = under < 0 ? Pack(Palette.Between(Rgba.Unpack(sandy), look.Shadow, under < -1 ? 0.62 : 0.34)) : sandy;
+                    what[ly * whatStride + lx] = under < 0 ? (ushort)(material | Shaded) : material;
                     continue;
                 }
                 // In the shade of blades that hang over this ground (water has its own line there).

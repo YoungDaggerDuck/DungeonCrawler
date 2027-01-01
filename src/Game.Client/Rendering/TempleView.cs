@@ -33,6 +33,28 @@ public sealed class TempleView
     /// <summary>What is soft in the air and hides a little of what is behind it: steam, smoke, mist. Each is lit as the ground under it is.</summary>
     public List<Laid> Soft { get; } = [];
 
+    /// <summary>A ring of light that goes out through the Underglow from where somebody trod or brushed a cap (Scene.Answers.cs): where it began, how long since, in seconds, and how strong it is.</summary>
+    public readonly record struct Ring(double X, double Y, double Since, double Strong);
+    public List<Ring> Rings { get; } = [];
+
+    /// <summary>For how long a ring goes, in seconds; and how fast it goes out, in art pixels a second.</summary>
+    public const double AnswersFor = 1.5, AnswersGo = 74;
+
+    /// <summary>How much brighter a place shines just now for all of them, from 0 to 1.</summary>
+    public double Answer(double x, double y)
+    {
+        double most = 0;
+        for (int k = 0; k < Rings.Count; k++)
+        {
+            Ring ring = Rings[k];
+            double dx = x - ring.X, dy = (y - ring.Y) * 1.2, far = Math.Sqrt(dx * dx + dy * dy), off = (far - AnswersGo * ring.Since) / 13, left = 1 - ring.Since / AnswersFor;
+            // (The ring itself, and what is left of it where it began.)
+            double there = ring.Strong * left * left * Math.Max(Math.Exp(-off * off), 0.7 * Math.Exp(-far * far / 200) * Math.Min(1, 9 * ring.Since));
+            if (there > most) most = there;
+        }
+        return Math.Min(1, most);
+    }
+
     /// <summary>A single pixel, or a few to a side: on the ground, lit as it is, under all that stands; or in the air, over everything, of its own light, or lit as the ground under it is.</summary>
     public readonly record struct Point(double X, double Y, Rgba Colour, double Strength = 1, int Size = 1, bool Lit = false);
     public List<Point> OnFloor { get; } = [];

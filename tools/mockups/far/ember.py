@@ -7,6 +7,8 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); MOCK = os.path.dirname(HERE); sys.path[:0] = [HERE, MOCK]
+import random
+
 import numpy as np  # noqa: E402
 import stems as S  # noqa: E402
 from brush import field  # noqa: E402
@@ -127,6 +129,19 @@ def vent(k):
                 if y in on: q = much * np.round(np.clip(1.35 - away, 0, 1) * 4) / 4; new[y, x] = np.round((new[y, x] * (1 - q) + hot * q) / 12) * 12
         q = (slice(b, b + hh), slice(a, a + w)); s.rgb[q][st.on] = np.clip(np.round(new[st.on]), 0, 255); s.on[q] |= st.on; lit[q] &= ~st.on
     s.lit = lit & s.on; low = np.nonzero(s.on.any(1))[0].max(); s.oy = low + 1; return s
+
+
+def pumice(k):
+    """Stones so light that the sea carries them: pale and round, a hole or two in each; a handful to a tile."""
+    from space import Round, Stuff, see, sheet as made
+    P = Stuff("#5c5057 #756869 #8f8180 #a99a97 #c3b4ae #d9cbc3", base=.8, gain=4.3, dark=1.3, vary=.3); S = []
+    for x, y, r in [[(-2.4, -1.0, 4.2), (4.4, 2.0, 2.1)], [(1.4, -.6, 4.8)], [(-3.6, 1.0, 2.6), (3.2, -2.0, 3.4)], [(-.6, .8, 3.3)]][k]: S.append(Round((x, y, r * .60), r, r * .86, r * .72, of='pale', own=.5))
+    s = made(see(S, dict(pale=P), (-12, 12, -12, 8)), dict(pale=P)); rgb = np.asarray(s.rgb)
+    # (Its holes, by hand: a dark pixel and the light on its lower edge.)
+    for c, r in [[(-3, -5), (-1, -2)], [(0, -5), (3, -3)], [(3, -5)], [(-1, -2)]][k]:
+        y, x = s.oy + r, s.ox + c
+        if s.on[y, x] and s.on[y + 1, x]: rgb[y, x] = (104, 91, 95); rgb[y + 1, x] = (217, 203, 195)
+    s.rgb[:] = rgb; return s
 
 
 if __name__ == "__main__":

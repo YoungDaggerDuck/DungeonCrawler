@@ -28,7 +28,7 @@ public sealed partial class Scene
 
         foreach ((int x, int y, double high) in (ReadOnlySpan<(int, int, double)>)[(TavernPlaces.Hearth.X, TavernPlaces.Hearth.Y - 14, 26), (TavernPlaces.Fire.X, TavernPlaces.Fire.Y - 14, 52)])
         {
-            if (OffScreen(x, y, 60)) continue;
+            if (PlaceOffScreen(x, y, 60)) continue;
             for (int k = 0; k < 11; k++)
             {
                 double u = (t * 0.5 * (0.6 + 0.8 * Own(k, 1, 63)) + Own(k, 2, 63)) % 1;
@@ -73,7 +73,7 @@ public sealed partial class Scene
 
         // Off the crown of the maple.
         (int treeX, int treeY) = TavernPlaces.Tree;
-        if (!OffScreen(treeX, treeY, 120))
+        if (!PlaceOffScreen(treeX, treeY, 120))
             for (int k = 0; k < 13; k++)
             {
                 double fromX = treeX + 54 * (Own(k, 1, 19) * 2 - 1), fromY = treeY + 4 + 26 * Own(k, 2, 19), z = 40 + 30 * Own(k, 3, 19), takes = z / (9 + 5 * Own(k, 4, 19)), waits = 3 + 6 * Own(k, 5, 19), u = (t + 40 * Own(k, 6, 19)) % (takes + waits) / takes;
@@ -93,7 +93,7 @@ public sealed partial class Scene
                 int one = square * 977 + (int)round;
                 double fromX = (cx + Own(one, 1, 96)) * LeafDrifts, fromY = (cy + Own(one, 2, 96)) * LeafDrifts, high = 34 + 36 * Own(one, 3, 96), fast = 8 + 7 * Own(one, 4, 96), aside = 1 + 2.4 * Own(one, 5, 96), began = Wind(t - since);
                 double u = since / takes, gone = wind - began, x = fromX + fast * gone + 5 * Math.Sin(since * (0.9 + 0.5 * Own(one, 6, 96)) + one % 7), y = fromY + aside * gone, h = high * (1 - u) + 3 * Math.Sin(since * 1.7 + one % 5) * Math.Sin(Math.PI * u);
-                if (OffScreen(x, y - h / 2, h / 2) || Roofed(session.World, t - since, takes, began, fromX, fromY, fast, aside, high)) continue;
+                if (PlaceOffScreen(x, y - h / 2, h / 2) || Roofed(session.World, t - since, takes, began, fromX, fromY, fast, aside, high)) continue;
                 LeafAloft(one, placeLeft + x, placeTop + y, h, since, takes, 1000 + (cy & 63) * 64 + (cx & 63));
             }
     }

@@ -9,8 +9,8 @@ namespace Game.Gen;
 
 internal static class Puddles
 {
-    /// <summary>True for a tile that may be one: the floor there is a far land's pool, and it is open.</summary>
-    public static bool MayBe(in Cell cell) => cell.Patch != Tiles.None && cell.Ground == cell.Patch && cell.Wall == Tiles.None;
+    /// <summary>True for a tile that may be one: the floor there is a far land's pool, and it is open. (What a structure or a grotto laid there, of the same ground, is as it was written.)</summary>
+    public static bool MayBe(in Cell cell) => cell.Patch != Tiles.None && cell.Ground == cell.Patch && cell.Wall == Tiles.None && !cell.Laid;
 
     /// <summary>Fills it if it is one, and says whether it was. around: the tiles about it row by row, three to a row, itself in the middle.</summary>
     public static bool Fills(Plan plan, ref Cell cell, ReadOnlySpan<Cell> around)

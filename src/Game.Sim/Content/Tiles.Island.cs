@@ -20,7 +20,7 @@ public static partial class Tiles
     public const ushort SeaCragWest = 278, SeaCragEast = 279, StrandBoulder = 280;
 
     /// <summary>True for a ground of the island's coast, its strand or any kind of its sea: under the whole sky, with no rock far overhead (the client's daylight goes by it).</summary>
-    public static bool IsCoast(ushort ground) => ground is >= ShoreSand and <= SeaNight || IsColdShore(ground);
+    public static bool IsCoast(ushort ground) => ground is >= ShoreSand and <= SeaNight || IsColdShore(ground) || IsFireShore(ground);
 
     static TileKind[] IslandKinds() =>
     [

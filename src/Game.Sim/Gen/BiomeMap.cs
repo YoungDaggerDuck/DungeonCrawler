@@ -104,20 +104,34 @@ public sealed class BiomeMap
             if (kind <= 1 && cold >= 0) return new BiomeAt(zone, kind == 0 ? z.FarShores[cold].Shallows : z.FarShores[cold].Shelf, kind == 0 ? z.FarShores[cold].Shallows : z.FarShores[cold].Shelf, 0, false) { Inside = (byte)Math.Clamp(into, 0, 255) };
             bool stack = kind == 0 && z.CoastWall != Tiles.None && island.IsleAt(x, y) < 0 && -far <= shape.RockOut && island.Beach(x, y) < 0.5 && island.Stack(x, y, -far);
             int water = kind == 0 && z.Isles.Length > 0 && island.IsleAt(x, y) is var round and >= 0 ? z.IsleShallows[round] : z.Sea[kind].Biome;
-            return new BiomeAt(zone, water, water, 0, false, stack ? CoastOpen : (byte)0);
+            return new BiomeAt(zone, water, water, 0, false, stack ? CoastOpen : (byte)0) { Inside = (byte)(kind == 0 && water != z.Sea[0].Biome ? Math.Clamp(-far, 0, 255) : 0) };
         }
-        double beach = island.Beach(x, y);
+        // (Where the sand ends is no line: the land behind reaches into it by lobes and the sand into the land, past the first tiles from the water.)
+        double beach = BackOf(x, y);
         if (cold >= 0)
         {
             // (It has a beach everywhere, narrow where the island has none, and less and less of one toward where it ends.)
             beach = Math.Max(beach, (ColdLeast + ColdMore * Noise.VNoise(x / 17.0, y / 17.0, seed ^ Parts.FarShore)) * Num.Clamp((into + z.Kind.Island!.Far[cold].ShoreOut) / 9, 0, 1));
             if (far <= beach) return new BiomeAt(zone, z.FarShores[cold].Beach, z.FarShores[cold].Beach, 0, false) { Inside = (byte)Math.Clamp(Math.Min(far, into), 0, 255) };
         }
-        if (far <= beach) return new BiomeAt(zone, z.Strand, z.Strand, 0, false);
+        if (far <= beach)
+        {
+            // (An isle may have a beach of its own sand.)
+            int sand = z.Isles.Length > 0 && island.IsleAt(x, y) is var on and >= 0 ? z.IsleStrands[on] : z.Strand;
+            return new BiomeAt(zone, sand, sand, 0, false) { Inside = (byte)(sand != z.Strand ? Math.Clamp(far, 0, 255) : 0) };
+        }
         // An isle is one land, to its water: no border, no coast's rock but its own (decision 0272).
         if (z.Isles.Length > 0 && island.IsleAt(x, y) is var isle and >= 0) return new BiomeAt(zone, z.Isles[isle], z.Isles[isle], 0, false);
         return Landed(zone, z, island, x, y, far, beach, cold >= 0);
     }
+
+    /// <summary>How far up the shore the island's own beach goes at a tile, in tiles from the water: its back is no line, it goes in and out by lobes.</summary>
+    public double BackOf(int x, int y) => Island!.Beach(x, y) is var beach && beach > 3 ? Math.Max(3, beach + Lobed(x, y)) : beach;
+
+    /// <summary>How far the back of a beach goes in and out, in tiles, from lobe to lobe.</summary>
+    public const double Lobes = 7;
+
+    double Lobed(int x, int y) => Lobes * (Noise.VNoise(x / 6.4, y / 6.4, seed ^ Parts.BeachBack) - 0.5) + 0.5 * Lobes * (Noise.VNoise(x / 2.7, y / 2.7, seed ^ Parts.BeachBackFine) - 0.5);
 
     /// <summary>How broad a far land's own beach is where the island has none, in tiles: at the least, and by how much more.</summary>
     const double ColdLeast = 7, ColdMore = 6;
@@ -196,11 +210,14 @@ public sealed class BiomeMap
         // And near the water, or a beach's back, the rock is the coast's own: under the open sky for its first tiles, so that the rock at the water stands in the day and a cave's mouth is a pocket of sand; then
         // under the land's roof.
         byte coast = 0;
-        if (z.CoastWall != Tiles.None && !cold && far - beach < shape.RockMost)
+        if (z.CoastWall != Tiles.None && !cold && far - beach < shape.RockMost + Lobes)
         {
             double deep = island.RockDeep(x, y);
-            // (A land that is open to the sky itself has no roof to lie under: its beach and it lie in one light.)
-            if (far - beach < deep) coast = far - beach < shape.RockOpen * deep || Tiles.IsSky[rules.Biomes[at.Biome].Ground] ? CoastOpen : CoastRoofed;
+            // (A land that is open to the sky itself has no roof to lie under: its beach and it lie in one light.
+            // And its sand ends by lobes as a beach's does.)
+            bool open = Tiles.IsSky[rules.Biomes[at.Biome].Ground];
+            if (open) deep = Math.Max(2, deep + Lobed(x, y));
+            if (far - beach < deep) coast = open || far - beach < shape.RockOpen * deep ? CoastOpen : CoastRoofed;
         }
         return at with { Coast = coast };
     }

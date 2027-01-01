@@ -135,36 +135,99 @@ public sealed partial class PlainLook
         return sheet;
     }
 
-    // Ice: lighter and darker over broad places, as the water under it is shallow or deep; long cracks that part it in great pieces, white with a shade beside them, worn away in some places; finer ones in a few; a sheen across it here and there; and a few bubbles that were caught in it.
+    // The ice of a pond (the owner, 1 January 2027: "I like color and reflefction of 4, but not gradient edges", "a more clean less cracked version", "Just some snow spots"): smooth and deep, in great calm patches half a tone apart, no paler toward its
+    // bank; a faint sheen on it in slanting bands that come and go, now and then a string of bubbles that were caught in it, and some snow.
     byte[] PaintIce()
     {
         var sheet = new byte[Across * Across];
         for (int y = 0; y < Across; y++)
             for (int x = 0; x < Across; x++)
             {
-                double sway = 7 * (Field(x, y, 23, 71) - 0.5), swing = 7 * (Field(x, y, 23, 72) - 0.5);
-                Weave.Near great = Shapes(x + sway, y + swing, 51, 0.9, 1.25, 73, 2), fine = Shapes(x + 0.7 * swing, y + 0.7 * sway, 17, 0.9, 1.2, 74, 2);
-                double there = Field(x, y, 31, 75), few = Field(x, y, 44, 33, 76), t = Body + 3.4 * (0.65 * Field(x, y, 70, 54, 77) + 0.35 * Field(x, y, 27, 22, 78) - 0.5);
-                t = Math.Round(t);
-                // The sheen of it, in slanting bands that come and go.
+                double lies = 0.65 * Field(x, y, 70, 54, 77) + 0.35 * Field(x, y, 27, 22, 78), t = lies > 0.585 ? 5 : lies < 0.435 ? 3 : 4;
                 double band = (x + 1.7 * y + 30 * (Field(x, y, 64, 79) - 0.5)) / 128.0;
                 band -= Math.Floor(band);
-                if (few > 0.52 && (band < 0.05 || band is > 0.075 and < 0.095)) t += 1;
-                // (A crack runs on for some way and ends: where it is young it is a hair, and white where it is open.)
-                double open = Smooth(0.46, 0.60, 0.6 * there + 0.4 * Field(x, y, 15, 82));
-                if (open > 0.15 && great.Edge < 0.30 + 0.42 * open) t += open > 0.55 ? 3 : 2;
-                else if (open > 0.55 && great.Edge < 1.5 && great.U + great.V < 0) t -= 1;
-                else if (fine.Edge < 0.42 && few > 0.60 && open > 0.35) t += 2;
+                if ((band < 0.05 || band is > 0.075 and < 0.095) && Field(x, y, 44, 33, 76) > 0.52) t += 1;
                 sheet[y * Across + x] = Tone(t);
             }
-        // Bubbles, in strings of two or three.
+        SnowOn(sheet);
         int k = 0;
         foreach ((int x, int y) in Spread(26, 80))
         {
             double own = Hash.Hash2(k++, 1, Salt + 81);
-            if (own > 0.5) continue;
-            for (int n = 0; n < 2 + (own < 0.2 ? 1 : 0); n++) sheet[Wrap(y - 3 * n, Across) * Across + Wrap(x + (n & 1), Across)] = 7;
+            if (own > 0.16 || sheet[y * Across + x] >= Steps) continue;
+            for (int n = 0; n < 3; n++) sheet[Wrap(y - 3 * n, Across) * Across + Wrap(x + (n & 1), Across)] = Steps;
         }
         return sheet;
+    }
+
+    // The first tone of snow among its bits: along its upper edge, all over it, along its lower side, and its lower edge.
+    const int SnowBit = Steps + 1;
+
+    // Snow the wind has left on it, in spots: flat pieces with an uneven edge, some together and then none for a while, a line of blue along the lower edge of each and a thin shade of it on the ice; and a dust of it about them.
+    void SnowOn(byte[] sheet)
+    {
+        const double share = 0.085;
+        const int least = 30;
+        var high = new float[Across * Across];
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                // (Bent, or its edges would run along the field's own lines.)
+                double u = x + 15 * (Field(x, y, 41, 94) - 0.5) + 6 * (Field(x, y, 13, 95) - 0.5), v = y + 13 * (Field(x, y, 41, 96) - 0.5) + 6 * (Field(x, y, 13, 97) - 0.5);
+                high[y * Across + x] = (float)(0.54 * Field(u, v, 47, 21, 98) + 0.31 * Field(u, v, 20, 10, 99) + 0.15 * Field(u, v, 8, 6, 100) + 0.24 * (Field(x, y, 96, 74, 101) - 0.5));
+            }
+        float[] some = [.. Enumerable.Range(0, 8192).Select(k => high[k * 31 % high.Length])];
+        Array.Sort(some);
+        float from = some[(int)(some.Length * (1 - share))];
+        var lies = new bool[Across * Across];
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                int many = 0;
+                for (int q = -1; q <= 1; q++)
+                    for (int p = -1; p <= 1; p++) if (high[Wrap(y + q, Across) * Across + Wrap(x + p, Across)] > from) many++;
+                lies[y * Across + x] = many > 4;
+            }
+        // What is too small to be a spot is none.
+        var seen = new bool[Across * Across];
+        var piece = new List<int>();
+        for (int first = 0; first < lies.Length; first++)
+        {
+            if (!lies[first] || seen[first]) continue;
+            piece.Clear();
+            piece.Add(first);
+            seen[first] = true;
+            for (int k = 0; k < piece.Count; k++)
+            {
+                int x = piece[k] % Across, y = piece[k] / Across;
+                foreach ((int i, int j) in (ReadOnlySpan<(int, int)>)[(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+                {
+                    int at = Wrap(j, Across) * Across + Wrap(i, Across);
+                    if (!lies[at] || seen[at]) continue;
+                    seen[at] = true;
+                    piece.Add(at);
+                }
+            }
+            if (piece.Count < least) foreach (int at in piece) lies[at] = false;
+        }
+        bool On(int x, int y) => lies[Wrap(y, Across) * Across + Wrap(x, Across)];
+        for (int y = 0; y < Across; y++)
+            for (int x = 0; x < Across; x++)
+            {
+                int at = y * Across + x;
+                if (lies[at]) sheet[at] = (byte)(!On(x, y + 1) ? SnowBit + 3 : !On(x, y + 2) || !On(x, y + 3) ? SnowBit + 2 : !On(x, y - 1) ? SnowBit : SnowBit + 1);
+                else if (On(x, y - 1)) sheet[at] = (byte)Math.Max(0, sheet[at] - 2);
+                else if (high[at] > from - 0.035f && Hash.Below(x, y, Salt + 102, 100) < 11) sheet[at] = SnowBit + 2;
+            }
+    }
+
+    /// <summary>True where snow lies on the ice: nothing is seen in it there.</summary>
+    public bool SnowAt(int wx, int wy) => Hand == PlainHand.Ice && made.Value.Sheet[(wy & (Across - 1)) * Across + (wx & (Across - 1))] >= SnowBit;
+
+    /// <summary>Which of its three ramps the ice has at a place: the deep blue, the lighter, or between the two where the one goes over into the other. A lake has one of them as a rule; where the two meet in one it is as where a lake grows shallow.</summary>
+    public static PlainShade IceAt(int wx, int wy)
+    {
+        double f = Noise.VNoise(wx / 1500.0, wy / 1500.0, 0x1CE0) + 0.05 * (Noise.VNoise(wx / 40.0, wy / 34.0, 0x1CE1) - 0.5);
+        return f < 0.485 ? PlainShade.Own : f > 0.515 ? PlainShade.Paler : PlainShade.Darker;
     }
 }

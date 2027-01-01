@@ -63,7 +63,7 @@ public enum PlainHand
     /// <summary>A floor of small stones of many colours, in flowers and rings; where they have come out there is earth (milestone 30).</summary>
     Mosaic,
 
-    /// <summary>The ice of a pond: deep and clear, long white cracks in it, a dust of white here and there.</summary>
+    /// <summary>The ice of a pond: smooth and deep, a faint sheen on it, some spots of snow.</summary>
     Ice,
 
     /// <summary>Marble: one flat light stone, small broken veins in it (MarbleVeins.cs), a speck now and then, and nothing else.</summary>

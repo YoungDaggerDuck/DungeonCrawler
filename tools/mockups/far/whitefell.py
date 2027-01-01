@@ -15,8 +15,8 @@ STUFF = dict(
     fir=Stuff("#14252f #1a3640 #234a4e #32645d #4a8370 #6fa585", base=1.15, gain=4.1, dark=1.3, shut=1.6),
     rock=Stuff("#232a44 #323c5c #465275 #5f6c90 #7f8cae #a7b2cc", base=.7, gain=4.0, dark=1.0, shut=1.2, vary=.3),
     ice=Stuff("#2a62a0 #3f84c2 #5fa8dc #8fcbee #c2e8f9 #ffffff", base=1.0, gain=4.2, dark=.5, shut=.6, vary=.9),
-    block=Stuff("#7f9acb #a0b7de #c2d3ed #dde8f7 #f3f8fd #ffffff", base=.9, gain=4.4, dark=1.2, shut=1.5, vary=.35), seam=Stuff("#6d89bf #829dd0 #98b2dd #adc3e8 #bfd1ef", base=.8, gain=3.6, dark=.9, shut=1.0),
-    deep=Stuff("#53302c #6b3c30", base=0, gain=1, shines=True), low=Stuff("#b85a2a #cf7434", base=0, gain=1, shines=True), fire=Stuff("#f7a848 #ffd684", base=0, gain=1.4, shines=True),
+    block=Stuff("#6d8ac2 #8ba7d6 #adc2e5 #c9d8f0 #dfe9f8 #f1f6fd #ffffff", base=.75, gain=5.3, dark=1.5, shut=1.7, vary=.3), seam=Stuff("#5c7ab6 #7592c9 #8fa9d8 #a6bce3 #bccdec #cbd9f1", base=.5, gain=4.8, dark=1.3, shut=1.4),
+    glow=Stuff("#4a3f68 #7f5260 #c07a52 #f2b868", base=0, gain=1, shines=True), **{"in": Stuff("#eaf1fb #d6e2f5 #b3c8ea #8ca9da #6484be #455f98 #2f4377 #222f58", base=0, gain=1)},
     crate=Stuff("#5a3c2c #7c5638 #a07448 #c4985e", base=.6, gain=3.0), sack=Stuff("#5c5148 #7c6e5e #9e8e76 #c2b292 #e0d2b2", base=.8, gain=3.6, vary=.2), red=Stuff("#6a1e2a #9a2c34 #c84840 #e8745a", base=.7, gain=2.9), cream=Stuff("#a8977c #d6c6a4 #f4e8cc", base=.6, gain=2.0),
     carrot=Stuff("#b0501e #e8842c #ffb45a", base=.6, gain=2), pot=Stuff("#33364a #474c66 #636a88 #8a92b0", base=.5, gain=3.2), coal=Stuff("#2c2c3c #34344a"),
     wood=Stuff("#6a4630 #93643e #bd8a54 #dcb27a", base=1.0, gain=2.4),
@@ -84,42 +84,63 @@ def box(c, a, b, h, of='x', over=None, share=0., own=.5, marks=None, turn=0.):
     return Hull((c[0], c[1], c[2] + h), [(u, a), (neg(u), a), (v, b), (neg(v), b), ((0, 0, 1), h), ((0, 0, -1), h)], of, over, share, own, marks)
 
 
-MOUTH = (
-    "......s.......s......",
-    "....WWsWWWWWWWsBB....",
-    "...WWWWddddddddBBb...",
-    "..sWWdddrrrrrdddBbs..",
-    "..WsddrrrooooorddsB..",
-    "..WWddrroooooorrdBB..",
-    ".sWddrrooyyyyoorrdBs.",
-    ".WWddroooyyyyyoordBB.",
-    ".WWdrrooyyyyyyoorrBb.",
-    ".WWdrrooyyyyyyyoorBb.",
-)
-MOUTHS = dict(W=('block', 5, 0), B=('block', 3, 0), b=('block', 2, 0), s=('block', 1, 0), d=('deep', 0, 0), r=('low', 0, 0), o=('low', 1, 0), y=('fire', 1, 0))
+def joint(P, pts, darker=2, only=lambda q: True):
+    """A joint between two blocks: the pixels under a line in space, without a gap, each so many tones darker than what it runs over, so that it has the light of its place."""
+    done = set()
+    for a, b in zip(pts, pts[1:]):
+        n = int(6 * max(abs(a[i] - b[i]) for i in range(3))) + 2
+        for i in range(n + 1):
+            x, y, z = (a[j] + (b[j] - a[j]) * i / n for j in range(3)); q = int(math.floor(.64 * y - z + .5)), int(math.floor(x + .5))
+            if q in done or q not in P or not only(q) or P[q][0] not in ('block', 'seam'): continue
+            done.add(q); P[q] = ('block', max(0, P[q][1] - darker), P[q][2])
+
+
+# The fire in a house of snow, which flickers (the owner: "Can you make the fire flicker a little bit in the igloo?"): where its middle is, how broad and deep its light lies on the snow there, and how much of that is its brightest, picture by picture, in no even order.
+FLICKERS = ((.5, 11.8, 6.5, 3.6, .34), (1.2, 11.9, 7.3, 4.4, .46), (.3, 11.6, 6.0, 3.2, .22), (-.6, 11.9, 7.0, 4.1, .40), (.6, 11.7, 6.4, 3.4, .26), (.1, 12.0, 7.6, 4.8, .50), (1.0, 11.6, 6.2, 3.7, .30), (-.2, 11.7, 6.7, 3.9, .38))
 
 
 def igloo(k=0):
-    """A house of snow: blocks laid in rings, each ring smaller and its joints over the middles of those under it; a low way in, and a fire inside."""
-    import numpy as np; A, B, H, ring = 21.0, 18.5, 20.0, 5.0
+    """
+    A house of snow: blocks laid in rings, each ring smaller and its joints over the middles of those under it; and its way in, a vault of blocks that comes out toward us, upright for a way and round above, with a ring of them set on edge about the door (the owner, 1 January 2027, of a door that was a round of
+    light: "seems like an image plastered on? I want it to actual show the snow below etc. Like an actual entance 3d top down good quality!"). Through it one sees what is there from above: the snow goes in, as light as outside where the sun reaches, then bluer the farther in it lies; and where the way ends, a fire.
+    """
+    import numpy as np; A, B, H, ring = 21.0, 18.5, 20.0, 5.0; front, back, R, out, r, up0, deep, many = 34.0, 12.0, 11.6, 13.0, 8.0, 4.0, 5.5, 5
     def joints(q, n):
         z = q[:, 2] * H; at = np.clip(np.floor(z / ring), 0, 3).astype(int); many = np.array([17, 15, 11, 6])[at]; r = np.maximum(.05, np.hypot(q[:, 0], q[:, 1])) * A; w = np.arctan2(q[:, 1], q[:, 0]) / 6.2832 * many + .5 * (at % 2) + .17 * at; f = w - np.floor(w)
         return ((z - at * ring < 1.0) & (at > 0)) | (f < 1.35 / (r * 6.2832 / many))
-    def seams(q, n): y = q[:, 1] + 8; f = y / 5.5 - np.floor(y / 5.5); return (n[:, 1] < .5) & ((f < .19))
-    inside = lambda r: (lambda q, n: (n[:, 1] > .9) & (q[:, 0] ** 2 + (q[:, 2] * .92) ** 2 < r * r))
-    # The way in comes out of it a good way, with a ring of blocks set on edge round its mouth.
-    ring_ = lambda q, n: (n[:, 1] > .9) & (q[:, 0] ** 2 + (q[:, 2] * .92) ** 2 >= 6.6 ** 2) & (np.abs(np.mod(np.arctan2(q[:, 2] * .92, q[:, 0]), .628) - .314) > .255)
-    arch = [((math.cos(w), 0, math.sin(w)), 9.4) for w in np.linspace(.0, math.pi, 13)]
-    S = [Round((0, 0, 0), A, B, H, of='block', marks=[('seam', joints)]), Hull((0, B - 1, 0), arch + [((0, 1, 0), 12.5), ((0, -1, 0), 10), ((0, 0, -1), 0)], of='block', own=.9, marks=[('seam', seams), ('seam', ring_), ('deep', inside(6.8)), ('low', inside(5.3)), ('fire', inside(3.5))]),
-         Round((-17, 10, -1), 9, 5, 3, of='snow'), Round((17, 9, -1), 9, 5, 3, of='snow'), Round((-13, 26, -1.2), 5, 4, 2.6, of='snow'), Round((13, 26.5, -1.2), 5, 4, 2.6, of='snow')]
-    if k == "shade": return shade(S[:2], (-26, 40, -16, 38))
-    P = dict(see(S, STUFF, (-28, 29, -26, 28))); rows = [r for r, c in P if P[r, c][0] in ('fire', 'low', 'deep')]; cols = [c for r, c in P if P[r, c][0] in ('fire', 'low', 'deep')]; low, mid = max(rows), (min(cols) + max(cols)) // 2
-    for (r, c) in list(P):                                                                                 # the mouth by hand: an arch with a fire behind it, and a ring of blocks on edge about that
-        if r > low - 11 and abs(c - mid) < 9 and P[r, c][0] in ('fire', 'low', 'deep', 'seam'): P[r, c] = ('block', 4, 0)
-    for j, row in enumerate(MOUTH):
-        for i, ch in enumerate(row):
-            if ch != '.': P[low - len(MOUTH) + 1 + j, mid - len(row) // 2 + i] = MOUTHS[ch]
+    def vault(R, y0, y1, cut=1.0, n=25):
+        h = (y1 - y0) / 2; W = [(math.cos(math.pi * i / (n - 1)), math.sin(math.pi * i / (n - 1))) for i in range(n)]
+        return Hull((0, (y0 + y1) / 2, up0), [((a, 0, b), R) for a, b in W] + [((0, 1, 0), h), ((0, -1, 0), h), ((0, 0, -1), up0)] + [((a, .9, b), (R + .9 * h - cut) / math.hypot(a, .9, b)) for a, b in W], of='block')
+    S = [Round((0, 0, 0), A, B, H, of='block', marks=[('seam', joints)]), vault(R, back, front - deep + .5), vault(out, front - deep, front)]
+    if k == "shade": return shade(S, (-26, 42, -16, 40))
+    P = dict(see(S + [Round((-18.5, 9, -1), 9, 5, 3, of='snow'), Round((18.5, 8, -1), 9, 5, 3, of='snow')], STUFF, (-31, 32, -28, 31), sub=4)); foot = max(q[0] for q in P if P[q][2] == 2); mid = (back + front - deep) / 2 + 3; step = 180 / many
+    up = lambda q: foot + .5 - q[0]; far = lambda q: abs(q[1]) if up(q) < up0 else math.hypot(q[1], up(q) - up0); roof = lambda q: P[q][2] == 1; face = lambda q: P[q][2] == 2; on = lambda R, a, y: (R * math.cos(math.radians(a)), y, up0 + R * math.sin(math.radians(a)))
+    # Where the way in meets the house it is shut in, and has a line of shade.
+    for q in [q for q in P if P[q][2] == 0 and any(P.get((q[0] + dy, q[1] + dx), (0, 0, 9))[2] == 1 for dy, dx in ((1, 0), (0, -1), (0, 1), (1, 1), (1, -1)))]: P[q] = ('block', max(0, P[q][1] - (2 if q[1] < 5 else 1)), 0)
+    joint(P, [on(R, 8 + 4 * i, mid) for i in range(42)], only=roof); joint(P, [on(R + .2, 4 * i, front - deep - .3) for i in range(46)], only=roof)
+    for a, y0, y1 in ((62, mid + .5, front - deep), (112, mid + .5, front - deep), (88, back, mid - .5), (138, back, mid - .5)): joint(P, [on(R, a, y0), on(R, a, y1)], only=roof)
+    # The ring about the door, block by block: lit along its upper edge, darker where it turns in.
+    for q in [q for q in P if face(q) and far(q) <= out - .15]:
+        side = min(many - 1, int((180 - math.degrees(math.atan2(max(.001, up(q) - up0), q[1]))) / step)); P[q] = ('block', (4, 3, 3, 3, 2)[side] + 2 * (far(q) > out - 1.25 and up(q) >= up0) - (far(q) < r + 1), 2)
+    for i in range(1, many): a = step * i; joint(P, [on(r - .2, a, front), on(out - .9, a, front)], only=face); joint(P, [on(out, a, front - deep + .3), on(out, a, front - .8)], only=lambda q: face(q) and far(q) > out - .3)
+    for s in (-1, 1): joint(P, [(s * (r - .2), front, up0 - .2), (s * (out - .3), front, up0 - .2)], only=face)
+    # Through the door. What of the ground the sun reaches is worked out: from there to the sun the way is clear if it goes out under the arch.
+    inside = lambda x, z: z >= 0 and (abs(x) < r if z < up0 else math.hypot(x, z - up0) < r)
+    for q in [q for q in P if q[0] <= foot and inside(q[1], up(q) - .3)]:
+        y = (up(q) - .5) / .64; sun = inside(q[1] - 1.24 * y, 1.76 * y); t = (0 if y < 1.5 else 1) if sun else 2 + sum(y >= d for d in (2.6, 5, 8, 11.5, 15)); fx, fz, wide, high, hot = FLICKERS[k]; fire = math.hypot((q[1] - fx) / wide, (up(q) - fz) / high)
+        P[q] = ('glow', 3 - sum(fire >= d for d in (hot, hot + .28, .84)), 7) if fire < 1 and t > 3 else ('in', min(7, t + (not sun and r - far(q) < 1.2)), 7)
+    for at, high in ((-17, 5.5), (17.4, 4.6)):                                                              # what has blown against it
+        for c in range(int(at - 5.5), int(at + 5.5) + 1):
+            h = min(high - .7, high * max(0, 1 - ((c - at) / 5.5) ** 2) ** .6)
+            for row in range(int(round(foot + 1 - h)), foot + 2): t = (foot + 1 - row) / max(1, h); P[row, c] = ('block', 6 if t > .55 and c < at + 1.75 else 5 if t > .28 else 4 if row < foot + 1 else 3, 9)
+    for i, (c, row) in enumerate(((-3, 2), (2, 3), (-4, 5), (1, 7))):                                        # and whoever lives there goes in and out
+        for dx in (0, 1): P.setdefault((foot + row, c + dx), ('block', 3, 9)); P.setdefault((foot + row + 1, c + dx), ('block', 5 if i == 3 else 4, 9))
     return P
+
+
+def hearths():
+    """What is seen through its door, in each picture of its fire."""
+    return [sheet({q: v for q, v in igloo(k).items() if v[2] == 7}, STUFF) for k in range(len(FLICKERS))]
 
 
 def sled(k=0):
@@ -180,6 +201,7 @@ WRITTEN = [
     ("SnowStumps", lambda: [winter.stump(k) for k in range(3)], "Stumps with snow on them."),
     ("SnowTrees", lambda: [winter.tree(k) for k in range(6)], "Trees that have dropped their leaves, snow along their boughs."),
     ("Igloos", lambda: [sheet(igloo(), STUFF)], "A house of snow with a fire inside, over three tiles."),
+    ("IglooFires", hearths, "What is seen through its door, as its fire flickers."),
     ("IglooShades", lambda: [igloo("shade")], "And the shade it throws."),
     ("Sleds", lambda: [sheet(sled(), STUFF)], "A loaded sled, over two tiles."),
     ("Snowmen", lambda: [sheet(snowman(), STUFF)], "A snowman with a pot for a hat."),

@@ -8,6 +8,13 @@ What each change added, newest first. Kept up to date with each change.
 
 - The trees of the whole world anew (decision 0276): broadleaf, birch and cherry with the owner's own leaves and the day on the whole of a crown, trunks of strands on roots that run out, spruces in tiers, palms as a star of thick leaves with dates and coconuts under them, all seen from high up and with no line round them.
 
+- Seven far lands (decisions 0271 and 0272, still to be written): Whitefell, Reedmere and the Underglow on the island; the isle of fire, the isle of ruins, the palm isle and the quiet isles out in the sea; each with its grounds, its rock, what grows there, its light, its places and who lives there.
+- A land may have a shore of its own: black sand and ice at Whitefell's (0278), black sand, tongues of lava and steam at the isle of fire's (0280). No beach ends in a line, and grass thins out over sand.
+- The far lands move (0281): wind, streaks of snow and snow that falls off the trees in Whitefell; caps that sway, nod, shine up and let go spores in the Underglow, and a ring of light from each step; penguins that go their own ways and slip once in a while; lakes of calm blue ice; a house of snow one could go into.
+- Falling snow, footprints, spores, sparks, chips and stings were only ever seen near the middle of the world. Now they are seen wherever they are.
+- A chest of its own for each far land (23 kinds of found chests), and no seam in a broad lake of lava; camps ashore lie at least 80 tiles apart.
+- The low plants drawn again, standing in the ground with no dark rim, and the lotus (0279).
+
 ### Milestone 29: small places (in hand)
 
 - Chests out in the lands (decision 0212): five kinds that just open, a kind to a land, and three rare ones with a catch: a strongbox with a key, one that opens at night, one with legs. Each holds one treasure, ore, food, useful things and coins. Every chest in the world opens a window with slots, those of a place too; nothing is thrown out of one (decision 0242). Accessories are worn, four at once (decision 0211).

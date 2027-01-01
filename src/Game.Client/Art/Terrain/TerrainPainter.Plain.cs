@@ -165,6 +165,8 @@ public static partial class TerrainPainter
     // A pixel of plain ground with what lies in it, given PatchesRound of its tile; so many half steps lighter or darker than it is.
     static uint PlainColour(in Around a, PlainLook look, int wx, int wy, (byte All, byte Any) patches, int lighter = 0)
     {
+        // (Of ice, which of two blues a lake has goes by the neighbourhood.)
+        if (look.Hand == PlainHand.Ice) return look.At(wx, wy, PlainLook.IceAt(wx, wy), lighter);
         int green = look.Green != null && !a.Greened.IsEmpty ? GreenAt(a, wx, wy) : 0;
         if (patches.Any == 0) return look.At(wx, wy, PlainShade.Own, lighter, green);
         bool In(in Around a, byte line)
@@ -230,14 +232,34 @@ public static partial class TerrainPainter
 
     // ---- Where two of them meet ----
 
-    // A tile's pixels, three rows over it and three columns before it: a ground as thick as snow shows its side, and throws a shade past that.
-    const int Before = 3, Meets = TS + Before;
+    // A tile's pixels, some rows over it and as many columns before it: a ground as thick as snow shows its side, for so many of them, and throws a shade past that; over ice, which lies lower, it shows more of it.
+    const int Before = 8, Meets = TS + Before, Thick = 3;
+
+    // The coast's sand is a tile repeated, yet where the ground of a far land comes down to it the two meet as that land's own grounds do, by the soft brush and with no line between them (the owner, 1 January 2027: "Blend marsh grass and sand better").
+    static bool IsCoastSand(ushort ground) => ground is Tiles.ShoreSand or Tiles.DriftSand;
+
+    // What so meets it: any ground of a far land, and grass of every kind.
+    static bool MeetsSand(ushort ground) => (Tiles.IsFarGround(ground) || Tiles.Of(ground).Family == "grass") && TerrainLooks.Ground(ground) is { Water: null } look && (look.Plain != null || look.Tile != null);
+
+    static bool GrassOnSand(in Around a, int tx, int ty)
+    {
+        bool land = false, sand = false;
+        for (int k = 0; k < 9; k++)
+        {
+            int x = tx + k % 3 - 1, y = ty + k / 3 - 1;
+            ushort ground = a.IsWall(x, y) ? Tiles.None : a.Ground(x, y);
+            if (ground == Tiles.None) continue;
+            sand |= IsCoastSand(ground);
+            land |= MeetsSand(ground);
+        }
+        return land && sand;
+    }
 
     /// <summary>
     /// Which plain ground each pixel of a tile of plain ground is of, some rows over it and columns before it too (Before), if another lies on an open tile beside it; else false, and nothing is written. A wall's tile, and one of any other ground, weighs nothing: the edge
     /// runs on to it as it would have.
     /// </summary>
-    static bool PlainRound(in Around a, int tx, int ty, Span<ushort> kinds)
+    static bool PlainRound(in Around a, int tx, int ty, Span<ushort> kinds, bool sands = false)
     {
         ushort own = a.Ground(tx, ty);
         Span<ushort> round = stackalloc ushort[9], found = stackalloc ushort[9];
@@ -246,7 +268,7 @@ public static partial class TerrainPainter
             for (int ox = -1; ox <= 1; ox++)
             {
                 ushort kind = a.IsWall(tx + ox, ty + oy) ? Tiles.None : a.Ground(tx + ox, ty + oy);
-                if (kind != Tiles.None && TerrainLooks.Ground(kind).Plain == null) kind = Tiles.None;
+                if (kind != Tiles.None && TerrainLooks.Ground(kind).Plain == null && !(sands && (IsCoastSand(kind) || MeetsSand(kind)))) kind = Tiles.None;
                 kind = TerrainLooks.Material(kind); // (one ground in two kinds does not meet itself: a hall's marble, the rimstone a pool lies in)
                 round[(oy + 1) * 3 + ox + 1] = kind;
                 if (kind != Tiles.None && !found[..many].Contains(kind)) found[many++] = kind;
@@ -259,7 +281,7 @@ public static partial class TerrainPainter
         double strays = 1;
         foreach (ushort kind in found[..many])
         {
-            PlainLook look = TerrainLooks.Ground(kind).Plain!;
+            if (TerrainLooks.Ground(kind).Plain is not { } look) continue;
             (smooth, strays) = (smooth || look.Even, Math.Max(strays, Math.Min(look.Strays, 1.7)));
         }
         Span<float> share = stackalloc float[9];
@@ -297,8 +319,8 @@ public static partial class TerrainPainter
     static int Laid(ReadOnlySpan<ushort> kinds, int lx, int ly)
     {
         int at = (ly + Before) * Meets + lx + Before, rank = Tiles.Of(kinds[at]).Rank, over = Tiles.Of(kinds[at - Meets]).Rank, before = Tiles.Of(kinds[at - 1]).Rank;
-        if (over > rank) return -TerrainLooks.Ground(kinds[at - Meets]).Plain!.Casts;
-        if (before > rank) return -Math.Max(1, TerrainLooks.Ground(kinds[at - 1]).Plain!.Casts - 1);
+        if (over > rank) return -(TerrainLooks.Ground(kinds[at - Meets]).Plain?.Casts ?? 1);
+        if (before > rank) return -Math.Max(1, (TerrainLooks.Ground(kinds[at - 1]).Plain?.Casts ?? 1) - 1);
         return over < rank || before < rank ? 1 : 0;
     }
 
@@ -307,11 +329,18 @@ public static partial class TerrainPainter
     {
         int at = (ly + Before) * Meets + lx + Before, rank = Tiles.Of(kinds[at]).Rank;
         shaded = 0;
-        for (int k = 1; k <= Before; k++)
+        bool ice = TerrainLooks.Ground(kinds[at]).Plain is { Rimes: true };
+        for (int k = 1; k <= (ice ? Before : Thick); k++)
         {
             ushort over = kinds[at - k * Meets];
             if (Tiles.Of(over).Rank <= rank) continue;
             if (TerrainLooks.Ground(over).Plain is not { Banks.Length: > 0 } thick) return 0;
+            if (ice)
+            {
+                if (k <= OverIce.Length) return OverIce[k - 1].Packed;
+                shaded = k < 7 ? -2 : -1;
+                return 0;
+            }
             if (k <= thick.Banks.Length) return thick.Banks[k - 1].Packed;
             shaded = -thick.Casts;
             return 0;
@@ -319,11 +348,13 @@ public static partial class TerrainPainter
         return 0;
     }
 
-    // How much paler ice is toward its bank, in half steps: rime along it, and some way out in places.
+    // The side of the snow over ice, a row each.
+    static readonly Rgba[] OverIce = [Rgba.Hex("#c6d6ef"), Rgba.Hex("#a9bde2"), Rgba.Hex("#8ea6d6"), Rgba.Hex("#7c95c9")];
+
+    // How much paler ice is toward its bank, in half steps: a thin line of rime along it.
     static int Rime(in Around a, int wx, int wy)
     {
-        double into = IntoIt(a, wx, wy) + 5 * (Noise.VNoise(wx / 7.0, wy / 7.0, 0xA7D0) - 0.5);
-        return into < 1.6 ? 3 : into < 4.2 ? 2 : into < 8 && Noise.VNoise(wx / 5.0, wy / 5.0, 0xA7D1) > 0.42 ? 1 : 0;
+        return IntoIt(a, wx, wy) < 1.5 ? 3 : 0;
     }
 
     // How far in from the line where its ground ends a place of it lies, in pixels; rock does not count as an end.

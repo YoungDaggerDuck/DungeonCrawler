@@ -38,6 +38,7 @@ public sealed partial class OpenSea
     // How far each pixel's water is of the colder shore, if any is.
     byte[] chill = [];
     bool chills;
+    int coast;
 
     // Of the wave map (SeaChunk.Waves.cs): how much of a wave comes to each pixel, how much later, how near before rock it lies, and how much farther out than its shore says; and by rock, which of its chunk's edges is the nearest (SeaChunk.EdgeAt). And how much of a line of foam is left at each corner of the
     // window's tiles.
@@ -59,10 +60,10 @@ public sealed partial class OpenSea
     int[] hues = [];
     readonly byte[] seenAt = new byte[256];
 
-    // The tones of its colder shore come after the others.
+    // The tones of its other coasts come after its own, one coast's after another's.
     void MakeTones()
     {
-        Rgba[] tones = [.. look.Tones, .. look.ColdTones];
+        Rgba[] tones = [.. look.Tones, .. look.Coasts.SelectMany(c => c.Tones)];
         hues = new int[tones.Length * 12 * 4 * 3];
         for (int k = 0; k < tones.Length; k++)
             for (int see = 0; see < 12; see++)
@@ -229,7 +230,7 @@ public sealed partial class OpenSea
             {
                 SeaChunk? of = At(cx, cy);
                 meets |= of is { Meets: true };
-                cold |= of is { Chills: true };
+                if (of is { Chills: true }) (cold, coast) = (true, of.Coast);
             }
         chills = cold;
         if (!meets && !openAll)
@@ -520,13 +521,14 @@ public sealed partial class OpenSea
         Span<uint> low = Under.Edit();
         Vector4 glint = Wide4(look.Glint), bright = Wide4(look.Bright), foam = Wide4(look.Foam);
         (foamFilm, foamPale, foamWhite, foamBack) = (Wide4(look.FoamFilm), Wide4(look.FoamPale), foam, Wide4(look.Back));
-        Vector4 warmFilm = foamFilm, warmPale = foamPale, warmBack = foamBack, coldFilm = Wide4(look.ColdFilm), coldPale = Wide4(look.ColdPale), coldBack = Wide4(look.ColdBack);
+        Vector4 warmFilm = foamFilm, warmPale = foamPale, warmBack = foamBack, coldFilm = foamFilm, coldPale = foamPale, coldBack = foamBack;
+        if (chills) (coldFilm, coldPale, coldBack) = (Wide4(look.Coasts[coast].Film), Wide4(look.Coasts[coast].Pale), Wide4(look.Coasts[coast].Back));
         bool isCold = false;
         byte[] noises = OpenWater.Noises, laces = OpenWater.Laces, broader = OpenWater.Broader;
         for (int x = 0; x < w; x++) swayAcross[x] = 2.4f * MathF.Sin(t * 0.9f + (atX + x) / 19f);
         for (int y = 0; y < h; y++) swayDown[y] = 3.0f * MathF.Sin(t * 0.7f + (atY + y) / 23f);
         float surfTo = look.Roll + look.Wake + 14, capFrom = look.Caps > 0 ? 1.75f - 0.25f * look.Caps : 99;
-        int capAcross = (int)(t * 11), lastTone = look.Tones.Length - 1;
+        int capAcross = (int)(t * 11), lastTone = look.Tones.Length - 1, others = (coast + 1) * (lastTone + 1);
         float toneSmall = -look.ToneBy.Small * lastTone * SeaChunk.ToneStep, toneLong = -look.ToneBy.Long * lastTone * SeaChunk.ToneStep;
         for (int y = Bend; y < h - Bend; y++)
         {
@@ -561,7 +563,7 @@ public sealed partial class OpenSea
                 // swell's in the deep).
                 float deep = o > 100 ? (o - 100) * 0.01f : 0, picked = tone[from] + toneSmall * lean * (1 - deep) + toneLong * broad * deep + SeaChunk.ToneStep / 2;
                 int was = (tone[from] + SeaChunk.ToneStep / 2) / SeaChunk.ToneStep, now = picked <= 0 ? 0 : Math.Min((int)picked / SeaChunk.ToneStep, lastTone);
-                if (now != was) p = isCold ? Toned(p, was + lastTone + 1, now + lastTone + 1, seenAt[tone[from]], dark) : Toned(p, was, now, seenAt[tone[from]], dark);
+                if (now != was) p = isCold ? Toned(p, was + others, now + others, seenAt[tone[from]], dark) : Toned(p, was, now, seenAt[tone[from]], dark);
                 // What changes the still water's colour here, if anything does: the net of light on the bed of the shallows, that sways; a wave's light or shade; a glint, a line a pixel across along the crest of what leans to the
                 // light (in the dark where the world ends there are fewer, and at last none); foam.
                 bool lit = net > 0 && laces[(((int)(wy * 1.15f + swayAcross[x]) + 2 * along[i]) & 255) << 8 | (((int)(wx * 0.9f + swayDown[y]) + 2 * aside[i]) & 255)] < 7;

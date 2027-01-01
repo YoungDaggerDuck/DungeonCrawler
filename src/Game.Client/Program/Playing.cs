@@ -225,6 +225,9 @@ public sealed class Playing
         Saving.Regions.Details.Clear();
     }
 
+    // The notes of the caps, over the lowest: 1, 2, 3, 5 and 6 of a scale.
+    static readonly double[] CapNotes = [1, 9 / 8.0, 5 / 4.0, 3 / 2.0, 5 / 3.0];
+
     /// <summary>
     /// The second half: where everything that moves is drawn this frame, and the view of a screen of this
     /// size. The size is read every frame, so the scale follows the window.
@@ -241,7 +244,13 @@ public sealed class Playing
         // The birds by the game's clock between its ticks, so they stop while it is paused (decision 0101).
         Rustling.Frame(Session, Session.Clock + Ticker.Between * GameSession.Tick);
         // Softly, for it is under every step in a meadow, and each a little higher or lower than the last.
-        foreach ((int x, int y, float hard) in CollectionsMarshal.AsSpan(Rustling.Rustled)) Sound?.At(Cues.LeavesRustle, (x + 0.5) * World.TS, (y + 1) * World.TS, 0.2 * hard, 0.9 + 0.3 * Hash.Hash2(x, y, 0x7B23));
+        foreach ((int x, int y, float hard) in CollectionsMarshal.AsSpan(Rustling.Rustled))
+        {
+            // (A cap of the Underglow has a note of its own instead, one of five that go together, and answers: Scene.Answers.cs.)
+            bool cap = Scene.Answers(Session.World.GetTile(TileLayer.Object, x, y));
+            if (cap) Scene.Brushed(Session.World, x, y, hard);
+            Sound?.At(cap ? Cues.CapNods : Cues.LeavesRustle, (x + 0.5) * World.TS, (y + 1) * World.TS, (cap ? 0.5 : 0.2) * hard, cap ? CapNotes[Hash.Below(x, y, 0x7B25, CapNotes.Length)] : 0.9 + 0.3 * Hash.Hash2(x, y, 0x7B23));
+        }
         Birds.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
         Birds.AddTo(Scene.Movers);
         Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);

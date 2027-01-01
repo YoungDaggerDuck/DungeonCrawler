@@ -13,10 +13,10 @@ public static partial class TerrainLooks
         new(Tiles.Snow, Plain(PlainHand.Snow, 0xA110,
             Tones("#a9bfe2", "#cbdaf0", "#ebf1fa", "#fafdff", "#ffffff"), Tones("#a1b8de", "#c2d3ec", "#e3ebf8", "#f4f8fd", "#ffffff"), Tones("#afc3e5", "#d1def2", "#f0f5fc", "#fcfeff", "#ffffff"),
             "#b4c6e6", "#a3b8de", "#7f97c6", [], casts: 3, even: true, strays: 2.4, banks: Tones("#b4c7e8", "#8ba5d4")) with { Foot = (0.74f, 0.90f, 1.20f, 0.58f), Sunless = (0.825f, 0.89f, 0.98f) }),
-        // The ice of a pond: deep and clear, cracks in it, and rime along its bank.
+        // The ice of a pond: dark and deep, and as smooth as glass (the owner, 1 January 2027: "Try mix og today and 4? I like color and reflefction of 4, but not gradient edges"): what stands on it is seen in it (Rendering/WorldRenderer.Polish.cs).
         new(Tiles.PondIce, Plain(PlainHand.Ice, 0xA120,
-            Tones("#3f7bac", "#5b99c3", "#7db6d8", "#aed7ea", "#eefafd"), Tones("#3771a2", "#5190bc", "#71abd0", "#a0cde4", "#e6f6fb"), Tones("#4b87b6", "#6aa6cd", "#8dc1de", "#bae0ef", "#f4fcfe"),
-            "#4b86b4", "#3d6fa0", "#2d5684", [], even: true, rimes: true) with { Foot = (0.90f, 0.97f, 1.10f, 0.8f), Sunless = (0.70f, 0.79f, 0.94f) }),
+            Tones("#1b4873", "#21527f", "#28608f", "#306f9f", "#6facd4"), Tones("#215381", "#275e8e", "#2f6c9d", "#387ba8", "#7bb6db"), Tones("#275f90", "#2d699c", "#3577ab", "#4087ba", "#86c0e2"),
+            "#1a4570", "#173d64", "#133354", [], even: true, rimes: true, bits: Tones("#a9d3ea", "#ffffff", "#f3f7fd", "#dde7f6", "#b3c6e7")) with { Foot = (0.90f, 0.97f, 1.10f, 0.8f), Sunless = (0.70f, 0.79f, 0.94f) }),
         // Earth frozen hard where the wind has swept the snow away: brown and cold, rime in every joint of it.
         new(Tiles.FrozenEarth, Plain(PlainHand.Frozen, 0xA130,
             Tones("#584b53", "#67585f", "#736468", "#817173", "#978785"), Tones("#4f444c", "#5d5057", "#695b60", "#76676a", "#8b7b7a"), Tones("#63565d", "#73646a", "#807074", "#8f7f7f", "#a59593"),
@@ -77,12 +77,19 @@ public static partial class TerrainLooks
         // ---- The cold shore. The beach's own sand (OasisSand), black: what the sea has made of rock that came up as fire, far back; pebbles in it, bleached wood, and splinters of ice.
         new(Tiles.RimeSand, RimeSand()),
         new(Tiles.RimeShallows, Sea("#4f97a8", "#5ba3b1", "#69afba", "#7cbcc5", "#3f8496", "#35748a", "#2b6480", line: "#8fb9c4", shallow: "#8cc0c8", deep: "#468ea2", rim: "#dfeef4")),
+        new(Tiles.CinderSand, CinderSand()),
+        new(Tiles.CinderShallows, Sea("#397b90", "#468698", "#5091a0", "#629eaa", "#2c6a84", "#245e7d", "#1f587c", line: "#9cc4c0", shallow: "#9cc4c0", deep: "#397b90", rim: "#e4e0da")),
     ];
 
     // (Darker by the tile here and there, where it is wet still; what the sea leaves lies in it: pebbles it has rounded, splinters of ice, wood it has bleached.)
     static GroundLook RimeSand() => Plain(PlainHand.Sands, 0xA140,
         Tones("#3e4252", "#484d5e", "#525768", "#5d6374", "#6d7385"), Tones("#383b4a", "#414555", "#4a4f60", "#545a6b", "#636979"), Tones("#434858", "#4e5364", "#595f70", "#656b7d", "#757c8f"),
         "#3a3e4e", "#30333f", "#262833", RimeThings, bits: Tones("#98a1b3"), strays: 2.2) is var sand ? sand with { DecalTiles = 420, Sunless = (0.64f, 0.66f, 0.80f) } : sand;
+
+    // Sand of cinders and black glass, warm by what is under it: dark by the tile here and there, where the sea has been; grains of glass glint in it.
+    static GroundLook CinderSand() => Plain(PlainHand.Sands, 0xA180,
+        Tones("#3b3036", "#473a40", "#53454a", "#605156", "#75656a"), Tones("#332a30", "#3e333a", "#493d43", "#55484d", "#69595e"), Tones("#43373c", "#504246", "#5d4e52", "#6b5b5f", "#817074"),
+        "#392f36", "#2e262d", "#262027", [], bits: Tones("#a8958f"), strays: 2.2) is var sand ? sand with { Sunless = (0.70f, 0.62f, 0.72f) } : sand;
 
     static Decal[] RimeThings
     {

@@ -167,6 +167,10 @@ public static class Daylight
         return Towards(SmokeRim, Towards(SmokeThick, SmokeThin, thin * thin * (3 - 2 * thin)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
     }
 
+    /// <summary>Where the isle of fire comes down to the sea its smoke thins and the day comes in under it: on the sand some of it, over the shallows most.</summary>
+    public static (float R, float G, float B) OnFireShore(double depth, int x, int y, double clock, bool sea) =>
+        Towards(OnFire(depth, x, y, clock), OnCoast(depth, x, y, clock), sea ? 0.74 : 0.46);
+
     /// <summary>
     /// The light on the isle of ruins (milestone 30): late, warm and low, as if it had been the last hour of the day there ever since; its shade is violet.
     /// </summary>

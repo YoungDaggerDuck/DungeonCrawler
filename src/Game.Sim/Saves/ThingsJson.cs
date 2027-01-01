@@ -61,6 +61,7 @@ public static class ThingsJson
         if (mob.Fury > 0) Number(w, "fury", mob.Fury);
         if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
         if (mob.BlinkRest > 0) Number(w, "blinkRest", mob.BlinkRest);
+        if (mob.Slipping > 0) Number(w, "slipping", mob.Slipping);
         if (mob.Upward) w.WriteBoolean("upward", true);
         if (mob.Out > 0) Number(w, "out", mob.Out);
         if (mob.Stunned) w.WriteBoolean("stunned", true);
@@ -135,7 +136,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("rootX", "rootY", "out", "stunned", "move", "before", "mustered", "upward", "blinkRest", "inside", "perched", "bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("rootX", "rootY", "out", "stunned", "move", "before", "mustered", "upward", "blinkRest", "slipping", "inside", "perched", "bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -181,6 +182,7 @@ public static class ThingsJson
         if (f.Has("move")) (mob.Move, mob.Before) = (Math.Clamp(f.Whole("move", -1), -1, kind.Moves.Length - 1), f.Has("before") ? Math.Clamp(f.Whole("before", -1), -1, kind.Moves.Length - 1) : -1);
         if (f.Has("mustered")) mob.Mustered = Math.Clamp(f.Whole("mustered", 0), 0, kind.Musters.Length);
         if (f.Has("blinkRest")) mob.BlinkRest = Math.Clamp(f.Number("blinkRest", 0), 0, 30);
+        if (f.Has("slipping")) mob.Slipping = Math.Clamp(f.Number("slipping", 0), 0, Slip.Lasts);
         if (f.Has("boundFor")) mob.BoundFor = Math.Clamp(f.Number("boundFor", 0), 0, 30);
         if (f.Has("stungFor")) (mob.StungFor, mob.Stings) = (Math.Clamp(f.Number("stungFor", 0), 0, FeatKinds.StungFor), Math.Clamp(f.Whole("stings", 1), 1, FeatKinds.StungMost));
         if (f.Has("mind"))

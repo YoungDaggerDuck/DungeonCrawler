@@ -17,8 +17,8 @@ public static partial class Creatures
         CreatureKind Bird(ushort id, string name, string title) => Each(id, name, title, 0.22) with { Flies = true, Speed = 46, Restless = 0.3, Shy = 2.8, FleeFor = 1.4, FleeSpeed = 110, Pauses = 0.8, Keeps = ["jungle-grass", "shore-sand"] };
         return
         [
-            // A row of them, one behind another; on ice they lie down and slide. Whoever comes too near makes them slide away.
-            Each(Penguin, "penguin", "Penguin", 0.3) with { Speed = 26, Restless = 0.7, Files = true, Shy = 1.1, FleeFor = 1.2, FleeSpeed = 84, Pauses = 1.5, Keeps = [.. OnSnow, "rime-sand"] },
+            // Some of them about a pond, each going its own way (no row: the owner, 1 January 2027); and once in a good while one that walks over the ice slips. Whoever comes too near makes them lie down and slide away.
+            Each(Penguin, "penguin", "Penguin", 0.3) with { Speed = 26, Restless = 0.55, Shy = 1.1, FleeFor = 1.2, FleeSpeed = 84, Pauses = 1.5, Flocks = 4, Slips = 90, Keeps = [.. OnSnow, "rime-sand"] },
             // White in the snow: one sees its ears first. Off in long leaps.
             Each(SnowHare, "snow-hare", "Snow hare", 0.24) with { Speed = 54, Restless = 0.35, Shy = 3.4, FleeFor = 1.1, FleeSpeed = 118, Pauses = 0.5, Keeps = OnSnow },
             // A beetle with ice on its back.

@@ -17,7 +17,7 @@ public sealed partial class SeaChunk
     int Lay(SeaLook look, Work w, int ly)
     {
         TileLook sand = TerrainLooks.Ground(look.Bed).Tile ?? throw new InvalidOperationException("A sea's bed is a ground that is a tile repeated.");
-        PlainLook? cold = w.AnyCold ? TerrainLooks.Ground(look.Cold.Bed).Plain : null;
+        PlainLook? cold = w.AnyCold ? TerrainLooks.Ground(look.Coasts[w.Coast].Bed).Plain : null;
         int wet = 0;
         for (int lx = 0; lx < Size; lx++)
         {
@@ -60,7 +60,7 @@ public sealed partial class SeaChunk
         }
         bool comes = false;
         Vector3 cast = new(look.BedCast.R, look.BedCast.G, look.BedCast.B), lift = new(look.Lift.R, look.Lift.G, look.Lift.B);
-        Rgba[] tones = look.Tones;
+        Rgba[] tones = look.Tones, others = w.AnyCold ? look.Coasts[w.Coast].Tones : tones;
         Span<float> edge = stackalloc float[6];
         for (int py = 0; py < TS; py++)
         {
@@ -143,7 +143,7 @@ public sealed partial class SeaChunk
                 // The water over it: its tone by its depth, and how much of the bed is seen through it, in steps.
                 int at_ = Math.Clamp((int)MathF.Round(Math.Clamp(depth, 0, 1) * (tones.Length - 1)), 0, tones.Length - 1);
                 Vector3 hue = Of(tones[at_]);
-                if (cold > 0) hue = Vector3.Lerp(hue, Of(look.ColdTones[at_]), cold);
+                if (cold > 0) hue = Vector3.Lerp(hue, Of(others[at_]), cold);
                 float see = MathF.Floor((Math.Clamp(look.Clear - 0.80f * depth, 0.06f, 0.66f) + 0.26f * Math.Clamp(1 - out_ / 14, 0, 1)) * 12) / 12;
                 if (lies) see = MathF.Max(see, 0.62f);
                 Vector3 wash = Vector3.One - Math.Clamp(depth * 2.2f, 0, 1) * new Vector3(0.34f, 0.06f, 0);
@@ -171,7 +171,7 @@ public sealed partial class SeaChunk
         Noted(lx, ly, comes);
     }
 
-    // How much of the sea's shallows round a tile are of the colder shore, from 0 to 1, the nearer the more; so that the one water runs into the other over some tiles.
+    // How much of the sea's shallows round a tile are of a coast of their own, from 0 to 1, the nearer the more; so that the one water runs into the other over some tiles.
     static float ColderAt(Work w, int lx, int ly)
     {
         const int reach = 5;

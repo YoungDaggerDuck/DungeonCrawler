@@ -61,6 +61,15 @@ public static partial class Tiles
     /// <summary>And what grows low under the sky, in the meadows at home as on the isles (decision 0279): dock, long leaves each with a pale rib, and daisies; and what is left of each that is taken.</summary>
     public const ushort LongLeaf = LastFarThing + 18, CutLongLeaf = LastFarThing + 19, Daisies = LastFarThing + 20, DaisyStems = LastFarThing + 21;
 
+    /// <summary>Where the isle of fire comes down to the sea (Biomes.Far.cs): sand of black glass and cinders, and the shallows over it; on it pale stones so light that they float, and black rock of the isle's own, on one tile and great over two, there and in the water.</summary>
+    public const ushort CinderSand = LastFarThing + 22, CinderShallows = LastFarThing + 23, Pumice = LastFarThing + 24, BlackRock = LastFarThing + 25, BlackCrag = LastFarThing + 26;
+
+    /// <summary>True for a ground of any of the far lands, the isles and the shores of their own.</summary>
+    public static bool IsFarGround(ushort ground) => ground is >= FirstFar and < FirstFarThing or RimeSand or CinderSand;
+
+    /// <summary>True for a ground of the fire's shore: of the coast as the others are.</summary>
+    public static bool IsFireShore(ushort ground) => ground is CinderSand or CinderShallows;
+
     /// <summary>True for a ground of the cold shore: of the coast as the warm one's are.</summary>
     public static bool IsColdShore(ushort ground) => ground is RimeSand or RimeShallows;
 
@@ -68,7 +77,7 @@ public static partial class Tiles
     public static bool IsWarmSand(ushort ground) => ground is ShoreSand or DriftSand or SkySilt or SkySandstone or BeachSand;
 
     /// <summary>True for shallows of the open sea, over whichever sand.</summary>
-    public static bool IsShallows(ushort ground) => ground is SeaShallows or RimeShallows;
+    public static bool IsShallows(ushort ground) => ground is SeaShallows or RimeShallows or CinderShallows;
 
     public static bool IsLanding(ushort ground) => ground is Landing or BogLanding;
 
@@ -130,7 +139,7 @@ public static partial class Tiles
         new() { Id = Frostberry, Name = "frostberry", Title = "Frostberries", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
         new() { Id = SnowTree, Name = "snow-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6 },
         new() { Id = IceHole, Name = "ice-hole", Title = "Hole in the ice", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Flat = true, Health = 0 },
-        new() { Id = Igloo, Name = "igloo", Title = "Snow house", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0, Light = new LightKind(3.4, new Rgba(190, 120, 60)) },
+        new() { Id = Igloo, Name = "igloo", Title = "Snow house", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0, Light = new LightKind(3.4, new Rgba(190, 120, 60), 0.25) },
         new() { Id = LoadedSled, Name = "loaded-sled", Title = "Sled", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 200, Drops = "pine-wood" },
         new() { Id = Snowman, Name = "snowman", Title = "Snowman", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 120 },
         new() { Id = Willow, Name = "willow", Title = "Willow", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 },
@@ -193,6 +202,11 @@ public static partial class Tiles
         new() { Id = CutLongLeaf, Name = "cut-long-leaf", Title = "Cut dock", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = Daisies, Name = "daisies", Title = "Daisies", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", Leaves = "daisy-stems" },
         new() { Id = DaisyStems, Name = "daisy-stems", Title = "Daisy stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CinderSand, Name = "cinder-sand", Title = "Black sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 5 },
+        new() { Id = CinderShallows, Name = "cinder-shallows", Title = "Shallows", Layer = TileLayer.Ground, Family = "sea", Wade = true, Sky = true, Rank = -1 },
+        new() { Id = Pumice, Name = "pumice", Title = "Pumice", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone", DropCount = 1 },
+        new() { Id = BlackRock, Name = "black-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
+        new() { Id = BlackCrag, Name = "black-crag", Title = "Crag", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 2, Health = 700, Threshold = 60, Drops = "stone", DropCount = 3, DropsUpTo = 6 },
     ];
 
     static TileKind FarTree(ushort id, string name, string title) => new() { Id = id, Name = name, Title = title, Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 5, DropsUpTo = 7 };

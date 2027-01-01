@@ -47,7 +47,7 @@ public sealed partial class Scene
                 PixelCanvas ray = art.Ray(220, wide, SunRay);
                 view.InAir.Add(new TempleView.Laid(ray, placeLeft + x - ray.Width / 2 + wide / 2, placeTop + y - ray.Height / 2, (0.62 + 0.14 * Math.Sin(t * 0.23 + x)) * (1 - dusk / 0.9)));
             }
-        if (!OffScreen(hx + 200, hy + 60, 120))
+        if (!PlaceOffScreen(hx + 200, hy + 60, 120))
         {
             for (int k = 0; k < 22 && dusk < 0.5; k++)
                 view.Lights.Add(new TempleView.Point(placeLeft + hx + 186 + 44 * Own(k, 1, 61) + 5 * Math.Sin(t * 0.4 + k), placeTop + hy + 18 + (52 * Own(k, 2, 61) + 2.2 * t * (0.4 + Own(k, 3, 61))) % 52, new Rgba(255, 236, 190), 0.55 * Math.Max(0, Math.Sin(t * 0.9 + k * 2.1)) * (1 - 2 * dusk)));
@@ -114,7 +114,7 @@ public sealed partial class Scene
     // Puffs that rise off a place, one after the other, grow, and are gone: so many, over so broad a place, so fast, and how thick.
     void Steam(double x, double y, double up, int salt, int many, double wide, double rises, double thick)
     {
-        if (OffScreen(x, y, 40 + Math.Max(wide, up))) return;
+        if (PlaceOffScreen(x, y, 40 + Math.Max(wide, up))) return;
         GroveArt own = GroveOf;
         for (int k = 0; k < many; k++)
         {

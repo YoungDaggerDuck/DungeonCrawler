@@ -15,6 +15,8 @@ public static partial class SoundLibrary
         new(Cues.NetCatches, 4, NetCatches, Stray: 0.9, Most: 2, What: "and there is somebody in it"),
         new(Cues.NetLetsGo, 3, NetLetsGo, Stray: 1.0, Most: 2, What: "off it goes again"),
         new(Cues.GoldCaught, 1, GoldCaught, Most: 1, What: "a golden one: five small bells, upward"),
+        new(Cues.Slips, 4, PenguinSlips, Stray: 0.9, Most: 1, What: "a penguin slips on the ice: a small cry that goes up, a soft bump, and how it slides"),
+        new(Cues.CapNods, 3, CapNods, Stray: 0.15, Most: 3, What: "a cap of the Underglow nods: one soft round note, as of wood under water"),
         new(Cues.GlassSet, 3, GlassSet, Stray: 0.7, Most: 2, What: "a dome of glass is set down on its foot of wood"),
         new("die.small", 4, DieSmall, Stray: 1.5, Most: 3, What: "an insect is struck: as good as nothing"),
         new("grasshopper.rubs", 4, GrasshopperRubs, Stray: 1.0, Most: 1, What: "a grasshopper in the meadow: dry, and not quite even (heard of itself)"),
@@ -143,6 +145,28 @@ public static partial class SoundLibrary
         int many = 2 + h.Below(2);
         for (int k = 0; k < many; k++) Peep(t, 0.15 * k, 0.085, 2500, 3300 * h.Between(0.95, 1.06), 2700, 0.6);
         return t.Peak(-24);
+    }
+
+    static Tape CapNods(Mulberry32 h)
+    {
+        var t = new Tape(1.6);
+        Knock(t, 0.0, 293.7, 0.42, 0.8, (1, 1, 1), (2, 0.22, 0.7), (3.93, 0.10, 0.25));
+        Knock(t, 0.006, 146.8, 0.5, 0.35, (1, 1, 1));
+        Air(t, 0.0, 0.05, 500, 1400, 0.10, h);
+        return t.Peak(-22);
+    }
+
+    static Tape PenguinSlips(Mulberry32 h)
+    {
+        var t = new Tape(1.5);
+        double hz = 980 * h.Between(0.94, 1.07);
+        Peep(t, 0.0, 0.16, hz, 1.9 * hz, 1.5 * hz, 0.7);
+        Knock(t, 0.27, 128, 0.07, 0.9, (1, 1, 1), (1.7, 0.35, 0.5));
+        Air(t, 0.27, 0.09, 240, 700, 0.5, h);
+        Air(t, 0.33, 0.75, 900, 2300, 0.16, h);
+        Peep(t, 0.40, 0.07, 1.15 * hz, 1.3 * hz, 0.95 * hz, 0.4);
+        Peep(t, 0.52, 0.06, 1.1 * hz, 1.25 * hz, 0.9 * hz, 0.3);
+        return t.Peak(-19);
     }
 
     static Tape MouseSqueaks(Mulberry32 h)
