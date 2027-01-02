@@ -13,7 +13,7 @@ What each change added, newest first. Kept up to date with each change.
 - The far lands move (0281): wind, streaks of snow and snow that falls off the trees in Whitefell; caps that sway, nod, shine up and let go spores in the Underglow, and a ring of light from each step; penguins that go their own ways and slip once in a while; lakes of calm blue ice; a house of snow one could go into.
 - Those one knows from home live in the far lands too, each where it belongs: the Wolpertinger, old guards, rattlers and small ghosts in Whitefell; the gleaner, the keeper of the lantern, skaters, pitchers and ghosts in Reedmere; glowing stoolies and violet petal spiders in the Underglow; burnt stumpers, candlebones and hexbones on the isle of fire; the grey lady, shrouds and the living pots in the ruins; stumpers on the palm isle; roots, a cloud now and then and the Wolpertinger on the quiet isles.
 - Falling snow, footprints, spores, sparks, chips and stings were only ever seen near the middle of the world. Now they are seen wherever they are.
-- Lava from a blank page (0277): a calm amber pool with stones and bubbles in it, as broad as it likes, with no seam.
+- Lava from a blank page (0277): a calm amber pool with stones and bubbles in it, as broad as it likes, with no seam, and a neck of land through it every forty tiles or so.
 - A chest of its own for each far land (23 kinds of found chests); camps ashore lie at least 80 tiles apart.
 - The low plants drawn again, standing in the ground with no dark rim, and the lotus (0279).
 
