@@ -13,14 +13,14 @@ public sealed partial class Scene
     static readonly Rgba[] ColdTones = [Rgba.Hex("#ffffff"), Rgba.Hex("#dff4ff"), Rgba.Hex("#a9dcf6"), Rgba.Hex("#74b6e4")];
 
     // A ball of it, seven pixels across, lit from the upper left.
-    static readonly PixelCanvas Snow = Sprites.Sprite(["..aab..", ".aaabb.", "aaabbbc", "aabbbcd", "abbbccd", ".bccdd.", "..ddd.."], new Pal { { 'a', "#ffffff" }, { 'b', "#dbeafb" }, { 'c', "#9fc0e8" }, { 'd', "#7397d0" } });
+    static readonly Lazy<PixelCanvas> Snow = new(() => Sprites.Sprite(["..aab..", ".aaabb.", "aaabbbc", "aabbbcd", "abbbccd", ".bccdd.", "..ddd.."], new Pal { { 'a', "#ffffff" }, { 'b', "#dbeafb" }, { 'c', "#9fc0e8" }, { 'd', "#7397d0" } }));
 
     bool AddColdShot(GameSession session, Shot shot, double x, double y, double between)
     {
         switch (shot.Kind.Name)
         {
             case "snowball":
-                PixelCanvas ball = Snow;
+                PixelCanvas ball = Snow.Value;
                 Movers.Add(new Mover { Picture = ball, OriginX = ball.Width / 2, OriginY = ball.Height / 2, X = x, Y = y, H = shot.HighAt((between - 1) * GameSession.Tick) + 8, Order = 5, Id = shot.Id, ShadowWidth = 5 });
                 return true;
             case "ice-arrow":

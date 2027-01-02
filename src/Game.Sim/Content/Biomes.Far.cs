@@ -115,8 +115,8 @@ public static partial class Biomes
             Wall = "obsidian-wall", Ground = "cinder",
             Grounds =
             [
-                new() { Ground = "lava", Under = true, Where = new NoiseRule(27, 2, 0.085) { Ridged = true, Turned = true } },
-                new() { Ground = "lava", Where = new NoiseRule(14, 2, 0.70) { Turned = true } },
+                new() { Ground = "lava", Under = true, Where = new NoiseRule(27, 2, 0.085) { Ridged = true, Turned = true }, Within = 40 },
+                new() { Ground = "lava", Where = new NoiseRule(14, 2, 0.70) { Turned = true }, Within = 40 },
             ],
             Open = new NoiseRule(28, 2, 0.16) { Ridged = true, Ridges = true, Turned = true }, Breaks = new NoiseRule(12, 2, 0.57) { Turned = true },
             Loose =

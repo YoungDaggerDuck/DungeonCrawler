@@ -53,7 +53,7 @@ public static class InSightTests
         var art = new ArtLibrary();
         using var broad = new GpuCanvas(renderer, Broad, Tall, depth: true);
         using var window = new GpuCanvas(renderer, Wide, High, depth: true);
-        foreach (string place in new[] { "blushgrove", "amberhollow", "temple", "keepers", "starwell", "beach", "forest", "oasis", "grove", "strand", "stillfire", "silverlea", "warmwater" })
+        foreach (string place in new[] { "blushgrove", "amberhollow", "temple", "keepers", "starwell", "beach", "forest", "oasis", "grove", "strand", "stillfire", "silverlea", "warmwater", "whitefell", "reedmere", "underglow", "giants-sword", "isle-of-ruins", "palm-fall", "quiet-isle" })
         {
             var h = new Hands(NewGame.Start(1), art);
             GameSession session = h.Session;
@@ -104,7 +104,9 @@ public static class InSightTests
                         Rgba a = part.GetPixel(x, y), b = whole.GetPixel(left + x, top + y);
                         int d = Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
                         if (d <= Same) continue;
-                        if (x < Rim || y < Rim || x >= Wide - Rim || y >= High - Rim) edge++;
+                        // (Steam and mist keep off the face of whoever plays, and they stood in the middle when the whole of it was drawn.)
+                        bool byThem = Math.Abs(left + x - Broad / 2) < 52 && Math.Abs(top + y - Tall / 2 + 12) < 52;
+                        if (!byThem && (x < Rim || y < Rim || x >= Wide - Rim || y >= High - Rim)) edge++;
                         else inside++;
                         shown.SetPixel(x, y, new Rgba((byte)Math.Min(255, 60 + 3 * d), 40, 40));
                     }
