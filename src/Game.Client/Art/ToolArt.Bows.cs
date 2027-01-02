@@ -94,7 +94,7 @@ public static partial class ToolArt
     static readonly string[] ShortRests = ["........", "........", "llr.....", "s.ppr...", "s...pr..", "s...ppr.", "s....yy.", "s....yy.", "s....yo.", "s...ppr.", "s...pr..", "s.ppr...", "llr.....", "........", "........"];
     static readonly string[] ShortDrawn =
     [
-        ".............", ".............", "....llr......", "...s..ppr....", "..s.....pr...", ".s......ppr..", ".s........yy.", "s.........yy.", ".s........yo.", ".s......ppr..", "..s.....pr...", "...s..ppr....", "....llr......", ".............", ".............",
+        ".............", ".............", ".....llr.....", "....s..ppr...", "..s......pr..", ".s.......ppr.", ".s........yy.", "s.........yy.", ".s........yo.", ".s.......ppr.", "..s......pr..", "....s..ppr...", ".....llr.....", ".............", ".............",
     ];
     static Pal ShortTones() => new() { { 'l', "#f4a878" }, { 'r', "#7a4028" }, { 'p', "#b8643c" }, { 's', "#e8e0cc" }, { 'y', "#dc8c54" }, { 'o', "#964f30" } };
     static readonly string[] BoneRests = ["llr.....", "slpr....", "s.ppr...", "s..ppr..", "s..ppr..", "s...ppr.", "s....yy.", "s....yy.", "s....yo.", "s...ppr.", "s..ppr..", "s..ppr..", "s.ppr...", "slpr....", "llr....."];
