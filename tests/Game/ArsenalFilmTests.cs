@@ -85,10 +85,10 @@ public static class ArsenalFilmTests
             show.Stand(-1, 0);
             show.Come("drizzle", (2.0, -1.0));
             s.Mobs.All[^1].Health = 9000;
-            // (One stroke in three leaves some: it is filmed from just before the one that does.)
+            // (One stroke in three leaves some: what is shown of this is its last few seconds.)
             int had = Glass();
             show.Films("17-thunder-glass");
-            for (int k = 0; k < 60 * 14 && Glass() == had; k++) show.Goes((k / 70 % 2 == 0 ? Keys.A : Keys.D, 1.0 / 60));
+            for (int k = 0; k < 60 * 45 && Glass() == had; k++) show.Goes((k / 70 % 2 == 0 ? Keys.A : Keys.D, 1.0 / 60));
             show.Stays(0.6);
             show.Goes((Keys.D, 0.5), (Keys.A, 0.5));
         });

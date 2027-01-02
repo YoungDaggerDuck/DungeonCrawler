@@ -33,6 +33,8 @@ public sealed class Showing(GameSession session, Film film)
         if (!Rolls(name)) return;
         // (One who falls wakes at home, and `/go` is not heard from there.)
         foreach (Mob mob in session.Mobs.All.ToArray()) session.Mobs.LetGo(mob);
+        // (And what lies about of it lies where nothing is filmed.)
+        foreach (Drop drop in session.Drops.All) (drop.Body.X, drop.Body.Y, drop.PreviousX, drop.PreviousY) = (0, 0, 0, 0);
         h.Player.Health = h.Player.MaxHealth;
         Stage.Hollow(go, Tile(ground), Tile(wall), Tile(grows));
         h.Player.Bag.Put(Bag.FirstGear + 3, default);
