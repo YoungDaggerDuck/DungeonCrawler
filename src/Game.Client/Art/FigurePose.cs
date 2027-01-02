@@ -46,4 +46,7 @@ public enum FigurePose
 
     /// <summary>Both hands over the head and down on the ground, toward their own side or half between it and the next: three ways, four places of each, from lifted to struck.</summary>
     Smash, Smash1, Smash2, Smash3, Smash4, Smash5, Smash6, Smash7, Smash8, Smash9, Smash10, Smash11,
+
+    /// <summary>Their hand at their mouth, eyes shut: what is drunk or eaten (decision 0286); and both hands before them, one going round the other arm: what is bound on, two pictures in turn.</summary>
+    Sip, Bind, Bind1,
 }

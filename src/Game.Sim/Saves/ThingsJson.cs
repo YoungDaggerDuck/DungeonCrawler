@@ -409,9 +409,10 @@ public static class ThingsJson
         if (p.RavensRest != 0) Number(w, "ravensRest", p.RavensRest);
         // On a hook (decision 0211).
         if (p.GoingRest != 0) Number(w, "goingRest", p.GoingRest);
-        if (p.Going is { Kind: not GoingKind.None } going)
+        foreach ((string name, Going going) in new[] { ("going", p.Going), ("second", p.Second) })
         {
-            w.WriteStartObject("going");
+            if (going.Kind == GoingKind.None) continue;
+            w.WriteStartObject(name);
             w.WriteString("kind", going.Kind.ToString().ToLowerInvariant());
             double[] numbers = [going.Since, going.Lasts, going.FromX, going.FromY, going.ToX, going.ToY, going.AtX, going.AtY];
             for (int k = 0; k < numbers.Length; k++) Number(w, goingNumbers[k], numbers[k]);
@@ -434,7 +435,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("inRow", "rowOf", "draughts", "ailing", "dryX", "dryY", "going", "goingRest", "sore", "stillFor", "runFor", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "drawnFor", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
+        f.OnlyKnown("inRow", "rowOf", "draughts", "ailing", "dryX", "dryY", "going", "second", "goingRest", "sore", "stillFor", "runFor", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "drawnFor", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -531,7 +532,7 @@ public static class ThingsJson
             Hearts = f.Has("hearts") ? Math.Clamp(f.Whole("hearts", 0), 0, Player.MostGiven) : 0, Mending = f.Has("mending") ? Math.Max(0, f.Number("mending", 0)) : 0,
             RingMending = f.Has("ringMending") ? Math.Clamp(f.Number("ringMending", 0), 0, 1) : 0, Home = f.Has("homeX") && f.Has("homeY") ? (f.Number("homeX", wake.X), f.Number("homeY", wake.Y)) : null, Fed = f.Has("fed") ? Math.Max(0, f.Number("fed", 0)) : 0, Quick = f.Has("quick") ? Math.Max(0, f.Number("quick", 0)) : 0,
             Meal = f.Has("meal") ? WakingJson.Named(f, "meal", MealKind.None) : MealKind.None, MealFor = f.Has("mealFor") ? Math.Max(0, f.Number("mealFor", 0)) : 0, Sore = f.Has("sore") ? Math.Clamp(f.Number("sore", 0), 0, Player.SoreFor) : 0,
-            GoingRest = f.Has("goingRest") ? Math.Clamp(f.Number("goingRest", 0), 0, 10) : 0, Going = f.Has("going") ? ReadGoing(f.Object("going")) : default,
+            GoingRest = f.Has("goingRest") ? Math.Clamp(f.Number("goingRest", 0), 0, 10) : 0, Going = f.Has("going") ? ReadGoing(f.Object("going")) : default, Second = f.Has("second") ? ReadGoing(f.Object("second")) : default,
             StillFor = f.Has("stillFor") ? Math.Clamp(f.Number("stillFor", 0), 0, 10) : 0,
             RunFor = f.Has("runFor") ? Math.Clamp(f.Number("runFor", 0), 0, Player.FliesAfter) : 0,
             Draughts = f.Has("draughts") ? ReadDraughts(f.Object("draughts")) : null, Ailing = f.Has("ailing") ? ReadAiling(f.Object("ailing")) : null, LastDry = f.Has("dryX") && f.Has("dryY") ? (f.Number("dryX", wake.X), f.Number("dryY", wake.Y)) : null,

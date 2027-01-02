@@ -23,7 +23,7 @@ public sealed partial class Player
     public double Sunned => Bag.Has(Trick.Suns) && Tiles.IsSky[s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt(Body.Y / World.TS))] ? Suns : 0;
 
     // What is added to how fast they walk.
-    double FarPace => (Skating ? Skates : 0) + (InStride ? Flies : 0);
+    double FarPace => (Skating ? Skates : 0) + (InStride ? Flies : 0) + s.Trinkets.Hastens;
 
     // Once the step is done: whether they have gone on. (Whoever leans on a wall is not running.)
     void StepStride(double dt) => RunFor = Walking && Striding ? Math.Min(FliesAfter, RunFor + dt) : 0;

@@ -26,6 +26,7 @@ The owner's order of 31 December 2026: enemies first; then new far lands, island
   sheet 393. Their looks when worn (a mask, a nightcap, a scarf, three cloaks) are not drawn: looks first.
 
 - **2 January, morning: arms for every way of fighting (0285).** Thirty things of the sheets 381 and 389 for the stages that had least: throwing and magic above all. Film 428. Left from those sheets: what wants nothing new but is no weapon (a spyglass, a grapnel, a belt for stone, a shield, boots for the night, a rod that turns to ore, a bell for chests: next), fishing
+- **2 January, late morning: useful things, and what is used is seen (0286).** Ten of sheet 389 for iron and steel; the explorer drinks, eats and binds up with the thing in their hand; the hook's line runs from the hand; a great lump leaves a middling one. Film 440. The owner, 10:24, has said what becomes of the ten places: the old layouts and sizes with the new art, and every object better. Then the creatures by area, one by one; then the naga.
   tackle (with bait and lure), friends of brass and steel, arrows that put to sleep.
 
 ## What comes next, once he has said which

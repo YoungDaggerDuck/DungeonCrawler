@@ -40,6 +40,9 @@ public sealed partial class Player
     /// <summary>What a spade does to earth, whoever wields it: a stroke of it is a block gone.</summary>
     const int SpadeHarm = 900;
 
+    /// <summary>And what a hammer for ore does to a lump of it (decision 0286).</summary>
+    const int LumpHarm = 100_000;
+
     // What goes along with a block of rock they have struck (decision 0284): of earth the two beside it, by a spade; and every so-manyth time all that are round it, by a pick with powder in it.
     void GoesAlong(int x, int y, ushort rock, bool broke)
     {

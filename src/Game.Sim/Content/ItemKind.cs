@@ -182,6 +182,19 @@ public sealed record ItemKind
     public double PullsFar { get; init; } = 1;
     public string PullsInto { get; init; } = "";
 
+    /// <summary>For a hook on a line: how many lines it has, so that the next can be thrown while the first still pulls; and how far it is thrown, in tiles, if farther than a magpie's (decision 0286).</summary>
+    public int Lines { get; init; } = 1;
+    public double HookFar { get; init; }
+
+    /// <summary>It breaks a lump of ore on the ground in one blow, and digs nothing else (decision 0286).</summary>
+    public bool Lumps { get; init; }
+
+    /// <summary>For what is drunk a gulp at a time and filled again: how many gulps are in it (decision 0286). How many of them are gone is the player's (Trinkets.Gulped).</summary>
+    public int Gulps { get; init; }
+
+    /// <summary>For how long after it nothing burns or poisons whoever used it, in seconds; what does already is over (decision 0286).</summary>
+    public double Clears { get; init; }
+
     /// <summary>For what loads arrows and is no bow, a crossbow: its own bolt has what the arrow in it has of cold, fire or weight (decision 0285).</summary>
     public bool KeepsLoad { get; init; }
 

@@ -38,6 +38,8 @@ public sealed partial class Scene
         if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
         // What is blown or unrolled is held up before them for as long as that takes (decision 0168).
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
+        // (A glass and a rod are held up for as long as the button is down: decision 0286.)
+        if (held.Trick is Trick.Looks or Trick.Dowses) return since < 0.12 ? FigurePose.Out : null;
         if (IsWand(held)) return CastAt(since, player.UseLasts, goesOn)?.Pose;
         if (Items.IsShooter(held.Id) && !ToolArt.IsBow(held.Id)) return ShooterPose(held, since, player.UseLasts, goesOn);
         // (A cannon is held out until the smoke has gone, decision 0283; and so is every other gun, and a crossbow until it is laden again.)
@@ -101,7 +103,8 @@ public sealed partial class Scene
         // How far the rock is on either side of them, a tile and a half at the most.
         Rock west = RockBeside(session.World, PlayerX, PlayerY, -1), east = RockBeside(session.World, PlayerX, PlayerY, 1);
         KeepsOff(west.Far, east.Far, now);
-        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : UseOf(player, since, session.Input.UseHeld, RoomOf(player.Heading, west.Far + aside, east.Far - aside));
+        var takes = TakesAt(player, since);
+        FigurePose? use = session.Angling.State is { } line ? PoseOf(line, session.Input.UseHeld) : takes is { } sip ? sip.Pose : HoldsALine(player) ? FigurePose.Out : UseOf(player, since, session.Input.UseHeld, RoomOf(player.Heading, west.Far + aside, east.Far - aside));
         // A bow points where they aim, and so do they, both arms along it.
         bool archer = session.Angling.State == null && !player.Held.IsEmpty && ToolArt.IsBow(player.Held.Item) && player.Grilled == Items.None;
         (bool Drawn, BowString String)? bow = !archer ? null : player.Held.Item == Items.Moonbow ? MothBowAt(player.DrawnFor, since) : BowAt(since, player.UseLasts, session.Input.UseHeld);
@@ -208,6 +211,11 @@ public sealed partial class Scene
         if (player.Under) AddBubble(PlayerX, y, session.Clock);
         SettleOnPlayer(session, look, heading, pose, legs, up, shows: !flash && holder == null && within == null && sunk == 0 && !rides);
         if (strikes) AddStroke(swung, look, legs, y, up, west, east);
+        if (!strikes && takes is { } sips && use == sips.Pose && session.Angling.State == null)
+        {
+            AddTaken(session, sips, look, legs, y, h + up - sunk, up, since);
+            return;
+        }
         if (strikes || use == null || player.Held.IsEmpty) return;
         if (session.Angling.State is { } out_)
         {
@@ -226,7 +234,7 @@ public sealed partial class Scene
         int points = aimed ? WayTo(player, session.Input) : 0;
         if (casts && CastAt(since, player.UseLasts, session.Input.UseHeld) is { } cast) points -= cast.Behind * SwingsRound(player.Heading);
         if (item == Items.LeafWand) wand = (pose, points, since, player.UseLasts, session.Input.UseHeld);
-        if (AddHeldUseful(session, item, pose, points, y, h + up - sunk)) return;
+        if (AddHeldAid(session, item, pose, y, h + up - sunk, now) || AddHeldUseful(session, item, pose, points, y, h + up - sunk)) return;
         if (Items.Of(item).Calls.Length > 0)
         {
             (int atX, int atY, bool behind) = art.Figures.Hand(player.Heading, pose);

@@ -117,7 +117,7 @@ public static partial class ToolArt
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
         if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
-        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : OfTheFarChests(item) ?? OfTheRares(item) ?? OfTheArsenal(item) ?? kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : OfTheFarChests(item) ?? OfTheRares(item) ?? OfTheArsenal(item) ?? (item == Items.OreHammer ? ItemArt.OreHammerOut() : null) ?? kind switch
         {
             ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };
@@ -127,6 +127,7 @@ public static partial class ToolArt
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.GrannysNeedles || item == Items.LightLash) (handX, handY, points) = (2.6, item == Items.LightLash ? 1.6 : 1.9, BowPoints);
         if (item == Items.BoneCrossbow || item == Items.IronCrossbow || item == Items.SteelRepeater) (handX, handY, points) = (7.6, 6.6, BowPoints);
+        if (item == Items.OreHammer) (handX, handY, points) = (2.6, 3.9, BowPoints);
         if (item == Items.Gong || item == Items.DustDevil || item == Items.SparkStones) (handX, handY, points) = (1.6, item == Items.Gong ? 5.6 : item == Items.DustDevil ? 3.6 : 2.6, BowPoints);
         if (item == Items.PiratesGun || item == Items.HandCannon || item == Items.Blunderbuss || item == Items.LongGun)
         {

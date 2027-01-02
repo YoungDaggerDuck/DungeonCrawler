@@ -41,6 +41,9 @@ public sealed class Controls
     /// <summary>True while the right stick is what aims: the client then has no pointer to show a mark under.</summary>
     public bool StickAims => stickAims;
 
+    /// <summary>How far it is pushed and which way, while it aims.</summary>
+    public (double X, double Y) Stick => (stickX, stickY);
+
     /// <summary>Writes this frame's input into the session's intents, leaving alone what the interface took.</summary>
     public void Frame(InputState input, in View view, GameSession session, Taken taken = Taken.None)
     {

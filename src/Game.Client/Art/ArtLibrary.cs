@@ -351,6 +351,14 @@ public sealed partial class ArtLibrary
     public FarFindArt FarFinds => farFinds ??= new FarFindArt();
     FarFindArt? farFinds;
 
+    /// <summary>What of the useful things for iron and steel is seen in the hand or on a line (decision 0286).</summary>
+    public AidArt Aids => aids ??= new AidArt();
+    AidArt? aids;
+
+    /// <summary>What is drunk, eaten or bound on, small, in the hand that takes it (decision 0286).</summary>
+    public SipArt Sips => sips ??= new SipArt(Item);
+    SipArt? sips;
+
     /// <summary>What the arms for every way of fighting throw and shoot (decision 0285).</summary>
     public ArsenalArt Arsenal => arsenal ??= new ArsenalArt();
     ArsenalArt? arsenal;

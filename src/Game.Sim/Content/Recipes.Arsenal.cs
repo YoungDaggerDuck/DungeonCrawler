@@ -40,6 +40,17 @@ public static partial class Recipes
             Made("fire-bullet", 20, "", ("bullets", 20), ("sulphur", 1)),
             Made("coral-shot", 20, "", ("bullets", 20), ("coral", 2)),
             Made("spore-shot", 20, "", ("bullets", 20), ("spore-dust", 1)),
+            // Useful things for iron and steel (decision 0286).
+            Made("spyglass", 1, "jewellers-bench", ("lens", 2), ("bronze-bar", 2)),
+            Made("grapnel", 1, "anvil", ("iron-bar", 4), ("silk-string", 2)),
+            Made("ore-hammer", 1, "anvil", ("iron-bar", 6), ("stonewood", 4)),
+            Made("runners-belt", 1, "jewellers-bench", ("fox-paws", 1), ("steel-bar", 1), ("fine-silk", 3)),
+            Made("kite-shield", 1, "anvil", ("round-shield", 1), ("steel-bar", 6)),
+            Made("night-boots", 1, "workbench", ("raven-feather", 6), ("fine-silk", 2)),
+            Made("dowsing-rod", 1, "workbench", ("lodestone", 3), ("stonewood", 4)),
+            Made("chest-bell", 1, "anvil", ("silver-ore", 5), ("steel-bar", 1)),
+            Made("big-flask", 1, "anvil", ("tea-flask", 1), ("steel-bar", 2)),
+            Made("silver-bandage", 3, "", ("bandage", 3), ("silver-ore", 1)),
         ];
     }
 }

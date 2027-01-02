@@ -61,6 +61,7 @@ public sealed partial class Scene
         AttachFarFinds(session);
         AttachRares(session);
         AttachArsenal(session);
+        AttachAids(session);
         AttachCamps(session);
         AttachFoes(session);
         AttachTosses(session);

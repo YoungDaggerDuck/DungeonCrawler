@@ -40,6 +40,11 @@ public enum TrinketMoment
     SackHolds,
     EmberBurns,
 
+    /// <summary>A bell rings for a chest, on the side of them where it lies; their shield has let nothing of a blow through; their flask is full again (decision 0286).</summary>
+    Tolls,
+    ShieldStops,
+    Fills,
+
     /// <summary>The firefly is let out, has found what it was looking for, there, and goes its own way.</summary>
     LetOut,
     Finds,

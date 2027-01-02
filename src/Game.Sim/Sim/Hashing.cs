@@ -133,6 +133,11 @@ public static class Hashing
             h = Mix(h, 0x601UL + (ulong)g.Kind);
             foreach (double v in (ReadOnlySpan<double>)[g.Since, g.Lasts, g.FromX, g.FromY, g.ToX, g.ToY, g.AtX, g.AtY]) h = Mix(h, v);
         }
+        if (p.Second is { Kind: not GoingKind.None } line)
+        {
+            h = Mix(h, 0x611UL + (ulong)line.Kind);
+            foreach (double v in (ReadOnlySpan<double>)[line.Since, line.Lasts, line.FromX, line.FromY, line.ToX, line.ToY, line.AtX, line.AtY]) h = Mix(h, v);
+        }
         if (p.SwallowedBy != 0) h = Mix(h, 0x5A110UL + (ulong)(uint)p.SwallowedBy);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);

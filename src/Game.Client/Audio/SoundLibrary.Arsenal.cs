@@ -1,7 +1,8 @@
-// How the arms for every way of fighting sound where nothing in the game sounded so yet (decision 0285; SoundLibrary.cs is the hub): two stones knocked together, a bubble that leaves its ring and one that bursts, glass that splinters, sand that whirls, and a gong.
+// How the arms for every way of fighting sound where nothing in the game sounded so yet (decision 0285; SoundLibrary.cs is the hub): two stones knocked together, a bubble that leaves its ring and one that bursts, glass that splinters, sand that whirls, and a gong. And of the useful things of decision 0286 a small bell of silver, and a flask that runs full.
 
 using Engine;
 using Engine.Audio;
+using Game.Content;
 using static Engine.Audio.Gestures;
 
 namespace Game.Audio;
@@ -16,6 +17,8 @@ public static partial class SoundLibrary
         new("glass.splinters", 4, GlassSplinters, Stray: 0.9, Most: 2, What: "a knife of glass goes to pieces: a clear crack, and a few that tinkle after it"),
         new("dust.whirls", 3, DustWhirls, Stray: 0.5, Most: 2, What: "sand begins to go round: a breath that turns in on itself, full of grains"),
         new("gong.rings", 3, GongRings, Stray: 0.3, Most: 2, What: "a gong is struck: low and broad, its voices beating against each other as it dies away"),
+        new(Cues.ChestTolls, 3, ChestTolls_, Stray: 0.2, Most: 1, What: "a small bell of silver, twice, as if somebody had only just touched it"),
+        new(Cues.FlaskFills, 3, FlaskFills_, Stray: 0.5, Most: 1, What: "water runs into a flask: gulps that grow higher as it fills"),
     ];
 
     static Tape StonesSpark(Mulberry32 h)
@@ -76,5 +79,31 @@ public static partial class SoundLibrary
         Burst(t, 0, 0.03, 120, 1400, 0.5, h);
         Air(t, 0.02, 0.7, 1800, 5200, 0.07, h);
         return t.Peak(-11);
+    }
+
+    static Tape ChestTolls_(Mulberry32 h)
+    {
+        var t = new Tape(1.5);
+        double at = 0, high = 1318.5 * h.Between(0.997, 1.003);
+        foreach (double much in (ReadOnlySpan<double>)[0.8, 0.5])
+        {
+            Knock(t, at, high, 0.46, much, (1, 1, 1), (2.41, 0.34, 0.6), (3.9, 0.16, 0.4));
+            Ting(t, at, high * 2.003, 0.30, 0.22 * much);
+            (at, high) = (at + 0.23, high * 1.122);
+        }
+        return t.Peak(-20);
+    }
+
+    static Tape FlaskFills_(Mulberry32 h)
+    {
+        var t = new Tape(0.95);
+        for (int k = 0; k < 7; k++)
+        {
+            double at = 0.02 + 0.115 * k, hz = (330 + 62 * k) * h.Between(0.96, 1.05);
+            Knock(t, at, hz, 0.045, 0.55);
+            Knock(t, at + 0.030, hz * 1.24, 0.030, 0.30);
+        }
+        Air(t, 0, 0.85, 600, 3200, 0.10, h);
+        return t.Peak(-18);
     }
 }

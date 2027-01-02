@@ -138,4 +138,24 @@ public enum Trick
 
     /// <summary>Thrown up, three cranes of paper circle whoever threw them, and dive at whoever comes near (decision 0247).</summary>
     Cranes,
+
+    // ---- Useful things for iron and steel (decision 0286) ----
+
+    /// <summary>Held up, one sees farther that way: the client's alone.</summary>
+    Looks,
+
+    /// <summary>Held up, it turns to the nearest ore (Dowsing.cs).</summary>
+    Dowses,
+
+    /// <summary>In the bag, it rings when a chest nobody has opened is near.</summary>
+    Tolls,
+
+    /// <summary>The longer its wearer goes straight on, the faster they go.</summary>
+    Races,
+
+    /// <summary>Every fourth blow that comes to its wearer does nothing.</summary>
+    Blocks,
+
+    /// <summary>In the dark its wearer is quicker.</summary>
+    Nights,
 }

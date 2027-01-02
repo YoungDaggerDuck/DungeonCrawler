@@ -93,10 +93,23 @@ public sealed partial class Scene
     // The hook on its line: out, holding, or back again.
     void AddLine(Player player, double between)
     {
-        Going going = player.Going;
-        if (going.Kind is not (GoingKind.Throws or GoingKind.Slips or GoingKind.Hauled)) return;
+        // (A grapnel has two: decision 0286. Whichever was thrown last runs from the hand they hold out after it, the other from their side.)
+        bool two = OnALine(player.Second);
+        AddLine(player, player.Going, between, 7_698_000, player.Held.Item == Items.Grapnel, !two);
+        AddLine(player, player.Second, between, 7_698_001, true, true);
+    }
+
+    static bool OnALine(Going going) => going.Kind is GoingKind.Throws or GoingKind.Slips or GoingKind.Hauled;
+
+    /// <summary>Whether somebody has a hook out and holds its line: they are seen with an arm out after it.</summary>
+    static bool HoldsALine(Player player) => OnALine(player.Going) || OnALine(player.Second);
+
+    void AddLine(Player player, Going going, double between, int id, bool grapnel, bool fromTheHand)
+    {
+        if (!OnALine(going)) return;
         double u = going.Lasts > 0 ? Math.Clamp((going.Since + between * GameSession.Tick) / going.Lasts, 0, 1) : 1;
-        double hx = PlayerX, hy = PlayerY + 1, tx = going.AtX, ty = going.AtY - 4;
+        (int atX, int atY, _) = art.Figures.Hand(player.Heading, FigurePose.Out);
+        double hx = PlayerX + (fromTheHand ? atX : 0), hy = fromTheHand ? PlayerY + player.Body.HalfH + atY : PlayerY - 3, tx = going.AtX, ty = going.AtY - 4;
         if (going.Kind == GoingKind.Throws) (tx, ty) = (Num.Lerp(going.FromX, tx, u), Num.Lerp(going.FromY, ty, u));
         else if (going.Kind == GoingKind.Slips) (tx, ty) = (Num.Lerp(tx, going.FromX, u), Num.Lerp(ty, going.FromY, u) + 6 * Math.Sin(Math.PI * u));
         double dx = tx - hx, dy = ty - hy, far = Math.Sqrt(dx * dx + dy * dy);
@@ -109,8 +122,15 @@ public sealed partial class Scene
             double v = k / (double)steps, wave = slack * Math.Sin(Math.PI * v) * Math.Sin(v * 9 - u * 14);
             Temple.Lights.Add(new TempleView.Point(Math.Round(hx + dx * v - dy / far * wave), Math.Round(hy + dy * v + dx / far * wave), LineTones[k / 2 % 2], 1, 1, Lit: true));
         }
+        if (grapnel)
+        {
+            (int way, double turn) = Tilt(dx, dy);
+            PixelCanvas claws = art.Aids.GrapnelHead[way == 0 ? 0 : 1];
+            Movers.Add(new Mover { Picture = claws, OriginX = claws.Width / 2, OriginY = claws.Height / 2, X = tx, Y = ty + 12, H = 12, Turn = turn, Order = 6, Id = id });
+            return;
+        }
         Picture head = art.HookHeads[Math.Abs(dx) >= Math.Abs(dy) ? dx >= 0 ? 0 : 1 : dy >= 0 ? 2 : 3];
-        Movers.Add(new Mover { Picture = head.Colour, OriginX = head.OriginX, OriginY = head.OriginY / 2 + 1, X = tx, Y = ty + 12, H = 12, Order = 6, Id = 7_698_000 });
+        Movers.Add(new Mover { Picture = head.Colour, OriginX = head.OriginX, OriginY = head.OriginY / 2 + 1, X = tx, Y = ty + 12, H = 12, Order = 6, Id = id });
     }
 
     void AddFirefly(GameSession session, double clock, double between)

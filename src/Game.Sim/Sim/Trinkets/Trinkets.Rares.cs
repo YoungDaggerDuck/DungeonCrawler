@@ -86,6 +86,7 @@ public sealed partial class Trinkets
             if (!hit.Slight) Tell(TrinketMoment.StatueRings, p.Body.X, p.Body.Y);
             return true;
         }
+        if (!hit.Slight && Stops(p)) return true;
         if (hit.Slight || waits.Vase > 0 || !p.Bag.Has(Trick.Vase)) return false;
         waits = waits with { Vase = VaseMends };
         p.SafeFor = Math.Max(p.SafeFor, Fighting.PlayerSafeFor);

@@ -377,12 +377,15 @@ public sealed partial class Bag
         LiftedFrom = Lifted.IsEmpty ? -1 : IsSlot(from) || IsChest(from) ? from : 0;
     }
 
+    /// <summary>How many gulps are gone out of a flask in it, for whoever shows it: the trinkets keep it (Trinkets.Aids.cs, decision 0286).</summary>
+    public int Gulped { get; internal set; }
+
     /// <summary>A copy of the bag, lifted stack and all: what the interface shows while its moves wait for a tick.</summary>
     public Bag Copy()
     {
         var copy = new Bag();
         Array.Copy(slots, copy.slots, AllSlots);
-        (copy.Lifted, copy.LiftedFrom, copy.chest) = (Lifted, LiftedFrom, (ItemStack[]?)chest?.Clone());
+        (copy.Lifted, copy.LiftedFrom, copy.chest, copy.Gulped) = (Lifted, LiftedFrom, (ItemStack[]?)chest?.Clone(), Gulped);
         return copy;
     }
 

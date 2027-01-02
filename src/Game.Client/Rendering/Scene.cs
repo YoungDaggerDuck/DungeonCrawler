@@ -190,6 +190,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddFeats(session, between);
         AddFarFinds(session, between);
         AddRares(session, between);
+        AddAids(session, between);
 
         int flying = Movers.Count;
         for (int i = 0; i < session.Flight.All.Count; i++)
