@@ -88,18 +88,26 @@ public static class FarFindFilmTests
             film.Scene("02-snow-sling");
             Fights(3.6, 2.6);
         });
-        Scene("03-frost-mirror", "/go 640 690", "snow", () =>
+        Scene("03-frost-mirror", "/go whitefell", "pond-ice", () =>
         {
             Wears(Items.FrostMirror);
             h.Player.Bag.Put(0, default);
-            stage.Stand(-3, 0);
-            foreach ((double x, double y) in new[] { (3.0, -1.4), (3.6, 1.0), (-7.5, 0.4) }) Comes("bone-archer", x, y);
+            stage.Stand(-1, 0);
+            foreach ((double x, double y) in new[] { (4.0, -1.0), (-6.0, 0.6) }) Comes("wraith-snow", x, y);
             film.Scene("03-frost-mirror");
-            for (int k = 0; k < 300; k++)
+            // (One in four goes back: on until two have, and where in the film that is is written beside it.)
+            var at = new List<int>();
+            int from = film.Pictures;
+            void Back(Shot _) => at.Add(film.Pictures - from);
+            s.Flight.Mirrored += Back;
+            for (int k = 0; k < 1200 && (k < 300 || at.Count < 2); k++)
             {
                 h.Player.Health = Math.Max(h.Player.Health, 60);
                 h.Frame();
             }
+            s.Flight.Mirrored -= Back;
+            h.For(1.2);
+            File.WriteAllText(Path.Combine(Repo.Root, "build", "shots", "farfinds", "film", "mirrored.txt"), string.Join(" ", at));
         });
         Scene("04-bog-club", "/go reedmere", "marsh-grass", () =>
         {
