@@ -80,20 +80,22 @@ public static class FarLivesTests
     {
         (Play play, List<Mob> birds) = Pond(ice: true, birds: 5);
         double widest = 0;
-        int rows = 0, seen = 0;
+        int rows = 0, seen = 0, alone = 0;
         for (int tick = 0; tick < 60 * 300; tick++)
         {
             play.Session.Step();
             if (tick % 60 != 0) continue;
             seen++;
-            double mx = birds.Average(b => b.Body.X), my = birds.Average(b => b.Body.Y);
-            widest = Math.Max(widest, birds.Max(b => Math.Sqrt((b.Body.X - mx) * (b.Body.X - mx) + (b.Body.Y - my) * (b.Body.Y - my))) / TS);
+            // How far the one that is most by itself is from the next of them. (Two that go off together are in company.)
+            double off = birds.Max(b => birds.Where(o => o != b).Min(o => Math.Sqrt((b.Body.X - o.Body.X) * (b.Body.X - o.Body.X) + (b.Body.Y - o.Body.Y) * (b.Body.Y - o.Body.Y)))) / TS;
+            widest = Math.Max(widest, off);
+            if (off > 6) alone++;
             // In a row all of them that go would go one way.
             (double X, double Y)[] ways = [.. birds.Select(b => (b.Body.VX, b.Body.VY)).Where(v => v.VX * v.VX + v.VY * v.VY > 16).Select(v => (v.VX / Math.Sqrt(v.VX * v.VX + v.VY * v.VY), v.VY / Math.Sqrt(v.VX * v.VX + v.VY * v.VY)))];
             if (ways.Length >= 3 && Math.Sqrt(ways.Average(w => w.X) * ways.Average(w => w.X) + ways.Average(w => w.Y) * ways.Average(w => w.Y)) > 0.9) rows++;
         }
-        Console.WriteLine($"    the farthest from their middle {widest:0.0} tiles; all going one way in {rows} of {seen} seconds");
-        Check.That(widest < 14, $"They stay about each other: {widest:0.0} tiles from their middle at the most.");
+        Console.WriteLine($"    the one most by itself is {widest:0.0} tiles from the next at the most, and more than 6 in {alone} of {seen} seconds; all going one way in {rows}");
+        Check.That(widest < 12 && alone * 10 < seen, $"None of them stays by itself: {widest:0.0} tiles from the next at the most, and more than 6 in {alone} of {seen} seconds.");
         Check.That(rows * 20 < seen, $"They do not go in a row (the owner, 1 January 2027): all one way in {rows} of {seen} seconds.");
     }
 
