@@ -69,7 +69,7 @@ public static partial class TerrainPainter
             return;
         }
         // A picket and a wattle are closed to the ground; the ranch's boards let the light through between them.
-        bool open = kind == Tiles.Fence;
+        bool open = kind is Tiles.Fence or Tiles.IronFence;
         int high = open ? 12 : 10;
         if (!shape.Bare) Throw(new Bulk(5, 11, 7, 13, 0, high + 2), x, y, dark);
         void Run(int x0, int x1, int y0, int y1, Span<bool> d)

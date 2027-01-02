@@ -138,6 +138,7 @@ public static partial class ObjectArt
         _ when OfSites(kind) => SitePicture(kind, design, frame),
         _ when OfMine(kind) => MinePicture(kind, design),
         _ when OfFar(kind) => FarPicture(kind, design, frame),
+        _ when OfPlaces(kind) => PlacePicture(kind, design, frame),
         _ when OfProps(kind) => PropPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
@@ -191,7 +192,7 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfFar(kind) ? FarHalo(kind) : OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : OfProps(kind) ? PropHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfFar(kind) ? FarHalo(kind) : OfPlaces(kind) ? PlaceHalo(kind) : OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : OfProps(kind) ? PropHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
@@ -251,7 +252,7 @@ public static partial class ObjectArt
         Tiles.SeaRock => SeaRockDesigns,
         Tiles.SeaCragWest or Tiles.SeaCragEast => CragDesigns,
         Tiles.StrandBoulder => StrandBoulderDesigns,
-        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FenceShape.Count, // by its neighbours, never by its place
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade or Tiles.IronFence => FenceShape.Count, // by its neighbours, never by its place
         _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
@@ -266,7 +267,7 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OreDesigns(kind),
         _ when OfSites(kind) => SiteDesigns(kind),
         _ when OfMine(kind) => MineDesigns(kind),
-        _ when OfFar(kind) => FarCounts.Of[kind],
+        _ when OfFar(kind) || OfPlaces(kind) => FarCounts.Of[kind],
         _ when OfProps(kind) => PropDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
@@ -302,7 +303,7 @@ public static partial class ObjectArt
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
-        : OfFar(kind) && Tiles.IsBroad[kind] ? FarShape(kind, world.GetState(TileLayer.Object, x, y), x, y)
+        : (OfFar(kind) || OfPlaces(kind)) && Tiles.IsBroad[kind] ? FarShape(kind, world.GetState(TileLayer.Object, x, y), x, y)
         : PropByState(kind) ? PropShape(kind, world.GetState(TileLayer.Object, x, y))
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)

@@ -196,6 +196,30 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light in a place where nobody is any more (milestone 31: a graveyard, an empty village): a low grey sky that never quite clears, cool, the same in the morning as at noon, so that a candle is a light there.
+    /// </summary>
+    static readonly (float R, float G, float B) PaleSky = (0.60f, 0.655f, 0.735f), PaleCloud = (0.515f, 0.565f, 0.655f), PaleRim = (0.25f, 0.285f, 0.375f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnPale(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.5) / 15, down = (y + 0.5) * 1.25 / 15, field = 0.75 * Engine.Noise.VNoise(across, down, 0x5A19) + 0.25 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A1A), sky = Math.Clamp((field - 0.36) / 0.28, 0, 1);
+        return Towards(PaleRim, Towards(PaleCloud, PaleSky, sky * sky * (3 - 2 * sky)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light in the red wood (milestone 31): the sun low and golden between the trees, and brown shade that stands.
+    /// </summary>
+    static readonly (float R, float G, float B) GoldSun = (1.00f, 0.95f, 0.83f), GoldShade = (0.80f, 0.715f, 0.69f), GoldRim = (0.46f, 0.40f, 0.45f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) InAutumn(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.5) / 8, down = (y + 0.5) * 1.2 / 8, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A1B) + 0.3 * Engine.Noise.VNoise(across * 2.3, down * 2.3, 0x5A1C), sun = Math.Clamp((field - 0.38) / 0.24, 0, 1);
+        return Towards(GoldRim, Towards(GoldShade, GoldSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

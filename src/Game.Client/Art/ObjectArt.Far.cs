@@ -23,6 +23,7 @@ public static partial class ObjectArt
         Tiles.Column => FarDrawings.Columns[..2], Tiles.BrokenColumn => FarDrawings.Columns[2..], Tiles.FallenColumn => FarDrawings.FallenColumns, Tiles.CityGate or Tiles.CityArch => FarDrawings.Arches, Tiles.StoneFace => FarDrawings.StoneFaces, Tiles.CityBasin => FarDrawings.Basins, Tiles.Cypress => FarDrawings.Cypresses,
         Tiles.Banana => FarDrawings.Bananas, Tiles.ShieldLeaf => FarDrawings.ShieldLeaves, Tiles.Pineapple => FarDrawings.Pineapples, Tiles.Banyan => FarDrawings.Banyans, Tiles.RedCoral => FarDrawings.Corals[..2], Tiles.BrainCoral => FarDrawings.Corals[2..4], Tiles.TubeCoral => FarDrawings.Corals[4..],
         Tiles.Hammock => FarDrawings.Hammocks, Tiles.Hibiscus => FarDrawings.Hibiscus[..3], Tiles.GoldHibiscus => FarDrawings.Hibiscus[3..], Tiles.Lighthouse => FarDrawings.Lighthouses, Tiles.SeaBench => FarDrawings.Benches,
+        _ when OfPlaces(kind) => PlaceDrawingsOf(kind),
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),
     };
 
@@ -32,7 +33,7 @@ public static partial class ObjectArt
     // Counted once: the drawings are made anew each time they are asked for.
     static class FarCounts
     {
-        public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => OfFar((ushort)k) ? FarDrawingsOf((ushort)k).Length * Tiles.Of((ushort)k).Wide : 0)];
+        public static readonly int[] Of = [.. Enumerable.Range(0, Tiles.Count).Select(k => k is Tiles.RedTree or Tiles.FlameTree ? AmberDesignsTable.Length : OfFar((ushort)k) || OfPlaces((ushort)k) ? FarDrawingsOf((ushort)k).Length * Tiles.Of((ushort)k).Wide : 0)];
     }
 
     // The glow in the air round what gives light there: little, or its own colours wash out to white; none round what is large and shines all over.
@@ -55,7 +56,7 @@ public static partial class ObjectArt
     }
 
     // How far over its tile's near edge a thing's foot is drawn: a tree stands in the middle of its tile, what is low near the edge.
-    static int FarFoot(ushort kind) => kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.SnowTree or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 19 : 3;
+    static int FarFoot(ushort kind) => OfPlaces(kind) ? PlaceFoot(kind) : kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.SnowTree or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 19 : 3;
 
     /// <summary>The giant's sword: the magma climbs up in the groove of its blade, mark by mark, until the stone in its guard takes fire; stays so a while, and sinks again. As it goes it shines in places, and those go up in it. So many heights, and so many pictures of its going at each.</summary>
     const int Climbs = 10, Goes = 3;
@@ -116,7 +117,7 @@ public static partial class ObjectArt
         // (What stands in the magma throws no shade on it: it is lit from there.)
         bool inFire = kind is Tiles.LavaRock or Tiles.LavaCrag or Tiles.GreatSword;
         // (The fire's shore has the coast's own rocks, in the isle's black.)
-        PixelCanvas colour = kind is Tiles.BlackRock or Tiles.BlackCrag ? Blackened(drawn.Colour()) : drawn.Colour(), cast = Cast(colour, 0, kind is >= Tiles.Willow and < Tiles.GreatCap ? ArtLibrary.ShadeGreen : kind is Tiles.Floe or Tiles.GreatFloe or Tiles.Iceberg ? ShadeOfTheSea : ShadePlum, kind is Tiles.DrownedTree or Tiles.BurntTree or Tiles.SnowTree);
+        PixelCanvas colour = kind is Tiles.BlackRock or Tiles.BlackCrag ? Blackened(drawn.Colour()) : drawn.Colour(), cast = Cast(colour, 0, kind is >= Tiles.Willow and < Tiles.GreatCap ? ArtLibrary.ShadeGreen : kind is Tiles.Floe or Tiles.GreatFloe or Tiles.Iceberg ? ShadeOfTheSea : ShadePlum, kind is Tiles.DrownedTree or Tiles.BurntTree or Tiles.SnowTree or Tiles.GauntTree);
         // (A house of snow is round and broad: what it throws is worked out from its shape, as a hut's is, by space.py.)
         if (kind == Tiles.Igloo && FarDrawings.IglooShades[0] is var shade) cast = Placed(shade.Colour(), Math.Max(colour.Width, drawn.OriginX - shade.OriginX + shade.Width), Math.Max(colour.Height, drawn.OriginY - shade.OriginY + shade.Height), drawn.OriginX - shade.OriginX, drawn.OriginY - shade.OriginY);
         PixelCanvas? shines = drawn.Shining();
@@ -124,7 +125,7 @@ public static partial class ObjectArt
         if (kind == Tiles.Igloo) (colour, shines) = (Within(colour, drawn, FarDrawings.IglooFires[frame], shining: false), Within(new PixelCanvas(colour.Width, colour.Height), drawn, FarDrawings.IglooFires[frame], shining: true));
         int down = drawn.OriginY + FarFoot(kind);
         // (A tree's shade is one round on the ground: CrownShade.)
-        if (broad == 1) return new Picture(colour, drawn.OriginX, down, shines) { Cast = CrownShade(kind).Across > 0 || inFire ? null : cast };
+        if (broad == 1) return new Picture(colour, drawn.OriginX, down, shines) { Cast = CrownShade(kind).Across > 0 || inFire || kind == Tiles.Cobweb ? null : cast };
         int part = design % broad, west = drawn.OriginX - broad * TS / 2 + part * TS, left = part == 0 ? 0 : Math.Clamp(west, 0, colour.Width), right = part == broad - 1 ? colour.Width : Math.Clamp(west + TS, 0, colour.Width);
         // (A thing that is narrower than its foot has nothing to show over one of its tiles.)
         if (right <= left) return new Picture(new PixelCanvas(1, 1), 0, 1);

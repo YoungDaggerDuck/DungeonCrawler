@@ -21,8 +21,8 @@ public static partial class ObjectArt
         Tiles.DeepTree => (30, 14),   // (in a wood they stand so close that its floor is dim, and lighter only where there is room between them)
         Tiles.Birch or Tiles.GoldenBirch => (22, 10),
         Tiles.BlossomTree => (28, 12),
-        Tiles.BareTree or Tiles.SnowTree => (12, 5),
-        Tiles.AmberTree => (26, 12),
+        Tiles.BareTree or Tiles.SnowTree or Tiles.GauntTree => (12, 5),
+        Tiles.AmberTree or Tiles.RedTree or Tiles.FlameTree => (26, 12),
         Tiles.SilverTree or Tiles.SilverBirch => (20, 9),
         Tiles.Spruce or Tiles.SnowFir => (17, 8),
         Tiles.YoungSnowFir => (9, 4),

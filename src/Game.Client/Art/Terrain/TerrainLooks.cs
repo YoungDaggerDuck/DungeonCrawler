@@ -680,6 +680,8 @@ public static partial class TerrainLooks
         [Tiles.DriftFloor] = new FloorLook { Wood = Palette.Bleached, Boards = FindDrawings.Boardwalk },
         // Of trees that turned to stone (decision 0182).
         [Tiles.StonewoodFloor] = new FloorLook { Wood = Palette.Stonewood, Boards = BuiltTextures.Parquet },
+        // Nobody has walked on these for a lifetime (milestone 31).
+        [Tiles.OldBoards] = new FloorLook { Wood = Palette.Row("#2c2428 #463b3c #5e524f #766963 #8c7f76 #a29588 #baada0"), Boards = BuiltTextures.Farmhouse },
     };
 
     static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
@@ -710,6 +712,7 @@ public static partial class TerrainLooks
         foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
         foreach (var (kind, look) in FarGrounds()) groundById[kind] = look;
+        foreach (var (kind, look) in PlaceGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in FarWalls()) wallById[kind] = look;
         foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
@@ -726,6 +729,8 @@ public static partial class TerrainLooks
         wallById[Tiles.CityWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#5f574c #786f60 #938975 #aca28b #c3b9a0 #d8cfb7 #ebe3cd"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });
+        wallById[Tiles.OldTimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#26252c #3e3c42 #565459 #706e70 #8b898a #a5a3a2 #bdbbb8"), Timber = Palette.Row("#292227 #40373a #574b4a #71635d #8b7d74 #a59789 #c0b3a4"), Face = BuiltTextures.TimberFace, Mossy = true });
+        wallById[Tiles.OldCastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#1f1e2e #33354a #4a5068 #646c84 #828a9e #a2a8b6 #c2c6cc"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         // The Blushgrove's house (decision 0137) is a picture to a wall (TerrainPainter.Patches.cs); it is lit as every wall that is built.
         wallById[Tiles.TavernWall1] = wallById[Tiles.TavernWall2] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });

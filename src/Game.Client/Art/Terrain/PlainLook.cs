@@ -63,6 +63,12 @@ public enum PlainHand
     /// <summary>A floor of small stones of many colours, in flowers and rings; where they have come out there is earth (milestone 30).</summary>
     Mosaic,
 
+    /// <summary>A field that has been turned: low ridges from side to side, eight pixels from one to the next, light on the upper side of each and dark between them (milestone 31).</summary>
+    Ploughed,
+
+    /// <summary>What lies under trees late in the year: leaves one over another, close together in one place and thin in the next (milestone 31).</summary>
+    Litter,
+
     /// <summary>The ice of a pond: smooth and deep, a faint sheen on it, some spots of snow.</summary>
     Ice,
 

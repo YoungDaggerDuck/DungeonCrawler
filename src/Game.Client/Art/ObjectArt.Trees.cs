@@ -75,11 +75,11 @@ public static partial class ObjectArt
     }
 
     /// <summary>How many petals a kind sheds into the air at once (decision 0076): a blossom tree three, else none.</summary>
-    public static int Sheds(ushort kind) => kind is Game.Content.Tiles.BlossomTree or Game.Content.Tiles.AmberTree ? 3 : 0;
+    public static int Sheds(ushort kind) => kind is Game.Content.Tiles.BlossomTree or Game.Content.Tiles.AmberTree or Game.Content.Tiles.RedTree or Game.Content.Tiles.FlameTree ? 3 : 0;
 
     /// <summary>How many looks a petal in the air has: two of a blossom's, and three of a leaf in autumn; and which one a tree sheds.</summary>
     public const int PetalLooks = 5;
-    public static int ShedLook(ushort kind, int petal) => kind == Game.Content.Tiles.AmberTree ? 2 + petal % 3 : petal % 2;
+    public static int ShedLook(ushort kind, int petal) => kind is Game.Content.Tiles.AmberTree or Game.Content.Tiles.RedTree or Game.Content.Tiles.FlameTree ? 2 + petal % 3 : petal % 2;
 
     /// <summary>A petal in the air: two or three pixels across and two down, in two of the blossom's tones, hard-edged.</summary>
     public static PixelCanvas Petal(int look)
