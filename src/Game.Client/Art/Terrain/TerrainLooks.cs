@@ -746,6 +746,7 @@ public static partial class TerrainLooks
         wallById[Tiles.CityWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#5f574c #786f60 #938975 #aca28b #c3b9a0 #d8cfb7 #ebe3cd"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });
+        wallById[Tiles.ReedWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#4a3a2c #6e583a #907548 #b0935c #cbb076 #e2cb94 #f3e4b8"), Timber = Palette.Row("#3c2e26 #5c4632 #7c6042 #9c7c54 #ba9a6c #d4b88a #ead6ac"), Face = ReedFace });
         wallById[Tiles.OldTimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#26252c #3e3c42 #565459 #706e70 #8b898a #a5a3a2 #bdbbb8"), Timber = Palette.Row("#292227 #40373a #574b4a #71635d #8b7d74 #a59789 #c0b3a4"), Face = BuiltTextures.TimberFace, Mossy = true });
         wallById[Tiles.OldCastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#1f1e2e #33354a #4a5068 #646c84 #828a9e #a2a8b6 #c2c6cc"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });

@@ -36,6 +36,12 @@ public static partial class Tiles
     /// <summary>The rift, which is ground that is an edge; the ground of a place where it is always night, and the river in it that carries the sky. Heather; a nest as large as a room, and a feather that came out of it.</summary>
     public const ushort Rift = ReefPool + 1, NightGrass = ReefPool + 2, StarRiver = ReefPool + 3, FirstHeathThing = ReefPool + 4, Heather = FirstHeathThing, GreatNest = FirstHeathThing + 1, GreatFeather = FirstHeathThing + 2, LastHeathThing = GreatFeather;
 
+    /// <summary>A wall of reeds tied between poles, and what stands about a hut of them.</summary>
+    public const ushort ReedWall = LastHeathThing + 1, FirstMarshThing = LastHeathThing + 2, ReedSheaf = FirstMarshThing, EelTrap = FirstMarshThing + 1, DryingNet = FirstMarshThing + 2, LastMarshThing = DryingNet;
+
+    /// <summary>What somebody has begun in the marble and not finished.</summary>
+    public const ushort FirstMarbleThing = LastMarshThing + 1, MarbleFace = FirstMarbleThing, MarbleHand = FirstMarbleThing + 1, MarbleBust = FirstMarbleThing + 2, Scaffold = FirstMarbleThing + 3, CarversTools = FirstMarbleThing + 4, MarbleChips = FirstMarbleThing + 5, LastMarbleThing = MarbleChips;
+
     /// <summary>True for the ground of a place where it is always night.</summary>
     public static bool IsNight(ushort ground) => ground is NightGrass or StarRiver;
 
@@ -116,5 +122,15 @@ public static partial class Tiles
         new() { Id = Heather, Name = "heather", Title = "Heather", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom" },
         new() { Id = GreatNest, Name = "great-nest", Title = "A great nest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 3, Deep = 2, Health = 0 },
         new() { Id = GreatFeather, Name = "great-feather", Title = "A great feather", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = ReedWall, Name = "reed-wall", Title = "Wall of reeds", Layer = TileLayer.Wall, Family = "wood", Built = true, Blocks = true, Health = 120, Threshold = 10, Drops = "wood" },
+        new() { Id = ReedSheaf, Name = "reed-sheaf", Title = "Cut reeds", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 20 },
+        new() { Id = EelTrap, Name = "eel-trap", Title = "Eel trap", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 20 },
+        new() { Id = DryingNet, Name = "drying-net", Title = "Net", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 30 },
+        new() { Id = MarbleFace, Name = "marble-face", Title = "A face in the marble", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 4, Deep = 2, Health = 0 },
+        new() { Id = MarbleHand, Name = "marble-hand", Title = "A hand of marble", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 2, Health = 0 },
+        new() { Id = MarbleBust, Name = "marble-bust", Title = "A bust", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Threshold = 20 },
+        new() { Id = Scaffold, Name = "scaffold", Title = "Scaffold", Layer = TileLayer.Object, Family = "wood", Blocks = true, Wide = 3, Health = 200 },
+        new() { Id = CarversTools, Name = "carvers-tools", Title = "A carver's tools", Layer = TileLayer.Object, Family = "wood", Health = 1 },
+        new() { Id = MarbleChips, Name = "marble-chips", Title = "Chips of marble", Layer = TileLayer.Object, Family = "stone", Health = 1 },
     ];
 }

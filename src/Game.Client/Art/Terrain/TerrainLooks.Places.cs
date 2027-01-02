@@ -1,5 +1,6 @@
 // The grounds of the small places (milestone 31; TerrainLooks.cs is the hub): a field that has been turned; the grass of a place nobody comes to, grey and blue under a low sky, and the earth in it; grass late in the year, and the leaves under the trees there.
 
+using Engine;
 using Engine.Graphics;
 using Game.Content;
 
@@ -52,6 +53,34 @@ public static partial class TerrainLooks
             Tile = night.Tile! with { Ramp = Tones("#648c9c", "#7099a8", "#7da6b2", "#8fb6be", "#b4d4d6"), Details = PaleDetails, DetailsOneIn = 9 }, Skirt = Tones("#4c7288", "#6790a0", "#88b0ba", "#bcdada"),
         } : night),
     ];
+
+    // Reeds side by side, each of its own tone, two withies woven across them, a pole along the top; at the floor they are dark with wet.
+    static string[] ReedFace
+    {
+        get
+        {
+            const int wide = 64, high = 16;
+            var rows = new char[high][];
+            for (int y = 0; y < high; y++) rows[y] = new char[wide];
+            for (int x = 0, n = 0; x < wide; n++)
+            {
+                int broad = Math.Min(2 + Hash.Below(n, 1, 0xB151, 2), wide - x), tone = 3 + Hash.Below(n, 2, 0xB151, 2), foot = Hash.Below(n, 3, 0xB151, 2);
+                for (int k = 0; k < broad; k++)
+                    for (int y = 0; y < high; y++)
+                    {
+                        int t = k == broad - 1 ? 1 : k == 0 ? tone + 1 : tone;
+                        if (y is 5 or 11) t = n % 2 == 0 ? 6 - k : Math.Max(1, tone - 1);
+                        else if (y is 6 or 12) t = n % 2 == 0 ? 2 : Math.Max(1, t - 1);
+                        else if (y == 2) t = 1;
+                        else if (y >= 14 - foot) t = Math.Max(0, t - 2);
+                        rows[y][x + k] = (char)('0' + t);
+                    }
+                x += broad;
+            }
+            for (int x = 0; x < wide; x++) (rows[0][x], rows[1][x]) = (x % 21 == 20 ? 'b' : 'f', x % 21 == 20 ? 'b' : 'd');
+            return [.. rows.Select(r => new string(r))];
+        }
+    }
 
     // Small pale things in the grass where nobody comes: three stars of white, a grey stone.
     static TileDetail[] PaleDetails =>

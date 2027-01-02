@@ -15,7 +15,7 @@ from export_far import lit  # noqa: E402
 from export_temple import many  # noqa: E402
 from kit import Sheet  # noqa: E402
 
-PLACES = ("farm", "graves", "ring", "village", "wild", "reef", "heath")
+PLACES = ("farm", "graves", "ring", "village", "wild", "reef", "heath", "marsh", "marble")
 
 
 def dragon():
