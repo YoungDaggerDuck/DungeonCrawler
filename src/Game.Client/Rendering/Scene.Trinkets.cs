@@ -185,7 +185,7 @@ public sealed partial class Scene
             };
             Picture bird = art.Canaries[shown];
             double hop = sings ? Math.Round(Math.Abs(Math.Sin(clock * 14)) * 1.6) : 0;
-            Movers.Add(new Mover { Picture = bird.Colour, OriginX = bird.OriginX, OriginY = bird.OriginY, X = me.X + headX - me.OriginX + aside, Y = me.Y, H = me.H + me.OriginY - headY - 5 + hop, Depth = (me.Depth > 0 ? me.Depth : me.Y) + 0.15, Order = WorldRenderer.PlayerOrder, Id = 40 });
+            Movers.Add(new Mover { Picture = bird.Colour, OriginX = bird.OriginX, OriginY = bird.OriginY, X = me.X + headX - me.OriginX + aside, Y = me.Y, H = me.H + me.OriginY - headY - 5 + hop, Depth = (me.Depth != 0 ? me.Depth : me.Y) + 0.15, Order = WorldRenderer.PlayerOrder, Id = 40 });
             break;
         }
     }

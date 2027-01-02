@@ -45,7 +45,9 @@ public sealed partial class Company
         // (And one that has been lying in wait sees farther once it is up: decision 0268.)
         // (So does a ghost, which would else be lost in the rock: decision 0274.)
         double notices = (mob.Kind.Hides || mob.Kind.Haunts) && mob.State != MobState.Idle ? Math.Max(mob.Kind.Notices, mob.Kind.Hunts) : mob.Kind.Notices;
-        double far = (being is Player { Leafy: true } ? Math.Min(Player.SeenWithin, notices) : notices) * TS;
+        // (And the dead do not see whoever wears one of their masks for who it is: decision 0284.)
+        if (being is Player && s.Trinkets.TakenFor(mob)) return false;
+        double far = (being is Player you ? Math.Min(you.SeenFrom, notices) : notices) * TS;
         return being.Alive && Far2(mob, being) <= far * far && (mob.Kind.Haunts || Collision.Clear(s.World, mob.Body.X, mob.Body.Y, being.Body.X, being.Body.Y));
     }
 

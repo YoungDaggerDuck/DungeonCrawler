@@ -30,6 +30,8 @@ public sealed partial class Trinkets(GameSession session)
         TrinketMoment.Echoes => Cues.HitEchoes, TrinketMoment.Misses => Cues.HitMisses, TrinketMoment.Feather => Cues.FeatherHolds, TrinketMoment.Stings => Cues.ThornStings,
         TrinketMoment.Thrown => Cues.HookThrown, TrinketMoment.Bites => Cues.HookBites, TrinketMoment.Slips => Cues.HookSlips,
         TrinketMoment.Sings => Cues.CanarySings, TrinketMoment.Rings => Cues.HomeBell, TrinketMoment.Breaks => Cues.BellBreaks, TrinketMoment.Home => Cues.HomeAgain,
+        TrinketMoment.VaseBreaks => Cues.GlassBreaks, TrinketMoment.VaseWhole => Cues.GlassSet, TrinketMoment.Rimes => Cues.ColdGoesOut, TrinketMoment.HopsAside => Cues.HareGlides, TrinketMoment.StatueRings => Cues.ShieldRings,
+        TrinketMoment.JarShuts => Cues.LidDown, TrinketMoment.JarOpens => Cues.LidUp, TrinketMoment.EmberBurns => Cues.EmberCatches,
         TrinketMoment.LetOut => Cues.FlyLetOut, TrinketMoment.Finds => Cues.FlyFinds, TrinketMoment.Leaves => Cues.FlyLeaves,
         _ => "",
     };
@@ -42,6 +44,7 @@ public sealed partial class Trinkets(GameSession session)
     {
         StepDark();
         StepFar();
+        StepRares(dt);
         StepHand(dt);
     }
 
@@ -50,15 +53,15 @@ public sealed partial class Trinkets(GameSession session)
     internal void Resume(TrinketsKept kept)
     {
         (counted, heldUpOn) = (kept.Counted, kept.HeldUpOn);
-        (RingsFor, rungAt, Fly) = (kept.RingsFor, kept.RungAt, kept.Fly);
+        (RingsFor, rungAt, Fly, waits) = (kept.RingsFor, kept.RungAt, kept.Fly, kept.Waits);
     }
 
     /// <summary>What a save holds of them.</summary>
-    public TrinketsKept Keep() => new(counted, heldUpOn, RingsFor, RingsFor >= 0 ? rungAt : (0, 0), Fly);
+    public TrinketsKept Keep() => new(counted, heldUpOn, RingsFor, RingsFor >= 0 ? rungAt : (0, 0), Fly, waits);
 
     internal ulong Mixed(ulong h)
     {
-        h = Hashing.Mix(h, ((ulong)(uint)counted << 32) | (uint)heldUpOn);
+        h = MixedRares(Hashing.Mix(h, ((ulong)(uint)counted << 32) | (uint)heldUpOn));
         if (RingsFor >= 0) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, RingsFor), rungAt.X), rungAt.Y);
         return Fly is { } f ? Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(h, f.X), f.Y), f.For), ((ulong)(uint)f.TileX << 32) | (uint)f.TileY), (ulong)(f.Leads ? 1 : 0) + (f.There ? 2UL : 0)) : h;
     }

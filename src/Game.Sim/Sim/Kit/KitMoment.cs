@@ -31,6 +31,13 @@ public enum KitMoment
     LeafBreaks,
     LeafFalls,
 
+    /// <summary>A hatchet of ice sticks in somebody (the number is whom), and bursts with the next (decision 0284).</summary>
+    HatchetSticks,
+    HatchetBursts,
+
+    /// <summary>The powder in a pick has gone off; how many blocks it took along.</summary>
+    PickBursts,
+
     /// <summary>A draught has been drunk (the number says which, Draught); it will soon be over; and it is over.</summary>
     Drunk, WearsOff, WoreOff,
 

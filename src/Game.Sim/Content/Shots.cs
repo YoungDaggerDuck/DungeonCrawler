@@ -2,7 +2,7 @@
 
 namespace Game.Content;
 
-public static class Shots
+public static partial class Shots
 {
     public static readonly ShotKind[] All =
     [
@@ -83,6 +83,8 @@ public static class Shots
         new() { Name = "twin-stick", Sound = "stick.thrown", Lands = "stick.knocks", Speed = 14, Life = 1.0, Radius = 5, Harm = 36, Push = 120, Pierces = true, Returns = true, Many = 2, BothWays = true },
         new() { Name = "paper-crane", Speed = 20, Harm = 22, Push = 70, Burst = 1.0 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
+        // What only one kind of creature leaves (Shots.Rares.cs, decision 0284).
+        .. OfTheRares(),
     ];
 
     static readonly Dictionary<string, ShotKind> byName = All.ToDictionary(k => k.Name);

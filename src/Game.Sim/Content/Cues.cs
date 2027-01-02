@@ -226,6 +226,9 @@ public static class Cues
 
     /// <summary>A shot goes back out of a frost mirror (decision 0283).</summary>
     public const string Mirrored = "mirror.rings";
+
+    /// <summary>Cold goes out from whoever wears a shroud of rime, or from a hatchet of ice; and lightning leaps from one to another (decision 0284).</summary>
+    public const string ColdGoesOut = "ice.bursts", LightningLeaps = "drizzle.strikes";
     static readonly string[] shooters = [BoltNails, SkimmerHome, BowDrawn, MoonFull, CranesUp, CraneDives, CraneUnfolds, CraneFolds, SilkBinds, Mirrored];
 
     static readonly string[] kit = [BombBursts, StrawUp, StrawFalls, WrenComes, WrenPecks, WrenGoes, BridgeRolls, BridgeLies, MapRead, LeavesCling, LeavesFly, DraughtDrunk, DraughtStone, DraughtRage, DraughtFades, DraughtEnds];

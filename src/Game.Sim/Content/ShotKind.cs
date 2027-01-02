@@ -127,6 +127,21 @@ public sealed record ShotKind
     /// <summary>For one with cold in it: for how many seconds whoever it hits goes slower (Mob.ChilledFor, decision 0282).</summary>
     public double Chills { get; init; }
 
+    /// <summary>What it is in truth, by luck, each time it is loosed: one of these, by name; none for what is itself (decision 0284).</summary>
+    public string[] OneOf { get; init; } = [];
+
+    /// <summary>For one that goes on through whom it meets: after how many of them it is spent; 0 for never (decision 0284).</summary>
+    public int Most { get; init; }
+
+    /// <summary>To how many others lightning leaps from whom it hits, how near they must be, in tiles, and how much of its harm they have (decision 0284).</summary>
+    public int Arcs { get; init; }
+    public double ArcsFar { get; init; }
+    public double ArcsHarm { get; init; }
+
+    /// <summary>For one that comes back: how hard it throws whom it meets on its way home, if otherwise than on its way out: towards whoever threw it. And whether it is on a chain, which is seen (decision 0284).</summary>
+    public double PushHome { get; init; }
+    public bool Chained { get; init; }
+
     /// <summary>True for a thread: the player, if it meets them, is drawn in to whoever cast it (Player.Drawn.cs, decision 0268).</summary>
     public bool Hauls { get; init; }
 

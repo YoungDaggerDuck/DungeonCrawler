@@ -46,6 +46,12 @@ public enum Feat
     /// <summary>A gravedigger's: hands of bone come up out of the ground where he digs, one after another, toward whoever he is after (decision 0274).</summary>
     BoneHands,
 
+    /// <summary>A rattler's bones, made into a club: what flies off it comes down a moment later on whoever it hit, and hits again (decision 0284).</summary>
+    Rattle,
+
+    /// <summary>The raven captain's: one lunge, through whoever is there, and one stands behind them (decision 0284).</summary>
+    Lunge,
+
     /// <summary>The hidden beach's: as it goes round the old whale is heard to call, and a ring runs out from it that drives them all away.</summary>
     Call,
 }

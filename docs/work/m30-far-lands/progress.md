@@ -22,6 +22,9 @@ The owner's order of 31 December 2026: enemies first; then new far lands, island
 
 - **2 January, morning: what their chests hold (0283).** Of the things on the sheets 369 to 375 twenty lie in chests and need nothing new: they are in the game, each in its own land's chests, first. Film 426.
 
+- **2 January, morning: what only one kind of creature leaves (0284).** Thirty-three rare things from creatures we already have (sheets 380 and 382 to 388: all that needs nothing new). Film 427. Left from those sheets: what is a spell, a friend, a pet, an instrument, a thing to ride, or makes somebody sleep, freeze or go blind; they wait for his word on
+  sheet 393. Their looks when worn (a mask, a nightcap, a scarf, three cloaks) are not drawn: looks first.
+
 ## What comes next, once he has said which
 
 1. What is made of what each land gives, Whitefell first: coats, tools and weapons of ice, food, furniture.

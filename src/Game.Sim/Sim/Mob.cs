@@ -171,6 +171,20 @@ public sealed partial class Mob : Being
     public double ChilledFor { get; internal set; }
     public int Stings { get; internal set; }
 
+    /// <summary>For how long yet poison is in it, in seconds (decision 0284; BlowKind.Venom). It hurts, and puts it off nothing.</summary>
+    public double VenomedFor { get; internal set; }
+
+    /// <summary>True for one that a hatchet of ice sticks in, where others have leaves on them (Leafy).</summary>
+    public bool Iced { get; internal set; }
+
+    /// <summary>It is knocked over, and lies there for so many seconds with its head going round (decision 0284).</summary>
+    internal void FallsOver(double lasts)
+    {
+        if (!Alive || State is MobState.Fallen or MobState.Dying) return;
+        Enter(MobState.Chase);
+        (Mind, Held, Rest) = ((Ploy.Dazed, lasts, Mind.Way, 0), Math.Max(Held, lasts), Math.Max(Rest, lasts + 0.3));
+    }
+
     /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>
     public double Lived { get; internal set; }
 
@@ -181,7 +195,7 @@ public sealed partial class Mob : Being
     public bool Blind { get; internal set; }
 
     /// <summary>Twice as much while its skull is out (decision 0114); a fifth while it is shut up in its shell (decision 0171).</summary>
-    public override double Suffers(in Hit hit) => Blind ? 2 : Kind.OfStone && (ShutUp || State == MobState.Idle) ? hit.Cracks ? StoneBy : 0.2 : ShutUp ? 0.2 : Kind.Brittle && !hit.Within ? hit.Cracks ? CrackedBy : hit.Breaks ? 1.2 : Blunts : 1;
+    public override double Suffers(in Hit hit) => Blind ? 2 : Kind.OfStone && (ShutUp || State == MobState.Idle) ? hit.Cracks ? StoneBy : 0.2 : hit.Cleaves ? 1 : ShutUp ? 0.2 : Kind.Brittle && !hit.Within ? hit.Cracks ? CrackedBy : hit.Breaks ? 1.2 : Blunts : 1;
 
     /// <summary>How many of the things it is made of still stand one on another (CreatureKind.Stacked); 0 for one that is a single thing.</summary>
     public int Pieces => Kind.Stacked == 0 ? 0 : Math.Clamp((int)Math.Ceiling(Kind.Stacked * Health / MaxHealth - 1e-9), 1, Kind.Stacked);
@@ -323,6 +337,8 @@ public sealed partial class Mob : Being
     // One that holds the player keeps its hold until it has been struck often enough.
     public override void WasHit(in Hit hit)
     {
+        // (What is in it already hurts, and puts it off nothing.)
+        if (Alive && hit.Within && VenomedFor > 0) return;
         if (Alive && State == MobState.Hold && --Grip > 0) return;
         if (State == MobState.Fallen || !Alive && Kind.Heaps)
         {

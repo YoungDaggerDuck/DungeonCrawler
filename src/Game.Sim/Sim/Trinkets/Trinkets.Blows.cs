@@ -39,6 +39,7 @@ public sealed partial class Trinkets
     /// <summary>Somebody has struck them: whoever did so from up close is stung.</summary>
     internal void Struck(Player player, Being? by)
     {
+        StruckRares(player);
         if (by is not Mob { Alive: true } mob || !player.Bag.Has(Trick.Thorns)) return;
         double dx = mob.Body.X - player.Body.X, dy = mob.Body.Y - player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far > StingsWithin * TS) return;

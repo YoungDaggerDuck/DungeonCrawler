@@ -127,6 +127,13 @@ public sealed partial class Scene
             ShakeOffPlayer(session, look, seen: false);
             return;
         }
+        // In a jar, whoever they are (Scene.Rares.cs, decision 0284).
+        if (session.Trinkets.InJar)
+        {
+            AddJar(session, step);
+            ShakeOffPlayer(session, look, seen: false);
+            return;
+        }
         // Up on a hill that walks (Scene.OldShell.cs, decision 0229).
         if (session.OldShells.Under is { } hill)
         {
@@ -158,6 +165,8 @@ public sealed partial class Scene
         int up = strikes || use != null ? LiftOf(step) : 0;
         Picture whole = art.Figure(look, heading, pose, legs, up);
         PixelCanvas figure = whole.Colour;
+        // Stone, as they stand there (decision 0284).
+        if (player.IsStatue) figure = art.OfStone(figure);
         // Inside a slime they are seen through it, off their feet (decision 0114).
         if (holder != null) figure = art.Tinted(figure, SlimeArt.Tone(holder.Kind.Id, 3), 0.32);
         if (within != null) figure = art.Tinted(figure, GulpTones[1], 0.30);
@@ -189,6 +198,8 @@ public sealed partial class Scene
             Picture = Struck(figure, null, player.FlashFor).Colour, Glow = Struck(figure, null, player.FlashFor).Glow,
             OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
             X = PlayerX + swung.X, Y = y + swung.Y, H = h + swung.Up, Sunk = wades,
+            // (Mist after a hit, and under a grey veil hardly there: decision 0284.)
+            Clear = player.Misty ? 0.5f : player.Veiled ? 0.58f : 0,
             Depth = holder != null || within != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || within != null || sunk > 0 || wades > 0 ? 0 : FigureArt.Shadow,
         };
         // (An arm that goes round them goes into the rock beside them as what is in it does.)

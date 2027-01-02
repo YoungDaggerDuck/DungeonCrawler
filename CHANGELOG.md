@@ -19,6 +19,9 @@ What each change added, newest first. Kept up to date with each change.
 
 - What the far lands give (decision 0282): forty things of their own, from ice, obsidian and cypress wood to bananas, amber and snail silver, in place of plain stone and wood; what is picked there grows again; fruit trees bear; snowballs and arrows of ice that slow whoever they hit; a penguin loses down where it slips, a strider a quill as it flies up.
 - What the far lands' chests hold and no others (decision 0283): twenty things, from ice skates and a sling for snowballs to a lash of light, a hand cannon and a smith's apron, each the first thing in its own land's chests.
+- What only one kind of creature leaves (decision 0284): thirty-three rare things from creatures the game already has, eighteen or so round home and the strong ones far from it; seldom, and certain in the end. Among them a brute's maul that knocks them over, a witch's brew that is something else each throw, a pick that goes off at every
+  tenth stroke, a jar to sit in, a spear whose lightning leaps on, an anchor on a chain, and a skin of stone. One wades a little slower now.
+- In the northern half of the world trees are seen through again by whoever stands behind them.
 - Drawn for the owner to judge, and laid in no world yet: eleven small places and their tiles, a reef, and who would live in them (`docs/work/m30-far-lands/progress.md`).
 
 ### Milestone 29: small places (in hand)

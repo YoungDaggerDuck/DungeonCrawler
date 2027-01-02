@@ -136,7 +136,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("netted", "chart", "shore", "chests", "rest", "packs", "trinkets", "spoils", "kit", "sites", "hermit", "camps", "gulp", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("netted", "chart", "shore", "chests", "rest", "packs", "trinkets", "spoils", "rares", "kit", "sites", "hermit", "camps", "gulp", "drowned", "oldShells", "errands", "angling", "flowers", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -188,7 +188,8 @@ public static class WorldJson
             Netted = f.Has("netted") ? NetsJson.Read(f) : [],
             Chests = f.Has("chests") ? ChestsJson.Read(f.Object("chests")) : ChestsKept.None,
             Rest = f.Has("rest") ? RestJson.Read(f.Object("rest")) : RestKept.None, Packs = f.Has("packs") ? RestJson.ReadPacks(f) : [],
-            Spoils = f.Has("spoils") ? SpoilsJson.Read(f) : [],
+            Spoils = f.Has("spoils") ? SpoilsJson.Read(f, "spoils") : [],
+            Rares = f.Has("rares") ? SpoilsJson.Read(f, "rares") : [],
             Trinkets = f.Has("trinkets") ? TrinketsJson.Read(f.Object("trinkets")) : TrinketsKept.None,
             Kit = f.Has("kit") ? KitJson.Read(f.Object("kit")) : null,
             Camps = f.Has("camps") ? CampsJson.Read(f.Object("camps")) : CampsKept.None,

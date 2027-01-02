@@ -62,7 +62,7 @@ public static partial class Items
         new() { Id = BoneArrow, Name = "bone-arrow", Title = "Bone arrow", Stack = 99, LoadFor = Arrows, Flies = "bone-arrow", Says = "Goes on through the first it hits" },
         new() { Id = HexersStaff, Name = "hexers-staff", Title = "Hexer's staff", Plural = "Hexer's staffs", Stack = 1, Swing = 0.75, Shoots = "own-hex", Glow = 4, Worth = 420, Says = "A slow light that finds its own way to them" },
         new() { Id = Rag, Name = "rag", Title = "Rag", Worth = 2, Says = "Two of them and some moss make a bandage" },
-        new() { Id = Bandage, Name = "bandage", Title = "Bandage", Stack = 20, Drinks = 25, Swing = 0.8, Worth = 9, Says = "Mends two and a half hearts" },
+        new() { Id = Bandage, Name = "bandage", Title = "Bandage", Stack = 20, Drinks = 25, Medicine = true, Swing = 0.8, Worth = 9, Says = "Mends two and a half hearts" },
         new() { Id = GoblinKey, Name = "goblin-key", Title = "Goblin key", Stack = 9, Worth = 30, Says = "Opens a goblin chief's chest, once" },
         new() { Id = WitchFire, Name = "witch-fire", Title = "Witch's fire", Plural = "Witch's fires", Stack = 20, Places = "witch-fire", Worth = 35, Says = "Burns green, and never goes out" },
         new() { Id = Linen, Name = "linen", Title = "Old linen", Plural = "Old linen", Worth = 5, Says = "Good for bandages, and for whoever needs wrapping up" },

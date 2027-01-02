@@ -285,6 +285,7 @@ public sealed partial class Flight(GameSession s)
             if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner, Ails: kind.Ails, AilsFor: kind.AilsFor, Flies: true))) continue;
             player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
+            if (kind.Chills > 0 && target is Mob { Alive: true, Kind.OfTheCold: false } cold) cold.ChilledFor = Math.Max(cold.ChilledFor, kind.Chills);
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
         if (last) s.Kit.ComesDown(kind, shot.X, shot.Y, wild: shot.Owner is Mob);
@@ -333,6 +334,12 @@ public sealed partial class Flight(GameSession s)
             (shot.X, shot.Y) = (shot.X + shot.DirX * distance * first, shot.Y + shot.DirY * distance * first);
             distance *= 1 - first;
 
+            // (Out of its way with a hop, and it flies on: decision 0284.)
+            if (met is Player hops && s.Trinkets.Dodges(hops, shot))
+            {
+                shot.Struck.Add(hops);
+                continue;
+            }
             if (met is Player wearer && s.Trinkets.Mirrors(wearer, shot))
             {
                 // Out of the mirror, the way it came, and it is the player's from now on.
@@ -350,7 +357,9 @@ public sealed partial class Flight(GameSession s)
                 Player? player = shot.Owner as Player;
                 double harm = shot.Kind.Harm * (shot.Kind.Returns && shot.Bounced > 0 ? shot.Kind.HomeHarder : 1) * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
                 if (shot.Kind.Clings > 0 && met is Mob struck) Cling(shot, struck, player);
-                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor, Flies: true)))
+                double push = shot.Kind.PushHome > 0 && shot.Bounced > 0 ? shot.Kind.PushHome : shot.Kind.Push;
+                bool landed = s.Fighting.Land(met, new Hit(harm, shot.DirX * push, shot.DirY * push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor, Flies: true));
+                if (landed)
                     player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
                 if (shot.Kind.Reels)
                 {
@@ -360,6 +369,7 @@ public sealed partial class Flight(GameSession s)
                     return false;
                 }
                 Met?.Invoke(shot, met);
+                if (landed && shot.Kind.Arcs > 0) Arcs(shot, met, harm * shot.Kind.ArcsHarm);
                 if (shot.Kind.Binds > 0 && met is Mob { Alive: true, Kind.Flies: false } bound)
                 {
                     bound.BoundFor = Math.Max(bound.BoundFor, shot.Kind.Binds);
@@ -378,7 +388,15 @@ public sealed partial class Flight(GameSession s)
                 }
                 if (shot.Kind.Again > 0) shot.AgainIn = shot.Kind.Again;
                 if (shot.Kind.OfABlade) s.Feats.Flew(shot, hit: true);
+                if (shot.Kind.Most > 0 && shot.Struck.Count >= shot.Kind.Most) return true;
                 if (shot.Kind.Pierces) continue;
+                // (Whom it has hit it leaves, and goes home: an eel spear, decision 0284.)
+                if (shot.Kind.Returns)
+                {
+                    if (shot.Bounced == 0) TurnBack(shot);
+                    shot.Struck.Add(met);
+                    return false;
+                }
                 if (shot.BouncesLeft <= 0) return true;
                 // Off the round edge of its circle.
                 double rx = shot.X - met.Body.X, ry = shot.Y - met.Body.Y, r = Math.Sqrt(rx * rx + ry * ry);
@@ -424,13 +442,14 @@ public sealed partial class Flight(GameSession s)
         ShotKind kind = shot.Kind;
         if (mob.Leafy <= 0)
         {
-            mob.Leafy = kind.Clings;
-            s.Kit.Tell(KitMoment.LeavesCling, shot.X, shot.Y, mob.Id);
+            (mob.Leafy, mob.Iced) = (kind.Clings, kind.Chills > 0);
+            s.Kit.Tell(mob.Iced ? KitMoment.HatchetSticks : KitMoment.LeavesCling, shot.X, shot.Y, mob.Id);
             return;
         }
-        mob.Leafy = 0;
+        bool iced = mob.Iced;
+        (mob.Leafy, mob.Iced) = (0, false);
         double reach = kind.Sheds * World.TS, x = mob.Body.X, y = mob.Body.Y, harm = kind.ShedsHarm * Times(player, kind);
-        s.Kit.Tell(KitMoment.LeavesFly, x, y, mob.Id);
+        s.Kit.Tell(iced ? KitMoment.HatchetBursts : KitMoment.LeavesFly, x, y, mob.Id);
         foreach (Being target in s.Fighting.Near(x - reach, y - reach, x + reach, y + reach).ToArray())
         {
             if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side)) continue;
@@ -438,6 +457,34 @@ public sealed partial class Flight(GameSession s)
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
             s.Fighting.Land(target, new Hit(harm, px * kind.Push * 2, py * kind.Push * 2, shot.Owner, Slight: true, Flies: true));
+            if (iced && target is Mob { Alive: true, Kind.OfTheCold: false } cold) cold.ChilledFor = Math.Max(cold.ChilledFor, kind.Chills);
+        }
+    }
+
+    /// <summary>Raised as lightning leaps from one to another (decision 0284): from where to where, in art pixels.</summary>
+    public event Action<double, double, double, double>? Arced;
+
+    // From whom it has hit lightning leaps to the nearest besides, and on from that one, so many times; not through rock.
+    void Arcs(Shot shot, Being from, double harm)
+    {
+        double far = shot.Kind.ArcsFar * World.TS;
+        Being last = from;
+        for (int k = 0; k < shot.Kind.Arcs; k++)
+        {
+            Being? next = null;
+            double least = far;
+            foreach (Being being in s.Fighting.Near(last.Body.X - far, last.Body.Y - far, last.Body.X + far, last.Body.Y + far))
+            {
+                if (being == shot.Owner || !being.Alive || !Sides.Hostile(shot.Owner.Side, being.Side) || shot.Struck.Contains(being)) continue;
+                double dx = being.Body.X - last.Body.X, dy = being.Body.Y - last.Body.Y, off = Math.Sqrt(dx * dx + dy * dy);
+                if (off < least && Collision.FirstTile(s.World, last.Body.X, last.Body.Y, being.Body.X, being.Body.Y, Layers.Terrain) == null) (least, next) = (off, being);
+            }
+            if (next == null) return;
+            shot.Struck.Add(next);
+            Arced?.Invoke(last.Body.X, last.Body.Y, next.Body.X, next.Body.Y);
+            if (k == 0) s.Sounds.At(Cues.LightningLeaps, next.Body.X, next.Body.Y, 0.5);
+            s.Fighting.Land(next, new Hit(harm, 0, 0, shot.Owner, Slight: true, Flies: true));
+            last = next;
         }
     }
 

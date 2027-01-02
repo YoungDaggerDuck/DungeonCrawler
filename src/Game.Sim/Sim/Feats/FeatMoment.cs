@@ -37,6 +37,10 @@ public enum FeatMoment
     /// <summary>The old whale calls, and a ring runs out from there.</summary>
     Calls,
 
+    /// <summary>One lunge is over: from there, and how far it has gone. And bones have come down on somebody, there (decision 0284).</summary>
+    Lunges,
+    Rattles,
+
     /// <summary>A coin was in it.</summary>
     Coin,
 

@@ -97,19 +97,22 @@ public static class FigureTests
         Repo.SaveShot("figure/tools.png", Pixels.Enlarged(sheet, 4));
     }
 
-    // What is thrown is out of the hand that threw it, whether or not it comes back.
-    static bool Thrown(ItemKind item) => item.Throws || Shots.Named(item.Shoots)?.Returns == true;
+    // What is thrown is out of the hand that threw it, whether or not it comes back; and so is what there is always more of (decision 0284).
+    static readonly ushort[] flung = [Items.WitchsBrew, Items.Icicles, Items.IceHatchet, Items.WeaversNeedle, Items.PetalKnives];
+    static bool Thrown(ItemKind item) => item.Throws || Shots.Named(item.Shoots)?.Returns == true || flung.Contains(item.Id);
 
     [Test]
     public static void WhatIsThrownLeavesTheHandAndTheRestIsSeenInIt()
     {
-        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry, Items.Trident, Items.Antler, Items.SnowSling, Items.BogClub, Items.LightLash, Items.HandCannon, Items.Discus, Items.TwinBoomerangs, Items.GrannysNeedles])
+        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry, Items.Trident, Items.Antler, Items.SnowSling, Items.BogClub, Items.LightLash, Items.HandCannon, Items.Discus, Items.TwinBoomerangs, Items.GrannysNeedles,
+            .. flung, Items.RavenDarts, Items.EelSpear, Items.AnchorAndChain, Items.BoneCrossbow, Items.CrookedBow, Items.RattleClub, Items.BrutesMaul, Items.GoblinOar, Items.CaptainsFoil, Items.FangDagger, Items.BoardingAxe, Items.PowderPick, Items.GravediggersSpade])
         {
             (Hands h, Play play) = Standing(item);
             string name = Items.Of(item).Name;
             play.Player.Bag.Put(2, new ItemStack(Items.Stone, 20));
             play.Player.Bag.Put(3, new ItemStack(Items.Snowball, 20));
             play.Player.Bag.Put(Bag.FirstLoad, new ItemStack(Items.Bullets, 20));
+            play.Player.Bag.Put(Bag.FirstLoad + 1, new ItemStack(Items.Arrow, 20));
             h.PointAt((h.Player.Body.X / TS) + 5, h.Player.Body.Y / TS).Button();
             bool held = false, flies = false;
             for (int k = 0; k < 9; k++)

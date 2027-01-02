@@ -22,7 +22,7 @@ public static partial class ItemArt
     }
 
     /// <summary>The picture of an item by its kind.</summary>
-    public static PixelCanvas Paint(ushort item) => ToolArt.Paint(item) ?? FishArt.Item(item, false) ?? FlowerArt.Item(item, false) ?? Harvest(item) ?? FarFinds(item) ?? item switch
+    public static PixelCanvas Paint(ushort item) => ToolArt.Paint(item) ?? FishArt.Item(item, false) ?? FlowerArt.Item(item, false) ?? Harvest(item) ?? FarFinds(item) ?? Rare(item) ?? item switch
     {
         Items.Earth => Earth(),
         Items.Stone => Stone(),

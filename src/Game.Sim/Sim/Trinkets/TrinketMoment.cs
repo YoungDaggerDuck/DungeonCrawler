@@ -29,6 +29,17 @@ public enum TrinketMoment
     Breaks,
     Home,
 
+    /// <summary>A vase has taken a blow, and is whole again; cold goes out from them; they have hopped out of a shot's way; something rings on stone; they are in the jar, and out of it; there was a coin in the sack; an ember has burnt somebody, there (decision 0284).</summary>
+    VaseBreaks,
+    VaseWhole,
+    Rimes,
+    HopsAside,
+    StatueRings,
+    JarShuts,
+    JarOpens,
+    SackHolds,
+    EmberBurns,
+
     /// <summary>The firefly is let out, has found what it was looking for, there, and goes its own way.</summary>
     LetOut,
     Finds,

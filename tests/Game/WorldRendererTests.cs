@@ -441,6 +441,24 @@ public static class WorldRendererTests
     }
 
     [GpuTest]
+    public static void InTheNorthOfTheWorldTooWhoeverIsBehindACrownIsSeen(Renderer2D renderer)
+    {
+        // (A base line of 0 is for none said, and north of the middle of the world every place is under 0: there nobody was seen through a tree, decision 0284.)
+        var art = new ArtLibrary();
+        var world = new World(0);
+        world.AddChunk(new Chunk(0, -2));
+        for (int y = -32; y < -16; y++)
+            for (int x = 0; x < 16; x++) world.SetTile(TileLayer.Ground, x, y, Tiles.SkyGrass);
+        world.SetTile(TileLayer.Object, 5, -26, Tiles.LeafTree);
+        var view = new View(12 * TS, 10 * TS, 1, 0, -32 * TS);
+        using var sees = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0 };
+        Render(renderer, sees, view, [ArtTests.Figure(art, Heading.South, 5.5 * TS, -27 * TS + 6, 0)]);
+        Check.Equal(1, sees.SeenThrough, "The player behind it is seen through it.");
+        Render(renderer, sees, view, [ArtTests.Figure(art, Heading.South, 5.5 * TS, -25 * TS + 6, 0)]);
+        Check.Equal(0, sees.SeenThrough, "Before it they hide it themselves.");
+    }
+
+    [GpuTest]
     public static void AFigureBehindACrownIsSeenThroughIt(Renderer2D renderer)
     {
         // A broad tree hides three tiles north of its trunk. While the player's figure stands there the whole of it is seen through (decision 0199): what is behind it, them and the grass, shows by three fifths and it by two, and no pixel of it is dropped. A critter behind a

@@ -503,7 +503,7 @@ public sealed partial class Player : Being
         if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster + FarPace + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace * (Under ? UnderPace : 1);
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + FarPace + (Quick > 0 ? 1.0 / 3 : 0) + (Misty ? MistPace : 0)) * AilingPace * (Under ? UnderPace : 1) * RarePace;
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -585,7 +585,7 @@ public sealed partial class Player : Being
             bool mends = held.Drinks > 0 && Health < MaxHealth, hurries = held.Hurries > 0 && Quick < 30, does = held.Meal != MealKind.None && !(held.Meal == Meal && MealFor > 30), gives = held.Hearts > 0 && HeartsGiven < MostGiven;
             if (heldSince != s.TickNo || SwallowedBy != 0 || !(mends || hurries || does || gives)) return;
             Bag.Take(Slot, 1);
-            Mend(held.Drinks);
+            Mend(held.Drinks * (held.Medicine && Bag.Has(Trick.Wraps) ? WrapsMend : 1));
             Feed(held.Feeds * Lasting);
             Quick = Math.Max(Quick, held.Hurries * Lasting);
             if (held.Meal != MealKind.None) (Meal, MealFor) = (held.Meal, held.MealFor * Lasting);
@@ -685,6 +685,8 @@ public sealed partial class Player : Being
         int load = Bag.LoadOf(held);
         if (Bowshots.Looses(held, load < 0 ? Items.None : Bag[load].Item) is { } shot)
         {
+            // (What is something else each time is one of them now, by luck: decision 0284.)
+            if (shot.OneOf.Length > 0) shot = Shots.Named(shot.OneOf[s.Random.Below(shot.OneOf.Length)])!;
             // What comes back to the hand is thrown again once it is there (decision 0168).
             if (shot.Returns && s.Flight.IsOut(this)) return;
             // A wand takes its Glow (decision 0124), a gun a bullet (decision 0168), a bow an arrow (decision 0250); with too little there is a small dry sound, once a press, and nothing else.
@@ -705,6 +707,12 @@ public sealed partial class Player : Being
                 double aside = (k - (many - 1) / 2.0) * shot.Fan, way = shot.BothWays && k % 2 == 1 ? -1 : 1;
                 s.Flight.Loose(shot, this, Body.X, Body.Y, way * (dirX - dirY * aside), way * (dirY + dirX * aside), heard: k == 0);
             }
+            // A crooked bow lets go of another, which goes where it likes (decision 0284).
+            if (held.Strays > 0)
+            {
+                double strays = s.Random.Between(-1.0, 1.0) * held.Strays;
+                s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * strays, dirY + dirX * strays, heard: false);
+            }
             Used(held.Swing / (1 + (held.Loads == Items.Arrows ? Bag.Of(static k => k.BowsSooner) : 0)), dirX, dirY);
             return;
         }
@@ -715,7 +723,7 @@ public sealed partial class Player : Being
         if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
         if (blow is { Then.Length: > 0 }) blow = NextInRow(held, blow);
         // An axe is a tool to a tree and to nothing else (decision 0196).
-        int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
+        int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Spade && Target != null && Tiles.IsEarthen(s.World.GetTile(TileLayer.Wall, tx, ty)) ? SpadeHarm : held.Harm;
         // (Of a stroke that is cut short by the next, the rest is over at once.)
         if (swing is { Blow.Blade: not null } last) Ends(last);
         s.Feats.Begins();
@@ -842,7 +850,9 @@ public sealed partial class Player : Being
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless what is there
         // began its time during this hold: what the hold left (a stump, chips) waits for a new press.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || KeptOff(tile.X, tile.Y)) return;
+        ushort rock = s.World.GetTile(TileLayer.Wall, tile.X, tile.Y);
         Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging) * s.Company.Digs, (Body.X, Body.Y));
+        if (rock != Tiles.None && struck is Strike.Hurt or Strike.Broke) GoesAlong(tile.X, tile.Y, rock, struck == Strike.Broke);
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
         if (struck == Strike.TooWeak) TooHard((tile.X + 0.5, tile.Y + 0.5));
     }

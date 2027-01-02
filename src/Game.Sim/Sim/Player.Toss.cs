@@ -15,7 +15,7 @@ public sealed partial class Player
     public double High => Going.Kind switch
     {
         GoingKind.Hauled => 3,
-        GoingKind.Tossed => 4 * (Going.FromX == Going.ToX && Going.FromY == Going.ToY ? HopHigh : TossHigh) * Going.Part * (1 - Going.Part),
+        GoingKind.Tossed => 4 * (Going.FromX == Going.ToX && Going.FromY == Going.ToY ? HopHigh : Going.Lasts <= AsideFor ? AsideHigh : TossHigh) * Going.Part * (1 - Going.Part),
         _ => 0,
     };
 
@@ -28,6 +28,18 @@ public sealed partial class Player
         Going = new Going(GoingKind.Tossed, 0, there == null ? HopFor : TossFor, Body.X, Body.Y, there?.X ?? Body.X, there?.Y ?? Body.Y, 0, 0);
         Airborne = true;
         if (length >= 0.1) LookTo(wayX, wayY);
+        return true;
+    }
+
+    /// <summary>How far a hop out of something's way goes, in art pixels, how high, and how long it takes, in seconds (decision 0284).</summary>
+    const double AsideFar = 1.35 * World.TS, AsideLeast = 0.75 * World.TS, AsideHigh = 9, AsideFor = 0.24;
+
+    /// <summary>A hop aside, out of something's way, if there is ground there. They go on looking where they looked.</summary>
+    internal bool HopsAside(double wayX, double wayY)
+    {
+        if (IsGoing || IsRavens || SwallowedBy != 0 || LandsAt(wayX, wayY, AsideFar, AsideLeast) is not { } there) return false;
+        Going = new Going(GoingKind.Tossed, 0, AsideFor, Body.X, Body.Y, there.X, there.Y, 0, 0);
+        Airborne = true;
         return true;
     }
 

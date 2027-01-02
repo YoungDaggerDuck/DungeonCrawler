@@ -350,6 +350,21 @@ public sealed partial class ArtLibrary
     /// <summary>What is thrown and shot out of the far lands' chests (decision 0283).</summary>
     public FarFindArt FarFinds => farFinds ??= new FarFindArt();
     FarFindArt? farFinds;
+
+    /// <summary>What is thrown and shot of the rare things creatures leave (decision 0284).</summary>
+    public RareArt Rares => rares ??= new RareArt();
+    RareArt? rares;
+
+    /// <summary>A picture of somebody as a statue of themselves (decision 0284): made once for each, and no more than a handful are kept, for a statue does not move.</summary>
+    public PixelCanvas OfStone(PixelCanvas of)
+    {
+        if (ofStone.TryGetValue(of, out PixelCanvas? picture)) return picture;
+        if (ofStone.Count >= 24) ofStone.Clear();
+        ofStone[of] = picture = RareArt.OfStone(of);
+        Painted++;
+        return picture;
+    }
+    readonly Dictionary<PixelCanvas, PixelCanvas> ofStone = [];
     public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
     public Picture[] LeafShots => leafShots ??= Drawn(PropDrawings.LeafShots);
     public Picture[] LeafBursts => leafBursts ??= Drawn(PropDrawings.LeafBursts);
@@ -401,7 +416,7 @@ public sealed partial class ArtLibrary
     readonly FoePictures?[] apart = new FoePictures?[Apart.Length];
 
     /// <summary>The names of those.</summary>
-    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat", "pile-of-two", "pile-of-one", "bone-hand"];
+    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat", "pile-of-two", "pile-of-one", "bone-hand", "big-jar"];
 
     /// <summary>A hexer's light in the air, or a witch's green one, in one of three pictures of it; and a hot coal, in one of four (FoeArt.cs).</summary>
     public Picture Hex(int frame, bool green = false) => hexes[frame % FoeArt.HexFrames + (green ? FoeArt.HexFrames : 0)] ??= FoeArt.Hex(frame % FoeArt.HexFrames, green);

@@ -58,6 +58,8 @@ public static class ThingsJson
         w.WriteNumber("farFor", mob.FarFor);
         if (mob.Held > 0) Number(w, "held", mob.Held);
         if (mob.Leafy > 0) Number(w, "leafy", mob.Leafy);
+        if (mob.Leafy > 0 && mob.Iced) w.WriteBoolean("iced", true);
+        if (mob.VenomedFor > 0) Number(w, "venomedFor", mob.VenomedFor);
         if (mob.Fury > 0) Number(w, "fury", mob.Fury);
         if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
         if (mob.ChilledFor > 0) Number(w, "chilledFor", mob.ChilledFor);
@@ -137,7 +139,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("rootX", "rootY", "out", "stunned", "move", "before", "mustered", "upward", "blinkRest", "slipping", "inside", "perched", "bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("rootX", "rootY", "out", "stunned", "move", "before", "mustered", "upward", "blinkRest", "slipping", "inside", "perched", "bones", "fury", "ofWater", "leafy", "iced", "venomedFor", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -176,6 +178,8 @@ public static class ThingsJson
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         mob.Fury = f.Has("fury") ? Math.Clamp(f.Number("fury", 0), 0, 60) : 0;
         mob.Leafy = f.Has("leafy") ? Math.Clamp(f.Number("leafy", 0), 0, 60) : 0;
+        mob.Iced = f.Has("iced") && f.Flag("iced", false);
+        mob.VenomedFor = f.Has("venomedFor") ? Math.Clamp(f.Number("venomedFor", 0), 0, 60) : 0;
         if (f.Has("upward")) mob.Upward = f.Flag("upward", false);
         if (f.Has("out")) mob.Out = Math.Clamp(f.Number("out", 0), 0, Rousing.OutFor);
         if (f.Has("rootX") && f.Has("rootY")) mob.Root = (f.Number("rootX", mob.Body.X), f.Number("rootY", mob.Body.Y));

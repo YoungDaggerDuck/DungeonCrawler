@@ -46,7 +46,7 @@ public sealed partial class Player
         return true;
     }
 
-    public override double Suffers(in Hit hit) => (Drank(Draught.Stoneskin) ? Draughts.StoneTakes : 1) * (Drank(Draught.Berserk) ? Draughts.BerserkTakes : 1);
+    public override double Suffers(in Hit hit) => (Drank(Draught.Stoneskin) ? Draughts.StoneTakes : 1) * (Drank(Draught.Berserk) ? Draughts.BerserkTakes : 1) * (Bag.Has(Trick.Backs) && Behind(hit) ? BehindTakes : 1);
 
     // One tick of them all.
     void StepDraughts(double dt)

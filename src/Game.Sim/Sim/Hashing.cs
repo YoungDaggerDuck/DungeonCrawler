@@ -31,7 +31,8 @@ public static class Hashing
         h = Mix(h, (ulong)(uint)mob.FarFor);
         if (mob.Lived > 0) h = Mix(h, mob.Lived);
         if (mob.Held > 0) h = Mix(h, mob.Held);
-        if (mob.Leafy > 0) h = Mix(h, -300 - mob.Leafy);
+        if (mob.Leafy > 0) h = Mix(h, (mob.Iced ? -340 : -300) - mob.Leafy);
+        if (mob.VenomedFor > 0) h = Mix(h, -2300 - mob.VenomedFor);
         if (mob.Fury > 0) h = Mix(h, -900 - mob.Fury);
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
         if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);

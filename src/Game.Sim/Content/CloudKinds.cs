@@ -21,6 +21,8 @@ public static class CloudKinds
         // Rain out of a bottle.
         // What hangs behind whoever has the spore satchel on (decision 0283).
         new() { Name = "own-spores", Lasts = 2.4, Thins = 0.8, From = 0.3, Reach = 0.95, Spreads = 0.5, Harm = 9, Every = 0.5, Slows = 0.6 },
+        // Out of a witch's brew (decision 0284).
+        new() { Name = "brew-spores", Lasts = 3.6, Thins = 0.8, From = 0.5, Reach = 1.75, Spreads = 0.5, Harm = 11, Every = 0.5, Slows = 0.6 },
         new() { Name = "own-rain", Sound = "rain.begins", Lasts = 30, Thins = 2.5, From = 0.8, Reach = 3.4, Spreads = 1.6, Rains = true },
         new() { Name = "own-sap", Sound = "sap.splashes", Lasts = 5.5, Thins = 0.5, From = 0.6, Reach = 1.35, Spreads = 0.14, Harm = 11, Every = 0.5, Slows = 0.6, Lies = true },
     ];

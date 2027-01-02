@@ -156,6 +156,9 @@ public sealed record ItemKind
     /// <summary>Worn, how much health a second comes back to whoever stands in water to the shins.</summary>
     public double MendsInWater { get; init; }
 
+    /// <summary>True for a salve or a bandage: what somebody in old wraps has more of (decision 0284).</summary>
+    public bool Medicine { get; init; }
+
     /// <summary>Worn, how much more whoever trades gives for what is sold to them, as a share.</summary>
     public double SellsFor { get; init; }
 
@@ -174,6 +177,13 @@ public sealed record ItemKind
     /// <summary>For a bow: how much harm it adds to an arrow's own, and how many times as fast it sends it (Bowshots.cs).</summary>
     public double Pulls { get; init; }
     public double PullsFaster { get; init; } = 1;
+
+    /// <summary>For a bow that lets go of two arrows for one: how far to either side the other may go, in parts of the way (decision 0284). 0 for a straight one.</summary>
+    public double Strays { get; init; }
+
+    /// <summary>For a digging tool: every so-manyth of its strokes that meets something takes what is round it along (decision 0284); and true for a spade, which takes earth and peat three blocks at once and nothing else.</summary>
+    public int BurstsEvery { get; init; }
+    public bool Spade { get; init; }
 
     /// <summary>True for what has a needle that points home, and whose use makes home the place where one stands (decision 0205).</summary>
     public bool Homes { get; init; }

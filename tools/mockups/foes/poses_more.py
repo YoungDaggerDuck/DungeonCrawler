@@ -55,6 +55,15 @@ def pot(kind):
     out['S', 'Hides'] = draw('S', mood='hides'); broken(out, kind); return out
 
 
+def jarred(_):
+    """Somebody in a large jar, whoever it is (decision 0284): with the lid up a little; shut; and on the way."""
+    draw = lambda w, tip=(0, 0), up=0.0, **k: shot(potfolk.bigjar(ROUND[w], **k), 180 if w == 'N' else 0, tip=tip, up=up); out = {}
+    for w in WAYS:
+        out[w, 'Stand'] = draw(w); out[w, 'Hides'] = draw(w, mood='hides')
+        for k, g in enumerate(GO): out[w, f'Walk{k}'] = draw(w, (4.0 * g, 2), .8 * abs(g), mood='walks', step=1.7 * math.cos(2 * math.pi * k / 8))
+    return out
+
+
 def crab(_):
     """A crab in a jar: a jar; walking; its claw up, and shut on something."""
     draw = lambda w, tip=(0, 0), up=0.0, **k: shot(potfolk.crabjar(SQUARE[w] if w != 'W' else -90, **k), SQUARE[w] if w != 'W' else -90, tip=tip, up=up); out = {}
@@ -309,7 +318,7 @@ def dragon(which):
     return stonedragons.poses(which)
 
 
-FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'potling': (potling, 'half'), 'potling-terra': (potling, 'terra'), 'potling-lid': (potling, 'lid'), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), 'wraith': (wraith, 'hollow'), 'wraith-flame': (wraith, 'flame'), 'wraith-moth': (wraith, 'moth'), 'wraith-snow': (wraith, 'snowed'), 'gleaner': (wraith, 'gleaner'), 'ghost': (ghost, 'sheet'), 'bone-hand': (lambda _: ghosts.hands(), None), 'sleepwalker': (ghost, 'sleeper'), 'grey-lady': (ghost, 'lady'), 'gravedigger': (ghost, 'digger'), 'little-ghost': (ghost, 'little'), 'gargoyle': (dragon, 'gate'), 'gargoyle-roof': (dragon, 'roof'), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
+FIGURES = {**{k: (pot, k) for k in POTS}, 'crab-jar': (crab, None), 'big-jar': (jarred, None), 'potling': (potling, 'half'), 'potling-terra': (potling, 'terra'), 'potling-lid': (potling, 'lid'), 'shroud': (shroud, None), 'drowned': (drowned, None), 'dead-miner': (miner, None), 'lantern-keeper': (keeper, None), 'wraith': (wraith, 'hollow'), 'wraith-flame': (wraith, 'flame'), 'wraith-moth': (wraith, 'moth'), 'wraith-snow': (wraith, 'snowed'), 'gleaner': (wraith, 'gleaner'), 'ghost': (ghost, 'sheet'), 'bone-hand': (lambda _: ghosts.hands(), None), 'sleepwalker': (ghost, 'sleeper'), 'grey-lady': (ghost, 'lady'), 'gravedigger': (ghost, 'digger'), 'little-ghost': (ghost, 'little'), 'gargoyle': (dragon, 'gate'), 'gargoyle-roof': (dragon, 'roof'), **{'peeper' + ('' if k == 'cave' else '-' + k): (eye, k) for k in ('cave', 'moss', 'cinder')}}
 FIGURES.update(PLANTS)
 FIGURES.update(SPIDERS)
 FIGURES.update(critters.CRITTERS)                                                                                           # insects and small animals (decision 0270)
