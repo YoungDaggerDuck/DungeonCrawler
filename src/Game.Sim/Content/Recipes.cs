@@ -111,6 +111,8 @@ public static partial class Recipes
         new() { Id = 65 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glow-drops", Makes = "night-drops", Needs = [("glow-wing", 2), ("mushroom", 1)] },
         new() { Id = 66 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "coconut-milk", Makes = "coconut-milk", Needs = [("coconut", 1)] },
         new() { Id = 67 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "char-coal", Makes = "coal", Needs = [("charwood", 2)], Station = "furnace" },
+        // Arms for every way of fighting (decision 0285; Recipes.Arsenal.cs).
+        .. OfTheArsenal(68 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length),
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

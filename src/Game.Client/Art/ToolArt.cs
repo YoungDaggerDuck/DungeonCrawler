@@ -101,8 +101,13 @@ public static partial class ToolArt
         : item == Items.FangDagger ? ItemArt.FangDagger() : item == Items.BoardingAxe ? Turnabout(ItemArt.BoardingAxe()) : item == Items.PowderPick ? ItemArt.PowderPickOut() : item == Items.GravediggersSpade ? ItemArt.GravediggersSpadeOut()
         : item == Items.BoneCrossbow ? ItemArt.BoneCrossbowOut() : null;
 
+    // What of the arms for every way of fighting is held as it is used (decision 0285): a twig and a wand without the lights and bubbles about them, a gong by its cord, crossbows from above, a bottle with its neck out, two stones knocked together. What is thrown is out of the hand.
+    static PixelCanvas? OfTheArsenal(ushort item) => item == Items.FireflyTwig ? ItemArt.FireflyTwigOut() : item == Items.WalkingStick ? ItemArt.WalkingStick() : item == Items.BubbleWand ? ItemArt.BubbleWandOut() : item == Items.SlingStaff ? ItemArt.SlingStaff()
+        : item == Items.Gong ? ItemArt.GongOut() : item == Items.IronCrossbow ? ItemArt.IronCrossbowOut() : item == Items.SteelRepeater ? ItemArt.SteelRepeaterOut() : item == Items.Blunderbuss ? ItemArt.Blunderbuss() : item == Items.LongGun ? ItemArt.LongGun()
+        : item == Items.DustDevil ? ItemArt.DustDevilOut() : item == Items.SparkStones ? ItemArt.SparkStonesOut() : item == Items.OpalStaff ? ItemArt.OpalStaff() : null;
+
     /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
-    public static bool IsBow(ushort item) => item == Items.WoodBow || item == Items.CrookedBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
+    public static bool IsBow(ushort item) => item == Items.WoodBow || item == Items.CrookedBow || item == Items.ShortBow || item == Items.BoneBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
@@ -112,7 +117,7 @@ public static partial class ToolArt
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
         if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
-        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : OfTheFarChests(item) ?? OfTheRares(item) ?? kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : OfTheFarChests(item) ?? OfTheRares(item) ?? OfTheArsenal(item) ?? kind switch
         {
             ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };
@@ -121,8 +126,9 @@ public static partial class ToolArt
         (double handX, double handY, double points) = kind == ArmKind.Dagger ? (DaggerHand, 3.1, BowPoints) : kind == ArmKind.Spear ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
         if (item == Items.GrannysNeedles || item == Items.LightLash) (handX, handY, points) = (2.6, item == Items.LightLash ? 1.6 : 1.9, BowPoints);
-        if (item == Items.BoneCrossbow) (handX, handY, points) = (7.6, 6.6, BowPoints);
-        if (item == Items.PiratesGun || item == Items.HandCannon)
+        if (item == Items.BoneCrossbow || item == Items.IronCrossbow || item == Items.SteelRepeater) (handX, handY, points) = (7.6, 6.6, BowPoints);
+        if (item == Items.Gong || item == Items.DustDevil || item == Items.SparkStones) (handX, handY, points) = (1.6, item == Items.Gong ? 5.6 : item == Items.DustDevil ? 3.6 : 2.6, BowPoints);
+        if (item == Items.PiratesGun || item == Items.HandCannon || item == Items.Blunderbuss || item == Items.LongGun)
         {
             // Its grip is always below it (decision 0168): pointed to the right it is the other way about, not upside down.
             (handX, handY, points) = (GunX + 0.5, GunY + 0.5, GunPoints);
@@ -194,6 +200,8 @@ public static partial class ToolArt
         _ when item == Items.SteelPick || Items.ArmOf(item) is (_, Metal.Steel) => SteelArmTones(),
         _ when item == Items.IronPick || item == Items.PowderPick => IronTones(),
         _ when item == Items.CrookedBow => CrookedTones(),
+        _ when item == Items.ShortBow => ShortTones(),
+        _ when item == Items.BoneBow => BoneTones(),
         _ => WoodTones(),
     };
 

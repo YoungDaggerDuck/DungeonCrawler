@@ -178,6 +178,13 @@ public sealed record ItemKind
     public double Pulls { get; init; }
     public double PullsFaster { get; init; } = 1;
 
+    /// <summary>For a bow: how far its arrows go, as a share of how far they go from any other; and what they burst into where they hit somebody, by the name of a shot (decision 0285).</summary>
+    public double PullsFar { get; init; } = 1;
+    public string PullsInto { get; init; } = "";
+
+    /// <summary>For what loads arrows and is no bow, a crossbow: its own bolt has what the arrow in it has of cold, fire or weight (decision 0285).</summary>
+    public bool KeepsLoad { get; init; }
+
     /// <summary>For a bow that lets go of two arrows for one: how far to either side the other may go, in parts of the way (decision 0284). 0 for a straight one.</summary>
     public double Strays { get; init; }
 

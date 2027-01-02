@@ -142,6 +142,25 @@ public sealed record ShotKind
     public double PushHome { get; init; }
     public bool Chained { get; init; }
 
+    /// <summary>For one that leaps: it goes over rock as well, and comes down behind it (decision 0285).</summary>
+    public bool Over { get; init; }
+
+    /// <summary>For two at once that come back: how fast each turns in again from its own side on its way out, in radians a second (decision 0285).</summary>
+    public double Bends { get; init; }
+
+    /// <summary>For several at once: how much slower each is than the one before it, as a share, so that they come one behind another (decision 0285).</summary>
+    public double Trails { get; init; }
+
+    /// <summary>True for one that brings along whatever lies loose near its way home (decision 0285).</summary>
+    public bool Gathers { get; init; }
+
+    /// <summary>What it bursts into where it hits somebody, by name, on along its way: as many of it as that one's own line says; not at whom it has hit (decision 0285).</summary>
+    public string Splinters { get; init; } = "";
+
+    /// <summary>For how long whoever it hits lies on the ground, and for how long poison goes on in them, in seconds (decision 0285).</summary>
+    public double Floors { get; init; }
+    public double Venom { get; init; }
+
     /// <summary>True for a thread: the player, if it meets them, is drawn in to whoever cast it (Player.Drawn.cs, decision 0268).</summary>
     public bool Hauls { get; init; }
 

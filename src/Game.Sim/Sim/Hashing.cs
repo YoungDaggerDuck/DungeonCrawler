@@ -158,6 +158,7 @@ public static class Hashing
         h = Mix(h, shot.Life);
         h = Mix(h, ((ulong)(uint)shot.BouncesLeft << 32) | (uint)shot.Bounced);
         h = Mix(h, (ulong)(uint)shot.Owner.Id);
+        if (shot.Pace != 1 || shot.Bend != 0) h = Mix(Mix(h, shot.Pace), shot.Bend);
         if (shot.Kind.Leaps > 0)
         {
             h = Mix(h, (ulong)(uint)shot.Leapt);

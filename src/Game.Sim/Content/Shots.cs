@@ -85,6 +85,8 @@ public static partial class Shots
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
         // What only one kind of creature leaves (Shots.Rares.cs, decision 0284).
         .. OfTheRares(),
+        // Arms for every way of fighting (Shots.Arsenal.cs, decision 0285).
+        .. OfTheArsenal(),
     ];
 
     static readonly Dictionary<string, ShotKind> byName = All.ToDictionary(k => k.Name);

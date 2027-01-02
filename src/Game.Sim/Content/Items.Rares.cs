@@ -84,7 +84,7 @@ public static partial class Items
         // The isle of fire.
         Worn(MantleOfEmbers, "mantle-of-embers", "Mantle of embers", "Three embers go round you, and burn whoever comes close", "Mantles of embers", 640) with { Trick = Trick.Embers },
         // The isle of ruins.
-        new() { Id = BoneCrossbow, Name = "bone-crossbow", Title = "Bone crossbow", Stack = 1, Swing = 1.05, Shoots = "bone-bolt", Loads = Arrows, Worth = 540, Says = "Slow to draw. Its bolt goes through four" },
+        new() { Id = BoneCrossbow, Name = "bone-crossbow", Title = "Bone crossbow", Stack = 1, Swing = 1.05, Shoots = "bone-bolt", Loads = Arrows, KeepsLoad = true, Worth = 540, Says = "Slow to draw. Its bolt goes through four" },
         Worn(BurialMask, "burial-mask", "Burial mask", "The dead take you for one of theirs, until you strike one", worth: 620) with { Trick = Trick.Buried },
         Worn(StoneSkin, "stone-skin", "Stone skin", "Stand still, and you are a statue. Nothing hurts you", worth: 680) with { Trick = Trick.Statue },
         // The palm isle.

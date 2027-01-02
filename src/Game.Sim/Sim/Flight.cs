@@ -38,6 +38,9 @@ public sealed class Shot
     /// <summary>How many times it has turned.</summary>
     public int Bounced;
 
+    /// <summary>Its pace, as a share of its kind's (ShotKind.Trails), and how fast it turns on its way out, in radians a second, to one side or the other (ShotKind.Bends).</summary>
+    public double Pace = 1, Bend;
+
     // For one that leaps (decision 0124): how many leaps it has made, how long it has been in this one, and how long this one lasts.
     public int Leapt;
     public double LeapFor, LeapLasts;
@@ -173,9 +176,15 @@ public sealed partial class Flight(GameSession s)
                     if (shot.Kind.Reels) Reel(shot, far, dt);
                 }
             }
+            if (shot.Bend != 0 && shot.Bounced == 0)
+            {
+                (double sin, double cos) = Math.SinCos(shot.Bend * dt);
+                (shot.DirX, shot.DirY) = (shot.DirX * cos - shot.DirY * sin, shot.DirX * sin + shot.DirY * cos);
+            }
+            if (shot.Kind.Gathers && shot.Bounced > 0) Gather(shot);
             if (shot.Kind.Seeks > 0) Seek(shot, dt);
             if (shot.AgainIn > 0 && (shot.AgainIn -= dt) <= 0) shot.Struck.Clear();
-            bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
+            bool ended = Fly(shot, shot.Kind.Speed * shot.Pace * World.TS * dt);
             shot.Life -= dt;
             if (!ended && shot.Life > 0) continue;
             all.RemoveAt(i);
@@ -232,6 +241,12 @@ public sealed partial class Flight(GameSession s)
                 mob.Held = Math.Max(mob.Held, 0.1);
             }
         }
+        Gather(shot);
+    }
+
+    // Whatever lies near its way comes along with it.
+    void Gather(Shot shot)
+    {
         for (int k = 0; k < s.Drops.All.Count; k++)
         {
             Drop drop = s.Drops.All[k];
@@ -246,7 +261,7 @@ public sealed partial class Flight(GameSession s)
     {
         double step = shot.Kind.Speed * World.TS * dt, x1 = shot.X + shot.DirX * step, y1 = shot.Y + shot.DirY * step;
         bool stopped = false;
-        if (Collision.FirstTile(s.World, shot.X, shot.Y, x1, y1, Layers.Terrain) is { } wall)
+        if (!shot.Kind.Over && Collision.FirstTile(s.World, shot.X, shot.Y, x1, y1, Layers.Terrain) is { } wall)
         {
             double back = Math.Max(0, wall.T - 0.02);
             (x1, y1, stopped) = (shot.X + shot.DirX * step * back, shot.Y + shot.DirY * step * back, true);
@@ -369,6 +384,8 @@ public sealed partial class Flight(GameSession s)
                     return false;
                 }
                 Met?.Invoke(shot, met);
+                if (landed && met is Mob hurt) s.Fighting.Lays(hurt, shot.Kind.Venom, shot.Kind.Floors);
+                if (shot.Kind.Splinters.Length > 0) Splinter(shot, met);
                 if (landed && shot.Kind.Arcs > 0) Arcs(shot, met, harm * shot.Kind.ArcsHarm);
                 if (shot.Kind.Binds > 0 && met is Mob { Alive: true, Kind.Flies: false } bound)
                 {
@@ -434,6 +451,17 @@ public sealed partial class Flight(GameSession s)
             (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
         }
         return false;
+    }
+
+    // Where it has hit somebody it is in pieces, and they go on beyond them.
+    void Splinter(Shot shot, Being met)
+    {
+        if (Shots.Named(shot.Kind.Splinters) is not { } piece) return;
+        for (int k = 0; k < piece.Many; k++)
+        {
+            double aside = (k - (piece.Many - 1) / 2.0) * piece.Fan;
+            Loose(piece, shot.Owner, shot.X, shot.Y, shot.DirX - shot.DirY * aside, shot.DirY + shot.DirX * aside, heard: false).Struck.Add(met);
+        }
     }
 
     // Leaves cling to whom one hits, for a while. The next that hits them sets all of them flying, and everything hostile about them is hurt as well (ShotKind.Clings, decision 0237).

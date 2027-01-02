@@ -90,6 +90,20 @@ public static partial class ToolArt
     ];
     static Pal CrookedTones() => new() { { 'l', "#d2bd8a" }, { 'r', "#7a673e" }, { 'p', "#b39a5e" }, { 's', "#dcd6c4" }, { 'y', "#c0473f" }, { 'o', "#8e3431" }, { 't', "#8a7646" } };
 
+    // A short one, its tips of copper; and one of bone, as thick as it takes to be a bow (decision 0285).
+    static readonly string[] ShortRests = ["........", "........", "llr.....", "s.ppr...", "s...pr..", "s...ppr.", "s....yy.", "s....yy.", "s....yo.", "s...ppr.", "s...pr..", "s.ppr...", "llr.....", "........", "........"];
+    static readonly string[] ShortDrawn =
+    [
+        ".............", ".............", "....llr......", "...s..ppr....", "..s.....pr...", ".s......ppr..", ".s........yy.", "s.........yy.", ".s........yo.", ".s......ppr..", "..s.....pr...", "...s..ppr....", "....llr......", ".............", ".............",
+    ];
+    static Pal ShortTones() => new() { { 'l', "#f4a878" }, { 'r', "#7a4028" }, { 'p', "#b8643c" }, { 's', "#e8e0cc" }, { 'y', "#dc8c54" }, { 'o', "#964f30" } };
+    static readonly string[] BoneRests = ["llr.....", "slpr....", "s.ppr...", "s..ppr..", "s..ppr..", "s...ppr.", "s....yy.", "s....yy.", "s....yo.", "s...ppr.", "s..ppr..", "s..ppr..", "s.ppr...", "slpr....", "llr....."];
+    static readonly string[] BoneDrawn =
+    [
+        ".....llr.....", "....slppr....", "...s...ppr...", "...s....ppr..", "..s.....ppr..", ".s.......ppr.", ".s........yy.", "s.........yy.", ".s........yo.", ".s.......ppr.", "..s.....ppr..", "...s....ppr..", "...s...ppr...", "....slppr....", ".....llr.....",
+    ];
+    static Pal BoneTones() => new() { { 'l', "#fff8e6" }, { 'r', "#9a8c72" }, { 'p', "#dccdaa" }, { 's', "#f6f2e6" }, { 'y', "#8c5a3c" }, { 'o', "#5e3c2a" } };
+
     // The pixel in the hand, and the row the arrow lies on.
     const double RestsX = 6, DrawnX = 11, BowY = 7.5;
     const int ArrowRow = 6;
@@ -118,7 +132,7 @@ public static partial class ToolArt
     public static PixelCanvas Bow(ushort item, int way, BowString is_)
     {
         bool drawn = is_ == BowString.Drawn;
-        string[] rows = item == Items.CrookedBow ? drawn ? CrookedDrawn : CrookedRests : drawn ? BowDrawn : BowRests;
+        string[] rows = item == Items.CrookedBow ? drawn ? CrookedDrawn : CrookedRests : item == Items.ShortBow ? drawn ? ShortDrawn : ShortRests : item == Items.BoneBow ? drawn ? BoneDrawn : BoneRests : drawn ? BowDrawn : BowRests;
         double handX = drawn ? DrawnX : RestsX;
         // Room to the right for the arrow, which reaches past the hand.
         var plain = new PixelCanvas(20, rows.Length);

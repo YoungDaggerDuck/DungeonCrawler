@@ -351,6 +351,10 @@ public sealed partial class ArtLibrary
     public FarFindArt FarFinds => farFinds ??= new FarFindArt();
     FarFindArt? farFinds;
 
+    /// <summary>What the arms for every way of fighting throw and shoot (decision 0285).</summary>
+    public ArsenalArt Arsenal => arsenal ??= new ArsenalArt();
+    ArsenalArt? arsenal;
+
     /// <summary>What is thrown and shot of the rare things creatures leave (decision 0284).</summary>
     public RareArt Rares => rares ??= new RareArt();
     RareArt? rares;

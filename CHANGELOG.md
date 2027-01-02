@@ -21,6 +21,8 @@ What each change added, newest first. Kept up to date with each change.
 - What the far lands' chests hold and no others (decision 0283): twenty things, from ice skates and a sling for snowballs to a lash of light, a hand cannon and a smith's apron, each the first thing in its own land's chests.
 - What only one kind of creature leaves (decision 0284): thirty-three rare things from creatures the game already has, eighteen or so round home and the strong ones far from it; seldom, and certain in the end. Among them a brute's maul that knocks them over, a witch's brew that is something else each throw, a pick that goes off at every
   tenth stroke, a jar to sit in, a spear whose lightning leaps on, an anchor on a chain, and a skin of stone. One wades a little slower now.
+- Arms for every way of fighting, from the first day to steel (decision 0285): thirty things for whoever throws, casts or shoots, where the stages had least. Among them a twig with fireflies and sharp stones for the first evening, a gong, a bola, glass knives, a crossbow, a blunderbuss and a long gun, a whirl of sand, glaives that fly round either
+  side, and a staff of opals; fire, frost, coral and spores for any gun, and fire and parrot feathers for any bow. Lightning makes glass of sand.
 - Drawn for the owner to judge, and laid in no world yet: eleven small places and their tiles, a reef, and who would live in them (`docs/work/m30-far-lands/progress.md`).
 
 ### Milestone 29: small places (in hand)

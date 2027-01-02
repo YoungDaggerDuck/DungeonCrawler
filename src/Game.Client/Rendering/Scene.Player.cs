@@ -40,8 +40,8 @@ public sealed partial class Scene
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (IsWand(held)) return CastAt(since, player.UseLasts, goesOn)?.Pose;
         if (Items.IsShooter(held.Id) && !ToolArt.IsBow(held.Id)) return ShooterPose(held, since, player.UseLasts, goesOn);
-        // (A cannon is held out until the smoke has gone, decision 0283.)
-        if (held.Shoots.Length > 0) return since >= (held.Id == Items.HandCannon ? 0.55 : Loosing) ? null : FigurePose.Out;
+        // (A cannon is held out until the smoke has gone, decision 0283; and so is every other gun, and a crossbow until it is laden again.)
+        if (held.Shoots.Length > 0) return since >= (held.Id == Items.HandCannon || held.Id == Items.Blunderbuss || held.Id == Items.LongGun || held.KeepsLoad ? 0.55 : Loosing) ? null : FigurePose.Out;
         // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
         return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn, room);
     }

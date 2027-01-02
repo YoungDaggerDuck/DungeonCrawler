@@ -52,6 +52,16 @@ public sealed partial class Fighting(GameSession s)
     /// <summary>Raised for one that is knocked off its feet (decision 0284), and for how long it lies there.</summary>
     public event Action<Mob, double>? Floored;
 
+    /// <summary>Somebody has been hit by what is poisoned, or knocks them over: poison for so many seconds, and the ground for so many. (Who is dead already, or of stone or clay, no poison does anything to; and nobody of any size falls over.)</summary>
+    internal void Lays(Mob mob, double venom, double floors)
+    {
+        if (!mob.Alive) return;
+        if (venom > 0 && mob.Kind is { OfStone: false, Brittle: false } && !TheDead.Has(mob.Kind.Id)) mob.VenomedFor = Math.Max(mob.VenomedFor, venom);
+        if (floors <= 0 || mob.Kind.Steady || mob.Kind.Boss) return;
+        mob.FallsOver(floors);
+        Floored?.Invoke(mob, floors);
+    }
+
     /// <summary>Raised for one that a shield has stopped (decision 0256).</summary>
     public event Action<Mob>? Warded;
 
@@ -190,13 +200,7 @@ public sealed partial class Fighting(GameSession s)
             s.Sounds.At(Cues.LifeGoes, target.Body.X, target.Body.Y);
         }
         if (blow.Binds > 0 && target is Mob { Alive: true, Kind.Flies: false } tied) tied.BoundFor = Math.Max(tied.BoundFor, blow.Binds);
-        // (Who is dead already, or of stone or clay, no poison does anything to. And nobody of any size falls over: decision 0284.)
-        if (blow.Venom > 0 && target is Mob { Alive: true, Kind: { OfStone: false, Brittle: false } } bitten && !TheDead.Has(bitten.Kind.Id)) bitten.VenomedFor = Math.Max(bitten.VenomedFor, blow.Venom);
-        if (blow.Floors > 0 && target is Mob { Alive: true, Kind: { Steady: false, Boss: false } } down)
-        {
-            down.FallsOver(blow.Floors);
-            Floored?.Invoke(down, blow.Floors);
-        }
+        if (target is Mob hurt) Lays(hurt, blow.Venom, blow.Floors);
         if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         return true;
     }

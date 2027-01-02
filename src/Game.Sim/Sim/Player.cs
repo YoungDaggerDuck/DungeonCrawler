@@ -328,6 +328,8 @@ public sealed partial class Player : Being
             Health = Math.Min(Health, MaxHealth);
         }
         (double sooner, double faster, _) = Bag.Gives;
+        // (A stick in the hand helps them along: decision 0285.)
+        if (!Held.IsEmpty && Items.Of(Held.Item) is { Wear: Wear.None, WalksFaster: > 0 } stick) faster += stick.WalksFaster;
         sooner += Bag.FromRings(RingGift.Glow);
         if (Ate(MealKind.Glow)) sooner += Meals.GlowSooner;
         if (Ate(MealKind.Strides)) faster += Meals.Faster;
@@ -705,7 +707,9 @@ public sealed partial class Player : Being
             for (int k = 0; k < many; k++)
             {
                 double aside = (k - (many - 1) / 2.0) * shot.Fan, way = shot.BothWays && k % 2 == 1 ? -1 : 1;
-                s.Flight.Loose(shot, this, Body.X, Body.Y, way * (dirX - dirY * aside), way * (dirY + dirX * aside), heard: k == 0);
+                Shot loosed = s.Flight.Loose(shot, this, Body.X, Body.Y, way * (dirX - dirY * aside), way * (dirY + dirX * aside), heard: k == 0);
+                // (One behind another; and two that come back, in from either side.)
+                (loosed.Pace, loosed.Bend) = (1 - shot.Trails * k, -Math.Sign(aside) * shot.Bends);
             }
             // A crooked bow lets go of another, which goes where it likes (decision 0284).
             if (held.Strays > 0)
