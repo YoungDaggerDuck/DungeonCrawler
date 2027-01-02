@@ -155,7 +155,9 @@ public static partial class ToolArt
     public static PixelCanvas? Chopped(ushort item, bool toward, int place)
     {
         string[][]? rows = IsPick(item) ? toward ? ChopsToward : ChopsAway : Items.ArmOf(item) switch { (ArmKind.Hammer, _) => toward ? HammerToward : HammerAway, (ArmKind.Axe, _) => toward ? AxeToward : AxeAway, _ => null };
-        return rows == null ? Foreshortened(item, toward, place) : Sprites.Sprite(rows[place], TonesOf(item));
+        // (A sword goes round the hand, a dagger and a spear go out from it and a bow is held: none of them comes down over the head.)
+        if (rows == null) return Items.ArmOf(item) != null || Sword(item) >= 0 || IsBow(item) ? null : Foreshortened(item, toward, place);
+        return Sprites.Sprite(rows[place], TonesOf(item));
     }
 
     // How far over it is at each of those places, from straight up, toward us and away from us: the same as a pick's (STROKE in tools/mockups/chop.py).
