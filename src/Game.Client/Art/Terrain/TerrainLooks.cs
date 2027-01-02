@@ -714,6 +714,23 @@ public static partial class TerrainLooks
         foreach (var (kind, look) in FarGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in PlaceGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in FarWalls()) wallById[kind] = look;
+        // The river that carries the sky: nearly black, one thin light along its bank; its stars are WorldRenderer.Stars.cs's.
+        groundById[Tiles.StarRiver] = groundById[Tiles.SpringWater]! is { Water: { } dark } river ? river with
+        {
+            Water = dark with
+            {
+                Living = SpringLiving() with { Tints = [Rgba.Hex("#6e8fc4"), Rgba.Hex("#4a66a4"), Rgba.Hex("#344a86"), Rgba.Hex("#26366c"), Rgba.Hex("#1e2a58"), Rgba.Hex("#18224a"), Rgba.Hex("#141c40")], Bottom = Tiles.SlateGround, Show = 0.10f, Rim = Rgba.Hex("#a8c8ec"), RimLight = Rgba.Hex("#dcecff"), Glint = Rgba.Hex("#5c7cb8"), Bright = Rgba.Hex("#b4d0f4"), Sky = Rgba.Hex("#3c5490"), Things = [], Weed = [], FishOneTo = 0 },
+            },
+        } : null;
+        // The pools of the reef: the oasis's water in the blue of the open sea, over the reef's own sand.
+        groundById[Tiles.ReefPool] = groundById[Tiles.SpringWater]! is { Water: { } spring } pool ? pool with
+        {
+            Water = spring with
+            {
+                Living = SpringLiving() with { Tints = [Rgba.Hex("#b8ecdc"), Rgba.Hex("#84d8d4"), Rgba.Hex("#56bcc8"), Rgba.Hex("#3a9cba"), Rgba.Hex("#2c7ea8"), Rgba.Hex("#246492"), Rgba.Hex("#1e4e7c")], Bottom = Tiles.ReefSand, Rim = Rgba.Hex("#e2f6ea"), RimLight = Rgba.Hex("#fafff6"), Glint = Rgba.Hex("#a8e4e4"), Sky = Rgba.Hex("#c4ecf0") },
+            },
+        } : null;
+        wallById[Tiles.CoralRockWall] = CarvedOf(new StuffLook { Own = Row("#8c5f7c #9c6b88 #ac7a94"), Top = Row("#a8788f #b9879b #c997a7"), Groove = (0.47f, 0.40f, 0.50f) }, "#e6bcc0") with { Mass = MassLook.Coast, Cover = CoverLook.ReefMoss };
         foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);

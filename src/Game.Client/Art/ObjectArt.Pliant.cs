@@ -47,7 +47,12 @@ public static partial class ObjectArt
         Tiles.Pineapple => (0.5f, 0.50f, 0.20f, 1.0f),
         Tiles.Cypress => (1.9f, 0.45f, 0.15f, 1.0f),
         Tiles.DrownedTree => (0.7f, 0.35f, 0.35f, 1.0f),
+        Tiles.Heather => (1.2f, 0.80f, 0.12f, 1.0f),
+        Tiles.GreatFeather => (2.0f, 0.60f, 0.20f, 1.0f),
         >= Tiles.WildPoppies and <= Tiles.MeadowPinks => (2.2f, 0.95f, 0.06f, 1.0f),
+        // (On the reef it sways as if the sea were over it still: Breeze.Deep.)
+        Tiles.KelpTree => (3.2f, 0.70f, 0.10f, 1.0f),
+        Tiles.KelpTuft => (2.6f, 1.00f, 0.08f, 1.0f),
         Tiles.Maize => (2.2f, 0.85f, 0.10f, 1.0f),
         Tiles.Wheat => (2.6f, 1.00f, 0.08f, 1.0f),
         Tiles.TurnipTops => (0.8f, 0.60f, 0.30f, 1.0f),

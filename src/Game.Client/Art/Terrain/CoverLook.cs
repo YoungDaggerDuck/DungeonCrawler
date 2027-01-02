@@ -55,6 +55,9 @@ public sealed record CoverLook
     public static readonly CoverLook MarshTurf = Turf with { Tones = Palette.Row("#3f4c2c #57683a #748447 #97a35c #c2c680"), Hangs = (3.0f, 8.0f), Teeth = 2.2f, Ledges = 0.16f };
 
     /// <summary>The moss of the Underglow: as the one of Mossdeep, blue and cold (milestone 30).</summary>
+    public static readonly CoverLook ReefMoss = Moss with { Tones = Palette.Row("#24505c #2f6c6e #43907e #6cb694 #b4dcae"), Brim = 0.50f, Ledges = 0.22f };
+
+    /// <summary>(The Underglow's.)</summary>
     public static readonly CoverLook GlowMoss = Moss with { Tones = Palette.Row("#1d3f52 #27596a #367a82 #539f9b #86ccba"), Brim = 0.62f, Ledges = 0.26f };
 
     /// <summary>What hangs down the rock of the palm isle: long, in strands, and on every ledge (milestone 30).</summary>

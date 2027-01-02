@@ -33,6 +33,24 @@ public static partial class TerrainLooks
             Tones("#5c3a33", "#6d463b", "#7e5244", "#90604d", "#a47259"), Tones("#52342f", "#623f37", "#724a3e", "#835747", "#966752"), Tones("#664138", "#784e41", "#8a5b4a", "#9d6a54", "#b17d62"),
             "#5f3d35", "#4a302d", "#352326",
             [], bits: Tones("#7c2f2e", "#9c4034", "#b9563f", "#a5552d", "#c26f34", "#dc8f48", "#b5833a", "#d3a248", "#ebc468"))),
+        // The reef: shell sand, rose where it is darker; weed that lies as turf does.
+        new(Tiles.ReefSand, Plain(PlainHand.Sands, 0xB140,
+            Tones("#bba9a0", "#c8b8ac", "#d5c7b8", "#e1d5c5", "#eee5d6"), Tones("#a9979a", "#b8a7a6", "#c6b7b2", "#d3c6be", "#e1d6cc"), Tones("#c6b7aa", "#d3c6b6", "#dfd4c3", "#eae0d0", "#f5eee0"),
+            "#b0a09c", "#8d8290", "#6b6680",
+            Things(new Pal { { 'a', Rgba.Hex("#fff6ea") }, { 'b', Rgba.Hex("#f0c8b8") }, { 'c', Rgba.Hex("#c89098") }, { 'd', Rgba.Hex("#98809c") } }, [".ab.", "abbc", ".cc."], ["a..", "bb.", ".cb"], [".a.", "bab", "c.c"], ["ab.ab", "cc.cb"]), bits: Tones("#f6eadc"))),
+        new(Tiles.EelGrass, Grass([], 0) is var eel ? eel with
+        {
+            Tones = Tones("#3b7a6e", "#468879", "#539683", "#65a68e"), Edge = Rgba.Hex("#367266"), Shadow = Rgba.Hex("#2b5d5c"), DeepShadow = Rgba.Hex("#20484e"),
+            Tile = eel.Tile! with { Ramp = Tones("#3f8074", "#4a8e7e", "#579c88", "#69ac92", "#88c4a2") }, Skirt = Tones("#2f6a60", "#438676", "#62a48c", "#9ad0ac"),
+        } : eel),
+        // Over the rift nothing is painted here: WorldRenderer.Rift.cs does it each frame. (This is what is seen of it before.)
+        new(Tiles.Rift, new GroundLook { Tones = Tones("#7c98a0", "#86a2aa", "#90acb4", "#9ab6be"), Edge = Rgba.Hex("#7c98a0"), Shadow = Rgba.Hex("#66828c"), DeepShadow = Rgba.Hex("#56707c"), Grain = 0, Patches = 0 }),
+        // Grass by night, silver where a blade stands up.
+        new(Tiles.NightGrass, Grass([], 0) is var night ? night with
+        {
+            Tones = Tones("#5d8596", "#6b93a2", "#7aa2ae", "#8cb2ba"), Edge = Rgba.Hex("#557c8e"), Shadow = Rgba.Hex("#43667c"), DeepShadow = Rgba.Hex("#334e68"),
+            Tile = night.Tile! with { Ramp = Tones("#648c9c", "#7099a8", "#7da6b2", "#8fb6be", "#b4d4d6"), Details = PaleDetails, DetailsOneIn = 9 }, Skirt = Tones("#4c7288", "#6790a0", "#88b0ba", "#bcdada"),
+        } : night),
     ];
 
     // Small pale things in the grass where nobody comes: three stars of white, a grey stone.

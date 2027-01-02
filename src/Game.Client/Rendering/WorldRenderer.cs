@@ -412,6 +412,7 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Off;
         renderer.Blend = BlendMode.SourceOver;
         renderer.Tint = Rgba.White;
+        DrawRift(view, clock, tx0, ty0, tx1, ty1); // (under it: where a rift is, the ground's picture is open)
         foreach (BakedChunk chunk in seen)
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
 
@@ -430,6 +431,7 @@ public sealed partial class WorldRenderer : IDisposable
 
         DrawPool(view, clock);
         DrawWaters(view, clock, movers);
+        DrawBrinks(view, clock, tx0, ty0, tx1, ty1);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
         DrawPetals(view, tx0, ty0, tx1, ty1);
         DrawCracksOnGround(view);
@@ -526,6 +528,8 @@ public sealed partial class WorldRenderer : IDisposable
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
             DrawEmbers(view, clock, south, span, tx0, ty0, tx1, ty1);
             DrawThreads(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawNets(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawStars(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.

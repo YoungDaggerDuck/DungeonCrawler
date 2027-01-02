@@ -208,6 +208,39 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light on the reef (milestone 31): the day as it comes down through water, green and blue, though there is none there. What plays over the ground in it is WorldRenderer.Nets.cs's.
+    /// </summary>
+    static readonly (float R, float G, float B) SeaSun = (0.80f, 0.945f, 0.97f), SeaShade = (0.60f, 0.79f, 0.875f), SeaRim = (0.30f, 0.43f, 0.56f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnReef(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.7) / 9, down = (y + 0.5) * 1.2 / 9, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A1D) + 0.3 * Engine.Noise.VNoise(across * 2.3, down * 2.3, 0x5A1E), sun = Math.Clamp((field - 0.36) / 0.28, 0, 1);
+        return Towards(SeaRim, Towards(SeaShade, SeaSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light by the river that carries the sky (milestone 31): it is always night there, and over it go the lights of the north, green and violet, in long folds that wander.
+    /// </summary>
+    static readonly (float R, float G, float B) StarDark = (0.265f, 0.325f, 0.555f), StarRim = (0.14f, 0.17f, 0.33f), FoldGreen = (0.33f, 0.80f, 0.68f), FoldViolet = (0.60f, 0.42f, 0.86f);
+
+    /// <summary>The light at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) AtNight(double depth, int x, int y, double clock)
+    {
+        // A fold: a band that runs from side to side and bends, bright along one edge and dying away from there.
+        double Fold(double far, int salt, double speed)
+        {
+            double way = y * 0.9 + 7.5 * Engine.Noise.VNoise((x + clock * speed) / 11.0, clock * 0.035, salt) + x * 0.16 + clock * speed * 0.35, at = way / far;
+            at -= Math.Floor(at);
+            double strong = Math.Clamp((Engine.Noise.VNoise((x - clock * speed * 1.4) / 9.0, clock * 0.05 + 7, salt + 1) - 0.30) / 0.40, 0, 1);
+            return (at < 0.10 ? at / 0.10 : Math.Pow(1 - (at - 0.10) / 0.90, 2.6)) * strong;
+        }
+        double green = Fold(13, 0x5A20, 0.55), violet = Fold(17, 0x5A23, -0.42);
+        (float R, float G, float B) night = Towards(Towards(StarDark, FoldGreen, 0.62 * green), FoldViolet, 0.50 * violet);
+        return Towards(StarRim, night, Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The light in the red wood (milestone 31): the sun low and golden between the trees, and brown shade that stands.
     /// </summary>
     static readonly (float R, float G, float B) GoldSun = (1.00f, 0.95f, 0.83f), GoldShade = (0.80f, 0.715f, 0.69f), GoldRim = (0.46f, 0.40f, 0.45f);

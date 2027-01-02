@@ -19,6 +19,7 @@ KINDS = {
     "lupin": ({"a": "#c0b0ff", "b": "#9a82ea", "c": "#7058c0", "d": "#4c3c8c", "k": "#4c3c8c"}, [[".a.", ".b.", "abb", "bab", "abc", "bbc", "bcc", ".cd"], [".a.", "ab.", "bbc", "abc", "bcc", ".d."], [".a", "ab", "bc", "bc", ".d"]], (7, 13), (3, 4)),
     "roselupin": ({"a": "#ffd0dc", "b": "#f29cb8", "c": "#cc6a92", "d": "#8c4470", "k": "#8c4470"}, [[".a.", ".b.", "abb", "bab", "abc", "bbc", "bcc", ".cd"], [".a.", "ab.", "bbc", "abc", "bcc", ".d."], [".a", "ab", "bc", "bc", ".d"]], (7, 13), (3, 4)),
     "pinks": ({"a": "#ffc4e0", "b": "#f088b8", "c": "#c4588e", "d": "#8a3c68", "k": "#fff0c8"}, [["a.b", "bkb", "b.c"], [".ab.", "abbc", ".bc."], ["ab", "bc"]], (4, 9), (5, 7)),
+    "heather": ({"a": "#eec0e4", "b": "#c884c4", "c": "#985a9c", "d": "#6a3c74", "k": "#6a3c74"}, [[".a", "ab", "ab", "bb", "bc", "cc", ".d"], ["a.", "ab", "bb", "bc", "cd"], [".a", "ab", "bc", ".c"]], (2, 6), (9, 11)),
 }
 
 
@@ -31,7 +32,7 @@ def clump(name, k):
     at = []
     while len(at) < n:                                                         # (none right beside another)
         p = (rng.uniform(-7, 7), rng.uniform(-9.5, 0)); far = min([abs(p[0] - q[0]) + .9 * abs(p[1] - q[1]) for q in at] or [9])
-        if far > 3.6 - .02 * len(at): at.append(p)
+        if far > (3.6 if many < 9 else 2.5) - .02 * len(at): at.append(p)
     for x, y in sorted(at, key=lambda p: p[1]):
         h = rng.uniform(low, high); head = rng.choice(heads[:2] if rng.random() < .78 else heads); lean = rng.choice((-1, 0, 0, 1)); x0 = round(x); foot = round(y); top = foot - round(h)
         for dx, up, t in ((-1, 1, "1"), (-2, 2, "2"), (-2, 3, "3"), (1, 1, "1"), (2, 2, "3"), (2, 3, "4"), (0, 0, "1")):

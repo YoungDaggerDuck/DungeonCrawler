@@ -29,6 +29,19 @@ public static partial class Tiles
     /// <summary>What a house is of that nobody has mended for a lifetime: timbered walls gone grey and green, grey boards, and the stones of a crypt with moss in their joints.</summary>
     public const ushort OldTimberWall = LastPlaceThing + 1, OldBoards = LastPlaceThing + 2, OldCastleWall = LastPlaceThing + 3;
 
+    /// <summary>The reef that came up (an idea for the islands of the people with tails): its sand, its weed underfoot, its rock; and what grows and stands on it.</summary>
+    public const ushort ReefSand = OldCastleWall + 1, EelGrass = OldCastleWall + 2, CoralRockWall = OldCastleWall + 3, FirstReefThing = OldCastleWall + 4, KelpTree = FirstReefThing, KelpTuft = FirstReefThing + 1, SeaFan = FirstReefThing + 2, HornCoral = FirstReefThing + 3, PlateCoral = FirstReefThing + 4, Anemone = FirstReefThing + 5,
+        PearlLamp = FirstReefThing + 6, ReefJelly = FirstReefThing + 7, ShellHouse = FirstReefThing + 8, ReefTotem = FirstReefThing + 9, SeaStar = FirstReefThing + 10, LastReefThing = SeaStar, ReefPool = SeaStar + 1;
+
+    /// <summary>The rift, which is ground that is an edge; the ground of a place where it is always night, and the river in it that carries the sky. Heather; a nest as large as a room, and a feather that came out of it.</summary>
+    public const ushort Rift = ReefPool + 1, NightGrass = ReefPool + 2, StarRiver = ReefPool + 3, FirstHeathThing = ReefPool + 4, Heather = FirstHeathThing, GreatNest = FirstHeathThing + 1, GreatFeather = FirstHeathThing + 2, LastHeathThing = GreatFeather;
+
+    /// <summary>True for the ground of a place where it is always night.</summary>
+    public static bool IsNight(ushort ground) => ground is NightGrass or StarRiver;
+
+    /// <summary>True for the ground of the reef.</summary>
+    public static bool IsReef(ushort ground) => ground is ReefSand or EelGrass or ReefPool;
+
     /// <summary>True for the ground of a place under a low sky: a graveyard, a village that is empty.</summary>
     public static bool IsPale(ushort ground) => ground is PaleGrass or PaleEarth;
 
@@ -82,5 +95,26 @@ public static partial class Tiles
         new() { Id = OldTimberWall, Name = "old-timber-wall", Title = "Old timbered wall", Layer = TileLayer.Wall, Family = "wood", Built = true, Blocks = true, Health = 160, Threshold = 10, Drops = "wood" },
         new() { Id = OldBoards, Name = "old-boards", Title = "Old boards", Layer = TileLayer.Floor, Family = "wood", Health = 30, Threshold = 10, Drops = "wood" },
         new() { Id = OldCastleWall, Name = "old-castle-wall", Title = "Old stone wall", Layer = TileLayer.Wall, Family = "stone", Built = true, Blocks = true, Health = 400, Threshold = 40, Drops = "stone" },
+        new() { Id = ReefSand, Name = "reef-sand", Title = "Reef sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 5 },
+        new() { Id = EelGrass, Name = "eel-grass", Title = "Eelgrass", Layer = TileLayer.Ground, Family = "grass", Sky = true, Rank = 8 },
+        new() { Id = CoralRockWall, Name = "coral-rock-wall", Title = "Coral rock", Layer = TileLayer.Wall, Family = "stone", Blocks = true, Health = 400, Threshold = 20, Under = "reef-sand", Drops = "stone" },
+        new() { Id = KelpTree, Name = "kelp-tree", Title = "Kelp", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Health = TreeHealth / 2, Threshold = 10 },
+        new() { Id = KelpTuft, Name = "kelp-tuft", Title = "Weed", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = SeaFan, Name = "sea-fan", Title = "Sea fan", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 120 },
+        new() { Id = HornCoral, Name = "horn-coral", Title = "Coral", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 120 },
+        new() { Id = PlateCoral, Name = "plate-coral", Title = "Coral", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 120 },
+        new() { Id = Anemone, Name = "anemone", Title = "Anemone", Layer = TileLayer.Object, Family = "leaf", Health = 1, Light = new LightKind(2.6, new Rgba(60, 170, 150)) },
+        new() { Id = PearlLamp, Name = "pearl-lamp", Title = "Pearl lamp", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Light = new LightKind(6.0, new Rgba(150, 205, 226)) },
+        new() { Id = ReefJelly, Name = "reef-jelly", Title = "Jelly", Layer = TileLayer.Object, Family = "leaf", Health = 0, Light = new LightKind(4.4, new Rgba(120, 150, 220), 0.1) },
+        new() { Id = ShellHouse, Name = "shell-house", Title = "Shell house", Layer = TileLayer.Object, Family = "stone", Blocks = true, Wide = 3, Deep = 2, Health = 0 },
+        new() { Id = ReefTotem, Name = "reef-totem", Title = "Reef standard", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Light = new LightKind(2.8, new Rgba(120, 180, 210)) },
+        new() { Id = SeaStar, Name = "sea-star", Title = "Star", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = ReefPool, Name = "reef-pool", Title = "Reef pool", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = 4 },
+        new() { Id = Rift, Name = "rift", Title = "Rift", Layer = TileLayer.Ground, Family = "earth", Edge = true, Sky = true, Rank = 0 },
+        new() { Id = NightGrass, Name = "night-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Sky = true, Rank = 8 },
+        new() { Id = StarRiver, Name = "star-river", Title = "Star water", Layer = TileLayer.Ground, Family = "sea", Edge = true, Sky = true, Rank = 4 },
+        new() { Id = Heather, Name = "heather", Title = "Heather", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom" },
+        new() { Id = GreatNest, Name = "great-nest", Title = "A great nest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 3, Deep = 2, Health = 0 },
+        new() { Id = GreatFeather, Name = "great-feather", Title = "A great feather", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
     ];
 }
