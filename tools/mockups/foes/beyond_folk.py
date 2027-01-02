@@ -105,7 +105,17 @@ def keeper(o, D):
     o.hot = COLD[:3]; o.burns = ('lamp',)
 
 
-KINDS = dict(frostbound=(frostbound, .92, 16.4), halfface=(halfface, 1.02, 16.8), centurion=(centurion, 1.62, 19.4), keeper=(keeper, 1.55, 17.2))
+def guest(o, D):
+    """The Guest of the marble halls: nobody has ever seen him. He is in the floor: where the polished stone mirrors the hall, he stands in the picture and not in the room. Long white sleeves, a mask without a mouth."""
+    s, b, h_ = o.s, o.body, o.head; D.update(white=ramp("3c4470 6470a0 98a6c8 c6d2e6 e6edf6 f8fbff ffffff"), shade=ramp("1c2048 2e3668 4a5890 7484b4 a4b2d4 d2dcee f6faff"), mask=ramp("7c88b0 a8b4d0 d0dae8 ecf2f8 ffffff ffffff ffffff"), gold=BRASS); v = o.wave(0, 1.2); fold = lambda p_, n, a: np.where(np.sin(np.arctan2(p_[:, 0], p_[:, 1] + .01) * 7 + .25 * p_[:, 2]) > .5, -1.1, .1)
+    s.group(b, 1.4); s.turned((0, 0, 0), [(.6, 7.8), (4.0, 6.8), (8.6, 5.0), (12.4, 4.8), (14.4, 3.0)], 'white', tex=fold); s.group(b, .4); s.egg((0, 3.4, 9.6), (1.5, 1.8, 6.4), 'shade', tone=.0)
+    for k in (-1, 1): s.group(b, 1.0); s.bent((k * 4.4, 0, 12.6, 2.2), (k * 8.4, 2.4, 8.8, 2.4), (k * 8.0 + v * k * .4, 4.6, 2.6, 3.0), 'white', tone=.1, tex=fold); s.group(b, .3); s.egg((k * 8.0 + v * k * .4, 5.0, .8), (2.3, 2.1, .9), 'shade', tone=-.4)
+    for i in range(7): t = -1.5 + .5 * i; s.group(b, .4); s.egg((math.sin(t) * 4.4, .6 + math.cos(t) * 3.2, 14.0), (1.5, 1.4, 2.6), 'shade', roll=math.degrees(t) * .6, tone=.6 + .4 * (i % 2))
+    s.group(h_, 1.2); s.egg((0, -1.0, .6), (5.8, 5.4, 6.0), 'shade', tone=.3); s.group(h_, .4); s.egg((0, 2.4, -.2), (4.5, 3.9, 5.9), 'mask', tone=.0); s.group(h_, .2); [s.egg((k * 1.9, 5.8, .8), (.75, .8, 1.5), 'dark', tone=-1) for k in (-1, 1)]; s.group(h_, .2); s.egg((0, 5.9, 4.0), (.7, .5, .9), 'gold', tone=.8)
+    o.hot = ()
+
+
+KINDS = dict(guest=(guest, .98, 18.6), frostbound=(frostbound, .92, 16.4), halfface=(halfface, 1.02, 16.8), centurion=(centurion, 1.62, 19.4), keeper=(keeper, 1.55, 17.2))
 
 
 def one(way='front', kind='frostbound', pose=None):
@@ -127,7 +137,7 @@ if __name__ == '__main__':
     from PIL import Image
     Z = 6; rows = []
     for n in sys.argv[2:] or list(KINDS):
-        big = KINDS[n][1] > 1.2; W_, H_, F_ = (54, 54, 44) if not big else (84, 84, 70); im = Image.new('RGB', (4 * W_, H_), dict(frostbound=(214, 224, 238), halfface=(186, 172, 148), centurion=(186, 172, 148), keeper=(122, 158, 74))[n]); px = im.load()
+        big = KINDS[n][1] > 1.2; W_, H_, F_ = (54, 54, 44) if not big else (84, 84, 70); im = Image.new('RGB', (4 * W_, H_), dict(guest=(44, 48, 92), frostbound=(214, 224, 238), halfface=(186, 172, 148), centurion=(186, 172, 148), keeper=(122, 158, 74))[n]); px = im.load()
         for i, w in enumerate(('front', 'side', 'west', 'back')):
             for (r, c), q in look(w, n)[0].items():
                 if 0 <= r + F_ < H_ and 0 <= c + W_ // 2 < W_: px[i * W_ + c + W_ // 2, r + F_] = q

@@ -633,8 +633,59 @@ def flurry(way=0, t=0.0):
     dress = dict(dress, cloud=ramp("4a5480 6a7aa8 94a6ca bccbe2 dde7f3 f4f9fc ffffff"), snow=ramp("7e88ac a6b2cc cad6e6 e6eef6 f8fbff ffffff ffffff"), ice=ICE_); return s, dress, dict(looks, snow=dict(gloss=0, soft=5), ice=dict(gloss=1.0))
 
 
-ROOM = dict(wolf=(66, 54, 42, 33), walrus=(74, 70, 52, 37), ram=(66, 62, 48, 33), hart=(80, 92, 76, 40), mirejaw=(76, 50, 32, 38), mossjaw=(140, 110, 74, 70), toad=(70, 46, 26, 35), grandfather=(76, 78, 56, 38), slagcrab=(66, 50, 34, 33), cococrab=(66, 56, 40, 33), furnacecrab=(96, 86, 62, 48), kingcrab=(96, 86, 62, 48), viper=(54, 46, 32, 27), mosaic=(62, 60, 46, 31), salamander=(62, 48, 32, 31), starpuff=(46, 44, 32, 23), thief=(50, 46, 34, 25), tangle=(44, 44, 32, 22), fenlight=(28, 40, 26, 14), walkingcap=(60, 76, 58, 30), palequeen=(96, 86, 66, 48), giant=(92, 92, 72, 46), emperor=(54, 74, 58, 27), hand=(36, 40, 26, 18), sunplume=(76, 92, 74, 38), flurry=(36, 44, 34, 18))
-ALL = dict(wolf=wolf, walrus=walrus, ram=ram, hart=hart, mirejaw=mirejaw, mossjaw=mossjaw, toad=toad, grandfather=grandfather, slagcrab=slagcrab, cococrab=cococrab, furnacecrab=furnacecrab, kingcrab=kingcrab, viper=viper, mosaic=mosaic, salamander=salamander, starpuff=starpuff, thief=thief, tangle=tangle, fenlight=fenlight, walkingcap=walkingcap, palequeen=palequeen, giant=giant, emperor=emperor, hand=hand, sunplume=sunplume, flurry=flurry)
+# --- the harder rock of the home island: for iron and for steel ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def stonefin(way=0, out=1.0, turn_=0.0):
+    """A stonefin of the slate: a fish that was pressed into the rock long ago and still swims in it. out: how far it has come up; at 0 only its fin is seen, and the floor breaks up before it."""
+    s = new(); s.marks = []; f = Frame((0, 0, -9.0 + 17.0 * out), turn(pitch=-16 * out + 8)); lay_ = lambda p, n, a: np.where(np.mod(p[:, 2] * .9 + .25 * np.sin(p[:, 1] * .7), 2.3) < .5, -1.0, .1); w = 3.0 * turn_
+    s.group(f, 2.0); s.egg((0, -1.0, 0), (4.6, 9.0, 4.6), 'slate', tex=lay_); s.limb((0, 4.0, .2, 4.2), (0, 11.6, .4, 2.3), 'slate', tex=lay_, tone=.1); s.bent((0, -6.0, 0, 3.6), (w * .5, -12.0, .4, 2.1), (w, -17.0, .8, 1.2), 'slate', tex=lay_)
+    s.group(f, .5); s.bent((w, -16.6, 1.0, 1.3), (w, -19.4, 4.4, 1.4), (w, -21.4, 9.0, .4), 'slate', tone=.2); s.bent((w, -16.6, .4, 1.2), (w, -18.8, -2.0, 1.1), (w, -20.4, -5.0, .4), 'slate', tone=-.1)
+    s.group(f, .6); s.bent((0, 1.6, 3.6, 2.2), (0, -2.4, 8.8, 1.7), (0, -6.4, 12.4, .5), 'slate', tone=.3, tex=lay_)
+    for k in (-1, 1): s.group(f, .5); s.bent((k * 3.6, 2.6, -1.8, 1.6), (k * 8.4, -.4, -3.2, 1.4), (k * 11.6, -4.4, -4.0, .4), 'slate', tone=.1)
+    # what is left of its bones: ribs along its side, teeth, a shell for an eye
+    for i, y in enumerate((-7.2, -5.0, -2.8, -.6)):
+        for k in (-1, 1): s.group(f, .1); s.bent((k * 2.6, y, 4.0 - .1 * i, .55), (k * 4.7, y - .5, .6, .6), (k * 3.0, y - 1.0, -3.4, .4), 'bone', tone=.3)
+    s.group(f, .3); s.egg((0, 9.0, -1.9), (2.6, 3.4, 1.1), 'pit', tone=-.4)
+    for i in range(4):
+        for k in (-1, 1): y = 7.0 + 1.5 * i; r = 2.9 - .35 * i; s.group(f, .08); s.limb((k * r, y, -1.0, .5), (k * r * .96, y + .2, -2.8, .22), 'bone', tone=.7)
+    for k in (-1, 1): s.group(f, .15); s.disc((k * 3.5, 6.4, 1.7), 1.7, .6, 'shell', roll=k * 84, tone=.3)
+    s.marks.append(Peepers(f, [(k * 4.1, 6.5, 1.7) for k in (-1, 1)], [".Y.", "YKo", ".o."], dict(Y='#ffe9a4', o='#d89a3c', K='#4a2c1c'), 'Yo'))
+    return s, dict(slate=SLATE, bone=ramp("5a504e 86786c b0a08c d4c4aa ecdfc6 f9f2e0 ffffff"), pit=INK, shell=ramp("4a2c1c 7c4c24 b47a34 dca84c f4d078 fcecb0 fffbe4")), dict(slate=dict(soft=9, gloss=.1), bone=dict(soft=8, gloss=0), shell=dict(gloss=.6))
+
+
+def nugget(way=0, step=0.0, up=1.0, of='iron'):
+    """A nugget: one of the lumps on the floor gets up. A few stones, metal between them, two lights in a crack. It comes in every ore there is, and leaves that ore. up: 0, it lies there like any other."""
+    s = new(); s.marks = []; w = math.sin(step * 2 * math.pi); u = 3.6 * up; f = Frame((0, 0, u), turn(roll=3 * w)); rng = np.random.default_rng(8)
+    if up > .1:
+        for k in (-1, 1):
+            for y, m in ((3.2, 1), (-3.4, -1)): d = 1.4 * w * k * m; s.group(Frame((0, 0, 0)), .15); s.box((k * 4.6, y + d, 1.9 + .8 * max(0, d)), (1.8, 1.8, 2.1), 'rock', soft=.6, yaw=20 * k, tone=.0)
+    for (x, y, z), (a, b_, c_), (yw, pt, rl), of_, t in (((0, -.6, 4.6), (5.6, 4.8, 4.0), (12, 0, 0), 'rock', .1), ((-4.6, 1.6, 3.4), (3.2, 3.2, 2.9), (-24, 8, -12), 'rock', .3), ((4.8, .6, 3.6), (3.0, 3.6, 3.0), (30, 0, 14), 'rock', -.1), ((1.4, -2.4, 8.0), (3.2, 2.8, 2.5), (-14, 10, 10), 'rock', .3),
+                                                         ((-2.6, -1.0, 7.8), (2.5, 2.3, 2.3), (34, -14, -18), 'metal', -.7), ((3.9, 2.9, 6.3), (1.9, 1.7, 1.9), (18, 16, 24), 'metal', -.5), ((-5.0, -2.8, 5.2), (2.0, 2.0, 2.2), (-10, 0, 20), 'metal', -.9), ((1.2, 4.6, 2.2), (2.3, 1.6, 1.7), (8, 20, 0), 'rock', .4)): s.group(f, .15); s.box((x, y, z), (a, b_, c_), of_, soft=.18 * min(a, b_, c_) + .3, yaw=yw, pitch=pt, roll=rl, tone=t)
+    if up > .4: s.group(f, .1); s.box((0, 4.3, 5.4), (3.4, 1.0, 1.1), 'pit', soft=.4, tone=-.6); s.marks.append(Drawn(f, (0, 5.0, 5.6), ["Yy..yY", "oO..Oo"], ["Yy", "oO"], ["yY", "Oo"], None, at=(0, 3), rat=(0, 0), lat=(0, 1), tones=dict(Y='#fff6c0', y='#ffd257', o='#ffc03c', O='#e8842a'), shines='YyoO'))
+    M_ = dict(iron=ramp("3c2430 643a3c 925a4c b88468 d8b090 f0d8c0 fffaf0"), copper=ramp("3e1c1e 6a2e26 a04c30 d07844 f0a868 fcd4a4 fff4e0"), silver=ramp("2c3450 48547a 7482a4 a2b0c8 ccd8e4 ecf4f8 ffffff"))[of]
+    return s, dict(rock=ramp("23222f 35353f 4c4d56 686a70 888a8a aaa9a0 cccbbc"), metal=M_, pit=INK), dict(rock=dict(soft=12, gloss=0), metal=dict(soft=14, gloss=2.4, sharp=(.93, .04)))
+
+
+def geodeling(way=0, step=0.0, shut=0.0):
+    """A geodeling of the deeprock: one of the round stones there has somebody in it. The shell is broken open above, and its crystals are what it has for spines. shut: rolled up, a round stone again."""
+    s = new(); s.marks = []; w = math.sin(step * 2 * math.pi); f = Frame((0, 0, 1.0 * (1 - shut)))
+    if shut < .5:
+        for k in (-1, 1):
+            for y, m in ((4.0, 1), (-3.0, -1)): s.group(f, .5); s.egg((k * 4.0, y + 1.3 * w * k * m, 1.2), (1.7, 2.2, 1.4), 'skin', tone=.2)
+        s.group(f, 1.2); s.egg((0, 5.4, 4.6), (4.6, 4.2, 3.8), 'skin', tone=.1); s.limb((0, 8.0, 3.8, 2.1), (0, 10.6, 3.0, 1.1), 'skin', tone=.3); s.group(f, .2); s.egg((0, 11.6, 3.2), (.9, .7, .8), 'pit', tone=.6)
+    s.group(f, 1.6); s.egg((0, -1.0, 6.2), (8.0, 7.6, 6.6), 'rock', tex=lambda p, n, a: np.where(np.sin(p[:, 0] * 1.3 + 2) * np.sin(p[:, 1] * 1.2) * np.sin(p[:, 2] * 1.3) > .4, -.6, 0))
+    if shut < .5:
+        s.group(f, .25); s.egg((0, -1.0, 12.4), (6.2, 5.8, 4.4), 'rock', op=CUT, k=.2); s.group(f, .2); s.ring((0, -1.0, 9.4), 6.5, .9, 'agate', tone=.5, narrow=.94); s.egg((0, -1.0, 8.2), (6.0, 5.6, 1.8), 'agate', tone=-.4); rng = np.random.default_rng(14)
+        for i in range(17):
+            r, t = (0, 0) if i == 0 else ((2.7, i * 2 * math.pi / 6) if i < 7 else (5.0, i * 2 * math.pi / 10 + .3)); x, y = r * math.sin(t), -1.0 + r * math.cos(t) * .94; l = (7.6, 6.2, 4.4)[0 if i == 0 else 1 if i < 7 else 2] * rng.uniform(.85, 1.12); o = r * .30
+            s.group(f, .1); s.limb((x, y, 8.0, 1.35), (x + o * math.sin(t), y + o * math.cos(t), 8.0 + l * .74, 1.15), 'crystal', tone=.5 * rng.uniform(-1, 1)); s.limb((x + o * math.sin(t), y + o * math.cos(t), 8.0 + l * .74, 1.1), (x + 1.35 * o * math.sin(t), y + 1.35 * o * math.cos(t), 8.0 + l, .25), 'crystal', tone=.9)
+        s.marks.append(Drawn(f, (0, 8.6, 6.0), ["Yy..yY", "oO..Oo"], ["Yy", "oO"], ["yY", "Oo"], None, at=(0, 3), rat=(0, 1), lat=(0, 0), tones=dict(Y='#fff6c0', y='#ffd257', o='#ffc03c', O='#e8842a'), shines='YyoO'))
+    s.hot = []
+    return s, dict(rock=ramp("1e1c2c 2e2c3e 444254 5e5c6e 7e7c8c a4a2ac cccad0"), skin=ramp("2c2434 463a4a 665664 8c7880 b49ea0 d8c6c0 f4ece2"), agate=ramp("3c2a5c 5c4484 866cb0 b098d0 d6c4ea f0e6fa ffffff"), crystal=ramp("341c64 54309c 7c50c8 a67ee4 ccaef6 ecdcff ffffff"), pit=INK), dict(rock=dict(soft=9, gloss=.15), crystal=dict(gloss=1.6, soft=10), agate=dict(gloss=.4))
+
+
+ROOM = dict(wolf=(66, 54, 42, 33), walrus=(74, 70, 52, 37), ram=(66, 62, 48, 33), hart=(80, 92, 76, 40), mirejaw=(76, 50, 32, 38), mossjaw=(140, 110, 74, 70), toad=(70, 46, 26, 35), grandfather=(76, 78, 56, 38), slagcrab=(66, 50, 34, 33), cococrab=(66, 56, 40, 33), furnacecrab=(96, 86, 62, 48), kingcrab=(96, 86, 62, 48), viper=(54, 46, 32, 27), mosaic=(62, 60, 46, 31), salamander=(62, 48, 32, 31), starpuff=(46, 44, 32, 23), thief=(50, 46, 34, 25), tangle=(44, 44, 32, 22), fenlight=(28, 40, 26, 14), walkingcap=(60, 76, 58, 30), palequeen=(96, 86, 66, 48), giant=(92, 92, 72, 46), emperor=(54, 74, 58, 27), hand=(36, 40, 26, 18), sunplume=(76, 92, 74, 38), flurry=(36, 44, 34, 18), stonefin=(56, 50, 36, 28), nugget=(36, 34, 24, 18), geodeling=(42, 40, 28, 21))
+ALL = dict(wolf=wolf, walrus=walrus, ram=ram, hart=hart, mirejaw=mirejaw, mossjaw=mossjaw, toad=toad, grandfather=grandfather, slagcrab=slagcrab, cococrab=cococrab, furnacecrab=furnacecrab, kingcrab=kingcrab, viper=viper, mosaic=mosaic, salamander=salamander, starpuff=starpuff, thief=thief, tangle=tangle, fenlight=fenlight, walkingcap=walkingcap, palequeen=palequeen, giant=giant, emperor=emperor, hand=hand, sunplume=sunplume, flurry=flurry, stonefin=stonefin, nugget=nugget, geodeling=geodeling)
 
 
 def sides_(make, room, **k): return [shot(make(y, **k), y, room) for y in (0, 90, 270, 180)]
@@ -642,7 +693,7 @@ def sides_(make, room, **k): return [shot(make(y, **k), y, room) for y in (0, 90
 
 if __name__ == "__main__":
     from PIL import Image
-    who = sys.argv[2:] or list(ALL); Z = 6; rows = []; grounds = dict(wolf=(222, 230, 242), walrus=(222, 230, 242), hart=(206, 216, 232), mirejaw=(112, 122, 84), mossjaw=(60, 78, 66), toad=(112, 122, 84), grandfather=(112, 122, 84), slagcrab=(86, 78, 84), cococrab=(226, 206, 150), furnacecrab=(86, 78, 84), kingcrab=(226, 206, 150), viper=(226, 206, 150), mosaic=(186, 172, 148), salamander=(86, 78, 84), starpuff=(58, 62, 92), thief=(226, 206, 150), tangle=(58, 62, 92), fenlight=(70, 82, 66), walkingcap=(58, 62, 92), palequeen=(58, 62, 92), giant=(86, 78, 84), emperor=(186, 172, 148), hand=(186, 172, 148), sunplume=(226, 206, 150), flurry=(206, 216, 232))
+    who = sys.argv[2:] or list(ALL); Z = 6; rows = []; grounds = dict(wolf=(222, 230, 242), walrus=(222, 230, 242), hart=(206, 216, 232), mirejaw=(112, 122, 84), mossjaw=(60, 78, 66), toad=(112, 122, 84), grandfather=(112, 122, 84), slagcrab=(86, 78, 84), cococrab=(226, 206, 150), furnacecrab=(86, 78, 84), kingcrab=(226, 206, 150), viper=(226, 206, 150), mosaic=(186, 172, 148), salamander=(86, 78, 84), starpuff=(58, 62, 92), thief=(226, 206, 150), tangle=(58, 62, 92), fenlight=(70, 82, 66), walkingcap=(58, 62, 92), palequeen=(58, 62, 92), giant=(86, 78, 84), emperor=(186, 172, 148), hand=(186, 172, 148), sunplume=(226, 206, 150), flurry=(206, 216, 232), stonefin=(72, 84, 108), nugget=(96, 92, 96), geodeling=(84, 80, 98))
     for n in who:
         n, *more = n.split(":"); k = {a.split("=")[0]: float(a.split("=")[1]) for a in more}; room = ROOM.get(n, (60, 60, 46, 30)); W, H, F_, M_ = room; im = Image.new("RGB", (4 * W, H), grounds.get(n, (122, 158, 74))); px = im.load()
         for i, (pic, lit) in enumerate(sides_(ALL[n], room, **k)):
