@@ -76,6 +76,10 @@ public sealed class Feats
                 s.Sounds.At(Cues.PetalStep, x, y);
                 Tell(FeatMoment.Steps, x, y, dx, dy, 0);
                 break;
+            case Feat.Lunge:
+                Begins(p, of, x, y, dx, dy, of.Far * TS);
+                s.Sounds.At(Cues.PetalStep, x, y, 0.8);
+                break;
             case Feat.Cart:
                 Begins(p, of, x + dx * AtTheEdge, y + dy * AtTheEdge, dx, dy, of.Far * TS);
                 s.Sounds.At(Cues.GhostCart, x, y);
@@ -133,6 +137,8 @@ public sealed class Feats
         if (p.Held.IsEmpty || FeatKinds.Of(Items.Of(p.Held.Item).Feat) is not { } of) return;
         if (!met) Tell(FeatMoment.Met, target.Body.X, target.Body.Y, dx, dy, (int)of.Feat);
         met = true;
+        // What flies off a club of old bones comes down where he stands, a moment later (decision 0284).
+        if (of.Feat == Feat.Rattle) Begins(p, of, target.Body.X, target.Body.Y, dx, dy, 0);
         if (of.Feat == Feat.Sting && target is Mob mob)
         {
             (mob.StungFor, mob.Stings) = (FeatKinds.StungFor, Math.Min(FeatKinds.StungMost, mob.Stings + 1));
@@ -183,6 +189,8 @@ public sealed class Feats
                 case Feat.Cart: Runs(f, dt); break;
                 case Feat.Stars: Falls(f); break;
                 case Feat.Petals: Petals(f, dt); break;
+                case Feat.Lunge: Lunges(f, dt); break;
+                case Feat.Rattle: Rattles(f); break;
                 case Feat.Call: Calls(f); break;
             }
             if (f.Over && (f.Far -= dt) <= 0) all.RemoveAt(k);
@@ -298,6 +306,35 @@ public sealed class Feats
         Ends(f);
     }
 
+    // One lunge (decision 0284): through whoever is there, each hit as they are passed, until it is as long as it gets or there is rock. Whoever does it cannot be hit meanwhile.
+    void Lunges(FeatAt f, double dt)
+    {
+        if (f.Over) return;
+        double takes = f.Far / (f.Of.Fast * TS), part = Math.Min(dt, takes - (f.Since - dt));
+        Player p = s.Player;
+        bool stopped = part <= 0 || !p.Alive || p.IsGoing || p.SwallowedBy != 0 || s.OldShells.Holds;
+        if (!stopped)
+        {
+            (double x, double y) = (p.Body.X, p.Body.Y);
+            p.Body.Move(s.World, f.DirX * f.Of.Fast * TS * part, f.DirY * f.Of.Fast * TS * part);
+            p.SafeFor = Math.Max(p.SafeFor, 0.14);
+            Bites(f, p.Body.X, p.Body.Y, f.Of.Broad * TS, 1);
+            stopped = Math.Abs(p.Body.X - x) + Math.Abs(p.Body.Y - y) < 0.2;
+        }
+        if (!stopped && f.Since < takes) return;
+        Tell(FeatMoment.Lunges, f.X, f.Y, p.Body.X - f.X, p.Body.Y - f.Y, 0);
+        Ends(f);
+    }
+
+    void Rattles(FeatAt f)
+    {
+        if (f.Over || f.Since < f.Of.Strikes) return;
+        Bites(f, f.X, f.Y, f.Of.Broad * TS, 1);
+        s.Sounds.At(Cues.BonesFall, f.X, f.Y, 0.7);
+        Tell(FeatMoment.Rattles, f.X, f.Y, f.DirX, f.DirY, 0);
+        Ends(f);
+    }
+
     // All that is hostile about a place is hit by it, once, and thrown away from there and on along its way.
     void Bites(FeatAt f, double x, double y, double reach, double much)
     {
@@ -319,6 +356,13 @@ public sealed class Feats
         for (int k = 0; k < s.Mobs.All.Count; k++)
         {
             Mob mob = s.Mobs.All[k];
+            if (mob.VenomedFor > 0)
+            {
+                double still = Math.Max(0, mob.VenomedFor - dt);
+                bool smarts = Math.Floor(still / Every) != Math.Floor(mob.VenomedFor / Every);
+                if (smarts && mob.Alive) s.Fighting.Land(mob, new Hit(FeatKinds.VenomHarm * Every, 0, 0, s.Player, Slight: true, Within: true));
+                mob.VenomedFor = mob.Alive ? still : 0;
+            }
             if (mob.StungFor <= 0) continue;
             double left = Math.Max(0, mob.StungFor - dt);
             bool now = Math.Floor(left / Every) != Math.Floor(mob.StungFor / Every);

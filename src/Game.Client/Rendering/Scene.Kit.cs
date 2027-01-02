@@ -140,6 +140,7 @@ public sealed partial class Scene
         Picture look;
         if (item == Items.LeafWand) look = art.LeafWands[way & 15];
         else if (item == Items.Slingshot) look = art.Slings[0];
+        else if (item == Items.SnowSling) look = new Picture(art.Item(item), 7, 11);
         else if (item == Items.WrenStaff || item == Items.TornMap)
         {
             PixelCanvas thing = art.Item(item);

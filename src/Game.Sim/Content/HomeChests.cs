@@ -31,5 +31,13 @@ public static class HomeChests
         new("moon", "Moon chest", ("", 0), null, 50, ""),
         new("restless", "Chest with legs", ("", 0), null, 40, ""),
         new("goblin", "Goblin chest", ("", 0), null, 40, ""),
+        // And of the far lands (milestone 30), one to each.
+        new("frosted", "Frosted chest", ("", 0), null, 50, ""),
+        new("reed", "Reed chest", ("", 0), null, 50, ""),
+        new("mushroom", "Mushroom chest", ("", 0), null, 50, ""),
+        new("cinder", "Cinder chest", ("", 0), null, 50, ""),
+        new("marble", "Marble chest", ("", 0), null, 60, ""),
+        new("bamboo", "Bamboo chest", ("", 0), null, 50, ""),
+        new("painted", "Painted chest", ("", 0), null, 50, ""),
     ];
 }

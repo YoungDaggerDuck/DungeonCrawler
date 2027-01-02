@@ -3,7 +3,7 @@
 
 namespace Game.Sim;
 
-public sealed record TrinketsKept(int Counted, int HeldUpOn, double RingsFor, (double X, double Y) RungAt, Firefly? Fly)
+public sealed record TrinketsKept(int Counted, int HeldUpOn, double RingsFor, (double X, double Y) RungAt, Firefly? Fly, TrinketWaits Waits = default, TrinketAids Aids = default)
 {
     public static readonly TrinketsKept None = new(0, -1, -1, (0, 0), null);
 }

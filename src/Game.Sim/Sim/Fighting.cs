@@ -49,6 +49,19 @@ public sealed partial class Fighting(GameSession s)
         Drained?.Invoke(taker, from, much);
     }
 
+    /// <summary>Raised for one that is knocked off its feet (decision 0284), and for how long it lies there.</summary>
+    public event Action<Mob, double>? Floored;
+
+    /// <summary>Somebody has been hit by what is poisoned, or knocks them over: poison for so many seconds, and the ground for so many. (Who is dead already, or of stone or clay, no poison does anything to; and nobody of any size falls over.)</summary>
+    internal void Lays(Mob mob, double venom, double floors)
+    {
+        if (!mob.Alive) return;
+        if (venom > 0 && mob.Kind is { OfStone: false, Brittle: false } && !TheDead.Has(mob.Kind.Id)) mob.VenomedFor = Math.Max(mob.VenomedFor, venom);
+        if (floors <= 0 || mob.Kind.Steady || mob.Kind.Boss) return;
+        mob.FallsOver(floors);
+        Floored?.Invoke(mob, floors);
+    }
+
     /// <summary>Raised for one that a shield has stopped (decision 0256).</summary>
     public event Action<Mob>? Warded;
 
@@ -180,12 +193,14 @@ public sealed partial class Fighting(GameSession s)
             if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
         }
         double had = target.Health;
-        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep, Ails: blow.Ails, AilsFor: blow.AilsFor, Cracks: blow.Cracks))) return false;
+        if (!Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker, Breaks: blow.Breaks, Deep: deep, Ails: blow.Ails, AilsFor: blow.AilsFor, Cracks: blow.Cracks, Cleaves: blow.Cleaves))) return false;
         if (blow.Drains > 0 && striker is Mob taker)
         {
             Gives(taker, target, (had - target.Health) * blow.Drains);
             s.Sounds.At(Cues.LifeGoes, target.Body.X, target.Body.Y);
         }
+        if (blow.Binds > 0 && target is Mob { Alive: true, Kind.Flies: false } tied) tied.BoundFor = Math.Max(tied.BoundFor, blow.Binds);
+        if (target is Mob hurt) Lays(hurt, blow.Venom, blow.Floors);
         if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         return true;
     }
@@ -212,6 +227,8 @@ public sealed partial class Fighting(GameSession s)
     {
         if (!target.Alive || !hit.Within && (target.Airborne || target.SafeFor > 0 || target is Mob { Perched: true } && !hit.Flies)) return false;
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side) && !(hit.By is Player && target is Mob mob && Nets.Holds(mob))) return false;
+        // Stone feels nothing, and a vase that has mended takes one blow (decision 0284).
+        if (target is Player keeps && !hit.Within && s.Trinkets.Keeps(keeps, hit)) return false;
         // One in so many goes past whoever wears a dragonfly (decision 0211). Chance is asked only then, here as below.
         if (target is Player { Bag.Misses: > 0 and var misses } quick && !hit.Slight && !hit.Within && s.Random.Below(misses) == 0)
         {
@@ -221,7 +238,7 @@ public sealed partial class Fighting(GameSession s)
         }
 
         // What comes from where one with a shield looks does nothing to it (decision 0256), but ring.
-        if (target is Mob { Kind.Shielded: true } warded && warded.Wards(hit))
+        if (!hit.Cleaves && target is Mob { Kind.Shielded: true } warded && warded.Wards(hit))
         {
             (warded.Body.VX, warded.Body.VY, warded.SafeFor) = (warded.Body.VX + 0.4 * hit.PushX, warded.Body.VY + 0.4 * hit.PushY, 0.12);
             s.Sounds.At(Cues.ShieldRings, warded.Body.X, warded.Body.Y);
@@ -229,7 +246,7 @@ public sealed partial class Fighting(GameSession s)
             return false;
         }
 
-        double harm = hit.Within ? hit.Harm : Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
+        double harm = hit.Within ? hit.Harm : Math.Max(hit.Harm - (hit.Cleaves ? 0 : 0.75 * target.Armour), hit.Harm * 0.25) * s.Random.Between(0.9, 1.1), had = target.Health;
         harm *= target.Suffers(hit);
         int stood = target is Mob { Kind.Stacked: > 0 } stack ? stack.Pieces : 0;
         if (target is Mob { Camp: > 0 } thief) s.Camps.Angers(thief.Camp);
@@ -256,6 +273,7 @@ public sealed partial class Fighting(GameSession s)
         target.FlashFor = hit.Slight && hit.Within ? FlashFor * 0.55 : FlashFor;
         if (!hit.Slight) target.SafeFor = Math.Max(target.SafeFor, target is Player safe ? PlayerSafeFor * (1 + safe.Bag.Of(static k => k.SafeLonger)) : target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor);
         target.LastHitBy = hit.By;
+        if (hit.By is Player && target is Mob { Kind.Id: var struckKind } && TheDead.Has(struckKind) && s.Player.Bag.Has(Trick.Buried)) s.Trinkets.IsKnown();
         bool putOff = hit.Breaks && target is Mob { WindingUp: true, Alive: true, Kind.Steady: false };
         bool drew = target is Mob holds && Reap.Out(holds);
         target.WasHit(hit);

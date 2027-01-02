@@ -110,13 +110,13 @@ public static partial class TerrainPainter
     }
 
     /// <summary>How many pixels above its tile a pixel's shore may be asked (the cut of earth under a north bank).</summary>
-    const int RoundAbove = 4;
+    const int RoundAbove = 4, RoundBelow = 4;
 
     static int[,] MakeRoundWeights(double reach)
     {
-        var weights = new int[RoundAbove + TS, 5];
+        var weights = new int[RoundAbove + TS + RoundBelow, 5];
         var w = new double[5];
-        for (int l = -RoundAbove; l < TS; l++)
+        for (int l = -RoundAbove; l < TS + RoundBelow; l++)
         {
             double sum = 0;
             for (int o = -2; o <= 2; o++)
@@ -139,7 +139,7 @@ public static partial class TerrainPainter
     /// <summary>
     /// For a water whose shore is drawn round: how far inside the water the pixel (lx, ly) of the tile (tx, ty) lies, in
     /// eighths of a pixel, measured by the water's tiles weighed round it; under 0 for a pixel on the bank. The tile may
-    /// be water or beside it; ly may be up to RoundAbove pixels above the tile, weighed by the tiles round it.
+    /// be water or beside it; ly may be up to RoundAbove pixels above the tile and RoundBelow under it, weighed by the tiles round it.
     /// </summary>
     static int RoundShore(in Around a, int tx, int ty, int lx, int ly, double reach)
     {
@@ -185,6 +185,13 @@ public static partial class TerrainPainter
         body = false;
         // Clear water (decision 0108): its floor seen through it, no bank's cut, nothing for decals.
         if (water.Clear is { } clear) return ClearColour(clear, water.Rim ?? water.Shallow, @out, wx, wy, thing);
+        // What shines (milestone 30, magma), as it lies still: its living picture's own tones, by how far out (Rendering/Water/OpenWater.cs, LayBottom); two tiles out it is as deep as it gets.
+        if (water.Warms != null && water.Living is { Tints: { } tints, Edge: { } edge } living)
+        {
+            if (@out < 14) return Pack(edge);
+            double deepest = Math.Min(living.Deepest, 27), at = @out == int.MaxValue ? deepest : @out / 8.0 - 1 + 5 * (Noise.VNoise(wx / 22.0, wy / 22.0, 0x3E77) - 0.5);
+            return Pack(tints[Math.Clamp((int)Math.Round(at / deepest * (tints.Length - 1)), 0, tints.Length - 1)]);
+        }
         if (northBank != null && water.Cut is { } cut && below < 32)
         {
             // A cut of earth: the bank's own edge for a pixel, two pixels of earth in cells of two by two, one in five a

@@ -98,6 +98,30 @@ public sealed partial class Kit
         Tell(KitMoment.BombBursts, x, y, broke);
     }
 
+    /// <summary>How near a pick's powder has to go off to hurt somebody, in tiles, and how much it does.</summary>
+    public const double PopsNear = 1.7, PopsHarm = 46;
+
+    /// <summary>The powder in a pick goes off (decision 0284): the eight blocks round the one it met go too, if the pick breaks such, and whoever is hostile and near is thrown back. It hurts nobody else.</summary>
+    internal void Pops(int tx, int ty, int power)
+    {
+        double x = (tx + 0.5) * TS, y = (ty + 0.5) * TS, near = PopsNear * TS;
+        int broke = 0;
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+            {
+                if (i == 0 && j == 0 || s.Digging.TargetAt(tx + i, ty + j) is not { Layer: TileLayer.Wall } target || target.Kind.Threshold >= power) continue;
+                if (s.Digging.Strike(tx + i, ty + j, power, 99, heard: false) == Strike.Broke) broke++;
+            }
+        foreach (Being being in s.Fighting.Near(x - near, y - near, x + near, y + near).ToArray())
+        {
+            double dx = being.Body.X - x, dy = being.Body.Y - y, off = Math.Sqrt(dx * dx + dy * dy);
+            if (!Sides.Hostile(Side.Player, being.Side) || off > near + being.HurtRadius) continue;
+            (double px, double py) = off > 1e-6 ? (dx / off, dy / off) : (0, 1);
+            s.Fighting.Land(being, new Hit(PopsHarm, px * 320, py * 320, s.Player, Breaks: true));
+        }
+        Tell(KitMoment.PickBursts, x, y, broke);
+    }
+
     // Fires in a round about the place: one in the middle, and two rings, each a little out of line with the last.
     void Burns(ShotKind kind, double x, double y, bool thrown)
     {

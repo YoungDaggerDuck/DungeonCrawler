@@ -314,6 +314,8 @@ public sealed class Plot
         {
             int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
             if (rule.OnBorder && plan.Map.At(x + width / 2, y + height / 2) is not { Strewn: true, Coast: 0, Weight: >= BorderLeast }) continue; // well inside the belt where two lands lie strewn in each other
+            if (rule.ByShore.To > 0 && (plan.Map.Island?.Shore(x + width / 2, y + height / 2) ?? -1) is var off && (off < rule.ByShore.From || off > rule.ByShore.To)) continue; // so near the sea, and no nearer
+            if (rule.Sandy && plan.Map.OffSand(x + width / 2, y + height / 2, Math.Max(width, height) / 2)) continue; // (no oasis by the snow)
             if (InAVale(plan, x, y, x + width - 1, y + height - 1)) continue;                // asked first: it asks nothing of the biome map
             if (great != null && offMasses && (plan.Masses?.Touches(x, y, x + width - 1, y + height - 1, 0) ?? false)) continue; // (what is placed before the masses, with none to keep off yet, they keep off)
             if (!Alone(rule.Kind.Small, x, y, x + width - 1, y + height - 1, placed, apart, great)) continue; // (Fits asks this too; here it spares the map, since most of a full plot is too near something)
@@ -335,6 +337,7 @@ public sealed class Plot
     void PlaceStructures(Plan plan, List<Laid> placed)
     {
         placed.AddRange(plan.Landmarks.In(Px, Py));
+        placed.AddRange(plan.IsleMarks.In(Px, Py));
         List<Laid> great = GreatRound(plan, Px, Py);
         // The broad place it has, which the masses keep off. (Not at the edge of the land round home: there a mass may not have known of it.)
         Laid? broad = plan.Masses?.Held.Of(Px, Py);

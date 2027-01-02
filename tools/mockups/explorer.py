@@ -336,6 +336,11 @@ def poses(way):
     out.append(("Cheer", dict(hands={-1: ("up", (-1.0, 1.0, 3.4)), 1: ("up", (1.0, 1.0, 3.4))}, far=1.4, mouth="open", eyes="smile", lift=0.8, nod=-5)))
     out += [("Sit", dict(sit=True)), ("SitShut", dict(sit=True, eyes="shut")), ("SitHold", dict(sit=True, holds={k: "mug"}, hands={k: "table"})), ("SitDrink", dict(sit=True, holds={k: "mug"}, hands={k: "mouth"}, eyes="shut", nod=-4))]
     out += [("Cut%d" % d, swung(way, d, 1)) for d in range(16)] + [("Back%d" % d, swung(way, d, -1)) for d in range(16)] + [("Raised", raised(way)), ("Stepped", struck(way, HEADS[way] + 62.0, 1.0, 1)), ("SteppedBack", struck(way, HEADS[way] - 62.0, 1.0, -1))] + [("Lunge%d" % (5 * n + t), lunged(way, t, n)) for n in range(3) for t in range(5)] + [("Smash%d" % (4 * t + n), smashed(way, t, n)) for t in range(3) for n in range(4)]
+    # What is drunk or eaten goes to the mouth, and what is bound on is wound round the one arm by the other hand, before them (decision 0286): so the thing itself is seen in use, and no empty arm is swung.
+    if side: wound = [{k: to(m * x, y, 2.0), -k: to(m * u, v, 6.0)} for x, y, u, v in ((7.0, -8.6, 5.4, -10.6), (7.4, -8.4, 7.8, -6.6))]
+    elif way == "front": wound = [{-1: to(-1.6, -7.2, 8.0), 1: to(u, v, near)} for u, v, near in ((1.6, -9.2, 8.6), (2.2, -5.6, 9.0))]
+    else: wound = [{-1: to(-3.2, -10.0, -6.0), 1: to(3.2, v, -6.0)} for v in (-10.6, -9.0)]
+    out += [("Sip", dict(hands={k: "mouth"}, eyes="shut", nod=-5))] + [("Bind%d" % n, dict(hands=hands, far=1.2, nod=5)) for n, hands in enumerate(wound)]
     return out
 
 

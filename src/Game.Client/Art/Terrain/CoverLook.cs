@@ -51,6 +51,35 @@ public sealed record CoverLook
         Pitch = 4.6f, Broad = (2.3f, 4.0f), Hangs = (2.5f, 6.0f), Over = 1.5f, Brim = 1.2f, Ledges = 0, FromLedge = 0.5f, Patch = 14, Teeth = 1.7f,
     };
 
+    /// <summary>The marsh's own: longer, and the colour of straw at its tips (milestone 30).</summary>
+    public static readonly CoverLook MarshTurf = Turf with { Tones = Palette.Row("#3f4c2c #57683a #748447 #97a35c #c2c680"), Hangs = (3.0f, 8.0f), Teeth = 2.2f, Ledges = 0.16f };
+
+    /// <summary>The moss of the Underglow: as the one of Mossdeep, blue and cold (milestone 30).</summary>
+    public static readonly CoverLook ReefMoss = Moss with { Tones = Palette.Row("#24505c #2f6c6e #43907e #6cb694 #b4dcae"), Brim = 0.50f, Ledges = 0.22f };
+
+    /// <summary>(The Underglow's.)</summary>
+    public static readonly CoverLook GlowMoss = Moss with { Tones = Palette.Row("#1d3f52 #27596a #367a82 #539f9b #86ccba"), Brim = 0.62f, Ledges = 0.26f };
+
+    /// <summary>What hangs down the rock of the palm isle: long, in strands, and on every ledge (milestone 30).</summary>
+    public static readonly CoverLook Vines = Turf with { Tones = Palette.Row("#1f5238 #2f6e42 #47924c #70ba5a #a8de74"), Hangs = (4.0f, 13.0f), Teeth = 2.6f, Ledges = 0.34f, FromLedge = 0.7f };
+
+    /// <summary>True for what lies soft and whole over the top of a wall: snow (TerrainPainter.Tops.cs).</summary>
+    public bool Soft { get; init; }
+
+    /// <summary>The share of the brim from which ice hangs in spikes, and how long those are (milestone 30).</summary>
+    public float Icicles { get; init; }
+    public (float From, float To) Spikes { get; init; } = (2, 6);
+
+    /// <summary>Snow: thick and soft, whole over the back of the rock and heaped on its ledges, ice hanging from its edge.</summary>
+    public static readonly CoverLook Snow = new()
+    {
+        Tones = Palette.Row("#8ba3d2 #b0c4e6 #d3e0f3 #ecf2fb #fdfeff"), Step = 0.30f, Vary = 0.15f, Low = 0.05f,
+        Pitch = 7.5f, Broad = (4.4f, 7.2f), Hangs = (1.8f, 5.2f), Over = 2.0f, Brim = 1.3f, Ledges = 0.46f, FromLedge = 0.55f, Patch = 22, Icicles = 0.34f, Soft = true,
+    };
+
+    /// <summary>The same on ice: only on its back.</summary>
+    public static readonly CoverLook SnowOnIce = Snow with { Ledges = 0.15f, Icicles = 0.5f, Hangs = (1.2f, 3.6f) };
+
     /// <summary>The same on rock that is broken across more: some of it on its ledges too.</summary>
-    public static readonly CoverLook TurfOnLedges = Turf with { Ledges = 0.30f };
+    public static readonly CoverLook TurfOnLedges = Turf with { Tones = Palette.Row("#4a6c36 #668e41 #86b04e #a8cd64 #d0ea8c"), Ledges = 0.30f };
 }

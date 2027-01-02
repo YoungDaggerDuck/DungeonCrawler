@@ -112,7 +112,7 @@ public sealed partial class Hermit(GameSession session)
             st.Met = true;
             Say(HermitLines.First);
         }
-        else if (st.ToldOn != s.Tavern.DayNo && Secret(st) is { } place)
+        else if (st.ToldOn != s.Tavern.DayNo && Secret(st.X, st.Y) is { } place)
         {
             st.ToldOn = s.Tavern.DayNo;
             s.Chart.Tell(place);
@@ -124,8 +124,8 @@ public sealed partial class Hermit(GameSession session)
         return true;
     }
 
-    // The nearest place to his hollow he has a word for that the player has neither found nor been told of.
-    ChartPlace? Secret(HermitState st)
+    /// <summary>The nearest place to a tile he has a word for that the player has neither found nor been told of. (Whoever sleeps in a nightcap dreams of such a one too: decision 0284.)</summary>
+    internal ChartPlace? Secret(int x, int y)
     {
         if (s.Generation.Plan is not { } plan) return null;
         ChartPlace? best = null;
@@ -137,7 +137,7 @@ public sealed partial class Hermit(GameSession session)
             // (A clearing in which nobody lives is no secret.)
             if (HermitLines.Of(s.Camps.NameOf(name, laid.X, laid.Y) ?? name) == null) continue;
             if (s.Chart.Knows(place)) continue;
-            long dx = place.Middle.X - st.X, dy = place.Middle.Y - st.Y, far = dx * dx + dy * dy;
+            long dx = place.Middle.X - x, dy = place.Middle.Y - y, far = dx * dx + dy * dy;
             if (far < least) (least, best) = (far, place);
         }
         return best;

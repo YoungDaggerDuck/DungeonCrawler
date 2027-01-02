@@ -792,7 +792,7 @@ public static class PlaceTests
         // Laying a place is bounded by its rectangle (decisions 0070 and 0080; the plan's §8): its depth, three visits a
         // tile; for each strewn line a pass for its eligible tiles and two sweeps for each of its two maps of nearness
         // at most; and a flood of the guard for a try of a thing that blocks, only where the ring round the thing does
-        // not all stand; and what a patch shaped as a pond is asks of it. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 40 × the patches + 1). And it is quick: the
+        // not all stand; and what a patch shaped as a pond is asks of it. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 40 × the patches + 1); and one that is to be there whatever comes is drawn again until it is. And it is quick: the
         // median of 500 lays of each place is far under a frame's worth.
         foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null }))
         {
@@ -811,7 +811,7 @@ public static class PlaceTests
                 long start = System.Diagnostics.Stopwatch.GetTimestamp();
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out int visited, out int flooded);
                 times.Add(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-                long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1 + 40 * kind.Ringed.Patches.Length);
+                long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1 + 40 * kind.Ringed.Patches.Concat(kind.Ringed.Pool is { Always: true } pool ? [pool] : []).Sum(p => p.Always ? Ringed.PoolsDrawn : 1));
                 Check.That(visited <= bound, $"Laying a {kind.Name} visits at most {bound} tiles ({visited}, seed {seed}).");
                 most = Math.Max(most, visited);
                 floods += flooded;

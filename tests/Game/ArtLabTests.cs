@@ -45,9 +45,9 @@ public static class ArtLabTests
         Reading pools = result.Readings.Single(r => r.Subject.Name == "meadow-screen" && r.Measure.Name == "pool-contrast");
         // (Since grass is plain, decision 0088, the unevenness is the light's to bring back: the owner, "a lot is done by
         // lighting after". Until milestone 18's step of light (docs/work/m18-tiles/brief.md) it is held at its least, 1.6,
-        // and under the owner's most; that step puts the owner's span back.)
-        Check.That(pools.Target is { } span && pools.Value >= 1.6 && pools.Value <= span.High,
-            $"Our lit meadow's light lies in pools, if fewer than the owner's ({pools.Value:F2} against {pools.Target?.Low:F2} to {pools.Target?.High:F2}; at least 1.6 until the step of light).");
+        // and under the owner's most; that step puts the owner's span back. And since the trees were drawn anew, calmer and with a plain shade, as the owner wanted them (decisions 0194 and 0276), it is a hair less: 1.59.)
+        Check.That(pools.Target is { } span && pools.Value >= 1.55 && pools.Value <= span.High,
+            $"Our lit meadow's light lies in pools, if fewer than the owner's ({pools.Value:F2} against {pools.Target?.Low:F2} to {pools.Target?.High:F2}; at least 1.55 until the step of light).");
         Hold(result);
     }
 
@@ -58,10 +58,13 @@ public static class ArtLabTests
         // Every biome of the map: a biome of places is on none (decision 0073), and its places are on the places' sheet.
         // The sea past its shallows is shown once for each name its kinds have (decision 0161).
         BiomeKind[] mapped = [.. Biomes.All.Where(k => k.Zone.Length > 0)];
-        Check.Equal(mapped.Select(k => k.Title).Distinct().Count() + 1, screens.Count, "The biome sheet has a screen for each name a biome of the map has, and one across the border of the island's lands.");
         // A band is shown where its own rock is seen, its faces over the cave, not as the black inside rock (the
         // review of milestone 12, S5: the rimstone's inner border showed none, the first area closing in its own rock).
         var plan = new Plan(1);
+        // (Each beach and each shallows is shown for itself, if several have one name: an isle's are not the island's, decision 0272.)
+        BiomeRule[] shown = [.. plan.Rules.Biomes.Where(static b => !b.OfPlaces)];
+        int deep = shown.Where(static b => b.Flat && !b.Stands).Select(static b => b.Kind.Title).Distinct().Count();
+        Check.Equal(shown.Count(static b => b.Stands || !b.Flat) + deep + 1, screens.Count, "The biome sheet has a screen for each biome of the map one can stand in, each band, each name the open sea has, and one across the border of the island's lands.");
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
             if (plan.Rules.Biomes[b].Open != null || plan.Rules.Biomes[b].OfPlaces || plan.Rules.Biomes[b].Flat) continue;

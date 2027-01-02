@@ -6,7 +6,7 @@
 //
 // Ordinary creatures are no longer generation's: they come of themselves as the game is played, by the spawn table
 // (Game.Sim's Spawning, decision 0062), which closes decision 0049's interim life rules. What lives in the hollows of
-// the masses of harder rock is named by their own letters (StructureLetter.Life, decision 0181): it is there from the first, as the guardians are.
+// the masses of harder rock, and in some of the far lands' places, is named by their own letters (StructureLetter.Life, decision 0181): it is there from the first, as the guardians are.
 
 using Engine;
 using Game.Content;
@@ -36,6 +36,13 @@ public static class Life
                 int i = Chunk.Index(x - chunk.TileX, y - chunk.TileY);
                 if (ground[i] == 0 || wall[i] != 0 || obj[i] != 0 || !held.Add(i)) continue;
                 here.Add(new Spawn(native, x, y));
+            }
+            // And whoever its own letters name (StructureLetter.Life): a fold has sheep in it.
+            foreach ((int x, int y, ushort kind) in laid.Lives)
+            {
+                if (Num.FloorDiv(x, Chunk.Size) != chunk.Cx || Num.FloorDiv(y, Chunk.Size) != chunk.Cy) continue;
+                int i = Chunk.Index(x - chunk.TileX, y - chunk.TileY);
+                if (ground[i] != 0 && wall[i] == 0 && obj[i] == 0 && held.Add(i)) here.Add(new Spawn(kind, x, y));
             }
         }
         // And in the hollows of its masses of harder rock (decision 0181), where a tile is as that hollow laid it.

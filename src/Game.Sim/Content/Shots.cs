@@ -2,7 +2,7 @@
 
 namespace Game.Content;
 
-public static class Shots
+public static partial class Shots
 {
     public static readonly ShotKind[] All =
     [
@@ -39,6 +39,8 @@ public static class Shots
         // What a goblin chief has in its belt (decision 0263): three jars at once, one at whoever it is for and one to either side.
         new() { Name = "goblin-jar", Sound = "bomb.thrown", Bursts = "jar.shatters", Speed = 9.5, Leaps = 1, Leap = 8.5, Aimed = true, High = 24, Radius = 3, Burst = 0.95, Harm = 17, Push = 90, Burns = 0.9, BurnsFor = 2.6, Ails = Ailment.Burns, AilsFor = 2, Many = 3, Fan = 0.40 },
         new() { Name = "own-hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 8, Life = 1.5, Radius = 4.5, Harm = 24, Push = 70, Seeks = 4.5 },
+        new() { Name = "ice-arrow", Sound = "loose.bow", Lands = "ice.breaks", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 6, Push = 60, Chills = 2.5 },
+        new() { Name = "snowball", Sound = "bomb.thrown", Lands = "shot.lands", Speed = 11, Life = 0.7, Radius = 3, Harm = 3, Push = 40, Chills = 1.5 },
         new() { Name = "bone-arrow", Sound = "loose.bow", Lands = "bone.lands", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 7, Push = 80, Pierces = true },
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },
         // A harpoon on its line (decision 0168): eight tiles out at most, and back to the hand that threw it, with whatever it has hit.
@@ -74,8 +76,17 @@ public static class Shots
         new() { Name = "moon-moth", Sound = "moth.flies", Lands = "moth.breaks", Speed = 21, Life = 0.72, Radius = 8, Harm = 88, Push = 130, Pierces = true },
         new() { Name = "skimmer", Sound = "skimmer.thrown", Lands = "skimmer.knocks", Speed = 15, Life = 0.95, Radius = 5, Harm = 27, Push = 80, Returns = true, Skips = 4, SkipsFar = 5.5 },
         new() { Name = "silk-arrow", Sound = "silk.looses", Lands = "shot.lands", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 38, Push = 60, Binds = 2.4 },
+        // Out of the chests of the far lands (decision 0283): a snowball off a sling, a ball as large as a fist, a disc of gold-bronze, and a pair of sticks that go both ways at once.
+        new() { Name = "slung-snow", Sound = "sling.looses", Lands = "shot.lands", Speed = 17, Life = 0.66, Radius = 3, Harm = 26, Push = 70, Chills = 1.6 },
+        new() { Name = "cannon-shot", Sound = "cannon.fires", Lands = "cannon.lands", Speed = 19, Life = 0.60, Radius = 4.5, Harm = 122, Push = 560 },
+        new() { Name = "discus", Sound = "skimmer.thrown", Lands = "skimmer.knocks", Speed = 15.5, Life = 0.95, Radius = 5, Harm = 44, Push = 90, Returns = true, Skips = 3, SkipsFar = 4.5 },
+        new() { Name = "twin-stick", Sound = "stick.thrown", Lands = "stick.knocks", Speed = 14, Life = 1.0, Radius = 5, Harm = 36, Push = 120, Pierces = true, Returns = true, Many = 2, BothWays = true },
         new() { Name = "paper-crane", Speed = 20, Harm = 22, Push = 70, Burst = 1.0 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
+        // What only one kind of creature leaves (Shots.Rares.cs, decision 0284).
+        .. OfTheRares(),
+        // Arms for every way of fighting (Shots.Arsenal.cs, decision 0285).
+        .. OfTheArsenal(),
     ];
 
     static readonly Dictionary<string, ShotKind> byName = All.ToDictionary(k => k.Name);

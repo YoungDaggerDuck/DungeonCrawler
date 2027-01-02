@@ -54,7 +54,9 @@ public sealed partial class Scene
     // A gun goes off: fire at its mouth, smoke that rolls out ahead of it and hangs, a kick of dust at the feet.
     void Fires(GameSession session, Shot shot, double clock)
     {
-        double aimX = session.Input.AimX - PlayerX, aimY = session.Input.AimY - PlayerY, far = Math.Max(1, Math.Sqrt(aimX * aimX + aimY * aimY)), dx = aimX / far, dy = aimY / far, x = PlayerX + dx * 21, y = PlayerY - 7 + dy * 19;
+        double aimX = session.Input.AimX - PlayerX, aimY = session.Input.AimY - PlayerY, far = Math.Max(1, Math.Sqrt(aimX * aimX + aimY * aimY)), dx = aimX / far, dy = aimY / far;
+        // (At the mouth of the gun as it is held, and not beside it: a long one reaches farther.)
+        (double x, double y) = EndOf(session.Player, FigurePose.Out, dx, dy, session.Player.Held.Item == Items.LongGun ? 18 : 14);
         fired = (x, y, GullArt.WayOf(dx, dy), clock);
         for (int k = 0; k < 16; k++)
             Temple.Dust.Add(new Dust.Speck

@@ -120,8 +120,9 @@ public sealed class Crafting(GameSession s)
             TileKind station = Tiles.Named(recipe.Station)!;
             return $"Needs {Article(station.Title)}{(station.Beside.Length > 0 ? " beside " + Article(Tiles.Named(station.Beside)!.Title) : "")} near.";
         }
-        foreach ((string name, int count) in recipe.Needs)
+        for (int k = 0; k < recipe.Needs.Length; k++)
         {
+            (string name, int count) = (recipe.Needs[k].Item, Takes(bag, recipe, k));
             ItemKind need = Items.Named(name)!;
             int missing = count - Has(bag, need.Id);
             if (missing > 0) return $"Needs {missing} more {need.TitleFor(missing).ToLowerInvariant()}.";
@@ -150,9 +151,16 @@ public sealed class Crafting(GameSession s)
     {
         if (most <= 0 || !Known(recipe) || !StationNear(recipe.Station)) return 0;
         int times = most;
-        foreach ((string name, int count) in recipe.Needs)
-            times = Math.Min(times, Has(bag, Items.Named(name)!.Id) / Math.Max(1, count));
+        for (int k = 0; k < recipe.Needs.Length; k++)
+            times = Math.Min(times, Has(bag, Items.Named(recipe.Needs[k].Item)!.Id) / Math.Max(1, Takes(bag, recipe, k)));
         return times;
+    }
+
+    /// <summary>How many of one of the things a recipe needs are taken for each making: as many as it says, and one bar in four less for whoever wears a smith's apron (Trick.Smiths, decision 0283).</summary>
+    public static int Takes(Bag bag, RecipeKind recipe, int which)
+    {
+        (string name, int count) = recipe.Needs[which];
+        return bag.Has(Trick.Smiths) && name.EndsWith("-bar", StringComparison.Ordinal) ? count - count / 4 : count;
     }
 
     /// <summary>How many of an item there are to make things of: what a bag's slots hold, and what lies in the chests nearby, less what makings foreseen in the bag will take of that.</summary>
@@ -174,8 +182,9 @@ public sealed class Crafting(GameSession s)
             if (real) s.Note(new Note(NoteKind.CannotMake, Refusal(recipe, bag) ?? "That cannot be made now.", makes.Id));
             return;
         }
-        foreach ((string name, int count) in recipe.Needs)
+        for (int k = 0; k < recipe.Needs.Length; k++)
         {
+            (string name, int count) = (recipe.Needs[k].Item, Takes(bag, recipe, k));
             ushort item = Items.Named(name)!.Id;
             int more = count * made - bag.TakeOut(item, count * made, s.Player.Slot);
             if (more <= 0) continue;

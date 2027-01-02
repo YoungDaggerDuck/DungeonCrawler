@@ -223,7 +223,16 @@ public static class Cues
         DraughtDrunk = "draught.drunk", DraughtStone = "draught.stone", DraughtRage = "draught.rage", DraughtFades = "draught.fades", DraughtEnds = "draught.ends";
     // Of the five shooters there is only one of (decision 0247): somebody is nailed to the rock; the plate is back in the hand; a bow is drawn, and is drawn full; cranes of paper are thrown up, one dives, unfolds, or folds itself away; and silk winds round somebody's legs.
     public const string BoltNails = "bolt.nails", SkimmerHome = "skimmer.home", BowDrawn = "moon.draws", MoonFull = "moon.full", CranesUp = "cranes.up", CraneDives = "crane.dives", CraneUnfolds = "crane.unfolds", CraneFolds = "crane.folds", SilkBinds = "silk.binds";
-    static readonly string[] shooters = [BoltNails, SkimmerHome, BowDrawn, MoonFull, CranesUp, CraneDives, CraneUnfolds, CraneFolds, SilkBinds];
+
+    /// <summary>A shot goes back out of a frost mirror (decision 0283).</summary>
+    public const string Mirrored = "mirror.rings";
+
+    /// <summary>Cold goes out from whoever wears a shroud of rime, or from a hatchet of ice; and lightning leaps from one to another (decision 0284).</summary>
+    public const string ColdGoesOut = "ice.bursts", LightningLeaps = "drizzle.strikes";
+
+    // Of the useful things for iron and steel (decision 0286): a bell that knows of a chest, and a flask that runs full.
+    public const string ChestTolls = "chest.tolls", FlaskFills = "flask.fills";
+    static readonly string[] shooters = [BoltNails, SkimmerHome, BowDrawn, MoonFull, CranesUp, CraneDives, CraneUnfolds, CraneFolds, SilkBinds, Mirrored];
 
     static readonly string[] kit = [BombBursts, StrawUp, StrawFalls, WrenComes, WrenPecks, WrenGoes, BridgeRolls, BridgeLies, MapRead, LeavesCling, LeavesFly, DraughtDrunk, DraughtStone, DraughtRage, DraughtFades, DraughtEnds];
 
@@ -234,7 +243,13 @@ public static class Cues
     public const string SpiderClimbs = "spider.climbs", WeaverHauls = "weaver.hauls", HareGlides = "hare.glides", HareFlops = "hare.flops", FireHisses = "fire.hisses", RainFalls = "rain.falls";
     // A net has somebody in it; one is let go again; a golden one; and a dome of glass set down (decision 0270).
     public const string NetCatches = "net.catches", NetLetsGo = "net.opens", GoldCaught = "gold.caught", GlassSet = "glass.set";
-    static readonly string[] webs = [SpiderClimbs, WeaverHauls, HareGlides, HareFlops, FireHisses, RainFalls, NetCatches, NetLetsGo, GoldCaught, GlassSet];
+
+    /// <summary>A penguin's feet go from under it on the ice (Sim/States/Slip.cs).</summary>
+    public const string Slips = "penguin.slips";
+
+    /// <summary>A cap of the Underglow is brushed, and nods.</summary>
+    public const string CapNods = "cap.nods";
+    static readonly string[] webs = [SpiderClimbs, WeaverHauls, HareGlides, HareFlops, FireHisses, RainFalls, NetCatches, NetLetsGo, GoldCaught, GlassSet, Slips, CapNods];
 
     /// <summary>A root comes up out of the ground; jaws that somebody has laid there shut (decision 0266).</summary>
     public const string RootComes = "root.comes", TrapSnaps = "trap.snaps";
@@ -244,7 +259,7 @@ public static class Cues
     public const string CloakFalls = "cloak.falls", CloakSlides = "cloak.slides", CloakFills = "cloak.fills", HandComes = "hand.comes", LittleLaughs = "little.laughs", LifeGoes = "life.goes", ThreadGoes = "thread.goes", ThreadParts = "thread.parts";
     static readonly string[] haunts = [CloakFalls, CloakSlides, CloakFills, HandComes, LittleLaughs, LifeGoes, ThreadGoes, ThreadParts];
 
-    public static IEnumerable<string> Names => [.. haunts, .. webs, .. bones, .. goblins, .. kit, .. feats, .. shooters, CartCrashes, CartLeaps, CartLands, ShellSnores, ShellKnocks, ShellRises, ShellSteps, ShellBreaks, ClimbsUp, ChainRuns, DrainOpens, WaterDrains, DrainGulps, DrainWarns, WaterRises, WashedOut, LidGives, ChestHauled, GulpWakes, GulpLeaps, GulpSwallows, GulpTugs, GulpBulges, GulpSpits, GulpSplats, GulpSwells, GulpSlams, GulpBursts, RookCaws, RookVanishes, CampBell, FireDies, CageOpens, CageTramples, KettlePlop, KettleBoils, KettleDone, HermitMarks, Sprouts, CartBoards, CartLeft, CartRolls, CartSqueals, CartBumps, CartHits, CartTips, JarWakes, PickComes, PoppySwells, PoppySpits, HoneyTaken, BeesRise, CrystalLow, CrystalMid, CrystalHigh, ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
+    public static IEnumerable<string> Names => [.. haunts, .. webs, .. bones, .. goblins, .. kit, .. feats, .. shooters, CartCrashes, CartLeaps, CartLands, ChestTolls, FlaskFills, ShellSnores, ShellKnocks, ShellRises, ShellSteps, ShellBreaks, ClimbsUp, ChainRuns, DrainOpens, WaterDrains, DrainGulps, DrainWarns, WaterRises, WashedOut, LidGives, ChestHauled, GulpWakes, GulpLeaps, GulpSwallows, GulpTugs, GulpBulges, GulpSpits, GulpSplats, GulpSwells, GulpSlams, GulpBursts, RookCaws, RookVanishes, CampBell, FireDies, CageOpens, CageTramples, KettlePlop, KettleBoils, KettleDone, HermitMarks, Sprouts, CartBoards, CartLeft, CartRolls, CartSqueals, CartBumps, CartHits, CartTips, JarWakes, PickComes, PoppySwells, PoppySpits, HoneyTaken, BeesRise, CrystalLow, CrystalMid, CrystalHigh, ChestStirs, ChestRuns, ChestSits, LockHolds, LockOpens, MoonLights, HitEchoes, HitMisses, FeatherHolds, ThornStings, HookThrown, HookBites, HookSlips, CanarySings, HomeBell, BellBreaks, HomeAgain, FlyLetOut, FlyFinds, FlyLeaves, LiesDown, Slumbers, PackTaken, RodRings, RareCaught, WaveStrikes, LidUp, LidDown, ChestCreaks, ChestOpens, ChestFound, CaskBursts, NetTaken, TakenApart, SandDug, LetterTaken, ShellTaken, PearlTaken, HornBlown, WhistleBlown, GullStrikes, GullCries, ChartUnrolled, HarpoonHome, GunEmpty,
         ShybellShuts, ShybellRings, NightlampShuts, NightlampOpens, EmberCatches, EmberComes, EmberFlowers, PetalFalls, QueenSheds, CrabRuns, CrabDigs, LiliesChorus, LiliesRight, LiliesWrong, HeartBeats, HeartBare, PagePressed, .. Lilies,
         Pickup, Craft, Melts, Beaten, Blown, Jewelled, CompassSet, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,

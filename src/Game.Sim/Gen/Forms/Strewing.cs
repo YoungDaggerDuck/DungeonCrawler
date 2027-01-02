@@ -147,7 +147,7 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
                             if (x < 0 || y < 0 || x >= width || y >= height || letters[y * width + x] != ground) return far;
                         }
             }
-            int most = tiles.Max(Deep) - (stampWide * stampHigh > 1 ? 1 : 0); // (a thing of several tiles needs that many of them)
+            int wide = Math.Max(stampWide, stampHigh), most = tiles.Max(Deep) - (wide > 3 ? (wide + 1) / 2 : wide > 1 ? 1 : 0); // (a thing of several tiles needs that many of them)
             foreach (int at in tiles) eligible[at] = Deep(at) >= most;
             tiles.RemoveAll(at => !eligible[at]);
         }
@@ -155,7 +155,7 @@ sealed class Strewing(RingedRule rule, int width, int height, bool[] inside, int
         // A tile of a landing: the first row has ground feet stand on to its north; the rows after it have water, or the landing, on every side.
         bool Out(int tile, int first, int row)
         {
-            if (row == 0) return tile >= width && inside[tile - width] && !reserved[tile - width] && of(letters[tile - width]).Stands;
+            if (row == 0) return tile >= width && inside[tile - width] && !reserved[tile - width] && of(letters[tile - width]) is { Stands: true, Water: false }; // (and not where one only wades)
             foreach (int beside in (ReadOnlySpan<int>)[tile + 1, tile - 1, tile + width])
                 if (!Part(beside, first) && !Water(beside)) return false;
             return true;

@@ -88,6 +88,7 @@ public sealed record SavedWorld
 
     /// <summary>How often each kind of creature that has a treasure fell in vain (decision 0254).</summary>
     public (string Kind, int Fell)[] Spoils { get; init; } = [];
+    public (string Kind, int Fell)[] Rares { get; init; } = [];
 
     /// <summary>The raven camps (decision 0216).</summary>
     public CampsKept Camps { get; init; } = CampsKept.None;

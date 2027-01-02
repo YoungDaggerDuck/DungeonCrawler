@@ -94,6 +94,9 @@ public sealed partial class WorldRenderer : IDisposable
         // How it bends, if it does, and how far its top is bent just now, in art pixels (WorldRenderer.Bending.cs).
         public Pliant? Ply;
         public float Bend;
+
+        // How much brighter it shines for a moment (TempleView.Answer).
+        public float Shines;
     }
 
     // Something that stands and can be seen this frame: its tile, which of its pictures it shows, and where the picture's corner goes on the screen.
@@ -409,6 +412,7 @@ public sealed partial class WorldRenderer : IDisposable
         renderer.Depth = DepthMode.Off;
         renderer.Blend = BlendMode.SourceOver;
         renderer.Tint = Rgba.White;
+        DrawRift(view, clock, tx0, ty0, tx1, ty1); // (under it: where a rift is, the ground's picture is open)
         foreach (BakedChunk chunk in seen)
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
 
@@ -427,6 +431,7 @@ public sealed partial class WorldRenderer : IDisposable
 
         DrawPool(view, clock);
         DrawWaters(view, clock, movers);
+        DrawBrinks(view, clock, tx0, ty0, tx1, ty1);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
         DrawPetals(view, tx0, ty0, tx1, ty1);
         DrawCracksOnGround(view);
@@ -456,7 +461,9 @@ public sealed partial class WorldRenderer : IDisposable
             }
             if (picture.Cast is { } cast)
             {
-                if (ObjectArt.IsSand(world.GetTile(TileLayer.Ground, obj.X, obj.Y))) cast = art.OnSand(cast);
+                ushort under = world.GetTile(TileLayer.Ground, obj.X, obj.Y);
+                if (ObjectArt.IsSand(under)) cast = art.OnSand(cast);
+                else if (Tiles.IsWhitefell(under)) cast = art.OnSnow(cast);
                 renderer.DrawImage(cast, stander.Dx, stander.Dy, cast.Width * s, cast.Height * s);
                 renderer.Alpha = 1;
                 continue;
@@ -479,7 +486,8 @@ public sealed partial class WorldRenderer : IDisposable
                 renderer.DrawImage(cast, view.MoverX(mover.X) + mover.CastX * s, view.MoverY(mover.Y) + mover.CastY * s, cast.Width * s, cast.Height * s);
             if (mover.ShadowWidth <= 0) continue;
             if (CaveOn(mover.X / TS, mover.Y / TS) is > 0 and var cave) ThrowShade(view, mover.X, mover.Y + 2, Math.Clamp(mover.ShadowWidth * 3 / 8, 1, ThrownShade.MostHalf), HighOf(mover), WalkersShade * cave, contact: false);
-            PixelCanvas shadow = art.Shadow(mover.ShadowWidth);
+            // (On snow all shade is blue.)
+            PixelCanvas shadow = Tiles.IsWhitefell(world.GetTile(TileLayer.Ground, Num.FloorToInt(mover.X / TS), Num.FloorToInt(mover.Y / TS))) ? art.Shadow(mover.ShadowWidth, 0, ObjectArt.SnowShade) : art.Shadow(mover.ShadowWidth);
             // Centred by a whole number of art pixels, so that the shadow sits on the art-pixel grid at every scale.
             renderer.DrawImage(shadow, view.MoverX(mover.X) - shadow.Width / 2 * s, view.MoverY(mover.Y) - shadow.Height / 2 * s, shadow.Width * s, shadow.Height * s);
         }
@@ -519,6 +527,9 @@ public sealed partial class WorldRenderer : IDisposable
             DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
             DrawEmbers(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawThreads(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawNets(view, clock, south, span, tx0, ty0, tx1, ty1);
+            DrawStars(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
@@ -546,6 +557,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Dims = obj.Kind == Tiles.LightWeed ? 1 - (Temple?.WeedGlow?.Invoke(obj.X, obj.Y) ?? 0.12) : picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
                 Ply = picture.Ply, Bend = picture.Ply is { } ply ? BendOf(obj, ply, clock) : 0,
             };
+            if (picture.Glow != null && Temple is { Rings.Count: > 0 } && Scene.Answers(obj.Kind)) stands.Shines = (float)Temple.Answer((obj.X + 0.5) * TS, (obj.Y + 0.8) * TS);
             if (figure && (obj.Y + 1) * TS > figureY && HidesThem(obj.Kind, picture) && (stands.Clear = ClearFor(obj, picture, figureX, figureY)) > 0) SeenThrough++;
             if (Lit && Tiles.Of(obj.Kind).Light == null && HasSides(obj.Kind))
             {
@@ -646,6 +658,7 @@ public sealed partial class WorldRenderer : IDisposable
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
+            DrawAnswers(south, span, s);
             DrawFurnaceSparks(view, clock, south, span);
 
             // Pass 7, halos: the glow in the air round each light.
@@ -812,7 +825,7 @@ public sealed partial class WorldRenderer : IDisposable
                             : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
                         (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);
                         if (turned > 0.5) colour = ColdArt.Light;
-                        halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
+                        if (radius > 0) halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
                     }
                 }
             }
@@ -998,6 +1011,7 @@ public sealed partial class WorldRenderer : IDisposable
         if (frames <= 1) return 0;
         if (Tiles.IsClam(kind)) return ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
         if (Tiles.IsBed(kind)) return ObjectArt.BreathAt(clock);
+        if (kind == Tiles.GreatSword) return ObjectArt.ClimbAt(clock);
         return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : kind == Tiles.GoblinRack ? ObjectArt.SwingRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
     }
 

@@ -21,4 +21,9 @@ public static class Ores
         new() { Rock = "slate-wall", Vein = "slate-lodestone-wall", VeinOneIn = 12, Least = 2, Most = 4 },
         new() { Rock = "deeprock-wall", Vein = "deeprock-" + Gems.Names[0] + "-wall", OrElse = [.. Gems.Names[1..].Select(gem => $"deeprock-{gem}-wall")], VeinOneIn = 2, Least = 3, Most = 6 },
     ];
+
+    static readonly bool[] ores = [.. Items.All.Select(static i => i.Name.EndsWith("-ore", StringComparison.Ordinal))];
+
+    /// <summary>True for a lump of ore in the bag, of any metal.</summary>
+    public static bool IsOre(ItemKind item) => ores[item.Id];
 }

@@ -24,6 +24,12 @@ public enum Layers
     /// <summary>The edge of water: as a pit's, but there is something that bears one over it (Draught.WaterWalk, decision 0236).</summary>
     Water = 1 << 12,
 
+    /// <summary>Water with a pad on it: as any other, but to whoever pads bear (Trick.Pads, decision 0283).</summary>
+    Padded = 1 << 13,
+
+    /// <summary>All water there is, for what goes over it.</summary>
+    AnyWater = Water | Padded,
+
     /// <summary>What stops feet: walls, low things and edges.</summary>
-    Feet = Terrain | Low | Edge | Water,
+    Feet = Terrain | Low | Edge | AnyWater,
 }

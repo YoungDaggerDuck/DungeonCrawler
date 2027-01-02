@@ -51,6 +51,59 @@ public static partial class ToolArt
         ".....llr.....",
     ];
 
+    // A goblin's, out of whatever branch there was (decision 0284): no two of its bends are alike, and a twig has been left on it, 't'.
+    static readonly string[] CrookedRests =
+    [
+        "llr.....",
+        "s.pr.t..",
+        "s..prt..",
+        "s..pr...",
+        "s...pr..",
+        "s...prr.",
+        "s....yy.",
+        "s....yy.",
+        "s....yo.",
+        "s....pr.",
+        "s...prr.",
+        "s..pr...",
+        "s..pr...",
+        "s.ppr...",
+        "lllr....",
+    ];
+    static readonly string[] CrookedDrawn =
+    [
+        ".....llr.....",
+        "....s..pr.t..",
+        "...s....prt..",
+        "...s....pr...",
+        "..s......pr..",
+        ".s.......prr.",
+        ".s........yy.",
+        "s.........yy.",
+        ".s........yo.",
+        ".s........pr.",
+        "..s......prr.",
+        "...s....pr...",
+        "...s....pr...",
+        "....s..ppr...",
+        ".....lllr....",
+    ];
+    static Pal CrookedTones() => new() { { 'l', "#d2bd8a" }, { 'r', "#7a673e" }, { 'p', "#b39a5e" }, { 's', "#dcd6c4" }, { 'y', "#c0473f" }, { 'o', "#8e3431" }, { 't', "#8a7646" } };
+
+    // A short one, its tips of copper; and one of bone, as thick as it takes to be a bow (decision 0285).
+    static readonly string[] ShortRests = ["........", "........", "llr.....", "s.ppr...", "s...pr..", "s...ppr.", "s....yy.", "s....yy.", "s....yo.", "s...ppr.", "s...pr..", "s.ppr...", "llr.....", "........", "........"];
+    static readonly string[] ShortDrawn =
+    [
+        ".............", ".............", ".....llr.....", "....s..ppr...", "..s......pr..", ".s.......ppr.", ".s........yy.", "s.........yy.", ".s........yo.", ".s.......ppr.", "..s......pr..", "....s..ppr...", ".....llr.....", ".............", ".............",
+    ];
+    static Pal ShortTones() => new() { { 'l', "#f4a878" }, { 'r', "#7a4028" }, { 'p', "#b8643c" }, { 's', "#e8e0cc" }, { 'y', "#dc8c54" }, { 'o', "#964f30" } };
+    static readonly string[] BoneRests = ["llr.....", "slpr....", "s.ppr...", "s..ppr..", "s..ppr..", "s...ppr.", "s....yy.", "s....yy.", "s....yo.", "s...ppr.", "s..ppr..", "s..ppr..", "s.ppr...", "slpr....", "llr....."];
+    static readonly string[] BoneDrawn =
+    [
+        ".....llr.....", "....slppr....", "...s...ppr...", "...s....ppr..", "..s.....ppr..", ".s.......ppr.", ".s........yy.", "s.........yy.", ".s........yo.", ".s.......ppr.", "..s.....ppr..", "...s....ppr..", "...s...ppr...", "....slppr....", ".....llr.....",
+    ];
+    static Pal BoneTones() => new() { { 'l', "#fff8e6" }, { 'r', "#9a8c72" }, { 'p', "#dccdaa" }, { 's', "#f6f2e6" }, { 'y', "#8c5a3c" }, { 'o', "#5e3c2a" } };
+
     // The pixel in the hand, and the row the arrow lies on.
     const double RestsX = 6, DrawnX = 11, BowY = 7.5;
     const int ArrowRow = 6;
@@ -65,10 +118,13 @@ public static partial class ToolArt
 
     // What an arrow is of: its feathers and its shaft, and the head by the bow it is shot with.
     // (Of bone all of it is bone: decision 0256.)
-    static Pal ArrowTones(int metal) => new() { { 'f', metal == OfBone ? "#8fb0d8" : "#efe6d2" }, { 'w', metal == OfBone ? "#eedfbc" : "#c4935a" }, { 'h', metal switch { 0 => "#ec8d4c", 1 => "#f0cf72", 2 => "#aab0c2", 3 => "#d4f0ff", OfBone => "#fffaea", _ => "#dcdde8" } } };
+    static Pal ArrowTones(int metal) => new() { { 'f', metal is OfBone or OfIce ? "#8fb0d8" : "#efe6d2" }, { 'w', metal == OfBone ? "#eedfbc" : "#c4935a" }, { 'h', metal switch { 0 => "#ec8d4c", 1 => "#f0cf72", 2 => "#aab0c2", 3 => "#d4f0ff", OfBone => "#fffaea", OfIce => "#8fe0ff", _ => "#dcdde8" } } };
 
     /// <summary>What an arrow of bone, and a bone archer's rib, is of, among the metals.</summary>
     public const int OfBone = 4;
+
+    /// <summary>And what one with cold at its tip is of (decision 0282).</summary>
+    public const int OfIce = 5;
 
     static int MetalOf(ushort bow) => Items.ArmOf(bow) is (_, var metal) ? (int)metal : -1;
 
@@ -76,7 +132,7 @@ public static partial class ToolArt
     public static PixelCanvas Bow(ushort item, int way, BowString is_)
     {
         bool drawn = is_ == BowString.Drawn;
-        string[] rows = drawn ? BowDrawn : BowRests;
+        string[] rows = item == Items.CrookedBow ? drawn ? CrookedDrawn : CrookedRests : item == Items.ShortBow ? drawn ? ShortDrawn : ShortRests : item == Items.BoneBow ? drawn ? BoneDrawn : BoneRests : drawn ? BowDrawn : BowRests;
         double handX = drawn ? DrawnX : RestsX;
         // Room to the right for the arrow, which reaches past the hand.
         var plain = new PixelCanvas(20, rows.Length);

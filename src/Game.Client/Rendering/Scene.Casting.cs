@@ -145,7 +145,8 @@ public sealed partial class Scene
         leafTick = session.TickNo;
         for (int k = 0; k < session.Mobs.All.Count; k++)
         {
-            if (session.Mobs.All[k] is not { Leafy: > 0, Alive: true } mob) continue;
+            // (In whom a hatchet of ice sticks there are no leaves: Scene.Rares.cs.)
+            if (session.Mobs.All[k] is not { Leafy: > 0, Alive: true, Iced: false } mob) continue;
             double x = Num.Lerp(mob.PreviousX, mob.Body.X, between), foot = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH, half = mob.Body.HalfW + 1, high = 5 + mob.Body.HalfW * 1.1;
             for (int n = 0; n < 3; n++)
             {

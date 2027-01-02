@@ -41,7 +41,7 @@ public static class Glide
         if (t < Air)
         {
             mob.Soars(true);
-            mob.Body.Crosses = Layers.Low | Layers.Edge | Layers.Water;
+            mob.Body.Crosses = Layers.Low | Layers.Edge | Layers.AnyWater;
             (mob.Body.VX, mob.Body.VY) = (mob.Strike.X * World.TS / Air, mob.Strike.Y * World.TS / Air);
             (mob.PushX, mob.PushY) = (mob.Body.VX * Body.Drag, mob.Body.VY * Body.Drag);
             return MobState.Glides;

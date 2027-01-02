@@ -10,13 +10,17 @@
 //
 // Worked out when it is first asked for, since a world's first area never asks. Only + − × ÷ and square roots: the
 // same on every machine. Nothing here is saved: it is the seed's.
+//
+//   Island.cs        its shore, its bands, and the two lands that share it
+//   Island.Far.cs    the far lands, each a great piece of it out past those two (decision 0271)
+//   Island.Isles.cs  the islands out at sea (decision 0272)
 
 using Engine;
 using Game.Content;
 
 namespace Game.Gen;
 
-public sealed class Island
+public sealed partial class Island
 {
     /// <summary>How many tiles a cell of its coarse field is across.</summary>
     public const int Cell = 8;
@@ -38,7 +42,7 @@ public sealed class Island
     /// <summary>True once its shore has been asked after and its coarse field worked out: a figure for tests that what lies round home never asks.</summary>
     public bool Asked => inland != null;
 
-    /// <summary>No land lies further from the centre than this, across or down, in tiles.</summary>
+    /// <summary>No land lies further from the centre than this, across or down, in tiles: no isle's either.</summary>
     public int Reach
     {
         get
@@ -153,10 +157,27 @@ public sealed class Island
     /// <summary>True for a tile so near the centre that it is land whatever the seed, with no shore near it: nothing of the coarse field is asked for it.</summary>
     public bool Home(int x, int y) => (long)x * x + (long)y * y < (long)shape.HomeLand * shape.HomeLand;
 
+    readonly Lock working = new();
+
+    /// <summary>
+    /// Has the coarse field worked out on a quiet thread ahead of the first who asks (the window does, as a world opens): it takes a tenth of a second, and would be missed as so many frames just as somebody comes near a far land. What it comes to is the same whoever works it out;
+    /// whoever asks before it is done waits for what is left of it.
+    /// </summary>
+    public void Foresee()
+    {
+        if (inland == null) Task.Run(Field);
+    }
+
     // Works out the coarse field, once, when the shore is first asked after: a plan that looks no further than home never does.
     void Field()
     {
-        if (inland != null) return;
+        if (Volatile.Read(ref inland) != null) return;
+        lock (working)
+            if (inland == null) Work();
+    }
+
+    void Work()
+    {
 
         // Its lobes in tiles: all of them made larger or smaller together until the island they make with the noise is
         // as broad as was asked. The first guess is by the lobes' own breadth.
@@ -172,14 +193,20 @@ public sealed class Island
         }
         lobes = Sized(size);
 
-        // The coarse field: far enough out that no land the noise can make lies past it.
-        side = 2 * ((int)Math.Floor(FarOf(lobes) / Cell) + 5);
+        // The coarse field: far enough out that no land the noise can make lies past it, nor any isle.
+        double own = FarOf(lobes);
+        side = 2 * ((int)Math.Floor((own + IslesReach) / Cell) + 5);
         corner = -side / 2 * (double)Cell;
         var sum = new float[side * side];
         for (int j = 0; j < side; j++)
             for (int i = 0; i < side; i++)
             {
                 double x = corner + (i + 0.5) * Cell, y = corner + (j + 0.5) * Cell;
+                if (Math.Abs(x) > own + Cell || Math.Abs(y) > own + Cell)
+                {
+                    sum[j * side + i] = -1; // (nothing of the great island comes so far out)
+                    continue;
+                }
                 // Round the centre there is land whatever the noise says, and some screens past it.
                 double home = 0.5 * (1 - Math.Sqrt(x * x + y * y) / (shape.HomeLand + HomeShore));
                 sum[j * side + i] = (float)Math.Max(Summed(lobes, x, y), home);
@@ -215,7 +242,18 @@ public sealed class Island
                     edge.Enqueue(at);
                 }
         Spread(at => !land[at], open);
-        for (int at = 0; at < land.Length; at++) land[at] = !open[at];
+        int mainland = 0;
+        (int left, int right, int top, int bottom) = (side, 0, side, 0);
+        for (int at = 0; at < land.Length; at++)
+        {
+            land[at] = !open[at];
+            if (!land[at]) continue;
+            mainland++;
+            (left, right, top, bottom) = (Math.Min(left, at % side), Math.Max(right, at % side), Math.Min(top, at / side), Math.Max(bottom, at / side));
+        }
+        // Its far lands grow on it; and then the isles come up out of the sea round it.
+        bool[] great = [.. land];
+        LayIsles(sum, land);
 
         // How far each cell lies from the shore. A cell at the shore begins with how far the sum's own fall puts it
         // (the sum over how steeply it falls), at most a cell; then the nearest way is carried from cell to cell, by
@@ -252,13 +290,12 @@ public sealed class Island
                 from[at] = least;
             }
         var signed = new float[side * side];
-        int cells = 0, left = side, right = 0, top = side, bottom = 0;
+        int cells = 0;
         for (int at = 0; at < signed.Length; at++)
         {
             signed[at] = land[at] ? Math.Min(from[at], none) : -Math.Min(from[at], none);
             if (!land[at]) continue;
             cells = Math.Max(cells, Math.Max(Math.Abs(at % side - side / 2), Math.Abs(at / side - side / 2)) + 2);
-            (left, right, top, bottom) = (Math.Min(left, at % side), Math.Max(right, at % side), Math.Min(top, at / side), Math.Max(bottom, at / side));
         }
         (reach, broad) = (cells * Cell, (Math.Max(right - left, bottom - top) + 1) * Cell);
 
@@ -275,7 +312,9 @@ public sealed class Island
                 int inside = sums[j1 * (side + 1) + i1] - sums[j0 * (side + 1) + i1] - sums[j1 * (side + 1) + i0] + sums[j0 * (side + 1) + i0];
                 bayed[j * side + i] = inside / (float)((2 * BayCells + 1) * (2 * BayCells + 1));
             }
-        (bay, inland) = (bayed, signed);
+        GrowFar(great, mainland, signed);
+        bay = bayed;
+        Volatile.Write(ref inland, signed); // (last of all: it says that the rest is there)
     }
 
     /// <summary>How far round a cell its land is counted for how much of a bay it lies in, in cells.</summary>
@@ -337,6 +376,7 @@ public sealed class Island
     /// </summary>
     public double Beach(int x, int y)
     {
+        if (IsleAt(x, y) is var isle and >= 0) return shape.Isles[isle].Beach * Num.Clamp(0.2 + 1.7 * Noise.Fbm(x / 46.0, y / 46.0, seed ^ Parts.IslandBeach, 2), 0, 1.6);
         double bayed = Bay(x, y);
         // How much of a beach's own breadth the shore has here: all of it in a bay, none on a cape or a rocky stretch.
         double sandy = Num.Clamp((bayed - Cape) / 0.06, 0, 1);

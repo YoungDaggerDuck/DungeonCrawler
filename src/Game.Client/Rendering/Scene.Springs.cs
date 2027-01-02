@@ -85,7 +85,8 @@ public sealed partial class Scene
         if (!fallsUnpainted) (falls, fellBefore) = (fellBefore, falls);
         falls.Clear();
         emberTrees.Clear();
-        silverNear = false;
+        silverNear = snowNear = marshNear = glowNear = fireNear = false;
+        vents.Clear();
         int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS);
         for (int cy = Num.FloorDiv(py - BordersDown, Chunk.Size); cy <= Num.FloorDiv(py + BordersDown, Chunk.Size); cy++)
             for (int cx = Num.FloorDiv(px - BordersAcross, Chunk.Size); cx <= Num.FloorDiv(px + BordersAcross, Chunk.Size); cx++)
@@ -96,6 +97,11 @@ public sealed partial class Scene
                 {
                     if (walls[at] == Tiles.SpringWall && ChunkBaker.SpringRun(world, chunk.TileX + at % Chunk.Size, chunk.TileY + at / Chunk.Size) is var many and > 0) falls.Add((chunk.TileX + at % Chunk.Size, chunk.TileY + at / Chunk.Size, many));
                     silverNear |= ground[at] == Tiles.SilverGrass;
+                    snowNear |= ground[at] == Tiles.Snow;
+                    marshNear |= Tiles.IsReedmere(ground[at]) || Tiles.IsPale(ground[at]);
+                    glowNear |= ground[at] == Tiles.Threadsoil;
+                    fireNear |= ground[at] == Tiles.Lava;
+                    if (objects[at] == Tiles.Vent) vents.Add((chunk.TileX + at % Chunk.Size, chunk.TileY + at / Chunk.Size));
                     if (objects[at] == Tiles.EmberTree) emberTrees.Add((chunk.TileX + at % Chunk.Size, chunk.TileY + at / Chunk.Size));
                 }
             }

@@ -100,6 +100,9 @@ public sealed class BakedChunk
     /// <summary>The tiles of the chunk where something glows between columns of basalt, in its floor or in a wall's front, and how hot it is, from 0 to 1. In reading order.</summary>
     public List<(int X, int Y, bool Wall, float Hot)> Embers { get; } = [];
 
+    /// <summary>The tiles of the chunk where threads in the earth shine, or shelves in a rock's face (milestone 30): of earth so many side by side.</summary>
+    public List<(int X, int Y, int Many, bool Wall)> Threads { get; } = [];
+
     /// <summary>Which of the chunk's rows of tiles hold a wall: bit y is set for row y.</summary>
     public int WallRows { get; set; }
 

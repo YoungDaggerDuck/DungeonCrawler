@@ -195,7 +195,7 @@ public sealed partial class Player : Being
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent, DrawnFor = DrawnFor,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
-            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, StillFor = StillFor, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
+            Going = Going, Second = Second, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, RunFor = RunFor, StillFor = StillFor, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
         };
     }
 
@@ -216,10 +216,11 @@ public sealed partial class Player : Being
         heartsWorn = (int)Bag.FromRings(RingGift.Hearts);
         MaxHealth = Math.Max(MaxHealth, MostHealth + (HeartsGiven + heartsWorn) * PerHeart);
         (mending, ringMending, home) = (state.Mending, state.RingMending, state.Home);
-        (Going, goingRest) = (state.Going, state.GoingRest);
+        (Going, Second, goingRest) = (state.Going, state.Second, state.GoingRest);
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         for (int k = 0; k < draughts.Length; k++) draughts[k] = state.Draughts != null && k < state.Draughts.Length ? Math.Clamp(state.Draughts[k], 0, 600) : 0;
         StillFor = state.StillFor;
+        RunFor = state.RunFor;
         for (int k = 0; k < ailing.Length; k++) ailing[k] = state.Ailing != null && k < state.Ailing.Length ? Math.Clamp(state.Ailing[k], 0, Ailments.Longest) : 0;
         lastDry = state.LastDry;
         Health = Math.Min(state.Health, MaxHealth);
@@ -241,7 +242,7 @@ public sealed partial class Player : Being
     /// <summary>Puts the player somewhere at once, standing still: whatever threw them or pulled them is over (else a bounce cap they hopped on would have them back).</summary>
     public void StandAt(double x, double y)
     {
-        if (IsGoing) (Going, Airborne) = (default, false);
+        if (IsGoing) (Going, Second, Airborne) = (default, default, false);
         (Body.X, Body.Y, Body.VX, Body.VY) = (x, y, 0, 0);
         (PreviousX, PreviousY) = (x, y);
     }
@@ -306,7 +307,7 @@ public sealed partial class Player : Being
         // Killed: whatever it was doing stops.
         (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, heldSpent, SwallowedBy) = (0, false, false, null, null, null, false, false, 0);
         Deaths++;
-        (Going, Airborne) = (default, false);
+        (Going, Second, Airborne) = (default, default, false);
         Sore = 0;
         s.Angling.LetGo();
         MealFor = 0;
@@ -327,6 +328,8 @@ public sealed partial class Player : Being
             Health = Math.Min(Health, MaxHealth);
         }
         (double sooner, double faster, _) = Bag.Gives;
+        // (A stick in the hand helps them along: decision 0285.)
+        if (!Held.IsEmpty && Items.Of(Held.Item) is { Wear: Wear.None, WalksFaster: > 0 } stick) faster += stick.WalksFaster;
         sooner += Bag.FromRings(RingGift.Glow);
         if (Ate(MealKind.Glow)) sooner += Meals.GlowSooner;
         if (Ate(MealKind.Strides)) faster += Meals.Faster;
@@ -354,7 +357,7 @@ public sealed partial class Player : Being
         }
         else mending = 0;
         // And a ring gives a heart back every so many seconds, whatever strikes its wearer meanwhile (decision 0205).
-        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) + Bag.Of(static k => k.HeartEvery > 0 ? 1 / k.HeartEvery : 0) + Warmth is > 0 and var each)
+        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) + Bag.Of(static k => k.HeartEvery > 0 ? 1 / k.HeartEvery : 0) + Warmth + (Sunned > 0 ? 1 / SunsEvery : 0) is > 0 and var each)
         {
             ringMending += each * dt;
             if (ringMending >= 1 - each * dt / 2)
@@ -418,9 +421,11 @@ public sealed partial class Player : Being
         // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
         goingRest = Math.Max(0, goingRest - dt);
         // On a hook nothing else moves them (Player.Hook.cs).
-        if (IsGoing && SwallowedBy != 0) (Going, Airborne) = (default, false);
+        if (IsGoing && SwallowedBy != 0) (Going, Second, Airborne) = (default, default, false);
         if (IsGoing)
         {
+            // (A second line, while the first still pulls: Player.Hook.cs, decision 0286.)
+            if (holdBegins && !Held.IsEmpty && Items.Of(Held.Item).Lines > 1) ThrowsHook(input.AimX, input.AimY);
             if (!Tosses(dt) && !IsDrawn(dt)) Goes(dt);
             (Walking, Striding) = (false, false);
         }
@@ -502,7 +507,7 @@ public sealed partial class Player : Being
         if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace * (Under ? UnderPace : 1);
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + FarPace + (Quick > 0 ? 1.0 / 3 : 0) + (Misty ? MistPace : 0)) * AilingPace * (Under ? UnderPace : 1) * RarePace;
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -522,6 +527,7 @@ public sealed partial class Player : Being
                 Train(Skill.Walking, Skills.WalkExperience);
             }
         }
+        StepStride(dt);
     }
 
     void Use(in PlayerInput input, int tx, int ty)
@@ -577,16 +583,44 @@ public sealed partial class Player : Being
             Grill(held, tx, ty, dirX, dirY);
             return;
         }
+        // Out of a flask, a gulp to a press; held to fresh water it is filled again (decision 0286).
+        if (held.Gulps > 0)
+        {
+            if (heldSince != s.TickNo || SwallowedBy != 0) return;
+            if (Target != null && s.Trinkets.Fills(tx, ty))
+            {
+                Used(held.Swing, dirX, dirY);
+                return;
+            }
+            if (Health >= MaxHealth) return;
+            if (!s.Trinkets.Gulps(held.Gulps))
+            {
+                s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
+                s.Note(new Note(NoteKind.Told, "Empty. Fill it at a pond, a brook or a spring"));
+                return;
+            }
+            Mend(held.Drinks);
+            s.Sounds.At(Cues.Drinks, Body.X, Body.Y);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
+        // Held up for as long as the button is down: one sees farther (the client's), or it turns to ore (Dowsing.cs).
+        if (held.Trick is Trick.Looks or Trick.Dowses)
+        {
+            if (SwallowedBy == 0) Used(GameSession.Tick, dirX, dirY);
+            return;
+        }
         // Drunk: once a press, and only when something is missing. What gives a heart for good is taken in at once.
         if (held.Drinks > 0 || held.Hearts > 0 || held.Hurries > 0 || held.Meal != MealKind.None)
         {
-            bool mends = held.Drinks > 0 && Health < MaxHealth, hurries = held.Hurries > 0 && Quick < 30, does = held.Meal != MealKind.None && !(held.Meal == Meal && MealFor > 30), gives = held.Hearts > 0 && HeartsGiven < MostGiven;
-            if (heldSince != s.TickNo || SwallowedBy != 0 || !(mends || hurries || does || gives)) return;
+            bool mends = held.Drinks > 0 && Health < MaxHealth, hurries = held.Hurries > 0 && Quick < 30, does = held.Meal != MealKind.None && !(held.Meal == Meal && MealFor > 30), cleans = held.Clears > 0 && (Ails(Ailment.Burns) || Ails(Ailment.Poisoned)), gives = held.Hearts > 0 && HeartsGiven < MostGiven;
+            if (heldSince != s.TickNo || SwallowedBy != 0 || !(mends || hurries || does || gives || cleans)) return;
             Bag.Take(Slot, 1);
-            Mend(held.Drinks);
-            Feed(held.Feeds);
-            Quick = Math.Max(Quick, held.Hurries);
-            if (held.Meal != MealKind.None) (Meal, MealFor) = (held.Meal, held.MealFor);
+            Mend(held.Drinks * (held.Medicine && Bag.Has(Trick.Wraps) ? WrapsMend : 1));
+            if (held.Clears > 0) Cleansed(held.Clears);
+            Feed(held.Feeds * Lasting);
+            Quick = Math.Max(Quick, held.Hurries * Lasting);
+            if (held.Meal != MealKind.None) (Meal, MealFor) = (held.Meal, held.MealFor * Lasting);
             if (held.Hearts > 0) GiveHearts(held.Hearts);
             s.Sounds.At(held.Hearts > 0 ? Cues.HeartGiven : Cues.Drinks, Body.X, Body.Y);
             Used(held.Swing, dirX, dirY);
@@ -683,6 +717,8 @@ public sealed partial class Player : Being
         int load = Bag.LoadOf(held);
         if (Bowshots.Looses(held, load < 0 ? Items.None : Bag[load].Item) is { } shot)
         {
+            // (What is something else each time is one of them now, by luck: decision 0284.)
+            if (shot.OneOf.Length > 0) shot = Shots.Named(shot.OneOf[s.Random.Below(shot.OneOf.Length)])!;
             // What comes back to the hand is thrown again once it is there (decision 0168).
             if (shot.Returns && s.Flight.IsOut(this)) return;
             // A wand takes its Glow (decision 0124), a gun a bullet (decision 0168), a bow an arrow (decision 0250); with too little there is a small dry sound, once a press, and nothing else.
@@ -700,8 +736,16 @@ public sealed partial class Player : Being
             if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
             for (int k = 0; k < many; k++)
             {
-                double aside = (k - (many - 1) / 2.0) * shot.Fan;
-                s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * aside, dirY + dirX * aside, heard: k == 0);
+                double aside = (k - (many - 1) / 2.0) * shot.Fan, way = shot.BothWays && k % 2 == 1 ? -1 : 1;
+                Shot loosed = s.Flight.Loose(shot, this, Body.X, Body.Y, way * (dirX - dirY * aside), way * (dirY + dirX * aside), heard: k == 0);
+                // (One behind another; and two that come back, in from either side.)
+                (loosed.Pace, loosed.Bend) = (1 - shot.Trails * k, -Math.Sign(aside) * shot.Bends);
+            }
+            // A crooked bow lets go of another, which goes where it likes (decision 0284).
+            if (held.Strays > 0)
+            {
+                double strays = s.Random.Between(-1.0, 1.0) * held.Strays;
+                s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * strays, dirY + dirX * strays, heard: false);
             }
             Used(held.Swing / (1 + (held.Loads == Items.Arrows ? Bag.Of(static k => k.BowsSooner) : 0)), dirX, dirY);
             return;
@@ -713,7 +757,7 @@ public sealed partial class Player : Being
         if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
         if (blow is { Then.Length: > 0 }) blow = NextInRow(held, blow);
         // An axe is a tool to a tree and to nothing else (decision 0196).
-        int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Harm;
+        int harm = held.Fells > 0 && Target != null && s.Digging.TargetAt(tx, ty) is { } stands && Tiles.IsTree(stands.Kind) ? held.Fells : held.Spade && Target != null && Tiles.IsEarthen(s.World.GetTile(TileLayer.Wall, tx, ty)) ? SpadeHarm : held.Lumps && Target != null && s.Digging.TargetAt(tx, ty) is { } lies && Tiles.IsLump(lies.Kind.Id) ? LumpHarm : held.Harm;
         // (Of a stroke that is cut short by the next, the rest is over at once.)
         if (swing is { Blow.Blade: not null } last) Ends(last);
         s.Feats.Begins();
@@ -723,7 +767,7 @@ public sealed partial class Player : Being
         // Whoever works on a block turns to the block: the pointer lies on open floor beside their feet for a moment once one is gone, and would turn them to a side (decision 0248).
         if (blow?.Blade == null && harm > 0) (dirX, dirY) = TowardsWork(tx, ty, dirX, dirY);
         // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
-        Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
+        Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + Sunned + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
         // From their right as it is seen, and the second of a row the other way (Scene.Swings.cs).
         if (blow?.Blade != null) swing = swing!.Value with { Side = (Heading == Heading.West ? -1 : 1) * (blow.Stroke == BlowStroke.Back ? -1 : 1) };
     }
@@ -799,7 +843,7 @@ public sealed partial class Player : Being
     public ushort Grilled { get; private set; }
 
     /// <summary>How many times its harm what they strike with does: by their skill, their rings and what they wear (decisions 0035, 0205 and 0211).</summary>
-    public double Strikes => Times(Skill.Melee) * (1 + Bag.FromRings(RingGift.Melee) + Bag.Of(static k => k.Melee));
+    public double Strikes => Times(Skill.Melee) * (1 + Bag.FromRings(RingGift.Melee) + Bag.Of(static k => k.Melee) + Sunned);
 
     void Land(Swing begun)
     {
@@ -840,7 +884,12 @@ public sealed partial class Player : Being
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless what is there
         // began its time during this hold: what the hold left (a stump, chips) waits for a new press.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || KeptOff(tile.X, tile.Y)) return;
+        ushort rock = s.World.GetTile(TileLayer.Wall, tile.X, tile.Y);
         Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging) * s.Company.Digs, (Body.X, Body.Y));
+        // (A great lump leaves a middling one, and that a small one: a hammer for ore takes them all at once, decision 0286.)
+        if (begun.Harm == LumpHarm)
+            for (int k = 0; k < Tiles.LumpSizes && Tiles.IsLump(s.World.GetTile(TileLayer.Object, tile.X, tile.Y)); k++) s.Digging.Strike(tile.X, tile.Y, LumpHarm, 1, (Body.X, Body.Y), heard: false);
+        if (rock != Tiles.None && struck is Strike.Hurt or Strike.Broke) GoesAlong(tile.X, tile.Y, rock, struck == Strike.Broke);
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
         if (struck == Strike.TooWeak) TooHard((tile.X + 0.5, tile.Y + 0.5));
     }

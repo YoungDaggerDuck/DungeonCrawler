@@ -60,7 +60,7 @@ public static class SpawnTableTests
         Refused(good with { Creature = "dragon" }, "names a creature there is none of");
         Refused(good with { Creature = "none" }, "names a creature there is none of");
         Refused(good with { Biome = "swamp" }, "names a biome there is none of");
-        Refused(good with { On = ["loam", "lava"] }, "stands on 'lava', which is no ground");
+        Refused(good with { On = ["loam", "cheese"] }, "stands on 'cheese', which is no ground");
         Refused(good with { On = ["mossrock-wall"] }, "stands on 'mossrock-wall', which is no ground");
         Refused(good with { Beside = "loam" }, "comes beside 'loam', which is no wall");
         Refused(good with { Structure = "castle" }, "comes inside 'castle', which is no structure");

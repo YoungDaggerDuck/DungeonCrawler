@@ -156,6 +156,9 @@ public sealed record ItemKind
     /// <summary>Worn, how much health a second comes back to whoever stands in water to the shins.</summary>
     public double MendsInWater { get; init; }
 
+    /// <summary>True for a salve or a bandage: what somebody in old wraps has more of (decision 0284).</summary>
+    public bool Medicine { get; init; }
+
     /// <summary>Worn, how much more whoever trades gives for what is sold to them, as a share.</summary>
     public double SellsFor { get; init; }
 
@@ -174,6 +177,33 @@ public sealed record ItemKind
     /// <summary>For a bow: how much harm it adds to an arrow's own, and how many times as fast it sends it (Bowshots.cs).</summary>
     public double Pulls { get; init; }
     public double PullsFaster { get; init; } = 1;
+
+    /// <summary>For a bow: how far its arrows go, as a share of how far they go from any other; and what they burst into where they hit somebody, by the name of a shot (decision 0285).</summary>
+    public double PullsFar { get; init; } = 1;
+    public string PullsInto { get; init; } = "";
+
+    /// <summary>For a hook on a line: how many lines it has, so that the next can be thrown while the first still pulls; and how far it is thrown, in tiles, if farther than a magpie's (decision 0286).</summary>
+    public int Lines { get; init; } = 1;
+    public double HookFar { get; init; }
+
+    /// <summary>It breaks a lump of ore on the ground in one blow, and digs nothing else (decision 0286).</summary>
+    public bool Lumps { get; init; }
+
+    /// <summary>For what is drunk a gulp at a time and filled again: how many gulps are in it (decision 0286). How many of them are gone is the player's (Trinkets.Gulped).</summary>
+    public int Gulps { get; init; }
+
+    /// <summary>For how long after it nothing burns or poisons whoever used it, in seconds; what does already is over (decision 0286).</summary>
+    public double Clears { get; init; }
+
+    /// <summary>For what loads arrows and is no bow, a crossbow: its own bolt has what the arrow in it has of cold, fire or weight (decision 0285).</summary>
+    public bool KeepsLoad { get; init; }
+
+    /// <summary>For a bow that lets go of two arrows for one: how far to either side the other may go, in parts of the way (decision 0284). 0 for a straight one.</summary>
+    public double Strays { get; init; }
+
+    /// <summary>For a digging tool: every so-manyth of its strokes that meets something takes what is round it along (decision 0284); and true for a spade, which takes earth and peat three blocks at once and nothing else.</summary>
+    public int BurstsEvery { get; init; }
+    public bool Spade { get; init; }
 
     /// <summary>True for what has a needle that points home, and whose use makes home the place where one stands (decision 0205).</summary>
     public bool Homes { get; init; }

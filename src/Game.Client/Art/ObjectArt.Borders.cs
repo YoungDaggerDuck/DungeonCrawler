@@ -30,7 +30,7 @@ public static partial class ObjectArt
         Tiles.Emberheart or Tiles.Moonheart => hearts,
         Tiles.CutEmberheart or Tiles.CutMoonheart => heartLeaves,
         Tiles.SilverTree => BroadleafDesigns,
-        Tiles.SilverBirch => DrawnBirchDesigns,
+        Tiles.SilverBirch => BirchDesigns,
         Tiles.BlackBoulder => 4 * blackBoulders,
         Tiles.IsleStone => 2 * isles,
         _ => LilyPadsDesigns,
@@ -57,7 +57,7 @@ public static partial class ObjectArt
                 return Low(BorderDrawings.Leaves[number]);
             case Tiles.SilverTree or Tiles.SilverBirch:
             {
-                Picture tree = kind == Tiles.SilverTree ? DrawnLeafTree(number) : DrawnBirch(number, false);
+                Picture tree = kind == Tiles.SilverTree ? Broadleaf(number) : Birch(number, false);
                 PixelCanvas colour = Silvered(tree.Colour, silverLeaves, true);
                 return tree with { Colour = colour, ShadowWidth = 0 };
             }

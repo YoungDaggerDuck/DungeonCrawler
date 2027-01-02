@@ -9,6 +9,7 @@
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -37,8 +38,10 @@ public static class ReachTests
     {
         var seen = new Seen[Seeds];
         Parallel.For(1, Seeds + 1, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, seed => seen[seed - 1] = Look(seed, whole: seed <= WholeIslands));
-        foreach (Seen world in seen)
-            foreach (string sentence in world.Broken) Check.That(false, sentence);
+        // (All that is wrong is said, not only the first of it: the test takes some minutes.)
+        string[] broken = [.. seen.SelectMany(static s => s.Broken)];
+        foreach (string sentence in broken.Take(40)) Console.WriteLine($"    {sentence}");
+        Check.That(broken.Length == 0, $"{broken.Length} things are wrong, the first of them: {broken.FirstOrDefault()}");
         int structures = seen.Sum(s => s.Structures), rounds = seen.Sum(s => s.Rounds);
         double least = seen.Min(s => s.LeastAround);
         Console.WriteLine($"    {structures} structures in {Seeds} worlds: {seen.Sum(s => s.OnFoot)} walked to, the rest dug to, {seen.Max(s => s.MostDug)} tiles dug at most; " +
@@ -49,6 +52,25 @@ public static class ReachTests
         Console.WriteLine($"    by kind: {string.Join("; ", kinds)}; {seen.Sum(s => s.PlaceTiles)} tiles of natural places walked to from their doors.");
         Console.WriteLine($"    {seen.Sum(s => s.Shores)} whole islands: the sea is walked to from home on {seen.Sum(s => s.ShoresOnFoot)} of them, the seals broken, and dug to on the rest ({seen.Max(s => s.DugToShore)} tiles dug at most).");
         Check.Equal(WholeIslands, seen.Sum(s => s.Shores), "The first few worlds are looked over whole, out to their shores.");
+    }
+
+    // A place on the beach of each isle, from which feet can go.
+    static IEnumerable<(int X, int Y)> Landings(Plan plan, World world)
+    {
+        Island island = plan.Map.Island!;
+        for (int k = 0; k < island.Isles.Count; k++)
+        {
+            (int line, int mx, int my, int across) = island.Isles[k];
+            (int X, int Y)? found = null;
+            for (int b = 0; b < Bearing.Turn && found == null; b += Bearing.Turn / 32)
+                for (int r = across / 5; r < across && found == null; r++)
+                {
+                    (int dx, int dy) = Bearing.Point(b, r);
+                    (int x, int y) = (mx + dx, my + dy);
+                    if (island.IsleAt(x, y) == line && plan.Rules.Biomes[plan.Map.At(x, y).Biome] is { Kind.Flat: true, Stands: true } && (Collision.At(world, x, y) & Layers.Feet) == 0 && island.Shore(x, y) > 1) found = (x, y);
+                }
+            yield return found ?? throw new InvalidOperationException($"Seed {plan.Seed}: one can land on the isle about ({mx}, {my}).");
+        }
     }
 
     // Makes a seed's whole world and looks it over.
@@ -77,6 +99,9 @@ public static class ReachTests
         List<Laid> ring = [.. plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => !plan.Placed.Contains(l) && l.X > -half + 1 && l.Y > -half + 1 && l.X + l.Width < half - 1 && l.Y + l.Height < half - 1)];
         string Name(Laid laid) => $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y})";
 
+        // True in a far land and on an isle.
+        bool Lies(int x, int y) => plan.Map.Island!.IsleAt(x, y) >= 0 || plan.Rules.Biomes[plan.Map.At(x, y).Biome].Kind.Grounds.Length > 0;
+
         // No passage is cut: each is walked from its one end to its bend and its other end, near its own tiles.
         var passages = new List<Passage>(plan.Passages);
         for (int py = Plots.Of(-half); py <= Plots.Of(half - 1); py++)
@@ -84,6 +109,8 @@ public static class ReachTests
         passages.AddRange(plan.Keys.Select(k => k.Way));
         foreach (Passage p in passages)
         {
+            // (A far land and an isle lie open, and their waters, their lava and the walls of the old city lie where they will, over a passage too: nobody needs one there, and nobody is promised one. What stands there is reached all the same, below; decision 0271.)
+            if (Lies(p.X0, p.Y0) || Lies(p.BendX, p.BendY) || Lies(p.X1, p.Y1)) continue;
             seen.Passages++;
             int x0 = Math.Min(p.X0, Math.Min(p.BendX, p.X1)) - 3, y0 = Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)) - 3;
             int x1 = Math.Max(p.X0, Math.Max(p.BendX, p.X1)) + 3, y1 = Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)) + 3;
@@ -112,7 +139,9 @@ public static class ReachTests
             (int sx, int sy) = KeyPlaceTests.Seal(key);
             world.SetTile(TileLayer.Wall, sx, sy, Tiles.None);
         }
-        Reach dug = Reach.Round(world, half, digs: true, plan.Start), walkedIn = Reach.Round(world, half, digs: false, plan.Start);
+        // (The isles lie across the sea: whoever lands there begins at their beach, decision 0272.)
+        (int X, int Y)[] from = [plan.Start, .. whole ? Landings(plan, world) : []];
+        Reach dug = Reach.Round(world, half, digs: true, from), walkedIn = Reach.Round(world, half, digs: false, from);
         if (whole)
         {
             // The sea: its strand's place nearest home is reached, digging only what a pick breaks; on foot alone, on most islands.
@@ -158,9 +187,12 @@ public static class ReachTests
                 if (key != null && door == key.Outer) continue;
                 seen.Doors++;
                 (int mx, int my) = door.Out(Clearing.Step);
-                bool clear = Enumerable.Range(1, Clearing.Step - 1).All(s => Open(door.Out(s).X, door.Out(s).Y));
+                // (In a far land its own water or its lava may lie there, and one goes round it: that no rock does is enough, for that the place is reached is asked above.)
+                bool lies = Lies(mx, my);
+                bool Clear(int x, int y) => lies ? world.GetTile(TileLayer.Wall, x, y) == Tiles.None : Open(x, y);
+                bool clear = Enumerable.Range(1, Clearing.Step - 1).All(s => Clear(door.Out(s).X, door.Out(s).Y));
                 for (int dy = -1; dy <= 1; dy++)
-                    for (int dx = -1; dx <= 1; dx++) clear &= Open(mx + dx, my + dy);
+                    for (int dx = -1; dx <= 1; dx++) clear &= Clear(mx + dx, my + dy);
                 Must(clear, $"{Name(laid)}: before its door ({door.X}, {door.Y}) is its clearing, open {Clearing.Step} tiles out and round.");
             }
             if (key != null) continue;
@@ -168,7 +200,7 @@ public static class ReachTests
             foreach (Chamber bay in laid.Bays)
             {
                 bool ground = plan.Map.At(bay.X, bay.Y) is { Zone: 0, Closing: false } ? !Plan.NearStart(bay.X, bay.Y, 0) : Plot.Ground(plan, bay.X, bay.Y);
-                if (!ground || plan.PlacedIn(bay.X, bay.Y, bay.X, bay.Y).Any(l => l.Covers(bay.X, bay.Y))) continue;
+                if (!ground || (Lies(bay.X, bay.Y) && Tiles.NoFooting(world.GetTile(TileLayer.Ground, bay.X, bay.Y))) || plan.PlacedIn(bay.X, bay.Y, bay.X, bay.Y).Any(l => l.Covers(bay.X, bay.Y))) continue;
                 seen.Bays++;
                 Must(Open(bay.X, bay.Y), $"{Name(laid)}: its bay at ({bay.X}, {bay.Y}) is open.");
             }

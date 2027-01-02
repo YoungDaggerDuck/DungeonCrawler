@@ -264,7 +264,7 @@ public static partial class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
-        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(), .. OfTheLands(), .. Useful(), .. Relics(), .. Shooters(), .. Small(), .. Spoils(), .. OfTheNets(),
+        .. OfTheGreenBook(), .. OfTheShore(), .. OfTheBorders(), .. OfTheLayers(), .. OfTheHollows(), .. OfTheOres(), .. OfTheMetals(), .. OfTheJeweller(), .. OfTheHome(), .. OfTheLands(), .. Useful(), .. Relics(), .. Shooters(), .. Small(), .. Spoils(), .. OfTheNets(), .. OfTheFarLands(), .. OfTheFarChests(), .. OfTheRares(), .. OfTheArsenal(), .. OfTheAids(),
     ];
 
     /// <summary>What the shore gives (decision 0168; Hoards.cs says what lies where): a letter that goes with the map; parts, plain wood and iron; the eight things of the chests; and what is made of shells, pearls and floats. The numbers are starting numbers, the owner's to judge.</summary>
@@ -312,7 +312,7 @@ public static partial class Items
     [
         .. Flowers.Pressed(FirstFlower),
         new() { Id = GreenBook, Name = "green-book", Title = "The green book", Stack = 1, Booked = true, Says = "Eight empty pages. It lies with your map now" },
-        new() { Id = Salve, Name = "salve", Title = "Agnete's salve", Plural = "Agnete's salves", Stack = 20, Drinks = 45, Swing = 0.5, Worth = 30, Says = "Smells terrible. Mends 45 at once" },
+        new() { Id = Salve, Name = "salve", Title = "Agnete's salve", Plural = "Agnete's salves", Stack = 20, Drinks = 45, Medicine = true, Swing = 0.5, Worth = 30, Says = "Smells terrible. Mends 45 at once" },
         new() { Id = Tonic, Name = "tonic", Title = "Tonic", Stack = 20, Drinks = 12, Hurries = 180, Swing = 0.5, Worth = 30, Says = "Three minutes of very quick legs" },
         new() { Id = NightDrops, Name = "night-drops", Title = "Night drops", Plural = "Night drops", Stack = 20, Meal = MealKind.Sight, MealFor = 900, Swing = 0.5, Worth = 40, Says = "For the eyes. A quarter of an hour of seeing far in the dark" },
         new() { Id = FlowerWreath, Name = "flower-wreath", Title = "Wreath of eight", Stack = 1, Wear = Wear.Head, Armour = 4, Mends = 5, Says = "Out of a fight its wearer mends by themselves. 4 armour" },

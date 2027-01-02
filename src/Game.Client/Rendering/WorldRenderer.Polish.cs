@@ -24,12 +24,12 @@ public sealed partial class WorldRenderer
     public int MirroredDrawn { get; private set; }
     public int GlintsDrawn { get; private set; }
 
-    // 0 for a floor in which nothing is seen, 1 for marble, 2 for deeprock.
+    // 0 for a floor in which nothing is seen, 1 for marble, 2 for deeprock, 3 for the ice of a pond.
     int PolishOf(int x, int y)
     {
         ushort ground = world.GetTile(TileLayer.Ground, x, y);
-        if (!Tiles.IsMarble(ground) && ground != Tiles.DeeprockGround) return 0;
-        return world.IsWall(x, y) || world.GetTile(TileLayer.Floor, x, y) != Tiles.None ? 0 : ground == Tiles.DeeprockGround ? 2 : 1;
+        if (!Tiles.IsMarble(ground) && ground is not (Tiles.DeeprockGround or Tiles.PondIce)) return 0;
+        return world.IsWall(x, y) || world.GetTile(TileLayer.Floor, x, y) != Tiles.None ? 0 : ground == Tiles.DeeprockGround ? 2 : ground == Tiles.PondIce ? 3 : 1;
     }
 
     void DrawPolish(in View view, double clock, ReadOnlySpan<Mover> movers, int tx0, int ty0, int tx1, int ty1)
@@ -56,7 +56,7 @@ public sealed partial class WorldRenderer
     {
         int polish = PolishOf(tx, ty);
         if (polish == 0) polish = PolishOf(tx, ty + 1);
-        if (polish == 0 || art.Mirrored(picture, polish == 1) is not { } mirror) return;
+        if (polish == 0 || art.Mirrored(picture, polish) is not { } mirror) return;
         int s = view.S, wide = mirror.Picture.Width, tall = mirror.Picture.Height;
         double left = dx + mirror.Left * s, top = dy + (mirror.Foot + 1 + Math.Round(high)) * s;
         if (left >= view.Width || top >= view.Height || left + wide * s <= 0 || top + tall * s <= 0) return;
@@ -67,9 +67,36 @@ public sealed partial class WorldRenderer
             {
                 if (PolishOf(x, y) == 0) continue;
                 int from = Math.Max(wx0, x * TS), to = Math.Min(wx0 + wide, (x + 1) * TS), up = Math.Max(wy0, y * TS), down = Math.Min(wy0 + tall, (y + 1) * TS);
-                renderer.DrawImage(mirror.Picture, from - wx0, up - wy0, to - from, down - up, left + (from - wx0) * s, top + (up - wy0) * s, (to - from) * s, (down - up) * s);
+                if (polish != 3)
+                {
+                    renderer.DrawImage(mirror.Picture, from - wx0, up - wy0, to - from, down - up, left + (from - wx0) * s, top + (up - wy0) * s, (to - from) * s, (down - up) * s);
+                    continue;
+                }
+                // On ice, a row at a time where snow lies on it: nothing is seen in that.
+                PlainLook ice = TerrainLooks.Ground(Tiles.PondIce).Plain!;
+                for (int row = up; row < down; row++)
+                    for (int at = from; at < to; at++)
+                    {
+                        if (ice.SnowAt(at, row)) continue;
+                        int end = at + 1, rows = 1;
+                        while (end < to && !ice.SnowAt(end, row)) end++;
+                        // (As many rows at once as are ice from side to side.)
+                        if (at == from && end == to)
+                        {
+                            while (row + rows < down && Clear(ice, from, to, row + rows)) rows++;
+                        }
+                        renderer.DrawImage(mirror.Picture, at - wx0, row - wy0, end - at, rows, left + (at - wx0) * s, top + (row - wy0) * s, (end - at) * s, rows * s);
+                        at = end;
+                        if (rows > 1) row += rows - 1;
+                    }
             }
         MirroredDrawn++;
+    }
+
+    static bool Clear(PlainLook ice, int from, int to, int row)
+    {
+        for (int x = from; x < to; x++) if (ice.SnowAt(x, row)) return false;
+        return true;
     }
 
     void DrawGlints(in View view, double clock)

@@ -98,6 +98,7 @@ public static partial class TerrainPainter
         {
             OfRock(a, tx, ty, wall, faced, cell, form);
             Joined(a, tx, ty, wall, faced, cell, form);
+            if (faced && wall == Tiles.GillrockWall) ShelvesInFront(tx, ty, cell, shines, BlockWidth);
         }
     }
 

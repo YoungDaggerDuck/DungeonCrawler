@@ -4,6 +4,28 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 30: far lands (in hand)
+
+- The trees of the whole world anew (decision 0276): broadleaf, birch and cherry with crowns built in space, a few rounds with leaves laid over them like shingles, calm and bushy, three to a kind; trunks of strands on roots that run out, spruces in tiers, palms as a star of thick leaves with dates and coconuts under them, all seen from high up and with no line round them.
+
+- Seven far lands (decisions 0271 and 0272): Whitefell, Reedmere and the Underglow on the island; the isle of fire, the isle of ruins, the palm isle and the quiet isles out in the sea; each with its grounds, its rock, what grows there, its light, its places and who lives there.
+- A land may have a shore of its own: black sand and ice at Whitefell's (0278), black sand, tongues of lava and steam at the isle of fire's (0280). No beach ends in a line, and grass thins out over sand.
+- The far lands move (0281): wind, streaks of snow and snow that falls off the trees in Whitefell; caps that sway, nod, shine up and let go spores in the Underglow, and a ring of light from each step; penguins that go their own ways and slip once in a while; lakes of calm blue ice; a house of snow one could go into.
+- Those one knows from home live in the far lands too, each where it belongs: the Wolpertinger, old guards, rattlers and small ghosts in Whitefell; the gleaner, the keeper of the lantern, skaters, pitchers and ghosts in Reedmere; glowing stoolies and violet petal spiders in the Underglow; burnt stumpers, candlebones and hexbones on the isle of fire; the grey lady, shrouds and the living pots in the ruins; stumpers on the palm isle; roots, a cloud now and then and the Wolpertinger on the quiet isles.
+- Falling snow, footprints, spores, sparks, chips and stings were only ever seen near the middle of the world. Now they are seen wherever they are.
+- Lava from a blank page (0277): a calm amber pool with stones and bubbles in it, as broad as it likes, with no seam, and a neck of land through it every forty tiles or so.
+- A chest of its own for each far land (23 kinds of found chests); camps ashore lie at least 80 tiles apart.
+- The low plants drawn again, standing in the ground with no dark rim, and the lotus (0279).
+
+- What the far lands give (decision 0282): forty things of their own, from ice, obsidian and cypress wood to bananas, amber and snail silver, in place of plain stone and wood; what is picked there grows again; fruit trees bear; snowballs and arrows of ice that slow whoever they hit; a penguin loses down where it slips, a strider a quill as it flies up.
+- What the far lands' chests hold and no others (decision 0283): twenty things, from ice skates and a sling for snowballs to a lash of light, a hand cannon and a smith's apron, each the first thing in its own land's chests.
+- What only one kind of creature leaves (decision 0284): thirty-three rare things from creatures the game already has, eighteen or so round home and the strong ones far from it; seldom, and certain in the end. Among them a brute's maul that knocks them over, a witch's brew that is something else each throw, a pick that goes off at every
+  tenth stroke, a jar to sit in, a spear whose lightning leaps on, an anchor on a chain, and a skin of stone. One wades a little slower now.
+- Arms for every way of fighting, from the first day to steel (decision 0285): thirty things for whoever throws, casts or shoots, where the stages had least. Among them a twig with fireflies and sharp stones for the first evening, a gong, a bola, glass knives, a crossbow, a blunderbuss and a long gun, a whirl of sand, glaives that fly round either
+- Ten useful things for iron and steel that are no weapon (decision 0286): a spyglass, a grapnel with a second line, a hammer for lumps of ore, a belt that gathers speed, a kite shield, boots for the dark, a rod that turns to ore, a bell that rings for chests, a flask of six gulps, silver bandages. Whatever is drunk, eaten or bound on is seen in the hand now; a hook's line runs from the hand; and a great lump of ore leaves a middling one again.
+  side, and a staff of opals; fire, frost, coral and spores for any gun, and fire and parrot feathers for any bow. Lightning makes glass of sand.
+- Drawn for the owner to judge, and laid in no world yet: eleven small places and their tiles, a reef, and who would live in them (`docs/work/m30-far-lands/progress.md`).
+
 ### Milestone 29: small places (in hand)
 
 - Chests out in the lands (decision 0212): five kinds that just open, a kind to a land, and three rare ones with a catch: a strongbox with a key, one that opens at night, one with legs. Each holds one treasure, ore, food, useful things and coins. Every chest in the world opens a window with slots, those of a place too; nothing is thrown out of one (decision 0242). Accessories are worn, four at once (decision 0211).

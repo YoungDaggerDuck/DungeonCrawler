@@ -6,7 +6,7 @@ namespace Game.Content;
 public static partial class Creatures
 {
     /// <summary>The five wraiths: the hollow cloak, the cold flame, the moth, the one out of the snow, and the gleaner; the five ghosts: the sheet, the sleepwalker, the grey lady, the gravedigger and the little one; and the dragon at the gate, and the one on the roof.</summary>
-    public const ushort Wraith = FirstSmall + SmallCount, FlameWraith = Wraith + 1, MothWraith = Wraith + 2, SnowWraith = Wraith + 3, Gleaner = Wraith + 4, Ghost = Wraith + 5, Sleepwalker = Wraith + 6, GreyLady = Wraith + 7, Gravedigger = Wraith + 8, LittleGhost = Wraith + 9, Gargoyle = Wraith + 10, RoofGargoyle = Wraith + 11;
+    public const ushort Wraith = FirstFarSmall + FarSmallCount, FlameWraith = Wraith + 1, MothWraith = Wraith + 2, SnowWraith = Wraith + 3, Gleaner = Wraith + 4, Ghost = Wraith + 5, Sleepwalker = Wraith + 6, GreyLady = Wraith + 7, Gravedigger = Wraith + 8, LittleGhost = Wraith + 9, Gargoyle = Wraith + 10, RoofGargoyle = Wraith + 11;
 
     public static bool IsWraith(ushort kind) => kind is >= Wraith and <= Gleaner;
     public static bool IsGhost(ushort kind) => kind is >= Ghost and <= LittleGhost;
@@ -31,7 +31,7 @@ public static partial class Creatures
             RestsFrom = 0.25, RestsTo = 0.55, Drops = "silk", DropsUpTo = 3, Also = "silver-coin", AlsoOneIn = 3, Treasure = "gold-coin", TreasureOneIn = 7,
             Moves = [new() { Blow = "moth-strikes", Within = 2.0, Often = 0, Dazes = 0.45 }, new() { Blow = "moth-opens", Within = 2.3, Often = 1.3, Once = true }, new() { Blow = "moth-rushes", From = 1.2, Within = 5.2, Often = 1.7 }, Under(1.0)] },
         // Ice where others have rags. It breathes it at one, three at a time.
-        new() { Id = SnowWraith, Name = "wraith-snow", Title = "White cloak", Family = "wraith", Call = "wraith.breathes", GoesIn = 1.0, Health = 370, Armour = 2, Radius = 0.38, Speed = 50, KeepsOff = 1.2, Notices = 9, Reels = 0.12, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.SnowWraith,
+        new() { Id = SnowWraith, Name = "wraith-snow", Title = "White cloak", OfTheCold = true, Family = "wraith", Call = "wraith.breathes", GoesIn = 1.0, Health = 370, Armour = 2, Radius = 0.38, Speed = 50, KeepsOff = 1.2, Notices = 9, Reels = 0.12, Flies = true, Sinks = true, Rises = 0.42, Manner = Manners.SnowWraith,
             RestsFrom = 0.35, RestsTo = 0.8, Drops = "linen", DropsUpTo = 2, Also = "silver-coin", AlsoOneIn = 2, Treasure = "gold-coin", TreasureOneIn = 7,
             Moves = [new() { Blow = "frost-bursts", Within = 2.1, Often = 0, Dazes = 0.6 }, new() { Shoots = "ice-needles", From = 1.6, Within = 7, Often = 1.5 }, new() { Blow = "wraith-sweep", Within = 2.1, Often = 1.3 }, Under(1.1)] },
         // What others leave standing he comes for. He takes his time over a stroke, and it goes wide.

@@ -104,6 +104,7 @@ public sealed class Digging
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
         double cx = (x + 0.5) * World.TS, cy = (y + 0.5) * World.TS;
+        int atX = x, atY = y;
         if (layer == TileLayer.Object) (x, y) = Itself(x, y);
         // A chest is taken up only once there is nothing in it (decision 0169); and at a cross every stroke is a spade's depth, whatever it is dug with.
         if (kind.Stores && s.Chests.Holds(x, y))
@@ -152,12 +153,21 @@ public sealed class Digging
         TileKind? left = Tiles.Named(kind.Leaves);
         FishKind? swam = kind.Id == Tiles.FishBowl ? Bowls.In(s.World.GetState(layer, x, y)) : null;
         int lived = layer == TileLayer.Object && Nets.IsDome(kind.Id) ? Nets.In(s.World.GetState(layer, x, y)) : -1;
-        if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id]) TakeAll(kind, x, y);
+        if (layer == TileLayer.Object && Tiles.IsBroad[kind.Id])
+        {
+            // (A great lump is a middling one then, on the tile that was struck: until decision 0286 it was gone whole, and two thirds of its ore with it.)
+            TakeAll(kind, x, y);
+            if (left != null) s.World.SetTile(layer, atX, atY, left.Id);
+        }
         else s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
         Heard(heard, TileSounds.Of(kind).Break, cx, cy);
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
-            s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
+        {
+            // (One lump of ore in four is two, for whoever wears an oreback's tooth: decision 0284. Chance is asked only then.)
+            int more = striker != null && Ores.IsOre(item) && s.Player.Bag.Has(Trick.Teeth) && s.Random.Below(4) == 0 ? 1 : 0;
+            s.Drops.Burst(item.Id, more + Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
+        }
         if (Items.Named(kind.Also) is { } also && Luck.One(s.Random, kind.AlsoOneIn)) s.Drops.Burst(also.Id, 1, dx, dy);
         if (kind.Id == Tiles.Hive) s.Sites.HiveBroken(x, y);
         if (kind.Id == Tiles.MineBoards) s.Riding.BoardsBreak(x, y, 0);

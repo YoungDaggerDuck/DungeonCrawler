@@ -40,14 +40,15 @@ public readonly record struct Weave(int Across, int Salt)
         public double Edge => (Next - Nearest) / 2;
     }
 
-    public Near Shapes(double x, double y, double size, double jitter, double flat, int salt)
+    /// <summary>reach: how many cells off one may lie that is still asked. With one, a shape whose middle is strewn nearly all over its own cell is now and then cut straight where the cells meet: no matter in what is fine, but plain to see in what is as large as a plate of crust.</summary>
+    public Near Shapes(double x, double y, double size, double jitter, double flat, int salt, int reach = 1)
     {
         int nx = Math.Max(1, (int)Math.Round(Across / size)), ny = Math.Max(1, (int)Math.Round(Across * flat / size));
         double sx = (double)Across / nx, sy = (double)Across / ny;
         int i = (int)Math.Floor(x / sx), j = (int)Math.Floor(y / sy);
         double a = double.MaxValue, b = double.MaxValue, own = 0, u = 0, v = 0;
-        for (int q = -1; q <= 1; q++)
-            for (int p = -1; p <= 1; p++)
+        for (int q = -reach; q <= reach; q++)
+            for (int p = -reach; p <= reach; p++)
             {
                 int wi = Wrap(i + p, nx), wj = Wrap(j + q, ny);
                 double dx = x - (i + p + 0.5 + jitter * (Hash.Hash2(wi, wj, Salt + salt) - 0.5)) * sx, dy = (y - (j + q + 0.5 + jitter * (Hash.Hash2(wi, wj, Salt + salt + 1) - 0.5)) * sy) * flat, d = Math.Sqrt(dx * dx + dy * dy);

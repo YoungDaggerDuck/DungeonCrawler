@@ -165,6 +165,14 @@ public sealed record BlowKind
     /// <summary>True for a net's: it harms nobody, and whoever of Netted.cs it comes to is in the bag (decision 0270).</summary>
     public bool Nets { get; init; }
 
+    /// <summary>For how many seconds it ties up the legs of whoever it meets, as a silk arrow does (decision 0283).</summary>
+    public double Binds { get; init; }
+
+    /// <summary>For how long whom it hits goes on hurting from the poison of it, in seconds (Mob.Venomed); for how long they lie there; and whether neither armour nor a shield nor a shell is anything to it (decision 0284).</summary>
+    public double Venom { get; init; }
+    public double Floors { get; init; }
+    public bool Cleaves { get; init; }
+
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }
 }

@@ -31,6 +31,12 @@ public sealed record StructureSite
     public int InWorld { get; init; }
     public int Apart { get; init; } = 2;
 
+    /// <summary>On the isles of a land (milestone 30): how many of it each isle has, in place of OneIn and InWorld. 0 for one that is not told so.</summary>
+    public int OnIsle { get; init; }
+
+    /// <summary>Only so near the sea: its middle from so many tiles of the shore to so many (Island.Shore). (0, 0) for anywhere.</summary>
+    public (int From, int To) ByShore { get; init; }
+
     /// <summary>Only where two lands run into each other (decision 0173): its middle well inside the belt in which they lie strewn in each other, so that it has something of both round it.</summary>
     public bool OnBorder { get; init; }
 

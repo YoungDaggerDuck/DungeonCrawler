@@ -34,6 +34,85 @@ public enum Trick
     /// <summary>Whoever stands quite still is seen by nobody who is not right beside them.</summary>
     Leafs,
 
+    // ---- Out of the far lands' chests (decision 0283) ----
+
+    /// <summary>On ice its wearer goes nearly twice as fast.</summary>
+    Skates,
+
+    /// <summary>One shot in four goes back to whoever shot it.</summary>
+    Mirrors,
+
+    /// <summary>Lily pads bear its wearer.</summary>
+    Pads,
+
+    /// <summary>Spores hang behind its wearer as they walk.</summary>
+    Trails,
+
+    /// <summary>What burns on the ground does not burn its wearer.</summary>
+    Soles,
+
+    /// <summary>What is made of bars takes one bar in four less.</summary>
+    Smiths,
+
+    /// <summary>Whoever has walked for three seconds without a stop goes faster until they stop.</summary>
+    Runs,
+
+    /// <summary>Under the open sky its wearer hits and digs better, and hearts come back.</summary>
+    Suns,
+
+    /// <summary>Nothing slows its wearer.</summary>
+    Treads,
+
+    /// <summary>Draughts and meals last longer.</summary>
+    Hours,
+
+    // ---- What only one kind of creature leaves (decision 0284) ----
+
+    /// <summary>Shallow water does not slow its wearer.</summary>
+    Wades,
+
+    /// <summary>What comes from behind hurts half as much.</summary>
+    Backs,
+
+    /// <summary>One lump of ore in four is two.</summary>
+    Teeth,
+
+    /// <summary>Salves and bandages mend half as much again.</summary>
+    Wraps,
+
+    /// <summary>Whoever stands still for a moment is seen by nobody, or only by who treads on them.</summary>
+    Veils,
+
+    /// <summary>Whoever sleeps in it knows of one place more when they wake.</summary>
+    Dreams,
+
+    /// <summary>There is a coin in it now and then.</summary>
+    Sack,
+
+    /// <summary>It takes one blow for its wearer, and is whole again after a while.</summary>
+    Vase,
+
+    /// <summary>Cold goes out from its wearer as something hits them.</summary>
+    Rimes,
+
+    /// <summary>Its wearer is mist for a moment after a hit.</summary>
+    Mists,
+
+    /// <summary>Three embers go round its wearer, and burn whoever comes close.</summary>
+    Embers,
+
+    /// <summary>The dead take its wearer for one of theirs, until they strike one.</summary>
+    Buried,
+
+    /// <summary>Whoever stands still is stone, and nothing hurts them.</summary>
+    Statue,
+
+    /// <summary>Now and then its wearer hops out of a shot's way.</summary>
+    Hops,
+
+    /// <summary>Used, one is inside it, and out of it again.</summary>
+    Jar,
+
     /// <summary>Thrown at a wall it pulls whoever threw it there, over holes and water.</summary>
     Hauls,
 
@@ -59,4 +138,24 @@ public enum Trick
 
     /// <summary>Thrown up, three cranes of paper circle whoever threw them, and dive at whoever comes near (decision 0247).</summary>
     Cranes,
+
+    // ---- Useful things for iron and steel (decision 0286) ----
+
+    /// <summary>Held up, one sees farther that way: the client's alone.</summary>
+    Looks,
+
+    /// <summary>Held up, it turns to the nearest ore (Dowsing.cs).</summary>
+    Dowses,
+
+    /// <summary>In the bag, it rings when a chest nobody has opened is near.</summary>
+    Tolls,
+
+    /// <summary>The longer its wearer goes straight on, the faster they go.</summary>
+    Races,
+
+    /// <summary>Every fourth blow that comes to its wearer does nothing.</summary>
+    Blocks,
+
+    /// <summary>In the dark its wearer is quicker.</summary>
+    Nights,
 }

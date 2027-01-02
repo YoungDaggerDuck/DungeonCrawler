@@ -49,6 +49,13 @@ public sealed class Film : IDisposable
     /// <summary>Whether the pointer is seen in it: a film may show it for a scene with a window open, and leave it out of the others.</summary>
     public bool Pointer { get; set; }
 
+    /// <summary>Whether the interface is seen in it: a film of places alone leaves it out.</summary>
+    public bool Bars
+    {
+        get => window.Bars;
+        set => window.Bars = value;
+    }
+
     /// <summary>Begins a film of a session in a folder of build/shots, named by its parts.</summary>
     public Film(Renderer2D renderer, GameSession session, params string[] name) : this(renderer, session, true, name) { }
 

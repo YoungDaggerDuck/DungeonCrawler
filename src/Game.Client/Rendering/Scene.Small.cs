@@ -93,11 +93,95 @@ public sealed partial class Scene
             shadow = 5;
             Lights.Add(new MovingLight { X = x, Y = feet - 1, Reach = 1.9, Colour = WormLight, Strength = 0.55 + 0.06 * Math.Sin(clock * 2 + own) });
         }
+        else if (kind == Creatures.Penguin)
+        {
+            if (mob.Slipping > 0)
+            {
+                Slips(mob, x, feet, clock, Slip.Lasts - mob.Slipping - (1 - between) * GameSession.Tick);
+                return;
+            }
+            // It walks, from one foot to the other; on ice one that flees lies down and slides.
+            bool slides = goes && Slip.Smooth(session.World, x, feet - 1) && !Slip.Upright(mob);
+            (pose, shadow) = slides ? (FoePose.Hides, 13) : (goes ? SmallStep(mob, x, feet, 6) : FoePose.Stand, 10);
+        }
+        else if (kind == Creatures.SnowHare)
+        {
+            double leap = goes ? WalkedOf(mob, x, feet, mob.Fleeing ? 30 : 18) : 0;
+            (pose, high, shadow) = (leap is > 0.08 and < 0.86 ? FoePose.Fly1 : FoePose.Stand, goes ? (mob.Fleeing ? 7 : 4) * Math.Sin(Math.PI * Math.Clamp((leap - 0.08) / 0.78, 0, 1)) : 0, 10);
+        }
+        else if (kind == Creatures.MereStrider)
+        {
+            // It stands for long; now and then it strikes down, and stands again.
+            double turn = (clock * 0.11 + own) % 1;
+            (pose, shadow) = (goes ? SmallStep(mob, x, feet, 12) : turn is > 0.90 and < 0.93 ? FoePose.Strike1 : FoePose.Stand, 9);
+        }
+        else if (kind == Creatures.LanternFrog)
+        {
+            // One begins, the ones beside it join in, and it goes through all of them.
+            double wave = (clock * 0.19 + x * 0.0021 + feet * 0.0029 + own * 0.012) % 1, air = mob.Fleeing ? Math.Clamp(1 - mob.WanderLeft / mob.Kind.FleeFor, 0, 1) : 0;
+            bool sings = !goes && wave < 0.55 && wave * 7 % 1 < 0.62;
+            (pose, high, shadow) = (goes ? FoePose.Fly1 : sings ? FoePose.Other0 : FoePose.Stand, air > 0 ? 40 * air * (1 - air) : 0, 9);
+            if (sings) Lights.Add(new MovingLight { X = x, Y = feet - 2, Reach = 2.1, Colour = FireflyLight, Strength = 0.5 });
+        }
+        else if (kind is Creatures.CapSnail or Creatures.CapSnailRose) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : FoePose.Walk0, 11);
+        else if (kind is Creatures.Parrot or Creatures.ParrotBlue or Creatures.ParrotGreen)
+            (pose, high, shadow) = goes ? ((int)(clock * 9 + own) % 2 == 0 ? FoePose.Fly0 : FoePose.Fly1, 15 + 2 * Math.Sin(clock * 5 + own), 8) : (FoePose.Stand, 0, 7);
+        else if (kind == Creatures.Tortoise) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : FoePose.Walk0, 11);
+        else if (kind == Creatures.Sheep) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 7) : (clock * 0.13 + own) % 1 < 0.66 ? FoePose.Other0 : FoePose.Walk0, 13);
+        else if (kind == Creatures.Lamb)
+        {
+            (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 9);
+            if (goes) high = 2.2 * Math.Abs(Math.Sin(clock * 9 + own)); // (it does not walk, it hops)
+        }
+        else if (kind == Creatures.SporeMite)
+        {
+            (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 7);
+            Lights.Add(new MovingLight { X = x, Y = feet - 2, Reach = 1.6, Colour = WormLight, Strength = 0.4 });
+        }
+        else if (kind == Creatures.Frosthorn) (pose, shadow) = (goes ? SmallStep(mob, x, feet, 5) : FoePose.Walk0, 11);
         else if (mob.Kind.Family == "duck") (high, shadow) = (-Math.Round(0.5 + 0.5 * Math.Sin(clock * 2.8 + own)), 0);
 
         Picture picture = art.Foe(kind).Of(mob.Heading, pose);
         Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet, H = high, Order = 3, Id = mob.Id, ShadowWidth = shadow });
         if (mob.Kind.Golden.Length == 0 && Creatures.PageOf(kind) is >= 0 and var page && Netted.All[page].Golden) Glitters(x, feet - high - 5, clock, mob.Id);
+    }
+
+    // Its feet go, it comes down on its back and turns as it slides, its feet in the air; it sits there and shakes its head, little lights going round that; and is up again, and looks whether anybody saw (Sim/States/Slip.cs).
+    readonly Dictionary<int, double> slipsSeen = [];
+
+    void Slips(Mob mob, double x, double feet, double clock, double since)
+    {
+        const double down = 0.30, sits = 2.75;
+        (Heading way, FoePose pose, double high, int shadow) = (mob.Heading, FoePose.Hurt, 0.0, 11);
+        if (since < 0.15) high = 4 * Math.Sin(Math.PI * since / 0.30);
+        else if (since < down) high = 4 * (1 - (since - 0.15) * (since - 0.15) / (0.15 * 0.15));
+        else if (since < Slip.Slides)
+        {
+            // (Nearly twice round, fast at first.)
+            double u = (since - down) / (Slip.Slides - down);
+            way = (Heading)(((int)mob.Heading + (int)(7.5 * (1 - (1 - u) * (1 - u)))) & 3);
+            (pose, shadow) = (((int)(since * 9) & 3) switch { 0 => FoePose.Down0, 2 => FoePose.Down1, _ => FoePose.Lies }, 13);
+            if (since < down + 0.16) high = 2 * Math.Sin(Math.PI * (since - down) / 0.16);
+        }
+        else if (since < sits)
+        {
+            (way, pose) = (Heading.South, FoePose.Sits);
+            if (since < Slip.Slides + 0.55) x += (int)(since * 15) % 2 == 0 ? 0.6 : -0.6;
+            for (int k = 0; k < 3; k++)
+            {
+                double a = clock * 5.2 + k * 2 * Math.PI / 3;
+                Temple.Lights.Add(new TempleView.Point(Math.Round(x + 6.5 * Math.Cos(a)), Math.Round(feet - 13 + 2 * Math.Sin(a)), GoldBits[1], 0.95 * Math.Clamp((sits - since) / 0.3, 0, 1), 2));
+            }
+        }
+        else (way, pose) = (since < 3.05 ? Heading.East : since < 3.4 ? Heading.West : Heading.South, FoePose.Stand);
+        // A puff of what lies on the ice as it lands, and some more behind it as it slides.
+        double before = slipsSeen.TryGetValue(mob.Id, out double was) && was <= since ? was : 0;
+        if (slipsSeen.Count > 40) slipsSeen.Clear();
+        slipsSeen[mob.Id] = since;
+        if (before < down && since >= down) Temple.Dust.Burst(x, feet - 2, 8, 34, 26, 0.4, FlutterBits, 1, 4);
+        else if (since is > down and < 1.2 && (int)(before * 14) != (int)(since * 14)) Temple.Dust.Burst(x - 4 * (mob.Body.X - mob.PreviousX), feet - 1 - 4 * (mob.Body.Y - mob.PreviousY), 1, 14, 12, 0.35, FlutterBits, 1, 2);
+        Picture picture = art.Foe(mob.Kind.Id).Of(way, pose);
+        Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = feet, H = high, Order = 3, Id = mob.Id, ShadowWidth = shadow });
     }
 
     // A golden one glints: a small star here and there on it, one after another.

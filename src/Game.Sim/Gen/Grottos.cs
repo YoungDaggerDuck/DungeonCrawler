@@ -107,7 +107,7 @@ public sealed class Grottos
             double far = island.Shore(x, y);
             if (far is < 10 or > 70 || island.Home(x, y)) continue;
             double beach = island.Beach(x, y), deep = far - beach;
-            if (beach < 4 || deep is < 7.5 or > 15) continue;
+            if (beach < 4 || deep is < 7.5 or > 15 || plan.Map.OffSand(x, y, Half)) continue;
             double ax = island.Shore(x - 6, y) - island.Shore(x + 6, y), ay = island.Shore(x, y - 6) - island.Shore(x, y + 6), steep = Math.Sqrt(ax * ax + ay * ay);
             if (steep < 4) continue; // (a spit, with water to either side)
             // Of so many it digs in thought it takes the most hidden, the one in which the fewest ways somebody planned go in and out.

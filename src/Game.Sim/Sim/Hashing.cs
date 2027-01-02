@@ -31,11 +31,14 @@ public static class Hashing
         h = Mix(h, (ulong)(uint)mob.FarFor);
         if (mob.Lived > 0) h = Mix(h, mob.Lived);
         if (mob.Held > 0) h = Mix(h, mob.Held);
-        if (mob.Leafy > 0) h = Mix(h, -300 - mob.Leafy);
+        if (mob.Leafy > 0) h = Mix(h, (mob.Iced ? -340 : -300) - mob.Leafy);
+        if (mob.VenomedFor > 0) h = Mix(h, -2300 - mob.VenomedFor);
         if (mob.Fury > 0) h = Mix(h, -900 - mob.Fury);
         if (mob.StungFor > 0) h = Mix(h, -600 - mob.StungFor - 10 * mob.Stings);
         if (mob.BoundFor > 0) h = Mix(h, -700 - mob.BoundFor);
+        if (mob.ChilledFor > 0) h = Mix(h, -1900 - mob.ChilledFor);
         if (mob.BlinkRest > 0) h = Mix(h, -1100 - mob.BlinkRest);
+        if (mob.Slipping > 0) h = Mix(h, -1500 - mob.Slipping);
         if (mob.OfWater) h = Mix(h, 0xE3BF);
         if (mob.Upward) h = Mix(h, 0x5A21);
         if (mob.Out > 0) h = Mix(h, -1300 - mob.Out);
@@ -119,6 +122,7 @@ public static class Hashing
             for (int k = 0; k < ailing.Length; k++)
                 if (ailing[k] > 0) h = Mix(Mix(h, 0xA117UL + (ulong)k), ailing[k]);
         if (p.StillFor != 0) h = Mix(h, -150 - p.StillFor);
+        if (p.RunFor != 0) h = Mix(h, -170 - p.RunFor);
         if (p.LastDry is { } dry) h = Mix(Mix(h, dry.X), dry.Y);
         if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
         if (p.RavensSince is { } ravens)
@@ -128,6 +132,11 @@ public static class Hashing
         {
             h = Mix(h, 0x601UL + (ulong)g.Kind);
             foreach (double v in (ReadOnlySpan<double>)[g.Since, g.Lasts, g.FromX, g.FromY, g.ToX, g.ToY, g.AtX, g.AtY]) h = Mix(h, v);
+        }
+        if (p.Second is { Kind: not GoingKind.None } line)
+        {
+            h = Mix(h, 0x611UL + (ulong)line.Kind);
+            foreach (double v in (ReadOnlySpan<double>)[line.Since, line.Lasts, line.FromX, line.FromY, line.ToX, line.ToY, line.AtX, line.AtY]) h = Mix(h, v);
         }
         if (p.SwallowedBy != 0) h = Mix(h, 0x5A110UL + (ulong)(uint)p.SwallowedBy);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
@@ -154,6 +163,7 @@ public static class Hashing
         h = Mix(h, shot.Life);
         h = Mix(h, ((ulong)(uint)shot.BouncesLeft << 32) | (uint)shot.Bounced);
         h = Mix(h, (ulong)(uint)shot.Owner.Id);
+        if (shot.Pace != 1 || shot.Bend != 0) h = Mix(Mix(h, shot.Pace), shot.Bend);
         if (shot.Kind.Leaps > 0)
         {
             h = Mix(h, (ulong)(uint)shot.Leapt);

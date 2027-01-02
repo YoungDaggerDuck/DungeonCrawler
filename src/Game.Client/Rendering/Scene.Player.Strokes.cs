@@ -22,6 +22,7 @@ public sealed partial class Scene
                 : room == RoomToDig.Plenty ? PickAt(heading, since / lasts, goesOn) : DigAt(room is RoomToDig.Against or RoomToDig.Wedged ? FigurePose.Peck : FigurePose.Dig, since / lasts, goesOn, room is RoomToDig.Tight or RoomToDig.Wedged ? 2 : 0);
         }
         if (blow is { Stroke: BlowStroke.Slam }) return SlamAt(heading, blow, since);
+        if (blow is { Stroke: BlowStroke.Lash }) return since < LashGoes + LashStands + LashBack + 0.04 ? FigurePose.Out : null;
         if (blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust })
         {
             // From the hip, seen from the side, so that the shaft never crosses the face; from beside them, seen from before and behind.
@@ -180,6 +181,14 @@ public sealed partial class Scene
         double x = PlayerX + dx * blow.Ahead * World.TS * 1.2, y = PlayerY + player.Body.HalfH + dy * blow.Ahead * World.TS;
         Temple.Dust.Burst(x, y, 16, 74, 34, 0.45, DustTones, 2, 7);
         Temple.Dust.Burst(x, y - 2, 7, 40, 78, 0.55, RockMotes, 2, 5);
+        // (One that knocks them over shakes the ground, and dust goes out from it as far as it is felt: decision 0284.)
+        if (blow.Floors <= 0) return;
+        Shaking(1.8, 0.18);
+        for (int k = 0; k < 26; k++)
+        {
+            double turn = 2 * Math.PI * k / 26, fast = blow.Radius * World.TS * fishChance.Between(3.6, 4.6);
+            Temple.Dust.Add(new Dust.Speck { X = x, Y = y, H = 1, VX = Math.Cos(turn) * fast, VY = Math.Sin(turn) * fast * 0.75, VH = fishChance.Between(8.0, 30.0), Weight = 130, Lasts = fishChance.Between(0.26, 0.38), Colour = DustTones[fishChance.Below(DustTones.Length)], Size = 1 + fishChance.Below(2) });
+        }
     }
 
     static readonly Rgba[] DeepMotes = [Rgba.Hex("#fff8dc"), Rgba.Hex("#ffe48a"), Rgba.Hex("#ff9a5a")], DazedMotes = [Rgba.Hex("#fffbe6"), Rgba.Hex("#ffe48a"), Rgba.Hex("#bfe8ff")];

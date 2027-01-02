@@ -321,7 +321,7 @@ public static class NatureTests
         // What is walked through or lies flat in the game's places (ferns, mushrooms, pebbles, leaf clumps, flowers of
         // every colour, blue spikes, the tall grasses of decision 0093) stands with the grass, and so do the meadow's
         // darker grass and bare earth (decision 0095: '*' and 'Z').
-        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA6780*Z".Where(l => !blocks.Contains(l)));
+        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA6780*ZQ$!".Where(l => !blocks.Contains(l)));
         int width = rows[0].Length, height = rows.Length, all = 0, reached = 0;
         var seen = new bool[width * height];
         var queue = new Queue<(int X, int Y)>();

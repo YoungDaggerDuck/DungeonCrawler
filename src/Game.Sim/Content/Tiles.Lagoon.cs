@@ -16,17 +16,17 @@ public static partial class Tiles
     public static byte SpringIn(ushort rock) => RockOf(rock) switch
     {
         TurfEarthWall => 1, TurfCobbleWall => 2, TurfBlockWall => 3, StoneWall => 4, EarthWall => 5, BasaltWall => 6, RimstoneWall => 7, SlateWall => 8, DeeprockWall => 9, SandstoneWall => 10, WhiteMarbleWall => 11, RoseMarbleWall => 12,
-        NavyMarbleWall => 13, SaltstoneWall => 14, _ => 0,
+        NavyMarbleWall => 13, SaltstoneWall => 14, JungleWall => 15, _ => 0,
     };
 
-    /// <summary>The state of a spring set in basalt: SpringIn(BasaltWall), for a table that is made before anything can be asked.</summary>
-    public const byte SpringInBasalt = 6;
+    /// <summary>The state of a spring set in basalt, and in the rock of the palm isle: SpringIn of each, for a table that is made before anything can be asked.</summary>
+    public const byte SpringInBasalt = 6, SpringInJungle = 15;
 
     /// <summary>The rock a wall is, as RockOf has it; of a spring, the one it is set in, by its state.</summary>
     public static ushort RockOf(ushort wall, byte state) => wall != SpringWall ? RockOf(wall) : state switch
     {
         1 => TurfEarthWall, 2 => TurfCobbleWall, 3 => TurfBlockWall, 4 => StoneWall, 5 => EarthWall, 6 => BasaltWall, 7 => RimstoneWall, 8 => SlateWall, 9 => DeeprockWall, 10 => SandstoneWall, 11 => WhiteMarbleWall, 12 => RoseMarbleWall,
-        13 => NavyMarbleWall, 14 => SaltstoneWall, _ => MossrockWall,
+        13 => NavyMarbleWall, 14 => SaltstoneWall, 15 => JungleWall, _ => MossrockWall,
     };
 
     /// <summary>True for ground of the warm lagoon: its sand, its island and its water.</summary>

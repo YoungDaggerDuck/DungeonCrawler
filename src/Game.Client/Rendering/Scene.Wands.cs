@@ -31,7 +31,7 @@ public sealed partial class Scene
     void CameDown(GameSession session, in Splash splash)
     {
         if (splash.Kind.OfABlade) BladeCameDown(session, splash);
-        if (!splash.Kind.Magic) return; // what is thrown says for itself what comes of it (Scene.Kit.cs)
+        if (splash.Kind.Name is not ("bloom-seed" or "star-calf")) return; // whatever else comes down says for itself what comes of it (Scene.Kit.cs, Scene.Arsenal.cs)
         landed[nextLanded] = new Landed { Splash = splash, At = session.Clock };
         nextLanded = (nextLanded + 1) % landed.Length;
         if (splash.Kind.Holds > 0) Temple.Dust.Burst(splash.X, splash.Y, 12, 62, 70, 0.6, BloomSpecks, 2, 5, shines: true);

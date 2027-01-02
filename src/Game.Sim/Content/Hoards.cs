@@ -27,6 +27,11 @@ public static class Hoards
     static readonly HoardShare thrown = new(1, new("bomb", 2, 4, 5), new("fire-jar", 2, 4, 4), new("throwing-knife", 6, 12, 4), new("glow-berry", 5, 10, 5), new("straw-man", 1, 2, 3), new("roll-bridge", 1, 1, 2), new("torn-map", 1, 1, 2));
     static readonly HoardShare draughts = new(1, new("miners-brew", 1, 2, 4), new("ore-sight", 1, 1, 4), new("stoneskin", 1, 1, 3), new("water-walking", 1, 1, 3), new("berserk", 1, 1, 2), new("salve", 1, 2, 4), new("night-drops", 1, 1, 2));
 
+    // Of the far lands (milestone 30): better metal than round home, a stone or two, and coins. What each land alone has comes first in its own chests, and lies in no other (decision 0283).
+    static readonly HoardShare metal = new(1, new("iron-bar", 3, 6, 3), new("steel-bar", 2, 4, 3), new("bronze-bar", 4, 8, 1)), stones = new(1, new("ruby", 1, 2), new("amethyst", 1, 2), new("aquamarine", 1, 2), new("topaz", 1, 2), new("pearl", 1, 3));
+
+    static Hoard OfAFarLand(string name, string[] first) => new() { Name = name, Sure = [new("coin", 14, 32)], Some = [metal, stones, provisions, tools, thrown, draughts], Treasures = [.. plain, .. odd, .. first], First = first, TreasuresIn = 75, Else = again };
+
     static readonly HoardShare provisions = new(1, new("cheese", 1, 2, 3), new("plum-jug", 1, 2, 2), new("red-pepper", 1, 2, 2), new("mushroom", 2, 4, 3), new("salve", 1, 2, 4), new("tonic", 1, 1, 2), new("night-drops", 1, 1, 2));
     static readonly HoardShare tools = new(2, new("torch", 6, 14, 5), new("arrow", 16, 36, 5), new("wood", 8, 16, 3), new("gel", 4, 8, 3), new("coal", 3, 6, 2), new("copper-bar", 2, 4, 2), new("bullets", 6, 12, 2), new("firefly-jar", 1, 1, 1), new("old-iron", 1, 3, 1));
 
@@ -40,6 +45,8 @@ public static class Hoards
         new() { Name = "strongbox", Sure = [new("coin", 20, 44)], Some = [new(1, new("iron-bar", 2, 5, 3), new("bronze-bar", 3, 6, 3), new("pearl", 1, 2, 2), new("ruby", 1, 1, 1)), new(1, new("bullets", 8, 16, 2), new("salve", 2, 3, 2), new("red-pepper", 2, 3, 1)), provisions, tools, thrown, draughts], Treasures = ["cutpurse-knife", "raven-mask", "quiver", "boars-tusk", "grey-feather", "long-tongs"], First = ["cutpurse-knife", "quiver"], TreasuresIn = 80, Else = again },
         new() { Name = "moon-chest", Sure = [new("coin", 12, 30), new("night-drops", 1, 2)], Some = [new(1, new("moon-pearl", 1, 1, 1), new("pearl", 2, 3, 3), new("silver-ore", 3, 6, 3)), provisions, thrown, draughts], Treasures = ["grey-feather", "dragonfly", "lamplighters-glove", "speckled-egg", "violet-candle", "starfall", "moonbow"], First = ["starfall", "moonbow"], Else = ["moon-pearl"] },
         new() { Name = "restless-chest", Sure = [new("coin", 30, 60)], Some = [new(2, new("pearl", 1, 3, 2), new("ruby", 1, 2), new("topaz", 1, 2), new("copper-bar", 3, 6, 2), new("firefly-jar", 1, 2, 2)), provisions, thrown, draughts], Treasures = ["lucky-tooth", "fox-paws", "frogs-tongue", "slime-button", "weavers-bow"], First = ["lucky-tooth", "weavers-bow"], Else = again },
+        OfAFarLand("whitefell-chest", ["snow-sling", "ice-skates", "frost-mirror", "warm-mittens"]), OfAFarLand("reedmere-chest", ["bog-club", "lily-sandals"]), OfAFarLand("underglow-chest", ["light-lash", "spore-satchel", "bulb-pendant"]), OfAFarLand("fire-chest", ["hand-cannon", "pumice-soles", "smiths-apron"]),
+        OfAFarLand("ruins-chest", ["discus", "messengers-sandals", "sun-stone"]), OfAFarLand("palms-chest", ["twin-boomerangs", "feather-anklet"]), OfAFarLand("quiet-chest", ["grannys-needles", "horseshoe", "hourglass"]),
         new() { Name = "sea-chest", Sure = [new("coin", 6, 14)], Some = [ores, food, useful], Treasures = treasures },
         // What the captain buried: their own things first, silver, and a pearl of the violet clam.
         new() { Name = "captains-chest", Sure = [new("moon-pearl", 1), new("pearl", 2, 3), new("silver-ore", 2, 4), new("coin", 20, 34)], Some = [ores, food, useful], Treasures = treasures, First = ["captains-hat", "cutlass", "pirates-gun"] },

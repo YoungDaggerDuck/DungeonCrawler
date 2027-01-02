@@ -283,9 +283,10 @@ public static class SeaTests
             Check.Equal(0, mixer.Counters.GaveWay, $"At {place} no voice gave way.");
             return (scape.Ambient(wash).Started, scape.Ambient(wash).Count, scape.Ambient(lap).Count);
         }
-        (int started, int count, int lapping) = Stood("strand");
-        Console.WriteLine($"    on the strand: the wash of a wave {started} times in 12 s, from {count} tiles of the sea within hearing");
-        Check.That(started >= 2 && count >= 40, $"On the strand the sea is heard washing up its shore ({started} times, {count} tiles).");
+        // (Where the sand meets the water: the strand's nearest place to home may be the back of a broad beach.)
+        (int started, int count, int lapping) = Stood("shallows");
+        Console.WriteLine($"    at the water: the wash of a wave {started} times in 12 s, from {count} tiles of the sea within hearing");
+        Check.That(started >= 2 && count >= 40, $"Where the strand ends the sea is heard washing up it ({started} times, {count} tiles).");
         Check.Equal(0, lapping, "The sea does not lap as still water does.");
         (started, count, _) = Stood("start");
         Check.That(started == 0 && count == 0, $"At home it is not heard ({started} times, {count} tiles).");

@@ -64,25 +64,21 @@ public sealed partial class ArtLibrary
     }
 
     // What a polished floor shows of a picture, in marble and in deeprock, for as long as there is the picture.
-    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, BothMirrors> mirrors = [];
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, FloorMirrors> mirrors = [];
 
-    sealed class BothMirrors
+    // Of a picture, by which floor it is seen in (WorldRenderer.Polish.cs).
+    sealed class FloorMirrors
     {
-        public Mirror? InMarble, InRock;
-        public bool MarbleMade, RockMade;
+        public readonly (bool Made, Mirror? Of)[] In = new (bool, Mirror?)[4];
     }
 
     /// <summary>What a polished floor shows of a picture (Mirror.cs), made once: in marble, or in deeprock. Nothing for a picture with nothing in it.</summary>
-    public Mirror? Mirrored(PixelCanvas picture, bool marble)
+    public Mirror? Mirrored(PixelCanvas picture, int polish)
     {
-        if (!mirrors.TryGetValue(picture, out BothMirrors? both)) mirrors.Add(picture, both = new BothMirrors());
-        if (marble)
-        {
-            if (!both.MarbleMade) (both.InMarble, both.MarbleMade) = (Mirror.Of(picture, true), true);
-            return both.InMarble;
-        }
-        if (!both.RockMade) (both.InRock, both.RockMade) = (Mirror.Of(picture, false), true);
-        return both.InRock;
+        if (!mirrors.TryGetValue(picture, out FloorMirrors? all)) mirrors.Add(picture, all = new FloorMirrors());
+        ref (bool Made, Mirror? Of) mirror = ref all.In[polish];
+        if (!mirror.Made) mirror = (true, Mirror.Of(picture, polish));
+        return mirror.Of;
     }
 
     /// <summary>What can shine in a tile of the temple's floor, white, for the renderer to tint (TerrainPainter.SlabLight); nothing for any other ground.</summary>
@@ -350,6 +346,37 @@ public sealed partial class ArtLibrary
     public Picture[] ThrownKnives => thrownKnives ??= Drawn(PropDrawings.ThrownKnives);
     public Picture[] LeafWands => leafWands ??= Drawn(PropDrawings.LeafWands);
     public Picture[] Slings => slings ??= Drawn(PropDrawings.Slings);
+
+    /// <summary>What is thrown and shot out of the far lands' chests (decision 0283).</summary>
+    public FarFindArt FarFinds => farFinds ??= new FarFindArt();
+    FarFindArt? farFinds;
+
+    /// <summary>What of the useful things for iron and steel is seen in the hand or on a line (decision 0286).</summary>
+    public AidArt Aids => aids ??= new AidArt();
+    AidArt? aids;
+
+    /// <summary>What is drunk, eaten or bound on, small, in the hand that takes it (decision 0286).</summary>
+    public SipArt Sips => sips ??= new SipArt(Item);
+    SipArt? sips;
+
+    /// <summary>What the arms for every way of fighting throw and shoot (decision 0285).</summary>
+    public ArsenalArt Arsenal => arsenal ??= new ArsenalArt();
+    ArsenalArt? arsenal;
+
+    /// <summary>What is thrown and shot of the rare things creatures leave (decision 0284).</summary>
+    public RareArt Rares => rares ??= new RareArt();
+    RareArt? rares;
+
+    /// <summary>A picture of somebody as a statue of themselves (decision 0284): made once for each, and no more than a handful are kept, for a statue does not move.</summary>
+    public PixelCanvas OfStone(PixelCanvas of)
+    {
+        if (ofStone.TryGetValue(of, out PixelCanvas? picture)) return picture;
+        if (ofStone.Count >= 24) ofStone.Clear();
+        ofStone[of] = picture = RareArt.OfStone(of);
+        Painted++;
+        return picture;
+    }
+    readonly Dictionary<PixelCanvas, PixelCanvas> ofStone = [];
     public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
     public Picture[] LeafShots => leafShots ??= Drawn(PropDrawings.LeafShots);
     public Picture[] LeafBursts => leafBursts ??= Drawn(PropDrawings.LeafBursts);
@@ -401,7 +428,7 @@ public sealed partial class ArtLibrary
     readonly FoePictures?[] apart = new FoePictures?[Apart.Length];
 
     /// <summary>The names of those.</summary>
-    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat", "pile-of-two", "pile-of-one", "bone-hand"];
+    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat", "pile-of-two", "pile-of-one", "bone-hand", "big-jar"];
 
     /// <summary>A hexer's light in the air, or a witch's green one, in one of three pictures of it; and a hot coal, in one of four (FoeArt.cs).</summary>
     public Picture Hex(int frame, bool green = false) => hexes[frame % FoeArt.HexFrames + (green ? FoeArt.HexFrames : 0)] ??= FoeArt.Hex(frame % FoeArt.HexFrames, green);
@@ -902,7 +929,17 @@ public sealed partial class ArtLibrary
         return warm;
     });
 
-    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas> onSand = [];
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas> onSand = [], onSnow = [];
+
+    /// <summary>The same on snow: blue, and four fifths as deep.</summary>
+    public PixelCanvas OnSnow(PixelCanvas cast) => onSnow.GetValue(cast, static of =>
+    {
+        var cold = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A is > 0 and var deep) cold.SetPixel(x, y, ObjectArt.SnowShade.WithAlpha((byte)(deep * 4 / 5)));
+        return cold;
+    });
 
     /// <summary>The soft shadow on the ground under a picture that stands (its ShadowWidth and ShadowHigh).</summary>
     public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh, of.ShadowTone);

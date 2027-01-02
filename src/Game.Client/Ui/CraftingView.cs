@@ -94,11 +94,12 @@ public static class CraftingView
             for (int k = 0; k < recipe.Needs.Length; k++)
             {
                 ItemKind need = Items.Named(recipe.Needs[k].Item)!;
-                string count = Figures.Of(recipe.Needs[k].Count);
+                int takes = Crafting.Takes(bag, recipe, k);
+                string count = Figures.Of(takes);
                 PixelCanvas small = art.SmallItem(need.Id);
                 painter.DrawImage(small, x + (8 - small.Width) / 2 * s, at.Bottom - (1 + small.Height) * s, small.Width * s, small.Height * s);
                 x += 9 * s;
-                lettering.Write(painter, count, x, at.Bottom - 2 * s, s, crafting.Has(bag, need.Id) >= recipe.Needs[k].Count ? Plenty : InterfaceArt.Warning);
+                lettering.Write(painter, count, x, at.Bottom - 2 * s, s, crafting.Has(bag, need.Id) >= takes ? Plenty : InterfaceArt.Warning);
                 x += lettering.Measure(count, s) + 4 * s;
             }
         }
@@ -118,7 +119,11 @@ public static class CraftingView
         const int row = 17;
         string how = padLast ? ByPad : ByMouse;
         double wide = Math.Max(Math.Max(lettering.Measure(name, s), lettering.Measure(how, s)), Math.Max(lettering.Measure(says, s), lettering.Measure(where, s)));
-        foreach ((string Item, int Count) need in recipe.Needs) wide = Math.Max(wide, 18 * s + lettering.Measure(NeededAs(need), s) + 10 * s + lettering.Measure(Figures.Of(crafting.Has(bag, Items.Named(need.Item)!.Id)), s));
+        for (int k = 0; k < recipe.Needs.Length; k++)
+        {
+            (string Item, int Count) need = (recipe.Needs[k].Item, Crafting.Takes(bag, recipe, k));
+            wide = Math.Max(wide, 18 * s + lettering.Measure(NeededAs(need), s) + 10 * s + lettering.Measure(Figures.Of(crafting.Has(bag, Items.Named(need.Item)!.Id)), s));
+        }
         wide += 10 * s;
         double high = (6 + Layout.Line + (says.Length > 0 ? Layout.Line : 0) + (where.Length > 0 ? Layout.Line : 0) + row * recipe.Needs.Length + Layout.Line + 1) * s;
         Rect of = layout.RecipeWells[index];
@@ -133,8 +138,9 @@ public static class CraftingView
             lettering.Write(painter, line, x, y, s, ReferenceEquals(line, where) ? InterfaceArt.Warning : InterfaceArt.Answer);
         }
         y += 3 * s;
-        foreach ((string Item, int Count) need in recipe.Needs)
+        for (int k = 0; k < recipe.Needs.Length; k++)
         {
+            (string Item, int Count) need = (recipe.Needs[k].Item, Crafting.Takes(bag, recipe, k));
             ItemKind kind = Items.Named(need.Item)!;
             int has = crafting.Has(bag, kind.Id);
             bool enough = has >= need.Count;
@@ -153,7 +159,7 @@ public static class CraftingView
     // "6 wood", "2 copper bars": what a recipe needs of a thing, in words, all of them made as the game starts: the window is drawn every frame, and makes nothing new.
     static string NeededAs((string Item, int Count) need) => needed[need];
 
-    static readonly Dictionary<(string Item, int Count), string> needed = Recipes.All.SelectMany(static r => r.Needs).Select(static n => (n.Item, n.Count)).Distinct().ToDictionary(static n => n, static n => Items.Named(n.Item)!.Counted(n.Count));
+    static readonly Dictionary<(string Item, int Count), string> needed = Recipes.All.SelectMany(static r => r.Needs).SelectMany(static n => new (string Item, int Count)[] { (n.Item, n.Count), (n.Item, n.Count - n.Count / 4) }).Distinct().ToDictionary(static n => n, static n => Items.Named(n.Item)!.Counted(n.Count));
 
     // Who is to be asked for a recipe that is not known yet, made once: the window is drawn every frame, and makes nothing new.
     static readonly string[] askedOf = [.. Recipes.All.Select(static r => r.Learnt is { } from ? $"{Folks.Of(ErrandLines.Named(from.Line)!.Who).Name} knows how" : "")];

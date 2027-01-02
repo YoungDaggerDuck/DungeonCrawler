@@ -21,8 +21,11 @@ public static class Loose
     /// <summary>What a rule's salt is mixed with for the roll of its squares, so that it is not the roll of its tiles; and for which tiles of a row a thing two tiles long begins on.</summary>
     const int ClumpSalt = 0x5C1A, PairSalt = 0x2B0B;
 
-    /// <summary>Lays what lies loose on a tile, from the tiles west and east of it and the walls of those north and south, as the passes before left them.</summary>
-    public static void Apply(Plan plan, int x, int y, ref Cell cell, in Cell west, in Cell east, ushort north, ushort south)
+    /// <summary>What a rule's salt is mixed with for where in its square one stands that keeps apart from the next (LooseRule.Apart), across and down.</summary>
+    const int ApartSalt = 0x6D31, ApartSaltDown = 0x6D32;
+
+    /// <summary>Lays what lies loose on a tile, from the four tiles beside it, as the passes before left them.</summary>
+    public static void Apply(Plan plan, int x, int y, ref Cell cell, in Cell west, in Cell east, in Cell north, in Cell south)
     {
         if (!Bare(cell)) return;
         // What a border has of its own lies there before what the land does whose floor it is (decision 0173).
@@ -30,7 +33,7 @@ public static class Loose
         Lays(plan, plan.Rules.Biomes[cell.Biome.On].Loose, x, y, ref cell, west, east, north, south);
     }
 
-    static bool Lays(Plan plan, Litter[] rules, int x, int y, ref Cell cell, in Cell west, in Cell east, ushort north, ushort south)
+    static bool Lays(Plan plan, Litter[] rules, int x, int y, ref Cell cell, in Cell west, in Cell east, in Cell north, in Cell south)
     {
         // Things two tiles long, which come first: its west piece here and its east on the next tile, or its east here.
         foreach (Litter rule in rules)
@@ -42,7 +45,7 @@ public static class Loose
             if (!Bare(other) || other.Ground != rule.Ground || other.Biome.Biome != cell.Biome.Biome || other.Biome.Border != cell.Biome.Border || !Rolls(plan, rule, begins ? x : x - 1, y)) continue;
             if (rule.Blocks && (cell.Planned || other.Planned)) continue; // a way that was planned is not stood in
             byte state = begins ? cell.Biome.State : other.Biome.State;
-            if (!Warm(rule, state)) continue;
+            if (!Warm(rule, state) || Math.Min(cell.Biome.Inside, other.Biome.Inside) < rule.Past) continue;
             cell.Object = begins ? rule.Object : rule.East;
             if (Tiles.IsBroad[rule.Object]) cell.ObjectState = Tiles.PartState(rule.Object, begins ? 0 : 1, 0, Basalt.Green(state));
             return true;
@@ -52,12 +55,15 @@ public static class Loose
             if (rule.East != Tiles.None || (rule.Ground != Tiles.None && cell.Ground != rule.Ground)) continue;
             bool where = rule.Where switch
             {
-                LooseWhere.Beside => Tiles.RockOf(west.Wall) == rule.Beside || Tiles.RockOf(east.Wall) == rule.Beside || Tiles.RockOf(north) == rule.Beside || Tiles.RockOf(south) == rule.Beside, // (rock with ore in it is that rock)
-                LooseWhere.AwayFromWalls => west.Wall == Tiles.None && east.Wall == Tiles.None && north == Tiles.None && south == Tiles.None,
+                LooseWhere.Beside => Tiles.RockOf(west.Wall) == rule.Beside || Tiles.RockOf(east.Wall) == rule.Beside || Tiles.RockOf(north.Wall) == rule.Beside || Tiles.RockOf(south.Wall) == rule.Beside, // (rock with ore in it is that rock)
+                LooseWhere.AwayFromWalls => west.Wall == Tiles.None && east.Wall == Tiles.None && north.Wall == Tiles.None && south.Wall == Tiles.None,
+                LooseWhere.AtWater => Of(west, rule.Beside) || Of(east, rule.Beside) || Of(north, rule.Beside) || Of(south, rule.Beside),
+                LooseWhere.AtShore => !(Of(west, cell.Ground) && Of(east, cell.Ground) && Of(north, cell.Ground) && Of(south, cell.Ground)),
+                LooseWhere.Within => Of(west, cell.Ground) && Of(east, cell.Ground) && Of(north, cell.Ground) && Of(south, cell.Ground),
                 _ => true,
             };
-            if (!where || !Rolls(plan, rule, x, y) || (rule.Blocks && cell.Planned && cell.Biome.Border != 0) || !Warm(rule, cell.Biome.State)) continue;
-            cell.Object = rule.Object;
+            if (!where || cell.Biome.Inside < rule.Past || rule.OffWays && cell.Planned || !Rolls(plan, rule, x, y) || (rule.Blocks && cell.Planned && cell.Biome.Border != 0) || !Warm(rule, cell.Biome.State)) continue;
+            cell.Object = rule.Coloured ? (ushort)(rule.Object + Tiles.UnderglowHue(x, y)) : rule.Object;
             if (Tiles.OfColumns(rule.Object)) cell.ObjectState = Tiles.PartState(rule.Object, 0, 0, Basalt.Green(cell.Biome.State));
             return true;
         }
@@ -70,8 +76,18 @@ public static class Loose
     // True for a tile something may lie loose on: open ground with nothing on it, not laid as it is written, and no valley's (what is strewn there is the valley's own).
     static bool Bare(in Cell cell) => !cell.Laid && !cell.Vale && cell.Ground != Tiles.None && cell.Wall == Tiles.None && cell.Object == Tiles.None;
 
-    // A rule's roll at a tile; and, by handfuls, only in the squares its chance picks.
+    static bool Of(in Cell beside, ushort ground) => beside.Wall == Tiles.None && beside.Ground == ground;
+
+    // A rule's roll at a tile; by handfuls, only in the squares its chance picks; in drifts, only where its field is high; and of what stands apart, only on the one tile of its square.
     static bool Rolls(Plan plan, Litter rule, int x, int y) =>
+        (rule.Apart == 0 || Stands(plan, rule, x, y)) &&
         Hash.Below(x, y, plan.Seed ^ rule.Salt, rule.OneIn) == 0 &&
+        (rule.In is not { } drifts || drifts.Over(x, y, plan.Seed)) &&
         (rule.ClumpOneIn <= 0 || Hash.Below(Num.FloorDiv(x, rule.ClumpAcross), Num.FloorDiv(y, rule.ClumpAcross), plan.Seed ^ rule.ClumpSalt ^ ClumpSalt, rule.ClumpOneIn) == 0);
+
+    static bool Stands(Plan plan, Litter rule, int x, int y)
+    {
+        int cx = Num.FloorDiv(x, rule.Apart), cy = Num.FloorDiv(y, rule.Apart), salt = plan.Seed ^ rule.ApartSalt;
+        return x - cx * rule.Apart == Hash.Below(cx, cy, salt ^ ApartSalt, rule.Apart - 1) && y - cy * rule.Apart == Hash.Below(cx, cy, salt ^ ApartSaltDown, rule.Apart - 1);
+    }
 }

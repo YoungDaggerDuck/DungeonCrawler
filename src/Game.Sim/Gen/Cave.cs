@@ -24,7 +24,14 @@ public static class Cave
         {
             // A beach, a sea (decision 0160): no rock, every tile its ground.
             cell.Floor = biome.Ground;
-            cell.OpenOnto(biome.Ground);
+            // (On a far land's own shore lies some of what that land is of: snow on its black sand.)
+            foreach (Patch more in biome.Grounds)
+                if (more.LiesAshore(x, y, seed, cell.Biome.Inside))
+                {
+                    (cell.Floor, cell.Patch) = (more.Ground, more.Ground);
+                    break;
+                }
+            cell.OpenOnto(cell.Floor);
             // Rock of the coast that stands in the sea (decision 0163), on the sea's own ground.
             if (cell.Biome.Coast != 0) (cell.Wall, cell.Open) = (plan.Rules.Zones[cell.Biome.Zone].CoastWall, false);
             return;
@@ -35,6 +42,14 @@ public static class Cave
         bool seam = rock.Seam is { } seams && seams.Over(x, y, seed);
         (cell.Ground, cell.Wall) = seam ? (rock.SeamGround, rock.SeamWall) : (rock.WallGround, rock.Wall);
         cell.Floor = !cell.Biome.Strewn && under.Patch is { } patch && patch.Over(x, y, seed) ? under.PatchGround : under.Ground;
+        // (Nor do the more grounds of a far land, its ice or its pools, lie in the belt: decision 0271.)
+        if (!cell.Biome.Strewn)
+            foreach (Patch more in under.Grounds)
+                if (more.Lies(x, y, seed))
+                {
+                    (cell.Floor, cell.Patch) = (more.Ground, more.Ground);
+                    break;
+                }
         // And along stretches of such a border the rock is the border's own, and most of the floor.
         if (cell.Biome.Border != 0)
         {
@@ -68,13 +83,12 @@ public static class Cave
     /// </summary>
     public static double? Margin(Plan plan, int x, int y, BiomeAt at)
     {
-        if (plan.Rules.Biomes[at.Cave].Open is not { } open) return null;
-        double margin = open.Margin(x, y, plan.Seed);
+        if (plan.Rules.Biomes[at.Cave].Margin(x, y, plan.Seed) is not { } margin) return null;
         if (at.Weight > 0)
         {
             // (Toward solid rock, BiomeMap.Solid, as toward a biome with no open rule.)
             BiomeRule? over = at.Other == BiomeMap.Solid ? null : plan.Rules.Biomes[at.Other];
-            double weight = at.Weight, other = over == null ? -1 : over.Flat ? TowardFlat : over.Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
+            double weight = at.Weight, other = over == null ? -1 : over.Flat ? TowardFlat : over.Margin(x, y, plan.Seed) ?? -1;
             margin = (1 - weight) * margin + weight * other;
         }
         return margin + at.Room; // (more open where a border has something of its own)

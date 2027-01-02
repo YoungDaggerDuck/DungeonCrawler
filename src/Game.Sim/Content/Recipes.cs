@@ -103,6 +103,16 @@ public static partial class Recipes
         new() { Id = 58 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glass-dome", Makes = "glass-dome", Needs = [("glass", 2), ("wood", 2)], Station = "workbench" },
         new() { Id = 59 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "silk-net", Makes = "silk-net", Needs = [("silk", 6), ("wood", 3)], Station = "workbench" },
         new() { Id = 60 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "firefly-lamp", Makes = "firefly-lamp", Needs = [("glass", 1), ("caught-firefly", 3)] },
+        // Of what the far lands give (decision 0282), by hand: arrows with cold at the tip; torches, bandages and drops of what grows and flies there; milk out of its shell. And charwood goes for coal in a furnace.
+        new() { Id = 61 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "ice-arrows", Makes = "ice-arrow", Count = 15, Needs = [("frost-shard", 1), ("arrow", 15)] },
+        new() { Id = 62 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "resin-torches", Makes = "torch", Count = 3, Needs = [("fir-resin", 1), ("wood", 1)] },
+        new() { Id = 63 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "cattail-torches", Makes = "torch", Count = 2, Needs = [("cattail", 2)] },
+        new() { Id = 64 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "cotton-bandages", Makes = "bandage", Needs = [("cotton-grass", 3)] },
+        new() { Id = 65 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "glow-drops", Makes = "night-drops", Needs = [("glow-wing", 2), ("mushroom", 1)] },
+        new() { Id = 66 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "coconut-milk", Makes = "coconut-milk", Needs = [("coconut", 1)] },
+        new() { Id = 67 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length, Name = "char-coal", Makes = "coal", Needs = [("charwood", 2)], Station = "furnace" },
+        // Arms for every way of fighting (decision 0285; Recipes.Arsenal.cs).
+        .. OfTheArsenal(68 + OfTheMetals(0).Length + HomeChests.All.Count(c => !c.Found) + Beds.All.Length),
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

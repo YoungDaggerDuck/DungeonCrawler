@@ -131,6 +131,11 @@ public sealed class Rest(GameSession session)
         Told?.Invoke(RestMoment.Morning, fx, fy);
         s.Note(new Note(NoteKind.Told, night ? "It is morning" : "It is evening"));
         if (first) s.Note(new Note(NoteKind.Told, "You wake here from now on"));
+        if (s.Player.Bag.Has(Trick.Dreams) && s.Hermit.Secret(Bed.X, Bed.Y) is { } place)
+        {
+            s.Chart.Tell(place);
+            s.Note(new Note(NoteKind.Told, "You dreamt of a place. It is on your map"));
+        }
     }
 
     /// <summary>

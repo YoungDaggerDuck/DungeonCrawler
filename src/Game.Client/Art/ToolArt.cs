@@ -93,8 +93,21 @@ public static partial class ToolArt
         return picture;
     }
 
+    // What of the far lands' chests is held as it is used (decision 0283): a club and a cannon as they are drawn, one needle of two, and the handle of a lash, which is itself drawn as it goes (Scene.FarFinds.cs).
+    static PixelCanvas? OfTheFarChests(ushort item) => item == Items.BogClub ? ItemArt.BogClub() : item == Items.HandCannon ? ItemArt.HandCannon() : item == Items.GrannysNeedles ? ItemArt.Needle() : item == Items.LightLash ? ItemArt.LashHandle() : null;
+
+    // What of the rare things creatures leave is held as it is used (decision 0284): the club without the bits that fly off it, a boarding axe with its edge before it, a pick with its powder tied close, a spade with no root on it, and the others as they are drawn.
+    static PixelCanvas? OfTheRares(ushort item) => item == Items.RattleClub ? ItemArt.ClubOfBones() : item == Items.BrutesMaul ? ItemArt.BrutesMaul() : item == Items.GoblinOar ? ItemArt.GoblinOar() : item == Items.CaptainsFoil ? ItemArt.CaptainsFoil()
+        : item == Items.FangDagger ? ItemArt.FangDagger() : item == Items.BoardingAxe ? Turnabout(ItemArt.BoardingAxe()) : item == Items.PowderPick ? ItemArt.PowderPickOut() : item == Items.GravediggersSpade ? ItemArt.GravediggersSpadeOut()
+        : item == Items.BoneCrossbow ? ItemArt.BoneCrossbowOut() : null;
+
+    // What of the arms for every way of fighting is held as it is used (decision 0285): a twig and a wand without the lights and bubbles about them, a gong by its cord, crossbows from above, a bottle with its neck out, two stones knocked together. What is thrown is out of the hand.
+    static PixelCanvas? OfTheArsenal(ushort item) => item == Items.FireflyTwig ? ItemArt.FireflyTwigOut() : item == Items.WalkingStick ? ItemArt.WalkingStick() : item == Items.BubbleWand ? ItemArt.BubbleWandOut() : item == Items.SlingStaff ? ItemArt.SlingStaff()
+        : item == Items.Gong ? ItemArt.GongOut() : item == Items.IronCrossbow ? ItemArt.IronCrossbowOut() : item == Items.SteelRepeater ? ItemArt.SteelRepeaterOut() : item == Items.Blunderbuss ? ItemArt.Blunderbuss() : item == Items.LongGun ? ItemArt.LongGun()
+        : item == Items.DustDevil ? ItemArt.DustDevilOut() : item == Items.SparkStones ? ItemArt.SparkStonesOut() : item == Items.OpalStaff ? ItemArt.OpalStaff() : null;
+
     /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
-    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
+    public static bool IsBow(ushort item) => item == Items.WoodBow || item == Items.CrookedBow || item == Items.ShortBow || item == Items.BoneBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
@@ -104,7 +117,7 @@ public static partial class ToolArt
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
         if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
-        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : OfTheFarChests(item) ?? OfTheRares(item) ?? OfTheArsenal(item) ?? (item == Items.OreHammer ? ItemArt.OreHammerOut() : null) ?? kind switch
         {
             ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };
@@ -112,7 +125,11 @@ public static partial class ToolArt
         // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
         (double handX, double handY, double points) = kind == ArmKind.Dagger ? (DaggerHand, 3.1, BowPoints) : kind == ArmKind.Spear ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
-        if (item == Items.PiratesGun)
+        if (item == Items.GrannysNeedles || item == Items.LightLash) (handX, handY, points) = (2.6, item == Items.LightLash ? 1.6 : 1.9, BowPoints);
+        if (item == Items.BoneCrossbow || item == Items.IronCrossbow || item == Items.SteelRepeater) (handX, handY, points) = (7.6, 6.6, BowPoints);
+        if (item == Items.OreHammer) (handX, handY, points) = (2.6, 3.9, BowPoints);
+        if (item == Items.Gong || item == Items.DustDevil || item == Items.SparkStones) (handX, handY, points) = (1.6, item == Items.Gong ? 5.6 : item == Items.DustDevil ? 3.6 : 2.6, BowPoints);
+        if (item == Items.PiratesGun || item == Items.HandCannon || item == Items.Blunderbuss || item == Items.LongGun)
         {
             // Its grip is always below it (decision 0168): pointed to the right it is the other way about, not upside down.
             (handX, handY, points) = (GunX + 0.5, GunY + 0.5, GunPoints);
@@ -145,10 +162,33 @@ public static partial class ToolArt
     public static PixelCanvas? Chopped(ushort item, bool toward, int place)
     {
         string[][]? rows = IsPick(item) ? toward ? ChopsToward : ChopsAway : Items.ArmOf(item) switch { (ArmKind.Hammer, _) => toward ? HammerToward : HammerAway, (ArmKind.Axe, _) => toward ? AxeToward : AxeAway, _ => null };
-        return rows == null ? null : Sprites.Sprite(rows[place], TonesOf(item));
+        // (A sword goes round the hand, a dagger and a spear go out from it and a bow is held: none of them comes down over the head.)
+        if (rows == null) return Items.ArmOf(item) != null || Sword(item) >= 0 || IsBow(item) ? null : Foreshortened(item, toward, place);
+        return Sprites.Sprite(rows[place], TonesOf(item));
     }
 
-    static bool IsPick(ushort item) => item == Items.WoodPick || item == Items.StonePick || item == Items.CopperPick || item == Items.BronzePick || item == Items.IronPick || item == Items.SteelPick;
+    // How far over it is at each of those places, from straight up, toward us and away from us: the same as a pick's (STROKE in tools/mockups/chop.py).
+    static readonly double[] OverToward = [-18, 20, 56, 90, 115], OverAway = [-108, -62, -16, 26, 60];
+
+    // Anything else that is swung over the head (a club, an oar, a pan: decision 0284): its own picture, pointing up the screen, as much of its length as is seen of it there; over on our side it points down. (There was nothing in the hand at all until 2 January 2027.)
+    static PixelCanvas? Foreshortened(ushort item, bool toward, int place)
+    {
+        if (Turned(item, UpPoints) is not { } up) return null;
+        double over = (toward ? OverToward : OverAway)[place] * Math.PI / 180, seen = Math.Cos(over) - 0.64 * Math.Sin(over) * (toward ? 1 : -1);
+        // (Pointed straight at us there is its end to be seen, and not nothing.)
+        if (Math.Abs(seen) < 0.3) seen = seen < 0 || toward && over > 0.8 ? -0.3 : 0.3;
+        var picture = new PixelCanvas(up.Width, up.Height);
+        for (int y = 0; y < picture.Height; y++)
+        {
+            int from = (int)Math.Round(Middle + (y - Middle) / seen);
+            if (from < 0 || from >= up.Height) continue;
+            for (int x = 0; x < picture.Width; x++)
+                if (up.GetPacked(x, from) != 0) picture.SetPixel(x, y, up.GetPixel(x, from));
+        }
+        return picture;
+    }
+
+    static bool IsPick(ushort item) => item == Items.PowderPick || item == Items.WoodPick || item == Items.StonePick || item == Items.CopperPick || item == Items.BronzePick || item == Items.IronPick || item == Items.SteelPick;
 
     // The colours of what a tool is made of.
     static Pal TonesOf(ushort item) => item switch
@@ -159,7 +199,10 @@ public static partial class ToolArt
         _ when Items.ArmOf(item) is (_, Metal.Bronze) => BronzeArmTones(),
         _ when Items.ArmOf(item) is (_, Metal.Iron) => IronArmTones(),
         _ when item == Items.SteelPick || Items.ArmOf(item) is (_, Metal.Steel) => SteelArmTones(),
-        _ when item == Items.IronPick => IronTones(),
+        _ when item == Items.IronPick || item == Items.PowderPick => IronTones(),
+        _ when item == Items.CrookedBow => CrookedTones(),
+        _ when item == Items.ShortBow => ShortTones(),
+        _ when item == Items.BoneBow => BoneTones(),
         _ => WoodTones(),
     };
 

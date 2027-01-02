@@ -10,14 +10,14 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     static readonly GroveThing[] tavernThings = TavernDrawings.Things;
-    static readonly Drawing[] amberTrees = TavernDrawings.Trees, tavernBushes = TavernDrawings.Bushes;
+    static readonly Drawing[] tavernBushes = TavernDrawings.Bushes;
 
     static bool OfTavern(ushort kind) => Tiles.IsTavernObject(kind) || kind is Tiles.AmberTree;
 
     static int TavernDesigns(ushort kind) => kind switch
     {
         Tiles.TavernThing or Tiles.TavernBit or Tiles.TavernCandle or Tiles.TavernBright or Tiles.TavernCold => tavernThings.Length,
-        Tiles.AmberTree => amberTrees.Length,
+        Tiles.AmberTree => AmberDesignsTable.Length,
         Tiles.TavernBush => tavernBushes.Length,
         _ => 1,
     };
@@ -51,9 +51,7 @@ public static partial class ObjectArt
     /// <summary>One of the owner's trees as it is in autumn. It stands and stops feet; its leaves come down all the while (Sheds).</summary>
     static Picture AmberTree(int design)
     {
-        Drawing drawing = amberTrees[design];
-        PixelCanvas colour = drawing.Colour();
-        return new Picture(colour, drawing.OriginX, drawing.OriginY + AmberFoot) { Back = AmberFoot };
+        return Drawn(AmberDesignsTable[design % AmberDesignsTable.Length], 40, 12) with { Back = AmberFoot };
     }
 
     /// <summary>How far north of its tile's south edge an amber tree has its foot, and a lamp on a post, in pixels.</summary>

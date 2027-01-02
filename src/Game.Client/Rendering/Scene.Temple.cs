@@ -58,6 +58,10 @@ public sealed partial class Scene
         AttachTrinkets(session);
         AttachKit(session);
         AttachShooters(session);
+        AttachFarFinds(session);
+        AttachRares(session);
+        AttachArsenal(session);
+        AttachAids(session);
         AttachCamps(session);
         AttachFoes(session);
         AttachTosses(session);

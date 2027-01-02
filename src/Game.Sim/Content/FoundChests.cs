@@ -42,6 +42,14 @@ public static class FoundChests
         // In a goblin camp (decision 0258): until there is a chief anybody may open it, and then nobody without the key it has about it.
         new("goblin", "goblin", "goblin-chest"),
         new("goblin-hoard", "goblin", "goblin-hoard", ChestLock.Key) { Key = "goblin-key", Holds = "It is locked. Their chief has the key" },
+        // Of the far lands, one to each (milestone 30): what its people had their chests of.
+        new("whitefell", "frosted", "whitefell-chest"),
+        new("reedmere", "reed", "reedmere-chest"),
+        new("underglow", "mushroom", "underglow-chest"),
+        new("isle-of-fire", "cinder", "fire-chest"),
+        new("isle-of-ruins", "marble", "ruins-chest"),
+        new("palm-isle", "bamboo", "palms-chest"),
+        new("quiet-isle", "painted", "quiet-chest"),
     ];
 
     public const int MoonByDay = 6, MoonByNight = 7;

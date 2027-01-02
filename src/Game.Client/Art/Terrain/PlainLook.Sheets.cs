@@ -16,7 +16,7 @@ public sealed partial class PlainLook
 
     double Bit(double x, double y, double size, int salt) => Woven.Bit(x, y, size, salt);
 
-    Weave.Near Shapes(double x, double y, double size, double jitter, double flat, int salt) => Woven.Shapes(x, y, size, jitter, flat, salt);
+    Weave.Near Shapes(double x, double y, double size, double jitter, double flat, int salt, int reach = 1) => Woven.Shapes(x, y, size, jitter, flat, salt, reach);
 
     List<(int X, int Y)> Spread(double apart, int salt) => Woven.Spread(apart, salt);
 

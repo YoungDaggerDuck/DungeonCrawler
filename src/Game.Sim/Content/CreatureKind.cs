@@ -230,6 +230,12 @@ public sealed record CreatureKind
     /// <summary>For one that stands stock still, or shuts itself up, while somebody is near: from how far off, in tiles. 0 for one that minds nobody.</summary>
     public double Curls { get; init; }
 
+    /// <summary>For one that goes its own way and yet not alone: farther than this from the next of its kind, in tiles, and it goes back to it. 0 for one that minds nobody.</summary>
+    public double Flocks { get; init; }
+
+    /// <summary>For one that goes upright over ice: after how many seconds of that it slips and falls, as a rule (States/Slip.cs). 0 for one that never does.</summary>
+    public double Slips { get; init; }
+
     /// <summary>For one that hangs where it is and is suddenly elsewhere: for how long it goes, in seconds. 0 for one that ambles.</summary>
     public double Darts { get; init; }
 
@@ -300,6 +306,14 @@ public sealed record CreatureKind
     /// <summary>What it leaves now and then that is worth coming for, by name, one time in so many; for certain once it has been in vain twice as often (Spoils.cs, decision 0254). "" for nothing.</summary>
     public string Treasure { get; init; } = "";
     public int TreasureOneIn { get; init; } = 1;
+
+    /// <summary>What it loses now and then without being hurt, by an item's name (Shedding.cs, decision 0282): one time in so many as it takes fright or falls; or, with LosesEvery, about once in so many seconds as it goes along. "" for nothing.</summary>
+    public string Loses { get; init; } = "";
+    public int LosesOneIn { get; init; } = 1;
+    public double LosesEvery { get; init; }
+
+    /// <summary>True for one that is at home in the cold: nothing chills it (ShotKind.Chills, decision 0282).</summary>
+    public bool OfTheCold { get; init; }
 
     /// <summary>For one of light fingers (decision 0216): how many coins at most it takes from the player with a blow; it has them on it until it falls.</summary>
     public int Snatches { get; init; }

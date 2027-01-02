@@ -26,6 +26,17 @@ public static class Ambience
         new() { Sound = "drip.lake", Tile = "blind-water", Shortest = 1.8, Longest = 5, Full = 40 },
         new() { Sound = "gulp.snores", Tile = "gulp", Shortest = 3.2, Longest = 4.4, Full = 1, Level = 0.6 },
         new() { Sound = "kettle.simmers", Tile = "kettle", Shortest = 1.5, Longest = 2.9, Full = 1, Level = 0.55 },
+        // The far lands and the isles (milestone 30): wind over snow, and a pond that sings; frogs and reeds; a hum under the mushrooms; lava, and what is under it; insects and birds among the palms; and wind in a city with nobody in it.
+        new() { Sound = "wind.snow", Tile = "snow", Sky = true, Shortest = 3.2, Longest = 3.5, Full = 140, Level = 0.34 },
+        new() { Sound = "ice.sings", Tile = "pond-ice", Shortest = 5, Longest = 16, Full = 40, Level = 0.7 },
+        new() { Sound = "frogs.marsh", Tile = "bog-water", Shortest = 1.8, Longest = 5.5, Full = 50, Level = 0.7 },
+        new() { Sound = "reeds.hush", Tile = "cattails", Shortest = 3.6, Longest = 7, Full = 10, Level = 0.45 },
+        new() { Sound = "threads.hum", Tile = "threadsoil", Shortest = 3.4, Longest = 5, Full = 90, Level = 0.52 },
+        new() { Sound = "lava.blobs", Tile = "lava", Shortest = 1.7, Longest = 3.0, Full = 40, Level = 0.9 },
+        new() { Sound = "fire.far", Tile = "cinder", Shortest = 3.4, Longest = 5, Full = 120, Level = 0.8 },
+        new() { Sound = "insects.sing", Tile = "jungle-grass", Shortest = 2.7, Longest = 3.6, Full = 120, Level = 0.3 },
+        new() { Sound = "bird.palms", Tile = "jungle-grass", Shortest = 3, Longest = 9, Full = 120, Level = 0.8 },
+        new() { Sound = "wind.ruins", Tile = "city-paving", Shortest = 3.5, Longest = 4.6, Full = 90, Level = 0.5 },
         new() { Sound = "smoulder.poppy", Tile = "fire-poppy", Shortest = 1.2, Longest = 3.4, Full = 12, Level = 0.5 },
     ];
 

@@ -33,6 +33,7 @@ public sealed partial class Kit(GameSession session)
         KitMoment.BombBursts => Cues.BombBursts, KitMoment.StrawUp => Cues.StrawUp, KitMoment.StrawFalls => Cues.StrawFalls,
         KitMoment.WrenComes => Cues.WrenComes, KitMoment.WrenPecks => Cues.WrenPecks, KitMoment.WrenGoes => Cues.WrenGoes,
         KitMoment.BridgeRolls => Cues.BridgeRolls, KitMoment.BridgeLies => Cues.BridgeLies, KitMoment.MapRead => Cues.MapRead,
+        KitMoment.HatchetBursts => Cues.ColdGoesOut, KitMoment.PickBursts => Cues.BombBursts,
         KitMoment.LeavesCling => Cues.LeavesCling, KitMoment.LeavesFly => Cues.LeavesFly, KitMoment.WearsOff => Cues.DraughtFades, KitMoment.WoreOff => Cues.DraughtEnds, KitMoment.Sinks => Cues.WashedOut,
         KitMoment.CranesUp => Cues.CranesUp, KitMoment.CraneDives => Cues.CraneDives, KitMoment.CraneUnfolds => Cues.CraneUnfolds, KitMoment.CraneFolds => Cues.CraneFolds,
         _ => "",

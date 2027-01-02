@@ -11,7 +11,7 @@
 
 namespace Game.Content;
 
-public static class Biomes
+public static partial class Biomes
 {
     public static readonly BiomeKind[] All =
     [
@@ -86,6 +86,7 @@ public static class Biomes
             Hollows = new() { Count = 2, Smallest = 3, Largest = 5, PatchOneIn = 3 },
             Felt = new() { Counts = [("basalt-wall", 1), ("ash", 1)], AtLeast = 600, Rank = 2 },
         },
+        .. Far(),
         // The island's shore and its sea (decisions 0160 and 0161): biomes with no rock, each all its own ground. The strand
         // is sand under the sky, with what grows in sand; the shallows are the sea feet go into, and are felt as a place of
         // their own; the rest is the sea nobody stands on, darker kind by kind out to where the world ends.
@@ -130,7 +131,7 @@ public static class Biomes
         new()
         {
             Name = "meadow", Title = "Brightlea", Zone = "", Song = "daylight",
-            Felt = new() { Counts = [("sky-grass", 1), ("sky-dark-grass", 1), ("sky-earth", 1)], AtLeast = 12, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-dark-grass", "sky-earth"] },
+            Felt = new() { Counts = [("sky-grass", 1), ("sky-dark-grass", 1), ("sky-earth", 1)], AtLeast = 12, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-dark-grass", "sky-earth"], Unless = "quiet-isle" }, // (a whole isle of such grass has a name of its own)
         },
         new()
         {

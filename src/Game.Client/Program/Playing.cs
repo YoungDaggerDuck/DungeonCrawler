@@ -81,6 +81,7 @@ public sealed class Playing
     public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null, Soundscape? sound = null)
     {
         Session = session;
+        session.Generation.Plan?.Map.Island?.Foresee();
         Saving = saving;
         Sound = sound;
         Scene = new Scene(art);
@@ -113,6 +114,7 @@ public sealed class Playing
         // The interface acts first, and says what it took of the input.
         Interface.LayoutFor(View.Width, View.Height);
         Taken taken = Taken = Interface.Update(input, frameSeconds, clipboard);
+        pointed = Controls.StickAims ? Controls.Stick : (2.0 * input.MouseX / Math.Max(1, View.Width) - 1, 2.0 * input.MouseY / Math.Max(1, View.Height) - 1);
         FollowSong();
         if (Interface.PauseBegan)
         {
@@ -224,6 +226,21 @@ public sealed class Playing
         Saving.Regions.Details.Clear();
     }
 
+    // Where the pointer is on the screen, from its middle to its edges, or how far a stick is pushed: what a glass is turned by.
+    (double X, double Y) pointed;
+
+    // Held up, a spyglass has the camera look on that way (decision 0286): as far again as the window shows, and never past what is shown of the world at all. It goes there and comes back as the camera does where a scene has it look at something; nothing else moves it.
+    (double X, double Y) ThroughTheGlass(int width, int height, int scale)
+    {
+        Player player = Session.Player;
+        if (player.Held.IsEmpty || Items.Of(player.Held.Item).Trick != Trick.Looks || !Session.Input.UseHeld || player.SinceUse > 0.2 || Interface.Open != Open.None || !player.Alive) return (0, 0);
+        double across = width / (2.0 * scale * World.TS), down = height / (2.0 * scale * World.TS);
+        return (Math.Clamp(1.2 * pointed.X, -1, 1) * Math.Clamp(Spawning.Shown - across, 0, across) * World.TS, Math.Clamp(1.2 * pointed.Y, -1, 1) * Math.Clamp(Spawning.Shown - down, 0, down) * World.TS);
+    }
+
+    // The notes of the caps, over the lowest: 1, 2, 3, 5 and 6 of a scale.
+    static readonly double[] CapNotes = [1, 9 / 8.0, 5 / 4.0, 3 / 2.0, 5 / 3.0];
+
     /// <summary>
     /// The second half: where everything that moves is drawn this frame, and the view of a screen of this
     /// size. The size is read every frame, so the scale follows the window.
@@ -240,7 +257,13 @@ public sealed class Playing
         // The birds by the game's clock between its ticks, so they stop while it is paused (decision 0101).
         Rustling.Frame(Session, Session.Clock + Ticker.Between * GameSession.Tick);
         // Softly, for it is under every step in a meadow, and each a little higher or lower than the last.
-        foreach ((int x, int y, float hard) in CollectionsMarshal.AsSpan(Rustling.Rustled)) Sound?.At(Cues.LeavesRustle, (x + 0.5) * World.TS, (y + 1) * World.TS, 0.2 * hard, 0.9 + 0.3 * Hash.Hash2(x, y, 0x7B23));
+        foreach ((int x, int y, float hard) in CollectionsMarshal.AsSpan(Rustling.Rustled))
+        {
+            // (A cap of the Underglow has a note of its own instead, one of five that go together, and answers: Scene.Answers.cs.)
+            bool cap = Scene.Answers(Session.World.GetTile(TileLayer.Object, x, y));
+            if (cap) Scene.Brushed(Session.World, x, y, hard);
+            Sound?.At(cap ? Cues.CapNods : Cues.LeavesRustle, (x + 0.5) * World.TS, (y + 1) * World.TS, (cap ? 0.5 : 0.2) * hard, cap ? CapNotes[Hash.Below(x, y, 0x7B25, CapNotes.Length)] : 0.9 + 0.3 * Hash.Hash2(x, y, 0x7B23));
+        }
         Birds.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
         Birds.AddTo(Scene.Movers);
         Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);
@@ -251,7 +274,8 @@ public sealed class Playing
         Crabs.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH, across, down);
         Crabs.AddTo(Scene.Movers);
         foreach ((double x, double y) in CollectionsMarshal.AsSpan(Crabs.Thrown)) Scene.ThrowSand(x, y);
-        Camera.Follow(Scene.PlayerX, Scene.PlayerY, Scene.Looks.X, Scene.Looks.Y, frameSeconds);
+        (double glassX, double glassY) = ThroughTheGlass(width, height, scale);
+        Camera.Follow(Scene.PlayerX, Scene.PlayerY, Scene.Looks.X + glassX, Scene.Looks.Y + glassY, frameSeconds);
         (Camera.ShakeX, Camera.ShakeY) = Scene.Shake;
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there
         // and back; but on any frame the easing would leave them under a part of the interface (a window just

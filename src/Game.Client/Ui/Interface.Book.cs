@@ -18,6 +18,10 @@ public sealed partial class Interface
     int bookChosen = -1;
     BookView? book;
 
+    /// <summary>Which sheet of what has been netted is open: BookView.ToASheet of them to each.</summary>
+    public int Sheet { get; private set; }
+    static int Sheets => (Game.Content.Netted.Count + BookView.ToASheet - 1) / BookView.ToASheet;
+
     // What is under the pointer on a page: a tab, one of what is on it, or the button that shows an errand at the corner.
     (int Tab, int One, bool Button) BookAt(int x, int y)
     {
@@ -27,7 +31,7 @@ public sealed partial class Interface
         Rect[] cells = Page switch { BookPage.Errands => Layout.ErrandRows, BookPage.Flowers => Layout.FlowerCells, _ => Layout.FishCells };
         if (Page != BookPage.Map)
             for (int k = 0; k < cells.Length; k++)
-                if (cells[k].Contains(x, y)) return (-1, k, false);
+                if (cells[k].Contains(x, y)) return (-1, Page == BookPage.Netted ? k + Sheet * BookView.ToASheet : k, false);
         if (Page == BookPage.Fish)
             for (int k = 0; k < Layout.TackleCells.Length; k++)
                 if (Layout.TackleCells[k].Contains(x, y)) return (-1, cells.Length + k, false);
@@ -80,6 +84,19 @@ public sealed partial class Interface
             if (one >= 0 && one < many && (input.MouseMoved || input.Pressed(MouseButton.Left))) bookChosen = one;
             int dx = Step(Keys.Right, Keys.D, Buttons.DPadRight) - Step(Keys.Left, Keys.A, Buttons.DPadLeft), dy = Step(Keys.Down, Keys.S, Buttons.DPadDown) - Step(Keys.Up, Keys.W, Buttons.DPadUp);
             if (dx != 0 || dy != 0) bookChosen = bookChosen < 0 ? 0 : Math.Clamp(bookChosen + dx * (across > 1 ? 1 : 0) + dy * across, 0, many - 1);
+            if (Page == BookPage.Netted)
+            {
+                // (The wheel turns the sheet, and so does a click on either arrow; and it goes along with whatever is looked at.)
+                bool pressed = input.Pressed(MouseButton.Left);
+                int leaf = (input.WheelNotches < 0 || pressed && Layout.SheetOn.Contains(input.MouseX, input.MouseY) ? 1 : 0) - (input.WheelNotches > 0 || pressed && Layout.SheetBack.Contains(input.MouseX, input.MouseY) ? 1 : 0), old = Sheet;
+                Sheet = leaf != 0 ? Math.Clamp(Sheet + leaf, 0, Sheets - 1) : bookChosen >= 0 ? bookChosen / BookView.ToASheet : Sheet;
+                if (Sheet != old)
+                {
+                    if (leaf != 0) bookChosen = -1;
+                    was = bookChosen;
+                    Sound(UiSounds.Paper);
+                }
+            }
             if (bookChosen < 0 && Page == BookPage.Errands) bookChosen = First();
             if (bookChosen != was && was >= 0) Sound(UiSounds.Click);
             // At the corner of the screen, or not.

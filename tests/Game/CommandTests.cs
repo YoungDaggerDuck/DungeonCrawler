@@ -41,7 +41,7 @@ public static class CommandTests
         Note wooden = play.Command("/give wood-");
         Check.Equal(NoteKind.Refused, wooden.Kind, "A beginning that fits more than one kind is refused.");
         Check.Equal("'wood-' could be wood-pick, wood-sword or wood-bow.", wooden.Text, "And it names each it could be, to choose from.");
-        Check.Equal("'moss-' could be moss-hood, moss-tunic, moss-leggings, moss-tench or moss-bed.", play.Command("/give moss-").Text,
+        Check.Equal("'moss-' could be moss-hood, moss-tunic, moss-leggings, moss-tench, moss-bed or moss-back.", play.Command("/give moss-").Text,
             "The kinds a beginning fits are named by what can be typed, in the table's order.");
         Check.Equal(carried, Carried(play.Player.Bag), "Nothing was given by a name that fit several.");
         Check.Equal("Gave 1 wood.", play.Command("/give wood").Text, "A name that is a kind's own is that kind, though it begins others too.");
@@ -199,21 +199,21 @@ public static class CommandTests
     {
         var plan = new Plan(1);
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
-        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray, /give moon-pearl, /give moon-pendant, /give moonheart, /give moonstone, /give mossy-chest, /give moon-chest, /give moss-bed, /give moonbow", Completed("/give mo"),
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray, /give moon-pearl, /give moon-pendant, /give moonheart, /give moonstone, /give mossy-chest, /give moon-chest, /give moss-bed, /give moonbow, /give moss-back", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime, /spawn mouse, /spawn mouse-gold", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find moonheart, /find mossrock-copper-wall, /find mossy-chest, /find moon-chest, /find moss-bed, /find mossback, /find motewing, /find moss-slime, /find mouse, /find mouse-gold, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find moonstone, /find moonbow, /find mossdeep, /find mother-lode", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find moonheart, /find mossrock-copper-wall, /find mossy-chest, /find moon-chest, /find moss-bed, /find mosaic, /find mossy-tree, /find mossback, /find motewing, /find moss-slime, /find mouse, /find mouse-gold, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find moon-pearl, /find moon-pendant, /find moonstone, /find moonbow, /find moss-back, /find mossdeep, /find mother-lode", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep, /go mother-lode", Completed("/go mo"), "After /go, the biomes that can be stood in, and the places.");
         Check.Equal("/go strand, /go starwell, /go stone-forest, /go stone-garden, /go stillfire, /go start", Completed("/go st"), "And the start, after the biomes, the places and the border that begin as it does.");
-        Check.Equal("/go rimstone-nook, /go rimstone-pools", Completed("/go rim"), "Not the band of rimstone, which is solid rock, but the rooms there are in a mass of it.");
-        Check.Equal("/go shallows, /go shrine", Completed("/go sh"), "The sea's shallows, which are waded, and not its shelf, which is open water.");
+        Check.Equal("/go rimestrand, /go rime-sea, /go rimstone-nook, /go rimstone-pools", Completed("/go rim"), "Not the band of rimstone, which is solid rock, but the rooms there are in a mass of it; and the cold shore.");
+        Check.Equal("/go shallows, /go shrine, /go sheepfold", Completed("/go sh"), "The sea's shallows, which are waded, and not its shelf, which is open water.");
         Check.Equal("/go deeprock-nook, /go deeprock-hollow", Completed("/go dee"), "Nor the deep.");
         // The biomes are the session's plan's, from its tables (the review of milestone 12, N3).
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find star-water, /find star-heart, /find star-heart-given, /find starling, /find starfall, /find starwell, /find start", Completed("/find sta"), "And its own words.");
+        Check.Equal("/find star-water, /find star-heart, /find star-heart-given, /find star-river, /find star-stone, /find starling, /find starfall, /find stalk-wood, /find starwell, /find start", Completed("/find sta"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");

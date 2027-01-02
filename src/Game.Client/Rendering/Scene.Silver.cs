@@ -39,7 +39,14 @@ public sealed partial class Scene
     {
         World world = session.World;
         SilverStepsSeen = 0;
-        if (silverNear) TreadSilver(session, world, clock);
+        if (silverNear || snowNear || glowNear) TreadSilver(session, world, clock);
+        AddSnow(world, clock);
+        AddSnowWind(world, clock);
+        AddMarsh(world, clock);
+        AddSpores(world, clock);
+        AddAnswers(world, clock);
+        AddSparks(world, clock);
+        AddSeafire(world, clock);
         for (int k = 0; k < StepsKept; k++)
         {
             SilverStep step = silverSteps[k];
@@ -95,6 +102,8 @@ public sealed partial class Scene
     void Tread(World world, double clock, double x, double y, double dx, double dy, double large, bool left)
     {
         int tx = Num.FloorToInt(x / World.TS), ty = Num.FloorToInt(y / World.TS);
+        if (world.GetTile(TileLayer.Ground, tx, ty) == Tiles.Snow) Imprint(world, clock, x, y, dx, dy, large, left);
+        if (world.GetTile(TileLayer.Ground, tx, ty) == Tiles.Threadsoil && world.GetTile(TileLayer.Floor, tx, ty) == Tiles.None) OnThreads(clock, x, y, large);
         if (world.GetTile(TileLayer.Ground, tx, ty) != Tiles.SilverGrass || world.GetTile(TileLayer.Floor, tx, ty) != Tiles.None) return;
         double way = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy)), side = (left ? 2.6 : -2.6) * large;
         (dx, dy) = (dx / way, dy / way);

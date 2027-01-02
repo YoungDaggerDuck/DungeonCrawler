@@ -22,6 +22,10 @@ public sealed partial class WorldRenderer
     const double SpringStrength = 0.38;
     static readonly Rgba springColour = new(146, 214, 208);
 
+    // Lava, of one tile in nine.
+    const double LavaReach = 6.8, LavaStrength = 0.205;
+    static readonly Rgba lavaColour = new(255, 112, 40);
+
     readonly Dictionary<(int X, int Y), LightStamp> waterStamps = [];
 
     void DropWaterStamps(Predicate<LightStamp> stale)
@@ -38,8 +42,8 @@ public sealed partial class WorldRenderer
     {
         foreach ((int x, int y, int fall) in chunk.WaterLights)
         {
-            bool spring = fall == ChunkBaker.SpringLight, pool = fall == ChunkBaker.PoolLight || spring;
-            double reach = pool ? PoolReach : fall > 0 ? FallReach + FallMore * Math.Min(fall, 5) : WaterReach;
+            bool lava = fall == ChunkBaker.LavaLight, spring = fall == ChunkBaker.SpringLight, pool = fall == ChunkBaker.PoolLight || spring;
+            double reach = lava ? LavaReach : pool ? PoolReach : fall > 0 ? FallReach + FallMore * Math.Min(fall, 5) : WaterReach;
             if (x + reach < tx0 - LightMargin || x - reach > tx1 + LightMargin + 1 || y + reach < ty0 - LightMargin || y - reach > ty1 + LightMargin + 1) continue;
             if (!waterStamps.TryGetValue((x, y), out LightStamp? stamp) || stamp.Reach != reach)
             {
@@ -49,7 +53,7 @@ public sealed partial class WorldRenderer
                 waterStamps[(x, y)] = stamp;
                 StampsMade++;
             }
-            light.Add(stamp, spring ? springColour : pool ? poolColour : fall > 0 ? fallColour : waterColour, spring ? SpringStrength : pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
+            light.Add(stamp, lava ? lavaColour : spring ? springColour : pool ? poolColour : fall > 0 ? fallColour : waterColour, lava ? LavaStrength : spring ? SpringStrength : pool ? PoolStrength : fall > 0 ? FallStrength : WaterStrength);
         }
     }
 }

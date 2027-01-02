@@ -24,6 +24,9 @@ public sealed record BiomeKind
     /// <summary>Its rock: a wall, by name, standing on that wall's own ground (TileKind.Under). "" only for a biome of places.</summary>
     public string Wall { get; init; } = "";
 
+    /// <summary>The ground its rock stands on, by name, in place of the rock's own; "" for that. A land under the open sky names a ground that is, or the day stops short of its rock (decision 0202).</summary>
+    public string Under { get; init; } = "";
+
     /// <summary>True for a biome with no rock at all, as a beach or a sea (decision 0160): every tile of it is its ground.</summary>
     public bool Flat { get; init; }
 
@@ -38,11 +41,20 @@ public sealed record BiomeKind
     public string PatchGround { get; init; } = "";
     public NoiseRule? Patch { get; init; }
 
+    /// <summary>More grounds that lie in its floor, the first that holds at a tile winning; where none does, its patch or its own (decision 0271).</summary>
+    public GroundPatch[] Grounds { get; init; } = [];
+
     /// <summary>Where it is open: under the rule's threshold. None: never open, a band of solid rock.</summary>
     public NoiseRule? Open { get; init; }
 
+    /// <summary>Where its rock is open all the same: over this rule's threshold. For a land whose rock stands in ridges: the gaps in them (decision 0271).</summary>
+    public NoiseRule? Breaks { get; init; }
+
     /// <summary>Where its own open pockets have pits: over the rule's threshold. None: no pits.</summary>
     public NoiseRule? Pits { get; init; }
+
+    /// <summary>True for a land that a city stood on: its streets and what is left of its houses lie over all of it (Game.Gen's City, decision 0272).</summary>
+    public bool City { get; init; }
 
     /// <summary>What lies loose on its open ground, the first rule that applies winning.</summary>
     public LooseRule[] Loose { get; init; } = [];

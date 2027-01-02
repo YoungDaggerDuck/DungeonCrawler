@@ -16,7 +16,7 @@ public sealed record LooseRule
     /// <summary>Where it lies, as read from the walls of the four tiles beside the tile.</summary>
     public LooseWhere Where { get; init; } = LooseWhere.Anywhere;
 
-    /// <summary>With Where = Beside: the wall it lies beside, by name.</summary>
+    /// <summary>With Where = Beside: the wall it lies beside, by name; with AtWater: the water.</summary>
     public string Beside { get; init; } = "";
 
     /// <summary>One tile in this many where the condition holds has it.</summary>
@@ -44,6 +44,25 @@ public sealed record LooseRule
     /// <summary>For ground of basalt columns (decision 0172): how hot it is where the thing lies, at the least and at the most (Basalt.Heat).</summary>
     public int HeatFrom { get; init; }
     public int HeatTo { get; init; } = Basalt.MostHeat;
+
+    /// <summary>It lies only in drifts (decision 0271): where this field is over its threshold. None: anywhere the rest of the rule lets it. With InWith it reads the field of the rule for that object in place of one of its own, by its own threshold: a wood's young trees stand round the old.</summary>
+    public NoiseRule? In { get; init; }
+    public string InWith { get; init; } = "";
+
+    /// <summary>
+    /// At most one in each square of so many tiles a side, and never in the square's last row or column, so that no two of it touch: trees. 0: no such thing. With ApartWith it shares the squares of the rule for that object, so that no two of them all touch.
+    /// </summary>
+    public int Apart { get; init; }
+    public string ApartWith { get; init; } = "";
+
+    /// <summary>True for what keeps off a way that was planned, as a tree does.</summary>
+    public bool OffWays { get; init; }
+
+    /// <summary>True if Object is the first of a row of four kinds that differ in colour: which lies there is the neighbourhood's (Tiles.UnderglowHue).</summary>
+    public bool Coloured { get; init; }
+
+    /// <summary>On a far land's own shore and in the sea off it (FarLand.Shore): it lies only so many tiles or more inside that land's edge (BiomeAt.Inside): ice, which the warm shore beside it has none of.</summary>
+    public int Past { get; init; }
 
     /// <summary>The salt of its roll, xored with the seed. None: the hash of its role name ("hollows.loose.roots").</summary>
     public int? Salt { get; init; }

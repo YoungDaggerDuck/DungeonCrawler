@@ -32,6 +32,7 @@ public static class LandingTests
             many += all.Count;
             Check.That(all.Count is >= 5 and <= 40, $"Seed {seed}: there are some, and not many: {all.Count}.");
             Check.That(all.SequenceEqual(All(new Plan(seed), backwards: true)), $"Seed {seed}: they are the same whichever is asked for first.");
+            Check.That(all.All(a => all.All(b => a == b || Math.Pow(a.X + a.Layout.Wide / 2 - b.X - b.Layout.Wide / 2, 2) + Math.Pow(a.Y + a.Layout.High / 2 - b.Y - b.Layout.High / 2, 2) >= Landings.Apart * Landings.Apart)), $"Seed {seed}: no two of them lie beside each other.");
             ushort sand = plan.Rules.Biomes[plan.Rules.Zones.First(z => z.Kind.Island != null).Strand].Ground;
             foreach (Landing l in all.Take(6))
             {
@@ -46,6 +47,7 @@ public static class LandingTests
                 Check.That(plan.Landings!.At(l.X, l.Y) == l && plan.Landings.At(l.X - 1, l.Y) == null && plan.Landings.At(l.X + l.Layout.Wide, l.Y) == null, "And its tiles know it.");
             }
         }
+        Console.WriteLine($"  over five worlds {many} places where goblins come ashore");
         Check.That(many > 30, $"Over five worlds there are {many}.");
     }
 

@@ -63,13 +63,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x186732CDDB9D10FDUL), (-1, 0x5EBD94FC0FB0BCDBUL), (1, 0xE7C542C3D18E8FF5UL), (2, 0x906F8D8091759367UL),
-        (3, 0xE07367B5C69E7BA7UL), (7, 0x96B0C22D8814CAAEUL), (42, 0x1C5294958874B014UL), (123, 0xB0A27F05D72BEF31UL),
-        (2026, 0x69182D0FC0DD4848UL), (31337, 0x0F6A2CB73D19C770UL), (65536, 0x2AF8F737CA90CF2BUL), (int.MaxValue, 0x9494A51E6BA09630UL),
+        (0, 0x791926F7FF22C2ACUL), (-1, 0x9CB4429384B72721UL), (1, 0x930B6FAD87EFF96CUL), (2, 0x02520ADCA45F1420UL),
+        (3, 0xE382B40291CDE39EUL), (7, 0x5543B462A7C01C1EUL), (42, 0x86FA0828B9C3710AUL), (123, 0x79CCD26D19769C74UL),
+        (2026, 0x767B7B3EA569ADB1UL), (31337, 0x6C3072600CA78CC8UL), (65536, 0xD1B729FFB1408130UL), (int.MaxValue, 0x3A39FB1AAED1FE33UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 315;
+    const int PinnedAt = 320;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -515,7 +515,7 @@ public static class GenTests
                     if (!rock) Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground, or the coast's on its sand or in its sea ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
                     continue;
                 }
-                if (ground != Tiles.None && ground != on.Ground && (ground != on.PatchGround || at.Strewn) && ground != coastSand && (border == null || ground != border.Ground))
+                if (ground != Tiles.None && ground != on.Ground && (ground != on.PatchGround && !on.Grounds.Any(g => g.Ground == ground && g.Lies(x, y, seed)) || at.Strewn) && ground != coastSand && (border == null || ground != border.Ground))
                     Check.That(false, $"Seed {seed}: the floor at ({x}, {y}) is {biome.Kind.Name}'s ground or its patch ({Tiles.Of(ground).Name}).");
                 if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
                 // What lies loose reads the four tiles beside it: at the edge of what was made, they are not all here.
@@ -538,10 +538,14 @@ public static class GenTests
                 ushort[] beside = [.. new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(d => Tiles.RockOf(world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2)))];
                 // By the rules of the land whose floor it is; and where a border has things of its own, by those too (decision 0173).
                 Litter[] loose = border != null ? [.. border.Loose, .. on.Loose] : on.Loose;
-                bool allowed = loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
+                ushort[] round = [.. new[] { (-1, 0), (1, 0), (0, -1), (0, 1) }.Select(d => world.IsWall(x + d.Item1, y + d.Item2) ? Tiles.None : world.GetTile(TileLayer.Ground, x + d.Item1, y + d.Item2))];
+                bool allowed = loose.Any(rule => (rule.Coloured ? rule.Object + Tiles.UnderglowHue(x, y) : rule.Object) == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && (rule.In == null || rule.In.Over(x, y, seed)) && rule.Where switch
                 {
                     LooseWhere.Beside => beside.Contains(rule.Beside),
                     LooseWhere.AwayFromWalls => beside.All(w => w == Tiles.None),
+                    LooseWhere.AtWater => round.Contains(rule.Beside),
+                    LooseWhere.AtShore => round.Any(g => g != ground),
+                    LooseWhere.Within => round.All(g => g == ground),
                     _ => true,
                 });
                 // A thing two tiles long (decision 0164): its west piece with its east piece on the next tile, on the rule's ground both.

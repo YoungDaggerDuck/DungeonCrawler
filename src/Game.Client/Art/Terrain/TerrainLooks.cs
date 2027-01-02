@@ -479,6 +479,20 @@ public static partial class TerrainLooks
             Rgba.Hex("#20719a"), Rgba.Hex("#1b5d89"), Rgba.Hex("#184d77"), Rgba.Hex("#143e65"), Rgba.Hex("#103054"), Rgba.Hex("#0d2544"),
         ],
         Bed = Tiles.ShoreSand,
+        Coasts =
+        [
+            new()
+            {
+                Shallows = Tiles.RimeShallows, Bed = Tiles.RimeSand, Film = Rgba.Hex("#c2dbe8"), Pale = Rgba.Hex("#dcecf5"), Back = Rgba.Hex("#93c0d6"),
+                Tones = Tones("#a9dfea", "#84cddd", "#60b9cf", "#44a6c1", "#3093b4", "#2681a6", "#1f6e98", "#1b5d89", "#184d77", "#143e65", "#103054", "#0d2544"),
+            },
+            // (Over black sand with fire under it: a dark clear blue, and its foam warm.)
+            new()
+            {
+                Shallows = Tiles.CinderShallows, Bed = Tiles.CinderSand, Film = Rgba.Hex("#c2c9cc"), Pale = Rgba.Hex("#e4e0da"), Back = Rgba.Hex("#7ba3ae"),
+                Tones = Tones("#8fd6d2", "#5dc0c6", "#36a6b6", "#228ea5", "#1b7a98", "#1a6a8e", "#195f86", "#18557e", "#174a74", "#143e65", "#103054", "#0d2544"),
+            },
+        ],
         Weed = [Rgba.Hex("#06262e"), Rgba.Hex("#0f3d3a"), Rgba.Hex("#1c5f4a"), Rgba.Hex("#3f9264"), Rgba.Hex("#7cc47a")],
         Things =
         [
@@ -666,6 +680,8 @@ public static partial class TerrainLooks
         [Tiles.DriftFloor] = new FloorLook { Wood = Palette.Bleached, Boards = FindDrawings.Boardwalk },
         // Of trees that turned to stone (decision 0182).
         [Tiles.StonewoodFloor] = new FloorLook { Wood = Palette.Stonewood, Boards = BuiltTextures.Parquet },
+        // Nobody has walked on these for a lifetime (milestone 31).
+        [Tiles.OldBoards] = new FloorLook { Wood = Palette.Row("#2c2428 #463b3c #5e524f #766963 #8c7f76 #a29588 #baada0"), Boards = BuiltTextures.Farmhouse },
     };
 
     static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
@@ -695,6 +711,27 @@ public static partial class TerrainLooks
         // The rock that lies in layers, wall and ground (TerrainLooks.Layers.cs).
         foreach (var (kind, look) in LayerGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in LayerWalls()) wallById[kind] = look;
+        foreach (var (kind, look) in FarGrounds()) groundById[kind] = look;
+        foreach (var (kind, look) in PlaceGrounds()) groundById[kind] = look;
+        foreach (var (kind, look) in FarWalls()) wallById[kind] = look;
+        groundById[Tiles.StarStone] = groundById[Tiles.SteppingStone];
+        // The river that carries the sky: nearly black, one thin light along its bank; its stars are WorldRenderer.Stars.cs's.
+        groundById[Tiles.StarRiver] = groundById[Tiles.SpringWater]! is { Water: { } dark } river ? river with
+        {
+            Water = dark with
+            {
+                Living = SpringLiving() with { Tints = [Rgba.Hex("#6e8fc4"), Rgba.Hex("#4a66a4"), Rgba.Hex("#344a86"), Rgba.Hex("#26366c"), Rgba.Hex("#1e2a58"), Rgba.Hex("#18224a"), Rgba.Hex("#141c40")], Bottom = Tiles.SlateGround, Show = 0.10f, Rim = Rgba.Hex("#a8c8ec"), RimLight = Rgba.Hex("#dcecff"), Glint = Rgba.Hex("#5c7cb8"), Bright = Rgba.Hex("#b4d0f4"), Sky = Rgba.Hex("#3c5490"), Things = [], Weed = [], FishOneTo = 0 },
+            },
+        } : null;
+        // The pools of the reef: the oasis's water in the blue of the open sea, over the reef's own sand.
+        groundById[Tiles.ReefPool] = groundById[Tiles.SpringWater]! is { Water: { } spring } pool ? pool with
+        {
+            Water = spring with
+            {
+                Living = SpringLiving() with { Tints = [Rgba.Hex("#b8ecdc"), Rgba.Hex("#84d8d4"), Rgba.Hex("#56bcc8"), Rgba.Hex("#3a9cba"), Rgba.Hex("#2c7ea8"), Rgba.Hex("#246492"), Rgba.Hex("#1e4e7c")], Bottom = Tiles.ReefSand, Rim = Rgba.Hex("#e2f6ea"), RimLight = Rgba.Hex("#fafff6"), Glint = Rgba.Hex("#a8e4e4"), Sky = Rgba.Hex("#c4ecf0") },
+            },
+        } : null;
+        wallById[Tiles.CoralRockWall] = CarvedOf(new StuffLook { Own = Row("#8a5d7a #996986 #a87791"), Top = Row("#ab7b92 #bd8b9f #cd9bab"), Groove = (0.47f, 0.40f, 0.50f) }, "#e6bcc0") with { Mass = MassLook.Coast, Cover = CoverLook.ReefMoss };
         foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);
@@ -707,8 +744,12 @@ public static partial class TerrainLooks
         groundById[Tiles.DrownedFloor] = groundById[Tiles.DrownedWater] = groundById[Tiles.OldPaving]; // a floor of small stones, one picture (DrownedFloor.g.cs); the water over it is laid on it afterwards (Rendering/Water/DrownedWater.cs)
         groundById[Tiles.HallPaving] = groundById[Tiles.HallPavingBroken] = groundById[Tiles.OldPaving];
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
+        wallById[Tiles.CityWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#5f574c #786f60 #938975 #aca28b #c3b9a0 #d8cfb7 #ebe3cd"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });
+        wallById[Tiles.ReedWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#4a3a2c #6e583a #907548 #b0935c #cbb076 #e2cb94 #f3e4b8"), Timber = Palette.Row("#3c2e26 #5c4632 #7c6042 #9c7c54 #ba9a6c #d4b88a #ead6ac"), Face = ReedFace });
+        wallById[Tiles.OldTimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#26252c #3e3c42 #565459 #706e70 #8b898a #a5a3a2 #bdbbb8"), Timber = Palette.Row("#292227 #40373a #574b4a #71635d #8b7d74 #a59789 #c0b3a4"), Face = BuiltTextures.TimberFace, Mossy = true });
+        wallById[Tiles.OldCastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Row("#1f1e2e #33354a #4a5068 #646c84 #828a9e #a2a8b6 #c2c6cc"), Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         // The Blushgrove's house (decision 0137) is a picture to a wall (TerrainPainter.Patches.cs); it is lit as every wall that is built.
         wallById[Tiles.TavernWall1] = wallById[Tiles.TavernWall2] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });

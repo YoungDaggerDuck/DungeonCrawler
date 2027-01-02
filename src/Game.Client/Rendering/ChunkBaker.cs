@@ -37,6 +37,7 @@ public static class ChunkBaker
             int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
             baked.SetGlows(AnyEmbers(world, x0, y0));
             TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.GroundGlow : null);
+            TerrainPainter.OpenRifts(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
             TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last, baked.Glows ? baked.WallGlow : null, baked.WallRelief);
             baked.SeeWhatShows(dx0, dy0, dx1, last);
             if (last < dy1)
@@ -50,12 +51,12 @@ public static class ChunkBaker
         return true;
     }
 
-    // True if any basalt in a chunk, or a tile past it, is hot (decision 0172).
+    // True if any basalt in a chunk, or a tile past it, is hot (decision 0172), or there is earth or rock of the Underglow.
     static bool AnyEmbers(World world, int x0, int y0)
     {
         for (int y = y0 - 1; y <= y0 + Chunk.Size; y++)
             for (int x = x0 - 1; x <= x0 + Chunk.Size; x++)
-                if ((world.GetTile(TileLayer.Ground, x, y) == Tiles.ColumnGround && Basalt.Heat(world.GetState(TileLayer.Ground, x, y)) > 0)
+                if (world.GetTile(TileLayer.Ground, x, y) is Tiles.Threadsoil or Tiles.Lava || world.GetTile(TileLayer.Wall, x, y) == Tiles.GillrockWall || (world.GetTile(TileLayer.Ground, x, y) == Tiles.ColumnGround && Basalt.Heat(world.GetState(TileLayer.Ground, x, y)) > 0)
                     || (world.GetTile(TileLayer.Wall, x, y) == Tiles.ColumnWall && Basalt.Heat(world.GetState(TileLayer.Wall, x, y)) > 0)) return true;
         return false;
     }
@@ -72,6 +73,7 @@ public static class ChunkBaker
         baked.Rays.Clear();
         baked.ClearWater.Clear();
         baked.Embers.Clear();
+        baked.Threads.Clear();
         baked.WaterLights.Clear();
         baked.Falls.Clear();
         baked.Stars.Clear();
@@ -86,6 +88,13 @@ public static class ChunkBaker
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
                     if (Tiles.IsOre(walls[at])) TerrainPainter.OreStars(world, x, y, baked.Stars); // (whether it has a face is read of the tile south of it, as above)
+                    if (walls[at] == Tiles.GillrockWall && world.GetTile(TileLayer.Wall, x, y + 1) == Tiles.None && TerrainPainter.HasShelves(x, y)) baked.Threads.Add((x, y, 1, true));
+                    else if (walls[at] == Tiles.None && ground[at] is Tiles.Threadsoil or Tiles.Lava)
+                    {
+                        // (In runs of four at the most: what goes through them goes by their place.)
+                        if (lx % 4 != 0 && baked.Threads.Count > 0 && baked.Threads[^1] is { Wall: false } before && before.Y == y && before.X + before.Many == x) baked.Threads[^1] = before with { Many = before.Many + 1 };
+                        else baked.Threads.Add((x, y, 1, false));
+                    }
                     // Basalt that is still hot (decision 0172): whether a wall of it has a face is read of the tile south of it, a change to which marks this chunk out of date (Reach).
                     if ((walls[at] == Tiles.ColumnWall || ground[at] == Tiles.ColumnGround) && TerrainPainter.Embers(world, x, y) is var hot and > 0) baked.Embers.Add((x, y, walls[at] != Tiles.None, hot));
                     // Water that comes out of a rock (decision 0176), and warm water that shines: every few tiles of it, where it lies a tile off its shore.
@@ -112,6 +121,7 @@ public static class ChunkBaker
                         baked.Lights.Add(new StandingTile(x, y, walls[at]));
                         baked.Objects.Add(new StandingTile(x, y, walls[at]));
                     }
+                    if (ground[at] == Tiles.Lava && walls[at] == Tiles.None && Num.FloorMod(x, 3) == 1 && Num.FloorMod(y, 3) == 1) baked.WaterLights.Add((x, y, LavaLight));
                     if (ground[at] == Tiles.RimstonePool && walls[at] == Tiles.None && ((x ^ y) & 1) == 0) baked.WaterLights.Add((x, y, PoolLight));
                     if (ground[at] is Tiles.HotSpring or Tiles.ScaldWater && walls[at] == Tiles.None && ((x | y) & 1) == 0) baked.WaterLights.Add((x, y, SpringLight));
                     ushort obj = objects[at];
@@ -137,7 +147,7 @@ public static class ChunkBaker
     public const int PoolLight = -1;
 
     /// <summary>And one of a hot spring's (decision 0220), whose colour goes with what somebody threw in.</summary>
-    public const int SpringLight = -2;
+    public const int SpringLight = -2, LavaLight = -9;
 
     static bool Warm(World world, int x, int y) => Tiles.IsWarm(world.GetTile(TileLayer.Ground, x, y));
 

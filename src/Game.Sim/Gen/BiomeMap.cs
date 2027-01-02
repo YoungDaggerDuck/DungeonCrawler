@@ -87,6 +87,8 @@ public sealed class BiomeMap
         // Near the centre it is land, with no shore near: nothing is asked of where the shore lies.
         if (island.Home(x, y)) return Landed(zone, z, island, x, y, far: IslandShape.Endless, beach: 0);
         double far = island.Shore(x, y);
+        // A far land may have a shore of its own, which goes on some way past its edge (decision 0278).
+        int cold = ShoreOf(z, island, x, y, out double into);
         if (far <= 0)
         {
             // The sea: the shallows as far out as they go here, and each kind after them as broad as its line says.
@@ -99,16 +101,66 @@ public sealed class BiomeMap
             }
             // Off a shore with no beach, rock of the coast stands in the shallows here and there (decision 0163).
             IslandShape shape = z.Kind.Island!;
-            bool stack = kind == 0 && z.CoastWall != Tiles.None && -far <= shape.RockOut && island.Beach(x, y) < 0.5 && island.Stack(x, y, -far);
-            return new BiomeAt(zone, z.Sea[kind].Biome, z.Sea[kind].Biome, 0, false, stack ? CoastOpen : (byte)0);
+            if (kind <= 1 && cold >= 0) return new BiomeAt(zone, kind == 0 ? z.FarShores[cold].Shallows : z.FarShores[cold].Shelf, kind == 0 ? z.FarShores[cold].Shallows : z.FarShores[cold].Shelf, 0, false) { Inside = (byte)Math.Clamp(into, 0, 255) };
+            bool stack = kind == 0 && z.CoastWall != Tiles.None && island.IsleAt(x, y) < 0 && -far <= shape.RockOut && island.Beach(x, y) < 0.5 && island.Stack(x, y, -far);
+            int water = kind == 0 && z.Isles.Length > 0 && island.IsleAt(x, y) is var round and >= 0 ? z.IsleShallows[round] : z.Sea[kind].Biome;
+            return new BiomeAt(zone, water, water, 0, false, stack ? CoastOpen : (byte)0) { Inside = (byte)(kind == 0 && water != z.Sea[0].Biome ? Math.Clamp(-far, 0, 255) : 0) };
         }
-        double beach = island.Beach(x, y);
-        if (far <= beach) return new BiomeAt(zone, z.Strand, z.Strand, 0, false);
-        return Landed(zone, z, island, x, y, far, beach);
+        // (Where the sand ends is no line: the land behind reaches into it by lobes and the sand into the land, past the first tiles from the water.)
+        double beach = BackOf(x, y);
+        if (cold >= 0)
+        {
+            // (It has a beach everywhere, narrow where the island has none, and less and less of one toward where it ends.)
+            beach = Math.Max(beach, (ColdLeast + ColdMore * Noise.VNoise(x / 17.0, y / 17.0, seed ^ Parts.FarShore)) * Num.Clamp((into + z.Kind.Island!.Far[cold].ShoreOut) / 9, 0, 1));
+            if (far <= beach) return new BiomeAt(zone, z.FarShores[cold].Beach, z.FarShores[cold].Beach, 0, false) { Inside = (byte)Math.Clamp(Math.Min(far, into), 0, 255) };
+        }
+        if (far <= beach)
+        {
+            // (An isle may have a beach of its own sand.)
+            int sand = z.Isles.Length > 0 && island.IsleAt(x, y) is var on and >= 0 ? z.IsleStrands[on] : z.Strand;
+            return new BiomeAt(zone, sand, sand, 0, false) { Inside = (byte)(sand != z.Strand ? Math.Clamp(far, 0, 255) : 0) };
+        }
+        // An isle is one land, to its water: no border, no coast's rock but its own (decision 0272).
+        if (z.Isles.Length > 0 && island.IsleAt(x, y) is var isle and >= 0) return new BiomeAt(zone, z.Isles[isle], z.Isles[isle], 0, false);
+        return Landed(zone, z, island, x, y, far, beach, cold >= 0);
+    }
+
+    /// <summary>How far up the shore the island's own beach goes at a tile, in tiles from the water: its back is no line, it goes in and out by lobes.</summary>
+    public double BackOf(int x, int y) => Island!.Beach(x, y) is var beach && beach > 3 ? Math.Max(3, beach + Lobed(x, y)) : beach;
+
+    /// <summary>How far the back of a beach goes in and out, in tiles, from lobe to lobe.</summary>
+    public const double Lobes = 7;
+
+    double Lobed(int x, int y) => Lobes * (Noise.VNoise(x / 6.4, y / 6.4, seed ^ Parts.BeachBack) - 0.5) + 0.5 * Lobes * (Noise.VNoise(x / 2.7, y / 2.7, seed ^ Parts.BeachBackFine) - 0.5);
+
+    /// <summary>How broad a far land's own beach is where the island has none, in tiles: at the least, and by how much more.</summary>
+    const double ColdLeast = 7, ColdMore = 6;
+
+    // Which far land's own shore a tile by the sea would be of (decision 0278), -1 for none; and how far inside that land's edge it lies, in tiles, under 0 outside of it. Where it ends the two shores lie in each other by lobes and by single tiles.
+    int ShoreOf(ZoneRule z, Island island, int x, int y, out double into)
+    {
+        into = 0;
+        if (!z.AnyFarShore) return -1;
+        into = island.Cold(x, y, out int which);
+        if (which < 0) return -1;
+        double lobes = 9 * (Noise.VNoise(x / 7.0, y / 7.0, seed ^ Parts.FarShore) - 0.5) + 5 * (Noise.VNoise(x / 2.6, y / 2.6, seed ^ Parts.FarShoreFine) - 0.5);
+        return into + lobes > -z.Kind.Island!.Far[which].ShoreOut ? which : -1;
+    }
+
+    /// <summary>True where a tile by the sea is of a far land's own shore, and not of the island's (decision 0278).</summary>
+    public bool OfAFarShore(int x, int y) => rules.Zones[^1] is { AnyFarShore: true } z && Island is { } island && !island.Home(x, y) && ShoreOf(z, island, x, y, out _) >= 0;
+
+    /// <summary>True where nothing is to be of sand: in a far land that keeps off it, or near enough to one (FarLand.Shore, decision 0278).</summary>
+    public bool OffSand(int x, int y, double reach = 0)
+    {
+        ZoneRule z = rules.Zones[^1];
+        if (!z.AnyFarShore || Island is not { } island || island.Home(x, y)) return false;
+        double into = island.Cold(x, y, out int which);
+        return which >= 0 && into > -(z.Kind.Island!.Far[which].ShoreOut + reach);
     }
 
     // The biome of a tile of an island's land, so far in from the shore, where the beach is so broad (none: 0).
-    BiomeAt Landed(int zone, ZoneRule z, Island island, int x, int y, double far, double beach)
+    BiomeAt Landed(int zone, ZoneRule z, Island island, int x, int y, double far, double beach, bool cold = false)
     {
         // Its lands lie side by side across the island, each as broad as its share; and here and there a pocket of
         // one lies inside the land beside it.
@@ -128,6 +180,23 @@ public sealed class BiomeMap
             if (border < Meeting.Farthest * Island.SteepMost && border / island.Steep(x, y) is var off && off < Meeting.Farthest) (away, half, lobes) = (off, island.HalfBelt(x, y), Meeting.Lobes);
             if (Math.Abs(pocket) is var edge && edge < Math.Min(away, Meeting.PocketFarthest)) (away, half, lobes) = (edge, Meeting.PocketBelt, Meeting.PocketLobes);
         }
+        // Out past those, a far land (decision 0271): a tile within its edge is its, and that edge is a border as the others are, if it is the nearest.
+        if (z.Far.Length > 0 && !island.Home(x, y) && island.Far(x, y, ragged, out int which) is var into && which >= 0)
+        {
+            // (One that keeps off sand runs into the land beside it over a narrow belt: what of it lies strewn out there is never far out.)
+            bool keeps = z.FarShores[which].Beach >= 0;
+            double halfBelt = keeps ? z.Kind.Island!.Far[which].Meets / 2 : island.HalfBelt(x, y), lobed = keeps ? halfBelt * 0.6 : Meeting.Lobes;
+            bool nearest = Math.Abs(into) < Math.Min(away, Meeting.Farthest);
+            if (into > 0)
+            {
+                // (Of the lands round home only the one it runs into here is near it: their own borders end at its edge.)
+                beside = biome;
+                biome = z.Far[which];
+                half = 0;
+                if (into < Meeting.Farthest) (away, half, lobes) = (into, halfBelt, lobed);
+            }
+            else if (nearest) (beside, away, half, lobes) = (z.Far[which], -into, halfBelt, lobed);
+        }
         var at = new BiomeAt(zone, biome, biome, 0, false);
         if (half > 0) at = Meeting.Strewn(rules, seed, x, y, at, Math.Min(biome, beside), Math.Max(biome, beside), biome > beside ? away : -away, half, lobes);
         // Toward a shore with no beach the caves close, so that rock stands at the water (decision 0163; a way that was planned still comes out through it). Toward a beach a cave is as anywhere: a mouth here, rock there.
@@ -141,10 +210,14 @@ public sealed class BiomeMap
         // And near the water, or a beach's back, the rock is the coast's own: under the open sky for its first tiles, so that the rock at the water stands in the day and a cave's mouth is a pocket of sand; then
         // under the land's roof.
         byte coast = 0;
-        if (z.CoastWall != Tiles.None && far - beach < shape.RockMost)
+        if (z.CoastWall != Tiles.None && !cold && far - beach < shape.RockMost + Lobes)
         {
             double deep = island.RockDeep(x, y);
-            if (far - beach < deep) coast = far - beach < shape.RockOpen * deep ? CoastOpen : CoastRoofed;
+            // (A land that is open to the sky itself has no roof to lie under: its beach and it lie in one light.
+            // And its sand ends by lobes as a beach's does.)
+            bool open = Tiles.IsSky[rules.Biomes[at.Biome].Ground];
+            if (open) deep = Math.Max(2, deep + Lobed(x, y));
+            if (far - beach < deep) coast = open || far - beach < shape.RockOpen * deep ? CoastOpen : CoastRoofed;
         }
         return at with { Coast = coast };
     }
@@ -211,8 +284,11 @@ public sealed class BiomeMap
                     if (island.Home(x, y)) return 0;
                     BiomeAt at = At(x, y);
                     if (at.Zone != zone || at.Biome != biome) return 0;
+                    if (Array.IndexOf(z.Isles, biome) >= 0) return island.Shore(x, y);
+                    double farInto = island.Far(x, y, 0, out _);
+                    if (Array.IndexOf(z.Far, biome) >= 0) return Math.Min(island.Shore(x, y), farInto) * (at.Weight > 0 ? 0.25 : 1);
                     LandOf(z, island, x, y, 0, out double before, out double after);
-                    return Math.Min(island.Shore(x, y), Math.Min(Math.Min(before, after), Math.Abs(island.Pocket(x, y)))) * (at.Weight > 0 ? 0.25 : 1);
+                    return Math.Min(Math.Min(island.Shore(x, y), farInto == 0 ? double.MaxValue : Math.Abs(farInto)), Math.Min(Math.Min(before, after), Math.Abs(island.Pocket(x, y)))) * (at.Weight > 0 ? 0.25 : 1);
                 });
             middles[biome] = found is { } middle ? [middle] : [];
             return [.. middles[biome]!];

@@ -37,8 +37,8 @@ public sealed class Waterline
         return new Waterline(-across, -down, wide, high, under);
     }
 
-    /// <summary>The waterline of a picture whose foot (the middle of its tile's south edge) is at a pixel of it.</summary>
-    public static Waterline Of(PixelCanvas picture, int footX, int footY)
+    /// <summary>The waterline of a picture whose foot (the middle of its tile's south edge) is at a pixel of it. For what leans, or is broad only higher up, how many rows of it up from its lowest may meet the water (Picture.Wades).</summary>
+    public static Waterline Of(PixelCanvas picture, int footX, int footY, int within = int.MaxValue)
     {
         int w = picture.Width, h = picture.Height, first = w, last = -1;
         ReadOnlySpan<uint> pixels = picture.Pixels;
@@ -49,6 +49,12 @@ public sealed class Waterline
             (low[x], high[x]) = (-1, h);
             for (int y = 0; y < h; y++)
                 if (pixels[y * w + x] >> 24 >= 200) (low[x], high[x]) = (y, Math.Min(high[x], y));
+        }
+        int lowest = 0;
+        foreach (int y in low) lowest = Math.Max(lowest, y);
+        for (int x = 0; x < w; x++)
+        {
+            if (low[x] >= 0 && lowest - low[x] >= within) low[x] = -1;
             if (low[x] >= 0) (first, last) = (Math.Min(first, x), x);
         }
         if (last < 0) return new Waterline(0, 0, 0, 0, []);

@@ -14,6 +14,9 @@ public sealed class Landings
     /// <summary>How many tiles a square is across; how many of a hundred have a landing, if they have room for it; how far inside it keeps; and how the places are spread that it looks at: so many each way, so far apart.</summary>
     public const int Across = 112, Share = 90, Inside = 3, Steps = 24, Step = 4;
 
+    /// <summary>How far apart two of them lie at the least, middle to middle, in tiles: farther than one sees, so that no two camps stand side by side on one beach.</summary>
+    public const int Apart = 80;
+
     // How far a valley keeps from it, in tiles.
     const double Around = 2;
 
@@ -77,14 +80,26 @@ public sealed class Landings
         return Math.Abs(island.Shore(x + Across / 2, y + Across / 2)) < Across * 0.75 + 20;
     }
 
+    // Which of two squares beside each other comes first: the other keeps its distance from what that one has. (One after another of them may have to be asked, each ranked over the last: a few, and each once.)
+    ulong Rank(int sx, int sy) => ((ulong)Hash.Bits(sx, sy, plan.Seed ^ Parts.LandingRanks) << 32) ^ ((ulong)(uint)sx << 16) ^ (uint)sy;
+
     // Its middle is looked for on a grid over the square, in an order of the square's own: first by how broad the beach is there and how far off the water, which costs little, and only then by the tiles themselves.
     Landing? Seek(int sx, int sy)
     {
+        Span<(int X, int Y)> others = stackalloc (int, int)[8];
+        int many = 0;
+        ulong rank = Rank(sx, sy);
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                if ((i, j) != (0, 0) && Rank(sx + i, sy + j) > rank && In(sx + i, sy + j) is { } before) others[many++] = (before.X + before.Layout.Wide / 2, before.Y + before.Layout.High / 2);
         int first = (int)(Hash.Bits(sx, sy, plan.Seed ^ Parts.LandingWhere) & 0xFFFF), shape = CampPlan.Landing + (first >> 3 & 1), wide = CampPlan.Layouts[shape].Wide, high = CampPlan.Layouts[shape].High;
         for (int k = 0; k < Steps * Steps; k++)
         {
             // (The stride and the number of places have no part in common, so that every place is come to once.)
             int at = (first + k * 151) % (Steps * Steps), x = sx * Across + Inside + wide / 2 + at % Steps * Step, y = sy * Across + Inside + high / 2 + at / Steps * Step;
+            bool near = false;
+            foreach ((int X, int Y) o in others[..many]) near |= (o.X - x) * (o.X - x) + (o.Y - y) * (o.Y - y) < Apart * Apart;
+            if (near) continue;
             double broad = island.Beach(x, y);
             if (broad < high + 2) continue;
             double far = island.Shore(x, y);

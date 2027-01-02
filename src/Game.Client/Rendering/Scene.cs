@@ -65,6 +65,7 @@ public sealed partial class Scene(ArtLibrary art)
         Temple.OnFloor.Clear();
         Temple.OnGround.Clear();
         Temple.Trodden.Clear();
+        Temple.Rings.Clear();
         Temple.Burning.Clear();
         Temple.InAir.Clear();
         Temple.Soft.Clear();
@@ -187,12 +188,16 @@ public sealed partial class Scene(ArtLibrary art)
         AddTosses(session, between);
         AddPacks(session, between);
         AddFeats(session, between);
+        AddFarFinds(session, between);
+        AddRares(session, between);
+        AddAids(session, between);
 
         int flying = Movers.Count;
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
-            if (AddFoeShot(session, shot, between) || AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
+            AddLoad(shot, between);
+            if (AddFoeShot(session, shot, between) || AddFarFindShot(session, shot, between) || AddRareShot(session, shot, between) || AddArsenalShot(session, shot, between) || AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);
@@ -230,8 +235,8 @@ public sealed partial class Scene(ArtLibrary art)
         for (int i = 0; i < session.Drops.All.Count; i++)
         {
             Drop drop = session.Drops.All[i];
-            // (Thrown knives lie one by one, each as it fell: Scene.Kit.cs.)
-            PixelCanvas picture = drop.Item == Items.ThrowingKnife ? art.ThrownKnives[drop.Id * 5 & 15].Colour : art.Item(drop.Item);
+            // (Thrown knives and stars lie one by one, each as it fell: Scene.Kit.cs, Scene.Arsenal.cs.)
+            PixelCanvas picture = drop.Item == Items.ThrowingKnife ? art.ThrownKnives[drop.Id * 5 & 15].Colour : drop.Item == Items.IronStar && drop.Count == 1 ? art.Arsenal.IronStar[drop.Id * 3 & 7] : art.Item(drop.Item);
             // A drop at rest rises and falls a little, each out of step with the next.
             double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
             // A fish that has had its water taken from under it jumps about (the drowned room, decision 0228).

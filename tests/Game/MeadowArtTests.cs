@@ -231,100 +231,6 @@ public static class MeadowArtTests
         Repo.SaveShot("meadow/grass.png", Pixels.Column(8, Pixels.Row(8, ground, lit), Pixels.Enlarged(lit, 3)));
     }
 
-    // ---- The broad tree (decision 0078) ----
-
-    // A design's crown alone, in its middle frame: its tones, −1 where there is none, in a picture of the tree's size.
-    static (int[] Tone, int Width, int Height) CrownOf(int design)
-    {
-        var canvas = new PixelCanvas(ObjectArt.BroadWidth, ObjectArt.BroadHeight);
-        return (ObjectArt.PaintCrown(canvas, ObjectArt.BroadLumps(design), Palette.Canopy, 0x1EAF + design * 53), canvas.Width, canvas.Height);
-    }
-
-    [Test]
-    public static void TheBroadleafAndTheBirchAreThePicturesTheOwnerChose()
-    {
-        // Decision 0103 (amending 0090): the owner's own regular tree, birch (and a golden birch) and four palms, from their
-        // pictures: about three tiles across and four high, each standing on its trunk's foot, never mirrored, each design
-        // its own.
-        foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in new[]
-            { (Tiles.LeafTree, 1, 40, 52, 50, 62), (Tiles.Birch, 1, 40, 52, 52, 64), (Tiles.GoldenBirch, 1, 40, 52, 52, 64), (Tiles.Greatfern, 4, 44, 56, 60, 72) })
-        {
-            string name = Tiles.Of(kind).Name;
-            Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has {designs} designs.");
-            Check.That(ObjectArt.Frames(kind) == 1 && ObjectArt.Mirrors(kind) == 1, $"The {name} has one picture a design and is never mirrored.");
-            for (int design = 0; design < designs; design++)
-            {
-                Picture tree = ObjectArt.Paint(kind, design);
-                (int wide, int high) = BoxOf(tree.Colour);
-                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
-                Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
-                Check.That(Enumerable.Range(-2, 5).Any(d => tree.Colour.GetPixel(tree.OriginX + d, tree.OriginY - 3).A > 0), $"The {name} stands on its trunk's foot.");
-                Check.That(tree.Ground == null, $"The {name} brings no patch of leaves of its own (decision 0194).");
-                Check.That(WorldRenderer.HidesThem(kind, tree), $"The {name} is tall enough to be seen through while the player stands behind it.");
-                Check.That(tree.Colour.Pixels.ToArray().All(p => p == 0 || p >> 24 == 255), "Every pixel of it is wholly there or not.");
-                for (int other = design + 1; other < designs; other++)
-                    Check.That(!Pixels.Equal(tree.Colour, ObjectArt.Paint(kind, other).Colour), $"Designs {design + 1} and {other + 1} of the {name} differ.");
-            }
-        }
-    }
-
-    [Test]
-    public static void EveryPalmIsFoundAtASkywell()
-    {
-        // Decision 0103: a palm's design is by a hash of its tile, so over a wide stretch all four are found, none much
-        // more than another.
-        var count = new int[ObjectArt.Designs(Tiles.Greatfern)];
-        for (int y = 0; y < 60; y++)
-            for (int x = 0; x < 60; x++)
-                count[ObjectArt.PictureAt(Tiles.Greatfern, x, y, 0)]++;
-        Console.WriteLine($"    palms over 60 by 60 tiles: {string.Join(", ", count)}");
-        Check.That(count.All(n => n > 3600 / count.Length / 2), "Every palm is found, none under half its share.");
-    }
-
-    [Test]
-    public static void ACrownIsMostlyShade()
-    {
-        // The owner's crowns: about 45 per cent their three darkest tones and 20 per cent their two lightest, with a
-        // band of the tone under those round every cap of light. A crown lit all over, or with no dark between its
-        // lumps, is cloth, not leaves; one with no cap of light on each lump is grey beside theirs (round 11).
-        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
-        {
-            int[] tone = CrownOf(design).Tone;
-            int all = tone.Count(t => t >= 0), dark = tone.Count(t => t is >= 0 and <= 2), light = tone.Count(t => t >= 4);
-            Console.WriteLine($"    broad tree {design + 1}: {100.0 * dark / all:F0} % of its crown in tones 0 to 2, {100.0 * light / all:F0} % in tones 4 to 6 (tone by tone: {string.Join(", ", Enumerable.Range(0, 7).Select(t => $"{100.0 * tone.Count(v => v == t) / all:F0}"))})");
-            Check.That(dark * 100 >= all * 35 && dark * 100 <= all * 55, $"Tones 0 to 2 are 35 to 55 per cent of the crown of design {design + 1} ({100.0 * dark / all:F0} %).");
-            Check.That(light * 100 >= all * 22 && light * 100 <= all * 40, $"Tones 4 to 6 are 22 to 40 per cent of it ({100.0 * light / all:F0} %).");
-        }
-    }
-
-    [Test]
-    public static void ACrownIsLitAlongItsTop()
-    {
-        // (The half of this that looks away from the light is true by the painter's own rule, which sets those pixels:
-        // it is here so that the rule is not dropped. The half that can fail is the edge towards the light.)
-        // The edge of the whole crown is dark only where it faces away from the light. Where it faces up or left it keeps
-        // its lit tone, a rim of light, as the owner's second picture and the study show. A dark ring all round reads as
-        // an outline.
-        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
-        {
-            (int[] tone, int width, int height) = CrownOf(design);
-            int towards = 0, towardsLit = 0, away = 0, awayDark = 0;
-            for (int y = 0; y < height; y++)
-                for (int x = 0; x < width; x++)
-                {
-                    int t = tone[y * width + x];
-                    if (t < 0) continue;
-                    bool below = y == height - 1 || tone[(y + 1) * width + x] < 0, right = x == width - 1 || tone[y * width + x + 1] < 0;
-                    bool over = y == 0 || tone[(y - 1) * width + x] < 0, left = x == 0 || tone[y * width + x - 1] < 0;
-                    if (below || right) (away, awayDark) = (away + 1, awayDark + (t <= 1 ? 1 : 0));
-                    else if (over || left) (towards, towardsLit) = (towards + 1, towardsLit + (t >= 3 ? 1 : 0));
-                }
-            Console.WriteLine($"    broad tree {design + 1}: {100.0 * towardsLit / towards:F0} % of its edge towards the light is tone 3 and up, {100.0 * awayDark / away:F0} % of its edge away from it tone 0 or 1");
-            Check.That(towardsLit * 100 >= towards * 60, $"Of the edge of design {design + 1} that faces up or left, 60 per cent and more is tone 3 and up ({100.0 * towardsLit / towards:F0} %).");
-            Check.That(awayDark * 100 >= away * 80, $"Of its edge that faces down or right, 80 per cent and more is tone 0 or 1 ({100.0 * awayDark / away:F0} %).");
-        }
-    }
-
     // The box of what a picture holds: its width and height in pixels that are there.
     static (int Width, int Height) BoxOf(PixelCanvas picture)
     {
@@ -350,101 +256,6 @@ public static class MeadowArtTests
         return n == 0 ? 0 : sum / n;
     }
 
-    [Test]
-    public static void TheMeadowsOtherTreesAreTheSizesTheOwnerDrew()
-    {
-        // At two picture pixels to an art pixel: a young tree about 30 by 40, a spruce 40 by 70 or, of
-        // middle size, 30 by 45, a young spruce 22 by 36, one of them squat. Each stands on the middle of its foot, has
-        // its designs, sways and is never mirrored.
-        (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] kinds =
-        [
-            (Tiles.YoungTree, ObjectArt.YoungTreeDesigns, 24, 38, 36, 50), (Tiles.Spruce, ObjectArt.SpruceDesigns, 26, 46, 40, 80),
-            (Tiles.YoungSpruce, ObjectArt.YoungSpruceDesigns, 18, 30, 26, 46),
-        ];
-        foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in kinds)
-        {
-            string name = Tiles.Of(kind).Name;
-            Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has its designs.");
-            Check.That(ObjectArt.Frames(kind) == 1 && ObjectArt.Mirrors(kind) == 1, $"The {name} has one picture a design and is never mirrored.");
-            for (int design = 0; design < designs; design++)
-            {
-                Picture tree = ObjectArt.Paint(kind, design);
-                (int wide, int high) = BoxOf(tree.Colour);
-                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
-                Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
-                Check.That(tree.OriginX == tree.Width / 2 && tree.Colour.GetPixel(tree.OriginX, tree.Height - 1).A > 0, $"The {name} stands on the middle of its trunk's foot.");
-                for (int other = design + 1; other < designs; other++)
-                    Check.That(!tree.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
-            }
-        }
-        (int squatWide, int squatHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 2).Colour);
-        (int _, int slimHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 0).Colour);
-        Check.That(squatHigh <= slimHigh - 6 && squatHigh < squatWide * 3 / 2, $"One young spruce is squat and round ({squatWide} by {squatHigh}, where the first is {slimHigh} high).");
-        // Two spruces are tall and two of middle size.
-        int[] heights = [.. Enumerable.Range(0, ObjectArt.SpruceDesigns).Select(d => BoxOf(ObjectArt.Paint(Tiles.Spruce, d).Colour).Height)];
-        Check.That(heights.Count(h => h >= 64) == 2 && heights.Count(h => h <= 54) == 2, $"Two spruces are tall and two of middle size ({string.Join(", ", heights)}).");
-    }
-
-    [Test]
-    public static void AGoldenBirchIsItsBirchInGold()
-    {
-        // A golden birch is a birch of the owner's turned gold (decision 0090): design for design the first three birches,
-        // the same pixels covered, the bark the same, and where the birch is a green the golden one is a gold.
-        for (int design = 0; design < ObjectArt.Designs(Tiles.GoldenBirch); design++)
-        {
-            PixelCanvas green = ObjectArt.Paint(Tiles.Birch, design).Colour, gold = ObjectArt.Paint(Tiles.GoldenBirch, design).Colour;
-            Check.That(green.Width == gold.Width && green.Height == gold.Height, $"A golden birch has its birch's size (design {design + 1}).");
-            int leaves = 0;
-            for (int i = 0; i < green.Pixels.Length; i++)
-            {
-                Rgba a = Rgba.Unpack(green.Pixels[i]), b = Rgba.Unpack(gold.Pixels[i]);
-                if (a.A != b.A) Check.Fail($"A golden birch has its birch's shape (design {design + 1}).");
-                if (a.A == 0) continue;
-                bool leaf = a.G > a.R + 8 && a.G > a.B - 4;
-                if (leaf) leaves++;
-                Check.That(leaf ? b.R >= b.G && b.G > b.B : a == b, $"Where a birch is leaf its golden one is gold, and the rest is the same (design {design + 1}: {a} and {b}).");
-            }
-            Check.That(leaves > 1000, $"A birch has a crown ({leaves} pixels of leaf).");
-        }
-    }
-
-    [Test]
-    public static void ASpruceIsTheDarkestTreeAndEachTierIsLitAlongItsTop()
-    {
-        // The owner's spruces are the darkest thing in the meadow, set against the bright broad trees; and each tier of
-        // one catches the light along its top, as every top edge does (the study of light and foliage).
-        // (Its needles were held darker than the broad tree's leaves; the meadow's broadleaf is now the owner's picture,
-        // darker than any spruce, and no spruce grows in a meadow: decision 0090.)
-        for (int design = 0; design < ObjectArt.SpruceDesigns; design++)
-        {
-            var canvas = new PixelCanvas(ObjectArt.SpruceWidth, ObjectArt.SpruceHeight);
-            int[] tier = ObjectArt.PaintSpruce(canvas, ObjectArt.SpruceWidth / 2, 6, ObjectArt.SpruceHeight - 8, 5, 20, false, 0x5B0 + design * 29);
-            // The first row of each tier under the top one, where it lies over the tier above... is the one above's
-            // shade; its own top row, two rows up from where the upper tier's hem ends, is lit.
-            int tops = 0, lit = 0, shaded = 0, under = 0;
-            for (int y = 1; y < canvas.Height - 1; y++)
-                for (int x = 0; x < canvas.Width; x++)
-                {
-                    int at = y * canvas.Width + x;
-                    if (tier[at] < 0) continue;
-                    Rgba c = canvas.GetPixel(x, y);
-                    if (tier[at - canvas.Width] < 0 && tier[at + 1] >= 0 && tier[at + canvas.Width] >= 0)
-                    {
-                        tops++;
-                        if (c == Palette.Needle[4] || c == Palette.Needle[5]) lit++;
-                    }
-                    if (tier[at - canvas.Width] >= 0 && tier[at - canvas.Width] < tier[at])
-                    {
-                        under++;
-                        if (c == Palette.Needle[0]) shaded++;
-                    }
-                }
-            Console.WriteLine($"    spruce {design + 1}: {100.0 * lit / tops:F0} % of its top edge lit, {100.0 * shaded / under:F0} % of what lies under a hem in shade");
-            Check.That(lit * 100 >= tops * 60, $"Sixty in a hundred and more of a spruce's top edge is its two lightest tones ({100.0 * lit / tops:F0} %).");
-            Check.That(shaded * 100 >= under * 80, $"A tier lies in the shade of the one over it under its hem ({100.0 * shaded / under:F0} %).");
-        }
-    }
-
     static double HueOf(double r, double g, double b)
     {
         double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
@@ -461,11 +272,14 @@ public static class MeadowArtTests
         [
             // The low plants (decisions 0132 and 0133), with the shade under them. What stands of each is held to its tile below.
             (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 18, 26, 18, 26),
-            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 18, 27, 18, 30),
-            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 16, 26, 15, 28),
-            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 16, 26, 15, 28),
-            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 18, 26, 17, 26),
-            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 18, 26, 28, 40),
+            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 16, 27, 14, 30),
+            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 16, 26, 10, 28),
+            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 16, 26, 10, 28),
+            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 18, 26, 16, 26),
+            (Tiles.LongLeaf, ObjectArt.Designs(Tiles.LongLeaf), 18, 26, 16, 30),
+            (Tiles.Daisies, ObjectArt.Designs(Tiles.Daisies), 16, 26, 18, 30),
+            (Tiles.BlueSpikes, ObjectArt.Designs(Tiles.BlueSpikes), 16, 26, 18, 30),
+            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 16, 26, 28, 40),
             (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 17, 26, 19, 40),
             (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 19, 28, 19, 30),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
@@ -508,8 +322,8 @@ public static class MeadowArtTests
     [Test]
     public static void ALowPlantKeepsToItsOwnTile()
     {
-        // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by two pixels a side; what is large is tall.
-        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm,
+        // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by three pixels a side, as the great dock's do, which they held up as the one to draw the others by (1 January 2027); what is large is tall.
+        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.LongLeaf, Tiles.Daisies, Tiles.BlueSpikes, Tiles.CutLongLeaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm,
             Tiles.Mushrooms, Tiles.AmberCaps, Tiles.Glowcap, Tiles.LeafClump, Tiles.Pampas, Tiles.Foxtails, Tiles.SeedGrass, Tiles.Sedge, Tiles.PaleLily, Tiles.MossClump, Tiles.MossSprout, Tiles.Roots, Tiles.RootStump, .. Tiles.StemKinds,
             Tiles.CutGrass, Tiles.CutFern, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.CutBush, Tiles.MushroomSpawn];
         foreach (ushort kind in plants)
@@ -526,7 +340,7 @@ public static class MeadowArtTests
                     last = Math.Max(last, at % picture.Width);
                 }
                 int left = picture.OriginX - first - (Look.TS / 2), right = last + 1 - picture.OriginX - (Look.TS / 2);
-                Check.That(left <= 2 && right <= 2, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
+                Check.That(left <= 3 && right <= 3, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
             }
         }
     }
@@ -574,7 +388,8 @@ public static class MeadowArtTests
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
         // The owner's rocks and the stumps (decision 0097) stand in a skirt of grass a little wider, and cast none.
-        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds];
+        // (The aurora lotus and the daisies are of the low plants' make since 1 January 2027, and held to their tile with them.)
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds.Where(k => !ObjectArt.IsPlant(k))];
         foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;

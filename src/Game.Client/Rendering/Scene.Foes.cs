@@ -45,6 +45,7 @@ public sealed partial class Scene
         };
         session.Flight.Met += (shot, met) =>
         {
+            ColdMeets(shot);
             if (shot.Kind.Name is "hex" or "own-hex" or "goblin-fire") Temple.Dust.Burst(shot.X, shot.Y - 6, 12, 60, 50, 0.4, shot.Kind.Name == "goblin-fire" ? GreenMotes : HexMotes, 2, 2, shines: true);
             else if (shot.Kind.Name is "rib" or "bone-arrow" && met == null) Temple.Dust.Burst(shot.X, shot.Y - 5, 5, 40, 46, 0.4, BoneChips, 1, 1);
         };
@@ -127,7 +128,7 @@ public sealed partial class Scene
     bool AddFoeShot(GameSession session, Shot shot, double between)
     {
         double x = Num.Lerp(shot.PreviousX, shot.X, between), y = Num.Lerp(shot.PreviousY, shot.Y, between), clock = session.Clock + (between - 1) * GameSession.Tick;
-        if (AddHauntShot(shot, x, y, clock) || AddOddShot(shot, x, y) || AddPlantShot(session, shot, x, y, clock, between) || AddWebShot(session, shot, x, y, clock, between)) return true;
+        if (AddHauntShot(shot, x, y, clock) || AddOddShot(shot, x, y) || AddPlantShot(session, shot, x, y, clock, between) || AddWebShot(session, shot, x, y, clock, between) || AddColdShot(session, shot, x, y, between)) return true;
         switch (shot.Kind.Name)
         {
             case "rib" or "bone-arrow":

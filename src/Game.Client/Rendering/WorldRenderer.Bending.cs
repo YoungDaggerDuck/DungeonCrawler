@@ -37,6 +37,7 @@ public sealed partial class WorldRenderer
     {
         float bend = Rustling == null ? 0 : Rustling.BendOf(plant.X, plant.Y) * ply.Give;
         if (Wind > 0 && ply.Wind > 0 && Breeze.Over(world.GetTile(TileLayer.Ground, plant.X, plant.Y)) is > 0 and var over) bend += Wind * over * ply.Wind * Breeze.At(plant.X, plant.Y, clock);
+        if (Wind > 0 && ply.Wind > 0 && world.GetTile(TileLayer.Ground, plant.X, plant.Y) == Tiles.Threadsoil) bend += Wind * ply.Wind * Breeze.Deep(plant.X, plant.Y, clock);
         if (plant.Kind == Tiles.FirePoppy) bend += (float)Leans(plant.X, plant.Y);
         return Math.Abs(bend) < 0.5f ? 0 : bend;
     }

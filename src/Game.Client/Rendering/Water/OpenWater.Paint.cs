@@ -11,7 +11,9 @@ public sealed partial class OpenWater
     Vector4[] under = [];
     uint[] shown = [];
     bool[] shownBurns = [];
-    int ax, ay, bx, by;
+
+    // The part of it that is worked out, and the part of that which is painted: the same but for a pixel's edge, or for what of a square is another's to paint.
+    int ax, ay, bx, by, fromX, fromY, toX, toY;
 
     /// <summary>Paints the part of it inside a rectangle of the world's art pixels, as it is at a moment of the clock; `movers` what goes by it, which lies in it too.</summary>
     public void Paint(double clock, double left, double top, double right, double bottom, ReadOnlySpan<Mover> movers)
@@ -19,8 +21,16 @@ public sealed partial class OpenWater
         const int pad = 8;
         (ax, ay) = (Math.Max(2, (int)Math.Floor(left) - Left - pad), Math.Max(2, (int)Math.Floor(top) - Top - pad));
         (bx, by) = (Math.Min(Wide - 2, (int)Math.Ceiling(right) - Left + pad), Math.Min(High - 2, (int)Math.Ceiling(bottom) - Top + pad));
+        if (Vast)
+        {
+            // (Of a square no more than its own and a tile about it.)
+            (ax, ay, bx, by) = (Math.Max(ax, (CoreX - TileX - 1) * TS), Math.Max(ay, (CoreY - TileY - 1) * TS), Math.Min(bx, (CoreX - TileX + CoreWide + 1) * TS), Math.Min(by, (CoreY - TileY + CoreHigh + 1) * TS));
+        }
         if (ax >= bx || ay >= by || Surface is not { } surface) return;
-        if (under.Length == 0) (under, shown, shownBurns) = (new Vector4[Wide * High], new uint[Wide * High], new bool[Wide * High]);
+        (fromX, fromY, toX, toY) = (ax + 1, ay + 1, bx - 1, by - 1);
+        if (Vast) (fromX, fromY, toX, toY) = (Math.Max(fromX, (CoreX - TileX) * TS), Math.Max(fromY, (CoreY - TileY) * TS), Math.Min(toX, (CoreX - TileX + CoreWide) * TS), Math.Min(toY, (CoreY - TileY + CoreHigh) * TS));
+        room.Fit(Wide * High, 0);
+        (under, shown, shownBurns) = (room.Under, room.Shown, room.ShownBurns);
         for (int y = ay; y < by; y++)
         {
             if (evening != null && Dusk > 0)
@@ -29,6 +39,7 @@ public sealed partial class OpenWater
             Array.Copy(mirror, y * Wide + ax, shown, y * Wide + ax, bx - ax);
             Array.Copy(burns, y * Wide + ax, shownBurns, y * Wide + ax, bx - ax);
         }
+        clock *= look.Pace;
         float t = (float)clock;
         Swim(t);
         DrawShades();
@@ -83,8 +94,8 @@ public sealed partial class OpenWater
             if (rimLight is { } whole) rimLight = Vector4.Lerp(whole, new Vector4(206, 166, 190, 0), late);
         }
         bool shines = false;
-        for (int y = ay + 1; y < by - 1; y++)
-            for (int x = ax + 1; x < bx - 1; x++)
+        for (int y = fromY; y < toY; y++)
+            for (int x = fromX; x < toX; x++)
             {
                 int i = y * Wide + x;
                 if (!water[i])
@@ -107,6 +118,8 @@ public sealed partial class OpenWater
                 int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
                 float day = look.Overhead ? SkyAt(sx, sy) : 0;
                 if (day > 0) c = Vector4.Lerp(c, sky, day * Math.Min(1, out_ / 14));
+                // (Tongues of what is hotter that go through what glows, in two flat steps.)
+                if (look.Tongues is { } hot && out_ > 5 && TongueAt(sx - aside[i] - (int)(t * look.TonguesGo), Top + y + along[i] + (int)(t * look.TonguesGo * 0.22f)) is > 0 and var much) c = Vector4.Lerp(c, Wide4(hot), much == 2 && out_ > 9 ? 0.42f : 0.20f);
                 // What stands by it. Where a wave leans hard it is gone; the farther it hangs, the more it is pulled about.
                 int mu = Math.Clamp(x + aside[i] + (int)MathF.Round(0.8f * MathF.Sin((Top + y) * 0.55f + t * 1.7f)), ax, bx - 1), mv = Math.Clamp(y + along[i], ay, by - 1), at = mv * Wide + mu;
                 uint p = shown[at];
@@ -157,7 +170,8 @@ public sealed partial class OpenWater
                 shines |= self > 0;
             }
         if (Bathers.Count > 0 || wells.Count > 0) Stir(low, over, t);
-        if (look.Bubbles > 0) Bubble(low, over, t);
+        if (look.Bubbles > 0 && look.Thick) Domes(low, over, t);
+        else if (look.Bubbles > 0) Bubble(low, over, t);
         if (Wades) foreach (ref readonly Mover m in movers) Ripple(m, low, over, t);
         Shines = shines;
     }
@@ -191,6 +205,33 @@ public sealed partial class OpenWater
             {
                 double f = 0.75 * Fitted(x, y, 5, 51.2, 0x5C1) + 0.25 * Fitted(x, y, 12, 256 / 12.0, 0x5C2), k = Math.Clamp((f - 0.50) / 0.18, 0, 1);
                 sheet[y * 256 + x] = (byte)(17 * Math.Floor(k * k * (3 - 2 * k) * 3 + 0.3) / 3);
+            }
+        return sheet;
+    }
+
+    // The tongues: a sheet of 256 pixels that fits itself, long across and drawn out of line; 1 and 2 where there is one.
+    static readonly Lazy<byte[]> TongueSheet = new(MakeTongues);
+
+    static int TongueAt(int x, int y) => TongueSheet.Value[(y & 255) * 256 + (x & 255)];
+
+    static byte[] MakeTongues()
+    {
+        static double Two(double x, double y, int across, int down, int salt)
+        {
+            double u = x / 256 * across, v = y / 256 * down;
+            int i = (int)Math.Floor(u), j = (int)Math.Floor(v);
+            (u, v) = (u - i, v - j);
+            (u, v) = (u * u * (3 - 2 * u), v * v * (3 - 2 * v));
+            double At(int a, int b) => Engine.Hash.Hash2(Engine.Num.FloorMod(a, across), Engine.Num.FloorMod(b, down), salt);
+            double top = At(i, j) + (At(i + 1, j) - At(i, j)) * u, low = At(i, j + 1) + (At(i + 1, j + 1) - At(i, j + 1)) * u;
+            return top + (low - top) * v;
+        }
+        var sheet = new byte[256 * 256];
+        for (int y = 0; y < 256; y++)
+            for (int x = 0; x < 256; x++)
+            {
+                double wx = x + 34 * (Two(x, y, 4, 5, 0x5D1) - 0.5), wy = y + 26 * (Two(x, y, 3, 4, 0x5D2) - 0.5), f = 0.66 * Two(wx, wy, 4, 13, 0x5D3) + 0.34 * Two(wx, wy, 8, 24, 0x5D4);
+                sheet[y * 256 + x] = (byte)(f > 0.70 ? 2 : f > 0.60 ? 1 : 0);
             }
         return sheet;
     }

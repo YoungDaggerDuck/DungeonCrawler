@@ -58,9 +58,13 @@ public static class ThingsJson
         w.WriteNumber("farFor", mob.FarFor);
         if (mob.Held > 0) Number(w, "held", mob.Held);
         if (mob.Leafy > 0) Number(w, "leafy", mob.Leafy);
+        if (mob.Leafy > 0 && mob.Iced) w.WriteBoolean("iced", true);
+        if (mob.VenomedFor > 0) Number(w, "venomedFor", mob.VenomedFor);
         if (mob.Fury > 0) Number(w, "fury", mob.Fury);
         if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
+        if (mob.ChilledFor > 0) Number(w, "chilledFor", mob.ChilledFor);
         if (mob.BlinkRest > 0) Number(w, "blinkRest", mob.BlinkRest);
+        if (mob.Slipping > 0) Number(w, "slipping", mob.Slipping);
         if (mob.Upward) w.WriteBoolean("upward", true);
         if (mob.Out > 0) Number(w, "out", mob.Out);
         if (mob.Stunned) w.WriteBoolean("stunned", true);
@@ -135,7 +139,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("rootX", "rootY", "out", "stunned", "move", "before", "mustered", "upward", "blinkRest", "inside", "perched", "bones", "fury", "ofWater", "leafy", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
+        f.OnlyKnown("rootX", "rootY", "out", "stunned", "move", "before", "mustered", "upward", "blinkRest", "slipping", "inside", "perched", "bones", "fury", "ofWater", "leafy", "iced", "venomedFor", "stungFor", "stings", "boundFor", "id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "camp", "post", "asleep", "purse", "mind", "hop", "grip", "lived", "ofEmber");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -174,6 +178,8 @@ public static class ThingsJson
         mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         mob.Fury = f.Has("fury") ? Math.Clamp(f.Number("fury", 0), 0, 60) : 0;
         mob.Leafy = f.Has("leafy") ? Math.Clamp(f.Number("leafy", 0), 0, 60) : 0;
+        mob.Iced = f.Has("iced") && f.Flag("iced", false);
+        mob.VenomedFor = f.Has("venomedFor") ? Math.Clamp(f.Number("venomedFor", 0), 0, 60) : 0;
         if (f.Has("upward")) mob.Upward = f.Flag("upward", false);
         if (f.Has("out")) mob.Out = Math.Clamp(f.Number("out", 0), 0, Rousing.OutFor);
         if (f.Has("rootX") && f.Has("rootY")) mob.Root = (f.Number("rootX", mob.Body.X), f.Number("rootY", mob.Body.Y));
@@ -181,7 +187,9 @@ public static class ThingsJson
         if (f.Has("move")) (mob.Move, mob.Before) = (Math.Clamp(f.Whole("move", -1), -1, kind.Moves.Length - 1), f.Has("before") ? Math.Clamp(f.Whole("before", -1), -1, kind.Moves.Length - 1) : -1);
         if (f.Has("mustered")) mob.Mustered = Math.Clamp(f.Whole("mustered", 0), 0, kind.Musters.Length);
         if (f.Has("blinkRest")) mob.BlinkRest = Math.Clamp(f.Number("blinkRest", 0), 0, 30);
+        if (f.Has("slipping")) mob.Slipping = Math.Clamp(f.Number("slipping", 0), 0, Slip.Lasts);
         if (f.Has("boundFor")) mob.BoundFor = Math.Clamp(f.Number("boundFor", 0), 0, 30);
+        if (f.Has("chilledFor")) mob.ChilledFor = Math.Clamp(f.Number("chilledFor", 0), 0, 30);
         if (f.Has("stungFor")) (mob.StungFor, mob.Stings) = (Math.Clamp(f.Number("stungFor", 0), 0, FeatKinds.StungFor), Math.Clamp(f.Whole("stings", 1), 1, FeatKinds.StungMost));
         if (f.Has("mind"))
         {
@@ -392,6 +400,7 @@ public static class ThingsJson
             w.WriteEndObject();
         }
         if (p.StillFor > 0) Number(w, "stillFor", p.StillFor);
+        if (p.RunFor > 0) Number(w, "runFor", p.RunFor);
         if (p.LastDry is { } dry)
         {
             Number(w, "dryX", dry.X);
@@ -400,9 +409,10 @@ public static class ThingsJson
         if (p.RavensRest != 0) Number(w, "ravensRest", p.RavensRest);
         // On a hook (decision 0211).
         if (p.GoingRest != 0) Number(w, "goingRest", p.GoingRest);
-        if (p.Going is { Kind: not GoingKind.None } going)
+        foreach ((string name, Going going) in new[] { ("going", p.Going), ("second", p.Second) })
         {
-            w.WriteStartObject("going");
+            if (going.Kind == GoingKind.None) continue;
+            w.WriteStartObject(name);
             w.WriteString("kind", going.Kind.ToString().ToLowerInvariant());
             double[] numbers = [going.Since, going.Lasts, going.FromX, going.FromY, going.ToX, going.ToY, going.AtX, going.AtY];
             for (int k = 0; k < numbers.Length; k++) Number(w, goingNumbers[k], numbers[k]);
@@ -425,7 +435,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("inRow", "rowOf", "draughts", "ailing", "dryX", "dryY", "going", "goingRest", "sore", "stillFor", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "drawnFor", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
+        f.OnlyKnown("inRow", "rowOf", "draughts", "ailing", "dryX", "dryY", "going", "second", "goingRest", "sore", "stillFor", "runFor", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "heldSpent", "drawnFor", "swallowedBy", "hearts", "mending", "ringMending", "homeX", "homeY", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -522,8 +532,9 @@ public static class ThingsJson
             Hearts = f.Has("hearts") ? Math.Clamp(f.Whole("hearts", 0), 0, Player.MostGiven) : 0, Mending = f.Has("mending") ? Math.Max(0, f.Number("mending", 0)) : 0,
             RingMending = f.Has("ringMending") ? Math.Clamp(f.Number("ringMending", 0), 0, 1) : 0, Home = f.Has("homeX") && f.Has("homeY") ? (f.Number("homeX", wake.X), f.Number("homeY", wake.Y)) : null, Fed = f.Has("fed") ? Math.Max(0, f.Number("fed", 0)) : 0, Quick = f.Has("quick") ? Math.Max(0, f.Number("quick", 0)) : 0,
             Meal = f.Has("meal") ? WakingJson.Named(f, "meal", MealKind.None) : MealKind.None, MealFor = f.Has("mealFor") ? Math.Max(0, f.Number("mealFor", 0)) : 0, Sore = f.Has("sore") ? Math.Clamp(f.Number("sore", 0), 0, Player.SoreFor) : 0,
-            GoingRest = f.Has("goingRest") ? Math.Clamp(f.Number("goingRest", 0), 0, 10) : 0, Going = f.Has("going") ? ReadGoing(f.Object("going")) : default,
+            GoingRest = f.Has("goingRest") ? Math.Clamp(f.Number("goingRest", 0), 0, 10) : 0, Going = f.Has("going") ? ReadGoing(f.Object("going")) : default, Second = f.Has("second") ? ReadGoing(f.Object("second")) : default,
             StillFor = f.Has("stillFor") ? Math.Clamp(f.Number("stillFor", 0), 0, 10) : 0,
+            RunFor = f.Has("runFor") ? Math.Clamp(f.Number("runFor", 0), 0, Player.FliesAfter) : 0,
             Draughts = f.Has("draughts") ? ReadDraughts(f.Object("draughts")) : null, Ailing = f.Has("ailing") ? ReadAiling(f.Object("ailing")) : null, LastDry = f.Has("dryX") && f.Has("dryY") ? (f.Number("dryX", wake.X), f.Number("dryY", wake.Y)) : null,
             RavensRest = f.Has("ravensRest") ? Math.Clamp(f.Number("ravensRest", 0), 0, 10) : 0, RavensSince = f.Has("ravensSince") ? Math.Max(0, f.Number("ravensSince", 0)) : null,
             RavensFrom = (f.Has("ravensFromX") ? f.Number("ravensFromX", wake.X) : 0, f.Has("ravensFromY") ? f.Number("ravensFromY", wake.Y) : 0), RavensTo = (f.Has("ravensToX") ? f.Number("ravensToX", wake.X) : 0, f.Has("ravensToY") ? f.Number("ravensToY", wake.Y) : 0),

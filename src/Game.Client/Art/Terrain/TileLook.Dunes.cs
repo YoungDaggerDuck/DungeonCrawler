@@ -13,8 +13,9 @@ public sealed partial record TileLook
     /// <summary>How many pixels across the sheet of dunes is.</summary>
     public const int DuneSheet = 512;
 
-    /// <summary>What the sand's troughs lean to, a third of the way.</summary>
+    /// <summary>What the sand's troughs lean to, a third of the way: rose, where it is warm.</summary>
     public static readonly Rgba Rose = Rgba.Hex("#e09c7a");
+    public Rgba Troughs { get; init; } = Rose;
 
     // The sheet: which of the ramp's tones each pixel is, and past them the same tones with the rose in them.
     byte[]? dunes;
@@ -33,7 +34,7 @@ public sealed partial record TileLook
         else designs ??= Paint();
     }
 
-    static Rgba Rosy(Rgba c) => new((byte)((c.R * 68 + Rose.R * 32) / 100), (byte)((c.G * 68 + Rose.G * 32) / 100), (byte)((c.B * 68 + Rose.B * 32) / 100));
+    Rgba Rosy(Rgba c) => new((byte)((c.R * 68 + Troughs.R * 32) / 100), (byte)((c.G * 68 + Troughs.G * 32) / 100), (byte)((c.B * 68 + Troughs.B * 32) / 100));
 
     // A smooth field from 0 to 1, a cell of 2^shift pixels, that comes round again with the sheet.
     double Wrapped(double x, double y, int shift, int salt)

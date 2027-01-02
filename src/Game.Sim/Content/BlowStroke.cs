@@ -19,6 +19,9 @@ public enum BlowStroke
     /// <summary>The same, as far as a shaft is long: a spear's.</summary>
     Thrust,
 
+    /// <summary>Flung out as long as it is, and back: a lash's (decision 0283).</summary>
+    Lash,
+
     /// <summary>A sword's, whichever way they aim (decision 0244): round before them from their right, from their left, straight out with a step in, down over the head with both hands, and all the way round, turning on the spot.</summary>
     Cut, Back, Lunge, Smash, Round,
 }

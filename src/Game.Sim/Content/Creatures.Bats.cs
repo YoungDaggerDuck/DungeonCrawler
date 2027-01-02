@@ -8,7 +8,7 @@ public static partial class Creatures
     public const ushort CaveBat = Slimelet + 1, LeafBat = CaveBat + 1, CinderBat = CaveBat + 2, SlateBat = CaveBat + 3;
 
     /// <summary>True for a bat of any land.</summary>
-    public static bool IsBat(ushort kind) => kind is >= CaveBat and <= SlateBat;
+    public static bool IsBat(ushort kind) => kind is >= CaveBat and <= SlateBat or >= FrostBat and <= FruitBat;
 
     static CreatureKind[] Bats() =>
     [

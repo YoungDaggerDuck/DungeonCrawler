@@ -48,6 +48,30 @@ public enum PlainHand
     /// <summary>Plates of sandstone of every shape and size, nearly everywhere; here and there a joint worn away whole.</summary>
     Plates,
 
+    /// <summary>Snow the wind has been over: calm, nearly flat, and in places ridges one under another, the crest of each light and a crisp line of blue in its lee (milestone 30).</summary>
+    Snow,
+
+    /// <summary>Clods frozen hard, snow lying in the joints between them and here and there over one (milestone 30).</summary>
+    Frozen,
+
+    /// <summary>Dark soft earth with pale threads all through it, that part and run together again, strong in one place and gone in the next (milestone 30).</summary>
+    Threads,
+
+    /// <summary>What a street was paved with: large slabs in rows, worn, some cracked and some gone, grass in the joints (milestone 30).</summary>
+    Pavers,
+
+    /// <summary>A floor of small stones of many colours, in flowers and rings; where they have come out there is earth (milestone 30).</summary>
+    Mosaic,
+
+    /// <summary>A field that has been turned: low ridges from side to side, eight pixels from one to the next, light on the upper side of each and dark between them (milestone 31).</summary>
+    Ploughed,
+
+    /// <summary>What lies under trees late in the year: leaves one over another, close together in one place and thin in the next (milestone 31).</summary>
+    Litter,
+
+    /// <summary>The ice of a pond: smooth and deep, a faint sheen on it, some spots of snow.</summary>
+    Ice,
+
     /// <summary>Marble: one flat light stone, small broken veins in it (MarbleVeins.cs), a speck now and then, and nothing else.</summary>
     Marble,
 }
@@ -87,6 +111,18 @@ public sealed partial class PlainLook
 
     /// <summary>For ground that lies in plates: true if a plate is of a patch whole or not at all.</summary>
     public bool Whole { get; init; }
+
+    /// <summary>The tones of its side, a row each, from its edge down, where it lies over a lower ground that is nearer to us: snow is as thick as that.</summary>
+    public Rgba[] Banks { get; init; } = [];
+
+    /// <summary>True for ice: paler along its bank, where the rime is.</summary>
+    public bool Rimes { get; init; }
+
+    /// <summary>True if its patches end in a line, and not in teeth: snow and ice, which have no grains.</summary>
+    public bool Even { get; init; }
+
+    /// <summary>How far the edge of a patch strays from the tiles it lies on, as a share of what the caves' grounds have: two pixels and a half either way. In the far lands, whose patches are broad and seen by day, twice that and more, or they look square.</summary>
+    public double Strays { get; init; } = 1;
 
     /// <summary>The tones of what lies in a sheet that is none of its ground: a bit of leaf, water in a cup and the light on it.</summary>
     public Rgba[] Bits { get; init; } = [];
@@ -143,6 +179,9 @@ public sealed partial class PlainLook
                     tones.Add(InSteps([.. from.Select((c, i) => Palette.Between(c, to[i], k / (double)Tiles.MostGreens))]));
         return new Made([.. tones], sheet, Has == PlainPatch.Pools ? PaintPools(sheet) : null, pieces);
     }
+
+    /// <summary>Every tone it is painted in where it is its own ground, its Bits too.</summary>
+    public uint[] OwnTones() => InSteps(Ramp);
 
     uint[] InSteps(Rgba[] ramp)
     {

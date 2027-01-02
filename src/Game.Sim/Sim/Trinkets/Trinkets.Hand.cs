@@ -33,6 +33,7 @@ public sealed partial class Trinkets
         Trick.Hauls => s.Player.ThrowsHook(aimX, aimY),
         Trick.Homeward => Rings(),
         Trick.Leads => LetsOut(),
+        Trick.Jar => UsesJar(),
         _ => false,
     };
 

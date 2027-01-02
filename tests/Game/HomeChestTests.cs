@@ -258,7 +258,9 @@ public static class HomeChestTests
                 bool west = number % 2 == 0;
                 (int first, int last) = Columns(picture.Colour);
                 if (first < 0) continue;
-                Check.That(first - picture.OriginX >= -World.TS / 2 && last - picture.OriginX < World.TS / 2, $"{HomeChests.All[k].Title}, picture {number}: its {(west ? "west" : "east")} half is no broader than its tile ({first - picture.OriginX} to {last - picture.OriginX} from its middle).");
+                // (One of the far lands that nobody has opened stands alone, and has snow, stones or small mushrooms lying about its foot.)
+                int about = number >= ObjectArt.Pictures((ushort)(Tiles.OakChest + k)) - 2 * (FoundChests.All.Length - FoundChests.Of("whitefell")) ? 4 : 0;
+                Check.That(first - picture.OriginX >= -World.TS / 2 - about && last - picture.OriginX < World.TS / 2 + about, $"{HomeChests.All[k].Title}, picture {number}: its {(west ? "west" : "east")} half is no broader than its tile ({first - picture.OriginX} to {last - picture.OriginX} from its middle).");
                 Check.That(west ? last - picture.OriginX == World.TS / 2 - 1 : first - picture.OriginX == -World.TS / 2, "And it reaches to where it meets the other.");
             }
         static (int First, int Last) Columns(PixelCanvas of)

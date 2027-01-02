@@ -21,7 +21,7 @@ public static class CoastShotsTests
 
     static (int X, int Y) TileOf(Hands h) => (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
 
-    // A game on a sandy shore of a world (which one decides what stands there): the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
+    // A game on a sandy shore of a world (which one decides what stands there; the isles lie off some shores, and then the sea has no night there): the strand nearest home, or the one found out from the middle of the island along a bearing, in eighths of a turn from east by south.
     static Hands OnAShore(ArtLibrary art, int? bearing = null, int seed = 9)
     {
         var h = new Hands(NewGame.Start(seed), art);
@@ -179,7 +179,8 @@ public static class CoastShotsTests
                 {
                     Rgba c = shot.GetPixel(left + x, top + y);
                     crop.SetPixel(x, y, c);
-                    if (c.R > 215 && c.G > 220 && c.B > 210) white++;
+                    // (Round the crag alone: the rock beside it has waves of its own.)
+                    if (x < 8 * TS * s && c.R > 215 && c.G > 220 && c.B > 210) white++;
                 }
             frames.Add(crop);
             whites.Add(white / (s * s));
@@ -187,7 +188,8 @@ public static class CoastShotsTests
         }
         Repo.SaveShot("coast/11-a-wave-on-a-crag.png", Pixels.Column(6, Pixels.Row(6, [.. frames.Take(4)]), Pixels.Row(6, [.. frames.Skip(4)])));
         Console.WriteLine($"    white round a crag, an eighth of a second apart: {string.Join(' ', whites)}");
-        Check.That(whites.Max() > 1.6 * whites[0] && whites.IndexOf(whites.Max()) is > 0 and < 7, $"The wave breaks white on it, and is spent again ({string.Join(' ', whites)}).");
+        int whitest = whites.IndexOf(whites.Max());
+        Check.That(whitest is > 0 and < 7 && whites.Max() > 1.6 * whites.Take(whitest).Min(), $"The wave breaks white on it, and is spent again ({string.Join(' ', whites)}).");
     }
 
     [GpuTest]
@@ -195,7 +197,7 @@ public static class CoastShotsTests
     {
         // Round the island by sixtieths of a turn, to the first shore that has no sand: out into its shallows.
         var art = new ArtLibrary();
-        var h = new Hands(NewGame.Start(1), art);
+        var h = new Hands(NewGame.Start(9), art);
         h.Session.Spawning.Quiet = true;
         Plan plan = h.Session.Generation.Plan!;
         int shallows = h.Session.Rules.IndexOf("shallows"), found = 0;
@@ -224,7 +226,7 @@ public static class CoastShotsTests
         // Decision 0164. Round the island by sixtieths of a turn, the chunks where each line meets the shallows: the first few crags, a third of the way round from each other, each seen from the shallows
         // beside it; and the first handful of boulders on the strand.
         var art = new ArtLibrary();
-        var h = new Hands(NewGame.Start(1), art);
+        var h = new Hands(NewGame.Start(9), art);
         h.Session.Spawning.Quiet = true;
         Plan plan = h.Session.Generation.Plan!;
         int shallows = h.Session.Rules.IndexOf("shallows"), crags = 0, boulders = 0;

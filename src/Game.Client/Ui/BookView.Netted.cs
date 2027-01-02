@@ -1,4 +1,4 @@
-// The page of what has been caught with a net (BookView.cs is the hub; decision 0270), in Linnea's order: a cell to each of the forty, a shape alone for one that nobody has caught yet, and a stroke under each that she has drawn. To the right the one that is looked at, twice as large, with where it is to be found
+// The page of what has been caught with a net (BookView.cs is the hub; decision 0270), in Linnea's order: a cell to each, forty to a sheet, a shape alone for one that nobody has caught yet, and a stroke under each that she has drawn. To the right the one that is looked at, twice as large, with where it is to be found
 // while it is not caught, and what she has written about it once it is.
 
 using Engine;
@@ -12,17 +12,21 @@ namespace Game.Ui;
 public sealed partial class BookView
 {
     static readonly Rgba meadow = Rgba.Hex("#c8d29a"), meadowLow = Rgba.Hex("#b2c082"), blade = Rgba.Hex("#dbe2b4"), inked = Rgba.Hex("#8a5a2c"), gilt = Rgba.Hex("#c8901c");
+    /// <summary>How many there are to a sheet.</summary>
+    public const int ToASheet = 40;
+
     readonly PixelCanvas?[] nettedShapes = new PixelCanvas?[Game.Content.Netted.Count];
 
     PixelCanvas Shape(int page) => nettedShapes[page] ??= ShapeOf(art.Item((ushort)(Items.FirstNetted + page)), MapInks.PaperStain);
 
-    void NettedPage(IPainter painter, Lettering lettering, Layout layout, GameSession session, int looked)
+    void NettedPage(IPainter painter, Lettering lettering, Layout layout, GameSession session, int looked, int sheet, (int X, int Y)? pointer)
     {
         int s = layout.Scale;
         ReadOnlySpan<NettedKind> all = Game.Content.Netted.All;
-        for (int k = 0; k < all.Length; k++)
+        int first = sheet * ToASheet, end = Math.Min(all.Length, first + ToASheet);
+        for (int k = first; k < end; k++)
         {
-            Rect at = layout.FishCells[k];
+            Rect at = layout.FishCells[k - first];
             bool caught = session.Nets.Caught(k) > 0;
             if (k == looked) Chosen(painter, at, s);
             PixelCanvas picture = caught ? art.Item((ushort)(Items.FirstNetted + k)) : Shape(k);
@@ -35,6 +39,14 @@ public sealed partial class BookView
         {
             Ink(painter, lettering, word, x, foot.Y + 13 * s, s, MapInks.InkLight);
             x += lettering.Measure(word, s) + 3 * s;
+        }
+        // To the sheet before, and to the next.
+        if (all.Length > ToASheet)
+        {
+            Arrow(painter, layout.SheetBack, -1, s, sheet > 0, pointer);
+            Arrow(painter, layout.SheetOn, 1, s, end < all.Length, pointer);
+            string which = Figures.Of(sheet + 1);
+            Ink(painter, lettering, which, (layout.SheetBack.Right + layout.SheetOn.X - lettering.Measure(which, s)) / 2, foot.Y + 13 * s, s, MapInks.InkLight);
         }
         painter.FillRect(side.X - 7 * s, side.Y + 2 * s, s, side.H - 4 * s, MapInks.PaperStain);
         if (looked >= 0 && looked < all.Length) OneNetted(painter, lettering, side, session, looked, s);
@@ -50,6 +62,14 @@ public sealed partial class BookView
             y += 4 * s;
             Wrapped(painter, lettering, "Linnea at the tavern draws each new one in her book, pays for the page, and gives it back.", side, ref y, s, MapInks.InkLight);
         }
+    }
+
+    // An arrow to one side: pale where there is no more that way.
+    static void Arrow(IPainter painter, Rect at, int way, int s, bool on, (int X, int Y)? pointer)
+    {
+        Rgba ink = !on ? MapInks.PaperStain : pointer is { } p && at.Contains(p.X, p.Y) ? inked : MapInks.InkLight;
+        double x = Snap(at.CenterX, s), y = Snap(at.Y + at.H / 2, s);
+        for (int k = 0; k < 5; k++) painter.FillRect(x + way * (2 - k) * s, y - k * s, s, (2 * k + 1) * s, ink);
     }
 
     void OneNetted(IPainter painter, Lettering lettering, Rect side, GameSession session, int page, int s)

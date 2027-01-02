@@ -559,6 +559,8 @@ public static class ShoreTests
             for (int round = 0; round < 3; round++)
             {
                 for (int k = 0; k < 13 + 9 * round; k++) S().Step();
+                // (What is in flight is not saved: decision 0024.)
+                while (S().Flight.All.Count > 0) S().Step();
                 Check.That(world.Saving.SaveNow().Done, "It is saved.");
                 ulong at = S().Hash(), later = PlayOn();
                 ShoreKept kept = S().Shore.Keep();

@@ -131,6 +131,128 @@ public static class Daylight
     }
 
     /// <summary>
+    /// The light of Whitefell, the snow land (milestone 30): a bright cold day, its shade blue: under a passing cloud, and under the rock at its edge.
+    /// </summary>
+    static readonly (float R, float G, float B) SnowSun = (0.985f, 0.99f, 1.00f), SnowCloud = (0.80f, 0.865f, 0.97f), SnowRim = (0.44f, 0.54f, 0.76f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnSnow(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed) / 10, down = (y + 0.5) * 1.25 / 10, field = 0.72 * Engine.Noise.VNoise(across, down, 0x5A0B) + 0.28 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A0C);
+        double sun = Math.Clamp((field - 0.26) / 0.24, 0, 1);
+        return Towards(SnowRim, Towards(SnowCloud, SnowSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light of Reedmere, the marsh (milestone 30): a sky grey and green with mist, the sun in it somewhere, so that it is soft and nothing throws a hard shade; gold where the mist is thin.
+    /// </summary>
+    static readonly (float R, float G, float B) MarshSun = (0.985f, 0.965f, 0.84f), MarshCloud = (0.77f, 0.83f, 0.76f), MarshRim = (0.38f, 0.45f, 0.42f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnMarsh(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.6) / 13, down = (y + 0.5) * 1.25 / 13, field = 0.75 * Engine.Noise.VNoise(across, down, 0x5A0D) + 0.25 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A0E), sun = Math.Clamp((field - 0.34) / 0.36, 0, 1);
+        return Towards(MarshRim, Towards(MarshCloud, MarshSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light on the isle of fire (milestone 30): a sky full of smoke, red under it; what one sees by there is the lava.
+    /// </summary>
+    static readonly (float R, float G, float B) SmokeThin = (0.50f, 0.445f, 0.49f), SmokeThick = (0.34f, 0.30f, 0.36f), SmokeRim = (0.22f, 0.19f, 0.25f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnFire(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 1.4) / 9, down = (y + 0.5) * 1.25 / 9, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A11) + 0.3 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A12), thin = Math.Clamp((field - 0.32) / 0.34, 0, 1);
+        return Towards(SmokeRim, Towards(SmokeThick, SmokeThin, thin * thin * (3 - 2 * thin)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>Where the isle of fire comes down to the sea its smoke thins and the day comes in under it: on the sand some of it, over the shallows most.</summary>
+    public static (float R, float G, float B) OnFireShore(double depth, int x, int y, double clock, bool sea) =>
+        Towards(OnFire(depth, x, y, clock), OnCoast(depth, x, y, clock), sea ? 0.74 : 0.46);
+
+    /// <summary>
+    /// The light on the isle of ruins (milestone 30): late, warm and low, as if it had been the last hour of the day there ever since; its shade is violet.
+    /// </summary>
+    static readonly (float R, float G, float B) LateSun = (1.00f, 0.945f, 0.80f), LateCloud = (0.80f, 0.745f, 0.765f), LateRim = (0.44f, 0.40f, 0.52f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnRuins(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed) / 12, down = (y + 0.5) * 1.25 / 12, field = 0.72 * Engine.Noise.VNoise(across, down, 0x5A13) + 0.28 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A14), sun = Math.Clamp((field - 0.30) / 0.26, 0, 1);
+        return Towards(LateRim, Towards(LateCloud, LateSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light under the trees of the palm isle (milestone 30): a bright hot day, and standing pools of green shade in it.
+    /// </summary>
+    static readonly (float R, float G, float B) PalmSun = (1.00f, 0.985f, 0.915f), PalmShade = (0.72f, 0.80f, 0.74f), PalmRim = (0.40f, 0.50f, 0.50f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnPalms(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.5) / 6.5, down = (y + 0.5) * 1.2 / 6.5, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A15) + 0.3 * Engine.Noise.VNoise(across * 2.3, down * 2.3, 0x5A16), sun = Math.Clamp((field - 0.33) / 0.20, 0, 1);
+        return Towards(PalmRim, Towards(PalmShade, PalmSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light in a place where nobody is any more (milestone 31: a graveyard, an empty village): a low grey sky that never quite clears, cool, the same in the morning as at noon, so that a candle is a light there.
+    /// </summary>
+    static readonly (float R, float G, float B) PaleSky = (0.60f, 0.655f, 0.735f), PaleCloud = (0.515f, 0.565f, 0.655f), PaleRim = (0.25f, 0.285f, 0.375f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnPale(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.5) / 15, down = (y + 0.5) * 1.25 / 15, field = 0.75 * Engine.Noise.VNoise(across, down, 0x5A19) + 0.25 * Engine.Noise.VNoise(across * 2.5, down * 2.5, 0x5A1A), sky = Math.Clamp((field - 0.36) / 0.28, 0, 1);
+        return Towards(PaleRim, Towards(PaleCloud, PaleSky, sky * sky * (3 - 2 * sky)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light on the reef (milestone 31): the day as it comes down through water, green and blue, though there is none there. What plays over the ground in it is WorldRenderer.Nets.cs's.
+    /// </summary>
+    static readonly (float R, float G, float B) SeaSun = (0.80f, 0.945f, 0.97f), SeaShade = (0.60f, 0.79f, 0.875f), SeaRim = (0.30f, 0.43f, 0.56f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) OnReef(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.7) / 9, down = (y + 0.5) * 1.2 / 9, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A1D) + 0.3 * Engine.Noise.VNoise(across * 2.3, down * 2.3, 0x5A1E), sun = Math.Clamp((field - 0.36) / 0.28, 0, 1);
+        return Towards(SeaRim, Towards(SeaShade, SeaSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light by the river that carries the sky (milestone 31): it is always night there, and over it go the lights of the north, green and violet, in long folds that wander.
+    /// </summary>
+    static readonly (float R, float G, float B) StarDark = (0.265f, 0.325f, 0.555f), StarRim = (0.14f, 0.17f, 0.33f), FoldGreen = (0.33f, 0.80f, 0.68f), FoldViolet = (0.60f, 0.42f, 0.86f);
+
+    /// <summary>The light at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) AtNight(double depth, int x, int y, double clock)
+    {
+        // A fold: a band that runs from side to side and bends, bright along one edge and dying away from there.
+        double Fold(double far, int salt, double speed)
+        {
+            double way = y * 0.9 + 7.5 * Engine.Noise.VNoise((x + clock * speed) / 11.0, clock * 0.035, salt) + x * 0.16 + clock * speed * 0.35, at = way / far;
+            at -= Math.Floor(at);
+            double strong = Math.Clamp((Engine.Noise.VNoise((x - clock * speed * 1.4) / 9.0, clock * 0.05 + 7, salt + 1) - 0.30) / 0.40, 0, 1);
+            return (at < 0.10 ? at / 0.10 : Math.Pow(1 - (at - 0.10) / 0.90, 2.6)) * strong;
+        }
+        double green = Fold(13, 0x5A20, 0.55), violet = Fold(17, 0x5A23, -0.42);
+        (float R, float G, float B) night = Towards(Towards(StarDark, FoldGreen, 0.62 * green), FoldViolet, 0.50 * violet);
+        return Towards(StarRim, night, Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
+    /// The light in the red wood (milestone 31): the sun low and golden between the trees, and brown shade that stands.
+    /// </summary>
+    static readonly (float R, float G, float B) GoldSun = (1.00f, 0.95f, 0.83f), GoldShade = (0.80f, 0.715f, 0.69f), GoldRim = (0.46f, 0.40f, 0.45f);
+
+    /// <summary>The day at a tile of it, so deep in from the edge of the sky as At's, by the clock.</summary>
+    public static (float R, float G, float B) InAutumn(double depth, int x, int y, double clock)
+    {
+        double across = (x + 0.5 + clock * DriftSpeed * 0.5) / 8, down = (y + 0.5) * 1.2 / 8, field = 0.7 * Engine.Noise.VNoise(across, down, 0x5A1B) + 0.3 * Engine.Noise.VNoise(across * 2.3, down * 2.3, 0x5A1C), sun = Math.Clamp((field - 0.38) / 0.24, 0, 1);
+        return Towards(GoldRim, Towards(GoldShade, GoldSun, sun * sun * (3 - 2 * sun)), Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+    }
+
+    /// <summary>
     /// The shade under the rock round an oasis (decision 0185; tools/mockups/sandstone_oasis.py): warm, off the sand and the stone, not the green of leaves. All else of its day is as over a meadow (At).
     /// </summary>
     public static readonly Rgba SandShade = new(98, 79, 70);

@@ -64,6 +64,10 @@ public sealed partial class Scene
         // Out of its hut it comes from the door; down from the tower it falls, and lies there on its back.
         double fell = tumbled.TryGetValue(mob.Id, out double fellAt) ? clock - fellAt : 9, outFor = cameOut.TryGetValue(mob.Id, out double outAt) ? clock - outAt : 9, comes = outFor is >= 0 and < 0.22 ? 1 - outFor / 0.22 : 0;
         if (!dying && fell is >= 0 and < 0.86) pose = fell < 0.24 ? FoePose.Strike2 : fell < 0.32 ? FoePose.Down2 : fell < 0.72 ? FoePose.Down3 : FoePose.Down1;
+        // Knocked over by something heavy (Scene.Rares.cs) it is thrown up, lies on its back, and gets to its feet again.
+        double lay = -1;
+        if (!dying && mob.Dazed && floored.TryGetValue(mob.Id, out (double At, double Lasts) down) && clock - down.At is >= 0 and var since && since < down.Lasts)
+            (lay, pose) = (since, since < 0.07 ? FoePose.Down1 : since < 0.15 ? FoePose.Down2 : since < down.Lasts - 0.16 ? FoePose.Down3 : FoePose.Down1);
         feet -= 12 * comes;
         (Heading seen, bool up6) = (dying ? Heading.South : mob.Heading, mob.Upward);
         if (mob.Whirls) (seen, up6) = Rounds[(int)Math.Floor(clock * ChiefTurns * Rounds.Length) % Rounds.Length];
@@ -83,6 +87,7 @@ public sealed partial class Scene
             if (struckWith.Glints) AddGlint(picture, x, feet - high, t - (struckWith.Windup - struckWith.SetFor));
         }
         if (mob.State == MobState.Calls && mob.Kind.Musters.Length > 0) AddRoar(mob, x, feet, t);
+        if (lay is >= 0 and < 0.22) high += 44 * lay / 0.22 * (1 - lay / 0.22);
         if (fell is >= 0 and < 0.24) high += Camps.TowerHigh * (1 - fell / 0.24 * (fell / 0.24));
         double? up_ = session.Camps.StandsOver(mob);
         int wades = dying ? 0 : Math.Min(Wades(x, feet), colour.Height / 4);
@@ -96,7 +101,7 @@ public sealed partial class Scene
             if (mob.Asleep) Snores(x + 4, feet - own.Top + 5, clock + mob.Id * 0.7);
         }
         SettleOn(mob.Id, session.World, own.Of(mob.Heading, FoePose.Stand, mob.Upward), picture, session.Clock, shows: struck <= 0);
-        Stars(mob, x, feet, clock, own.Top + 2, 9);
+        Stars(mob, x, feet, clock, lay > 0.15 ? 12 : own.Top + 2, 9);
         Steams(mob, x, feet, clock, own.Top - 8);
 
         double side = mob.Heading == Heading.West ? -7 : 7;

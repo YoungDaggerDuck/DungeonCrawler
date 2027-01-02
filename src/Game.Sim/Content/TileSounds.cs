@@ -31,6 +31,14 @@ public sealed record TileSounds(string Step, string Dig, string Break, string Pl
         ["sea"] = new("step.wade", "", "", "", ""),
         // And a spring one walks into (decision 0237).
         ["warm"] = new("step.wade", "", "", "", ""),
+        // The far lands (milestone 30): snow, ice, wet peat, the water of a bog, cinder, and ground that is soft with threads.
+        ["snow"] = new("step.snow", "dig.snow", "break.earth", "place.earth", "clank"),
+        ["ice"] = new("step.ice", "dig.stone", "break.stone", "place.stone", "clank"),
+        ["mud"] = new("step.mud", "dig.earth", "break.earth", "place.earth", "clank"),
+        ["bog"] = new("step.wade", "", "", "", ""),
+        ["cinder"] = new("step.cinder", "dig.earth", "break.earth", "place.earth", "clank"),
+        ["threads"] = new("step.soft", "dig.earth", "break.earth", "place.earth", "clank"),
+        ["lava"] = new("", "", "", "", ""),
         ["leaf"] = new("", "", "pick.leaf", "", ""),
         // A pot, and moss grown over a floor (decisions 0120 and 0121).
         ["clay"] = new("step.stone", "", "break.pot", "", ""),

@@ -99,6 +99,33 @@ def old_jar(s, f, at, lean):
     s.group(j, .1); s.ring((0, 0, 11.2), 4.2, 1.0, 'clay', tone=.6); s.group(j, .1); s.egg((0, 0, 11.3), (3.6, 3.6, .6), 'inside', tone=-1.0); return j
 
 
+class HisEyes(PotEyes):
+    """And of somebody who only sits in one: they are not yellow, and do not shine much."""
+    def lay(g, im, shine, T, way):
+        was = dict(shine); PotEyes.lay(g, im, shine, T, way)
+        for k in [k for k in shine if k not in was]: im[k] = hx('#f4ecd8'); del shine[k]
+
+
+BOOT = ramp("2a1a1c 3e2624 583830 78503e 9a6c50 bc9068 e0bc94")
+
+
+def bigjar(way=0, mood='peeks', step=0.0, lean=0.0):
+    """A jar large enough to sit in (decision 0284): shut; with its lid up a little and two eyes under it; and on its way, on a pair of boots."""
+    s = new(); hid, walks = mood == 'hides', mood == 'walks'; up = 2.5 if walks else -.2; pk = 0 if hid else 1.0; f = Frame((0, 0, 0), turn(yaw=half(way), roll=lean)); s.part = 'body'; s.marks = []
+    if walks:
+        for k in (-1, 1): s.group(f, .4); s.egg((k * 3.4, 1.6 + k * step, 1.6 + max(0, -.6 * k * step)), (2.5, 3.6, 2.0), 'boot', tone=.1)
+    top = 17.0
+    # one round belly, flat below, and a short neck out of it: nothing of it turned in pieces, or the light would lie on it in stripes
+    s.group(f, 1.6); s.egg((0, 0, up + 8.6), (9.3, 9.3, 9.0), 'clay', tone=.0); s.disc((0, 0, up + .5), 5.6, .7, 'clay'); s.egg((0, 0, up + 14.6), (6.6, 6.6, 3.0), 'clay')
+    s.group(f, .2); s.ring((0, 0, up + top - .5), 6.0, .95, 'clay', tone=.5)
+    if not hid: s.group(f, .2); s.egg((0, -.2, up + top + 1.3), (5.5, 5.2, 3.0), 'deep'); s.marks.append(HisEyes(f, 5.0, up + top + 1.5))
+    lid = Frame((0, -.6, up + top + 4.4 * pk + .1), turn(roll=-6 * pk, pitch=3 * pk), within=f); s.group(lid, .3); s.egg((0, 0, .4), (7.1, 7.1, 3.4), 'lid', tone=-.1); s.egg((0, 0, -3.4), (8.4, 8.4, 3.4), 'lid', op=CUT, k=.2); s.group(lid, .2); s.egg((0, 0, 4.6), (2.1, 2.0, 1.7), 'lid', tone=.5)
+    def banded(p, n, tone, w):
+        a = np.arctan2(p[:, 0], p[:, 1]) * 8.8; z = p[:, 2] - up; bead = np.mod(a / 3.1 + 40.25, 1.0) < .46
+        return [((z > 7.8) & (z < 11.4), 'glaze', -.3), ((np.abs(z - 9.6) < .75) & bead, 'clay', 1.0)]
+    return s, dict(clay=JARC, lid=JARC, glaze=JARG, deep=SHADOW, boot=BOOT), dict(clay=dict(gloss=.35, sharp=(.965, .03), back=.35, paint=banded, also=('glaze',), soft=5, edge=.3), lid=dict(gloss=.5, sharp=(.965, .03), back=.3, soft=5, edge=.5), boot=dict(gloss=.3))
+
+
 def crabjar(way=0, mood='walks', step=0.0, v=1):
     """An old old_jar on the beach. In it lives a crab, and the old_jar goes where the crab goes: low over the sand, two eyes on stalks out of its mouth, short legs to both sides, and one claw much too large."""
     s = new(); hides = mood == 'hides'; snap = mood == 'snaps'; back = way == 180; side = way in (90, -90); f = Frame((0, 0, TIP[2]), turn(pitch=TIP[1], roll=TIP[0])); s.part = 'body'; s.marks = []; nk = {90: -1, -90: 1}.get(way, 0)

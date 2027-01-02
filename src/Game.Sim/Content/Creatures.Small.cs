@@ -15,7 +15,7 @@ public static partial class Creatures
         HermitCrab = FirstSmall + 29, HermitCrabCup = FirstSmall + 30, HermitCrabSkull = FirstSmall + 31, HermitCrabHelmet = FirstSmall + 32;
 
     /// <summary>True for one of them, the butterfly too: its pictures are FoeDrawings', and Scene.Small.cs shows it.</summary>
-    public static bool IsSmall(ushort kind) => kind is >= FirstSmall and < FirstSmall + SmallCount or Butterfly;
+    public static bool IsSmall(ushort kind) => kind is >= FirstSmall and < FirstFarSmall + FarSmallCount or Butterfly;
 
     /// <summary>True for a butterfly of any coat; for a hermit crab in any house; for one that hangs over water.</summary>
     public static bool IsButterfly(ushort kind) => kind is >= ButterflyBlue and <= ButterflyGold or Butterfly;

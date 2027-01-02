@@ -3,6 +3,7 @@
 //
 // It is a part of the state Attack (Attack.cs). Where it is meant to come down is kept where others keep the way they strike.
 
+using Engine;
 using Game.Content;
 using Game.Worlds;
 
@@ -10,6 +11,9 @@ namespace Game.Sim;
 
 public static class Thunder
 {
+    /// <summary>One stroke into sand in so many leaves thunder glass.</summary>
+    public const int GlassOneIn = 3;
+
     public static MobState Step(Mob mob, CreatureKind kind, BlowKind blow, GameSession s, double dt)
     {
         double t = mob.StateTime;
@@ -38,6 +42,9 @@ public static class Thunder
                 (dx, dy) = far < 1e-6 ? (0, 1) : (dx / far, dy / far);
                 mob.Met |= s.Fighting.Land(being, new Hit(blow.Harm, dx * blow.Push, dy * blow.Push, mob));
             }
+            // Where it comes down on sand, now and then the sand is glass (decision 0285). Chance is asked only there.
+            ushort ground = s.World.GetTile(TileLayer.Ground, Num.FloorToInt(x / World.TS), Num.FloorToInt(y / World.TS));
+            if ((Tiles.IsWarmSand(ground) || ground is Tiles.RimeSand or Tiles.CinderSand) && s.Random.Below(GlassOneIn) == 0) s.Drops.Burst(Items.ThunderGlass, 1, x, y);
             Ploys.Decides(mob, kind, s);
         }
         return t < blow.Windup + blow.Lasts ? MobState.Attack : Ploys.After(mob, kind, s, dt);

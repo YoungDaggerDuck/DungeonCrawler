@@ -137,6 +137,8 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OrePicture(kind, design, frame),
         _ when OfSites(kind) => SitePicture(kind, design, frame),
         _ when OfMine(kind) => MinePicture(kind, design),
+        _ when OfFar(kind) => FarPicture(kind, design, frame),
+        _ when OfPlaces(kind) => PlacePicture(kind, design, frame),
         _ when OfProps(kind) => PropPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
@@ -150,14 +152,17 @@ public static partial class ObjectArt
         >= Tiles.FirstPot and < Tiles.FirstPot + 8 => FlowerArt.Potted(kind - Tiles.FirstPot),
         Tiles.StoneChips => StoneChips(),
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
-        Tiles.BlueSpikes => BlueSpikes(design),
         Tiles.BlossomTree => BlossomTree(design),
         Tiles.BareTree => BareTree(design),
-        Tiles.Greatfern => DrawnPalm(design),
-        Tiles.LeafTree => DrawnLeafTree(design),
+        Tiles.Greatfern => Palm(design),
+        Tiles.LeafTree => Broadleaf(design),
+        Tiles.SnowyTree => Crowned(SnowTreeDesignsTable, design),
+        Tiles.MossyTree => Crowned(MossTreeDesignsTable, design),
+        Tiles.AppleTree or Tiles.PearTree or Tiles.PlumTree => Crowned(FruitTreeDesignsTable, (kind - Tiles.AppleTree) * FruitsEach + design % FruitsEach),
+        _ when IsPickedTree(kind) => PickedTree(kind, design),
         Tiles.Boulder => Boulder(design),
-        Tiles.Birch => DrawnBirch(design, false),
-        Tiles.GoldenBirch => DrawnBirch(design, true),
+        Tiles.Birch => Birch(design, false),
+        Tiles.GoldenBirch => Birch(design, true),
         Tiles.Spruce => Spruce(design),
         Tiles.YoungTree => YoungTree(design),
         Tiles.YoungSpruce => YoungSpruce(design),
@@ -188,7 +193,7 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : OfProps(kind) ? PropHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfFar(kind) ? FarHalo(kind) : OfPlaces(kind) ? PlaceHalo(kind) : OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : OfProps(kind) ? PropHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
@@ -214,6 +219,8 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
+        Tiles.GreatSword => Climbs * Goes,
+        Tiles.Igloo => FarDrawings.IglooFires.Length,
         _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : OfProps(kind) ? PropFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
     };
 
@@ -225,14 +232,17 @@ public static partial class ObjectArt
     public static int Designs(ushort kind) => kind switch
     {
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesignsOf(kind),
-        Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.LilyPads => LilyPadsDesigns,
         Tiles.TreeStump => TreeStumpDesigns,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
         Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
         Tiles.LeafTree => BroadleafDesigns,
-        Tiles.Birch => DrawnBirchDesigns,
+        Tiles.SnowyTree => SnowTreeDesignsTable.Length,
+        Tiles.MossyTree => MossTreeDesignsTable.Length,
+        Tiles.AppleTree or Tiles.PearTree or Tiles.PlumTree => FruitsEach,
+        _ when IsPickedTree(kind) => FruitsEach,
+        Tiles.Birch => BirchDesigns,
         Tiles.GoldenBirch => GoldenBirchDesigns,
         Tiles.Greatfern => PalmDesigns,
         Tiles.Spruce => SpruceDesigns,
@@ -244,7 +254,7 @@ public static partial class ObjectArt
         Tiles.SeaRock => SeaRockDesigns,
         Tiles.SeaCragWest or Tiles.SeaCragEast => CragDesigns,
         Tiles.StrandBoulder => StrandBoulderDesigns,
-        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FenceShape.Count, // by its neighbours, never by its place
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade or Tiles.IronFence => FenceShape.Count, // by its neighbours, never by its place
         _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
@@ -259,6 +269,7 @@ public static partial class ObjectArt
         _ when OfOres(kind) => OreDesigns(kind),
         _ when OfSites(kind) => SiteDesigns(kind),
         _ when OfMine(kind) => MineDesigns(kind),
+        _ when OfFar(kind) || OfPlaces(kind) => FarCounts.Of[kind],
         _ when OfProps(kind) => PropDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
@@ -294,6 +305,7 @@ public static partial class ObjectArt
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
+        : (OfFar(kind) || OfPlaces(kind)) && Tiles.IsBroad[kind] ? FarShape(kind, world.GetState(TileLayer.Object, x, y), x, y)
         : PropByState(kind) ? PropShape(kind, world.GetState(TileLayer.Object, x, y))
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
@@ -312,7 +324,7 @@ public static partial class ObjectArt
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
-        if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
+        if (kind is Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch) design = DrawnTreeDesignAt(kind, x, y);
         else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
         else if (kind == Tiles.Bush) design = BushDesignAt(x, y);
         else if (IsFungus(kind)) design = FungusDesignAt(kind, x, y);

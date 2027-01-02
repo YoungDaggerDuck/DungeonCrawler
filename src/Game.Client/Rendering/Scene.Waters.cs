@@ -3,6 +3,7 @@
 
 using Engine;
 using Game.Art.Terrain;
+using Game.Content;
 using Game.Sim;
 using Game.Worlds;
 
@@ -18,7 +19,9 @@ public sealed partial class Scene
 
     // How far off a water is looked for, and past which it is let go, in tiles across and down; and how many there are at once, the nearest.
     const int WatersFrom = Rings.Ready, WatersTo = Rings.Leaves;
-    public const int WatersMost = 12;
+    public const int WatersMost = 20;
+
+    readonly WaterScratch waterRoom = new();
 
     /// <summary>How many rows of whoever stands at a place are under the water there, up from their feet: none on dry land nor on boards laid over the water, more the farther in, to the shins; in the open sea (decision 0162), and in a spring one walks into (decision 0237).</summary>
     public int Wades(double x, double y)
@@ -61,7 +64,9 @@ public sealed partial class Scene
         if (watersOf != session.World)
         {
             Waters.Clear();
+            if (watersOf != null) watersOf.TileChanged -= OnWaterChanged;
             (watersOf, watersLook) = (session.World, double.NegativeInfinity);
+            watersOf.TileChanged += OnWaterChanged;
         }
         if (session.Clock >= watersLook || session.Clock < watersLook - 1)
         {
@@ -75,17 +80,30 @@ public sealed partial class Scene
                 water.Make();
                 break;
             }
-            if (Watching(water.Left, water.Top, water.Wide, water.High)) water.Surface!.Step(clock);
+            if (Watching(water.Left, water.Top, water.Wide, water.High)) water.Surface!.Step(clock * water.Pace);
         }
         Stirs(session);
         AddShoreLife(session, clock);
         // Something falls in now and then, or comes up from below (not in a sea, that has waves enough): a drop to every forty tiles each four seconds or so.
         foreach (OpenWater water in Waters)
-            if (water.Ready && !water.HasSurf && waterChance.Below(60 * 4 * 40) < water.Tiled)
+            if (water.Ready && !water.HasSurf && !water.Thick && waterChance.Below(60 * 4 * 40) < water.Tiled)
             {
                 double x = water.Left + waterChance.Between(0.0, 1.0) * water.Wide, y = water.Top + waterChance.Between(0.0, 1.0) * water.High;
-                if (water.Wet(x, y)) water.Surface!.Drop(clock, x, y, waterChance.Between(0.4, 0.8), 3);
+                if (water.Wet(x, y)) water.Surface!.Drop(clock * water.Pace, x, y, waterChance.Between(0.4, 0.8), 3);
             }
+    }
+
+    // Where a water is, or right beside it, the ground has become another: it is looked for afresh, as it is now.
+    void OnWaterChanged(TileChange change)
+    {
+        if (change.Layer != TileLayer.Ground) return;
+        for (int k = Waters.Count - 1; k >= 0; k--)
+        {
+            OpenWater water = Waters[k];
+            if (!water.Holds(change.X, change.Y) && !water.Holds(change.X - 1, change.Y) && !water.Holds(change.X + 1, change.Y) && !water.Holds(change.X, change.Y - 1) && !water.Holds(change.X, change.Y + 1)) continue;
+            Waters.RemoveAt(k);
+            watersLook = double.NegativeInfinity;
+        }
     }
 
     // Whoever walks in a spring pushes its water before them: every sixth tick or so while they do.
@@ -110,7 +128,7 @@ public sealed partial class Scene
         World world = session.World;
         int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS), come = session.Generation.Made + session.Keeping.BroughtBack;
         for (int k = Waters.Count - 1; k >= 0; k--)
-            if (WaterAway(Waters[k], px, py) > WatersTo) Waters.RemoveAt(k);
+            if (Waters[k].Away(px, py) > WatersTo) Waters.RemoveAt(k);
         foreach (OpenWater water in Waters) if (water.Ready) water.Look();
         if (come != notWholeAt) notWhole.Clear();
         notWholeAt = come;
@@ -125,22 +143,18 @@ public sealed partial class Scene
                         // The farthest makes room for one that is nearer.
                         int far = 0;
                         for (int k = 1; k < Waters.Count; k++)
-                            if (WaterAway(Waters[k], px, py) > WaterAway(Waters[far], px, py)) far = k;
-                        if (WaterAway(Waters[far], px, py) <= ring) return;
+                            if (Waters[k].Away(px, py) > Waters[far].Away(px, py)) far = k;
+                        if (Waters[far].Away(px, py) <= ring) return;
                         Waters.RemoveAt(far);
                     }
-                    if (OpenWater.Of(world, art, tx, ty, out var found) is { } water) Waters.Add(water);
+                    if (OpenWater.Of(world, art, tx, ty, out var found, waterRoom) is { } water) Waters.Add(water);
                     else notWhole.Add(found);
                 }
     }
 
-    // How far a water lies from a tile, across or down.
-    static int WaterAway(OpenWater water, int px, int py) =>
-        Math.Max(Math.Max(water.TileX - px, px - water.TileX - water.TilesWide + 1), Math.Max(water.TileY - py, py - water.TileY - water.TilesHigh + 1));
-
     bool Known(int tx, int ty)
     {
-        foreach (OpenWater water in Waters) if (water.Holds(tx, ty)) return true;
+        foreach (OpenWater water in Waters) if (water.Owns(tx, ty)) return true;
         foreach ((int x0, int y0, int x1, int y1) in notWhole) if (tx >= x0 && ty >= y0 && tx <= x1 && ty <= y1) return true;
         return false;
     }

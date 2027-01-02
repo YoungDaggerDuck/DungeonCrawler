@@ -71,6 +71,12 @@ public sealed record MassLook
         Pitch = 14, Crooked = 1.2f, Out = (2.8f, 4.6f), Side = (2.8f, 4.8f), Cleft = 1.5f, Closed = 0.3f, Ridge = 0.14f, Cap = 1.6f, Tall = 2.4f, Brim = 0.5f, Foot = 2.5f,
     };
 
+    /// <summary>Ice in great clear blocks (milestone 30): broad faces that turn hard at their edges, hardly any grooves.</summary>
+    public static readonly MassLook Ice = Stone with
+    {
+        Pitch = 15, Stray = 0.34f, Crooked = 0.5f, Out = (2.4f, 5.2f), Side = (2.6f, 5.4f), Cleft = 0.9f, Closed = 0.75f, Ridge = 0.42f, Cracks = 0.45f, Ledge = 1.4f, Hangs = 0.05f, Cap = 1.8f, Tall = 2.8f, Foot = 2.2f, Sunk = 0.3f, Large = 1.2f,
+    };
+
     public static readonly MassLook Dirt = new()
     {
         Pitch = 14.5f, Stray = 0.33f, Crooked = 1.7f, Out = (2.0f, 3.0f), Side = (3.0f, 4.6f), Cleft = 0.8f, Closed = 1.0f, Ridge = 0, Cracks = 0.85f, Ledge = 1.3f, Hangs = 0.15f,

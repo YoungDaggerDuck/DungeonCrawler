@@ -18,14 +18,23 @@ public sealed partial class Player
     public void Suffer(Ailment what, double seconds)
     {
         if (what == Ailment.None || !Alive || seconds <= 0 || what == Ailment.Burns && InWater) return;
+        // (With silver on their wounds neither takes: decision 0286.)
+        if (s.Trinkets.Clean > 0 && what is Ailment.Burns or Ailment.Poisoned) return;
         ailing[(int)what] = Math.Min(Ailments.Longest, Math.Max(ailing[(int)what], seconds));
     }
 
     /// <summary>All of it is gone.</summary>
     internal void Recovers() => Array.Clear(ailing);
 
+    /// <summary>Silver is laid on: what burns and poisons them is over, and for so long nothing does (decision 0286).</summary>
+    void Cleansed(double seconds)
+    {
+        (ailing[(int)Ailment.Burns], ailing[(int)Ailment.Poisoned]) = (0, 0);
+        s.Trinkets.Cleans(seconds);
+    }
+
     // How fast they go with it.
-    double AilingPace => Ails(Ailment.Slowed) ? Ailments.SlowPace : 1;
+    double AilingPace => Ails(Ailment.Slowed) && !Bag.Has(Trick.Treads) ? Ailments.SlowPace : 1;
 
     /// <summary>It rains on them: they do not burn any more (decision 0269).</summary>
     internal void Doused() => ailing[(int)Ailment.Burns] = 0;

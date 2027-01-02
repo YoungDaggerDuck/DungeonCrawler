@@ -13,6 +13,9 @@ public sealed record ValeRule(ValeKind Kind, RingedRule Ringed, ushort[] Grounds
     /// <summary>The rock along it, resolved, for one that has its own (Girdles.cs); null for one in the land's.</summary>
     public GirdleRule? Girdle { get; init; }
 
+    /// <summary>True for one whose ground is sand: there is none of it near snow (BiomeMap.OffSand, decision 0278).</summary>
+    public bool Sandy { get; } = Grounds.Any(Tiles.IsWarmSand);
+
     /// <summary>The ground under its sky.</summary>
     public ushort Sky => Grounds[^1];
 

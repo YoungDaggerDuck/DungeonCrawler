@@ -10,14 +10,17 @@ public static partial class Tiles
     /// <summary>And those of the lands, which nobody makes (decision 0212): mossy, ember, deep, golden, the strongbox, the moon's, the one with legs, and the goblins' with a skull on it (decision 0258).</summary>
     public const ushort MossyChest = SteelChest + 1, RestlessChest = SteelChest + 7, GoblinChest = SteelChest + 8;
 
+    /// <summary>And those of the far lands: the first and the last of seven (milestone 30).</summary>
+    public const ushort FrostedChest = GoblinChest + 1, PaintedChest = GoblinChest + 7;
+
     /// <summary>The beds, in the order of Beds.</summary>
-    public const ushort MossBed = GoblinChest + 1, StrawBed = MossBed + 1, PatchworkBed = MossBed + 2, LogBed = MossBed + 3, IronBed = MossBed + 4, Bedroll = MossBed + 5;
+    public const ushort MossBed = PaintedChest + 1, StrawBed = MossBed + 1, PatchworkBed = MossBed + 2, LogBed = MossBed + 3, IronBed = MossBed + 4, Bedroll = MossBed + 5;
 
     /// <summary>True for a bed of one's own.</summary>
     public static bool IsBed(ushort tile) => tile is >= MossBed and <= Bedroll;
 
     /// <summary>True for a chest for a home, made or found, into whose lid a logo can be laid.</summary>
-    public static bool IsHomeChest(ushort tile) => tile is >= OakChest and <= GoblinChest;
+    public static bool IsHomeChest(ushort tile) => tile is >= OakChest and <= PaintedChest;
 
     /// <summary>
     /// What the east tile of such a chest says over its part: how far its lid is up, from 0 to LidOpen; or, for one nobody has opened, from FirstSeal on, which line of FoundChests it is.

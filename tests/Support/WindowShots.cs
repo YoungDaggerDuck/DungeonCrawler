@@ -31,6 +31,9 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
     /// <summary>Batches the interface took to draw in the last frame.</summary>
     public int InterfaceBatches { get; private set; }
 
+    /// <summary>Whether the interface is drawn over the world: a film of places alone leaves it out.</summary>
+    public bool Bars { get; set; } = true;
+
     /// <summary>The files saved so far, by name.</summary>
     public List<string> Saved { get; } = [];
 
@@ -41,7 +44,7 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
         // As the window draws it: through the same door, the dark past what is shown and all.
         hands.Playing.DrawWorld(world, hands.Session.Clock);
         int before = renderer.Batches;
-        hands.Interface.Draw(renderer, Lettering, art, hands.Playing.Notices, view, hands.Mouse, drawPointer: pointer);
+        if (Bars) hands.Interface.Draw(renderer, Lettering, art, hands.Playing.Notices, view, hands.Mouse, drawPointer: pointer);
         InterfaceBatches = renderer.Batches - before;
         if (caption != null)
         {

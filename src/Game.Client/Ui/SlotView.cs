@@ -27,7 +27,7 @@ public static class SlotView
         for (int i = from; i < to; i++)
             if (!bag[i].IsEmpty) Icon(painter, art, layout, bag[i].Item, layout.Slots[i]);
         for (int i = from; i < to; i++)
-            if (!bag[i].IsEmpty) Count(painter, lettering, layout, bag[i], layout.Slots[i]);
+            if (!bag[i].IsEmpty) Count(painter, lettering, layout, bag[i], layout.Slots[i], bag.Gulped);
     }
 
     /// <summary>An item's picture in the middle of a slot-sized place, on a whole pixel of the interface's art; in a smaller one, the middle of what there is of it.</summary>
@@ -45,11 +45,13 @@ public static class SlotView
     public static int Small(int scale) => scale > 2 ? scale - 1 : scale;
 
     /// <summary>How many there are, at the bottom right of a slot-sized place; nothing for what does not stack. In a smaller slot, in small figures.</summary>
-    public static void Count(IPainter painter, Lettering lettering, Layout layout, ItemStack stack, Rect at)
+    public static void Count(IPainter painter, Lettering lettering, Layout layout, ItemStack stack, Rect at, int gulped = 0)
     {
-        if (Items.Of(stack.Item).Stack <= 1) return;
+        // (Of a flask it is the gulps that are left in it: decision 0286.)
+        int gulps = Items.Of(stack.Item).Gulps;
+        if (Items.Of(stack.Item).Stack <= 1 && gulps == 0) return;
         int s = layout.Scale;
-        string count = Figures.Of(stack.Count);
+        string count = Figures.Of(gulps > 0 ? Math.Max(0, gulps - gulped) : stack.Count);
         int letters = at.W < Layout.SlotSize * s ? Small(s) : s, edge = letters == s ? 2 * s : s + letters / 2;
         lettering.Write(painter, count, at.Right - edge - lettering.Measure(count, letters), at.Bottom - edge, letters, InterfaceArt.Letters);
     }

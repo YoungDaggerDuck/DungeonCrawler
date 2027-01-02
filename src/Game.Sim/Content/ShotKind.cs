@@ -77,6 +77,9 @@ public sealed record ShotKind
     public int Many { get; init; } = 1;
     public double Fan { get; init; }
 
+    /// <summary>Of two that are loosed the second goes the other way (decision 0283).</summary>
+    public bool BothWays { get; init; }
+
     // ---- What is thrown and lobbed out of the lands' chests (decision 0236) ----
 
     /// <summary>For how long leaves cling to a creature it hits, in seconds; and what comes of it if it hits one that has them already: how far about it they fly as it sheds them all at once, in tiles, and how hard (decision 0237).</summary>
@@ -120,6 +123,43 @@ public sealed record ShotKind
 
     /// <summary>For one with silk on it: for how many seconds whoever it hits has that round their legs, and can only crawl (Mob.BoundFor).</summary>
     public double Binds { get; init; }
+
+    /// <summary>For one with cold in it: for how many seconds whoever it hits goes slower (Mob.ChilledFor, decision 0282).</summary>
+    public double Chills { get; init; }
+
+    /// <summary>What it is in truth, by luck, each time it is loosed: one of these, by name; none for what is itself (decision 0284).</summary>
+    public string[] OneOf { get; init; } = [];
+
+    /// <summary>For one that goes on through whom it meets: after how many of them it is spent; 0 for never (decision 0284).</summary>
+    public int Most { get; init; }
+
+    /// <summary>To how many others lightning leaps from whom it hits, how near they must be, in tiles, and how much of its harm they have (decision 0284).</summary>
+    public int Arcs { get; init; }
+    public double ArcsFar { get; init; }
+    public double ArcsHarm { get; init; }
+
+    /// <summary>For one that comes back: how hard it throws whom it meets on its way home, if otherwise than on its way out: towards whoever threw it. And whether it is on a chain, which is seen (decision 0284).</summary>
+    public double PushHome { get; init; }
+    public bool Chained { get; init; }
+
+    /// <summary>For one that leaps: it goes over rock as well, and comes down behind it (decision 0285).</summary>
+    public bool Over { get; init; }
+
+    /// <summary>For two at once that come back: how fast each turns in again from its own side on its way out, in radians a second (decision 0285).</summary>
+    public double Bends { get; init; }
+
+    /// <summary>For several at once: how much slower each is than the one before it, as a share, so that they come one behind another (decision 0285).</summary>
+    public double Trails { get; init; }
+
+    /// <summary>True for one that brings along whatever lies loose near its way home (decision 0285).</summary>
+    public bool Gathers { get; init; }
+
+    /// <summary>What it bursts into where it hits somebody, by name, on along its way: as many of it as that one's own line says; not at whom it has hit (decision 0285).</summary>
+    public string Splinters { get; init; } = "";
+
+    /// <summary>For how long whoever it hits lies on the ground, and for how long poison goes on in them, in seconds (decision 0285).</summary>
+    public double Floors { get; init; }
+    public double Venom { get; init; }
 
     /// <summary>True for a thread: the player, if it meets them, is drawn in to whoever cast it (Player.Drawn.cs, decision 0268).</summary>
     public bool Hauls { get; init; }

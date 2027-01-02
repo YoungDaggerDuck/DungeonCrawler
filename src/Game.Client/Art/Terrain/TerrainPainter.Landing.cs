@@ -16,18 +16,23 @@ public static partial class TerrainPainter
     static readonly Rgba[] Planks = [Rgba.Hex("#3c2622"), Rgba.Hex("#5a3a2c"), Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64"), Rgba.Hex("#e2b880")];
 
     /// <summary>The water a ground stands in, or the ground itself.</summary>
-    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground is Tiles.GroveBridge or Tiles.GroveStep ? Tiles.GroveWater : ground;
+    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.BogLanding ? Tiles.BogWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground == Tiles.StarStone ? Tiles.StarRiver : ground is Tiles.GroveBridge or Tiles.GroveStep ? Tiles.GroveWater : ground;
 
-    static bool IsLanding(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) == Tiles.Landing;
+    static bool IsLanding(World world, int tx, int ty) => Tiles.IsLanding(world.GetTile(TileLayer.Ground, tx, ty));
 
-    static bool Stands(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) is Tiles.Landing or Tiles.SteppingStone;
+    static bool Stands(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) is Tiles.Landing or Tiles.SteppingStone or Tiles.BogLanding or Tiles.StarStone;
+
+    static bool IsStone(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) is Tiles.SteppingStone or Tiles.StarStone;
 
     // A stone to step on (decision 0131): over its own tile of the brook, and a little of the next to the south.
     static uint StoneAt(World world, int tx, int ty, int x, int y)
     {
-        if (y < 4 && world.GetTile(TileLayer.Ground, tx, ty - 1) == Tiles.SteppingStone && Stepping(tx, ty - 1).GetPixel(x, y + TS) is { A: > 0 } low) return Pack(low);
-        return world.GetTile(TileLayer.Ground, tx, ty) == Tiles.SteppingStone && Stepping(tx, ty).GetPixel(x, y) is { A: > 0 } c ? Pack(c) : 0;
+        if (y < 4 && IsStone(world, tx, ty - 1) && Stepping(tx, ty - 1).GetPixel(x, y + TS) is { A: > 0 } low) return Pack(low);
+        return IsStone(world, tx, ty) && Stepping(tx, ty).GetPixel(x, y) is { A: > 0 } c ? Pack(c) : 0;
     }
+
+    /// <summary>The picture of the stone on a tile, its foot four rows into the next: for whoever paints something over the water it stands in and not over the stone.</summary>
+    public static PixelCanvas StoneOn(int tx, int ty) => Stepping(tx, ty);
 
     static readonly Lazy<PixelCanvas[]> steps = new(() => [.. ForestDrawings.Steps.Select(d => d.Colour())]);
     static PixelCanvas Stepping(int tx, int ty) => steps.Value[(tx + 2 * ty) & 3];

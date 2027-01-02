@@ -142,7 +142,10 @@ public sealed class Vales
             {
                 double far = (lx - x - 0.5) * (lx - x - 0.5) + (ly - y - 0.5) * (ly - y - 0.5);
                 if (half < shape.HalfLeast || far > least || (far == least && nearest != null)) continue;
-                (nearest, least) = (((int)Math.Floor(lx), (int)Math.Floor(ly)), far);
+                // (A far land and an isle have no valleys: the line is walked there all the same, and nothing is laid along it, decision 0271.)
+                (int tx, int ty) = ((int)Math.Floor(lx), (int)Math.Floor(ly));
+                if (plan.Rules.Biomes[plan.Map.At(tx, ty).Biome].Vale == null) continue;
+                (nearest, least) = ((tx, ty), far);
             }
         return nearest;
     }
@@ -298,6 +301,7 @@ public sealed class Vales
     {
         ValeAt at = At(x, y);
         if (at.Deep <= -kind.Rim - EdgeWanders * Ways.MostWander) return null;
+        if (kind.Sandy && plan.Map.OffSand(x, y)) return null; // (one of sand ends short of the snow)
         double deep = at.Deep + EdgeWanders * Ways.Wander(plan, x, y);
         return deep <= -kind.Rim ? null : (deep, at.Mid);
     }
@@ -306,7 +310,7 @@ public sealed class Vales
     public double? Past(ValeRule kind, int x, int y)
     {
         double deep = At(x, y).Deep;
-        if (deep <= -Reaches) return null;
+        if (deep <= -Reaches || kind.Sandy && plan.Map.OffSand(x, y)) return null;
         double past = -kind.Rim - deep - EdgeWanders * Ways.Wander(plan, x, y);
         return past >= 0 ? past : null;
     }

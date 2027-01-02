@@ -53,7 +53,8 @@ public sealed class BiomeRules
                 ways = new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged);
             }
             // An island (decision 0160): its lands are its biomes with rock; its beach and its sea are named by its shape.
-            int[] lands = [], landShares = [];
+            int[] lands = [], landShares = [], far = [], isles = [], isleShallows = [], isleStrands = [];
+            (int Beach, int Shallows, int Shelf)[] farShores = [];
             int strand = -1;
             ushort coast = Tiles.None;
             (int, double)[] sea = [];
@@ -66,7 +67,18 @@ public sealed class BiomeRules
                     int b = Array.FindIndex(flat, f => tables.Biomes[f].Name == name);
                     return b < 0 ? throw Refused($"The island of the zone '{zone.Name}' names '{name}' as {what}, which is no biome of it with no rock.") : flat[b];
                 }
-                lands = [.. own.Where(b => !tables.Biomes[b].Flat)];
+                // Its far lands and its isles are named by its shape too (decisions 0271 and 0272): every other biome of it with rock shares the rest.
+                int Land(string name, string what)
+                {
+                    int b = Array.FindIndex(own, o => !tables.Biomes[o].Flat && tables.Biomes[o].Name == name);
+                    return b < 0 ? throw Refused($"The island of the zone '{zone.Name}' names '{name}' as {what}, which is no biome of it with rock.") : own[b];
+                }
+                far = [.. island.Far.Select(f => Land(f.Biome, "a far land"))];
+                isles = [.. island.Isles.Select(i => Land(i.Biome, "an isle"))];
+                if (far.Concat(isles).Distinct().Count() != far.Length + isles.Length) throw Refused($"Each far land and each isle of the zone '{zone.Name}' is a biome of its own.");
+                if (island.Far.Any(f => f.Share <= 0) || island.Far.Sum(f => f.Share) > 0.6 || island.FarFrom < island.HomeLand + 64 || island.FarApart < 96) throw Refused($"The far lands of the zone '{zone.Name}' are each more than nothing of the island and all of them no more than six tenths, past its sure land round home, and 96 tiles apart or more.");
+                if (island.Isles.Any(i => i.Across < 120 || i.Count < 1 || i.Off < 60 || i.Beach < 0)) throw Refused($"The isles of the zone '{zone.Name}' are each at least 120 tiles across, with 60 of sea round them or more.");
+                lands = [.. own.Where(b => !tables.Biomes[b].Flat && !far.Contains(b) && !isles.Contains(b))];
                 if (lands.Length == 0) throw Refused($"The island of the zone '{zone.Name}' has at least one land: a biome with rock.");
                 landShares = [.. lands.Select(b => tables.Biomes[b].Share)];
                 strand = Flat(island.Strand, "its beach");
@@ -74,7 +86,12 @@ public sealed class BiomeRules
                 if (sea.Length == 0 || sea[^1].Item2 < IslandShape.Endless) throw Refused($"The sea of the zone '{zone.Name}' has at least one kind, and its last goes on without end.");
                 for (int k = 1; k < sea.Length; k++)
                     if (sea[k].Item2 <= sea[k - 1].Item2 || sea[k - 1].Item2 <= 0) throw Refused($"The kinds of the sea of the zone '{zone.Name}' end each further from the shore than the one before.");
-                if (flat.Any(f => f != strand && !sea.Any(k => k.Item1 == f)) || sea.Any(k => k.Item1 == strand) || sea.Select(k => k.Item1).Distinct().Count() != sea.Length)
+                isleStrands = [.. island.Isles.Select(i => i.Strand.Length == 0 ? strand : Flat(i.Strand, "an isle's beach"))];
+                isleShallows = [.. island.Isles.Select(i => i.Shallows.Length == 0 ? sea[0].Item1 : Flat(i.Shallows, "an isle's shallows"))];
+                if (island.Far.Any(f => (f.Shore.Length > 0) != (f.Shallows.Length > 0) || (f.Shore.Length > 0) != (f.Shelf.Length > 0) || f.Shore.Length > 0 && (sea.Length < 2 || f.Meets < 8 || f.ShoreOut < f.Meets)))
+                    throw Refused($"A far land of the zone '{zone.Name}' with a shore of its own names its beach, its shallows and its shelf, and keeps farther off sand than it runs into the land beside it.");
+                farShores = [.. island.Far.Select(f => f.Shore.Length == 0 ? (-1, -1, -1) : (Flat(f.Shore, "a far land's beach"), Flat(f.Shallows, "its shallows"), Flat(f.Shelf, "its shelf")))];
+                if (flat.Any(f => f != strand && !isleShallows.Contains(f) && !isleStrands.Contains(f) && !farShores.Any(s => s.Beach == f || s.Shallows == f || s.Shelf == f) && !sea.Any(k => k.Item1 == f)) || sea.Any(k => k.Item1 == strand) || sea.Select(k => k.Item1).Distinct().Count() != sea.Length)
                     throw Refused($"Every biome with no rock of the zone '{zone.Name}' is its beach or one kind of its sea, each once.");
                 if (island.Across < 600 || island.FewestLobes < 0 || island.MostLobes < island.FewestLobes || island.Lands.Scale <= 0 || island.Lands.Octaves < 1 || island.BeltLeast <= 0 || island.BeltMost < island.BeltLeast)
                     throw Refused($"The island of the zone '{zone.Name}' is at least 600 tiles across, with lobes from none up, and a field for its lands.");
@@ -86,7 +103,7 @@ public sealed class BiomeRules
                 }
             }
             else if (flat.Length > 0) throw Refused($"The biome '{tables.Biomes[flat[0]].Name}' has no rock, which only a biome of an island may be: the zone '{zone.Name}' is none.");
-            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways) { Lands = lands, LandShares = landShares, Strand = strand, Sea = sea, CoastWall = coast, CoastGround = coast == Tiles.None ? Tiles.None : Tiles.Named(Tiles.Of(coast).Under)!.Id });
+            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways) { Lands = lands, LandShares = landShares, Far = far, Isles = isles, IsleShallows = isleShallows, IsleStrands = isleStrands, FarShores = farShores, AnyFarShore = farShores.Any(s => s.Beach >= 0), Strand = strand, Sea = sea, CoastWall = coast, CoastGround = coast == Tiles.None ? Tiles.None : Tiles.Named(Tiles.Of(coast).Under)!.Id });
             inner = zone.Outer;
         }
         if (zones.Count == 0 || !zones[^1].Endless) throw Refused("The last zone goes on without end.");
@@ -111,7 +128,7 @@ public sealed class BiomeRules
                 if (rule.Scale <= 0 || rule.Octaves < 1) throw Refused($"The {role} of the biome '{kind.Name}' has a scale over 0 and at least one octave.");
                 int salt = SaltOf(rule.Salt, kind.Name, role, roles);
                 salts.Add(($"{kind.Name}.{role}", salt, rule.Octaves));
-                return new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged);
+                return new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged, rule.Turned, rule.Ridges);
             }
 
             ushort wall = kind.Flat ? Tiles.None : Tile(kind.Wall, TileLayer.Wall, kind.Name, "wall");
@@ -121,6 +138,29 @@ public sealed class BiomeRules
             ushort patch = 0;
             if ((kind.PatchGround.Length > 0) != (kind.Patch != null)) throw Refused($"The biome '{kind.Name}' names a patch's ground and its rule together, or neither.");
             if (kind.Patch != null) patch = Tile(kind.PatchGround, TileLayer.Ground, kind.Name, "patch's ground");
+
+            var grounds = new List<(GroundPatch Kind, Patch Rule)>();
+            foreach (GroundPatch more in kind.Grounds)
+            {
+                if (kind.Flat != more.Past > 0 || more.Within is not 0 and < 12) throw Refused($"The biome '{kind.Name}' has more grounds if it has rock, or some tiles in if it is a beach, and a water of it is cut into pieces of 12 tiles or more.");
+                if ((more.Where == null) != (more.Goes.Length > 0)) throw Refused($"The ground '{more.Ground}' of the biome '{kind.Name}' lies by a field of its own, or goes on from a land before it.");
+                if (more.Goes.Length > 0)
+                {
+                    ushort goes = Tile(more.Ground, TileLayer.Ground, kind.Name, "more ground");
+                    Patch[] there = [.. biomes.Where(b => b.Kind.Name == more.Goes).SelectMany(b => b.Grounds).Where(g => g.Ground == goes)];
+                    if (there.Length == 0 || !kind.Flat) throw Refused($"The ground '{more.Ground}' of the beach '{kind.Name}' goes on from '{more.Goes}', which comes before it and has such a ground.");
+                    grounds.AddRange(there.Select(t => (more, t with { Past = more.Past, Thins = more.Thins })));
+                    continue;
+                }
+                Field where = Resolve(more.Where, $"ground.{more.Ground}")!;
+                if (more.With.Length > 0)
+                {
+                    int with = grounds.FindIndex(g => g.Kind.Ground == more.With);
+                    if (with < 0) throw Refused($"The ground '{more.Ground}' of the biome '{kind.Name}' lies by the field of '{more.With}', which is none that comes before it.");
+                    where = grounds[with].Rule.Where with { Threshold = more.Where!.Threshold };
+                }
+                grounds.Add((more, new Patch(Tile(more.Ground, TileLayer.Ground, kind.Name, "more ground"), where, more.Under, more.Within, more.Past, more.Thins)));
+            }
 
             Litter[] loose = Litters($"the biome '{kind.Name}'", kind.Name, kind.Loose, roles, salts);
             ushort native = Creatures.None;
@@ -142,10 +182,11 @@ public sealed class BiomeRules
             biomes.Add(new BiomeRule
             {
                 Kind = kind, Zone = zone, Flat = kind.Flat,
-                Wall = wall, WallGround = kind.Flat ? Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground") : UnderOf(wall, kind.Name),
+                Wall = wall, WallGround = kind.Flat ? Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground") : kind.Under.Length > 0 ? Tile(kind.Under, TileLayer.Ground, kind.Name, "ground under its rock") : UnderOf(wall, kind.Name),
                 SeamWall = seamWall, SeamGround = seamWall == 0 ? Tiles.None : UnderOf(seamWall, kind.Name), Seam = Resolve(kind.Seam, "seam"),
                 Ground = Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground"), PatchGround = patch, Patch = Resolve(kind.Patch, "patch"),
-                Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
+                Open = Resolve(kind.Open, "open"), Breaks = Resolve(kind.Breaks, "breaks"), Pits = Resolve(kind.Pits, "pits"),
+                Grounds = [.. grounds.Select(g => g.Rule)],
                 Loose = loose, Hollows = kind.Hollows,
                 Light = loose.FirstOrDefault(l => Tiles.Of(l.Object).Light != null)?.Object ?? Tiles.Torch,
                 // The one place a structure's 'C' is resolved to a creature (decision 0062).
@@ -179,8 +220,19 @@ public sealed class BiomeRules
             if (Tiles.IsBroad[obj] && !broad) throw Refused($"The loose rule of {who} for '{rule.Object}' names a thing of one tile, or of two in a row.");
             if (rule.HeatFrom < 0 || rule.HeatTo > Basalt.MostHeat || rule.HeatTo < rule.HeatFrom) throw Refused($"The loose rule of {who} for '{rule.Object}' lies where the ground is from 0 to {Basalt.MostHeat} hot, the least first.");
             ushort ground = rule.Ground.Length == 0 ? Tiles.None : Tile(rule.Ground, TileLayer.Ground, name, "loose object's ground");
-            if ((rule.Where == LooseWhere.Beside) != (rule.Beside.Length > 0)) throw Refused($"A loose rule of {who} names the wall it lies beside exactly when it lies beside one.");
-            ushort beside = rule.Where == LooseWhere.Beside ? Tile(rule.Beside, TileLayer.Wall, name, "loose object's wall") : Tiles.None;
+            if ((rule.Where is LooseWhere.Beside or LooseWhere.AtWater) != (rule.Beside.Length > 0)) throw Refused($"A loose rule of {who} names the wall or the water it lies beside exactly when it lies beside one.");
+            if (rule.Where is LooseWhere.AtShore or LooseWhere.Within && ground == Tiles.None) throw Refused($"The loose rule of {who} for '{rule.Object}' names the ground at whose edge, or within which, it lies.");
+            ushort beside = rule.Where switch { LooseWhere.Beside => Tile(rule.Beside, TileLayer.Wall, name, "loose object's wall"), LooseWhere.AtWater => Tile(rule.Beside, TileLayer.Ground, name, "loose object's water"), _ => Tiles.None };
+            if (rule.Apart is 1 or < 0 || rule.InWith.Length > 0 && rule.In == null) throw Refused($"The loose rule of {who} for '{rule.Object}' stands apart in squares of 2 tiles or more, and lies in another rule's drifts by a threshold of its own.");
+            Field? drifts = null;
+            if (rule.In is { } field)
+            {
+                if (field.Scale <= 0 || field.Octaves < 1) throw Refused($"The drifts of '{rule.Object}' of {who} have a scale over 0 and at least one octave.");
+                string role = $"loose.{rule.Object}.in";
+                int fieldSalt = SaltOf(field.Salt, name, role, roles);
+                salts.Add(($"{name}.{role}", fieldSalt, field.Octaves));
+                drifts = new Field(field.Scale, field.Octaves, field.Threshold, fieldSalt, field.Ridged, field.Turned);
+            }
             if (rule.OneIn < 1) throw Refused($"A loose rule of {who} lies one in at least 1.");
             int salt = SaltOf(rule.Salt, name, $"loose.{rule.Object}", roles);
             salts.Add(($"{name}.loose.{rule.Object}", salt, 1));
@@ -194,7 +246,18 @@ public sealed class BiomeRules
                 if (ground == Tiles.None || rule.Where != LooseWhere.Anywhere) throw Refused($"The loose rule of {who} for '{rule.Object}', a thing two tiles long, names its ground and lies anywhere.");
                 if (loose.Exists(l => l.East == Tiles.None)) throw Refused($"The loose rule of {who} for '{rule.Object}', a thing two tiles long, comes before its rules for things of one tile.");
             }
-            loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt) { ClumpAcross = rule.ClumpAcross, ClumpOneIn = rule.ClumpOneIn, East = east, HeatFrom = rule.HeatFrom, HeatTo = rule.HeatTo });
+            loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt) { In = drifts, Apart = rule.Apart, OffWays = rule.OffWays, Coloured = rule.Coloured, ClumpAcross = rule.ClumpAcross, ClumpOneIn = rule.ClumpOneIn, Past = rule.Past, East = east, HeatFrom = rule.HeatFrom, HeatTo = rule.HeatTo });
+        }
+        // What lies in another rule's drifts reads that rule's field by its own threshold; what shares another's squares takes that rule's salt for them.
+        for (int i = 0; i < rules.Length; i++)
+        {
+            LooseRule rule = rules[i];
+            if (rule.InWith.Length > 0)
+                loose[i] = Array.FindIndex(rules, r => r.Object == rule.InWith && r.In != null && r.InWith.Length == 0) is var of and >= 0 ? loose[i] with { In = loose[of].In! with { Threshold = rule.In!.Threshold } }
+                    : throw Refused($"The loose rule of {who} for '{rule.Object}' lies in the drifts of '{rule.InWith}', which has none of its own.");
+            if (rule.ApartWith.Length > 0)
+                loose[i] = Array.FindIndex(rules, r => r.Object == rule.ApartWith && r.Apart > 0 && r.ApartWith.Length == 0) is var with_ and >= 0 && rules[with_].Apart == rule.Apart ? loose[i] with { ApartSalt = loose[with_].Salt }
+                    : throw Refused($"The loose rule of {who} for '{rule.Object}' shares the squares of '{rule.ApartWith}', which has none of its own as broad.");
         }
         // What lies in handfuls with another rule's takes that rule's salt for its squares.
         for (int i = 0; i < rules.Length; i++)
@@ -219,7 +282,7 @@ public sealed class BiomeRules
             int Land(string name)
             {
                 int b = IndexOf(name);
-                return b >= 0 && zones.Exists(z => Array.IndexOf(z.Lands, b) >= 0) ? b : throw Refused($"{Upper(who)} lies between '{name}' and another land, and that is no land of an island.");
+                return b >= 0 && zones.Exists(z => Array.IndexOf(z.Lands, b) >= 0 || Array.IndexOf(z.Far, b) >= 0) ? b : throw Refused($"{Upper(who)} lies between '{name}' and another land, and that is no land of an island.");
             }
             (int damp, int dry) = (Land(kind.Damp), Land(kind.Dry));
             if (damp == dry || made.Exists(m => (m.Damp == damp && m.Dry == dry) || (m.Damp == dry && m.Dry == damp))) throw Refused($"{Upper(who)} lies between two lands, which no other border does.");

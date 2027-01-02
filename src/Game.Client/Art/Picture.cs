@@ -29,6 +29,9 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// </summary>
     public PixelCanvas? Cast { get; init; }
 
+    /// <summary>For what stands in a water and leans, or is broad only higher up: how many rows of it, up from its lowest, meet the water (Waterline). All of them for most.</summary>
+    public int Wades { get; init; } = int.MaxValue;
+
     /// <summary>The tone of its shadow, if it is not the ink's: a tree's shade on grass is a deep green.</summary>
     public Rgba? ShadowTone { get; init; }
 

@@ -83,7 +83,7 @@ public sealed partial class Plan
     /// 313: the first cave of a world grown out of its seed, with roots, loose stones and torches in it, and nobody (decision 0248).
     /// 314: no house of yesterday and no place of five fires (decision 0254).
     /// </summary>
-    public const int GenVersion = 315;
+    public const int GenVersion = 320;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -157,6 +157,9 @@ public sealed partial class Plan
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
 
+    /// <summary>And those each isle has a number of (IsleMarks.cs).</summary>
+    public IsleMarks IsleMarks { get; }
+
     /// <summary>
     /// What generation placed that lies in a rectangle of tiles, from (x0, y0) to (x1, y1) inclusive: the plan's own
     /// first, in its order, then each plot's the rectangle touches, plot by plot in reading order. It plans those
@@ -214,6 +217,7 @@ public sealed partial class Plan
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
         Landmarks = new Landmarks(this);
+        IsleMarks = new IsleMarks(this);
         Masses = Masses.Of(this);
         Washed = Washed.Of(this);
         Landings = Landings.Of(this);
