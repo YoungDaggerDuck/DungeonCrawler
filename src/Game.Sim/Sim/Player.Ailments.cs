@@ -25,7 +25,7 @@ public sealed partial class Player
     internal void Recovers() => Array.Clear(ailing);
 
     // How fast they go with it.
-    double AilingPace => Ails(Ailment.Slowed) ? Ailments.SlowPace : 1;
+    double AilingPace => Ails(Ailment.Slowed) && !Bag.Has(Trick.Treads) ? Ailments.SlowPace : 1;
 
     /// <summary>It rains on them: they do not burn any more (decision 0269).</summary>
     internal void Doused() => ailing[(int)Ailment.Burns] = 0;

@@ -191,23 +191,28 @@ public sealed partial class Scene
         if (fishChance.Below(9) == 0) Temple.Dust.Add(new Dust.Speck { X = cloud.X + fishChance.Between(-0.7, 0.7) * wide, Y = cloud.Y + fishChance.Between(-0.5, 0.5) * wide, H = 1, VH = 16, Lasts = 0.5, Colour = SapBits[fishChance.Below(4)], Size = 1, Weight = 6 });
     }
 
+    static readonly Rgba[] OwnSpores = [Rgba.Hex("#c8fff2"), Rgba.Hex("#6fd8d2"), Rgba.Hex("#8f7be0")];
+
     // Spores: rounds of them that go out from the middle, each to a place of its own, and hang there; and single ones between them.
     void Hangs(Cloud cloud, double age, double goes, double clock)
     {
-        const int Puffs = 16, Single = 34;
+        const int Single = 34;
+        // (Those out of the satchel, decision 0283, are the Underglow's own, and fewer: a small cloud of so many would be a clot.)
+        bool own_ = cloud.Kind.Name == "own-spores";
+        int Puffs = own_ ? 9 : 16;
         double reach = cloud.Kind.ReachAt(age) * World.TS, grows = Math.Clamp(age / 0.28, 0.25, 1);
         for (int k = 0; k < Puffs; k++)
         {
             double turn = k * 2.399963 + cloud.Id, far = Math.Sqrt((k + 0.4) / Puffs) * reach * 0.93, own = Engine.Hash.Hash2(cloud.Id, k, 0x5B0E);
             double px = cloud.X + Math.Cos(turn) * far + 1.2 * Math.Sin(clock * 2.1 + k), py = cloud.Y + Math.Sin(turn) * far * 0.8, high = 5 + 5 * own + 3 * age + 1.2 * Math.Sin(clock * 1.7 + 2 * k);
             int size = (int)Math.Round((1.8 + 2.3 * own) * grows * Math.Clamp(goes * 1.5 - 0.5 * own, 0, 1));
-            if (size > 0) Temple.Soft.Add(new TempleView.Laid(art.Green.Puff(size, k), Math.Round(px), Math.Round(py - high), 0.60));
+            if (size > 0) Temple.Soft.Add(new TempleView.Laid(own_ ? art.Tinted(art.Green.Puff(size, k), OwnSpores[1], 0.72) : art.Green.Puff(size, k), Math.Round(px), Math.Round(py - high), 0.60));
         }
         for (int k = 0; k < Single; k++)
         {
             double own = Engine.Hash.Hash2(cloud.Id, k, 0x5B0F), turn = own * 2 * Math.PI, far = (0.25 + 0.85 * Engine.Hash.Hash2(k, cloud.Id, 0x5B10)) * reach;
             if (goes < own) continue;
-            Temple.Lights.Add(new TempleView.Point(cloud.X + Math.Cos(turn + clock * 0.3) * far, cloud.Y + Math.Sin(turn + clock * 0.3) * far * 0.8 - 4 - 9 * own - 5 * age, SporeBits[k % 3], 0.9, 1, Lit: true));
+            Temple.Lights.Add(new TempleView.Point(cloud.X + Math.Cos(turn + clock * 0.3) * far, cloud.Y + Math.Sin(turn + clock * 0.3) * far * 0.8 - 4 - 9 * own - 5 * age, (own_ ? OwnSpores : SporeBits)[k % 3], 0.9, 1, Lit: !own_));
         }
     }
 

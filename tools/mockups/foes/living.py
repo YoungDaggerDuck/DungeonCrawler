@@ -153,5 +153,5 @@ def tuft_(s, f, of, places, tone=.0, thin=.22):
 
 
 def dark(p, tone=(24, 18, 30)):
-    """The same with its lights gone out."""
-    im, shine = p; return {k: tone if k in shine else q for k, q in im.items()}, {}
+    """The same with its lights gone out. (One that shines all over, as the glowing stoolie's cap does, keeps its shape as it goes dim: of one flat tone it would be a hole.)"""
+    im, shine = p; dim = len(shine) * 4 > len(im); return {k: tone if k in shine and not dim else tuple(int(.25 * t + .40 * v) for t, v in zip(tone, q)) if k in shine else q for k, q in im.items()}, {}

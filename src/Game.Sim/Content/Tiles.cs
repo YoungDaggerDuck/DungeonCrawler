@@ -156,6 +156,9 @@ public static partial class Tiles
     /// </summary>
     public const int TreeHealth = 650, TreeThreshold = 10;
 
+    /// <summary>True for a pad that floats on water (Trick.Pads, decision 0283).</summary>
+    public static bool IsPad(ushort thing) => thing is LilyPads or Duckweed or MereLily;
+
     /// <summary>Whether a kind is a tree, of any sort: what an axe is for (decision 0196).</summary>
     public static bool IsTree(TileKind kind) => kind.Family == "bough" && kind.Health == TreeHealth;
 

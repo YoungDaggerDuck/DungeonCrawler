@@ -41,6 +41,7 @@ public sealed partial class Trinkets(GameSession session)
     public void Step(double dt)
     {
         StepDark();
+        StepFar();
         StepHand(dt);
     }
 

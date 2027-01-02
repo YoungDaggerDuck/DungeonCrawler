@@ -75,7 +75,7 @@ public sealed class Fires(GameSession s)
                 continue;
             }
             double dx = player.Body.X - fire.X, dy = player.Body.Y + player.Body.HalfH - fire.Y, reach = Reach * World.TS;
-            if (wait <= 0 && dx * dx + dy * dy < reach * reach && s.Fighting.Land(player, new Hit(Harm, 0, 0, null, Slight: true))) wait = BurnsEvery;
+            if (wait <= 0 && dx * dx + dy * dy < reach * reach && !player.Bag.Has(Trick.Soles) && s.Fighting.Land(player, new Hit(Harm, 0, 0, null, Slight: true))) wait = BurnsEvery;
         }
     }
 

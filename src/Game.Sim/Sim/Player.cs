@@ -195,7 +195,7 @@ public sealed partial class Player : Being
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, InRow = inRow, RowOf = rowOf, HeldSpent = heldSpent, DrawnFor = DrawnFor,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, RingMending = ringMending, Home = home, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
-            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, StillFor = StillFor, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
+            Going = Going, GoingRest = goingRest, Draughts = Array.TrueForAll(draughts, static d => d <= 0) ? null : [.. draughts], LastDry = lastDry, RunFor = RunFor, StillFor = StillFor, Ailing = Array.TrueForAll(ailing, static d => d <= 0) ? null : [.. ailing],
         };
     }
 
@@ -220,6 +220,7 @@ public sealed partial class Player : Being
         (Fed, Quick, Meal, MealFor, Sore) = (state.Fed, state.Quick, state.Meal, state.MealFor, state.Sore);
         for (int k = 0; k < draughts.Length; k++) draughts[k] = state.Draughts != null && k < state.Draughts.Length ? Math.Clamp(state.Draughts[k], 0, 600) : 0;
         StillFor = state.StillFor;
+        RunFor = state.RunFor;
         for (int k = 0; k < ailing.Length; k++) ailing[k] = state.Ailing != null && k < state.Ailing.Length ? Math.Clamp(state.Ailing[k], 0, Ailments.Longest) : 0;
         lastDry = state.LastDry;
         Health = Math.Min(state.Health, MaxHealth);
@@ -354,7 +355,7 @@ public sealed partial class Player : Being
         }
         else mending = 0;
         // And a ring gives a heart back every so many seconds, whatever strikes its wearer meanwhile (decision 0205).
-        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) + Bag.Of(static k => k.HeartEvery > 0 ? 1 / k.HeartEvery : 0) + Warmth is > 0 and var each)
+        if (Alive && Health < MaxHealth && Bag.FromRings(RingGift.Mends) + Bag.Of(static k => k.HeartEvery > 0 ? 1 / k.HeartEvery : 0) + Warmth + (Sunned > 0 ? 1 / SunsEvery : 0) is > 0 and var each)
         {
             ringMending += each * dt;
             if (ringMending >= 1 - each * dt / 2)
@@ -502,7 +503,7 @@ public sealed partial class Player : Being
         if (Walking && !Busy) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace * (Under ? UnderPace : 1);
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + FarPace + (Quick > 0 ? 1.0 / 3 : 0)) * AilingPace * (Under ? UnderPace : 1);
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -522,6 +523,7 @@ public sealed partial class Player : Being
                 Train(Skill.Walking, Skills.WalkExperience);
             }
         }
+        StepStride(dt);
     }
 
     void Use(in PlayerInput input, int tx, int ty)
@@ -584,9 +586,9 @@ public sealed partial class Player : Being
             if (heldSince != s.TickNo || SwallowedBy != 0 || !(mends || hurries || does || gives)) return;
             Bag.Take(Slot, 1);
             Mend(held.Drinks);
-            Feed(held.Feeds);
-            Quick = Math.Max(Quick, held.Hurries);
-            if (held.Meal != MealKind.None) (Meal, MealFor) = (held.Meal, held.MealFor);
+            Feed(held.Feeds * Lasting);
+            Quick = Math.Max(Quick, held.Hurries * Lasting);
+            if (held.Meal != MealKind.None) (Meal, MealFor) = (held.Meal, held.MealFor * Lasting);
             if (held.Hearts > 0) GiveHearts(held.Hearts);
             s.Sounds.At(held.Hearts > 0 ? Cues.HeartGiven : Cues.Drinks, Body.X, Body.Y);
             Used(held.Swing, dirX, dirY);
@@ -700,8 +702,8 @@ public sealed partial class Player : Being
             if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
             for (int k = 0; k < many; k++)
             {
-                double aside = (k - (many - 1) / 2.0) * shot.Fan;
-                s.Flight.Loose(shot, this, Body.X, Body.Y, dirX - dirY * aside, dirY + dirX * aside, heard: k == 0);
+                double aside = (k - (many - 1) / 2.0) * shot.Fan, way = shot.BothWays && k % 2 == 1 ? -1 : 1;
+                s.Flight.Loose(shot, this, Body.X, Body.Y, way * (dirX - dirY * aside), way * (dirY + dirX * aside), heard: k == 0);
             }
             Used(held.Swing / (1 + (held.Loads == Items.Arrows ? Bag.Of(static k => k.BowsSooner) : 0)), dirX, dirY);
             return;
@@ -723,7 +725,7 @@ public sealed partial class Player : Being
         // Whoever works on a block turns to the block: the pointer lies on open floor beside their feet for a moment once one is gone, and would turn them to a side (decision 0248).
         if (blow?.Blade == null && harm > 0) (dirX, dirY) = TowardsWork(tx, ty, dirX, dirY);
         // (Whoever wears a whetstone digs faster: what digs comes down oftener, and what only strikes does not.)
-        Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
+        Used((blow is { InRow: > 0 } or { Then.Length: > 0 } ? blow.Lasts : held.Swing) / (1 + Bag.Shore.Swings + (harm > 0 ? Bag.Of(static k => k.DigsFaster) + Sunned + (Drank(Draught.Miner) ? Draughts.MinerSooner : 0) : 0)), dirX, dirY);
         // From their right as it is seen, and the second of a row the other way (Scene.Swings.cs).
         if (blow?.Blade != null) swing = swing!.Value with { Side = (Heading == Heading.West ? -1 : 1) * (blow.Stroke == BlowStroke.Back ? -1 : 1) };
     }
@@ -799,7 +801,7 @@ public sealed partial class Player : Being
     public ushort Grilled { get; private set; }
 
     /// <summary>How many times its harm what they strike with does: by their skill, their rings and what they wear (decisions 0035, 0205 and 0211).</summary>
-    public double Strikes => Times(Skill.Melee) * (1 + Bag.FromRings(RingGift.Melee) + Bag.Of(static k => k.Melee));
+    public double Strikes => Times(Skill.Melee) * (1 + Bag.FromRings(RingGift.Melee) + Bag.Of(static k => k.Melee) + Sunned);
 
     void Land(Swing begun)
     {

@@ -223,7 +223,10 @@ public static class Cues
         DraughtDrunk = "draught.drunk", DraughtStone = "draught.stone", DraughtRage = "draught.rage", DraughtFades = "draught.fades", DraughtEnds = "draught.ends";
     // Of the five shooters there is only one of (decision 0247): somebody is nailed to the rock; the plate is back in the hand; a bow is drawn, and is drawn full; cranes of paper are thrown up, one dives, unfolds, or folds itself away; and silk winds round somebody's legs.
     public const string BoltNails = "bolt.nails", SkimmerHome = "skimmer.home", BowDrawn = "moon.draws", MoonFull = "moon.full", CranesUp = "cranes.up", CraneDives = "crane.dives", CraneUnfolds = "crane.unfolds", CraneFolds = "crane.folds", SilkBinds = "silk.binds";
-    static readonly string[] shooters = [BoltNails, SkimmerHome, BowDrawn, MoonFull, CranesUp, CraneDives, CraneUnfolds, CraneFolds, SilkBinds];
+
+    /// <summary>A shot goes back out of a frost mirror (decision 0283).</summary>
+    public const string Mirrored = "mirror.rings";
+    static readonly string[] shooters = [BoltNails, SkimmerHome, BowDrawn, MoonFull, CranesUp, CraneDives, CraneUnfolds, CraneFolds, SilkBinds, Mirrored];
 
     static readonly string[] kit = [BombBursts, StrawUp, StrawFalls, WrenComes, WrenPecks, WrenGoes, BridgeRolls, BridgeLies, MapRead, LeavesCling, LeavesFly, DraughtDrunk, DraughtStone, DraughtRage, DraughtFades, DraughtEnds];
 

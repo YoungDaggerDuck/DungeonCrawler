@@ -22,6 +22,7 @@ public sealed partial class Scene
                 : room == RoomToDig.Plenty ? PickAt(heading, since / lasts, goesOn) : DigAt(room is RoomToDig.Against or RoomToDig.Wedged ? FigurePose.Peck : FigurePose.Dig, since / lasts, goesOn, room is RoomToDig.Tight or RoomToDig.Wedged ? 2 : 0);
         }
         if (blow is { Stroke: BlowStroke.Slam }) return SlamAt(heading, blow, since);
+        if (blow is { Stroke: BlowStroke.Lash }) return since < LashGoes + LashStands + LashBack + 0.04 ? FigurePose.Out : null;
         if (blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust })
         {
             // From the hip, seen from the side, so that the shaft never crosses the face; from beside them, seen from before and behind.

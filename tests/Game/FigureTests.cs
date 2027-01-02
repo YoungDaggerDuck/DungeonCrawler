@@ -84,7 +84,7 @@ public static class FigureTests
     {
         // (The frying pan was not, for six days: nobody had looked at one being swung.)
         // (What comes out of the lands' chests has pictures of its own, and half of it is thrown: the next test. The harpoon is thrown on a line, and is held.)
-        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Id < Items.ThrowingStick || i.Id > Items.BerserkHorn) && (i.Blow.Length > 0 || i.Shoots.Length > 0) && (!Thrown(i) || i.Id == Items.Harpoon))];
+        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Id < Items.ThrowingStick || i.Id > Items.BerserkHorn) && i.Id != Items.SnowSling && (i.Blow.Length > 0 || i.Shoots.Length > 0) && (!Thrown(i) || i.Id == Items.Harpoon))];
         var sheet = new PixelCanvas(ToolArt.Side * 8, ToolArt.Side * used.Length);
         sheet.Fill(Rgba.Hex("#5b6a4a"));
         int row = 0;
@@ -103,11 +103,13 @@ public static class FigureTests
     [Test]
     public static void WhatIsThrownLeavesTheHandAndTheRestIsSeenInIt()
     {
-        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry, Items.Trident, Items.Antler])
+        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry, Items.Trident, Items.Antler, Items.SnowSling, Items.BogClub, Items.LightLash, Items.HandCannon, Items.Discus, Items.TwinBoomerangs, Items.GrannysNeedles])
         {
             (Hands h, Play play) = Standing(item);
             string name = Items.Of(item).Name;
             play.Player.Bag.Put(2, new ItemStack(Items.Stone, 20));
+            play.Player.Bag.Put(3, new ItemStack(Items.Snowball, 20));
+            play.Player.Bag.Put(Bag.FirstLoad, new ItemStack(Items.Bullets, 20));
             h.PointAt((h.Player.Body.X / TS) + 5, h.Player.Body.Y / TS).Button();
             bool held = false, flies = false;
             for (int k = 0; k < 9; k++)
@@ -119,7 +121,7 @@ public static class FigureTests
             h.Button(false).For(0.2);
             bool thrown = Thrown(Items.Of(item));
             Check.Equal(!thrown, held, $"A {name} is {(thrown ? "out of" : "in")} the hand that uses it.");
-            if (item != Items.WrenStaff) Check.That(flies, $"And what a {name} throws or shoots is seen in the air.");
+            if (item != Items.WrenStaff && Items.Of(item).Blow.Length == 0) Check.That(flies, $"And what a {name} throws or shoots is seen in the air.");
         }
     }
 

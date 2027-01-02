@@ -42,7 +42,7 @@ public sealed class Mobs(GameSession s)
             Id = id, Kind = kind, Side = kind.Critter ? Side.Critter : Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
             HurtRadius = kind.Radius * World.TS,
             // A creature that flies crosses what stops only feet: still water and pits, fences (decision 0074).
-            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Haunts ? Layers.Feet : kind.Flies ? Layers.Edge | Layers.Water | Layers.Low : Layers.None },
+            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Haunts ? Layers.Feet : kind.Flies ? Layers.Edge | Layers.AnyWater | Layers.Low : Layers.None },
             Root = (x, y),
         };
     }

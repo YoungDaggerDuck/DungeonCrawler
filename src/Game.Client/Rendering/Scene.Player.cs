@@ -40,7 +40,8 @@ public sealed partial class Scene
         if (held.Calls.Length > 0) return since < Calling ? FigurePose.Out : null;
         if (IsWand(held)) return CastAt(since, player.UseLasts, goesOn)?.Pose;
         if (Items.IsShooter(held.Id) && !ToolArt.IsBow(held.Id)) return ShooterPose(held, since, player.UseLasts, goesOn);
-        if (held.Shoots.Length > 0) return since >= Loosing ? null : FigurePose.Out;
+        // (A cannon is held out until the smoke has gone, decision 0283.)
+        if (held.Shoots.Length > 0) return since >= (held.Id == Items.HandCannon ? 0.55 : Loosing) ? null : FigurePose.Out;
         // What is swung goes as its kind goes (Scene.Player.Strokes.cs).
         return StrokeAt(player.Heading, held, player.UseLasts, since, goesOn, room);
     }
@@ -224,7 +225,7 @@ public sealed partial class Scene
             return;
         }
         BlowKind? blow = Blows.Named(Items.Of(item).Blow);
-        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4 || pose is >= FigurePose.Peck and <= FigurePose.Peck4 && player.Heading is Heading.East or Heading.West;
+        bool thrust = blow is { Stroke: BlowStroke.Stab or BlowStroke.Thrust or BlowStroke.Lash }, digs = pose is >= FigurePose.Dig and <= FigurePose.Dig4 || pose is >= FigurePose.Peck and <= FigurePose.Peck4 && player.Heading is Heading.East or Heading.West;
         int way = digs ? FigureArt.DigWay(player.Heading, pose) : bow != null ? ToolArt.BowWay(player.Heading, (pose - FigurePose.Nock) % ToolArt.BowPlaces) : aimed ? points & (ToolArt.Ways - 1) : thrust ? ThrustWay(player, session.Input) : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
         bool chops = pose is >= FigurePose.Chop and <= FigurePose.Chop4 || pose is >= FigurePose.Peck and <= FigurePose.Peck4 && !digs;
         PixelCanvas? shines = null;
@@ -237,7 +238,7 @@ public sealed partial class Scene
         // shoulder or beyond their head, what they hide of it is cut out of it, since such a block is before them and yet must not hide it. (Inside a slime all of it is in there with them.)
         double front = holder != null ? y + 0.4 : blow != null && player.Heading == Heading.South ? y + ComesOver : (Num.FloorToInt((y - 0.01) / World.TS) + 1) * World.TS + 0.2;
         // A thrust goes out along the way it points and comes back.
-        double slides = thrust ? Slides(blow!, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
+        double slides = thrust && blow!.Stroke != BlowStroke.Lash ? Slides(blow, since) : 0, turn = way * 2 * Math.PI / ToolArt.Ways, slidesX = Math.Round(slides * Math.Cos(turn)), slidesY = Math.Round(slides * Math.Sin(turn));
         if (holder == null && beyond) tool = art.Behind(look, player.Heading, pose, legs, up, tool, handX + (int)slidesX - originX, handY + (int)slidesY - up - originY);
         if (holder == null && beyond && shines != null) shines = art.Behind(look, player.Heading, pose, legs, up, shines, handX - originX, handY - up - originY);
         // As a pick bites they lean a pixel into it.

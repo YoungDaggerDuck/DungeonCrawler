@@ -77,6 +77,9 @@ public sealed record ShotKind
     public int Many { get; init; } = 1;
     public double Fan { get; init; }
 
+    /// <summary>Of two that are loosed the second goes the other way (decision 0283).</summary>
+    public bool BothWays { get; init; }
+
     // ---- What is thrown and lobbed out of the lands' chests (decision 0236) ----
 
     /// <summary>For how long leaves cling to a creature it hits, in seconds; and what comes of it if it hits one that has them already: how far about it they fly as it sheds them all at once, in tiles, and how hard (decision 0237).</summary>

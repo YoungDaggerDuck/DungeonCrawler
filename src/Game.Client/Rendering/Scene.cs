@@ -188,12 +188,13 @@ public sealed partial class Scene(ArtLibrary art)
         AddTosses(session, between);
         AddPacks(session, between);
         AddFeats(session, between);
+        AddFarFinds(session, between);
 
         int flying = Movers.Count;
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
-            if (AddFoeShot(session, shot, between) || AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
+            if (AddFoeShot(session, shot, between) || AddFarFindShot(session, shot, between) || AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);

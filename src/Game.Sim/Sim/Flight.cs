@@ -19,7 +19,7 @@ public sealed class Shot
 {
     public int Id { get; init; }
     public required ShotKind Kind { get; init; }
-    public required Being Owner { get; init; }
+    public required Being Owner { get; set; }
 
     /// <summary>Its place on the ground, in art pixels, and where it was a tick ago.</summary>
     public double X, Y, PreviousX, PreviousY;
@@ -78,6 +78,9 @@ public sealed partial class Flight(GameSession s)
     /// gone within a second (decision 0024).
     /// </summary>
     public int NextId { get; internal set; } = 1;
+
+    /// <summary>Raised as a shot goes back out of a frost mirror (decision 0283), for the client to show.</summary>
+    public event Action<Shot>? Mirrored;
 
     /// <summary>Raised as something that leaps comes down.</summary>
     public event Action<Splash>? CameDown;
@@ -261,7 +264,7 @@ public sealed partial class Flight(GameSession s)
 
     // How much more a player's shot harms: by their skill, and by the rings they wear, of which one is for what is shot and another for what a wand does (decision 0205).
     internal static double Times(Player? player, ShotKind kind) => player == null ? 1 : kind.OfABlade ? player.Strikes : player.Times(Skill.Ranged)
-        * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged) + (kind.Magic ? player.Bag.Of(static k => k.Magic) : player.Bag.Of(static k => k.Ranged)));
+        * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged) + (kind.Magic ? player.Bag.Of(static k => k.Magic) : player.Bag.Of(static k => k.Ranged)) + player.Sunned);
 
     /// <summary>How much of its harm whoever stands by one that bursts has of it.</summary>
     const double Beside = 0.6;
@@ -330,6 +333,16 @@ public sealed partial class Flight(GameSession s)
             (shot.X, shot.Y) = (shot.X + shot.DirX * distance * first, shot.Y + shot.DirY * distance * first);
             distance *= 1 - first;
 
+            if (met is Player wearer && s.Trinkets.Mirrors(wearer, shot))
+            {
+                // Out of the mirror, the way it came, and it is the player's from now on.
+                (shot.Owner, shot.DirX, shot.DirY, shot.Life, shot.Bounced) = (wearer, -shot.DirX, -shot.DirY, Math.Max(shot.Life, shot.Kind.Life * 0.8), 0);
+                shot.Struck.Clear();
+                shot.Struck.Add(wearer);
+                s.Sounds.At(Cues.Mirrored, shot.X, shot.Y);
+                Mirrored?.Invoke(shot);
+                return false;
+            }
             if (met != null)
             {
                 shot.Struck.Add(met);

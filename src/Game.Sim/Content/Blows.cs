@@ -9,7 +9,7 @@ public static partial class Blows
         new() { Name = "fist", Sound = "swing.light", Lasts = 0.2, Radius = 0.45, Ahead = 0.5, Harm = 3, Push = 60 },
         new() { Name = "pick", Cracks = true, Stroke = BlowStroke.Chop, Sound = "swing.light", Lasts = 0.25, Radius = 0.5, Ahead = 0.6, Harm = 6, Push = 80 },
         // The swords', two or three strokes in a row each (Blows.Swords.cs).
-        .. Swords(), .. Nets(),
+        .. Swords(), .. Nets(), .. FarFinds(),
         // A frying pan: slower than a sword; whoever it meets goes a long way, and forgets what they were about to do.
         new() { Name = "pan", Sound = "swing.blade", Lands = "pan.rings", LandsAt = 0.10, Lasts = 0.35, Radius = 0.7, Ahead = 0.65, Harm = 17, Push = 330, Breaks = true },
         // What is made of the metals, copper, bronze, iron and steel (decisions 0196 and 0204): each kind is a way to fight. A dagger is quick and close, and twice as deep in a back; a spear reaches past the first to the next; a hammer is slow,

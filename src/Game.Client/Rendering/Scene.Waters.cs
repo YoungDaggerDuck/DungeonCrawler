@@ -3,6 +3,7 @@
 
 using Engine;
 using Game.Art.Terrain;
+using Game.Content;
 using Game.Sim;
 using Game.Worlds;
 
@@ -63,7 +64,9 @@ public sealed partial class Scene
         if (watersOf != session.World)
         {
             Waters.Clear();
+            if (watersOf != null) watersOf.TileChanged -= OnWaterChanged;
             (watersOf, watersLook) = (session.World, double.NegativeInfinity);
+            watersOf.TileChanged += OnWaterChanged;
         }
         if (session.Clock >= watersLook || session.Clock < watersLook - 1)
         {
@@ -88,6 +91,19 @@ public sealed partial class Scene
                 double x = water.Left + waterChance.Between(0.0, 1.0) * water.Wide, y = water.Top + waterChance.Between(0.0, 1.0) * water.High;
                 if (water.Wet(x, y)) water.Surface!.Drop(clock * water.Pace, x, y, waterChance.Between(0.4, 0.8), 3);
             }
+    }
+
+    // Where a water is, or right beside it, the ground has become another: it is looked for afresh, as it is now.
+    void OnWaterChanged(TileChange change)
+    {
+        if (change.Layer != TileLayer.Ground) return;
+        for (int k = Waters.Count - 1; k >= 0; k--)
+        {
+            OpenWater water = Waters[k];
+            if (!water.Holds(change.X, change.Y) && !water.Holds(change.X - 1, change.Y) && !water.Holds(change.X + 1, change.Y) && !water.Holds(change.X, change.Y - 1) && !water.Holds(change.X, change.Y + 1)) continue;
+            Waters.RemoveAt(k);
+            watersLook = double.NegativeInfinity;
+        }
     }
 
     // Whoever walks in a spring pushes its water before them: every sixth tick or so while they do.

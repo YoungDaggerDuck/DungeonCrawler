@@ -186,6 +186,7 @@ public sealed partial class Fighting(GameSession s)
             Gives(taker, target, (had - target.Health) * blow.Drains);
             s.Sounds.At(Cues.LifeGoes, target.Body.X, target.Body.Y);
         }
+        if (blow.Binds > 0 && target is Mob { Alive: true, Kind.Flies: false } tied) tied.BoundFor = Math.Max(tied.BoundFor, blow.Binds);
         if (striker is Player who) s.Feats.Met(who, target, dirX, dirY);
         return true;
     }

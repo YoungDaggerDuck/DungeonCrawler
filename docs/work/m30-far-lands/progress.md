@@ -20,6 +20,8 @@ The owner's order of 31 December 2026: enemies first; then new far lands, island
   lost and not dropped (`Shedding.cs`), and cold makes slow. Seven recipes use some of it. **Still without a use but to be sold:** fur, frost dust, penguin down, saffron, amber, strider quill, lantern bulb, spore dust, stalk wood, cap leather, snail silver, pumice, sulphur, cypress wood, marble dust, old gold, coral, parrot feather. What is made of each
   is in the item table (the owner has it); it comes land by land, Whitefell first.
 
+- **2 January, morning: what their chests hold (0283).** Of the things on the sheets 369 to 375 twenty lie in chests and need nothing new: they are in the game, each in its own land's chests, first. Film 426.
+
 ## What comes next, once he has said which
 
 1. What is made of what each land gives, Whitefell first: coats, tools and weapons of ice, food, furniture.

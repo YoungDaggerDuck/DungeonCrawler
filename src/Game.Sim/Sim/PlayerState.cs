@@ -95,6 +95,9 @@ public readonly record struct PlayerState
     /// <summary>For how long they have stood where they are (decision 0266).</summary>
     public double StillFor { get; init; }
 
+    /// <summary>For how long they have walked without a stop (Player.Far.cs).</summary>
+    public double RunFor { get; init; }
+
     public (double X, double Y)? LastDry { get; init; }
 
     /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>

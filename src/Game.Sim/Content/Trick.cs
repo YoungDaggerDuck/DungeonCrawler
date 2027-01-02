@@ -34,6 +34,38 @@ public enum Trick
     /// <summary>Whoever stands quite still is seen by nobody who is not right beside them.</summary>
     Leafs,
 
+    // ---- Out of the far lands' chests (decision 0283) ----
+
+    /// <summary>On ice its wearer goes nearly twice as fast.</summary>
+    Skates,
+
+    /// <summary>One shot in four goes back to whoever shot it.</summary>
+    Mirrors,
+
+    /// <summary>Lily pads bear its wearer.</summary>
+    Pads,
+
+    /// <summary>Spores hang behind its wearer as they walk.</summary>
+    Trails,
+
+    /// <summary>What burns on the ground does not burn its wearer.</summary>
+    Soles,
+
+    /// <summary>What is made of bars takes one bar in four less.</summary>
+    Smiths,
+
+    /// <summary>Whoever has walked for three seconds without a stop goes faster until they stop.</summary>
+    Runs,
+
+    /// <summary>Under the open sky its wearer hits and digs better, and hearts come back.</summary>
+    Suns,
+
+    /// <summary>Nothing slows its wearer.</summary>
+    Treads,
+
+    /// <summary>Draughts and meals last longer.</summary>
+    Hours,
+
     /// <summary>Thrown at a wall it pulls whoever threw it there, over holes and water.</summary>
     Hauls,
 

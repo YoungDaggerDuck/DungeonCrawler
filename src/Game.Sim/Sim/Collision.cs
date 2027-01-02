@@ -22,6 +22,7 @@ public static class Collision
         // (Over either, what has been rolled out bears one: TileKind.Bears.)
         Layers layers = !Tiles.NoFooting(ground) || Tiles.Bears[chunk.Tiles(TileLayer.Floor)[at]] ? Layers.None : ground == Tiles.None ? Layers.Edge : Layers.Water;
         ushort obj = chunk.Tiles(TileLayer.Object)[at];
+        if (layers == Layers.Water && Tiles.IsPad(obj)) layers = Layers.Padded;
         if (obj != Tiles.None && Tiles.Of(obj).Blocks) layers |= Tiles.Of(obj).Low ? Layers.Low : Layers.Terrain;
         return layers;
     }

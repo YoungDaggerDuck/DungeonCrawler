@@ -76,6 +76,11 @@ public static class Shots
         new() { Name = "moon-moth", Sound = "moth.flies", Lands = "moth.breaks", Speed = 21, Life = 0.72, Radius = 8, Harm = 88, Push = 130, Pierces = true },
         new() { Name = "skimmer", Sound = "skimmer.thrown", Lands = "skimmer.knocks", Speed = 15, Life = 0.95, Radius = 5, Harm = 27, Push = 80, Returns = true, Skips = 4, SkipsFar = 5.5 },
         new() { Name = "silk-arrow", Sound = "silk.looses", Lands = "shot.lands", Speed = 17, Life = 0.7, Radius = 2.5, Harm = 38, Push = 60, Binds = 2.4 },
+        // Out of the chests of the far lands (decision 0283): a snowball off a sling, a ball as large as a fist, a disc of gold-bronze, and a pair of sticks that go both ways at once.
+        new() { Name = "slung-snow", Sound = "sling.looses", Lands = "shot.lands", Speed = 17, Life = 0.66, Radius = 3, Harm = 26, Push = 70, Chills = 1.6 },
+        new() { Name = "cannon-shot", Sound = "cannon.fires", Lands = "cannon.lands", Speed = 19, Life = 0.60, Radius = 4.5, Harm = 122, Push = 560 },
+        new() { Name = "discus", Sound = "skimmer.thrown", Lands = "skimmer.knocks", Speed = 15.5, Life = 0.95, Radius = 5, Harm = 44, Push = 90, Returns = true, Skips = 3, SkipsFar = 4.5 },
+        new() { Name = "twin-stick", Sound = "stick.thrown", Lands = "stick.knocks", Speed = 14, Life = 1.0, Radius = 5, Harm = 36, Push = 120, Pierces = true, Returns = true, Many = 2, BothWays = true },
         new() { Name = "paper-crane", Speed = 20, Harm = 22, Push = 70, Burst = 1.0 },
         new() { Name = "star-calf", Magic = true, Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];

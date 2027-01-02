@@ -93,6 +93,9 @@ public static partial class ToolArt
         return picture;
     }
 
+    // What of the far lands' chests is held as it is used (decision 0283): a club and a cannon as they are drawn, one needle of two, and the handle of a lash, which is itself drawn as it goes (Scene.FarFinds.cs).
+    static PixelCanvas? OfTheFarChests(ushort item) => item == Items.BogClub ? ItemArt.BogClub() : item == Items.HandCannon ? ItemArt.HandCannon() : item == Items.GrannysNeedles ? ItemArt.Needle() : item == Items.LightLash ? ItemArt.LashHandle() : null;
+
     /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
     public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
 
@@ -104,7 +107,7 @@ public static partial class ToolArt
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
         if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
-        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : OfTheFarChests(item) ?? kind switch
         {
             ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };
@@ -112,7 +115,8 @@ public static partial class ToolArt
         // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
         (double handX, double handY, double points) = kind == ArmKind.Dagger ? (DaggerHand, 3.1, BowPoints) : kind == ArmKind.Spear ? (SpearHand, 3.1, BowPoints) : (HandX + 0.5, HandY + 0.5, ToolPoints);
         if (item == Items.FryingPan) (handX, handY) = (PanGrip + 0.5, PanGrip + 0.5);
-        if (item == Items.PiratesGun)
+        if (item == Items.GrannysNeedles || item == Items.LightLash) (handX, handY, points) = (2.6, item == Items.LightLash ? 1.6 : 1.9, BowPoints);
+        if (item == Items.PiratesGun || item == Items.HandCannon)
         {
             // Its grip is always below it (decision 0168): pointed to the right it is the other way about, not upside down.
             (handX, handY, points) = (GunX + 0.5, GunY + 0.5, GunPoints);

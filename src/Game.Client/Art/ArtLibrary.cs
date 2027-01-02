@@ -346,6 +346,10 @@ public sealed partial class ArtLibrary
     public Picture[] ThrownKnives => thrownKnives ??= Drawn(PropDrawings.ThrownKnives);
     public Picture[] LeafWands => leafWands ??= Drawn(PropDrawings.LeafWands);
     public Picture[] Slings => slings ??= Drawn(PropDrawings.Slings);
+
+    /// <summary>What is thrown and shot out of the far lands' chests (decision 0283).</summary>
+    public FarFindArt FarFinds => farFinds ??= new FarFindArt();
+    FarFindArt? farFinds;
     public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
     public Picture[] LeafShots => leafShots ??= Drawn(PropDrawings.LeafShots);
     public Picture[] LeafBursts => leafBursts ??= Drawn(PropDrawings.LeafBursts);

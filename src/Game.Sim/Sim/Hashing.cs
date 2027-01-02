@@ -121,6 +121,7 @@ public static class Hashing
             for (int k = 0; k < ailing.Length; k++)
                 if (ailing[k] > 0) h = Mix(Mix(h, 0xA117UL + (ulong)k), ailing[k]);
         if (p.StillFor != 0) h = Mix(h, -150 - p.StillFor);
+        if (p.RunFor != 0) h = Mix(h, -170 - p.RunFor);
         if (p.LastDry is { } dry) h = Mix(Mix(h, dry.X), dry.Y);
         if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
         if (p.RavensSince is { } ravens)
