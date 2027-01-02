@@ -21,7 +21,6 @@ What each change added, newest first. Kept up to date with each change.
 - What the far lands' chests hold and no others (decision 0283): twenty things, from ice skates and a sling for snowballs to a lash of light, a hand cannon and a smith's apron, each the first thing in its own land's chests.
 - What only one kind of creature leaves (decision 0284): thirty-three rare things from creatures the game already has, eighteen or so round home and the strong ones far from it; seldom, and certain in the end. Among them a brute's maul that knocks them over, a witch's brew that is something else each throw, a pick that goes off at every
   tenth stroke, a jar to sit in, a spear whose lightning leaps on, an anchor on a chain, and a skin of stone. One wades a little slower now.
-- In the northern half of the world trees are seen through again by whoever stands behind them.
 - Drawn for the owner to judge, and laid in no world yet: eleven small places and their tiles, a reef, and who would live in them (`docs/work/m30-far-lands/progress.md`).
 
 ### Milestone 29: small places (in hand)
@@ -71,7 +70,8 @@ What each change added, newest first. Kept up to date with each change.
 - Goblins (decision 0257): one small folk everywhere there is a roof, and on the shore, dressed for where it is. The plain one hits, runs and laughs; an archer; a brute with a maul; a witch who mends the others or makes one furious; a runt whose horn brings all of them; and those of the ash with hot coals, of the harder rock with a pick, of the shore with a crab's claw. Rags off them make bandages.
 - Whoever strikes from their feet aims until just before the blow, and archers reckon with where one is going. The dead are quicker, never look away, and hardly stop when they are struck.
 - Creatures may leave something worth coming for, one in so many, and for certain in the end: a scorchback the Last Ember (decision 0254).
-- Generation is version 314: worlds of milestone 28 are refused.
+- Whoever stands behind a tree in the northern half of the world is seen through it again.
+- Generation is version 315: worlds of milestone 28 are refused.
 
 ### Milestone 28: keeping things
 

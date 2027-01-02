@@ -870,6 +870,7 @@ files that show them. A new pattern is written into it in the same pull request.
   asked for is `Lazy` or has a `MakeReady`, and gets a line in `WorkOut`.
 - **A great foe has a bar at the head of the window** (decision 0253; `Ui/BossBars.cs`, `BossView.cs`, `Art/BossArt.cs`): `Boss = true` on a creature's line, a face, a line in `BossBars.Read`; a fight with a system of its own is a method there. Notices and names of places stand under them (`Layout.BossesShown`).
 - **What a creature leaves now and then that is worth coming for** is `Treasure` on its line, one in `TreasureOneIn` (`Sim/Spoils.cs`, decision 0254), for certain once it has been in vain twice as often; a relic once in a world.
+- **What is off the screen is asked in the world's own pixels** (`Scene.OffScreen`), in the grove and the tavern in the place's (`PlaceOffScreen`). Asked the wrong way round nothing is seen past the middle of the world, and nothing says so (`FarFromHomeTests`): look at anything new far from home too.
 - **The player gives no light** (decision 0248): the dark is dark without a torch set down, but they themselves are never drawn darker than `WorldRenderer.LeastOfPlayer`. A torch in the hand that lights is ready and stays off until the owner says so.
 - **What flies is turned by its true angle as it is drawn** (`Mover.Turn`, `Scene.Tilt`, decision 0249); what is held keeps to its sixteen ways.
 - **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
