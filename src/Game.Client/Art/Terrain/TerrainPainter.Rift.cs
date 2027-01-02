@@ -23,7 +23,7 @@ public static partial class TerrainPainter
                         // (Its own is the one grey blue there is, as it is or in some shade or other.)
                         Rgba c = picture.GetPixel(x, y), own = look.Tones[1];
                         double r = c.R / (double)own.R, g = c.G / (double)own.G, b = c.B / (double)own.B, least = Math.Min(r, Math.Min(g, b)), most = Math.Max(r, Math.Max(g, b));
-                        if (most - least > 0.13 || most > 1.25) continue;
+                        if (most - least > 0.30 || most > 1.25 || b < least + 0.001 && most - least > 0.10) continue;
                         picture.SetPixel(x, y, most > 0.90 ? Rgba.Clear : new Rgba(28, 36, 54, (byte)(225 * (1 - most))));
                     }
             }

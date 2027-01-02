@@ -61,6 +61,12 @@ def face(o, skin="skin", fin="fin", ears=True, crest=1.0, snout=True):
         for k in (-1, 1): s.group(h, .5); s.egg((k * 8.0, -1.6, 1.8), (3.5, 1.0, 1.5), fin, tex=rays(), roll=-k * 34, tone=.4).egg((k * 8.5, -1.6, -.6), (3.6, 1.0, 1.4), fin, tone=.1).egg((k * 7.6, -1.6, -2.8), (2.8, 1.0, 1.2), fin, roll=k * 32, tone=-.2)
 
 
+def fair(o, skin="skin", fin="fin"):
+    """A narrow face with a chin and the beginning of a nose, nothing over the eyes; her fans stand out wide to both sides."""
+    s, h = o.s, o.head; s.group(h, 1.6); s.egg((0, -.2, .8), (5.9, 5.9, 5.7), skin, tone=.2); s.egg((0, 2.6, -3.4), (3.4, 3.4, 3.0), skin, tone=.3); s.group(h, .5); s.egg((0, 5.9, -1.5), (.8, .8, 1.1), skin, tone=.9)
+    for k in (-1, 1): s.group(h, .5); s.egg((k * 9.6, -1.0, 3.6), (4.6, 1.0, 1.5), fin, tex=rays(), roll=-k * 32, tone=.5).egg((k * 10.4, -1.0, .6), (4.8, 1.0, 1.5), fin, tone=.2).egg((k * 9.2, -1.0, -2.4), (3.8, 1.0, 1.3), fin, roll=k * 30, tone=-.1)
+
+
 def eyes(o, x=3.0, y=6.3, z=.0, tones=AMBER): o.looks = (x, y, z, tones)
 
 
@@ -77,6 +83,18 @@ def finish(o, dress):
         for (r, c), q in list(im.items()):
             i = cords.get(told(q))
             if i is not None and getattr(o, "meshed", lambda r, c: True)(r, c): im[r, c] = dress["net"][min(6, i + 1)] if (r + c) % 4 == 0 or (r - c) % 4 == 0 else dress["net"][0] if (r + c) % 2 == 0 else dress["net"][1]
+    if getattr(o, "fair", False) and o.way != "back":
+        # a lash over each eye, the white and the colour under it; lips
+        x, y, z, tones = got; far = dict(side=1, west=-1).get(o.way); lash, white, c1, c2, lip = (hx(v) for v in ("#2a1440", "#ffffff", "#ff8ab8", "#b8346e", "#c8507c"))
+        for k in (-1, 1):
+            r, c = place(o.head((k * x, y, z))); c -= (1 if k < 0 and o.way == "front" else 0)
+            px = [(-1, 0, lash), (-1, k, lash), (0, 0, c1), (1, 0, c2)] if k == far else [(-1, -k, lash), (-1, 0, lash), (-1, k, lash), (-2, 2 * k, lash), (0, -k, c1), (0, 0, white), (0, k, lash), (1, -k, c2), (1, 0, c1)]
+            for dr, dc, q in px:
+                if (r + dr, c + dc) in im: im[r + dr, c + dc] = q; (shine.add((r + dr, c + dc)) if q in (c1, white) else None)
+        r, c = place(o.head((0, 5.6, -4.3)))
+        for dc in ((-1, 0) if far is None else (0,)):
+            if (r, c + dc) in im: im[r, c + dc] = lip
+        return im, shine
     if got and o.way != "back" and o.pose.eyes != "shut":
         x, y, z, tones = got; far = dict(side=1, west=-1).get(o.way); dark = hx("#1c1430")
         for k in (-1, 1):
@@ -134,6 +152,34 @@ def royal(way="front", pose=None):
     return o, dict(skin=PLUMS, belly=CREAM, fin=CORAL, gold=BRASS, shaft=WOOD, blade=BLADE, pearl=PEARL)
 
 
+def queen(way="front", pose=None):
+    """She who rules the reef: twice as large as any of them, a crown of living coral, hair that floats as if in water, four arms: a trident, a pearl as large as a head, a fan of shell, and one that points at you."""
+    o, s, b, h = start(way, pose, (0, 2.6, 31.4), size=1.66, nod=-10); o.fair = True; o.canvas = (112, 118, 96, 56); f = 1
+    # Her tail goes round her once and a half, thick, and stands up behind her with a fin like a sail.
+    w = o.wave(0, 1.2); s.group(b, 1.6); s.bent((0, -.4, 16.0, 4.6), (-1.0, .2, 9.4, 5.8), (1.4, 3.8, 4.4, 5.6), "skin", tex=scales).bent((1.4, 3.8, 4.4, 5.6), (10.6, 5.4, 3.8, 5.3), (12.6, -3.0, 3.6, 4.8), "skin", tex=scales)
+    s.bent((12.6, -3.0, 3.6, 4.8), (9.6, -11.4, 3.4, 4.2), (-2.0, -11.0, 3.2, 3.6), "skin", tex=scales).bent((-2.0, -11.0, 3.2, 3.6), (-13.6, -10.4, 3.0, 3.0), (-15.0, -2.6, 4.0, 2.3), "skin", tex=scales).bent((-15.0, -2.6, 4.0, 2.3), (-16.0, 2.0, 7.0, 1.9), (-13.6 + w, 2.6, 12.0, 1.2), "skin")
+    s.group(b, .5); [s.egg((-14.0 + w + dx, 2.8, 14.6 + dz), (1.3, .9, 3.9), "fin", tex=rays(), roll=r, tone=t) for dx, dz, r, t in ((-2.6, .2, -34, .1), (-.4, 1.6, -6, .5), (1.8, .8, 24, .2))]
+    s.group(b, .8); s.egg((0, 4.2, 13.4), (3.5, 2.4, 4.4), "belly", tex=bands); s.egg((1.0, 7.6, 5.8), (4.3, 2.8, 3.2), "belly", tex=bands, roll=18)
+    for x, y, z, r in ((13.6, -1.4, 8.4, 2.3), (11.0, -7.8, 7.6, 2.2), (4.6, -11.6, 6.8, 2.0), (-4.0, -11.8, 6.2, 1.8)): s.egg((x, y, z), (2.1, 2.1, r), "fin", tone=.1)
+    # Her body, a girdle of gold at her hips with pearls hanging from it, a collar of shell.
+    s.group(b, 1.6); s.turned((0, -.2, 0), [(12.0, 4.6), (17.0, 3.6), (21.0, 4.6), (24.4, 5.2), (26.4, 2.6), (28.4, 2.2)], "skin"); s.group(b, .8); s.egg((0, 3.2, 20.6), (3.2, 1.8, 3.8), "belly", tex=bands, tone=.1)
+    s.group(b, .4); s.turned((0, -.1, 0), [(12.6, 5.0), (14.6, 4.7)], "gold", tone=.2); [s.egg((x, 5.0 - .14 * abs(x), 12.0 - (x % 2) * .4), (.95, .9, 1.0), "pearl") for x in (-3.4, -1.1, 1.2, 3.5)]; s.group(b, .5); s.egg((0, 1.6, 25.0), (6.0, 4.4, 1.7), "shell", tex=ribs, tone=.2); s.egg((0, 5.8, 24.2), (1.3, 1.0, 1.4), "pearl", tone=.4)
+    for k in (-1, 1): s.group(b, .5); s.egg((k * 6.2, -.2, 25.4), (3.3, 3.2, 2.1), "shell", tex=lambda p, n, a: np.where(np.sin(np.arctan2(p[:, 1], p[:, 0]) * 7) > .2, -.8, .3), roll=k * 20, tone=.1)
+    # Her arms: the upper ones with trident and pearl, the lower ones with a fan and an open hand.
+    arm(o, -1, (8.6, 1.4, 16.6), (9.8, 5.4, 14.6), shoulder=(4.4, .2, 20.6), r=(1.7, 1.5, 1.3), finned=False); s.group(o.wrist(-1), .3); [s.egg((-11.4 + math.sin(t) * 3.4, 6.4, 15.4 + math.cos(t) * 3.4), (1.2, .7, 3.4), "shell", roll=math.degrees(t), tone=.1 + .5 * (i % 2)) for i, t in enumerate((-1.5, -1.0, -.5, 0, .5))]
+    arm(o, 1, (8.4, 2.0, 17.0), (6.2, 7.2, 16.6), shoulder=(4.4, .2, 20.6), r=(1.7, 1.5, 1.3), finned=False)
+    arm(o, 1, (10.0, .8, 22.6), (12.8, 4.6, 23.4), shoulder=(5.4, .0, 24.6), r=(2.0, 1.8, 1.5)); trident(o, 1, (12.8, 5.0, 23.4), 19.6, -21.6)
+    arm(o, -1, (10.4, .8, 23.6), (13.0, 4.0, 28.4), shoulder=(5.4, .0, 24.6), r=(2.0, 1.8, 1.5)); s.group(o.wrist(-1), .3); s.egg((-13.2, 4.6, 32.6), (3.2, 3.2, 3.2), "pearl", tone=.3)
+    # Her head: a fine face, hair that floats to both sides, and the crown.
+    fair(o); s.group(h, 1.0); s.egg((0, -2.0, 2.8), (6.7, 6.0, 5.2), "weed"); s.egg((0, 6.6, -1.6), (5.2, 5.6, 5.6), "weed", op=CUT, k=.6)
+    for k in (-1, 1):
+        v = o.wave(.25 * k, 1.1)
+        for (x0, y0, z0, r0), (x1, y1, z1, r1), (x2, y2, z2, r2), t in (((5.4, -.8, 3.0, 2.2), (9.6, -1.0, 1.0, 2.5), (11.4, -.4, -5.4, 1.1), .2), ((4.8, -2.6, 1.6, 2.4), (8.4, -4.0, -5.0, 2.7), (8.2, -3.0, -13.0, 1.1), -.1), ((2.6, -5.0, 1.0, 2.6), (4.6, -7.0, -7.0, 2.9), (4.4, -6.0, -16.0, 1.2), -.3)): s.bent((k * x0, y0, z0, r0), (k * x1, y1, z1, r1), (k * x2 + v, y2, z2, r2), "weed", tone=t)
+    for x, z, t in ((-5.2, 8.6, .1), (-2.8, 11.0, .3), (0, 12.6, .6), (2.8, 11.0, .4), (5.2, 8.6, .2)): s.group(h, .3); s.limb((x * .78, 2.4, 5.0, 1.0), (x * 1.2, 2.0, z, .55), "coral", tone=t); s.limb((x * 1.0, 2.2, 5.0 + (z - 5) * .55, .7), (x * 1.0 + (1.7 if x >= 0 else -1.7), 2.0, 5.4 + (z - 5) * .80, .45), "coral", tone=t)
+    s.group(h, .3); s.ring((0, -.4, 4.6), 5.5, .8, "gold", tone=.5); s.egg((0, 5.4, 4.8), (1.2, .9, 1.4), "pearl", tone=.5)
+    o.size_ = 1.72; eyes(o, 2.5, 5.7, -.4, PINK); return o, dict(skin=ramp("3a2a62 584486 7c66aa a08cc6 c2b2dc e0d4ec f8f2fa"), belly=ramp("6c5c88 9888ae bcaecb d8ccdf ece2ec f8f3f7 ffffff"), fin=ramp("4a1450 7a2468 b03c78 de6280 f6967e fcc89c ffeccc"), weed=ramp("16384c 1f5468 2f7a84 4ca49a 7accae b4e6c4 e6f8dc"), coral=CORAL, pearl=ramp("6a86bc 92aed6 b6cfea d4e6f6 ecf6fe ffffff ffffff"), shell=SHELL, gold=BRASS, shaft=BRASS)
+
+
 def puffer(n=0, way="front", pose=None, air=None):
     """A pufferling. Whoever strikes it makes it angry, and the angrier it is the larger: four sizes, from one that fits in two hands to one that fills a room. air: how far it has breathed in since (0 to 1)."""
     R = (5.4, 9.0, 13.6, 20.5)[n]; R += (air or 0) * (0, 9.0 - 5.4, 13.6 - 9.0, 20.5 - 13.6)[min(3, n + 1)] * .45; up = R + 3.4 + o_lift(pose); o = One(way, (0, 0, 20), pose=pose or Pose(), size=1.0, nod=-8); s, b = o.s, o.body; o.canvas = (96, 92, 78, 48)
@@ -165,7 +211,7 @@ def puffed(n=0, way="front", pose=None, air=None):
     far = dict(side=1, west=-1).get(way)
     for k in (-1, 1):
         r, c = place(o.body((k * R * .50, R * .88, up + R * .10)))
-        small = [(-1, 0, dark), (-1, k, white), (0, 0, dark), (0, k, dark)] if k != far else [(-1, 0, dark), (0, 0, dark)]; e = 1 + n // 2
+        small = [(-1, 0, dark), (-1, k, white), (0, 0, dark), (0, k, dark)] if k != far else [(-1, 0, dark), (0, 0, dark)]; e = (1, 1, 2, 3)[n]
         if n == 0: px = small
         else:
             px = [(dr, k * dc, white if dr == 0 and dc == e else fire if dr < e and dc > 0 else deep) for dr in range(e + 1) for dc in range(e + 1)] + [(-1, k * dc, dark) for dc in range(-1, e + 1)] + [(-1 - 1, k * dc, dark) for dc in range(1, e + 1)][: (0 if n < 2 else 9)]
@@ -175,11 +221,11 @@ def puffed(n=0, way="front", pose=None, air=None):
     return im, shine
 
 
-ALL = dict(guard=guard, netter=netter, singer=singer, royal=royal)
+ALL = dict(guard=guard, netter=netter, singer=singer, royal=royal, queen=queen)
 
 if __name__ == "__main__":
     from PIL import Image
-    who = sys.argv[2:] or list(ALL); z = 6; cells = [[puffed(k, w)[0] for w in ("front", "side", "west", "back")] for k in range(4)] if who == ["puffer"] else [[finish(*ALL[n](w))[0] for w in ("front", "side", "west", "back")] for n in who]; W, H = (62, 66) if who == ["puffer"] else (44, 54); im = Image.new("RGB", (4 * W, len(cells) * H), (196, 182, 156))
+    who = sys.argv[2:] or list(ALL); z = 6; cells = [[puffed(k, w)[0] for w in ("front", "side", "west", "back")] for k in range(4)] if who == ["puffer"] else [[finish(*ALL[n](w))[0] for w in ("front", "side", "west", "back")] for n in who]; W, H = (62, 66) if who == ["puffer"] else (80, 92) if who == ["queen"] else (44, 54); im = Image.new("RGB", (4 * W, len(cells) * H), (196, 182, 156))
     for j, row in enumerate(cells):
         for i, pic in enumerate(row): [im.putpixel((i * W + W // 2 + c, j * H + H - 10 + r), tuple(int(v) for v in q)) for (r, c), q in pic.items() if 0 <= W // 2 + c < W and 0 <= H - 10 + r < H]
     im.resize((im.width * z, im.height * z), Image.NEAREST).save(sys.argv[1]); print(sys.argv[1], im.size)

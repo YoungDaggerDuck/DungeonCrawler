@@ -42,8 +42,11 @@ public static partial class Tiles
     /// <summary>What somebody has begun in the marble and not finished.</summary>
     public const ushort FirstMarbleThing = LastMarshThing + 1, MarbleFace = FirstMarbleThing, MarbleHand = FirstMarbleThing + 1, MarbleBust = FirstMarbleThing + 2, Scaffold = FirstMarbleThing + 3, CarversTools = FirstMarbleThing + 4, MarbleChips = FirstMarbleThing + 5, LastMarbleThing = MarbleChips;
 
+    /// <summary>A stone to step on in the river that carries the sky: as one in the brook, but of the water it stands in.</summary>
+    public const ushort StarStone = LastMarbleThing + 1;
+
     /// <summary>True for the ground of a place where it is always night.</summary>
-    public static bool IsNight(ushort ground) => ground is NightGrass or StarRiver;
+    public static bool IsNight(ushort ground) => ground is NightGrass or StarRiver or StarStone;
 
     /// <summary>True for the ground of the reef.</summary>
     public static bool IsReef(ushort ground) => ground is ReefSand or EelGrass or ReefPool;
@@ -73,8 +76,8 @@ public static partial class Tiles
         new() { Id = Wheelbarrow, Name = "wheelbarrow", Title = "Barrow", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Wide = 2, Health = 60, Drops = "wood" },
         new() { Id = Headstone, Name = "headstone", Title = "Headstone", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Threshold = 20, Drops = "stone" },
         new() { Id = GraveMound, Name = "grave-mound", Title = "Grave", Layer = TileLayer.Object, Family = "earth", Health = 120 },
-        new() { Id = GraveLamp, Name = "grave-lamp", Title = "Lamp", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Light = new LightKind(6.4, new Rgba(226, 158, 74), 0.12) },
-        new() { Id = GraveCandles, Name = "grave-candles", Title = "Candles", Layer = TileLayer.Object, Family = "stone", Health = 1, Light = new LightKind(4.4, new Rgba(214, 146, 68), 0.25) },
+        new() { Id = GraveLamp, Name = "grave-lamp", Title = "Lamp", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 200, Light = new LightKind(6.4, new Rgba(226, 176, 110), 0.12) },
+        new() { Id = GraveCandles, Name = "grave-candles", Title = "Candles", Layer = TileLayer.Object, Family = "stone", Health = 1, Light = new LightKind(4.4, new Rgba(218, 176, 126), 0.25) },
         new() { Id = StoneMourner, Name = "stone-mourner", Title = "Statue", Layer = TileLayer.Object, Family = "stone", Blocks = true, Health = 600, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
         new() { Id = StoneCoffin, Name = "stone-coffin", Title = "Coffin", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Wide = 2, Health = 600, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
         new() { Id = GauntTree, Name = "gaunt-tree", Title = "Dead tree", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 3, DropsUpTo = 5 },
@@ -99,7 +102,7 @@ public static partial class Tiles
         new() { Id = DragonFingers, Name = "dragon-fingers", Title = "Bones of a dragon", Layer = TileLayer.Object, Family = "stone", Health = 200, Threshold = 20 },
         .. new[] { ("wild-poppies", "Poppies"), ("cornflowers", "Cornflowers"), ("buttercups", "Buttercups"), ("lupins", "Lupins"), ("rose-lupins", "Rose lupins"), ("meadow-pinks", "Pinks") }.Select((f, i) => new TileKind { Id = (ushort)(WildPoppies + i), Name = f.Item1, Title = f.Item2, Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom" }),
         new() { Id = OldTimberWall, Name = "old-timber-wall", Title = "Old timbered wall", Layer = TileLayer.Wall, Family = "wood", Built = true, Blocks = true, Health = 160, Threshold = 10, Drops = "wood" },
-        new() { Id = OldBoards, Name = "old-boards", Title = "Old boards", Layer = TileLayer.Floor, Family = "wood", Health = 30, Threshold = 10, Drops = "wood" },
+        new() { Id = OldBoards, Name = "old-boards", Title = "Old boards", Layer = TileLayer.Floor, Family = "wood", Health = 30, Threshold = 10, Drops = "wood", Bears = true },
         new() { Id = OldCastleWall, Name = "old-castle-wall", Title = "Old stone wall", Layer = TileLayer.Wall, Family = "stone", Built = true, Blocks = true, Health = 400, Threshold = 40, Drops = "stone" },
         new() { Id = ReefSand, Name = "reef-sand", Title = "Reef sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 5 },
         new() { Id = EelGrass, Name = "eel-grass", Title = "Eelgrass", Layer = TileLayer.Ground, Family = "grass", Sky = true, Rank = 8 },
@@ -132,5 +135,6 @@ public static partial class Tiles
         new() { Id = Scaffold, Name = "scaffold", Title = "Scaffold", Layer = TileLayer.Object, Family = "wood", Blocks = true, Wide = 3, Health = 200 },
         new() { Id = CarversTools, Name = "carvers-tools", Title = "A carver's tools", Layer = TileLayer.Object, Family = "wood", Health = 1 },
         new() { Id = MarbleChips, Name = "marble-chips", Title = "Chips of marble", Layer = TileLayer.Object, Family = "stone", Health = 1 },
+        new() { Id = StarStone, Name = "star-stone", Title = "Stepping stone", Layer = TileLayer.Ground, Family = "stone", Sky = true, Rank = 4 },
     ];
 }

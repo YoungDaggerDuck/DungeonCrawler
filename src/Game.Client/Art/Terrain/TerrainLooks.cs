@@ -714,6 +714,7 @@ public static partial class TerrainLooks
         foreach (var (kind, look) in FarGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in PlaceGrounds()) groundById[kind] = look;
         foreach (var (kind, look) in FarWalls()) wallById[kind] = look;
+        groundById[Tiles.StarStone] = groundById[Tiles.SteppingStone];
         // The river that carries the sky: nearly black, one thin light along its bank; its stars are WorldRenderer.Stars.cs's.
         groundById[Tiles.StarRiver] = groundById[Tiles.SpringWater]! is { Water: { } dark } river ? river with
         {

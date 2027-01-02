@@ -60,7 +60,7 @@ public sealed partial class WorldRenderer
                 // The river, and its way round the sheet.
                 double way = FarAcross * (0.5 + 0.13 * Math.Sin(Math.Tau * y / FarAcross) + 0.05 * Math.Sin(Math.Tau * 3 * y / FarAcross + 1)), off = Math.Abs(x - way + 7 * (Fitting(x / (double)FarAcross, y / (double)FarAcross, 31, 0x4F07) - 0.5));
                 if (off < 3.9) c = off < 2.6 ? ((x * 3 + y * 7) % 23 == 0 ? Rgba.Hex("#f4fcfc") : Rgba.Hex("#a8dcec")) : Rgba.Hex("#c8c49c");
-                double haze = 0.50 + 0.24 * (Fitting(x / (double)FarAcross, y / (double)FarAcross, 6, 0x4F08) - 0.5);
+                double haze = 0.40 + 0.24 * (Fitting(x / (double)FarAcross, y / (double)FarAcross, 6, 0x4F08) - 0.5);
                 sheet.SetPixel(x, y, Mixed(c, mist, haze));
             }
         // Roofs, three or four together.

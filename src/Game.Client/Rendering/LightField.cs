@@ -135,8 +135,6 @@ public sealed partial class LightField
                 bool open = Tiles.IsSky[ground];
                 sky[j * skyWidth + i] = open;
                 grove[j * skyWidth + i] = (byte)(ground == Tiles.SkySilt || ground == Tiles.SkySandstone ? 11 : Tiles.IsWhitefell(ground) ? 12 : Tiles.IsReedmere(ground) ? 13 : Tiles.IsFireIsle(ground) ? 14 : Tiles.IsFireShore(ground) ? ground == Tiles.CinderSand ? 17 : 18 : Tiles.IsRuinIsle(ground) ? 15 : ground == Tiles.JungleGrass ? 16 : Tiles.IsPale(ground) ? 19 : Tiles.IsAutumn(ground) ? 20 : Tiles.IsReef(ground) ? 21 : Tiles.IsNight(ground) ? 22 : Tiles.IsHall(ground) ? 8 + ground - Tiles.WhiteMarbleHall : ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : Tiles.IsCoast(ground) ? 5 : ground == Tiles.SilverGrass ? 6 : Tiles.IsLagoon(ground) ? 7 : 0);
-                // (A stone or a board in the water of a place has that place's light and no other: milestone 31.)
-                if (i > 0 && ground is (Tiles.SteppingStone or Tiles.Landing or Tiles.BogLanding) && grove[j * skyWidth + i - 1] >= 19) grove[j * skyWidth + i] = grove[j * skyWidth + i - 1];
                 skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }

@@ -785,13 +785,13 @@ static class OpenDrawings
         "..dbaaaaaaaaacc..",
         "..dbaaaaaaaaacc..",
         "..dbaaaaaaaaacc..",
-        "..deeeeeeeeeeec..",
-        "..eeecffgheeeeeij",
-        "j.eecckkhhlceeeim",
-        ".ieecccnnolceeeim",
-        ".ijecccpcpcceeemi",
-        "..jeeecpcqcceee..",
-    ], "a8eac66 bd8d6d2 c8c8a94 dc2c0c2 ea8a6ac fffffff gccc8d0 hf0dcf4 i4c6455 j6b866d keceaec l706e7c m5c7661 n565462 od8b0e4 p40643e q5a8048", "");
+        "..deefffffffffc..",
+        "..feegfffffffffhi",
+        "i.cjgkkffffffffhl",
+        ".hccmnoccffffffhl",
+        ".hicpcnccfffffflh",
+        "..icpqpccffffff..",
+    ], "a8eac66 bd8d6d2 c8c8a94 dc2c0c2 effffff fa8a6ac gccc8d0 h4c6455 i6b866d jeceaec kf0dcf4 l5c7661 m565462 n706e7c ob484c4 p40643e q5a8048", "");
 
     public static Drawing[] Headstones => [Headstones0, Headstones1, Headstones2, Headstones3, Headstones4, Headstones5];
 
@@ -1003,11 +1003,11 @@ static class OpenDrawings
     [
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "aaaaaaaaaaaaaaaaaaaaaaaaabaaaaa",
-        "aaaaaaaaaaaaaaaaaaaaaaaccbaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaacabaaaaa",
         "aaaaaaaaaaaaaaaaaaaaaaacabbaaaa",
         "aaaaaaaaaaaaaaaaaaaaaaaaabaaaaa",
         "aaaaabbbbbbbbbbbbbbbbbbbbbbaaaa",
-        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaabbbbbbbbbbbbbbbbbbbbbaaaaa",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -1018,11 +1018,11 @@ static class OpenDrawings
         "hhhgghhhdddddddddddddeddddddddd",
         "bhggghhhidddeddddddddeddddddddj",
         "bkgilddddbbbbaaaaaaabbaaaaakamn",
-        "bdkklbbbbfbbbbbbbbbbbbbbbkbdkkl",
+        "bdkklbbbbfbbbbbbbbbbbbbbbkbdkkd",
         "dmkklddbbhgbbbbbbbbbddddddnkknl",
         "jmmklddbbbbbbbbbbbbbdddddddlkkl",
         "m.m.........................kk.",
-    ], "aa6abb4 b8a909e cc0c4c8 d6e7486 e4a4f60 f8eac66 g527648 h6e9254 i3c5c3c j7c967b k5c7661 l545a6c m6b866d n4c6455", "");
+    ], "ac2c0c2 ba8a6ac cd8d6d2 d8c8a94 e4a4f60 f8eac66 g527648 h6e9254 i3c5c3c j7c967b k5c7661 l706e7c m6b866d n4c6455", "");
 
     public static readonly Drawing Coffins1 = new(15, 15,
     [

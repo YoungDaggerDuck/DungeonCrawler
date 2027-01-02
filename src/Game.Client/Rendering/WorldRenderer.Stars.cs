@@ -3,6 +3,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
 
@@ -56,12 +57,12 @@ public sealed partial class WorldRenderer
         for (int y = ty0; y <= ty1; y++)
             for (int x = tx0; x <= tx1; x++)
             {
-                if (world.GetTile(TileLayer.Ground, x, y) != Tiles.StarRiver) continue;
+                if (world.GetTile(TileLayer.Ground, x, y) is not (Tiles.StarRiver or Tiles.StarStone)) continue;
                 if (!any) (renderer.Depth, renderer.Blend, any) = (DepthMode.Read, BlendMode.Lighter, true);
                 (PixelCanvas cloud, PixelCanvas[] stars) = riverSky.Value;
                 renderer.Z = (south - (y + 1) * TS) / span;
                 // (Not over the shore: where a side of a tile is one, its last pixels are left out.)
-                bool Shore(int i, int j) => world.GetTile(TileLayer.Ground, x + i, y + j) is not (Tiles.StarRiver or Tiles.SteppingStone);
+                bool Shore(int i, int j) => world.GetTile(TileLayer.Ground, x + i, y + j) is not (Tiles.StarRiver or Tiles.StarStone);
                 (int l, int r, int t, int b) = (Shore(-1, 0) ? 3 : 0, Shore(1, 0) ? 3 : 0, Shore(0, -1) ? 4 : 0, Shore(0, 1) ? 3 : 0);
                 (int dx, int dy) = (view.TileX(x), view.TileY(y));
                 void Lay(PixelCanvas sheet, double goes, double alpha)
@@ -76,6 +77,17 @@ public sealed partial class WorldRenderer
                 Lay(cloud, 3, 0.62);
                 Lay(stars[(int)(clock * 5) % StarFrames], 5, 1);
             }
-        if (any) (renderer.Alpha, renderer.Depth, renderer.Z, renderer.Blend) = (1, DepthMode.Off, 0, BlendMode.SourceOver);
+        if (!any) return;
+        // (The stones to step on once more over it, in the light they stand in.)
+        (renderer.Alpha, renderer.Blend) = (1, BlendMode.SourceOver);
+        for (int y = ty0 - 1; y <= ty1; y++)
+            for (int x = tx0; x <= tx1; x++)
+            {
+                if (world.GetTile(TileLayer.Ground, x, y) != Tiles.StarStone) continue;
+                PixelCanvas stone = TerrainPainter.StoneOn(x, y);
+                (renderer.Z, renderer.Tint) = ((south - (y + 1) * TS) / span, LightOn(x + 0.5, y + 0.5));
+                renderer.DrawImage(stone, 0, 0, stone.Width, stone.Height, view.TileX(x), view.TileY(y), stone.Width * s, stone.Height * s);
+            }
+        (renderer.Tint, renderer.Depth, renderer.Z) = (Rgba.White, DepthMode.Off, 0);
     }
 }
