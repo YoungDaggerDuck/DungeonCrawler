@@ -97,6 +97,17 @@ public static class FarLivesTests
         Check.That(rows * 20 < seen, $"They do not go in a row (the owner, 1 January 2027): all one way in {rows} of {seen} seconds.");
     }
 
+    // (The quiet isles are quiet: three there, and none of them often.)
+    [Test]
+    public static void EveryFarLandHasManyWhoFight()
+    {
+        foreach ((string land, int least) in new[] { ("whitefell", 6), ("reedmere", 9), ("underglow", 7), ("isle-of-fire", 9), ("isle-of-ruins", 11), ("palm-isle", 6), ("quiet-isle", 3) })
+        {
+            string[] there = [.. Spawns.All.Where(r => r.Biome == land).Select(r => r.Creature).Distinct().Where(c => !Creatures.All.First(k => k.Name == c).Critter)];
+            Check.That(there.Length >= least, $"in {land} there are at least {least} sorts of those who fight, and there are {there.Length}: {string.Join(", ", there)}");
+        }
+    }
+
     [Test]
     public static void OneThatHasSlippedIsSavedAsItLies()
     {
