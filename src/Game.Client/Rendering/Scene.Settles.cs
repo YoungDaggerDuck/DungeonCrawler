@@ -65,7 +65,7 @@ public sealed partial class Scene
     // A picture of what lies on somebody, just before theirs, in the same water and over the same ground.
     static Mover LaidOver(in Mover of, PixelCanvas what) => new()
     {
-        Picture = what, OriginX = SettleField.FeetX, OriginY = SettleField.FeetY, X = of.X, Y = of.Y, H = of.H, Sunk = of.Sunk, Seen = of.Seen, Depth = (of.Depth > 0 ? of.Depth : of.Y) + 0.02, Order = of.Order, Id = of.Id + LaidId,
+        Picture = what, OriginX = SettleField.FeetX, OriginY = SettleField.FeetY, X = of.X, Y = of.Y, H = of.H, Sunk = of.Sunk, Seen = of.Seen, Depth = (of.Depth != 0 ? of.Depth : of.Y) + 0.02, Order = of.Order, Id = of.Id + LaidId,
     };
 
     const int LaidId = 1 << 20;

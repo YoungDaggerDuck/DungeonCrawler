@@ -293,7 +293,7 @@ public static class WorldRendererTests
     }
 
     [Test]
-    public static void TheCameraEasesAndLandsOnWholePixels()
+    public static void TheCameraKeepsToItsTargetAndLandsOnWholePixels()
     {
         var camera = new Camera();
         camera.SnapTo(100, 50);
@@ -302,19 +302,22 @@ public static class WorldRendererTests
         Check.Equal(100 * 3 - 640, view.CamX, "The camera's corner is its middle times S less half the window.");
         Check.Equal(50 * 3 - 360, view.CamY, "And the same down the screen.");
 
-        camera.Follow(200, 50, 1.0 / 60);
-        Check.That(camera.X is > 100 and < 200, "A sixtieth of a second moves the camera part of the way.");
-        double after = camera.X;
-        camera.Follow(200, 50, 1.0 / 60);
-        Check.That(camera.X - after < after - 100, "Each step is shorter than the last: it eases.");
-        for (int i = 0; i < 600; i++) camera.Follow(200, 50, 1.0 / 60);
-        Check.Near(200, camera.X, 0.01, "In time it arrives.");
-        double near = camera.X + Camera.JumpsPast;
-        camera.Follow(near, 50, 1.0 / 60);
-        Check.That(camera.X > near - Camera.JumpsPast && camera.X < near, "A target as far as a jump is eased after still.");
-        double jumpX = camera.X + Camera.JumpsPast + 1, jumpY = 50 - Camera.JumpsPast - 1;
-        camera.Follow(jumpX, jumpY, 1.0 / 60);
-        Check.That(camera.X == jumpX && camera.Y == jumpY, "One further, the target has jumped (/go, waking): the camera is put on it at once, not swept over the world between.");
+        // The owner, 31 December 2026: "Just fix that so camera is snappy!" (decision 0248). Whoever is followed is on the same pixel of the screen every frame, whatever the window's size.
+        foreach ((int w, int h) in new[] { (1280, 720), (1367, 769), (1920, 1080) })
+            for (int i = 0; i < 400; i++)
+            {
+                (double x, double y) = (100 + i * 1.237, 50 - i * 0.731);
+                camera.Follow(x, y, 0, 0, 1.0 / 60);
+                View at = camera.Frame(w, h);
+                Check.Equal((w / 2, h / 2), (at.MoverX(x), at.MoverY(y)), $"Followed in a window of {w} by {h}, a thing stays in the middle of it, to the pixel.");
+            }
+        // Only where they look at something it goes there slowly, and all the way back.
+        camera.Follow(200, 50, 60, 0, 1.0 / 60);
+        Check.That(camera.X is > 200 and < 220, "A sixtieth of a second moves its look part of the way.");
+        for (int i = 0; i < 600; i++) camera.Follow(200, 50, 60, 0, 1.0 / 60);
+        Check.Near(260, camera.X, 0.01, "In time it is there.");
+        for (int i = 0; i < 600; i++) camera.Follow(200, 50, 0, 0, 1.0 / 60);
+        Check.Equal(200.0, camera.X, "And back again.");
         camera.SnapTo(200, 50);
 
         camera.ShakeX = 2;
@@ -435,6 +438,24 @@ public static class WorldRendererTests
             renderer.End();
         }
         Check.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before, "240 frames with a crown seen through make nothing new.");
+    }
+
+    [GpuTest]
+    public static void InTheNorthOfTheWorldTooWhoeverIsBehindACrownIsSeen(Renderer2D renderer)
+    {
+        // (A base line of 0 is for none said, and north of the middle of the world every place is under 0: there nobody was seen through a tree.)
+        var art = new ArtLibrary();
+        var world = new World(0);
+        world.AddChunk(new Chunk(0, -2));
+        for (int y = -32; y < -16; y++)
+            for (int x = 0; x < 16; x++) world.SetTile(TileLayer.Ground, x, y, Tiles.SkyGrass);
+        world.SetTile(TileLayer.Object, 5, -26, Tiles.LeafTree);
+        var view = new View(12 * TS, 10 * TS, 1, 0, -32 * TS);
+        using var sees = new WorldRenderer(world, renderer, art) { Lit = false, Wind = 0 };
+        Render(renderer, sees, view, [ArtTests.Figure(art, Heading.South, 5.5 * TS, -27 * TS + 6, 0)]);
+        Check.Equal(1, sees.SeenThrough, "The player behind it is seen through it.");
+        Render(renderer, sees, view, [ArtTests.Figure(art, Heading.South, 5.5 * TS, -25 * TS + 6, 0)]);
+        Check.Equal(0, sees.SeenThrough, "Before it they hide it themselves.");
     }
 
     [GpuTest]

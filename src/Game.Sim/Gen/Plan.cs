@@ -80,8 +80,10 @@ public sealed partial class Plan
     /// 220 and 221: the lands run together, and what lies where they meet (decisions 0173, 0175 and 0176; milestone 24 takes 220 to 239).
     /// 240: harder rock in masses, in layers, with hollows in them (decisions 0180 to 0183; milestone 25 takes 240 to 259); a plot's middle held for its broad places; sandstone round an oasis (decision 0185).
     /// 260: ore in the rock's own blocks and in lumps on the floors of caves (decision 0187; milestone 26 takes 260 to 279).
+    /// 313: the first cave of a world grown out of its seed, with roots, loose stones and torches in it, and nobody (decision 0248).
+    /// 314: no house of yesterday and no place of five fires (decision 0254).
     /// </summary>
-    public const int GenVersion = 281;
+    public const int GenVersion = 315;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -98,6 +100,9 @@ public sealed partial class Plan
 
     /// <summary>The tile the player starts on: the world's centre.</summary>
     public (int X, int Y) Start => (0, 0);
+
+    /// <summary>The cave every game begins in, with where the player stands in its middle (StartRoom.cs, decision 0248).</summary>
+    public StartRoom Room { get; }
 
     public IReadOnlyList<Chamber> Chambers { get; }
     public IReadOnlyList<Passage> Passages { get; }
@@ -134,6 +139,9 @@ public sealed partial class Plan
     /// <summary>The masses of harder rock in its land (Masses.cs, decision 0181), laid as tiles ask after them, and kept; none in a world with no island or no masses.</summary>
     public Masses? Masses { get; }
 
+    /// <summary>Where goblins have come ashore (Landings.cs, decision 0258); none in a world that is no island.</summary>
+    public Landings? Landings { get; }
+
     /// <summary>What the sea has brought to its shore (Washed.cs, decision 0168), told square by square as tiles ask; none in a world that is no island.</summary>
     public Washed? Washed { get; }
 
@@ -142,6 +150,9 @@ public sealed partial class Plan
 
     /// <summary>The groups of lumps of ore on the floors of its caves (Lumps.cs, decision 0187), told square by square likewise; none in a world with no ore.</summary>
     public Lumps? Lumps { get; }
+
+    /// <summary>The chests that lie about in its caves (Caches.cs, decision 0212), told square by square likewise; none in a world whose tables have none.</summary>
+    public Caches? Caches { get; }
 
     /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
     public Landmarks Landmarks { get; }
@@ -205,8 +216,11 @@ public sealed partial class Plan
         Landmarks = new Landmarks(this);
         Masses = Masses.Of(this);
         Washed = Washed.Of(this);
+        Landings = Landings.Of(this);
         Grottos = Grottos.Of(this);
         if (Rules.Ores.Any(o => o.Lumps.Length > 0)) Lumps = new Lumps(this);
+        Caches = Caches.Of(this);
+        Room = new StartRoom(seed);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each
@@ -234,22 +248,21 @@ public sealed partial class Plan
         // Passages. Each chamber in turn is joined to the nearest thing already joined: a door of the start
         // room, or a chamber joined before it. So every chamber has a way in that can be walked.
         random = new Mulberry32(Hash.Mix(seed, Parts.Passages));
-        var joined = new List<(int X, int Y)>(StartRoom.Doors.Select(Outside));
+        var joined = new List<(int X, int Y)>(Room.Outside);
         var passages = new List<Passage>();
-        foreach ((int x, int y) door in StartRoom.Doors)
+        for (int i = 0; i < Room.Doors.Count; i++)
         {
-            // A stub out of each door, so that a door is never a dead end in the rock.
-            (int ox, int oy) = Outside(door);
-            passages.Add(new Passage(door.x, door.y, door.x, door.y, ox, oy, 2));
+            // Straight out of each of its ways out, clear of all that is kept for it, so that none is a dead end in the rock.
+            ((int x, int y), (int ox, int oy)) = (Room.Doors[i], Room.Outside[i]);
+            passages.Add(new Passage(x, y, x, y, ox, oy, 2));
         }
         // A passage runs only where the Ways pass opens it, a tile off the start room, and where no bend goes clear a
         // way is sought tile by tile: a chamber is never left out of the cave.
         Joining.Join(random, joined, chambers.Select(c => (c.X, c.Y)), (x, y) => PassageOpens(x, y, []), FirstArea, passages, seek: true);
 
-        // What lives where: the start room's own creature first, then one or two to a chamber.
+        // What lives where: one or two to a chamber, and nobody in the first cave (decision 0248).
         random = new Mulberry32(Hash.Mix(seed, Parts.Life));
         var spawns = new List<Spawn>();
-        foreach ((int x, int y) in StartRoom.Marks('m')) spawns.Add(new Spawn(Creatures.Mossback, x, y));
         var torches = new HashSet<(int, int)>();
         foreach (Chamber chamber in chambers)
         {
@@ -300,16 +313,6 @@ public sealed partial class Plan
         return true;
     }
 
-    // A step out of a door, away from the room: where passages to it end.
-    static (int X, int Y) Outside((int X, int Y) door)
-    {
-        if (door.Y == StartRoom.OriginY) return (door.X, door.Y - 3);
-        if (door.Y == StartRoom.OriginY + StartRoom.Map.Height - 1) return (door.X, door.Y + 3);
-        return door.X == StartRoom.OriginX ? (door.X - 3, door.Y) : (door.X + 3, door.Y);
-    }
-
     /// <summary>True within so many tiles of the start room's rectangle.</summary>
-    public static bool NearStart(int x, int y, int within) =>
-        x >= StartRoom.OriginX - within && x < StartRoom.OriginX + StartRoom.Map.Width + within &&
-        y >= StartRoom.OriginY - within && y < StartRoom.OriginY + StartRoom.Map.Height + within;
+    public static bool NearStart(int x, int y, int within) => StartRoom.Within(x, y, within);
 }

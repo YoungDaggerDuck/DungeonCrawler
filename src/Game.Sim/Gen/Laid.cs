@@ -26,6 +26,17 @@ public sealed class Laid
     // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
     readonly bool[] outside;
 
+    /// <summary>True for one with crystals in it that lies in no mass of harder rock: which colour they are its middle says.</summary>
+    public bool Crystal { get; private set; }
+
+    int hue = -1;
+
+    /// <summary>Which of the four colours that is (Hues.cs).</summary>
+    public int HueOf(Plan plan) => hue >= 0 ? hue : hue = Masses.HueAt(plan, Middle.X, Middle.Y);
+
+    /// <summary>True for a small place, which nothing keeps far off (StructureKind.Small).</summary>
+    public bool Small { get; }
+
     /// <summary>Its kind, by its place in the table of structures.</summary>
     public int Kind { get; }
 
@@ -59,6 +70,10 @@ public sealed class Laid
     /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome; its bays placed with a salt (the seed's); and for one on a border, the map, which says how near it lies to either land, tile by tile.</summary>
     public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome, int salt = 0)
     {
+        Small = rule.Kind.Small;
+        foreach (StructureLetter letter in rule.Kind.Legend)
+            if (letter.CutOff) cut.Add(letter.Letter);
+        Crystal = rule.InMass < 0 && rule.Kind.Legend.Any(static l => l.Object.StartsWith("crystal-", StringComparison.Ordinal));
         Kind = rule.Index;
         Biome = biomeIndex;
         (X, Y, Width, Height) = (x, y, letters[0].Length, letters.Count);
@@ -107,16 +122,18 @@ public sealed class Laid
                         if (own.Letter == letters[j][i] && own.Life.Length > 0) lives.Add((x + i, y + j, Game.Content.Creatures.Named(own.Life)!.Id));
             Lives = lives;
         }
-        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
+        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0 || l.Over.Length > 0))
         {
             var states = new byte[128];
-            foreach (StructureLetter own in rule.Kind.Legend) states[own.Letter] = own.State;
+            var overs = new ushort[128];
+            foreach (StructureLetter own in rule.Kind.Legend) (states[own.Letter], overs[own.Letter]) = (own.State, own.Over.Length > 0 ? Tiles.Named(own.Over)!.Id : Tiles.None);
             (over, groundState, objState, overState) = (new ushort[Width * Height], new byte[Width * Height], new byte[Width * Height], new byte[Width * Height]);
             for (int j = 0; j < Height; j++)
                 for (int i = 0; i < Width; i++)
                 {
                     int at = j * Width + i;
                     if (!writes[at]) continue;
+                    over[at] = overs[letters[j][i]];
                     if (StateOf(letters[j][i]) is var state and > 0)
                     {
                         if (wall[at] != Tiles.None) (wallState ??= new byte[Width * Height])[at] = state;
@@ -229,6 +246,7 @@ public sealed class Laid
         StructureForm.Grown => Grown.Lay(rule, random),
         StructureForm.Joined => Joined.Lay(rule, random),
         StructureForm.Ringed => Ringed.Lay(rule, random),
+        StructureForm.Mined => Mined.Lay(rule, random),
         _ => throw new NotSupportedException($"The form {rule.Kind.Form} is not laid yet."),
     };
 
@@ -274,6 +292,11 @@ public sealed class Laid
     public bool Shuts(int x, int y) => Covers(x, y) && !outside[(y - Y) * Width + (x - X)];
 
     /// <summary>What it lays at a tile of the world: its three layers, or nothing outside it and where it says '?'.</summary>
+    /// <summary>True for a tile that its letter says nobody walks to from the door: an island.</summary>
+    public bool CutOff(int x, int y) => Covers(x, y) && cut.Contains(Rows[y - Y][x - X]);
+
+    readonly HashSet<char> cut = [];
+
     public (ushort Ground, ushort Wall, ushort Object)? At(int x, int y)
     {
         if (!Covers(x, y)) return null;

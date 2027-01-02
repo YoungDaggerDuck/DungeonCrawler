@@ -148,7 +148,7 @@ public sealed partial class Tavern
         Tell(TavernMoment.Pats, x, y);
         if (st.You.Patted == DayNo) return true;
         st.You.Patted = DayNo;
-        s.Drops.Burst(Items.Coin, st.Chance.Between(1, 3), x, y);
+        s.Drops.Coins(st.Chance.Between(1, 3), x, y);
         return true;
     }
 

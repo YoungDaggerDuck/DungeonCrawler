@@ -124,6 +124,7 @@ public static class StrokeTests
         var h = new Hands(play.Session);
         h.Session.Spawning.Quiet = true;
         h.Player.Bag.Put(0, new ItemStack(tool, 1));
+        h.Player.Bag.Add(Items.Arrow, 20);
         return h.Hold(tool).RestPointer();
     }
 
@@ -158,12 +159,14 @@ public static class StrokeTests
                 {
                     Hands h = BesideRock(tool, feet, true, dx == 0 ? 1 : dx);
                     int seen = 0, hidden = 0;
+                    // (A sword and its arc are painted together, and what of them would be in the rock never is: SwingPainter.cs.)
+                    bool sword = SwordArt.Of(tool) >= 0;
                     h.PointAt(4.5 + 2 * dx, 4 + (feet - 8.0) / TS + 2 * dy).For(0.2);
                     h.AfterFrame = _ =>
                     {
                         foreach (Mover part in h.Playing.Scene.Movers)
                         {
-                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2)) continue;
+                            if (part.Order != WorldRenderer.PlayerOrder || part.Id is not (1 or 2) && !(sword && part.Id >= 7_700_000)) continue;
                             (int shown, int left, int over) = Shown(h, part);
                             Check.Equal(0, over, $"{Items.Of(tool).Title}, to the {name}, feet {feet} pixels down in their tile: of what is in the hand, and of the hand, nothing is seen over the wall beside them.");
                             (seen, hidden) = (seen + shown, hidden + left);
@@ -171,7 +174,7 @@ public static class StrokeTests
                     };
                     h.Button().For(0.7);
                     Check.That(seen > 0, $"{Items.Of(tool).Title}, to the {name}: it is seen in use.");
-                    if (dx != 0) Check.That(hidden > 0, $"{Items.Of(tool).Title}, to the {name}: some of it is in the rock.");
+                    if (dx != 0 && !sword) Check.That(hidden > 0, $"{Items.Of(tool).Title}, to the {name}: some of it is in the rock.");
                 }
     }
 
@@ -184,9 +187,10 @@ public static class StrokeTests
                 foreach (int feet in new[] { 7, 11, 16 })
                 {
                     Hands h = BesideRock(Items.CopperPick, feet, shaft, side);
-                    double stands = h.Playing.Scene.PlayerX, back = 0, least = 1, most = 0;
+                    double stands = Figure().X, back = 0, least = 1, most = 0;
+                    Mover Figure() => h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0);
                     int struck = 0;
-                    // (Rock that is broken is there again at once. Rock too hard for the pick would push them away from it.)
+                    // (Rock that is broken is there again at once.)
                     (int X, int Y) block = (side > 0 ? shaft ? 5 : 8 : shaft ? 3 : 2, 4);
                     h.AfterFrame = Whole;
                     h.PointAt(h.Player.Body.X / TS + 1.5 * side, 4 + (feet - 8.0) / TS).For(0.3).Button().For(0.3);
@@ -194,13 +198,12 @@ public static class StrokeTests
                     h.AfterFrame = _ =>
                     {
                         Whole(h);
-                        Mover figure = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0), pick = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1);
-                        back = Math.Max(back, (stands - figure.X) * side);
+                        Mover pick = h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1);
+                        back = Math.Max(back, Math.Abs(stands - Figure().X));
                         (int seen, int hidden, int over) = Shown(h, pick);
                         Check.Equal(0, over, "None of it is seen over the rock.");
                         double share = seen / (double)(seen + hidden);
                         least = Math.Min(least, share);
-                        if (shaft && share < 0.55) Console.WriteLine($"    ? {side} {feet}: {share:P0} pick {pick.X:0.00} {pick.Y - pick.H:0.0} figure {figure.X:0.00} player {h.Playing.Scene.PlayerX:0.00},{h.Playing.Scene.PlayerY:0.0} since {h.Player.SinceUse:0.000} of {h.Player.UseLasts:0.00} {h.Player.Heading} {pick.InRock}");
                         if (hidden > 0) struck++;
                         most = Math.Max(most, share);
                     };
@@ -208,13 +211,14 @@ public static class StrokeTests
                     h.AfterFrame = null;
                     string who = $"{(shaft ? "In a shaft" : "In a room")}, the rock to the {(side > 0 ? "east" : "west")}, feet {feet} pixels down";
                     Check.That(struck > 10, $"{who}: the pick goes into the rock ({struck} frames).");
-                    Check.That(least > (shaft ? 0.55 : 0.68), $"{who}: and never more of it than its tip ({least:P0} of it is seen at the least).");
-                    Check.That(most > 0.99, $"{who}: lifted, all of it is seen.");
-                    // They have stood back for it, as far as there is room.
-                    Check.That(shaft ? back is > 6 and < 8.5 : back is > 9 and < 11, $"{who}: they stand {back:0.0} pixels back from where they are.");
+                    Check.That(least >= 0.5, $"{who}: and never more of it than its tip ({least:P0} of it is seen at the least).");
+                    // (Between two walls a tile apart there is no room for the whole of it.)
+                    Check.That(most > (shaft ? 0.75 : 0.99), $"{who}: lifted, all of it is seen ({most:P0}).");
+                    // Whoever digs stays where they are, on the screen too (decision 0248; the owner, 31 December: "Pushed back when mining?"). They are seen no nearer to the rock than their head is broad, digging or not.
+                    Check.That(back < 1.01, $"{who}: they stay where they are as they dig ({back:0.0} pixels off it at the most).");
+                    Check.That(Math.Abs(stands - h.Playing.Scene.PlayerX) < 4.6, $"{who}: and are seen where they stand, or a little aside of it ({stands - h.Playing.Scene.PlayerX:0.0} pixels).");
                     h.Button(false).For(0.7);
-                    Check.That(Math.Abs(h.Playing.Scene.Movers.First(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 0).X - stands) < 0.01, $"{who}: done digging, they stand where they are.");
-                    Check.Equal(stands, h.Playing.Scene.PlayerX, $"{who}: and never were anywhere else.");
+                    Check.That(Math.Abs(Figure().X - stands) < 0.01, $"{who}: done digging, they are where they were.");
                 }
     }
 

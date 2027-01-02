@@ -108,8 +108,8 @@ public static class AmbienceTests
         Heard("on grass in the dark", s, m);
         Check.That(s.Ambient(wind).Count == 0 && s.Ambient(far).Count == 0 && s.Ambient(wind).Started == 0, "Grass that is not under the sky gives no wind and no far birds.");
 
-        // A field under the sky to the east is heard from the east; the same field 20 tiles off is fainter and seldomer
-        // than underfoot.
+        // A field under the sky to the east is heard from the east; the same field 12 tiles off is fainter than underfoot, its wind is not heard at 16 (it is soft: decision 0248), though its birds are, and
+        // at 20 there is nothing of it.
         string[] Open(int standX)
         {
             var rows = new string[30];
@@ -126,13 +126,14 @@ public static class AmbienceTests
         Console.WriteLine($"    a field to the east: {Started(east)}, last from {east.Ambient(wind).Pan:F2}");
         Check.That(east.Ambient(wind).Started > 0 && east.Ambient(wind).Pan > 0.3, $"A field to the east is heard from the east ({east.Ambient(wind).Pan:F2}).");
         (Soundscape under, _) = Stood(Field(Open(53)), 60);
-        (Soundscape off, _) = Stood(Field(Open(28)), 60);
+        (Soundscape off, _) = Stood(Field(Open(32)), 60);
+        (Soundscape far16, _) = Stood(Field(Open(28)), 60);
         (Soundscape away, _) = Stood(Field(Open(24)), 60);
-        Console.WriteLine($"    underfoot: {Started(under)}, at {under.Ambient(wind).Gain:F3}; 16 tiles off: {Started(off)}, at {off.Ambient(wind).Gain:F3}; 20 tiles off: {Started(away)}");
-        Check.That(off.Ambient(wind).Count < under.Ambient(wind).Count, "Fewer of a field 16 tiles off are within hearing than of one underfoot.");
-        Check.That(off.Ambient(wind).Started > 0 && off.Ambient(wind).Started < under.Ambient(wind).Started, "A field 16 tiles off is heard, and seldomer than underfoot.");
-        Check.That(off.Ambient(wind).Gain < under.Ambient(wind).Gain / 4, "A field 16 tiles off is fainter than underfoot.");
-        Check.That(away.Ambient(wind).Count > 0 && away.Ambient(wind).Started == 0, "A field 20 tiles off, within hearing, would be too faint to hear under anything: nothing of it is played.");
+        Console.WriteLine($"    underfoot: {Started(under)}, at {under.Ambient(wind).Gain:F3}; 12 tiles off: {Started(off)}, at {off.Ambient(wind).Gain:F3}; 16 tiles off: {Started(far16)}; 20 tiles off: {Started(away)}");
+        Check.That(off.Ambient(wind).Count < under.Ambient(wind).Count, "Fewer of a field 12 tiles off are within hearing than of one underfoot.");
+        Check.That(off.Ambient(wind).Started > 0 && off.Ambient(wind).Gain < under.Ambient(wind).Gain / 2, "The wind of a field 12 tiles off is heard, and fainter than underfoot.");
+        Check.That(far16.Ambient(wind).Count > 0 && far16.Ambient(wind).Started == 0 && far16.Ambient(far).Started > 0, "Of a field 16 tiles off the birds are heard and the wind is not.");
+        Check.That(away.Ambient(wind).Count > 0 && away.Ambient(wind).Started == 0 && away.Ambient(far).Started == 0, "A field 20 tiles off, within hearing, would be too faint to hear under anything: nothing of it is played.");
     }
 
     [Test]

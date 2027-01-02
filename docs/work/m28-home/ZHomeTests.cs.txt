@@ -1,0 +1,121 @@
+using System.Reflection;
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+namespace Tests.Game;
+public static class ZHomeTests
+{
+    const int TS = World.TS;
+    // Object kinds whose pictures are given up for a moment.
+    static readonly ushort[] Spare = [Tiles.StrandBoulder, Tiles.ShoreRock, Tiles.BlackBoulder, Tiles.Boulder, Tiles.SeaRock, Tiles.TreeStump, Tiles.StoneStump, Tiles.OpalTree, Tiles.Fence, Tiles.WattleFence, Tiles.PicketFence, Tiles.GemBench, Tiles.Bellows, Tiles.Anvil, Tiles.Furnace, Tiles.Workbench, Tiles.Campfire];
+    static readonly ushort Floor = Items.Named(Environment.GetEnvironmentVariable("FLOOR") ?? "pine-floor") is { } f ? Tiles.Named(f.Name)!.Id : Tiles.OakFloor;
+    static readonly string Out = Environment.GetEnvironmentVariable("OUT") ?? "/tmp/probe/beds/out";
+
+    static void Give(ArtLibrary art, ushort kind, string name, int shiftX = 0, int back = 0)
+    {
+        string file = Directory.GetFiles(Out, name + ".*.png").Single();
+        string[] parts = Path.GetFileNameWithoutExtension(file).Split('.');
+        PixelCanvas colour = Png.Read(file);
+        var objects = (System.Collections.IDictionary)typeof(ArtLibrary).GetField("objects", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(art)!;
+        for (int frame = 0; frame < ObjectArt.Pictures(kind); frame++) objects[(kind, frame)] = new Picture(colour, int.Parse(parts[1]) - shiftX, int.Parse(parts[2]) + back) { ShadowWidth = colour.Width };
+    }
+
+    static World Hall(int wide, int high, ushort floor, ushort wall, int margin = 6)
+    {
+        World world = new TextMap([.. Enumerable.Range(0, high + 2 * margin).Select(_ => new string(':', wide + 2 * margin))]).ToWorld(-margin, -margin);
+        for (int y = -margin; y < high + margin; y++)
+            for (int x = -margin; x < wide + margin; x++)
+                if (x < 0 || y < 0 || x >= wide || y >= high) world.SetTile(TileLayer.Wall, x, y, x < -1 || y < -1 || x > wide || y > high ? Tiles.StoneWall : wall);
+                else if (floor != Tiles.None) world.SetTile(TileLayer.Floor, x, y, floor);
+        return world;
+    }
+
+    static void Shoot(Renderer2D renderer, ArtLibrary art, World world, (int, int) at, string name, Action<Hands>? before = null)
+    {
+        var play = new Play(world, at);
+        var h = new Hands(play.Session, art);
+        h.Session.Spawning.Quiet = true;
+        for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
+        using var window = new WindowShots(renderer, art, h, "/tmp/probe/beds/shots");
+        h.PointAtScreen(1270, 710).For(1.2);
+        before?.Invoke(h);
+        h.For(0.3);
+        window.Save(name, pointer: false);
+    }
+
+    // Somebody asleep in it: their head on the pillow.
+    static void Sleeper(ArtLibrary art, ushort kind, int up)
+    {
+        var objects = (System.Collections.IDictionary)typeof(ArtLibrary).GetField("objects", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(art)!;
+        var bed = (Picture)objects[((ushort)kind, 0)]!;
+        var with = new PixelCanvas(bed.Width, bed.Height);
+        with.DrawImage(bed.Colour, 0, 0);
+        with.DrawImage(art.Asleep.Colour, bed.Width / 2 - art.Asleep.OriginX, bed.OriginY - up - art.Asleep.OriginY);
+        for (int frame = 0; frame < ObjectArt.Pictures(kind); frame++) objects[(kind, frame)] = bed with { Colour = with };
+    }
+
+    [GpuTest]
+    public static void Beds(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        string[] beds = ["moss", "straw", "oak", "logs", "iron", "roll"];
+        World world = Hall(10, 9, Floor, Tiles.TimberWall);
+        for (int k = 0; k < beds.Length; k++)
+        {
+            Give(art, Spare[k], beds[k], beds[k] == "roll" ? 0 : 8);
+            world.SetTile(TileLayer.Object, 1 + 3 * (k % 3), k < 3 ? 2 : 7, Spare[k]);
+        }
+        foreach ((int x, int y) in new[] { (0, 0), (3, 0), (6, 0), (9, 0), (0, 6), (3, 6), (6, 6), (9, 7) }) world.SetTile(TileLayer.Object, x, y, Tiles.Torch);
+        Shoot(renderer, art, world, (9, 4), "beds", h => h.PointAtTile(9, 9));
+    }
+
+    [GpuTest]
+    public static void Chests(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        World world = Hall(11, 6, Floor, Tiles.TimberWall);
+        for (int k = 0; k < 9; k++)
+        {
+            Give(art, Spare[k], "chest-" + k);
+            world.SetTile(TileLayer.Object, k < 5 ? 1 + 2 * k : 2 + 2 * (k - 5), k < 5 ? 1 : 3, Spare[k]);
+        }
+        foreach ((int x, int y) in new[] { (0, 0), (4, 0), (6, 0), (10, 0), (10, 3) }) world.SetTile(TileLayer.Object, x, y, Tiles.Torch);
+        Shoot(renderer, art, world, (0, 4), "chests", h => h.PointAtTile(0, 9));
+    }
+
+    [GpuTest]
+    public static void Home(Renderer2D renderer)
+    {
+        foreach (bool sleeps in new[] { false, true })
+        {
+            var art = new ArtLibrary();
+            World world = Hall(11, 7, Floor, Tiles.TimberWall);
+            void Put(int x, int y, ushort kind) => world.SetTile(TileLayer.Object, x, y, kind);
+            Give(art, Spare[0], "oak", 8); Put(0, 1, Spare[0]);
+            if (sleeps) Sleeper(art, Spare[0], 36);
+            int[] which = [0, 5, 6, 7, 8, 2];
+            for (int k = 0; k < 6; k++) { Give(art, Spare[1 + k], "chest-" + which[k]); Put(3 + k, 0, Spare[1 + k]); }
+            Put(2, 0, Tiles.Torch); Put(10, 0, Tiles.Torch); Put(0, 5, Tiles.Torch); Put(10, 5, Tiles.Torch);
+            Put(9, 0, Tiles.GemBench); Put(8, 3, Tiles.Anvil); Put(9, 3, Tiles.Furnace); Put(10, 3, Tiles.Bellows); Put(0, 4, Tiles.Workbench);
+            world.SetTile(TileLayer.Wall, 5, 7, Tiles.None); world.SetTile(TileLayer.Floor, 5, 7, Floor); world.SetTile(TileLayer.Wall, 5, 8, Tiles.None); world.SetTile(TileLayer.Wall, 5, 9, Tiles.None);
+            Shoot(renderer, art, world, sleeps ? (5, 9) : (5, 2), sleeps ? "home-asleep" : "home", h => h.PointAtTile(5, sleeps ? 12 : 0));
+        }
+    }
+
+    [GpuTest]
+    public static void Fell(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        World world = Hall(13, 7, Tiles.None, Tiles.MossrockWall);
+        for (int y = 0; y < 7; y++) for (int x = 0; x < 13; x++) world.SetTile(TileLayer.Ground, x, y, Tiles.Loam);
+        foreach ((int x, int y) in new[] { (0, 0), (1, 0), (0, 1), (12, 0), (11, 0), (12, 6), (0, 6), (5, 0), (6, 0) }) world.SetTile(TileLayer.Wall, x, y, Tiles.MossrockWall);
+        Give(art, Tiles.Torch, "pack");
+        world.SetTile(TileLayer.Object, 4, 3, Tiles.Torch);
+        Shoot(renderer, art, world, (8, 3), "fell", h => h.PointAtTile(4, 3));
+    }
+}

@@ -1,0 +1,31 @@
+# the hall of yesterday: its furniture as it was and as it is; take3.py [names]
+import sys; sys.path.insert(0,'/home/claude/dungeoncrawler/tools/mockups'); sys.path.insert(0,'/tmp/probe/small')
+import numpy as np
+from PIL import Image
+from take import put, folk, OUT
+from block import field, ramp
+import taproom as T, tavern_rooms as R, tearoom as E, tavern_yard as Y, little_folk as L
+from little_folk import Pose
+MOSS=np.asarray(ramp("#12281f","#1d412a","#2f5f33","#4a813d","#70a54a","#a2c95e","#d8ee92"),float)
+class S: pass
+def aged(s, seed=1, gone=0.40, moss=0.30, low=6):
+    o=S(); on=s.on.copy(); rgb=s.rgb.astype(float).copy(); h,w=on.shape; yy,xx=np.mgrid[0:h,0:w].astype(float)
+    up=np.clip((s.oy-yy)/max(1,s.oy-np.nonzero(on)[0].min()),0,1); n=field(xx+11*seed,yy+7*seed,9.0,seed+20); fine=field(xx+3*seed,yy+5*seed,3.0,seed+40)
+    keep=(n*0.8+fine*0.2) > gone*(0.35+0.9*up); keep|=(s.oy-yy)<low; on&=keep
+    P=np.pad(on,1); lone=on&(P[:-2,1:-1].astype(int)+P[2:,1:-1]+P[1:-1,:-2]+P[1:-1,2:]<2); on&=~lone
+    lum=(rgb@np.array([0.3,0.55,0.15]))[...,None]; grey=lum*np.array([0.50,0.55,0.62])+np.array([14,14,20]); out=grey*0.80+rgb*0.20*0.7
+    edge=on&~np.pad(on,1)[:-2,1:-1]; mm=on&((field(xx+50+seed,yy+60,5.0,seed+3)+0.30*edge+0.10*(1-up))>1-moss-0.12)
+    k=np.clip(np.round(lum[...,0]/52+1),1,5).astype(int); out[mm]=MOSS[k[mm]]
+    o.rgb=np.clip(out,0,255); o.on=on; o.ox,o.oy=s.ox,s.oy; return o
+want=sys.argv[1:]
+def one(q): return q[0] if isinstance(q,tuple) else q
+F=dict(feast=lambda:T.long_table(96,1,True), feast2=lambda:T.long_table(64,3,True), hall_bench=lambda:T.bench(80), hall_fire=lambda:T.fireplace(0.3,64), piano=lambda:R.piano(), hall_case=lambda:E.bookcase(), hall_candles=lambda:T.candle_stand(), hall_carpet=lambda:E.carpet(150,52), hall_carpet2=lambda:E.carpet(52,40), hall_paint=lambda:R.painting(1), hall_paint2=lambda:R.painting(2), hall_chair=lambda:T.armchair('front'), hall_vase=lambda:E.tall_vase(), hall_table=lambda:T.round_table('dice'), hall_trophies=lambda:R.trophies(40))
+for k,(n,f) in enumerate(F.items()):
+    if want and n not in want: continue
+    try: s=one(f()); put(n,s); put(n+'_old',aged(s,k+2,0.42 if 'carpet' not in n else 0.52,0.20))
+    except Exception as e: print('--',n,type(e).__name__,str(e)[:120])
+def golden(im,much=0.30): return {k:tuple(int(min(255,v*(1-much)+much*g)) for v,g in zip(t,(lambda l:(l*1.12+18,l*0.92+8,l*0.60))(0.3*t[0]+0.55*t[1]+0.15*t[2]))) for k,t in im.items()}
+G=dict(g_ida=('ida','west',Pose(hands={-1:'wide',1:'up'},roll=5)),g_emil=('emil','side',Pose(hands={-1:'up',1:'wide'},roll=-5)),g_rosa=('rosa','front',Pose(own=True)),g_ebbe=('ebbe','front',Pose(own=True)),g_signe=('signe','front',Pose(sit=True)),g_balder=('balder','front',Pose(sit=True)),g_nanna=('nanna','front',Pose(sit=True)),g_bo=('bo','front',Pose(sit=True)),g_theo=('theo','front',Pose(sit=True)),g_liv=('liv','side',None),g_freja=('freja','west',Pose(hands={1:'give'})),g_magnus=('magnus','side',None),g_yrsa=('yrsa','front',Pose(sit=True)),g_viggo=('viggo','back',None))
+for n,(who,way,p) in G.items():
+    if want and n not in want: continue
+    o,d=L.PEOPLE[who](way,p); folk(n,golden(o.draw(d)))

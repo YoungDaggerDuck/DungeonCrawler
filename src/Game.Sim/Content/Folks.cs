@@ -55,6 +55,9 @@ public static class Folks
         new(Folk.Nanna, "Nanna", "with Fru Hansen", FolkSort.Traveller) { Pace = 23, Up = 6.5, ToBed = 21.5, Voice = 1.26, Tea = true, Likes = [(Hearth, 2), (Table, 1.6), (Well, 1.6), (Dance, 0.1), (Arm, 0)], Fond = [Folk.Gudrun, Folk.Knud] },
         new(Folk.Eske, "Eske", "shepherd", FolkSort.Traveller) { Pace = 26, Up = 5.5, ToBed = 22, Voice = 0.86, Out = 4, Likes = [(Fire, 2.4), (Table, 1.6), (Donkey, 1.6), (Dance, 0.2)], Fond = [Folk.Jonas, Folk.Hjalmar] },
 
+        // And one more who lives near, and is there by day too: she sells nets, buys what was caught, and keeps a book of it (decision 0270).
+        new(Folk.Linnea, "Linnea", "counts insects", FolkSort.Regular) { Pace = 30, Evenings = 10, Comes = 10.5, Leaves = 22.8, Voice = 1.3, Tea = true, Likes = [(Pumpkins, 2.4), (TreeBench, 2.2), (Reading, 2.2), (Desk, 2), (Table, 1.4), (Dance, 0.1), (Arm, 0), (Cue, 0.2)], Fond = [Folk.Nils, Folk.Agnete] },
+
         new(Folk.Stranger, "The Stranger", "", FolkSort.Stranger) { Voice = 0.5 },
     ];
 

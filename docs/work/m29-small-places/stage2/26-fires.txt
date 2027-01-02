@@ -1,0 +1,33 @@
+size 1180 860 3
+wall castle-wall
+around stone-wall
+ground old-paving
+b old-paving-broken
+m old-paving moss-carpet:5
+---
+                        
+     ##############     
+    ##............##    
+   ##..............##   
+  ##.b..............##  
+  #................b.#  
+  #..................#  
+  #..................#  
+  #.b................#  
+  #..................#  
+  ##..............b.##  
+   ##..............##   
+    ##......@.....##    
+     #####....#####     
+         ##..##         
+          ####          
+---
+flat rosette 12.0 7.25
+put sealed3 12.0 8.2 light=gold reach=5
+put brazier 12.0 3.9 light=torch reach=8 halo=16,18
+put brazier 5.8 6.6 light=torch reach=8 halo=16,18
+put brazier 18.2 6.6 light=torch reach=8 halo=16,18
+put brazier_out 8.4 11.2
+put brazier_out 15.6 11.2
+mob mossback 4.6 8.4
+mob cinderback 19.0 8.8

@@ -73,7 +73,7 @@ public sealed class Controls
         {
             // From the player out along the stick, as far as it is pushed, up to their reach; or as far as a rod in hand throws.
             double rod = player.Held.IsEmpty ? 0 : session.Angling.Throws(Items.Of(player.Held.Item));
-            double reach = rod > 0 ? rod * World.TS : Player.Reach - World.TS / 2.0;
+            double reach = rod > 0 ? rod * World.TS : session.Player.Reaches - World.TS / 2.0;
             (intents.AimX, intents.AimY) = (player.Body.X + stickX * reach, player.Body.Y + stickY * reach);
         }
         else

@@ -17,7 +17,7 @@ public sealed partial class Layout
     public Rect MapHint { get; private set; }
 
     /// <summary>The tabs along its top, by BookPage.</summary>
-    public Rect[] BookTabs { get; } = new Rect[4];
+    public Rect[] BookTabs { get; } = new Rect[5];
 
     /// <summary>The page of what people have asked for: a row to each of the lines, what is written of the one that is looked at, and what puts it at the corner of the screen or takes it away.</summary>
     public Rect[] ErrandRows { get; } = new Rect[Math.Max(6, ErrandLines.All.Length)];

@@ -64,6 +64,9 @@ public sealed record SavedWorld
     /// <summary>The line in the water, if one is out, and what has been caught (decision 0157).</summary>
     public SavedAngling Angling { get; init; } = SavedAngling.None;
 
+    /// <summary>What has been caught with a net: a page of Linnea's book each, how many, and whether she has drawn it (decision 0270).</summary>
+    public IReadOnlyList<(int Page, int Count, bool Drawn)> Netted { get; init; } = [];
+
     /// <summary>The flowers of the green book that are out in the world (decision 0158).</summary>
     public IReadOnlyList<FlowerState> Flowers { get; init; } = [];
 
@@ -72,6 +75,35 @@ public sealed record SavedWorld
 
     /// <summary>What lies in the world's chests, and which is open (decision 0169).</summary>
     public ChestsKept Chests { get; init; } = ChestsKept.None;
+
+    /// <summary>The player's own beds (decision 0209), and what they left where they fell (decision 0210).</summary>
+    public RestKept Rest { get; init; } = RestKept.None;
+    public IReadOnlyList<Pack> Packs { get; init; } = [];
+
+    /// <summary>What the player's trinkets have under way (decision 0211).</summary>
+    public TrinketsKept Trinkets { get; init; } = TrinketsKept.None;
+
+    /// <summary>And what they have set up, called and read (decision 0236); null for nothing.</summary>
+    public KitKept? Kit { get; init; }
+
+    /// <summary>How often each kind of creature that has a treasure fell in vain (decision 0254).</summary>
+    public (string Kind, int Fell)[] Spoils { get; init; } = [];
+
+    /// <summary>The raven camps (decision 0216).</summary>
+    public CampsKept Camps { get; init; } = CampsKept.None;
+
+    /// <summary>The slime that ate a chest, while somebody is near it (decision 0218).</summary>
+    public GulpState? Gulp { get; init; }
+
+    public DrownedRoom[] Drowned { get; init; } = [];
+    public OldShell[] OldShells { get; init; } = [];
+
+    /// <summary>The hermit, if somebody has come near his hollow (decision 0215).</summary>
+    public HermitState? Hermit { get; init; }
+
+    /// <summary>What the sites have under way (decision 0213).</summary>
+    public SitesKept Sites { get; init; } = SitesKept.None;
+    public RidingKept Riding { get; init; } = RidingKept.None;
 
     /// <summary>The lines of errands that have been begun (decision 0156).</summary>
     public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
@@ -89,7 +121,7 @@ public sealed record SavedWorld
     public IReadOnlyList<Given> Given { get; init; } = [];
 
     /// <summary>The places on the player's map, and the marks they have set on it (decision 0155).</summary>
-    public (List<ChartPlace> Places, List<(int X, int Y)> Marks) Chart { get; init; } = ([], []);
+    public (List<ChartPlace> Places, List<(int X, int Y)> Marks, List<ChartPlace> Told) Chart { get; init; } = ([], [], []);
 
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
     public IReadOnlyList<Stir> Stirs { get; init; } = [];

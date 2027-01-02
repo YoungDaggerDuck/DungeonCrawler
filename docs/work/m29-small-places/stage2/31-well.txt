@@ -1,0 +1,32 @@
+size 1080 780 3
+wall mossrock-wall
+around stone-wall
+ground stone-ground
+g old-paving
+b old-paving-broken
+m moss-clump
+f fern
+c glowcap
+o loose-stones
+p potsherds
+---
+                    
+     ##########     
+   ###...f....###   
+  ##...ggggg....##  
+  #...ggbgggg.f..#  
+  #.f.ggggggg..c.#  
+  #...ggggbgg....#  
+  #.c.ggggggg....#  
+  ##..gbgggggf..##  
+   ##..ggggg...##   
+    ###.g@.m.###    
+      ##...##       
+       #####        
+---
+put well 9.0 7.6 light=glow reach=9.5 strong=1.25
+put risen 9.0 6.9 up=20
+put boot 6.8 9.2
+put mole 12.4 6.6
+put skull 11.8 9.0
+light 9 6 light=glow reach=5 strong=0.6

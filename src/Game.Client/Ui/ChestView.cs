@@ -1,5 +1,6 @@
 // Draws the window of a chest that is open (Layout.Chest.cs places it, Interface.Chest.cs works it; decision 0169): the bag as it always is, and over it the chest, as one looks down into it (ChestPanelArt.cs), its name on its lid with the buttons beside it, and what lies in it. The first time a chest is opened what is in it comes into view a thing at a time, each dropping
-// into its place, so that one sees what one has found; they can be taken from the first moment. Over a thing nothing else gives, a gleam passes now and then.
+// into its place, so that one sees what one has found; they can be taken from the first moment. Over a thing nothing else gives, a gleam passes now and then. Beside the name of a chest made for a home is the logo on its lid (decision 0207), or a plus where there is none; while one is being chosen
+// they lie where its things did, the one it has in a frame.
 
 using Engine;
 using Engine.Graphics;
@@ -29,17 +30,25 @@ public static class ChestView
     };
 
     // Two of them say what they do by a picture: things alike going up into the chest, and a list put in order.
-    static readonly string[] alike = ["##.##...#..", "##.##..###.", "......#####", "##.##...#..", "##.##...#.."], sort = ["#########", ".........", "######...", ".........", "###......"];
+    static readonly string[] alike = ["##.##...#..", "##.##..###.", "......#####", "##.##...#..", "##.##...#.."], sort = ["#########", ".........", "######...", ".........", "###......"],
+        plus = ["..#..", "..#..", "#####", "..#..", "..#.."], none = ["..#####..", ".#.....#.", "#.....#.#", "#....#..#", "#...#...#", "#..#....#", "#.#.....#", ".#.....#.", "..#####.."];
 
     /// <summary>`shownFor` is how long the window has been open, in seconds; `fresh`, whether this is the first time anybody looks into this chest.</summary>
-    public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Bag bag, ushort chest, int held, Spot hover, Spot focus, double shownFor, bool fresh, double clock)
+    public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Bag bag, ushort chest, int logo, int held, Spot hover, Spot focus, double shownFor, bool fresh, double clock)
     {
         int s = layout.Scale;
-        bool captain = chest == Tiles.CaptainsChest;
         BagView.Inventory(painter, lettering, art, layout, bag, held, hover);
         Rect panel = layout.ChestPanel;
-        painter.DrawImage(art.ChestPanel(captain, Layout.RowWide + 2 * Layout.Pad, Layout.ChestHigh, Layout.ChestLid), panel.X, panel.Y, panel.W, panel.H);
-        lettering.Write(painter, Tiles.Of(chest).Title, layout.ChestName.X, layout.ChestName.Bottom - 2 * s, s, InterfaceArt.Letters);
+        painter.DrawImage(art.ChestPanel(chest, Layout.RowWide + 2 * Layout.Pad, Layout.ChestHigh, Layout.ChestLid), panel.X, panel.Y, panel.W, panel.H);
+        lettering.Write(painter, layout.PicksLogo ? "Choose a logo" : Tiles.Of(chest).Title, layout.ChestName.X, layout.ChestName.Bottom - 2 * s, s, InterfaceArt.Letters);
+        if (layout.TakesLogo)
+        {
+            Rect well = layout.ChestLogo;
+            bool lit = hover.Kind == SpotKind.ChestLogo || focus.Kind == SpotKind.ChestLogo;
+            PauseView.Button(painter, well, s, lit);
+            if (logo > 0) Middle(painter, art.Logo(logo), well, s);
+            else Sign(painter, plus, well, s, lit ? InterfaceArt.Letters : InterfaceArt.Answer);
+        }
         for (int i = 0; i < layout.ChestButtons.Length; i++)
         {
             Rect at = layout.ChestButtons[i];
@@ -54,12 +63,26 @@ public static class ChestView
             else Sign(painter, (ChestButton)i == ChestButton.Alike ? alike : sort, at, s, ink);
         }
 
-        for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
+        if (layout.PicksLogo)
+        {
+            for (int i = 0; i < layout.LogoWells.Length; i++)
+            {
+                Rect at = layout.LogoWells[i];
+                bool lit = hover == Spot.Logo(i) || focus == Spot.Logo(i);
+                painter.DrawImage(art.ChestWell(chest, lit), at.X, at.Y, at.W, at.H);
+                if (i > 0) Middle(painter, art.Logo(i), at, s);
+                else Sign(painter, none, at, s, lit ? InterfaceArt.Letters : InterfaceArt.Answer);
+                if (i == logo) Frame(painter, at, s);
+            }
+            return;
+        }
+        int from = Bag.FirstChest + layout.ChestTop * Bag.Columns, past = Math.Min(from + Bag.ChestSlots, Bag.FirstChest + bag.ChestRoom);
+        for (int i = from; i < past; i++)
         {
             Rect at = layout.Slots[i];
-            painter.DrawImage(art.ChestWell(captain, hover == Spot.Slot(i)), at.X, at.Y, at.W, at.H);
+            painter.DrawImage(art.ChestWell(chest, hover == Spot.Slot(i)), at.X, at.Y, at.W, at.H);
         }
-        for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
+        for (int i = from; i < past; i++)
         {
             if (bag[i].IsEmpty) continue;
             double t = fresh ? (shownFor - Apart * (i - Bag.FirstChest)) / Falls : 1;
@@ -75,8 +98,14 @@ public static class ChestView
             SlotView.Icon(painter, art, layout, bag[i].Item, at);
             if (Hoards.IsTreasure(bag[i].Item)) Gleams(painter, art, bag[i].Item, at, clock + 0.21 * i, s);
         }
-        for (int i = Bag.FirstChest; i < Bag.PastChest; i++)
+        for (int i = from; i < past; i++)
             if (!bag[i].IsEmpty && (!fresh || shownFor >= Apart * (i - Bag.FirstChest) + Falls)) SlotView.Count(painter, lettering, layout, bag[i], layout.Slots[i]);
+        if (bag.ChestRoom > Bag.ChestSlots)
+        {
+            Rect bar = layout.ChestBar, lit = layout.ChestBarShown;
+            painter.FillRect(bar.X, bar.Y, bar.W, bar.H, Palette.Stone[1]);
+            painter.FillRect(lit.X, Math.Round(lit.Y / s) * s, lit.W, Math.Round(lit.H / s) * s, InterfaceArt.Answer);
+        }
     }
 
     static void Sign(IPainter painter, string[] rows, Rect at, int s, Rgba ink)
@@ -92,13 +121,22 @@ public static class ChestView
             }
     }
 
-    // A thing nothing else gives: its slot is rimmed with gold, and light runs over it from its upper left.
-    static void Gleams(IPainter painter, ArtLibrary art, ushort item, Rect at, double clock, int s)
+    static void Middle(IPainter painter, PixelCanvas picture, Rect at, int s) =>
+        painter.DrawImage(picture, at.X + Math.Floor((at.W / s - picture.Width) / 2) * s, at.Y + Math.Ceiling((at.H / s - picture.Height) / 2) * s, picture.Width * s, picture.Height * s);
+
+    // A slot rimmed with gold.
+    static void Frame(IPainter painter, Rect at, int s)
     {
         painter.FillRect(at.X + s, at.Y, at.W - 2 * s, s, gold);
         painter.FillRect(at.X + s, at.Bottom - s, at.W - 2 * s, s, gold);
         painter.FillRect(at.X, at.Y + s, s, at.H - 2 * s, gold);
         painter.FillRect(at.Right - s, at.Y + s, s, at.H - 2 * s, gold);
+    }
+
+    // A thing nothing else gives: its slot is rimmed so, and light runs over it from its upper left.
+    static void Gleams(IPainter painter, ArtLibrary art, ushort item, Rect at, double clock, int s)
+    {
+        Frame(painter, at, s);
         double t = (clock - Math.Floor(clock / GleamEvery) * GleamEvery) / GleamTakes;
         if (t >= 1) return;
         PixelCanvas icon = art.Item(item);

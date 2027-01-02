@@ -198,7 +198,7 @@ public sealed partial class Tavern
         if (before < FallsAsleep && you.SleepsFor >= FallsAsleep)
         {
             double hours = Hours, day = Math.Floor(hours / 24), wakes = (hours - day * 24 < WakesAt ? day : day + 1) * 24 + WakesAt;
-            st.Slept += Calendar.PlayedAt(wakes) - (s.Clock + st.Slept);
+            st.Slept += Calendar.PlayedAt(wakes) - Calendar.PlayedAt(hours);
             st.People.Clear();
             (st.Plays, st.PlaysFor) = (false, 0);
             s.Player.Mend(s.Player.MaxHealth);

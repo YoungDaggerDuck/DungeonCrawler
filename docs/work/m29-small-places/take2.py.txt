@@ -1,0 +1,52 @@
+# pictures for the second sheet: take2.py [names]
+import sys, os; sys.path.insert(0,'/home/claude/dungeoncrawler/tools/mockups'); sys.path.insert(0,'/tmp/probe/small')
+import numpy as np
+from PIL import Image
+from take import put, folk, OUT
+import little_folk as L, ravenfolk, oddfolk, newplaces as N, smallplaces as P
+from little_folk import Pose
+want=sys.argv[1:]
+def ok(n): return not want or n in want
+def glow_of(name, shine):   # pixels of these colours give light
+    import glob
+    f=[q for q in glob.glob(f'{OUT}/{name}.*.png')][0]; a=np.asarray(Image.open(f)).copy(); m=np.zeros(a.shape[:2],bool)
+    for r in shine: m|=(np.abs(a[...,:3].astype(int)-np.array(r)).sum(-1)<=6)&(a[...,3]>0)
+    if m.any(): b=a.copy(); b[...,3]=255*m; Image.fromarray(b).save(f'{OUT}/{name}-glow.png')
+F={**{f'rook_{k}':(f'rook_{k}','front',None) for k in ('thief','bow','brute','captain')},
+ 'thief_sits':('rook_thief','front',Pose(sit=True)),'thief_side':('rook_thief','side',None),'thief_west':('rook_thief','west',Pose(sit=True)),'thief_back':('rook_thief','back',Pose(sit=True)),'bow_sleeps':('rook_bow','side',Pose(sit=True,eyes='shut',nod=12,tip=7)),'bow_west':('rook_bow','west',None),'bow_side':('rook_bow','side',None),'captain_sleeps':('rook_captain','front',Pose(sit=True,eyes='shut',nod=10,tip=-6)),'captain_side':('rook_captain','side',None),
+ 'brute_west':('rook_brute','west',None),'brute_side':('rook_brute','side',None),'brute_back':('rook_brute','back',None),'brute_sits':('rook_brute','west',Pose(sit=True)),
+ 'wick':('wick','front',None),'wick_side':('wick','side',None),'wick_west':('wick','west',None),'weaver':('weaver','front',None),'weaver_side':('weaver','side',None),'lampseller':('lampseller','front',None),'toad':('toad','front',None),'moth':('moth','front',None),
+ 'viggo':('viggo','front',None),'nils':('nils','front',None),'signe':('signe','front',None),'balder':('balder','side',None),'rosa':('rosa','west',None),'ebbe':('ebbe','front',Pose(own=True)),'dagny':('dagny','front',None),'emil':('emil','side',None),'ida':('ida','west',None),'bo':('bo','west',None),'alma':('alma','back',None),'kaj':('kaj','front',None),'explorer_side':('explorer','side',None),'thief_scout':('rook_thief','west',None),'runner':('explorer','side',Pose(step=0.08,lean=6,hands={-1:'chest',1:'chest'}))}
+for n,(who,way,p) in F.items():
+    if ok(n):
+        o,d=L.PEOPLE[who](way,p); folk(n,o.draw(d))
+        if who.startswith('rook') and (p is None or p.eyes!='shut'): glow_of(n,[(255,246,192),(255,210,87),(232,138,44)])
+        if who=='wick': glow_of(n,[tuple(int(v) for v in c) for c in oddfolk.FIRE[1:]])
+        if who=='lampseller': glow_of(n,[tuple(int(v) for v in c) for r in ('paper','red','blue','gold2') for c in d[r][2:]])
+        if who=='weaver': glow_of(n,[(255,224,160),(255,154,74),(216,90,52)])
+import tavern_yard as Y
+for n,who,aw in (('stall_a','kaj',1),('stall_b','yrsa',0),('stall_c','torben',1),('stall_d','mikkel',0),('stall_e','pernille',1)):
+    if ok(n): put(n,Y.stall(who,aw))
+if ok('cage_full') or ok('cage_viggo'):
+    import mossback as M
+    A,B=N.cage(),N.cage_front(); H=max(A.on.shape[0],B.on.shape[0]); 
+    def comp(name, im, x, y):
+        w,h=B.on.shape[1],B.on.shape[0]; rgb=np.zeros((h,w,3)); on=np.zeros((h,w),bool); dy=B.oy-A.oy
+        for r in range(A.on.shape[0]):
+            for c in range(A.on.shape[1]):
+                if A.on[r,c] and 0<=r+dy<h: rgb[r+dy,c]=A.rgb[r,c]; on[r+dy,c]=True
+        for (r,c),t in im.items():
+            R,C=B.oy+y+r,B.ox+x+c
+            if 0<=R<h and 0<=C<w: rgb[R,C]=t; on[R,C]=True
+        m=B.on; rgb[m]=B.rgb[m]; on|=m
+        class S: pass
+        s=S(); s.rgb,s.on,s.ox,s.oy=rgb,on,B.ox,B.oy; put(name,s)
+    if ok('cage_full'):
+        rgb,on,lit=M.looked(3,0); w,h,foot,mid=M.CANVAS; im={(r-foot,c-mid):tuple(rgb[r,c]) for r in range(on.shape[0]) for c in range(on.shape[1]) if on[r,c]}
+        comp('cage_full',im,-1,-12)
+    if ok('cage_viggo'): o,d=L.PEOPLE['viggo']('front',Pose(sit=True)); comp('cage_viggo',o.draw(d),-4,-12)
+
+if ok('cold_fire'):
+    import glob
+    f=glob.glob(f'{OUT}/campfire.*.png')[0]; a=np.asarray(Image.open(f)).copy().astype(float); r,g,b=a[...,0],a[...,1],a[...,2]; hot=(r>190)&(r-b>70)&(a[...,3]>0); a[hot,3]=0
+    ys,xs=np.nonzero(hot); yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]; low=hot&(yy>ys.max()-6); a[low]=[44,40,46,255]; a[low&((xx*7+yy*13)%5==0)]=[86,80,86,255]; Image.fromarray(a.astype(np.uint8)).save(f.replace('campfire','cold_fire'))

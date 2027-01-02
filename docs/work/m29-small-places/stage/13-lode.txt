@@ -1,0 +1,21 @@
+wall slate-iron-wall
+around slate-wall
+ground slate-ground
+G iron-lump-slate-great:0
+H iron-lump-slate-great:1
+L iron-lump-slate-middling
+l iron-lump-slate-small
+t torch
+s stone-chips
+---
+                 
+    #########    
+   ###l.L.####   
+  ##GH...lt.L##  
+  #...L.....GH.# 
+  #.lt..l......# 
+  #...GH.....L.# 
+  ##L....@.lt.## 
+   ##..l....L##  
+    ###.L..###   
+      ##..##     

@@ -6,6 +6,7 @@
 // from the last tick to the next (§7). The player's figure is Scene.Player.cs, the slimes are Scene.Slimes.cs, and the stone that wakes in a
 // temple is Scene.Temple.cs, what wands throw Scene.Wands.cs, the whales of a Starwell Scene.Starwell.cs, the keepers' house Scene.Keepers.cs, the pools and springs Scene.Waters.cs, the shore Scene.Beach.cs, and the waystones Scene.Forest.cs. A line in the water is Scene.Angling.cs.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game.Art;
@@ -59,23 +60,26 @@ public sealed partial class Scene(ArtLibrary art)
         Cracks.Clear();
         Said.Clear();
         InPool.Clear();
+        // (All of a frame's is thrown away here and nowhere else: what was cleared later on was never seen of whoever is drawn first.)
+        Temple.Lights.Clear();
+        Temple.OnFloor.Clear();
         Temple.OnGround.Clear();
         Temple.Trodden.Clear();
         Temple.Burning.Clear();
         Temple.InAir.Clear();
+        Temple.Soft.Clear();
 
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
         KeepSea(session);
-        // The player always carries a small light, so the dark is never total where they stand. A scene without
-        // the player (the title's, Front.cs) has neither the light nor the figure.
-        // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
-        if (showPlayer)
+        // Nobody gives light of themselves (the owner, 31 December 2026: "Don't have character light up"; decision 0248): the dark is dark until something burns in it, and the explorer is only just seen there (WorldRenderer.LeastOfPlayer).
+        // What is worn may give light (ItemKind.Light: a crown of glowcaps, a hat with a lamp), of its own colour, and so does what one has eaten.
+        if (showPlayer && player.Bag.Light + (player.Ate(MealKind.Sight) ? Meals.Light : 0) > 0)
         {
             // Under the Blushgrove's sky it is less, or none (Scene.Grove.cs).
             double worn = player.Bag.Light + (player.Ate(MealKind.Sight) ? Meals.Light : 0), under = UnderGroveSky(session, between), share = 1 - under * (1 - 0.34 * (session.Blushgrove.State?.Dusk ?? 0));
-            Rgba own = player.Bag[Bag.FirstGear].Item == Items.GlowcapCrown ? CrownLight : worn > 0 ? HatLight : LightKind.Carried.Colour;
+            Rgba own = player.Bag[Bag.FirstGear].Item == Items.GlowcapCrown ? CrownLight : HatLight;
             if (share > 0.004) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = Rgba.Lerp(own, LampLight, (int)(256 * under)), Strength = share });
         }
         if (player.Alive && showPlayer) AddPlayer(session, between);
@@ -89,11 +93,27 @@ public sealed partial class Scene(ArtLibrary art)
                 AddSlime(mob, session, between);
                 continue;
             }
+            if (mob.Kind.Id == Creatures.Bees)
+            {
+                AddSwarm(mob, between);
+                continue;
+            }
+            if (mob.Kind.Bolts.Length > 0)
+            {
+                AddLegged(mob, session, between);
+                continue;
+            }
             if (BackArt.Draws(mob.Kind.Id))
             {
                 AddBack(mob, session, between);
                 continue;
             }
+            if (Creatures.IsRook(mob.Kind.Id))
+            {
+                AddRook(mob, session, between);
+                continue;
+            }
+            if (AddFoe(mob, session, between)) continue;
             // A dying creature flickers out.
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
             // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
@@ -107,7 +127,7 @@ public sealed partial class Scene(ArtLibrary art)
                 Heading.East => art.Creature(mob.Kind.Id, Facing.Side, frame: frame),
                 _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true, frame: frame),
             };
-            bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
+            (PixelCanvas seen, PixelCanvas? glows) = Struck(picture.Colour, picture.Glow, StruckLeft(mob));
             double feetY = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH;
             double lift = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing, mob.Kind.FleeFor - mob.WanderLeft, mob.WanderLeft);
             int shadow = picture.ShadowWidth;
@@ -123,7 +143,7 @@ public sealed partial class Scene(ArtLibrary art)
             int wades = lift == 0 ? Math.Min(Wades(Num.Lerp(mob.PreviousX, mob.Body.X, between), feetY), picture.Colour.Height / 4) : 0;
             Movers.Add(new Mover
             {
-                Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
+                Picture = seen, Glow = glows,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
                 X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY + wades / 2,
                 // It rears up as it winds up for a blow: the warning.
@@ -134,11 +154,12 @@ public sealed partial class Scene(ArtLibrary art)
             if (!mob.Kind.Flies)
             {
                 Facing facing = mob.Heading switch { Heading.South => Facing.Front, Heading.North => Facing.Back, _ => Facing.Side };
-                SettleOn(mob.Id, session.World, art.Creature(mob.Kind.Id, facing, mirrored: mob.Heading == Heading.West, frame: 0), picture, session.Clock, shows: !flash);
+                SettleOn(mob.Id, session.World, art.Creature(mob.Kind.Id, facing, mirrored: mob.Heading == Heading.West, frame: 0), picture, session.Clock, shows: StruckLeft(mob) <= 0);
             }
         }
 
         AddFires(session);
+        AddClouds(session, between);
         AddTemple(session, between);
         AddHouse(session, between);
         AddSplashes(session, between);
@@ -157,10 +178,21 @@ public sealed partial class Scene(ArtLibrary art)
         AddBowls(session, session.Clock);
         AddFinds(session, between, showPlayer);
         AddChests(session, between);
+        AddSites(session, between);
+        AddRiding(session, between);
+        AddHermit(session, between);
+        AddGulp(session, between);
+        AddCamps(session, between);
+        AddCalls(session, between);
+        AddTosses(session, between);
+        AddPacks(session, between);
+        AddFeats(session, between);
 
+        int flying = Movers.Count;
         for (int i = 0; i < session.Flight.All.Count; i++)
         {
             Shot shot = session.Flight.All[i];
+            if (AddFoeShot(session, shot, between) || AddShooterShot(session, shot, between) || AddKitShot(session, shot, between) || AddBladeShot(session, shot, between)) continue;
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);
@@ -181,25 +213,29 @@ public sealed partial class Scene(ArtLibrary art)
                 continue;
             }
             if (AddStar(session, shot, between) || AddShoreShot(session, shot, between)) continue;
-            int way = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) * ToolArt.Ways / (2 * Math.PI));
+            (int way, double turn) = Tilt(shot.DirX, shot.DirY);
             PixelCanvas arrow = art.Arrow(way, shot.Kind.Name switch { "copper-arrow" => 0, "bronze-arrow" => 1, "iron-arrow" => 2, "steel-arrow" => 3, _ => -1 });
-            (double asideX, double asideUp) = shot.Owner == player ? FromTheBow(player, shot, between, way) : (0, 0);
+            (double asideX, double asideUp) = shot.Owner == player ? FromTheBow(player, shot, between) : (0, 0);
             Movers.Add(new Mover
             {
                 Picture = arrow, OriginX = arrow.Width / 2, OriginY = arrow.Height / 2,
                 X = Num.Lerp(shot.PreviousX, shot.X, between) + asideX, Y = Num.Lerp(shot.PreviousY, shot.Y, between),
-                H = ArrowHigh + asideUp, Order = 5, Id = shot.Id, ShadowWidth = 4,
+                H = ArrowHigh + asideUp, Turn = turn, Order = 5, Id = shot.Id, ShadowWidth = 4,
             });
         }
 
+        KeepOverTowers(session, flying);
         AddFlash(session.Clock + (between - 1) * GameSession.Tick);
 
         for (int i = 0; i < session.Drops.All.Count; i++)
         {
             Drop drop = session.Drops.All[i];
-            PixelCanvas picture = art.Item(drop.Item);
+            // (Thrown knives lie one by one, each as it fell: Scene.Kit.cs.)
+            PixelCanvas picture = drop.Item == Items.ThrowingKnife ? art.ThrownKnives[drop.Id * 5 & 15].Colour : art.Item(drop.Item);
             // A drop at rest rises and falls a little, each out of step with the next.
             double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
+            // A fish that has had its water taken from under it jumps about (the drowned room, decision 0228).
+            if (DrownedPool?.Room is { Phase: DrownedPhase.Sinks or DrownedPhase.Out } && isFish[drop.Item]) bob = Math.Max(0, 9 * Math.Sin(session.Clock * 7 + drop.Id * 2.3)) * (Math.Sin(session.Clock * 1.3 + drop.Id) > -0.2 ? 1 : 0.1);
             Movers.Add(new Mover
             {
                 Picture = picture, OriginX = picture.Width / 2, OriginY = picture.Height,
@@ -208,13 +244,18 @@ public sealed partial class Scene(ArtLibrary art)
             });
         }
 
+        AddTrinkets(session, between);
+        AddKit(session, between);
+        AddAils(session, session.Clock + (between - 1) * GameSession.Tick);
+        AddShooters(session, between);
+
         // What is hurt has cracks in it.
         session.Digging.Hurt(hurt);
         foreach ((TileLayer layer, int x, int y, double left) in hurt) Cracks.Add(new Crack(layer, x, y, left > 0.66 ? 1 : left > 0.33 ? 2 : 3));
         // A mark goes where the thing it marks is drawn: a wall's top is TopRise up the screen from its tile, and its face, if it has one, is on its tile. That of what is aimed at goes round all of the wall that shows.
         World world = session.World;
         // (In the Blushgrove only round what can be taken with what is held: nearly nothing there can.)
-        if (showTarget && showPlayer && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
+        if (showTarget && showPlayer && !session.OldShells.Holds && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
         {
             bool wall = world.IsWall(target.X, target.Y);
             int high = !wall ? Look.TS : TerrainPainter.IsFaced(world, target.X, target.Y) ? Look.BlockHigh : Look.TS;

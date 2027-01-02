@@ -429,7 +429,7 @@ public static class BiomeTests
         // its name as the structure of that name.
         var plan = new Plan(1);
         var places = plan.Rules.Biomes.Select((b, i) => (b, i)).Where(p => p.b.OfPlaces).ToList();
-        Check.Equal(22, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house, the hidden beach, the forest path, the Blushgrove, the Starwell and Amberhollow are biomes of places, and so are the silver meadow, the warm lagoon and the basalt where two lands meet, and the eight there are in the masses of harder rock.");
+        Check.Equal(24, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house, the hidden beach, the forest path, the Blushgrove, the Starwell and Amberhollow are biomes of places, and so are the silver meadow, the warm lagoon and the basalt where two lands meet, and the ten there are in the masses of harder rock, the mother lode and the blind lake among them.");
         foreach ((BiomeRule biome, int index) in places)
         {
             Check.Equal(-1, biome.Zone, $"{biome.Kind.Name} is in no zone.");

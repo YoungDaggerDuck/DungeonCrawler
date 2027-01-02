@@ -75,11 +75,8 @@ public static class DiceView
         // The coins on the table: both have put down as many.
         if (game.Stake > 0 && !(over && game.Won))
         {
-            string coins = Figures.Of(2 * game.Stake);
-            double wide = lettering.Measure(coins, s);
             Rect at = At(fx + fw - 4, fy + 4, 0, 0);
-            lettering.Write(painter, coins, at.X - wide, at.Y + 7 * s, s, InterfaceArt.Gain);
-            TalkView.Icon(painter, art, TalkIcon.Coin, at.X - wide - 10 * s, at.Y - s, s);
+            MoneyView.DrawTo(painter, lettering, art, 2 * game.Stake, at.X, at.Y + 7 * s, s, InterfaceArt.Gain);
         }
 
         // The die: from the west over the felt in three hops, each lower; then it lies.

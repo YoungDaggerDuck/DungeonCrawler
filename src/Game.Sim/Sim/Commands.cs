@@ -20,7 +20,7 @@ public sealed partial class Commands(GameSession s)
     [
         ("give", "/give <item> [count]", "Puts 1 to 999 of an item into your bag. What does not fit lies at your feet."),
         ("spawn", "/spawn <creature> [count]", "Brings 1 to 20 creatures onto open ground near where you aim, never under you."),
-        ("time", "/time, or /time pass <count>[s or m]", "Says how long the world has been played, or lets up to ten minutes pass at once while you stand still."),
+        ("time", "/time, /time <hour>, /time <days>d, or /time pass <count>[s or m]", "Says how long the world has been played and what hour it is; goes on to an hour, or some days on, as if you had slept; or lets up to ten minutes pass at once while you stand still."),
         ("find", "/find <tile, creature, item, chamber, biome, structure or start>", "Says where the nearest one in the cave about you is, the nearest ground of a biome, or the nearest structure and whether it is as it was made, and marks it for a while."),
         ("go", "/go <biome, structure, valley, grotto, cross, x y, or start>", "Takes you to open ground in the middle of a biome, to the nearest structure of a kind, to the nearest valley, to a grotto or a cross at the shore, near a place given in tiles, or back to the start."),
         ("felt", "/felt", "Says which biome is felt where you stand, how strongly, from the tiles round you, and what could come there."),

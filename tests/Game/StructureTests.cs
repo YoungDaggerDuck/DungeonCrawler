@@ -145,7 +145,7 @@ public static class StructureTests
                         for (int x = laid.X; x < laid.X + laid.Width; x++)
                         {
                             if (laid.At(x, y) is not { } written) continue;
-                            if (written != (world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y)))
+                            if (written.Ground != world.GetTile(TileLayer.Ground, x, y) || !Same(written.Wall, world.GetTile(TileLayer.Wall, x, y)) || !Same(written.Object, world.GetTile(TileLayer.Object, x, y)))
                                 Check.That(false, $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) is laid at ({x}, {y}) as its letters say, its chunks made in order {order}.");
                         }
                 }
@@ -154,6 +154,10 @@ public static class StructureTests
         Check.That(count >= 4, $"Seeds 1 and 42 have structures placed ({count}).");
         Check.That(across > 0, $"Some of them lie across chunks ({across}).");
     }
+
+    // The same tile, or the same thing of crystal in another colour: which one a geode is of is the neighbourhood's, not its letters' (decision 0213).
+    static bool Same(ushort says, ushort lies) => says == lies || ofCrystal.Any(first => Tiles.OfHues(says, first) && Tiles.OfHues(lies, first));
+    static readonly ushort[] ofCrystal = [Tiles.GeodeWallFirst, Tiles.CrystalWallFirst, .. Tiles.All.ToArray().Where(k => k.Name.EndsWith("-rose", StringComparison.Ordinal)).Select(k => k.Id)];
 
     [Test]
     public static void EveryStructureStandsWhereItsRulesSay()
@@ -217,15 +221,18 @@ public static class StructureTests
                 for (int px = -6; px < 6; px++)
                 {
                     Plot plot = plan.Plots.At(px, py);
-                    if (plot.Biome == plan.Rules.IndexOf("mossdeep")) mossdeepPlots++;
+                    // (Where something stands that there is a set number of near home, there is little room for a shrine: those plots are not counted, decisions 0053 and 0213.)
+                    bool given = plot.Placed.Any(l => plan.Landmarks.Everywhere().Contains(l));
+                    if (!given && plot.Biome == plan.Rules.IndexOf("mossdeep")) mossdeepPlots++;
                     foreach (Laid laid in plot.Placed)
                     {
                         StructureRule rule = plan.Structures.All[laid.Kind];
                         string name = $"Seed {seed}: the {rule.Kind.Name} at ({laid.X}, {laid.Y}) in the plot ({px}, {py})";
-                        if (rule.Kind.Name == "shrine") shrines++;
+                        if (!given && rule.Kind.Name == "shrine") shrines++;
                         bool counted = rule.InWorld.Any(site => site.Biome == plot.Biome);
                         Check.That((counted || rule.OneInPlotsOf(plot.Biome) > 0) && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
-                        if (counted && !rule.OnBorder) Check.That(plan.Landmarks.Everywhere().Contains(laid) && plot.Placed.TakeWhile(l => plan.Landmarks.Everywhere().Contains(l)).Contains(laid),
+                        // (Of a small place there may be more, by plots: decision 0213.)
+                        if (counted && !rule.OnBorder && !(rule.Kind.Small && !plan.Landmarks.Everywhere().Contains(laid))) Check.That(plan.Landmarks.Everywhere().Contains(laid) && plot.Placed.TakeWhile(l => plan.Landmarks.Everywhere().Contains(l)).Contains(laid),
                             $"{name}, which there is a set number of in the world, is laid before any that is not.");
                         // One broader than a plot lies over so many beside each other (decision 0137), inside them all together by as much.
                         int first = laid.X - Plots.Reach, last = laid.X + laid.Width - 1 + Plots.Reach;
@@ -370,7 +377,7 @@ public static class StructureTests
         // Placed in the world, a barrow can be walked into, from where the passage to its door ends, to its place to stand
         // and every place for a creature.
         int placed = 0;
-        foreach (int seed in new[] { 1, 42 })
+        foreach (int seed in new[] { 1, 42, 7 })
         {
             var world = new Plan(seed);
             int kind = world.Structures.IndexOf("barrow"), far = RoundHome.Far + 16;
@@ -388,7 +395,7 @@ public static class StructureTests
                     Check.That(reached.Reached((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
             }
         }
-        Check.That(placed >= 3, $"Seeds 1 and 42 have barrows in mossdeep ({placed} looked at).");
+        Check.That(placed >= 3, $"Seeds 1, 42 and 7 have barrows in mossdeep ({placed} looked at).");
     }
 
     // Every tile walked to from where the passage to a structure's door ends, in the chunks round it as a fresh plan makes them.

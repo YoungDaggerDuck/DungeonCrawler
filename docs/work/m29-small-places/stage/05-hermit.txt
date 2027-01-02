@@ -1,0 +1,35 @@
+wall mossrock-wall
+ground loam
+W timber-wall
+o oak-floor
+b oak-floor pic=strawbed
+r oak-floor pic=rug
+s oak-floor pic=stove@campfire
+k oak-floor pic=bookcase
+n oak-floor pic=candles@float-lamp-amber
+T oak-floor pic=table
+S oak-floor pic=sack
+B oak-floor pic=barrel
+H oak-floor pic=hermit
+D oak-floor oak-door
+g glowcap
+m mushrooms
+f fern
+~ wattle-fence
+l torch
+a amber-caps
+@ oak-floor
+---
+                  
+    ############   
+   #WWWWWWWWWW##   
+   #WskoToonbW###  
+   #WooooooooW.f## 
+   #WoHooroo@W.g# 
+   #WSoooooBoW...# 
+   #WWWWDWWWWW..m# 
+   ##.l...g....f## 
+   #g..~~~~~...##  
+   ##..~amm~..##   
+    ##......###    
+      #######      

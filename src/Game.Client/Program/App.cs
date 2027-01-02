@@ -76,8 +76,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        // The sheets the caves' grounds are painted from are made beside all else that is done as the window opens (decision 0174); whoever paints one before then makes it, or waits for it.
-        _ = Task.Run(TerrainLooks.MakeReady);
+        // What is met for the first time along the way is made ready beside all else that is done as the window opens (decisions 0174 and 0252); whoever wants some of it before then makes it, or waits for it.
+        Rehearsal.Begin(art);
 
         // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once. The
         // buses begin at the player's volumes. The soundscape chooses takes and strays with a source of its

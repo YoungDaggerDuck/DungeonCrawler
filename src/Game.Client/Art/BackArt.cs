@@ -18,7 +18,7 @@ public static class BackArt
     // By creature id: what it is made of, or nothing for one that is no back.
     static readonly BackStuff[] stuff = [.. Creatures.All.Select(kind => kind.Name switch
     {
-        "mossback" or "plateback" or "hornback" => BackStuff.Moss,
+        "mossback" or "plateback" or "hornback" or "oreback" => BackStuff.Moss,
         "stoneback" => BackStuff.Glowcaps,
         "cinderback" or "slagback" or "emberback" or "scorchback" => BackStuff.Fire,
         _ => BackStuff.None,

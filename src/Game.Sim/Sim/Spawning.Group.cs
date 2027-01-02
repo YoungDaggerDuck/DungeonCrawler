@@ -8,6 +8,7 @@
 // were drawn for, fewer come. Its buffers are kept.
 
 using Engine;
+using Game.Content;
 using Game.Worlds;
 
 namespace Game.Sim;
@@ -27,25 +28,29 @@ public sealed partial class Spawning
     // The line's creatures, the first at the place and the rest beside it.
     void Bring(SpawnLine line, int x, int y, int px, int py)
     {
-        int crowd = Crowded(x, y, line.Critter);
+        int crowd = Crowded(x, y, line.Critter, line.Small);
         int count = Luck.Count(s.Random, line.GroupLeast, line.GroupMost);
         count = Math.Min(count, Math.Min(line.Cap - roaming[line.Creature], Math.Min(Room(line), line.Crowd - crowd)));
         if (line.PlaceMost > 0) count = Math.Min(count, line.PlaceMost - AtPlace(line, x, y));
-        Put(line, x, y);
-        if (count <= 1) return;
+        Put(line.Creature, x, y);
+        // And those who come along with it (decision 0256), as many as the purse has room for.
+        int along = line.With == Creatures.None ? 0 : Math.Clamp(Room(line) - count, 0, Luck.Count(s.Random, line.Rule.WithLeast, line.Rule.WithMost));
+        if (count + along <= 1) return;
         int left = MembersTiles(line, x, y, px, py);
-        for (int m = 1; m < count && left > 0; m++)
+        for (int m = 1; m < count + along && left > 0; m++)
         {
             int pick = left == 1 ? 0 : s.Random.Below(left);
-            Put(line, memberTiles[pick].X, memberTiles[pick].Y);
+            Put(m < count ? line.Creature : line.Last != Creatures.None && along >= line.Rule.WithLeast && m == count + along - 1 ? line.Last : line.With, memberTiles[pick].X, memberTiles[pick].Y);
             Array.Copy(memberTiles, pick + 1, memberTiles, pick, left - pick - 1);
             left--;
         }
     }
 
-    void Put(SpawnLine line, int x, int y)
+    void Put(ushort creature, int x, int y)
     {
-        s.Mobs.Spawn(line.Creature, (x + 0.5) * World.TS, (y + 0.5) * World.TS, roaming: true);
+        // (Once in very many it is the same in gold: decision 0270. Chance is asked only for one that could be.)
+        if (Creatures.Of(creature).Golden is { Length: > 0 } golden && IsGolden()) creature = Creatures.Named(golden)!.Id;
+        s.Mobs.Spawn(creature, (x + 0.5) * World.TS, (y + 0.5) * World.TS, roaming: true);
         Came++;
     }
 
@@ -68,7 +73,7 @@ public sealed partial class Spawning
             {
                 int nx = lx + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = ly + (k == 2 ? 1 : k == 3 ? -1 : 0);
                 if (nx < 0 || nx >= GroupSide || ny < 0 || ny >= GroupSide || groupStamps[ny * GroupSide + nx] == groupStamp) continue;
-                if (Body.Blocked(s.World, x + nx - GroupReach, y + ny - GroupReach)) continue;
+                if (line.Small ? !Airy(line, x + nx - GroupReach, y + ny - GroupReach) : Body.Blocked(s.World, x + nx - GroupReach, y + ny - GroupReach)) continue;
                 groupStamps[ny * GroupSide + nx] = groupStamp;
                 groupQueue[tail++] = ny * GroupSide + nx;
             }
@@ -78,7 +83,7 @@ public sealed partial class Spawning
         {
             if (i == middle || groupStamps[i] != groupStamp) continue;
             int tx = x + i % GroupSide - GroupReach, ty = y + i / GroupSide - GroupReach;
-            if (InBand(tx, ty, px, py) && Standable(tx, ty) && Fits(line, tx, ty)) memberTiles[found++] = (tx, ty);
+            if (InBand(tx, ty, px, py) && (line.Small ? Airy(line, tx, ty) : Standable(tx, ty)) && Fits(line, tx, ty)) memberTiles[found++] = (tx, ty);
         }
         return found;
     }

@@ -53,7 +53,7 @@ public sealed partial class Interface
                 session!.Orders.Add(Order.LeaveShelf());
                 return;
             }
-            if (!TradeView.Offer(shelf, bag, bag.CountInSlots(Game.Content.Items.Coin), Looked, button, out int count, out _, out bool can)) return;
+            if (!TradeView.Offer(shelf, bag, bag.Coins, Looked, button, out int count, out _, out bool can)) return;
             if (Looked.Kind == SpotKind.Ware) session!.Orders.Add(Order.Buy(Looked.Index, count));
             else if (can) session!.Orders.Add(Order.Sell(Looked.Index, count));
         }

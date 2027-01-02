@@ -67,6 +67,8 @@ public sealed partial class Tavern
                     if (Lot(st, who, d, 3) * 10 < kind.Evenings && hours >= d * 24 + kind.Comes + 1.2 * (Lot(st, who, d, 4) - 0.5) && hours < d * 24 + kind.Leaves + 1.4 * (Lot(st, who, d, 5) - 0.5)) return true;
                 return false;
             default:
+                // (Whoever sits in a cage of the raven thieves' is not here: decision 0216.)
+                if (s.Camps.Holds(who)) return false;
                 if (Bed(st, who) is not { } stay || hours < stay.From || hours >= stay.Until) return false;
                 // Those who travel together are out together.
                 Folk asks = kind.With != Folk.None && kind.With < who ? kind.With : who;

@@ -13,10 +13,10 @@ namespace Game.Ui;
 
 public static class NotesView
 {
-    public static void Draw(IPainter painter, Lettering lettering, Layout layout, Notes notes)
+    public static void Draw(IPainter painter, Lettering lettering, Layout layout, Notes notes, Open open)
     {
         int s = layout.Scale;
-        Rect column = layout.Notes;
+        Rect column = layout.NotesIn(open);
         double y = column.Y;
         for (int n = 0; n < notes.Lines.Count; n++)
         {

@@ -2,7 +2,7 @@
 // interface size it fits inside the window with nothing over anything else; its scale is the world's unless
 // that would not fit; every place is on the interface's own grid, the bag's columns over the hotbar's; what is
 // under a point is what is drawn there; the layout is kept until the window or the setting changes; the chat
-// stops short of the middle and the bag leaves the world a part of its own; and a choice of size changes the
+// stops short of the middle; and a choice of size changes the
 // scale or says it cannot. Also that the client's layers never call up, as the simulation's do not.
 
 using Engine;
@@ -36,9 +36,10 @@ public static class LayoutTests
         {
             for (int setting = -Layout.MostSize; setting <= Layout.MostSize; setting++)
             {
-                Layout layout = Layout.For(w, h, setting);
                 foreach (Open open in Shown)
                 {
+                    // (The open bag has a layout of its own, with all that stands round it: CraftingWindowTests has more of it.)
+                    Layout layout = Layout.For(w, h, setting, forBag: (open & Open.Bag) != 0);
                     var parts = layout.Parts(open).ToList();
                     if ((open & Open.Paused) == 0)
                         Check.That(parts.Any(p => p.Name == "place name" && p.Rect == layout.PlaceName),
@@ -70,14 +71,13 @@ public static class LayoutTests
                         Check.That(r.W >= 8 * layout.Scale && r.H >= 8 * layout.Scale, $"What can be clicked is at least 8 of the interface's pixels each way: {spot} at {w} by {h}.");
                     }
                 }
+                {
+                Layout layout = Layout.For(w, h, setting);
                 Check.That(layout.ChatField.W >= 8 * layout.Scale && layout.ChatField.H >= 8 * layout.Scale, "So is the chat's line.");
                 Check.That(layout.ChatLog.Right <= w / 2.0 - Layout.ChatClear * layout.Scale + layout.Scale && layout.ChatField.Right == layout.ChatLog.Right,
                     $"At {w} by {h}, interface size {setting}, the chat stops short of the middle, where the player is ({layout.ChatLog.Right} of {w}).");
-                Rect free = layout.Free(Open.Bag);
-                Check.That(free.W >= 24 * layout.Scale && free.H >= 40 * layout.Scale && !free.Intersects(layout.BagPanel) && !free.Intersects(layout.PagePanel)
-                    && !free.Intersects(layout.Droplets) && !free.Intersects(layout.Beside),
-                    $"At {w} by {h}, interface size {setting}, the bag leaves the world a part beside it, clear of it, of the vitals and of the room kept for crafting ({free}).");
                 Check.That(layout.Notices.W >= 60 * layout.Scale, $"At {w} by {h}, the notices have room for a few words a line ({layout.Notices.W / layout.Scale} pixels).");
+                }
             }
         }
         Check.That(checkedParts > Windows.Length * 5 * Shown.Length * 6, $"Every part was checked at every size and setting ({checkedParts} places).");
@@ -163,7 +163,7 @@ public static class LayoutTests
         var art = new ArtLibrary();
         foreach ((int w, int h) in new[] { (640, 360), (1280, 720), (1366, 768) })
         {
-            Layout layout = Layout.For(w, h);
+            Layout layout = Layout.For(w, h, forBag: true);
             int s = layout.Scale;
             // The slots painted alone on the CPU: each slot's painted pixels fill its rectangle, cut corners and all.
             var canvas = new PixelCanvas(w, h);
@@ -217,19 +217,33 @@ public static class LayoutTests
     [Test]
     public static void TheGamepadsFocusMovesByWhereThingsAre()
     {
-        Layout layout = Layout.For(1280, 720);
+        Layout layout = Layout.For(1280, 720, forBag: true);
         IReadOnlyList<Spot> slots = layout.Focusable(Open.Bag);
-        Check.Equal(Spot.Slot(33), Navigation.Next(Spot.Slot(3), 0, -1, layout, slots), "Up from the hotbar is the bag's bottom row, in the same column.");
-        Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(23), 0, -1, layout, slots), "Up again goes up a row.");
-        Check.Equal(Spot.Slot(43), Navigation.Next(Spot.Slot(13), 0, -1, layout, slots), "From the bag's top row, up is the gear's row above it.");
-        Check.Equal(Spot.Slot(Bag.FirstRingSlot + 1), Navigation.Next(Spot.Slot(48), 1, 0, layout, slots), "At the end of that row is the lower of the two rings.");
-        Check.Equal(Spot.Slot(Bag.FirstRingSlot), Navigation.Next(Spot.Slot(Bag.FirstRingSlot + 1), 0, -1, layout, slots), "The other is over it (decision 0205).");
-        Check.Equal(Spot.Slot(Bag.FirstRingSlot), Navigation.Next(Spot.Slot(Bag.FirstRingSlot), 0, -1, layout, slots), "From there, up is nowhere: it stays.");
+        void Goes(int from, int dx, int dy, int to, string what) => Check.Equal(Spot.Slot(to), Navigation.Next(Spot.Slot(from), dx, dy, layout, slots), what);
+        Goes(3, 0, -1, 33, "Up from the hotbar is the bag's bottom row, in the same column.");
+        Goes(23, 0, -1, 13, "Up again goes up a row.");
+        Goes(3, 1, 0, 4, "Right is the next slot in the row.");
+        Goes(33, 0, 1, 3, "Down from the bag's bottom row is the hotbar.");
+        // Up from the bag's first row are its two pockets, for arrows and for coins.
+        Goes(10, 0, -1, Bag.FirstLoad, "Up from the bag's first slot is the pocket for arrows.");
+        Goes(Bag.FirstLoad, 1, 0, Bag.FirstLoad + 1, "Right again is the one beside it.");
+        Goes(Bag.FirstLoad + Bag.LoadSlots - 1, 1, 0, Bag.FirstCoin, "And after the last of them, over to gold.");
+        Goes(19, 0, -1, Bag.FirstCoin + 2, "Up from the end of the first row is copper.");
+        Goes(Bag.FirstLoad, 0, 1, 10, "Down from the arrows is the bag again.");
+        // From the end of a row it goes on to the mirror: the accessories in a row, over them head, body and legs to one side of the glass, rings and artifacts to the other.
+        Goes(19, 1, 0, 43, "From the end of the bag's first row, right is the first accessory.");
+        Goes(43, 1, 0, 44, "And then the next.");
+        Goes(43, 0, -1, 42, "Up from the first of them are the legs.");
+        Goes(42, 0, -1, 41, "Then the body.");
+        Goes(41, 0, -1, 40, "And the head.");
+        Goes(40, 1, 0, Bag.FirstRingSlot, "Over the glass from the head is a ring.");
+        Goes(46, 0, -1, 48, "Up from the last accessory are the artifacts.");
+        Goes(47, 0, -1, Bag.FirstRingSlot + 1, "And over those the rings.");
+        // Left of the bag are the recipes, and only there is another window gone to.
+        Spot left = Navigation.Next(Spot.Slot(10), -1, 0, layout, slots);
+        Check.That(left.Kind == SpotKind.Recipe, $"Left of the bag is the crafting ({left}).");
         IReadOnlyList<Spot> withSkills = layout.Focusable(Open.Bag | Open.Skills);
-        Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(13), 0, -1, layout, withSkills), "With the skills shown, the bag's top row is the top.");
-        Check.Equal(Spot.Slot(4), Navigation.Next(Spot.Slot(3), 1, 0, layout, slots), "Right is the next slot in the row.");
-        Check.Equal(Spot.Slot(9), Navigation.Next(Spot.Slot(9), 1, 0, layout, slots), "And from the end of the row, nothing wraps round.");
-        Check.Equal(Spot.Slot(3), Navigation.Next(Spot.Slot(33), 0, 1, layout, slots), "Down from the bag's bottom row is the hotbar.");
+        Check.That(withSkills.All(static p => p.Kind != SpotKind.Slot || !Bag.IsGear(p.Index)), "With the skills shown, what is worn is not there to go to.");
         IReadOnlyList<Spot> buttons = layout.Focusable(Open.Paused);
         Check.Equal(Spot.PauseButton(1), Navigation.Next(Spot.PauseButton(0), 0, 1, layout, buttons), "In the pause menu, down is the next button.");
     }

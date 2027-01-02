@@ -19,6 +19,9 @@ public enum FigurePose
     /// <summary>A pick used on rock close beside them (decision 0201): from over the shoulder until its tip meets the side of the block, and a little deeper as it bites. Toward us and away from us it is a Chop.</summary>
     Dig, Dig1, Dig2, Dig3, Dig4,
 
+    /// <summary>The same on rock right before them, nearer than an arm is long (decision 0248): down close before the chest, their feet where they are. Toward us and away from us the hand is held nearer to the middle, for rock right beside it.</summary>
+    Peck, Peck1, Peck2, Peck3, Peck4,
+
     /// <summary>A hand held out, to put something down or point a wand; a rod pulled with both.</summary>
     Out, Draw,
 
@@ -30,4 +33,17 @@ public enum FigurePose
 
     /// <summary>Sitting; with their eyes shut for a moment; with a mug before them; and drinking from it.</summary>
     Sit, SitShut, SitHold, SitDrink,
+
+    /// <summary>A sword swung round before them, as the clock turns, and back against it (decision 0244): the arm pointing each of the sixteen ways, level about them, and all of them going with it.</summary>
+    Cut, Cut1, Cut2, Cut3, Cut4, Cut5, Cut6, Cut7, Cut8, Cut9, Cut10, Cut11, Cut12, Cut13, Cut14, Cut15,
+    Back, Back1, Back2, Back3, Back4, Back5, Back6, Back7, Back8, Back9, Back10, Back11, Back12, Back13, Back14, Back15,
+
+    /// <summary>A stroke that went up beyond them has come to rest: held high before their face. And the legs of whoever has stepped into a stroke, one way and the other.</summary>
+    Raised, Stepped, SteppedBack,
+
+    /// <summary>A thrust along one of the five of the sixteen ways that are to a side of theirs: drawn back, half out, and as far as an arm goes; five of each.</summary>
+    Lunge, Lunge1, Lunge2, Lunge3, Lunge4, Lunge5, Lunge6, Lunge7, Lunge8, Lunge9, Lunge10, Lunge11, Lunge12, Lunge13, Lunge14,
+
+    /// <summary>Both hands over the head and down on the ground, toward their own side or half between it and the next: three ways, four places of each, from lifted to struck.</summary>
+    Smash, Smash1, Smash2, Smash3, Smash4, Smash5, Smash6, Smash7, Smash8, Smash9, Smash10, Smash11,
 }

@@ -25,16 +25,20 @@ public static partial class SlimeArt
     static readonly Rgba[] EmberTones = Jelly("#3e252b", "#4d3032", "#66423d", "#8a5e50", "#b88a6c", "#c8481e");
     static readonly Rgba[] BoneTones = Jelly("#3b2c68", "#5b47a2", "#826ace", "#b29cf0", "#f0e8ff", "#d48ef2");
 
+    // As what they came off (tools/mockups/gulp.py, decision 0218).
+    static readonly Rgba[] GulpTones = Jelly("#12586a", "#1c7f8c", "#34a8a6", "#66d0ba", "#eafff2", "#a8efd2");
+
     static Rgba[] Tones(params string[] hex) => [.. hex.Select(Rgba.Hex)];
     static Rgba[] Jelly(params string[] hex) => [.. Tones(hex), Rgba.Lerp(Rgba.Hex(hex[0]), Rgba.Hex(hex[1]), 128)];
 
-    enum Sort { Moss, Petal, Puddle, Ember, Bone }
+    enum Sort { Moss, Petal, Puddle, Ember, Bone, Gulp }
 
     static Sort SortOf(ushort kind) => kind switch
     {
         Creatures.MossSlime => Sort.Moss,
         Creatures.PetalSlime or Creatures.SmallPetalSlime or Creatures.PetalQueen => Sort.Petal,
         Creatures.PuddleSlime => Sort.Puddle,
+        Creatures.Slimelet => Sort.Gulp,
         Creatures.EmberSlime => Sort.Ember,
         Creatures.BoneSlime => Sort.Bone,
         _ => throw new ArgumentException($"The creature '{Creatures.Of(kind).Name}' is no slime."),
@@ -42,7 +46,7 @@ public static partial class SlimeArt
 
     static Rgba[] TonesOf(Sort sort) => sort switch
     {
-        Sort.Moss => MossTones, Sort.Petal => PetalTones, Sort.Puddle => PuddleTones, Sort.Ember => EmberTones, _ => BoneTones,
+        Sort.Moss => MossTones, Sort.Petal => PetalTones, Sort.Puddle => PuddleTones, Sort.Ember => EmberTones, Sort.Gulp => GulpTones, _ => BoneTones,
     };
 
     /// <summary>True for a creature that is drawn here.</summary>
@@ -51,7 +55,7 @@ public static partial class SlimeArt
     /// <summary>One tone of a slime, by its number: its edge, shade, body, light, gloss and rim.</summary>
     public static Rgba Tone(ushort kind, int which) => TonesOf(SortOf(kind))[which];
 
-    static bool IsSmall(ushort kind) => kind == Creatures.SmallPetalSlime;
+    static bool IsSmall(ushort kind) => kind is Creatures.SmallPetalSlime or Creatures.Slimelet;
 
     // The queen of the petal slimes (decision 0158): one of her own kind, nearly twice as broad, with the petal that is her crown and a face to go with it (SlimeArt.Queen.cs).
     static bool IsQueen(ushort kind) => kind == Creatures.PetalQueen;

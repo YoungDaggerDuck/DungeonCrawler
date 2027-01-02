@@ -23,8 +23,11 @@ public static class Idle
 
     public static MobState Step(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        if (!kind.Critter && (Mobs.Sees(mob, s) || kind.Manner.Calls && Called(mob, s)))
+        // One of the raven thieves may be asleep (decision 0216).
+        if (mob.Camp > 0 && s.Camps.Sleeps(mob)) return MobState.Idle;
+        if (!kind.Critter && !(kind.LetsBe && mob.Health >= mob.MaxHealth) && (Mobs.Sees(mob, s) || Tunnel.Hears(mob, s) || (mob.Camp > 0 ? s.Camps.Called(mob) : kind.Manner.Calls && Called(mob, s))))
         {
+            if (mob.Camp > 0) s.Camps.Notices(mob);
             Ploys.Notices(mob, s);
             // One that has been lying there gets up first (decision 0170): it is held where it is until it stands.
             if (kind.Hides && kind.Rises > 0)
@@ -33,22 +36,67 @@ public static class Idle
                 s.Sounds.At(kind.Wakes, mob.Body.X, mob.Body.Y);
                 mob.Face(s.Player.Body.X - mob.Body.X, s.Player.Body.Y - mob.Body.Y);
             }
-            return MobState.Chase;
+            return kind.Bolts.Length > 0 ? MobState.Bolt : kind.Flees ? MobState.Flees : MobState.Chase;
+        }
+
+        // One with a camp has a place in it.
+        if (mob.Camp > 0)
+        {
+            s.Camps.Idles(mob, dt);
+            return MobState.Idle;
         }
 
         // One that hides lies where it is and draws nothing (decision 0114).
         if (kind.Hides) return MobState.Idle;
 
+        if (kind.Fancies != Fancy.None) Flit.Step(mob, kind, s, dt);
+        else if (!(kind.Files && Line.Goes(mob, s))) Ambles(mob, kind, s, dt);
+        return MobState.Idle;
+    }
+
+    static bool Beside(Mob mob, GameSession s, double tiles)
+    {
+        double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, far = tiles * (1 - Flit.Calm(s.Player)) * World.TS;
+        return s.Player.Alive && dx * dx + dy * dy < far * far;
+    }
+
+    // One that comes to whoever has something to eat in their hand, as near as its water goes.
+    static bool Begs(Mob mob, CreatureKind kind, GameSession s)
+    {
+        if (s.Player.Held is not { IsEmpty: false } held || Items.Of(held.Item) is not ({ Drinks: > 0 } or { Feeds: > 0 } or { Grills.Length: > 0 }) || !Beside(mob, s, kind.Begs)) return false;
+        double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+        mob.Wander = (0, 0, 0.3);
+        mob.Face(dx, dy);
+        bool[]? keeps = Creatures.KeepsTo(kind.Id);
+        if (far < 1.1 * World.TS || keeps != null && !keeps[s.World.GetTile(TileLayer.Ground, Num.FloorToInt((mob.Body.X + dx / far * 11) / World.TS), Num.FloorToInt((mob.Body.Y + dy / far * 11) / World.TS))]) return true;
+        (mob.PushX, mob.PushY) = (dx / far * kind.Speed * 0.55 * Body.Drag, dy / far * kind.Speed * 0.55 * Body.Drag);
+        return true;
+    }
+
+    /// <summary>A tick of its own way, with nobody to go after: it stands a while, and goes a while.</summary>
+    internal static void Ambles(Mob mob, CreatureKind kind, GameSession s, double dt)
+    {
+        // One that shuts itself up, or stands its ground, for as long as somebody is beside it and a moment more (decision 0270).
+        if (kind.Curls > 0 && Beside(mob, s, kind.Curls))
+        {
+            mob.Held = Math.Max(mob.Held, 0.9);
+            mob.Face(s.Player.Body.X - mob.Body.X, s.Player.Body.Y - mob.Body.Y);
+            return;
+        }
+        if (kind.Begs > 0 && Begs(mob, kind, s)) return;
+        bool flew = mob.Fleeing;
         mob.Wander.For -= dt;
         if (mob.Wander.For <= 0)
         {
+            // (One that has just leapt gets its breath back before it leaps again.)
+            if (flew && kind.Pauses > 0) mob.Rest = kind.Pauses;
             // It stands (half the time, if its kind does not say how restless it is); else it ambles some way in a
             // direction of its own. The draws are the same in number and order whatever the chance.
             if (s.Random.Chance(1 - kind.Restless)) mob.Wander = (0, 0, s.Random.Between(1.0, 2.5));
             else
             {
                 double turn = s.Random.Next() * Math.PI * 2;
-                mob.Wander = (Engine.StableMath.Cos(turn), Engine.StableMath.Sin(turn), s.Random.Between(0.6, 1.6));
+                mob.Wander = (Engine.StableMath.Cos(turn), Engine.StableMath.Sin(turn), kind.Darts > 0 ? kind.Darts * s.Random.Between(0.6, 1.2) : s.Random.Between(0.6, 1.6));
             }
         }
         // A shy critter with the player near takes flight (decision 0083): straight away from them, for its kind's
@@ -58,7 +106,8 @@ public static class Idle
         Player player = s.Player;
         double awayX = mob.Body.X - player.Body.X, awayY = mob.Body.Y - player.Body.Y;
         // (One already in flight keeps its way until its time is up: aimed afresh each tick it would shake at an edge.)
-        if (kind.Shy > 0 && !mob.Fleeing && player.Alive && awayX * awayX + awayY * awayY < kind.Shy * World.TS * kind.Shy * World.TS)
+        double shy = kind.Shy * (1 - Flit.Calm(player)) * World.TS;
+        if (kind.Shy > 0 && !mob.Fleeing && mob.Rest <= 0 && player.Alive && awayX * awayX + awayY * awayY < shy * shy)
         {
             double far = Math.Sqrt(awayX * awayX + awayY * awayY), fast = kind.FleeSpeed / (0.4 * kind.Speed);
             mob.Wander = far < 1e-6 ? (fast, 0, kind.FleeFor) : (awayX / far * fast, awayY / far * fast, kind.FleeFor);
@@ -96,7 +145,8 @@ public static class Idle
             }
         }
         mob.Face(mob.Wander.X, mob.Wander.Y);
+        // (Said too, for one that has somebody near and minds them, and would look at them else: Line.cs.)
+        if (kind.Files && (mob.Wander.X != 0 || mob.Wander.Y != 0)) mob.Looks = (mob.Wander.X, mob.Wander.Y);
         (mob.PushX, mob.PushY) = (mob.Wander.X * kind.Speed * 0.4 * Body.Drag, mob.Wander.Y * kind.Speed * 0.4 * Body.Drag);
-        return MobState.Idle;
     }
 }

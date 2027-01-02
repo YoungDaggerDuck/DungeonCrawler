@@ -5,6 +5,12 @@ namespace Game.Content;
 
 public sealed record MannerKind
 {
+    /// <summary>True for one that never takes its eyes off them, whichever way it goes: it goes round them sideways (decision 0256). Whoever does has pictures from six sides, so that it is seen to: to either side half toward us, and half from behind (decision 0261).</summary>
+    public bool Eyes { get; init; }
+
+    /// <summary>How likely it is, once it has hit somebody and got away, to stand there for a moment and laugh (decision 0257): it can do nothing then, and it is worth going after it.</summary>
+    public double Jeers { get; init; }
+
     /// <summary>False for one that has none: it comes straight on, and strikes as soon as it can.</summary>
     public bool Thinks { get; init; } = true;
 
@@ -37,6 +43,9 @@ public sealed record MannerKind
     /// <summary>How many of its kind may be at a blow at once: the others wait for their turn. (Of all kinds together there are never more than Crowd.Together.)</summary>
     public int AtOnce { get; init; } = 2;
 
+    /// <summary>For one that takes heart in numbers (decision 0263): with so many of its own folk after somebody together, one more of them may be at a blow at once. 0 for one to whom that is all the same.</summary>
+    public int Throng { get; init; }
+
     /// <summary>How far apart they keep from each other while they wait, in tiles: so they spread round whoever they are after.</summary>
     public double Apart { get; init; } = 1.7;
 
@@ -58,6 +67,9 @@ public sealed record MannerKind
     /// <summary>How many more blows it may strike on the heels of one, the chance of each, and whether only if it has missed.</summary>
     public int Again { get; init; }
     public double AgainChance { get; init; } = 0.5;
+
+    /// <summary>And for how much of the time it warns when it strikes on the heels of a blow: half of it for most (decision 0263: the great ones say so for longer).</summary>
+    public double AgainWarns { get; init; } = 0.5;
     public bool AgainIfMissed { get; init; }
 
     /// <summary>The share of its health under which it is beside itself: it goes faster, waits less, and strikes once more on the heels of a blow. 0 for one that keeps its head.</summary>
@@ -84,6 +96,9 @@ public sealed record MannerKind
     public double ShutsFor { get; init; } = 1.5;
     public string Shuts { get; init; } = "";
     public string Opens { get; init; } = "";
+
+    /// <summary>For one that is a cloak with nobody in it (CreatureKind.Sinks): after how many blows taken it lets go of itself at once, and is behind whoever struck it (decision 0274); 0 for one that only does so when it likes.</summary>
+    public int SlipsAfter { get; init; }
 
     /// <summary>True for one that lies in wait: if its blow met nobody it goes off and lies down again somewhere else.</summary>
     public bool Slinks { get; init; }

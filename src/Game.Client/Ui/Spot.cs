@@ -14,8 +14,6 @@ public readonly record struct Spot(SpotKind Kind, int Index = -1)
 
     public static Spot Recipe(int recipe) => new(SpotKind.Recipe, recipe);
 
-    public static Spot MakeButton(int button) => new(SpotKind.MakeButton, button);
-
     public static Spot TalkChoice(int choice) => new(SpotKind.TalkChoice, choice);
 
     public static Spot Ware(int ware) => new(SpotKind.Ware, ware);
@@ -23,6 +21,8 @@ public readonly record struct Spot(SpotKind Kind, int Index = -1)
     public static Spot Note(int place) => new(SpotKind.Note, place);
 
     public static Spot ChestButton(int button) => new(SpotKind.ChestButton, button);
+
+    public static Spot Logo(int logo) => new(SpotKind.Logo, logo);
 
     public static Spot TradeButton(int button) => new(SpotKind.TradeButton, button);
 

@@ -36,6 +36,7 @@ public static class FigureTests
         var h = new Hands(play.Session);
         play.Stand(10.5, 4.5);
         play.Player.Bag.Put(0, item == Items.None ? ItemStack.Empty : new ItemStack(item, Items.Of(item).Stack > 1 ? 9 : 1));
+        Play.HasArrows(play.Player.Bag, item);
         h.Tap(Keys.D1).For(0.5);
         return (h, play);
     }
@@ -82,7 +83,8 @@ public static class FigureTests
     public static void WhateverOneStrikesOrShootsWithIsSeenInTheHand()
     {
         // (The frying pan was not, for six days: nobody had looked at one being swung.)
-        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Blow.Length > 0 || i.Shoots.Length > 0))];
+        // (What comes out of the lands' chests has pictures of its own, and half of it is thrown: the next test. The harpoon is thrown on a line, and is held.)
+        ItemKind[] used = [.. Items.All.Where(i => i.Id != Items.None && (i.Id < Items.ThrowingStick || i.Id > Items.BerserkHorn) && (i.Blow.Length > 0 || i.Shoots.Length > 0) && (!Thrown(i) || i.Id == Items.Harpoon))];
         var sheet = new PixelCanvas(ToolArt.Side * 8, ToolArt.Side * used.Length);
         sheet.Fill(Rgba.Hex("#5b6a4a"));
         int row = 0;
@@ -93,6 +95,32 @@ public static class FigureTests
             row++;
         }
         Repo.SaveShot("figure/tools.png", Pixels.Enlarged(sheet, 4));
+    }
+
+    // What is thrown is out of the hand that threw it, whether or not it comes back.
+    static bool Thrown(ItemKind item) => item.Throws || Shots.Named(item.Shoots)?.Returns == true;
+
+    [Test]
+    public static void WhatIsThrownLeavesTheHandAndTheRestIsSeenInIt()
+    {
+        foreach (ushort item in (ushort[])[Items.Slingshot, Items.LeafWand, Items.WrenStaff, Items.ThrowingStick, Items.ThrowingKnife, Items.Bomb, Items.FireJar, Items.GlowBerry, Items.Trident, Items.Antler])
+        {
+            (Hands h, Play play) = Standing(item);
+            string name = Items.Of(item).Name;
+            play.Player.Bag.Put(2, new ItemStack(Items.Stone, 20));
+            h.PointAt((h.Player.Body.X / TS) + 5, h.Player.Body.Y / TS).Button();
+            bool held = false, flies = false;
+            for (int k = 0; k < 9; k++)
+            {
+                h.Frame();
+                held |= h.Playing.Scene.Movers.Any(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1);
+                flies |= h.Playing.Scene.Movers.Any(m => m.Order == 5 && m.X > h.Player.Body.X);
+            }
+            h.Button(false).For(0.2);
+            bool thrown = Thrown(Items.Of(item));
+            Check.Equal(!thrown, held, $"A {name} is {(thrown ? "out of" : "in")} the hand that uses it.");
+            if (item != Items.WrenStaff) Check.That(flies, $"And what a {name} throws or shoots is seen in the air.");
+        }
     }
 
     [Test]
@@ -127,7 +155,7 @@ public static class FigureTests
                     {
                         Picture whole = parts.Whole(FigureLook.Wearing(head, body, legs), heading, pose, pose);
                         Check.That(whole.Width is > 11 and < 40 && whole.Height is > 23 and < 50, $"In {Items.Of(head).Name} and {Items.Of(body).Name}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
-                        Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 4, "Its feet are at its foot, under its middle.");
+                        Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 3, $"Its feet are at its foot, under its middle ({pose} to the {heading}: {whole.OriginX}, {whole.OriginY} of {whole.Width} by {whole.Height}).");
                     }
         // Drinking, the mug is before the face; from behind nothing of a face is seen; and drawn back over the head, the hand is behind the hair.
         Check.That(parts.Hand(Heading.East, FigurePose.Blow).Beyond && !parts.Hand(Heading.East, FigurePose.Blow8).Beyond, "A blow begins behind the head and ends before the body.");

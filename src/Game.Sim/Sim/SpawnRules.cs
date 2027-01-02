@@ -29,6 +29,15 @@ public sealed class SpawnRules
             string line = $"The line of '{rule.Creature}' in '{(rule.Biome.Length == 0 ? "any biome" : rule.Biome)}'";
             if (Creatures.Named(rule.Creature) is not { } creature || creature.Id == Creatures.None) throw Refused($"{line} names a creature there is none of.");
             RefuseWiderThanATile(creature);
+            (ushort with, ushort last) = (Creatures.None, Creatures.None);
+            if (rule.With.Length > 0)
+            {
+                if (Creatures.Named(rule.With) is not { } along || along.Critter != creature.Critter) throw Refused($"{line} brings '{rule.With}' along, which is no creature of its own sort.");
+                RefuseWiderThanATile(along);
+                if (rule.WithLeast < 1 || rule.WithLeast > rule.WithMost || rule.WithMost + rule.GroupMost > Spawning.GroupMostOf) throw Refused($"{line} brings from {rule.WithLeast} to {rule.WithMost} along, the least first, and {Spawning.GroupMostOf} with its own at the most.");
+                with = along.Id;
+                if (rule.Last.Length > 0) last = Creatures.Named(rule.Last) is { } end && end.Critter == creature.Critter ? end.Id : throw Refused($"{line} has '{rule.Last}' for the last of them, which is no creature of its own sort.");
+            }
             int biome = -1;
             if (rule.Biome.Length > 0 && (biome = biomes.IndexOf(rule.Biome)) < 0) throw Refused($"{line} names a biome there is none of.");
             var on = new List<ushort>();
@@ -67,7 +76,7 @@ public sealed class SpawnRules
             }
             all.Add(new SpawnLine
             {
-                Rule = rule, Creature = creature.Id, Biome = biome, On = [.. on], Beside = beside, Structure = structure, Critter = creature.Critter, OfPlace = ofPlace,
+                Rule = rule, Creature = creature.Id, With = with, Last = last, Biome = biome, On = [.. on], Beside = beside, Structure = structure, Small = creature.Small, Golden = creature.Golden.Length == 0 ? Creatures.None : Creatures.Named(creature.Golden)?.Id ?? throw Refused($"{line} brings a creature that is golden as '{creature.Golden}', which is no creature."), Critter = creature.Critter, OfPlace = ofPlace,
                 PlaceReach = placeReach,
             });
         }

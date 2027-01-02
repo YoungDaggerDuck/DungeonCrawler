@@ -58,6 +58,13 @@ public readonly record struct PlayerState
     /// <summary>True if that hold, or the last one if there is none, began on a floor laid (decision 0109).</summary>
     public bool HeldFloor { get; init; }
 
+    /// <summary>How many strokes of a row they have struck with a sword, and with which: the next follows if it comes soon (decision 0244).</summary>
+    public int InRow { get; init; }
+    public ushort RowOf { get; init; }
+
+    /// <summary>For how long they have been drawing a bow that is drawn as long as the button is held, in seconds (decision 0247); 0 while they draw none.</summary>
+    public double DrawnFor { get; init; }
+
     /// <summary>True if the last of what was in the hand as that hold began is used up: the rest of it does nothing (decision 0159).</summary>
     public bool HeldSpent { get; init; }
 
@@ -79,6 +86,17 @@ public readonly record struct PlayerState
     public MealKind Meal { get; init; }
     public double MealFor { get; init; }
 
+    /// <summary>For how many seconds each draught works yet, by its kind (Draught); null for none. And where they last stood on dry ground, while water bears them.</summary>
+    public double[]? Draughts { get; init; }
+
+    /// <summary>For how many seconds each thing that ails them does so yet, by its kind (Ailment); null for nothing.</summary>
+    public double[]? Ailing { get; init; }
+
+    /// <summary>For how long they have stood where they are (decision 0266).</summary>
+    public double StillFor { get; init; }
+
+    public (double X, double Y)? LastDry { get; init; }
+
     /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>
     public double Sore { get; init; }
 
@@ -87,6 +105,10 @@ public readonly record struct PlayerState
     public (double X, double Y) RavensFrom { get; init; }
     public (double X, double Y) RavensTo { get; init; }
     public double RavensRest { get; init; }
+
+    /// <summary>How they are on their way, if it is not by their own feet, and how long until they may throw the hook again (decision 0211).</summary>
+    public Going Going { get; init; }
+    public double GoingRest { get; init; }
 
     /// <summary>The number of the creature that has them inside it (decision 0114), or 0.</summary>
     public int SwallowedBy { get; init; }

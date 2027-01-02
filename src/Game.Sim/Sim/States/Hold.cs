@@ -19,7 +19,7 @@ public static class Hold
         // Round them, wherever they are pushed.
         (mob.Body.X, mob.Body.Y, mob.Body.VX, mob.Body.VY) = (player.Body.X, player.Body.Y, 0, 0);
         int before = (int)(mob.StateTime / SqueezesEvery), now = (int)((mob.StateTime + dt) / SqueezesEvery);
-        if (now > before && Blows.Named(kind.Blow) is { } blow) s.Fighting.Land(player, new Hit(blow.Harm, 0, 0, mob));
+        if (now > before && mob.Blow is { } blow) s.Fighting.Land(player, new Hit(blow.Harm, 0, 0, mob));
         return MobState.Hold;
     }
 }

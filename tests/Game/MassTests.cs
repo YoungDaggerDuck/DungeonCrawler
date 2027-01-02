@@ -56,7 +56,7 @@ public static class MassTests
             List<Mass> home = [.. masses.In(-360, -360, 360, 360).Where(m => m.NearHome)];
             foreach (string kind in (ReadOnlySpan<string>)["white-mass", "rose-mass", "slate-mass", "great-mass", "small-mass"])
                 Check.That(home.Exists(m => m.Rule.Kind.Name == kind), $"There is a {kind} near home in world {seed}.");
-            foreach (string hollow in (ReadOnlySpan<string>)["stone-forest", "stone-garden", "white-marble-hall", "rose-marble-hall"])
+            foreach (string hollow in (ReadOnlySpan<string>)["stone-forest", "stone-garden", "white-marble-hall", "rose-marble-hall", "mother-lode", "blind-lake"])
             {
                 int rule = plan.Structures.IndexOf(hollow);
                 Check.That(home.Exists(m => masses.HollowsOf(m).Any(h => h.Rule.Index == rule)), $"There is a {hollow} near home in world {seed}.");

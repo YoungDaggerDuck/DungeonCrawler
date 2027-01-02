@@ -240,6 +240,12 @@ public sealed partial class LightField
                 }
             }
         if (!any) return;
+        if (far.Length < Width * Height) far = new sbyte[Width * Height];
+        Array.Clear(far, 0, Width * Height);
+        // Rock two tiles deep or more with a floor before it: the edge toward that floor is lit by nothing that lies behind the rock (see below).
+        for (int j = 1; j < Height - 1; j++)
+            for (int i = 0; i < Width; i++)
+                if (near[j * Width + i] && !wall[(j + 1) * Width + i] && wall[(j - 1) * Width + i]) (far[j * Width + i], far[(j - 1) * Width + i]) = (2, 1);
         Lend(1);
         Lend(-1);
         for (int j = 0; j < Height; j++)
@@ -261,6 +267,11 @@ public sealed partial class LightField
                     }
             }
     }
+
+    // A front takes most of the lower tile of rock two tiles deep, so the edge of the top over it lies no further than a tile and a quarter from the floor behind: it would be lit from there, and give away what lies before it to somebody who
+    // cannot see it (the owner, 28 December 2026: "sometimes you can see tops of walls behind the current wall? Even when you shouldn't be able to see that room?"). No floor behind such rock lights that edge: 2 the lower tile, 1 the upper, whose
+    // lower half it is.
+    sbyte[] far = [];
 
     // Which walls have an open tile within two of them.
     bool[] near = [];
@@ -285,23 +296,24 @@ public sealed partial class LightField
         int wide = FineWidth, high = FineHeight;
         for (int row = 0; row < high; row++)
         {
-            int y = way > 0 ? row : high - 1 - row, tiles = y / Fine * Width;
+            int y = way > 0 ? row : high - 1 - row, tiles = y / Fine * Width, tile = y / Fine;
             for (int column = 0; column < Width; column++)
             {
                 int i = way > 0 ? column : Width - 1 - column;
                 if (!near[tiles + i]) continue;
+                int from = far[tiles + i] switch { 2 => (tile - 1) * Fine, 1 when y % Fine >= Fine / 2 => tile * Fine, _ => int.MinValue };
                 for (int k = 0; k < Fine; k++)
                 {
                     int x = i * Fine + (way > 0 ? k : Fine - 1 - k), p = y * wide + x, best = lent[p];
                     float most = best < 0 ? 0 : LightOf(best, x, y);
                     bool west = x - way >= 0 && x - way < wide, above = y - way >= 0 && y - way < high, eastward = x + way >= 0 && x + way < wide;
-                    if (west) Ask(lent[p - way], x, y, ref best, ref most);
+                    if (west) Ask(lent[p - way], x, y, from, ref best, ref most);
                     if (above)
                     {
                         int over = p - way * wide;
-                        if (west) Ask(lent[over - way], x, y, ref best, ref most);
-                        Ask(lent[over], x, y, ref best, ref most);
-                        if (eastward) Ask(lent[over + way], x, y, ref best, ref most);
+                        if (west) Ask(lent[over - way], x, y, from, ref best, ref most);
+                        Ask(lent[over], x, y, from, ref best, ref most);
+                        if (eastward) Ask(lent[over + way], x, y, from, ref best, ref most);
                     }
                     lent[p] = best;
                 }
@@ -309,9 +321,9 @@ public sealed partial class LightField
         }
     }
 
-    void Ask(int place, int x, int y, ref int best, ref float most)
+    void Ask(int place, int x, int y, int from, ref int best, ref float most)
     {
-        if (place < 0 || place == best) return;
+        if (place < 0 || place == best || place >> 16 < from) return;
         float light = LightOf(place, x, y);
         if (light > most) (best, most) = (place, light);
     }

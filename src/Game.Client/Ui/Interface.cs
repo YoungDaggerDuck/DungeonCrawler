@@ -36,7 +36,10 @@ public sealed partial class Interface
     public int MusicLevel { get; set; } = PauseMenu.DefaultMusic;
     public int SoundLevel { get; set; } = PauseMenu.DefaultSounds;
 
-    // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
+    /// <summary>True while the recipes beside the bag are folded out into a list (decision 0250): a click on the button over them changes it, and the window keeps it.</summary>
+    public bool RecipesAsList { get; set; }
+
+    // Which windows are open; the page beside the bag is kept apart, so that it is remembered while the bag is shut.
     Open open;
 
     /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
@@ -45,10 +48,10 @@ public sealed partial class Interface
     // Which of the windows that need a layout of their own is open: the one for trading, the notice board, or a chest's.
     Open Wide => Trading ? Open.Trade : Reads ? Open.Board : AtChest ? Open.Chest : Open.None;
 
-    // The hearts beyond ten, given or worn, which a chest's window keeps clear of; no other window comes near them.
-    int MoreHearts => AtChest && session != null ? Math.Max(0, VitalsView.HeartsFor(session.Player.MaxHealth) - Layout.VitalsCount) : 0;
+    // The hearts beyond ten, given or worn, which a chest's window and the recipes keep clear of; no other window comes near them.
+    int MoreHearts => (AtChest || Crafting) && session != null ? Math.Max(0, VitalsView.HeartsFor(session.Player.MaxHealth) - Layout.VitalsCount) : 0;
 
-    /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
+    /// <summary>True when the page beside the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
     public bool SkillsPage { get; private set; }
     public bool Paused => (Open & Open.Paused) != 0;
 
@@ -97,6 +100,9 @@ public sealed partial class Interface
     /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>
     public bool SizeChanged { get; private set; }
 
+    /// <summary>True on a frame the recipes were folded out or in: the window keeps that too.</summary>
+    public bool ListChanged { get; private set; }
+
     /// <summary>True on a frame a volume was changed: the window keeps it, and the soundscape follows it.</summary>
     public bool VolumeChanged { get; private set; }
 
@@ -127,23 +133,31 @@ public sealed partial class Interface
         session.Giving.Took += Gifts.Taken;
         Place.Reset();
         Gifts.Reset();
+        Bosses.Clear();
         (atChest, leftChest) = (false, false);
     }
 
     /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
     public PlaceName Place { get; } = new();
 
+    /// <summary>What is left of the great foes one fights (decision 0253).</summary>
+    public BossBars Bosses { get; } = new();
+
     /// <summary>The card of what was just given to the player (decision 0138).</summary>
     public GiftCards Gifts { get; } = new();
 
-    /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
+    /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the bag's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
         if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide, MoreHearts)) Layout = Made(width, height);
         if (Crafting) ListRecipes();
+        if (AtChest) Layout.ChestRoom = session!.Player.Bag.ChestRoom;
+        Layout.ChestsNear = session is { Chests.NearbyCount: > 0 };
         if (session != null) Layout.HeartsShown = VitalsView.HeartsFor(session.Player.MaxHealth);
         Layout.PromisesShown = GatherPledges();
         Layout.FriendShown = session?.Company.With != null;
+        // (A chest, the board and whoever trades have the head of the window to themselves, and the chat's lines may come up as far as a second bar.)
+        Layout.BossesShown = Wide != Open.None ? 0 : Chat.IsOpen ? Math.Min(1, Bosses.Count) : Bosses.Count;
         Layout.DiceShown = Talks && session!.Tavern.Dice != null;
         return Layout;
     }

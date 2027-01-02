@@ -47,7 +47,9 @@ public static class ChestTests
         var all = new Dictionary<ushort, int>();
         void Count(ItemStack s)
         {
-            if (!s.IsEmpty) all[s.Item] = all.GetValueOrDefault(s.Item) + s.Count;
+            // (Coins are changed for others among themselves: they are counted by what they are worth.)
+            ushort item = !s.IsEmpty && Money.Is(s.Item) ? Items.Coin : s.Item;
+            if (!s.IsEmpty) all[item] = all.GetValueOrDefault(item) + s.Count * Math.Max(1, Money.Of(s.Item));
         }
         for (int i = 0; i < Bag.AllSlots; i++) Count(p.Player.Bag[i]);
         Count(p.Player.Bag.Lifted);
@@ -68,7 +70,7 @@ public static class ChestTests
         Check.That(chests.Open == (12, 7) && chests.First && !chests.Shown, "It is being opened, for the first time, and its slots cannot be reached yet.");
         Check.Equal((byte)1, Lid(p), "Its lid begins to go up.");
         Ask(p, Order.TakeAll());
-        Check.That(p.Player.Bag.CountOf(Items.Coin) == 0, "Nothing is taken out of a chest whose lid is not up.");
+        Check.That(p.Player.Bag.Coins == 0, "Nothing is taken out of a chest whose lid is not up.");
         p.Step(Chests.FoundAfter / 60.0);
         Check.That(chests.Shown && Lid(p) == Tiles.LidOpen, "And it stands open.");
         Check.Equal((byte)Tiles.LidOpen, p.World.GetState(TileLayer.Object, 12, 7), "What is in it shines.");
@@ -76,7 +78,7 @@ public static class ChestTests
         Check.Equal(1, p.Session.Shore.Dealt.Count, "One treasure was dealt out.");
         Check.Equal(p.Session.Shore.Dealt[0], Items.Of(p.Player.Bag[First].Item).Name, "It lies in the first slot.");
         Check.That(holds.Count is >= 6 and <= 8, $"There is more in it ({holds.Count} things).");
-        Check.Equal(Items.Coin, holds[^1].Item, "Coins last.");
+        Check.That(Money.Is(holds[^1].Item), "Coins last.");
         Check.That(holds.Any(s => s.Item == Items.CopperOre || s.Item == Items.TinOre), "An ore among it.");
         for (int i = 0; i < holds.Count; i++) Check.That(!p.Player.Bag[First + i].IsEmpty, "They lie one after another from the first slot on.");
         Check.Equal(0, p.Session.Drops.All.Count + p.Session.Giving.All.Count, "Nothing is thrown about, and nothing handed over.");
@@ -166,7 +168,7 @@ public static class ChestTests
         for (int k = 0; k < 4000; k++)
         {
             int slot = random.Below(Bag.Slots + Bag.ChestSlots);
-            if (slot >= Bag.Slots) slot += Bag.GearSlots;
+            if (slot >= Bag.Slots) slot += Bag.FirstChest - Bag.Slots;
             Order order = random.Below(14) switch
             {
                 0 => Order.TakeAll(), 1 => Order.PutAll(), 2 => Order.PutAlike(), 3 => Order.SortChest(), 4 => Order.Swap(slot, random.Below(10)), 5 or 6 => Order.QuickMove(slot), 7 or 8 => Order.Click(slot, right: true), 9 => Order.PutBack(), _ => Order.Click(slot),

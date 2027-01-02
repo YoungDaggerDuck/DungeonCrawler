@@ -53,7 +53,7 @@ public sealed class MapView
             (int px, int py) = place.Middle;
             (double x, double y) = Where(px + 0.5, py + 0.5);
             if (!Inside(x, y, 8)) continue;
-            Stand(art.MapPicture(place.Name), px + 0.5, py + 0.5, 0.5);
+            Stand(art.MapPicture(MapArt.AsSeen(session, place)), px + 0.5, py + 0.5, 0.5);
             if (pointer is var (mx, my) && Math.Abs(mx - x) + Math.Abs(my - y) is var far && far < nearest) (nearest, pointed) = (far, place);
         }
         if (zoom >= NamedFrom)
@@ -62,9 +62,13 @@ public sealed class MapView
         if (pointed is { } one) Name(one);
 
         // Their own marks; what they promised; and themselves over all of it.
+        foreach (Pack pack in session.Packs.All) Pin(art.MapPicture("pack"), pack.X / World.TS, pack.Y / World.TS, true);
+        // Places somebody has told of: a question over each until it has been found.
+        for (int k = 0; k < chart.Told.Count; k++) Pin(art.MapPicture("told"), chart.Told[k].Middle.X + 0.5, chart.Told[k].Middle.Y + 0.5, true);
         for (int k = 0; k < chart.Marks.Count; k++) Pin(art.MapPicture("mark"), chart.Marks[k].X + 0.5, chart.Marks[k].Y + 0.5, false);
         // The crosses that letters out of the sea have told of (decision 0168); one that lies past the paper waits at its edge, on the side where it is.
         for (int k = 0; k < session.Shore.Crosses.Count; k++) Cross(session.Shore.Crosses[k].X + 0.5, session.Shore.Crosses[k].Y + 0.5);
+        for (int k = 0; k < session.Kit.Buried.Count; k++) Cross(session.Kit.Buried[k].X + 0.5, session.Kit.Buried[k].Y + 0.5);
         if (session.Tavern.State is { } st)
         {
             bool home = false;
@@ -129,7 +133,7 @@ public sealed class MapView
             (int px, int py) = place.Middle;
             (double x, double y) = Where(px + 0.5, py + 0.5);
             if (!Inside(x, y, 8)) return;
-            string title = MapArt.TitleOf(place.Name);
+            string title = MapArt.TitleOf(MapArt.AsSeen(session, place));
             double w = lettering.Measure(title, s), left = Math.Clamp(Snap(x - w / 2), paper.X + 7 * s, paper.Right - w - 7 * s), foot = Snap(y) + 16 * s;
             painter.FillRect(left - 2 * s, foot - 7 * s, w + 4 * s, 9 * s, ribbon.WithAlpha(215));
             lettering.Write(painter, title, left, foot, s, MapInks.Ink, ringed: false);

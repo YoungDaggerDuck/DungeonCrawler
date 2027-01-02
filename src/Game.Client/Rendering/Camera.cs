@@ -1,6 +1,5 @@
 // The camera (engine guide §5.1). It belongs to the client: the simulation never asks about the window, the
-// camera or the zoom. It eases after its target, unless the target has jumped far, and each frame it is placed
-// on whole window pixels.
+// camera or the zoom. It keeps to its target, and each frame it is placed on whole window pixels.
 //
 //   S = clamp(round(min(h / 250, w / 330)), 2, 12), then moved by zoom steps within 1 to 14,
 //       and never under ceil(w / (2 · 16 · Shown)) nor ceil(h / (2 · 16 · Shown))
@@ -49,24 +48,19 @@ public sealed class Camera
     public void SnapTo(double x, double y) => (X, Y) = (x, y);
 
     /// <summary>
-    /// Further than this from its target, in art pixels, the camera is put on it at once: the target has jumped
-    /// (/go, waking at the start), and easing there would sweep the view over all the world between, painting
-    /// it a screen a frame (decision 0048). Walking, the camera lags its target by a few pixels.
+    /// Keeps the camera on a place, this frame and every other: whoever is followed stays where they are on the screen, to the pixel, and the world goes by. Until decision 0248 it eased after them and lagged by some pixels, so that a pointer held still slid toward the feet of whoever walked; the owner,
+    /// 31 December 2026: "I knew the camera was the issue! Just fix that so camera is snappy!" Only where a scene has them look at something (the old cherry, from a cushion) it goes there slowly, and comes back.
     /// </summary>
-    public const double JumpsPast = 16 * World.TS;
-
-    /// <summary>Eases towards a target over `seconds` of real time: x += (target − x) · (1 − exp(−9·dt)); from past JumpsPast, at once.</summary>
-    public void Follow(double targetX, double targetY, double seconds)
+    public void Follow(double targetX, double targetY, double lookX, double lookY, double seconds)
     {
-        if (Math.Abs(targetX - X) > JumpsPast || Math.Abs(targetY - Y) > JumpsPast)
-        {
-            SnapTo(targetX, targetY);
-            return;
-        }
         double ease = 1 - Math.Exp(-9 * seconds);
-        X += (targetX - X) * ease;
-        Y += (targetY - Y) * ease;
+        (looksX, looksY) = (looksX + (lookX - looksX) * ease, looksY + (lookY - looksY) * ease);
+        if (lookX == 0 && lookY == 0 && Math.Abs(looksX) + Math.Abs(looksY) < 0.2) (looksX, looksY) = (0, 0);
+        SnapTo(targetX + looksX, targetY + looksY);
     }
+
+    // How far off its place it looks just now.
+    double looksX, looksY;
 
     /// <summary>
     /// Where the target is drawn, from the middle of the screen, in window pixels: 0 but while a window of the
@@ -92,7 +86,7 @@ public sealed class Camera
     {
         int s = ScaleFor(width, height, ZoomSteps);
         return new View(width, height, s,
-            Num.RoundToInt(X * s - width / 2.0 - LeadX) + ShakeX * s,
-            Num.RoundToInt(Y * s - height / 2.0 - LeadY) + ShakeY * s);
+            Num.RoundToInt(X * s) - width / 2 - Num.RoundToInt(LeadX) + ShakeX * s,
+            Num.RoundToInt(Y * s) - height / 2 - Num.RoundToInt(LeadY) + ShakeY * s);
     }
 }

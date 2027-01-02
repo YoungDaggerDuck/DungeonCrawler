@@ -58,10 +58,12 @@ public static class OverviewTests
                 for (int j = -round; j <= round; j++)
                     for (int i = -round; i <= round; i++)
                     {
+                        // (What is laid there has its own letters, a mass its own rock, a valley its own ground.)
+                        if (!plan.Room.Covers(x + i, y + j) && (plan.StructureAt(x + i, y + j) >= 0 || plan.Masses!.At(x + i, y + j) != null || GenTests.InAVale(plan, x + i, y + j))) continue;
                         all++;
                         if (colours.Contains(map.GetPacked(x + r + i, y + r + j))) own++;
                     }
-                // The first area's middle is the start room, whose tiles are written, not its biome's rules.
+                // The first area's middle is the cave a game begins in, whose tiles are its own (StartRoom.cs), not its biome's rules.
                 double wanted = b == plan.Rules.IndexOf("hollows") ? 0.5 : 0.95;
                 Check.That(own >= all * wanted, $"At the middle of {biome.Kind.Name} ({x}, {y}) the map shows its colours ({own} of {all}).");
             }

@@ -155,10 +155,17 @@ public static class GroveStoryTests
         Check.Equal(3, play.Player.Bag.Armour, "With its armour.");
         Check.Equal(2.0, play.Player.Bag.Light, "And its light.");
 
-        // And another time he gives his tea to take along.
+        // The second time he has folded something out of lantern paper while the water was hot (decision 0247).
         play.Player.Bag.Add(Items.TeaLeaves, 4);
         UseThe(play, GroveSpot.Man);
-        Check.That(play.StepUntil(() => play.Session.Giving.Now is { Item: Items.TeaFlask }, 40), "The next time it is a flask of tea.");
+        Check.That(play.StepUntil(() => play.Session.Giving.Now is { } folded && folded.Item == Items.PaperCranes, 40), "The next time it is a string of paper cranes.");
+        Take(play);
+        Check.Equal(1, play.Player.Bag.CountInSlots(Items.PaperCranes), "They are in the bag.");
+
+        // And from then on he gives his tea to take along.
+        play.Player.Bag.Add(Items.TeaLeaves, 4);
+        UseThe(play, GroveSpot.Man);
+        Check.That(play.StepUntil(() => play.Session.Giving.Now is { Item: Items.TeaFlask }, 40), "After that it is a flask of tea.");
         Take(play);
         Check.Equal(1, play.Player.Bag.CountInSlots(Items.TeaFlask), "It is in the bag.");
         play.Player.Health = 30;
@@ -387,6 +394,18 @@ public static class GroveStoryTests
         Check.Equal((110.0, 110.0), (play.Player.MaxHealth, play.Player.Health), "One more for good, and all of them full.");
         Check.That(play.StepUntil(() => State(play).Man == GroveSeat.Table && !Blushgrove.ManWalks(State(play)), 60), "The old man comes to the table under it.");
         Check.Equal(0, State(play).Fox, "The fox is gone.");
+
+        // And there is nothing left to do: whoever goes to him then is given what he has kept (decision 0238). (What the others give is other tests' stories.)
+        State(play).Gave |= Blushgrove.AllButTheBranch;
+        (double mx, double my) = Blushgrove.ManAt(State(play));
+        play.Player.StandAt(mx - 14, my + 16);
+        play.Step(1.0 / 60);
+        E(play, GroveSpot.Man, "He is there to be spoken to.");
+        Check.That(play.Session.Giving.Now is { Item: var last } && last == Items.Petalfall, "He gives them a branch of the old tree.");
+        Take(play);
+        play.Step(1);
+        E(play, GroveSpot.Man, "And again.");
+        Check.That(play.Session.Giving.Now == null && play.Player.Bag.CountInSlots(Items.Petalfall) == 1, "There is only the one.");
     }
 
     // How far a second of walking takes them, on the open path.

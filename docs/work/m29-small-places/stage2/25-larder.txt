@@ -1,0 +1,38 @@
+size 1080 780 3
+wall stone-wall
+around stone-wall
+ground stone-ground
+o loose-stones
+s stone-chips
+---
+                      
+     ############     
+   ###..........###   
+  ##..............##  
+  #................#  
+  #................#  
+  #................#  
+  #................#  
+  #................#  
+  ##..............##  
+   ##............##   
+    ###..@.....###    
+      ##....###       
+       ######         
+---
+flat web 10.0 6.4
+flat web2 5.6 4.2
+flat web 15.2 9.6
+flat web2 4.8 9.4
+put weaver 10.2 5.2 light=red reach=4 strong=0.5 halo=0
+put bundle 5.0 6.6
+put bundle2 14.8 6.2
+put bundle3 7.4 9.0
+put bundle4 16.4 9.0
+put bundle 12.6 10.2
+put bones 12.8 7.6
+put skull 5.8 10.6
+put hand_lamp 11.0 9.4 light=torch reach=8
+light 10 4 light=violet reach=8 strong=0.6
+light 5 6 light=violet reach=6 strong=0.55
+light 15 6 light=violet reach=6 strong=0.55

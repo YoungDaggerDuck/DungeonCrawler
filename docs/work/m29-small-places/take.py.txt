@@ -1,0 +1,30 @@
+# takes pictures of what is drawn already, for the stage: take.py  -> /tmp/probe/small/out/<name>.<ox>.<oy>.png
+import sys, os; sys.path.insert(0,'/home/claude/dungeoncrawler/tools/mockups')
+import numpy as np
+from PIL import Image
+OUT='/tmp/probe/small/out'; os.makedirs(OUT,exist_ok=True)
+def put(name, s, dy=0):
+    on=s.on; ys,xs=np.nonzero(on); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
+    for f in os.listdir(OUT):
+        if f.split('.')[0]==name: os.remove(f'{OUT}/{f}')
+    o=np.zeros((y1-y0,x1-x0,4),np.uint8); o[...,:3]=np.clip(s.rgb[y0:y1,x0:x1],0,255); o[...,3]=255*on[y0:y1,x0:x1]; Image.fromarray(o).save(f'{OUT}/{name}.{s.ox-x0}.{s.oy-y0+dy}.png'); print(name,o.shape[1],o.shape[0],s.ox-x0,s.oy-y0)
+def folk(name, f):
+    rs=[r for r,c in f]; cs=[c for r,c in f]; o=np.zeros((max(rs)-min(rs)+1,max(cs)-min(cs)+1,4),np.uint8)
+    for (r,c),t in f.items(): o[r-min(rs),c-min(cs)]=(*[int(v) for v in t],255)
+    for q in os.listdir(OUT):
+        if q.split('.')[0]==name: os.remove(f'{OUT}/{q}')
+    Image.fromarray(o).save(f'{OUT}/{name}.{-min(cs)}.{-min(rs)+1}.png'); print(name,o.shape[1],o.shape[0])
+if __name__=='__main__':
+    want=sys.argv[1:]
+    import tavern_rooms as R, taproom as T, tearoom as E, tavern_yard as Y, beds as B, smallplaces as P
+    import hermit as H, little_folk as L
+    all_=dict(stove=lambda:R.iron_stove(), kettle=lambda:R.kettle(), rug=lambda:T.wool_rug(44,30), bookcase=lambda:E.bookcase(), stand=lambda:T.night_stand(), candles=lambda:T.candle_stand(), herbs=lambda:T.hanging(44), sack=lambda:E.sack(), barrel=lambda:E.barrel(), basket=lambda:E.basket(), chair=lambda:R.porch_chair(), strawbed=lambda:B.straw(), lamppost=lambda:Y.lamp_post(), shelf=lambda:E.shelf(48), stool=lambda:E.stool(), trunk=lambda:R.trunk(), hay=lambda:Y.hay(), barrow=lambda:Y.wheelbarrow(), logseat=lambda:Y.log_seat(), campfire=lambda:Y.campfire(), stump=lambda:Y.stump(), well=lambda:Y.well(), planter=lambda:Y.planter(30), hen=lambda:Y.hen(), casks=lambda:R.casks(3,1), table=lambda:R.writing_table())
+    for n,f in all_.items():
+        if want and n not in want: continue
+        try: s=f(); s=s[0] if isinstance(s,tuple) else s; put(n,s)
+        except Exception as e: print('--',n,type(e).__name__,str(e)[:90])
+    for n in ('hermit','hermit-side','mo'):
+        if want and n not in want: continue
+        who,_,way=n.partition('-'); o,d=L.PEOPLE[who](way or 'front'); folk(n,o.draw(d))
+    if not want or 'mikkel' in want:
+        o,d=L.PEOPLE['mikkel']('front'); folk('mikkel',o.draw(d))

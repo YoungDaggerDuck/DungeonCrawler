@@ -22,7 +22,7 @@ public static partial class TerrainPainter
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 ushort floor = world.GetTile(TileLayer.Floor, tx, ty);
-                if (floor is Tiles.None or Tiles.MossCarpet || Tiles.IsGroveLaid(floor) || Tiles.IsTavernLaid(floor) || world.IsWall(tx, ty)) continue; // moss moves, and is drawn over the ground (MossCover)
+                if (floor is Tiles.None or Tiles.MossCarpet or Tiles.Rail or Tiles.RollBridge || Tiles.IsGroveLaid(floor) || Tiles.IsTavernLaid(floor) || world.IsWall(tx, ty)) continue; // moss moves, and is drawn over the ground (MossCover)
                 FloorLook look = TerrainLooks.Floor(floor);
                 bool north = Ends(world, tx, ty - 1), east = Ends(world, tx + 1, ty), south = Ends(world, tx, ty + 1), west = Ends(world, tx - 1, ty);
                 int walls = (world.IsWall(tx, ty - 1) ? North : 0) | (world.IsWall(tx - 1, ty) ? West : 0) | (world.IsWall(tx + 1, ty) ? East : 0)
@@ -49,5 +49,5 @@ public static partial class TerrainPainter
     }
 
     // True if a floor beside this place ends here: open ground, with no floor and no wall on it.
-    static bool Ends(World world, int tx, int ty) => world.GetTile(TileLayer.Floor, tx, ty) == Tiles.None && !world.IsWall(tx, ty);
+    static bool Ends(World world, int tx, int ty) => world.GetTile(TileLayer.Floor, tx, ty) is Tiles.None or Tiles.Rail && !world.IsWall(tx, ty);
 }

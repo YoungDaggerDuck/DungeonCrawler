@@ -265,12 +265,12 @@ public sealed partial class Scene
         AddWhirl(st, x, y, y + 1 + 26 * dareOver, up, t, clock);
         if (st.Act == DareAct.Reels) shakes = Math.Round(3.4 * Math.Sin(t * 5.2) * Math.Clamp((Dare.ReelsFor - t) / 0.4, 0, 1));
         SeenBehind(x, y, crowned ? 58 : 38, up);
-        bool flash = st.Him.FlashFor > 0;
-        // So much of him in white would blind one: in his second form he only pales.
-        PixelCanvas colour = flash ? crowned ? art.Tinted(look.Colour, Rgba.White, 0.55) : art.Flash(look.Colour) : look.Colour;
+        double struck = st.Him.FlashFor;
+        // So much of him in white would blind one: in his second form he only pales, and is a little red.
+        PixelCanvas colour = struck <= 0 ? look.Colour : !crowned ? Struck(look.Colour, null, struck).Colour : 1 - struck / Fighting.FlashFor < WhiteFor ? art.Tinted(look.Colour, Rgba.White, 0.55) : art.Tinted(look.Colour, StruckRed, 0.42);
         Movers.Add(new Mover
         {
-            Picture = colour, Glow = flash ? colour : crowned ? own.KingShine(look.Colour) : own.Shine(look.Colour), OriginX = look.OriginX, OriginY = look.OriginY, X = x + shakes, Y = y, H = up, Depth = y + 1 + 26 * dareOver, Order = 3, Id = -2, ShadowWidth = crowned ? floor ? 44 : 36 : floor ? 22 : 17,
+            Picture = colour, Glow = struck > 0 ? colour : crowned ? own.KingShine(look.Colour) : own.Shine(look.Colour), OriginX = look.OriginX, OriginY = look.OriginY, X = x + shakes, Y = y, H = up, Depth = y + 1 + 26 * dareOver, Order = 3, Id = -2, ShadowWidth = crowned ? floor ? 44 : 36 : floor ? 22 : 17,
         });
         // A little warmth stays with whoever fights him.
         if (crowned) Lights.Add(new MovingLight { X = placeLeft + placeX, Y = placeTop + placeY, Reach = 3, Colour = MugGlow, Strength = 0.42 });

@@ -120,19 +120,24 @@ public static partial class ObjectArt
     static Picture Design(ushort kind, int design, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
-        Tiles.SpentTorch => SpentTorch(),
-        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
+        Tiles.SpentTorch or Tiles.WetTorch => SpentTorch(),
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FencePicture(kind, design),
         _ when IsPlant(kind) => PlantPicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
         _ when OfHouse(kind) => HousePicture(kind, design),
-        _ when OfCamp(kind) => CampPicture(kind, frame),
+        _ when OfCamp(kind) => CampPicture(kind, design, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
         _ when OfFinds(kind) => FindPicture(kind, design, frame),
+        _ when Tiles.IsHomeChest(kind) => HomeChestPicture(kind, design),
+        _ when Tiles.IsBed(kind) => BedPicture(kind, design, frame),
         _ when OfBasalt(kind) => BasaltPicture(kind, design),
         _ when OfBorderPlaces(kind) => BorderPicture(kind, design),
         _ when OfHollows(kind) => HollowPicture(kind, design),
         _ when OfOres(kind) => OrePicture(kind, design, frame),
+        _ when OfSites(kind) => SitePicture(kind, design, frame),
+        _ when OfMine(kind) => MinePicture(kind, design),
+        _ when OfProps(kind) => PropPicture(kind, design, frame),
         _ when OfGrove(kind) => GrovePicture(kind, design),
         _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
@@ -140,6 +145,7 @@ public static partial class ObjectArt
         Tiles.Waystone => WaystonePicture(design),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
+        Tiles.GlassDome or Tiles.GlassDomeLit => NetArt.Dome(design), Tiles.FireflyLamp => NetArt.Jar,
         Tiles.FishBowl => new Picture(PackedPicture.Of(FishDrawings.Glass(0)), 9, 18) { ShadowWidth = 14 },   // what swims in it: Scene.Bowls.cs
         >= Tiles.FirstPot and < Tiles.FirstPot + 8 => FlowerArt.Potted(kind - Tiles.FirstPot),
         Tiles.StoneChips => StoneChips(),
@@ -182,7 +188,7 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => OfHollows(kind) ? HollowHalo(kind) : OfSites(kind) ? SiteHalo(kind) : OfProps(kind) ? PropHalo(kind) : kind is Tiles.MinePropLit or Tiles.MineBeamLit ? (15, new Rgba(20, 62, 56)) : kind == Tiles.FurnaceLit ? (17, new Rgba(255, 140, 56)) : kind == Tiles.AnvilLit ? (7, new Rgba(150, 100, 44)) : kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80))
@@ -208,7 +214,7 @@ public static partial class ObjectArt
         Tiles.Torch => TorchFrames,
         Tiles.Campfire => campfires,
         Tiles.TempleAltar => altars,
-        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : 1,
+        _ => OfFinds(kind) ? FindFrames(kind) : OfOres(kind) ? OreFrames(kind) : OfProps(kind) ? PropFrames(kind) : Tiles.IsBed(kind) ? 2 : 1,
     };
 
 
@@ -238,22 +244,29 @@ public static partial class ObjectArt
         Tiles.SeaRock => SeaRockDesigns,
         Tiles.SeaCragWest or Tiles.SeaCragEast => CragDesigns,
         Tiles.StrandBoulder => StrandBoulderDesigns,
-        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence or Tiles.Palisade => FenceShape.Count, // by its neighbours, never by its place
         _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
         _ when OfFinds(kind) => FindDesigns(kind),
+        _ when Tiles.IsHomeChest(kind) => HomeChestDesigns,
+        _ when Tiles.IsBed(kind) => 2 * Tiles.Of(kind).Wide,
         _ when OfBasalt(kind) => BasaltDesigns(kind),
         _ when OfBorderPlaces(kind) => BorderDesigns(kind),
         _ when OfHollows(kind) => HollowDesigns(kind),
         _ when OfOres(kind) => OreDesigns(kind),
+        _ when OfSites(kind) => SiteDesigns(kind),
+        _ when OfMine(kind) => MineDesigns(kind),
+        _ when OfProps(kind) => PropDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
         _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
         Tiles.GoldTree => GoldTrees,
         Tiles.Waystone => waystones,
+        Tiles.Tent => TravellersTents,
+        Tiles.GlassDome or Tiles.GlassDomeLit => Netted.Count + 1, // nobody, or whoever lives there
         _ => 1,
     };
 
@@ -281,10 +294,11 @@ public static partial class ObjectArt
         : kind == Tiles.BlackBoulder ? BoulderShapeAt(world, x, y)
         : kind == Tiles.GreatFossil ? GreatFossilAt(world, x, y)
         : IsGreatLump(kind) ? GreatLumpAt(world, kind, x, y)
+        : PropByState(kind) ? PropShape(kind, world.GetState(TileLayer.Object, x, y))
         : BySmithy(kind) ? SmithyShapeAt(world, kind, x, y)
         : Loosely(kind) ? LooselyAt(world, kind, x, y)
         : kind == Tiles.IsleStone ? 2 * Hash.Below(x - Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East, y, 0xD360, isles) + Tiles.PartOf(kind, world.GetState(TileLayer.Object, x, y)).East
-        : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
+        : Tiles.IsHomeChest(kind) ? HomeChestAt(world, kind, x, y) : Tiles.IsBed(kind) ? BedAt(world, kind, x, y) : Tiles.IsChest[kind] ? ChestDesign(world.GetState(TileLayer.Object, x, y), InSand(world, x, y)) : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by

@@ -1,7 +1,7 @@
 // The shadow the light casts from a thing that stands (decision 0091; ObjectArt.cs is the hub). It is made from the
 // thing's own picture, never drawn into it, and the renderer lays it on the ground under what stands (WorldRenderer,
 // pass 2), as it lays a tree's dappled shade. The light is at the upper left, so each pixel of the thing falls from its
-// height over its foot down and to the right: deep along the foot, lighter beyond, its edge frayed and its corners
+// height over its foot down and to the right: deep along the foot, lighter beyond, its edge soft and its corners
 // rounded. One rule for every thing, so a stone, a flower and a stump all lie in the same light.
 
 using Engine.Graphics;
@@ -13,8 +13,8 @@ public static partial class ObjectArt
     /// <summary>How far a pixel's shadow falls for each pixel of its height: to the right, and down the screen.</summary>
     public const double CastAcross = 0.6, CastDown = 0.32;
 
-    /// <summary>How strong the cast shadow is, as alphas: along the foot, the rest of it, and its frayed edge.</summary>
-    public const byte CastDeep = 150, CastLight = 104, CastEdge = 66;
+    /// <summary>How strong the cast shadow is, as alphas: along the foot, the rest of it, and the two steps in which it goes out.</summary>
+    public const byte CastDeep = 138, CastLight = 104, CastEdge = 66, CastRim = 32;
 
     /// <summary>
     /// The shadow a picture casts, in the trees' shade green with an alpha for each pixel: a canvas whose top-left corner is
@@ -83,22 +83,34 @@ public static partial class ObjectArt
                 }
             shadow = cut;
         }
-        var canvas = new PixelCanvas(cw, ch);
-        for (int y = 0; y < ch; y++)
-            for (int x = 0; x < cw; x++)
+        return Softened(shadow, deep, cw, ch, tone ?? ArtLibrary.ShadeGreen);
+    }
+
+    // How much of what lies round a pixel is in shadow, each neighbour by how near it is: whole within, and less and less over its edge.
+    static readonly int[] near = [1, 3, 4, 3, 1], below = [1, 2, 1];
+
+    // A shade as it is laid on the ground: in flat steps, each wholly itself, and paler toward its edge, which is round and lies a pixel past what is in shadow. (Its edge was frayed, every other pixel of it; on bright sand that was a row of tacks. The owner, 31 December 2026: "The tacks etc. don't seem natural! Soften and improve".)
+    static PixelCanvas Softened(bool[] shadow, bool[] deep, int wide, int high, Rgba tone)
+    {
+        const int Past = 2;
+        var canvas = new PixelCanvas(wide + Past, high + Past);
+        double Share(bool[] of, int x, int y)
+        {
+            int all = 0, on = 0;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -2; dx <= 2; dx++)
+                {
+                    int weighs = near[dx + 2] * below[dy + 1], nx = x + dx, ny = y + dy;
+                    all += weighs;
+                    if (nx >= 0 && ny >= 0 && nx < wide && ny < high && of[ny * wide + nx]) on += weighs;
+                }
+            return (double)on / all;
+        }
+        for (int y = 0; y < canvas.Height; y++)
+            for (int x = 0; x < canvas.Width; x++)
             {
-                int i = y * cw + x;
-                if (!shadow[i]) continue;
-                bool edge = x == 0 || y == 0 || x == cw - 1 || y == ch - 1 || !shadow[i - 1] || !shadow[i + 1] || !shadow[i - cw] || !shadow[i + cw];
-                if (edge && (x + y) % 2 == 1 && !deep[i]) continue; // frayed: every other pixel of its edge
-                bool nearFoot = false;
-                for (int dy = -1; dy <= 1 && !nearFoot; dy++)
-                    for (int dx = -1; dx <= 1 && !nearFoot; dx++)
-                    {
-                        int nx = x + dx, ny = y + dy;
-                        if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && deep[ny * cw + nx]) nearFoot = true;
-                    }
-                canvas.SetPixel(x, y, (tone ?? ArtLibrary.ShadeGreen).WithAlpha(edge ? CastEdge : nearFoot ? CastDeep : CastLight));
+                byte alpha = Share(shadow, x, y) switch { >= 0.86 => Share(deep, x, y) >= 0.55 ? CastDeep : CastLight, >= 0.60 => CastEdge, >= 0.34 => CastRim, _ => 0 };
+                if (alpha > 0) canvas.SetPixel(x, y, tone.WithAlpha(alpha));
             }
         return canvas;
     }

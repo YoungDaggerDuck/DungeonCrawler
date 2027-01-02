@@ -26,6 +26,13 @@ public sealed partial record TileLook
         return duneTones[(dunes ??= Style == TileStyle.Soil ? PaintSoil() : PaintDunes())[(wy & (DuneSheet - 1)) * DuneSheet + (wx & (DuneSheet - 1))]];
     }
 
+    /// <summary>Paints what it is painted from now: its designs, and for sand the wind has been over, or bare earth, its whole sheet, which takes some hundredths of a second (decision 0252). Whoever asks for one in the meantime paints it too, and it is the same.</summary>
+    public void MakeReady()
+    {
+        if (Style is TileStyle.Dunes or TileStyle.Soil) Dune(0, 0);
+        else designs ??= Paint();
+    }
+
     static Rgba Rosy(Rgba c) => new((byte)((c.R * 68 + Rose.R * 32) / 100), (byte)((c.G * 68 + Rose.G * 32) / 100), (byte)((c.B * 68 + Rose.B * 32) / 100));
 
     // A smooth field from 0 to 1, a cell of 2^shift pixels, that comes round again with the sheet.

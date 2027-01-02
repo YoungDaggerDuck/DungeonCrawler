@@ -2,16 +2,16 @@
 // that does each thing a new player can, with keys, a pointer and a gamepad, through the game's own frame
 // (tests/Support/Hands.cs). It checks each as it goes:
 //
-//   walk a figure with three facings round a torch-lit starting room, by keyboard and mouse or gamepad;
+//   walk a figure with three facings round a torch-lit first cave, by keyboard and mouse or gamepad;
 //   dig through earth, fail to dig stone with a weak tool, pick up what falls, place it again;
 //   set a torch and see the floor behind a wall stay dark;
-//   loose an arrow that flies over a fence and stops at a wall;
+//   loose an arrow that stops at a wall;
 //   be noticed, chased and struck by a creature, strike it back, see it flash and be pushed, kill it and
 //   take what it leaves;
 //   die, and wake where they started.
 //
 // The script names each moment as it comes, so that FirstPlayableFilmTests.cs can take a frame of it through
-// the real renderer. It finds its places from the start room as it is written (Game.Gen's StartRoom) and its
+// the real renderer. It finds its places from what stands in the first cave of the seed (Game.Gen's StartRoom) and its
 // way through the cave by searching the world, so a change to generation does not break it.
 
 using Engine;
@@ -32,9 +32,13 @@ public static class FirstPlayableTests
     public const int Seed = 1;
     const int TS = World.TS;
 
-    // The start room's own things, in the world's tiles (StartRoom.cs): the player starts on (0, 0).
-    static readonly (int X, int Y) Pillar = (7, -1), EarthNear = (7, 1), EarthFar = (8, 1), FenceWest = (1, -1), FenceEast = (2, -1);
-    static readonly (int X, int Y) Gate = (14, 0), NewTorch = (13, -4), BehindTheWall = (15, -4);
+    // The tile a thing that stands is worked on from: one beside it, on open floor, the one nearest to the player; and the tile across it from there.
+    static ((int X, int Y) From, (int X, int Y) Across) Beside(World world, Player player, (int X, int Y) at)
+    {
+        var from = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Select(d => (X: at.X + d.Item1, Y: at.Y + d.Item2)).Where(t => world.IsOpen(t.X, t.Y) && Hands.WayTo(world, TileOf(player.Body), (x, y) => (x, y) == t) != null || t == TileOf(player.Body))
+            .MinBy(t => Math.Abs(t.X + 0.5 - player.Body.X / TS) + Math.Abs(t.Y + 0.5 - player.Body.Y / TS));
+        return (from, (2 * at.X - from.X, 2 * at.Y - from.Y));
+    }
 
     /// <summary>How much torchlight falls on a tile's floor, from every torch that stands near it. 0 is none: only what is carried shows it.</summary>
     public static double TorchLight(World world, int tx, int ty)
@@ -72,15 +76,15 @@ public static class FirstPlayableTests
         double startX = player.Body.X, startY = player.Body.Y;
 
         // ---- A new game ----
-        Check.That(StartRoom.Covers(0, 0) && world.IsOpen(0, 0), "A new player stands in the start room, on open ground.");
+        StartRoom room = session.Generation.Plan!.Room;
+        Check.That(room.Covers(0, 0) && world.IsOpen(0, 0), "A new player stands in the first cave, on open ground.");
         Check.That(player.Bag.CountOf(Items.WoodPick) == 1 && player.Bag.CountOf(Items.Torch) == 8 && player.Bag.CountOf(Items.WoodSword) == 1 && player.Bag.CountOf(Items.WoodBow) == 1,
             "They carry a pick, eight torches, a sword and a bow.");
         double dimmest = double.MaxValue;
-        for (int y = -4; y <= 4; y++)
-            for (int x = -5; x <= 13; x++)
-                if (world.IsOpen(x, y)) dimmest = Math.Min(dimmest, TorchLight(world, x, y));
-        Check.That(dimmest > 0.15, $"The hall is torch-lit from end to end (its dimmest floor has {dimmest:0.00} of a torch's light).");
-        Mob mossback = session.Mobs.All.Single(m => StartRoom.Covers(TileOf(m.Body).X, TileOf(m.Body).Y));
+        foreach ((int x, int y) in room.Open)
+            if (!room.Doors.Any(d => Math.Abs(d.X - x) + Math.Abs(d.Y - y) <= 3)) dimmest = Math.Min(dimmest, TorchLight(world, x, y));
+        Check.That(dimmest > 0.1, $"It is torch-lit from end to end (its dimmest floor has {dimmest:0.00} of a torch's light).");
+        Check.That(!session.Mobs.All.Any(m => room.Covers(TileOf(m.Body).X, TileOf(m.Body).Y)), "And nobody else is in it.");
         Moment("a new game");
 
         // ---- Walking, by keyboard: four sides, each lit from the same way ----
@@ -119,123 +123,151 @@ public static class FirstPlayableTests
         h.LetGo().PointAt(0.5, 2.5).For(0.2);
         Check.That(!h.Playing.Controls.StickAims, "Moving the pointer takes the aim back.");
 
-        // ---- Digging through earth, and taking what falls ----
-        Check.That(h.WalkTo(EarthNear.X - 0.5, EarthNear.Y + 0.5), "The player walks up to the earth that stands in the hall.");
-        h.Hold(Items.WoodPick).PointAtTile(EarthNear.X, EarthNear.Y).Button();
+        // ---- Digging earth, and taking what falls ----
+        (int X, int Y) earth = room.Earth[0];
+        ((int X, int Y) from, _) = Beside(world, player, earth);
+        Check.That(h.WalkTo(from.X + 0.5, from.Y + 0.5), "The player walks up to the earth that stands there.");
+        h.Hold(Items.WoodPick).PointAtTile(earth.X, earth.Y).Button();
         bool cracked = false;
         Check.That(h.Until(() =>
         {
-            if (!cracked && session.Digging.HealthLeft(EarthNear.X, EarthNear.Y) < 0.7)
+            if (!cracked && session.Digging.HealthLeft(earth.X, earth.Y) < 0.7)
             {
                 cracked = true;
                 Check.That(scene.Cracks.Count == 1, "Struck, the earth shows cracks.");
                 Moment("digging earth");
             }
-            return !world.IsWall(EarthNear.X, EarthNear.Y);
+            return !world.IsWall(earth.X, earth.Y);
         }, 4), "A pick digs it away.");
-        Check.That(cracked, "It took more than one strike.");
-        h.PointAtTile(EarthFar.X, EarthFar.Y);
-        Check.That(h.Until(() => !world.IsWall(EarthFar.X, EarthFar.Y), 4), "And the earth behind it.");
         h.Button(false);
+        Check.That(cracked, "It took more than one strike.");
         Check.That(h.Sounds.Contains("dig.earth") && h.Sounds.Contains("break.earth"), "Digging and breaking can be heard.");
-        Check.That(h.WalkTo(EarthFar.X + 1.5, EarthFar.Y + 0.5), "The player walks through where the earth was.");
-        Check.That(h.Until(() =>
+        Check.That(h.WalkTo(earth.X + 0.5, earth.Y + 0.5), "The player walks where the earth was.");
+        void Gathers(double atMost) => Check.That(h.Until(() =>
         {
-            Drop? lies = session.Drops.All.FirstOrDefault(d => d.Item == Items.Earth);
-            if (lies == null) return true;
+            Drop? lies = session.Drops.All.FirstOrDefault(static d => d.Age > 0.3);
+            if (lies == null) return session.Drops.All.Count == 0;
             h.WalkTowards(lies.Body.X / TS, lies.Body.Y / TS);
             return false;
-        }, 6), "And over what fell.");
+        }, atMost), "And over what fell.");
+        Gathers(6);
         h.LetGo();
-        Check.Equal(2, player.Bag.CountOf(Items.Earth), "Each tile of earth that was dug is now carried.");
+        Check.Equal(1, player.Bag.CountOf(Items.Earth), "The earth that was dug is now carried.");
         Check.That(h.Sounds.Contains("pickup"), "Taking it can be heard.");
         Moment("through the earth");
 
         // ---- Stone is too hard for a first pick ----
-        Check.That(h.WalkTo(Pillar.X - 0.5, Pillar.Y + 0.5), "The player walks up to the stone.");
-        h.Hold(Items.WoodPick).PointAtTile(Pillar.X, Pillar.Y).Button();
-        bool thrownBack = false;
-        h.Until(() =>
-        {
-            thrownBack |= player.Body.VX < -10;
-            return false;
-        }, 1.6);
-        h.Button(false);
-        Check.Equal(Tiles.StoneWall, world.GetTile(TileLayer.Wall, Pillar.X, Pillar.Y), "After four strikes of a wooden pick, the stone still stands.");
-        Check.Equal(1.0, session.Digging.HealthLeft(Pillar.X, Pillar.Y), "Without a scratch.");
+        (int X, int Y) pillar = room.Pillar[0];
+        (from, (int X, int Y) across) = Beside(world, player, pillar);
+        Check.That(h.WalkTo(from.X + 0.5, from.Y + 0.5), "The player walks up to the stone.");
+        (double stoodX, double stoodY) = (player.Body.X, player.Body.Y);
+        h.Hold(Items.WoodPick).PointAtTile(pillar.X, pillar.Y).Button().For(1.6).Button(false);
+        Check.Equal(Tiles.StoneWall, world.GetTile(TileLayer.Wall, pillar.X, pillar.Y), "After four strikes of a wooden pick, the stone still stands.");
+        Check.Equal(1.0, session.Digging.HealthLeft(pillar.X, pillar.Y), "Without a scratch.");
         Check.That(h.Sounds.Count(s => s == "clank") >= 3, "Each strike rings off it.");
-        Check.That(thrownBack, "And throws the player back a little.");
+        Check.That(Math.Abs(player.Body.X - stoodX) + Math.Abs(player.Body.Y - stoodY) < 0.5, "And the player stands where they stood: nothing throws them back (decision 0248).");
         Moment("stone is too hard");
 
         // ---- Placing it again ----
-        Check.That(h.WalkTo(EarthNear.X - 0.5, EarthNear.Y - 0.5), "The player steps back.");
-        h.Hold(Items.Earth).PointAtTile(EarthFar.X, EarthFar.Y).Click();
-        Check.Equal(Tiles.EarthWall, world.GetTile(TileLayer.Wall, EarthFar.X, EarthFar.Y), "Earth that was dug is placed again where it stood.");
-        Check.Equal(1, player.Bag.CountOf(Items.Earth), "One is left.");
+        Check.That(h.WalkTo(Beside(world, player, earth).From.X + 0.5, Beside(world, player, earth).From.Y + 0.5), "The player goes back.");
+        h.Hold(Items.Earth).PointAtTile(earth.X, earth.Y).Click();
+        Check.Equal(Tiles.EarthWall, world.GetTile(TileLayer.Wall, earth.X, earth.Y), "Earth that was dug is placed again where it stood.");
+        Check.Equal(0, player.Bag.CountOf(Items.Earth), "None is left.");
         Check.That(h.Sounds.Contains("place.earth"), "Placing can be heard.");
         Moment("earth placed again");
 
         // ---- A torch, and the floor behind a wall ----
-        Check.That(h.WalkTo(NewTorch.X - 0.5, NewTorch.Y + 1.5), "The player walks to the hall's north-east corner, by the closet's wall.");
-        Check.Equal(0.0, TorchLight(world, BehindTheWall.X, BehindTheWall.Y), "No torch of the hall lights the closet's floor behind that wall.");
-        double lightest = 0;
-        for (int y = -4; y <= -2; y++)
-            for (int x = 15; x <= 19; x++)
-                lightest = Math.Max(lightest, TorchLight(world, x, y));
-        Check.That(lightest > 0.1, $"Though through its doorway the closet's floor is lit ({lightest:0.00} of a torch): it is the wall that keeps the light out.");
-        double nearBefore = TorchLight(world, NewTorch.X - 1, NewTorch.Y);
-        h.Hold(Items.Torch).PointAtTile(NewTorch.X, NewTorch.Y).Click();
-        Check.Equal(Tiles.Torch, world.GetTile(TileLayer.Object, NewTorch.X, NewTorch.Y), "The player sets a torch by the wall.");
+        (from, across) = Beside(world, player, pillar);
+        while (world.IsWall(across.X, across.Y)) across = (across.X + Math.Sign(across.X - from.X), across.Y + Math.Sign(across.Y - from.Y)); // (it may be more than one block deep)
+        (int sideX, int sideY) = from.X == pillar.X ? (1, 0) : (0, 1);
+        (int X, int Y) stands = new[] { (from.X + sideX, from.Y + sideY), (from.X - sideX, from.Y - sideY), (2 * from.X - pillar.X, 2 * from.Y - pillar.Y) }.First(t => world.IsOpen(t.Item1, t.Item2));
+        Check.That(h.WalkTo(stands.X + 0.5, stands.Y + 0.5), "The player walks beside the pillar.");
+        foreach ((int x, int y) in new[] { from })
+            if (world.GetTile(TileLayer.Object, x, y) != Tiles.None) world.SetTile(TileLayer.Object, x, y, Tiles.None); // a loose stone may lie there
+        double nearBefore = TorchLight(world, stands.X, stands.Y);
+        h.Hold(Items.Torch).PointAtTile(from.X, from.Y).Click();
+        Check.Equal(Tiles.Torch, world.GetTile(TileLayer.Object, from.X, from.Y), "They set a torch at the foot of it.");
         Check.Equal(7, player.Bag.CountOf(Items.Torch), "It came out of what they carry.");
-        Check.That(TorchLight(world, NewTorch.X - 1, NewTorch.Y) > nearBefore + 0.8, "The floor beside it is bright.");
+        Check.That(TorchLight(world, stands.X, stands.Y) > nearBefore + 0.8, "The floor beside it is bright.");
         var alone = new LightStamp();
-        alone.Make(world, NewTorch.X + 0.5, NewTorch.Y + 0.5, Tiles.Of(Tiles.Torch).Light!.Reach);
+        alone.Make(world, from.X + 0.5, from.Y + 0.5, Tiles.Of(Tiles.Torch).Light!.Reach);
         double Share(int x, int y) => alone.Share[(y - alone.Y0) * alone.Size + (x - alone.X0)];
-        Check.That(Share(NewTorch.X - 2, NewTorch.Y) > 0.5, "Two tiles from it with nothing between, the floor takes more than half its light.");
-        Check.Equal(0.0, Share(BehindTheWall.X, BehindTheWall.Y), "Two tiles from it behind the wall, the floor takes none.");
-        Check.Equal(0.0, TorchLight(world, BehindTheWall.X, BehindTheWall.Y), "The floor behind the wall stays dark.");
+        Check.Equal(0.0, Share(across.X, across.Y), "The floor behind the stone takes none of it.");
         h.For(0.3);
-        Moment("a torch, and the dark behind the wall");
+        Moment("a torch, and the dark behind the stone");
 
-        // ---- An arrow over a fence, to a wall ----
-        Check.That(h.WalkTo(FenceWest.X - 0.5, FenceWest.Y + 0.5), "The player walks to the west of the fences.");
-        Check.That(Body.Blocked(world, FenceWest.X, FenceWest.Y) && Body.Blocked(world, FenceEast.X, FenceEast.Y), "A fence stops feet.");
-        h.Hold(Items.WoodBow).PointAt(Pillar.X + 0.5, Pillar.Y + 0.5).Click();
+        // ---- An arrow, to a wall ----
+        // (Not so far up the screen from it that it lies under the hotbar, where a click is the hotbar's.)
+        (int X, int Y) far = room.Open.Where(t => world.IsOpen(t.X, t.Y) && Math.Abs(t.Y - pillar.Y) <= 3 && Math.Max(Math.Abs(t.X - pillar.X), Math.Abs(t.Y - pillar.Y)) is >= 3 and <= 6 && Hands.WayTo(world, TileOf(player.Body), (x, y) => (x, y) == t) != null
+            && Collision.FirstTile(world, (t.X + 0.5) * TS, (t.Y + 0.5) * TS, (pillar.X + 0.5) * TS, (pillar.Y + 0.5) * TS, Layers.Terrain) is { T: > 0.4 }).MaxBy(t => Math.Abs(t.X - pillar.X) + Math.Abs(t.Y - pillar.Y));
+        Check.That(h.WalkTo(far.X + 0.5, far.Y + 0.5), "The player walks some way off.");
+        double way0 = Math.Sqrt(Math.Pow((pillar.X + 0.5) * TS - player.Body.X, 2) + Math.Pow((pillar.Y + 0.5) * TS - player.Body.Y, 2));
+        h.Hold(Items.WoodBow).PointAt(pillar.X + 0.5, pillar.Y + 0.5).Click();
         Check.Equal(1, session.Flight.All.Count, "The bow looses an arrow.");
         Shot arrow = session.Flight.All[0];
-        double furthest = 0;
+        double flown = 0;
         bool inFlight = false;
         Check.That(h.Until(() =>
         {
-            furthest = Math.Max(furthest, arrow.X);
-            if (!inFlight && arrow.X > (FenceEast.X + 0.5) * TS)
+            flown = Math.Max(flown, Math.Sqrt((arrow.X - player.Body.X) * (arrow.X - player.Body.X) + (arrow.Y - player.Body.Y) * (arrow.Y - player.Body.Y)));
+            if (!inFlight && flown > way0 / 2)
             {
                 inFlight = true;
-                Moment("an arrow over the fence");
+                Moment("an arrow");
             }
             return session.Flight.All.Count == 0;
         }, 2), "The arrow comes to an end.");
-        Check.That(furthest > (FenceEast.X + 1) * TS, $"It flew over both fences (to {furthest / TS:0.0} tiles).");
-        Check.That(furthest <= Pillar.X * TS + 1e-6 && furthest > (Pillar.X - 1) * TS, "And stopped at the wall beyond them.");
+        Check.That(flown < way0 && flown > way0 - 1.5 * TS, $"It stopped at the stone ({flown / TS:0.0} tiles off, the stone's middle {way0 / TS:0.0}).");
         Check.That(h.Sounds.Contains("loose.bow") && h.Sounds.Contains("shot.lands"), "Loosing and landing can both be heard.");
 
-        // ---- A creature: noticed through the bars, shot over them, let out, and met ----
-        Check.That(TileOf(mossback.Body).X > Gate.X && mossback.Health == mossback.MaxHealth, "The creature of the pen is still in it, unhurt: the fence has kept it there.");
-        Check.That(h.WalkTo(Gate.X - 0.5, Gate.Y + 1), "The player walks up to the bars of the pen.");
-        Check.That(h.Until(() => mossback.State == MobState.Chase, 10), "The creature notices them through the bars.");
-        // (It goes round and stands and looks first, as each does in its own way.)
-        Check.That(h.Until(() => mossback.Body.X < (Gate.X + 1.6) * TS, 20), $"It comes for them, as far as the fence ({mossback.Body.X / TS:0.0}).");
-        Check.That(TileOf(mossback.Body).X > Gate.X, "But it cannot pass.");
-        Check.Equal(player.MaxHealth, player.Health, "Nor reach them across it.");
-        h.Hold(Items.WoodBow).PointAt(mossback.Body.X / TS, mossback.Body.Y / TS).Click();
-        Check.That(h.Until(() => mossback.Health < mossback.MaxHealth, 1.5), "An arrow loosed over the bars hits it.");
-        Moment("shot over the bars");
+        // ---- Out into the cave, to the first creature ----
+        Plan plan = session.Generation.Plan!;
+        World map = GenTests.Whole(Seed); // the cave as generation makes it: the player has yet to see it
+        var lairs = new HashSet<(int, int)>(plan.Spawns.Select(static s => (s.X, s.Y)));
+        List<(int X, int Y)>? way = Hands.WayTo(map, TileOf(player.Body), (x, y) => lairs.Contains((x, y)), 3000);
+        Check.That(way != null, "There is a way on foot from the first cave to a creature's chamber.");
+        Moment("setting out");
+        int madeBefore = session.Generation.Made;
+        bool Hunted() => session.Mobs.All.Any(static m => m.State is MobState.Chase or MobState.Attack);
+        int halfWay = way!.Count / 2, steps = 0;
+        h.Follow(way, () =>
+        {
+            if (TileOf(player.Body) == way[Math.Min(steps, way.Count - 1)]) steps++;
+            if (steps == halfWay)
+            {
+                steps++;
+                Moment("out in the cave");
+            }
+            return Hunted();
+        });
+        // If what lived there has wandered off, the player goes after the nearest until one of them notices.
+        void Hunts() => Check.That(h.Until(() =>
+        {
+            if (Hunted()) return true;
+            Mob? nearest = session.Mobs.All.Where(static m => m.Alive).MinBy(m => Far(m.Body, player.Body));
+            if (nearest == null) return false;
+            (int X, int Y) lair = TileOf(nearest.Body);
+            List<(int X, int Y)>? after = Hands.WayTo(world, TileOf(player.Body), (x, y) => (x, y) == lair);
+            if (after is { Count: > 0 }) h.WalkTowards(after[0].X + 0.5, after[0].Y + 0.5);
+            else h.Frame();
+            return false;
+        }, 60), "Out in the cave, a creature notices the player.");
+        Hunts();
+        h.LetGo();
+        Check.That(session.Generation.Made > madeBefore, $"The cave was made as they walked ({session.Generation.Made - madeBefore} more chunks over {way.Count} tiles).");
+        Check.That(Far(player.Body, new Body { X = startX, Y = startY }) > 12 * TS, "They are a good way from where they started.");
+        Mob mossback = session.Mobs.All.Where(static m => m.State is MobState.Chase or MobState.Attack).MinBy(m => Far(m.Body, player.Body))!;
+        Moment("a creature of the cave");
 
-        // From as far back as the pick will reach, the player takes a fence down, and the creature comes out.
-        Check.That(h.WalkTo(Gate.X - 2.1, Gate.Y + 0.5), "The player steps back from the bars.");
-        h.Hold(Items.WoodPick).PointAtTile(Gate.X, Gate.Y).Button();
-        Check.That(h.Until(() => world.GetTile(TileLayer.Object, Gate.X, Gate.Y) == Tiles.None, 3), "The pick takes a fence of the gate down.");
+        h.Hold(Items.WoodBow);
+        Check.That(h.Until(() =>
+        {
+            h.PointAt(mossback.Body.X / TS, mossback.Body.Y / TS).Button();
+            return mossback.Health < mossback.MaxHealth;
+        }, 12), "An arrow hits it.");
         h.Button(false);
+        Moment("shot");
+        player.Health = player.MaxHealth;
         bool reared = false;
         Check.That(h.Until(() =>
         {
@@ -245,9 +277,8 @@ public static class FirstPlayableTests
                 Moment("the creature rears");
             }
             return player.Health < player.MaxHealth;
-        }, 30), "The creature comes out after them and strikes.");
+        }, 30), "The creature comes for them and strikes.");
         Check.That(reared, "It reared up first: the warning.");
-        Check.That(mossback.Body.X < Gate.X * TS, "It came out through the gap.");
         Check.That(player.FlashFor > 0, "Struck, the player flashes.");
         Check.That(Math.Abs(player.Body.VX) + Math.Abs(player.Body.VY) > 40, "And is pushed.");
         h.Frame();
@@ -283,45 +314,13 @@ public static class FirstPlayableTests
         }, 12), "The player walks over everything that lies about.");
         h.LetGo();
         Check.That(player.Bag.CountOf(Items.Moss) >= 1, "And carries what the creature left.");
-        Check.Equal(1, player.Bag.CountOf(Items.Fence), "And the fence that was the gate.");
         Moment("what it left");
 
-        // ---- Out into the cave, to die, and to wake where they started ----
-        Plan plan = session.Generation.Plan!;
-        World map = GenTests.Whole(Seed); // the cave as generation makes it: the player has yet to see it
-        var lairs = new HashSet<(int, int)>(plan.Spawns.Where(s => !StartRoom.Covers(s.X, s.Y)).Select(s => (s.X, s.Y)));
-        List<(int X, int Y)>? way = Hands.WayTo(map, TileOf(player.Body), (x, y) => lairs.Contains((x, y)), 3000);
-        Check.That(way != null, "There is a way on foot from the start room to a creature's chamber.");
-        int madeBefore = session.Generation.Made;
-        bool Hunted() => session.Mobs.All.Any(m => m.State is MobState.Chase or MobState.Attack);
-        int halfWay = way!.Count / 2, steps = 0;
-        h.Follow(way, () =>
-        {
-            if (TileOf(player.Body) == way[Math.Min(steps, way.Count - 1)]) steps++;
-            if (steps == halfWay)
-            {
-                steps++;
-                Moment("out in the cave");
-            }
-            return Hunted();
-        });
-        // If what lived there has wandered off, the player goes after the nearest until one of them notices.
-        Check.That(h.Until(() =>
-        {
-            if (Hunted()) return true;
-            Mob? nearest = session.Mobs.All.Where(m => m.Alive).MinBy(m => Far(m.Body, player.Body));
-            if (nearest == null) return false;
-            (int X, int Y) lair = TileOf(nearest.Body);
-            List<(int X, int Y)>? after = Hands.WayTo(world, TileOf(player.Body), (x, y) => (x, y) == lair);
-            if (after is { Count: > 0 }) h.WalkTowards(after[0].X + 0.5, after[0].Y + 0.5);
-            else h.Frame();
-            return false;
-        }, 60), "Out in the cave, a creature notices the player.");
+        // ---- On to another, to die, and to wake where they started ----
+        (int X, int Y) home = TileOf(mossback.Body);
+        h.Follow(Hands.WayTo(map, TileOf(player.Body), (x, y) => lairs.Contains((x, y)) && Math.Abs(x - home.X) + Math.Abs(y - home.Y) > 12, 3000)!, Hunted);
+        Hunts();
         h.LetGo();
-        Check.That(session.Generation.Made > madeBefore, $"The cave was made as they walked ({session.Generation.Made - madeBefore} more chunks over {way.Count} tiles).");
-        Check.That(Far(player.Body, new Body { X = startX, Y = startY }) > 12 * TS, "They are a good way from where they started.");
-        Moment("a creature of the cave");
-
         Check.That(h.Until(() => !player.Alive, 120), "Standing there, the player is struck until they die.");
         Check.Equal(1, player.Deaths, "That is one death.");
         Check.That(h.Sounds.Contains("die.player"), "It can be heard.");
@@ -334,7 +333,7 @@ public static class FirstPlayableTests
         Check.That(Math.Abs(player.Body.X - startX) < 2 && Math.Abs(player.Body.Y - startY) < 2, "Where they started.");
         Check.Equal(player.MaxHealth, player.Health, "With all their health.");
         Check.That(player.SafeFor > 1, "And a moment of safety.");
-        Check.That(player.Bag.CountOf(Items.WoodPick) == 1 && player.Bag.CountOf(Items.WoodSword) == 1 && player.Bag.CountOf(Items.WoodBow) == 1 && player.Bag.CountOf(Items.Moss) >= 1,
+        Check.That(player.Bag.CountOf(Items.WoodPick) == 1 && player.Bag.CountOf(Items.WoodSword) == 1 && player.Bag.CountOf(Items.WoodBow) == 1,
             "Still carrying what they carried.");
         Check.That(h.Sounds.Contains("wake"), "Waking can be heard.");
         h.For(0.5);

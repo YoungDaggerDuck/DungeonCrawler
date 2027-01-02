@@ -12,7 +12,7 @@
 // Moving a stack between the hotbar and the rest of the bag (shift and a click), swapping a slot with a slot
 // of the hotbar (a number key over it), putting a lifted stack back, and taking what is lifted out to throw it
 // are below the table. The gear slots (Bag.cs) keep the same table, but take only what is worn there: a click
-// that would put anything else into one does nothing. Shift and a click puts a thing to wear into an empty
+// that would put anything else into one does nothing; so do the small ones, for arrows and bullets and for coins (Bag.Purse.cs). Shift and a click puts a thing to wear into an empty
 // gear slot of its own, and takes what is worn back into the bag. While a chest is open its slots are numbered on from
 // the gear's and take part in every move here (Bag.Chest.cs).
 
@@ -27,7 +27,14 @@ public sealed partial class Bag
     {
         if (!Has(slot)) return;
         ItemStack here = At(slot);
-        if (!Fits(slot, Lifted)) return; // a gear slot takes only what is worn there
+        // A coin put down among the coins is changed with them, whichever of their slots it is put on (Bag.Purse.cs).
+        if (IsCoin(slot) && !Lifted.IsEmpty && Money.Of(Lifted.Item) is > 0 and var worth)
+        {
+            int coins = right ? 1 : Lifted.Count;
+            Lift(Lifted.With(Lifted.Count - coins + Earn(worth * coins) / worth), LiftedFrom);
+            return;
+        }
+        if (!Fits(slot, Lifted)) return; // a gear slot takes only what is worn there, a small one only what is of its sort
         if (Lifted.IsEmpty)
         {
             if (here.IsEmpty) return;
@@ -78,20 +85,21 @@ public sealed partial class Bag
         if (moving.IsEmpty) return;
         if (IsGear(slot) || IsChest(slot))
         {
-            // Taken off, or out of the chest: into the bag, as anything taken up goes.
+            // Taken off, or out of the chest: into the bag, as anything taken up goes. (First out of where it is, since coins may come back to the same slot.)
+            At(slot) = ItemStack.Empty;
             At(slot) = moving.With(Add(moving.Item, moving.Count));
             return;
         }
         if (AtChest)
         {
-            slots[slot] = moving.With(PutIn(moving));
+            slots[slot] = moving.With(Chest.PutIn(chest!, moving));
             return;
         }
         Wear wear = Items.Of(moving.Item).Wear;
         if (wear != Wear.None)
         {
             // Put on: into the first empty gear slot it is worn in, if there is one.
-            for (int g = FirstGear; g < AllSlots; g++)
+            for (int g = FirstGear; g < PastGear; g++)
             {
                 if (GearWear[g - FirstGear] != wear || !slots[g].IsEmpty) continue;
                 slots[g] = moving.With(1);
@@ -99,8 +107,21 @@ public sealed partial class Bag
                 return;
             }
         }
-        (int from, int to) = IsHotbar(slot) ? (Hotbar, Slots) : (0, Hotbar);
+        // Coins that lie in the rows go to the others; arrows and bullets to their own slots, and from there into the rows.
+        if (slot < Slots && Money.Is(moving.Item))
+        {
+            slots[slot] = ItemStack.Empty;
+            slots[slot] = moving.With(Add(moving.Item, moving.Count));
+            return;
+        }
+        if (IsCoin(slot)) return;
         int left = moving.Count;
+        if (slot < Slots && Items.Of(moving.Item).LoadFor.Length > 0 && AddLoads(moving.Item, AddLoads(moving.Item, left, empty: false), empty: true) is var rest && rest < left)
+        {
+            slots[slot] = moving.With(rest);
+            return;
+        }
+        (int from, int to) = IsHotbar(slot) || IsLoad(slot) ? (Hotbar, Slots) : (0, Hotbar);
         for (int i = from; i < to && left > 0; i++)
         {
             if (slots[i].IsEmpty || slots[i].Item != moving.Item) continue;

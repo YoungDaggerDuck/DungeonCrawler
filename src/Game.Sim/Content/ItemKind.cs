@@ -5,6 +5,9 @@ namespace Game.Content;
 
 public sealed record ItemKind
 {
+    /// <summary>True for what shows whoever lies in wait (CreatureKind.Hides) to its wearer: they glint (decision 0265).</summary>
+    public bool Uncovers { get; init; }
+
     /// <summary>The number stacks of this kind are stored as. It may change between versions; the name never does.</summary>
     public required ushort Id { get; init; }
 
@@ -41,8 +44,15 @@ public sealed record ItemKind
     /// <summary>The blow it strikes with, by name (Blows.cs). "" if it strikes none.</summary>
     public string Blow { get; init; } = "";
 
+    /// <summary>What it does beside its stroke, if there is only one of it (decision 0238).</summary>
+    public Feat Feat { get; init; }
+
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
+
+    /// <summary>For a bow that is drawn for as long as the button is held (decision 0247): after how many seconds it is drawn full, and the shot it looses then instead, by name. 0 and "" for what is loosed at once.</summary>
+    public double FullAfter { get; init; }
+    public string FullShot { get; init; } = "";
 
     /// <summary>How much Glow one use of it takes (GlowStore, decision 0124). 0 for what takes none.</summary>
     public double Glow { get; init; }
@@ -84,6 +94,12 @@ public sealed record ItemKind
     public MealKind Meal { get; init; }
     public double MealFor { get; init; }
 
+    /// <summary>For a draught: what it does to whoever drinks it (Draughts.cs, decision 0236).</summary>
+    public Draught Draught { get; init; }
+
+    /// <summary>True for what is itself thrown: each shot (Shoots) takes one of them out of the hand (decision 0236).</summary>
+    public bool Throws { get; init; }
+
     /// <summary>For what is to be held over a fire: the item it is then, by name. "" for all else.</summary>
     public string Grills { get; init; } = "";
 
@@ -101,6 +117,16 @@ public sealed record ItemKind
     /// <summary>In hand (a rod) or worn: how much oftener a rare fish bites, as a share (Angling.Luck).</summary>
     public double FishLuck { get; init; }
 
+    /// <summary>For an insect or a small animal: what it is once it is let go, a creature by name (decision 0270). "" for all else.</summary>
+    public string Frees { get; init; } = "";
+
+    /// <summary>For one that brings luck in the bag, worn or not: how much oftener what is rare is left, as a share (Spoils.Oftener). One counts, however many there are.</summary>
+    public double Lucky { get; init; }
+
+    /// <summary>Worn: how much nearer small animals let one come, as a share of what they would; and how many times as often a golden one comes (decision 0270).</summary>
+    public double Calms { get; init; }
+    public double Gilds { get; init; }
+
     /// <summary>For what is tied on to the player's line for good, and goes with the book (decision 0159).</summary>
     public Tackle Tackle { get; init; }
 
@@ -109,6 +135,14 @@ public sealed record ItemKind
 
     /// <summary>Worn, how much sooner its wearer can swing again, as a share: a tool or a blade, not what is thrown, drunk or set down (decision 0168).</summary>
     public double SwingsFaster { get; init; }
+
+    /// <summary>How much sooner a bow is ready again, as a share; how much less Glow what one casts takes; how much oftener creatures leave what they leave only now and then (decisions 0268 and 0269).</summary>
+    public double BowsSooner { get; init; }
+    public double CastsCheaper { get; init; }
+    public double Lucks { get; init; }
+
+    /// <summary>True for what has air in it for its wearer's head: still water is waded through, however deep, and what hangs in the air does nothing to them.</summary>
+    public bool Breathes { get; init; }
 
     /// <summary>Worn, one in so many of those its wearer beats drops coins (Fighting.Land); 0 for none.</summary>
     public int Coins { get; init; }
@@ -128,14 +162,43 @@ public sealed record ItemKind
     /// <summary>For what calls something as it is used, once a press: "horn", what hunts the player stands still for a while; "gulls", three of them dive at what is pointed at; "chart", the coast round about is drawn on the map, and it is used up (Shore.Calls.cs). "" for all else.</summary>
     public string Calls { get; init; } = "";
 
-    /// <summary>The name of the item that goes into it for each shot (Shoots), one a time; with none left it only clicks (decision 0168). Empty for what needs none.</summary>
+    /// <summary>What goes into it for each shot (Shoots), one a time: a sort of thing (LoadFor), or one item by its name; with none left it only clicks (decisions 0168 and 0250). Empty for what needs none.</summary>
     public string Loads { get; init; } = "";
+
+    /// <summary>For what is shot out of something: which sort it is ("arrows", "bullets"), and so what takes it (Loads). It has slots of its own beside the bag (Bag.Purse.cs). Empty for all else.</summary>
+    public string LoadFor { get; init; } = "";
+
+    /// <summary>For an arrow: what flies when a bow looses it, by the name of its shot. A bow with a shot of its own (Shoots) makes that of any arrow.</summary>
+    public string Flies { get; init; } = "";
+
+    /// <summary>For a bow: how much harm it adds to an arrow's own, and how many times as fast it sends it (Bowshots.cs).</summary>
+    public double Pulls { get; init; }
+    public double PullsFaster { get; init; } = 1;
 
     /// <summary>True for what has a needle that points home, and whose use makes home the place where one stands (decision 0205).</summary>
     public bool Homes { get; init; }
 
     /// <summary>Worn, how much health it gives back now and then once nothing has struck its wearer for a while (Player.SoreFor); 0 for none.</summary>
     public double Mends { get; init; }
+
+    /// <summary>
+    /// What a thing out of the lands' chests gives its wearer in plain numbers (decision 0211): how much harder their blades, what they shoot and their wands hit, and how much faster they dig, as shares; how many tiles further they reach to dig
+    /// and build; a heart back every so many seconds, always or beside a fire; how much longer they are safe after a hit, as a share; one hit in so many that misses them; that no hit pushes them; and how many things more a chest has in it for them.
+    /// </summary>
+    public double Melee { get; init; }
+    public double Ranged { get; init; }
+    public double Magic { get; init; }
+    public double DigsFaster { get; init; }
+    public double Reaches { get; init; }
+    public double HeartEvery { get; init; }
+    public double WarmsEvery { get; init; }
+    public double SafeLonger { get; init; }
+    public int Misses { get; init; }
+    public bool Firm { get; init; }
+    public int MoreInChests { get; init; }
+
+    /// <summary>And what it does beside them, if it has a trick: worn, or, for what is not, used from the hand.</summary>
+    public Trick Trick { get; init; }
 
     /// <summary>What whoever trades gives for ten of them, in coins (decision 0146); 0 for what nobody buys.</summary>
     public int Worth { get; init; }

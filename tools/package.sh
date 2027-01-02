@@ -5,7 +5,8 @@
 #   tools/package.sh --local    a build that needs .NET 10 installed: for trying the script with no network
 #
 # The result is build/package/sandbox-<os>-<arch>/, and beside it a .tar.gz on Linux and macOS (a zip made by
-# CI on Windows). A self-contained build makes the .NET SDK download the .NET runtime itself from nuget.org;
+# CI on Windows). A self-contained build makes the .NET SDK download the .NET runtime itself from nuget.org, and
+# its own compiler, which has the game's code ready before anybody plays it (decision 0252);
 # nothing else in this repository uses the network (docs/decisions/0005-packages.md).
 set -euo pipefail
 
@@ -39,9 +40,10 @@ if [ "$os" = win ]; then solution_dir="$(cygpath -m "$root")/"; fi
 if [ "${1:-}" = "--local" ]; then
     dotnet publish src/Game.Client/Game.Client.csproj -c Release -o "$out" -p:SolutionDir="$solution_dir" -v q --nologo
 else
-    # nuget.config names no package source, so the one download there is, the .NET runtime, names its own.
+    # nuget.config names no package source, so what the SDK downloads for this names its own: the .NET runtime, and
+    # its compiler, which compiles the game before it is shipped and not as it is played (decision 0252).
     dotnet publish src/Game.Client/Game.Client.csproj -c Release -r "$rid" --self-contained true -o "$out" \
-        --source https://api.nuget.org/v3/index.json -p:SolutionDir="$solution_dir" -v q --nologo
+        --source https://api.nuget.org/v3/index.json -p:PublishReadyToRun=true -p:SolutionDir="$solution_dir" -v q --nologo
 fi
 
 # The licences of everything that is shipped.

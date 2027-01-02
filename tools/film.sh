@@ -4,23 +4,25 @@
 #   SANDBOX_FILM=1 tools/check.sh TempleFilmTests        makes the pictures, a thirtieth of a second apart, and sound.wav
 #   tools/film.sh build/shots/temple/film fight.mp4      joins them
 #
+# With SANDBOX_FPS=60 for both of them it has sixty pictures a second, as the game has.
+#
 # A film in scenes is a folder of folders: each scene dissolves into the next over half a second, in the order of their names.
 set -euo pipefail
-folder="$1" out="$2" over=0.5
+folder="$1" out="$2" over=0.5 rate="${SANDBOX_FPS:-30}"
 code=(-c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart)
 if [ -f "$folder/0000.png" ]; then
     sound=()
     [ -f "$folder/sound.wav" ] && sound=(-i "$folder/sound.wav" -c:a aac -b:a 160k -shortest)
-    ffmpeg -loglevel error -y -framerate 30 -i "$folder/%04d.png" "${sound[@]}" "${code[@]}" "$out"
+    ffmpeg -loglevel error -y -framerate "$rate" -i "$folder/%04d.png" "${sound[@]}" "${code[@]}" "$out"
     echo "$out"
     exit
 fi
 inputs=() graph="" at=0 n=0
 for scene in "$folder"/*/; do
     [ -f "$scene/0000.png" ] || continue
-    long=$(find "$scene" -name '[0-9][0-9][0-9][0-9].png' | wc -l | awk '{ printf "%.4f", $1 / 30 }')
-    inputs+=(-framerate 30 -i "$scene/%04d.png" -i "$scene/sound.wav")
-    graph+="[$((2 * n)):v]settb=1/30,format=yuv420p[p$n];[$((2 * n + 1)):a]apad,atrim=0:$long,asetpts=PTS-STARTPTS[s$n];"
+    long=$(find "$scene" -name '[0-9][0-9][0-9][0-9].png' | wc -l | awk -v rate="$rate" '{ printf "%.4f", $1 / rate }')
+    inputs+=(-framerate "$rate" -i "$scene/%04d.png" -i "$scene/sound.wav")
+    graph+="[$((2 * n)):v]settb=1/$rate,format=yuv420p[p$n];[$((2 * n + 1)):a]apad,atrim=0:$long,asetpts=PTS-STARTPTS[s$n];"
     if [ $n -eq 0 ]; then
         graph+="[p0]null[v0];[s0]anull[a0];"
         at=$long

@@ -17,7 +17,10 @@ public sealed partial class Scene
         for (int ty = y0; ty <= y1; ty++)
             for (int tx = x0; tx <= x1; tx++)
             {
-                if (session.World.GetTile(TileLayer.Object, tx, ty) != Tiles.FishBowl) continue;
+                ushort tile = session.World.GetTile(TileLayer.Object, tx, ty);
+                if (Nets.IsDome(tile)) AddDome(session, tx, ty, clock);
+                else if (tile == Tiles.FireflyLamp) AddJar(tx, ty, clock);
+                if (tile != Tiles.FishBowl) continue;
                 double x = (tx + 0.5) * World.TS, y = (ty + 1) * World.TS;
                 int id = 3_200_000 + (ty & 511) * 512 + (tx & 511);
                 if (Bowls.In(session.World.GetState(TileLayer.Object, tx, ty)) is { } fish) Swims(fish, x, y - 7, 1.6, 0.9, clock + 13.7 * Hash.Hash2(tx, ty, 77), y + 0.3, id);

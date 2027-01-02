@@ -1,0 +1,27 @@
+size 1080 780 3
+wall slate-wall
+ground slate-ground
+~ star-water
+o loose-stones
+s stone-chips
+g pale-lily
+---
+                    
+     ##########     
+   ###........###   
+  ##............##  
+  #...~~~~~~~~...#  
+  #..~~~~~~~~~~..#  
+  #..~~~~~~~~~~..#  
+  #..~~~~~~~~~~..#  
+  ##..~~~~~~~~..##  
+   ##..........##   
+    ###..@...###    
+      ##...##       
+       #####        
+---
+put candles1 3.6 4.6 light=candle reach=6
+put candles3 16.0 4.4 light=candle reach=6
+put candles2 15.4 9.0 light=candle reach=5
+light 10 5.5 light=blue reach=7 strong=0.55
+light 5 8 light=blue reach=4 strong=0.35

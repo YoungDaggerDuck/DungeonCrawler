@@ -1,0 +1,23 @@
+wall mossrock-wall
+ground loam
+N pic=nest
+F fern
+g glowcap
+c moss-clump
+o loose-stones
+m mushrooms
+t tall-grass
+1 mob=mossback
+---
+                 
+    #########    
+   ###.F.g.F###  
+  ##F...g....## 
+  #..t......g.F.# 
+  #.c...N....1..#
+  #...1....g....#
+  ##.F.......o.##
+  ##o..t.@....F##
+   ##g..F...m### 
+    ###....###   
+      ##..##     

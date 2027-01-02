@@ -94,11 +94,55 @@ public sealed class GameSession
     /// <summary>Fish bowls that stand about, and what swims in them (decision 0159).</summary>
     public Bowls Bowls { get; }
 
+    /// <summary>What has been caught with a net (Nets.cs, decision 0270).</summary>
+    public Nets Nets { get; }
+
     /// <summary>What lies along the shore to be found, and what comes of it (decision 0168).</summary>
     public Shore Shore { get; }
 
     /// <summary>The chests that stand in the world, and what lies in them (decision 0169).</summary>
     public Chests Chests { get; }
+
+    /// <summary>Sleeping in a bed of one's own, and where one wakes (decision 0209); and what is left where the player fell (decision 0210).</summary>
+    public Rest Rest { get; }
+
+    /// <summary>What comes of whoever comes to a site (decision 0213).</summary>
+    public Sites Sites { get; }
+
+    /// <summary>A mine cart that is moving, and whoever rides in it (decision 0214).</summary>
+    public Riding Riding { get; }
+
+    public Packs Packs { get; }
+
+    /// <summary>The hermit, his kettle and his secrets (decision 0215).</summary>
+    public Hermit Hermit { get; }
+
+    /// <summary>What the swords do that there is only one of (decision 0238).</summary>
+    public Feats Feats { get; }
+
+    /// <summary>What creatures leave that is worth coming for (decision 0254).</summary>
+    public Spoils Spoils { get; }
+
+    /// <summary>The raven thieves and their camps (decision 0216).</summary>
+    public Camps Camps { get; }
+
+    /// <summary>The slime that ate a chest (decision 0218).</summary>
+    public Gulps Gulps { get; }
+
+    /// <summary>The old shell (decision 0229).</summary>
+    public OldShells OldShells { get; }
+
+    /// <summary>The drowned room (decision 0228).</summary>
+    public Drowned Drowned { get; }
+
+    /// <summary>The way round things, for whoever walks about out there on their own feet (decision 0215).</summary>
+    public Wayfinding Wayfinding { get; }
+
+    /// <summary>What the player wears and carries out of the lands' chests does, beside its numbers (decision 0211).</summary>
+    public Trinkets Trinkets { get; }
+
+    /// <summary>What comes of the useful things out of the lands' chests: bombs, a straw man, a wren, a bridge, a torn map (decision 0236).</summary>
+    public Kit Kit { get; }
 
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
@@ -113,6 +157,12 @@ public sealed class GameSession
     public Mobs Mobs { get; }
     public Flight Flight { get; }
     public Fires Fires { get; }
+
+    /// <summary>Spores that hang in the air, and pools of sour sap (decision 0266).</summary>
+    public Clouds Clouds { get; }
+
+    /// <summary>What rain does where it falls (decision 0269): it keeps nothing of its own.</summary>
+    public Rain Rain { get; }
     public Digging Digging { get; }
     public Building Building { get; }
     public Doors Doors { get; }
@@ -162,6 +212,8 @@ public sealed class GameSession
         Mobs = new Mobs(this);
         Flight = new Flight(this);
         Fires = new Fires(this);
+        Clouds = new Clouds(this);
+        Rain = new Rain(this);
         Digging = new Digging(this);
         Building = new Building(this);
         Doors = new Doors(this);
@@ -181,8 +233,23 @@ public sealed class GameSession
         Herbal = new Herbal(this);
         Wild = new Wild(this);
         Bowls = new Bowls(this);
+        Nets = new Nets(this);
         Shore = new Shore(this);
         Chests = new Chests(this);
+        Rest = new Rest(this);
+        Sites = new Sites(this);
+        Riding = new Riding(this);
+        Wayfinding = new Wayfinding(this);
+        Hermit = new Hermit(this);
+        Feats = new Feats(this);
+        Spoils = new Spoils(this);
+        Camps = new Camps(this);
+        Gulps = new Gulps(this);
+        Drowned = new Drowned(this);
+        OldShells = new OldShells(this);
+        Packs = new Packs(this);
+        Trinkets = new Trinkets(this);
+        Kit = new Kit(this);
         Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -211,6 +278,7 @@ public sealed class GameSession
         Chart.Step();        // what the player sees from where they stand goes on to their map
         Doors.Step(input);   // what the player walks up to opens before they reach it
         Player.Step(input, dt);
+        Camps.Step(dt);      // who is at home in the clearings, before any of them does anything
         Mobs.Step(dt);
         Company.Step(dt);    // whoever walks with the player, if anybody does
         Waking.Step(dt);     // the stone in the temple, if it is awake
@@ -225,9 +293,21 @@ public sealed class GameSession
         Wild.Step(input);    // and E on whatever stands there for them
         Shore.Step(dt);      // gulls in the air, and what the sea brings
         Chests.Step();       // lids that go up and down, and a chest that was walked away from
+        Rest.Step(dt);       // and a player who lies in a bed
+        Riding.Step(input, dt); // or rides in a cart
+        OldShells.Step(input, dt); // or on a hill that has got up
+        Sites.Step(dt);  // warm water heals whoever is in it; and what else there is at a site
+        Hermit.Step(dt);     // and the hermit goes about his day
+        Gulps.Step(dt);      // and what one has gone too near to
+        Drowned.Step(dt);
+        Trinkets.Step(dt);   // and what the player wears and carries does by itself
+        Kit.Step(dt);        // and what they have thrown, set up or called
+        Feats.Step(dt);      // and what a sword of theirs has begun
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
+        Clouds.Step(dt);
+        Rain.Step();
         Digging.Step(dt);
         Drops.Step(dt);
         Growth.Step();       // what is due this tick: what grows and what comes back
@@ -271,6 +351,7 @@ public sealed class GameSession
         foreach (Mob mob in Mobs.All) h = Hashing.Mob(h, mob);
         foreach (Shot shot in Flight.All) h = Hashing.Shot(h, shot);
         h = Fires.Hash(h);
+        h = Clouds.Hash(h);
         h = Waking.Mixed(h);
         h = Starwell.Mixed(h);
         h = Keepers.Mixed(h);
@@ -280,10 +361,24 @@ public sealed class GameSession
         h = Company.Mixed(h);
         h = Giving.Mixed(h);
         h = Angling.Mixed(h);
+        h = Nets.Mixed(h);
         h = Errands.Mixed(h);
         h = Herbal.Mixed(h);
         h = Shore.Mixed(h);
         h = Chests.Mixed(h);
+        h = Rest.Mixed(h);
+        h = Packs.Mixed(h);
+        h = Trinkets.Mixed(h);
+        h = Kit.Mixed(h);
+        h = Sites.Mixed(h);
+        h = Hermit.Mixed(h);
+        h = Feats.Mixed(h);
+        h = Spoils.Mixed(h);
+        h = Camps.Mixed(h);
+        h = Gulps.Mixed(h);
+        h = Drowned.Mixed(h);
+        h = OldShells.Mixed(h);
+        h = Riding.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

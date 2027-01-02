@@ -29,6 +29,6 @@ public sealed record LightKind(double Reach, Rgba Colour, double Flicker = 0)
         _ => 0,
     };
 
-    /// <summary>The small light the player always carries, so that the dark is never total where they stand.</summary>
+    /// <summary>The light of what is worn that gives some, to which each adds its own (ItemKind.Light). Until decision 0248 whoever played had it always.</summary>
     public static readonly LightKind Carried = new(3.6, new Rgba(150, 140, 150));
 }

@@ -153,7 +153,8 @@ public static class MeadowLightTests
         play.Step(GameSession.Tick);
         Check.That(play.Session.Census.Lit(12, 4) && play.Session.Census.Lit(13, 4), "By amber caps the grass is lit.");
         Check.That(!play.Session.Census.Lit(20, 4), "Eight tiles from them it is dark as before.");
-        foreach (SpawnRule rule in Spawns.All.Where(r => r.Light == SpawnLight.Dark))
+        // (Fireflies and the like are harmless, and grass in the dark is where they belong.)
+        foreach (SpawnRule rule in Spawns.All.Where(r => r.Light == SpawnLight.Dark && !Creatures.All.First(c => c.Name == r.Creature).Critter))
             Check.That(!rule.On.Contains("grass") && !rule.On.Contains("sky-grass"), $"No creature of the dark ('{rule.Creature}') comes onto grass, lit or not.");
     }
 

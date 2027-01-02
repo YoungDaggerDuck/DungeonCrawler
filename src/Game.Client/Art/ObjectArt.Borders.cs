@@ -100,7 +100,7 @@ public static partial class ObjectArt
     {
         ushort ground = world.GetTile(TileLayer.Ground, x, y);
         bool brook = ground == Tiles.BrookWater, mossy = (Tiles.IsLagoon(ground) && Hash.Below(x, y, 0xD35F, 5) < 2) || brook;
-        return Hash.Below(x, y, 0xD35E, blackBoulders) + (mossy ? blackBoulders : 0) + (ground == Tiles.LagoonWater || brook ? 2 * blackBoulders : 0);
+        return Hash.Below(x, y, 0xD35E, blackBoulders) + (mossy ? blackBoulders : 0) + (Tiles.IsWarm(ground) || brook ? 2 * blackBoulders : 0);
     }
 
     // A picture whose green is silver, or all of it: each tone to the one as light among those, its darkest few pixels to the darkest and its lightest few to the lightest.

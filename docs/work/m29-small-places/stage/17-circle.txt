@@ -1,0 +1,27 @@
+wall turf-cobble-wall
+ground sky-grass
+1 pic=menhir
+2 pic=menhir2
+3 pic=menhir3
+4 pic=menhir4
+5 pic=menhir5
+f flowers-violet
+w flowers-white
+g tall-grass
+d sky-dark-grass
+s sky-dark-grass foxtails
+c sky-dark-grass pic=altar
+---
+                  
+    ###########   
+   ##g......g.### 
+  ##.f..3..4..w.##
+  #............g.#
+  #.s..2.ddd..5..#
+  #.....ddddd....#
+  #.w1.dddcddd.2f#
+  #.....ddddd....#
+  ##.g3.ddd.4..g##
+   ##..f..@.w..## 
+    ###.g...###   
+      ##..##      

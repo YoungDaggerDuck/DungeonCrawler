@@ -25,19 +25,21 @@ public static class SpawnTableTests
             Check.Equal(rule.Biome, line.Biome < 0 ? "" : biomes.Biomes[line.Biome].Kind.Name, $"Line {i} comes in the biome it names.");
             Check.That(line.On.Select(t => Tiles.Of(t).Name).SequenceEqual(rule.On), $"Line {i} stands on the grounds it names.");
         }
-        Check.That(rules.All.Where(l => !l.OfPlace).Select(l => l.Biome).Distinct().Count() == 3, "The hollows, mossdeep and cinderways each have a line.");
+        string[] lands = [.. rules.All.Where(l => !l.OfPlace).Select(l => l.Biome < 0 ? "" : biomes.Biomes[l.Biome].Kind.Name).Distinct()];
+        foreach (string land in new[] { "hollows", "mossdeep", "cinderways", "strand" }) Check.That(lands.Contains(land), $"There is a line for what comes in the {land}.");
         string[] places = ["meadow", "grove", "pond", "skywell", "forest", "blushgrove", "silverlea", "warmwater"];
         foreach (string place in places)
         {
-            // The petal slime is the one creature of a place that is no critter (decision 0114): it has a purse and a cap as the others have.
-            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place) && l.Rule.Creature != "petal-slime")];
+            // (What comes to a place and is no critter, the petal slime and the living plants, has a purse and a cap as the others have: decisions 0114 and 0266.)
+            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place) && l.Critter && !l.Small)]; // (insects have a round and a purse of their own: decision 0270)
             Check.That(of.Length >= 1 && of.All(l => l.OfPlace && l.Critter && l.On.Length > 0), $"The {place} has a line or more, each of a place, bringing a critter on grounds it names.");
             Check.Equal(SpawnLight.Any, of[0].Light, $"The {place}'s critters may come on a lit tile: a place under the sky is lit all over.");
             Check.That(of[0].After >= 120, $"The {place}'s critters keep the two minutes of calm.");
             Check.Equal(Spawning.MostCritters, of[0].Cap, $"The {place}'s cap is the critters' whole purse, so no other place's critters shut its line.");
         }
-        Check.That(rules.All.All(l => l.OfPlace == places.Contains(l.Rule.Biome) && l.Critter == Creatures.Of(l.Creature).Critter),
-            "Only the lines of places are of places, and a line is a critter's where its creature is one.");
+        foreach (SpawnLine l in rules.All)
+            Check.That(l.OfPlace == (places.Contains(l.Rule.Biome) || l.Rule.Biome is "slate-hollows" or "deeprock-hollows" or "temple" or "white-marble" or "rose-marble" or "navy-marble") && l.Critter == Creatures.Of(l.Creature).Critter,
+                $"Only the lines of places are of places, and a line is a critter's where its creature is one ({l.Rule.Creature} in '{l.Rule.Biome}').");
     }
 
     [Test]

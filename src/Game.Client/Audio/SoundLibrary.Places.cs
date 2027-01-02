@@ -18,7 +18,7 @@ public static partial class SoundLibrary
         new("step.grass", 4, StepGrass, Stray: 1, Most: 3, What: "a step on grass: a soft thud and the blades brushing"),
         new("pick.leaf", 3, PickLeaf, Stray: 1.5, Most: 3, What: "something leafy picked: a soft tear and a rustle"),
         new("shake.bough", 3, ShakeBough, Stray: 1, Most: 3, What: "a bough struck: a knock on wood and the leaves shaking"),
-        new("wind.grass", 3, WindGrass, Stray: 0.8, Most: 2, What: "wind over grass under the sky: a slow swell of air (heard of itself)"),
+        new("wind.grass", 4, WindGrass, Stray: 0.6, Most: 3, What: "a light wind over grass under the sky: air that is always there, and the blades brushing in it (heard of itself)"),
         new("bird.far", 4, BirdFar, Stray: 1.5, Most: 1, What: "a bird far off over open grass: two or three thin calls (heard of itself)"),
         new("bird.song", 4, BirdSong, Stray: 1, Most: 1, What: "a bird in the boughs near by: a short bright phrase (heard of itself)"),
         new("rustle.bough", 3, RustleBough, Stray: 1.5, Most: 1, What: "leaves rustling in the boughs (heard of itself)"),
@@ -55,17 +55,14 @@ public static partial class SoundLibrary
         return t.Peak(-12);
     }
 
-    // A swell of air some two and a half seconds long: a low band rising and a second falling across it, and the
-    // hiss of grass above, so that two overlapping are a breeze that comes and goes.
+    // A light wind over grass: air that is always there, wandering a little, and the blades brushing in it, softly. It was a swell of two and a half seconds that rose and fell again and again, which is what a sea does, and twelve decibels over the sea's own: "way too loud. and not very natural. Sounds
+    // more like waves?" (the owner, 31 December 2026).
     static Tape WindGrass(Mulberry32 h)
     {
-        var t = new Tape(3.0);
-        double length = h.Between(2.3, 2.95);
-        double low = 260 * h.Between(0.9, 1.1);
-        Swish(t, 0, length, low, low * 2.6, 0.5, h);
-        Swish(t, length * 0.3, length * 0.7, low * 3.4, low * 1.5, 0.3, h);
-        Swish(t, length * 0.1, length * 0.85, 2400, 4200, 0.06, h);
-        return t.Peak(-18);
+        var t = new Tape(7.0);
+        Air(t, 0, 7.0, 190 * h.Between(0.9, 1.1), 460 * h.Between(0.9, 1.1), 1, h);
+        Blades(t, 0, 7.0, 3100 * h.Between(0.9, 1.1), 0.05, h);
+        return t.Peak(-24);
     }
 
     // A thin call, falling: tings a few milliseconds apart stepping down, which the ear hears as one glide.

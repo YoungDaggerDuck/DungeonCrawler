@@ -1,0 +1,42 @@
+size 1080 780 3
+wall earth-wall
+around stone-wall
+ground earth-ground
+o loose-stones
+s stone-chips
+---
+                      
+     ###########      
+   ###.........####   
+  ##..............##  
+  #................#  
+  #................#  
+  #.o..............#  
+  #................#  
+  ##...............#  
+   #..............##  
+   ##......s.....##   
+    ###..@.....###    
+      ##...####       
+       ##..#          
+        ####          
+---
+put raven_tent 5.6 5.2
+put raven_tent 10.4 4.5
+put banner 8.0 3.8
+put strongbox 14.2 4.2
+put loot 16.4 5.0
+put captain_side 12.9 4.9
+put cage_full 15.9 9.3
+put bell 3.5 8.3
+put campfire 8.6 7.6 light=fire reach=10.5 strong=1.15
+put thief_sits 6.6 7.3
+put bow_sleeps 10.7 7.9
+put dice 12.0 7.7
+put brute_west 13.4 8.6
+put crate 4.2 5.0
+put barrel 13.2 11.0
+put logseat 8.3 9.7
+light 14.6 4.4 light=candle reach=5
+light 15.9 8.4 light=candle reach=4.5
+light 4.4 4.6 light=ember strong=0.6 reach=4.5

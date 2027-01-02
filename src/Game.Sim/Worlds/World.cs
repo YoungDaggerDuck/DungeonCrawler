@@ -108,7 +108,7 @@ public sealed class World(int seed)
     public bool IsWall(int x, int y) => GetTile(TileLayer.Wall, x, y) != Tiles.None;
 
     /// <summary>True where there is ground feet stand on and no wall: somewhere to stand. Not a pit, nor still water (decision 0071).</summary>
-    public bool IsOpen(int x, int y) => !IsWall(x, y) && !Tiles.NoFooting(GetTile(TileLayer.Ground, x, y));
+    public bool IsOpen(int x, int y) => !IsWall(x, y) && (!Tiles.NoFooting(GetTile(TileLayer.Ground, x, y)) || Tiles.Bears[GetTile(TileLayer.Floor, x, y)]);
 
     /// <summary>
     /// A number that is the same for two worlds exactly when all their tiles and states are the same. Tests

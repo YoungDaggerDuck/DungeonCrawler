@@ -32,6 +32,7 @@ public sealed class Chart
     readonly Dictionary<(int X, int Y), Sheet> sheets = [];
     readonly List<ChartPlace> places = [];
     readonly List<(int X, int Y)> marks = [];
+    readonly List<ChartPlace> told = [];
     readonly byte[] steps = new byte[Wide * High];
     readonly int[] queue = new int[Wide * High];
     (int X, int Y) stood = (int.MinValue, 0);
@@ -51,6 +52,27 @@ public sealed class Chart
 
     /// <summary>The places found, the first found first; and the player's own marks, in tiles.</summary>
     public IReadOnlyList<ChartPlace> Places => places;
+
+    /// <summary>The places they have only been told of, by the hermit (decision 0215): each until they have found it.</summary>
+    public IReadOnlyList<ChartPlace> Told => told;
+
+    /// <summary>True for a place they have found or been told of.</summary>
+    public bool Knows(ChartPlace place) => places.Contains(place) || told.Contains(place);
+
+    /// <summary>Somebody tells them of a place: it goes on to their map as one they have still to find.</summary>
+    public void Tell(ChartPlace place)
+    {
+        if (Knows(place)) return;
+        told.Add(place);
+        Version++;
+    }
+
+    /// <summary>The kind of structure or hollow the player stood in at the last look round, by its place in the tables; -1 for none.</summary>
+    public int Inside => inside;
+
+    /// <summary>What Inside is on the strand, where goblins have come ashore: that is no structure, and has no number.</summary>
+    public const int Ashore = -2;
+
     public IReadOnlyList<(int X, int Y)> Marks => marks;
 
     /// <summary>What a map shows on a tile: a kind of wall, of thing or of ground; Tiles.None where nothing has been seen.</summary>
@@ -177,6 +199,13 @@ public sealed class Chart
     void Finds(int x, int y)
     {
         if (s.Generation.Plan is not { } plan) return;
+        // (Where goblins have come ashore is no structure, but a place all the same: decision 0258.)
+        if (plan.Landings?.At(x, y) is { } shore)
+        {
+            inside = Ashore;
+            Finds(new ChartPlace(shore.Layout.Name, shore.X, shore.Y, shore.Layout.Wide, shore.Layout.High));
+            return;
+        }
         // (A room in harder rock is a place too, decision 0182; but only the kinds one seldom comes upon are put on a map.)
         MassHollow? room = plan.Masses?.HollowAt(x, y);
         int kind = room?.Rule.Index ?? plan.StructureAt(x, y), was = inside;
@@ -185,20 +214,19 @@ public sealed class Chart
         if (room != null)
         {
             Laid there = room.Laid(plan);
-            var found = new ChartPlace(room.Rule.Kind.Name, there.X, there.Y, there.Width, there.Height);
-            if (room.Rule.Kind.Sites[0].Weight > 0 || places.Contains(found)) return;
-            places.Add(found);
-            Version++;
+            if (room.Rule.Kind.Sites[0].Weight <= 0) Finds(new ChartPlace(room.Rule.Kind.Name, there.X, there.Y, there.Width, there.Height));
             return;
         }
         foreach (Laid laid in plan.PlacedIn(x, y, x, y))
-        {
-            string name = plan.Structures.All[laid.Kind].Kind.Name;
-            var place = new ChartPlace(name, laid.X, laid.Y, laid.Width, laid.Height);
-            if (places.Contains(place)) continue;
-            places.Add(place);
-            Version++;
-        }
+            Finds(new ChartPlace(plan.Structures.All[laid.Kind].Kind.Name, laid.X, laid.Y, laid.Width, laid.Height));
+    }
+
+    void Finds(ChartPlace place)
+    {
+        if (places.Contains(place)) return;
+        places.Add(place);
+        told.Remove(place);
+        Version++;
     }
 
     // ---- for a save ----
@@ -226,9 +254,10 @@ public sealed class Chart
         Version++;
     }
 
-    public void Restore(IEnumerable<ChartPlace> found, IEnumerable<(int X, int Y)> marked)
+    public void Restore(IEnumerable<ChartPlace> found, IEnumerable<(int X, int Y)> marked, IEnumerable<ChartPlace> toldOf)
     {
         places.AddRange(found);
+        told.AddRange(toldOf);
         marks.AddRange(marked);
         Version++;
     }

@@ -17,4 +17,8 @@ public sealed record Hoard
     /// </summary>
     public string[] Treasures { get; init; } = [];
     public string[] First { get; init; } = [];
+
+    /// <summary>In how many of a hundred there is one of them (decision 0212): in all of them, unless it says less; and what there is in its place, by name, once they have all been had: a sea chart or a moon pearl, unless it says what.</summary>
+    public int TreasuresIn { get; init; } = 100;
+    public string[] Else { get; init; } = ["sea-chart", "moon-pearl"];
 }

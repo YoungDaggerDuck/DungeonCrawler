@@ -19,7 +19,7 @@ namespace Game.Art.Terrain;
 public static partial class TerrainPainter
 {
     /// <summary>True for a ground that is laid of the temple's slabs.</summary>
-    public static bool IsSlab(ushort ground) => ground is >= Tiles.TempleFloor and <= Tiles.OldPavingBroken || Tiles.IsHouseFloor(ground);
+    public static bool IsSlab(ushort ground) => ground is >= Tiles.TempleFloor and <= Tiles.OldPavingBroken or Tiles.DrownedFloor or Tiles.DrownedWater or Tiles.HallPaving or Tiles.HallPavingBroken || Tiles.IsHouseFloor(ground);
 
     static readonly uint[] slabTones = [.. Palette.Slab.Select(Pack)];
     static readonly PixelCanvas basin = SlabDesigns.Basin.Colour();
@@ -58,10 +58,12 @@ public static partial class TerrainPainter
             {
                 ushort ground = a.Ground(tx, ty);
                 if (!IsSlab(ground) || a.IsWall(tx, ty)) continue;
+                bool laid = ground is Tiles.DrownedFloor or Tiles.DrownedWater;
+                int which = laid ? world.GetState(TileLayer.Ground, tx, ty) : 0, laidX = which % DrownedFloor.Across * TS, laidY = which / DrownedFloor.Across % DrownedFloor.Down * TS;
                 (string[]? rows, int ox, int oy) = SlabAt(a, tx, ty, ground, world.GetState(TileLayer.Ground, tx, ty));
                 byte[] shade = slabShade[(a.IsWall(tx, ty - 1) ? 1 : 0) | (a.IsWall(tx - 1, ty) ? 2 : 0) | (a.IsWall(tx - 1, ty - 1) ? 4 : 0) | (a.IsWall(tx + 1, ty) ? 8 : 0)];
                 // What is under a slab: the grass, if any is beside it; the cave's mould under the old paving; else earth.
-                ushort under = ground is Tiles.OldPaving or Tiles.OldPavingBroken || Tiles.IsHouseFloor(ground) ? Tiles.Loam : GrassBeside(a, tx, ty) ? Tiles.SkyGrass : Tiles.SkyEarth;
+                ushort under = ground is Tiles.OldPaving or Tiles.OldPavingBroken or Tiles.HallPaving or Tiles.HallPavingBroken || Tiles.IsHouseFloor(ground) ? Tiles.Loam : GrassBeside(a, tx, ty) ? Tiles.SkyGrass : Tiles.SkyEarth;
                 GroundLook underLook = TerrainLooks.Ground(under);
                 ushort texture = TerrainLooks.Texture(under);
                 for (int y = 0; y < TS; y++)
@@ -74,12 +76,18 @@ public static partial class TerrainPainter
                         // In the shade of the blades that hang over it.
                         int dark = Math.Max(shade[y * TS + x], (is_ & Shaded) != 0 ? 90 : 0);
                         uint colour = rows == null ? basin.GetPacked(ox + x, oy + y) : SlabTone(rows[oy + y][ox + x], underLook, texture, tx * TS + x, ty * TS + y);
+                        if (laid) colour = DrownedTone(laidX + x, laidY + y);
                         pixels[at + x] = dark == 0 ? colour : Shaded_(colour, dark);
                     }
                 }
             }
         }
     }
+
+    static readonly uint[] drownedTones = [.. DrownedFloor.Tones.Select(static t => Pack(t))];
+
+    /// <summary>The colour of a pixel of the floor of the drowned room, from its corner (DrownedFloor.g.cs, decision 0228).</summary>
+    public static uint DrownedTone(int x, int y) => drownedTones[DrownedFloor.Letters.IndexOf(DrownedFloor.Rows[y][x], StringComparison.Ordinal)];
 
     // The colour a letter of a slab's design stands for (SlabDesigns.g.cs).
     static uint SlabTone(char letter, GroundLook under, ushort texture, int wx, int wy) => letter switch
@@ -119,7 +127,7 @@ public static partial class TerrainPainter
             case Tiles.TempleSillAcross: return (SlabDesigns.Sills[1], 0, 0);
             case Tiles.TempleFloorBroken: return (One(SlabDesigns.Broken, 0x51A1), 0, 0);
             case Tiles.TempleFloorRuined: return (One(SlabDesigns.Ruined, 0x51A2), 0, 0);
-            case Tiles.OldPavingBroken: return ((Hash.Bits(tx, ty, 0x51A3) & 1) == 0 ? One(SlabDesigns.Broken, 0x51A1) : One(SlabDesigns.Ruined, 0x51A2), 0, 0);
+            case Tiles.OldPavingBroken or Tiles.HallPavingBroken: return ((Hash.Bits(tx, ty, 0x51A3) & 1) == 0 ? One(SlabDesigns.Broken, 0x51A1) : One(SlabDesigns.Ruined, 0x51A2), 0, 0);
         }
         // Whole floor: by its two tiles by two, one great slab, or two broad ones, or two long ones, or one to a tile.
         int cx = tx & ~1, cy = ty & ~1, n = Hash.Below(cx, cy, 0x51A4, 100);

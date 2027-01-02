@@ -153,12 +153,10 @@ public static class SteelFilmTests
         void Rings(string name)
         {
             int recipe = Recipes.Named(name)!.Id;
-            h.PointAtScreen(h.Layout.CraftingPanel.CenterX, h.Layout.RecipeBar.CenterY);
+            h.PointAtScreen(h.Layout.RecipesPanel.CenterX, h.Layout.RecipeBar.CenterY);
             for (int k = 0; k < 20 && !h.Layout.RecipeShown(recipe); k++) h.Turn(h.Layout.RecipeTop > 0 && name == "lodestone-charm" ? 1 : -1).For(0.09);
             Rect well = h.Layout.RecipeWells[recipe];
-            h.PointAtScreen(well.CenterX, well.CenterY).For(0.9).Click().For(0.25);
-            Rect make = h.Layout.MakeButtons[0];
-            h.PointAtScreen(make.CenterX, make.CenterY).For(0.3).Click().For(0.5);
+            h.PointAtScreen(well.CenterX, well.CenterY).For(0.9).Click().For(0.7);
             Rect slot = h.Layout.Slots[bag.SlotOf(Items.Named(name)!.Id)];
             h.PointAtScreen(slot.CenterX, slot.CenterY).For(0.5).Down(Keys.LeftShift).Click().Up(Keys.LeftShift).For(0.7);
         }

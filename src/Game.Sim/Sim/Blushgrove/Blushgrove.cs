@@ -1,7 +1,7 @@
 // The Blushgrove (decision 0137; the owner, 23 December 2026: "Be creative for blushgrove! Make it so fucking insanely cozy!", and: "I also want the player to have to interact instead of things happening by themselves. Click E to pick up fire, click E to
 // light alter (og click the thing itself?)"). Nobody is an enemy there and nothing can be done wrong. What there is to do, each with E at the thing or a click on it:
 //
-//   the old man     thinks of tea leaves; brought four of them he fills a cup, and the first time he gives his guest a hat, later a flask to take along (Blushgrove.Man.cs)
+//   the old man     thinks of tea leaves; brought four of them he fills a cup, and the first time he gives his guest a hat, the second three cranes he has folded, later a flask to take along (Blushgrove.Man.cs)
 //   the koi         come for crumbs out of the crock on the bridge, and the first time one brings a pearl
 //   the hot spring  is sat in, and hearts come back
 //   the bells       are rung in their tune, and bring up a chest with a robe in it (Blushgrove.Bells.cs)
@@ -23,7 +23,7 @@ public sealed partial class Blushgrove(GameSession session)
     const int TS = World.TS;
 
     /// <summary>What it has given, a bit each in GroveState.Gave.</summary>
-    public const int Hat = 1, Pearl = 2, Robe = 4, Sandals = 8, Heart = 16;
+    public const int Hat = 1, Pearl = 2, Robe = 4, Sandals = 8, Heart = 16, Branch = 32, Cranes = 64, AllButTheBranch = Hat | Pearl | Robe | Sandals | Heart;
 
     /// <summary>How long after the crumbs a koi leaps, the first time, and is at its highest, where it lets go of the pearl; and until they are eaten.</summary>
     public const double LeapsAfter = 2.4, LeapsHighest = 0.42, CrumbsLast = 7;

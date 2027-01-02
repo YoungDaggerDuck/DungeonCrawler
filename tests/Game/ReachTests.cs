@@ -142,7 +142,7 @@ public static class ReachTests
             for (int y = laid.Y; y < laid.Y + laid.Height; y++)
                 for (int x = laid.X; x < laid.X + laid.Width; x++)
                 {
-                    if (laid.At(x, y) is not { } written || written.Wall != Tiles.None || Tiles.NoFooting(written.Ground) || Tiles.Of(written.Object).Blocks) continue;
+                    if (laid.CutOff(x, y) || laid.At(x, y) is not { } written || written.Wall != Tiles.None || Tiles.NoFooting(written.Ground) || Tiles.Of(written.Object).Blocks) continue;
                     seen.PlaceTiles++;
                     Must(inside.Reached((x, y)), $"{Name(laid)}: its tile ({x}, {y}), which feet stand on, is walked to from its place to stand.");
                 }

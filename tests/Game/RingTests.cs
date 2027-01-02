@@ -88,7 +88,7 @@ public static class RingTests
         Bag bag = Broad().Player.Bag;
         ushort ruby = GemRings.Of(Gem(RingGift.Melee), Metal.Copper);
         Check.Equal(2, Bag.GearWear.Count(w => w == Wear.Ring), "Two slots are for rings.");
-        Check.Equal(Bag.AllSlots - 2, Bag.FirstRingSlot, "They are the last of the gear's.");
+        Check.Equal(Bag.PastGear - 2, Bag.FirstRingSlot, "They are the last of the gear's.");
         static bool Fits(int slot, ushort item) => Bag.Fits(slot, new ItemStack(item, 1));
         Check.That(Fits(Bag.FirstRingSlot, ruby) && Fits(Bag.FirstRingSlot + 1, ruby), "A ring goes into either.");
         Check.That(!Fits(Bag.FirstRingSlot, Items.LodeCharm) && !Fits(Bag.FirstGear + 3, ruby), "Nothing else goes there, and a ring goes nowhere else that is worn.");
@@ -113,7 +113,7 @@ public static class RingTests
             Check.Near(gift == RingGift.Ranged ? 0.25 : 0, a, 0.002, $"What it adds to an arrow ({name}).");
             Check.Near(gift == RingGift.Magic ? 0.25 : 0, w, 0.002, $"What it adds to a wand's star ({name}).");
         }
-        Check.Equal("bloom-seed, star-calf", string.Join(", ", Shots.All.Where(k => k.Magic).Select(k => k.Name)), "Two shots are magic: what the two wands loose.");
+        Check.Equal("hex, goblin-fire, cold-flame, candle-flame, own-hex, bloom-seed, leaf, star-calf", string.Join(", ", Shots.All.Where(k => k.Magic).Select(k => k.Name)), "Eight shots are magic: what the three wands and a hexer's staff loose, and what a hexer, a goblin witch and two of the wraiths throw.");
     }
 
     [Test]

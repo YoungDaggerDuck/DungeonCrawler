@@ -26,6 +26,9 @@ public sealed record StructureRule
     /// <summary>True for one that lies as near as it can to where a gate's way out ends (StructureSite.ByTheGate).</summary>
     public bool ByTheGate { get; init; }
 
+    /// <summary>What most of the rock along a hollow's walls is (StructureKind.Lined); none for the layer's own.</summary>
+    public ushort Lined { get; init; }
+
     /// <summary>True for one that stands only where two lands run into each other (StructureSite.OnBorder).</summary>
     public bool OnBorder { get; init; }
 

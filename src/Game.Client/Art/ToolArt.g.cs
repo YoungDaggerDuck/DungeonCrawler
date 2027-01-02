@@ -9,46 +9,6 @@ public static partial class ToolArt
 
     static Pal StoneTones() => new() { { 'd', "#413c5c" }, { 'm', "#67658a" }, { 'l', "#9395b4" }, { 'w', "#dcdde8" }, { 'p', "#40263a" }, { 'r', "#84463a" }, { 'o', "#b87a48" }, { 'y', "#e4cb92" }, { 's', "#efe6d2" } };
 
-    static readonly string[] WoodSwordRows =
-    [
-        "................",
-        "................",
-        "...lww..........",
-        "...mllw.........",
-        "...mlllw........",
-        "....mlllw.......",
-        ".....mlllw.o....",
-        "......mlllrr....",
-        ".......mllr.....",
-        "........rpyy....",
-        ".......or.orr...",
-        "...........plw..",
-        "............ml..",
-        "................",
-        "................",
-        "................",
-    ];
-
-    static readonly string[] StoneSwordRows =
-    [
-        "................",
-        ".lwww...........",
-        ".mllww..........",
-        ".mlllwl.........",
-        "..mllll.........",
-        "..mmlllww..o....",
-        "...mmlllll.ro...",
-        "....lmlllw.rr...",
-        ".....mmlllwpr...",
-        "......mmllrr....",
-        ".......mmprr....",
-        ".....orrpppyy...",
-        "......orr..orr..",
-        "............plw.",
-        ".............ml.",
-        "................",
-    ];
-
     static readonly string[] WoodPickRows =
     [
         "................",

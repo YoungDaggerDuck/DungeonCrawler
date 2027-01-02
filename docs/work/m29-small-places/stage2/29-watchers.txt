@@ -1,0 +1,40 @@
+size 900 740 3
+wall castle-wall
+around stone-wall
+ground old-paving
+b old-paving-broken
+m old-paving moss-carpet:5
+t torch
+P temple-pillar
+B temple-pillar-broken
+s fallen-stone
+h potsherds
+---
+                    
+  ################  
+  #......b.......#  
+  #..............#  
+  #..P........P..#  
+  #.m............#  
+  #..............#  
+  #.......b..t...#  
+  #..P........B..#  
+  #.....t.....s..#  
+  #..............#  
+  #......b....h..#  
+  ######....######  
+       #.@..#       
+       ######       
+---
+put strongbox 10.0 3.7 light=gold reach=4.5 strong=0.9
+put watcher2 7.4 8.6
+put watcher 13.4 6.6
+put watcher_awake 4.0 5.6
+put watcher_awake 16.4 5.0
+put watcher_awake 3.8 10.8
+put watcher_awake 16.4 10.9
+light 10 8 light=torch reach=5 strong=0.25
+light 4 5.6 light=blue reach=4.5 strong=0.25
+light 16.4 5 light=blue reach=4.5 strong=0.25
+light 3.8 10.4 light=blue reach=4 strong=0.25
+light 16.4 10.4 light=blue reach=4 strong=0.25

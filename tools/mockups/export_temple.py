@@ -17,7 +17,7 @@ from glade import GLOW, Glade, keeper  # noqa: E402
 from film_sanctuary import riser  # noqa: E402
 from overgrowth import slab  # noqa: E402
 from stone_versions import carved, fist  # noqa: E402
-from waking_stone import Pose, cuff_tag, mask_tag, moss_shut  # noqa: E402
+from waking_stone import Pose, moss_shut  # noqa: E402
 
 LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-/:;<=>?@[]^_`{|}~"
 HEAD = "// Written by tools/mockups/export_temple.py from the mock-ups the owner chose (22 December 2026). Never edited by hand: change the\n// mock-ups and run the script again."
@@ -36,7 +36,7 @@ def drawing(name, sheet, glow=None, box=None, move=(0, 0), note=""):
         for x in range(x0, x1):
             if not (0 <= y < sheet.on.shape[0] and 0 <= x < sheet.on.shape[1]) or not sheet.on[y, x]: row += "."; continue
             shines = glow is not None and glow.on[y, x]
-            k = (hexof((glow if shines else sheet).rgb[y, x]), shines)
+            k = (hexof((glow if shines else sheet).rgb[y, x]) + ('%02x' % int(sheet.alpha[y, x]) if getattr(sheet, 'alpha', None) is not None else ''), shines)          # (half clear: eight digits)
             if k not in seen: seen[k] = LETTERS[len(seen)]
             row += seen[k]
         rows.append(row)
@@ -111,8 +111,6 @@ def things():
             for burn in (0.0, 0.62):
                 c = Canvas(34, 46, 17, 38); fist(c, 0, 0, i, Pose(cuffs=(st, st), warn=(burn, burn)), None); fists.append(c.done())
     out += many("Hands", fists, "Its hands: the west one, then the east; its cuff whole, cracked and gone; and each as it is, then with its sign burning.")
-    out += many("CuffTags", [cuff_tag(i, st) for i in (0, 1) for st in (0, 1, 2)], "Its cuffs as the corner of the screen shows them: the west one whole, cracked and gone, then the east one.")
-    out += many("MaskTags", [mask_tag(st) for st in range(6)], "And its mask, a piece fewer each time: whole, cracked, a corner gone, half gone, a shard, gone.")
     while out[-1] == "": out.pop()
     out += ["}", ""]
     open("src/Game.Client/Art/TempleDrawings.g.cs", "w").write("\n".join(out))

@@ -8,7 +8,7 @@
 // shows the bag as the making will leave it. It takes what the recipe needs from the slots (the lifted stack is
 // left alone), the bag's rows before the hotbar, and puts what is made into the bag as anything picked up goes
 // in; what finds no room is laid at the player's feet, and the player is told. It never takes what is worn
-// (the gear slots, Bag.FirstGear on). Each making trains crafting (Skills), given once the tick's orders are
+// (the gear slots, Bag.FirstGear on). What the bag has too little of is taken out of the chests nearby (decision 0208; Chests.Nearby.cs): they count as if they were carried. Each making trains crafting (Skills), given once the tick's orders are
 // done (Settle), whose level lets a station stand a little farther off; it shuts no recipe away.
 using Game.Content;
 using Game.Worlds;
@@ -50,6 +50,9 @@ public sealed class Crafting(GameSession s)
     // Every kind of tile some recipe is made at, in the order of the table; and for each recipe the bit of its own, none for one made by hand.
     static readonly TileKind[] stations = [.. Recipes.All.Where(r => !r.ByHand).Select(r => Tiles.Named(r.Station)!).Distinct()];
     static readonly uint[] stationOf = [.. Recipes.All.Select(r => r.ByHand ? 0u : 1u << Array.IndexOf(stations, Tiles.Named(r.Station)!))];
+
+    /// <summary>True for a tile one makes things at.</summary>
+    public static bool IsStation(ushort tile) => Array.Exists(stations, k => k.Id == tile);
 
     /// <summary>Which stations stand within reach of the player: a bit for each (StationOf).</summary>
     public uint StationsNear()
@@ -120,7 +123,7 @@ public sealed class Crafting(GameSession s)
         foreach ((string name, int count) in recipe.Needs)
         {
             ItemKind need = Items.Named(name)!;
-            int missing = count - bag.CountInSlots(need.Id);
+            int missing = count - Has(bag, need.Id);
             if (missing > 0) return $"Needs {missing} more {need.TitleFor(missing).ToLowerInvariant()}.";
         }
         return null;
@@ -148,9 +151,12 @@ public sealed class Crafting(GameSession s)
         if (most <= 0 || !Known(recipe) || !StationNear(recipe.Station)) return 0;
         int times = most;
         foreach ((string name, int count) in recipe.Needs)
-            times = Math.Min(times, bag.CountInSlots(Items.Named(name)!.Id) / Math.Max(1, count));
+            times = Math.Min(times, Has(bag, Items.Named(name)!.Id) / Math.Max(1, count));
         return times;
     }
+
+    /// <summary>How many of an item there are to make things of: what a bag's slots hold, and what lies in the chests nearby, less what makings foreseen in the bag will take of that.</summary>
+    public int Has(Bag bag, ushort item) => bag.CountInSlots(item) + Math.Max(0, s.Chests.Stock(item) - bag.Owed(item));
 
     /// <summary>
     /// Makes a recipe, `times` over or as many times as it can be, in a bag: the player's, as an order is
@@ -168,7 +174,14 @@ public sealed class Crafting(GameSession s)
             if (real) s.Note(new Note(NoteKind.CannotMake, Refusal(recipe, bag) ?? "That cannot be made now.", makes.Id));
             return;
         }
-        foreach ((string name, int count) in recipe.Needs) bag.TakeOut(Items.Named(name)!.Id, count * made, s.Player.Slot);
+        foreach ((string name, int count) in recipe.Needs)
+        {
+            ushort item = Items.Named(name)!.Id;
+            int more = count * made - bag.TakeOut(item, count * made, s.Player.Slot);
+            if (more <= 0) continue;
+            if (real) s.Chests.TakeOut(item, more);
+            else bag.Owe(item, more);
+        }
         int left = bag.Add(makes.Id, recipe.Count * made);
         if (!real) return;
         this.made += made;

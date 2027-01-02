@@ -18,7 +18,7 @@ import fish_forty as F  # noqa: E402
 F.all_of(); fish = F.fish; SMALL, LARGE, INK, WHITE = F.SMALL, F.LARGE, F.INK, F.WHITE
 
 NAMES = ["mudwink", "lampfish", "pale-blindling", "reed-perch", "copperback", "moss-tench", "cloudlet", "sunscale", "dusk-eel", "saltnose", "little-sailor", "flatlet", "brook-needle", "blush-trout", "whistler", "gloomgill", "blind-cray", "pond-dragon", "ghost-koi", "black-moon",
-         "puddle-jumper", "bumblefish", "reed-pike", "clover-carp", "parrotfin", "dawnray", "pinchling", "little-mare", "sulker", "lantern-jelly", "other-angler", "sword-duke", "old-first", "pebbleback", "homecomer", "silkfin", "starling", "moon-ray", "last-wish", "grandfather"]
+         "puddle-jumper", "bumblefish", "reed-pike", "clover-carp", "parrotfin", "dawnray", "pinchling", "little-mare", "sulker", "lantern-jelly", "other-angler", "sword-duke", "old-first", "pebbleback", "homecomer", "silkfin", "starling", "moon-ray", "last-wish", "glass-eel", "lamp-carp", "pale-sturgeon", "grandfather"]
 GEAR = ["old-rod", "good-rod", "ships-bell", "whisker", "campfire", "sailors-knot", "cork-float", "sharp-hook", "lead-sinker", "silver-hook", "whisker-line", "landing-net", "rod-bell", "fishers-hat", "waders", "lucky-coin", "fish-soup", "fish-bowl", "birgers-rod"]
 
 R = dict(

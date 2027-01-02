@@ -17,6 +17,18 @@ public sealed partial class WorldRenderer
     /// <summary>How much wind there is where the sky is open: 1, or 0 to hold every plant still (Look.Wind).</summary>
     public float Wind { get; init; } = Look.Wind;
 
+    /// <summary>Whom fire poppies turn their heads after, where they stand (null: nobody); the scene's player. How far off they notice, in art pixels, and how far a head goes.</summary>
+    public (double X, double Y)? Watched { get; set; }
+    public const double WatchedFrom = 7.5 * World.TS, Turns = 3.4;
+
+    // How far a poppy's head leans toward them: the nearer the more, and not at all right before or behind it.
+    double Leans(int x, int y)
+    {
+        if (Watched is not { } who) return 0;
+        double dx = who.X - (x + 0.5) * World.TS, dy = who.Y - (y + 0.8) * World.TS, far = Math.Sqrt(dx * dx + dy * dy);
+        return far >= WatchedFrom ? 0 : Turns * Math.Min(1, 1.6 * (1 - far / WatchedFrom)) * dx / Math.Max(10, far);
+    }
+
     /// <summary>How many plants were drawn bent in the last frame.</summary>
     public int Bent { get; private set; }
 
@@ -25,6 +37,7 @@ public sealed partial class WorldRenderer
     {
         float bend = Rustling == null ? 0 : Rustling.BendOf(plant.X, plant.Y) * ply.Give;
         if (Wind > 0 && ply.Wind > 0 && Breeze.Over(world.GetTile(TileLayer.Ground, plant.X, plant.Y)) is > 0 and var over) bend += Wind * over * ply.Wind * Breeze.At(plant.X, plant.Y, clock);
+        if (plant.Kind == Tiles.FirePoppy) bend += (float)Leans(plant.X, plant.Y);
         return Math.Abs(bend) < 0.5f ? 0 : bend;
     }
 

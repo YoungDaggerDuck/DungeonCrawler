@@ -180,7 +180,9 @@ public static class Ringed
             int wide = width, midX = width / 2, midY = height / 2;
             int Off(int at) => Math.Max(Math.Abs(at % wide - midX), Math.Abs(at / wide - midY));
             for (int at = 0; at < inside.Length; at++)
-                if (inside[at] && (go < 0 || depth[at] > depth[go] || (depth[at] == depth[go] && Off(at) < Off(go)))) go = at;
+                if (inside[at] && (go < 0 || (rule.Pool is { Middle: true } ? Shore(at) > Shore(go) : depth[at] > depth[go] || (depth[at] == depth[go] && Off(at) < Off(go))))) go = at;
+            // (Where its middle is water, one stands before that: a tile off its wall, as far down the screen as may be.)
+            int Shore(int at) => (depth[at] == 2 ? 1000 : 0) + at / wide * 4 - Math.Abs(at % wide - midX);
             letters[go] = Letters.Go;
             reserved[go] = true;
         }
@@ -480,8 +482,8 @@ public static class Ringed
         if (letter is Letters.Ground or Letters.Go or Letters.Door) return new Footing(false, true, false);
         if (letter == Letters.Keep) return new Footing(false, false, false);
         (ushort ground, ushort wall, ushort obj) = Letters.Lay(letter, null, legend)!.Value;
-        bool blocks = obj != Tiles.None && Tiles.Of(obj).Blocks;
-        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks, wall == Tiles.None && ground != Tiles.None && Tiles.IsEdge[ground]);
+        bool blocks = obj != Tiles.None && Tiles.Of(obj).Blocks || legend.Any(l => l.Letter == letter && l.CutOff); // (what is cut off is no part of any walk)
+        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks, wall == Tiles.None && ground != Tiles.None && (Tiles.IsEdge[ground] || Tiles.IsWade[ground]));
     }
 
     /// <summary>The band a depth falls in: band k spans the depths after the bands before it, the last everything deeper.</summary>

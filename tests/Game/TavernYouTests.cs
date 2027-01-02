@@ -62,7 +62,7 @@ public static class TavernYouTests
         (Hands h, TavernState st) = Evening(new Hands(NewGame.Start(1), art), 19.6, 60);
         using var window = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "tavern", "you"));
         Tavern tavern = h.Session.Tavern;
-        int coins = h.Player.Bag.CountInSlots(Items.Coin);
+        int coins = h.Player.Bag.Coins;
 
         // A free seat at a table, with somebody at it.
         int seat = Enumerable.Range(0, AmberhollowPlan.Spots.Length).First(k => AmberhollowPlan.Spots[k] is { Sits: true, Tabled: true, Kind: TavernSpotKind.Bench or TavernSpotKind.Table, Y: < 330 } && tavern.At(k) == null);
@@ -92,7 +92,7 @@ public static class TavernYouTests
         Say(h, TavernAnswer.Dish);
         h.For(1.2);
         Check.That(st.You.Ordered == TavernServed.Mug, "It is ordered.");
-        Check.Equal(coins, h.Player.Bag.CountInSlots(Items.Coin), "The first mug of the day is on the house.");
+        Check.Equal(coins, h.Player.Bag.Coins, "The first mug of the day is on the house.");
         window.Save("05-ordered");
         Say(h, TavernAnswer.Bye);
         Check.That(!tavern.Talking, "Goodbye ends it.");
@@ -131,11 +131,11 @@ public static class TavernYouTests
         Say(h, TavernAnswer.Chat);
         h.For(3);
         window.Save("13-he-tells");
-        int coins = h.Player.Bag.CountInSlots(Items.Coin);
+        int coins = h.Player.Bag.Coins;
         Say(h, TavernAnswer.Round);
         h.For(1.4);
         window.Save("14-a-round-for-the-house");
-        Check.Equal(coins - Tavern.RoundPrice, h.Player.Bag.CountInSlots(Items.Coin), "A round costs what it costs.");
+        Check.Equal(coins - Tavern.RoundPrice, h.Player.Bag.Coins, "A round costs what it costs.");
         h.For(1.6);
         Say(h, TavernAnswer.Room);
         h.For(2);
@@ -193,20 +193,20 @@ public static class TavernYouTests
         TavernShelf shelf = tavern.Shelf!;
         Layout layout = h.Playing.Interface.Layout;
 
-        int coins = h.Player.Bag.CountInSlots(Items.Coin), torches = h.Player.Bag.CountInSlots(Items.Torch), ware = shelf.Wares.FindIndex(static w => w.Item == Items.Torch);
+        int coins = h.Player.Bag.Coins, torches = h.Player.Bag.CountInSlots(Items.Torch), ware = shelf.Wares.FindIndex(static w => w.Item == Items.Torch);
         h.ClickAt(layout.WareWells[ware]).Frame().ClickAt(layout.TradeButtons[1]).Frame().Frame();
         Check.Equal(torches + 5, h.Player.Bag.CountInSlots(Items.Torch), "Five torches are bought.");
-        Check.Equal(coins - 5 * shelf.Wares[ware].Price, h.Player.Bag.CountInSlots(Items.Coin), "And paid.");
+        Check.Equal(coins - 5 * shelf.Wares[ware].Price, h.Player.Bag.Coins, "And paid.");
         int lantern = shelf.Wares.FindIndex(static w => w.Item == Items.Lantern);
         h.ClickAt(layout.WareWells[lantern]).For(1.2);
         window.Save("23-a-lantern");
 
         int slot = h.Player.Bag.SlotOf(Items.Ember);
-        coins = h.Player.Bag.CountInSlots(Items.Coin);
+        coins = h.Player.Bag.Coins;
         h.ClickAt(layout.Slots[slot]).For(0.5);
         window.Save("24-something-of-ones-own");
         h.ClickAt(layout.TradeButtons[1]).Frame().Frame();
-        Check.That(h.Player.Bag.CountInSlots(Items.Ember) == 0 && h.Player.Bag.CountInSlots(Items.Coin) == coins + Tavern.Gives(shelf, Items.Ember, 4), "All of it is sold for what he gives.");
+        Check.That(h.Player.Bag.CountInSlots(Items.Ember) == 0 && h.Player.Bag.Coins == coins + Tavern.Gives(shelf, Items.Ember, 4), "All of it is sold for what he gives.");
         h.ClickAt(layout.TradeButtons[Layout.EnoughButton]).For(0.4);
         Check.That(!h.Playing.Interface.Trading && tavern.Talking, "And back to all else there is to say.");
         h.Tap(Keys.Escape).Frame();

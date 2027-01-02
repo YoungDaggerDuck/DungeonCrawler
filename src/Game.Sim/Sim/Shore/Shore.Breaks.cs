@@ -35,9 +35,13 @@ public sealed partial class Shore
             Told?.Invoke(ShoreMoment.Digs, fx, fy, Tiles.BuriedCross);
             return false;
         }
-        Takes(Finds.Of(Tiles.BuriedCross)!, x, y);
-        crosses.Remove((x, y));
-        s.World.SetTile(TileLayer.Object, x, y, Tiles.CaptainsChest, Tiles.Sealed);
+        // (One that a torn map told of, out in the lands, has a chest of its own: decision 0236.)
+        if (!s.Kit.DugUp(x, y))
+        {
+            Takes(Finds.Of(Tiles.BuriedCross)!, x, y);
+            crosses.Remove((x, y));
+            s.World.SetTile(TileLayer.Object, x, y, Tiles.CaptainsChest, Tiles.Sealed);
+        }
         s.Sounds.At(Cues.ChestFound, fx, fy);
         Told?.Invoke(ShoreMoment.DugUp, fx, fy, Tiles.CaptainsChest);
         StepAside(x, y);

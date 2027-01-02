@@ -53,6 +53,12 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
     public static Order SortChest() => new(OrderKind.SortChest);
     public static Order ShutChest() => new(OrderKind.ShutChest);
 
+    /// <summary>What the rows of the bag hold put into the chests nearby that hold some of the same already (decision 0208).</summary>
+    public static Order PutAway() => new(OrderKind.PutAway);
+
+    /// <summary>A logo laid into the lid of the chest that is open (decision 0207), by its number (Game.Content's Logos), or 0 for none.</summary>
+    public static Order Logo(int logo) => new(OrderKind.Logo, logo);
+
     /// <summary>True for an order that only moves stacks within the bag and the chest that is open: what the interface's preview shows.</summary>
     public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw
         or OrderKind.TakeAll or OrderKind.PutAll or OrderKind.PutAlike or OrderKind.SortChest;

@@ -35,7 +35,6 @@ def fire(t, lit=True):
 
 
 out = [HEAD, "", "namespace Game.Art;", "", "static class PlaceDrawings", "{"]
-out += drawing("Tent", O.tent(), move=(0, 3), note="A tent of striped cloth, three tiles across, its door open to the south.")
 out += many("Campfire", [fire(k * 0.13) for k in range(8)], "A fire in a ring of stones: eight frames.")
 while out[-1] == "": out.pop()
 open("src/Game.Client/Art/PlaceDrawings.g.cs", "w", newline="\n").write("\n".join(out + ["}", ""]))

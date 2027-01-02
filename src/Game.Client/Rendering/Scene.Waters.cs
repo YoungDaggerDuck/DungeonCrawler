@@ -20,11 +20,23 @@ public sealed partial class Scene
     const int WatersFrom = Rings.Ready, WatersTo = Rings.Leaves;
     public const int WatersMost = 12;
 
-    /// <summary>How many rows of whoever stands at a place are under the open sea there, up from their feet: none on dry land nor on boards laid over the water, more the farther in, to the shins (decision 0162).</summary>
-    public int Wades(double x, double y) => Sea is { } sea ? Math.Clamp((int)(sea.Out(x, y - 1) / 3), 0, WadesTo) : 0;
+    /// <summary>How many rows of whoever stands at a place are under the water there, up from their feet: none on dry land nor on boards laid over the water, more the farther in, to the shins; in the open sea (decision 0162), and in a spring one walks into (decision 0237).</summary>
+    public int Wades(double x, double y)
+    {
+        double out_ = Sea?.Out(x, y - 1) ?? 0;
+        for (int k = 0; k < Waters.Count && out_ <= 0; k++)
+            if (Waters[k].Wades && Waters[k].Holds(Num.FloorToInt(x / World.TS), Num.FloorToInt((y - 1) / World.TS))) out_ = Waters[k].Deep(x, y - 1);
+        return Math.Clamp((int)(out_ / 3), 0, WadesTo);
+    }
 
     /// <summary>How deep anybody wades, in rows of their picture; and how much lower they stand for each two of those.</summary>
     public const int WadesTo = 4;
+
+    // Whether a rectangle of the world, in its art pixels, is seen in this frame or may be in the next second: a water where nobody looks need not go on (its waves are taken up again as it comes near), which is a millisecond a frame where there are many.
+    const double SoonSeen = 5 * World.TS;
+
+    bool Watching(double left, double top, double wide, double high) =>
+        left < PlayerX + seenX + SoonSeen && left + wide > PlayerX - seenX - SoonSeen && top < PlayerY + seenY + SoonSeen && top + high > PlayerY - seenY - SoonSeen;
 
     World? seaOf;
 
@@ -63,8 +75,9 @@ public sealed partial class Scene
                 water.Make();
                 break;
             }
-            water.Surface!.Step(clock);
+            if (Watching(water.Left, water.Top, water.Wide, water.High)) water.Surface!.Step(clock);
         }
+        Stirs(session);
         AddShoreLife(session, clock);
         // Something falls in now and then, or comes up from below (not in a sea, that has waves enough): a drop to every forty tiles each four seconds or so.
         foreach (OpenWater water in Waters)
@@ -73,6 +86,19 @@ public sealed partial class Scene
                 double x = water.Left + waterChance.Between(0.0, 1.0) * water.Wide, y = water.Top + waterChance.Between(0.0, 1.0) * water.High;
                 if (water.Wet(x, y)) water.Surface!.Drop(clock, x, y, waterChance.Between(0.4, 0.8), 3);
             }
+    }
+
+    // Whoever walks in a spring pushes its water before them: every sixth tick or so while they do.
+    long stirredAt;
+
+    void Stirs(GameSession session)
+    {
+        Player player = session.Player;
+        double x = player.Body.X, y = player.Body.Y + player.Body.HalfH - 2;
+        if (session.TickNo / 6 == stirredAt || !player.Alive || player.Body.VX * player.Body.VX + player.Body.VY * player.Body.VY < 100) return;
+        stirredAt = session.TickNo / 6;
+        for (int k = 0; k < Waters.Count; k++)
+            if (Waters[k].Wades && Waters[k].Ready && Waters[k].Wet(x, y)) Waters[k].Surface!.Press(x, y, 0.75, 4);
     }
 
     // Waters that are not all in the world yet, by the tiles found of them, and how many chunks had come when they were looked at: they are tried again only when another has.

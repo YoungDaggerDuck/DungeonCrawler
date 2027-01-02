@@ -14,6 +14,12 @@ public sealed record SpawnLine
     /// <summary>The creature, by id.</summary>
     public required ushort Creature { get; init; }
 
+    /// <summary>Who comes along with it, by id; 0 for nobody (decision 0256).</summary>
+    public ushort With { get; init; }
+
+    /// <summary>And who is the last of those, by id, if that is somebody else; 0 if not (decision 0266).</summary>
+    public ushort Last { get; init; }
+
     /// <summary>The felt biome, by its place in the tables; -1 for any.</summary>
     public required int Biome { get; init; }
 
@@ -28,6 +34,12 @@ public sealed record SpawnLine
 
     /// <summary>True if its creature is a critter: it is counted in the critters' purse, and its crowd counts critters (decision 0074).</summary>
     public bool Critter { get; init; }
+
+    /// <summary>True if its creature is an insect or another small animal: a purse and a round of their own (Spawning.Small.cs, decision 0270).</summary>
+    public bool Small { get; init; }
+
+    /// <summary>The same in gold, by id; 0 for one that is never golden.</summary>
+    public ushort Golden { get; init; }
 
     /// <summary>True for a line of a place: its biome is a biome of places, and the director aims a try at its grounds (decision 0074).</summary>
     public bool OfPlace { get; init; }

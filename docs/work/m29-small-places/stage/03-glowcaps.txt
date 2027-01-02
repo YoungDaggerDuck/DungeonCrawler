@@ -1,0 +1,24 @@
+wall mossrock-wall
+ground loam
+" grass
+B pic=glowcap@crystal-aqua
+g glowcap
+m mushrooms
+F fern
+l pale-lily
+c moss-clump
+t tall-grass
+s moss-sprout
+---
+     #######     
+   ###.F.g.###   
+  ##..s....F.### 
+  #F....."..".m.# 
+  #..c."""""....# 
+  #...""""B"".F.#
+  #.m.g"""""""..#
+  ##....""""".g##
+  ##F....@.""..##
+   ##g...s..F## 
+    ###..g.###   
+      ##..##     

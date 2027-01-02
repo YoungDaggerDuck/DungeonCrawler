@@ -14,7 +14,7 @@ public sealed partial class Tavern
     public const double LonelyFor = 3.5;
 
     static readonly string[] keeps = [.. Enumerable.Range(0, TavernDice.Wins + TavernDice.Most).Select(static n => "Keep " + n)],
-        forCoins = [.. TavernDice.Stakes.Select(static n => n == 0 ? "For nothing" : $"For {n} coins")];
+        forCoins = [.. TavernDice.Stakes.Select(static n => n == 0 ? "For nothing" : $"For {Money.Says(n)}")];
 
     /// <summary>The game under way; nothing while there is none.</summary>
     public DiceGame? Dice => State?.You.Dice;
@@ -170,8 +170,7 @@ public sealed partial class Tavern
     // Coins into the player's hand.
     void PaysYou(int coins)
     {
-        int over = s.Player.Bag.Add(Items.Coin, coins);
-        if (over > 0) s.Drops.Burst(Items.Coin, over, s.Player.Body.X, s.Player.Body.Y);
+        s.Drops.Coins(s.Player.Bag.Earn(coins), s.Player.Body.X, s.Player.Body.Y);
         s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
         Tell(TavernMoment.Paid, s.Player.Body.X, s.Player.Body.Y, Math.Min(9, coins));
     }

@@ -2,6 +2,9 @@
 // world nor to stand round every corner; so its plots are chosen once for the whole world, from the seed alone: every plot of its biome gets a cost by its place, and the cheapest that have room for it take it, each some plots from the
 // last. One that lies by a gate (StructureSite.ByTheGate, decision 0140) is chosen before the others, and the cost of a plot is how far it is from where the nearest gate's way out ends. A plot that has one lays it before anything else (Plot.PlaceStructures). One broader than a plot lies over several beside each other (StructureKind.PlotsAcross, decision 0137), each of which lays its own part of it.
 //
+// They are chosen in two goes (decision 0213). The great ones first, as if there were no harder rock, and the masses of that keep off them (Masses.cs); then the small ones (StructureKind.Small), where the masses have left ground, as anything else that stands in a plot: there are many of them, and if the
+// masses had to keep off each, a world would have no room for a great one.
+//
 // It is worked out when the first plot is planned and kept, as the plots are: a function of the seed, never saved.
 
 using Engine;
@@ -17,27 +20,50 @@ public sealed class Landmarks(Plan plan)
     /// </summary>
     public const int Apart = 24;
 
-    Dictionary<(int, int), List<Laid>>? chosen;
+    /// <summary>How many a small one keeps from the others where the land leaves no room for that: they are met one right after another, but each is there.</summary>
+    public const int Nearer = 12;
 
-    /// <summary>Every one of the world's, in the order they were chosen: by the table, then by cost.</summary>
+    Dictionary<(int, int), List<Laid>>? great, chosen;
+    IReadOnlyList<Laid> allGreat = [];
+
+    /// <summary>Every one of the world's, in the order they were chosen: the great ones by the table, then by cost; then the small.</summary>
     public IReadOnlyList<Laid> All { get; private set; } = [];
 
-    /// <summary>Those that stand in a plot, in the order of the table: none in most.</summary>
-    internal IReadOnlyList<Laid> In(int px, int py) => (chosen ??= Choose()).TryGetValue((px, py), out List<Laid>? here) ? here : [];
+    /// <summary>Those that stand in a plot, in the order they were chosen: none in most.</summary>
+    internal IReadOnlyList<Laid> In(int px, int py)
+    {
+        Everywhere();
+        return chosen!.TryGetValue((px, py), out List<Laid>? here) ? here : [];
+    }
 
     /// <summary>All of them, worked out now if they are not yet.</summary>
     public IReadOnlyList<Laid> Everywhere()
     {
-        chosen ??= Choose();
+        if (chosen != null) return All;
+        Great();
+        (Dictionary<(int, int), List<Laid>> found, List<Laid> all) = Choose(small: true, great!.ToDictionary(static g => g.Key, static g => new List<Laid>(g.Value)), [.. allGreat]);
+        (chosen, All) = (found, all);
         return All;
     }
 
-    Dictionary<(int, int), List<Laid>> Choose()
+    /// <summary>The great ones alone, which know of no harder rock: what the masses of it ask, and what is held for a broad place.</summary>
+    internal IReadOnlyList<Laid> Great()
     {
-        var found = new Dictionary<(int, int), List<Laid>>();
-        var all = new List<Laid>();
+        if (great == null) (great, allGreat) = Choose(small: false, [], []);
+        return allGreat;
+    }
+
+    /// <summary>Those of them that stand in a plot.</summary>
+    internal IReadOnlyList<Laid> GreatIn(int px, int py)
+    {
+        Great();
+        return great!.TryGetValue((px, py), out List<Laid>? here) ? here : [];
+    }
+
+    (Dictionary<(int, int), List<Laid>> Found, List<Laid> All) Choose(bool small, Dictionary<(int, int), List<Laid>> found, List<Laid> all)
+    {
         // By the gate first; then the broadest first, which have the fewest plots to choose from; then as the table has them.
-        foreach (StructureRule rule in plan.Structures.All.OrderBy(static r => r.ByTheGate ? 0 : 1).ThenByDescending(static r => r.Kind.PlotsAcross))
+        foreach (StructureRule rule in plan.Structures.All.Where(r => r.Kind.Small == small).OrderBy(static r => r.ByTheGate ? 0 : 1).ThenByDescending(static r => r.Kind.PlotsAcross).ThenByDescending(r => small ? StructureRules.Across(r.Kind) : 0))
         {
             foreach ((int biome, int many, int apart) in rule.InWorld)
             {
@@ -55,7 +81,8 @@ public sealed class Landmarks(Plan plan)
                 plots.Sort();
                 var taken = new List<(int Px, int Py)>();
                 // Where the land gives no room for them all so far apart, the rest are looked for again, harder and a plot nearer each other at a time: how many a world has is sure, how far apart is not.
-                for (int near = apart, pass = 0; taken.Count < many && near > 0; near--, pass++)
+                // (A small one is looked for as hard as that the second time, and four times as hard the third: the masses have left what they have left. From the fourth time on it may stand nearer to the others, and is grown anew each time: another of its kind may fit where the first did not.)
+                for (int near = apart, pass = 0; taken.Count < many && (small ? pass < 7 : near > 0); near = Math.Max(small ? 1 : 0, near - 1), pass++)
                     foreach ((_, int px, int py) in plots)
                     {
                         if (taken.Count == many) break;
@@ -67,7 +94,7 @@ public sealed class Landmarks(Plan plan)
                                 if (found.TryGetValue((px + k, py + j), out List<Laid>? there))
                                     foreach (Laid other in there)
                                         if (!beside.Contains(other)) beside.Add(other);
-                        if (Plot.RoomFor(plan, px, py, rule, biome, beside, Apart, hard: pass > 0) is not { } laid) continue;
+                        if (Plot.RoomFor(plan, px, py, rule, biome, beside, small && pass > 2 ? Nearer : Apart, harder: pass) is not { } laid) continue;
                         taken.Add((px, py));
                         for (int k = 0; k < rule.Kind.PlotsAcross; k++)
                         {
@@ -78,8 +105,7 @@ public sealed class Landmarks(Plan plan)
                     }
             }
         }
-        All = all;
-        return found;
+        return (found, all);
     }
 
     // True if every tile of so many plots beside each other, from a plot, lies within so many tiles of the centre.

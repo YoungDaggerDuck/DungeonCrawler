@@ -1,0 +1,27 @@
+size 900 700 3
+wall mossrock-wall
+around stone-wall
+ground loam
+a ash
+x ash basalt-wall
+c glowcap
+f fern
+g grass
+e ash ember-stub
+u ash column-stub
+---
+                    
+   ######  xxxxxx   
+  ##....#xxxaaaaxx  
+ ##.....#xxaaaaaax  
+ #......#xxaaaaaax  
+ #.c....#xxaaaaaax  
+ #......#xxaaaaaax  
+ #.....f#xxeaaaaux  
+ ##...@.#xxxaaaaxx  
+  ##...##  xxaaxx   
+   #####    xxxx    
+                    
+---
+put door_fire 5.0 6.0 light=ember reach=7 strong=1.25 shadow=0
+put door_blue 13.6 6.0 light=glow reach=7 strong=1.25 shadow=0

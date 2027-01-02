@@ -40,16 +40,13 @@ public static class FirstPlayableFilmTests
 
         bool walkingOut = false;
         int walked = 0, mostTiles = 0, mostStamps = 0, mostKept = 0;
-        (int Dark, int Lit)? byTheTorch = null;
 
         Hands hands = FirstPlayableTests.Play((h, name) =>
         {
             Draw(h);
             frames.Add((name, canvas.Read()));
-            if (name.StartsWith("a torch", StringComparison.Ordinal))
-                byTheTorch = (worldRenderer!.Light.FloorAt(15.5, -3.5).R, worldRenderer.Light.FloorAt(12.5, -3.5).R);
-            // From the last thing done in the start room to the first creature of the cave, every frame is drawn.
-            if (name == "what it left") walkingOut = true;
+            // From the last thing done in the first cave to the first creature, every frame is drawn.
+            if (name == "setting out") walkingOut = true;
             if (name == "a creature of the cave") walkingOut = false;
         }, art, h =>
         {
@@ -64,7 +61,6 @@ public static class FirstPlayableFilmTests
         worldRenderer?.Dispose();
 
         Check.That(frames.Count >= 16, $"The script named its moments, and a frame was taken of each ({frames.Count}).");
-        Check.That(byTheTorch is { Dark: < 40, Lit: > 200 }, $"As drawn, the floor behind the wall is dark and the floor by the new torch is bright (of 255: {byTheTorch}).");
         Check.That(walked > 300, $"The walk out into the cave was drawn frame by frame ({walked} frames).");
         Check.That(hands.Session.Generation.Made > 60, "The cave was made as the player walked.");
         Check.That(mostTiles <= WorldRenderer.AheadRows * Chunk.Size,

@@ -2,26 +2,18 @@
 
 namespace Game.Content;
 
-public static class Blows
+public static partial class Blows
 {
     public static readonly BlowKind[] All =
     [
         new() { Name = "fist", Sound = "swing.light", Lasts = 0.2, Radius = 0.45, Ahead = 0.5, Harm = 3, Push = 60 },
-        new() { Name = "pick", Stroke = BlowStroke.Chop, Sound = "swing.light", Lasts = 0.25, Radius = 0.5, Ahead = 0.6, Harm = 6, Push = 80 },
-        // A sword: a hit area a tile and a half across, landing a moment into the swing.
-        new() { Name = "sword", Sound = "swing.blade", LandsAt = 0.08, Lasts = 0.3, Radius = 0.75, Ahead = 0.7, Harm = 14, Push = 150 },
-        // A stone sword: the same swing, heavier.
-        new() { Name = "stone-sword", Sound = "swing.blade", LandsAt = 0.08, Lasts = 0.3, Radius = 0.75, Ahead = 0.7, Harm = 20, Push = 170 },
-        // A cutlass: lighter than a stone sword and much quicker (decision 0168).
-        new() { Name = "cutlass", Sound = "swing.blade", LandsAt = 0.05, Lasts = 0.24, Radius = 0.78, Ahead = 0.7, Harm = 17, Push = 130 },
+        new() { Name = "pick", Cracks = true, Stroke = BlowStroke.Chop, Sound = "swing.light", Lasts = 0.25, Radius = 0.5, Ahead = 0.6, Harm = 6, Push = 80 },
+        // The swords', two or three strokes in a row each (Blows.Swords.cs).
+        .. Swords(), .. Nets(),
         // A frying pan: slower than a sword; whoever it meets goes a long way, and forgets what they were about to do.
         new() { Name = "pan", Sound = "swing.blade", Lands = "pan.rings", LandsAt = 0.10, Lasts = 0.35, Radius = 0.7, Ahead = 0.65, Harm = 17, Push = 330, Breaks = true },
-        // What is made of the metals, copper, bronze, iron and steel (decisions 0196 and 0204): each kind is a way to fight. A sword sweeps all before it; a dagger is quick and close, and twice as deep in a back; a spear reaches past the first to the next; a hammer is slow,
+        // What is made of the metals, copper, bronze, iron and steel (decisions 0196 and 0204): each kind is a way to fight. A dagger is quick and close, and twice as deep in a back; a spear reaches past the first to the next; a hammer is slow,
         // and whoever it meets forgets what they were about to do; an axe goes deep, and fells trees (ItemKind.Fells).
-        new() { Name = "copper-sword", Sound = "swing.blade", LandsAt = 0.07, Lasts = 0.3, Radius = 0.80, Ahead = 0.75, Harm = 25, Push = 170 },
-        new() { Name = "bronze-sword", Sound = "swing.blade", LandsAt = 0.07, Lasts = 0.3, Radius = 0.82, Ahead = 0.75, Harm = 32, Push = 180 },
-        new() { Name = "iron-sword", Sound = "swing.blade", LandsAt = 0.07, Lasts = 0.3, Radius = 0.84, Ahead = 0.75, Harm = 40, Push = 190 },
-        new() { Name = "steel-sword", Sound = "swing.blade", LandsAt = 0.07, Lasts = 0.3, Radius = 0.86, Ahead = 0.75, Harm = 50, Push = 200 },
         new() { Name = "copper-dagger", Sound = "swing.light", Stroke = BlowStroke.Stab, LandsAt = 0.05, Lasts = 0.2, Radius = 0.42, Ahead = 0.75, Harm = 13, Behind = 2, Push = 60 },
         new() { Name = "bronze-dagger", Sound = "swing.light", Stroke = BlowStroke.Stab, LandsAt = 0.05, Lasts = 0.2, Radius = 0.42, Ahead = 0.75, Harm = 17, Behind = 2, Push = 60 },
         new() { Name = "iron-dagger", Sound = "swing.light", Stroke = BlowStroke.Stab, LandsAt = 0.05, Lasts = 0.2, Radius = 0.42, Ahead = 0.75, Harm = 21, Behind = 2, Push = 60 },
@@ -57,6 +49,16 @@ public static class Blows
         // the puddle's, which takes the player in; and the ember's, a long swelling and then a blast it does not outlive.
         new() { Name = "slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.42, Leaps = 0.48, LeadsTo = 0.8, LandsAt = 0.02, Lasts = 0.6, Radius = 0.95, Round = true, Harm = 12, Push = 190 },
         new() { Name = "small-slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.32, Leaps = 0.36, LeadsTo = 0.8, LandsAt = 0.02, Lasts = 0.45, Radius = 0.55, Round = true, Harm = 6, Push = 120 },
+        // Bees (decision 0213): quick, small, and one after another.
+        // The raven thieves' (decision 0216): a dart in and a stab, a club that comes down, a cut in passing.
+        new() { Name = "rook-stab", Sound = "swing.light", Windup = 0.40, SetFor = 0.20, LeadsTo = 0.8, Runs = 0.28, RunsAt = 220, Past = 0.5, Lasts = 0.26, Radius = 0.48, Ahead = 0.48, Harm = 16, Push = 110 },
+        new() { Name = "rook-club", Sound = "swing.blade", Warns = "rook.heaves", Lands = "fists.land", Windup = 0.85, SetFor = 0.34, Leads = 0.4, Presses = 0.35, LandsAt = 0.14, Lasts = 0.6, Radius = 1.05, Ahead = 1.05, Harm = 35, Push = 300, Stroke = BlowStroke.Slam, Glints = true },
+        new() { Name = "rook-cut", Sound = "swing.blade", Warns = "rook.draws", Windup = 0.48, SetFor = 0.24, LeadsTo = 0.9, Runs = 0.32, RunsAt = 250, Past = 1.0, Lasts = 0.3, Radius = 0.6, Ahead = 0.5, Harm = 24, Push = 170, Glints = true },
+        // The captain's long one (decision 0264): from five tiles off, straight through where one stands; and then he is past, with his back to one.
+        new() { Name = "rook-lunge", Sound = "swing.blade", Warns = "rook.draws", Windup = 0.58, SetFor = 0.28, LeadsTo = 0.7, Runs = 0.44, RunsAt = 335, Past = 1.6, Lasts = 0.42, Radius = 0.55, Ahead = 0.6, Harm = 30, Push = 230, Glints = true },
+        new() { Name = "sting", Sound = "bees.sting", Windup = 0.10, LandsAt = 0.02, Lasts = 0.14, Radius = 0.5, Ahead = 0.2, Harm = 5, Push = 20 },
+        // The small bats' and the dead's (Blows.Caves.cs).
+        .. Caves(), .. Goblins(), .. Graves(), .. Webs(), .. Haunts(),
         // The queen of the petal slimes (decision 0158): a long leap, and a wide place that it is felt in.
         new() { Name = "queen-slam", Sound = "slime.leaps", Lands = "slime.slams", Windup = 0.62, Leaps = 0.66, LandsAt = 0.02, Lasts = 0.8, Radius = 1.75, Round = true, Harm = 24, Push = 300 },
         new() { Name = "swallow", Sound = "slime.leaps", Lands = "slime.gulps", Windup = 0.30, Leaps = 0.34, LandsAt = 0, Lasts = 0.7, Leads = 0.85, Radius = 0.5, Round = true, Swallows = true, Harm = 5 },

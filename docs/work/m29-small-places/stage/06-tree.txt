@@ -1,0 +1,26 @@
+wall mossrock-wall
+ground loam
+" sky-grass
+d sky-dark-grass
+T sky-grass blossom-tree
+f sky-grass flowers
+w sky-grass flowers-white
+p sky-grass flowers-pink
+g sky-grass tall-grass
+s sky-grass pic=logseat
+F fern
+c glowcap
+m mushrooms
+---
+      ######      
+   ####....####   
+  ##F..."".....## 
+  #...""""""".c.# 
+  #.f""""""""f..#
+  #.w"""T""""p..#
+  #..""p""""""..#
+  ##.""""s""w".F##
+  ##..""""""...## 
+   ##c..@"....##  
+    ###..F.###    
+      ##..##      

@@ -1,0 +1,68 @@
+size 1740 1080 3
+wall mossrock-wall
+around stone-wall
+ground earth-ground
+g grass
+c glowcap
+f fern
+k moss-clump
+m mushrooms
+o loose-stones
+---
+                                      
+       #######################        
+    ####..........f..........####     
+   ##...........................##    
+  ##.............................##   
+  #...............................#   
+  #...............................#   
+  #...............................#   
+  #...............................#   
+  #...............................#   
+  #...............................#   
+  #...............................#   
+  #...............................#   
+  ##.............................##   
+   #............................##    
+   ##..........................##     
+    ####......@.............####      
+       #####......##########          
+           ##....##                   
+            ######                    
+---
+put stall_a 7.6 7.0 light=lamp reach=5 halo=0
+put stall_b 13.4 5.8 light=lamp reach=5 halo=0
+put stall_c 21.4 5.8 light=lamp reach=5 halo=0
+put stall_d 28.0 7.0 light=lamp reach=5 halo=0
+flat rug2 6.6 12.2
+put moth 6.6 11.4
+put loot 5.4 13.0
+flat track 24.4 13.4
+mob lamp-snail 22.0 12.6
+mob lamp-snail 23.6 13.5
+mob lamp-snail 21.4 14.4
+flat rug 14.2 11.6
+put toad 14.2 11.6
+put dice 16.2 12.6
+put lampseller 18.4 9.0 light=lamp reach=6 halo=0
+put g_rosa 23.2 11.1
+put nils 26.6 11.2
+put ida 27.9 11.6
+put emil 26.6 15.6
+put bo 19.9 13.2
+put dagny 10.0 9.6
+put alma 21.8 7.2
+put signe 12.0 7.4
+put pole 10.6 5.4 light=lamp reach=6 halo=0
+put pole2 17.4 5.0 light=lamp reach=6 halo=0
+put pole3 24.6 5.4 light=lamp reach=6 halo=0
+put pole4 4.4 9.6 light=lamp reach=5.5 halo=0
+put pole2 31.2 10.0 light=lamp reach=6 halo=0
+put pole3 11.0 14.6 light=lamp reach=5.5 halo=0
+put pole 20.4 16.6 light=lamp reach=6 halo=0
+put pole4 30.6 15.4 light=lamp reach=5.5 halo=0
+put garland2 14.0 5.4 up=24 over=1
+put garland2 21.0 5.4 up=24 over=1
+light 14 11 light=gold reach=8 strong=0.7
+light 24.5 13 light=gold reach=8 strong=0.7
+light 6.5 12 light=gold reach=6 strong=0.6

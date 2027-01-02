@@ -174,8 +174,7 @@ public sealed partial class Tavern
         TavernVisit you = st.You;
         Bag bag = s.Player.Bag;
         if (note.Wish.Kind == TavernWishKind.Bring) bag.TakeOut(Items.Named(note.Wish.What)!.Id, note.Count, s.Player.Slot);
-        int over = bag.Add(Items.Coin, note.Coins);
-        if (over > 0) s.Drops.Burst(Items.Coin, over, s.Player.Body.X, s.Player.Body.Y);
+        s.Drops.Coins(bag.Earn(note.Coins), s.Player.Body.X, s.Player.Body.Y);
         s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
         Tell(TavernMoment.Paid, s.Player.Body.X, s.Player.Body.Y, Math.Min(9, note.Coins));
         TavernTie tie = st.TieOf(note.Wish.Who);

@@ -14,19 +14,22 @@ namespace Game.Sim;
 
 public sealed partial class Bag
 {
-    /// <summary>How many slots a chest has: three rows of the bag's ten; the number of the first; and one past the last.</summary>
-    public const int ChestSlots = 30, FirstChest = AllSlots, PastChest = AllSlots + ChestSlots;
+    /// <summary>How many slots a chest of wood has, three rows of the bag's ten, which is what its window shows at once; how many any chest may have; the number of the first; and one past the last there may be.</summary>
+    public const int ChestSlots = 30, MostChest = 80, FirstChest = AllSlots, PastChest = AllSlots + MostChest;
 
     ItemStack[]? chest;
 
     /// <summary>True while a chest is open, and its slots can be reached.</summary>
     public bool AtChest => chest != null;
 
+    /// <summary>How many slots the chest that is open has; none while none is.</summary>
+    public int ChestRoom => chest?.Length ?? 0;
+
     /// <summary>True for a number that is a chest's slot, whether or not one is open.</summary>
     public static bool IsChest(int slot) => slot is >= FirstChest and < PastChest;
 
     /// <summary>True for a slot that can be reached now: any of the bag's, and an open chest's.</summary>
-    public bool Has(int slot) => IsSlot(slot) || (AtChest && IsChest(slot));
+    public bool Has(int slot) => IsSlot(slot) || slot >= FirstChest && slot < FirstChest + ChestRoom;
 
     internal void Reach(ItemStack[] of) => chest = of;
 
@@ -47,7 +50,7 @@ public sealed partial class Bag
     {
         if (chest == null) return;
         for (int i = Hotbar; i < Slots; i++)
-            if (!slots[i].IsEmpty && (!alike || InChest(slots[i].Item))) slots[i] = slots[i].With(PutIn(slots[i]));
+            if (!slots[i].IsEmpty && (!alike || Chest.Holds(chest, slots[i].Item))) slots[i] = slots[i].With(Chest.PutIn(chest, slots[i]));
     }
 
     /// <summary>The chest put in order: each kind of thing together, in as few slots as hold it, in the order of the table of items, from the first slot on.</summary>
@@ -61,34 +64,5 @@ public sealed partial class Bag
         Array.Fill(chest, ItemStack.Empty);
         foreach ((ushort item, int count) in all)
             for (int left = count, most = Items.Of(item).Stack; left > 0; left -= most) chest[at++] = new ItemStack(item, Math.Min(left, most));
-    }
-
-    bool InChest(ushort item)
-    {
-        foreach (ItemStack stack in chest!)
-            if (!stack.IsEmpty && stack.Item == item) return true;
-        return false;
-    }
-
-    // Puts a stack into the chest: onto stacks of its kind first, then into the first empty slots. It gives back how many found no room.
-    int PutIn(ItemStack stack)
-    {
-        int left = stack.Count, most = stack.Most;
-        for (int i = 0; i < chest!.Length && left > 0; i++)
-        {
-            if (chest[i].IsEmpty || chest[i].Item != stack.Item) continue;
-            int fits = Math.Min(left, most - chest[i].Count);
-            if (fits <= 0) continue;
-            chest[i] = stack.With(chest[i].Count + fits);
-            left -= fits;
-        }
-        for (int i = 0; i < chest.Length && left > 0; i++)
-        {
-            if (!chest[i].IsEmpty) continue;
-            int fits = Math.Min(left, most);
-            chest[i] = stack.With(fits);
-            left -= fits;
-        }
-        return left;
     }
 }

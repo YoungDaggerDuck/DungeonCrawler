@@ -101,10 +101,12 @@ public static class TempleFilmTests
         Check.That(s.Player.Alive, "Somebody who knows how lives through it.");
         Check.Equal(Tiles.FreedStone, s.World.GetTile(TileLayer.Object, 20, 14), "The stone is freed.");
         // To the coffer behind the altar, and what lay in it put on.
-        Check.That(h.WalkTo(20.5, 9.4), "The player goes up to the altar.");
-        h.For(1.2);
+        Check.That(h.WalkTo(18.5, 9.4) && h.WalkTo(18.5, 6.6), "The player goes round the altar.");
+        h.For(0.6).Tap(Keys.E).For(1.6);
+        Check.That(s.Chests.Open == (20, 5) && s.Chests.In(20, 5)!.Slots.Any(static i => i.Item == Items.OldStonesTooth), "They look into the coffer: one of the stone's teeth is in it.");
+        h.Tap(Keys.R).For(1.2).Tap(Keys.Escape).For(0.6);
         int crown = s.Player.Bag.SlotOf(Items.GlowcapCrown);
-        Check.That(crown >= 0, "They have the crown.");
+        Check.That(crown >= 0 && s.Player.Bag.SlotOf(Items.OldStonesTooth) >= 0, "They have the crown, and the sword.");
         h.Tap(Keys.Tab).For(0.7).ClickAt(h.Layout.Slots[crown], shift: true).For(1).Tap(Keys.Tab).For(0.8);
         Check.Equal(Items.GlowcapCrown, s.Player.Bag[Bag.FirstGear].Item, "And wear it.");
     }

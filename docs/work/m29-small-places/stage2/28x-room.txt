@@ -1,0 +1,23 @@
+size 1080 780 3
+alone
+wall deeprock-wall
+ground deeprock-ground
+---
+                    
+     ##########     
+   ###........###   
+  ##............##  
+  #..............#  
+  #..............#  
+  #..............#  
+  #..............#  
+  ##............##  
+   ##..........##   
+    ###.....@###    
+      ##...##       
+       #####        
+---
+put sealed3 10.0 6.6 light=gold reach=5 strong=1.5 halo=0
+put hall_candles 6.6 6.4 light=candle reach=5 strong=1.4 halo=0
+put hall_candles 13.4 6.4 light=candle reach=5 strong=1.4 halo=0
+put loot 8.0 7.4

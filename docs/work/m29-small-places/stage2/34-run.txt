@@ -1,0 +1,46 @@
+size 1740 560 3
+alone
+wall slate-wall
+ground slate-ground
+o loose-stones
+s stone-chips
+---
+                                      
+  ###########                         
+ ##.........#######################   
+ #................................### 
+ #.................................## 
+ #...................................@
+ #.................................## 
+ ##.........#######################   
+  ###########                         
+                                      
+---
+put idol_taken 5.4 5.2 light=gold reach=5
+put rubble 8.6 4.2
+put rubble2 9.4 6.6
+put rubble 10.6 5.4
+put rubble2 11.6 4.2
+put rubble 12.0 6.8
+put rubble2 12.8 5.4
+put rubble 13.6 4.0
+put rubble2 13.8 6.6
+put rubble 14.8 5.4
+put rubble2 15.6 4.2
+put rubble 15.8 6.8
+put dust 14.6 6.4
+put dust 16.4 5.0
+put dust 12.4 6.2
+flat cracks 18.6 5.6
+flat cracks2 22.0 4.6
+put rubble 17.8 5.6 up=20 shadow=22
+put rubble2 19.4 6.8 up=38 shadow=16
+put rubble 20.2 4.4 up=30 shadow=18
+put rubble2 21.8 6.2 up=54 shadow=12
+put runner 24.4 5.8 light=torch reach=9 halo=0
+put mole 24.9 5.9 up=25 shadow=0
+you 24.4 5.8
+light 12 5 light=ember reach=7 strong=0.55
+light 18 5 light=ember reach=5 strong=0.35
+light 31 5 light=day reach=7 strong=0.5
+light 35 5.4 light=day reach=8

@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from look_tools import CHIPS, MATERIALS, SHAPES
 
-WANTED = [("WoodSword", "sword", 1, "Wood"), ("StoneSword", "sword", 2, "Stone"), ("WoodPick", "pick", 1, "Wood"), ("StonePick", "pick", 2, "Stone"), ("WoodBow", "bow", 1, "Wood")]
+WANTED = [("WoodPick", "pick", 1, "Wood"), ("StonePick", "pick", 2, "Stone"), ("WoodBow", "bow", 1, "Wood")]
 
 out = ["// Written by tools/mockups/export_tools.py from the owner's own drawing of tools (docs/art/licensed/09-tools.png, read in",
        "// tools/mockups/owner_tools.py). Never edited by hand. ToolArt.cs is the hub.", "", "namespace Game.Art;", "", "public static partial class ToolArt", "{"]

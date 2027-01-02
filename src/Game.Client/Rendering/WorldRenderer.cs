@@ -78,6 +78,10 @@ public sealed partial class WorldRenderer : IDisposable
         // How clearly it is seen through what stands before it (Mover.Seen).
         public double Seen;
 
+        // How far it is turned as it is drawn, about which of its pixels (Mover.Turn).
+        public double Turn;
+        public int PivotX, PivotY;
+
         // What of it is in the rock (Mover.InRock).
         public RockCut InRock;
 
@@ -452,6 +456,7 @@ public sealed partial class WorldRenderer : IDisposable
             }
             if (picture.Cast is { } cast)
             {
+                if (ObjectArt.IsSand(world.GetTile(TileLayer.Ground, obj.X, obj.Y))) cast = art.OnSand(cast);
                 renderer.DrawImage(cast, stander.Dx, stander.Dy, cast.Width * s, cast.Height * s);
                 renderer.Alpha = 1;
                 continue;
@@ -521,12 +526,12 @@ public sealed partial class WorldRenderer : IDisposable
         PetalsDrawn = 0;
         Bent = 0;
         SeenThrough = 0;
-        // The player's feet, for what is seen through while they stand behind it (WorldRenderer.SeeThrough.cs).
+        // The player's feet, for what is seen through while they stand behind it (WorldRenderer.SeeThrough.cs); in a bed, or on a bench, they are before what they lie or sit on.
         bool figure = false;
         double figureX = 0, figureY = 0;
         if (SeesThrough)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder && mover.Id == 0) (figure, figureX, figureY) = (true, mover.X, mover.Y);
+                if (mover.Order == PlayerOrder && mover.Id == 0) (figure, figureX, figureY) = (true, mover.X, mover.Depth != 0 ? Math.Max(mover.Y, mover.Depth) : mover.Y);
         foreach (Stander stander in standers)
         {
             (StandingTile obj, int number) = (stander.Tile, stander.Number);
@@ -538,7 +543,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,
                 Dx = stander.Dx, Dy = stander.Dy, BaseY = (obj.Y + 1) * TS - picture.Back,
                 Light = LightOn(obj.X + picture.LitAcross, obj.Y + picture.LitAt),
-                Dims = picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
+                Dims = obj.Kind == Tiles.LightWeed ? 1 - (Temple?.WeedGlow?.Invoke(obj.X, obj.Y) ?? 0.12) : picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
                 Ply = picture.Ply, Bend = picture.Ply is { } ply ? BendOf(obj, ply, clock) : 0,
             };
             if (figure && (obj.Y + 1) * TS > figureY && HidesThem(obj.Kind, picture) && (stands.Clear = ClearFor(obj, picture, figureX, figureY)) > 0) SeenThrough++;
@@ -584,7 +589,8 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Sunk > 0 ? Math.Clamp(mover.OriginY + 1 - mover.Sunk, 1, mover.Picture.Height) : mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen, InRock = mover.InRock,
+                Light = mover.Order == PlayerOrder ? AtLeast(LightOn(mover.X / TS, mover.Y / TS), LeastOfPlayer) : LightOn(mover.X / TS, mover.Y / TS), Dims = mover.Dims, Seen = mover.Seen, InRock = mover.InRock,
+                Turn = mover.Turn, PivotX = mover.OriginX, PivotY = mover.OriginY,
             };
             if (SeesThrough && (part.Clear = mover.Clear) > 0) SeenThrough++;
             if (mover.Broad && Lit)
@@ -636,7 +642,7 @@ public sealed partial class WorldRenderer : IDisposable
                 if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
                 renderer.Alpha = (1 - item.Dims) * (1 - item.Clear);
-                if (item.Sh < item.Picture.Height || item.Bend != 0 || item.InRock.Cuts) DrawStanding(item.Glow, item, s);
+                if (item.Sh < item.Picture.Height || item.Bend != 0 || item.InRock.Cuts || item.Turn != 0) DrawStanding(item.Glow, item, s);
                 else renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
             renderer.Alpha = 1;
@@ -686,6 +692,15 @@ public sealed partial class WorldRenderer : IDisposable
     void DrawStanding(PixelCanvas picture, in Standing item, int s)
     {
         if (item.Bend != 0) DrawBent(picture, item, s);
+        else if (item.Turn != 0)
+        {
+            double pivotX = (item.PivotX + 0.5) * s, pivotY = (item.PivotY + 0.5) * s;
+            renderer.Save();
+            renderer.Translate(item.Dx + pivotX, item.Dy + pivotY);
+            renderer.Rotate(item.Turn);
+            renderer.DrawImage(picture, -pivotX, -pivotY, picture.Width * s, picture.Height * s);
+            renderer.Restore();
+        }
         else if (item.InRock.Cuts)
         {
             int from = Math.Clamp(item.InRock.From, 0, picture.Width), to = Math.Clamp(item.InRock.To, from, picture.Width);
@@ -709,6 +724,11 @@ public sealed partial class WorldRenderer : IDisposable
         DrawStanding(item.Picture, item, s);
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
     }
+
+    /// <summary>How little light the player is seen in at the least: in the dark one knows where one is, and the ground they stand on stays dark (decision 0248).</summary>
+    public static readonly Rgba LeastOfPlayer = new(66, 62, 84);
+
+    static Rgba AtLeast(Rgba light, Rgba least) => new(Math.Max(light.R, least.R), Math.Max(light.G, least.G), Math.Max(light.B, least.B));
 
     // The light on what stands at a place, in tiles. One whose foot lies past all the light worked out, and which reaches into the view all the same, has that of the nearest place there is.
     Rgba LightOn(double x, double y) => !Lit ? Rgba.White
@@ -960,7 +980,10 @@ public sealed partial class WorldRenderer : IDisposable
 
     /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, or one its state chose, found as its chunk was baked; any other's as below.</summary>
     public static int ObjectFrame(in StandingTile tile, double clock) =>
-        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + FrameAt(tile.Kind, tile.X, tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock);
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape * ObjectArt.Frames(tile.Kind) + FrameAt(tile.Kind, WestOf(tile), tile.Y, clock) : ObjectFrame(tile.Kind, tile.X, tile.Y, clock);
+
+    // The west end of what lies over several tiles: all of its pieces burn, and swing, as one.
+    static int WestOf(in StandingTile tile) => tile.X - (Tiles.IsBroad[tile.Kind] ? tile.Shape % Tiles.Of(tile.Kind).Wide : 0);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
@@ -974,7 +997,8 @@ public sealed partial class WorldRenderer : IDisposable
         int frames = ObjectArt.Frames(kind);
         if (frames <= 1) return 0;
         if (Tiles.IsClam(kind)) return ObjectArt.FindFrame(kind, x, y, clock); // how far it is open; how the water bends it
-        return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        if (Tiles.IsBed(kind)) return ObjectArt.BreathAt(clock);
+        return (int)((Math.Floor(clock * (Tiles.AtRestOf[kind] != Tiles.None ? ObjectArt.SmithyRate : kind == Tiles.GoblinRack ? ObjectArt.SwingRate : FlameRate)) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
     }
 
     /// <summary>Halos drawn in the last frame: the glow in the air round each light.</summary>

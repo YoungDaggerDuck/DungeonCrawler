@@ -27,4 +27,7 @@ public enum Ploy
 
     /// <summary>It was about to strike and has been struck with something heavy: it stands there and has forgotten what it was about to do.</summary>
     Dazed,
+
+    /// <summary>It has hit them and got away with it: it stands there and laughs (decision 0257).</summary>
+    Jeers,
 }

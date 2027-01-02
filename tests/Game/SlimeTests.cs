@@ -41,9 +41,15 @@ public static class SlimeTests
         foreach (CreatureKind kind in Creatures.All)
         {
             if (kind.Shoots.Length > 0) Check.That(Shots.Named(kind.Shoots) != null, $"The {kind.Name} looses '{kind.Shoots}', which is a shot.");
-            if (kind.Splits.Length > 0) Check.That(Creatures.Named(kind.Splits) is { Splits: "" }, $"The {kind.Name} comes apart into '{kind.Splits}', which is a creature that does not.");
+            // (A pile of pots comes apart into pots, and a pot into who lives in it: that is the longest there is.)
+            CreatureKind? part = kind;
+            for (int times = 0; part is { Splits.Length: > 0 }; times++)
+            {
+                Check.That(times < 2 && Creatures.Named(part.Splits) != null, $"The {kind.Name} comes apart into '{part.Splits}', which is a creature, and no more than twice.");
+                part = Creatures.Named(part.Splits);
+            }
         }
-        Check.Equal(7, Creatures.All.Count(k => k.Family == "slime"), "There are five slimes, a petal slime's half, and their queen.");
+        Check.Equal(8, Creatures.All.Count(k => k.Family == "slime"), "There are five slimes, a petal slime's half, their queen, and the small ones of the slime that ate a chest.");
     }
 
     [Test]

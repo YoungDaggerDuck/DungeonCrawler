@@ -23,7 +23,11 @@ public static partial class ToolArt
     public const int Side = 37, Middle = 18;
 
     // The way each picture points as it is drawn: a tool up and to the left, a bow in use to the right.
-    const int ToolPoints = 10, BowPoints = 0;
+    internal const int ToolPoints = 10;
+    const int BowPoints = 0;
+
+    /// <summary>The way of a picture that points up the screen.</summary>
+    internal const int UpPoints = 12;
 
     // A pirate's gun lies flatter than that, three pixels up for five across; and what of it is in the hand: its grip.
     const double GunPoints = 9.33;
@@ -38,8 +42,13 @@ public static partial class ToolArt
     /// <summary>The tool an item is, or null for what is none.</summary>
     public static PixelCanvas? Paint(ushort item) => item switch
     {
-        Items.WoodSword => Sprites.Sprite(WoodSwordRows, WoodTones()),
-        Items.StoneSword => Sprites.Sprite(StoneSwordRows, StoneTones()),
+        // Those there is only one of (decision 0238; SwordArt.cs).
+        _ when SwordArt.Held(item) is { } only => only,
+        _ when ShooterArt.InTheBag(item) is { } shoots => shoots,
+        // Swords, daggers and spears (decision 0237; ToolArt.Swords.g.cs).
+        _ when Sword(item) is >= 0 and var stuff => Sprites.Sprite(SwordRows[stuff], Tones(stuff)),
+        _ when Items.ArmOf(item) is (ArmKind.Dagger, var metal) => Sprites.Sprite(DaggerRows[(int)metal], Tones(OfMetals + (int)metal)),
+        _ when Items.ArmOf(item) is (ArmKind.Spear, var metal) => Sprites.Sprite(SpearRows[(int)metal], Tones(OfMetals + (int)metal)),
         Items.WoodPick => Sprites.Sprite(WoodPickRows, WoodTones()),
         Items.StonePick => Sprites.Sprite(StonePickRows, StoneTones()),
         Items.WoodBow => Sprites.Sprite(WoodBowRows, WoodTones()),
@@ -48,13 +57,23 @@ public static partial class ToolArt
         _ when item == Items.BronzePick => Sprites.Sprite(BronzePickRows, BronzeTones()),
         _ when item == Items.IronPick => Sprites.Sprite(IronPickRows, IronTones()),
         _ when item == Items.SteelPick => Sprites.Sprite(IronPickRows, SteelArmTones()),
-        _ when item == Items.Cutlass => ItemArt.Cutlass(),
         _ when item == Items.Harpoon => ItemArt.Harpoon(),
         _ when item == Items.PiratesGun => ItemArt.PiratesGun(),
-        // The weapons of the metals (decision 0196; ToolArt.Arms.g.cs).
-        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[(metal == Metal.Copper ? 0 : Items.ArmKinds) + (int)kind], TonesOf(item)),
+        // Their hammers, axes and bows (decision 0196; ToolArt.Arms.g.cs).
+        _ when Items.ArmOf(item) is var (kind, metal) => Sprites.Sprite(ArmRows[(metal == Metal.Copper ? 0 : 3) + (int)kind - (int)ArmKind.Hammer], TonesOf(item)),
         _ => WandArt.Paint(item),
     };
+
+    // Which row of SwordRows a sword is, or -1 for what is none. Wood and stone come first, then the metals.
+    const int OfMetals = 2;
+    static int Sword(ushort item) => item == Items.WoodSword ? 0 : item == Items.StoneSword ? 1 : Items.ArmOf(item) is (ArmKind.Sword, var metal) ? OfMetals + (int)metal : -1;
+
+    static Pal Tones(int stuff)
+    {
+        var tones = new Pal();
+        foreach (string tone in SwordTones[stuff]) tones.Add(tone[0], tone[1..]);
+        return tones;
+    }
 
     // The other way about along its own handle: an axe strikes with its edge, not with its back.
     static PixelCanvas Turnabout(PixelCanvas of)
@@ -75,16 +94,19 @@ public static partial class ToolArt
     }
 
     /// <summary>Whether an item is a bow: it is seen from its side when it is used, not as it is drawn in a slot.</summary>
-    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _);
+    public static bool IsBow(ushort item) => item == Items.WoodBow || Items.ArmOf(item) is (ArmKind.Bow, _) || ShooterArt.IsBow(item);
 
     /// <summary>The tool an item is, held in a hand and pointing a way; null for what is no tool.</summary>
     public static PixelCanvas? Turned(ushort item, int way)
     {
+        if (ShooterArt.IsBow(item)) return ShooterArt.Bow(item, way, BowString.Rests).Colour;
+        if (item == Items.Blackbeak) return ShooterArt.Crossbow(way, true);
         if (IsBow(item)) return Bow(item, way, BowString.Rests);
+        if (SwordArt.Of(item) >= 0) return SwordArt.Turned(item, way * 360.0 / Ways).Colour;
         ArmKind? kind = Items.ArmOf(item)?.Kind;
-        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : kind switch
+        PixelCanvas? seen = item == Items.FryingPan ? Upended(ItemArt.FryingPan()) : item == Items.StumpersBranch ? ItemArt.StumpersBranch() : kind switch
         {
-            ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, TonesOf(item)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, TonesOf(item)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
+            ArmKind.Dagger => Sprites.Sprite(DaggerOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Spear => Sprites.Sprite(SpearOutRows, Tones(OfMetals + (int)Items.ArmOf(item)!.Value.Metal)), ArmKind.Axe => Turnabout(Paint(item)!), _ => Paint(item),
         };
         if (seen is not { } plain) return null;
         // (Never quite on the line between two pixels: turned a quarter, half of them would fall to one side and half to the other.)
@@ -100,7 +122,7 @@ public static partial class ToolArt
     }
 
     // A picture turned round the pixel of it that is in the hand, from the way it points as it is drawn to another: from a copy four times the size, its corners rounded first.
-    static PixelCanvas Round(PixelCanvas plain, double handX, double handY, double points, int way, int side = Side)
+    internal static PixelCanvas Round(PixelCanvas plain, double handX, double handY, double points, double way, int side = Side)
     {
         PixelCanvas fine = Doubled(Doubled(plain));
         double turn = (way - points) * 2 * Math.PI / Ways, cos = Math.Cos(turn), sin = Math.Sin(turn);

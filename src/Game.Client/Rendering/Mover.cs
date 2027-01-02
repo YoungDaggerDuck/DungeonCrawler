@@ -53,6 +53,12 @@ public struct Mover
     public PixelCanvas? Cast;
     public int CastX, CastY;
 
+    /// <summary>
+    /// How far it is turned about its origin as it is drawn, in radians as the clock turns, each of its pixels with it (decision 0249): what flies points where it flies. The owner, 31 December 2026: "arrows have wrong tilt ... we can "turn" it and in theory have diagonal or any other angle pixels". 0 for
+    /// all that stands or walks, whose pixels are the world's own.
+    /// </summary>
+    public double Turn;
+
     /// <summary>What of it is inside a block beside it, and not seen (decision 0201).</summary>
     public RockCut InRock;
 }

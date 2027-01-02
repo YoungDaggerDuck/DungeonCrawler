@@ -76,6 +76,12 @@ public sealed class Drops(GameSession s)
         return drop;
     }
 
+    /// <summary>Throws up so much money, in coppers, in as few coins as make it, each kind a way of its own (Money.cs).</summary>
+    public void Coins(int coppers, double x, double y)
+    {
+        foreach ((ushort item, int count) in Money.Coined(coppers)) Burst(item, count, x, y);
+    }
+
     /// <summary>
     /// Throws a stack out of the bag a tile and a half ahead of the player, towards where they aim, with a hop.
     /// It cannot be taken up again for a while. Nothing is left to chance: a throw goes where it is aimed.

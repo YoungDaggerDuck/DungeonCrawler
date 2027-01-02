@@ -109,6 +109,7 @@ public sealed class Washed
         for (int j = -1; j <= 1; j++)
             for (int i = -1; i <= f.Wide; i++)
             {
+                if (plan.Landings?.At(west + i, y + j) != null) return false;
                 Cell cell = ChunkGen.Before(plan, west + i, y + j);
                 bool under = j == 0 && i >= 0 && i < f.Wide;
                 if (cell.Laid || cell.Vale || cell.Wall != Tiles.None || cell.Object != Tiles.None) return false;

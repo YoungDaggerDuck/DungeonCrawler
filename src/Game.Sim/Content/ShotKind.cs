@@ -40,6 +40,13 @@ public sealed record ShotKind
     /// <summary>For one that comes back, on a line (decision 0168): true if it turns as it hits a creature and brings it along, and whatever lies on its way with it.</summary>
     public bool Reels { get; init; }
 
+    /// <summary>How well whoever shoots it reckons with the way they are going: 0 for where they are, 1 for where they will be once it is there (decision 0256). For creatures alone: the player aims for themselves.</summary>
+    public double Leads { get; init; }
+
+    /// <summary>What it leaves in the player when it meets them, and for how many seconds (decision 0256).</summary>
+    public Ailment Ails { get; init; }
+    public double AilsFor { get; init; }
+
     // ---- What a wand throws (decision 0124): it goes through the air in leaps, over whatever is low, and does what it does where it comes down. ----
 
     /// <summary>How many leaps it makes; 0 for a shot that flies straight. In the air it passes over everything but walls.</summary>
@@ -54,7 +61,7 @@ public sealed record ShotKind
     /// <summary>How high the top of a leap is, in art pixels: for the picture alone.</summary>
     public double High { get; init; }
 
-    /// <summary>How far round the place it comes down everything hostile is hit, in tiles, and pushed away from it.</summary>
+    /// <summary>How far round the place it comes down everything hostile is hit, in tiles, and pushed away from it; for one that flies straight, round the place where it ends.</summary>
     public double Burst { get; init; }
 
     /// <summary>Seconds what is hit there is held where it stands.</summary>
@@ -69,4 +76,65 @@ public sealed record ShotKind
     /// <summary>How many fly at once, and how far apart, as a share of the way they go: a fan of small balls (decision 0168). Each does its own harm, and none gives a moment of safety from the next.</summary>
     public int Many { get; init; } = 1;
     public double Fan { get; init; }
+
+    // ---- What is thrown and lobbed out of the lands' chests (decision 0236) ----
+
+    /// <summary>For how long leaves cling to a creature it hits, in seconds; and what comes of it if it hits one that has them already: how far about it they fly as it sheds them all at once, in tiles, and how hard (decision 0237).</summary>
+    public double Clings { get; init; }
+    public double Sheds { get; init; }
+    public double ShedsHarm { get; init; }
+
+    /// <summary>For one that lies where it comes down and bursts there: after how many seconds, and how far round it breaks rock, what stands about and whoever is near, in tiles (Sim/Kit). 0 for what has no fuse.</summary>
+    public double Fuse { get; init; }
+    public double Blasts { get; init; }
+
+    /// <summary>How far round the place it comes down the floor burns, in tiles, and for how many seconds.</summary>
+    public double Burns { get; init; }
+    public double BurnsFor { get; init; }
+
+    /// <summary>The sound of a creature making ready to loose it.</summary>
+    public string Readies { get; init; } = "";
+
+    /// <summary>What lies or hangs where it comes down, by name (CloudKinds.cs; decision 0266); "" for nothing.</summary>
+    public string Clouds { get; init; } = "";
+
+    /// <summary>The tile it is where it comes down, by name: what sticks where it was thrown. "" for all else.</summary>
+    public string Sets { get; init; } = "";
+
+    /// <summary>The item that lies where it ended, by name: what one can pick up and throw again. "" for all else.</summary>
+    public string Litters { get; init; } = "";
+
+    /// <summary>And one time in how many it does: an arrow breaks oftener than not.</summary>
+    public int LittersOneIn { get; init; } = 1;
+
+    // ---- What the five shooters there is only one of loose (decision 0247) ----
+
+    /// <summary>For a bolt that carries whoever it meets along with it (Flight.Nails.cs): for how many seconds it nails them to the rock it brings them to, how far it carries them at the most, in tiles, and how hard they are hit as they come against it.</summary>
+    public double Nails { get; init; }
+    public double Carries { get; init; }
+    public double Against { get; init; }
+
+    /// <summary>For one that goes on from whom it hits to the next, and off walls (Flight.Skips.cs): how many times, and how far off the next may be, in tiles. After the last it goes home (Returns), over everything.</summary>
+    public int Skips { get; init; }
+    public double SkipsFar { get; init; }
+
+    /// <summary>For one with silk on it: for how many seconds whoever it hits has that round their legs, and can only crawl (Mob.BoundFor).</summary>
+    public double Binds { get; init; }
+
+    /// <summary>True for a thread: the player, if it meets them, is drawn in to whoever cast it (Player.Drawn.cs, decision 0268).</summary>
+    public bool Hauls { get; init; }
+
+    /// <summary>For one that comes home (Returns): how much harder it hits on its way back; 1 for as hard.</summary>
+    public double HomeHarder { get; init; } = 1;
+
+    // ---- What flies from a sword there is only one of (decision 0238) ----
+
+    /// <summary>True for what a blade throws: it hits as whoever strikes with it does (their melee), and not as an archer.</summary>
+    public bool OfABlade { get; init; }
+
+    /// <summary>For one that finds whom it is for by itself: how fast it turns to them, in radians a second. 0 for what flies straight.</summary>
+    public double Seeks { get; init; }
+
+    /// <summary>For one that goes on through whom it hits and comes round again: after how many seconds it may hit them once more. 0 for what hits a thing once.</summary>
+    public double Again { get; init; }
 }

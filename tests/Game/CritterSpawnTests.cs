@@ -355,7 +355,8 @@ public static class CritterSpawnTests
         // bring its animal fails here). Then all the lines together: a broad meadow never holds more than its lines'
         // shares; and a place the size of the first area's glade never has a fox, a fawn, a white rabbit or the leaf
         // creature (review 4, S3).
-        SpawnRule[] lines = [.. Spawns.All.Where(r => r.Biome == "meadow")];
+        // (The living plants, the spiders in flowers, the hare with antlers and the small cloud, which are no animals, have lines of their own there, and tests of their own: decisions 0266, 0268 and 0269. So have insects, all but the butterfly: NetTests.)
+        SpawnRule[] lines = [.. Spawns.All.Where(r => r.Biome == "meadow" && (Creatures.Named(r.Creature)! is { Critter: true, Small: false } || r.Creature is "petal-slime" or "butterfly"))];
         Check.Equal(9, lines.Length, "The meadow has nine lines: eight animals, and the petal slime (decision 0114).");
         foreach (SpawnRule line in lines)
         {

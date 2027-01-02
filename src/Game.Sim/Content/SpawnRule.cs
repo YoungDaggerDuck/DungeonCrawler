@@ -36,6 +36,14 @@ public sealed record SpawnRule
     public int GroupLeast { get; init; } = 1;
     public int GroupMost { get; init; } = 1;
 
+    /// <summary>Who comes along with it, by name, and how many of those: from WithLeast to WithMost, drawn (decision 0256). "" for nobody.</summary>
+    public string With { get; init; } = "";
+    public int WithLeast { get; init; } = 1;
+    public int WithMost { get; init; } = 1;
+
+    /// <summary>And one of these in the place of the last of them (decision 0266); "" for no such.</summary>
+    public string Last { get; init; } = "";
+
     /// <summary>Its roll: it comes at one place in this many that pass its conditions.</summary>
     public required int OneIn { get; init; }
 
@@ -58,6 +66,9 @@ public sealed record SpawnRule
     /// size, has the small ones alone. 0 for no such bound.
     /// </summary>
     public int AtLeast { get; init; }
+
+    /// <summary>True for one that comes only where something that holds things stands near (a chest, a sack; Spawning.Small.cs, decision 0270).</summary>
+    public bool ByAChest { get; init; }
 
     /// <summary>Inside the rectangle of a structure of this kind only, by name; "" for anywhere.</summary>
     public string Structure { get; init; } = "";

@@ -16,13 +16,13 @@ import mossback as M  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); WAYS = (0, 90, 270, 180)                                    # south, east, west, north: the order of BackPictures
 POSES = (("Stand", "stand"), ("Breath", "breath"), *(("Walk%d" % k, k) for k in range(M.POSES)), ("Warns", -0.5), ("Rears", -1.0), ("Lunges", 0.5), ("Bites", 1.0), ("Stone", "stone"), ("Looks", "looks"), *(("Charge%d" % k, ("low", k)) for k in range(M.POSES)))      # as BackPose has them
-NAMES = (("mossback", 0, False), ("stoneback", 1, False), ("plateback", 2, False), ("hornback", 3, False), ("cinderback", 0, True), ("slagback", 1, True), ("emberback", 2, True), ("scorchback", 3, True))
+NAMES = (("mossback", 0, False), ("stoneback", 1, False), ("plateback", 2, False), ("hornback", 3, False), ("cinderback", 0, True), ("slagback", 1, True), ("emberback", 2, True), ("scorchback", 3, True), ("oreback", 4, False))
 
 
 def looked(which, burnt, yaw, what):
     """{(row, column): (red, green, blue, whether it shines)} of one of them doing something; nothing for what it never does."""
-    if what in ("stone", "looks") and which != 1 or isinstance(what, tuple) and which != 3: return None
-    beast, rest = M.pose(which, what, burnt); im, lit = M.seen(beast, yaw, rest); hot = {tuple(int(v) for v in q) for q in (np.concatenate([M.CINDERS[:3], M.LAVA[2:]]) if burnt else M.CAP[2:])}
+    if what in ("stone", "looks") and which not in (1, 4) or isinstance(what, tuple) and which != 3: return None
+    beast, rest = M.pose(which, what, burnt); im, lit = M.seen(beast, yaw, rest); hot = {tuple(int(v) for v in q) for q in (np.concatenate([M.CINDERS[:3], M.LAVA[2:]]) if burnt else M.ORE[:0] if which == 4 else M.CAP[2:])}
     return {p: (*(int(v) for v in q[:3]), int(p in lit or tuple(int(v) for v in q[:3]) in hot)) for p, q in im.items()}
 
 

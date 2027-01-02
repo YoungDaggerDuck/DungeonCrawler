@@ -33,10 +33,14 @@ public static class Ploys
     /// <summary>How long one is dazed that was struck out of its blow, in seconds, after the moment any hit costs it.</summary>
     public const double DazedFor = 0.7;
 
+    /// <summary>For how long one stands and laughs that has hit somebody and got away, in seconds; and how near they may come before it has had enough of that, in tiles.</summary>
+    public const double JeersFor = 1.05;
+    const double JeersUntil = 1.5;
+
     /// <summary>As it notices somebody: what it is at first, and how long it waits before its first blow.</summary>
     internal static void Notices(Mob mob, GameSession s)
     {
-        MannerKind m = mob.Kind.Manner;
+        MannerKind m = mob.Manner;
         (mob.Struck, mob.Taken, mob.Met, mob.Heels, mob.Roused) = (0, 0, false, false, false);
         mob.Mind = (Ploy.Comes, 0, (mob.Id & 1) == 0 ? 1 : -1, 0);
         if (!m.Thinks) return;
@@ -80,7 +84,7 @@ public static class Ploys
     /// <summary>One tick of it. (ux, uy) is the way to whoever it is after and `far` how far they are, in tiles; `means`: it is rested and has its turn.</summary>
     internal static MobState Step(Mob mob, CreatureKind kind, GameSession s, double ux, double uy, double far, bool sees, bool means, double dt)
     {
-        MannerKind m = kind.Manner;
+        MannerKind m = mob.Manner;
         bool hops = kind.Hops != null, onTheGround = !hops || mob.Hop.For < 0;
         if (!m.Thinks)
         {
@@ -105,12 +109,26 @@ public static class Ploys
                     if (onTheGround) return MobState.Idle;
                     break;
                 }
+                // It has got away with it.
+                if (m.Jeers > 0 && mob.Met && sees)
+                {
+                    mob.Met = false;
+                    if (s.Random.Chance(m.Jeers))
+                    {
+                        (mob.Mind, mob.Rest) = ((Ploy.Jeers, JeersFor, mob.Mind.Way, mob.Mind.Off), Math.Max(mob.Rest, JeersFor + 0.15));
+                        s.Sounds.At(kind.Laughs, mob.Body.X, mob.Body.Y);
+                        break;
+                    }
+                }
                 // One that has what it shot back again goes about a while first, or it would shoot from the same place for ever.
                 if (m.FleesBlind) mob.Rest = Math.Max(mob.Rest, s.Random.Between(0.3, 1.1));
                 Changes(mob, m, s);
                 break;
             case Ploy.Springs:
                 if (mob.Mind.For <= 0 && onTheGround) Changes(mob, m, s);
+                break;
+            case Ploy.Jeers:
+                if (mob.Mind.For <= 0 || far < JeersUntil) Changes(mob, m, s, mayLook: false);
                 break;
             default:
                 if (mob.Blind) mob.Mind = (Ploy.Flees, 1, mob.Mind.Way, RunsTo);
@@ -119,7 +137,7 @@ public static class Ploys
                     // As it comes in it goes from one side to the other, a while each; one that hops does so with each hop.
                     bool turns = hops ? mob.Hop.For < 0 : mob.Mind.For <= 0 || mob.Mind.Is != Ploy.Comes;
                     // (As it sets out it may mean only to pretend: then it is told how near it goes.)
-                    double only = mob.Mind.Is == Ploy.Comes ? mob.Mind.Off : means && m.Feints > 0 && mob.Itches == 0 && far > kind.StrikesWithin && s.Random.Chance(m.Feints) ? kind.StrikesWithin * 0.85 : 0;
+                    double only = mob.Mind.Is == Ploy.Comes ? mob.Mind.Off : means && m.Feints > 0 && mob.Itches == 0 && far > mob.StrikesWithin && s.Random.Chance(m.Feints) ? mob.StrikesWithin * 0.85 : 0;
                     if (mob.Mind.Is != Ploy.Comes || turns) mob.Mind = (Ploy.Comes, hops ? 0 : 0.4 + 0.12 * mob.Own(4), turns ? -mob.Mind.Way : mob.Mind.Way, only);
                     if (only > 0 && far <= only && onTheGround)
                     {
@@ -158,6 +176,9 @@ public static class Ploys
                 // It gives ground if they walk up to it.
                 Go(mob, kind, s, ux, uy, m.BacksTo > 0 && far < Math.Min(mob.Mind.Off, m.From) - 0.5 ? -0.8 : 0, 0, 1, towards: true);
                 break;
+            case Ploy.Jeers:
+                Go(mob, kind, s, ux, uy, 0, 0, 1, towards: true);
+                break;
             case Ploy.Backs:
                 // (One that hops goes no farther with its last hop than it has to, or it would always be as far off as so many hops are long.)
                 double hop = kind.Hops is { } one ? Math.Clamp((mob.Mind.Off - far + 0.3) * World.TS / (kind.Speed * one.Whole * m.Backs), 0.3, 1) : 1;
@@ -182,7 +203,7 @@ public static class Ploys
         int way = mob.Mind.Way;
         double wx = ux * on - uy * round * way, wy = uy * on + ux * round * way;
         // Something is in its way as it goes round or back: the other way about; and if that is no better it stands and looks a while. (Coming on, it slides along what is in its way, as every body does.)
-        if ((round != 0 || on < 0) && kind.Manner.Thinks && mob.Mind.Is != Ploy.Comes && Barred(mob, kind, s, wx, wy))
+        if ((round != 0 || on < 0) && mob.Manner.Thinks && mob.Mind.Is != Ploy.Comes && Barred(mob, kind, s, wx, wy))
         {
             (wx, wy) = (ux * on + uy * round * way, uy * on - ux * round * way);
             mob.Mind.Way = -way;
@@ -194,10 +215,10 @@ public static class Ploys
         }
         double much = Math.Sqrt(wx * wx + wy * wy);
         if (much > 1) (wx, wy) = (wx / much, wy / much);
-        double fast = kind.Speed * pace * (kind.Manner.Thinks ? 1 + 0.07 * mob.Own(2) : 1) * Body.Drag;
+        double fast = kind.Speed * pace * (mob.Manner.Thinks ? 1 + 0.07 * mob.Own(2) : 1) * Body.Drag;
         (mob.PushX, mob.PushY) = (wx * fast, wy * fast);
-        if (towards || much < 0.05) mob.Turn(ux, uy);
-        else mob.Turn(wx, wy);
+        // A beast looks where it goes, and so does whoever runs away; all others have their eyes on whoever they are after (Gaze).
+        if (!towards && much >= 0.05 && (!mob.Manner.Eyes || mob.Mind.Is == Ploy.Flees)) mob.Looks = (wx, wy);
     }
 
     // No room that way: as far as its next hop, or half a tile for one that walks.
@@ -212,9 +233,9 @@ public static class Ploys
     /// <summary>Its blow has landed, or missed: whether it means to strike again on the heels of it. One beside itself always does.</summary>
     internal static void Decides(Mob mob, CreatureKind kind, GameSession s)
     {
-        MannerKind m = kind.Manner;
+        MannerKind m = mob.Manner;
         int again = m.Again + (mob.Wild ? 1 : 0);
-        mob.Heels = again > mob.Struck && !(m.AgainIfMissed && mob.Met) && (mob.Wild || s.Random.Chance(m.AgainChance));
+        mob.Heels = !mob.Once && again > mob.Struck && !(m.AgainIfMissed && mob.Met) && (mob.Wild || s.Random.Chance(m.AgainChance));
     }
 
     /// <summary>
@@ -222,39 +243,76 @@ public static class Ploys
     /// </summary>
     internal static MobState After(Mob mob, CreatureKind kind, GameSession s, double dt)
     {
-        MannerKind m = kind.Manner;
+        MannerKind m = mob.Manner;
         if (m.ShutsAfter > 0 && mob.Taken >= m.ShutsAfter) return Shell.Shuts(mob, kind, s);
-        if (mob.Heels)
+        if (mob.Heels && !mob.Stunned)
         {
             mob.Heels = false;
             Body to = s.Company.QuarryOf(mob, out bool sees).Body;
             double dx = to.X - mob.Body.X, dy = to.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
-            if (sees && far > 1e-6 && far <= (kind.StrikesWithin + 1.5) * World.TS && Blows.Named(kind.Blow) is { } blow)
+            if (sees && far > 1e-6 && far <= (mob.StrikesWithin + 1.5) * World.TS && mob.Blow is { } blow)
             {
                 // It wheels round, and does not warn for as long as the first time.
                 mob.Struck++;
                 mob.Met = false;
-                mob.Face(dx, dy);
                 mob.Strike = (dx / far, dy / far, false, false);
                 mob.Mind.Off = far / World.TS + blow.Past;
                 s.Sounds.At(blow.Warns, mob.Body.X, mob.Body.Y);
-                mob.StateTime = blow.Windup * (blow.Runs > 0.5 ? 0.35 : 0.5) - dt;
+                mob.StateTime = blow.Windup * (blow.Runs > 0.5 ? 0.35 : 1 - m.AgainWarns) - dt;
                 return MobState.Attack;
             }
         }
         (mob.Struck, mob.Roused) = (0, false);
-        mob.Rest = s.Random.Between(kind.RestsFrom, kind.RestsTo) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1);
+        bool glides = Glide.Begins(mob, kind, s), fetches = mob.Met && Shots.Named(mob.Shoots) is { Hauls: true };
+        ((double from, double to_), double dazed) = (mob.Rests, mob.Stunned ? mob.Blow?.Stuns ?? 0 : mob.DazedAfter);
+        mob.Stunned = false;
+        Repertoire.Over(mob);
+        mob.Rest = s.Random.Between(from, to_) * (m.Thinks ? (1 + 0.15 * mob.Own(3)) * (mob.Wild ? 0.6 : 1) : 1) * (mob.Perched ? Camps.TowerRests : 1);
+        if (glides) return MobState.Glides;
+        if (fetches)
+        {
+            mob.Met = false;
+            Fetched(mob, s);
+            return MobState.Chase;
+        }
         if (!m.Thinks) return MobState.Chase;
+        if (dazed > 0)
+        {
+            // Its head goes round: it is worth going up to it now.
+            (mob.Mind, mob.Rest) = ((Ploy.Dazed, dazed, mob.Mind.Way, 0), Math.Max(mob.Rest, dazed + 0.25));
+            return MobState.Chase;
+        }
         if (m.Slinks && !mob.Met) mob.Mind = (Ploy.Flees, SlinksFor * (1 + 0.2 * mob.Own(6)), mob.Mind.Way, RunsTo);
         else if (m.BacksTo > 0) mob.Mind = (m.TurnsTail ? Ploy.Flees : Ploy.Backs, BacksFor, Way(mob, m, s, 0.5), Off(m.BacksFrom, m.BacksTo, s));
         else Changes(mob, m, s);
         return MobState.Chase;
     }
 
+    /// <summary>Its thread has somebody: it stays where it is until they are there, and bites them, the first thing on its list.</summary>
+    internal static void Fetches(Mob mob, GameSession s)
+    {
+        s.Sounds.At(Cues.WeaverHauls, mob.Body.X, mob.Body.Y);
+        // (She is still at the throw: it is seen to once that is over, in After.)
+        if (mob.State == MobState.Attack && mob.Shoots.Length > 0)
+        {
+            mob.Met = true;
+            return;
+        }
+        Fetched(mob, s);
+    }
+
+    static void Fetched(Mob mob, GameSession s)
+    {
+        Repertoire.Over(mob);
+        // (As they get there, and not before: farther off she would think of something else to do.)
+        double gets = s.Player.Going is { Kind: GoingKind.Drawn } going ? going.Lasts - going.Since : 0;
+        (mob.Move, mob.Rest, mob.Mind) = (mob.Kind.Moves.Length > 0 ? 0 : -1, Math.Max(0.02, gets), (Ploy.Comes, gets + 0.5, mob.Mind.Way, 0));
+    }
+
     /// <summary>It has been struck, and it or its like take it as they do: one of a pack runs, and all of them as one falls; one with a shell counts, and shuts it.</summary>
     internal static void WasStruck(Mob mob, GameSession s, in Hit hit)
     {
-        MannerKind m = mob.Kind.Manner;
+        MannerKind m = mob.Manner;
         if (!m.Thinks || hit.Slight || mob.Dazed) return;
         if (!mob.Alive)
         {
@@ -269,7 +327,14 @@ public static class Ploys
             mob.Taken++;
             if (mob.Taken >= m.ShutsAfter && mob.State != MobState.Attack) mob.Enter(Shell.Shuts(mob, mob.Kind, s));
         }
-        else if (mob.State == MobState.Attack) mob.Taken++;
+        // (A cloak that is struck again and again lets go of itself.)
+        else if (m.SlipsAfter > 0 && mob.State != MobState.Sinks && ++mob.Taken >= m.SlipsAfter && mob.Held <= 0 && mob.BoundFor <= 0)
+        {
+            (mob.Taken, mob.Roused) = (0, false);
+            Repertoire.Slips(mob);
+            mob.Enter(MobState.Sinks);
+        }
+        else if (mob.State == MobState.Attack) mob.Taken += m.SlipsAfter > 0 ? 0 : 1;
         else if (mob.State == MobState.Stagger && m.Springs + m.Answers + m.Scatters > 0)
         {
             // Struck again and again before it has struck itself, it has had enough: the oftener, the surer it strikes back.

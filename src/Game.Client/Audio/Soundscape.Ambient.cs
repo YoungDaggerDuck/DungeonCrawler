@@ -65,7 +65,7 @@ public sealed partial class Soundscape
             AmbientRule rule = Ambience.All[i];
             lineSound[i] = bank.Named(rule.Sound);
             lineGives[i] = new bool[Tiles.Count];
-            for (int id = 0; id < Tiles.Count; id++) lineGives[i][id] = id != Tiles.None && Tiles.Of((ushort)id).Family == rule.Family;
+            for (int id = 0; id < Tiles.Count; id++) lineGives[i][id] = id != Tiles.None && Tiles.Of((ushort)id) is var kind && (rule.Tile.Length > 0 ? kind.Name.StartsWith(rule.Tile, StringComparison.Ordinal) : kind.Family == rule.Family);
             waits[i] = random.Between(rule.Shortest, rule.Longest);
         }
     }
@@ -107,7 +107,7 @@ public sealed partial class Soundscape
             if (random.Next() >= share) continue;
             if (Placed(nearX[i] - ear.X, nearY[i] - ear.Y) is not { } near) continue;
             double pan = Placed((drawnX[i] + 0.5) * World.TS - ear.X, (drawnY[i] + 0.5) * World.TS - ear.Y) is { } from ? from.Pan : near.Pan;
-            double gain = near.Gain * share * AmbientLevel;
+            double gain = near.Gain * share * AmbientLevel * rule.Level;
             if (gain < AmbientFloor) continue;
             started[i]++;
             (lastGain[i], lastPan[i]) = (gain, pan);

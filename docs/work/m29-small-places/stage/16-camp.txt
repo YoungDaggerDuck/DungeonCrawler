@@ -1,0 +1,34 @@
+wall turf-block-wall
+ground sky-grass
+t tent:1
+T tent
+E tent-side
+s sky-earth pic=sack
+L sky-earth pic=lamppost@tavern-lamp-lit
+e sky-earth
+i sky-earth campfire
+b leaf-tree
+B birch
+g tall-grass
+f flowers
+w flowers-white
+K sky-earth pic=barrel
+S sky-earth pic=stool
+M sky-earth pic=mikkel
+C sky-earth pic=barrow
+l sky-earth pic=logseat
+d sky-dark-grass
+---
+                  
+    ###########   
+   ##g......bg### 
+  ##.f..........##
+  #..ddTEee..B.g.#
+  #.gdd..eeesK...#
+  #.w..eSeieMeCw.#
+  #...eLeeeeee...#
+  #.f..eeelee..f.#
+  ##..g..e@.w...##
+   ##...g..d.g.## 
+    ###..w..###   
+      ##..##      

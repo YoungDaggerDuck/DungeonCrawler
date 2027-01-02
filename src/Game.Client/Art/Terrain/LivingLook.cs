@@ -42,6 +42,9 @@ public sealed record LivingLook
     public Rgba? Breaks { get; init; }
     public bool Wells { get; init; }
 
+    /// <summary>How many bubbles come up through it at once, one by one, to a tile of it (OpenWater.Waders.cs): 0 for none.</summary>
+    public double Bubbles { get; init; }
+
     /// <summary>False for a water with rock over all of it: no opening overhead lies in it.</summary>
     public bool Overhead { get; init; } = true;
 
@@ -68,6 +71,9 @@ public sealed record LivingLook
 
     /// <summary>One koi to so many tiles of it (OpenWater.Koi.cs, decision 0137). 0 for none.</summary>
     public int KoiOneTo { get; init; }
+
+    /// <summary>True for the blind lake: it shines where it is stirred (OpenWater.Lights.cs, decision 0221).</summary>
+    public bool Lights { get; init; }
 
     /// <summary>Its tones of an evening, as many as Tints, for a water that has one (the Blushgrove's). Nothing for one that has not.</summary>
     public Rgba[]? DuskTints { get; init; }

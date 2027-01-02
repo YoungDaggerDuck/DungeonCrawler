@@ -14,16 +14,29 @@ public sealed partial class Shore
     /// <summary>The treasures that have been dealt out in this world, by the names of their items: none comes twice before all have come.</summary>
     public IReadOnlyList<string> Dealt => dealt;
 
+    /// <summary>True the first time it is asked of a thing there is one of in a world, for whatever gives it without a hoard: it counts as dealt from then on.</summary>
+    internal bool First(ushort item)
+    {
+        if (Had(item)) return false;
+        dealt.Add(Items.Of(item).Name);
+        return true;
+    }
+
+    /// <summary>True for a treasure that has been dealt out in this world.</summary>
+    public bool Had(ushort item) => dealt.Contains(Items.Of(item).Name);
+
     // Which treasure a hoard has: of those it holds first, else of all it may hold, one that has not been dealt; nothing if it holds none, and pearls if there is none left.
     ushort? Deals(Hoard hoard)
     {
         if (hoard.Treasures.Length == 0) return null;
+        // (Chance is asked only of a hoard that has not always one.)
+        if (hoard.TreasuresIn < 100 && s.Random.Below(100) >= hoard.TreasuresIn) return null;
         string[] left = [.. hoard.First.Where(t => !dealt.Contains(t))];
         if (left.Length == 0) left = [.. hoard.Treasures.Where(t => !dealt.Contains(t))];
         if (left.Length == 0)
         {
-            // They have had them all: a chart, which is used up, or a pearl of the violet clam.
-            return s.Random.Below(2) == 0 ? Items.SeaChart : Items.MoonPearl;
+            // They have had them all: what the hoard says instead (of the shore, a chart, which is used up, or a pearl of the violet clam).
+            return hoard.Else.Length == 0 ? null : Items.Named(hoard.Else[s.Random.Below(hoard.Else.Length)])!.Id;
         }
         string one = left[s.Random.Below(left.Length)];
         dealt.Add(one);
@@ -38,13 +51,13 @@ public sealed partial class Shore
     const int CoinHeaps = 5;
 
     /// <summary>All that is in a hoard, in the order it lies in a chest: the treasure first and what it is loaded with, coins last. The treasure is dealt out by this.</summary>
-    internal List<(ushort Item, int Count)> Draws(Hoard hoard)
+    public List<(ushort Item, int Count)> Draws(Hoard hoard)
     {
         var all = new List<(ushort Item, int Count)>();
         if (Deals(hoard) is { } treasure)
         {
             all.Add((treasure, 1));
-            if (Items.Named(Items.Of(treasure).Loads) is { } load) all.Add((load.Id, FoundLoads));
+            if (Items.LoadOf(Items.Of(treasure).Loads) is var load and not Items.None) all.Add((load, FoundLoads));
         }
         foreach (HoardShare share in hoard.Some)
         {
@@ -57,8 +70,24 @@ public sealed partial class Shore
                 left.RemoveAt(k);
             }
         }
-        foreach (HoardLine line in hoard.Sure) all.Add((Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up)));
+        foreach (HoardLine line in hoard.Sure)
+        {
+            (ushort item, int count) = (Items.Named(line.Item)!.Id, Luck.Count(s.Random, line.Least, line.Up));
+            // (Money in as few coins as make it: Money.cs.)
+            if (item != Items.Coin) all.Add((item, count));
+            else foreach ((ushort of, int many) in Money.Coined(count)) all.Add((of, many));
+        }
         return all;
+    }
+
+    /// <summary>One thing more of what a hoard may hold, for whoever has a lucky tooth (decision 0211): a line of one of its groups; nothing if it has none.</summary>
+    internal (ushort Item, int Count)? OneMore(Hoard hoard)
+    {
+        if (hoard.Some.Length == 0) return null;
+        HoardShare share = hoard.Some[s.Random.Below(hoard.Some.Length)];
+        int at = s.Random.Below(share.Of.Sum(l => l.Weight)), k = 0;
+        while ((at -= share.Of[k].Weight) >= 0) k++;
+        return (Items.Named(share.Of[k].Item)!.Id, Luck.Count(s.Random, share.Of[k].Least, share.Of[k].Up));
     }
 
     // Thrown out of what it was in, each thing a way of its own: all round from a place that is free; out of what stands there, to the side whoever struck it is on, so that they need not go round it for what fell behind. Coins fly in handfuls.
@@ -67,7 +96,7 @@ public sealed partial class Shore
         for (int k = things.Count - 1; k >= 0; k--)
         {
             (ushort item, int count) = things[k];
-            int heaps = item == Items.Coin ? Math.Min(CoinHeaps, count) : 1;
+            int heaps = Money.Is(item) ? Math.Min(CoinHeaps, count) : 1;
             if (heaps < 2) continue;
             things.RemoveAt(k);
             for (int n = 0; n < heaps; n++) things.Insert(Math.Min(k + 2 * n, things.Count), (item, count / heaps + (n < count % heaps ? 1 : 0)));

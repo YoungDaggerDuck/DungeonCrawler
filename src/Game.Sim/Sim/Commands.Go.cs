@@ -8,6 +8,7 @@
 
 using System.Globalization;
 using Engine;
+using Game.Content;
 using Game.Gen;
 using Game.Worlds;
 
@@ -78,6 +79,32 @@ public sealed partial class Commands
             }
             (target, title) = (there, grotto ? "a grotto" : "a cross");
             where = grotto ? "You are at the door of a grotto" : "You are at a cross";
+        }
+        else if (name.Trim().ToLowerInvariant() is "raven-camp" or "goblin-camp")
+        {
+            // A camp (decisions 0216 and 0258): the nearest clearing in which that folk lives just now.
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            bool goblins = name.Trim().Equals("goblin-camp", StringComparison.OrdinalIgnoreCase);
+            title = goblins ? "goblin camp" : "raven camp";
+            if (s.Camps.Nearest(goblins ? CampFolk.Goblins : CampFolk.Ravens, px, py) is not { } camp)
+            {
+                Refuse($"Nobody has told you of a {title}.");
+                return;
+            }
+            target = (camp.X + camp.Layout.WayIn.X, camp.Y + camp.Layout.WayIn.Y);
+            where = $"You are at a {title}";
+        }
+        else if (name.Trim().Equals("shore-camp", StringComparison.OrdinalIgnoreCase))
+        {
+            // Where goblins have come ashore (decision 0258): the nearest there is, wherever on the island.
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            if (s.Generation.Plan?.Landings?.Nearest(px, py, 30) is not { } shore)
+            {
+                Refuse("Nobody has come ashore anywhere.");
+                return;
+            }
+            target = (shore.X + shore.Layout.WayIn.X, shore.Y + shore.Layout.WayIn.Y);
+            (title, where) = ("camp on the shore", "You are at a camp on the shore");
         }
         else if (s.Generation.Plan is { } planned && Exactly(name, StructureNames(planned)) is { } kind)
         {

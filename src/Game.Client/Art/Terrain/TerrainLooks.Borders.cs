@@ -39,11 +39,11 @@ public static partial class TerrainLooks
     }
 
     // What is ground off basalt by water, the curves of the wind in it; darker here and there, and moss on it where it is damp.
-    static GroundLook BlackSand() => Plain(PlainHand.Sands, 0x9180,
+    static GroundLook BlackSand(PlainPatch patches = PlainPatch.Moss) => Plain(PlainHand.Sands, 0x9180,
         Tones("#41404b", "#4b4a56", "#555462", "#61606f", "#706f7e"), Tones("#3a3944", "#43424e", "#4c4b59", "#575665", "#646373"), Tones("#464551", "#504f5c", "#5b5968", "#676676", "#767586"),
         "#33323c", "#2a2933", "#201f28",
         Things(new Pal { { 'a', Rgba.Hex("#a4a3b1") }, { 'b', Rgba.Hex("#787786") }, { 'c', Rgba.Hex("#3d3c47") }, { 'd', Rgba.Hex("#33323c") } }, ["ab..", "bc.a", ".d.b"], [".ab", "bbc", ".dd"], ["a..ab", "c..bc"]),
-        PlainPatch.Moss, bits: Tones("#848394"));
+        patches, bits: Tones("#848394"));
 
     // Warm, and milky with chalk: from a pale edge to a deep blue-green in even steps, hardly anything of its bed seen in it. Its tones are those the owner approved as they were seen there, in the water's own light: light in the game only ever takes away, so they are painted as much brighter as it takes.
     static GroundLook LagoonWater() => new()

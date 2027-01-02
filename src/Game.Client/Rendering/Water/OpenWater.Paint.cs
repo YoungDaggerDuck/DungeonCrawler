@@ -34,8 +34,10 @@ public sealed partial class OpenWater
         DrawShades();
         if (look.Surf) Swell(clock);
         foreach (ref readonly Mover m in movers) Pass(m);
+        if (Wades) foreach (ref readonly Mover m in movers) Sink(m);
         surface.Shape(ax, ay, bx, by, t, 0, 0, 0);
-        Lay(surface, t);
+        DrawLights(surface, t);
+        Lay(surface, t, movers);
     }
 
     // Something that moves, upside down as far below its place as it is above it.
@@ -47,13 +49,15 @@ public sealed partial class OpenWater
 
     void Pass(in Mover m, PixelCanvas picture, bool glows)
     {
-        double x = m.X - m.OriginX, foot = m.Y - 1 + Raised(m.X, m.Y - 2);
+        // (Of whoever stands in it only what is over the water lies in it, from the water's own line down.)
+        double x = m.X - m.OriginX, foot = m.Y - 1 - m.Sunk + Raised(m.X, m.Y - 2);
         if (x + picture.Width < Left + ax || x > Left + bx || foot + m.H + picture.Height < Top + ay || foot > Top + by) return;
         ReadOnlySpan<uint> pixels = picture.Pixels;
         int w = picture.Width, from = (int)Math.Floor(x) - Left, line = (int)Math.Round(foot) - Top, up = (int)Math.Round(m.H);
         for (int y = 0; y < picture.Height; y++)
         {
-            int to = line + (m.OriginY - 1 - y) + up;
+            if (y > m.OriginY - m.Sunk) break;
+            int to = line + (m.OriginY - m.Sunk - 1 - y) + up;
             if (to < ay || to >= by) continue;
             for (int k = 0; k < w; k++)
             {
@@ -65,7 +69,7 @@ public sealed partial class OpenWater
         }
     }
 
-    void Lay(WaterSurface surface, float t)
+    void Lay(WaterSurface surface, float t, ReadOnlySpan<Mover> movers)
     {
         (float[] leans, float[] broads, sbyte[] aside, sbyte[] along) = (surface.Leans, surface.Broads, surface.Aside, surface.Along);
         Span<uint> low = Under.Edit(), over = Over.Edit();
@@ -98,6 +102,7 @@ public sealed partial class OpenWater
                 int near = Math.Min(3, (int)(out_ / 3));                                                     // at its very shore what is under it is hardly moved
                 int u = Math.Clamp(x + aside[i] * near / 3, ax, bx - 1), v = Math.Clamp(y + along[i] * near / 3, ay, by - 1), from = v * Wide + u;
                 Vector4 c = water[from] ? under[from] : under[i];
+                float lamp = look.Lights ? c.W : 0;                                                          // (what shines of what is in it: OpenWater.Lights.cs)
                 // The opening overhead: a pale patch or two that lies still while the waves break its edges.
                 int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
                 float day = look.Overhead ? SkyAt(sx, sy) : 0;
@@ -144,6 +149,7 @@ public sealed partial class OpenWater
                     else if (lap < look.EdgeFar && look.EdgeWithin is { } within) c = Vector4.Lerp(c, Wide4(within), 0.28f);
                 }
                 if (stone != null) Stirred(ref c, i, x, y, t);
+                if (lamp > 0) self = MathF.Max(self, lamp);
                 if (look.Shines > 0) self = MathF.Max(self, Math.Clamp(look.Shines - out_ * 0.010f, look.ShinesDeep, look.Shines));
                 c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
                 low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;
@@ -151,6 +157,8 @@ public sealed partial class OpenWater
                 shines |= self > 0;
             }
         if (Bathers.Count > 0 || wells.Count > 0) Stir(low, over, t);
+        if (look.Bubbles > 0) Bubble(low, over, t);
+        if (Wades) foreach (ref readonly Mover m in movers) Ripple(m, low, over, t);
         Shines = shines;
     }
 

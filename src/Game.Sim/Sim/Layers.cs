@@ -21,6 +21,9 @@ public enum Layers
     Drop = 1 << 10,
     Sense = 1 << 11,
 
+    /// <summary>The edge of water: as a pit's, but there is something that bears one over it (Draught.WaterWalk, decision 0236).</summary>
+    Water = 1 << 12,
+
     /// <summary>What stops feet: walls, low things and edges.</summary>
-    Feet = Terrain | Low | Edge,
+    Feet = Terrain | Low | Edge | Water,
 }

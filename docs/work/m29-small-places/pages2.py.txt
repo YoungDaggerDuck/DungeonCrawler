@@ -1,0 +1,85 @@
+import sys; sys.path.insert(0,'/tmp/probe/chests'); sys.path.insert(0,'/home/claude/dungeoncrawler/tools/mockups')
+from pages import *
+import numpy as np, textwrap, os
+from PIL import ImageFilter
+S2='/tmp/probe/small/shots2/'; S3='/tmp/probe/small/shots3/'; OUTD='/tmp/probe/small/p2/'; os.makedirs(OUTD,exist_ok=True)
+W=1742; G=14; SOFT=(218,208,224)
+def lit_middle(im,least=30):
+    a=np.asarray(im.convert('RGB')).max(2)>least; ys,xs=np.nonzero(a); return (np.percentile(xs,.5)+np.percentile(xs,99.5))/2,(np.percentile(ys,.5)+np.percentile(ys,99.5))/2
+def crop(im,w,h,mid=None):
+    im=im.convert('RGB'); x,y=mid or lit_middle(im); x0=int(x-w/2); y0=int(y-h/2)
+    o=Image.new('RGB',(w,h),(0,0,0)); o.paste(im,(-x0,-y0)); return o
+def text(d,x,y,title,body,wide,ts=40,bs=30):
+    d.text((x,y),title,font=F(ts),fill=INK); y+=int(ts*1.32)
+    n=int(wide/(bs*0.605))
+    for l in textwrap.wrap(body,n): d.text((x,y),l,font=F(bs),fill=SOFT); y+=int(bs*1.30)
+    return y
+def lines(body,wide,bs=30): return len(textwrap.wrap(body,int(wide/(bs*0.605))))
+def four(name,title,cells,ch=640,sub=None):
+    CW=(W-3*G)//2; top=92
+    rows=[cells[i:i+2] for i in range(0,len(cells),2)]; hs=[max(int(40*1.32)+39*lines(b,CW-12)+26 for _,_,b in r) for r in rows]
+    o=Image.new('RGB',(W,top+sum(ch+h+G for h in hs)),BACK); d=ImageDraw.Draw(o); d.text((18,18),title,font=F(48),fill=INK); y=top
+    for r,h in zip(rows,hs):
+        for k,(im,t,b) in enumerate(r): x=G+k*(CW+G); o.paste(crop(im,CW,ch),(x,y)); text(d,x+6,y+ch+8,t,b,CW-12)
+        y+=ch+h+G
+    o.save(OUTD+name); print(name,o.size)
+def wide(name,title,im,paras,ch):
+    n=sum(39*lines(p,W-2*G-12)+16 for p in paras); o=Image.new('RGB',(W,92+ch+n+24),BACK); d=ImageDraw.Draw(o); d.text((18,18),title,font=F(48),fill=INK); o.paste(crop(im,W-2*G,ch),(G,92)); y=92+ch+16
+    for p in paras:
+        for l in textwrap.wrap(p,int((W-2*G-12)/(30*0.605))): d.text((G+6,y),l,font=F(30),fill=SOFT); y+=39
+        y+=16
+    o.save(OUTD+name); print(name,o.size)
+def I(n): return Image.open(S2+n+'.png').convert('RGB')
+def pool():
+    """The room that is not there, seen in the water."""
+    base=np.asarray(I('28-pool')).astype(float).copy(); room=np.asarray(I('28x-room')).astype(float); H,Wd=base.shape[:2]; s=3
+    # the pool: tiles x 5..14, y 4..8 of a map 20 by 13; its picture is centred on the map's middle, five pixels up
+    x0=(5*16-(20*8))*s+Wd//2; x1=(15*16-160)*s+Wd//2; y0=(4*16-(13*8-5))*s+H//2; y1=(9*16-(13*8-5))*s+H//2; yy,xx=np.mgrid[0:H,0:Wd]; cx,cy=(x0+x1)/2,(y0+y1)/2+4; a,b=(x1-x0)/2-10,(y1-y0)/2-14
+    d=(np.abs((xx-cx)/a)**3.4+np.abs((yy-cy)/b)**3.4); m=np.clip((1.0-d)/0.16,0,1)
+    fl=room[::-1]; ry,rx=[int(v) for v in ( H-1-lit_middle(I('28x-room'))[1], lit_middle(I('28x-room'))[0])]
+    py=((yy-cy)/s).astype(int)*s; wav=(np.round(1.3*np.sin(py*0.16)+0.8*np.sin(py*0.071+2))*s).astype(int); sy=np.clip(((yy-cy)*1.05+ry+18).astype(int)//s*s,0,H-1); sx=np.clip(((xx-cx)*1.05+rx).astype(int)//s*s+wav,0,Wd-1); ref=fl[sy,sx]
+    ref=np.clip(ref-14,0,None)*np.array([0.92,0.98,1.12])*0.95; water=base*0.75+np.array([6,24,44]); line=(np.mod((yy//s)*7+(xx//s//9)*13,43)==0)&(np.mod(xx//s,9)<6); rim=np.clip((1.0-d)/0.10,0,1)*np.clip((d-0.72)/0.2,0,1)
+    out=water+ref; out=np.where(line[...,None],out*0.75+np.array([120,190,210])*0.35,out); out=out+rim[...,None]*np.array([10,34,46]); out=base*(1-m[...,None])+out*m[...,None]; return Image.fromarray(np.clip(out,0,255).astype(np.uint8))
+def knock():
+    im=I('36-knock'); d=np.asarray(im).copy(); H,Wd=d.shape[:2]; s=3; cx=(17.2*16-26*8)*s+Wd/2; cy=(5.0*16-(9*8-5))*s+H/2; yy,xx=np.mgrid[0:H,0:Wd]; X=((xx-cx)//s)*s+1; Y=((yy-cy)//s)*s+1; r=np.hypot(X,Y); t=np.degrees(np.arctan2(Y,-X))
+    for q,c in ((30,(255,236,176)),(66,(236,184,104)),(104,(176,124,74)),(142,(112,80,56))): m=(np.abs(r-q)<3.2)&(np.abs(t)<30+q*0.12); d[m]=c
+    return Image.fromarray(d)
+if __name__=='__main__':
+    want=sys.argv[1:]; ok=lambda n: not want or n in want
+    if ok('1'): four('1-camp.png','A camp lives',[(I('37-day1'),'Day 1','One thief, one tent, a fire.'),(I('37-day4'),'Day 4','A second tent, a bench, a chest.'),(I('37-day8'),'Day 8','A captain, a cage, stakes and a bell. A much better chest.'),(I('37-day9'),'Beaten, but left standing','After some days one of them comes back to look. Then the fire burns again. Tear the camp down, and they settle somewhere else in the world.')],ch=560)
+    if ok('2'): wide('2-hold.png','The raven hold (large)',I('22-hold'),['The bell wakes everybody: cut its rope first. Or open the cage and stand back, because what they caught is angry with them, not with you.','In the other cage sits somebody you know from the tavern. Or put on one of their masks, walk in as one of theirs, and sit down at their dice.'],1080)
+    if ok('3'): four('3-lairs.png','Lairs',[(I('23-lights'),'The light thieves','A torch of yours is gone, and a small light bobs off down the tunnel. Follow it. They do not fight. Bring them something brighter, and pick what you like from the heap.'),(I('24-slime'),'The slime that ate a chest','It sleeps, and you can see what is in it. Burst it, and all of it comes out, in a great many small slimes.'),(I('25-larder'),'The larder','Cut a bundle down. A chest, a beast, a pedlar who thanks you. Or nothing, and now she knows you are here.'),(I('26-fires'),'Five fires','Light one, or all five. Every fire you light brings something worse, and makes the chest better. You choose how hard it gets.')],ch=690)
+    if ok('4'): wide('4-yesterday.png','The house of yesterday (large)',Image.open(S3+'yesterday.png'),['An old lantern hangs in a ruin. In its light the house is as it once was: a fire, food on the table, people dancing. And doors that are only rubble now.','Carry the lantern through, and walk where nobody can walk any more. What you take out of its light stays yours.'],960)
+    if ok('5'): four('5-magic.png','Magic',[(pool(),'The pool with a room in it','The water shows a room that is not there, with a chest in it. Step in.'),(I('29-watchers'),'The watchers','They only move where it is dark. A torch holds one still. There are more of them than you have torches.'),(I('30-doors'),'The door with nothing behind it','Two doors, far apart, are one door. You only find out where it leads by going through.'),(I('31-well'),'The well that swaps','Throw something in, and something else comes up. Never the same twice.')],ch=690)
+    if ok('6'): wide('6-market.png','The night market (large)',I('32-market'),['By day an empty clearing with bare poles. On some evenings it is full: traders you meet nowhere else, who want odd things for money. A lamp seller, a moth lady who buys what shines, a toad who plays dice.','And the snail race. Put your coins on one, and cheer.'],1000)
+    if ok('7'):
+        CW=(W-3*G)//2; A=[(I('33-shell'),'The old shell gets up','Feed the mossy hill glowcaps, and it stands up. It walks off through the rock and leaves a tunnel behind it. Follow it: it knows a place.'),(I('35-drowned'),'The drowned room','Pull the plug. The water sinks, ring by ring, and what lay under it is dry.')]; B=[(I('34-run'),'Take it and run (long)','Lift the golden mole off its stone, and the way out comes down behind you.',430),(knock(),'Somebody knocks back','Strike a wall, and once in a while you hear three knocks. Dig toward them. Louder is closer.',420)]
+        ch=690; h1=max(53+39*lines(b,CW-12)+26 for _,_,b in A); o=Image.new('RGB',(W,92+ch+h1+G+sum(h+53+39*lines(b,W-40)+26+G for _,_,b,h in B)),BACK); d=ImageDraw.Draw(o); d.text((18,18),'Things that happen',font=F(48),fill=INK); y=92
+        for k,(im,t,b) in enumerate(A): x=G+k*(CW+G); o.paste(crop(im,CW,ch),(x,y)); text(d,x+6,y+ch+8,t,b,CW-12)
+        y+=ch+h1+G
+        for im,t,b,h in B: o.paste(crop(im,W-2*G,h),(G,y)); y=text(d,G+6,y+h+8,t,b,W-40)+26
+        o.crop((0,0,W,min(o.height,y))).save(OUTD+'7-happens.png'); print('7',o.size)
+    if ok('8'):
+        import found_chests as FC
+        CW=(W-3*G)//2; RH=300; k=6; o=Image.new('RGB',(W,92+6*(RH+G)),BACK); d=ImageDraw.Draw(o); d.text((18,18),'Chests, each opens in its own way',font=F(48),fill=INK)
+        for i,(t,b,f) in enumerate(FC.ALL):
+            s=f(); c,r=i%2,i//2; x,y=G+c*(CW+G),92+r*(RH+G); d.rectangle((x,y,x+CW-1,y+RH-1),fill=(36,32,44)); w,h=62,RH//k-1; P=np.zeros((h,w,4),np.uint8); foot=h-8
+            for yy,xx in zip(*np.nonzero(s.on)):
+                Y,X=foot+yy-s.oy,w//2+xx-s.ox
+                if 0<=Y<h and 0<=X<w: P[Y,X]=(*np.clip(s.rgb[yy,xx],0,255).astype(int),255)
+            q=Image.fromarray(P).resize((w*k,h*k),0); o.paste(q,(x+4,y+4),q); text(d,x+w*k+14,y+52,t,b,CW-w*k-24,38,29)
+        o.save(OUTD+'8-chests.png'); print('8',o.size)
+    if ok('9'):
+        import trinkets as TR
+        names=('Getting about','Finding things','Fighting','Staying alive','Tricks')
+        for page,(a,b) in enumerate(((0,3),(3,5))):
+            CW=(W-3*G)//2; RH=196; k=7; o=Image.new('RGB',(W,92+sum(64+3*(RH+G) for _ in range(a,b))),BACK); d=ImageDraw.Draw(o); d.text((18,18),'Accessories to find' if page==0 else 'Accessories to find, the rest',font=F(48),fill=INK); y=92
+            for g in range(a,b):
+                d.text((G+6,y+8),names[g],font=F(38),fill=(150,214,206)); y+=64
+                for i,(t,txt,f) in enumerate(TR.ALL[6*g:6*g+6]):
+                    s=f(); x,yy0=G+(i%2)*(CW+G),y+(i//2)*(RH+G); d.rectangle((x,yy0,x+CW-1,yy0+RH-1),fill=(36,32,44)); ys,xs=np.nonzero(s.on); w,h=ys.max(),0; P=np.zeros((26,26,4),np.uint8); oy,ox=(26-(ys.max()-ys.min()+1))//2-ys.min(),(26-(xs.max()-xs.min()+1))//2-xs.min()
+                    for Y,X in zip(ys,xs):
+                        if 0<=Y+oy<26 and 0<=X+ox<26: P[Y+oy,X+ox]=(*np.clip(s.rgb[Y,X],0,255).astype(int),255)
+                    q=Image.fromarray(P).resize((26*k,26*k),0); o.paste(q,(x+7,yy0+7),q); text(d,x+26*k+22,yy0+26,t,txt,CW-26*k-32,38,29)
+                y+=3*(RH+G)
+            o.save(OUTD+f'{9+page}-accessories.png'); print(9+page,o.size)

@@ -1,0 +1,26 @@
+wall basalt-wall
+ground ash
+~ lagoon-water
+b black-sand
+i black-sand black-boulder
+o column-stub
+O column-stand
+e ember-stub
+E ember-stand
+w lagoon-water
+W spring-wall
+f black-sand gold-fern
+---
+                 
+     #########   
+   ####WW#####   
+   #o.Obwwbo.e## 
+  ##..bbwwwbb..##
+  #.obf~~~~~~b..#
+  #.eb~~~~~~~b.o#
+  #..bb~~~~~bf..#
+  ##..bb~~~bb..##
+  ##e..bbbbb..e##
+   ##.e..@.e.o## 
+    ###....###   
+      ##..##     

@@ -117,7 +117,7 @@ public sealed partial class WorldRenderer
 
     void DrawLaid(in View view, in TempleView.Laid laid)
     {
-        int x = view.SpeckX(laid.X) - laid.Picture.Width / 2 * view.S, y = view.SpeckY(laid.Y) - laid.Picture.Height / 2 * view.S, wide = laid.Picture.Width * view.S, high = laid.Picture.Height * view.S;
+        int x = (laid.Moves ? view.MoverX(laid.X) : view.SpeckX(laid.X)) - laid.Picture.Width / 2 * view.S, y = (laid.Moves ? view.MoverY(laid.Y) : view.SpeckY(laid.Y)) - laid.Picture.Height / 2 * view.S, wide = laid.Picture.Width * view.S, high = laid.Picture.Height * view.S;
         if (x >= view.Width || y >= view.Height || x + wide <= 0 || y + high <= 0) return;
         renderer.Alpha = laid.Strength;
         renderer.DrawImage(laid.Picture, x, y, wide, high);
@@ -140,6 +140,11 @@ public sealed partial class WorldRenderer
             foreach (Dust.Speck speck in temple.Dust.All)
             {
                 if (speck.Age >= speck.Lasts) continue;
+                if (speck.Leaf > 0)
+                {
+                    DrawLeaf(view, speck);
+                    continue;
+                }
                 Rgba lit = !Lit || speck.Shines ? Rgba.White : light.FloorAt(speck.X / TS, speck.Y / TS), c = speck.Colour;
                 renderer.FillRect(view.SpeckX(speck.X), view.SpeckY(speck.Y - speck.H), speck.Size * view.S, speck.Size * view.S, new Rgba((byte)(c.R * lit.R / 255), (byte)(c.G * lit.G / 255), (byte)(c.B * lit.B / 255)));
             }
@@ -152,6 +157,29 @@ public sealed partial class WorldRenderer
             renderer.FillRect(view.SpeckX(point.X), view.SpeckY(point.Y), point.Size * view.S, point.Size * view.S, c.WithAlpha((byte)(255 * Math.Clamp(point.Strength, 0, 1))));
         }
         if (temple.Flash > 0.01) renderer.FillRect(0, 0, view.Width, view.Height, new Rgba(246, 255, 236).WithAlpha((byte)(230 * Math.Min(1, temple.Flash))));
+    }
+
+    // A leaf in the air, small or a little larger, in the four ways it is seen as it swings: 'a' its half in the light, 'b' the other. One that lies, lies flat.
+    static readonly string[][][] LeafShapes =
+    [
+        [[".ab", "ab."], ["aab"], ["ab.", ".ab"], ["a", "b"]],
+        [["..aa", ".aab", "abb.", "b..."], [".aaa.", "aabbb"], ["aa..", "aab.", ".bba", "...b"], [".a", "ab", "ab", "b."]],
+    ];
+
+    void DrawLeaf(in View view, in Dust.Speck leaf)
+    {
+        double turn = leaf.Age * 6.2 + leaf.Phase, left = 1 - leaf.Age / leaf.Lasts;
+        string[] shape = LeafShapes[left < 0.12 ? 0 : leaf.Leaf - 1][leaf.H <= 0 ? 1 : left < 0.12 ? 3 : (int)(turn / 1.571) & 3];
+        Rgba lit = Lit ? light.FloorAt(leaf.X / TS, leaf.Y / TS) : Rgba.White;
+        double own = 255 * leaf.Own * left, r = Math.Max(lit.R, own) / 255, g = Math.Max(lit.G, own) / 255, b = Math.Max(lit.B, own) / 255;
+        int x = view.SpeckX(Math.Round(leaf.X) - shape[0].Length / 2), y = view.SpeckY(Math.Round(leaf.Y - leaf.H) - shape.Length / 2);
+        for (int row = 0; row < shape.Length; row++)
+            for (int column = 0; column < shape[row].Length; column++)
+            {
+                if (shape[row][column] == '.') continue;
+                Rgba c = shape[row][column] == 'a' ? leaf.Colour : leaf.Dark;
+                renderer.FillRect(x + column * view.S, y + row * view.S, view.S, view.S, new Rgba((byte)(c.R * r), (byte)(c.G * g), (byte)(c.B * b)));
+            }
     }
 
     // How strongly a still light burns now.

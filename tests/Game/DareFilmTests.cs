@@ -266,7 +266,7 @@ public static class DareFilmTests
         while (h.Session.Dare.State != null && h.Session.Clock - begun < 400)
         {
             Play(h, fighter);
-            if (h.Player.Health < 30) h.Player.Mend(20);
+            if (h.Player.Health < 50) h.Player.Mend(30);
         }
         LetGo(h);
         Check.That(st.Dared == 1, "He is beaten.");

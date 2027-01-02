@@ -1,0 +1,22 @@
+wall deeprock-crystal-wall-violet
+around deeprock-wall
+ground deeprock-ground
+c crystal-violet
+s crystal-small-violet
+y crystal-seed-violet
+g geode-violet
+---
+                 
+     ########    
+   ###cscscsc### 
+  ##cs.y.s.y.sc##
+  #cs..........c#
+  #s..y......y.s#
+  #c...........c#
+  #cy.........yc#
+  ##s...y@.....##
+  ##cs.....y.sc##
+   ###csy..scs## 
+     ##....###   
+      #.y..#     
+       ####      

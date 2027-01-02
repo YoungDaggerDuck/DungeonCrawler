@@ -1,0 +1,56 @@
+size 1500 1000 3
+wall stone-wall
+ground stone-ground
+W timber-wall
+f oak-floor
+---
+                                    
+   WWWWWWWWWWWWWWWWWWWWWWWWWWW      
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffWWWWWW 
+   WfffffffffffffffffffffffffWffffW 
+   WffffffffffffffffffffffffffffffW 
+   WffffffffffffffffffffffffffffffW 
+   WfffffffffffffffffffffffffWffffW 
+   WfffffffffffffffffffffffffWWWWWW 
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffW      
+   WfffffffffffffffffffffffffW      
+   WWWWWWWWWWWWffffWWWWWWWWWWW      
+              WffffW                
+               WffW                 
+                WW                  
+---
+put hall_fire 14.5 4.1 light=fire reach=11 halo=0
+put hall_case 6.4 4.0
+put hall_vase 9.6 4.0
+put piano 23.0 4.4
+put g_ebbe 20.6 5.0
+put hall_candles 4.8 5.2 light=candle reach=6 halo=0
+put hall_candles 27.2 5.0 light=candle reach=6 halo=0
+put g_signe 7.0 7.4
+put g_balder 9.0 7.4
+put g_nanna 11.0 7.4
+put feast 9.6 8.6 light=candle reach=7 halo=0
+put hall_bench 9.6 9.5
+put g_theo 7.8 12.6
+put g_bo 9.8 12.6
+put feast2 8.6 13.8 light=candle reach=5 halo=0
+flat hall_carpet 19.4 11.8
+put g_ida 20.4 10.2
+put g_emil 18.8 10.2
+put g_rosa 23.0 11.6
+put g_magnus 24.2 8.2
+put g_freja 25.4 8.3
+put g_liv 13.2 12.8
+put hall_candles 4.8 15.2 light=candle reach=6 halo=0
+put hall_candles 27.4 15.4 light=candle reach=6 halo=0
+put hall_chair 24.8 13.8
+put g_yrsa 24.8 13.5
+put hall_table 26.0 9.2
+put strongbox_open 32.4 9.6 light=gold reach=5
+you 16.0 9.8

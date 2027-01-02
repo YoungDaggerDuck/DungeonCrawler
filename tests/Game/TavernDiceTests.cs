@@ -85,11 +85,11 @@ public static class TavernDiceTests
             {
                 // It is a long evening: nobody has to go home meanwhile.
                 st.Slept -= Calendar.PlayedAt(tavern.Hours) - evening;
-                int coins = bag.CountInSlots(Items.Coin), stake = n % 2 == 0 && tavern.Choices.Any(static c => c.Answer == TavernAnswer.Stake && c.Index == 2 && c.Can) ? 2 : 0;
+                int coins = bag.Coins, stake = n % 2 == 0 && tavern.Choices.Any(static c => c.Answer == TavernAnswer.Stake && c.Index == 2 && c.Can) ? 2 : 0;
                 if (tavern.Dice != null) Check.That(Says(play, TavernAnswer.Back) && Says(play, TavernAnswer.Play), "Enough, and again.");
                 Check.That(Says(play, TavernAnswer.Stake, stake), "One says what for.");
                 DiceGame game = tavern.Dice!;
-                Check.Equal(coins - stake, bag.CountInSlots(Items.Coin), "What one plays for is put on the table.");
+                Check.Equal(coins - stake, bag.Coins, "What one plays for is put on the table.");
                 (int yours, int theirs, int pot, bool mine, int before) = (0, 0, 0, true, coins - stake);
                 for (int tick = 0; tick < 60 * 400 && game.Step != DiceStep.Over; tick++)
                 {
@@ -114,7 +114,7 @@ public static class TavernDiceTests
                 Check.Equal(DiceStep.Over, game.Step, "Every game ends.");
                 games++;
                 Check.That(game.Won ? game.Yours == TavernDice.Wins : game.Theirs == TavernDice.Wins, "Twenty wins.");
-                Check.Equal(before + (game.Won ? 2 * stake : 0), bag.CountInSlots(Items.Coin), "Whoever wins has both.");
+                Check.Equal(before + (game.Won ? 2 * stake : 0), bag.Coins, "Whoever wins has both.");
                 (int all, int won) = wins.GetValueOrDefault(who);
                 wins[who] = (all + 1, won + (game.Won ? 1 : 0));
             }

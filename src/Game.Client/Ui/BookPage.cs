@@ -2,4 +2,4 @@
 
 namespace Game.Ui;
 
-public enum BookPage { Map, Errands, Fish, Flowers }
+public enum BookPage { Map, Errands, Fish, Flowers, Netted }

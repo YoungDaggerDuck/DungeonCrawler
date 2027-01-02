@@ -64,10 +64,11 @@ public static partial class TerrainLooks
 
     static Decal[] Things(Pal tones, params string[][] drawn) => [.. drawn.Select((rows, i) => new Decal($"thing-{i}", rows, tones))];
 
-    /// <summary>Makes every sheet a ground is painted from (PlainLook, and the sands' dunes make their own as they are first seen): asked on a thread of its own as the window opens, so that no frame of play waits for one.</summary>
+    /// <summary>Makes every sheet a ground is painted from (PlainLook, TileLook, RockSheet): asked on a thread of its own as the window opens, so that no frame of play waits for one.</summary>
     public static void MakeReady()
     {
         Parallel.ForEach(groundById.Where(look => look?.Plain != null), look => look!.Plain!.MakeReady());
+        Parallel.ForEach(groundById.Where(look => look?.Tile != null).Select(look => look!.Tile!).Distinct(), look => look.MakeReady());
         Parallel.ForEach(wallById.Where(look => look?.Rock != null), look => look!.Rock!.MakeReady());
     }
 }

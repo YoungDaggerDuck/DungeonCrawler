@@ -4,7 +4,7 @@
 #
 # Each picture takes near half a second to look at, so they are made on every core there is and kept (build/sculpt/folk-*.pkl) for as long as who is drawn, and how, is the same.
 #
-#   python3 -W ignore tools/mockups/export_folk.py [name,name]        (all of them; some ten minutes the first time)
+#   python3 -W ignore tools/mockups/export_folk.py [name,name]        (all of them, some ten minutes the first time; or those alone that are named, each into their own line)
 
 import base64
 import hashlib
@@ -33,7 +33,7 @@ ACTS = [("Stand", {})] + [("Walk%d" % k, dict(step=k / 6, beat=k / 6)) for k in 
     # and as the Stranger gets up (decision 0149): they run with both arms in the air, and hide behind their hands
     ("Flee", dict(step=0.0, beat=0.0, hands={-1: "up", 1: "up"}, mouth="open")), ("Flee1", dict(step=0.5, beat=0.5, hands={-1: ("up", (-1.0, 0, -2.0)), 1: ("up", (-1.0, 0, 1.0))}, mouth="open")), ("Cower", dict(hands={-1: "brow", 1: "brow"}, eyes="shut", nod=10, lift=-2.4))]
 OWN = 6                                                                                                             # and so many pictures of what is only theirs
-LEFT, GESTURES = {"villads", "nils", "freja", "eske", "osvald", "ida", "pernille"}, {"Tell", "Point", "Wave", "Waves", "SitTell", "SitPoint"}      # those who have something in the hand one points and waves with that would come before their face (a staff, a goose, a chain of daisies): they do it with the other
+LEFT, GESTURES = {"villads", "nils", "freja", "eske", "osvald", "ida", "pernille", "linnea"}, {"Tell", "Point", "Wave", "Waves", "SitTell", "SitPoint"}      # those who have something in the hand one points and waves with that would come before their face (a staff, a goose, a chain of daisies): they do it with the other
 NO_FACE = {"Shut", "Say", "Glad", "Laugh", "SitShut", "SitSay", "SitLaugh"}                                         # which from behind are as they are
 
 round_ = lambda k, r=1.6: (r * float(np.sin(2 * np.pi * k / 6)), 0.0, 0.7 * r * float(np.cos(2 * np.pi * k / 6)))
@@ -145,6 +145,18 @@ def write(all_):
     lines += ["        _ => default,", "    };", "}", ""]; open(os.path.join(ROOT, "src/Game.Client/Art/FolkDrawings.g.cs"), "w", newline="\n").write("\n".join(lines)); print("all of them:", whole)
 
 
+def put(all_):
+    """Those alone that were asked for, each into their own line of what is there, or a new one after the last."""
+    at = os.path.join(ROOT, "src/Game.Client/Art/FolkDrawings.g.cs"); lines = open(at, encoding="utf-8").read().split("\n")
+    for n, q in all_.items():
+        raw, colours, frames = packed(n, q); z = zlib.compressobj(9, zlib.DEFLATED, -15); text = base64.b64encode(z.compress(raw) + z.flush()).decode(); head = "        Game.Content.Folk.%s => " % n.capitalize(); line = head + '"%s"u8,' % text
+        own = [k for k, l in enumerate(lines) if l.startswith(head)]
+        if own: lines[own[0]] = line
+        else: lines.insert(lines.index("        _ => default,"), line)
+        print("%-10s %3d colours %3d pictures, %6d letters" % (n, colours, frames, len(text)))
+    open(at, "w", newline="\n").write("\n".join(lines))
+
+
 if __name__ == "__main__":
     names = sys.argv[1].split(",") if len(sys.argv) > 1 else [n for n in L.PEOPLE if n != "explorer"]; all_ = drawn(names)
-    if len(sys.argv) < 2: write(all_)
+    write(all_) if len(sys.argv) < 2 else put(all_)

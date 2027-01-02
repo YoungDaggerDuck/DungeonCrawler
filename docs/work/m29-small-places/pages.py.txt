@@ -1,0 +1,33 @@
+import sys; sys.path.insert(0,'/tmp/probe/chests')
+from pages import *
+import numpy as np, textwrap
+T=[('01-geode','Geode','Crystals all round. You find it by digging, not by walking.'),
+('02-spring','Hot spring','Warm water under a fall. A bath gives hearts back. You may have company.'),
+('03-glowcaps','Glowcap hollow','One great glowcap lights the whole room. Its dust fills your Glow.'),
+('04-mine','Old mine','Props, rails, and a cart still full of ore.'),
+('05-hermit',"The hermit",'Lives behind a door in the rock. Swaps things, and knows a secret or two.'),
+('06-tree','The lonely tree','One tree where a little sky comes in. Somebody left a bench.'),
+('07-weeping','The weeping wall','Water out of the rock. Drink from it, or fish in it.'),
+('08-den','The nest','Three eggs. Their parents are not far off.'),
+('09-shell','The great shell','An empty shell as big as a house, a light in it, and a chest inside.'),
+('10-poppies','Fire poppies','They grow only where the ground is hot. For brews and dyes.'),
+('11-kiln','The charcoal burner','His mound smoulders day and night. Coal and wood.'),
+('12-forge','The cold forge','A famous smith worked here. Something of his may still lie about.'),
+('13-lode','The mother lode','A pocket where the ore came up all at once.'),
+('14-lake','The blind lake','Still black water, and fish that live nowhere else.'),
+('15-bees','The bees','Four hives and their flowers. Honey. Mo comes by.'),
+('16-camp','A camp in the valley','Whoever travels rests here: another face each time.'),
+('17-circle','The stone circle','Nobody knows who set them up. The bowl in the middle shines.'),
+('18-garden',"The Keepers' garden",'What is left of their beds. Rare herbs grow among the flowers.'),
+('19-landing',"The net-mender's landing",'Fish hung to dry, nets, and a good place to cast a line.'),
+('20-candles','The candles','A miner lies here. Somebody still lights them.')]
+CW,CH=850,650; G=14
+def cell(n):
+    im=Image.open(f'/tmp/probe/small/shots/{n}.png').convert('RGB'); a=np.asarray(im).max(2)>30; ys,xs=np.nonzero(a); x=(np.percentile(xs,.5)+np.percentile(xs,99.5))/2; y=(np.percentile(ys,.5)+np.percentile(ys,99.5))/2
+    x0=int(min(max(x-CW/2,0),im.width-CW)); y0=int(min(max(y-CH/2,0),im.height-CH)); return im.crop((x0,y0,x0+CW,y0+CH))
+for p in range(5):
+    TH=150; o=Image.new('RGB',(2*CW+3*G,90+2*(CH+TH+G)),BACK); d=ImageDraw.Draw(o); d.text((18,18),f'Twenty small places, {4*p+1} to {4*p+4}',font=F(46),fill=INK)
+    for k in range(4):
+        n,t,s=T[4*p+k]; x=G+(k%2)*(CW+G); y=90+(k//2)*(CH+TH+G); o.paste(cell(n),(x,y)); d.text((x+6,y+CH+8),f'{4*p+k+1}. {t}',font=F(40),fill=INK)
+        for j,l in enumerate(textwrap.wrap(s,48)): d.text((x+6,y+CH+60+36*j),l,font=F(28),fill=(218,208,224))
+    f=f'/tmp/probe/small/page{p+1}.png'; o.save(f); print(f,o.size)

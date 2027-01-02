@@ -55,8 +55,10 @@ public static class BackTests
             while (mob.Held > 0 && up++ < 200) { play.Ticks(1); if (mob.Held > 0) Check.Equal(x, mob.Body.X, $"{it} goes nowhere until it stands."); }
             Check.That(Math.Abs(up * GameSession.Tick - mob.Kind.Rises) < 0.05, $"{it} is up after {mob.Kind.Rises} s ({up} ticks).");
             Check.That(play.StepUntil(() => mob.State == MobState.Attack, 3), $"{it} comes, and rears up to bite.");
-            // Left alone it lies down where it is.
+            // Left alone it lies down where it is. (In the open it would have come after them for a while: behind rock nobody sees them.)
             play.Stand(21.5, 1.5);
+            for (int y = 1; y <= 3; y++) play.World.SetTile(TileLayer.Wall, 19, y, Tiles.StoneWall);
+            for (int across = 19; across <= 22; across++) play.World.SetTile(TileLayer.Wall, across, 3, Tiles.StoneWall);
             Check.That(play.StepUntil(() => mob.State == MobState.Idle, 14), $"{it} gives up on somebody who has gone, and is a stone again.");
         }
     }
@@ -74,7 +76,7 @@ public static class BackTests
             Check.That(play.Session.Fighting.Land(mob, new Hit(8, 0, 0, play.Player, Breaks: true)), "It is struck.");
             Check.Equal(steady ? MobState.Attack : MobState.Stagger, mob.State, $"The {mob.Kind.Name} {(steady ? "goes on" : "is put off its bite")}.");
             Check.That(mob.Health < mob.MaxHealth, "And hurt it is.");
-            BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+            BlowKind blow = mob.Blow!;
             Check.Equal(steady, play.StepUntil(() => play.Player.Health < had, blow.Windup + 0.15 + blow.Runs), $"So its blow {(steady ? "lands" : "does not land")}.");
             // Not in the middle of a blow, any of them is.
             Play other = InRoom().Stand(2.5, 5.5);
@@ -100,7 +102,7 @@ public static class BackTests
         foreach (ushort kind in new[] { Creatures.Hornback, Creatures.Scorchback })
         {
             (Play play, Mob mob) = Running(kind);
-            BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+            BlowKind blow = mob.Blow!;
             string it = $"The {mob.Kind.Name}";
             play.Ticks(1);
             Check.That(play.Sounds.Contains(blow.Warns), $"{it} snorts.");
@@ -139,7 +141,7 @@ public static class BackTests
     public static void ARunHitsOnceAndStops()
     {
         (Play play, Mob mob) = Running(Creatures.Hornback);
-        BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+        BlowKind blow = mob.Blow!;
         double had = play.Player.Health, from = mob.Body.X;
         Check.That(play.StepUntil(() => play.Player.Health < had, 2), "Whoever stands where it runs is hit.");
         double harm = had - play.Player.Health;
@@ -163,7 +165,7 @@ public static class BackTests
         double began = mob.StateTime;
         int ran = 0;
         while (Charge.Running(mob) && ran++ < 100) play.Ticks(1);
-        BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+        BlowKind blow = mob.Blow!;
         Check.That(ran * GameSession.Tick < blow.Runs - 0.1, $"The wall ends it before its breath does ({ran} ticks).");
         Check.That(play.Sounds.Contains(blow.Lands), "And it is heard.");
         Check.That(mob.Body.X < 2.2 * TS && Charge.Crashes(mob, play.World), $"It has its head against the rock ({mob.Body.X / TS:0.0}).");
@@ -231,7 +233,7 @@ public static class BackTests
     [Test]
     public static void EveryOneOfThemIsThereFromFourSidesInAllItDoes()
     {
-        Check.Equal(8, Kinds.Length, "Four beasts, and the same four of the Cinderways.");
+        Check.Equal(9, Kinds.Length, "Four beasts, the same four of the Cinderways, and the one that sleeps in the mother lode (decision 0213).");
         var art = new ArtLibrary();
         foreach (ushort kind in Kinds)
         {
@@ -269,7 +271,7 @@ public static class BackTests
     public static void EachComesWhereItBelongs()
     {
         var lines = Spawns.All.Where(l => Creatures.Named(l.Creature) is { } kind && BackArt.Draws(kind.Id)).ToList();
-        foreach (ushort kind in Kinds)
+        foreach (ushort kind in Kinds.Where(k => k != Creatures.Oreback)) // (that one is laid, and comes nowhere of itself)
         {
             // (The mossback comes in the hollows of the first area too.)
             SpawnRule line = lines.Single(l => l.Creature == Creatures.Of(kind).Name && l.Biome != "hollows");

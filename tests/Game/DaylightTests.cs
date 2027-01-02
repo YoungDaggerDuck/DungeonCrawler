@@ -162,7 +162,8 @@ public static class DaylightTests
         foreach (Laid laid in plan.PlacedIn(-320, -320, 319, 319))
         {
             string kind = plan.Structures.All[laid.Kind].Kind.Name;
-            if (plan.Structures.All[laid.Kind].Kind.Form != StructureForm.Ringed || !kinds.Add(kind)) continue;
+            // (The sites, decision 0213, lie under the rock, but for the bees' clearing.)
+            if (plan.Structures.All[laid.Kind].Kind.Form != StructureForm.Ringed || plan.Structures.All[laid.Kind].Kind.Small && kind != "bees" || !kinds.Add(kind)) continue;
             var world = new World(1);
             for (int cy = Num.FloorDiv(laid.Y - 4, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height + 4, Chunk.Size); cy++)
                 for (int cx = Num.FloorDiv(laid.X - 4, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width + 4, Chunk.Size); cx++)
@@ -180,7 +181,7 @@ public static class DaylightTests
                 }
             Check.That(kind == "pond" ? sky == 0 : sky > 0, $"Seed 1: the {kind} has {(kind == "pond" ? "no sky" : "sky")} ({sky} tiles).");
         }
-        Check.That(kinds.SetEquals(["glade", "pond", "meadow", "grove", "skywell", "silverlea", "warmwater"]), $"Seed 1's plan holds all seven places near its centre ({string.Join(", ", kinds)}).");
+        Check.That(kinds.SetEquals(["glade", "pond", "meadow", "grove", "skywell", "silverlea", "warmwater", "bees"]), $"Seed 1's plan holds all eight places near its centre ({string.Join(", ", kinds)}).");
 
     }
 

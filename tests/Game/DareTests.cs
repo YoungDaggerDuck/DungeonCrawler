@@ -190,10 +190,11 @@ public static class DareTests
         Check.That(st.Dared == 1 && play.Session.Tavern.Calm() && Him(st) is { There: true }, "He sits at his table for the rest of the evening.");
         int coins = 0;
         foreach (Drop d in play.Session.Drops.All)
-            if (d.Item == Items.Coin) coins += d.Count;
-        coins += play.Player.Bag.CountOf(Items.Coin);
+            coins += Money.Of(d.Item) * d.Count;
+        coins += play.Player.Bag.Coins;
         Check.That(coins >= Tavern.ForTheGlasses, $"He has paid for the glasses ({coins}).");
         Check.That(st.You.CheersFor > 0, "The house cheers.");
+        Check.That((play.Session.Giving.Now is { Item: var pen } && pen == Items.StrangersQuill || play.Player.Bag.CountOf(Items.StrangersQuill) == 1) && play.Session.Shore.Had(Items.StrangersQuill), "And the first time he gives them one of his quills.");
         Check.That(play.StepUntil(() => st.People.TrueForAll(static g => g.Hide < 0), 20), "They come out.");
 
         // The chair is a chair, and there is somebody he will talk to.
@@ -304,7 +305,9 @@ public static class DareTests
             for (int seed = 5; seed < 5 + many; seed++)
             {
                 (Play play, _) = Evening(seed);
-                if (shoots) play.Give(Items.WoodBow).Hold(Items.WoodBow);
+                // (A bow of bronze, since decision 0250 made bows slow: with one of wood, or of copper, he is too much for anybody.)
+                ushort bow = Items.Named(Environment.GetEnvironmentVariable("SANDBOX_BOW") ?? "bronze-bow")!.Id;
+                if (shoots) play.Give(bow).Hold(bow);
                 foreach (ushort item in wears) PutOn(play, item);
                 SitDown(play);
                 (bool w, double t, double l, int m) = Fight(play, new DareFighter(play.Session, notices, shoots, 46));

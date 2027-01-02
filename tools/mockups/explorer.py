@@ -244,11 +244,64 @@ CHOP = dict(front=((-7.8, -21.5, -3.2), (-8.2, -18.5, 1.5), (-7.0, -13.0, 8.0), 
 DIG = ((-4.0, -20.0, -6.5, -11.0, 0.0), (-1.2, -22.4, -5.0, -8.0, 0.2), (4.4, -21.4, 1.5, -6.0, 0.6), (7.0, -14.2, 3.0, -5.0, 1.0), (8.0, -13.4, 3.0, -3.0, 1.0))
 
 
+# And on rock right before them, nearer than an arm is long (decision 0248). For two days they stood back from it, and the owner saw them "pushed back when mining": now their feet stay where they are. They lean back, the pick is lifted over the head and comes down close before the face, the elbow bent, so that again only its
+# tip is in the rock. Up and down the screen, with rock beside the hand that digs, that hand is held nearer to the middle.
+PECK = ((-6.0, -19.5, -6.5, -13.0, 0.0), (-4.0, -21.8, -5.5, -13.0, 0.2), (1.5, -20.5, 1.0, -12.0, 0.6), (1.0, -12.5, 5.0, -11.0, 1.0), (2.0, -11.8, 5.0, -9.0, 1.0))
+PECKS = dict(front=((-4.2, -22.5, -3.2), (-4.6, -19.5, 1.5), (-4.0, -13.5, 8.0), (-3.2, -8.6, 10.0), (-2.6, -5.8, 9.0)), back=((3.0, -20.5, 6.0), (3.8, -23.5, 3.0), (3.8, -25.6, -4.0), (3.2, -26.0, -7.0), (2.8, -24.5, -9.0)))
+
+
 # A bow: how many of the sixteen ways are to a side of theirs, and how far behind the hand that holds it its string lies, at rest and drawn, in the units poses are told in.
 AIMS = 5; STRING, DRAWN = 5.4 / SCALE, 11.0 / SCALE
 
 
+# A blade swung whichever way one aims (decision 0244; the owner, 30 December 2026: "it doesn't have to show the sword 1:1. This can help hitting at angles that are not main four directions", and, of the first of these: "we are too limited by sword art, making the animation of hitting not as natural with hand and sword placement").
+# They still have four sides, but their arm goes round them, level, at the height of their chest, so half of the way it is behind them; and all of them goes with it: drawn back they turn and lean away from where it strikes, gone through they are turned and lean after it. Which way the blade points is told apart from where the arm is
+# (it comes after the arm, and at the end goes on past it): swings.py plays with them, and Scene.Swings.cs in the game. So for each side of theirs, and each way round, there is a picture for each of the sixteen ways an arm can point.
+HEADS = dict(side=0.0, front=90.0, west=180.0, back=-90.0); CHEST = 9.0
+
+
+def level(way, deg, out):
+    """Where the wrist is, seen from their feet, when the arm points that way (degrees, as seen), and how near us: on a round lying level about them."""
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg)); m = dict(side=0.6, west=-0.6).get(way, 0.0); return m + c * out, -CHEST + s * out * (0.62 if s < 0 else 0.40 if way in ("side", "west") else 0.50), s * 8.0
+
+
+def struck(way, deg, w, side, out=None):
+    """Their arm there in a stroke that goes on as the clock turns (1) or against it (-1): w is how far on it is, from -1, drawn back, to 1, gone right through."""
+    m, k = (-1 if way == "west" else 1), hand(way); u = (w + 1) / 2; to = lambda x, y, near: ("seen", (x * SCALE, y * SCALE, near * SCALE)); hands = {k: to(*level(way, deg, (9.4 if way in ("front", "back") else 8.6) if out is None else out))}
+    if way in ("side", "west"): hands[-k] = to(m * (4.5 - 11.0 * u), -6.2 - 2.2 * u, 5.0 if w < 0 else 3.0); lean = dict(roll=m * (3 + 10 * w) if w > 0 else m * 8 * w)
+    else: hands[-k] = to((8.5 if way == "front" else -8.5) * (0.8 + 0.2 * abs(w)), -5.6 - 2.2 * u, 1.5 - 3 * w if way == "front" else -1.0); lean = dict(lean=(8 if way == "front" else -7) * w, roll=-side * 4.0 * w)
+    return dict(hands=hands, far=1.35, stance=2.2 + 1.8 * max(0.0, w), nod=(-2 + 6 * u) if way != "back" else 0.0, beat=round(u * 0.5, 2), twist=26.0 * w * side, **lean)
+
+
+def swung(way, d, side):
+    """Their arm pointing that way (of sixteen)."""
+    on = side * ((d * 22.5 - HEADS[way] + 180) % 360 - 180); on = on - 360 if on > 150 else on; on = max(-180.0, min(112.5, on)); return struck(way, HEADS[way] + side * on, max(-1.0, min(1.0, round((on + 22) / 90 * 4) / 4)), side)
+
+
+def raised(way):
+    """A stroke that went up beyond them has come to rest: held high before their face, where the hand is seen."""
+    side = 1 if way == "west" else -1; return struck(way, HEADS[way] + side * 34.0, 1.0, side, 11.5)
+
+
+def lunged(way, t, n):
+    """A thrust along one of the five of the sixteen ways that are to a side of theirs: drawn back (n 0), half out, or as far as an arm goes, with all of them behind it."""
+    return struck(way, HEADS[way] + (t - 2) * 22.5, n - 1.0, 1, (-5.0, 3.0, 10.5)[n])
+
+
+SMASH = (142.0, 92.0, 40.0, -16.0)                                                                                                                                            # how far up what comes down over the head points at each of its four places
+
+
+def smashed(way, t, n):
+    """Both hands over the head and down on the ground before them, toward their side or half between it and the next (t 0 to 2)."""
+    m, k = (-1 if way == "west" else 1), hand(way); a = HEADS[way] + (t - 1) * 45.0; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); q = math.radians(max(-20.0, min(128.0, SMASH[n]))); w = -1 + 2 * n / 3; to = lambda x, y, near: ("seen", (x * SCALE, y * SCALE, near * SCALE))
+    out, high = 7.5 * math.cos(q), 12.5 + 10.5 * math.sin(q) - 4.0 * max(0.0, min(1.0, (50 - SMASH[n]) / 60)); x, y, near = round(out * c + dict(front=-1.5, back=1.5).get(way, 0.0)), round(out * s - high - 1.5), 6.0 if SMASH[n] < 100 and way != "back" else -6.0
+    return dict(struck(way, a, round(w * 4) / 4, 1), hands={k: to(x, y, near), -k: to(x * 0.8 + dict(side=-2.0, west=2.0).get(way, 0.0), y + 1.5, near - 1)}, twist=0.0)
+
+
 def hand(way): """The hand that uses: their right one from before and behind; from the side the one away from us, which is before them as they are seen and never crosses their face."""; return 1 if way == "side" else -1
+
+
+def bow_hand(way): """And the hand that holds a bow: from behind it is their left one, whose arm goes up beyond their head, so that their right one draws the string at their right ear (the owner, 31 December 2026, of both arms at one side of them: "Looks like two right hands")."""; return 1 if way == "back" else hand(way)
 
 
 def poses(way):
@@ -265,19 +318,24 @@ def poses(way):
     for n, (x, y, near, roll, u) in enumerate(DIG):
         if side: out.append(("Dig%d" % n, dict(hands={k: to(m * x, y, near), -k: to(m * (3.0 - 9.0 * u), -7.4 - 1.4 * u, 6.0)}, far=1.45, stance=1.9, nod=-3.0 + 6.0 * u, beat=u * 0.5, roll=m * roll)))
         else: out.append(("Dig%d" % n, dict(out)["Chop%d" % n]))
+    for n in range(CHOPS):
+        u = n / (CHOPS - 1); swing = -1 + 2 * u
+        if side: x, y, near, roll, u = PECK[n]; out.append(("Peck%d" % n, dict(hands={k: to(m * x, y, near), -k: to(m * (1.0 - 6.0 * u), -7.4 - 1.4 * u, 6.0)}, far=1.45, stance=1.9, nod=-3.0 + 6.0 * u, beat=u * 0.5, roll=m * roll)))
+        else: out.append(("Peck%d" % n, dict(hands={k: to(*PECKS[way][n])}, far=1.45, stance=1.9, nod=(-4.0 + 9.0 * u) if way != "back" else 0, beat=u * 0.5, lean=(7.0 if way == "front" else -6.0) * swing)))
     x, y, near = dict(side=(11.0, -12.0, 2.0), west=(-11.0, -12.0, 2.0), front=(-6.0, -6.0, 9.0), back=(7.0, -18.0, -8.0))[way]; out.append(("Out", dict(hands={k: to(x, y, near)}, far=1.2, roll=m * 1.5 if side else 0.0)))
     x2, y2, near2 = dict(side=(1.0, -12.0, 7.0), west=(-1.0, -12.0, 7.0), front=(3.4, -11.6, 8.0), back=(-3.0, -16.0, -6.0))[way]; out.append(("Draw", dict(hands={-k: to(x2, y2, near2), k: to(*dict(side=(11.4, -13.0, 1.0), west=(-11.4, -13.0, 1.0), front=(-4.0, -6.4, 9.0), back=(6.0, -18.6, -8.0))[way])}, far=1.35, roll=m * -2.0 if side else 0.0, stance=1.4)))
     # Shooting with a bow, any of the sixteen ways the game counts: five to a side (AIMS), from two before its own to two after it as the clock turns. The hand before them holds the bow, the other is at its string: as an arrow is laid on it (Nock), and drawn as far as it goes (Aim). Both lie on the line the arrow flies along, so that bow, arrow and hands are one thing (ToolArt.cs has the bow itself, in the same measure).
     for what in ("Nock", "Aim"):
         for t in range(AIMS):
             a = dict(side=0, front=4, west=8, back=12)[way] + (t - AIMS // 2); c, d = math.cos(a * math.pi / 8), math.sin(a * math.pi / 8)
-            (cx, cy), far, near, own = dict(side=((1.0, -11.6), 12.6, 1.0, 7.0), west=((-1.0, -11.6), 12.6, 1.0, 7.0), front=((-0.6, -9.8), 11.4, 10.0, 8.0), back=((9.0, -11.6), 12.4, -8.0, 2.0))[way]
-            gx, gy = cx + c * far, cy + d * far; back = STRING if what == "Nock" else DRAWN
-            out.append(("%s%d" % (what, t), dict(hands={k: to(gx, gy, near), -k: to(gx - c * back, gy - d * back, own if what == "Aim" or way != "back" else -5.0)}, far=1.45, stance=1.4, **(dict(roll=m * (-2.0 if what == "Aim" else 1.0)) if side else dict(lean=0.0)))))
+            (cx, cy), far, near, own = dict(side=((1.0, -11.6), 12.6, 1.0, 7.0), west=((-1.0, -11.6), 12.6, 1.0, 7.0), front=((-0.6, -9.8), 11.4, 10.0, 8.0), back=((8.2, -13.6), 12.4, -9.0, -3.0))[way]
+            gx, gy = cx + c * far, cy + d * far; back = STRING if what == "Nock" else DRAWN; bow = bow_hand(way)
+            out.append(("%s%d" % (what, t), dict(hands={bow: to(gx, gy, near), -bow: to(gx - c * back, gy - d * back, own if what == "Aim" or way != "back" else -5.0)}, far=1.45, stance=1.4, **(dict(roll=m * (-2.0 if what == "Aim" else 1.0)) if side else dict(lean=0.0)))))
     # A torch is held close (the owner, 28 December 2026, of an arm stretched out with it: "it puts the arm far out of the tile and often messes up in front of and behind walls"): the hand before the shoulder, the flame beside the head.
     x, y, near = dict(side=(8.8, -11.5, 0.0), west=(-8.8, -11.5, 0.0), front=(-8.4, -10.5, 4.0), back=(8.4, -11.5, 0.0))[way]; bear = {k: to(x, y, near)}; out.append(("Bear", dict(hands=bear, far=1.2)))
     out.append(("Cheer", dict(hands={-1: ("up", (-1.0, 1.0, 3.4)), 1: ("up", (1.0, 1.0, 3.4))}, far=1.4, mouth="open", eyes="smile", lift=0.8, nod=-5)))
     out += [("Sit", dict(sit=True)), ("SitShut", dict(sit=True, eyes="shut")), ("SitHold", dict(sit=True, holds={k: "mug"}, hands={k: "table"})), ("SitDrink", dict(sit=True, holds={k: "mug"}, hands={k: "mouth"}, eyes="shut", nod=-4))]
+    out += [("Cut%d" % d, swung(way, d, 1)) for d in range(16)] + [("Back%d" % d, swung(way, d, -1)) for d in range(16)] + [("Raised", raised(way)), ("Stepped", struck(way, HEADS[way] + 62.0, 1.0, 1)), ("SteppedBack", struck(way, HEADS[way] - 62.0, 1.0, -1))] + [("Lunge%d" % (5 * n + t), lunged(way, t, n)) for n in range(3) for t in range(5)] + [("Smash%d" % (4 * t + n), smashed(way, t, n)) for t in range(3) for n in range(4)]
     return out
 
 

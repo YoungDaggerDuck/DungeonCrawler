@@ -169,7 +169,7 @@ public sealed unsafe class Font : IDisposable
         fixed (byte* p = big)
             StbTrueType.stbtt_MakeGlyphBitmapSubpixel(info, p + (y0 - by0) * bw + (x0 - bx0), x1 - x0, y1 - y0, bw, scale, scale, quarter, 0, glyph);
 
-        if (outline > 0) big = Widen(big, bw, bh, outline * Over);
+        if (outline > 0) big = Widening.Of(big, bw, bh, outline * Over);
 
         int w = bw / Over, h = bh / Over;
         var picture = new PixelCanvas(w, h);
@@ -190,44 +190,6 @@ public sealed unsafe class Font : IDisposable
             }
         }
         return any ? new Glyph(picture, bx0 / Over, by0 / Over) : new Glyph(null, 0, 0);
-    }
-
-    // Everything within `reach` of the ink, from the distance to the nearest inked pixel.
-    static byte[] Widen(byte[] ink, int w, int h, double reach)
-    {
-        int r = (int)Math.Ceiling(reach) + 1;
-        byte[] wide = new byte[ink.Length];
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                if (ink[y * w + x] >= 128)
-                {
-                    wide[y * w + x] = 255;
-                    continue;
-                }
-                int best = int.MaxValue;
-                int ya = Math.Max(0, y - r), yb = Math.Min(h - 1, y + r), xa = Math.Max(0, x - r), xb = Math.Min(w - 1, x + r);
-                for (int v = ya; v <= yb; v++)
-                {
-                    int dy = v - y;
-                    for (int u = xa; u <= xb; u++)
-                    {
-                        if (ink[v * w + u] < 128) continue;
-                        int dx = u - x, d2 = dx * dx + dy * dy;
-                        if (d2 < best) best = d2;
-                    }
-                }
-                if (best == int.MaxValue)
-                {
-                    wide[y * w + x] = ink[y * w + x];
-                    continue;
-                }
-                double cover = Num.Clamp(reach + 1 - Math.Sqrt(best), 0, 1);
-                wide[y * w + x] = (byte)Math.Max(ink[y * w + x], (int)(cover * 255 + 0.5));
-            }
-        }
-        return wide;
     }
 
     /// <summary>

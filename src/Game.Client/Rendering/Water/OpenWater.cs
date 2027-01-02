@@ -5,7 +5,9 @@
 //   OpenWater.Fish.cs    the fish in it
 //   OpenWater.Koi.cs     the koi of a pond that has them
 //   OpenWater.Shade.cs   what somebody fishes for
+//   OpenWater.Lights.cs  the blind lake, whose water shines where it is stirred
 //   OpenWater.Things.cs  what stands in it and lies in it, and what comes up from below: the warm lagoon's
+//   OpenWater.Waders.cs  whoever wades in one that is shallow, and the bubbles that come up through it
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
 // Its surface is a real one (WaterSurface). Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. A clear one is painted from its bottom up (LivingLook.Tints); any other keeps the picture the
@@ -203,6 +205,7 @@ public sealed partial class OpenWater
         Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows };
         Stock();
         StockKoi();
+        StockLights();
     }
 
     // What is seen of a brook's own tiles that is not water, where its shore rounds off their corners: the ground beside it goes on there as it is, and right at the water it is darker, where it turns down to it.
@@ -244,7 +247,7 @@ public sealed partial class OpenWater
     // The lagoon goes on under a rock whose foot is in it: how far out it is there is told by its sand alone (decision 0176). So does the brook where it comes out of the rock and where it goes into it (decision 0203).
     void UnderRock(bool wet)
     {
-        if (Kind is not (Tiles.LagoonWater or Tiles.BrookWater)) return;
+        if (Kind is not (Tiles.LagoonWater or Tiles.HotSpring or Tiles.ScaldWater or Tiles.BrookWater)) return;
         for (int ty = TileY; ty < TileY + TilesHigh; ty++)
             for (int tx = TileX; tx < TileX + TilesWide; tx++)
             {

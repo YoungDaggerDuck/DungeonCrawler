@@ -1,0 +1,157 @@
+size 1740 1180 3
+wall stone-wall
+around stone-wall
+ground earth-ground
+g stone-ground
+o loose-stones
+s stone-chips
+---
+                                        
+      ############################      
+    ###..........................###    
+   ##..............................##   
+  ##................................##  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  #..................................#  
+  ##................................##  
+   ##...............o..............##   
+    ##.............................#    
+     ###........@...............###     
+        ######......###########         
+             ##....##                   
+              ######                    
+---
+put stakes3 5.5 3.9 shadow=14
+put stakes 6.5 3.9 shadow=14
+put stakes2 7.5 3.9 shadow=14
+put stakes3 8.5 3.9 shadow=14
+put stakes 9.5 3.9 shadow=14
+put stakes2 10.5 3.9 shadow=14
+put stakes3 11.5 3.9 shadow=14
+put stakes 12.5 3.9 shadow=14
+put stakes2 13.5 3.9 shadow=14
+put stakes3 14.5 3.9 shadow=14
+put stakes 15.5 3.9 shadow=14
+put stakes2 16.5 3.9 shadow=14
+put stakes3 17.5 3.9 shadow=14
+put stakes 18.5 3.9 shadow=14
+put stakes2 19.5 3.9 shadow=14
+put stakes3 20.5 3.9 shadow=14
+put stakes 21.5 3.9 shadow=14
+put stakes2 22.5 3.9 shadow=14
+put stakes3 23.5 3.9 shadow=14
+put stakes 24.5 3.9 shadow=14
+put stakes2 25.5 3.9 shadow=14
+put stakes3 26.5 3.9 shadow=14
+put stakes 27.5 3.9 shadow=14
+put stakes2 28.5 3.9 shadow=14
+put stakes3 29.5 3.9 shadow=14
+put stakes 30.5 3.9 shadow=14
+put stakes2 31.5 3.9 shadow=14
+put stakes3 32.5 3.9 shadow=14
+put stakes 33.5 3.9 shadow=14
+put stakes2 34.5 3.9 shadow=14
+put stakes3 35.5 3.9 shadow=14
+put stakes 5.5 4.9 shadow=14
+put stakes3 35.5 4.9 shadow=14
+put stakes3 5.5 5.9 shadow=14
+put stakes3 35.5 5.9 shadow=14
+put stakes2 5.5 6.9 shadow=14
+put stakes3 35.5 6.9 shadow=14
+put stakes 5.5 7.9 shadow=14
+put stakes3 35.5 7.9 shadow=14
+put stakes3 5.5 8.9 shadow=14
+put stakes3 35.5 8.9 shadow=14
+put stakes2 5.5 9.9 shadow=14
+put stakes3 35.5 9.9 shadow=14
+put stakes 5.5 10.9 shadow=14
+put stakes3 35.5 10.9 shadow=14
+put stakes3 5.5 11.9 shadow=14
+put stakes3 35.5 11.9 shadow=14
+put stakes2 5.5 12.9 shadow=14
+put stakes3 35.5 12.9 shadow=14
+put stakes 5.5 13.9 shadow=14
+put stakes3 35.5 13.9 shadow=14
+put stakes3 5.5 14.9 shadow=14
+put stakes3 35.5 14.9 shadow=14
+put stakes2 5.5 15.9 shadow=14
+put stakes3 35.5 15.9 shadow=14
+put stakes3 5.5 16.9 shadow=14
+put stakes2 6.5 16.9 shadow=14
+put stakes 7.5 16.9 shadow=14
+put stakes3 8.5 16.9 shadow=14
+put stakes2 9.5 16.9 shadow=14
+put stakes 10.5 16.9 shadow=14
+put stakes3 11.5 16.9 shadow=14
+put stakes2 12.5 16.9 shadow=14
+put stakes 13.5 16.9 shadow=14
+put stakes3 14.5 16.9 shadow=14
+put stakes 19.5 16.9 shadow=14
+put stakes3 20.5 16.9 shadow=14
+put stakes2 21.5 16.9 shadow=14
+put stakes 22.5 16.9 shadow=14
+put stakes3 23.5 16.9 shadow=14
+put stakes2 24.5 16.9 shadow=14
+put stakes 25.5 16.9 shadow=14
+put stakes3 26.5 16.9 shadow=14
+put stakes2 27.5 16.9 shadow=14
+put stakes 28.5 16.9 shadow=14
+put stakes3 29.5 16.9 shadow=14
+put stakes2 30.5 16.9 shadow=14
+put stakes 31.5 16.9 shadow=14
+put stakes3 32.5 16.9 shadow=14
+put stakes2 33.5 16.9 shadow=14
+put stakes 34.5 16.9 shadow=14
+put stakes3 35.5 16.9 shadow=14
+put banner 14.6 17.6
+put banner 19.6 17.6
+put bow_side 14.0 18.2
+put thief_west 20.8 18.0
+put raven_tent 9.0 7.0
+put raven_tent 13.6 6.4
+put raven_tent 26.0 6.4
+put raven_tent 30.6 7.0
+put banner 17.2 5.4
+put banner 23.0 5.4
+put strongbox 20.1 5.6
+put captain_side 18.2 6.6
+put loot 22.2 6.0
+put campfire 19.4 10.6 light=fire reach=12 strong=1.2
+put logseat 16.6 10.6
+put logseat 19.4 13.2
+put brute_sits 22.2 10.8
+put thief_sits 17.0 10.2
+put bow_sleeps 16.2 12.6
+put dice 20.8 13.0
+put thief_back 20.6 14.4
+put brute_back 24.2 13.4
+put cage_viggo 9.6 13.0
+put lamppost 12.6 13.2 light=lamp reach=6
+put cage_full 30.4 13.2
+put lamppost 27.2 13.0 light=lamp reach=6
+put bell 13.4 15.2
+put crate 32.6 5.4
+put crate2 33.6 5.8
+put barrel 31.8 6.0
+put swords 7.4 9.6
+put casks 33.0 9.4
+put sack 32.0 9.8
+put crate 6.9 5.4
+put barrel 7.8 5.6
+put strongbox 32.6 14.9
+put barrel 7.4 15.0
+light 20.0 5.4 light=candle reach=6
+light 9.6 12.0 light=candle reach=4
+light 14.6 17.4 light=torch reach=5
+light 19.6 17.4 light=torch reach=5
+light 30.6 6.6 light=ember reach=5 strong=0.7
+light 9.4 6.6 light=ember reach=5 strong=0.7

@@ -15,6 +15,12 @@ public sealed partial class Company
     /// <summary>Whom a creature is after: whoever it sees of the two, and of both the nearer; the player if it sees neither.</summary>
     public Being QuarryOf(Mob mob, out bool sees)
     {
+        // (A straw man before anybody: decision 0236.)
+        if (s.Kit.DrawnTo(mob) is { } straw)
+        {
+            sees = true;
+            return straw;
+        }
         Player player = s.Player;
         bool you = Seen(mob, player), them = Fights && Seen(mob, With!);
         sees = you || them;
@@ -35,8 +41,12 @@ public sealed partial class Company
 
     bool Seen(Mob mob, Being being)
     {
-        double far = mob.Kind.Notices * TS;
-        return being.Alive && Far2(mob, being) <= far * far && Collision.Clear(s.World, mob.Body.X, mob.Body.Y, being.Body.X, being.Body.Y);
+        // (Whoever stands still under a cap of leaves is leaves, to all but those right beside them: decision 0266.)
+        // (And one that has been lying in wait sees farther once it is up: decision 0268.)
+        // (So does a ghost, which would else be lost in the rock: decision 0274.)
+        double notices = (mob.Kind.Hides || mob.Kind.Haunts) && mob.State != MobState.Idle ? Math.Max(mob.Kind.Notices, mob.Kind.Hunts) : mob.Kind.Notices;
+        double far = (being is Player { Leafy: true } ? Math.Min(Player.SeenWithin, notices) : notices) * TS;
+        return being.Alive && Far2(mob, being) <= far * far && (mob.Kind.Haunts || Collision.Clear(s.World, mob.Body.X, mob.Body.Y, being.Body.X, being.Body.Y));
     }
 
     static double Far2(Being a, Being b) => (a.Body.X - b.Body.X) * (a.Body.X - b.Body.X) + (a.Body.Y - b.Body.Y) * (a.Body.Y - b.Body.Y);
@@ -88,7 +98,7 @@ public sealed partial class Company
         double dx = foe.Body.X - f.Body.X, dy = foe.Body.Y - f.Body.Y, far = Math.Sqrt(dx * dx + dy * dy), touch = far - foe.HurtRadius;
         f.LookTo(dx, dy);
         // What is about to burst is left to do it by itself.
-        if (mob is { State: MobState.Attack } && Blows.Named(mob.Kind.Blow) is { Ends: true } && far < 3.2 * TS)
+        if (mob is { State: MobState.Attack } && mob.Blow is { Ends: true } && far < 3.2 * TS)
         {
             Back(f, dx, dy, far, dt);
             return true;

@@ -82,7 +82,7 @@ public static partial class TerrainLooks
     }
 
     // The rock that has something in its front, and which rock that is.
-    static IEnumerable<(ushort Kind, ushort Of)> LayersOfAnother => [(Tiles.ShellWall, Tiles.SlateWall), (Tiles.OpalShellWall, Tiles.SlateWall), .. Enumerable.Range(0, Hues.Count).Select(k => ((ushort)(Tiles.CrystalWallFirst + k), Tiles.DeeprockWall))];
+    static IEnumerable<(ushort Kind, ushort Of)> LayersOfAnother => [(Tiles.ShellWall, Tiles.SlateWall), (Tiles.OpalShellWall, Tiles.SlateWall), .. Enumerable.Range(0, Hues.Count).Select(k => ((ushort)(Tiles.CrystalWallFirst + k), Tiles.DeeprockWall)), .. Enumerable.Range(0, Hues.Count).Select(k => ((ushort)(Tiles.GeodeWallFirst + k), Tiles.DeeprockWall))];
 
     // Floors that are another's under another light: a hall's is its marble with light in it (Rendering/Daylight.cs), an oasis' bare stone its sandstone in the sun.
     static (ushort Kind, ushort Of)[] LayersInLight => [(Tiles.WhiteMarbleHall, Tiles.WhiteMarble), (Tiles.RoseMarbleHall, Tiles.RoseMarble), (Tiles.NavyMarbleHall, Tiles.NavyMarble), (Tiles.SkySandstone, Tiles.SandstoneGround)];

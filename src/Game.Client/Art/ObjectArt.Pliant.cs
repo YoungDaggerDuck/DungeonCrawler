@@ -17,6 +17,8 @@ public static partial class ObjectArt
         // Flowers: the head goes as one, and the stalk bends.
         _ when Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 => (2.0f, 0.95f, 0.05f, 0.62f),
         Tiles.PaleLily or Tiles.Emberheart or Tiles.Moonheart => (1.8f, 0.80f, 0.10f, 0.7f),
+        // Fire poppies: their heads turn after whoever comes near (WorldRenderer.Bending.cs, decision 0233).
+        Tiles.FirePoppy => (0, 0.90f, 0.06f, 0.55f),
         // Bushes, which stop feet: they shiver when somebody brushes past.
         Tiles.Bush or Tiles.SilverBush or Tiles.GroveBush or Tiles.TavernBush => (1.3f, 0.70f, 0.22f, 1.0f),
         // What is low, or thick: little.

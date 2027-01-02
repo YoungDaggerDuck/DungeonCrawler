@@ -1,0 +1,32 @@
+wall turf-cobble-wall
+ground old-paving
+q old-paving-broken
+" sky-grass
+K sky-grass temple-keeper
+h pic=planter
+f sky-grass flowers
+w sky-grass flowers-white
+v sky-grass flowers-violet
+p sky-grass flowers-pink
+b sky-grass bush
+~ spring-water
+F sky-grass fern
+g sky-grass tall-grass
+P temple-pillar-broken
+c fallen-stone
+l temple-lamp
+s potsherds
+---
+                  
+    ###########   
+   ##""q..q""g### 
+  ##"fwf.qq.vpv""#
+  #"wfwf....pvpv"#
+  #"fwfwq.~~.vpv"#
+  #"......~~....q#
+  #Pq.l...~~..l.P#
+  #"vpv.q..q.fwf"#
+  ##pvpv..@.wfwf##
+   ##vpv.q..fwf## 
+    ###"..q"###   
+      ##..##      

@@ -43,7 +43,7 @@ public sealed partial class Scene
         }
         if (mob.State == MobState.Stagger && t < 0.25) AddDrops(kind, mob.Id, x, y, t / 0.25, 4, 11, 9);
         if (mob.State == MobState.Hold && t < 0.35) AddDrops(kind, mob.Id, x, y, t / 0.35, 9, 20, 12);
-        if (mob.State == MobState.Attack && Blows.Named(mob.Kind.Blow) is { Leaps: > 0, Swallows: false } blow && t >= blow.Windup + blow.Leaps)
+        if (mob.State == MobState.Attack && mob.Blow is { Leaps: > 0, Swallows: false } blow && t >= blow.Windup + blow.Leaps)
         {
             double since = t - blow.Windup - blow.Leaps;
             if (since < 0.4) AddDrops(kind, mob.Id, x, y, since / 0.4, 7, 16, 11);
@@ -63,13 +63,16 @@ public sealed partial class Scene
             Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = 3.6 + 2.6 * swells, Colour = EmberLight, Strength = 0.88 + 0.08 * Math.Sin(clock * 11 + mob.Id) + 0.25 * swells, HaloRadius = 14, HaloHeight = 8 + look.Lift });
         }
 
+        // What came off the slime that ate a chest shines a little, as it did (Scene.Gulps.cs).
+        if (kind == Creatures.Slimelet) Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = 2.7, Colour = GulpLight, Strength = 0.6 });
+
         (Facing facing, bool mirrored) = look.ToUs ? (Facing.Front, false) : FacingOf(mob.Heading);
         Picture body = look.Lies ? art.SlimeLying(tick, look.Looks) : art.Slime(kind, facing, mirrored, look.Pose, look.Mood, tick);
-        bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
-        PixelCanvas colour = flash ? art.Flash(body.Colour) : look.Glares ? art.Tinted(body.Colour, Hot, 0.65) : body.Colour;
+        double struck = StruckLeft(mob);
+        (PixelCanvas colour, PixelCanvas? glows) = struck > 0 ? Struck(body.Colour, body.Glow, struck) : look.Glares && art.Tinted(body.Colour, Hot, 0.65) is var hot ? (hot, hot) : (body.Colour, body.Glow);
         Movers.Add(new Mover
         {
-            Picture = colour, Glow = flash || look.Glares ? colour : body.Glow, OriginX = body.OriginX, OriginY = body.OriginY,
+            Picture = colour, Glow = glows, OriginX = body.OriginX, OriginY = body.OriginY,
             X = x + look.Shakes, Y = look.Lies ? y - 3 : y, H = look.Lift, Order = 3, Id = mob.Id,
             // One that lies is flat on the ground, and is walked over.
             Depth = look.Lies ? y - 3 - body.OriginY : 0,
@@ -93,7 +96,7 @@ public sealed partial class Scene
             case MobState.Hold:
                 return new(clock * 5 % 2 < 1 ? SlimePose.Holds : SlimePose.HoldsWide, SlimeMood.None, ToUs: true);
             case MobState.Attack:
-                return mob.Kind.Shoots.Length > 0 ? Spitting(t, mood) : Striking(mob, t, clock);
+                return mob.Shoots.Length > 0 ? Spitting(t, mood) : Striking(mob, t, clock);
             case MobState.Idle when mob.Kind.Hides:
                 // It sinks into a puddle, and lies there; every few seconds it looks about.
                 return t < 0.12 ? new(SlimePose.Stands, mood) : t < 0.24 ? new(SlimePose.Wells, mood) : new(SlimePose.Stand, mood, Lies: true, Looks: (clock + mob.Id * 1.3) % 6 < 0.35);
@@ -117,7 +120,7 @@ public sealed partial class Scene
 
     static SlimeLook Striking(Mob mob, double t, double clock)
     {
-        if (Blows.Named(mob.Kind.Blow) is not { } blow) return new(SlimePose.Stand, SlimeMood.Angry);
+        if (mob.Blow is not { } blow) return new(SlimePose.Stand, SlimeMood.Angry);
         double k = t / blow.Windup;
         if (blow.Ends)
         {

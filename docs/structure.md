@@ -443,11 +443,11 @@ Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Le
 
 ### No window but the pause menu covers the player
 
-The chat stops short of the middle of the window; while the inventory and the page above it are open, the
-camera eases the player into the part of the window they leave free (`Layout.Free`, `Camera.Lead`). On any
-frame where the eased view would leave the player under a window (`Layout.Covers`), the lead is set at once
-(`Camera.SnapLead`, in `Playing.Compose`). A new window says what it leaves free, or keeps off the middle, and
-is named in `Layout.Covers`; `CoverTests` checks every size and every frame from the opening on.
+The chat stops short of the middle of the window, and the open bag, with crafting to one side of the player and the glass
+to the other, leaves the middle free, so the camera stays where it is: on the player, every frame, to the pixel
+(`Camera.Follow`). On any frame where the view would leave the player under a window that cannot keep off the
+middle (`Layout.Covers`), they are put where they are seen at once (`Camera.SnapLead`, in `Playing.Compose`). A new
+window keeps off the middle, and is named in `Layout.Covers`; `CoverTests` checks every size and every frame from the opening on.
 Shown by: `src/Game.Client/Ui/Layout.World.cs`, `Layout.Chat.cs`, `src/Game.Client/Rendering/Camera.cs`, `src/Game.Client/Program/Playing.cs`, `tests/Game/CoverTests.cs`.
 
 ### A frame makes nothing new
@@ -472,6 +472,21 @@ collection that is not an array, a builder) is not handed on at all, so one pass
 cannot grow (`CreatureArt.MotewingPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
 Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
+
+### Nothing is made in the frame that first wants it
+
+What is costly to make and wanted sooner or later (the sheets of a ground, the tables of a sea, the pictures of a
+bird) is made as the game starts, on a quiet thread of the lowest rank, and so is the code: every method is compiled
+before anybody walks into the place that first calls it (`Rehearsal`). What is made there is made once by whoever comes
+first (`Lazy`, a class's own start-up), never drawn from a list that says it is ready.
+Shown by: `src/Game.Client/Program/Rehearsal.cs`, `src/Game.Client/Art/ArtLibrary.cs` (`MakeReady`), `tests/Game/RehearsalTests.cs`, decision 0252.
+
+### A bar of a great foe is read from the fight, and kept by the interface alone
+
+`BossBars` asks the session each frame who is there: a creature whose line says `Boss`, or a fight that is a system of
+its own; how much is left of each part; where the fight changes. What was left a moment ago is its own, so that the last blow
+is seen. The simulation knows nothing of it.
+Shown by: `src/Game.Client/Ui/BossBars.cs`, `BossView.cs`, `src/Game.Client/Art/BossArt.cs`, `tests/Game/BossBarTests.cs`, decision 0253.
 
 ### What is worn and what is learnt are the bag's and the player's
 
@@ -672,6 +687,11 @@ Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/Sp
 `Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `Spawning.Aimed.cs`,
 `tests/Game/SpawningTests.cs`, `CritterSpawnTests.cs`, decisions 0062, 0063 and 0074.
 
+### What a creature leaves is on its line, and what is rare comes in the end
+
+`Drops` always, `Also` one time in so many, and `Treasure`, one in so many, counted for each kind while it is in vain, so that it is certain in the end (`Spoils`). A treasure is a name on a line, never a case in the code.
+Shown by: `src/Game.Sim/Sim/Spoils.cs`, `src/Game.Sim/Content/Creatures.cs`, `tests/Game/SpoilsTests.cs`, decision 0254.
+
 ### No window shows as far as the band
 
 The simulation says how far from the player things come (`Spawning.Near`); the client keeps every window inside
@@ -782,11 +802,37 @@ anybody may ask it for the nearest without a world being made. The system that o
 **What holds things is the bag numbered on** (decision 0169). A chest's slots follow the bag's own, and can be reached for as long as it is open; so a click on one, a half stack, a drag, shift, the gamepad and the preview are what they are for the bag, with no second set of orders. What is in it is kept beside the world, by its tile (`Chests`), since a chunk has no room for it; what takes the tile away lets it fall out. Another
 thing that stores (a barrel, a shelf) is a tile that says so. Shown by: `src/Game.Sim/Sim/Chests/Chests.cs`, `Sim/Bag.Chest.cs`, `src/Game.Client/Ui/Interface.Chest.cs`, `tests/Game/ChestTests.cs`, `ChestWindowTests.cs`.
 
+**What stands over several tiles is one thing** (decisions 0207 and 0209). Its kind says how many (`Wide`, `Deep`); each of its tiles has in its state which part it is and, over that, something of the thing's own (a logo, a lid, somebody in a bed). `Building` sets all of it down or none; whatever takes one part takes them all; its front row alone is drawn, a piece to a tile. A shelf, a table or a stove goes the same way.
+Shown by: `src/Game.Sim/Content/Tiles.Furniture.cs`, `src/Game.Client/Art/ObjectArt.Home.cs`, `tests/Game/HomeChestTests.cs`, `BedTests.cs`.
+
+**What is seen of something already done is told, and nothing waits for it** (decisions 0208 to 0210). Things put away are in their chest at once; that they fly there, one after another, is an event (`Tossed`) the client shows for as long as it likes. So are the letters of sleep and the light of a morning (`Rest.Told`). Shown by: `src/Game.Sim/Sim/Chests/Toss.cs`, `src/Game.Client/Rendering/Scene.Tosses.cs`, `Scene.Rest.cs`.
+
+**A small place is a line, a thing that is handy, and one moment that is told** (decision 0213 on). Its map or its rule is a line in `Content/Structures.Sites*.cs`; what one can do there is a tile with `Handy`, offered and used in `Sim/Sites` (or, with more to it, a system of its own beside that, whose state is there only while something is under way); what has been done for good is tiles; and every moment of it is told (`Told`), for the scene to
+show and the soundscape to say. A place that knows only one answer to whoever comes is not finished: there is a careless way, a clever one, and best a kind one too. Shown by: `src/Game.Sim/Sim/Sites/Sites.Bees.cs`, `Sites.Roof.cs`, `Sites.Bell.cs`, `src/Game.Client/Rendering/Scene.Bell.cs`, `tests/Game/SiteTests.cs`, `RoofTests.cs`, `BellTests.cs`.
+
+**A thing one uses is told by its line; only what lasts has a system** (decision 0236). How a shot slows, leaps on, bursts, burns or litters is on its `ShotKind`; what happens as a thing is used is its `Trick`; what a drink does is its `Draught`. Only what goes on after the press (a fuse, a straw man, a wren, a bridge that rolls) is kept, in one place, saved and hashed, and every moment of it is told (`KitMoment`).
+Shown by: `src/Game.Sim/Content/Items.Useful.cs`, `Shots.cs`, `Draughts.cs`, `src/Game.Sim/Sim/Kit/`, `src/Game.Client/Rendering/Scene.Kit.cs`, `tests/Game/KitTests.cs`.
+
 **What costs too much to find at once is looked for ahead** (decision 0169). Where a grotto fits takes hundreds of tiles asked. The looking is an object that remembers how far it has come (`GrottoLook`) and does one small piece when asked (`Grottos.Further`); generation asks it a piece a tick for the squares the player is coming to, and whoever needs the answer first asks for all the pieces that are left. Both ways end in the same answer, which a test plays.
 Shown by: `src/Game.Sim/Gen/Grottos.cs`, `GrottoLook.cs`, `Generation.cs`, `tests/Game/GrottoTests.cs`.
 
-**A creature that is a sculpture is drawn by poses** (decision 0170). A script looks at it from four sides in everything it does and packs that (`export_backs.py`, `BackDrawings.g.cs`); the client unpacks it when one is first seen (`BackPictures`); which pose shows is worked out each frame from the creature alone (`Scene.Backs.cs`: its state, how long it has been in it, what its blow says, and, for a step, where it is on the ground), and nothing is kept but what it was seen
-doing in the last frame, for the dust that throws up. Another family goes the same way. Shown by: `src/Game.Client/Art/BackPictures.cs`, `Rendering/Scene.Backs.cs`, `tests/Game/BackTests.cs`, `WalkTests.cs`.
+**A creature with several moves** (decision 0263) has a list of them on its line (`CreatureKind.Moves`, `MoveKind`): a blow or a shot by name, from how far off to how far off, how often, and from which share of its health. `States/Repertoire.cs` picks one as its turn comes and keeps to it while it fits; `Mob.Moves.cs` answers what its blow, its shot and its reach are now, so that nothing else
+
+**What one does that no other does is a habit on its line** (decisions 0170, 0256, 0265), and a file of its own in `States/` or beside it: `Hides` with `Rises` and `Wakes`, `Brittle` (a blade slides off, `BlowKind.Cracks` breaks it), `Flees` with `FleeFor`, `FleeSpeed` and `FleesFor` (`States/Flee.cs`), `Tunnels` (`States/Tunnel.cs`), `Rouses` (`Sim/Rousing.cs`). A new one that needs to remember something keeps it in `Mob.<Subject>.cs`, in `ThingsJson` and in `Hashing`, and a test saves it in the middle of it. Shown by: `tests/Game/OddTests.cs`.
+
+**What is so at a place for a while and many things ask about** (decision 0269) is a question of the session's with one answer: `s.Rain.At(x, y)` is asked by fires, torches, whoever is on fire, the growth table and the angler, and says yes under a cloud that rains and where a bottle of it was broken. Nothing is told that it rains; it asks. A
+
+**What is small comes in a round of its own** (decision 0270): the spawn director has two rounds in turn, and a line is in one of them by its creature. Both ask the same of a place (`Spawning.Places.cs`); what differs is the purse, how many tries, and where they are aimed. A third sort would be a third round with a purse, never a cap shared by more.
+
+**A thing that is another thing, caught or put away, is made from its line** (decision 0270): the forty things in the bag are written by `Items.Netted.cs` out of `Netted.All`, as the bowls' fish are out of `Fishes.All`: a name, a worth and a page are said once.
+growth line that waits for dry weather says `Dry`. `src/Game.Sim/Sim/Rain.cs`.
+
+**What hangs in the air, or lies on the ground, for a while** (decision 0266) is a cloud: a line of `Content/CloudKinds.cs` (how far it reaches, how long, what it does and how often), begun by `s.Clouds.Begins(kind, x, y, of)`, by a blow or by a shot that `Clouds`. `Sim/Clouds.cs` asks each tick who is in one. It is hashed and not saved. What of it is seen is `Scene.Foes.Plants.cs`. What grows and
+does not go anywhere is `Rooted`; what goes out from where it grows is `Tether`ed to `Mob.Root`; those that go one behind another are `Files`.
+asks its kind's line. What it means to do, what it did last and how often it has called for help are saved and hashed. What is about to happen on the floor is drawn by `Art/WarnArt.cs`, made ready as the game starts.
+
+**A creature that is a sculpture is drawn by poses** (decision 0170). A script looks at it from four sides (the goblins, the dead and the raven thieves from six, decision 0261) in everything it does and packs that (`export_backs.py`, `BackDrawings.g.cs`); the client unpacks it when one is first seen (`BackPictures`); which pose shows is worked out each frame from the creature alone (`Scene.Backs.cs`: its state, how long it has been in it, what its blow says, and, for a step, where it is on the ground), and nothing is kept but what it was seen
+doing in the last frame, for the dust that throws up. Another family goes the same way: the enemies of the wide world (decision 0256) are figures of `tools/mockups/foes/poses.py`, each with the poses it needs by name, one file of them all (`export_foes.py`, `FoeDrawings.g.cs`, `FoePictures.cs`), and a `Scene.Foes.<Family>.cs` that says which shows. Shown by: `src/Game.Client/Art/BackPictures.cs`, `Rendering/Scene.Backs.cs`, `tests/Game/BackTests.cs`, `WalkTests.cs`.
 
 **How a creature bears itself in a fight is a line of data and a small set of ploys** (decision 0171). `Content/Manners.cs` has one `MannerKind` to a creature; `Sim/States/Chase.cs` asks whether it strikes now (rested, near enough, its turn), and otherwise `Ploys.cs` steps whatever it is up to, one file for all of them; `Sim/Crowd.cs` is all that goes on among several (turns, room, spreading). A trick only one or two have is a state of its own beside them (`Shell.cs`, `Charge.cs`). A chance is drawn as it makes up its mind, never each tick. How hard it comes out is measured by somebody who plays by what can be seen (`tests/Support/BeastFighter.cs`), and filmed on a stage (`FightStage.cs`).
 

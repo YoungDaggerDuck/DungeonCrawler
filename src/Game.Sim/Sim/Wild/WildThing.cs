@@ -23,4 +23,22 @@ public enum WildThing
 
     /// <summary>A chest, to be opened or shut (Chests.cs, decision 0169): its tile likewise.</summary>
     Chest,
+
+    /// <summary>A bed of one's own (Rest.cs, decision 0209): its west front tile likewise.</summary>
+    Bed,
+
+    /// <summary>What the player left where they fell (Packs.cs, decision 0210), by its own number.</summary>
+    Pack,
+
+    /// <summary>A chest with legs that is up and running, to be taken hold of (Bolt.cs, decision 0212), by the creature's number.</summary>
+    Legs,
+
+    /// <summary>Something that stands at a site, or warm water there (Sites.cs, decision 0213): its tile, in one number.</summary>
+    Site,
+
+    /// <summary>The hermit, for a word (Hermit.cs, decision 0215).</summary>
+    Hermit,
+
+    /// <summary>What hangs in the slime that has the player inside it (Gulps.Loose.cs, decision 0223).</summary>
+    Gulp,
 }

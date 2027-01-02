@@ -31,8 +31,23 @@ public static class FigureArt
         _ => 2 - blow,
     } + 2 * ToolArt.Ways) % ToolArt.Ways;
 
-    /// <summary>Which way a pick points at a place of a stroke on rock close beside whoever digs, to the east or to the west (FigurePose.Dig): from behind their head over it to upright before them, its tip toward the block.</summary>
-    public static int DigWay(Heading heading, int place) => heading == Heading.West ? 14 - Math.Min(place, 3) : 10 + Math.Min(place, 3);
+    /// <summary>The same between two places too: which way a long blade points so far into a swing, in sixteenths of a turn (decision 0238).</summary>
+    public static double Turn(Heading heading, double place) => heading switch
+    {
+        Heading.East => 10 + place,
+        Heading.West => -2 - place,
+        Heading.South => 10 - place,
+        _ => 2 - place,
+    };
+
+    /// <summary>Which way a pick points at a place of a stroke on rock close before whoever digs, to the east or to the west (FigurePose.Dig and Peck): from behind their head over it to before them, its tip toward the block.</summary>
+    public static int DigWay(Heading heading, FigurePose pose)
+    {
+        int east = pose >= FigurePose.Peck ? PeckWays[pose - FigurePose.Peck] : 10 + Math.Min(pose - FigurePose.Dig, 3);
+        return heading == Heading.West ? 24 - east : east;
+    }
+
+    static ReadOnlySpan<byte> PeckWays => [10, 11, 13, 14, 14];
 
     // ---- The torch they carry: a stick bound with cloth, held up and away from the face, and its flame, a picture of its own, since it burns while they stand ----
 

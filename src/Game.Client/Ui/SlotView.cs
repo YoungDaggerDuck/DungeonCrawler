@@ -16,7 +16,8 @@ public static class SlotView
     /// <summary>Draws the slots from `from` up to `to`, as a bag holds them.</summary>
     public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Bag bag, int from, int to, int held, Spot hover)
     {
-        PixelCanvas well = art.Interface(InterfacePicture.Well), heldWell = art.Interface(InterfacePicture.HeldWell), hoverWell = art.Interface(InterfacePicture.HoverWell);
+        bool small = Bag.IsSmall(from);
+        PixelCanvas well = art.Interface(small ? InterfacePicture.SmallWell : InterfacePicture.Well), heldWell = art.Interface(InterfacePicture.HeldWell), hoverWell = art.Interface(small ? InterfacePicture.SmallHoverWell : InterfacePicture.HoverWell);
         for (int i = from; i < to; i++)
         {
             Rect at = layout.Slots[i];
@@ -29,21 +30,27 @@ public static class SlotView
             if (!bag[i].IsEmpty) Count(painter, lettering, layout, bag[i], layout.Slots[i]);
     }
 
-    /// <summary>An item's picture in the middle of a slot-sized place, on a whole pixel of the interface's art.</summary>
+    /// <summary>An item's picture in the middle of a slot-sized place, on a whole pixel of the interface's art; in a smaller one, the middle of what there is of it.</summary>
     public static void Icon(IPainter painter, ArtLibrary art, Layout layout, ushort item, Rect at)
     {
         int s = layout.Scale;
-        PixelCanvas icon = art.Item(item);
-        double x = at.X + (Layout.SlotSize - icon.Width) / 2 * s, y = at.Y + (Layout.SlotSize - icon.Height) / 2 * s;
+        int side = (int)Math.Round(at.W / s);
+        PixelCanvas icon = side < Layout.SlotSize ? art.TrimmedItem(item) : art.Item(item);
+        // (In a smaller one a pixel higher, so that the figures cover less of it.)
+        double x = at.X + (side - icon.Width) / 2 * s, y = at.Y + ((side - icon.Height) / 2 - (side < Layout.SlotSize ? 1 : 0)) * s;
         painter.DrawImage(icon, x, y, icon.Width * s, icon.Height * s);
     }
 
-    /// <summary>How many there are, at the bottom right of a slot-sized place; nothing for what does not stack.</summary>
+    /// <summary>The scale of small letters: a step under the interface's own, where that can still be read.</summary>
+    public static int Small(int scale) => scale > 2 ? scale - 1 : scale;
+
+    /// <summary>How many there are, at the bottom right of a slot-sized place; nothing for what does not stack. In a smaller slot, in small figures.</summary>
     public static void Count(IPainter painter, Lettering lettering, Layout layout, ItemStack stack, Rect at)
     {
         if (Items.Of(stack.Item).Stack <= 1) return;
         int s = layout.Scale;
         string count = Figures.Of(stack.Count);
-        lettering.Write(painter, count, at.Right - 2 * s - lettering.Measure(count, s), at.Bottom - 2 * s, s, InterfaceArt.Letters);
+        int letters = at.W < Layout.SlotSize * s ? Small(s) : s, edge = letters == s ? 2 * s : s + letters / 2;
+        lettering.Write(painter, count, at.Right - edge - lettering.Measure(count, letters), at.Bottom - edge, letters, InterfaceArt.Letters);
     }
 }

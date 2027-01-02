@@ -1,0 +1,40 @@
+size 1180 820 3
+wall castle-wall
+around stone-wall
+ground old-paving
+b old-paving-broken
+~ pool-water
+m old-paving moss-carpet:4
+P temple-pillar
+B temple-pillar-broken
+s fallen-stone
+h potsherds
+---
+                        
+   ##################   
+   #~~~~~~~~~.......#   
+   #~~~~~~~~........#   
+   #~~~~~~~~~...m...#   
+   #~~P~~~~~.....P..#   
+   #~~~~~~~~b.......#   
+   #~~~~~~~~........#   
+   #~~~~~~~.........#   
+   #~~P~~~~~~....B..#   
+   #~~~~~~~~~.......#   
+   #~~~~~~~~...h....#   
+   ########...@..####   
+          #......#      
+          ########      
+---
+put mossy_chest 13.6 4.6 light=gold reach=4 strong=0.7
+put plug 16.4 7.6
+put fish_out 12.4 7.6
+put fish_out 14.2 9.8
+flat weed 12.2 5.8
+flat weed2 15.0 8.6
+flat weed 11.6 10.4
+put bones 17.6 10.4
+put lamppost 19.0 3.6 light=lamp reach=8
+light 6 6 light=blue reach=8 strong=0.7
+light 6 10 light=blue reach=7 strong=0.6
+light 13 8 light=gold reach=8 strong=0.6

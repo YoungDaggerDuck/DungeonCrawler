@@ -39,7 +39,7 @@ public sealed partial class Tavern(GameSession session)
     public bool Near => State is { } st && Within(st, Rings.Ready);
 
     /// <summary>All the hours since midnight of the world's first day; and the hour of this day.</summary>
-    public double Hours => Calendar.HoursAt(s.Clock + (State?.Slept ?? 0));
+    public double Hours => Calendar.HoursAt(s.Clock + (State?.Slept ?? 0) + s.Rest.Slept);
     public double Hour => Hours - Math.Floor(Hours / 24) * 24;
 
     /// <summary>Which day it is, the first being 1.</summary>

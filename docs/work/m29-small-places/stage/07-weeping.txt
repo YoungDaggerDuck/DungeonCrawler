@@ -1,0 +1,25 @@
+wall mossrock-wall
+ground loam
+w pool-water
+W spring-wall
+" moss-carpet:204
+F fern
+g glowcap
+r reeds
+l pool-water lily-pads
+c moss-clump
+o loose-stones
+s stepping-stone
+---
+                 
+    #########    
+   ###WWW#WW###  
+  ##gFwwwFwwF.## 
+  #."wwwwwwwwr".# 
+  #.F"wwwlwww"".#
+  #.""rwwwwwo"F.#
+  ##.""""F"""".g#
+  ##g..""@""...##
+   ##....c..F### 
+    ###..g.###   
+      ##..##     

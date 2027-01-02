@@ -38,14 +38,14 @@ public sealed partial class Spawning
     int aimedGroundCount, aimedChunkCount;
 
     // The grounds of the lines of places that could pass, and the chunks of the band's square that count them.
-    void GroundsNear(int px, int py)
+    void GroundsNear(int px, int py, bool small)
     {
         IReadOnlyList<SpawnLine> lines = s.SpawnRules.All;
         for (int k = 0; k < aimedGroundCount; k++) aimedGround[aimedGrounds[k]] = false;
         aimedGroundCount = aimedChunkCount = 0;
         for (int i = 0; i < lines.Count; i++)
         {
-            ready[i] = lines[i].OfPlace && Ready(lines[i]);
+            ready[i] = lines[i].OfPlace && lines[i].Small == small && Ready(lines[i]);
             placeNear[i] = false;
             if (!ready[i]) continue;
             foreach (ushort ground in lines[i].On)
@@ -93,7 +93,7 @@ public sealed partial class Spawning
             int x = x0 + i % Chunk.Size, y = y0 + i / Chunk.Size;
             if (!aimedGround[s.World.GetTile(TileLayer.Ground, x, y)] || n-- > 0) continue;
             if (!InBand(x, y, px, py) || !Standable(x, y)) return;
-            if (Choose(x, y) is not { } line) return;
+            if (Choose(x, y, small: false) is not { } line) return;
             if (!InLitHome(x, y)) Bring(line, x, y, px, py);
             return;
         }

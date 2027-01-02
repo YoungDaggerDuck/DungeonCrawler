@@ -12,11 +12,13 @@
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
 //   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
 //   6  Grottos  in the rock behind an island's beaches, small rooms with a chest in them (Grottos.cs, decision 0169)
+//   6b Landings on an island's strand, the places where goblins camp are kept bare (Landings.cs, decision 0258)
 //   7  Washed   on an island's shore, what the sea has brought (Washed.cs, decision 0168)
 //   8  Veins    ore in what is natural rock (Veins.cs, decision 0187); in a mass of harder rock it is told with the mass
 //   9  Lumps    groups of lumps of ore that have come up through the floor (Lumps.cs)
+//   9b Caches   a chest with its back to the rock, where one has to look for it (Caches.cs, decision 0212)
 //   10 Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first nine read nothing past their tile: Cell runs them. (Grottos, Washed and Lumps look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
+// The first nine read nothing past their tile: Cell runs them. (Grottos, Washed, Lumps and Caches look for a place by the first five, worked out again.) Loose reads its four neighbours, as the first nine
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
 // first nine over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
@@ -127,9 +129,11 @@ public static class ChunkGen
     {
         Cell cell = Before(plan, x, y);
         Grottos.Apply(plan, x, y, ref cell);
+        Landings.Apply(plan, x, y, ref cell);
         Washed.Apply(plan, x, y, ref cell);
         Veins.Apply(plan, x, y, ref cell);
         Lumps.Apply(plan, x, y, ref cell);
+        Caches.Apply(plan, x, y, ref cell);
         return cell;
     }
 

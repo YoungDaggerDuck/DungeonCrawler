@@ -248,14 +248,19 @@ public sealed class Masses
                 Mass? taken = all.Find(m => m.Mass.Rule.Kind.Name == rare.Kind.Instead && RoomAtHeart(m.Mass, rare)).Mass ?? all.Find(m => m.Mass.Rule.Kind.Instead.Length == 0 && RoomAtHeart(m.Mass, rare)).Mass;
                 if (taken != null) taken.Rule = rare;
             }
-        // And of each rare hollow one.
-        foreach ((StructureRule rare, _) in rules.SelectMany(r => r.Layers).SelectMany(l => l.Rare).DistinctBy(r => r.Rule.Index))
-            foreach ((_, Mass mass) in all)
+        // And of each rare hollow one: those of the innermost rock first, since fewest masses have any; each in a mass that has no other, or, if there is none left, beside one that lies in another layer.
+        foreach (StructureRule rare in rules.SelectMany(static r => r.Layers.SelectMany(static (l, depth) => l.Rare.Select(x => (x.Rule, Depth: depth)))).OrderByDescending(static r => r.Depth).Select(static r => r.Rule).DistinctBy(static r => r.Index))
+            for (int others = 0; others <= 1; others++)
             {
-                int layer = Array.FindIndex(mass.Rule.Layers, l => l.Rare.Any(r => r.Rule == rare));
-                if (layer < 0 || mass.Rare.Count > 0 || !RoomIn(mass, layer, rare) || PlaceIn(mass, layer, rare) == null) continue;
-                mass.Rare.Add((rare, layer));
-                break;
+                Mass? taken = null;
+                foreach ((_, Mass mass) in all)
+                {
+                    int layer = Array.FindIndex(mass.Rule.Layers, l => l.Rare.Any(r => r.Rule == rare));
+                    if (layer < 0 || mass.Rare.Count > others || mass.Rare.Exists(r => r.Item2 == layer) || !RoomIn(mass, layer, rare) || PlaceIn(mass, layer, rare) == null) continue;
+                    (taken = mass).Rare.Add((rare, layer));
+                    break;
+                }
+                if (taken != null) break;
             }
     }
 
@@ -354,9 +359,9 @@ public sealed class Masses
                         foreach (Mass.Disc d in broader.Discs) r = Math.Min(r, Math.Sqrt((x - d.X) * (x - d.X) + (y - d.Y) * (y - d.Y)) - d.Radius - shape.OffOthers);
         }
         if (r <= enough) return 0;
-        // The places a world has a set number of, all of which stand near home.
+        // The great places a world has a set number of, all of which stand near home. (The small ones are laid after the masses, where these leave ground: Landmarks.cs.)
         if (inner)
-            foreach (Laid place in plan.Landmarks.Everywhere())
+            foreach (Laid place in plan.Landmarks.Great())
             {
                 double dx = Math.Max(0, Math.Max(place.X - x, x - place.X - place.Width)), dy = Math.Max(0, Math.Max(place.Y - y, y - place.Y - place.Height));
                 r = Math.Min(r, Math.Sqrt(dx * dx + dy * dy) - shape.OffPlaces);
@@ -603,7 +608,7 @@ public sealed class Masses
             if (other != mouth && Gen.Ways.FromSegment(other.X, other.Y, mouth.X, mouth.Y, ex, ey) < other.Half) return false;
         // Nor into a place the world has a set number of, which stood there first.
         if (mass.NearHome)
-            foreach (Laid place in plan.Landmarks.Everywhere())
+            foreach (Laid place in plan.Landmarks.Great())
                 if (Plan.SegmentFromRect(mouth.X, mouth.Y, ex, ey, place.X, place.Y, place.X + place.Width - 1, place.Y + place.Height - 1) <= 6) return false;
         mass.Mouth = new Passage(mouth.X, mouth.Y, ex, ey, ex, ey, 2);
         mass.Ways.Add((mass.Mouth, 0));
@@ -636,12 +641,27 @@ public sealed class Masses
     // A wall of slate with a shell in it, one of deeprock with crystals out of it, or the plain rock.
     static ushort InTheRock(Plan plan, IReadOnlyList<MassHollow> hollows, ushort wall, int layer, int x, int y)
     {
+        if (Lined(plan, hollows, layer, x, y) is var lining and not Tiles.None) return lining;
         if (wall is not (Tiles.SlateWall or Tiles.DeeprockWall)) return wall;
         uint roll = Hash.Bits(x, y, plan.Seed ^ Parts.MassFinds);
         bool hidden = roll % HiddenOneIn == 0;
         if (!hidden && (roll % ShownOneIn != 0 || !FacesAHollow(plan, hollows, layer, x, y))) return wall;
         if (wall == Tiles.DeeprockWall) return (ushort)(Tiles.CrystalWallFirst + HueAt(plan, x, y));
         return roll / 4096 % OpalOneIn == 0 ? Tiles.OpalShellWall : Tiles.ShellWall;
+    }
+
+    // The rock along the walls of a hollow that has some of its own there (decision 0213): two tiles deep, and four of five of them.
+    static ushort Lined(Plan plan, IReadOnlyList<MassHollow> hollows, int layer, int x, int y)
+    {
+        for (int k = 0; k < hollows.Count; k++)
+        {
+            MassHollow hollow = hollows[k];
+            if (hollow.Rule.Lined == Tiles.None || hollow.Layer != layer || !hollow.Near(x, y) || Hash.Below(x, y, plan.Seed ^ Parts.MassFinds, 5) == 0) continue;
+            for (int j = -2; j <= 2; j++)
+                for (int i = -2; i <= 2; i++)
+                    if (i * i + j * j <= 5 && hollow.Laid(plan).At(x + i, y + j) is { Wall: Tiles.None }) return hollow.Rule.Lined;
+        }
+        return Tiles.None;
     }
 
     static bool FacesAHollow(Plan plan, IReadOnlyList<MassHollow> hollows, int layer, int x, int y)
@@ -675,6 +695,13 @@ public sealed class Masses
         if (thing is < Tiles.CrystalFirst or >= Tiles.StoneFlowerFirst + Hues.Count) return thing;
         int of = thing - (thing - Tiles.CrystalFirst) % Hues.Count, hue = Tiles.OfHues(thing, Tiles.GeodeFirst) && Hash.Below(x, y, plan.Seed ^ Parts.MassFinds, 3) == 0 ? Hash.Below(y, x, plan.Seed ^ Parts.MassFinds, Hues.Count) : HueAt(plan, x, y);
         return (ushort)(of + hue);
+    }
+
+    /// <summary>The same tile in one of the four colours; what is not of crystal stays as it is.</summary>
+    internal static ushort InColour(ushort tile, int hue)
+    {
+        if (tile >= Tiles.GeodeWallFirst && tile < Tiles.GeodeWallFirst + Hues.Count) return (ushort)(Tiles.GeodeWallFirst + hue);
+        return tile is < Tiles.CrystalFirst or >= Tiles.StoneFlowerFirst + Hues.Count ? tile : (ushort)(tile - (tile - Tiles.CrystalFirst) % Hues.Count + hue);
     }
 
     /// <summary>The same for a creature that wears it.</summary>

@@ -304,6 +304,16 @@ public static class CraftingTests
         return counts;
     }
 
+    // Of a seed's first cave: a free tile two from the player for the workbench; a block of its pillar of stone; and a free tile beside that.
+    static ((int X, int Y) Bench, (int X, int Y) Stone, (int X, int Y) From) Places(int seed)
+    {
+        StartRoom room = new Plan(seed).Room;
+        HashSet<(int X, int Y)> free = [.. room.Open.Except(room.Torches)];
+        (int X, int Y) Beside((int X, int Y) t) => new[] { (t.X - 1, t.Y), (t.X + 1, t.Y), (t.X, t.Y + 1), (t.X, t.Y - 1) }.FirstOrDefault(free.Contains, (99, 99));
+        (int X, int Y) stone = room.Pillar.First(p => Beside(p) != (99, 99));
+        return (free.Except(room.Roots).Except(room.Stones).First(static t => Math.Abs(t.X) + Math.Abs(t.Y) == 2), stone, Beside(stone));
+    }
+
     /// <summary>
     /// One tick of a scripted run in seed 1's start room: the player is given wood and stone, makes a workbench,
     /// sets it down, makes a stone pick at it, and digs the stone pillar with it. Every intent and order is
@@ -312,6 +322,8 @@ public static class CraftingTests
     static void Script(GameSession s, int tick)
     {
         var input = new PlayerInput { AimX = s.Player.Body.X, AimY = s.Player.Body.Y };
+        // Where the workbench goes, and the stone and where one stands beside it, are the first cave's own (decision 0248).
+        ((int X, int Y) bench, (int X, int Y) stone, (int X, int Y) from) = Places(s.World.Seed);
         switch (tick)
         {
             case 1: s.Orders.Add(Order.Command("/give wood 12")); s.Orders.Add(Order.Command("/give stone 6")); break;
@@ -322,18 +334,16 @@ public static class CraftingTests
             // Hold the workbench and set it down two tiles south of the player, out of the way to the pillar.
             int slot = s.Player.Bag.SlotOf(Items.Workbench);
             if (slot is >= 0 and < Bag.Hotbar) input.Slot = slot;
-            (input.AimX, input.AimY, input.UseHeld) = (0.5 * TS, 2.5 * TS, tick >= 22);
+            (input.AimX, input.AimY, input.UseHeld) = ((bench.X + 0.5) * TS, (bench.Y + 0.5) * TS, tick >= 22);
         }
         if (tick == 40) s.Orders.Add(Order.Craft(Id("stone-pick")));
         if (tick >= 60)
         {
-            // Walk to the pillar's west and dig it with the stone pick.
+            // Beside the pillar, dig it with the stone pick.
+            if (tick == 60) s.Player.StandAt((from.X + 0.5) * TS, (from.Y + 0.5) * TS);
             int slot = s.Player.Bag.SlotOf(Items.StonePick);
             if (slot is >= 0 and < Bag.Hotbar) input.Slot = slot;
-            double toX = 6.5 * TS, toY = -0.5 * TS;
-            double dx = toX - s.Player.Body.X, dy = toY - s.Player.Body.Y;
-            if (Math.Abs(dx) > 2 || Math.Abs(dy) > 2) (input.MoveX, input.MoveY) = (Math.Sign(dx), Math.Sign(dy));
-            (input.AimX, input.AimY, input.UseHeld) = (7.5 * TS, -0.5 * TS, true);
+            (input.AimX, input.AimY, input.UseHeld) = ((stone.X + 0.5) * TS, (stone.Y + 0.5) * TS, true);
         }
         s.Input = input;
     }
@@ -350,9 +360,9 @@ public static class CraftingTests
             straight.Step();
             if (straight.Flight.All.Count == 0 && straight.Digging.Count == 0) hashes[tick + 1] = straight.Hash();
         }
-        Check.Equal(Tiles.Workbench, straight.World.GetTile(TileLayer.Object, 0, 2), "The run made a workbench and set it down.");
+        Check.Equal(Tiles.Workbench, straight.World.GetTile(TileLayer.Object, Places(1).Bench.X, Places(1).Bench.Y), "The run made a workbench and set it down.");
         Check.Equal(1, straight.Player.Bag.CountOf(Items.StonePick), "It made a stone pick at it.");
-        Check.Equal(Tiles.None, straight.World.GetTile(TileLayer.Wall, 7, -1), "And dug the stone pillar with it.");
+        Check.Equal(Tiles.None, straight.World.GetTile(TileLayer.Wall, Places(1).Stone.X, Places(1).Stone.Y), "And dug the stone pillar with it.");
         ulong end = straight.Hash();
 
         int[] moments = [.. new[] { 15, 35, 50, 120 }.Select(at => hashes.Keys.Where(k => k >= at).Min())];

@@ -59,10 +59,10 @@ public static class LifeTests
                         .SelectMany(l => l.Creatures.Select(p => (p.X, p.Y, plan.Rules.Biomes[l.Biome].Native))).ToHashSet();
                     foreach (Spawn spawn in here)
                     {
-                        // (In a mass of harder rock lives what one of its hollows has a place for, and does no harm: decision 0182.)
+                        // (In a mass of harder rock lives what one of its hollows has a place for, and does no harm: decision 0182; or, in a mother lode, what sleeps until it is struck: decision 0213.)
                         if (plan.Masses!.At(spawn.X, spawn.Y) != null)
                         {
-                            Check.That(Creatures.Of(spawn.Creature).Critter && plan.Masses.HollowsIn(spawn.X, spawn.Y, spawn.X, spawn.Y).Any(h => h.Laid(plan).Lives.Any(l => (l.X, l.Y) == (spawn.X, spawn.Y))),
+                            Check.That((Creatures.Of(spawn.Creature).Critter || Creatures.Of(spawn.Creature).Name == "oreback") && plan.Masses.HollowsIn(spawn.X, spawn.Y, spawn.X, spawn.Y).Any(h => h.Laid(plan).Lives.Any(l => (l.X, l.Y) == (spawn.X, spawn.Y))),
                                 $"Seed {seed}: the {Creatures.Of(spawn.Creature).Name} at ({spawn.X}, {spawn.Y}) lives where a hollow has a place for it.");
                             continue;
                         }

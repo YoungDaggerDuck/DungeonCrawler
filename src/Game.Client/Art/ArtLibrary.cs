@@ -105,13 +105,6 @@ public sealed partial class ArtLibrary
     /// <summary>A block of the floor so far up, with one of the four signs on it.</summary>
     public Picture FloorBlock(int sign, int high) => Kept(stones, (2, sign & 3, high), static k => StoneArt.Block(k.Item2, k.Item3));
 
-    /// <summary>One of the stones that bind it, as the corner of the screen shows them: a cuff (0 the west one, 1 the east) or the mask (2), by how far it is broken.</summary>
-    public Picture Binding(int which, int broken) => Kept(stones, (3, which, broken), static k =>
-    {
-        Drawing drawing = k.Item2 == 2 ? TempleDrawings.MaskTags[k.Item3] : TempleDrawings.CuffTags[k.Item2 * 3 + k.Item3];
-        return new Picture(drawing.Colour(), 0, 0);
-    });
-
     Picture Kept(Dictionary<(int, int, int), Picture> kept, (int, int, int) key, Func<(int, int, int), Picture> paint)
     {
         if (!kept.TryGetValue(key, out Picture? picture))
@@ -236,6 +229,14 @@ public sealed partial class ArtLibrary
         return picture;
     }
 
+    /// <summary>What flies from the swords there is only one of, and what they call up.</summary>
+    public RelicPictures Relics => relics ??= new RelicPictures();
+    RelicPictures? relics;
+
+    /// <summary>The five things that shoot which there is only one of: held, and what flies from them (decision 0247).</summary>
+    public ShooterPictures Shooters => shooters ??= new ShooterPictures();
+    ShooterPictures? shooters;
+
     /// <summary>A bow in use, pointing a way, its string as it is just then (ToolArt.Bow).</summary>
     public PixelCanvas Bow(ushort item, int way, BowString is_)
     {
@@ -268,10 +269,18 @@ public sealed partial class ArtLibrary
         if (item == Items.Compass) return needles[Needle & 15] ??= ItemArt.Pointing(Needle & 15);
         if (!items.TryGetValue(item, out PixelCanvas? picture))
         {
-            items[item] = picture = ItemArt.Paint(item);
+            items[item] = picture = Items.Of(item).Frees.Length > 0 ? Netted(Creatures.Named(Items.Of(item).Frees)!.Id) : ItemArt.Paint(item);
             Painted++;
         }
         return picture;
+    }
+
+    // An insect or a small animal in the bag is its own picture (decision 0270).
+    PixelCanvas Netted(ushort kind)
+    {
+        if (!Creatures.IsSmall(kind)) return Creature(kind, Facing.Side).Colour;
+        (Heading way, FoePose pose) = NetArt.InTheBag(kind);
+        return Foe(kind).Of(way, pose).Colour;
     }
 
     /// <summary>An item as large as a card shows it: a picture of its own where there is one, else its small one twice as large (`times`).</summary>
@@ -290,8 +299,21 @@ public sealed partial class ArtLibrary
     /// <summary>The Stranger risen, and his ravens (StrangerPictures.cs); his feathers, in the turn they fly; and small ones that come down.</summary>
     public StrangerPictures Stranger => stranger ??= new StrangerPictures();
     StrangerPictures? stranger;
+    /// <summary>A bee, four pixels of it, flying to the east or the west, its wings up or down (decision 0213).</summary>
+    /// <summary>A mine cart on its way, by which way it stands (ObjectArt.Mine.cs).</summary>
+    public Picture Cart(int yaw) => carts[yaw & 7] ??= ObjectArt.CartAt(yaw);
+    readonly Picture?[] carts = new Picture?[8];
+
+    public PixelCanvas Bee(bool east, int beat) => bees[(east ? 0 : 2) + (beat & 1)] ??= BeeArt.Of(east, beat & 1);
+    readonly PixelCanvas?[] bees = new PixelCanvas?[4];
+
     public PixelCanvas Quill(int turn) => quills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1);
-    readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns];
+    public PixelCanvas DarkQuill(int turn) => darkQuills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1, QuillArt.Dark);
+    readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns], darkQuills = new PixelCanvas?[QuillArt.Turns];
+    /// <summary>A trident on its way, in so many turns; and one that stands in the ground (ForkArt.cs).</summary>
+    public PixelCanvas Fork(int turn) => forks[turn & ForkArt.Turns - 1] ??= ForkArt.Of(turn & ForkArt.Turns - 1);
+    public PixelCanvas StuckFork(bool fromLeft) => stuckForks[fromLeft ? 1 : 0] ??= ForkArt.Stuck(fromLeft);
+    readonly PixelCanvas?[] forks = new PixelCanvas?[ForkArt.Turns], stuckForks = new PixelCanvas?[2];
     public PixelCanvas SmallQuill(int turn) => smallQuills[turn & 3] ??= QuillArt.Small(turn & 3);
     readonly PixelCanvas?[] smallQuills = new PixelCanvas?[4];
 
@@ -299,9 +321,9 @@ public sealed partial class ArtLibrary
     public KingArt King => king ??= new KingArt();
     KingArt? king;
 
-    /// <summary>A bird's skull, lit or dark: a third of what is left of him (SkullArt.cs).</summary>
-    public PixelCanvas Skull(bool lit, bool crowned = false) => skulls[(crowned ? 2 : 0) + (lit ? 1 : 0)] ??= SkullArt.Of(lit, crowned);
-    readonly PixelCanvas?[] skulls = new PixelCanvas?[4];
+    /// <summary>What stands at the head of a great foe's bar: its face on a round of brass (BossArt.cs).</summary>
+    public PixelCanvas Boss(BossLook look) => bosses[(int)look] ??= BossArt.Paint(look);
+    readonly PixelCanvas?[] bosses = new PixelCanvas?[Enum.GetValues<BossLook>().Length];
 
     /// <summary>A pair of eyes in the dark under a table (EyesArt.cs).</summary>
     public PixelCanvas Eyes(int looks) => eyes[looks & 3] ??= EyesArt.Of(looks & 3);
@@ -315,9 +337,80 @@ public sealed partial class ArtLibrary
     }
     readonly Dictionary<(ushort, int), Picture> colds = [];
 
+    /// <summary>What the accessories show of themselves (Scene.Trinkets.cs).</summary>
+    public Picture[] Canaries => canaries ??= [.. PropDrawings.Canaries.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    public Picture[] SongNotes => songNotes ??= [.. PropDrawings.SongNotes.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    public Picture[] GreyFeathers => greyFeathers ??= [.. PropDrawings.GreyFeathers.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    public Picture[] HookHeads => hookHeads ??= [.. PropDrawings.HookHeads.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY))];
+    Picture[]? canaries, songNotes, greyFeathers, hookHeads;
+
+    // The useful things out of the lands' chests, in the air, in the hand and on the ground (Scene.Kit.cs, decision 0236).
+    static Picture[] Drawn(Drawing[] drawings) => [.. drawings.Select(static d => new Picture(d.Colour(), d.OriginX, d.OriginY, d.Shining()))];
+    public Picture[] ThrownSticks => thrownSticks ??= Drawn(PropDrawings.ThrownSticks);
+    public Picture[] ThrownKnives => thrownKnives ??= Drawn(PropDrawings.ThrownKnives);
+    public Picture[] LeafWands => leafWands ??= Drawn(PropDrawings.LeafWands);
+    public Picture[] Slings => slings ??= Drawn(PropDrawings.Slings);
+    public Picture[] Pebbles => pebbles ??= Drawn(PropDrawings.Pebbles);
+    public Picture[] LeafShots => leafShots ??= Drawn(PropDrawings.LeafShots);
+    public Picture[] LeafBursts => leafBursts ??= Drawn(PropDrawings.LeafBursts);
+    public Picture[] LeafBlasts => leafBlasts ??= Drawn(PropDrawings.LeafBlasts);
+    public Picture[] LeafBits => leafBits ??= Drawn(PropDrawings.LeafBits);
+    public Picture[] Bombs => bombs ??= Drawn(PropDrawings.Bombs);
+    public Picture[] FireJars => fireJars ??= Drawn(PropDrawings.FireJars);
+    public Picture[] ThrownBerries => thrownBerries ??= Drawn(PropDrawings.ThrownBerries);
+    public Picture[] StrawMen => strawMen ??= Drawn(PropDrawings.StrawMen);
+    public Picture[] BridgeTiles => bridgeTiles ??= Drawn(PropDrawings.BridgeTiles);
+    public Picture[] BridgeRollsAcross => bridgeRollsAcross ??= Drawn(PropDrawings.BridgeRollsAcross);
+    public Picture[] BridgeRollsDown => bridgeRollsDown ??= Drawn(PropDrawings.BridgeRollsDown);
+    Picture[]? thrownSticks, thrownKnives, leafWands, slings, pebbles, leafShots, leafBursts, leafBlasts, leafBits, bombs, fireJars, thrownBerries, strawMen, bridgeTiles, bridgeRollsAcross, bridgeRollsDown;
+
+    /// <summary>What a bomb is as it goes off, one after another: white, fire, red, smoke.</summary>
+    public AirArt BlastWhites => blastWhites ??= new AirArt(new Rgba(255, 248, 220));
+    public AirArt BlastFires => blastFires ??= new AirArt(new Rgba(255, 178, 74));
+    public AirArt BlastEmbers => blastEmbers ??= new AirArt(new Rgba(196, 74, 38));
+    public AirArt BlastSmokes => blastSmokes ??= new AirArt(new Rgba(92, 86, 104));
+    public AirArt BlastSoot => blastSoot ??= new AirArt(new Rgba(30, 24, 30));
+    AirArt? blastWhites, blastFires, blastEmbers, blastSmokes, blastSoot;
+
+    /// <summary>The old shell from its four sides (OldShellPictures.cs).</summary>
+    public OldShellPictures OldShell => oldShell ??= new OldShellPictures();
+    OldShellPictures? oldShell;
+
+    /// <summary>What of the drowned room is no tile's: the stone out of its drain, weed, a chain (DrownedPictures.cs).</summary>
+    public DrownedPictures Drowned => drowned ??= new DrownedPictures();
+    DrownedPictures? drowned;
+
+    /// <summary>One of those out in the world who are no beasts (WildFolkPictures.cs).</summary>
+    public WildFolkPictures Wild(WildFolk who) => wild[(int)who] ??= new WildFolkPictures(who);
+    readonly WildFolkPictures?[] wild = new WildFolkPictures?[Enum.GetValues<WildFolk>().Length];
+
+    /// <summary>The slime that ate a chest, and what is in it (GulpPictures.cs).</summary>
+    public GulpPictures Gulp => gulp ??= new GulpPictures();
+    GulpPictures? gulp;
+
     /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];
+
+    /// <summary>One of the enemies of the wide world, in all it does (FoePictures.cs, decision 0256); called up by a hexer it has another light in its eyes.</summary>
+    public FoePictures Foe(ushort kind, bool called = false) => (called ? calledUp : foes)[kind] ??= new FoePictures(Creatures.Of(kind) is { Figure.Length: > 0 } other ? other.Figure : Creatures.Of(kind).Name, called);
+    readonly FoePictures?[] foes = new FoePictures?[Creatures.All.Length], calledUp = new FoePictures?[Creatures.All.Length];
+
+    /// <summary>What belongs to one of them and is drawn apart from it, by the name of its drawings: a snapper's head on its vine, a stump's roots, a rootling's leaves (decision 0266).</summary>
+    public FoePictures FoeCalled(string name) => apart[Array.IndexOf(Apart, name)] ??= new FoePictures(name);
+    readonly FoePictures?[] apart = new FoePictures?[Apart.Length];
+
+    /// <summary>The names of those.</summary>
+    public static readonly string[] Apart = ["snapper-head", "stump-root", "leaf-hat", "pile-of-two", "pile-of-one", "bone-hand"];
+
+    /// <summary>A hexer's light in the air, or a witch's green one, in one of three pictures of it; and a hot coal, in one of four (FoeArt.cs).</summary>
+    public Picture Hex(int frame, bool green = false) => hexes[frame % FoeArt.HexFrames + (green ? FoeArt.HexFrames : 0)] ??= FoeArt.Hex(frame % FoeArt.HexFrames, green);
+    public Picture Coal(int frame) => coals[frame % FoeArt.CoalFrames] ??= FoeArt.Coal(frame % FoeArt.CoalFrames);
+    readonly Picture?[] hexes = new Picture?[2 * FoeArt.HexFrames], coals = new Picture?[FoeArt.CoalFrames];
+
+    /// <summary>A small flame on somebody who burns, in one of three pictures of it (FoeArt.cs).</summary>
+    public Picture Lick(int frame) => burning[frame % FoeArt.LickFrames] ??= FoeArt.Lick(frame % FoeArt.LickFrames);
+    readonly Picture?[] burning = new Picture?[FoeArt.LickFrames];
 
     /// <summary>One of the backs, in all it does (BackPictures.cs, decision 0170).</summary>
     public BackPictures Back(ushort kind) => backs[kind] ??= new BackPictures(Creatures.Of(kind).Name);
@@ -371,13 +464,17 @@ public sealed partial class ArtLibrary
     public PixelCanvas Compass(int way) => compasses[way & 15] ??= CompassArt.Pointing(way & 15);
     readonly PixelCanvas?[] compasses = new PixelCanvas?[16];
 
-    readonly PixelCanvas?[] chestPictures = new PixelCanvas?[6];
+    readonly Dictionary<(ushort Chest, int Which), PixelCanvas> chestPictures = [];
+    readonly PixelCanvas?[] logos = new PixelCanvas?[Logos.All.Length + 1];
 
-    /// <summary>The window of a chest, the captain's or any other (ChestPanelArt.cs): so broad and high, its lid so deep, which never change.</summary>
-    public PixelCanvas ChestPanel(bool captain, int wide, int high, int lid) => chestPictures[captain ? 3 : 0] ??= ChestPanelArt.Panel(captain, wide, high, lid);
+    /// <summary>The window of a chest, of its own wood and metal (ChestPanelArt.cs): so broad and high, its lid so deep, which never change.</summary>
+    public PixelCanvas ChestPanel(ushort chest, int wide, int high, int lid) => chestPictures.TryGetValue((chest, 0), out PixelCanvas? kept) ? kept : chestPictures[(chest, 0)] = ChestPanelArt.Panel(chest, wide, high, lid);
 
     /// <summary>And one of its slots, under the pointer or not.</summary>
-    public PixelCanvas ChestWell(bool captain, bool lit) => chestPictures[(captain ? 3 : 0) + (lit ? 2 : 1)] ??= ChestPanelArt.Well(captain, lit);
+    public PixelCanvas ChestWell(ushort chest, bool lit) => chestPictures.TryGetValue((chest, lit ? 2 : 1), out PixelCanvas? kept) ? kept : chestPictures[(chest, lit ? 2 : 1)] = ChestPanelArt.Well(chest, lit);
+
+    /// <summary>A logo one may have laid into a chest's lid (decision 0207), by its number from 1.</summary>
+    public PixelCanvas Logo(int logo) => logos[logo] ??= ObjectArt.PaintLogo(logo);
 
     /// <summary>One of the interface's own pictures: a slot's well, the held slot, the gamepad's focus, the pointer.</summary>
     public PixelCanvas Interface(InterfacePicture which)
@@ -429,6 +526,84 @@ public sealed partial class ArtLibrary
         }
         return picture;
     }
+
+    /// <summary>A picture that is only partly there: what shines of something, but not with all its light.</summary>
+    public PixelCanvas Faint(PixelCanvas of, double share)
+    {
+        if (!faint.TryGetValue((of, share), out PixelCanvas? picture))
+        {
+            picture = new PixelCanvas(of.Width, of.Height);
+            for (int y = 0; y < of.Height; y++)
+                for (int x = 0; x < of.Width; x++)
+                    if (of.GetPixel(x, y) is { A: > 0 } tone) picture.SetPixel(x, y, tone.WithAlpha((byte)(tone.A * share)));
+            faint[(of, share)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    readonly Dictionary<(PixelCanvas, double), PixelCanvas> faint = [];
+
+    /// <summary>Where the top of somebody's head is in a picture of them: over the middle of it, and not on the tip of a horn or a tuft of hair beside that.</summary>
+    public (int X, int Y) HeadOf(PixelCanvas of)
+    {
+        if (heads.TryGetValue(of, out (int X, int Y) head)) return head;
+        int top = 0;
+        while (top < of.Height - 1 && !Any(top)) top++;
+        long sum = 0;
+        int many = 0;
+        for (int y = top + 3; y < Math.Min(of.Height, top + 13); y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A > 127) (sum, many) = (sum + x, many + 1);
+        int middle = many == 0 ? of.Width / 2 : (int)Math.Round(sum / (double)many), row = of.Height - 1;
+        for (int x = Math.Max(0, middle - 1); x <= Math.Min(of.Width - 1, middle + 1); x++)
+        {
+            int y = top;
+            while (y < of.Height - 1 && of.GetPixel(x, y).A <= 127) y++;
+            row = Math.Min(row, y);
+        }
+        return heads[of] = (middle, row);
+
+        bool Any(int y)
+        {
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A > 127) return true;
+            return false;
+        }
+    }
+
+    readonly Dictionary<PixelCanvas, (int X, int Y)> heads = [];
+
+    /// <summary>A picture whose rows above one of them are a pixel or more aside of the rest: somebody who leans.</summary>
+    public PixelCanvas Leaning(PixelCanvas of, int by, int above)
+    {
+        if (!leaning.TryGetValue((of, by, above), out PixelCanvas? picture))
+        {
+            picture = new PixelCanvas(of.Width, of.Height);
+            for (int y = 0; y < of.Height; y++)
+                for (int x = 0; x < of.Width; x++)
+                    if (x - (y < above ? by : 0) is >= 0 and var from && from < of.Width && of.GetPixel(from, y) is { A: > 0 } tone) picture.SetPixel(x, y, tone);
+            leaning[(of, by, above)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    readonly Dictionary<(PixelCanvas, int, int), PixelCanvas> leaning = [];
+
+    /// <summary>A picture as if it were of ember: by how light each pixel is, from dark red to white, so that all of its drawing is kept (what steps out of the five fires, decision 0226).</summary>
+    public PixelCanvas InEmber(PixelCanvas of)
+    {
+        if (!embers.TryGetValue(of, out PixelCanvas? picture))
+        {
+            embers[of] = picture = Sprites.InTones(of, Ember);
+            Painted++;
+        }
+        return picture;
+    }
+
+    static readonly Rgba[] Ember = [Rgba.Hex("#360d16"), Rgba.Hex("#6a1a1c"), Rgba.Hex("#a8321e"), Rgba.Hex("#e05c22"), Rgba.Hex("#fb9436"), Rgba.Hex("#ffc85e"), Rgba.Hex("#ffeca0"), Rgba.Hex("#fffbe4")];
+    readonly Dictionary<PixelCanvas, PixelCanvas> embers = [];
 
     /// <summary>A slime in a pose (SlimeArt.Paint). A sideways one faces east unless it is mirrored.</summary>
     public Picture Slime(ushort kind, Facing facing, bool mirrored, SlimePose pose, SlimeMood mood, int tick)
@@ -494,8 +669,8 @@ public sealed partial class ArtLibrary
     readonly Dictionary<(PixelCanvas, int), PixelCanvas> wading = [];
 
     /// <summary>What moves in the Blushgrove, and the light behind a gift (GroveArt.cs): made when it is first asked for.</summary>
-    public GroveArt Grove => grove ??= new GroveArt();
-    GroveArt? grove;
+    public GroveArt Grove => grove.Value;
+    readonly Lazy<GroveArt> grove = new(static () => new GroveArt());
 
     /// <summary>The water that falls out of springs in a rock, the steam over warm water, and the ash that is blown up out of silver grass: made when they are first asked for.</summary>
     public SpringArt Springs => springs ??= new SpringArt();
@@ -504,10 +679,36 @@ public sealed partial class ArtLibrary
     AirArt? steams;
     public AirArt Ashes => ashes ??= new AirArt(AirArt.Ash);
     AirArt? ashes;
+    public AirArt Dusts => dusts ??= new AirArt(AirArt.Dust);
+    AirArt? dusts;
 
     /// <summary>What moves in Amberhollow and its tavern (TavernArt.cs): made when it is first asked for.</summary>
-    public TavernArt Tavern => tavern ??= new TavernArt();
-    TavernArt? tavern;
+    public TavernArt Tavern => tavern.Value;
+    readonly Lazy<TavernArt> tavern = new(static () => new TavernArt());
+
+    /// <summary>Makes the pictures of the two great places now, which are many and come all at once: asked on a thread of its own as the window opens (decision 0252). Whoever wants them in the meantime waits for them.</summary>
+    public void MakeReady()
+    {
+        _ = (grove.Value, tavern.Value);
+        Warn.MakeReady();
+        Green.MakeReady();
+        Webs.MakeReady();
+        // (And everybody who may come round a corner: unpacked when they are first seen, they would be so in the middle of a frame.)
+        foreach (CreatureKind kind in Creatures.All) if (CreatureArt.IsFoe(kind.Id) || Creatures.IsSmall(kind.Id)) Foe(kind.Id);
+        foreach (string name in Apart) FoeCalled(name);
+    }
+
+    /// <summary>What the floor says of something heavy that is about to come down on it (WarnArt.cs).</summary>
+    public WarnArt Warn { get; } = new();
+
+    /// <summary>What the living plants let go of: spores, sap, thorns, and the vine of a snapper (GreenArt.cs).</summary>
+    public GreenArt Green { get; } = new();
+
+    /// <summary>What belongs to the wraiths: cold flames, icicles, small moths (HauntArt.cs).</summary>
+    public HauntArt Haunts { get; } = new();
+
+    /// <summary>What belongs to the spiders: webs, a ball of silk, and a bubble of air (WebArt.cs).</summary>
+    public WebArt Webs { get; } = new();
 
     /// <summary>The tavern's people (FolkArt.cs).</summary>
     public FolkArt Folk { get; } = new();
@@ -523,6 +724,10 @@ public sealed partial class ArtLibrary
         }
     }
     Picture? asleep;
+
+    /// <summary>What the player leaves where they fall (decision 0210).</summary>
+    public Picture Pack => pack ??= ObjectArt.PaintPack();
+    Picture? pack;
 
     /// <summary>A ring of light as broad as whoever sits on a stool: a seat that is free, and can be taken.</summary>
     public Picture SeatRing => seatRing ??= Ringed();
@@ -563,6 +768,25 @@ public sealed partial class ArtLibrary
         Painted++;
         return strewn[key] = picture;
     }
+
+    /// <summary>An item as small as it stands beside a number, half as broad and as high as in its slot: of every four pixels the one that is most like them all.</summary>
+    public PixelCanvas SmallItem(ushort item)
+    {
+        if (!smallItems.TryGetValue(item, out PixelCanvas? picture)) smallItems[item] = picture = Halved.Of(Item(item));
+        return picture;
+    }
+    readonly Dictionary<ushort, PixelCanvas> smallItems = [], trimmedItems = [];
+
+    /// <summary>An item's picture with nothing round it, for a slot smaller than the others (decision 0250).</summary>
+    public PixelCanvas TrimmedItem(ushort item)
+    {
+        if (!trimmedItems.TryGetValue(item, out PixelCanvas? picture)) trimmedItems[item] = picture = Halved.Trimmed(Item(item));
+        return picture;
+    }
+
+    /// <summary>A coin as small as it stands beside a number (MoneyView.cs): of gold (0), of silver (1), of copper (2).</summary>
+    public PixelCanvas TinyCoin(int kind) => tinyCoins[kind] ??= kind switch { 0 => ItemArt.TinyGold(), 1 => ItemArt.TinySilver(), _ => ItemArt.TinyCopper() };
+    readonly PixelCanvas?[] tinyCoins = new PixelCanvas?[3];
 
     static Picture Plain(PixelCanvas canvas) => new(canvas, canvas.Width / 2, canvas.Height);
 
@@ -665,6 +889,20 @@ public sealed partial class ArtLibrary
 
     /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>
     public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
+
+    /// <summary>
+    /// A cast shade as it lies on bright sand (the owner, 31 December 2026, of what goblins have set up on a beach: "some shadow for the boat thing sand pile looks off?"): as deep as it is, and warm, whatever it is on a cave's floor. A thing may be set down anywhere, so it is the ground that says which.
+    /// </summary>
+    public PixelCanvas OnSand(PixelCanvas cast) => onSand.GetValue(cast, static of =>
+    {
+        var warm = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+                if (of.GetPixel(x, y).A is > 0 and var deep) warm.SetPixel(x, y, ObjectArt.SandShade.WithAlpha(deep));
+        return warm;
+    });
+
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelCanvas, PixelCanvas> onSand = [];
 
     /// <summary>The soft shadow on the ground under a picture that stands (its ShadowWidth and ShadowHigh).</summary>
     public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh, of.ShadowTone);

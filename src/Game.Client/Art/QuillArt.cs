@@ -10,11 +10,15 @@ public static class QuillArt
     /// <summary>How many turns there are, the first to the east and from there clockwise; how far it is from the middle of a picture to its sharp end; and how large a picture is.</summary>
     public const int Turns = 32, Reach = 6, Side = 15;
 
+    /// <summary>Those out of a raven captain's cloak (decision 0264): near black, with a pale shaft.</summary>
+    public static readonly IReadOnlyList<Rgba> Dark = [Rgba.Hex("#272839"), Rgba.Hex("#3b4158"), Rgba.Hex("#5c6b88"), Rgba.Hex("#b9c3cf")];
+
     static readonly IReadOnlyList<Rgba> tones = [Rgba.Hex("#2f3f66"), Rgba.Hex("#48648c"), Rgba.Hex("#6f95b4"), Rgba.Hex("#dfe9ee")];
 
     /// <summary>A quill flying the way of a turn, its sharp end foremost; its middle is the middle of the picture.</summary>
-    public static PixelCanvas Of(int turn)
+    public static PixelCanvas Of(int turn, IReadOnlyList<Rgba>? of = null)
     {
+        of ??= tones;
         var picture = new PixelCanvas(Side, Side);
         double a = turn * Math.Tau / Turns, dx = Math.Cos(a), dy = Math.Sin(a);
         for (int y = 0; y < Side; y++)
@@ -28,7 +32,7 @@ public static class QuillArt
                 bool shaft = Math.Abs(across) < 0.56;
                 // The upper of its two sides is the lighter.
                 double up = across * (dx >= 0 ? -1 : 1);
-                picture.SetPixel(x, y, tones[along > 2.2 ? 3 : shaft ? (along > -2 ? 3 : 2) : up > 0 ? 2 : along < -3 ? 0 : 1]);
+                picture.SetPixel(x, y, of[along > 2.2 ? 3 : shaft ? (along > -2 ? 3 : 2) : up > 0 ? 2 : along < -3 ? 0 : 1]);
             }
         return picture;
     }

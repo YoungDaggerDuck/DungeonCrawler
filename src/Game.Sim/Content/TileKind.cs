@@ -112,6 +112,9 @@ public sealed record TileKind
     /// </summary>
     public bool Stores { get; init; }
 
+    /// <summary>For a chest: how many slots it has, by whole rows of ten (decision 0207).</summary>
+    public int Room { get; init; } = 30;
+
     /// <summary>
     /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
     /// 0066). "" for nothing. What it leaves comes back to what was taken if the growth table says so.
@@ -137,6 +140,12 @@ public sealed record TileKind
     /// <summary>For ground whose state says how green it is, from 0 to Tiles.MostGreens, which generation tells by how near the moss it lies (decision 0175): silver grass.</summary>
     public bool Greens { get; init; }
 
+    /// <summary>For an object that is used where it stands, with E or with a click on it (decision 0213): from how far off, in art pixels, from the middle of its foot. What comes of it is Game.Sim's Sites. 0 for what is not.</summary>
+    public double Handy { get; init; }
+
+    /// <summary>What it has to stand on, by the name of a floor (TileLayer.Floor): a cart on a rail (decision 0214). "" for whatever stands anywhere.</summary>
+    public string Upon { get; init; } = "";
+
     /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
     public bool Fire { get; init; }
 
@@ -145,6 +154,9 @@ public sealed record TileKind
     /// picture is one of them's (a lamp keeper, decision 0120), or something drawn by what it is on (moss that has drawn back).
     /// </summary>
     public bool Unseen { get; init; }
+
+    /// <summary>For a floor: true if it bears whoever walks on it over water, and over nothing (decision 0236).</summary>
+    public bool Bears { get; init; }
 
     /// <summary>For an object in the sea's shallows: true if it lies deep in the water (decision 0168), so that waves go over it and none breaks on it (the client's SeaChunk).</summary>
     public bool Sunk { get; init; }

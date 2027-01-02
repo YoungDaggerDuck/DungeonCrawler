@@ -40,7 +40,8 @@ public static partial class Items
             new() { Id = Arm(ArmKind.Spear, of), Name = metal + "-spear", Title = title + " spear", Stack = 1, Swing = 0.62, Blow = metal + "-spear", Worth = worth, Says = "Reaches two tiles, and all who stand in line" },
             new() { Id = Arm(ArmKind.Hammer, of), Name = metal + "-hammer", Title = title + " hammer", Stack = 1, Swing = 0.95, Blow = metal + "-hammer", Worth = worth + 20, Says = "Slow. Whoever it meets forgets their attack" },
             new() { Id = Arm(ArmKind.Axe, of), Name = metal + "-axe", Title = title + " axe", Stack = 1, Swing = 0.6, Fells = one ? 700 : 345, Blow = metal + "-axe", Worth = worth, Says = one ? "Fells a tree in one stroke" : "Fells a tree in two strokes" },
-            new() { Id = Arm(ArmKind.Bow, of), Name = metal + "-bow", Title = title + " bow", Stack = 1, Swing = 0.34, Shoots = metal + "-arrow", Worth = worth, Says = "Farther and harder than a wooden one" },
+            new() { Id = Arm(ArmKind.Bow, of), Name = metal + "-bow", Title = title + " bow", Stack = 1, Swing = 0.88 - 0.03 * (int)of, Shoots = "arrow", Loads = Arrows, Pulls = of switch { Metal.Copper => 26, Metal.Bronze => 35, Metal.Iron => 45, _ => 57 }, PullsFaster = 1.1 + 0.1 * (int)of, Worth = worth,
+                Says = "Sends an arrow farther and harder than wood does" },
         ];
     }
 }

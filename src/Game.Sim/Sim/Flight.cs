@@ -6,6 +6,9 @@
 // creature or the corner of a wall. The first thing met on the way wins: a tile that stops shots, or a hostile
 // being's circle that the shot has not hit already. A piercing shot goes on through a creature; one with
 // bounces left turns in the surface it met and flies the rest of its step; any other ends.
+//
+//   Flight.Nails.cs   a bolt that carries whoever it meets to the rock behind, and nails them there (decision 0247)
+//   Flight.Skips.cs   what goes on from one to the next, and home
 
 using Game.Content;
 using Game.Worlds;
@@ -29,6 +32,9 @@ public sealed class Shot
 
     public int BouncesLeft;
 
+    /// <summary>How often it may still come off a wall beside that, and off nothing else (Trick.Bounces).</summary>
+    public int OffWalls;
+
     /// <summary>How many times it has turned.</summary>
     public int Bounced;
 
@@ -43,8 +49,16 @@ public sealed class Shot
         return Kind.High * 4 * u * (1 - u);
     }
 
-    /// <summary>For one on a line (ShotKind.Reels): the creature it has hit and brings back, while it has it.</summary>
+    /// <summary>For one on a line (ShotKind.Reels): the creature it has hit and brings back, while it has it. For a bolt that nails (ShotKind.Nails): the one it carries, and how far it has, in art pixels.</summary>
     public Mob? Caught;
+    public double Carried;
+
+    /// <summary>For one that goes on from one to the next (ShotKind.Skips): how many times it has; and, for its picture alone, where it last set out from, and how far off what it set out for was, in art pixels.</summary>
+    public int Skipped;
+    public double LegX, LegY, LegLong;
+
+    /// <summary>Seconds until one that comes round again may hit whom it has hit (ShotKind.Again).</summary>
+    public double AgainIn;
 
     /// <summary>Everything it has hit already: a shot hits a thing once.</summary>
     public List<Being> Struck { get; } = [];
@@ -53,7 +67,7 @@ public sealed class Shot
 /// <summary>A place where something leaping came down: what it was, where and which way, and when. For the client to show; nothing in the simulation reads it back.</summary>
 public readonly record struct Splash(ShotKind Kind, double X, double Y, double DirX, double DirY, bool Last);
 
-public sealed class Flight(GameSession s)
+public sealed partial class Flight(GameSession s)
 {
     readonly List<Shot> all = [];
 
@@ -76,7 +90,9 @@ public sealed class Flight(GameSession s)
         var shot = new Shot
         {
             Id = NextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
-            DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
+            DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces, LegX = x, LegY = y, LegLong = far,
+            // Off a wall, once, for whoever wears a slime's button (decision 0211): what flies straight and does not come back.
+            OffWalls = owner is Player { Bag: var worn } && kind.Leaps == 0 && !kind.Returns && !kind.Magic && worn.Has(Trick.Bounces) ? 1 : 0,
         };
         if (kind.Leaps > 0) shot.LeapLasts = Math.Max(0.12, (kind.Aimed ? Math.Min(far, kind.Leap * World.TS) : kind.Leap * World.TS) / (kind.Speed * World.TS));
         all.Add(shot);
@@ -126,16 +142,27 @@ public sealed class Flight(GameSession s)
                 if (Leap(shot, dt)) all.RemoveAt(i);
                 continue;
             }
+            if (shot.Kind.Nails > 0 && shot.Caught != null)
+            {
+                if (Carry(shot, dt)) all.RemoveAt(i);
+                continue;
+            }
             if (shot.Kind.Returns)
             {
                 // Half its life out it turns; and once turned it makes for its owner, wherever they are, and is home when it is there.
-                if (shot.Bounced == 0 && shot.Life <= shot.Kind.Life / 2) TurnBack(shot);
+                if (shot.Bounced == 0 && shot.Life <= shot.Kind.Life / 2)
+                {
+                    TurnBack(shot);
+                    Leg(shot, shot.Owner.Body.X, shot.Owner.Body.Y);
+                }
                 if (shot.Bounced > 0)
                 {
                     double hx = shot.Owner.Body.X - shot.X, hy = shot.Owner.Body.Y - shot.Y, far = Math.Sqrt(hx * hx + hy * hy);
                     if (!shot.Owner.Alive || far <= shot.Kind.Speed * World.TS * dt + 2)
                     {
                         if (shot.Kind.Reels) s.Sounds.At(Cues.HarpoonHome, shot.X, shot.Y, 0.6);
+                        if (shot.Kind.Skips > 0) s.Sounds.At(Cues.SkimmerHome, shot.X, shot.Y, 0.7);
+                        Home?.Invoke(shot);
                         all.RemoveAt(i);
                         continue;
                     }
@@ -143,10 +170,41 @@ public sealed class Flight(GameSession s)
                     if (shot.Kind.Reels) Reel(shot, far, dt);
                 }
             }
+            if (shot.Kind.Seeks > 0) Seek(shot, dt);
+            if (shot.AgainIn > 0 && (shot.AgainIn -= dt) <= 0) shot.Struck.Clear();
             bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
             shot.Life -= dt;
-            if (ended || shot.Life <= 0) all.RemoveAt(i);
+            if (!ended && shot.Life > 0) continue;
+            all.RemoveAt(i);
+            if (!ended && shot.Kind.Clings > 0) s.Kit.Tell(KitMoment.LeafFalls, shot.X, shot.Y);
+            if (shot.Kind.OfABlade) s.Feats.Flew(shot, hit: false);
+            // (One that bursts wets, or burns, whoever stands by; whom it hit has had theirs.)
+            if (shot.Kind.Burst > 0) ComeDown(shot, last: true, Beside);
+            // What can be picked up and thrown again lies where it ended, a little back from what stopped it (decision 0236).
+            if (Items.Named(shot.Kind.Litters) is { } litter && (shot.Kind.LittersOneIn <= 1 || shot.Owner is Player && shot.Struck.Count == 0 && Luck.One(s.Random, shot.Kind.LittersOneIn))) s.Drops.Burst(litter.Id, 1, shot.X - shot.DirX * 3, shot.Y - shot.DirY * 3);
         }
+    }
+
+    /// <summary>How far one that seeks sees whom it is for, in tiles.</summary>
+    const double SeesFar = 7;
+
+    // It turns to the nearest there is for it, whom it has not just hit: at once to one before it, slower to one behind.
+    void Seek(Shot shot, double dt)
+    {
+        Being? nearest = null;
+        double least = SeesFar * World.TS;
+        foreach (Being being in s.Fighting.Near(shot.X - least, shot.Y - least, shot.X + least, shot.Y + least))
+        {
+            if (being == shot.Owner || !being.Alive || !Sides.Hostile(shot.Owner.Side, being.Side) || being.Airborne || shot.Struck.Contains(being) || being is Mob { Asleep: true }) continue;
+            double dx = being.Body.X - shot.X, dy = being.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
+            // (Whoever is behind it counts as farther off than they are.)
+            if (far > 1e-6 && (dx * shot.DirX + dy * shot.DirY) / far < -0.2) far *= 1.6;
+            if (far < least) (least, nearest) = (far, being);
+        }
+        if (nearest == null) return;
+        double tx = nearest.Body.X - shot.X, ty = nearest.Body.Y - shot.Y, off = Math.Atan2(shot.DirX * ty - shot.DirY * tx, shot.DirX * tx + shot.DirY * ty), turn = Math.Clamp(off, -shot.Kind.Seeks * dt, shot.Kind.Seeks * dt);
+        (double sin, double cos) = Math.SinCos(turn);
+        (shot.DirX, shot.DirY) = (shot.DirX * cos - shot.DirY * sin, shot.DirX * sin + shot.DirY * cos);
     }
 
     /// <summary>How near the one who threw it a creature on the line is let go, how far behind it one may be before it slips off, and how near a thing that lies about must be to come along, in tiles; and for how long whoever was brought in stands there, in seconds.</summary>
@@ -202,32 +260,45 @@ public sealed class Flight(GameSession s)
     }
 
     // How much more a player's shot harms: by their skill, and by the rings they wear, of which one is for what is shot and another for what a wand does (decision 0205).
-    static double Times(Player? player, ShotKind kind) => player == null ? 1 : player.Times(Skill.Ranged) * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged));
+    internal static double Times(Player? player, ShotKind kind) => player == null ? 1 : kind.OfABlade ? player.Strikes : player.Times(Skill.Ranged)
+        * (1 + player.Bag.FromRings(kind.Magic ? RingGift.Magic : RingGift.Ranged) + (kind.Magic ? player.Bag.Of(static k => k.Magic) : player.Bag.Of(static k => k.Ranged)));
+
+    /// <summary>How much of its harm whoever stands by one that bursts has of it.</summary>
+    const double Beside = 0.6;
 
     // Everything hostile round the place it comes down is hit once: pushed away from it, and held if it holds.
-    void ComeDown(Shot shot, bool last)
+    void ComeDown(Shot shot, bool last, double much = 1)
     {
         ShotKind kind = shot.Kind;
         double reach = kind.Burst * World.TS;
         var player = shot.Owner as Player;
-        double harm = kind.Harm * Times(player, kind);
+        double harm = kind.Harm * Times(player, kind) * much;
         foreach (Being target in s.Fighting.Near(shot.X - reach, shot.Y - reach, shot.X + reach, shot.Y + reach).ToArray())
         {
-            if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side)) continue;
+            if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side) || shot.Struck.Contains(target)) continue;
             double dx = target.Body.X - shot.X, dy = target.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
             if (far > reach + target.HurtRadius) continue;
             (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
-            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner))) continue;
-            player?.Train(Skill.Ranged, Skills.RangedExperience);
+            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner, Ails: kind.Ails, AilsFor: kind.AilsFor, Flies: true))) continue;
+            player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
             if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
         }
         s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
+        if (last) s.Kit.ComesDown(kind, shot.X, shot.Y, wild: shot.Owner is Mob);
+        if (last && CloudKinds.Named(kind.Clouds) is { } cloud) s.Clouds.Begins(cloud, shot.X, shot.Y, shot.Owner);
+        if (last && kind is { OfABlade: true, Leaps: > 0 }) s.Feats.Splats(shot.X, shot.Y);
         CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }
 
     // Flies a shot a distance, meeting what is on the way. It gives back whether the shot ended.
     bool Fly(Shot shot, double distance)
     {
+        // What goes home from one to the next goes over everything.
+        if (shot.Kind.Skips > 0 && shot.Bounced > 0)
+        {
+            (shot.X, shot.Y) = (shot.X + shot.DirX * distance, shot.Y + shot.DirY * distance);
+            return false;
+        }
         // A shot turns a few times at most in one step, however it is hemmed in.
         for (int turn = 0; turn < 8 && distance > 1e-9; turn++)
         {
@@ -264,16 +335,35 @@ public sealed class Flight(GameSession s)
                 shot.Struck.Add(met);
                 // The player's shots harm more as their ranged skill goes up, and teach it when they land (decision 0035).
                 Player? player = shot.Owner as Player;
-                double harm = shot.Kind.Harm * Times(player, shot.Kind);
-                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1)))
-                    player?.Train(Skill.Ranged, Skills.RangedExperience);
+                double harm = shot.Kind.Harm * (shot.Kind.Returns && shot.Bounced > 0 ? shot.Kind.HomeHarder : 1) * Times(player, shot.Kind) * (shot.Kind.OfABlade && player != null ? s.Feats.Harder(player, met) : 1);
+                if (shot.Kind.Clings > 0 && met is Mob struck) Cling(shot, struck, player);
+                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner, Slight: shot.Kind.Many > 1 || shot.Kind.Nails > 0, Ails: shot.Kind.Ails, AilsFor: shot.Kind.AilsFor, Flies: true)))
+                    player?.Train(shot.Kind.OfABlade ? Skill.Melee : Skill.Ranged, shot.Kind.OfABlade ? Skills.MeleeExperience : Skills.RangedExperience);
                 if (shot.Kind.Reels)
                 {
                     // It has it, and comes home with it.
                     TurnBack(shot);
-                    shot.Caught = met as Mob;
+                    shot.Caught = met is Mob { Kind: { Rooted: false, Tether: <= 0 } } ? met as Mob : null;
                     return false;
                 }
+                Met?.Invoke(shot, met);
+                if (shot.Kind.Binds > 0 && met is Mob { Alive: true, Kind.Flies: false } bound)
+                {
+                    bound.BoundFor = Math.Max(bound.BoundFor, shot.Kind.Binds);
+                    s.Sounds.At(Cues.SilkBinds, bound.Body.X, bound.Body.Y);
+                }
+                // (A thread that has met the player draws them in to whoever cast it: she means to bite them as they get there.)
+                if (shot.Kind.Hauls && met is Player caught && shot.Owner is Mob { Alive: true } weaver && caught.DrawnTo(weaver)) Ploys.Fetches(weaver, s);
+                // (Through whoever falls of it a bolt goes on.)
+                if (shot.Kind.Nails > 0 && !met.Alive) continue;
+                if (shot.Kind.Nails > 0 && TakesAlong(shot, met)) return false;
+                if (shot.Kind.Skips > 0)
+                {
+                    GoesOn(shot, offRock: false);
+                    return false;
+                }
+                if (shot.Kind.Again > 0) shot.AgainIn = shot.Kind.Again;
+                if (shot.Kind.OfABlade) s.Feats.Flew(shot, hit: true);
                 if (shot.Kind.Pierces) continue;
                 if (shot.BouncesLeft <= 0) return true;
                 // Off the round edge of its circle.
@@ -283,13 +373,24 @@ public sealed class Flight(GameSession s)
             else
             {
                 s.Sounds.At(shot.Kind.Lands, shot.X, shot.Y, 0.7);
+                if (shot.Kind.Clings > 0) s.Kit.Tell(KitMoment.LeafBreaks, shot.X, shot.Y);
+                Met?.Invoke(shot, null);
+                if (shot.Kind.Skips > 0)
+                {
+                    double into = shot.DirX * nx + shot.DirY * ny;
+                    (shot.DirX, shot.DirY, shot.X, shot.Y) = (shot.DirX - 2 * into * nx, shot.DirY - 2 * into * ny, shot.X + nx * 0.01, shot.Y + ny * 0.01);
+                    GoesOn(shot, offRock: true);
+                    return false;
+                }
                 if (shot.Kind.Returns && shot.Bounced == 0)
                 {
                     (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
                     TurnBack(shot);
                     return false;
                 }
-                if (shot.BouncesLeft <= 0) return true;
+                if (shot.BouncesLeft <= 0 && shot.OffWalls <= 0) return true;
+                // (It has flown for some of its life: come off the wall it has at least half of it again.)
+                if (shot.BouncesLeft <= 0) (shot.OffWalls, shot.BouncesLeft, shot.Life) = (shot.OffWalls - 1, 1, Math.Max(shot.Life, shot.Kind.Life / 2));
             }
 
             // A bounce mirrors the direction in the surface met, and the shot flies the rest of its step.
@@ -301,6 +402,29 @@ public sealed class Flight(GameSession s)
             (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
         }
         return false;
+    }
+
+    // Leaves cling to whom one hits, for a while. The next that hits them sets all of them flying, and everything hostile about them is hurt as well (ShotKind.Clings, decision 0237).
+    void Cling(Shot shot, Mob mob, Player? player)
+    {
+        ShotKind kind = shot.Kind;
+        if (mob.Leafy <= 0)
+        {
+            mob.Leafy = kind.Clings;
+            s.Kit.Tell(KitMoment.LeavesCling, shot.X, shot.Y, mob.Id);
+            return;
+        }
+        mob.Leafy = 0;
+        double reach = kind.Sheds * World.TS, x = mob.Body.X, y = mob.Body.Y, harm = kind.ShedsHarm * Times(player, kind);
+        s.Kit.Tell(KitMoment.LeavesFly, x, y, mob.Id);
+        foreach (Being target in s.Fighting.Near(x - reach, y - reach, x + reach, y + reach).ToArray())
+        {
+            if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side)) continue;
+            double dx = target.Body.X - x, dy = target.Body.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
+            if (far > reach + target.HurtRadius) continue;
+            (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
+            s.Fighting.Land(target, new Hit(harm, px * kind.Push * 2, py * kind.Push * 2, shot.Owner, Slight: true, Flies: true));
+        }
     }
 
     // Where along the line from (x0, y0) to (x1, y1) a point first comes within `radius` of (cx, cy): from 0 to

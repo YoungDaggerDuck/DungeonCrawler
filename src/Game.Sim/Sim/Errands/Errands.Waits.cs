@@ -101,7 +101,7 @@ public sealed partial class Errands
         Says?.Invoke(Folk.Birger, "*Take my rod. The real one. I will just sit here a little.");
         foreach ((string item, int count) in done.Gives)
             for (int k = 0; k < count; k++) s.Giving.Give(Items.Named(item)!.Id, Waiting?.X ?? s.Player.Body.X, (Waiting?.Y ?? s.Player.Body.Y) - 14);
-        if (done.Coins > 0 && s.Player.Bag.Add(Items.Coin, done.Coins) is > 0 and var over) s.Drops.Burst(Items.Coin, over, s.Player.Body.X, s.Player.Body.Y);
+        s.Drops.Coins(s.Player.Bag.Earn(done.Coins), s.Player.Body.X, s.Player.Body.Y);
     }
 
     /// <summary>The player speaks to whoever waits.</summary>

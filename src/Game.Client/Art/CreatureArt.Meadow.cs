@@ -1,5 +1,5 @@
 // The meadow's animals (CreatureArt.cs is the hub; decision 0083), after the owner's pictures at three quarters of
-// their size: a fawn, a fox, a rabbit (and a white one in the same rows), a bluebird, a butterfly, and the little
+// their size: a fawn, a fox, a rabbit (and a white one in the same rows), a bluebird, and the little
 // creature of leaves the owner drew on 18 December. Each in three facings, the side one facing east, and in frames:
 // standing, and stepping, hopping or flying. No outline: each ends in the darker steps of its own colours, never in
 // black.
@@ -37,12 +37,6 @@ public static partial class CreatureArt
     static readonly IReadOnlyDictionary<char, Rgba> BluebirdPal = new Pal
     {
         { 'B', "#2f5fa8" }, { 'b', "#4f86d8" }, { 'l', "#86b6f4" }, { 'o', "#e08a3c" }, { 'w', "#f0ece0" }, { 'k', "#2e3048" }, { 'y', "#e8b040" },
-    };
-
-    // A butterfly's: orange wings, paler within, a dark brown body.
-    static readonly IReadOnlyDictionary<char, Rgba> ButterflyPal = new Pal
-    {
-        { 'O', "#f08a24" }, { 'o', "#c8601a" }, { 'y', "#ffc65a" }, { 'k', "#4a3020" },
     };
 
     // The leaf creature's: leaves from their shade to their light, twigs and legs of brown, a face of bone with one
@@ -144,13 +138,6 @@ public static partial class CreatureArt
     static readonly string[] BluebirdBackUp = ["l.......l", "bl.bbb.lb", ".bbbbbbb.", "..blbbB..", "..BbbBB..", "...BBB..."];
     static readonly string[] BluebirdBackDown = ["...bbb...", ".bbbbbbb.", "bbblbbBbb", "l.BbbBB.l", "...BBB...", "........."];
 
-    // ---- The butterfly: wings open, and closed over its back.
-
-    static readonly string[] ButterflyOpen = ["OO.....OO", "OyO.k.OyO", "OyyOkOyyO", ".OyokoyO.", ".oOokoOo.", "..oo.oo.."];
-    static readonly string[] ButterflyClosed = ["....O....", "...OyO...", "...OkO...", "...okO...", "...oko...", "....o...."];
-    static readonly string[] ButterflySideOpen = ["..OO.....", ".OyyO....", ".OyyOO...", "..OyoOk..", "...kkkk..", "........."];
-    static readonly string[] ButterflySideClosed = ["...O.....", "..OyO....", "..OyO....", "..oOo.k..", "...kkkk..", "........."];
-
     // ---- The leaf creature: 18 by 16 from the side, 15 by 16 from in front and behind.
 
     // Its antlers stand clear above its leaves, two pixels of twig wide, a leaf at each tip; its body is lumps of leaf with
@@ -190,8 +177,8 @@ public static partial class CreatureArt
         ["...tTt...tTt...", "...tT.....tT...", "..........dd..."],
     ];
 
-    /// <summary>How often a walking animal's step changes, a rabbit hops and how high, a bluebird's and a butterfly's wings beat, and how high a bird flies.</summary>
-    public const double StepEvery = 0.18, RabbitHopEvery = 0.35, RabbitHopHigh = 4, BirdBeats = 8, ButterflyBeats = 5, BirdFlies = 14;
+    /// <summary>How often a walking animal's step changes, a rabbit hops and how high, a bluebird's wings beat, and how high a bird flies.</summary>
+    public const double StepEvery = 0.18, RabbitHopEvery = 0.35, RabbitHopHigh = 4, BirdBeats = 8, BirdFlies = 14;
 
     // A body over its legs: the rows of the one and then of the other.
     static string[] Over(string[] body, string[] legs) => [.. body, .. legs];
@@ -211,7 +198,6 @@ public static partial class CreatureArt
             (Facing.Front, 0) => BluebirdFront, (Facing.Front, 1) => BluebirdFrontPeck, (Facing.Front, 2) => BluebirdFrontUp, (Facing.Front, _) => BluebirdFrontDown,
             (_, 0) or (_, 1) => BluebirdBack, (_, 2) => BluebirdBackUp, _ => BluebirdBackDown,
         }, 6),
-        "butterfly" => ((facing, frame) switch { (Facing.Side, 0) => ButterflySideOpen, (Facing.Side, _) => ButterflySideClosed, (_, 0) => ButterflyOpen, _ => ButterflyClosed }, 5),
         "leaf-creature" => (facing switch { Facing.Side => Over(LeafSideBody, LeafSideLegs[frame]), Facing.Front => Over(LeafFront, LeafFrontLegs[frame]), _ => Over(LeafBack, LeafFrontLegs[frame]) }, 12),
         _ => null,
     };

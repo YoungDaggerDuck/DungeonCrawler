@@ -38,13 +38,13 @@ public sealed partial class Spawning
     }
 
     // The line that comes at a place: the first whose conditions hold and whose roll passes, or none.
-    SpawnLine? Choose(int x, int y)
+    SpawnLine? Choose(int x, int y, bool small)
     {
         IReadOnlyList<SpawnLine> lines = s.SpawnRules.All;
         for (int i = 0; i < lines.Count; i++)
         {
             SpawnLine line = lines[i];
-            if (!Holds(line, x, y)) continue;
+            if (line.Small != small || !Holds(line, x, y)) continue;
             if (s.Random.Below(line.OneIn) == 0) return line;
         }
         return null;
@@ -54,8 +54,8 @@ public sealed partial class Spawning
     bool Holds(SpawnLine line, int x, int y)
     {
         if (!Ready(line)) return false;
-        return Fits(line, x, y) && Crowded(x, y, line.Critter) < line.Crowd && (line.PlaceMost == 0 || AtPlace(line, x, y) < line.PlaceMost)
-            && (line.Rule.AtLeast == 0 || GroundNear(line, x, y) >= line.Rule.AtLeast);
+        return Fits(line, x, y) && Crowded(x, y, line.Critter, line.Small) < line.Crowd && (line.PlaceMost == 0 || AtPlace(line, x, y) < line.PlaceMost)
+            && (line.Rule.AtLeast == 0 || GroundNear(line, x, y) >= line.Rule.AtLeast) && (!line.Rule.ByAChest || AChestNear(x, y));
     }
 
     // How many tiles of a line's grounds the census counts in the chunks within the line's PlaceReach of a place: how
@@ -80,7 +80,7 @@ public sealed partial class Spawning
     {
         if (line.On.Length > 0 && Array.IndexOf(line.On, s.World.GetTile(TileLayer.Ground, x, y)) < 0) return false;
         if (s.World.GetTile(TileLayer.Floor, x, y) != Tiles.None) return false; // nothing comes of itself onto a floor laid (decision 0109)
-        if (line.Biome >= 0 && s.Felt.At(x, y) != line.Biome) return false;
+        if (line.Biome >= 0 && (line.Small ? FeltAshore(x, y) : s.Felt.At(x, y)) != line.Biome) return false;
         if (line.Beside != Tiles.None && !Beside(line.Beside, x, y)) return false;
         if (line.Light != SpawnLight.Any && s.Census.Lit(x, y) != (line.Light == SpawnLight.Lit)) return false;
         long far2 = (long)x * x + (long)y * y;
@@ -111,20 +111,20 @@ public sealed partial class Spawning
             if (!all[i].Roaming || all[i].Kind.Id != line.Creature) continue;
             int mx = Num.FloorToInt(all[i].Body.X / World.TS), my = Num.FloorToInt(all[i].Body.Y / World.TS);
             if (Math.Max(Math.Abs(mx - x), Math.Abs(my - y)) > line.PlaceReach) continue;
-            if (Array.IndexOf(line.On, s.World.GetTile(TileLayer.Ground, mx, my)) >= 0) count++;
+            if (Creatures.Of(line.Creature).Fancies != Fancy.None || Array.IndexOf(line.On, s.World.GetTile(TileLayer.Ground, mx, my)) >= 0) count++; // (small wings are over any ground for a moment: decision 0270)
         }
         return count;
     }
 
     // How many creatures of a sort, guardians too, stand within CrowdReach of a place, across or down: critters, or every
     // creature that is not one.
-    int Crowded(int x, int y, bool critters)
+    int Crowded(int x, int y, bool critters, bool small)
     {
         int count = 0;
         IReadOnlyList<Mob> all = s.Mobs.All;
         for (int i = 0; i < all.Count; i++)
         {
-            if (all[i].Kind.Critter != critters) continue;
+            if (all[i].Kind.Critter != critters || all[i].Kind.Small != small) continue;
             int mx = Num.FloorToInt(all[i].Body.X / World.TS), my = Num.FloorToInt(all[i].Body.Y / World.TS);
             if (Math.Max(Math.Abs(mx - x), Math.Abs(my - y)) <= CrowdReach) count++;
         }

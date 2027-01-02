@@ -1,0 +1,27 @@
+wall stone-wall
+ground earth-ground
+B pic=cart
+F pic=frame
+b pic=crate
+d pic=crate2
+= pic=rail_across
+c stone-copper-wall
+t torch
+o loose-stones
+s stone-chips
+L copper-lump-stone-middling
+l copper-lump-stone-small
+k pic=barrow
+---
+                  
+   ##############  
+  ####cc####cc#### 
+  ##l.F...l..F..## 
+ ##.t........t.bd##
+ #======B..o....b.##
+ ##.......@..s..L.##
+ ###..o..s......### 
+   ####.....#####  
+     ##.F..##      
+      #....#       
+      ######       

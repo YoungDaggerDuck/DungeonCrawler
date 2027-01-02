@@ -11,4 +11,10 @@ public enum ChestMoment
     /// <summary>One that has been opened before is opened, and shut.</summary>
     Opens,
     Shuts,
+
+    /// <summary>One that is locked, or waits for the night, is tried, and stays shut (decision 0212).</summary>
+    Holds,
+
+    /// <summary>One with legs has been caught, and sits down.</summary>
+    Sits,
 }

@@ -295,7 +295,8 @@ def fish(name, size=SMALL, tilt=0):
 def all_of():
     """The second half too, which asks this file for the colours and the eyes."""
     sys.modules.setdefault("fish_forty", sys.modules[__name__]); import fish_forty_more as M
-    FISH.update(M.MORE); return FISH
+    FISH.update(M.MORE); import fish_blind as B
+    FISH.update(B.BLIND); return FISH
 
 
 if __name__ == "__main__":

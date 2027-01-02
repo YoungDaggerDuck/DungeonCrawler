@@ -40,8 +40,23 @@ public static class FightTests
                 Check.Equal("", creature.Blow, $"The critter '{creature.Name}' strikes with nothing.");
                 continue;
             }
-            // One that shoots has a shot for a blow (decision 0114).
-            Check.That(Blows.Named(creature.Blow) != null || Shots.Named(creature.Shoots) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
+            // A chest with legs strikes nobody either (decision 0212).
+            if (creature.Bolts.Length > 0)
+            {
+                Check.That(creature.Blow == "" && creature.Shoots == "" && FoundChests.Of(creature.Bolts) >= 0, $"'{creature.Name}' runs, and is a chest of the table once it is caught.");
+                continue;
+            }
+            // One that runs from whoever is near strikes nobody (decision 0265).
+            if (creature.Flees)
+            {
+                Check.That(creature.Blow == "" && creature.Shoots == "", $"'{creature.Name}' runs, and strikes nobody.");
+                continue;
+            }
+            // One with several moves (decision 0263) has each of them in a table; to be gone and there again behind somebody is no blow.
+            foreach (MoveKind move in creature.Moves)
+                Check.That(move.Behind > 0 || Blows.Named(move.Blow) != null || Shots.Named(move.Shoots) != null, $"A move of the creature '{creature.Name}' is '{move.Blow}{move.Shoots}', which is a blow or a shot.");
+            // One that shoots has a shot for a blow (decision 0114); one with a horn has that alone (decision 0257); one whose moves are all it does has no other.
+            Check.That(creature.Moves.Length > 0 && creature.Blow == "" && creature.Shoots == "" || creature.Horn && creature.Blow == "" && creature.Shoots == "" || Blows.Named(creature.Blow) != null || Shots.Named(creature.Shoots) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
             if (creature.Drops.Length > 0) Check.That(Items.Named(creature.Drops) != null, $"The creature '{creature.Name}' leaves '{creature.Drops}', which is an item.");
         }
     }

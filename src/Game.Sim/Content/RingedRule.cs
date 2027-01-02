@@ -46,4 +46,5 @@ public sealed record RingedRule
     /// grass and its bare earth. A patch's ground stands, so it parts no walk.
     /// </summary>
     public RingPool[] Patches { get; init; } = [];
+
 }

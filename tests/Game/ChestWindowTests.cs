@@ -78,10 +78,10 @@ public static class ChestWindowTests
     {
         foreach ((int w, int h) in Windows)
             for (int setting = -Layout.MostSize; setting <= Layout.MostSize; setting++)
-                foreach ((bool friend, int hearts) in (ReadOnlySpan<(bool, int)>)[(false, 0), (true, 0), (false, 2), (true, 1)])
+                foreach ((bool friend, int hearts) in (ReadOnlySpan<(bool, int)>)[(false, 0), (true, 0), (false, 2), (true, 1), (false, 8), (false, 14)])
                 {
                     Layout layout = Layout.For(w, h, setting, forWide: Open.Chest, moreHearts: hearts);
-                    layout.FriendShown = friend;
+                    (layout.FriendShown, layout.HeartsShown) = (friend, Layout.VitalsCount + hearts);
                     var parts = layout.Parts(AtChest).ToList();
                     foreach ((string name, Rect at, string? inside) in parts)
                     {
@@ -94,10 +94,10 @@ public static class ChestWindowTests
                         for (int j = i + 1; j < parts.Count; j++)
                             if (parts[i].Inside != parts[j].Name && parts[j].Inside != parts[i].Name)
                                 Check.That(!parts[i].Rect.Intersects(parts[j].Rect), $"At {w} by {h}, size {setting}, the {parts[i].Name} and the {parts[j].Name} do not overlap.");
-                    // Over the bag's columns, or as far to the right as the hearts ask for and no farther.
-                    double aside = layout.ChestPanel.X - layout.BagPanel.X;
-                    Check.That(aside == 0 || aside > 0 && Math.Abs(layout.ChestPanel.X - layout.Hearts.X - (Layout.VitalsWide + hearts * (Layout.CellWide + Layout.CellGap) + Layout.Gap) * layout.Scale) < 0.01, $"At {w} by {h}, it stands over the bag or just beside the hearts ({aside}).");
-                    for (int i = 0; i < Bag.ChestSlots; i++) Check.Near(layout.Slots[i % Bag.Columns].X + aside, layout.Slots[First + i].X, 0.01, $"At {w} by {h}, its columns are as far apart as the bag's.");
+                    // Over the bag's columns, in the middle of the window, whatever the hearts are; they give way to it.
+                    Check.Near(layout.BagPanel.CenterX, layout.ChestPanel.CenterX, 0.01, $"At {w} by {h}, it stands in the middle over the bag.");
+                    Check.That(layout.HeartCell(Layout.VitalsCount + hearts - 1).Bottom <= layout.Droplets.Y && layout.DropletCell(Layout.VitalsCount - 1) is var last && last.Right <= layout.Droplets.Right + 0.01 && last.Bottom <= layout.Droplets.Bottom + 0.01, $"At {w} by {h}, every heart is over the droplets, and every droplet among them.");
+                    for (int i = 0; i < Bag.ChestSlots; i++) Check.Near(layout.Slots[i % Bag.Columns].X, layout.Slots[First + i].X, 0.01, $"At {w} by {h}, its columns are as far apart as the bag's.");
                     Check.That(layout.ChestPanel.Bottom < layout.BagPanel.Y - Layout.Gap * layout.Scale, $"At {w} by {h}, the world shows between it and the bag.");
                     Check.Equal(SpotKind.World, layout.At(w / 2.0, (layout.ChestPanel.Bottom + layout.BagPanel.Y) / 2, AtChest).Kind, "What is clicked there is the world.");
                     Check.That(layout.Free(AtChest) is { X: 0, Y: 0 } free && free.W == w && free.H == h, "And all of the window is the world's: nothing is moved aside.");
@@ -107,7 +107,7 @@ public static class ChestWindowTests
                         Check.That(r.W >= 8 * layout.Scale && r.H >= 8 * layout.Scale, $"What can be clicked is at least 8 of the interface's pixels each way: {spot} at {w} by {h}.");
                         Check.Equal(spot, layout.At(r.CenterX, r.CenterY, AtChest), $"What is clicked in the middle of {spot} is that, at {w} by {h}.");
                     }
-                    Check.Equal(SpotKind.World, layout.At(layout.PagePanel.X - 3, layout.ChestPanel.Y + 5, AtChest).Kind, "Beside it is the world.");
+                    Check.Equal(SpotKind.World, layout.At(layout.ChestPanel.X - 3, layout.ChestPanel.Bottom - 5, AtChest).Kind, "Beside it is the world.");
                     foreach (int gear in Enumerable.Range(Bag.FirstGear, Bag.GearSlots)) Check.That(!layout.Focusable(AtChest).Contains(Spot.Slot(gear)), "The gear is not shown with it.");
                 }
     }
@@ -125,7 +125,7 @@ public static class ChestWindowTests
         h.Tap(Keys.E).For(0.1);
         Check.That(!h.Interface.AtChest && h.Interface.Open == Open.None && h.Session.Chests.Open == null, "E again shuts both.");
         h.For(0.3);
-        foreach (Keys key in (Keys[])[Keys.Escape, Keys.Tab, Keys.I])
+        foreach (Keys key in (Keys[])[Keys.Escape, Keys.Tab, Keys.I, Keys.C])
         {
             h.Tap(Keys.E).For(0.1);
             Check.That(h.Interface.AtChest, "It is open again.");
@@ -133,10 +133,8 @@ public static class ChestWindowTests
             Check.That(h.Interface.Open == Open.None && h.Session.Chests.Open == null, $"{key} shuts both, and nothing else comes up.");
             h.For(0.3);
         }
-        // The crafting window in its place; the map; the chat.
-        h.Tap(Keys.E).For(0.1).Tap(Keys.C).For(0.2);
-        Check.That(!h.Interface.AtChest && h.Interface.Crafting && h.Session.Chests.Open == null, "C leaves the chest for the crafting window.");
-        h.Tap(Keys.C).For(0.3).Tap(Keys.E).For(0.1).Tap(Keys.M).For(0.2);
+        // The map; the chat.
+        h.Tap(Keys.E).For(0.1).Tap(Keys.M).For(0.2);
         Check.That(!h.Interface.AtChest && h.Interface.Open.HasFlag(Open.Map) && h.Session.Chests.Open == null || h.Interface.Still, "M leaves it for the map.");
         h.Tap(Keys.M).For(0.3).Tap(Keys.E).For(0.1).Tap(Keys.Enter).For(0.2);
         Check.That(!h.Interface.AtChest && h.Interface.Open.HasFlag(Open.Chat) && h.Session.Chests.Open == null, "And the chat shuts it.");
@@ -213,7 +211,10 @@ public static class ChestWindowTests
         Check.That(h.Interface.AtChest, "A opens the chest one stands at.");
         Check.Equal(Spot.Slot(First), h.Interface.Focus, "The focus is on its first slot.");
         for (int k = 0; k < 3; k++) h.Press(Buttons.DPadDown).For(0.05);
-        Check.Equal(Spot.Slot(10), h.Interface.Focus, "Three down is the first slot of the bag's rows.");
+        Check.That(Bag.IsLoad(h.Interface.Focus.Index), $"Three down is the pocket for arrows ({h.Interface.Focus}),");
+        h.Press(Buttons.DPadDown).For(0.05);
+        Check.That(h.Interface.Focus.Index is >= 10 and < 20, $"and then the first of the bag's rows ({h.Interface.Focus}).");
+        while (h.Interface.Focus.Index > 10) h.Press(Buttons.DPadLeft).For(0.05);
         h.Press(Buttons.Y).For(0.05);
         Check.Equal(new ItemStack(Items.Stone, 8), bag[First], "Y sends a stack across.");
         h.Press(Buttons.LeftShoulder).For(0.05);

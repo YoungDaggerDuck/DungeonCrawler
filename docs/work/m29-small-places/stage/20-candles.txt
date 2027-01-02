@@ -1,0 +1,22 @@
+wall stone-wall
+ground stone-ground
+1 pic=candles1@torch
+2 pic=candles2
+3 pic=candles3
+4 pic=candles3
+C pic=cairn
+g pale-lily
+o loose-stones
+s stone-chips
+---
+                 
+    #########    
+   ###.....####  
+  ##...3.2...##  
+  #.s.........o# 
+  #..2..C..1...# 
+  #............# 
+  ##..1..3.4..## 
+   ##...@...s##  
+    ###....##    
+      ##.##      

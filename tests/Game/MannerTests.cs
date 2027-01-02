@@ -156,6 +156,109 @@ public static class MannerTests
         }
     }
 
+    /// <summary>
+    /// How often one of a kind looks somewhere else than at whoever it fights, in seconds of a fight, and for how long at a stretch at the most: more than 53 degrees aside of them, by the way it is seen to look (Mob.LooksAlong). Somebody goes for it with a sword, and every other few seconds only walks about it.
+    /// </summary>
+    internal static (double Share, double Longest) LooksElsewhere(ushort kind)
+    {
+        int all = 0, off = 0;
+        double longest = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            Play play = Broad(seed);
+            GameSession s = play.Session;
+            s.Player.Bag.Put(0, new ItemStack(Items.StoneSword, 1));
+            for (int k = 0; k < 1 + seed % 2; k++) s.Mobs.Spawn(kind, s.Player.Body.X + (k == 0 ? 90 : -90), s.Player.Body.Y + 20 - 50 * k);
+            var fighter = new BeastFighter(0.35);
+            var since = new Dictionary<int, double>();
+            for (int t = 0; t < 60 * 40; t++)
+            {
+                (double x, double y, double ax, double ay, bool strikes) = fighter.Tick(s, GameSession.Tick);
+                if (t / 240 % 2 == 1) (x, y, strikes) = (Math.Cos(t * 0.02 + seed), Math.Sin(t * 0.027 + seed), false);
+                s.Input = new PlayerInput { MoveX = x, MoveY = y, AimX = ax, AimY = ay, UseHeld = strikes };
+                s.Step();
+                s.Player.Health = s.Player.MaxHealth;
+                foreach (Mob mob in s.Mobs.All)
+                {
+                    // (Nor does one look anywhere that goes round and round, stands there dizzy from it, is in the air, or is a cloak on the floor.)
+                    bool leaps = mob is { State: MobState.Attack, Blow: { Leaps: > 0 } blow } && mob.StateTime >= blow.Windup - blow.SetFor && mob.StateTime < blow.Windup + blow.Leaps + Gaze.LooksUpAfter;
+                    if (!mob.Alive || mob.State is MobState.Fallen or MobState.Idle || mob.Whirls || leaps || mob.Does == Ploy.Dazed || Sink.Flat(mob)) continue;
+                    mob.Health = Math.Max(mob.Health, mob.MaxHealth * 0.5);
+                    double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+                    if (far < 6 || far > 10 * TS) continue;
+                    (double hx, double hy) = mob.LooksAlong;
+                    bool aside = (dx * hx + dy * hy) / far < 0.6;
+                    all++;
+                    if (aside) off++;
+                    longest = Math.Max(longest, since[mob.Id] = aside ? since.GetValueOrDefault(mob.Id) + GameSession.Tick : 0);
+                }
+            }
+        }
+        return (all == 0 ? 0 : (double)off / all, longest);
+    }
+
+    [Test]
+    public static void TheyLookAtWhomTheyFight()
+    {
+        // The owner, 31 December 2026: "Sometimes enemies don't look at the player? They look down? Can you carefully review and understand why and fix? For all goblins! But also evaluate if it happens for skeletons!" Struck again and again they never came to turn, and some had their eyes on where they walked (decision 0259).
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k).Manner.Eyes))
+        {
+            (double share, double longest) = LooksElsewhere(kind);
+            CreatureKind c = Creatures.Of(kind);
+            // (One that runs for it, with its horn blown or its hand in a pocket, shows its back; and whoever has somebody to mend looks at them.)
+            // (And one that goes right through somebody has them behind it until it stops.)
+            bool runs = c.Horn || c.Manner.TurnsTail || c.Mends || Blows.Named(c.Blow) is { Through: true } || c.Moves.Any(static m => Blows.Named(m.Blow) is { Through: true });
+            Console.WriteLine($"  {c.Name} looks elsewhere {100 * share:0.0} % of a fight, {longest:0.00} s at a stretch");
+            Check.That(share < (runs ? 0.15 : 0.08) && longest < (runs ? 1.8 : 0.75), $"A {c.Name} has its eyes on whoever it fights: elsewhere {100 * share:0.0} % of the time, {longest:0.00} s at a stretch.");
+        }
+    }
+
+    // The owner, 31 December 2026: "If the player is standing side-up but slightly more side than up, it can be a tad confusing looking!" So whoever keeps its eyes on somebody is drawn from six sides: toward us, away, and to either side half toward us or half from behind.
+    [Test]
+    public static void ToASideTheyLookUpTheScreenOrDownIt()
+    {
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k).Manner.Eyes))
+        {
+            int right = 0, all = 0, ups = 0, downs = 0;
+            for (int seed = 1; seed <= 2; seed++)
+            {
+                Play play = Broad(seed);
+                GameSession s = play.Session;
+                Woken(s.Mobs.Spawn(kind, s.Player.Body.X + 70, s.Player.Body.Y + 10));
+                for (int t = 0; t < 60 * 40; t++)
+                {
+                    s.Input = new PlayerInput { MoveX = Math.Cos(t * 0.021 + seed), MoveY = Math.Sin(t * 0.028 + seed) };
+                    s.Step();
+                    s.Player.Health = s.Player.MaxHealth;
+                    foreach (Mob mob in s.Mobs.All)
+                    {
+                        if (!mob.Alive || mob.State != MobState.Chase || mob.Does is Ploy.Flees or Ploy.Dazed) continue;
+                        double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y;
+                        if (dx * dx + dy * dy < 200) continue;
+                        // How far round they are from straight below it; near a line between two pictures it may still be the last one.
+                        double round = Math.Atan2(Math.Abs(dx), dy) * 180 / Math.PI;
+                        Heading side = dx > 0 ? Heading.East : Heading.West;
+                        (Heading Way, bool Up)? seen = round switch { < 22 => (Heading.South, false), > 35 and < 84 => (side, false), > 97 and < 147 => (side, true), > 159 => (Heading.North, true), _ => null };
+                        if (seen is not { } view) continue;
+                        all++;
+                        if ((mob.Heading, mob.Upward) == view) right++;
+                        if (view.Way == side && view.Up) ups++;
+                        if (view.Way == side && !view.Up) downs++;
+                    }
+                }
+            }
+            string name = Creatures.Of(kind).Name;
+            Console.WriteLine($"  a {name} is seen from the side it should be {100.0 * right / Math.Max(1, all):0.0} % of the time ({downs} ticks to a side and down, {ups} to a side and up)");
+            Check.That(ups > 100 && downs > 100 && right > 0.9 * all, $"A {name} is seen from the right one of its six sides ({right} of {all} ticks).");
+        }
+    }
+
+    // One who is after nobody until he is struck has been (decision 0274).
+    static void Woken(Mob mob)
+    {
+        if (mob.Kind.LetsBe) mob.Health -= 1;
+    }
+
     [Test]
     public static void NobodyTrembles()
     {
@@ -167,7 +270,7 @@ public static class MannerTests
             {
                 Play play = Broad(seed);
                 Mob[] three = [play.Spawn(kind, 22.4, 15), play.Spawn(kind, 20, 18), play.Spawn(kind, 18, 14.6)];
-                var last = three.Select(m => (Was: m.Heading, Before: m.Heading, At: -100)).ToArray();
+                var last = three.Select(m => (Was: (m.Heading, m.Kind.Manner.Eyes && m.Upward), Before: (m.Heading, m.Kind.Manner.Eyes && m.Upward), At: -100)).ToArray();
                 for (int tick = 0; tick < 20 * 60; tick++)
                 {
                     // Somebody who walks about, slowly round.
@@ -175,10 +278,12 @@ public static class MannerTests
                     play.Walk(Math.Cos(tick / 90.0) * 0.5, Math.Sin(tick / 90.0) * 0.5).Ticks(1);
                     for (int k = 0; k < 3; k++)
                     {
-                        if (three[k].Heading == last[k].Was) continue;
+                        // (Of one that is drawn from six sides, up the screen and down it are two pictures.)
+                        (Heading, bool) now = (three[k].Heading, three[k].Kind.Manner.Eyes && three[k].Upward);
+                        if (now == last[k].Was) continue;
                         turns++;
-                        if (three[k].Heading == last[k].Before && tick - last[k].At < 15) back++;
-                        last[k] = (three[k].Heading, last[k].Was, tick);
+                        if (now == last[k].Before && tick - last[k].At < 15) back++;
+                        last[k] = (now, last[k].Was, tick);
                     }
                 }
             }
@@ -262,7 +367,7 @@ public static class MannerTests
                 {
                     // Aside from each as it goes.
                     play.Player.Health = play.Player.MaxHealth;
-                    if (mob.WindingUp && mob.StateTime > Blows.Named(mob.Kind.Blow)!.Windup - 0.25) play.Player.StandAt(play.Player.Body.X - mob.Strikes.Y * 2.2, play.Player.Body.Y + mob.Strikes.X * 2.2);
+                    if (mob.WindingUp && mob.StateTime > mob.Blow!.Windup - 0.25) play.Player.StandAt(play.Player.Body.X - mob.Strikes.Y * 2.2, play.Player.Body.Y + mob.Strikes.X * 2.2);
                     play.Ticks(1);
                     if (Charge.Running(mob) && !running) runs++;
                     running = Charge.Running(mob);
@@ -288,16 +393,18 @@ public static class MannerTests
     public static void OnceItHasBegunItComes()
     {
         // The owner: "once triggered they try - although may miss!"; and "some weapons can cancel attack buffers ... give to some melee weapons - although eg not ranged pistol".
-        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k).Shoots.Length == 0 && k != Creatures.PuddleSlime))
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k) is { Shoots.Length: 0, Blow.Length: > 0 } && k != Creatures.PuddleSlime))
         {
             string it = $"The {Creatures.Of(kind).Name}";
             foreach (string with in new[] { "sword", "pistol", "pan" })
             {
                 Play play = Broad(5);
-                Mob mob = play.Spawn(kind, 23, 15.5);
-                Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
-                BlowKind blow = Blows.Named(mob.Kind.Blow)!;
-                play.Ticks(2);
+                // (One that sleeps until somebody stands beside it has somebody beside it.)
+                Mob mob = play.Spawn(kind, Creatures.Of(kind).Notices < 3 ? 21.9 : 23, 15.5);
+                Check.That(play.StepUntil(() => { Mend(play); return mob.WindingUp && mob.Blow != null; }, 14), $"{it} makes ready to strike.");
+                BlowKind blow = mob.Blow!;
+                // (One with a shield has it down by then.)
+                play.Ticks(mob.Kind.Shielded ? 14 : 2);
                 double dx = mob.Body.X - play.Player.Body.X, dy = mob.Body.Y - play.Player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
                 mob.Health = mob.MaxHealth = 1000;
                 if (with == "pistol") play.Session.Flight.Loose(Shots.Named("small-ball")!, play.Player, mob.Body.X - dx / far * 10, mob.Body.Y - dy / far * 10, dx, dy);
@@ -314,6 +421,31 @@ public static class MannerTests
                 }
                 else Check.That(play.StepUntil(() => mob.State == MobState.Dying || mob.State == MobState.Attack && !mob.WindingUp, blow.Windup + 0.1), $"{it} goes through with it.");
             }
+        }
+    }
+
+    [Test]
+    public static void NobodyIsHeldWhereTheyStandByAFastSword()
+    {
+        // Decision 0267: somebody stands before each of them and does nothing but strike, as fast as a stone sword goes. Before, each stroke began their reeling anew, and a goblin brute was cut down without once lifting its maul.
+        // (One whose blow is the end of it strikes once.)
+        foreach (ushort kind in Kinds.Where(k => Creatures.Of(k) is { Blow.Length: > 0, Boss: false } of && k != Creatures.PuddleSlime && !Blows.Named(of.Blow)!.Ends))
+        {
+            Play play = Broad(11).Give(Items.StoneSword).Hold(Items.StoneSword).Stand(20.5, 15.5);
+            Mob mob = play.Spawn(kind, 22.2, 15.5);
+            int struck = 0, strikes = 0;
+            bool was = false;
+            for (int tick = 0; tick < 12 * 60; tick++)
+            {
+                double had = play.Player.Health = play.Player.MaxHealth;
+                if (mob.Alive) mob.Health = mob.MaxHealth = 4000;
+                (play.Session.Input.AimX, play.Session.Input.AimY, play.Session.Input.UseHeld) = (mob.Body.X, mob.Body.Y, true);
+                play.Ticks(1);
+                if (play.Player.Health < had) struck++;
+                if (mob.WindingUp && !was) strikes++;
+                was = mob.WindingUp;
+            }
+            Check.That(strikes >= 3, $"The {Creatures.Of(kind).Name} gets to strike in spite of a fast sword ({strikes} times in twelve seconds, {struck} of them land).");
         }
     }
 
@@ -360,7 +492,7 @@ public static class MannerTests
                     // It comes from the west, and they go south: all the while, or only once it has made up its mind.
                     Play play = Broad(seed).Stand(20.5, 10.5);
                     Mob mob = play.Spawn(kind, kind == Creatures.Hornback ? 15.5 : 17.4, 10.5);
-                    BlowKind blow = Blows.Named(mob.Kind.Blow)!;
+                    BlowKind blow = mob.Blow!;
                     Check.That(play.StepUntil(() => { if (!mob.WindingUp) { play.Player.Health = play.Player.MaxHealth; play.Stand(mob.Body.X / TS + (kind == Creatures.Hornback ? 5 : 3.1), mob.Body.Y / TS); } return mob.WindingUp; }, 14), $"{it} makes ready to strike.");
                     double had = play.Player.Health;
                     play.StepUntil(() =>
@@ -468,13 +600,21 @@ public static class MannerTests
     }
 
     // How a fight goes for somebody with a stone sword and nothing on, who notices a warning so late: how long it takes, and how much it costs them, in hearts.
-    static (double Seconds, double Hearts, int Left) Fought(ushort kind, int many, double notices, int seed)
+    static (double Seconds, double Hearts, int Left) Fought(ushort kind, int many, double notices, int seed, string metal = "stone")
     {
-        Play play = Broad(seed).Give(Items.StoneSword);
+        Play play = Broad(seed).Give(Items.Named($"{metal}-sword")!.Id);
+        foreach (string piece in new[] { "helmet", "breastplate", "leggings" })
+            if (Items.Named($"{metal}-{piece}") is { } worn) play.Player.Bag.Put(Bag.FirstGear + Array.IndexOf(Bag.GearWear, worn.Wear), new ItemStack(worn.Id, 1));
         for (int k = 0; k < many; k++) play.Spawn(kind, 25.5 + k % 2, 14 + 1.6 * k);
         // One that lies in wait has been walked up to.
-        if (Creatures.Of(kind).Hides) play.Session.Mobs.All[0].Body.X = 22 * TS;
-        var who = new BeastFighter(notices);
+        if (Creatures.Of(kind) is { Hides: true } or { Files: true }) play.Session.Mobs.All[0].Body.X = 22 * TS;
+        if (Creatures.Of(kind).Tether > 0)
+        {
+            // (What grows stays where it is brought.)
+            foreach (Mob grows in play.Session.Mobs.All.ToList()) play.Session.Mobs.LetGo(grows);
+            for (int k = 0; k < many; k++) play.Spawn(kind, 22.5, 14 + 1.6 * k);
+        }
+        var who = new BeastFighter(notices) { Wakes = Creatures.Of(kind).Hides };
         double lost = 0;
         int tick = 0;
         for (; tick < 60 * 60 && play.Session.Mobs.All.Any(m => m.Alive); tick++)
@@ -540,6 +680,7 @@ public static class MannerTests
         ("a mossback", [Creatures.Mossback]), ("three mossbacks", [Creatures.Mossback, Creatures.Mossback, Creatures.Mossback]), ("five platebacks", [Creatures.Plateback, Creatures.Plateback, Creatures.Plateback, Creatures.Plateback, Creatures.Plateback]),
         ("a hornback", [Creatures.Hornback]), ("three cinderbacks", [Creatures.Cinderback, Creatures.Cinderback, Creatures.Cinderback]), ("four emberbacks", [Creatures.Emberback, Creatures.Emberback, Creatures.Emberback, Creatures.Emberback]),
         ("a scorchback", [Creatures.Scorchback]), ("three moss slimes", [Creatures.MossSlime, Creatures.MossSlime, Creatures.MossSlime]), ("two petal slimes", [Creatures.PetalSlime, Creatures.PetalSlime]), ("two bone slimes", [Creatures.BoneSlime, Creatures.BoneSlime]),
+        ("three cave bats", [Creatures.CaveBat, Creatures.CaveBat, Creatures.CaveBat]), ("two slate bats", [Creatures.SlateBat, Creatures.SlateBat]), ("three rattlers", [Creatures.Rattler, Creatures.Rattler, Creatures.Rattler]), ("an old guard", [Creatures.OldGuard]),
         ("one of each", [Creatures.Mossback, Creatures.Plateback, Creatures.Plateback, Creatures.Hornback, Creatures.MossSlime]),
     ];
 
@@ -577,13 +718,41 @@ public static class MannerTests
     }
 
     [Test]
+    public static void HowHardAWraithIs()
+    {
+        // For the owner, and whoever changes a number: SANDBOX_MEASURE=1 tools/check.sh MannerTests (decision 0275: "generally make all wraiths substantially harder, hitting more often etc.!").
+        if (Environment.GetEnvironmentVariable("SANDBOX_MEASURE") != "1") return;
+        Console.WriteLine("  one of them against somebody with a sword of a metal and all its armour: seconds, and hearts it costs of ten (a careful one, a careless one)");
+        foreach (ushort kind in new[] { Creatures.Wraith, Creatures.FlameWraith, Creatures.MothWraith, Creatures.SnowWraith, Creatures.Gleaner })
+            foreach (string metal in new[] { "stone", "copper", "bronze", "iron" })
+            {
+                var told = new List<string>();
+                foreach (double notices in new[] { 0.2, 0.75 })
+                {
+                    var all = Enumerable.Range(1, 12).Select(seed => Fought(kind, 1, notices, seed, metal)).ToList();
+                    told.Add($"{all.Average(f => f.Seconds),5:0.0} s {all.Average(f => f.Hearts),5:0.0} hearts{(all.Sum(f => f.Left) > 0 ? $" ({all.Sum(f => f.Left)} left)" : "")}");
+                }
+                Console.WriteLine($"  {Creatures.Of(kind).Name,-13} {metal,-7} {string.Join("   ", told)}");
+            }
+        Console.WriteLine("  seconds from one making ready to the next, with somebody who stands, walks about, fights: half are shorter than, nine of ten, the longest");
+        foreach (ushort kind in new[] { Creatures.Wraith, Creatures.FlameWraith, Creatures.MothWraith, Creatures.SnowWraith, Creatures.Gleaner })
+            Console.WriteLine($"  {Creatures.Of(kind).Name,-13} " + string.Join("    ", new[] { Bears.Stands, Bears.Walks, Bears.Fights }.Select(b => Enumerable.Range(1, 8).SelectMany(seed => Quiet([kind], b, seed)).Order().ToList()).Select(g => g.Count == 0 ? "none" : $"{g[g.Count / 2],4:0.0} {g[g.Count * 9 / 10],4:0.0} {g[^1],4:0.0}")));
+    }
+
+    [Test]
     public static void HowHardEachOfThemIs()
     {
         // For the owner, and whoever changes a number: SANDBOX_MEASURE=1 tools/check.sh MannerTests.
         if (Environment.GetEnvironmentVariable("SANDBOX_MEASURE") != "1") return;
         Console.WriteLine("  each against somebody with a stone sword and no armour: seconds, and hearts it costs (a careful one, a careless one)");
         foreach ((ushort kind, int many) in new[] { (Creatures.Mossback, 1), (Creatures.Mossback, 2), (Creatures.Mossback, 4), (Creatures.Stoneback, 1), (Creatures.Plateback, 3), (Creatures.Hornback, 1), (Creatures.Cinderback, 1), (Creatures.Cinderback, 2), (Creatures.Slagback, 1), (Creatures.Emberback, 3), (Creatures.Scorchback, 1),
-            (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1) })
+            (Creatures.MossSlime, 2), (Creatures.PetalSlime, 2), (Creatures.PuddleSlime, 1), (Creatures.EmberSlime, 2), (Creatures.BoneSlime, 1),
+            (Creatures.CaveBat, 3), (Creatures.LeafBat, 2), (Creatures.CinderBat, 3), (Creatures.SlateBat, 1), (Creatures.SlateBat, 2), (Creatures.Rattler, 1), (Creatures.Rattler, 2), (Creatures.Rattler, 3), (Creatures.Candlebones, 1), (Creatures.OldGuard, 1), (Creatures.BoneArcher, 1), (Creatures.Hexbones, 1),
+            (Creatures.Crockling, 1), (Creatures.Crockling, 2), (Creatures.Flowerpot, 1), (Creatures.PotPile, 1), (Creatures.CrabJar, 1), (Creatures.Shroud, 1), (Creatures.Shroud, 2), (Creatures.Drowned, 1), (Creatures.Drowned, 2), (Creatures.DeadMiner, 1), (Creatures.LanternKeeper, 1), (Creatures.Peeper, 1), (Creatures.Peeper, 2),
+            (Creatures.Wraith, 1), (Creatures.FlameWraith, 1), (Creatures.MothWraith, 1), (Creatures.SnowWraith, 1), (Creatures.Gleaner, 1), (Creatures.Ghost, 1), (Creatures.Ghost, 2), (Creatures.GreyLady, 1), (Creatures.Gravedigger, 1), (Creatures.LittleGhost, 1), (Creatures.Gargoyle, 1), (Creatures.RoofGargoyle, 1),
+            (Creatures.CaveSpider, 1), (Creatures.CaveSpider, 2), (Creatures.WhiteWeaver, 1), (Creatures.Skater, 1), (Creatures.Skater, 2), (Creatures.PetalSpider, 1), (Creatures.PetalSpider, 2), (Creatures.Wolpertinger, 1), (Creatures.Drizzle, 1),
+            (Creatures.Cactus, 1), (Creatures.Cactus, 2), (Creatures.Snapper, 1), (Creatures.Snapper, 2), (Creatures.Stoolie, 1), (Creatures.Stoolie, 3), (Creatures.Stumper, 1), (Creatures.Pitcher, 1), (Creatures.Pitcher, 2),
+            (Creatures.Goblin, 1), (Creatures.Goblin, 2), (Creatures.Goblin, 3), (Creatures.GoblinArcher, 1), (Creatures.GoblinBrute, 1), (Creatures.GoblinWitch, 1), (Creatures.SootGoblin, 2), (Creatures.MineGoblin, 2), (Creatures.ShoreGoblin, 2) })
         {
             var told = new List<string>();
             foreach (double notices in new[] { 0.2, 0.75 })

@@ -3,6 +3,7 @@
 
 using Engine;
 using Engine.Graphics;
+using Game.Content;
 
 namespace Game.Art;
 
@@ -13,12 +14,14 @@ public static class ChestPanelArt
     static readonly Rgba[] iron = [Rgba.Hex("#3b384c"), Rgba.Hex("#4f4c62"), Rgba.Hex("#67647b"), Rgba.Hex("#858298"), Rgba.Hex("#aaa8b9"), Rgba.Hex("#d6d5de")];
     static readonly Rgba[] brass = [Rgba.Hex("#52301f"), Rgba.Hex("#7f4d22"), Rgba.Hex("#ae722a"), Rgba.Hex("#d79c38"), Rgba.Hex("#f1c152"), Rgba.Hex("#fbe187")];
 
-    static Rgba[] Wood(bool captain) => captain ? mahogany : walnut;
+    // Of what a chest's window is: of what the chest is (decision 0207).
+    static Rgba[] Wood(ushort chest) => Tiles.IsHomeChest(chest) ? [.. HomeDrawings.Woods[chest - Tiles.OakChest].Select(Rgba.Hex)] : chest == Tiles.CaptainsChest ? mahogany : walnut;
+    static Rgba[] Metal(ushort chest) => Tiles.IsHomeChest(chest) ? [.. HomeDrawings.Bands[chest - Tiles.OakChest].Skip(1).Select(Rgba.Hex)] : chest == Tiles.CaptainsChest ? brass : iron;
 
     /// <summary>The whole window but for its wells: so broad and high, its lid as deep as that.</summary>
-    public static PixelCanvas Panel(bool captain, int wide, int high, int lid)
+    public static PixelCanvas Panel(ushort chest, int wide, int high, int lid)
     {
-        Rgba[] wood = Wood(captain), metal = captain ? brass : iron;
+        Rgba[] wood = Wood(chest), metal = Metal(chest);
         var p = new PixelCanvas(wide, high);
         // Inside: dark, darkest under the lid's edge and along the west side, which stand in the light.
         for (int y = 3; y < high - 3; y++)
@@ -86,9 +89,9 @@ public static class ChestPanelArt
     }
 
     /// <summary>A slot of the chest, sunk into its wood; and the same under the pointer.</summary>
-    public static PixelCanvas Well(bool captain, bool lit)
+    public static PixelCanvas Well(ushort chest, bool lit)
     {
-        Rgba[] wood = Wood(captain);
+        Rgba[] wood = Wood(chest);
         Rgba inside = (lit ? wood[2] : Rgba.Lerp(wood[0], Palette.Ink, 154)).WithAlpha(235);
         var p = new PixelCanvas(InterfaceArt.Slot, InterfaceArt.Slot);
         const int last = InterfaceArt.Slot - 1;

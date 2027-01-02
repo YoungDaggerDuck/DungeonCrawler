@@ -8,7 +8,7 @@
 // the most of it at once, and whether it is the interface's (heard in the middle, wherever the player is).
 // The recipes are in parts by subject: the interface and the player's cues here, the ground in
 // SoundLibrary.Ground.cs, fighting in SoundLibrary.Fight.cs, natural places and what they give of themselves in
-// SoundLibrary.Places.cs, the temple and the waking stone in SoundLibrary.Temple.cs, the two wands in SoundLibrary.Wands.cs, the Starwell in SoundLibrary.Starwell.cs, the keepers' house in SoundLibrary.Keepers.cs, the Blushgrove and what is given in SoundLibrary.Grove.cs, the tavern in SoundLibrary.Tavern.cs, whoever walks with the player in SoundLibrary.Friends.cs, the Stranger's evening in SoundLibrary.Dare.cs. Levels: a recipe peaks at its own level, and the
+// SoundLibrary.Places.cs, the temple and the waking stone in SoundLibrary.Temple.cs, the two wands in SoundLibrary.Wands.cs, the Starwell in SoundLibrary.Starwell.cs, the keepers' house in SoundLibrary.Keepers.cs, the Blushgrove and what is given in SoundLibrary.Grove.cs, the tavern in SoundLibrary.Tavern.cs, whoever walks with the player in SoundLibrary.Friends.cs, the Stranger's evening in SoundLibrary.Dare.cs, a bed of one's own in SoundLibrary.Home.cs. Levels: a recipe peaks at its own level, and the
 // place it is heard from turns it down further (Soundscape).
 
 using Engine;
@@ -20,7 +20,7 @@ namespace Game.Audio;
 public static partial class SoundLibrary
 {
     /// <summary>Every sound, as recipes.</summary>
-    public static IEnumerable<SoundDef> Defs() => [.. Interface(), .. Ground(), .. Fight(), .. Places(), .. Temple(), .. Wands(), .. Starwell(), .. Keepers(), .. Grove(), .. Tavern(), .. Fishing(), .. Flowery(), .. Friends(), .. Dares(), .. Kings(), .. Sea(), .. Shores(), .. Backs(), .. Metal()];
+    public static IEnumerable<SoundDef> Defs() => [.. OfTheCaves(), .. OfTheGoblins(), .. OfTheGraves(), .. OfThePots(), .. OfThePlants(), .. OfTheWebs(), .. OfTheHaunts(), .. OfTheNets(), .. OfTrinkets(), .. OfTheKit(), .. OfTheRelics(), .. OfTheShooters(), .. OfSites(), .. OfTheMine(), .. OfFolk(), .. Interface(), .. Ground(), .. Fight(), .. Places(), .. Temple(), .. Wands(), .. Starwell(), .. Keepers(), .. Grove(), .. Tavern(), .. Fishing(), .. Flowery(), .. Friends(), .. Dares(), .. Kings(), .. Sea(), .. Shores(), .. Backs(), .. Metal(), .. Home()];
 
     /// <summary>Every sound made into its takes: the game does it once, as it starts.</summary>
     public static SoundBank Make() => new(Defs());

@@ -20,8 +20,8 @@ public sealed class Film : IDisposable
     /// <summary>True if films are being made to be watched.</summary>
     public static readonly bool Watched = Environment.GetEnvironmentVariable("SANDBOX_FILM") == "1";
 
-    /// <summary>How many frames of the game go by from one picture to the next.</summary>
-    public static readonly int Every = Watched ? 2 : 15;
+    /// <summary>How many frames of the game go by from one picture to the next: one or two of sixty a second, as SANDBOX_FPS asks (30, unless it is 60).</summary>
+    public static readonly int Every = Watched ? Environment.GetEnvironmentVariable("SANDBOX_FPS") == "60" ? 1 : 2 : 15;
 
     static readonly string[]? only = Environment.GetEnvironmentVariable("SANDBOX_SCENES")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
 

@@ -46,6 +46,8 @@ public sealed partial class WorldRenderer
             int east = Tiles.PartOf(obj.Kind, world.GetState(TileLayer.Object, obj.X, obj.Y)).East;
             (left, wide) = ((obj.X - east) * TS, Tiles.Of(obj.Kind).Wide * TS);
         }
+        // (Whoever opens a chest stands beside it, as they do at a bed: only what is over them hides them, not what stands at their side.)
+        if (Tiles.IsChest[obj.Kind] || Tiles.IsBed(obj.Kind) && wide > TS) (left, wide) = (left + TS / 2, wide - TS);
         else if (obj.Kind is Tiles.SeaCragWest or Tiles.SeaCragEast) (left, wide) = ((obj.Kind == Tiles.SeaCragWest ? obj.X : obj.X - 1) * TS, 2 * TS);
         return ClearFor(feetX, feetY, left, (obj.Y + 1) * TS - picture.OriginY, wide, (obj.Y + 1) * TS);
     }

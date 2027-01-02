@@ -99,6 +99,13 @@ public sealed class Doors
     /// <summary>How strongly one is eased into line with a doorway, as a share of their walk.</summary>
     public const double Eases = 0.7;
 
+    /// <summary>Opens the door on a tile, if it is a shut one, for somebody who is about to walk through it (Wayfinding.cs).</summary>
+    internal void OpensFor(int x, int y)
+    {
+        if (!Turn(x, y, Tiles.OpenOf, Cues.DoorOpens)) return;
+        foreach ((int dx, int dy) in Beside) Turn(x + dx, y + dy, Tiles.OpenOf, "");
+    }
+
     void OpenAt(in Body body)
     {
         int x0 = Num.FloorToInt((body.X - body.HalfW) / World.TS), x1 = Num.FloorToInt((body.X + body.HalfW) / World.TS);
@@ -134,7 +141,7 @@ public sealed class Doors
             double dx = Math.Max(0, Math.Max(x * World.TS - player.X, player.X - (x + 1) * World.TS)), dy = Math.Max(0, Math.Max(y * World.TS - player.Y, player.Y - (y + 1) * World.TS));
             if (dx * dx + dy * dy <= Keeps * Keeps) return true;
         }
-        if (player.Covers(x, y)) return true;
+        if (player.Covers(x, y) || s.Hermit.Near(x, y)) return true;
         foreach (Mob mob in s.Mobs.All)
             if (mob.Body.Covers(x, y)) return true;
         return false;

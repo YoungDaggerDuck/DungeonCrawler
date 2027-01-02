@@ -108,7 +108,7 @@ public static class ErrandTests
         Check.That(errands.Has(line) == 3 && errands.MarkOf(Folk.Birger) == ErrandMark.Takes, "With three he waits to hear of it.");
         h.For(0.5);
         window.Save("08-done");
-        int coins = h.Player.Bag.CountInSlots(Items.Coin);
+        int coins = h.Player.Bag.Coins;
         TalkTo(h, Folk.Birger);
         Errand done = line.Now;
         Say(h, TavernAnswer.Hand);
@@ -117,7 +117,7 @@ public static class ErrandTests
             Check.Equal(done.Thanks[leaf], st.You.Says, "He thanks them.");
             if (leaf < done.Thanks.Length - 1) Say(h, TavernAnswer.On);
         }
-        Check.Equal(coins + done.Coins, h.Player.Bag.CountInSlots(Items.Coin), "And pays.");
+        Check.Equal(coins + done.Coins, h.Player.Bag.Coins, "And pays.");
         Check.Equal(1, line.Step, "One errand of his is done.");
     }
 

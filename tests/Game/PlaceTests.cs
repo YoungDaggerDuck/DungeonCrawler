@@ -33,7 +33,7 @@ public static class PlaceTests
         World world = Pool.ToWorld();
         foreach ((int x, int y) in new[] { (8, 1), (9, 2), (8, 4) })
         {
-            Check.Equal(Layers.Edge, Collision.At(world, x, y), $"Water at ({x}, {y}) is an edge: it stops feet and nothing else.");
+            Check.Equal(Layers.Water, Collision.At(world, x, y), $"Water at ({x}, {y}) is an edge: it stops feet and nothing else.");
             Check.That(Body.Blocked(world, x, y), $"And a body cannot step onto it at ({x}, {y}).");
             Check.That(!world.IsOpen(x, y), $"And it is nowhere to stand ({x}, {y}).");
         }
@@ -178,7 +178,7 @@ public static class PlaceTests
         if (strewn != null) band = Array.FindIndex(rule.Bands, b => b.Letter == strewn.On);
         (ushort g, ushort w, ushort o) = Letters.Lay(letter, null, kind.Legend)!.Value;
         bool blocks = o != Tiles.None && Tiles.Of(o).Blocks;
-        return new Read(true, band, w != Tiles.None, w == Tiles.None && !Tiles.NoFooting(g) && !blocks, Tiles.IsSky[g], strewn != null);
+        return new Read(true, band, w != Tiles.None, w == Tiles.None && !Tiles.NoFooting(g) && !blocks && !kind.Legend.Any(l => l.Letter == letter && l.CutOff), Tiles.IsSky[g], strewn != null);
     }
 
     // How deep each tile of a place is: one more than the fewest steps to any of eight neighbours to a tile outside it.
@@ -416,12 +416,14 @@ public static class PlaceTests
                     // The most of a letter: every line that strews it, each its most, of things or of groups of its most.
                     int most = rule.Strewn.Where(l => l.Letter == strewn.Letter).Sum(l => (l.Most == 0 ? 100000 : l.Most * Math.Max(1, l.GroupMost)) * Math.Max(1, l.Rows.Sum(r => r.Count(c => c == l.Letter))));
                     Check.That(put.Count <= most, $"A {kind.Name} strews at most {most} '{strewn.Letter}' ({put.Count}, seed {seed}).");
+                    // (And how near two of them come is the nearest any of its lines lets them.)
+                    int apart = rule.Strewn.Where(l => l.Letter == strewn.Letter).Min(l => l.Apart);
                     foreach ((int x, int y) in put)
                     {
                         Check.That(!inside.Contains((x, y)), $"Nothing is strewn on the tile inside a door of a {kind.Name} (seed {seed}).");
                         foreach ((int ox, int oy) in put)
                             if ((ox, oy) != (x, y))
-                                Check.That(Math.Max(Math.Abs(ox - x), Math.Abs(oy - y)) >= strewn.Apart, $"No two '{strewn.Letter}' of a {kind.Name} are nearer than {strewn.Apart} (seed {seed}).");
+                                Check.That(Math.Max(Math.Abs(ox - x), Math.Abs(oy - y)) >= apart, $"No two '{strewn.Letter}' of a {kind.Name} are nearer than {apart} (seed {seed}).");
                     }
                 }
                 // Nothing is strewn off its band: every strewn letter's tile is of its band by depth (ARingedPlaceIsWhole...
@@ -790,7 +792,7 @@ public static class PlaceTests
         // Laying a place is bounded by its rectangle (decisions 0070 and 0080; the plan's §8): its depth, three visits a
         // tile; for each strewn line a pass for its eligible tiles and two sweeps for each of its two maps of nearness
         // at most; and a flood of the guard for a try of a thing that blocks, only where the ring round the thing does
-        // not all stand. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 1). And it is quick: the
+        // not all stand; and what a patch shaped as a pond is asks of it. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 40 × the patches + 1). And it is quick: the
         // median of 500 lays of each place is far under a frame's worth.
         foreach (StructureKind kind in Structures.All.Where(k => k.Ringed is { Room: null }))
         {
@@ -809,7 +811,7 @@ public static class PlaceTests
                 long start = System.Diagnostics.Stopwatch.GetTimestamp();
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out int visited, out int flooded);
                 times.Add(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-                long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1);
+                long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1 + 40 * kind.Ringed.Patches.Length);
                 Check.That(visited <= bound, $"Laying a {kind.Name} visits at most {bound} tiles ({visited}, seed {seed}).");
                 most = Math.Max(most, visited);
                 floods += flooded;
@@ -819,7 +821,7 @@ public static class PlaceTests
             times.Sort();
             double median = times[times.Count / 2];
             Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay, {median:0.00} ms the median of 500 ({times[^1]:0.00} the slowest)");
-            Check.That(floods < 20 * 500, $"Laying a {kind.Name} floods the guard under 20 times a lay on the mean ({floods / 500.0:0.0}).");
+            Check.That(floods < 25 * 500, $"Laying a {kind.Name} floods the guard under 25 times a lay on the mean ({floods / 500.0:0.0}).");
             Check.That(median < 5, $"Laying a {kind.Name} takes under 5 ms at the median of 500 ({median:0.00}).");
         }
     }

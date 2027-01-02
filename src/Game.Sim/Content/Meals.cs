@@ -23,6 +23,7 @@ public static class Meals
         MealKind.Strides => "you walk faster",
         MealKind.Feast => "all of it at once",
         MealKind.Luck => "rare fish bite oftener",
+        MealKind.Sprouts => "mushrooms grow where you walk",
         _ => "",
     };
 }

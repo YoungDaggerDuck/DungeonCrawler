@@ -34,6 +34,8 @@ public sealed class Building(GameSession s)
         if (wall != Tiles.None || stands != Tiles.None) return false;
         // In water that is waded nothing stands but on a floor laid there (decision 0161).
         if (Tiles.IsWade[world.GetTile(TileLayer.Ground, x, y)] && world.GetTile(TileLayer.Floor, x, y) == Tiles.None) return false;
+        // A cart stands on rails and nowhere else (decision 0214).
+        if (kind.Upon.Length > 0 && Tiles.Of(world.GetTile(TileLayer.Floor, x, y)).Name != kind.Upon) return false;
         // Nothing that blocks may be put where a body stands.
         if (kind.Layer == TileLayer.Wall || kind.Blocks)
         {
@@ -57,7 +59,7 @@ public sealed class Building(GameSession s)
     {
         if (!CanPlace(kind, x, y)) return false;
         for (int north = 0; north < kind.Deep; north++)
-            for (int east = 0; east < kind.Wide; east++) s.World.SetTile(kind.Layer, x + east, y - north, kind.Id, Tiles.IsBroad[kind.Id] ? Tiles.PartState(kind.Id, east, north) : kind.Id == Tiles.SpringWall ? Tiles.SpringIn(RockBeside(x, y)) : (byte)0);
+            for (int east = 0; east < kind.Wide; east++) s.World.SetTile(kind.Layer, x + east, y - north, kind.Id, Tiles.IsBroad[kind.Id] ? Tiles.PartState(kind.Id, east, north) : kind.Id == Tiles.MineCart ? Rails.YawAt(s.World, x, y) : kind.Id == Tiles.SpringWall ? Tiles.SpringIn(RockBeside(x, y)) : (byte)0);
         s.Sounds.At(TileSounds.Of(kind).Place, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
         return true;
     }

@@ -64,7 +64,7 @@ static class GroveJson
         bool Is(string name) => f.Has(name) && f.Flag(name, false);
         return new GroveState
         {
-            X = f.Whole("x", 0), Y = f.Whole("y", 0), Gave = f.Whole("gave", 0) & 31, Told = Is("told"), Man = Seat("man"), ManFrom = Seat("manFrom"), ManGone = Past("manGone"), ManFor = Past("manFor"),
+            X = f.Whole("x", 0), Y = f.Whole("y", 0), Gave = f.Whole("gave", 0) & 127, Told = Is("told"), Man = Seat("man"), ManFrom = Seat("manFrom"), ManGone = Past("manGone"), ManFor = Past("manFor"),
             Tea = Math.Clamp(f.Whole("tea", 0), 0, 3), TeaFor = Past("teaFor"), Evening = Is("evening"), Dusk = Math.Clamp(f.Number("dusk", 0), 0, 1), DayFor = Past("dayFor"), Flame = Is("flame"), Boats = Is("boats"), BoatsFor = Past("boatsFor"), Papers = Is("papers"),
             CrumbsFor = f.Number("crumbsFor", -1), Tune = Math.Clamp(f.Whole("tune", 0), 0, Blushgrove.TheTune.Length), TuneFor = Past("tuneFor"), Sits = Math.Clamp(f.Whole("sits", 0), 0, 2), SitsFor = Past("sitsFor"), FromX = f.Number("fromX", 0), FromY = f.Number("fromY", 0),
             OutFor = f.Number("outFor", -1), Fox = Math.Clamp(f.Whole("fox", 0), 0, 3), FoxFor = Past("foxFor"), FoxX = Within(f.Number("foxX", 0), BlushgrovePlan.Wide), FoxY = Within(f.Number("foxY", 0), BlushgrovePlan.High), FoxToX = Within(f.Number("foxToX", 0), BlushgrovePlan.Wide),

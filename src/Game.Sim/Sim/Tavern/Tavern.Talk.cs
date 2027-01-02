@@ -90,7 +90,7 @@ public sealed partial class Tavern
         choices.Clear();
         TavernVisit you = st.You;
         if (you.With == Folk.None) return;
-        int coins = s.Player.Bag.CountInSlots(Items.Coin);
+        int coins = s.Player.Bag.Coins;
         switch (you.Page)
         {
             case TavernPage.Menu:
@@ -136,6 +136,9 @@ public sealed partial class Tavern
                 break;
             case Folk.Liv or Folk.Berit:
                 choices.Add(new(TavernAnswer.Menu, "Something to eat or drink"));
+                break;
+            case Folk.Linnea when s.Nets.New() >= 0:
+                choices.Insert(0, new(TavernAnswer.Shows, "Look what I caught"));
                 break;
         }
         if (Friends.Of(you.With) != null) choices.Add(new(TavernAnswer.Hire, "Come along with me"));
@@ -204,6 +207,9 @@ public sealed partial class Tavern
             case TavernAnswer.Menu:
                 (you.Page, you.Says) = (TavernPage.Menu, One(st, TavernTalk.Slate));
                 break;
+            case TavernAnswer.Shows:
+                Draws(st);
+                break;
             case TavernAnswer.Trade:
                 (you.Page, you.Says) = (TavernPage.Trade, One(st, TavernWares.Shows));
                 break;
@@ -233,7 +239,7 @@ public sealed partial class Tavern
         void Pay(int coins)
         {
             if (coins <= 0) return;
-            bag.TakeOut(Items.Coin, coins, s.Player.Slot);
+            bag.Pay(coins);
             s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
             Tell(TavernMoment.Pays, s.Player.Body.X, s.Player.Body.Y, coins);
         }

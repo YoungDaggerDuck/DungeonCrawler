@@ -57,6 +57,7 @@ public sealed partial class OpenWater
         double dt = double.IsNaN(swamTo) || t - swamTo is < 0 or > 0.5 ? 0 : t - swamTo;
         swamTo = t;
         SwimKoi(dt, t);
+        SwimLights(dt, t);
         for (int k = 0; k < fish.Length; k++)
         {
             ref One f = ref fish[k];

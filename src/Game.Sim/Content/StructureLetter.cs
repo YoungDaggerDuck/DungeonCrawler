@@ -19,6 +19,9 @@ public sealed record StructureLetter
     /// <summary>The object: a tile's name or "L"; "" for none.</summary>
     public string Object { get; init; } = "";
 
+    /// <summary>What lies over the ground there and under what stands (TileLayer.Floor), by a tile's name: a rail (decision 0214). "" for nothing.</summary>
+    public string Over { get; init; } = "";
+
     /// <summary>
     /// For a place on a border (StructureSite.OnBorder): the object the letter lays instead where the tile lies nearer the dry land than the damp one, by a tile's name: ferns toward the moss and gold ones toward the ash. "" for the same all over.
     /// </summary>
@@ -26,6 +29,9 @@ public sealed record StructureLetter
 
     /// <summary>A creature that lives there from the first, by name (decision 0181), on ground that has nothing on it: one of a kind of its own, where 'C' is the biome's native. "" for none.</summary>
     public string Life { get; init; } = "";
+
+    /// <summary>True for ground that feet could stand on and that nobody walks to from the door: an island out in the water (decision 0213).</summary>
+    public bool CutOff { get; init; }
 
     /// <summary>The state the object is laid with, or the ground if the letter names no object: which of a kind's pictures it is (decision 0120).</summary>
     public byte State { get; init; }

@@ -33,12 +33,13 @@ public sealed class Bowls(GameSession session)
     /// <summary>The bowls about the player that something could be done with: any, with a fish in the hand; one that has a fish in it, with E alone, so that a pick still digs one up.</summary>
     internal void Offers(ref Wild.Search look)
     {
-        bool fish = Held != null;
-        if (!fish && look.Pointed) return;
+        bool fish = Held != null, netted = s.Nets.InHand >= 0;
+        if (!fish && !netted && look.Pointed) return;
         int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS);
         for (int y = py - 2; y <= py + 2; y++)
             for (int x = px - 2; x <= px + 2; x++)
                 if (s.World.GetTile(TileLayer.Object, x, y) == Sings) look.Offer(WildThing.Bowl, 1, (x + 0.5) * TS, (y + 1) * TS - 2, 16, 26, Reach);
+                else if (Nets.IsDome(s.World.GetTile(TileLayer.Object, x, y)) && (netted || Nets.In(s.World.GetState(TileLayer.Object, x, y)) >= 0)) look.Offer(WildThing.Bowl, 2, (x + 0.5) * TS, (y + 1) * TS - 2, 16, 20, Reach);
                 else if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.FishBowl && (fish || In(s.World.GetState(TileLayer.Object, x, y)) != null)) look.Offer(WildThing.Bowl, 0, (x + 0.5) * TS, (y + 1) * TS - 2, 16, 20, Reach);
     }
 
@@ -54,6 +55,7 @@ public sealed class Bowls(GameSession session)
             sung = (sung + (sung == 3 ? 2 : 1)) % 4;
             return true;
         }
+        if (Nets.IsDome(s.World.GetTile(TileLayer.Object, x, y))) return s.Nets.UseDome(x, y);
         if (s.World.GetTile(TileLayer.Object, x, y) != Tiles.FishBowl) return false;
         FishKind? inside = In(s.World.GetState(TileLayer.Object, x, y)), held = Held;
         if (held == null && inside == null) return false;

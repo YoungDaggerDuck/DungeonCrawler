@@ -24,4 +24,7 @@ public enum FishWater
 
     /// <summary>The Starwell's, a hand deep and as deep as the night.</summary>
     Star = 32,
+
+    /// <summary>The blind lake's, in the slate, which no light has ever been on (decision 0213).</summary>
+    Blind = 64,
 }

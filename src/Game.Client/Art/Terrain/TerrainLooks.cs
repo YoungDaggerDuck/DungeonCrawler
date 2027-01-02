@@ -43,6 +43,11 @@ public static partial class TerrainLooks
         [Tiles.SilverGrass] = SilverGrass(),
         [Tiles.BlackSand] = BlackSand(),
         [Tiles.LagoonWater] = LagoonWater(),
+        // And at the sites (TerrainLooks.Sites.cs).
+        [Tiles.HotSpring] = HotSpring(),
+        [Tiles.ScaldWater] = LagoonWater() is var warm && warm.Water is { } deep ? warm with { Water = deep with { Living = deep.Living! with { Bottom = Tiles.HotSand, Tints = Tones("#dcfbe6", "#b4f3dc", "#84e6d2", "#58d0c8", "#38b0b8", "#2690a2", "#1d768c"), Edge = Rgba.Hex("#f6ecd2"), EdgeWithin = Rgba.Hex("#d6f2de"), EdgeBroad = 2.6f, EdgeFar = 5.2f } } } : warm,
+        [Tiles.HotSand] = BlackSand(PlainPatch.None),
+        [Tiles.BlindWater] = BlindWater(),
         // Natural places (decisions 0071 and 0072). Their first looks, held to the rules; the art lab's round makes them
         // good, and the owner judges them. A ground open to the sky has the look of the ground it is the open-air kind
         // of (SkyOf below): one material, so no line is drawn between them and their grain runs on across.
@@ -699,6 +704,8 @@ public static partial class TerrainLooks
             groundById[slab] = new GroundLook { Tones = Palette.Slab[2..6], Edge = Palette.Slab[2], Shadow = Palette.Slab[1], DeepShadow = Palette.Slab[0], Grain = 0, Patches = 0 };
         for (ushort kind = Tiles.BloomHeart; kind < Tiles.Count; kind++)
             if (Tiles.IsHouseFloor(kind)) groundById[kind] = groundById[Tiles.TempleFloor];
+        groundById[Tiles.DrownedFloor] = groundById[Tiles.DrownedWater] = groundById[Tiles.OldPaving]; // a floor of small stones, one picture (DrownedFloor.g.cs); the water over it is laid on it afterwards (Rendering/Water/DrownedWater.cs)
+        groundById[Tiles.HallPaving] = groundById[Tiles.HallPavingBroken] = groundById[Tiles.OldPaving];
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.StonewoodWall] = BuiltOf(new BuiltLook { Stone = Palette.Stonewood, Timber = Palette.StoneBark, Face = BuiltTextures.TimberFace });

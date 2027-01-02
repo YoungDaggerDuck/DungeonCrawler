@@ -16,6 +16,7 @@ using Game.Gen;
 using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
+using Tests.Support;
 
 namespace Tests.Game;
 
@@ -28,6 +29,9 @@ public static class SavingTests
     /// <summary>How long the scripted run is, in ticks, and when it goes far away and comes back.</summary>
     const int RunTicks = 3300, GoFar = 1500, ComeBack = 2250;
 
+    // Where the first roots of seed 1's first cave lie.
+    static (int X, int Y)? firstRoots;
+
     /// <summary>
     /// One tick of the script: a player in seed 1's start room who walks about, digs, places, strikes and
     /// shoots, choosing every half second by a generator seeded from the tick alone, and writing every
@@ -36,21 +40,26 @@ public static class SavingTests
     /// </summary>
     public static void Script(GameSession s, int tick)
     {
+        (int X, int Y) roots = firstRoots ??= new Plan(1).Room.Roots[0];
         Player player = s.Player;
+        // (Hurt, but never felled: whoever falls leaves their bag where they fell, and there is no more script then.)
+        player.Health = Math.Max(player.Health, 40);
         // Two creatures come for the player, so that there is a fight; and moss to plant, in the hotbar's fifth slot.
         if (tick == 1)
         {
             s.Mobs.Spawn(Creatures.Mossback, 4.5 * TS, -2.5 * TS);
             s.Mobs.Spawn(Creatures.Mossback, -4.5 * TS, 3.5 * TS);
             // And critters (decision 0074), which wander by the session's chance and are struck by nothing.
-            s.Mobs.Spawn(Creatures.Motewing, 2.5 * TS, 2.5 * TS);
+            s.Mobs.Spawn(Creatures.Bluebird, 2.5 * TS, 2.5 * TS);
             s.Mobs.Spawn(Creatures.Mudhop, -2.5 * TS, -1.5 * TS);
             s.Player.Bag.Add(Items.Moss, 30);
         }
         // Ten chunks east: the start room and every creature that came round it (30 to 44 tiles off) are put away.
         if (tick == GoFar) player.StandAt(10 * Chunk.Size * TS + 8, 3 * TS + 8);
         if (tick == ComeBack) player.StandAt(0.5 * TS, 0.5 * TS);
-        var choice = new Mulberry32((uint)(tick / 30 * 7919 + 13));
+        // Something is planted there just before, to grow while nobody is near.
+        if (tick == GoFar - 5) s.World.SetTile(TileLayer.Object, -1, 1, Tiles.MossSprout);
+        var choice = new Mulberry32((uint)(tick / 30 * 7919 + 29));
         double moveX = choice.Below(3) - 1, moveY = choice.Below(3) - 1;
         // Near home, it does not stray more than a few tiles from where it started.
         if (tick < GoFar || tick >= ComeBack)
@@ -63,6 +72,26 @@ public static class SavingTests
         double aimX = choice.Between(-36.0, 36.0), aimY = choice.Between(-36.0, 36.0);
         bool use = choice.Chance(0.7);
         int slot = choice.Chance(0.85) ? choice.Below(5) : choice.Below(Bag.Hotbar);
+        // For a second and a half they are at the roots of the first cave (decision 0248), with the pick in the first slot.
+        if (tick is >= 600 and < 690)
+        {
+            (int rx, int ry) = roots;
+            if (tick == 600) player.StandAt((rx + 0.5) * TS, (ry + 0.5) * TS);
+            (moveX, moveY, use, slot) = (0, 0, true, 0);
+            (aimX, aimY) = ((rx + 0.5) * TS - player.Body.X, (ry + 0.5) * TS - player.Body.Y);
+        }
+        // And then at a wall beside them, where nobody is: where a fight drives them is no place to count on for that.
+        if (tick is >= 690 and < 810)
+        {
+            (int rx, int ry) = roots;
+            if (tick == 690)
+            {
+                player.StandAt((rx + 0.5) * TS, (ry + 0.5) * TS);
+                s.World.SetTile(TileLayer.Wall, rx + 1, ry, Tiles.EarthWall);
+            }
+            (moveX, moveY, use, slot) = (0, 0, true, 0);
+            (aimX, aimY) = ((rx + 1.5) * TS - player.Body.X, (ry + 0.5) * TS - player.Body.Y);
+        }
         s.Input = new PlayerInput
         {
             MoveX = moveX, MoveY = moveY, AimX = player.Body.X + aimX, AimY = player.Body.Y + aimY,
@@ -280,11 +309,11 @@ public static class SavingTests
         (int x, int y) = EarthNear(s.World);
         s.World.SetTile(TileLayer.Wall, x, y, Tiles.None);
         ushort[] startTiles = (ushort[])s.World.GetChunk(0, 0)!.Tiles(TileLayer.Wall).Clone();
-        Mob penned = s.Mobs.All.Single(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS)));
+        Mob penned = Beginning.Creature(s);
         s.Fighting.Land(penned, new Hit(1000, 0, 0, s.Player));
         for (int i = 0; i < 120; i++) s.Step();
-        Check.That(!s.Mobs.All.Contains(penned), "The start room's creature is dead and gone.");
-        Drop dropped = s.Drops.Spawn(Items.Moss, 3, 5.5 * TS, -3.5 * TS);
+        Check.That(!s.Mobs.All.Contains(penned), "The creature of the first cave is dead and gone.");
+        Drop dropped = s.Drops.Spawn(Items.Moss, 3, penned.Body.X, penned.Body.Y);
         var droppedAt = (dropped.Id, dropped.Item, dropped.Count, dropped.Body.X, dropped.Body.Y);
         int mobsNear = s.Mobs.All.Count;
 
@@ -305,7 +334,7 @@ public static class SavingTests
         Check.Equal(madeOut, s.Generation.Made, "Coming home made no chunk again: each came back as it was saved.");
         Check.That(s.World.GetChunk(0, 0)!.Tiles(TileLayer.Wall).AsSpan().SequenceEqual(startTiles), "The start room's walls are as they were left.");
         Check.That(!s.World.IsWall(x, y), "The tunnel is still dug.");
-        Check.That(!s.Mobs.All.Any(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS))), "The creature killed is still dead: what lived in the start room was not put there again.");
+        Check.That(!s.Mobs.All.Any(m => Beginning.Holds(s, m.Body)), "The creature killed is still dead: it was not put there again.");
         Drop? back = s.Drops.All.SingleOrDefault(d => d.Id == droppedAt.Id);
         Check.That(back != null && (back.Id, back.Item, back.Count, back.Body.X, back.Body.Y) == droppedAt, "The drop lies where it was dropped, as it was.");
         Check.Equal(mobsNear, s.Mobs.All.Count, "The creatures near home are all back, and none twice.");

@@ -159,8 +159,8 @@ public sealed class Keepers(GameSession session)
         {
             s.World.SetTile(TileLayer.Object, x, y, Tiles.HouseCofferOpen);
             s.Sounds.At(Cues.CofferOpens, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
-            foreach ((string item, int count) in Chest)
-                if (Items.Named(item) is { } kind) s.Drops.Burst(kind.Id, count, (x + 0.5) * World.TS, (y + 1.2) * World.TS);
+            // (From then on it is a chest to look into: Chests.Sites.cs.)
+            s.Chests.Fills(x, y, [.. Chest.Select(static c => (Items.Named(c.Item)!.Id, c.Count))]);
             return true;
         }
         int left = s.World.GetState(TileLayer.Object, x, y) & 7, homeX = x - Glass.X, homeY = y - Glass.Y;

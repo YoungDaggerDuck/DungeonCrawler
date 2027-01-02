@@ -272,9 +272,22 @@ public static class SavedGame
         session.Angling.Gain(saved.Angling.Tackle);
         foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
         foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
+        foreach ((int page, int count, bool drawn) in saved.Netted) session.Nets.Resume(page, count, drawn);
         session.Herbal.Resume(saved.Flowers);
         session.Shore.Resume(saved.Shore);
-        session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
+        session.Rest.Resume(saved.Rest);
+        session.Packs.Resume(saved.Packs);
+        session.Trinkets.Resume(saved.Trinkets);
+        if (saved.Kit is { } kit) session.Kit.Resume(kit);
+        session.Spoils.Resume(saved.Spoils);
+        session.Sites.Resume(saved.Sites);
+        session.Hermit.Resume(saved.Hermit);
+        session.Camps.Resume(saved.Camps);
+        session.Gulps.Resume(saved.Gulp);
+        session.Drowned.Resume(saved.Drowned);
+        session.OldShells.Resume(saved.OldShells);
+        session.Riding.Resume(saved.Riding);
+        session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks, saved.Chart.Told);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
         Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);
         if (chart.Value is { } seen) session.Chart.Restore(seen);

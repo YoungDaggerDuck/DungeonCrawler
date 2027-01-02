@@ -1,0 +1,27 @@
+size 860 640 3
+alone
+wall earth-wall
+around stone-wall
+ground earth-ground
+o loose-stones
+s stone-chips
+---
+                    
+     ###########    
+   ###.........###  
+  ##.............## 
+  #...............# 
+  #...............# 
+  #...............# 
+  #...............# 
+  ##.............## 
+   ##...........##  
+    ###.......###   
+      ##....##      
+        ####        
+---
+put raven_tent 8.2 5.0
+put campfire 10.4 7.6 light=fire reach=9
+put thief_sits 8.4 7.6
+put sack 5.8 5.2
+you 10 9

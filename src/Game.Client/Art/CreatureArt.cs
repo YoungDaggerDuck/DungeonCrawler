@@ -14,6 +14,7 @@
 
 using Engine.Graphics;
 using Game.Content;
+using Game.Sim;
 
 namespace Game.Art;
 
@@ -44,7 +45,6 @@ public static partial class CreatureArt
         "rabbit" => RabbitPal,
         "white-rabbit" => WhiteRabbitPal,
         "bluebird" => BluebirdPal,
-        "butterfly" => ButterflyPal,
         "leaf-creature" => LeafCreaturePal,
         "turkey" => TurkeyPal,
         _ => null,
@@ -91,13 +91,13 @@ public static partial class CreatureArt
     }
 
     /// <summary>
-    /// How many frames a creature's picture has: two for the motewing's wings and a butterfly's, three for what walks on
+    /// How many frames a creature's picture has: two for the motewing's wings, three for what walks on
     /// four legs (standing and two steps), two for a rabbit (sitting, and stretched in a hop), four for a bluebird
     /// (standing, pecking, and its wings up and down in flight), ten for the turkey (six standing, four walking), one for the rest.
     /// </summary>
     public static int Frames(ushort kind) => OfHollows(kind) ? CrawlSteps : FigureOf(kind) switch
     {
-        "motewing" or "butterfly" or "rabbit" => 2,
+        "motewing" or "rabbit" => 2,
         "fawn" or "fox" or "leaf-creature" => 3,
         "bluebird" => 4,
         "turkey" => TurkeyFrames,
@@ -112,7 +112,6 @@ public static partial class CreatureArt
     public static int FrameAt(ushort kind, double clock, int id, bool moving = false, bool fleeing = false) => FigureOf(kind) switch
     {
         "motewing" => (int)Math.Floor(clock * WingBeats * 2 + id * 0.37) & 1,
-        "butterfly" => (int)Math.Floor(clock * ButterflyBeats * 2 + id * 0.37) & 1,
         "fawn" or "fox" or "leaf-creature" => moving ? 1 + ((int)Math.Floor(clock / StepEvery + id * 0.37) & 1) : 0,
         "rabbit" => moving ? 1 : 0,
         "turkey" => TurkeyFrameAt(clock, id, moving),
@@ -122,12 +121,12 @@ public static partial class CreatureArt
 
     /// <summary>
     /// How high over its shadow a creature is drawn at a time of the clock, in pixels, by its id, whether it moved this
-    /// tick and whether it is in flight from the player (and then for how long it has flown and has left to fly): a motewing and a butterfly hover and bob; a mudhop and a
+    /// tick and whether it is in flight from the player (and then for how long it has flown and has left to fly): a motewing hovers and bobs; a mudhop and a
     /// rabbit that move go in hops; a bluebird in flight is up in the air; anything else stands on the ground.
     /// </summary>
     public static double Lift(ushort kind, double clock, int id, bool moving, bool fleeing = false, double flown = 1, double left = 1) => FigureOf(kind) switch
     {
-        "motewing" or "butterfly" => HoverHigh + HoverBob * Math.Sin(clock * 2.3 + id * 1.7),
+        "motewing" => HoverHigh + HoverBob * Math.Sin(clock * 2.3 + id * 1.7),
         "mudhop" when moving => HopHigh * Math.Sin(Math.PI * Fraction(clock / HopEvery + id * 0.29)),
         "rabbit" when moving => RabbitHopHigh * Math.Sin(Math.PI * Fraction(clock / RabbitHopEvery + id * 0.29)),
         // A bird rises over its flight's first quarter second and comes down over its last (review 4, N4).
@@ -140,16 +139,35 @@ public static partial class CreatureArt
 
     static double Fraction(double x) => x - Math.Floor(x);
 
+    /// <summary>True for one of the enemies of the wide world (decision 0256), whose pictures are FoeDrawings' and which Scene.Foes.cs shows.</summary>
+    public static bool IsFoe(ushort kind) => Creatures.IsHaunt(kind) || Creatures.IsBat(kind) || Creatures.IsBones(kind) || Creatures.IsGoblin(kind) || Creatures.IsOfTheGraves(kind) || Creatures.IsPot(kind) || Creatures.IsPlant(kind) || kind is >= Creatures.CaveSpider and <= Creatures.Drizzle;
+
     /// <summary>The picture of a creature by its kind: its figure's shape, in its own palette, in a frame of its own.</summary>
     public static Picture Paint(ushort kind, Facing facing, int frame = 0)
     {
         CreatureKind creature = Creatures.Of(kind);
         string figure = FigureOf(kind);
         if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
+        // The raven thieves are people (decision 0216): this is one standing, as WildFolkPictures has them.
+        if (Creatures.IsRook(kind))
+        {
+            FolkPictures.Look look = new WildFolkPictures(WildFolk.Thief + (kind - Creatures.RavenThief)).Of(facing switch { Facing.Front => SpotWay.South, Facing.Back => SpotWay.North, _ => SpotWay.East }, WildPose.Stand);
+            return new Picture(look.Colour, look.OriginX, look.OriginY) { ShadowWidth = 16 };
+        }
+        // The enemies of the wide world have poses (decision 0256; FoePictures): this is one standing, or in the air.
+        if (IsFoe(kind) || Creatures.IsSmall(kind))
+        {
+            // (So have insects and small animals, decision 0270: what has wings to show is shown in the air.)
+            Picture stands = new FoePictures(figure).Of(facing switch { Facing.Front => Heading.South, Facing.Back => Heading.North, _ => Heading.East }, Creatures.IsSmall(kind) && creature.Flies ? NetArt.InTheBag(kind).Pose : FoePose.Stand);
+            return stands with { ShadowWidth = creature.Flies ? 7 : 14 };
+        }
         // A slime has poses, not frames, and is painted by SlimeArt (decision 0114); this is one standing.
         if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         // So has a back (decision 0170).
         if (BackArt.Draws(kind)) return BackArt.Standing(kind, facing);
+        // A chest with legs (decision 0212), and all the bees of a hive in one (decision 0213), which the scene draws one by one.
+        if (kind == Creatures.LeggedChest) return LeggedArt.Standing(facing switch { Facing.Front => Heading.South, Facing.Side => Heading.East, _ => Heading.North });
+        if (kind == Creatures.Bees) return BeeArt.Swarm();
         // And what crawls in the harder rock (decision 0182).
         if (OfHollows(kind)) return Crawler(kind, facing, frame);
         if (PaletteOf(creature.Name) is not { } pal)
