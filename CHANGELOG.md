@@ -51,7 +51,8 @@ What each change added, newest first. Kept up to date with each change.
 - Goblins (decision 0257): one small folk everywhere there is a roof, and on the shore, dressed for where it is. The plain one hits, runs and laughs; an archer; a brute with a maul; a witch who mends the others or makes one furious; a runt whose horn brings all of them; and those of the ash with hot coals, of the harder rock with a pick, of the shore with a crab's claw. Rags off them make bandages.
 - Whoever strikes from their feet aims until just before the blow, and archers reckon with where one is going. The dead are quicker, never look away, and hardly stop when they are struck.
 - Creatures may leave something worth coming for, one in so many, and for certain in the end: a scorchback the Last Ember (decision 0254).
-- Generation is version 314: worlds of milestone 28 are refused.
+- Whoever stands behind a tree in the northern half of the world is seen through it again.
+- Generation is version 315: worlds of milestone 28 are refused.
 
 ### Milestone 28: keeping things
 
