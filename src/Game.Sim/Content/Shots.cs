@@ -39,6 +39,8 @@ public static class Shots
         // What a goblin chief has in its belt (decision 0263): three jars at once, one at whoever it is for and one to either side.
         new() { Name = "goblin-jar", Sound = "bomb.thrown", Bursts = "jar.shatters", Speed = 9.5, Leaps = 1, Leap = 8.5, Aimed = true, High = 24, Radius = 3, Burst = 0.95, Harm = 17, Push = 90, Burns = 0.9, BurnsFor = 2.6, Ails = Ailment.Burns, AilsFor = 2, Many = 3, Fan = 0.40 },
         new() { Name = "own-hex", Magic = true, Sound = "hex.flies", Lands = "hex.breaks", Speed = 8, Life = 1.5, Radius = 4.5, Harm = 24, Push = 70, Seeks = 4.5 },
+        new() { Name = "ice-arrow", Sound = "loose.bow", Lands = "ice.breaks", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 6, Push = 60, Chills = 2.5 },
+        new() { Name = "snowball", Sound = "bomb.thrown", Lands = "shot.lands", Speed = 11, Life = 0.7, Radius = 3, Harm = 3, Push = 40, Chills = 1.5 },
         new() { Name = "bone-arrow", Sound = "loose.bow", Lands = "bone.lands", Speed = 15, Life = 0.8, Radius = 2.5, Harm = 7, Push = 80, Pierces = true },
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },
         // A harpoon on its line (decision 0168): eight tiles out at most, and back to the hand that threw it, with whatever it has hit.

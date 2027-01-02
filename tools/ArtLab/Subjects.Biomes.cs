@@ -37,8 +37,17 @@ public static partial class Subjects
             if (biome.OfPlaces) continue;
             if (biome.Stands)
             {
+                // About its middle: the first place whose screen is a third open, or the one that is most; for narrow ways in dark rock are mostly black.
                 (int mx, int my) = plan.Map.MiddleOf(b);
-                Add($"{biome.Kind.Title}: its middle", ChunkGen.OpenNear(plan, b, mx, my, Commands.GoSeeks, Commands.GoRoom) ?? (mx, my));
+                (int X, int Y) shown = (mx, my);
+                int most = -1;
+                foreach ((int ox, int oy) in new[] { (0, 0), (24, 0), (-24, 0), (0, 24), (0, -24), (24, 24), (-24, -24), (24, -24), (-24, 24) })
+                {
+                    if (most * 3 >= ScreenWide * ScreenHigh || ChunkGen.OpenNear(plan, b, mx + ox, my + oy, Commands.GoSeeks, Commands.GoRoom) is not { } place) continue;
+                    RockSeen(plan, place.X, place.Y, biome.Wall, out int open);
+                    if (open > most) (most, shown) = (open, place);
+                }
+                Add($"{biome.Kind.Title}: its middle", shown);
             }
             else if (!biome.Flat) Add($"{biome.Kind.Title}: where the cave meets it", BandPlace(plan, b));
             // The sea past its shallows: once for each name its kinds have, where the first of that name lies nearest the centre.

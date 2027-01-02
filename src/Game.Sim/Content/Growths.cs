@@ -71,5 +71,7 @@ public static class Growths
         // A clam makes another pearl (decision 0168), the violet one taking its time.
         new() { Tile = "coral-clam-bare", Dry = true, Becomes = "coral-clam", After = 14 * 60, Within = 24 * 60 },
         new() { Tile = "violet-clam-bare", Dry = true, Becomes = "violet-clam", After = 40 * 60, Within = 60 * 60 },
+        // What grows in the far lands, from what is left of it (decision 0282).
+        .. Harvests.All.ToArray().Select(static h => new GrowthRule { Tile = h.Tile, Becomes = h.Plant, After = h.After, Within = h.Within }),
     ];
 }

@@ -32,6 +32,7 @@ public static class Slip
             mob.Slipping = Lasts;
             mob.Wander = (body.VX / fast, body.VY / fast, Lasts);
             s.Sounds.At(Cues.Slips, body.X, body.Y);
+            Shedding.Startled(mob, s);
             IReadOnlyList<Mob> all = s.Mobs.All;
             for (int i = 0; i < all.Count; i++)
                 if (all[i] is { Slipping: <= 0, State: MobState.Idle } other && other.Kind == kind && Crowd.Far2(other, mob) < Seen * World.TS * Seen * World.TS)

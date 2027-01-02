@@ -107,6 +107,7 @@ public sealed partial class Scene
         AddGathering(session);
         AddCranes(session, between, clock);
         AddBound(session, between, clock);
+        AddChilled(session, between);
         AddHanging(session, between, clock);
         AddWakes(clock);
         AddSkimmed(clock);

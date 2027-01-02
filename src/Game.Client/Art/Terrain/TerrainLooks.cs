@@ -731,7 +731,7 @@ public static partial class TerrainLooks
                 Living = SpringLiving() with { Tints = [Rgba.Hex("#b8ecdc"), Rgba.Hex("#84d8d4"), Rgba.Hex("#56bcc8"), Rgba.Hex("#3a9cba"), Rgba.Hex("#2c7ea8"), Rgba.Hex("#246492"), Rgba.Hex("#1e4e7c")], Bottom = Tiles.ReefSand, Rim = Rgba.Hex("#e2f6ea"), RimLight = Rgba.Hex("#fafff6"), Glint = Rgba.Hex("#a8e4e4"), Sky = Rgba.Hex("#c4ecf0") },
             },
         } : null;
-        wallById[Tiles.CoralRockWall] = CarvedOf(new StuffLook { Own = Row("#8c5f7c #9c6b88 #ac7a94"), Top = Row("#a8788f #b9879b #c997a7"), Groove = (0.47f, 0.40f, 0.50f) }, "#e6bcc0") with { Mass = MassLook.Coast, Cover = CoverLook.ReefMoss };
+        wallById[Tiles.CoralRockWall] = CarvedOf(new StuffLook { Own = Row("#8a5d7a #996986 #a87791"), Top = Row("#ab7b92 #bd8b9f #cd9bab"), Groove = (0.47f, 0.40f, 0.50f) }, "#e6bcc0") with { Mass = MassLook.Coast, Cover = CoverLook.ReefMoss };
         foreach (var (kind, of) in LayersOfAnother.Concat(OresOfRock)) wallById[kind] = wallById[of];
         foreach (var (kind, of) in LayersInLight) (groundById[kind], materialById[kind]) = (groundById[of], of);
         (groundById[Tiles.RimstonePool], materialById[Tiles.RimstonePool]) = (groundById[Tiles.RimstoneGround]! with { Pans = RimstonePans() }, Tiles.RimstoneGround);

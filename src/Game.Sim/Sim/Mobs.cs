@@ -139,7 +139,8 @@ public sealed class Mobs(GameSession s)
             else if (mob.Kind.Tether > 0 && !Charge.Running(mob)) mob.GoesHome(mob.Held > 0 ? 0 : dt);
             // (With silk round its legs it goes a third as far in the same time, however it goes: on its feet, in a charge, in a hop.)
             mob.BoundFor = Math.Max(0, mob.BoundFor - dt);
-            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.BoundFor > 0 ? dt * (mob.Kind.Steady ? Mob.HeavyCrawls : Mob.Crawls) : dt);
+            mob.ChilledFor = Math.Max(0, mob.ChilledFor - dt);
+            mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, mob.BoundFor > 0 ? dt * (mob.Kind.Steady ? Mob.HeavyCrawls : Mob.Crawls) : mob.ChilledFor > 0 ? dt * Mob.ColdPace : dt);
             Traps.Steps(mob, s);
             if (mob.State == MobState.Dying && mob.StateTime >= mob.Kind.GoesIn || Heap.IsDust(mob)) all.RemoveAt(i);
         }

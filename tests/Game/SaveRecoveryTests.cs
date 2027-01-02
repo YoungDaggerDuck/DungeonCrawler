@@ -85,7 +85,8 @@ public static class SaveRecoveryTests
         Walk(s2, 40 * Chunk.Size * TS + 8, 8, two.Saving);
 
         Check.That(s2.World.GetTile(TileLayer.Object, tx, ty) != Tiles.Torch, "The torch of the save that did not finish is not in the world.");
-        Check.That(!s2.Mobs.All.Any(m => Keeping.ChunkOf(m.Body.X, m.Body.Y) == (40, 0)), $"Nor is the creature it left there (number {left.Id}).");
+        // (Others may have come there by themselves: those roam, and the one that was left there did not.)
+        Check.That(!s2.Mobs.All.Any(m => m.Kind == left.Kind && !m.Roaming && Keeping.ChunkOf(m.Body.X, m.Body.Y) == (40, 0)), $"Nor is the creature it left there (number {left.Id}).");
         Check.That(NoNumberTwice(s2), "No creature or drop has another's number.");
         Walk(s2, 8, 8, two.Saving);
         Check.That(s2.Mobs.All.Contains(newcomer) && NoNumberTwice(s2), $"Home again, the creature this session put in the world (number {newcomer.Id}) is back, and no number is had twice.");

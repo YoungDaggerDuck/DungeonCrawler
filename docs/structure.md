@@ -240,7 +240,7 @@ Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
 
 A tree, and what grows low (plants, mushrooms, moss, roots, stubs), is a table of drawn designs: a palette and rows of
 letters, written by a script of `tools/mockups` from the drawing and never by hand (`ObjectArt.Trees.cs`,
-`ObjectArt.Plants.cs`, decisions 0132 to 0134 and 0276). What is leaf and what is wood is told by the letter's case, so that
+`ObjectArt.Plants.cs`, decisions 0132 to 0134, 0276 and 0279). What is leaf and what is wood is told by the letter's case, so that
 the wind, a leaf that falls and a test can ask.
 A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
 piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
@@ -635,6 +635,25 @@ into `Parts.Salts`. A test that looks at what lies round home measures by `Round
 Shown by: `src/Game.Sim/Content/IslandShape.cs`, `Tiles.Island.cs`, `src/Game.Sim/Gen/Island.cs`, `BiomeMap.cs` (`Islanded`,
 `Landed`), `Cave.cs`, `Loose.cs`, `src/Game.Client/Art/ObjectArt.Coast.cs`, `tests/Game/IslandTests.cs`,
 `tests/Support/RoundHome.cs`, decisions 0160, 0161, 0163 and 0164.
+
+### A far land is grown, an isle is thrown, and each is a line
+
+Past the lands that share the island lie the far ones (`FarLand`, `IslandShape.Far`): a biome, a share of the land, and how it lies. `Gen/Island.Far.cs` draws some throws of where they lie and takes the roomiest, then grows each from its middle over the island's coarse field until it is as large as its line says. An isle (`IsleShape`) is thrown a way out from the
+middle and lies as near as leaves it its sea (`Gen/Island.Isles.cs`). Both are of the coarse field, so whatever looks round home must not ask for them, and the field is worked out on a thread of its own as a world opens. What an isle has a number of is chosen for the whole isle once somebody comes near (`StructureSite.OnIsle`, `Gen/IsleMarks.cs`), a try a tick.
+A town that is an isle wide is no structure: it is told by the tile (`Gen/City.cs`), a pass of generation like any other. What lies open is strewn in drifts (`LooseRule.In`, `Apart`), and what lies in its floor are grounds with a bank round them (`BiomeKind.Grounds`, `GroundPatch`). A land may name a shore of its own (`FarLand.Shore`), and then nothing of warm sand lies near it.
+Shown by: `src/Game.Sim/Content/FarLand.cs`, `IsleShape.cs`, `Biomes.Far.cs`, `src/Game.Sim/Gen/Island.Far.cs`, `Island.Isles.cs`, `IsleMarks.cs`, `City.cs`, `tests/Game/FarLandTests.cs`, `FarShoreTests.cs`, `FarLivesTests.cs`, decisions 0271, 0272, 0278 and 0280.
+
+### What is picked comes back, and is a line
+
+A plant that is picked and grows again is a line of `Content/Harvests.cs`: its name, whether a stubble is left of it or the plant without its fruit, and how long it takes. The tile that is left is made from that line (`Tiles.Harvest.cs`), so is its growth (`Growths.cs`), and so is its picture: a stubble is worked out from the plant's own (`ObjectArt.Harvest.cs`), and only a plant
+that loses its fruit has a second drawing. New lines go at the end, since the tiles' numbers go by their order. What the plant gives is on its own tile (`Drops`, `Also`).
+Shown by: `src/Game.Sim/Content/Harvests.cs`, `Tiles.Harvest.cs`, `src/Game.Client/Art/ObjectArt.Harvest.cs`, `tests/Game/HarvestTests.cs`, decision 0282.
+
+### What stands is built in space and looked at once
+
+A tree's crown, a mushroom, a boulder, a house of snow, a hut: each is a few rounds, limbs and flat-sided bodies in space (`tools/mockups/far/space.py`; `open/swift.py` for hundreds of them), looked at with the game's own camera and light, and written out as pixels by a script. So tops are light, fronts a step or two darker, what goes in is deep, and a second thing of the
+kind is another set of numbers and no other drawing. Who lives is made with the kits the approved people and beasts were made with (`little_folk.py`, `foes/living.py`), never with a light or a size of its own.
+Shown by: `tools/mockups/far/space.py`, `tools/mockups/leafcrowns.py`, `tools/mockups/open/village.py`, `tools/mockups/foes/living.py`, decisions 0274, 0276 and 0279.
 
 ### A valley is a line walked out of the seed, and a pass
 

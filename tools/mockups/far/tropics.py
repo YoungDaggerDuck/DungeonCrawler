@@ -25,7 +25,7 @@ LEAVES = [   # of each banana plant, the far ones first: (by way of, to, half as
 ]
 
 
-def banana(k):
+def banana(k, bears=True):
     """A banana plant: a stem of old sheaths rolled round each other, and from its head leaves like paddles, as long as a man, that rise and hang over, torn here and there by the wind; two of the three bear, a bunch of yellow fingers and the red heart under it, below the leaves."""
     tall = (19, 17, 20)[k]; lean = (1.6, -1.8, .6)[k]; y0 = -3.0
     def f(x, y, z): return limbs((x, y, z), [(0, y0, -2, 4.6), (lean * .2, y0, 4, 4.0), (lean * .7, y0, 12, 3.3), (lean, y0, tall + 2, 2.7)], 1.2)
@@ -33,7 +33,7 @@ def banana(k):
     t = seen(f, 20, 14, 6, tall + 8, SHEATH, dress, fine=4, base=.8, sun=3.7, fill=1.3, close=1.2, shade=.45, cast=False, stride=.8, steps=80); c = Crown(64, 76, 12); hx, hy = lean, tall + 4.0
     for n, (m, e, w, l) in enumerate(LEAVES[k]): pad(c, [(hx, hy), (hx + m[0], hy + m[1] * .9), (hx + e[0], hy + e[1] * .9)], w, l, k * 9 + 5, n, soft=4.9, torn=True)
     c.edge(.5); c.tidy(); s = over(c, PADDLE, t)
-    if k != 1:                                                                                              # the bunch: rows of fingers that point up, and the heart on its stalk; under every leaf
+    if k != 1 and bears:                                                                                              # the bunch: rows of fingers that point up, and the heart on its stalk; under every leaf
         B = np.asarray(ramp("#7c5a1e", "#b88a24", "#e2b832", "#f7da58", "#fff2a0"), F); R = np.asarray(ramp("#4c1f34", "#76294a", "#a23c5c", "#cc6076"), F); side = 1 if k == 0 else -1; x0 = int(round(s.ox + hx + side * 3)); y1 = int(s.oy - hy + 5)
         for j, row in enumerate([".yY.", "yYyY", "YyYy", "yYyo", "YyYo", ".yo."]):
             for i, ch in enumerate(row):

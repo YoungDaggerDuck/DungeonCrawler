@@ -80,7 +80,8 @@ public static class AmbienceTests
                 if (meadow.World.GetTile(TileLayer.Ground, x, y) == Tiles.PoolWater) pool++;
         Console.WriteLine($"    the meadow stood in has {pool} tiles of pool within 40, and {s.Ambient(lap).Count} tiles heard lapping");
         if (pool == 0) Check.That(s.Ambient(lap).Count == 0, "A meadow with no pool has no water to hear.");
-        (Soundscape ps, _) = Stood(Field("eeeeeeeeeeee", "e^^^^^^^^^^e", "e^@^^&&&&^^e", "e^^^^&&&&^^e", "e^^^^^^^^^^e", "eeeeeeeeeeee"), Seconds);
+        // (Eight tiles of it are little water: each time its wait is over it may stay quiet. So one listens longer.)
+        (Soundscape ps, _) = Stood(Field("eeeeeeeeeeee", "e^^^^^^^^^^e", "e^@^^&&&&^^e", "e^^^^&&&&^^e", "e^^^^^^^^^^e", "eeeeeeeeeeee"), 3 * Seconds);
         Check.That(ps.Ambient(lap).Count >= 8 && ps.Ambient(lap).Started >= 1, $"Beside a pool its water is heard lapping ({ps.Ambient(lap).Count} tiles, {ps.Ambient(lap).Started} started).");
 
         (s, m) = Stood(At("grove"), Seconds);

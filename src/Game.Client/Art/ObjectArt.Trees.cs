@@ -1,7 +1,7 @@
 // Every tree of the meadows, the groves, the woods and the sands (ObjectArt.cs is the hub): broadleaf, birch and golden birch, cherry in bloom and bare, palm, spruce, and the young ones; the same in other leaves are in ObjectArt.Forest.cs, .Borders.cs and .Tavern.cs.
 //
-// They are made of the owner's own trees (decisions 0090, 0103 and 0135, docs/art/licensed): of their leaves, one by one, laid in round bunches, each bunch lit from the upper left and deep between it and the next, with no line round anything (decision 0276; the owner, 1 January 2027: "They need to match our new no outline more 3d look",
-// and "our old leaf art was better"). tools/mockups/oldleaf_trees.py draws them, export_trees.py writes them into ObjectArt.Trees.g.cs and ObjectArt.Blossom.g.cs as a palette and rows of letters. Here they are made pictures. Which of its designs stands at a tile goes by the tile. The wind bends them (ObjectArt.Pliant.cs); their shade is one plain round (CrownShade).
+// Each crown is built in space and looked at once (decision 0276, six rounds with the owner): a few rounds, the small ones in front, and leaves laid over them like shingles, each as light as the round it lies on; bushy and calm, with no line round anything. Their trunks are strands that twist
+// round one another. tools/mockups/leafcrowns.py draws the crowns, stems.py the trunks, crowns.py the spruces; export_trees.py writes them into ObjectArt.Trees.g.cs and ObjectArt.Blossom.g.cs as a palette and rows of letters. Here they are made pictures. Which of its designs stands at a tile goes by the tile. The wind bends them (ObjectArt.Pliant.cs); their shade is one plain round (CrownShade).
 
 using Engine;
 using Engine.Graphics;

@@ -101,8 +101,8 @@ BERRY = ramp("#7a1c2e", "#b32c3a", "#e04a48", "#ff8a76", "#ffd6c8")
 SPRAY = {"u": ["..b..", ".bbl.", "bblmm", ".blm.", "bblmm", ".llm.", "..m.."], "ul": [".bb...", "bbll..", ".bllm.", "bblllm", "..llmm", "...lm."], "ur": ["...bb.", "..bbll", ".bbllm", "bbllm.", ".lllmm", "..mm.."], "l": [".b.bb..", "bbbllm.", "bbllllm", ".lmmlm."], "r": ["..bb.l.", ".bbllmm", "bbllllm", ".lm.mm."]}
 
 
-def holly(k):
-    """Holly: stiff leaves with teeth, lit along their edges, red berries where they meet, a cap of snow on the one that lies level."""
+def holly(k, berries=True):
+    """Holly (without its berries where somebody has picked them): stiff leaves with teeth, lit along their edges, red berries where they meet, a cap of snow on the one that lies level."""
     s = Sheet(30, 30, 15, 24); t = np.full((30, 30), -1.); c = {"b": 4.3, "l": 3.1, "m": 1.9}
     sets = [[("l", -5, 4, 0), ("r", 5, 4, -.5), ("ul", -4, 9, .2), ("ur", 4, 9, -.3), ("u", 0, 11, .2)], [("r", 4.5, 3.6, -.5), ("l", -4.5, 4, 0), ("ur", 3.5, 9, -.3), ("ul", -4, 8, .2)], [("l", -5.5, 4.5, 0), ("r", 5.5, 4, -.4), ("u", -3, 11, .2), ("u", 3.5, 9.6, -.3), ("ul", -5.5, 8.5, .2), ("ur", 6, 8, -.5)], [("l", -5, 3.8, 0), ("r", 5, 4.2, -.5), ("u", 0, 9.5, .1)]][k]
     for name, x, y, light in sets:
@@ -112,7 +112,7 @@ def holly(k):
                 if ch != ".": M[a + j, b + i] = True; t[a + j, b + i] = c[ch] + light
         e = (np.roll(M, 1, 0) | np.roll(M, 1, 1)) & s.on & ~M; t[e] = np.minimum(t[e], .8); s.on |= M
     s.rgb[s.on] = np.asarray(HOLLY, F)[np.clip(np.round(t[s.on]).astype(int), 0, 5)]
-    for n, (x, y) in enumerate([[(-1, 6), (2, 5), (0, 3)], [(0, 6), (2, 4)], [(-2, 6.5), (1, 7), (0, 4), (3, 5)], [(-1, 5), (1, 4)]][k]):
+    for n, (x, y) in enumerate([[(-1, 6), (2, 5), (0, 3)], [(0, 6), (2, 4)], [(-2, 6.5), (1, 7), (0, 4), (3, 5)], [(-1, 5), (1, 4)]][k] if berries else []):
         for (dx, dy, tone) in ((0, 0, 2), (1, 0, 1), (0, 1, 3), (1, 1, 2), (0, -1, 0), (1, -1, 0)): a, b = 24 - int(y) - dy, 15 + int(x) + dx; s.on[a, b] = True; s.rgb[a, b] = np.asarray(BERRY, F)[tone]
         s.rgb[24 - int(y) - 1, 15 + int(x)] = np.asarray(BERRY, F)[4]
     rgb, on = np.asarray(s.rgb, F).copy(), s.on.copy()

@@ -8,7 +8,7 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    static bool OfFar(ushort kind) => kind is >= Tiles.FirstFarThing and <= Tiles.LastFarThing or Tiles.CityArch or Tiles.LavaRock or Tiles.LavaCrag or Tiles.Pumice or Tiles.BlackRock or Tiles.BlackCrag or >= Tiles.ShoreIce and <= Tiles.Iceberg;
+    static bool OfFar(ushort kind) => kind is >= Tiles.FirstFarThing and <= Tiles.LastFarThing or Tiles.CityArch or Tiles.LavaRock or Tiles.LavaCrag or Tiles.Pumice or Tiles.BlackRock or Tiles.BlackCrag or >= Tiles.ShoreIce and <= Tiles.Iceberg || Tiles.IsHarvested(kind) && !IsPickedTree(kind);
 
     static Drawing[] FarDrawingsOf(ushort kind) => kind switch
     {
@@ -24,6 +24,7 @@ public static partial class ObjectArt
         Tiles.Banana => FarDrawings.Bananas, Tiles.ShieldLeaf => FarDrawings.ShieldLeaves, Tiles.Pineapple => FarDrawings.Pineapples, Tiles.Banyan => FarDrawings.Banyans, Tiles.RedCoral => FarDrawings.Corals[..2], Tiles.BrainCoral => FarDrawings.Corals[2..4], Tiles.TubeCoral => FarDrawings.Corals[4..],
         Tiles.Hammock => FarDrawings.Hammocks, Tiles.Hibiscus => FarDrawings.Hibiscus[..3], Tiles.GoldHibiscus => FarDrawings.Hibiscus[3..], Tiles.Lighthouse => FarDrawings.Lighthouses, Tiles.SeaBench => FarDrawings.Benches,
         _ when OfPlaces(kind) => PlaceDrawingsOf(kind),
+        _ when Tiles.IsHarvested(kind) => HarvestDrawingsOf(kind),
         _ => throw new ArgumentException($"Nothing of the far lands is a {Tiles.Of(kind).Name}."),
     };
 
@@ -56,7 +57,7 @@ public static partial class ObjectArt
     }
 
     // How far over its tile's near edge a thing's foot is drawn: a tree stands in the middle of its tile, what is low near the edge.
-    static int FarFoot(ushort kind) => OfPlaces(kind) ? PlaceFoot(kind) : kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.SnowTree or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 19 : 3;
+    static int FarFoot(ushort kind) => OfPlaces(kind) ? PlaceFoot(kind) : Tiles.IsHarvested(kind) ? FarFoot(PlantOf(kind)) : kind is Tiles.SnowFir or Tiles.YoungSnowFir or Tiles.SnowTree or Tiles.Willow or Tiles.DrownedTree or Tiles.BurntTree or Tiles.Cypress or Tiles.Column or Tiles.Banana or (>= Tiles.GreatCap and < Tiles.MiddlingCap) ? 4 : kind == Tiles.GreatSword ? 8 : kind == Tiles.StoneFace ? 16 : kind == Tiles.CityBasin ? 14 : kind is Tiles.Banyan or Tiles.Lighthouse ? 13 : kind == Tiles.Igloo ? 19 : 3;
 
     /// <summary>The giant's sword: the magma climbs up in the groove of its blade, mark by mark, until the stone in its guard takes fire; stays so a while, and sinks again. As it goes it shines in places, and those go up in it. So many heights, and so many pictures of its going at each.</summary>
     const int Climbs = 10, Goes = 3;

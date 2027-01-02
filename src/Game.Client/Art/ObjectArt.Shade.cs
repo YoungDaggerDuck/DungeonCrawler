@@ -18,6 +18,7 @@ public static partial class ObjectArt
     public static (int Across, int Down) CrownShade(ushort kind) => kind switch
     {
         Tiles.LeafTree or Tiles.GoldTree or Tiles.SnowyTree or Tiles.MossyTree or Tiles.AppleTree or Tiles.PearTree or Tiles.PlumTree => (26, 12),
+        _ when IsPickedTree(kind) => (26, 12),
         Tiles.DeepTree => (30, 14),   // (in a wood they stand so close that its floor is dim, and lighter only where there is room between them)
         Tiles.Birch or Tiles.GoldenBirch => (22, 10),
         Tiles.BlossomTree => (28, 12),

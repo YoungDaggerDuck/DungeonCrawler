@@ -208,7 +208,7 @@ WRITTEN = [
     ("IceHoles", lambda: [hole(k) for k in range(2)], "A hole somebody cut in the ice."),
     ("RimeGrass", lambda: plants(lambda G: [G.tuft(k, "rime", .72) for k in range(3)] + [G.low(k, "rime") for k in range(3)]), "Dead grass with rime on it, long and short."),
     ("Crocuses", lambda: [crocus(k) for k in range(4)] + [crocus(k, "blue") for k in range(3)], "Crocuses that come up through the snow: four of violet, three of blue."),
-    ("Frostberries", lambda: [winter.holly(k) for k in range(4)], "Holly."),
+    ("Frostberries", lambda: [winter.holly(k) for k in range(4)], "Holly."), ("FrostberriesPicked", lambda: [winter.holly(k, False) for k in range(4)], "The same with no berries on it."),
 ]
 
 

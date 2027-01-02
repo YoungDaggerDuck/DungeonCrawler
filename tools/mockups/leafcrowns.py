@@ -187,6 +187,7 @@ def cherry(k): return flowered(tree(CHERRIES[k], (7, 11, 19)[k], TRUNKS[k], "che
 def autumn(k): return tree((SEVEN, TEN, TWO)[k], (11, 23, 3)[k], (0, 2, 1)[k], "oak", (RUST, CRIMSON, HONEY)[k])
 def young(k): return tree(SAPLINGS[k], (7, 11, 19, 23)[k], k, "young", GREEN, w=1.9, top=10, long=3.5, wide=2.3)
 def fruit(k, of=None): return fruited(tree((TWO, SEVEN, TEN)[k], (3, 11, 23)[k], (2, 1, 3)[k], "oak", ORCHARD), (APPLE, PEAR, PLUM)[k if of is None else of], (k if of is None else of) + 3)
+def bare_of_fruit(k): return tree((TWO, SEVEN, TEN)[k], (3, 11, 23)[k], (2, 1, 3)[k], "oak", ORCHARD)                   # (the crowns of those with fruit, leaf for leaf)
 def moss(k): return tree((TEN, SEVEN, TWO)[k], (7, 23, 11)[k], (1, 3, 2)[k], "oak", JUNGLE, beards=BEARDS[k])
 def snow(k): return tree((TWO, SEVEN, TEN)[k], (19, 19, 7)[k], (2, 1, 3)[k], "oak", WINTER, snow=.80, gain=3.4, base=.3, dark=1.2, shut=1.8, vary=1.2, soft=(1.2, .5))
 

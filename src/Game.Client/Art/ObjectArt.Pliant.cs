@@ -28,6 +28,9 @@ public static partial class ObjectArt
         // Trees: the trunk stands, the crown leans; a pick shakes it.
         Tiles.Greatfern => (2.3f, 0.55f, 0.18f, 1.0f),
         Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch or Tiles.BlossomTree or Tiles.DeepTree or Tiles.GoldTree or Tiles.AmberTree or Tiles.SilverTree or Tiles.SilverBirch or Tiles.MossyTree or Tiles.AppleTree or Tiles.PearTree or Tiles.PlumTree => (2.0f, 0.60f, 0.30f, 1.0f),
+        _ when IsPickedTree(kind) => (2.0f, 0.60f, 0.30f, 1.0f),
+        // (What is left of something gives as it did, where it still stands: a bush without berries, a banana plant.)
+        _ when Tiles.IsHarvested(kind) => Tiles.Of(kind).Flat ? null : PlySort(PlantOf(kind)),
         // (In Whitefell it blows: the owner, 1 January 2027, of trees that hardly stirred: "a bit like walking on a picture".)
         Tiles.SnowFir or Tiles.YoungSnowFir => (2.3f, 0.50f, 0.20f, 1.0f),
         Tiles.SnowyTree => (2.1f, 0.45f, 0.25f, 1.0f),

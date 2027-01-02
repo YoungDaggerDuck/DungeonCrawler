@@ -101,7 +101,8 @@ public static class IslandFilmTests
         bool Ends(IReadOnlyList<(double X, double Y, double Half)> line)
         {
             (int x, int y) = ((int)Math.Floor(line[^1].X), (int)Math.Floor(line[^1].Y));
-            return island.Shore(x, y) is > 0 and < 14 && island.Beach(x, y) > 4;
+            // (A far land and an isle have none: a line walked there is no valley, decision 0271.)
+            return island.Shore(x, y) is > 0 and < 14 && island.Beach(x, y) > 4 && line.Skip(line.Count - 12).All(p => plan.Map.At((int)Math.Floor(p.X), (int)Math.Floor(p.Y)) is var at && (plan.Rules.Biomes[at.Biome].Vale != null || plan.Rules.Biomes[at.Biome].Kind.Name == "strand"));
         }
         int back = sea!.Count - 1;
         for (double off = 0; back > 0 && off < 38; back--) off += Far(sea[back].X, sea[back].Y, sea[back - 1].X, sea[back - 1].Y);

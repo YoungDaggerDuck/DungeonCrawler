@@ -121,6 +121,9 @@ public sealed record ShotKind
     /// <summary>For one with silk on it: for how many seconds whoever it hits has that round their legs, and can only crawl (Mob.BoundFor).</summary>
     public double Binds { get; init; }
 
+    /// <summary>For one with cold in it: for how many seconds whoever it hits goes slower (Mob.ChilledFor, decision 0282).</summary>
+    public double Chills { get; init; }
+
     /// <summary>True for a thread: the player, if it meets them, is drawn in to whoever cast it (Player.Drawn.cs, decision 0268).</summary>
     public bool Hauls { get; init; }
 

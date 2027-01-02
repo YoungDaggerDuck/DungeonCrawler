@@ -6,6 +6,7 @@ sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.
 import math
 import numpy as np
 from living import *
+from living import shot as L_shot
 
 SNOWY = ramp("2c2f4c 4a5072 727c9c 9eaac2 c8d2e0 e9eff5 ffffff"); SNOWD = ramp("23253e 383d5c 565f80 7c87a4 a6b2c8 ced8e4 f2f6fa"); INK = ramp("16121e 221c2a 30283a 42384c 564a60 706478 a096a6"); ROSE = ramp("4a2038 7a3450 a8506a d0788a ecA4ac f8ccc8 fff0ea".lower())
 HORN_ = ramp("3a2c38 5c4848 84695c ac9078 d0b898 eedcbc fff8e4"); HORND = ramp("2a2230 443843 64544f 877462 aa967c ccbc9c ece0c4"); ICE_ = ramp("1e3a66 2e5c94 4a8cc0 7abce0 aee0f2 dcf6fc ffffff"); TUSK = ramp("6a5a62 948488 bcb0a8 ded4c4 f6efdc fffdf2 ffffff")
@@ -50,12 +51,13 @@ def wolf(way=0, step=0.0, howl=0.0, low=0.0):
         s.group(f, 1.5); s.limb((k * 3.2, 4.0, 7.6, 2.5), (k * 3.4, 4.4 + .6 * a, 3.6 + z, 1.9), 'fur', tone=.0); s.group(f, .8); s.limb((k * 3.4, 4.5 + a, 3.4 + z, 1.8), (k * 3.4, 4.9 + a, 1.4 + z, 1.8), 'pale', tone=.2); s.egg((k * 3.4, 5.8 + a, 1.1 + z), (2.0, 2.2, 1.2), 'pale', tone=.35)
         s.group(f, 1.6); s.egg((k * 3.6, -6.4 + .3 * b, 6.8), (2.4, 3.6, 4.0), 'fur', tone=.1); s.group(f, .8); s.limb((k * 3.7, -7.8 + .6 * b, 4.0 + z, 1.7), (k * 3.7, -7.0 + b, 1.4 + z, 1.6), 'pale', tone=.0); s.egg((k * 3.7, -6.0 + b, 1.1 + z), (1.9, 2.1, 1.2), 'pale', tone=.25)
     for i, (x, y, z) in enumerate(((-3.6, 1.0, 5.6), (3.6, 1.0, 5.6), (-3.4, -2.4, 5.4), (3.4, -2.4, 5.4), (-4.4, -9.0, 5.6), (4.4, -9.0, 5.6))): s.group(f, .6); s.limb((x, y, z + 1.4, 1.6), (x * 1.04, y - 1.4, z - 1.5, .4), 'fur', tone=-.2 + .3 * (i % 3 == 0))
-    t = .9 * math.sin(step * 2 * math.pi + 1); s.group(f, 1.4); s.bent((0, -9.4, 10.6, 2.0), (t, -13.4, 12.0, 3.6), (1.6 * t, -18.0, 9.0, 1.4), 'fur', tex=tufts(1.3, .7), tone=.1); s.group(f, .7); s.egg((1.5 * t, -16.6, 9.6), (2.2, 2.6, 2.4), 'ruff', tone=.3, tex=tufts(1.2, .6))
+    t = .9 * math.sin(step * 2 * math.pi + 1); s.group(f, 1.4); s.bent((0, -9.6, 10.4, 2.1), (t, -13.6, 8.6, 3.5), (1.8 * t, -16.4, 2.6, 1.3), 'fur', tex=tufts(1.3, .7), tone=.1); s.group(f, .7); s.egg((1.7 * t, -15.8, 4.2), (2.1, 2.1, 2.8), 'ruff', tone=.3, tex=tufts(1.2, .6))
     # the head: broad between the ears, pale cheeks and brows, a long face
-    s.group(h, 1.7); s.egg((0, 1.2, 2.4), (5.9, 4.4, 4.5), 'fur'); s.group(h, 1.0); s.limb((0, 4.4, .8, 3.0), (0, 9.6, -1.2, 1.9), 'pale', tone=.1)
+    s.group(h, 1.7); s.egg((0, 1.2, 2.4), (5.9, 4.4, 4.5), 'fur'); s.group(h, 1.0); s.limb((0, 4.0, .6, 3.3), (0, 8.9, -1.3, 2.5), 'pale', tone=.05); s.group(h, .5); s.limb((0, 5.0, 3.4, 1.7), (0, 9.4, .9, 1.35), 'fur', tone=.25)
     for k in (-1, 1):
-        s.group(h, .9); s.egg((k * 4.6, 2.2, -.2), (2.3, 2.2, 3.2), 'pale', roll=k * 26, tone=.15); s.group(h, .5); s.limb((k * 5.4, 1.2, .2, 1.3), (k * 7.0, .0, -2.6, .4), 'pale', tone=.3); s.group(h, .9); s.limb((k * 3.7, .4, 5.2, 2.2), (k * 5.6, -1.2, 10.2, .5), 'fur', tone=-.1); s.group(h, .2); s.bent((k * 3.8, 2.1, 5.6, 1.1), (k * 4.4, 1.6, 7.3, .9), (k * 5.3, .5, 9.2, .3), 'ear', tone=.2)
-    s.group(h, .6); s.egg((0, 4.6, 4.6), (1.5, 1.6, 2.6), 'fur', tone=-.3, pitch=-30); s.group(h, .2); s.egg((0, 11.3, -.3), (1.3, .9, .95), 'ink', tone=.8); s.group(h, .15); [s.limb((k * 1.35, 9.9, -2.6, .55), (k * 1.35, 10.0, -4.0, .3), 'tusk', tone=.6) for k in (-1, 1)]
+        s.group(h, .9); s.egg((k * 4.6, 2.2, -.2), (2.3, 2.2, 3.2), 'pale', roll=k * 26, tone=.15); s.group(h, .5); s.limb((k * 5.4, 1.2, .2, 1.3), (k * 7.0, .0, -2.6, .4), 'pale', tone=.3); s.group(h, .9); s.limb((k * 3.9, .4, 4.4, 2.7), (k * 5.0, -.8, 7.6, 1.05), 'fur', tone=-.1)
+        if way % 360 == 0: s.group(h, .2); s.bent((k * 4.0, 2.9, 4.8, 1.1), (k * 4.4, 2.3, 6.0, .95), (k * 4.8, 1.3, 7.2, .3), 'ear', tone=-.1)
+    s.group(h, .6); s.egg((0, 4.6, 4.6), (1.5, 1.6, 2.6), 'fur', tone=-.3, pitch=-30); s.group(h, .2); s.egg((0, 11.0, -.2), (1.5, 1.0, 1.1), 'ink', tone=.8); s.group(h, .15); [s.limb((k * 1.35, 9.9, -2.6, .55), (k * 1.35, 10.0, -4.0, .3), 'tusk', tone=.6) for k in (-1, 1)]
     if howl > .5: s.group(h, .3); s.egg((0, 9.0, -3.8), (1.5, 2.1, .9), 'ear', tone=-.9)
     s.marks.append(Drawn(h, (0, 5.4, 3.3), ["kk.....kk", ".kk...kk.", ".yYk.kYy.", ".oO...Oo."], ["kk..", ".kk.", "kYy.", ".oO."], ["..kk", ".kk.", ".yYk", ".Oo."], None, at=(1, 4), rat=(2, 2), lat=(2, 1), tones=dict(k='#20233c', Y='#fff6b8', y='#ffd050', o='#ffb040', O='#c86a28'), shines='YyoO'))
     def coat(p, n, tone, w_): c = f.back(p); return [((c[:, 2] > 12.0) & (c[:, 1] < 2.0) & (np.abs(c[:, 0]) < 3.0), None, -1.0), ((c[:, 2] < 7.2) & (np.abs(c[:, 1]) < 5.4), 'pale', -.3)]
@@ -63,28 +65,39 @@ def wolf(way=0, step=0.0, howl=0.0, low=0.0):
 
 
 def walrus(way=0, slide=0.0, rear=0.0):
-    """Old Whiskers: as broad as a boat, folds at his neck, two tusks one of which has broken short, ice in his moustache, and a harpoon that somebody has left in him long ago. rear: as he throws himself up."""
-    s = new(); s.marks = []; f = Frame((0, 0, 0)); g = Frame((0, 1.0, 0), turn(pitch=-26 * rear), within=f); h = Frame((0, 11.0, 24.0), turn(pitch=4), within=g); T_ = lambda p, n, a: np.where(np.mod(p[:, 2] * .9 + p[:, 1] * .35 + .5 * np.sin(p[:, 0] * .5), 4.6) < .75, -.75, 0.0) * (p[:, 1] > -6) + np.where(np.sin(p[:, 0] * 1.3 + 2) * np.sin(p[:, 1] * 1.1) * np.sin(p[:, 2] * 1.2 + 1) > .5, -.5, 0)
-    s.group(f, 3.0); s.egg((0, -14.0, 7.6), (8.6, 9.6, 7.2), 'hide', tex=T_); s.egg((0, -4.0, 10.6), (12.6, 11.0, 10.4), 'hide', tex=T_)
-    s.group(g, 3.0); s.egg((0, 4.6, 14.0), (11.8, 8.6, 12.6), 'hide', tex=T_); s.egg((0, 8.0, 20.0), (8.6, 6.6, 7.6), 'hide', tex=T_, tone=.1)
-    s.group(f, 1.0); [s.egg((k * 4.6, -23.6, 2.6), (4.2, 5.2, 1.5), 'flip', yaw=k * 26, tone=-.1) for k in (-1, 1)]
-    for k in (-1, 1): s.group(g, 1.2); s.limb((k * 9.6, 6.4, 9.0, 3.6), (k * 13.2, 9.4, 3.4, 2.6), 'hide', tone=.1); s.group(g, .8); s.egg((k * 15.0, 11.2, 1.9), (4.8, 3.6, 1.5), 'flip', yaw=k * 30, tone=.15, tex=lambda p, n, a: np.where(np.sin(p[:, 0] * 2.2) > .55, -.7, 0))
-    s.group(h, 2.0); s.egg((0, 1.0, 2.6), (7.2, 6.2, 6.2), 'hide', tone=.15)
-    for k in (-1, 1): s.group(h, .9); s.egg((k * 3.3, 6.8, -.6), (4.3, 3.3, 3.5), 'snout', tone=.2, tex=lambda p, n, a: np.where((np.mod(p[:, 0] * 1.0 + .5, 2.0) < .8) & (np.mod(p[:, 2] * 1.1, 2.0) < .8), -1.1, 0.0))
-    s.group(h, .4); s.egg((0, 9.0, 2.6), (2.3, 1.4, 1.5), 'ink', tone=.9)
-    # tusks, whiskers with ice on them
-    s.group(h, .4); s.bent((-3.0, 7.8, -2.8, 1.7), (-3.9, 9.4, -8.6, 1.55), (-3.3, 9.0, -15.4, .6), 'tusk', tone=.2); s.bent((3.0, 7.8, -2.8, 1.7), (3.7, 9.2, -6.0, 1.6), (3.9, 9.5, -8.6, 1.45), 'tusk', tone=.2)
+    """Old Whiskers: as broad as a boat and one mass from his nose to his tail, thick rolls at his neck, two tusks one of which has broken short, ice in his moustache, and a harpoon that somebody has left in him long ago. rear: as he throws himself up."""
+    s = new(); s.marks = []; f = Frame((0, 0, 0)); g = Frame((0, 0, 0), turn(pitch=-20 * rear), within=f); h = Frame((0, 13.2, 20.6), turn(pitch=2), within=g); rng = np.random.default_rng(7)
+    # creases run round him, deep and close together at his neck, shallow along his back: light on the upper lip of each, dark under it
+    def rolls(p, n, a):
+        u = p[:, 1] * .80 + p[:, 2] * .62 + .9 * np.sin(p[:, 0] * .42) + .5 * np.sin(p[:, 0] * .9 + 1.0); near = np.clip((u - 9.0) / 7.0, 0, 1); q = np.mod(u, 4.4) / 4.4
+        fold = np.where(q < .17, -1.5, np.where(q < .34, -.55, np.where(q > .84, .45, 0.0))) * near; fine = np.where(np.sin(p[:, 0] * 1.7 + 2.1 * np.sin(p[:, 1] * .6)) * np.sin(p[:, 1] * 1.5 + p[:, 2] * .7) > .62, -.55, 0.0) * (1 - near); return fold + fine
+    s.group(g, 3.4); s.bent((0, -20.0, 4.6, 5.4), (0, -5.0, 10.6, 12.8), (0, 8.0, 17.6, 11.4), 'hide', tex=rolls); s.egg((0, 2.0, 11.0), (14.2, 10.6, 10.8), 'hide', tex=rolls); s.egg((0, 7.0, 7.6), (11.6, 7.4, 7.4), 'hide', tex=rolls)
+    # hind flippers folded behind him like a fan, the front ones flat on the ground, their fingers told by lines
+    fan = lambda p, n, a: np.where(np.sin(np.arctan2(p[:, 0], p[:, 1] + .01) * 9) > .45, -.8, .1)
+    for k in (-1, 1): s.group(f, .7); s.egg((k * 4.4, -26.4, 1.7), (3.4, 6.2, 1.5), 'flip', yaw=-k * 24, tone=.0, tex=lambda p, n, a: np.where(np.mod(p[:, 0] * .9 + 40, 2.0) < .7, -.8, .1))
     for k in (-1, 1):
-        for i, (x, z, l) in enumerate(((5.6, .2, 4.4), (6.0, -1.8, 4.8), (5.2, -3.4, 3.6))): s.group(h, .15); s.limb((k * x, 8.2, z, .55), (k * (x + l), 7.4, z - 1.6 - .8 * i, .35), 'hair', tone=.5)
-        s.group(h, .2); s.egg((k * 9.4, 7.6, -2.0), (.8, .8, 1.3), 'ice', tone=.3)
-    # the snow he has slept under
-    for x, y, z, a, b_, c_ in ((-1.0, -6.0, 19.6, 8.4, 6.6, 2.6), (2.4, -14.6, 13.8, 5.6, 5.0, 1.9), (-5.6, .6, 21.6, 4.0, 3.2, 2.0)): s.group(f, 1.0); s.egg((x, y, z), (a, b_, c_), 'snow', tone=.3)
-    s.group(h, .9); s.egg((-.6, -.6, 8.2), (4.6, 3.6, 1.7), 'snow', tone=.4)
+        s.group(g, 1.6); s.bent((k * 10.4, 6.0, 9.6, 5.6), (k * 15.6, 7.6, 6.0, 4.9), (k * 17.4, 11.4, 2.6, 3.2), 'hide', tone=.0); s.group(g, .9); s.egg((k * 19.0, 15.0, 1.5), (4.4, 6.4, 1.5), 'flip', yaw=-k * 22, tone=.2, tex=lambda p, n, a: np.where(np.mod(p[:, 0] * .95 + 40, 2.1) < .7, -.9, .1))
+    # a small head on all that; his moustache is the largest thing on it
+    s.group(h, 2.4); s.egg((0, .6, 2.2), (7.6, 6.6, 6.0), 'hide', tone=.15); s.egg((0, -3.6, .4), (8.8, 6.0, 6.4), 'hide', tex=rolls)
+    dots = lambda p, n, a: np.where((np.mod(p[:, 0] * .9 + .45, 1.9) < .75) & (np.mod(p[:, 2] * 1.0 + .2, 1.9) < .75), -1.2, .1)
+    for k in (-1, 1): s.group(h, .8); s.egg((k * 3.7, 7.0, -1.2), (4.8, 3.4, 3.9), 'snout', tone=.1, tex=dots)
+    s.group(h, .4); s.egg((0, 9.2, 2.2), (2.5, 1.5, 1.5), 'ink', tone=.7); s.group(h, .5); s.egg((0, 6.4, -5.0), (3.2, 2.6, 2.0), 'hide', tone=-.9)
+    s.group(h, .3); s.bent((-3.4, 8.2, -3.4, 1.8), (-4.6, 10.2, -9.0, 1.65), (-3.8, 9.8, -16.0, .6), 'tusk', tone=.2); s.bent((3.4, 8.2, -3.4, 1.8), (4.4, 10.0, -6.6, 1.7), (4.6, 10.2, -9.4, 1.5), 'tusk', tone=.1)
+    for k in (-1, 1):
+        for i, (x, z, l, d) in enumerate(((6.6, .6, 4.6, .6), (7.4, -1.4, 5.0, -.6), (6.8, -3.4, 4.2, -2.0))): s.group(h, .12); s.bent((k * x, 7.6, z, .6), (k * (x + l * .6), 8.0, z + .3, .5), (k * (x + l), 7.4, z + d - 1.2, .35), 'hair', tone=.4)
+        s.group(h, .2); s.egg((k * 11.2, 7.6, -2.9), (.8, .8, 1.5), 'ice', tone=.3)
+    for k in (-1, 1): s.group(h, .5); s.egg((k * 4.4, 5.0, 4.9), (2.4, 1.5, 1.0), 'hide', tone=.6, roll=k * 24)                   # (his brow, over each eye)
+    # the snow he has slept under: it lies where he is flat, thick, with an edge
+    lie = lambda p, n, a: np.where(np.sin(p[:, 0] * 1.1 + 1) * np.sin(p[:, 1] * .9) > .55, -.35, .1)
+    for x, y, z, a_, b_, c_ in ((.4, -5.4, 23.0, 9.4, 7.4, 2.5), (5.4, -11.0, 19.0, 5.6, 5.0, 2.0), (-6.4, -8.4, 20.6, 5.4, 5.0, 2.1), (-3.0, -15.4, 15.4, 4.2, 3.4, 1.5)): s.group(g, 1.4); s.egg((x, y, z), (a_, b_, c_), 'snow', tone=.2, tex=lie)
+    s.group(h, .8); s.egg((-.4, -2.0, 8.3), (5.6, 4.4, 1.6), 'snow', tone=.3, tex=lie)
     # the harpoon, its line trailing
-    s.group(f, .25); s.limb((4.4, -5.0, 19.0, .75), (8.0, -10.4, 32.0, .7), 'wood', tone=.2); s.group(f, .2); s.ring((5.0, -5.9, 21.4), 1.1, .5, 'rope', tone=.4); s.bent((5.0, -5.9, 21.0, .5), (8.6, -6.6, 17.0, .5), (11.6, -7.6, 11.6, .45), 'rope', tone=.3)
-    s.marks.append(Drawn(h, (0, 5.8, 5.0), ["kk.......kk", ".kk.....kk.", ".wb.....bw."], ["kk.", ".kk", ".bw"], [".kk", "kk.", "wb."], None, at=(1, 5), rat=(1, 1), lat=(1, 1), tones=dict(k='#2a1c2c', w='#fff4d8', b='#1a141e')))
-    def scars(p, n, tone, w_): c = f.back(p); x, y, z = c[:, 0], c[:, 1], c[:, 2]; return [((np.abs(x - 5.0 - .35 * (z - 12)) < .55) & (z > 8) & (z < 17) & (y > 3), None, 1.3), ((np.abs(x - 7.6 - .35 * (z - 12)) < .5) & (z > 9) & (z < 15) & (y > 3), None, 1.2), ((z > 16.5) & (y < 2) & (np.abs(x) < 8), None, .5)]
-    return s, dict(hide=ramp("2a1e30 493244 6f4d56 98706a c09884 e0c4a6 f8ead0"), snout=ramp("4a3240 74525a a47c74 cca48c e8ccac f8e8cc fffaee"), flip=ramp("221a2a 3a2a3a 5a4048 7e5c58 a68070 caa88c ecd4b4"), ink=INK, tusk=TUSK, hair=ramp("8a7c80 b4a89c d8cebc f0e8d4 fffaea ffffff ffffff"), snow=ramp("5a6288 7e88ac a6b2cc cad6e6 e6eef6 f8fbff ffffff"), ice=ICE_, wood=BARK, rope=ramp("4c3a34 74583e a0804c c8a866 e4cc90 f8ecc4 fffbe8")), dict(hide=dict(soft=14, gloss=.25, paint=scars), snow=dict(soft=6, gloss=0), snout=dict(soft=4, gloss=.3), tusk=dict(gloss=.6), ink=dict(gloss=1.2))
+    s.group(g, .25); s.limb((6.4, -3.4, 18.0, .8), (10.6, -9.4, 33.0, .7), 'wood', tone=.2); s.group(g, .2); s.ring((7.0, -4.4, 20.4), 1.3, .55, 'rope', tone=.4); s.bent((7.2, -4.2, 20.0, .5), (11.6, -4.4, 15.0, .5), (14.0, -7.0, 9.0, .45), 'rope', tone=.3)
+    s.marks.append(Drawn(h, (0, 6.0, 4.0), ["nn.......nn", ".kk.....kk.", ".wb.....bw.", "..n.....n.."], ["nn.", ".kk", ".bw", "..n"], [".nn", "kk.", "wb.", "n.."], None, at=(1, 5), rat=(1, 1), lat=(1, 1), tones=dict(k='#1e1420', w='#fff0c8', b='#120e18', n='#4a3040')))
+    def scars(p, n, tone, w_):
+        c = f.back(p); x, y, z = c[:, 0], c[:, 1], c[:, 2]; got = [((np.abs(x - 6.0 - .4 * (z - 10)) < .6) & (z > 5) & (z < 16) & (y > 2), None, 1.3), ((np.abs(x - 9.0 - .4 * (z - 10)) < .5) & (z > 6) & (z < 14) & (y > 2), None, 1.1), ((z > 4) & (y < -2) & (np.sin(x * .9 + 3) * np.sin(y * .7) > .5), None, .6)]
+        return got
+    return s, dict(hide=ramp("1e1424 38242e 563a3e 785450 9c7462 bf9a7c e0c4a0"), snout=ramp("3a2430 644650 92705f bc9a7a dcc09a f2deba fff6e0"), flip=ramp("1a121e 2e1e2a 482f38 674648 8a6858 b08e74 d4b898"), ink=INK, tusk=TUSK, hair=ramp("7a6c74 a89ca0 d0c6b8 ece4d2 fffaea ffffff ffffff"), snow=ramp("54608a 7686b0 9cacce c2d0e6 e0eaf6 f6faff ffffff"), ice=ICE_, wood=BARK, rope=ramp("4c3a34 74583e a0804c c8a866 e4cc90 f8ecc4 fffbe8")), dict(hide=dict(soft=7, gloss=0, paint=scars), snow=dict(soft=5, gloss=0), snout=dict(soft=4, gloss=0), flip=dict(soft=5, gloss=0), tusk=dict(gloss=.5), ink=dict(gloss=1.0))
 
 
 def ram(way=0, step=0.0, low=0.0):
@@ -202,37 +215,42 @@ def mossjaw(way=0, gape=0.0, step=0.0): return mirejaw(way, gape, step, big=2.15
 
 
 def toad(way=0, tongue=0.0, hop=0.0, big=1.0, grand=False):
-    """A toad of the marsh: as broad as long, warts and gold in its eyes, and a tongue that reaches you (tongue: how far it is out). grand: Grandfather Toad, on whom a whole pool lives: pads, a lily, reeds, a beard of weed."""
-    s = new(); s.marks = []; f = Frame((0, 0, 3.0 * hop), turn(pitch=-10 * hop), big=big); warts = lambda p, n, a: np.where((np.sin(p[:, 0] * 1.9 / big + 1) * np.sin(p[:, 1] * 1.8 / big) * np.sin(p[:, 2] * 1.9 / big + .5) > .42), .8, np.where(np.sin(p[:, 0] * 1.9 / big + 2) * np.sin(p[:, 1] * 1.8 / big + 1) * np.sin(p[:, 2] * 1.9 / big + 1.5) > .55, -.6, 0))
-    s.group(f, 2.6); s.egg((0, -4.6, 6.4), (8.6, 7.4, 6.2), 'skin', tex=warts); s.egg((0, 2.0, 7.4), (8.4, 6.0, 5.6), 'skin', tex=warts, tone=.1); s.group(f, 1.6); s.egg((0, 4.6, 5.0), (7.8, 4.8, 4.4), 'belly', tone=.1)
-    # a broad mouth: the upper lip over the lower
-    s.group(f, .6); s.egg((0, 4.6, 8.6), (7.6, 5.2, 2.9), 'skin', tone=.3, tex=warts)
+    """A toad of the marsh: low and broad, a yellow line down its back, warts and gold in its eyes, and a tongue that reaches you (tongue: how far it is out). grand: Grandfather Toad, who has sat so long that a whole pool lives on him: pads, a lily, reeds, moss down his sides, a beard of weed."""
+    import random
+    s = new(); s.marks = []; f = Frame((0, 0, 3.0 * hop), turn(pitch=-10 * hop), big=big); m_ = 1.0 if not grand else 1.5; rng = random.Random(4); q_ = 1.0 if way % 180 == 0 else .74                          # (from a side its feet are drawn in, or they hang far under it)
+    warts = lambda p, n, a: np.where(np.sin(p[:, 0] * 2.1 * m_ + 1) * np.sin(p[:, 1] * 2.0 * m_) * np.sin(p[:, 2] * 2.1 * m_ + .5) > .40, .7, np.where(np.sin(p[:, 0] * 2.1 * m_ + 2) * np.sin(p[:, 1] * 2.0 * m_ + 1) * np.sin(p[:, 2] * 2.1 * m_ + 1.5) > .5, -.7, 0))
+    s.group(f, 2.2); s.egg((0, -4.4, 5.6), (8.8, 8.6, 5.7), 'skin', tex=warts); s.egg((0, 4.0, 6.4), (8.0, 5.8, 4.8), 'skin', tex=warts, tone=.05)
+    if grand: s.egg((0, -4.8, 12.6), (5.6, 4.8, 2.9), 'skin', op=S.CUT, k=.7)
+    # a mouth from one side of him to the other: the upper lip lies over the lower
+    s.group(f, .9); s.egg((0, 6.0, 3.8), (7.0, 4.6, 3.1), 'belly', tone=.1); s.group(f, .7); s.egg((0, 6.2, 7.0), (7.9, 5.0, 2.4), 'skin', tone=.15, tex=warts)
     for k in (-1, 1):
-        s.group(f, 1.4); s.egg((k * 8.0, -5.4, 4.6), (3.6, 5.6, 4.4), 'skin', tone=.1, tex=warts, yaw=k * 16); s.group(f, .8); s.limb((k * 9.6, -5.0, 1.8, 1.7), (k * 11.4, 1.2 - 7 * hop, 1.0, 1.4), 'skin', tone=.2); s.group(f, .6); [s.limb((k * 11.2, 1.0 - 7 * hop, .9, 1.0), (k * (11.2 + q), 4.4 - 7 * hop, .6, .8), 'skin', tone=.35) for q in (-1.6, .6, 2.6)]
-        s.group(f, 1.0); s.limb((k * 6.2, 4.0, 4.4, 1.9), (k * 7.4, 7.2 + 2 * hop, 1.5, 1.4), 'skin', tone=.1); s.group(f, .6); [s.limb((k * 7.4, 7.2 + 2 * hop, 1.0, 1.0), (k * (7.4 + q), 9.6 + 2 * hop, .6, .75), 'skin', tone=.35) for q in (-1.8, 0, 1.8)]
-        s.group(f, .9); s.egg((k * 4.8, 3.4, 11.8), (2.8, 2.7, 2.6), 'skin', tone=.2)
+        s.group(f, 1.2); s.egg((k * 8.2 * (q_ + 1) / 2, -6.0, 4.4), (3.4, 5.6, 4.2), 'skin', tone=.1, tex=warts, yaw=k * 12); s.group(f, .8); s.limb((k * 10.0 * q_, -9.0, 1.7, 1.9), (k * 11.4 * q_, -.4 - 8 * hop, 1.0, 1.45), 'skin', tone=.1); s.group(f, .5); [s.limb((k * 11.3 * q_, -.6 - 8 * hop, .9, 1.0), (k * (11.3 * q_ + q), 3.0 - 8 * hop, .55, .75), 'skin', tone=.25) for q in (-1.5, .7, 2.7)]
+        s.group(f, 1.0); s.limb((k * 6.8 * q_, 4.4, 4.2, 2.1), (k * 9.0 * q_, 7.0 + 2 * hop, 1.4, 1.5), 'skin', tone=.1); s.group(f, .5); [s.limb((k * 9.0 * q_, 7.0 + 2 * hop, 1.0, 1.0), (k * (9.0 * q_ + q), 10.0 + 2 * hop - .3 * abs(q), .55, .75), 'skin', tone=.3) for q in (-1.9, .2, 2.2)]
+        s.group(f, .9); s.egg((k * 4.9, 4.4, 10.2), (2.7, 2.6, 2.5), 'skin', tone=.15)
+        s.group(f, .7); s.egg((k * 5.6, -.8, 9.6 if not grand else 9.0), (1.7, 3.4, 1.5), 'skin', tone=.45, yaw=-k * 16, tex=warts)            # (what lies behind a toad's eye)
     if tongue > 0:
-        L_ = 22 * tongue; s.group(f, .5); s.egg((0, 7.6, 7.0), (5.6, 2.6, 1.9), 'mouth', tone=-1.2); s.group(f, .4); s.bent((0, 7.0, 7.0, 1.5), (0, 8.0 + L_ * .5, 7.6 + 1.0 * tongue, 1.05), (0, 9.0 + L_, 5.4, 1.1), 'mouth', tone=.4); s.egg((0, 9.4 + L_, 5.2), (1.9, 2.0, 1.7), 'mouth', tone=.7)
+        L_ = 22 * tongue; s.group(f, .5); s.egg((0, 8.6, 5.6), (5.6, 2.6, 1.7), 'mouth', tone=-1.2); s.group(f, .4); s.bent((0, 8.0, 5.8, 1.5), (0, 9.0 + L_ * .5, 6.6 + 1.0 * tongue, 1.05), (0, 10.0 + L_, 4.6, 1.1), 'mouth', tone=.3); s.egg((0, 10.4 + L_, 4.4), (1.9, 2.0, 1.7), 'mouth', tone=.6)
     if grand:
-        # the pool on his back: a hollow with water in it, pads on that, a lily, reeds, and weed that hangs from his chin
-        s.group(f, .8); s.egg((0, -4.6, 12.2), (5.8, 4.8, 1.3), 'moss', tone=.2); s.group(f, .3); s.egg((.2, -4.2, 13.2), (4.3, 3.3, .7), 'water', tone=.3); [(s.group(f, .15), s.disc((x, y, 14.0), r, .35, 'pad', tone=.4)) for x, y, r in ((-2.0, -3.2, 1.5), (2.3, -5.4, 1.3))]
-        s.group(f, .15); s.egg((-2.0, -3.2, 15.0), (1.5, 1.4, .9), 'lily', tone=.4); s.egg((-2.0, -3.2, 15.5), (.6, .6, .7), 'gold', tone=.9)
-        for x, y, z, l, t in ((4.8, -7.4, 12.2, 6.4, .3), (5.8, -5.6, 11.6, 5.0, .1), (3.6, -8.6, 12.4, 4.6, .2), (-5.4, -7.6, 11.8, 5.4, .2)): s.group(f, .15); s.limb((x, y, z - 1, .4), (x + .4, y - .6, z + l, .32), 'reed', tone=t); s.group(f, .15); s.limb((x + .3, y - .5, z + l * .74, .62), (x + .4, y - .6, z + l, .62), 'cat', tone=.3)
-        for i, x in enumerate((-4.6, -2.4, 0, 2.4, 4.6)): s.group(f, .4); s.bent((x, 8.2 - .12 * abs(x), 6.2, 1.1), (x * 1.02, 9.6 - .12 * abs(x), 3.6, 1.0), (x * 1.05, 9.4, .6 + .3 * (i % 2), .4), 'weed', tone=.1 + .25 * (i % 2))
-        for x, y, z in ((-7.4, -8.0, 9.6), (7.8, -1.4, 10.0), (-7.6, .6, 9.8)): s.group(f, .5); s.egg((x, y, z), (2.2, 2.0, 1.2), 'moss', tone=.3)
-    # warts: real ones, in two rows behind the eyes and scattered over the haunches
-    import random; rng = random.Random(4)
-    for i in range(16 if not grand else 22):
-        k = rng.choice((-1, 1)); x, y = k * rng.uniform(3.4, 7.8), rng.uniform(-9.6, 1.0); z = 6.6 + 6.0 * math.sqrt(max(.02, 1 - (x / 8.9) ** 2 - ((y + 3.4) / 8.8) ** 2)); r = rng.uniform(.6, 1.05) * (1 if big == 1 else .72)
-        if grand and abs(x) < 6.2 and y > -9 and z > 11: continue
-        s.group(f, .4); s.egg((x, y, z), (r, r, r * .8), 'skin', tone=.7)
-    o = ['#fff2b0', '#f6c444', '#c8742a', '#1c1418']; far = .8 if grand else 0
-    s.marks.append(Drawn(f, (0, 5.6, 12.6), ["kkk.....kkk", "YYy.....yYY", "oKK.....KKo"] if big == 1 else ["kkkkk.....kkkkk", "bYYYk.....kYYYb", ".oKKo.....oKKo."], None, None, None, at=(2, 5) if big == 1 else (1, 7), tones=dict(Y=o[0], y=o[1], o=o[2], K=o[3], k='#2c2a1c', b='#3a4630'), shines='Yyo'))
-    for k in (-1, 1): R_ = ["kkk.", "kYYy", ".oKo"] if big == 1 else ["kkkk.", "kYYYk", ".oKKo", "..oo."]; rows = R_ if k < 0 else [q[::-1] for q in (["kkk.", "kYYy", ".oKo"] if big == 1 else ["kkkk.", "kYYYk", ".oKKo", "..oo."])]; s.marks.append(Drawn(f, (k * 7.0, 4.6, 11.6), None, rows if k < 0 else None, rows if k > 0 else None, None, at=(1, 1), rat=(1, 1), lat=(1, 2), tones=dict(Y=o[0], y=o[1], o=o[2], K=o[3], k='#2c2a1c'), shines='Yyo'))
+        # the pool on his back: a hollow with still water in it and moss all round, pads on that, a lily, reeds; weed hangs from his chin
+        s.group(f, .5); s.ring((0, -4.8, 10.7), 5.3, 1.25, 'moss', tone=.15, narrow=1.16, tex=tufts(1.4, .8)); s.group(f, .3); s.egg((0, -4.8, 9.9), (5.0, 4.2, .8), 'water', tone=.2); [(s.group(f, .15), s.disc((x, y, 10.9), r, .3, 'pad', tone=.3)) for x, y, r in ((-2.0, -3.6, 1.5), (2.2, -5.8, 1.25), (-.2, -7.2, .9))]
+        s.group(f, .15); s.egg((-2.0, -3.6, 11.8), (1.5, 1.4, .9), 'lily', tone=.3); s.egg((-2.0, -3.6, 12.3), (.6, .6, .7), 'gold', tone=.9)
+        for x, y, z, l, t in ((5.2, -7.6, 10.6, 6.8, .3), (6.2, -5.4, 10.2, 5.2, .1), (3.8, -9.0, 10.6, 5.0, .2), (-5.6, -7.8, 10.4, 5.8, .2)): s.group(f, .15); s.limb((x, y, z - 1, .4), (x + .4, y - .6, z + l, .32), 'reed', tone=t); s.group(f, .15); s.limb((x + .3, y - .5, z + l * .72, .6), (x + .4, y - .6, z + l, .6), 'cat', tone=.2)
+        for x, y, z, dx in ((6.0, -8.0, 10.4, 2.4), (-6.0, -7.4, 10.4, -2.2)): [(s.group(f, .15), s.bent((x, y, z, .45), (x + dx * .5 * q, y - .6, z + 2.6, .45), (x + dx * q, y - .2, z + 1.2, .25), 'reed', tone=.3)) for q in (.6, 1.1)]
+        for i, x in enumerate((-5.4, -3.3, -1.1, 1.1, 3.3, 5.4)): s.group(f, .35); s.bent((x, 9.6 - .13 * abs(x), 5.0, 1.1), (x * 1.02, 10.8 - .14 * abs(x), 3.0, 1.0), (x * 1.06, 10.6 - .1 * abs(x), .5 + .4 * (i % 2), .35), 'weed', tone=.05 + .3 * (i % 2))
+    for i in range(18 if not grand else 26):                                                                            # (warts one can count, over his haunches and behind the eyes)
+        k = rng.choice((-1, 1)); x, y = k * rng.uniform(3.0, 8.2), rng.uniform(-11.0, 1.6); z = 5.6 + 5.6 * math.sqrt(max(.02, 1 - (x / 9.0) ** 2 - ((y + 4.4) / 8.8) ** 2)); r = rng.uniform(.55, 1.0) * (1 if not grand else .8)
+        if grand and math.hypot(x, (y + 4.8) * 1.15) < 6.8: continue
+        s.group(f, .35); s.egg((x, y, z), (r, r, r * .8), 'skin', tone=.6)
+    o = ['#fff2b0', '#f6c444', '#c8742a', '#1c1418']
+    s.marks.append(Drawn(f, (0, 6.6, 10.9), ["kkk.....kkk", "YYy.....yYY", "oKK.....KKo"] if not grand else ["kkkkk.....kkkkk", "bYYYk.....kYYYb", ".oKKo.....oKKo."], None, None, None, at=(2, 5) if not grand else (1, 7), tones=dict(Y=o[0], y=o[1], o=o[2], K=o[3], k='#2c2a1c', b='#3a4630'), shines='Yyo'))
+    for k in (-1, 1): R_ = ["kkk.", "kYYy", ".oKo"] if not grand else ["kkkk.", "kYYYk", ".oKKo", "..oo."]; rows = R_ if k < 0 else [q[::-1] for q in R_]; s.marks.append(Drawn(f, (k * 7.2, 5.2, 10.3), None, rows if k < 0 else None, rows if k > 0 else None, None, at=(1, 1), rat=(1, 1), lat=(1, 2), tones=dict(Y=o[0], y=o[1], o=o[2], K=o[3], k='#2c2a1c'), shines='Yyo'))
     def stripe(p, n, tone, w_):
-        c = f.back(p); x, y, z = c[:, 0], c[:, 1], c[:, 2]; blot = np.sin(x * .62 + 1.1 * np.sin(y * .5)) * np.sin(y * .58 + .8 + np.sin(x * .4)) > .30; lip = (np.abs(z - 6.5 - .05 * np.abs(x)) < .42) & (y > 4.0)
-        return [(blot & (z > 5.2) & (y < 5.5), 'dark', -.1), (lip, None, -2.2), ((z < 4.6) & (n[:, 2] < .2), None, -.3)]
-    return s, dict(skin=ramp("2b2620 4a4028 6d6030 928040 b8a45a d8c884 f2e8b8") if not grand else ramp("1c2624 2e3c34 465a42 627650 88986a b2ba8a dcdcb2"), dark=ramp("20261c 303c22 46582a 607638 80964c a6b672 d4dca4") if not grand else ramp("16221e 22342a 324c36 486844 66885a 92ac7c c8d4ac"), belly=ramp("54463c 7c6850 a28e68 c4b080 dccc9c f0e6c0 fdf8e0"), mouth=ramp("541c34 8a2e48 c04c60 e07880 f4a49c fccec0 fff0e6"), moss=ramp("1e3a26 2e5630 44763a 609848 84b858 b0d67c e4f4b4"), water=ramp("12333e 1b4c58 276972 3a8a90 64b2ae a2d8cc e0f8ee"), pad=ramp("1c4426 2c6430 46863a 6caa48 98cc60 c8e88c f0fcc4"), lily=ramp("a06a8c c894ac e6bccc f8dce4 fff0f4 ffffff ffffff"), gold=ramp("a06a1c c88c28 e8b43c f8d45c fff08c fffac4 ffffff"), reed=LEAFG, cat=BARK, weed=ramp("1c3022 2c4a2a 426a34 628c40 8cb054 bcd480 ecf4bc")), dict(skin=dict(soft=9, gloss=.08, contrast=1.08, paint=stripe, also=('dark',)), belly=dict(soft=4, gloss=0), mouth=dict(gloss=.9), water=dict(gloss=1.6), moss=dict(gloss=0), weed=dict(gloss=0))
+        c = f.back(p); x, y, z = c[:, 0], c[:, 1], c[:, 2]; cloud = np.sin(x * .74 + 1.3 * np.sin(y * .6)) * np.sin(y * .66 + .8 + 1.1 * np.sin(x * .5)); lip = (np.abs(z - 5.3 - .05 * np.abs(x)) < (.42 if not grand else .3)) & (y > 3.6)
+        got = [((cloud > .26) & (z > 4.4) & (y < 7.5), 'dark', -.05), ((cloud > .20) & (cloud <= .26) & (z > 4.4) & (y < 7.5), None, -.7), (lip, None, -2.2), ((z < 4.0) & (n[:, 2] < .2), None, -.3)]
+        if not grand: got += [((np.abs(x + .25 * np.sin(y * .8)) < .75) & (y < 3.0) & (z > 7.0), 'belly', .2)]
+        else: got += [((n[:, 2] > .25) & (np.sin(x * .95 + 2) * np.sin(y * .8 + 1.2 * np.sin(x * .7)) + .5 * np.sin(x * 2.3) * np.sin(y * 2.1) > .34) & (z > 3.4) & (y < 5.0), 'moss', .1)]
+        return got
+    return s, dict(skin=ramp("2a241e 463c26 675a2e 8a783c ae9a52 cebc78 ece2b0") if not grand else ramp("182020 2a3634 42523e 5e6e4e 808c66 a6ac82 d6d6b2"), dark=ramp("1e241a 2c381e 425426 5a6e34 78904a 9eac6c d0dca0") if not grand else ramp("121c1a 1e2e28 304634 46603e 62805a 8ca478 c4d0a8"), belly=ramp("54463c 7c6850 a28e68 c4b080 dccc9c f0e6c0 fdf8e0"), mouth=ramp("541c34 8a2e48 c04c60 e07880 f4a49c fccec0 fff0e6"), moss=ramp("1a3424 28502e 3c7036 58903e 7cb052 a8cc74 dcecac"), water=ramp("12333e 1b4c58 276972 3a8a90 64b2ae a2d8cc e0f8ee"), pad=ramp("1c4426 2c6430 46863a 6caa48 98cc60 c8e88c f0fcc4"), lily=ramp("a06a8c c894ac e6bccc f8dce4 fff0f4 ffffff ffffff"), gold=ramp("a06a1c c88c28 e8b43c f8d45c fff08c fffac4 ffffff"), reed=LEAFG, cat=BARK, weed=ramp("1c3022 2c4a2a 426a34 628c40 8cb054 bcd480 ecf4bc")), dict(skin=dict(soft=5, gloss=0, paint=stripe, also=('dark', 'belly', 'moss')), dark=dict(soft=5, gloss=0), belly=dict(soft=5, gloss=0), moss=dict(soft=3, gloss=0), mouth=dict(gloss=.5), water=dict(gloss=.6), weed=dict(gloss=0))
 
 
 def grandfather(way=0, tongue=0.0, hop=0.0): return toad(way, tongue, hop, big=1.9, grand=True)
@@ -653,17 +671,33 @@ def stonefin(way=0, out=1.0, turn_=0.0):
     return s, dict(slate=SLATE, bone=ramp("5a504e 86786c b0a08c d4c4aa ecdfc6 f9f2e0 ffffff"), pit=INK, shell=ramp("4a2c1c 7c4c24 b47a34 dca84c f4d078 fcecb0 fffbe4")), dict(slate=dict(soft=9, gloss=.1), bone=dict(soft=8, gloss=0), shell=dict(gloss=.6))
 
 
-def nugget(way=0, step=0.0, up=1.0, of='iron'):
-    """A nugget: one of the lumps on the floor gets up. A few stones, metal between them, two lights in a crack. It comes in every ore there is, and leaves that ore. up: 0, it lies there like any other."""
-    s = new(); s.marks = []; w = math.sin(step * 2 * math.pi); u = 3.6 * up; f = Frame((0, 0, u), turn(roll=3 * w)); rng = np.random.default_rng(8)
+class Ready(tuple):
+    """One that is a picture already: its pixels, and which of them shine."""
+
+
+def shot(made, *a, **k): return made if isinstance(made, Ready) else L_shot(made, *a, **k)
+
+
+GROWS = dict(copper='stone', iron='slate', tin='rimstone', coal='rimstone', lode='slate')                             # which rock each ore is at home in
+def nugget(way=0, step=0.0, up=1.0, of='copper', k=4):
+    """A nugget: one of the lumps on the floor gets up. It is the very lump of the game (orerocks.py), its stones and its metal, on four stumps of its own rock, two lights in the crack between them. It comes in every ore there is, and leaves that ore. up: 0, it lies there like any other."""
+    import orerocks as O
+    rock = GROWS[of]; c_, s_ = math.cos(math.radians(way)), math.sin(math.radians(way)); w = math.sin(step * 2 * math.pi); things = O.comp(rock, of, 1, int(k)); lift = 3.9 * up + .35 * abs(w)
+    def put(c, x, y, z): c.at = np.array((x, y, z), float) - c.mid
+    for c in things: c.N, c.D = np.vstack([c.N, [[0, 0, -1.0]]]), np.append(c.D, 0.0)                                       # (a stone that is lifted has an underside)
+    for c in things: m = c.at + c.mid; x, y = m[0], m[1] + 4.4; put(c, x * c_ + y * s_, -x * s_ + y * c_ - 4.4, lift + m[2])
+    legs = []
     if up > .1:
-        for k in (-1, 1):
-            for y, m in ((3.2, 1), (-3.4, -1)): d = 1.4 * w * k * m; s.group(Frame((0, 0, 0)), .15); s.box((k * 4.6, y + d, 1.9 + .8 * max(0, d)), (1.8, 1.8, 2.1), 'rock', soft=.6, yaw=20 * k, tone=.0)
-    for (x, y, z), (a, b_, c_), (yw, pt, rl), of_, t in (((0, -.6, 4.6), (5.6, 4.8, 4.0), (12, 0, 0), 'rock', .1), ((-4.6, 1.6, 3.4), (3.2, 3.2, 2.9), (-24, 8, -12), 'rock', .3), ((4.8, .6, 3.6), (3.0, 3.6, 3.0), (30, 0, 14), 'rock', -.1), ((1.4, -2.4, 8.0), (3.2, 2.8, 2.5), (-14, 10, 10), 'rock', .3),
-                                                         ((-2.6, -1.0, 7.8), (2.5, 2.3, 2.3), (34, -14, -18), 'metal', -.7), ((3.9, 2.9, 6.3), (1.9, 1.7, 1.9), (18, 16, 24), 'metal', -.5), ((-5.0, -2.8, 5.2), (2.0, 2.0, 2.2), (-10, 0, 20), 'metal', -.9), ((1.2, 4.6, 2.2), (2.3, 1.6, 1.7), (8, 20, 0), 'rock', .4)): s.group(f, .15); s.box((x, y, z), (a, b_, c_), of_, soft=.18 * min(a, b_, c_) + .3, yaw=yw, pitch=pt, roll=rl, tone=t)
-    if up > .4: s.group(f, .1); s.box((0, 4.3, 5.4), (3.4, 1.0, 1.1), 'pit', soft=.4, tone=-.6); s.marks.append(Drawn(f, (0, 5.0, 5.6), ["Yy..yY", "oO..Oo"], ["Yy", "oO"], ["yY", "Oo"], None, at=(0, 3), rat=(0, 0), lat=(0, 1), tones=dict(Y='#fff6c0', y='#ffd257', o='#ffc03c', O='#e8842a'), shines='YyoO'))
-    M_ = dict(iron=ramp("3c2430 643a3c 925a4c b88468 d8b090 f0d8c0 fffaf0"), copper=ramp("3e1c1e 6a2e26 a04c30 d07844 f0a868 fcd4a4 fff4e0"), silver=ramp("2c3450 48547a 7482a4 a2b0c8 ccd8e4 ecf4f8 ffffff"))[of]
-    return s, dict(rock=ramp("23222f 35353f 4c4d56 686a70 888a8a aaa9a0 cccbbc"), metal=M_, pit=INK), dict(rock=dict(soft=12, gloss=0), metal=dict(soft=14, gloss=2.4, sharp=(.93, .04)))
+        for i, (x, y, m) in enumerate(((-3.7, 2.7, 1), (3.7, 2.7, -1), (-3.5, -2.5, -1), (3.5, -2.5, 1))):
+            y += 1.3 * w * m; q = O.Rock(rock, (0, 0, 0), 1.95, 4.6, 31 + i, 4, top=.96, turn=.5 + .3 * i, form='block'); put(q, x * c_ + y * s_, -x * s_ + y * c_ - 4.4, max(0, .8 * w * m)); legs.append(q)
+    for c in legs + things: c.at, c.mid, c.D = c.at * O.TAD, c.mid * O.TAD, c.D * O.TAD
+    sh = O.drawn(legs + things, rock); im = {(int(r - sh.oy), int(c - sh.ox)): tuple(int(v) for v in sh.rgb[r, c]) for r, c in np.argwhere(sh.on)}; lit = set()
+    if up > .4 and way % 360 != 180:
+        rows = {0: ["kkkkkkk", "kYykYyk", "koOkoOk", ".kkkkk."], 90: ["kkkk", "kYyk", "koOk", ".kk."], 270: ["kkkk", "kYyk", "koOk", ".kk."]}[way % 360]; T = dict(k=(24, 20, 34), Y=(255, 246, 192), y=(255, 214, 92), o=(255, 186, 64), O=(232, 128, 42)); r0, c0 = -7 - int(round(.35 * abs(w))), {0: -3, 90: 2, 270: -5}[way % 360]
+        for i, row in enumerate(rows):
+            for j, ch in enumerate(row):
+                if ch != '.' and (r0 + i, c0 + j) in im: im[(r0 + i, c0 + j)] = T[ch]; lit |= {(r0 + i, c0 + j)} if ch != 'k' else set()
+    return Ready((im, lit))
 
 
 def geodeling(way=0, step=0.0, shut=0.0):
@@ -684,7 +718,7 @@ def geodeling(way=0, step=0.0, shut=0.0):
     return s, dict(rock=ramp("1e1c2c 2e2c3e 444254 5e5c6e 7e7c8c a4a2ac cccad0"), skin=ramp("2c2434 463a4a 665664 8c7880 b49ea0 d8c6c0 f4ece2"), agate=ramp("3c2a5c 5c4484 866cb0 b098d0 d6c4ea f0e6fa ffffff"), crystal=ramp("341c64 54309c 7c50c8 a67ee4 ccaef6 ecdcff ffffff"), pit=INK), dict(rock=dict(soft=9, gloss=.15), crystal=dict(gloss=1.6, soft=10), agate=dict(gloss=.4))
 
 
-ROOM = dict(wolf=(66, 54, 42, 33), walrus=(74, 70, 52, 37), ram=(66, 62, 48, 33), hart=(80, 92, 76, 40), mirejaw=(76, 50, 32, 38), mossjaw=(140, 110, 74, 70), toad=(70, 46, 26, 35), grandfather=(76, 78, 56, 38), slagcrab=(66, 50, 34, 33), cococrab=(66, 56, 40, 33), furnacecrab=(96, 86, 62, 48), kingcrab=(96, 86, 62, 48), viper=(54, 46, 32, 27), mosaic=(62, 60, 46, 31), salamander=(62, 48, 32, 31), starpuff=(46, 44, 32, 23), thief=(50, 46, 34, 25), tangle=(44, 44, 32, 22), fenlight=(28, 40, 26, 14), walkingcap=(60, 76, 58, 30), palequeen=(96, 86, 66, 48), giant=(92, 92, 72, 46), emperor=(54, 74, 58, 27), hand=(36, 40, 26, 18), sunplume=(76, 92, 74, 38), flurry=(36, 44, 34, 18), stonefin=(56, 50, 36, 28), nugget=(36, 34, 24, 18), geodeling=(42, 40, 28, 21))
+ROOM = dict(wolf=(66, 54, 42, 33), walrus=(78, 78, 56, 39), ram=(66, 62, 48, 33), hart=(80, 92, 76, 40), mirejaw=(76, 50, 32, 38), mossjaw=(140, 110, 74, 70), toad=(70, 46, 26, 35), grandfather=(76, 78, 56, 38), slagcrab=(66, 50, 34, 33), cococrab=(66, 56, 40, 33), furnacecrab=(96, 86, 62, 48), kingcrab=(96, 86, 62, 48), viper=(54, 46, 32, 27), mosaic=(62, 60, 46, 31), salamander=(62, 48, 32, 31), starpuff=(46, 44, 32, 23), thief=(50, 46, 34, 25), tangle=(44, 44, 32, 22), fenlight=(28, 40, 26, 14), walkingcap=(60, 76, 58, 30), palequeen=(96, 86, 66, 48), giant=(92, 92, 72, 46), emperor=(54, 74, 58, 27), hand=(36, 40, 26, 18), sunplume=(76, 92, 74, 38), flurry=(36, 44, 34, 18), stonefin=(56, 50, 36, 28), nugget=(36, 34, 24, 18), geodeling=(42, 40, 28, 21))
 ALL = dict(wolf=wolf, walrus=walrus, ram=ram, hart=hart, mirejaw=mirejaw, mossjaw=mossjaw, toad=toad, grandfather=grandfather, slagcrab=slagcrab, cococrab=cococrab, furnacecrab=furnacecrab, kingcrab=kingcrab, viper=viper, mosaic=mosaic, salamander=salamander, starpuff=starpuff, thief=thief, tangle=tangle, fenlight=fenlight, walkingcap=walkingcap, palequeen=palequeen, giant=giant, emperor=emperor, hand=hand, sunplume=sunplume, flurry=flurry, stonefin=stonefin, nugget=nugget, geodeling=geodeling)
 
 
@@ -695,7 +729,7 @@ if __name__ == "__main__":
     from PIL import Image
     who = sys.argv[2:] or list(ALL); Z = 6; rows = []; grounds = dict(wolf=(222, 230, 242), walrus=(222, 230, 242), hart=(206, 216, 232), mirejaw=(112, 122, 84), mossjaw=(60, 78, 66), toad=(112, 122, 84), grandfather=(112, 122, 84), slagcrab=(86, 78, 84), cococrab=(226, 206, 150), furnacecrab=(86, 78, 84), kingcrab=(226, 206, 150), viper=(226, 206, 150), mosaic=(186, 172, 148), salamander=(86, 78, 84), starpuff=(58, 62, 92), thief=(226, 206, 150), tangle=(58, 62, 92), fenlight=(70, 82, 66), walkingcap=(58, 62, 92), palequeen=(58, 62, 92), giant=(86, 78, 84), emperor=(186, 172, 148), hand=(186, 172, 148), sunplume=(226, 206, 150), flurry=(206, 216, 232), stonefin=(72, 84, 108), nugget=(96, 92, 96), geodeling=(84, 80, 98))
     for n in who:
-        n, *more = n.split(":"); k = {a.split("=")[0]: float(a.split("=")[1]) for a in more}; room = ROOM.get(n, (60, 60, 46, 30)); W, H, F_, M_ = room; im = Image.new("RGB", (4 * W, H), grounds.get(n, (122, 158, 74))); px = im.load()
+        n, *more = n.split(":"); k = {a.split("=")[0]: (lambda v: float(v) if v.lstrip("-").replace(".", "").isdigit() else v)(a.split("=")[1]) for a in more}; room = ROOM.get(n, (60, 60, 46, 30)); W, H, F_, M_ = room; im = Image.new("RGB", (4 * W, H), grounds.get(n, (122, 158, 74))); px = im.load()
         for i, (pic, lit) in enumerate(sides_(ALL[n], room, **k)):
             for (r, c), q in pic.items():
                 if 0 <= r + F_ < H and 0 <= c + M_ < W: px[i * W + c + M_, r + F_] = tuple(int(v) for v in q[:3])

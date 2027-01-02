@@ -307,6 +307,14 @@ public sealed record CreatureKind
     public string Treasure { get; init; } = "";
     public int TreasureOneIn { get; init; } = 1;
 
+    /// <summary>What it loses now and then without being hurt, by an item's name (Shedding.cs, decision 0282): one time in so many as it takes fright or falls; or, with LosesEvery, about once in so many seconds as it goes along. "" for nothing.</summary>
+    public string Loses { get; init; } = "";
+    public int LosesOneIn { get; init; } = 1;
+    public double LosesEvery { get; init; }
+
+    /// <summary>True for one that is at home in the cold: nothing chills it (ShotKind.Chills, decision 0282).</summary>
+    public bool OfTheCold { get; init; }
+
     /// <summary>For one of light fingers (decision 0216): how many coins at most it takes from the player with a blow; it has them on it until it falls.</summary>
     public int Snatches { get; init; }
 }

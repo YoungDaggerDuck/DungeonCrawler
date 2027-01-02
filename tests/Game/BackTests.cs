@@ -274,10 +274,11 @@ public static class BackTests
         foreach (ushort kind in Kinds.Where(k => k != Creatures.Oreback)) // (that one is laid, and comes nowhere of itself)
         {
             // (The mossback comes in the hollows of the first area too.)
-            SpawnRule line = lines.Single(l => l.Creature == Creatures.Of(kind).Name && l.Biome != "hollows");
+            // (And some live in the far lands too, decision 0271: those of fire on the isle of fire.)
+            SpawnRule line = lines.Single(l => l.Creature == Creatures.Of(kind).Name && l.Biome is ("mossdeep" or "cinderways"));
             Check.Equal(BackArt.Of(kind) == BackStuff.Fire ? "cinderways" : "mossdeep", line.Biome, $"The {line.Creature} comes in its own land.");
         }
-        foreach (string rare in new[] { "hornback", "scorchback" }) Check.Equal(1, lines.Single(l => l.Creature == rare).Cap, $"There is one {rare} about at a time.");
-        foreach (string small in new[] { "plateback", "emberback" }) Check.That(lines.Single(l => l.Creature == small).GroupLeast >= 2, $"A {small} is never alone.");
+        foreach (string rare in new[] { "hornback", "scorchback" }) Check.That(lines.Where(l => l.Creature == rare).All(static l => l.Cap == 1), $"There is one {rare} about at a time.");
+        foreach (string small in new[] { "plateback", "emberback" }) Check.That(lines.Where(l => l.Creature == small).All(static l => l.GroupLeast >= 2), $"A {small} is never alone.");
     }
 }

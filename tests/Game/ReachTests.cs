@@ -9,6 +9,7 @@
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -51,6 +52,25 @@ public static class ReachTests
         Check.Equal(WholeIslands, seen.Sum(s => s.Shores), "The first few worlds are looked over whole, out to their shores.");
     }
 
+    // A place on the beach of each isle, from which feet can go.
+    static IEnumerable<(int X, int Y)> Landings(Plan plan, World world)
+    {
+        Island island = plan.Map.Island!;
+        for (int k = 0; k < island.Isles.Count; k++)
+        {
+            (int line, int mx, int my, int across) = island.Isles[k];
+            (int X, int Y)? found = null;
+            for (int b = 0; b < Bearing.Turn && found == null; b += Bearing.Turn / 32)
+                for (int r = across / 5; r < across && found == null; r++)
+                {
+                    (int dx, int dy) = Bearing.Point(b, r);
+                    (int x, int y) = (mx + dx, my + dy);
+                    if (island.IsleAt(x, y) == line && plan.Rules.Biomes[plan.Map.At(x, y).Biome] is { Kind.Flat: true, Stands: true } && (Collision.At(world, x, y) & Layers.Feet) == 0 && island.Shore(x, y) > 1) found = (x, y);
+                }
+            yield return found ?? throw new InvalidOperationException($"Seed {plan.Seed}: one can land on the isle about ({mx}, {my}).");
+        }
+    }
+
     // Makes a seed's whole world and looks it over.
     /// <summary>
     /// How many of the worlds, from seed 1, are made whole, out to their shores (decision 0160): an island is some ten times
@@ -84,6 +104,9 @@ public static class ReachTests
         passages.AddRange(plan.Keys.Select(k => k.Way));
         foreach (Passage p in passages)
         {
+            // (A far land and an isle lie open, and their waters, their lava and the walls of the old city lie where they will, over a passage too: nobody needs one there, and nobody is promised one. What stands there is reached all the same, below; decision 0271.)
+            if (Lies(p.X0, p.Y0) || Lies(p.BendX, p.BendY) || Lies(p.X1, p.Y1)) continue;
+            bool Lies(int x, int y) => plan.Map.Island!.IsleAt(x, y) >= 0 || plan.Rules.Biomes[plan.Map.At(x, y).Biome].Kind.Grounds.Length > 0;
             seen.Passages++;
             int x0 = Math.Min(p.X0, Math.Min(p.BendX, p.X1)) - 3, y0 = Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)) - 3;
             int x1 = Math.Max(p.X0, Math.Max(p.BendX, p.X1)) + 3, y1 = Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)) + 3;
@@ -112,7 +135,9 @@ public static class ReachTests
             (int sx, int sy) = KeyPlaceTests.Seal(key);
             world.SetTile(TileLayer.Wall, sx, sy, Tiles.None);
         }
-        Reach dug = Reach.Round(world, half, digs: true, plan.Start), walkedIn = Reach.Round(world, half, digs: false, plan.Start);
+        // (The isles lie across the sea: whoever lands there begins at their beach, decision 0272.)
+        (int X, int Y)[] from = [plan.Start, .. whole ? Landings(plan, world) : []];
+        Reach dug = Reach.Round(world, half, digs: true, from), walkedIn = Reach.Round(world, half, digs: false, from);
         if (whole)
         {
             // The sea: its strand's place nearest home is reached, digging only what a pick breaks; on foot alone, on most islands.

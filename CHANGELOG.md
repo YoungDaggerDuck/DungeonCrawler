@@ -6,15 +6,19 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 30: far lands (in hand)
 
-- The trees of the whole world anew (decision 0276): broadleaf, birch and cherry with the owner's own leaves and the day on the whole of a crown, trunks of strands on roots that run out, spruces in tiers, palms as a star of thick leaves with dates and coconuts under them, all seen from high up and with no line round them.
+- The trees of the whole world anew (decision 0276): broadleaf, birch and cherry with crowns built in space, a few rounds with leaves laid over them like shingles, calm and bushy, three to a kind; trunks of strands on roots that run out, spruces in tiers, palms as a star of thick leaves with dates and coconuts under them, all seen from high up and with no line round them.
 
-- Seven far lands (decisions 0271 and 0272, still to be written): Whitefell, Reedmere and the Underglow on the island; the isle of fire, the isle of ruins, the palm isle and the quiet isles out in the sea; each with its grounds, its rock, what grows there, its light, its places and who lives there.
+- Seven far lands (decisions 0271 and 0272): Whitefell, Reedmere and the Underglow on the island; the isle of fire, the isle of ruins, the palm isle and the quiet isles out in the sea; each with its grounds, its rock, what grows there, its light, its places and who lives there.
 - A land may have a shore of its own: black sand and ice at Whitefell's (0278), black sand, tongues of lava and steam at the isle of fire's (0280). No beach ends in a line, and grass thins out over sand.
 - The far lands move (0281): wind, streaks of snow and snow that falls off the trees in Whitefell; caps that sway, nod, shine up and let go spores in the Underglow, and a ring of light from each step; penguins that go their own ways and slip once in a while; lakes of calm blue ice; a house of snow one could go into.
 - Those one knows from home live in the far lands too, each where it belongs: the Wolpertinger, old guards, rattlers and small ghosts in Whitefell; the gleaner, the keeper of the lantern, skaters, pitchers and ghosts in Reedmere; glowing stoolies and violet petal spiders in the Underglow; burnt stumpers, candlebones and hexbones on the isle of fire; the grey lady, shrouds and the living pots in the ruins; stumpers on the palm isle; roots, a cloud now and then and the Wolpertinger on the quiet isles.
 - Falling snow, footprints, spores, sparks, chips and stings were only ever seen near the middle of the world. Now they are seen wherever they are.
-- A chest of its own for each far land (23 kinds of found chests), and no seam in a broad lake of lava; camps ashore lie at least 80 tiles apart.
+- Lava from a blank page (0277): a calm amber pool with stones and bubbles in it, as broad as it likes, with no seam.
+- A chest of its own for each far land (23 kinds of found chests); camps ashore lie at least 80 tiles apart.
 - The low plants drawn again, standing in the ground with no dark rim, and the lotus (0279).
+
+- What the far lands give (decision 0282): forty things of their own, from ice, obsidian and cypress wood to bananas, amber and snail silver, in place of plain stone and wood; what is picked there grows again; fruit trees bear; snowballs and arrows of ice that slow whoever they hit; a penguin loses down where it slips, a strider a quill as it flies up.
+- Drawn for the owner to judge, and laid in no world yet: eleven small places and their tiles, a reef, and who would live in them (`docs/work/m30-far-lands/progress.md`).
 
 ### Milestone 29: small places (in hand)
 

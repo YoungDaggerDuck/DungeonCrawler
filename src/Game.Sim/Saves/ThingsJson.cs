@@ -60,6 +60,7 @@ public static class ThingsJson
         if (mob.Leafy > 0) Number(w, "leafy", mob.Leafy);
         if (mob.Fury > 0) Number(w, "fury", mob.Fury);
         if (mob.BoundFor > 0) Number(w, "boundFor", mob.BoundFor);
+        if (mob.ChilledFor > 0) Number(w, "chilledFor", mob.ChilledFor);
         if (mob.BlinkRest > 0) Number(w, "blinkRest", mob.BlinkRest);
         if (mob.Slipping > 0) Number(w, "slipping", mob.Slipping);
         if (mob.Upward) w.WriteBoolean("upward", true);
@@ -184,6 +185,7 @@ public static class ThingsJson
         if (f.Has("blinkRest")) mob.BlinkRest = Math.Clamp(f.Number("blinkRest", 0), 0, 30);
         if (f.Has("slipping")) mob.Slipping = Math.Clamp(f.Number("slipping", 0), 0, Slip.Lasts);
         if (f.Has("boundFor")) mob.BoundFor = Math.Clamp(f.Number("boundFor", 0), 0, 30);
+        if (f.Has("chilledFor")) mob.ChilledFor = Math.Clamp(f.Number("chilledFor", 0), 0, 30);
         if (f.Has("stungFor")) (mob.StungFor, mob.Stings) = (Math.Clamp(f.Number("stungFor", 0), 0, FeatKinds.StungFor), Math.Clamp(f.Whole("stings", 1), 1, FeatKinds.StungMost));
         if (f.Has("mind"))
         {

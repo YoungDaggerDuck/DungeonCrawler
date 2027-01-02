@@ -352,6 +352,7 @@ public sealed partial class Flight(GameSession s)
                     bound.BoundFor = Math.Max(bound.BoundFor, shot.Kind.Binds);
                     s.Sounds.At(Cues.SilkBinds, bound.Body.X, bound.Body.Y);
                 }
+                if (shot.Kind.Chills > 0 && met is Mob { Alive: true, Kind.OfTheCold: false } cold) cold.ChilledFor = Math.Max(cold.ChilledFor, shot.Kind.Chills);
                 // (A thread that has met the player draws them in to whoever cast it: she means to bite them as they get there.)
                 if (shot.Kind.Hauls && met is Player caught && shot.Owner is Mob { Alive: true } weaver && caught.DrawnTo(weaver)) Ploys.Fetches(weaver, s);
                 // (Through whoever falls of it a bolt goes on.)

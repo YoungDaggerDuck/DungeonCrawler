@@ -130,7 +130,10 @@ public static class Idle
         {
             double far = Math.Sqrt(awayX * awayX + awayY * awayY), fast = kind.FleeSpeed / (0.4 * kind.Speed);
             mob.Wander = far < 1e-6 ? (fast, 0, kind.FleeFor) : (awayX / far * fast, awayY / far * fast, kind.FleeFor);
+            // (But for those that have something to lose as they go: decision 0282. One that slips loses it then.)
+            if (kind.Slips <= 0) Shedding.Startled(mob, s);
         }
+        else Shedding.Going(mob, s, dt);
         if (Creatures.KeepsTo(kind.Id) is { } keeps && (mob.Wander.X != 0 || mob.Wander.Y != 0))
         {
             double length = Math.Sqrt(mob.Wander.X * mob.Wander.X + mob.Wander.Y * mob.Wander.Y);

@@ -49,7 +49,7 @@ public static partial class HomeFilmTests
         film.Cut();
         h.Say("/go mossdeep").For(12);
         World w = h.World;
-        (int hx, int hy) = (-448, 169);
+        (int hx, int hy) = Site(w, (int)Math.Floor(h.Player.Body.X / TS), (int)Math.Floor(h.Player.Body.Y / TS));
         int door = Enumerable.Range(3, 6).First(d => !Body.Blocked(w, hx + d, hy + 8) && !Body.Blocked(w, hx + d, hy + 9));
         (int X, int Y) out_ = Home(w, hx, hy, door);
         Bag bag = h.Player.Bag;
@@ -121,6 +121,23 @@ public static partial class HomeFilmTests
         h.LetGo().For(0.5).Tap(Keys.E).For(2.6);
         Check.That(session.Packs.All.Count == 0 && Enumerable.Range(0, found.Length).All(i => bag[10 + i].Count == found[i].Count), "They have it all again, each thing where it was.");
         film.Cut();
+    }
+
+    // The nearest place for a house with open ground before its door and caves to the east of it, whatever generation has made of the land there.
+    static (int X, int Y) Site(World w, int px, int py)
+    {
+        for (int r = 0; r <= 40; r += 4)
+            for (int dy = -r; dy <= r; dy += 4)
+                for (int dx = -r; dx <= r; dx += 4)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
+                    (int x, int y) = (px + dx, py + dy);
+                    int door = Enumerable.Range(3, 6).FirstOrDefault(d => !Body.Blocked(w, x + d, y + 8) && !Body.Blocked(w, x + d, y + 9), -1);
+                    if (door < 0) continue;
+                    (int X, int Y) before = (x + door, y + 8);
+                    if (Hands.WayTo(w, before, (a, b) => a > before.X + 26 && Roomy(w, a, b), 140) is { Count: > 20 } way && way.TrueForAll(t => t.X < x - 1 || t.X > x + 12 || t.Y < y - 1 || t.Y > y + 7)) return (x, y);
+                }
+        throw new InvalidOperationException("There is a place for a house in the mossdeep.");
     }
 
     // A place with room about it.

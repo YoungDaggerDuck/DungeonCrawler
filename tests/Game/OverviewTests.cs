@@ -50,6 +50,10 @@ public static class OverviewTests
             if (biome.SeamWall != Tiles.None) colours.Add(WorldMap.ColourOf(biome.SeamGround, biome.SeamWall, Tiles.None).Packed);
             if (biome.PatchGround != Tiles.None) colours.Add(WorldMap.ColourOf(biome.PatchGround, Tiles.None, Tiles.None).Packed);
             foreach (Litter rule in biome.Loose) colours.Add(WorldMap.ColourOf(biome.Ground, Tiles.None, rule.Object).Packed);
+            // (A far land has other grounds in its floor, its pools among them, and the isle of ruins a city on it: decisions 0271 and 0272. What a place is felt by is its own too.)
+            foreach (string name in biome.Kind.Grounds.Select(static g => g.Ground).Concat((biome.Kind.Felt?.Counts ?? []).Select(static c => c.Item1)))
+                if (Tiles.Named(name) is { Layer: TileLayer.Ground } own) colours.Add(WorldMap.ColourOf(own.Id, Tiles.None, Tiles.None).Packed);
+                else if (Tiles.Named(name) is { Layer: TileLayer.Wall } rock) colours.Add(WorldMap.ColourOf(biome.WallGround, rock.Id, Tiles.None).Packed);
             // (A beach or a kind of sea is a band a few tiles broad: its middle's own tile is asked.)
             int round = biome.Flat ? 0 : 6;
             foreach ((int x, int y) in plan.Map.MiddlesOf(b))

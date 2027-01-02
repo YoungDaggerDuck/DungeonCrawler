@@ -142,7 +142,10 @@ public sealed class Vales
             {
                 double far = (lx - x - 0.5) * (lx - x - 0.5) + (ly - y - 0.5) * (ly - y - 0.5);
                 if (half < shape.HalfLeast || far > least || (far == least && nearest != null)) continue;
-                (nearest, least) = (((int)Math.Floor(lx), (int)Math.Floor(ly)), far);
+                // (A far land and an isle have no valleys: the line is walked there all the same, and nothing is laid along it, decision 0271.)
+                (int tx, int ty) = ((int)Math.Floor(lx), (int)Math.Floor(ly));
+                if (plan.Rules.Biomes[plan.Map.At(tx, ty).Biome].Vale == null) continue;
+                (nearest, least) = ((tx, ty), far);
             }
         return nearest;
     }

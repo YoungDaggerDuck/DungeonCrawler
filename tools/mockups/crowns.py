@@ -1,4 +1,4 @@
-# The game's spruces, the boughs of its bare trees, the single blossoms on a crown, and a board to look at trees on (decision 0276; 1 January 2027, the owner: "our original old trees need a rework! They need to match our new no outline more 3d look", and of these, "The pines are the best of the bunch"). The trees with leaves are in oldleaf_trees.py, the trunks in stems.py.
+# The game's spruces, the boughs of its bare trees, the single blossoms on a crown, and a board to look at trees on (decision 0276; 1 January 2027, the owner: "our original old trees need a rework! They need to match our new no outline more 3d look", and of these, "The pines are the best of the bunch"). The trees with leaves are in leafcrowns.py, the trunks in stems.py.
 #
 # A spruce is tiers of whole sprays, each a small shape of three tones that points the way it grows, as light as the side of the tree it lies on is turned to the light (from the upper left, as all else). Between the tiers it is deep and cool, and under the whole of it deepest. Nothing has a line round it: its edge is the tips of its sprays.
 

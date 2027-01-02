@@ -165,6 +165,10 @@ public sealed partial class Mob : Being
 
     /// <summary>For how long yet it has silk round its legs, in seconds (decision 0247; ShotKind.Binds); 0 for one that has none.</summary>
     public double BoundFor { get; internal set; }
+
+    /// <summary>How much of its pace a creature has left while it is cold; and for how long yet it is, in seconds (decision 0282; ShotKind.Chills).</summary>
+    public const double ColdPace = 0.6;
+    public double ChilledFor { get; internal set; }
     public int Stings { get; internal set; }
 
     /// <summary>For one that is there only for a while (bees out of their hive, decision 0213): for how long it has been, in seconds.</summary>

@@ -118,7 +118,7 @@ public sealed partial class Island
     /// <summary>How many cells round an isle are its water.</summary>
     const int IsleRound = 3;
 
-    /// <summary>Which isle of the shape's a tile is of, or lies in the water round; −1 for the great island and the open sea. Near the middle of the world nothing of the coarse field is asked for it.</summary>
+    /// <summary>Which line of the shape's isles a tile is of, or lies in the water round (two isles of one kind have the same); −1 for the great island and the open sea. Near the middle of the world nothing of the coarse field is asked for it.</summary>
     public int IsleAt(int x, int y)
     {
         if (Home(x, y)) return -1;

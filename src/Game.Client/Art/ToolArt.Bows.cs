@@ -65,10 +65,13 @@ public static partial class ToolArt
 
     // What an arrow is of: its feathers and its shaft, and the head by the bow it is shot with.
     // (Of bone all of it is bone: decision 0256.)
-    static Pal ArrowTones(int metal) => new() { { 'f', metal == OfBone ? "#8fb0d8" : "#efe6d2" }, { 'w', metal == OfBone ? "#eedfbc" : "#c4935a" }, { 'h', metal switch { 0 => "#ec8d4c", 1 => "#f0cf72", 2 => "#aab0c2", 3 => "#d4f0ff", OfBone => "#fffaea", _ => "#dcdde8" } } };
+    static Pal ArrowTones(int metal) => new() { { 'f', metal is OfBone or OfIce ? "#8fb0d8" : "#efe6d2" }, { 'w', metal == OfBone ? "#eedfbc" : "#c4935a" }, { 'h', metal switch { 0 => "#ec8d4c", 1 => "#f0cf72", 2 => "#aab0c2", 3 => "#d4f0ff", OfBone => "#fffaea", OfIce => "#8fe0ff", _ => "#dcdde8" } } };
 
     /// <summary>What an arrow of bone, and a bone archer's rib, is of, among the metals.</summary>
     public const int OfBone = 4;
+
+    /// <summary>And what one with cold at its tip is of (decision 0282).</summary>
+    public const int OfIce = 5;
 
     static int MetalOf(ushort bow) => Items.ArmOf(bow) is (_, var metal) ? (int)metal : -1;
 
