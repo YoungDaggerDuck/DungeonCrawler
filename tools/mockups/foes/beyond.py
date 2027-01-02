@@ -125,41 +125,56 @@ def ram(way=0, step=0.0, low=0.0):
 
 
 def hart(way=0, step=0.0, bow=0.0, rear=0.0):
-    """The White Hart: his coat like new snow with stars in it, a mane that hangs to his knees, antlers of clear ice that carry lights; where he has trodden, flowers of frost come up. bow: his antlers toward you."""
-    s = new(); s.marks = []; f = Frame((0, 0, 0)); w = 3.2 * math.sin(step * 2 * math.pi); n_ = Frame((0, 7.4, 22.6), turn(pitch=8 + 30 * bow), within=f); h = Frame((0, 5.6, 10.6), turn(pitch=-4 + 26 * bow), within=n_, big=1.12); T_ = tufts(1.5, .45)
+    """The White Hart: a great stag as white as new snow, slender in the leg and deep in the chest, a winter ruff down his neck, antlers of clear ice that carry lights. bow: his antlers toward you."""
+    s = new(); s.marks = []; f = Frame((0, 0, 0), big=1.2); w = 3.4 * math.sin(step * 2 * math.pi)
+    n_ = Frame((0, 7.0, 26.0), turn(pitch=-14 + 34 * bow), within=f); h = Frame((0, 1.6, 15.6), turn(pitch=10 + 26 * bow), within=n_)
+    flank = way in (90, -90, 270); T_ = tufts(1.5, .45)
     for k in (-1, 1):
-        for y, z0, m in ((6.4, 18.0, 1), (-9.8, 18.6, -1)):
-            d = w * k * m; s.group(f, 1.5)
-            if m > 0: s.limb((k * 4.2, y, z0, 3.9), (k * 4.4, y + .6 + d * .5, 9.4, 2.3), 'coat'); s.group(f, .8); s.limb((k * 4.4, y + .6 + d * .5, 9.6, 2.3), (k * 4.4, y + d, 3.4, 1.7), 'coat', tone=.05)
-            else: s.egg((k * 4.4, y + .4, 16.4), (3.7, 5.0, 5.6), 'coat', tone=.05); s.limb((k * 4.6, y - .6, 13.6, 3.2), (k * 4.6, y - 2.0 + d * .5, 8.6, 2.1), 'coat'); s.group(f, .8); s.limb((k * 4.6, y - 2.0 + d * .5, 8.6, 2.2), (k * 4.6, y - .6 + d, 3.4, 1.7), 'coat', tone=.05)
-            x, yy = (k * 4.4, y + d) if m > 0 else (k * 4.6, y - .6 + d); s.group(f, .5); s.limb((x, yy, 4.6, 2.3), (x, yy + .2, 2.6, 2.6), 'mane', tone=.3); s.group(f, .5); s.limb((x, yy + .2, 2.0, 1.9), (x, yy + .9, .8, 2.3), 'hoof')
-    s.group(f, 2.8); s.egg((0, -8.6, 20.4), (6.9, 7.0, 7.0), 'coat', tex=T_); s.egg((0, -1.0, 20.6), (6.7, 7.6, 6.7), 'coat', tex=T_); s.egg((0, 5.8, 21.6), (7.4, 5.6, 8.2), 'coat', tex=T_, tone=.05)
-    s.group(f, .8); s.egg((0, -15.8, 21.6), (2.5, 2.4, 3.4), 'mane', tone=.4)
-    # his mane: from behind his head down the neck to the chest, in long locks, each over the next
-    s.group(n_, 1.8); s.limb((0, -1.2, -2.0, 6.2), (0, 3.8, 9.0, 4.4), 'coat', tone=.0)
-    for i, (x, y, z, r, t, l) in enumerate(((-5.4, 1.6, -1.0, 16, -.1, 5.6), (5.4, 1.6, -1.0, -16, -.1, 5.6), (-3.2, 5.0, -4.4, 8, .2, 6.0), (3.2, 5.0, -4.4, -8, .2, 6.0), (0, 6.2, -6.4, 0, .1, 6.4), (-4.6, 3.0, 4.4, 20, .2, 5.0), (4.6, 3.0, 4.4, -20, .2, 5.0), (-2.2, 6.0, 1.4, 8, .5, 5.2), (2.2, 6.0, 1.4, -8, .5, 5.2), (0, 6.8, 4.6, 0, .7, 4.4))): s.group(n_, .7); s.egg((x, y, z), (2.7, 2.2, l), 'mane', roll=r, tone=t, tex=tufts(1.6, .9))
-    for i, (y, z) in enumerate(((-5.6, .4), (-4.6, 5.0), (-2.6, 9.4))): s.group(n_, .7); s.egg((0, y, z), (2.4, 2.6, 3.4), 'mane', tone=.1 * i, tex=tufts(1.6, .9), pitch=-30)
-    # the head
-    s.group(h, 1.3); s.egg((0, .8, 1.2), (4.7, 4.3, 4.3), 'coat', tone=.15); s.limb((0, 3.6, .2, 3.4), (0, 9.4, -3.0, 2.4), 'coat', tone=.3); s.group(h, .2); s.egg((0, 11.2, -2.6), (1.9, 1.1, 1.3), 'hoof', tone=.4)
-    for k in (-1, 1): s.group(h, .7); s.bent((k * 3.8, -.6, 2.4, 1.5), (k * 7.4, -1.4, 3.0, 2.1), (k * 10.4, -1.6, 1.0, .6), 'coat', tone=.05); s.group(h, .2); s.egg((k * 7.2, .2, 2.6), (2.2, .7, 1.1), 'ear', tone=.4, roll=k * 14)
-    s.group(h, .7); s.egg((0, 1.8, 5.2), (2.6, 2.2, 1.9), 'mane', tone=.6)
-    # the antlers: out and back, then up and forward again, tines off them before and behind, all of ice
-    # (From before and behind they open to both sides, from a side before and behind him: each view its own, as the hare's ears are.)
-    flank = way in (90, -90, 270)
-    beam = ((2.2, -.8, 4.6), (8.6, -9.6, 9.4), (11.4, -4.0, 20.0)) if flank else ((2.2, -.8, 4.6), (11.4, -3.0, 7.0), (14.6, -2.0, 19.6))
-    tines = (((2.8, -1.6, 5.4), (4.4, 6.0, 9.6), 1.3), ((5.6, -5.4, 7.6), (6.0, .6, 14.4), 1.3), ((8.0, -7.8, 9.8), (12.6, -14.0, 13.6), 1.3), ((9.8, -7.4, 13.4), (8.2, .4, 19.6), 1.2), ((10.6, -6.2, 16.0), (14.6, -11.6, 20.4), 1.1), ((11.2, -5.0, 18.6), (9.6, -.4, 23.4), .9)) if flank else (((3.4, -1.0, 5.0), (3.6, 1.6, 11.6), 1.3), ((7.4, -2.0, 6.4), (7.2, -1.0, 15.4), 1.4), ((11.2, -2.6, 9.0), (17.4, -2.6, 12.0), 1.3), ((12.4, -2.4, 11.4), (10.4, -1.4, 20.0), 1.3), ((13.6, -2.2, 14.6), (18.8, -2.2, 18.6), 1.1), ((14.4, -2.0, 18.0), (12.4, -1.6, 24.4), .9))
-    lamps = ((4.4, 6.2, 9.0), (12.8, -14.0, 12.6), (8.2, .6, 18.8)) if flank else ((17.4, -2.0, 10.8), (7.2, -.2, 13.0), (18.6, -1.6, 17.2))
+        # the fore leg: straight, a knee, a thin shank, a hoof in two
+        d = w * k + k * 1.5 * (1 - min(1, abs(w))); s.group(f, 1.4); s.egg((k * 4.0, 5.8, 21.6), (2.9, 3.9, 5.6), 'coat', tone=-.05); s.limb((k * 4.1, 6.0, 18.6, 2.6), (k * 4.3, 6.6 + .5 * d, 11.0, 1.65), 'coat', tone=-.1)
+        s.group(f, .6); s.egg((k * 4.3, 6.7 + .5 * d, 10.8), (1.75, 1.8, 1.9), 'coat', tone=.15); s.limb((k * 4.3, 6.6 + .5 * d, 10.2, 1.45), (k * 4.3, 6.3 + d, 4.0, 1.25), 'shank'); s.group(f, .4); s.egg((k * 4.3, 6.1 + d, 3.8), (1.6, 1.8, 1.5), 'shank', tone=.4)
+        s.group(f, .3); s.limb((k * 4.3, 6.5 + d, 2.9, 1.45), (k * 4.3, 7.4 + d, .9, 1.95), 'hoof')
+        # the hind leg: a broad thigh, a hock that points back, a shank
+        d = -w * k - k * 2.0 * (1 - min(1, abs(w))); s.group(f, 1.8); s.egg((k * 3.9, -11.4, 20.4), (3.5, 5.4, 6.8), 'coat', tone=-.05, pitch=12); s.limb((k * 4.2, -11.2, 15.8, 2.9), (k * 4.4, -14.2 + .5 * d, 11.2, 1.7), 'coat', tone=-.1)
+        s.group(f, .6); s.limb((k * 4.4, -14.2 + .5 * d, 11.0, 1.6), (k * 4.4, -12.4 + d, 4.0, 1.25), 'shank'); s.group(f, .4); s.egg((k * 4.4, -12.5 + d, 3.8), (1.6, 1.8, 1.5), 'shank', tone=.4); s.group(f, .3); s.limb((k * 4.4, -12.1 + d, 2.9, 1.45), (k * 4.4, -11.2 + d, .9, 1.95), 'hoof')
+    # the trunk: one line from a deep chest over a straight back to the rump
+    s.group(f, 3.0); s.egg((0, -10.6, 23.0), (5.6, 6.4, 5.9), 'coat', tex=T_); s.egg((0, -2.4, 22.9), (5.2, 10.0, 5.1), 'coat', tex=T_); s.egg((0, 6.0, 22.8), (5.3, 5.8, 6.8), 'coat', tex=T_)
+    s.group(f, .7); s.egg((0, -17.2, 24.4), (2.0, 1.9, 3.1), 'mane', tone=.5, pitch=-20)
+    # the neck, and the ruff on it: long locks laid over each other like shingles, the lowest to between his knees
+    s.group(n_, 1.6); s.limb((0, 0, -1.4, 5.2), (0, 1.4, 14.0, 3.0), 'coat')
+    locks = [(0, 5.0, -8.0, 2.0, 5.6, 0, -.55)] + [(k * 2.2, 4.6, -5.8, 2.1, 5.8, k * 6, -.35) for k in (-1, 1)] + [(k * 4.0, 2.8, -2.8, 2.1, 5.8, k * 4, -.2) for k in (-1, 1)] + [(0, 5.4, -1.8, 2.3, 5.2, 0, .1)] + [(k * 2.5, 4.4, .6, 2.2, 5.2, -k * 2, .2) for k in (-1, 1)] + [(k * 4.3, 2.0, 2.6, 2.0, 5.0, -k * 7, .15) for k in (-1, 1)] + [(0, 4.8, 4.4, 2.1, 4.6, 0, .55)] + [(k * 2.4, 3.4, 6.4, 2.0, 4.4, -k * 8, .5) for k in (-1, 1)]
+    for x, y, z, r, l, roll, t in locks: s.group(n_, .55); s.egg((x, y, z), (r, 1.9, l), 'mane', roll=roll, tone=t, pitch=-8)
+    for i, (y, z) in enumerate(((-5.0, -2.4), (-4.2, 2.2), (-3.4, 6.8), (-2.4, 11.2))): s.group(n_, .6); s.egg((0, y, z), (2.6, 2.0, 3.9), 'mane', tone=.1 + .12 * i, pitch=24)
+    # the head: small, held high, a narrow muzzle
+    s.group(h, 1.0); s.egg((0, .4, .8), (3.5, 3.5, 3.3), 'coat', tone=.15); s.limb((0, 2.6, .2, 2.5), (0, 8.6, -3.0, 1.7), 'coat', tone=.25); s.group(h, .2); s.egg((0, 9.9, -3.0), (1.5, .9, 1.1), 'hoof', tone=.2)
+    for k in (-1, 1): s.group(h, .5); s.bent((k * 2.8, -.8, 1.8, 1.1), (k * 6.2, -1.4, 2.2, 1.7), (k * 8.8, -1.6, .8, .45), 'coat'); s.group(h, .15); s.egg((k * 6.0, -.2, 1.8), (1.8, .6, .8), 'ear', tone=1.0, roll=k * 14)
+    s.group(h, .5); s.egg((0, 1.6, 3.8), (1.9, 1.7, 1.5), 'mane', tone=.6)
+    # the antlers of ice: from before they open to both sides like a cup, from a side they go back and up and lean forward over him
+    if flank:
+        beam = ((1.5, -.6, 3.4, 1.35), (3.4, -9.4, 11.0, 1.35), (4.2, -3.4, 24.0, .7))
+        tines = (((1.8, -.4, 4.4), (2.6, 6.2, 9.4), 1.0), ((2.8, -5.0, 8.6), (3.2, 1.4, 15.4), 1.0), ((3.4, -7.0, 13.8), (3.8, -14.0, 18.4), 1.0), ((3.8, -6.0, 17.4), (4.2, .8, 22.0), .95), ((4.0, -5.0, 20.0), (4.4, -11.4, 26.4), .9), ((4.2, -3.8, 23.4), (4.6, 1.6, 29.0), .8))
+        lamps = ((2.6, 6.2, 9.4), (3.8, -14.0, 18.4), (4.2, .8, 22.0))
+    else:
+        beam = ((1.6, -.6, 3.4, 1.35), (11.4, -3.4, 6.4, 1.45), (15.0, -1.4, 21.4, .7))
+        tines = (((2.6, -.8, 4.4), (4.0, 2.4, 10.6), 1.0), ((7.0, -2.2, 6.2), (7.4, -.8, 15.6), 1.05), ((10.8, -2.8, 8.4), (18.2, -2.8, 12.0), 1.05), ((12.2, -2.4, 11.6), (10.8, -1.2, 20.4), 1.0), ((13.6, -2.0, 15.0), (19.6, -2.0, 19.6), .95), ((14.6, -1.6, 19.4), (12.6, -1.0, 26.4), .8))
+        lamps = ((7.4, -.8, 15.6), (18.2, -2.8, 12.0), (19.6, -2.0, 19.6))
+    near = 1 if way == 90 else -1
     for k in (-1, 1):
-        s.group(h, .5); s.bent(*[(k * p[0], p[1], p[2], r) for p, r in zip(beam, (1.8, 1.9, .8))], 'ice', tone=.2)
-        for a_, b_, r0 in tines: s.group(h, .5); s.limb((k * a_[0], a_[1], a_[2], r0), (k * b_[0], b_[1], b_[2], .42), 'ice', tone=.4)
-        for p in lamps: s.group(h, .2); s.egg((k * p[0], p[1], p[2] - 1.0), (1.2, 1.2, 1.3), 'light')
-    s.marks.append(Drawn(h, (0, 4.6, 1.8), ["kk...kk", "Yy...yY", "oO...Oo"], ["kk.", ".Yy", ".oO"], [".kk", "yY.", "Oo."], None, at=(1, 3), rat=(1, 1), lat=(1, 1), tones=dict(k='#3c4874', Y='#ffffff', y='#a8f0ff', o='#5cc8f4', O='#2f78c0'), shines='YyoO'))
+        off = (0 if k == near else -3.2) if flank else 0
+        s.group(h, .35); s.bent(*[(k * p[0], p[1] + off * (i > 0), *p[2:]) for i, p in enumerate(beam)], 'ice', tone=.2 if off == 0 else -.5)
+        for i, (a_, b_, r0) in enumerate(tines):
+            if off and i in (1, 3): continue
+            s.group(h, .3); s.limb((k * a_[0], a_[1] + off * .8 * (i > 0), a_[2], r0), (k * b_[0], b_[1] + off, b_[2], .36), 'ice', tone=.4 if off == 0 else -.4)
+        for i, p in enumerate(lamps):
+            if off and i == 2: continue
+            s.group(h, .2); s.egg((k * p[0], p[1] + off, p[2]), (1.15, 1.15, 1.25), 'light')
+    s.marks.append(Drawn(h, (0, 3.2, 1.4), ["k...k", "Y...Y", "o...o"], ["kk", "Yy", ".o"], ["kk", "yY", "o."], None, at=(1, 2), rat=(1, 0), lat=(1, 1), tones=dict(k='#3c4874', Y='#ffffff', y='#a8f0ff', o='#3f98d8'), shines='Yyo'))
     def stars(p, n, tone, w_):
-        c = f.back(p); x, y, z = c[:, 0], c[:, 1], c[:, 2]; out = [((z < 16.5) & (np.abs(y) < 11) & (z > 12.5), None, -.5)]
-        for yy, zz in ((-11.0, 23.6), (-7.6, 20.4), (-4.6, 24.2), (-1.6, 20.8), (-9.4, 17.6), (1.2, 24.6), (-13.0, 20.0), (-3.0, 17.8)): out.append(((np.abs(y - yy) < .62) & (np.abs(z - zz) < .62) & (np.abs(x) > 2.4), 'star', '4'))
+        c = f.back(p); x, y, z = c[:, 0], c[:, 1], c[:, 2]; out = [((z < 19.5) & (z > 15.5) & (np.abs(y) < 9), None, -.7)]
+        for yy, zz in ((-11.2, 24.6), (-8.0, 21.6), (-4.0, 25.4), (-.4, 22.4), (-5.2, 20.0)): out.append(((np.abs(y - yy) < .6) & (np.abs(z - zz) < .6) & (np.abs(x) > 2.4), 'star', '4'))
         return out
     s.hot = ['light', 'star']
-    return s, dict(coat=ramp("3c4470 6470a0 98a6c8 c6d2e6 e6edf6 f8fbff ffffff"), mane=ramp("3a4674 5c6c9c 8696c0 b0c2de d4e2f2 f0f6fd ffffff"), hoof=ramp("1c2444 2c3c68 446094 6c90bc 9cc0dc cce6f2 f4fcff"), ice=ramp("2c5a94 3f84bc 62b0dc 92d6f0 c0eefa e6fbff ffffff"), ear=ROSE, light=ramp("8ae4ff a4ecff c0f4ff d8faff ecfdff ffffff ffffff"), star=ramp("7ad4f8 7ad4f8 7ad4f8 7ad4f8 8ce0fc a8ecff c8f6ff")), dict(coat=dict(soft=5, gloss=.1, paint=stars, also=('star',)), mane=dict(soft=10, gloss=.1), ice=dict(gloss=1.6, cast=.3, contrast=1.1), light=dict(gloss=0, cast=0))
+    return s, dict(coat=ramp("3c4470 66729f 9aa8c8 c4d0e4 e2eaf4 f6fafe ffffff"), shank=ramp("2c3560 4c5a8a 7080ac 98a8ca c0cee2 e0e9f4 f6fafe"), mane=ramp("34406e 55659a 7e90bc a8bada cedcee ecf4fc ffffff"), hoof=ramp("141c38 20305a 345080 5078a4 78a4c4 a8cce0 dcf0fa"), ice=ramp("2c5a94 3f84bc 62b0dc 92d6f0 c0eefa e6fbff ffffff"), ear=ROSE, light=ramp("8ae4ff a4ecff c0f4ff d8faff ecfdff ffffff ffffff"), star=ramp("7ad4f8 7ad4f8 7ad4f8 7ad4f8 8ce0fc a8ecff c8f6ff")), dict(coat=dict(soft=5, gloss=.1, paint=stars, also=('star',)), shank=dict(soft=6, gloss=0), mane=dict(soft=8, gloss=.05, contrast=1.15), ice=dict(gloss=1.4, cast=.3, contrast=1.1), light=dict(gloss=0, cast=0))
 
 
 def mirejaw(way=0, gape=0.0, step=0.0, sunk=0.0, big=1.0, isle=False):
@@ -194,24 +209,35 @@ def mirejaw(way=0, gape=0.0, step=0.0, sunk=0.0, big=1.0, isle=False):
 
 
 def landed(s, f):
-    """What has come to stand on him in all the years he has lain still: turf, a willow, reeds, an old stone, and a chest that somebody left on what he took for an isle."""
+    """What has grown on him in all the years he has lain still: turf that hangs down his sides. What stands on it is the marsh's own (mossjaw)."""
     g = Frame((0, -3.0, 9.4), within=f); tx = lambda p, n, a: np.where(np.sin(p[:, 0] * 3.1) * np.sin(p[:, 1] * 2.7 + p[:, 2]) > .45, .7, np.where(np.sin(p[:, 0] * 2.3 + 2) * np.sin(p[:, 1] * 2.9) > .6, -.6, 0))
-    s.group(g, .8); s.egg((0, 0, 0), (5.6, 8.6, 1.7), 'turf', tex=tx, tone=.2); s.egg((.6, -6.0, -.6), (4.6, 5.0, 1.6), 'turf', tex=tx, tone=.1)
-    for x, y in ((-5.0, 3.0), (5.0, 1.0), (-5.2, -3.4), (4.8, -5.0), (-3.4, 6.6), (3.6, 6.4), (0, -10.4), (5.3, 4.0), (-5.0, -7.0)): s.group(g, .3); s.limb((x, y, -.2, 1.1), (x * 1.16, y * 1.04, -2.2, .4), 'turf', tone=.0)
-    # the willow: a bent trunk, three domes of leaves that hang
-    s.group(g, .5); s.bent((1.6, -5.6, .6, 1.25), (.8, -6.0, 4.6, .95), (2.4, -6.4, 8.4, .8), 'bark', tone=.2); s.limb((1.2, -5.9, 4.4, .6), (-1.6, -6.0, 7.2, .5), 'bark', tone=.1)
-    lf = lambda p, n, a: np.where(np.sin(np.arctan2(p[:, 0] - 1.0, p[:, 1] + 6.0) * 13 + .5 * p[:, 2]) > .35, -.9, .25)
-    for x, y, z, r, h_, t in ((2.6, -6.8, 9.6, 3.9, 3.2, .3), (-2.0, -5.8, 8.0, 3.2, 2.7, .1), (5.0, -5.2, 7.6, 2.8, 2.5, -.1), (1.0, -4.0, 7.8, 2.9, 2.5, .3)):
-        s.group(g, .5); s.egg((x, y, z), (r, r * .94, h_), 'crown', tex=lf, tone=t)
-        for i in range(7): q = i * 2 * math.pi / 7 + x; s.group(g, .4); s.bent((x + math.sin(q) * r * .7, y + math.cos(q) * r * .66, z - .2, 1.0), (x + math.sin(q) * r * 1.02, y + math.cos(q) * r * .96, z - 1.6, .9), (x + math.sin(q) * r * 1.0, y + math.cos(q) * r * .94, z - 4.2 - .8 * (i % 2), .3), 'crown', tone=t - .2)
-    # a chest, a stone, reeds, flowers
-    c = Frame((-2.3, 2.2, 1.2), turn(yaw=14), within=g); s.group(c, .1); s.box((0, 0, .9), (1.9, 1.25, 1.0), 'wood', soft=.15, tone=.0); s.group(c, .1); s.egg((0, 0, 1.8), (1.95, 1.3, 1.05), 'wood', tone=.5); s.group(c, .08); [s.box((x, .02, 1.3), (.24, 1.36, 1.5), 'iron', soft=.1, tone=.3) for x in (-1.3, 1.3)]; s.group(c, .08); s.box((0, 1.34, 1.6), (.42, .2, .5), 'gold', soft=.1, tone=.9)
-    s.group(g, .2); s.egg((3.4, 2.6, 1.4), (1.5, 1.2, 1.5), 'stone', tone=.1, roll=12); s.egg((4.4, 3.4, .8), (.9, .8, .8), 'stone', tone=.3)
-    for x, y, l in ((-4.2, -2.4, 4.4), (-4.8, -1.4, 3.6), (-3.8, -3.6, 3.4), (4.2, -1.6, 3.8), (4.8, -2.6, 3.0)): s.group(g, .1); s.limb((x, y, .6, .24), (x + .2, y - .2, .8 + l, .2), 'reed', tone=.4); s.group(g, .1); s.limb((x + .15, y - .15, .6 + l * .74, .4), (x + .2, y - .2, .8 + l, .38), 'bark', tone=.5)
-    for x, y in ((1.4, 4.4), (.4, 6.2), (2.2, 6.4), (-1.0, -1.6), (1.8, -1.0)): s.group(g, .1); s.egg((x, y, 1.9), (.5, .5, .42), 'bloom', tone=.5)
+    s.group(g, .8); s.egg((0, 0, 0), (5.6, 8.8, 1.7), 'turf', tex=tx, tone=.2); s.egg((.6, -6.0, -.6), (4.8, 5.4, 1.6), 'turf', tex=tx, tone=.1)
+    for x, y in ((-5.0, 3.0), (5.0, 1.0), (-5.2, -3.4), (4.8, -5.0), (-3.4, 6.6), (3.6, 6.4), (0, -10.8), (5.3, 4.0), (-5.0, -7.0), (-5.3, .0), (5.2, -2.0)): s.group(g, .3); s.limb((x, y, -.2, 1.1), (x * 1.16, y * 1.04, -2.4, .4), 'turf', tone=.0)
+    s.group(g, .2); s.egg((3.6, 3.6, 1.2), (1.4, 1.2, 1.3), 'stone', tone=.1, roll=12); s.egg((-3.8, -3.4, 1.0), (1.2, 1.0, 1.0), 'stone', tone=.3)
 
 
-def mossjaw(way=0, gape=0.0, step=0.0): return mirejaw(way, gape, step, big=2.15, isle=True)
+def isle():
+    """The marsh's own small things, that stand on him: a willow, cattails, irises, and a chest somebody left on what they took for an isle."""
+    here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'far')
+    if here not in sys.path: sys.path.insert(0, here)
+    import reedmere as R_, mere as M_, landchests as C_
+    flat = lambda q, n=99: {(y - q.oy, x - q.ox): tuple(int(v) for v in q.rgb[y, x]) for y in range(q.on.shape[0]) for x in range(q.on.shape[1]) if q.on[y, x]}
+    return dict(willow=R_.colours(R_.willow(8, 27, 15, strands=34, low=4), R_.STUFF), cattails=flat(R_.cattails(1)), rush=flat(R_.cattails(3)), iris=flat(M_.iris(1)), grass=flat(R_.grass(1)), chest=flat(C_.chest('reed', 0.0, True)))
+
+
+ISLE = None
+def mossjaw(way=0, gape=0.0, step=0.0):
+    global ISLE
+    if ISLE is None: ISLE = isle()
+    made = mirejaw(way, gape, step, big=2.15, isle=True); made[1]['turf'] = ramp("22401f 335a2a 4a7636 639044 80aa52 9fc264 c0da82"); pic, lit = L_shot(made, way, ROOM['mossjaw']); pic = dict(pic)
+    near = {0: 1, 90: -1, 270: 1, 180: 1}[way]                                                    # which side of him is toward us
+    things = [('willow', .4, -8.6), ('grass', near * 2.4, -10.6), ('cattails', -near * 2.6, -1.4), ('iris', near * 1.0, -3.6), ('chest', near * 2.2, 2.4)]
+    def at(x, y):
+        x, y = x * 2.15, y * 2.15; return {0: (x, y), 90: (y, -x), 270: (-y, x), 180: (-x, -y)}[way]
+    for name, x, y in sorted(things, key=lambda q: at(q[1], q[2])[1]):
+        X, Y = at(x, y); z = 23.2 - .16 * (y + 3) ** 2 * .5; r0, c0 = round(.64 * Y - z), round(X)
+        for (r, c), q in ISLE[name].items(): pic[r0 + r, c0 + c] = tuple(q)
+    return Ready((pic, lit))
 
 
 def toad(way=0, tongue=0.0, hop=0.0, big=1.0, grand=False):
@@ -513,10 +539,11 @@ def palequeen(way=0, beat=0.0, rage=0.0):
     # her body: fur in rings, a ruff like a queen's collar, a small head, two combs for feelers
     s.group(f, 1.6); s.egg((0, -5.6, 8.0), (4.3, 6.4, 4.1), 'fur', tex=lambda p, n, a: np.where(np.mod(p[:, 1], 2.6) < .8, -1.0, .1)); s.egg((0, -11.4, 6.4), (2.9, 4.0, 2.8), 'fur', tone=-.1, tex=lambda p, n, a: np.where(np.mod(p[:, 1], 2.4) < .8, -1.0, .1)); s.egg((0, .8, 9.6), (5.4, 4.8, 5.0), 'fur', tex=T_)
     for i in range(9): t = -2.0 + i * .5; s.group(f, .5); s.egg((math.sin(t) * 5.0, 2.0 + math.cos(t) * 2.6, 11.0 + .6 * math.cos(t)), (1.8, 1.7, 2.6), 'ruff', tone=.1 + .4 * (i % 2), roll=math.degrees(t) * .3)
-    h = Frame((0, 5.0, 14.0), turn(pitch=8), within=f); s.group(h, 1.0); s.egg((0, 0, 1.0), (3.9, 3.7, 3.6), 'fur', tone=.2)
+    h = Frame((0, 6.0 if flank else 5.0, 14.0), turn(pitch=8), within=f); s.group(h, 1.0); s.egg((0, 0, 1.0), (3.9, 3.7, 3.6), 'fur', tone=.2)
     for k in (-1, 1):
-        s.group(h, .15); s.bent((k * 1.4, .6, 4.0, .6), (k * 4.0, 1.0, 9.6, .6), (k * 10.0, 1.4, 11.4, .35), 'comb', tone=.3)
-        for i in range(6): q = .25 + .13 * i; x, z = k * (1.4 + 8.6 * q ** 1.1), 4.0 + 9.4 * math.sin(q * 1.35); s.group(h, .1); s.limb((x, 1.0, z, .42), (x + k * 1.2, 1.2, z - 3.2 + 1.6 * q, .25), 'comb', tone=.5)
+        if flank: s.group(h, .15); s.bent((k * 1.6, 1.8, 3.8, .6), (k * 4.4, 5.4, 6.6, .6), (k * 9.0, 9.6, 5.6, .35), 'comb', tone=.3); [(s.group(h, .1), s.limb((k * (2.2 + 6.0 * q), 2.8 + 6.0 * q, 4.6 + 2.6 * math.sin(q * 2.4), .4), (k * (3.6 + 6.0 * q), 1.4 + 6.0 * q, 3.4 + 2.6 * math.sin(q * 2.4), .25), 'comb', tone=.5)) for q in (.15, .32, .49, .66, .83)]
+        else: s.group(h, .15); s.bent((k * 1.4, .6, 4.0, .6), (k * 4.0, 1.0, 9.6, .6), (k * 10.0, 1.4, 11.4, .35), 'comb', tone=.3)
+        for i in range(0 if flank else 6): q = .25 + .13 * i; x, z = k * (1.4 + 8.6 * q ** 1.1), 4.0 + 9.4 * math.sin(q * 1.35); s.group(h, .1); s.limb((x, 1.0, z, .42), (x + k * 1.2, 1.2, z - 3.2 + 1.6 * q, .25), 'comb', tone=.5)
         for y, r in ((2.6, 1), (.2, .8)): s.group(f, .5); s.bent((k * 3.0, y, 6.4, .9), (k * 6.0, y + 2.0, 4.4, .75), (k * 5.0, y + 3.6, .8, .5), 'leg', tone=.2)
         s.group(h, .2); s.egg((k * 2.4, 2.5, 1.2), (1.7, 1.5, 1.9), 'eye', tone=.0)
     # a crown of small horns of light
@@ -524,23 +551,24 @@ def palequeen(way=0, beat=0.0, rage=0.0):
     # wings, thin as paper: from before and behind spread to both sides, from a side raised over her back. One dark line along the front edge, as if drawn with a pen; the lower ones end in long tails that turn in the air
     W_ = []; v = math.sin(beat * 2.2 + .6)
     for k in (-1, 1):
-        a = 15 * beat; far = flank and (k > 0) == (way == 90); t_ = -.7 if far else 0
-        if flank:
-            u, l = Frame((k * 1.8, -1.0, 11.0), turn(roll=k * (18 + 12 * beat)), within=f), Frame((k * 1.8, -4.0, 9.0), turn(roll=k * (32 + 14 * beat)), within=f)
-            parts = ((u, (0, -6.6, 13.0), (.8, 10.4, 15.0), turn(pitch=-20), 'wing'), (u, (0, -4.0, 26.0), (.7, 5.6, 7.4), turn(pitch=-34), 'tipw'), (l, (0, -10.0, 3.4), (.75, 9.4, 8.0), turn(pitch=-58), 'wing2')); edge = ((u, (0, 1.0, .6, 1.0), (0, 3.5, 14.4, .9), (0, -2.0, 32.0, .4)),); tail = (l, (0, -16.0, -1.0, 2.6), (0, -22.0, -5.0, 2.0), (0, -25.0 + 2 * v, -11.0, 1.7))
+        a = 15 * beat; t_ = -1.0 if flank else 0
+        if flank:                                                                                 # from a side one looks down on them as they lie out to both sides, the far one up the picture and the near one toward us
+            lift = 9 + 16 * beat; u, l = Frame((k * 2.4, -5.0, 11.6), turn(roll=-k * lift), within=f), Frame((k * 2.4, -7.0, 10.2), turn(roll=-k * lift * .8), within=f)
+            parts = ((u, (k * 15.6, -1.6, 0), (16.6, 9.8, .8), turn(yaw=k * 12), 'wing'), (u, (k * 28.6, 2.0, .1), (7.4, 5.2, .7), turn(yaw=k * 26), 'tipw'), (l, (k * 10.6, -9.4, -.9), (11.4, 8.6, .75), turn(yaw=-k * 34), 'wing2'))
+            edge = ((u, (k * .6, 2.8, .7, 1.0), (k * 15.0, 9.4, .7, .95), (k * 34.4, 5.6, .5, .4)),); tail = (l, (k * 14.6, -16.0, -.9, 2.5), (k * 17.6, -23.0 + k * v, -1.2, 1.9), (k * 12.6, -29.6 + 2 * v, -1.6, 1.7))
         else:
             u, l = Frame((k * 3.0, -1.0, 12.0), turn(roll=-k * a), within=f), Frame((k * 3.0, -2.4, 9.6), turn(roll=-k * a * .7), within=f)
             parts = ((u, (k * 15.4, 0, 6.0), (16.4, .8, 10.0), turn(roll=-k * 26), 'wing'), (u, (k * 28.0, 0, 14.6), (7.6, .7, 5.0), turn(roll=-k * 42), 'tipw'), (l, (k * 10.4, -.4, -4.4), (11.6, .75, 8.4), turn(roll=k * 38), 'wing2')); edge = ((u, (k * .6, .5, 2.4, 1.0), (k * 16.0, .5, 16.9, .95), (k * 34.0, .5, 19.0, .4)),); tail = (l, (k * 14.0, -.6, -10.0, 2.7), (k * 19.0 + k * v, -.6, -17.0, 2.0), (k * 13.0 + 3 * v, -.6, -25.0, 1.9))
         for (fr, at, r, A_, n) in parts: g = Frame(at, A_, within=fr); s.group(fr, .5) if n == 'tipw' else s.group(g, .2); s.at(g).egg((0, 0, 0), r, n, tone=t_); W_.append((g, r, n, k))
         for fr, p0, p1, p2 in edge: s.group(fr, .3); s.bent(p0, p1, p2, 'rim', tone=.2 + t_)
-        fr, p0, p1, p2 = tail; s.group(fr, .8); s.bent(p0, p1, p2, 'wing2', tone=.2 + t_); s.group(fr, .3); s.egg(p2[:3], (2.5, 1.0, 2.9) if not flank else (1.0, 2.5, 2.9), 'wing2', tone=.5 + t_)
+        fr, p0, p1, p2 = tail; s.group(fr, .8); s.bent(p0, p1, p2, 'wing2', tone=.2 + t_); s.group(fr, .3); s.egg(p2[:3], (2.5, 1.0, 2.9) if not flank else (2.5, 2.9, 1.0), 'wing2', tone=.5 + t_)
     def painted(p, n, tone, w_, name):
         out = []
         for g, r, nm, k in W_:
             if nm != name or nm == 'tipw': continue
-            q = g.back(p); u, v_ = (q[:, 1] / r[1], q[:, 2] / r[2]) if flank else (q[:, 0] * k / r[0], q[:, 2] / r[2]); here = np.abs(q[:, 0] / r[0] if flank else q[:, 1] / r[1]) < 1.6; e = np.hypot(u, v_); here &= e < 1.06; across = r[1] if flank else r[0]
-            sx, sz, sr = ((-.05, .12, .30) if nm == 'wing' else (-.1, -.1, .30)) if flank else ((.24, .02, .27) if nm == 'wing' else (.14, -.16, .30)); d = np.hypot((u - sx) * across, (v_ - sz) * r[2]) / (min(across, r[2]) * 1.1); vein = np.abs(np.sin(np.arctan2(v_ + .1, u + 1.15) * 10)) < .13
-            out += [(here & (e < .5) & (u < -.3), 'blush', .0), (here & vein & (e < .84) & (d > sr * 1.5), None, -.9), (here & (e > .80) & (e < .88) & (d > sr * 1.4), 'pale2', -.7), (here & (d < sr * 1.35), 'rim', .2), (here & (d < sr * 1.08), 'gold', .1), (here & (d < sr * .76), 'deep', .2), (here & (d < sr * .40), 'lamp', .2 + .8 * rage)]
+            q = g.back(p); u, v_ = q[:, 0] * k / r[0], (q[:, 1] / r[1] if flank else q[:, 2] / r[2]); here = np.abs(q[:, 2] / r[2] if flank else q[:, 1] / r[1]) < 1.6; e = np.hypot(u, v_); here &= e < 1.06; across = r[0]; up_ = r[1] if flank else r[2]
+            sx, sz, sr = (.24, .02, .27) if nm == 'wing' else (.14, -.16, .30); d = np.hypot((u - sx) * across, (v_ - sz) * up_) / (min(across, up_) * 1.1); vein = np.abs(np.sin(np.arctan2(v_ + .1, u + 1.15) * 10)) < .13
+            out += [(here & (e < .5) & (u < -.3), 'blush', .0), (here & vein & (e < .84) & (d > sr * 1.5), None, -.9), (here & (e > .80) & (e < .88) & (d > sr * 1.4), 'pale2', -.7), (here & (d < sr * 1.35), 'rim', .2 - 1.2 * flank), (here & (d < sr * 1.08), 'gold', .1 - .8 * flank), (here & (d < sr * .76), 'deep', .2 - 1.4 * flank), (here & (d < sr * .40), 'lamp', .2 + .8 * rage)]
         return out
     s.marks.append(Drawn(h, (0, 3.9, 1.6), ["Yo...oY", "oo...oo"], ["Yo", "oo"], ["oY", "oo"], None, at=(0, 3), rat=(0, 0), lat=(0, 1), tones=dict(Y='#ffffff', o='#ff8ab0'), shines='Yo')); s.hot = ['lamp']
     P_ = ramp("3e5a78 628a9c 8eb8b8 b8dacc dcf0e0 f4fcf0 ffffff"); looks = {n: dict(soft=8, gloss=0, edge=.5, paint=(lambda nm: lambda p, n_, t_, w_: painted(p, n_, t_, w_, nm))(n), also=('rim', 'pale2', 'gold', 'deep', 'lamp', 'blush')) for n in ('wing', 'wing2')}; looks['tipw'] = dict(soft=6, gloss=0, edge=.5)
@@ -589,11 +617,16 @@ def emperor(way=0, rage=0.0):
     for j, (z, r, n) in enumerate(((11.0, 12.6, 9), (7.6, 12.4, 9), (4.2, 11.4, 8), (1.2, 9.6, 7))):
         for i in range(n): t = -1.30 + 2.6 * (i + .5 * (j % 2)) / (n - .5); x, y = math.sin(t) * r, 3.4 + math.cos(t) * (r - .6); s.group(f, .35); s.egg((x, y, z), (2.0, 1.8, 2.3), 'stone', tone=-.1 + .5 * ((i + j) % 2))
     for k in (-1, 1): s.group(f, .5); s.bent((k * 1.0, 15.8, 16.4, 1.3), (k * 6.0, 14.4, 15.0, 1.7), (k * 10.4, 10.6, 11.6, 1.0), 'stone', tone=.5)
-    # hair: cut into the stone in rows of waves, a fringe of locks over the brow and before the ears; the wreath through it
-    def waves_(p, n, a):
-        """Locks as a mason cuts them: rows round the head, each row of short curves that lie over the next."""
-        u, v = np.arctan2(p[:, 0], p[:, 1] + 3.01) * 6.0, (p[:, 2] + .25 * np.hypot(p[:, 0], p[:, 1] + 3)) / 4.2; row = np.floor(v); q = np.mod(u + .5 * np.mod(row, 2), 1.0) - .5; e = (v - row) - .28 - 1.6 * q * q; return np.where(np.abs(e) < .13, -1.5, np.where((e > .13) & (e < .42), .55, -.1))
-    s.group(f, 1.0); s.egg((0, -3.0, 29.0), (18.6, 15.6, 17.6), 'stone', tex=waves_, tone=.1); s.egg((0, 17.0, 20.0), (15.0, 9.0, 13.4), 'stone', op=CUT, k=.6)
+    # hair: a fringe of locks over the brow and before the ears; the wreath through it
+    s.group(f, 1.0); s.egg((0, -3.0, 29.0), (17.6, 14.8, 16.6), 'stone', tone=-.4); s.egg((0, 17.0, 20.0), (15.0, 9.0, 13.4), 'stone', op=CUT, k=.6)
+    # and over his head, and down behind it, curl beside curl as his beard has them, each row between those of the last
+    for j, (phi, n) in enumerate(((58, 19), (43, 16), (28, 11), (13, 5), (0, 1), (72, 21), (86, 22), (101, 21), (116, 18), (130, 14))):
+        q = math.radians(phi)
+        for i in range(n):
+            t = 2 * math.pi * (i + .5 * (j % 2)) / n
+            if phi > 70 and math.cos(t) > (-.3 if phi < 80 else .34 if phi < 90 else .12): continue                                                     # (before his ears it is the face's)
+            x, y, z = math.sin(q) * math.sin(t) * 17.4, -3.0 + math.sin(q) * math.cos(t) * 14.6, 29.0 + math.cos(q) * 16.6
+            s.group(f, .32); s.egg((x, y, z), (2.9, 2.7, 2.3), 'hair', tone=(.1 if (i + j) % 2 else -.35))
     for i in range(11): t = -1.25 + .25 * i; x, y = math.sin(t) * 16.0, -1.0 + math.cos(t) * 15.2; s.group(f, .4); s.bent((x * .9, y * .92, 35.4, 1.6), (x * 1.02, y * 1.02, 33.0, 2.0), (x * 1.0 + .9 * (1 if i % 2 else -1), y * 1.03, 30.0 - .5 * (i % 2), .9), 'stone', tone=.1 + .35 * (i % 2))
     for k in (-1, 1): [(s.group(f, .5), s.egg((k * 15.6, 4.0 - .6 * j, 26.0 - 4.4 * j), (2.6, 3.0, 2.5), 'stone', tone=.1 + .3 * (j % 2))) for j in range(3)]
     for k in (-1, 1):
@@ -604,7 +637,7 @@ def emperor(way=0, rage=0.0):
     s.group(f, .2); s.egg((13.0, 2.0, 40.0), (7.0, 7.0, 6.0), 'stone', op=CUT, k=.2); s.group(f, .2); s.egg((9.6, 1.0, 37.4), (4.2, 4.6, 3.0), 'broke', tone=-.2, roll=40)
     for x, y, z, r in ((-13.0, -6.0, 38.0, 3.4), (-6.0, -4.0, 43.0, 2.8), (-15.6, 5.0, 22.0, 2.4)): s.group(f, .5); s.egg((x, y, z + 1), (r, r * .9, r * .5), 'moss', tone=.3)
     s.hot = ['glow', 'eye']
-    return s, dict(stone=ramp("3a3644 5c5664 847c84 aca29e cec2b2 e8dec8 fbf6e6"), broke=ramp("6a6068 948a8c beb4ac e0d6c6 f6efde fffcf2 ffffff"), gold=ramp("5a3018 96581c cc8a28 f0b838 fcdc64 fff2a4 fffce0"), dark=INK, eye=ramp("7c3c14 b8641c e8942c ffc04c ffe08c fff6cc ffffff"), glow=ramp("7c3c14 b8641c e8942c ffc04c ffe08c fff6cc ffffff"), moss=ramp("1e3a26 2e5630 44763a 609848 84b858 b0d67c e4f4b4")), dict(stone=dict(soft=16, gloss=0, paint=cr, also=('glow',)), gold=dict(gloss=.9), eye=dict(cast=0, contrast=.4, edge=0), moss=dict(gloss=0))
+    return s, dict(hair=ramp("3a3644 5c5664 847c84 aca29e cec2b2 e8dec8 fbf6e6"), stone=ramp("3a3644 5c5664 847c84 aca29e cec2b2 e8dec8 fbf6e6"), broke=ramp("6a6068 948a8c beb4ac e0d6c6 f6efde fffcf2 ffffff"), gold=ramp("5a3018 96581c cc8a28 f0b838 fcdc64 fff2a4 fffce0"), dark=INK, eye=ramp("7c3c14 b8641c e8942c ffc04c ffe08c fff6cc ffffff"), glow=ramp("7c3c14 b8641c e8942c ffc04c ffe08c fff6cc ffffff"), moss=ramp("1e3a26 2e5630 44763a 609848 84b858 b0d67c e4f4b4")), dict(hair=dict(soft=4, gloss=0, contrast=1.1), stone=dict(soft=16, gloss=0, paint=cr, also=('glow',)), gold=dict(gloss=.9), eye=dict(cast=0, contrast=.4, edge=0), moss=dict(gloss=0))
 
 
 def hand(way=0, fist=0.0):
@@ -718,7 +751,7 @@ def geodeling(way=0, step=0.0, shut=0.0):
     return s, dict(rock=ramp("1e1c2c 2e2c3e 444254 5e5c6e 7e7c8c a4a2ac cccad0"), skin=ramp("2c2434 463a4a 665664 8c7880 b49ea0 d8c6c0 f4ece2"), agate=ramp("3c2a5c 5c4484 866cb0 b098d0 d6c4ea f0e6fa ffffff"), crystal=ramp("341c64 54309c 7c50c8 a67ee4 ccaef6 ecdcff ffffff"), pit=INK), dict(rock=dict(soft=9, gloss=.15), crystal=dict(gloss=1.6, soft=10), agate=dict(gloss=.4))
 
 
-ROOM = dict(wolf=(66, 54, 42, 33), walrus=(78, 78, 56, 39), ram=(66, 62, 48, 33), hart=(80, 92, 76, 40), mirejaw=(76, 50, 32, 38), mossjaw=(140, 110, 74, 70), toad=(70, 46, 26, 35), grandfather=(76, 78, 56, 38), slagcrab=(66, 50, 34, 33), cococrab=(66, 56, 40, 33), furnacecrab=(96, 86, 62, 48), kingcrab=(96, 86, 62, 48), viper=(54, 46, 32, 27), mosaic=(62, 60, 46, 31), salamander=(62, 48, 32, 31), starpuff=(46, 44, 32, 23), thief=(50, 46, 34, 25), tangle=(44, 44, 32, 22), fenlight=(28, 40, 26, 14), walkingcap=(60, 76, 58, 30), palequeen=(96, 86, 66, 48), giant=(92, 92, 72, 46), emperor=(54, 74, 58, 27), hand=(36, 40, 26, 18), sunplume=(76, 92, 74, 38), flurry=(36, 44, 34, 18), stonefin=(56, 50, 36, 28), nugget=(36, 34, 24, 18), geodeling=(42, 40, 28, 21))
+ROOM = dict(wolf=(66, 54, 42, 33), walrus=(78, 78, 56, 39), ram=(66, 62, 48, 33), hart=(112, 124, 104, 56), mirejaw=(76, 50, 32, 38), mossjaw=(140, 110, 74, 70), toad=(70, 46, 26, 35), grandfather=(76, 78, 56, 38), slagcrab=(66, 50, 34, 33), cococrab=(66, 56, 40, 33), furnacecrab=(96, 86, 62, 48), kingcrab=(96, 86, 62, 48), viper=(54, 46, 32, 27), mosaic=(62, 60, 46, 31), salamander=(62, 48, 32, 31), starpuff=(46, 44, 32, 23), thief=(50, 46, 34, 25), tangle=(44, 44, 32, 22), fenlight=(28, 40, 26, 14), walkingcap=(60, 76, 58, 30), palequeen=(96, 86, 66, 48), giant=(92, 92, 72, 46), emperor=(54, 74, 58, 27), hand=(36, 40, 26, 18), sunplume=(76, 92, 74, 38), flurry=(36, 44, 34, 18), stonefin=(56, 50, 36, 28), nugget=(36, 34, 24, 18), geodeling=(42, 40, 28, 21))
 ALL = dict(wolf=wolf, walrus=walrus, ram=ram, hart=hart, mirejaw=mirejaw, mossjaw=mossjaw, toad=toad, grandfather=grandfather, slagcrab=slagcrab, cococrab=cococrab, furnacecrab=furnacecrab, kingcrab=kingcrab, viper=viper, mosaic=mosaic, salamander=salamander, starpuff=starpuff, thief=thief, tangle=tangle, fenlight=fenlight, walkingcap=walkingcap, palequeen=palequeen, giant=giant, emperor=emperor, hand=hand, sunplume=sunplume, flurry=flurry, stonefin=stonefin, nugget=nugget, geodeling=geodeling)
 
 
